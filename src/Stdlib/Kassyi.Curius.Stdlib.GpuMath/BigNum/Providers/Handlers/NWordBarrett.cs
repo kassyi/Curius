@@ -85,7 +85,7 @@ internal static class NWordBarrett
         var workspace = remainder.Workspace;
         GpuBigIntDivRemKernels.LaunchNWordBarrettCorrectionKernelPtr(
             remainder.ToProxy(), remainder.NumWords, modulus.ToProxy(), modulus.NumWords,
-            workspace.CorrectionStatusProxy, gridDimX: 1, blockDimX: CorrectionBlockSize, hStream: workspace.Stream);
+            workspace.CorrectionStatusProxy, gridDimX: 1, blockDimX: CorrectionBlockSize, hStream: workspace.OperationStream);
         workspace.CorrectionStatus?.MarkPending();
     }
 }

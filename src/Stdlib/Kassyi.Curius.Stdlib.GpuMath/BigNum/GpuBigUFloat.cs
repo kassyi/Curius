@@ -131,7 +131,11 @@ public readonly struct GpuBigUFloat : IGpuBigNumber<GpuBigUFloat>
     /// <param name="leadingZeros">The number of leading zero bits in the significand.</param>
     /// <param name="carryOut"><see langword="true"/> if an arithmetic carry out occurred during addition; otherwise, <see langword="false"/>.</param>
     /// <returns>The normalized <see cref="GpuBigUFloat"/> instance.</returns>
-    public GpuBigUFloat Normalize(int leadingZeros = 0, bool carryOut = false)
+    public GpuBigUFloat Normalize(int leadingZeros = 0, bool carryOut = false) =>
+        CaptureGate.Run(Workspace, this, leadingZeros, carryOut,
+            static (self, leadingZeros, carryOut) => self.NormalizeCore(leadingZeros, carryOut));
+
+    private GpuBigUFloat NormalizeCore(int leadingZeros, bool carryOut)
     {
         if (Significand.IsZero() && !carryOut)
         {
@@ -176,7 +180,11 @@ public readonly struct GpuBigUFloat : IGpuBigNumber<GpuBigUFloat>
     /// </summary>
     /// <param name="divisor">The 32-bit unsigned integer divisor.</param>
     /// <returns>A tuple containing the quotient <see cref="GpuBigUFloat"/> and the 32-bit integer remainder.</returns>
-    public (GpuBigUFloat Quotient, uint Remainder) DivideByUInt32(uint divisor)
+    public (GpuBigUFloat Quotient, uint Remainder) DivideByUInt32(uint divisor) =>
+        CaptureGate.Run(Workspace, this, divisor,
+            static (self, divisor) => self.DivideByUInt32Core(divisor));
+
+    private (GpuBigUFloat Quotient, uint Remainder) DivideByUInt32Core(uint divisor)
     {
         var (quotSig, remainder) = Significand.DivideByUInt32(divisor);
         return (new GpuBigUFloat(quotSig, Exponent), remainder);

@@ -182,10 +182,9 @@ internal sealed class GpuCorrectionStatus : IDisposable
         }
 
         using var scope = new GpuKernelLoader.CudaContextScope(_context);
-        CudaException.ThrowIfError(CudaDriverApi.cuStreamIsCapturing(_stream, out var captureStatus));
-        if (captureStatus != CUstreamCaptureStatus.None)
+        if (!CaptureGate.RunsDirectly(_stream))
         {
-            // A copy enqueued now would become a node of the caller's graph; the request stays for a later read.
+            // A copy enqueued now could become a node of the caller's graph; the request stays for a later read.
             return null;
         }
 
@@ -204,7 +203,9 @@ internal sealed class GpuCorrectionStatus : IDisposable
         try
         {
             CudaException.ThrowIfError(
+#pragma warning disable RS0030 // Banned API: part of a read of the workspace stream that the gate has allowed
                 CudaDriverApi.cuMemcpyDtoHAsync_v2(_slot, DevicePointer, DeviceWords * sizeof(uint), _stream));
+#pragma warning restore RS0030
         }
         catch
         {
@@ -573,7 +574,9 @@ internal sealed class GpuCorrectionStatus : IDisposable
         {
             using var scope = new GpuKernelLoader.CudaContextScope(GpuKernelLoader.GlobalContext);
             CudaException.ThrowIfError(
+#pragma warning disable RS0030 // Banned API: host memory, no stream
                 RelaxedDriverCalls.MemHostAlloc(out var page, SlotsPerPage * SlotBytes, PortableFlag));
+#pragma warning restore RS0030
             for (var i = SlotsPerPage - 1; i >= 0; i--)
             {
                 s_free.Push(IntPtr.Add(page, i * SlotBytes));

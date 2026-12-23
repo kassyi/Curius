@@ -102,29 +102,51 @@ public static unsafe class DeviceErrorSlot
     /// </summary>
     /// <param name="module">The native CUDA module handle.</param>
     /// <param name="moduleId">The 1-based error module ID allocated for this module.</param>
+    /// <remarks>
+    /// The globals are written on a stream of their own, which is waited for: a module can load while a stream of the user
+    /// captures a CUDA graph, and a synchronous copy (<c>cuMemcpyHtoD</c>) uses the legacy stream, which would invalidate
+    /// the capture of every stream that is not created with <c>CU_STREAM_NON_BLOCKING</c>.
+    /// </remarks>
+    /// <exception cref="CudaException">
+    /// The driver refused a write. A kernel of the module would then record its errors nowhere, so the load fails.
+    /// </exception>
     public static void ConfigureModule(IntPtr module, uint moduleId)
     {
-        SetPointerGlobal(module, "__curius_error_slot", s_deviceErrorSlotPtr);
-        SetPointerGlobal(module, "__curius_launch_errors", LaunchErrorRecords.DevicePointer);
-
-        if (moduleId != 0 &&
-            CudaDriverApi.cuModuleGetGlobal_v2(out var idGlobalDptr, out var idGlobalSize, module,
-                "__curius_error_module_id") == CUresult.CudaSuccess &&
-            idGlobalSize == sizeof(uint))
+        const uint nonBlocking = 1; // CU_STREAM_NON_BLOCKING
+        CudaException.ThrowIfError(CudaDriverApi.cuStreamCreate(out var stream, nonBlocking));
+        try
         {
-            CudaDriverApi.cuMemcpyHtoD_v2(idGlobalDptr, (IntPtr)(&moduleId), sizeof(uint));
+            WriteGlobal(module, "__curius_error_slot", s_deviceErrorSlotPtr, stream);
+            WriteGlobal(module, "__curius_launch_errors", LaunchErrorRecords.DevicePointer, stream);
+            WriteGlobal(module, "__curius_error_module_id", moduleId, stream);
+        }
+        finally
+        {
+            CudaDriverApi.cuStreamDestroy(stream);
         }
     }
 
-    private static void SetPointerGlobal(IntPtr module, string name, ulong value)
+    // Writes value (nothing when it is 0, which the global already holds) into a global of the module that has its size;
+    // a module without device checks has no such global
+    private static void WriteGlobal<T>(IntPtr module, string name, T value, IntPtr stream) where T : unmanaged, IEquatable<T>
     {
-        if (value != 0 &&
-            CudaDriverApi.cuModuleGetGlobal_v2(out var globalDptr, out var globalSize, module, name) ==
-            CUresult.CudaSuccess &&
-            globalSize == (nuint)sizeof(ulong))
+        if (value.Equals(default))
         {
-            CudaDriverApi.cuMemcpyHtoD_v2(globalDptr, (IntPtr)(&value), sizeof(ulong));
+            return;
         }
+
+        var found = CudaDriverApi.cuModuleGetGlobal_v2(out var global, out var size, module, name);
+        if (found == CUresult.CudaErrorNotFound || (found == CUresult.CudaSuccess && size != (nuint)sizeof(T)))
+        {
+            return;
+        }
+
+        CudaException.ThrowIfError(found);
+
+        CudaException.ThrowIfError(CudaDriverApi.cuMemcpyHtoDAsync_v2(global, (IntPtr)(&value), sizeof(T), stream));
+
+        // Before value goes out of scope: the copy reads it
+        CudaException.ThrowIfError(RelaxedDriverCalls.StreamSynchronize(stream));
     }
 
     /// <summary>

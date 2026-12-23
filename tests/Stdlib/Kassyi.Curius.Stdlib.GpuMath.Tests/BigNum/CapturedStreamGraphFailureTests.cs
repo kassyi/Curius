@@ -51,7 +51,8 @@ public sealed partial class CapturedStreamGraphTests
 
                 try
                 {
-                    Workspace.Provider.ReadWord(_a.DevicePointer, 0, Workspace.Stream);
+                    // GpuMath refuses a wait during a capture; the driver call of a user invalidates it
+                    CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(Workspace.Stream));
                 }
                 catch (Exception ex)
                 {

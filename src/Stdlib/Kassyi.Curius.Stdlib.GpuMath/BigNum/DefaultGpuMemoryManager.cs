@@ -26,13 +26,13 @@ namespace Kassyi.Curius.Stdlib.GpuMath.BigNum;
 /// cref="CaptureSessionSlot.Begin(IntPtr)"/>) it goes to the capture's own free list, from which later allocations of
 /// the same capture take it in stream order; the buffers left there belong to the graph and come back to the pool
 /// when it is disposed (<see cref="ReturnDeferred"/>). A buffer freed during a capture that the user started on the
-/// workspace stream is parked until the workspace is disposed. <see cref="Dispose"/> frees every deferred buffer that
-/// has not come back. The own capture is recognized by its session and its thread; the driver is asked
-/// (<c>cuStreamIsCapturing</c>) only to find a capture the user started. A capture of <see
+/// workspace stream is parked until the workspace is disposed, unless the operation that leased it was dropped
+/// (<see cref="UserCaptureRecord"/>). <see cref="Dispose"/> frees every deferred buffer that
+/// has not come back. <see cref="CaptureGate"/> decides which of the three a free is. A capture of <see
 /// cref="CapturedStreamGraph"/> records on a non-blocking stream of its own; the graph runs on the workspace stream.
 /// </para>
 /// </remarks>
-internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, IntPtr stream)
+internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, IntPtr stream, IntPtr context = 0)
     : IGpuMemoryManager, IDisposable
 {
     // Free buffers per word count; a handle is created for each lease, so a sub-range handle never enters the pool
@@ -65,12 +65,22 @@ internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, In
     /// <exception cref="ObjectDisposedException">The manager (its workspace) has been disposed.</exception>
     public GpuBigIntMemoryHandle Allocate(int numWords)
     {
-        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) == 1, this);
+        ThrowIfDisposed();
         if (numWords == 0)
         {
             return default;
         }
 
+        return CaptureGate.Run(this, numWords, static (manager, words) => manager.AllocateBuffer(words), nameof(Allocate));
+    }
+
+    /// <summary>Refuses an operation whose workspace is gone, before anything uses its stream or context.</summary>
+    /// <exception cref="ObjectDisposedException">The manager (its workspace) has been disposed.</exception>
+    internal void ThrowIfDisposed() =>
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) == 1, this);
+
+    private GpuBigIntMemoryHandle AllocateBuffer(int numWords)
+    {
         var session = Sessions.Current;
         if (session?.TryTakeFree(numWords) is { } reused)
         {
@@ -84,6 +94,15 @@ internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, In
         {
             Interlocked.Decrement(ref _pooledBuffers);
             Interlocked.Add(ref _pooledWords, -pooled.TotalWords);
+            if (session is { ForUser: true })
+            {
+                // The pool cleared the buffer once, but every launch of the graph allocates it again: what a node wrote
+                // into it must not be there at the next launch. Deferred meanwhile, so that a refused clear loses nothing
+                _deferred.TryAdd(pooled, 0);
+                ClearOnGateStream(pooled.Pointer, pooled.TotalWords);
+                _deferred.TryRemove(pooled, out _);
+            }
+
             return Lease(pooled, session);
         }
 
@@ -91,7 +110,7 @@ internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, In
         Interlocked.Increment(ref _driverAllocations);
         try
         {
-            provider.ClearMemoryAsync(ptr, numWords, session?.Stream ?? stream);
+            ClearOnGateStream(ptr, numWords);
         }
         catch
         {
@@ -121,8 +140,6 @@ internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, In
     /// <returns>A <see cref="ScopedBigIntMemory"/> managing the scoped allocation.</returns>
     public ScopedBigIntMemory AllocateTemp(int numWords)
     {
-        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) == 1, this);
-
         var handle = Allocate(numWords);
         return new ScopedBigIntMemory(handle);
     }
@@ -170,32 +187,7 @@ internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, In
 
         CountRelease(buffer.TotalWords);
         Observer?.Released(buffer.Pointer, buffer.TotalWords);
-        if (TryDefer(buffer))
-        {
-            return;
-        }
-
-        try
-        {
-            provider.ClearMemoryAsync(buffer.Pointer, buffer.TotalWords, stream);
-        }
-        catch
-        {
-            // The clear failed (for example without a current context): the buffer is parked, not lost, and Dispose
-            // frees it
-            _deferred.TryAdd(buffer, 0);
-            throw;
-        }
-
-        // Return to pool based on total size
-        var bag = _tempPool.GetOrAdd(buffer.TotalWords,
-            static _ => new Lazy<ConcurrentBag<GpuBigIntDeviceBuffer>>(static () => [])).Value;
-
-        // Counted before the bag takes it, so that a drain on another thread never subtracts a buffer that is not
-        // counted yet and the counters never read below the buffers in the pool
-        Interlocked.Increment(ref _pooledBuffers);
-        Interlocked.Add(ref _pooledWords, buffer.TotalWords);
-        bag.Add(buffer);
+        ReleaseToPool(buffer);
 
         // A Dispose that ran concurrently may already have drained the pool; release what it could not see
         if (Volatile.Read(ref _disposed) == 1)
@@ -204,42 +196,59 @@ internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, In
         }
     }
 
-    // A graph being captured keeps using the buffer on every launch, so it must not reach the shared pool: parks a
-    // buffer that a capture may use and returns true. The own session is checked first; the driver is asked only to
-    // find a capture the user started.
-    private bool TryDefer(GpuBigIntDeviceBuffer buffer)
+    // A graph being captured keeps using the buffer on every launch, so the buffer reaches the shared pool only when the
+    // gate confirms that no capture records the work of this thread.
+    private void ReleaseToPool(GpuBigIntDeviceBuffer buffer)
     {
-        var session = Sessions.Current;
-        if (session is not null)
-        {
-            // Recorded before the clear, so that the buffer comes back (ReturnDeferred clears it again) even when a
-            // failed capture refuses the clear. The clear is a node of the graph, so a later node takes a zero buffer.
-            _deferred.TryAdd(buffer, 0);
-            session.AddFree(buffer);
-            provider.ClearMemoryAsync(buffer.Pointer, buffer.TotalWords, session.Stream);
-            return true;
-        }
-
-        bool capturing;
         try
         {
-            capturing = IsStreamCapturing();
+            if (CaptureGate.RunsDirectly(this))
+            {
+                ClearOnGateStream(buffer.Pointer, buffer.TotalWords);
+                AddToPool(buffer);
+            }
+            else
+            {
+                Defer(buffer);
+            }
         }
         catch
         {
-            // The query failed (for example without a current context): the buffer is parked, not lost, and Dispose
+            // The clear failed (for example without a usable context): the buffer is parked, not lost, and Dispose
             // frees it
             _deferred.TryAdd(buffer, 0);
             throw;
         }
+    }
 
-        if (capturing)
+    // Keeps a buffer that a graph may use out of the pool. Only a capture of GpuMath takes it again, and only a record for
+    // a graph of the user leaves out the buffers it did not lease: an earlier part of that graph may write them. In a
+    // capture that the user runs, outside a record, the buffer stays parked until Dispose.
+    private void Defer(GpuBigIntDeviceBuffer buffer)
+    {
+        // Recorded before the clear, so that the buffer comes back (ReturnDeferred clears it again) even when a failed
+        // capture refuses the clear. The clear is a node of the graph, so a later node takes a zero buffer.
+        _deferred.TryAdd(buffer, 0);
+        if (Sessions.Current is { } session && (!session.ForUser || session.Owns(buffer)))
         {
-            // A capture the user started: the graph is unknown here, so the buffer stays parked until Dispose
-            _deferred.TryAdd(buffer, 0);
+            session.AddFree(buffer);
+            ClearOnGateStream(buffer.Pointer, buffer.TotalWords);
         }
+    }
 
-        return capturing;
+    private void ClearOnGateStream(IntPtr pointer, int numWords) =>
+        provider.ClearMemoryAsync(pointer, numWords, CaptureGate.TakeForManager(this));
+
+    private void AddToPool(GpuBigIntDeviceBuffer buffer)
+    {
+        var bag = _tempPool.GetOrAdd(buffer.TotalWords,
+            static _ => new Lazy<ConcurrentBag<GpuBigIntDeviceBuffer>>(static () => [])).Value;
+
+        // Counted before the bag takes it, so that a drain on another thread never subtracts a buffer that is not
+        // counted yet and the counters never read below the buffers in the pool
+        Interlocked.Increment(ref _pooledBuffers);
+        Interlocked.Add(ref _pooledWords, buffer.TotalWords);
+        bag.Add(buffer);
     }
 
     /// <summary>
@@ -252,21 +261,57 @@ internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, In
     /// </remarks>
     internal void ReturnDeferred(GpuBigIntDeviceBuffer[] buffers)
     {
+        // Dispose frees what is still deferred; its stream may be gone
+        if (buffers.Length == 0 || Volatile.Read(ref _disposed) == 1)
+        {
+            return;
+        }
+
         foreach (var buffer in buffers)
         {
-            if (!_deferred.TryRemove(buffer, out _))
+            if (_deferred.TryRemove(buffer, out _))
             {
-                continue;
+                ReleaseToPool(buffer);
             }
+        }
 
-            provider.ClearMemoryAsync(buffer.Pointer, buffer.TotalWords, stream);
-            var bag = _tempPool.GetOrAdd(buffer.TotalWords,
-                static _ => new Lazy<ConcurrentBag<GpuBigIntDeviceBuffer>>(static () => [])).Value;
+        if (Volatile.Read(ref _disposed) == 1)
+        {
+            DrainPool(null);
+        }
+    }
 
-            // Counted before the bag takes it, for the reason given in Free
-            Interlocked.Increment(ref _pooledBuffers);
-            Interlocked.Add(ref _pooledWords, buffer.TotalWords);
-            bag.Add(buffer);
+    /// <summary>
+    /// Clears the buffers of a record that was dropped: the clears of its allocations were dropped with it.
+    /// </summary>
+    /// <param name="freed">The buffers freed during the record, which stay deferred.</param>
+    /// <param name="leased">The buffers leased during the record; those still held are cleared.</param>
+    /// <param name="recordStream">The stream of the record, which captures no more.</param>
+    internal void ClearDiscarded(GpuBigIntDeviceBuffer[] freed, GpuBigIntDeviceBuffer[] leased, IntPtr recordStream)
+    {
+        foreach (var buffer in freed)
+        {
+            provider.ClearMemoryAsync(buffer.Pointer, buffer.TotalWords, recordStream);
+        }
+
+        foreach (var buffer in leased)
+        {
+            if (_activeAllocations.TryGetValue(buffer.Pointer, out var held) && ReferenceEquals(held, buffer))
+            {
+                provider.ClearMemoryAsync(buffer.Pointer, buffer.TotalWords, recordStream);
+            }
+        }
+    }
+
+    /// <summary>Puts deferred buffers whose clears have finished into the pool.</summary>
+    internal void ReturnCleared(GpuBigIntDeviceBuffer[] buffers)
+    {
+        foreach (var buffer in buffers)
+        {
+            if (_deferred.TryRemove(buffer, out _))
+            {
+                AddToPool(buffer);
+            }
         }
 
         if (Volatile.Read(ref _disposed) == 1)
@@ -281,18 +326,20 @@ internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, In
     /// </summary>
     internal CaptureSessionSlot Sessions { get; } = new(stream);
 
-    // cuStreamIsCapturing for a capture that CompileToGraph did not start; there is no stream in CPU fallback mode.
-    // A failed query throws: guessing "not capturing" could clear a buffer that a user's graph still uses.
-    private bool IsStreamCapturing()
-    {
-        if (stream == IntPtr.Zero || GpuKernelLoader.IsCpuFallbackMode)
-        {
-            return false;
-        }
+    /// <summary>
+    /// Gets the workspace stream, whatever is captured: for <see cref="CaptureGate"/>, which decides about its use, and for
+    /// the teardown.
+    /// </summary>
+    internal IntPtr WorkspaceStream { get; } = stream;
 
-        CudaException.ThrowIfError(CudaDriverApi.cuStreamIsCapturing(stream, out var status));
-        return status != CUstreamCaptureStatus.None;
-    }
+    /// <summary>Gets the isolated context of the workspace, or zero for the global one.</summary>
+    internal IntPtr Context { get; } = context;
+
+    /// <summary>
+    /// Gets the lock that lets one thread at a time record an operation for a capture of the user
+    /// (<see cref="UserCaptureRecord"/>).
+    /// </summary>
+    internal object UserCaptureLock { get; } = new();
 
     /// <summary>
     /// Reads the allocation counters.
@@ -314,14 +361,17 @@ internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, In
     /// <summary>
     /// Frees every pooled buffer through the driver, in stream order. The pool keeps a freed buffer per exact word
     /// count and never shrinks; a caller whose temporaries take many different sizes (each operation of a half-gcd
-    /// does) calls this to bound it. Call it while no capture records on the workspace stream: the frees are stream
-    /// ordered, so during a capture they would be recorded into the graph instead of run.
+    /// does) calls this to bound it. The frees are stream ordered, so during a capture they would be recorded into the
+    /// graph instead of run: the pool then stays as it is.
     /// </summary>
     /// <exception cref="ObjectDisposedException">The manager (its workspace) has been disposed.</exception>
     internal void TrimPool()
     {
-        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) == 1, this);
-        DrainPool(null);
+        ThrowIfDisposed();
+        if (CaptureGate.RunsDirectly(this))
+        {
+            DrainPool(null);
+        }
     }
 
     // Retires and frees every pooled buffer. Without a list (a Free that raced with Dispose) a failure is rethrown to
@@ -345,20 +395,21 @@ internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, In
     }
 
     // Ends the lease of buffer, so that a surviving copy of a handle never reaches FreeMemory again, and frees it
-    // through the driver: in stream order on the workspace stream, or with the immediate device-wide free. A failure is
+    // through the driver: in stream order on the workspace stream, or with the immediate device-wide free (also while the
+    // workspace stream captures, which would record the free). A failure is
     // added to exceptions, or rethrown without a list.
     private void ReleaseToDriver(GpuBigIntDeviceBuffer buffer, bool immediate, List<Exception>? exceptions)
     {
         buffer.TryRetire(buffer.Generation);
         try
         {
-            if (immediate)
+            if (!immediate && CaptureGate.RunsDirectly(this))
             {
-                provider.FreeMemory(buffer.Pointer);
+                provider.FreeMemory(buffer.Pointer, CaptureGate.TakeForManager(this));
             }
             else
             {
-                provider.FreeMemory(buffer.Pointer, stream);
+                provider.FreeMemory(buffer.Pointer);
             }
 
             Interlocked.Increment(ref _driverFrees);
@@ -390,6 +441,28 @@ internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, In
     {
         Interlocked.Decrement(ref _liveBuffers);
         Interlocked.Add(ref _liveWords, -numWords);
+    }
+
+    /// <summary>
+    /// Ends every lease without a call of the driver, for a workspace whose device objects cannot be released (their
+    /// context is gone). Afterwards the manager is disposed: a later operation is refused before it enters the destroyed
+    /// context, and freeing a value does nothing.
+    /// </summary>
+    internal void Abandon()
+    {
+        if (Interlocked.Exchange(ref _disposed, 1) == 1)
+        {
+            return;
+        }
+
+        foreach (var ptr in _activeAllocations.Keys)
+        {
+            if (_activeAllocations.TryRemove(ptr, out var live))
+            {
+                CountRelease(live.TotalWords);
+                live.TryRetire(live.Generation);
+            }
+        }
     }
 
     /// <summary>
