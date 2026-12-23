@@ -189,14 +189,17 @@ public static partial class ManagedMemberStopKernels
         result[1] = holder.Other;
     }
 
-    // Each region starts inside a using declaration and ends after it, so its start must stay, once
+    // The copy leaves the regions out and keeps each pragma once, before the variable whose value it precedes
     [GpuKernel]
     public static void DirectiveUsingKernel(int[] result)
     {
         using MemberStopResource first
 #region Two resources
+#pragma warning disable CS0612
             = new MemberStopResource { Log = result, Slot = 0, X = 3 },
-            second = new MemberStopResource { Log = result, Slot = 1, X = 4 };
+            second
+#pragma warning restore CS0612
+                = new MemberStopResource { Log = result, Slot = 1, X = 4 };
 #endregion
         using MemberStopScope third
 #region A ref struct

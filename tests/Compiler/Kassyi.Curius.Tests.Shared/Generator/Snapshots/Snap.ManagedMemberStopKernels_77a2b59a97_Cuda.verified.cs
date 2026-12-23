@@ -231,7 +231,7 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(645406508u, "ManagedMember
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1838491202u, "ManagedMemberStopKernels.cs", 171, 25, "CountingSortKernel", "Index was outside the bounds of the array."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1768623414u, "ManagedMemberStopKernels.cs", 187, 9, "UnscopedPropertyKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1559439810u, "ManagedMemberStopKernels.cs", 189, 9, "UnscopedPropertyKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1423305474u, "ManagedMemberStopKernels.cs", 205, 9, "DirectiveUsingKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(670286974u, "ManagedMemberStopKernels.cs", 208, 9, "DirectiveUsingKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1072970283u, "ManagedMemberStopKernels.cs", 53, 9, "Dispose", "Curius: a null array is read"),
 };
 }
@@ -1595,7 +1595,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopScope __curius_id_3
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopScope __curius_tmp{}; __curius_tmp.__curius_mb_Log = __curius_id_0_result; __curius_tmp.__curius_mb_X = 5; return __curius_tmp; }
 ());
 __curius_using_scope<__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopScope> __curius_using_guard_2{__curius_id_3_third};
-__curius_array_at(__curius_id_0_result, 1, 1423305474u)=0;
+__curius_array_at(__curius_id_0_result, 1, 670286974u)=0;
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
