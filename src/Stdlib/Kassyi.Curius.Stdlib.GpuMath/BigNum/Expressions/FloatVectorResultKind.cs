@@ -70,6 +70,6 @@ internal readonly struct FloatVectorResultKind
             count.ToScanContext(),
             gridDimX: gridDimX,
             blockDimX: blockDimX,
-            hStream: workspace.Stream
+            hStream: workspace.OperationStream
         );
 }

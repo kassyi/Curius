@@ -68,6 +68,6 @@ public class WithExpressionDiagnosticsTests
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync("Diagnostics/WithExpressionUnsupported.cu.cs", dialect);
 
-        Assert.Single(diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id));
+        Assert.Equal([(Analyzer, 44, 20, 44, 41)], diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id));
     }
 }

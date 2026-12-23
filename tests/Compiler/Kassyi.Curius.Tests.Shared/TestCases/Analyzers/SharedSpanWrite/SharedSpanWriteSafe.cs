@@ -375,6 +375,12 @@ public static partial class SharedSpanWriteSafe
         copy.Span.Fill(1);
     }
 
+    [GpuKernel]
+    public static void NamedOwnCreationKernel(int[] data)
+    {
+        new Span<int>(start: ThreadIndex.X * 4, length: 4, array: data).Fill(0);
+    }
+
     private static int[] Pick(int[] source) => source;
 
     private static void Replace(out int[] array) => array = new int[4];

@@ -136,8 +136,9 @@ public sealed class CaptureUnsafeCallTests
     [Scenario(TestScenario.SadPath)]
     public void Average_DuringCapture_ThrowsAndReturnsItsBuffers()
     {
-        // mutant: GpuBigNumberStackLinqExtensions.cs:CreateFromUInt32 `sig.Dispose()` removed
-        // The first call loads the kernels: the first load of a module cannot run during a capture
+        // The division reads the device, after the divisor of the average has been created
+        // mutant: GpuBigNumberStackLinqExtensions.cs:DivideByCount `using` of the divisor removed
+        // The first call loads the kernels, so that the second one shows only what the refusal itself does
         CudaCapability.EnsureGpuAvailable();
         using var scope = new GpuKernelLoader.CudaContextScope();
         using var workspace = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot);
@@ -158,7 +159,7 @@ public sealed class CaptureUnsafeCallTests
 
     private static void AssertCopyFromHostIsRefused(CUstreamCaptureMode mode, bool useIsolatedContext)
     {
-        // mutant: KernelMemoryHandler.cs:CopyHostToDevice `StreamCaptureGuard.IsCapturing(stream)` replaced by false
+        // mutant: KernelMemoryHandler.cs:CopyHostToDevice `CaptureGate.ThrowIfCannotUpload(stream)` removed
         using var workspace = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot, useIsolatedContext);
         using var scope = workspace.ActivateContext();
         var liveBefore = workspace.GetMemoryStatistics().LiveBuffers;

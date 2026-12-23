@@ -1036,6 +1036,9 @@ The stream on which the graph should be queued.
 `CudaException`<br>
 Thrown when `cuGraphLaunch` fails.
 
+`NotSupportedException`<br>
+`stream` is capturing a CUDA graph. A launch cannot be part of a capture. Launch the graph outside it.
+
 ## DestroyGraph(IntPtr, IntPtr)
 
 Destroys the captured graph and executable graph handles.
