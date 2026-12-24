@@ -24,9 +24,6 @@ internal enum StateMachineOnlyForm
     /// </summary>
     HeldRefLocal,
 
-    /// <summary>A pointer to a local or <c>stackalloc</c> block live across a split (CURI0041).</summary>
-    HeldStackPointer,
-
     /// <summary>A captured variable that outlives its scope in a frame the state machine cannot copy (CURI0127).</summary>
     CapturedVariableOutlivesScope,
 
@@ -151,8 +148,6 @@ internal static class StateMachineOnlyForms
 {
     private static string RefStructId => CuriusDiagnostics.CrossBarrierRefStructProhibited.Id;
 
-    private static string LocalPointerId => CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id;
-
     private static string RecursiveBarrierId => CuriusDiagnostics.RecursiveBarrierProhibited.Id;
 
     private static string SuspendingCallId => CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id;
@@ -185,10 +180,6 @@ internal static class StateMachineOnlyForms
         // (StackModelLiftDiagnosticsTests). Tests: AutoCpuModelTests.ReboundRefLocalKernel_EveryPath_GivesTheValuesOfTheCSharp;
         // no test runs one used in another switch section on stacks
         StateMachineOnlyForm.HeldRefLocal => new(UnsupportedSyntaxId, null, true,
-            FormSupport.Runs, FormSupport.Runs, FormSupport.Unknown),
-
-        // Tests: the same test (LocalAddressAcrossBarrier, StackallocAcrossBarrier)
-        StateMachineOnlyForm.HeldStackPointer => new(LocalPointerId, null, true,
             FormSupport.Runs, FormSupport.Runs, FormSupport.Unknown),
 
         // Tests: LambdaCaptureTests.ForeachVariableCapture_BarrierInLoop_ReadsItsOwnIteration (native and managed);

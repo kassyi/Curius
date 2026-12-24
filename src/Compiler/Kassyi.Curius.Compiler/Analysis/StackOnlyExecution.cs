@@ -10,8 +10,6 @@ internal static class StackOnlyExecution
 {
     public const string DefaultRefStructReason = "This is restricted by the C# state machine model.";
 
-    public const string DefaultLocalPointerReason = "because the CPU emulator rewinds the stack frame.";
-
     public static readonly StateMachineReason DefaultStateMachine =
         new(CpuPath.Native, "StateMachineModel", "");
 
@@ -21,10 +19,6 @@ internal static class StackOnlyExecution
     /// </summary>
     public static string FormatRefStructReason(IMethodSymbol method, StateMachineReason reason) =>
         reason == DefaultStateMachine ? DefaultRefStructReason : $"The {Describe(method, reason)}.";
-
-    /// <summary>The end of the CURI0041 message, as <see cref="FormatRefStructReason"/>.</summary>
-    public static string FormatLocalPointerReason(IMethodSymbol method, StateMachineReason reason) =>
-        reason == DefaultStateMachine ? DefaultLocalPointerReason : $"because the {Describe(method, reason)}.";
 
     private static string Describe(IMethodSymbol method, StateMachineReason reason)
     {
@@ -42,12 +36,6 @@ internal static class StackOnlyExecution
         string pathLabel,
         string whySentence) =>
         $"The kernel '{kernelMessageName}' runs on the CPU state machine: {pathLabel} path, {whySentence}.";
-
-    public static string FormatSafetyNetLocalPointerReason(
-        string kernelMessageName,
-        string pathLabel,
-        string whySentence) =>
-        $"because the kernel '{kernelMessageName}' runs on the CPU state machine: {pathLabel} path, {whySentence}.";
 
     // A partial kernel carries the attribute on either declaration
     internal static bool IsKernel(IMethodSymbol method) =>

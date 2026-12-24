@@ -55,6 +55,16 @@ public class ContextHoister(
     // The keys that the local functions written in front of the switch reference (StateMachineLocalFunctions.Plan)
     private HashSet<DeclarationKey>? _capturedByMovedFunctions;
 
+    /// <summary>
+    /// The locals that are hoisted even when no barrier lies in their scope: those whose stackalloc block may be read
+    /// after it (<see cref="StackBlockPlan.Escaping"/>), with the block, and those that only a frame field can declare
+    /// (<see cref="ExpressionVariableDeclarations"/>).
+    /// </summary>
+    internal HashSet<ISymbol>? AlwaysInFrame { get; init; }
+
+    /// <summary>The locals whose address may be held (<see cref="AddressExposure.FindLocals"/>).</summary>
+    internal HashSet<ISymbol>? Exposed { get; init; }
+
     private HashSet<DeclarationKey> _hoistedVariables = [];
     private HashSet<DeclarationKey> _liftedConstantKeys = [];
     private readonly ImmutableArray<LocalDeclarationStatementSyntax>.Builder _liftedConstants =
@@ -84,7 +94,7 @@ public class ContextHoister(
         _copiedParameters.Clear();
         _liftedConstants.Clear();
         var analysis = HoistedVariableAnalysis.Analyze(block, semanticModel, _plan, _capturedByMovedFunctions,
-            _refLocalsNotLiveAcrossSplit);
+            _refLocalsNotLiveAcrossSplit, AlwaysInFrame, Exposed);
         HasSplitPoint = analysis.HasSplitPoint;
         _hoistedVariables = analysis.HoistedKeys;
         _liftedConstantKeys = analysis.LiftedConstants;
@@ -325,7 +335,8 @@ public class ContextHoister(
 
     public override SyntaxNode? VisitIdentifierName(IdentifierNameSyntax node)
     {
-        if (HoistedVariableAnalysis.IsNonValueIdentifierPosition(node))
+        if (HoistedVariableAnalysis.IsNonValueIdentifierPosition(node) ||
+            ExpressionVariableDeclarations.IsPatternVariable(node))
         {
             return base.VisitIdentifierName(node);
         }

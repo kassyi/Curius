@@ -345,11 +345,12 @@
 
 - name: CrossBarrierLocalPointerProhibited
   id: CURI0041
-  title: "Stack pointers cannot be held across barrier synchronization"
-  messageFormat: "A pointer to a local variable or stackalloc block cannot cross a Gpu.SyncThreads() barrier {0}"
+  title: "Stack pointers cannot be held across barrier synchronization (Deprecated)"
+  messageFormat: "A pointer to a local variable or stackalloc block cannot cross a Gpu.SyncThreads() barrier. (Deprecated, the CPU state machine keeps the memory in the frame of the thread)"
   category: CuriusTranspiler
   defaultSeverity: Error
-  isEnabledByDefault: true
+  isEnabledByDefault: false
+  isObsolete: true
 
 - name: ExternalBarrierCallProhibited
   id: CURI0042

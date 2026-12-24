@@ -11,9 +11,11 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 internal sealed class ManagedResumeLocalSet(Dictionary<DeclarationKey, ManagedContextField> locals, bool zeroFill)
     : IResumeLocalSet
 {
-    public bool Contains(DeclarationKey key) => locals.ContainsKey(key);
+    public bool Contains(DeclarationKey key) => locals.TryGetValue(key, out var local) && !local.IsFrameField;
 
-    public StatementSyntax? CreateInitialization(DeclarationKey key, SimpleNameSyntax name, ExpressionSyntax value)
+    public bool ReplacesInitialization(DeclarationKey key) => locals.ContainsKey(key);
+
+    public StatementSyntax? CreateInitialization(DeclarationKey key, ExpressionSyntax name, ExpressionSyntax value)
     {
         var local = locals[key];
         if (local.Resume is not { } resume)

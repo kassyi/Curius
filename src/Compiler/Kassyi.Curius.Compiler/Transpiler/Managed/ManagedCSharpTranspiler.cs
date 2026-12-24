@@ -34,7 +34,8 @@ internal static class ManagedCSharpTranspiler
         var kernelName = methodDecl.Identifier.ValueText;
 
         var (localInits, regularFields, unhoistedLocals, renamedLocals, slots) =
-            ManagedContextFields.ProcessContextFields(contextFields, semanticModel, kernelName, loweredBody);
+            ManagedContextFields.ProcessContextFields(contextFields, semanticModel, kernelName, loweredBody,
+                lowered.StackBlocks);
         var copiedParameters = plan.GetCopiedParameters(lowered);
         var callees = GetCallees(lowered.CallSites, semanticModel);
         var frame = new StateMachineFrame(copiedParameters, slots, callees, lowered.WarpSiteCount);
@@ -47,7 +48,7 @@ internal static class ManagedCSharpTranspiler
         // A callee without a frame (a file-local type, CURI0119, or the diagnostics of the callee) leaves a body that
         // throws, and no call frames
         var callFrames = ManagedStateMachineAvailability.PlanCallFrames(callees, ExtensionBlocks.GetHostType(methodSymbol),
-            compilation, out var unavailable) ?? ImmutableArray<ManagedCallFrame>.Empty;
+            isUnsafe, compilation, out var unavailable) ?? ImmutableArray<ManagedCallFrame>.Empty;
         var raceNames = ManagedRaceSiteNames.Create(ManagedRaceSiteNames.StateMachineTag, methodSymbol);
         var rewriter = new ManagedExecutionRewriter(semanticModel, ManagedBodyKind.Kernel, accessors, isUnsafe,
             callFrames) { RaceFirstSiteName = raceNames.FirstSite, FailureNode = plan.FailureNode };
@@ -82,8 +83,8 @@ internal static class ManagedCSharpTranspiler
             .AddTo(types);
         frame.Slots
             .AsStackEnumerable()
-            .Where(static s => s.Kind == FrameSlotKind.Field)
-            .Select(static s => s.Type)
+            .Where(static s => s.Kind is FrameSlotKind.Field or FrameSlotKind.StackStorage)
+            .Select(static s => s.ElementType ?? s.Type)
             .AddTo(types);
         return types.ToImmutable();
     }
@@ -166,7 +167,7 @@ internal static class ManagedCSharpTranspiler
 
         var (localInits, regularFields, unhoistedLocals, renamedLocals, slots) =
             ManagedContextFields.ProcessContextFields(
-                lowered.ContextFields, semanticModel, functionName, lowered.LoweredBody);
+                lowered.ContextFields, semanticModel, functionName, lowered.LoweredBody, lowered.StackBlocks);
         var copiedParameters = plan.GetCopiedParameters(lowered);
         var callees = GetCallees(lowered.CallSites, semanticModel);
         var frame = new StateMachineFrame(copiedParameters, slots, callees, lowered.WarpSiteCount);
@@ -177,7 +178,7 @@ internal static class ManagedCSharpTranspiler
         var accessors = new ManagedAccessorSet(methodSymbol, compilation);
         // The generator emits a state machine only when every callee has a frame (ManagedStateMachineAvailability)
         var callFrames = ManagedStateMachineAvailability.PlanCallFrames(callees,
-                             ExtensionBlocks.GetHostType(methodSymbol), compilation, out _)
+                             ExtensionBlocks.GetHostType(methodSymbol), isUnsafe, compilation, out _)
                          ?? throw new InvalidOperationException(
                              $"The managed state machine of '{functionName}' calls a function without a frame.");
         var raceNames = ManagedRaceSiteNames.Create(ManagedRaceSiteNames.StateMachineTag, methodSymbol);
@@ -196,10 +197,10 @@ internal static class ManagedCSharpTranspiler
         ManagedStateMachineEmitter.EmitDeviceStateMachineMethod(
             writer, frameName, stateMachineName, methodSymbol, frame, bodySource, accessibility,
             isUnsafe: isUnsafe);
-        if (ManagedStateMachineAvailability.HasEntries(methodSymbol, accessibility))
+        if (isUnsafe || ManagedStateMachineAvailability.HasEntries(methodSymbol, accessibility))
         {
             // With the function's declared accessibility: the callers of other classes run the private frame through
-            // them
+            // them, and the callers that are not unsafe an unsafe frame
             ManagedStateMachineEmitter.EmitFrameEntries(writer, frameName, stateMachineName, methodSymbol,
                 frame.CopiedParameters, methodSymbol.DeclaredAccessibility, isUnsafe);
         }

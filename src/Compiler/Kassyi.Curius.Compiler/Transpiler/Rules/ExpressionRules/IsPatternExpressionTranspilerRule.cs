@@ -97,7 +97,7 @@ public sealed class IsPatternExpressionTranspilerRule : SyntaxNodeTranspilerRule
         return true;
     }
 
-    // x is T, x is T _ and x is not T of a type that the types decide (TypeTests), and x is T v with its variable
+    // x is var _ (the lowering writes it), x is T, x is T _ and x is not T of a type that the types decide (TypeTests), and x is T v with its variable
     private static bool TryTranspileTypePattern(IsPatternExpressionSyntax node, PatternSyntax pattern, bool negated,
         ref TranspileContext context)
     {
@@ -105,6 +105,12 @@ public sealed class IsPatternExpressionTranspilerRule : SyntaxNodeTranspilerRule
         if (pattern is DeclarationPatternSyntax { Designation: SingleVariableDesignationSyntax designation } declaration)
         {
             return TryTranspileDeclaration(node, declaration, designation, ref context);
+        }
+
+        // x is var _: true, after the operand
+        if (pattern is VarPatternSyntax { Designation: DiscardDesignationSyntax })
+        {
+            return TypeTests.TryAppend(new TypeTestPlan(TypeTestKind.Constant, !negated), node.Expression, ref context);
         }
 
         var testedType = pattern switch

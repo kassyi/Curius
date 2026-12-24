@@ -36,7 +36,8 @@ internal enum FrameSlotKind
     /// The elements of an array value that the native state machine creates (a collection expression, a
     /// <c>stackalloc</c>, an array creation outside a declaration): an array member of the native frame, which outlives
     /// the state that fills it (<see cref="FrameSlot.StorageKey"/>, <see cref="FrameSlot.ElementType"/>,
-    /// <see cref="FrameSlot.Length"/>). It belongs to no hoisted local, so it follows them in the frame.
+    /// <see cref="FrameSlot.Length"/>), which follows the hoisted locals. Also the <c>stackalloc</c> block of a declared
+    /// local that a later state may read (<see cref="StackBlockPlan"/>), on both paths; it follows its local.
     /// </summary>
     StackStorage
 }

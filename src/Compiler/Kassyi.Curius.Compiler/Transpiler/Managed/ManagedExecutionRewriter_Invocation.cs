@@ -183,11 +183,11 @@ internal sealed partial class ManagedExecutionRewriter
                 : visited);
         }
 
-        var throughEntry = frameIndex.Token.Value is int index && index < _callFrames.Length
-            ? _callFrames[index].ThroughEntry
+        var callFrame = frameIndex.Token.Value is int index && index < _callFrames.Length
+            ? _callFrames[index]
             : throw new InvalidOperationException(
                 $"A resume call names frame {frameIndex.Token.ValueText}, which the context does not hold.");
-        callArguments = callArguments.Add(CreateFrameArgument(frameIndex.Token.ValueText, throughEntry));
+        callArguments = callArguments.Add(CreateFrameArgument(frameIndex.Token.ValueText, callFrame));
 
         if (arguments.Count > 2)
         {
@@ -196,7 +196,7 @@ internal sealed partial class ManagedExecutionRewriter
                 .WithRefKindKeyword(SyntaxFactory.Token(SyntaxKind.RefKeyword)));
         }
 
-        var prefix = throughEntry
+        var prefix = callFrame.ThroughEntry
             ? CuriusInternalNames.SuspendingCall.EnterPrefix
             : CuriusInternalNames.Kernel.StateMachinePrefix;
         return SyntaxFactory.InvocationExpression(
@@ -285,15 +285,22 @@ internal sealed partial class ManagedExecutionRewriter
     }
 
     // The frame passed to the callee: __curius_ctx.__curius_call_frame_<i> (&__curius_ctx->... in an unsafe context),
-    // or ref __curius_ctx.__curius_call_frame_<i> (ref __curius_ctx->...) to the entry of a frame held as an object
-    private ArgumentSyntax CreateFrameArgument(string frameIndex, bool throughEntry)
+    // or ref __curius_ctx.__curius_call_frame_<i> (ref __curius_ctx->...) to the entry of a frame held as an object, or
+    // __curius_ctx->__curius_call_frame_<i> ??= new() for a class held by an unsafe context
+    private ArgumentSyntax CreateFrameArgument(string frameIndex, ManagedCallFrame callFrame)
     {
         var frameAccess = SyntaxFactory.MemberAccessExpression(
             _isUnsafe ? SyntaxKind.PointerMemberAccessExpression : SyntaxKind.SimpleMemberAccessExpression,
             SyntaxFactory.IdentifierName(CuriusInternalNames.StateMachine.Context),
             SyntaxFactory.IdentifierName(CuriusInternalNames.SuspendingCall.CallFramePrefix + frameIndex)
         );
-        if (throughEntry)
+        if (callFrame.IsCreatedOnUse)
+        {
+            return SyntaxFactory.Argument(SyntaxFactory.AssignmentExpression(
+                SyntaxKind.CoalesceAssignmentExpression, frameAccess, SyntaxFactory.ImplicitObjectCreationExpression()));
+        }
+
+        if (callFrame.ThroughEntry)
         {
             return SyntaxFactory.Argument(frameAccess).WithRefKindKeyword(SyntaxFactory.Token(SyntaxKind.RefKeyword));
         }

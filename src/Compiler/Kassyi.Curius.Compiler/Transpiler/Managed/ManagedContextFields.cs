@@ -38,7 +38,8 @@ internal static class ManagedContextFields
             IReadOnlyList<VariableDeclaratorSyntax>? contextFields,
             SemanticModel semanticModel,
             string kernelName,
-            SyntaxNode loweredBody)
+            SyntaxNode loweredBody,
+            StackBlockPlan stackBlocks)
     {
         var regularFields = ImmutableArray.CreateBuilder<ManagedContextField>();
         var localInits = ImmutableArray.CreateBuilder<ManagedContextField>();
@@ -79,11 +80,19 @@ internal static class ManagedContextFields
             var writtenType = GetWrittenType(contextField.DeclaredType);
             var namesPointer = NamesPointer(contextField.DeclaredType);
 
-            if (!ResumeLocals.IsRedeclared(field, contextField.ResolvedType, sharedMemoryInFrame: false))
+            if (!ResumeLocals.IsRedeclared(field, contextField.ResolvedType, sharedMemoryInFrame: false,
+                    blockInState: key.Symbol is { } symbol && stackBlocks.InState.Contains(symbol)))
             {
                 regularFields.Add(contextField);
                 slots.Add(new FrameSlot(FrameSlotKind.Field, contextField.ResolvedType, contextField.Name, null, 0,
                     null, new ManagedSlotSpelling(writtenType, namesPointer, null)));
+                if (ResumeLocals.IsStackAllocPointer(field, contextField.ResolvedType))
+                {
+                    var pointer = CreateResumeLocal(contextField, semanticModel) with { IsFrameField = true };
+                    unhoistedLocals[key] = pointer;
+                    AddFrameBlock(pointer, slots);
+                }
+
                 continue;
             }
 
@@ -111,6 +120,10 @@ internal static class ManagedContextFields
                             ? ManagedStateMachineEmitter.ToSource(init.WithoutTrivia())
                             : null;
                         break;
+                    case ResumeLocalKind.StackAlloc when key.Symbol is { } span && stackBlocks.Escaping.Contains(span):
+                        slotKind = FrameSlotKind.Redeclared;
+                        AddFrameBlock(resumeLocal, slots);
+                        break;
                     case ResumeLocalKind.StackAlloc:
                         slotKind = FrameSlotKind.RedeclaredStack;
                         slotElementType = resume.ElementType;
@@ -137,6 +150,18 @@ internal static class ManagedContextFields
 
         return (localInits.ToImmutable(), regularFields.ToImmutable(), unhoistedLocals, renamedLocals,
             slots.ToImmutable());
+    }
+
+    // The block of a stackalloc local that a later state may read, bound to its storage name before the state switch
+    private static void AddFrameBlock(ManagedContextField local, ImmutableArray<FrameSlot>.Builder slots)
+    {
+        if (local.Resume is not { Kind: ResumeLocalKind.StackAlloc, ElementType: { } elementType } resume)
+        {
+            return;
+        }
+
+        slots.Add(new FrameSlot(FrameSlotKind.StackStorage, local.ResolvedType, local.StorageName, elementType,
+            resume.Length, null, new ManagedSlotSpelling(null, true, null)));
     }
 
     // The type as written, for the managed writer; null for var, which it spells from the resolved type. Without

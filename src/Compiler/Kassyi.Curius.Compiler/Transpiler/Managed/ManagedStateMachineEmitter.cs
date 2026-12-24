@@ -34,8 +34,15 @@ internal static class ManagedStateMachineEmitter
     // scoped <type> <name> = default;                                (a stackalloc span, bound where it is declared)
     // E* __curius_resume_storage_<name> = stackalloc E[<length>];
     // E* <name> = default;                                           (a stackalloc pointer)
+    // A block that a later state may read is in the frame (AppendFrameBlockBinding)
     private static void AppendResumeLocal(SourceWriter writer, FrameSlot slot)
     {
+        if (slot.Kind == FrameSlotKind.StackStorage)
+        {
+            AppendFrameBlockBinding(writer, slot);
+            return;
+        }
+
         var spelling = GetSpelling(slot);
 
         if (slot.Kind == FrameSlotKind.SharedMemory)
@@ -53,9 +60,7 @@ internal static class ManagedStateMachineEmitter
 
         if (slot.Kind == FrameSlotKind.RedeclaredStack)
         {
-            var elementType = slot.ElementType
-                              ?? throw new InvalidOperationException(
-                                  $"The stackalloc slot '{slot.Name}' has no element type.");
+            var elementType = GetElementType(slot);
             if (slot.Type is IPointerTypeSymbol)
             {
                 writer.AppendCsharpTypeName(elementType);
@@ -143,6 +148,10 @@ internal static class ManagedStateMachineEmitter
                     AppendFieldType(writer, slot);
                     writer.AppendLine($" {slot.Name};");
                 }
+                else if (slot.Kind == FrameSlotKind.StackStorage)
+                {
+                    EmitFrameBlock(writer, slot, members);
+                }
             }
 
             EmitCallFrameFields(writer, callFrames, isUnsafe);
@@ -151,6 +160,38 @@ internal static class ManagedStateMachineEmitter
         }
 
         writer.AppendLine();
+    }
+
+    // The stackalloc block of a local in the frame, an unsafe struct that stays in place for the whole launch:
+    // [InlineArray(<length>)] <members> unsafe struct <name>_block { public <element> Element; }
+    // <members> <name>_block <name>;
+    private static void EmitFrameBlock(SourceWriter writer, FrameSlot slot, string members)
+    {
+        // An inline array has at least one element; a pointer to an empty block is never read
+        writer.AppendLine($"[global::System.Runtime.CompilerServices.InlineArray({Math.Max(slot.Length, 1)})]");
+        writer.Append($"{members} unsafe struct {slot.Name}{FrameBlockSuffix} {{ public ");
+        writer.AppendCsharpTypeName(GetElementType(slot));
+        writer.AppendLine(" Element; }");
+        writer.AppendLine($"{members} {slot.Name}{FrameBlockSuffix} {slot.Name};");
+    }
+
+    // The type of the frame member that holds the block of a stackalloc local
+    private const string FrameBlockSuffix = "_block";
+
+    private static ITypeSymbol GetElementType(FrameSlot slot) =>
+        slot.ElementType
+        ?? throw new InvalidOperationException($"The stackalloc slot '{slot.Name}' has no element type.");
+
+    // E* <storage> = (E*)&__curius_ctx-><storage>;                                    (a pointer)
+    // Span<E> <storage> = new Span<E>(&__curius_ctx-><storage>, <length>);             (a span)
+    private static void AppendFrameBlockBinding(SourceWriter writer, FrameSlot slot)
+    {
+        var block = $"&{CuriusInternalNames.StateMachine.Context}->{slot.Name}";
+        using var type = new SourceWriter();
+        type.AppendCsharpTypeName(GetElementType(slot));
+        writer.AppendLine(slot.Type is IPointerTypeSymbol
+            ? $"{type}* {slot.Name} = ({type}*){block};"
+            : $"global::System.Span<{type}> {slot.Name} = new global::System.Span<{type}>({block}, {slot.Length});");
     }
 
     // Each call that may suspend keeps the callee's frame, which is declared in the callee's class:
@@ -170,6 +211,7 @@ internal static class ManagedStateMachineEmitter
             writer.Append("internal ");
             AppendDeviceFunctionMember(writer, callFrames[i].Callee,
                 CuriusInternalNames.SuspendingCall.FrameTypePrefix);
+            // An unsafe context is a struct without a constructor: a class in it is created on the first use
             writer.AppendLine(isUnsafe ? $" {frameField};" : $" {frameField} = new();");
         }
     }
@@ -212,7 +254,9 @@ internal static class ManagedStateMachineEmitter
                 var frameField = CuriusInternalNames.SuspendingCall.CallFramePrefix + i;
                 if (!callFrames[i].ThroughEntry)
                 {
-                    writer.AppendLine($"next = {frameField}.{number}(next);");
+                    writer.AppendLine(callFrames[i].IsCreatedOnUse
+                        ? $"next = ({frameField} ??= new()).{number}(next);"
+                        : $"next = {frameField}.{number}(next);");
                     continue;
                 }
 
@@ -379,8 +423,9 @@ internal static class ManagedStateMachineEmitter
         Accessibility.Protected => "protected",
         Accessibility.ProtectedOrInternal => "protected internal",
         Accessibility.ProtectedAndInternal => "private protected",
+        Accessibility.Private => "private",
         _ => throw new ArgumentOutOfRangeException(nameof(accessibility), accessibility,
-            "The entries of a frame belong to a function that is not private.")
+            "The entries of a frame belong to a function with a declared accessibility.")
     };
 
     private const string PinnedArray = "global::System.GC.AllocateArray";
@@ -495,7 +540,7 @@ internal static class ManagedStateMachineEmitter
     // The slots declared again before the state switch: every slot that is neither a field nor a held ref
     private static bool IsResumeLocal(FrameSlot slot) =>
         slot.Kind is FrameSlotKind.Redeclared or FrameSlotKind.RedeclaredStack or FrameSlotKind.SharedMemory
-            or FrameSlotKind.Unsupported;
+            or FrameSlotKind.Unsupported or FrameSlotKind.StackStorage;
 
     // The frames this writer reads are built by ManagedContextFields, which spells every slot
     private static ManagedSlotSpelling GetSpelling(FrameSlot slot) =>

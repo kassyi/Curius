@@ -2,7 +2,7 @@ namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// Finds the locals that are live right after a point where the CPU dialects split the state machine of a kernel or
-/// device function, on the spliced flow graph of its body (CURI0039, CURI0041, CURI0072;
+/// device function, on the spliced flow graph of its body (CURI0039, CURI0072;
 /// #668 (A ref struct local that crosses a Gpu.SyncGrid gap is not diagnosed)).
 /// </summary>
 /// <remarks>

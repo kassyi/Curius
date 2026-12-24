@@ -19,7 +19,12 @@ namespace Kassyi.Curius.Compiler.Transpiler.Frames;
 /// </param>
 /// <param name="Managed">How the managed writer spells it; null on the native path.</param>
 /// <param name="StorageKey">
-/// The value that a <see cref="FrameSlotKind.StackStorage"/> slot holds the elements of, otherwise null.
+/// The value that a <see cref="FrameSlotKind.StackStorage"/> slot of the native frame holds the elements of; null for the
+/// block of a declared local and for the other kinds.
+/// </param>
+/// <param name="FrameStorage">
+/// The name of the <see cref="FrameSlotKind.StackStorage"/> slot that holds the elements of a native
+/// <see cref="FrameSlotKind.RedeclaredStack"/> slot, or null when they are declared again on every resume.
 /// </param>
 internal sealed record FrameSlot(
     FrameSlotKind Kind,
@@ -29,4 +34,5 @@ internal sealed record FrameSlot(
     int Length,
     Location? UnsupportedLocation,
     ManagedSlotSpelling? Managed,
-    StackStorageKey? StorageKey = null);
+    StackStorageKey? StorageKey = null,
+    string? FrameStorage = null);

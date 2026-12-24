@@ -34,12 +34,13 @@ internal static class LoweredFrameBuilder
             var type = HoistedFieldTypeResolver.Resolve(field, semanticModel, kernelName);
             var key = LoweringIdentity.ForDeclaration(field, semanticModel);
             var name = CppNameResolver.Resolve(field, semanticModel, dialect).ToString();
-            var inFrame = ResumeLocalEmitter.StaysInFrame(field, type, key);
+            var inFrame = ResumeLocalEmitter.StaysInFrame(field, type, key, lowered.StackBlocks);
 
             FrameSlotKind kind;
             ITypeSymbol? elementType = null;
             var length = 0;
             Location? unsupportedLocation = null;
+            string? frameStorage = null;
 
             if (inFrame && field.Parent is VariableDeclarationSyntax d && RefLocalLiveness.IsRefType(d.Type))
             {
@@ -66,6 +67,11 @@ internal static class LoweredFrameBuilder
                         kind = FrameSlotKind.RedeclaredStack;
                         elementType = local.ElementType;
                         length = local.Length;
+                        if (length > 0 && key.Symbol is { } symbol && lowered.StackBlocks.Escaping.Contains(symbol))
+                        {
+                            frameStorage = ResumeLocals.StackStorageName(name);
+                        }
+
                         break;
                     case ResumeLocalKind.Unsupported:
                         kind = FrameSlotKind.Unsupported;
@@ -80,7 +86,13 @@ internal static class LoweredFrameBuilder
                 }
             }
 
-            slots.Add(new FrameSlot(kind, type, name, elementType, length, unsupportedLocation, Managed: null));
+            slots.Add(new FrameSlot(kind, type, name, elementType, length, unsupportedLocation, Managed: null,
+                FrameStorage: frameStorage));
+            if (frameStorage != null)
+            {
+                slots.Add(new FrameSlot(FrameSlotKind.StackStorage, type, frameStorage, elementType, length,
+                    UnsupportedLocation: null, Managed: null));
+            }
         }
 
         slots.AddRange(StackStorageSlots.Create(lowered.LoweredBody, semanticModel, resumeLocalKinds));

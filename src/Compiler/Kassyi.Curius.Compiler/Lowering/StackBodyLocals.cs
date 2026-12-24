@@ -369,7 +369,7 @@ internal static class StackBodyLocals
     // The type of a local written out: the declared type, or for var the type of the local, spelled in full and mapped
     // to the source of var so that the outputs find its symbol. The display format spells nint as nint and drops the
     // annotation of a nullable reference type, which ToCsharpTypeSyntax writes as global::System.IntPtr and with its ?
-    private static TypeSyntax WrittenType(TypeSyntax declared, ILocalSymbol local) =>
+    internal static TypeSyntax WrittenType(TypeSyntax declared, ILocalSymbol local) =>
         declared is IdentifierNameSyntax { IsVar: true } && local.Type.Name != "var"
             ? SyntaxFactory.ParseTypeName(local.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat))
                 .WithOriginalSpanFrom(declared)

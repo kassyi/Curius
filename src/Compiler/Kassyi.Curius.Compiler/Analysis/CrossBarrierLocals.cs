@@ -2,12 +2,12 @@ namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// Finds ref structs, <c>ref</c> locals, changed by-value ref struct parameters, <c>foreach (ref ...)</c> variables,
-/// stack pointers (CURI0039 / CURI0041), and iterator locals (CURI0072) that cross a state-machine split point.
+/// (CURI0039), and iterator locals (CURI0072) that cross a state-machine split point.
 /// </summary>
 internal static class CrossBarrierLocals
 {
     /// <summary>
-    /// The one preparation of the analyzer (CURI0039, CURI0041, CURI0072) and of the finder that picks the CPU model.
+    /// The one preparation of the analyzer (CURI0039, CURI0072) and of the finder that picks the CPU model.
     /// </summary>
     /// <param name="declaration">The kernel or device function.</param>
     /// <param name="semanticModel">The semantic model of <paramref name="declaration"/>.</param>
@@ -25,7 +25,6 @@ internal static class CrossBarrierLocals
         var compilation = semanticModel.Compilation;
         var hasSplitPoint = false;
         var trackedLocals = ImmutableArray.CreateBuilder<TrackedLocalInfo>();
-        var pointerLocals = ImmutableArray.CreateBuilder<(VariableDeclaratorSyntax Declarator, ILocalSymbol Symbol)>();
 
         foreach (var node in RemovedCalls.DescendantNodesThatRun(declaration, semanticModel))
         {
@@ -33,16 +32,8 @@ internal static class CrossBarrierLocals
             {
                 case VariableDeclaratorSyntax declarator when
                     KernelConstructChecks.TryClassifyLocalVariableDeclarator(declarator, semanticModel,
-                        out var tracked, out var isPointer):
-                    if (isPointer)
-                    {
-                        pointerLocals.Add((declarator, tracked.Symbol));
-                    }
-                    else
-                    {
-                        trackedLocals.Add(tracked);
-                    }
-
+                        out var tracked):
+                    trackedLocals.Add(tracked);
                     break;
                 case InvocationExpressionSyntax invocation when !hasSplitPoint &&
                     semanticModel.GetSymbol(invocation) is IMethodSymbol callee:
@@ -67,19 +58,17 @@ internal static class CrossBarrierLocals
         }
 
         flow ??= new MethodFlowGraph(semanticModel, declaration);
-        return FindCore(declaration, semanticModel, flow, trackedLocals, pointerLocals);
+        return FindCore(declaration, semanticModel, flow, trackedLocals);
     }
 
     private static ImmutableArray<CrossBarrierLocal> FindCore(
         MethodDeclarationSyntax method,
         SemanticModel semanticModel,
         MethodFlowGraph flow,
-        ImmutableArray<TrackedLocalInfo>.Builder trackedLocals,
-        IReadOnlyList<(VariableDeclaratorSyntax Declarator, ILocalSymbol Symbol)> pointerLocals)
+        ImmutableArray<TrackedLocalInfo>.Builder trackedLocals)
     {
         var results = ImmutableArray.CreateBuilder<CrossBarrierLocal>();
         AddRefForEachAroundSplit(method, semanticModel, results);
-        StackPointerProvenance.CollectStackPointerLocals(method, semanticModel, pointerLocals, trackedLocals);
 
         // The tracked locals, then the by-value ref struct parameters
         var variables = ImmutableArray.CreateBuilder<ISymbol>(trackedLocals.Count);
@@ -119,13 +108,6 @@ internal static class CrossBarrierLocals
                 results.Add(new CrossBarrierLocal(
                     tracked.Declarator.Identifier.GetLocation(),
                     CuriusDiagnostics.CrossBarrierRefStructProhibited,
-                    tracked.IdentifierText));
-            }
-            else if (tracked.IsLocalPointer)
-            {
-                results.Add(new CrossBarrierLocal(
-                    tracked.Declarator.Identifier.GetLocation(),
-                    CuriusDiagnostics.CrossBarrierLocalPointerProhibited,
                     tracked.IdentifierText));
             }
             else if (tracked.IsIteratorLocal)

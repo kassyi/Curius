@@ -81,7 +81,8 @@ internal static class SpanAcrossStates
             }
 
             var type = HoistedFieldTypeResolver.Resolve(field, semanticModel, kernelName);
-            if (type.IsRefLikeType && ResumeLocals.IsRedeclared(field, type, sharedMemoryInFrame: true))
+            if (type.IsRefLikeType && ResumeLocals.IsRedeclared(field, type, sharedMemoryInFrame: true,
+                    blockInState: false))
             {
                 candidates.Add((LoweringIdentity.ForDeclaration(field, semanticModel), field));
             }

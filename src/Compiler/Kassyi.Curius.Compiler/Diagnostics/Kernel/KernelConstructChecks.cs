@@ -139,17 +139,15 @@ internal static class KernelConstructChecks
         SyncIntrinsicClassifier.Classify(callee).Kind == SyncIntrinsicKind.BlockBarrier ||
         SuspensionAnalysis.IsSuspendingFunction(callee, compilation);
 
-    /// <summary>Checks if a variable declarator is a ref struct, local pointer, or iterator local that needs cross-barrier tracking.</summary>
+    /// <summary>Checks if a variable declarator is a ref struct, ref local or iterator local that needs cross-barrier tracking.</summary>
     internal static bool TryClassifyLocalVariableDeclarator(
         VariableDeclaratorSyntax varDecl,
         SemanticModel semanticModel,
-        out TrackedLocalInfo tracked,
-        out bool isPointer)
+        out TrackedLocalInfo tracked)
     {
         if (semanticModel.GetDeclaredSymbol<ILocalSymbol>(varDecl) is not { } localSym)
         {
             tracked = default;
-            isPointer = false;
             return false;
         }
 
@@ -158,21 +156,11 @@ internal static class KernelConstructChecks
 
         if (isRefLikeOrRef || isIteratorLocal)
         {
-            tracked = new TrackedLocalInfo(varDecl, localSym, isRefLikeOrRef, isLocalPointer: false, isIteratorLocal);
-            isPointer = false;
-            return true;
-        }
-
-        if (localSym.Type is IPointerTypeSymbol)
-        {
-            tracked = new TrackedLocalInfo(varDecl, localSym, isRefLikeOrRef: false, isLocalPointer: true,
-                isIteratorLocal: false);
-            isPointer = true;
+            tracked = new TrackedLocalInfo(varDecl, localSym, isRefLikeOrRef, isIteratorLocal);
             return true;
         }
 
         tracked = default;
-        isPointer = false;
         return false;
     }
 

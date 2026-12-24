@@ -10,8 +10,10 @@ internal static class ResumeLocalEmitter
 {
     /// <summary>Whether a hoisted local stays a field of the native frame rather than being declared again on every
     /// resume.</summary>
-    internal static bool StaysInFrame(VariableDeclaratorSyntax field, ITypeSymbol type, DeclarationKey key) =>
-        key.Symbol == null || !ResumeLocals.IsRedeclared(field, type, sharedMemoryInFrame: true);
+    internal static bool StaysInFrame(VariableDeclaratorSyntax field, ITypeSymbol type, DeclarationKey key,
+        StackBlockPlan stackBlocks) =>
+        key.Symbol == null || !ResumeLocals.IsRedeclared(field, type, sharedMemoryInFrame: true,
+            blockInState: stackBlocks.InState.Contains(key.Symbol));
 
     /// <summary>
     /// Takes the hoisted locals that are declared again on every resume out of the frame, turns their context accesses in
@@ -31,7 +33,7 @@ internal static class ResumeLocalEmitter
         {
             var type = HoistedFieldTypeResolver.Resolve(field, semanticModel, kernelName);
             var key = LoweringIdentity.ForDeclaration(field, semanticModel);
-            if (StaysInFrame(field, type, key))
+            if (StaysInFrame(field, type, key, lowered.StackBlocks))
             {
                 frameFields.Add(field);
                 continue;
@@ -68,6 +70,7 @@ internal static class ResumeLocalEmitter
     /// <code>
     /// &lt;type&gt; &lt;name&gt;;                                               (assigned there, through the declaration rules)
     /// &lt;element&gt; &lt;name&gt;[&lt;length&gt;];                                  (a stackalloc span: zeroed or filled there)
+    /// &lt;element&gt; (&amp;&lt;name&gt;)[&lt;length&gt;] = __curius_ctx-&gt;&lt;storage&gt;;   (a stackalloc span whose address escapes)
     /// &lt;element&gt; __curius_stack_&lt;name&gt;[&lt;length&gt;]; &lt;element&gt;* &lt;name&gt;; (a stackalloc pointer: bound, zeroed or filled there)
     /// &lt;element&gt;* &lt;name&gt;;                                           (a stackalloc pointer of length 0: set to nullptr there)
     /// </code>
@@ -180,7 +183,8 @@ internal static class ResumeLocalEmitter
     private static bool IsResumeLocal(FrameSlot slot) =>
         slot.Kind is FrameSlotKind.Redeclared or FrameSlotKind.RedeclaredStack or FrameSlotKind.Unsupported;
 
-    // <element> <name>[<length>]; for a span, the pointer storage for a pointer; <type> <name>{}; for an empty span
+    // <element> <name>[<length>]; for a span, the pointer storage for a pointer; <type> <name>{}; for an empty span;
+    // <element> (&<name>)[<length>] = __curius_ctx-><storage>; for a span whose elements are in the frame
     // [WHY] The array is not const even for a ReadOnlySpan<T>: its elements are written where the local is declared.
     private static void WriteStackAllocStorage(FrameSlot slot, ref TranspileContext context)
     {
@@ -203,10 +207,15 @@ internal static class ResumeLocalEmitter
             return;
         }
 
-        context.Emitter.Writer.Append($" {name}");
+        context.Emitter.Writer.Append(slot.FrameStorage != null ? $" (&{name})" : $" {name}");
         using (context.Emitter.Writer.Brackets())
         {
             context.Emitter.Writer.Append(slot.Length);
+        }
+
+        if (slot.FrameStorage is { } member)
+        {
+            context.Emitter.Writer.Append($" = {CuriusInternalNames.StateMachine.Context}->{member}");
         }
 
         context.Emitter.Writer.AppendLine(";");
@@ -221,7 +230,9 @@ internal static class ResumeLocalEmitter
     {
         public bool Contains(DeclarationKey key) => locals.ContainsKey(key);
 
-        public StatementSyntax? CreateInitialization(DeclarationKey key, SimpleNameSyntax name, ExpressionSyntax value) =>
+        public bool ReplacesInitialization(DeclarationKey key) => Contains(key);
+
+        public StatementSyntax? CreateInitialization(DeclarationKey key, ExpressionSyntax name, ExpressionSyntax value) =>
             locals[key] switch
             {
                 { Local: { Kind: ResumeLocalKind.StackAlloc, Length: 0, Type: IPointerTypeSymbol } } =>

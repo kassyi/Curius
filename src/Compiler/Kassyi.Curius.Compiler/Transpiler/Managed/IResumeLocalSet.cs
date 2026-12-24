@@ -11,9 +11,15 @@ internal interface IResumeLocalSet
     bool Contains(DeclarationKey key);
 
     /// <summary>
+    /// Whether <see cref="CreateInitialization"/> replaces the initialization of <paramref name="key"/>: a resume local, or
+    /// a field of the frame whose <c>stackalloc</c> block the frame holds.
+    /// </summary>
+    bool ReplacesInitialization(DeclarationKey key);
+
+    /// <summary>
     /// The statement that replaces the initialization of the resume local <paramref name="key"/> where it is declared,
     /// given the reference to the local and the rewritten initializer (<see cref="ResumeLocals.CreateInitialization"/>);
     /// <see langword="null"/> removes the initialization.
     /// </summary>
-    StatementSyntax? CreateInitialization(DeclarationKey key, SimpleNameSyntax name, ExpressionSyntax value);
+    StatementSyntax? CreateInitialization(DeclarationKey key, ExpressionSyntax name, ExpressionSyntax value);
 }
