@@ -2147,6 +2147,24 @@
 - {file: "LanguageFeatures/ForeachVariableKernels.cu.cs", method: "UsingCounter.Add", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "LanguageFeatures/ForeachVariableKernels.cu.cs", method: "UsingCounter.Add", unsupported: "Managed:IrFieldReference/-", count: 1}
 - {file: "LanguageFeatures/ForeachVariableKernels.cu.cs", method: "UsingCounter.Add", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "ForeachBlock.AddToEach", reason: "OpaqueNode", detail: "UnsupportedShape/ForEachStatement", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "ForeachBlock.AddToEachOfThis", reason: "OpaqueNode", detail: "UnsupportedShape/ForEachStatement", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.AddToEach", reason: "UnsupportedForm", detail: "Managed:IrForEach/-", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.AddToEach", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.AddToEach", unsupported: "Managed:IrBinary/-", count: 2}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.AddToEach", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.AddToEach", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.AddToEach", unsupported: "Managed:IrForEach/-", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.AddToEach", unsupported: "Managed:IrVariableReference/ByReference", count: 3}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.CountedIndex", reason: "UnsupportedForm", detail: "Managed:IrIncrement/-", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.CountedIndex", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.CountedIndex", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.SumDigits", reason: "UnsupportedForm", detail: "Managed:IrForEach/-", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.SumDigits", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.SumDigits", unsupported: "Managed:IrBinary/-", count: 3}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.SumDigits", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.SumDigits", unsupported: "Managed:IrForEach/-", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.SumDigits", unsupported: "Managed:IrVariableReference/ByReference", count: 2}
 - {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.InArgumentHandedOn", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
 - {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.InArgumentInClosure", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
 - {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.NestedReturnedLambdaOfStackArray", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
