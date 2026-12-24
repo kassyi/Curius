@@ -600,12 +600,16 @@ public static partial class DelegateCallUniformityKernels
     }
 
     [GpuDeviceFunction]
-    public static void AddIndices(ref int sum) =>
+    public static void AddIndices(ref int sum)
+    {
         Gpu.ForUnroll(ref sum, 0, 4, static (ref int context, int i) => { context += i; });
+    }
 
     [GpuDeviceFunction]
-    public static void AddLanes(ref int sum) =>
+    public static void AddLanes(ref int sum)
+    {
         Gpu.ForUnroll(ref sum, 0, 4, static (ref int context, int i) => { context += ThreadIndex.X; });
+    }
 
     [GpuDeviceFunction]
     public static int Lane() => ThreadIndex.X;
