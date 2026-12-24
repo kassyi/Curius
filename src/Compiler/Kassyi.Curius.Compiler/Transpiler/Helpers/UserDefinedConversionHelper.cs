@@ -301,8 +301,8 @@ internal static class UserDefinedConversionHelper
         }
 
         CheckedConversionEmitter.TryAppend(returnType, targetType, null, checkedAt,
-            (ref TranspileContext ctx) => AppendConversionCall(conversion, callOperandType, operand, returnType, ref ctx,
-                checkedAt),
+            (ref TranspileContext ctx) => AppendConversionCall(
+                conversion, callOperandType, operand, returnType, ref ctx, checkedAt),
             ref context);
         return true;
     }

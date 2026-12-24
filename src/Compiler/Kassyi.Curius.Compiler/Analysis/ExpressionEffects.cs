@@ -53,7 +53,7 @@ internal readonly struct ExpressionEffects(VariableSet reads, VariableSet writes
     /// <summary>
     /// Whether evaluating the expression runs a check that the emitted C++ writes (the null or bounds check of an element,
     /// a divisor check, a call, a checked array member): <see cref="MayThrow"/> without the errors that C# defines and no
-    /// writer checks yet (the value of a <c>Nullable&lt;T&gt;</c>). Never set when <see cref="MayThrow"/> is not.
+    /// writer checks yet (the index of a <c>SharedMemory&lt;T&gt;</c>). Never set when <see cref="MayThrow"/> is not.
     /// </summary>
     public bool EmitsCheck { get; } = mayThrow && (emitsCheck ?? true);
 
@@ -202,9 +202,9 @@ internal readonly struct ExpressionEffects(VariableSet reads, VariableSet writes
     public bool CheckInterferesWith(in ExpressionEffects later) => EmitsCheck && later.EmitsCheck;
 
     /// <summary>
-    /// <see cref="CheckInterferesWith"/> for two arguments of one call, or one of them runs a check when it is evaluated
-    /// and the call checks the other for null (<see cref="ChecksInCall"/>): C++ could make the null check first. Two
-    /// null checks of the call do not count: neither is part of the evaluation of an argument.
+    /// <see cref="CheckInterferesWith"/> for two arguments of one call, or one of them runs a check when it is
+    /// evaluated and the call checks the other for null (<see cref="ChecksInCall"/>): C++ could make the null check
+    /// first. Two null checks of the call do not count: neither is part of the evaluation of an argument.
     /// </summary>
     public bool ArgumentCheckInterferesWith(in ExpressionEffects later) =>
         CheckInterferesWith(later) || (EmitsCheck && later.ChecksInCall) || (ChecksInCall && later.EmitsCheck);

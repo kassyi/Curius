@@ -4,14 +4,15 @@ using Microsoft.CodeAnalysis.Operations;
 namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules.StackArrays;
 
 /// <summary>
-/// Which variable a <c>ref</c> expression refers to on every path, followed through the calls that return a reference to
-/// one of their own arguments (<c>static ref int Self(this ref int x) => ref x</c>).
+/// Which variable a <c>ref</c> expression refers to on every path, followed through the calls that return a reference
+/// to one of their own arguments (<c>static ref int Self(this ref int x) => ref x</c>).
 /// </summary>
 /// <remarks>
 /// A receiver or an argument that is passed by reference without a keyword may come back from the call, and
 /// <see cref="StorageGatherer"/>, which collects what a value may refer to, leaves it out: most such calls return
-/// something else (<c>ref other[x]</c>). Only a certain reference is reported, so a callee without a body here, one that
-/// returns another reference on some path, and a <c>ref</c> local that is assigned again answer <see langword="null"/>.
+/// something else (<c>ref other[x]</c>). Only a certain reference is reported, so a callee without a body here, one
+/// that returns another reference on some path, and a <c>ref</c> local that is assigned again answer
+/// <see langword="null"/>.
 /// </remarks>
 internal sealed class CertainReferences(Compilation compilation)
 {
@@ -20,8 +21,8 @@ internal sealed class CertainReferences(Compilation compilation)
     private readonly Dictionary<IMethodSymbol, IParameterSymbol?> _returned = new(SymbolEqualityComparer.Default);
 
     /// <summary>
-    /// The stack array of the function around it whose element <paramref name="value"/>, a returned <c>ref</c> expression,
-    /// certainly refers to.
+    /// The stack array of the function around it whose element <paramref name="value"/>, a returned <c>ref</c>
+    /// expression, certainly refers to.
     /// </summary>
     public ILocalSymbol? FindReturnedStackArray(ExpressionSyntax value)
     {

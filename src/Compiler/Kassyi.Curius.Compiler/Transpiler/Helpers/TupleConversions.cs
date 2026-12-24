@@ -186,7 +186,8 @@ internal static class TupleConversions
         UserDefinedConversionHelper.WriteOperand writeValue, ref TranspileContext context, SyntaxNode site,
         ExpressionSyntax? checkedAt) =>
         Append(source.UnwrapNullable(), target,
-            (ref TranspileContext ctx) => NullableValueEmitter.Append(site, writeValue, ref ctx), ref context, site, checkedAt);
+            (ref TranspileContext ctx) => NullableValueEmitter.Append(site, writeValue, ref ctx),
+            ref context, site, checkedAt);
 
     // T?(<value converted to T>)
     private static void AppendAsNullable(ITypeSymbol source, ITypeSymbol target,
@@ -270,7 +271,8 @@ internal static class TupleConversions
             if (length > first + TupleValues.ItemsBeforeRest)
             {
                 writer.Append(", ");
-                AppendElements(source, target, number, first + TupleValues.ItemsBeforeRest, ref context, site, checkedAt);
+                AppendElements(
+                    source, target, number, first + TupleValues.ItemsBeforeRest, ref context, site, checkedAt);
             }
         }
     }

@@ -223,8 +223,8 @@ Lowering:
     # for(int __curius_foreach_s_<n> = 0; ...) { char c = __curius_string_char(u"...", __curius_foreach_s_<n>); ... }
     ForEachStringIndexPrefix: __curius_foreach_s_
     UnrollIndexPrefix: __curius_unroll_
-    # The counter of a loop made of a Gpu.ForUnroll whose body takes a reference to its loop variable, which is then a copy:
-    # for (int __curius_unrolln_<n> = 0; ...) { int __curius_unroll_<n> = __curius_unrolln_<n>; ... }
+    # The counter of a loop made of a Gpu.ForUnroll whose body takes a reference to its loop variable, which is then
+    # a copy: for (int __curius_unrolln_<n> = 0; ...) { int __curius_unroll_<n> = __curius_unrolln_<n>; ... }
     UnrollCounterPrefix: __curius_unrolln_
     # The unsigned index of a Gpu.GridStrideLoop and its count and step, each read once before the loop (__curius_gsl_<n>,
     # __curius_gsl_n_<n>, __curius_gsl_s_<n>); the C++ emitter and the managed rewrite both spell them

@@ -6,9 +6,9 @@ using Xunit;
 namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
-/// When several operands of one call check, the exception of the first one in the C# order is thrown on every path (#2783
-/// (when two call arguments each check, the native CPU path can throw the later argument's exception first)). The
-/// oracle is the kernel's own C#. The seeds are every combination of a null or a populated array and a zero or a
+/// When several operands of one call check, the exception of the first one in the C# order is thrown on every path
+/// (#2783 (when two call arguments each check, the native CPU path can throw the later argument's exception first)).
+/// The oracle is the kernel's own C#. The seeds are every combination of a null or a populated array and a zero or a
 /// non-zero divisor, so each case also compares the value without an exception and the exception of each check alone.
 /// </summary>
 [Category(TestCategory.Differential)]

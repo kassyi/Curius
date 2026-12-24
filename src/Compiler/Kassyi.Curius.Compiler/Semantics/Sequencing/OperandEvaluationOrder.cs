@@ -73,8 +73,8 @@ internal static class OperandEvaluationOrder
     }
 
     /// <summary>
-    /// Whether <paramref name="receiver"/>, evaluated before <paramref name="operands"/>, interferes with one of them that
-    /// a sequence would move, by its checks too when <paramref name="withChecks"/> is set.
+    /// Whether <paramref name="receiver"/>, evaluated before <paramref name="operands"/>, interferes with one of them
+    /// that a sequence would move, by its checks too when <paramref name="withChecks"/> is set.
     /// </summary>
     public static bool InterferesWithAny(in ExpressionEffects receiver, ReadOnlySpan<ExpressionEffects> operands,
         bool withChecks)

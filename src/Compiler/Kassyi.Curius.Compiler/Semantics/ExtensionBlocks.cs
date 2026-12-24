@@ -50,9 +50,9 @@ internal static class ExtensionBlocks
         method.AssociatedExtensionImplementation ?? method;
 
     /// <summary>
-    /// How a call written on a receiver (<c>x.M()</c>, <c>x.P</c>) passes the receiver to <paramref name="member"/>: the
-    /// kind of the first parameter of an extension method, or of the parameter of the extension block around an instance
-    /// member. <see cref="RefKind.None"/> for a value, and for a member that is no extension.
+    /// How a call written on a receiver (<c>x.M()</c>, <c>x.P</c>) passes the receiver to <paramref name="member"/>:
+    /// the kind of the first parameter of an extension method, or of the parameter of the extension block around an
+    /// instance member. <see cref="RefKind.None"/> for a value, and for a member that is no extension.
     /// </summary>
     /// <remarks>
     /// The call has no <see langword="ref"/> or <see langword="in"/> keyword, so a rule that looks for one at the

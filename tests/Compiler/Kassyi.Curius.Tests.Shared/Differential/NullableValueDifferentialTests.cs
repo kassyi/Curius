@@ -12,7 +12,8 @@ namespace Kassyi.Curius.Tests.Shared.Differential;
 /// otherwise (#718 (Nullable.Value is not checked as in C#)). The outputs are compared after the exception too.
 /// </summary>
 /// <remarks>
-/// The release CUDA build does not check (semantics charter, section 3): the cases without a value run on the CPU paths.
+/// The release CUDA build does not check (semantics charter, section 3): the cases without a value run on the
+/// CPU paths.
 /// </remarks>
 [Category(TestCategory.Differential)]
 [TestTarget(ExecutionTarget.GpuExecution)]
@@ -70,7 +71,8 @@ public sealed class NullableValueDifferentialTests
             SkippedPaths = isNull
                 ? new Dictionary<DiffPath, string>
                 {
-                    [DiffPath.Cuda] = "the release CUDA build does not check the value of a Nullable (semantics charter, section 3)",
+                    [DiffPath.Cuda] =
+                        "the release CUDA build does not check the value of a Nullable (semantics charter, section 3)",
                 }
                 : null,
             Shape = LaunchShapes.SingleThread(),

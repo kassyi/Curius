@@ -68,7 +68,13 @@ internal static class IrTraps
     // check the error. Nullable<T>.HasValue never fails, so there is no check to write.
     private static bool IsUnchecked(IrExpression expression) => expression switch
     {
-        IrPropertyReference { Property: { Name: "HasValue", ContainingType.OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } } => true,
+        IrPropertyReference
+        {
+            Property:
+            {
+                Name: "HasValue", ContainingType.OriginalDefinition.SpecialType: SpecialType.System_Nullable_T
+            }
+        } => true,
         IrPropertyReference { Property: { IsIndexer: true, ContainingType: var container } } =>
             container.IsSharedMemoryType(),
         IrOpaqueExpression { Operation: { } operation } =>

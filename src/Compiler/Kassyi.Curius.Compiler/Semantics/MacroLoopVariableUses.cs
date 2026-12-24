@@ -6,7 +6,9 @@ internal enum MacroLoopVariableUse
     /// <summary>Nothing, or it reads the value.</summary>
     Read,
 
-    /// <summary>An assignment, a step, or an argument with <c>ref</c> or <c>out</c>, which the analyzer rejects.</summary>
+    /// <summary>
+    /// An assignment, a step, or an argument with <c>ref</c> or <c>out</c>, which the analyzer rejects.
+    /// </summary>
     Write,
 
     /// <summary>The address (<c>&amp;i</c>) or an argument with <c>in</c>, which the analyzer rejects.</summary>
@@ -14,7 +16,8 @@ internal enum MacroLoopVariableUse
 
     /// <summary>
     /// A reference that needs a variable of the iteration: the receiver of an extension member that takes it by
-    /// reference (<c>i.Inc()</c>), an argument of an <c>in</c> parameter without a keyword, or <c>ref int r = ref i</c>.
+    /// reference (<c>i.Inc()</c>), an argument of an <c>in</c> parameter without a keyword, or
+    /// <c>ref int r = ref i</c>.
     /// </summary>
     Reference
 }

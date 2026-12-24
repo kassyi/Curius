@@ -191,8 +191,8 @@ internal readonly record struct UnalignedMemberPath(ExpressionSyntax? Base, Immu
 
     /// <summary>
     /// Whether <paramref name="symbol"/> is <c>Nullable&lt;T&gt;.Value</c>: a property of the BCL that is the field
-    /// <c>Value</c> of the C++ struct. C# reads it through a check that returns a copy, so a chain of members ends at it:
-    /// a member selected from the copy does not lie in the struct that holds the <c>Nullable</c>.
+    /// <c>Value</c> of the C++ struct. C# reads it through a check that returns a copy, so a chain of members ends at
+    /// it: a member selected from the copy does not lie in the struct that holds the <c>Nullable</c>.
     /// </summary>
     internal static bool IsNullableValue(ISymbol symbol) =>
         symbol is IPropertySymbol { Name: "Value", IsStatic: false, ContainingType: { } owner } &&

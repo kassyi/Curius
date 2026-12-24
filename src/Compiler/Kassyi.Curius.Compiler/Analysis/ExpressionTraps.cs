@@ -288,7 +288,13 @@ internal static class ExpressionTraps
     // there is no check to write.
     private static bool IsUnchecked(IOperation operation) => operation switch
     {
-        IPropertyReferenceOperation { Property: { Name: "HasValue", ContainingType.OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } } => true,
+        IPropertyReferenceOperation
+        {
+            Property:
+            {
+                Name: "HasValue", ContainingType.OriginalDefinition.SpecialType: SpecialType.System_Nullable_T
+            }
+        } => true,
         IPropertyReferenceOperation { Property: { IsIndexer: true, ContainingType: var container } } =>
             container.IsSharedMemoryType(),
         _ => IsPointerAccess(operation)
