@@ -72,6 +72,31 @@ public partial struct SharedCopiedPropertyResource<T> : IDisposable where T : un
 }
 
 /// <summary>
+/// A resource whose <c>Dispose</c> disposes one of another closed type before it uses shared memory of its own.
+/// </summary>
+public partial struct SharedCopiedOuterResource<T> : IDisposable where T : unmanaged
+{
+    public int Lane;
+    public int Write;
+    public int[] Output;
+    public int[] Inner;
+
+    public void Dispose()
+    {
+        using (new SharedCopiedResource<long> { Lane = Lane, Write = 300 + Lane, Output = Inner })
+        {
+        }
+
+        MemberCopyValue a = default;
+        a.V = SharedMemoryGenericDisposeKernels.Exchange(new SharedMemory<int>(32), Lane, Write);
+        MemberCopyValue zero = default;
+        MemberCopyValue c = default;
+        c = a + zero;
+        Output[Lane] = c.V;
+    }
+}
+
+/// <summary>
 /// The forms of <see cref="SharedMemoryGenericDisposeKernels"/> for members that the managed path copies: the first closed
 /// type gives <c>100 + lane</c> when each closed type keeps its own buffer, and <c>200 + lane</c> when they share one.
 /// </summary>
@@ -197,6 +222,26 @@ public static partial class SharedMemoryCopiedDisposeKernels
                    new SharedCopiedResource<byte> { Lane = lane, Write = 0, Output = output },
                use3 =
                    new SharedCopiedResource<byte> { Lane = lane, Write = 0, Output = output })
+        {
+        }
+    }
+
+    // The scope of the inner Dispose ends before the outer one declares its memory
+    [GpuKernel]
+    public static void DisposeInDisposeKernel(int[] output, int[] other, int[] inner)
+    {
+        int lane = ThreadIndex.X;
+        using (new SharedCopiedOuterResource<byte> { Lane = lane, Write = 100 + lane, Output = output, Inner = inner })
+        {
+        }
+
+        Gpu.SyncThreads();
+        using (new SharedCopiedOuterResource<short> { Lane = lane, Write = 200 + lane, Output = other, Inner = inner })
+        {
+        }
+
+        Gpu.SyncThreads();
+        using (new SharedCopiedOuterResource<byte> { Lane = lane, Write = 0, Output = output, Inner = inner })
         {
         }
     }

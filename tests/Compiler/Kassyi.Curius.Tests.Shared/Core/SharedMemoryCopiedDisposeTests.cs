@@ -145,6 +145,27 @@ public class SharedMemoryCopiedDisposeTests : TranspilerTestBase
         Assert.Equal(Enumerable.Repeat(123, 32), sum);
     }
 
+    // mutant: no end of the scope after the Dispose (OpenDisposeScope): the memory of the outer Dispose takes the key of
+    // the inner closed type, and the first closed type reads 200 + lane
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void DisposeInDispose_TwoClosedTypes_KeepSeparateMemory(bool forceManaged)
+    {
+        EnsureCapability(DialectCapabilities.SharedMemory);
+        var output = new int[32];
+        var other = new int[32];
+        var inner = new int[32];
+
+        Run(forceManaged,
+            () => SharedMemoryCopiedDisposeKernels.LaunchDisposeInDisposeKernel(output, other, inner, blockDimX: 32));
+
+        Assert.Equal(Lanes(100), output);
+        Assert.Equal(Lanes(200), other);
+        Assert.Equal(Lanes(300), inner);
+    }
+
     // mutant: one begin after the last variable (OpenResources): the first variable reads an empty buffer
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
