@@ -604,7 +604,7 @@ export class QueuedRun {
     const { left, waiting } = confirmed as Record<string, unknown>;
     prefix(
       `${formatJobId(this.jobId)} runs alone: it starts once the running jobs (${Number(left)}) have ended, and ` +
-        `the jobs waiting now (${Number(waiting)}) and any queued later start after it`,
+        `the jobs waiting now (${Number(waiting)}) and any queued later start on this machine after it`,
     );
   }
 

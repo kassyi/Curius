@@ -78,8 +78,8 @@ export interface SchedulerJob {
   /** The id of the queued job whose command registered this one (a `run --gpu` inside a queued job). */
   parent?: number;
   /**
-   * run --exclusive: the job runs alone. While it waits for its turn or runs, nothing else is granted (exclusiveJob);
-   * it takes every slot, as does the command that an exclusive GPU turn starts.
+   * run --exclusive: the job has this machine alone. While it waits for its turn or runs, nothing else is granted here
+   * (exclusiveJob), only on a remote worker; it takes every slot, as does the command that an exclusive GPU turn starts.
    */
   exclusive?: ExclusiveRun;
   /** run --keep-if-failed: the job runs after its predecessor whatever its outcome. */
@@ -394,11 +394,16 @@ export class Scheduler<J extends SchedulerJob> {
       return [];
     }
     const wanted: string[] = [];
+    const alone = this.exclusiveJob() !== undefined;
     for (const [name, state] of this.remotes) {
       if (!remoteNeedsProbe(state, now)) {
         continue;
       }
-      const hasCandidate = this.waiting.some((job) => !this.isBlocked(job) && remoteAcceptsJob(job, state.spec));
+      // A probe runs ssh on this machine: none beside an exclusive job for a worker that could take nothing anyway
+      if (alone && remoteUsageOf(this.running, name).jobs.length >= state.spec.slots) {
+        continue;
+      }
+      const hasCandidate = this.waiting.some((job) => !this.isUnready(job) && remoteAcceptsJob(job, state.spec));
       if (hasCandidate) {
         wanted.push(name);
       }
@@ -874,11 +879,13 @@ export class Scheduler<J extends SchedulerJob> {
   }
 
   /**
-   * Why an exclusive job keeps this waiting job back: "drain" for the exclusive job itself while anything still runs
-   * (a remote job and a GPU turn too), "exclusive" for every other job, undefined for one it does not keep back. Not
-   * kept back is what the running jobs need to end: a job that one of their commands registered (`parent`, `turn`),
-   * and a command that already holds the GPU lock from outside the queue, whose lock the exclusive command may wait
-   * for. One that starts beside a running exclusive job spoils its timing, which companyOf reports.
+   * Why an exclusive job keeps this waiting job from starting on this machine: "drain" for the exclusive job itself
+   * while anything still runs here (a GPU turn too), "exclusive" for every other job, undefined for one it does not keep
+   * back. It has this machine alone, not the remote workers: a job that runs there is not waited for, and one that a
+   * worker takes starts all the same (isUnready). Not kept back here is what the running jobs need to end: a job
+   * that one of their commands registered (`parent`, `turn`), and a command that already holds the GPU lock from outside
+   * the queue, whose lock the exclusive command may wait for. One that starts beside a running exclusive job spoils its
+   * timing, which companyOf reports.
    */
   exclusiveHold(job: SchedulerJob): "drain" | "exclusive" | undefined {
     const head = this.exclusiveJob();
@@ -886,7 +893,7 @@ export class Scheduler<J extends SchedulerJob> {
       return undefined;
     }
     if (head === job) {
-      return this.running.length > 0 ? "drain" : undefined;
+      return this.running.some((other) => other.remote === undefined) ? "drain" : undefined;
     }
     if (job.parent !== undefined && this.running.some((other) => other.id === job.parent)) {
       return undefined;
@@ -896,8 +903,9 @@ export class Scheduler<J extends SchedulerJob> {
 
   /**
    * A job that runs beside the running exclusive one and is no part of it, if any: a command that holds the GPU lock
-   * from outside the queue, or a job that registered late with a scheduler that did not know it. Not counted while an
-   * exclusive turn still waits for the lock such a command holds: its own command has not started.
+   * from outside the queue, or a job that registered late with a scheduler that did not know it. A job on a remote
+   * worker is not beside it. Not counted while an exclusive turn still waits for the lock such a command holds: its own
+   * command has not started.
    */
   companyOf(exclusive: SchedulerJob): J | undefined {
     const byId = new Map(this.running.map((job) => [job.id, job]));
@@ -913,7 +921,7 @@ export class Scheduler<J extends SchedulerJob> {
       return false;
     };
     const awaitsLock = exclusive.gpuTurn === true && !this.running.some((job) => job.gpu && job.turn === exclusive.id);
-    return this.running.find((job) => !isOwn(job) && !(awaitsLock && job.gpu));
+    return this.running.find((job) => job.remote === undefined && !isOwn(job) && !(awaitsLock && job.gpu));
   }
 
   /**
@@ -938,6 +946,9 @@ export class Scheduler<J extends SchedulerJob> {
 
   /** Adds a waiting job and grants nothing: the caller grants once the event is settled. */
   add(job: J): void {
+    if (job.exclusive !== undefined) {
+      job.offload = "never"; // it measures this machine, and must not wait for a worker either
+    }
     job.weight = this.slotsOf(job);
     this.waiting.push(job);
   }
@@ -984,14 +995,17 @@ export class Scheduler<J extends SchedulerJob> {
   outcomes: ReadonlyMap<number, string> = new Map();
 
   /**
-   * True while the job may not be granted: it is not ready, or an exclusive job keeps it back (exclusiveHold). Like any
-   * blocked job, it does not hold up the jobs behind it.
+   * True while the job may not be granted on this machine: it is not ready, or an exclusive job keeps it back
+   * (exclusiveHold). Like any blocked job, it does not hold up the jobs behind it.
    */
   isBlocked(job: SchedulerJob): boolean {
     return this.isUnready(job) || this.exclusiveHold(job) !== undefined;
   }
 
-  /** True while the job itself cannot start: its client is away, or its predecessor blocks it (awaitsPredecessor). */
+  /**
+   * True while the job itself cannot start: its client is away, or its predecessor blocks it (awaitsPredecessor). Only
+   * this keeps it from a remote worker: an exclusive job is about this machine and holds no other one.
+   */
   private isUnready(job: SchedulerJob): boolean {
     return job.detached === true || this.awaitsPredecessor(job);
   }
@@ -1031,7 +1045,14 @@ export class Scheduler<J extends SchedulerJob> {
     }
     const hold = this.exclusiveHold(job);
     if (hold !== undefined) {
-      return hold;
+      if (this.paused || job.gpu || job.gpuTurn === true || this.isUnready(job)) {
+        return hold;
+      }
+      // Held here, not on a worker: the next grant takes it there, or it waits for the worker as it would without a hold
+      if ([...this.remotes.values()].some((state) => fitsRemote(job, state, this.running, now))) {
+        return undefined;
+      }
+      return this.mustRunRemotely(job, now) || this.awaitsRemoteProbe(job, now) ? "remote" : hold;
     }
     // A GPU holder and a local job started by hand are granted at once, also while paused
     if ((job.gpu || (job.startNow === true && job.offload !== "force")) && job.gpuTurn !== true) {
@@ -1395,7 +1416,7 @@ export class Scheduler<J extends SchedulerJob> {
       .forEach(take);
     // Forced-remote jobs started by hand may only take a free accepting remote slot, never a local slot.
     for (const job of this.waiting.filter(
-      (other) => other.startNow === true && other.offload === "force" && !other.gpuTurn && !this.isBlocked(other),
+      (other) => other.startNow === true && other.offload === "force" && !other.gpuTurn && !this.isUnready(other),
     )) {
       const target = this.pickFreeRemoteForStart(job, now);
       if (target !== undefined) {
@@ -1468,7 +1489,7 @@ export class Scheduler<J extends SchedulerJob> {
       }
       for (;;) {
         const candidate = this.waiting.find(
-          (job) => !job.gpuTurn && !job.gpu && !this.isBlocked(job) && fitsRemote(job, state, this.running, now),
+          (job) => !job.gpuTurn && !job.gpu && !this.isUnready(job) && fitsRemote(job, state, this.running, now),
         );
         if (candidate === undefined) {
           break;
@@ -1507,7 +1528,7 @@ export class Scheduler<J extends SchedulerJob> {
       }
       for (;;) {
         const candidate = this.waiting.find(
-          (job) => !job.gpuTurn && !job.gpu && !this.isBlocked(job) && fitsRemote(job, state, this.running, now),
+          (job) => !job.gpuTurn && !job.gpu && !this.isUnready(job) && fitsRemote(job, state, this.running, now),
         );
         if (candidate === undefined) {
           break;
