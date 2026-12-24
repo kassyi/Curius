@@ -41,9 +41,15 @@ public sealed class HeldAliasPartTests
         }
     }
 
+    // Serves only the thread that made it, as an owner with a buffer per thread or with a lock that this thread holds does
     private sealed class UnpinnableManager(int[] values) : MemoryManager<int>
     {
-        public override Span<int> GetSpan() => values;
+        private readonly int _owner = Environment.CurrentManagedThreadId;
+
+        public override Span<int> GetSpan() =>
+            Environment.CurrentManagedThreadId == _owner
+                ? values
+                : throw new InvalidOperationException("another thread than the launching one took the span");
 
         public override MemoryHandle Pin(int elementIndex = 0) =>
             throw new NotSupportedException("this memory cannot be pinned");
@@ -256,4 +262,23 @@ public sealed class HeldAliasPartTests
     public void WriteThroughViewArguments_ManagerThatCannotPin_OneMemory() =>
         RunUnpinnable(static (first, second, seen) =>
             K.LaunchValueViewArgumentsKernel(first, second, seen, blockDimX: 1));
+
+    [SkippableFact]
+    public void WriteThroughFirstHolder_SecondFieldOfTheSameStructTypeHoldsTheArray_OneMemory() =>
+        HeldAliasRunner.RunBags(static (bags, seen) =>
+        {
+            var holder = new HeldRefBagHolder { Bags = bags };
+            K.LaunchHolderPairOfArraysKernel(new HeldRefBagHolderPair { First = holder, Second = holder }, seen,
+                blockDimX: 1);
+        }, [12], [1, 12, 3, 4], _data);
+
+    [SkippableFact]
+    public void WriteThroughHeldValues_SpanOfConvertedElementsOverTheirStart_OneMemory() =>
+        HeldAliasRunner.Run("1001,12,3,4,105", [5, 12, 1001], static seen =>
+        {
+            int[] items = [1, 2, 3, 4, 5];
+            K.LaunchHeldValuesAndPairsKernel(new HeldValues { Items = items },
+                MemoryMarshal.Cast<int, HeldAutoPair>(items.AsSpan(0, 4)), seen, blockDimX: 1);
+            return HeldAliasRunner.Join(items);
+        });
 }

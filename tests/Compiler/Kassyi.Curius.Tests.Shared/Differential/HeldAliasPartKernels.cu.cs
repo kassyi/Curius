@@ -32,6 +32,27 @@ public struct ShiftedPairViews
     public Memory<ShiftedPair> Second;
 }
 
+/// <summary>Two fields of one struct type, each of which holds an array.</summary>
+public struct HeldRefBagHolderPair
+{
+    public HeldRefBagHolder First;
+    public HeldRefBagHolder Second;
+}
+
+/// <summary>Two values whose layout the host chooses, so the launcher converts them; both layouts are the same.</summary>
+[StructLayout(LayoutKind.Auto)]
+public struct HeldAutoPair
+{
+    public int First;
+    public int Second;
+}
+
+/// <summary>A struct that holds an array of values.</summary>
+public struct HeldValues
+{
+    public int[] Items;
+}
+
 /// <summary>Two views of values.</summary>
 public struct HeldValueViews
 {
@@ -349,6 +370,31 @@ public static partial class HeldAliasPartKernels
             observed[0] = second.Span[0];
             second.Span[1] += 100;
             observed[1] = first.Span[2];
+        }
+    }
+
+    [GpuKernel]
+    public static void HolderPairOfArraysKernel(HeldRefBagHolderPair pair, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            pair.First.Bags[1].Tag += 10;
+            observed[0] = pair.Second.Bags[1].Tag;
+        }
+    }
+
+    // The span covers the first values of the held array as converted elements; the last value belongs to the array only
+    [GpuKernel]
+    public static void HeldValuesAndPairsKernel(HeldValues h, Span<HeldAutoPair> pairs, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            observed[0] = h.Items[4];
+            pairs[0].Second += 10;
+            observed[1] = h.Items[1];
+            h.Items[0] += 1000;
+            observed[2] = pairs[0].First;
+            h.Items[4] += 100;
         }
     }
 }

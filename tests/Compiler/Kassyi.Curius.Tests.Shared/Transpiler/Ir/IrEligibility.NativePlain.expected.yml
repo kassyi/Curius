@@ -2062,8 +2062,10 @@
 - {file: "Differential/HeldAliasHeldElementKernels.cu.cs", method: "HeldAliasHeldElementKernels.RowsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/HeldAliasHeldElementKernels.cu.cs", method: "HeldAliasHeldElementKernels.TwoInHoldersKernel", kind: "Kernel", count: 1}
 - {file: "Differential/HeldAliasHeldElementKernels.cu.cs", method: "HeldAliasHeldElementKernels.TwoTwinsKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasPartKernels.cu.cs", method: "HeldAliasPartKernels.HeldValuesAndPairsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/HeldAliasPartKernels.cu.cs", method: "HeldAliasPartKernels.HeldWriteInTagKernel", kind: "Kernel", count: 1}
 - {file: "Differential/HeldAliasPartKernels.cu.cs", method: "HeldAliasPartKernels.HeldWriteRefTagKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasPartKernels.cu.cs", method: "HeldAliasPartKernels.HolderPairOfArraysKernel", kind: "Kernel", count: 1}
 - {file: "Differential/HeldAliasPartKernels.cu.cs", method: "HeldAliasPartKernels.InBagAndRefTagKernel", kind: "Kernel", count: 1}
 - {file: "Differential/HeldAliasPartKernels.cu.cs", method: "HeldAliasPartKernels.InBagsAndInTagKernel", kind: "Kernel", count: 1}
 - {file: "Differential/HeldAliasPartKernels.cu.cs", method: "HeldAliasPartKernels.InInnerKernel", kind: "Kernel", count: 1}

@@ -8126,6 +8126,12 @@
     "IrFieldReference/Field": {matched: 4, unobservable: 4}
     "IrVariableReference/Parameter": {matched: 6}
 "Differential/HeldAliasPartKernels.cu.cs":
+  "HeldAliasPartKernels.HeldValuesAndPairsKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 13}
+    "IrElementReference/NullChecked": {matched: 7}
+    "IrFieldReference/Field": {matched: 4, unobservable: 2}
+    "IrVariableReference/Parameter": {matched: 9}
   "HeldAliasPartKernels.HeldWriteInTagKernel":
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 4}
@@ -8139,6 +8145,12 @@
     "IrFieldReference/Field": {matched: 4}
     "IrVariableReference/Parameter": {matched: 4}
     "IrVariableReference/RefParameter": {matched: 2}
+  "HeldAliasPartKernels.HolderPairOfArraysKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrElementReference/NullChecked": {matched: 3}
+    "IrFieldReference/Field": {matched: 6}
+    "IrVariableReference/Parameter": {matched: 3}
   "HeldAliasPartKernels.InBagAndRefTagKernel":
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 10}

@@ -33,6 +33,15 @@ public sealed class HostAliasPlacementTests
     // Key 5, an array and a view of 8 bytes on the host, so that a Pair lies on fields of other types
     private const int OtherPair = 5;
 
+    // Key 6, a string, which the device does not have, and an int: 16 bytes on the host, 4 on the device
+    private const int Named = 6;
+
+    // Key 7, a view: 16 bytes on both sides
+    private const int View = 7;
+
+    // Key 8, an int that takes 8 bytes on the device
+    private const int Wide = 8;
+
     [StructLayout(LayoutKind.Sequential, Size = 12)]
     private struct Bytes12;
 
@@ -80,6 +89,19 @@ public sealed class HostAliasPlacementTests
                 layout.Of<Bytes16, Bytes32>();
                 layout.AddArray<int[]>(0, 0);
                 layout.AddArray<long[]>(8, 16);
+                break;
+            case Named:
+                layout.Of<Bytes16, int>();
+                layout.AddHostOnly<string>(0);
+                layout.Add(8, 0, 4);
+                break;
+            case View:
+                layout.Of<Bytes16, Bytes16>();
+                layout.AddArray<Memory<int>>(0, 0);
+                break;
+            case Wide:
+                layout.Of<int, long>();
+                layout.Add(0, 0, 4);
                 break;
         }
     }
@@ -200,6 +222,64 @@ public sealed class HostAliasPlacementTests
             Find((0, 24, 12, 16, Padded), (4, 24, 12, 16, Padded)));
 
         Assert.Contains("no one address", exception.Message, StringComparison.Ordinal);
+    }
+
+    // The vector lies on the padding after the int, which converting the Bag would clear
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void Find_ConvertedFieldOverPadding_ThrowsWithTheReason()
+    {
+        var exception = Assert.Throws<NotSupportedException>(() =>
+            Find((0, 16, 16, 24, Bag), (8, 12, 12, 16, Padded)));
+
+        Assert.Contains("or on no field", exception.Message, StringComparison.Ordinal);
+    }
+
+    // The bytes cover the int and the padding after it, where the device has the int of the next element
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void Find_BytesThatMeetTheNextElementOnTheDevice_ThrowsWithTheReason()
+    {
+        var exception = Assert.Throws<NotSupportedException>(() =>
+            Find((0, 32, 16, 4, Named), (8, 8, 4, 4, 0)));
+
+        Assert.Contains("no one address", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void Find_ViewFieldsHalfAFieldApart_ThrowsWithTheReason()
+    {
+        var exception = Assert.Throws<NotSupportedException>(() =>
+            Find((0, 32, 16, 16, View), (8, 16, 16, 16, View)));
+
+        Assert.Contains("a field of one lies on fields of another type", exception.Message, StringComparison.Ordinal);
+    }
+
+    // The first element fits; the second one lies 8 bytes on, the bytes only 4
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void Find_BytesOverElementsThatTheDeviceSpreads_ThrowsWithTheReason()
+    {
+        var exception = Assert.Throws<NotSupportedException>(() =>
+            Find((0, 8, 4, 8, Wide), (0, 8, 4, 4, 0)));
+
+        Assert.Contains("no one address", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(Pair, true)]
+    [InlineData(OtherPair, false)]
+    public void CanView_StorageOfOneElementType_OnlyWithTheSameFields(int storage, bool expected)
+    {
+        var layout = new HostAliasLayout();
+        Describe(storage, layout);
+        var pair = new HostAliasLayout();
+        Describe(Pair, pair);
+        HostAliasPlacedMember[] members = [new() { Layout = pair, HostLength = 16 }];
+
+        Assert.Equal(expected, HostAliasPlacement.CanView(members, layout, pad: 0, length: 16));
     }
 
     [Fact]
