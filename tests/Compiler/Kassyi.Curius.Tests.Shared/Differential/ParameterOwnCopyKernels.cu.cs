@@ -50,7 +50,7 @@ public ref partial struct OwnCopyReader
 }
 
 // Without nullable annotations: a non-nullable array field adds a null check to each argument, which does not compile
-// with the conversions below
+// with the conversions below (#3250, the null check reads the array before the conversion)
 #nullable disable
 public struct OwnCopyArrayValue
 {
@@ -150,9 +150,6 @@ public static partial class OwnCopyAliasKernels
     private const int Threads = 32;
 
     [GpuDeviceFunction]
-    private static int Next(ref int value) => ++value;
-
-    [GpuDeviceFunction]
     private static int ReadAfterWrite(OwnCopyCursor x, ref int p)
     {
         p = 9;
@@ -222,13 +219,6 @@ public static partial class OwnCopyAliasKernels
     }
 
     [GpuDeviceFunction]
-    private static int ReadWithValue(OwnCopyCursor x, int value)
-    {
-        Gpu.SyncThreads();
-        return x.Position * 10 + value;
-    }
-
-    [GpuDeviceFunction]
     private static int Field(OwnCopyCursor c)
     {
         c.Position = 4;
@@ -280,34 +270,6 @@ public static partial class OwnCopyAliasKernels
         return ReadPrimary(c, ref c, t);
     }
 
-    [GpuDeviceFunction]
-    private static int ChangedByALaterArgument(OwnCopyCursor c)
-    {
-        c.Position = 4;
-        return ReadWithValue(c, Next(ref c.Position));
-    }
-
-    [GpuDeviceFunction]
-    private static int ReadSpanWithValue(OwnCopyReader x, int value, int t)
-    {
-        Gpu.SyncThreads();
-        return x.Position * 10 + value + x.Data[t];
-    }
-
-    [GpuDeviceFunction]
-    private static int SpanChangedByALaterArgument(OwnCopyReader c, int t)
-    {
-        c.Position = 4;
-        return ReadSpanWithValue(c, Next(ref c.Position), t);
-    }
-
-    [GpuDeviceFunction]
-    private static int IncrementedByALaterArgument(OwnCopyCursor c)
-    {
-        c.Position = 4;
-        return ReadWithValue(c, c.Position++);
-    }
-
     [GpuKernel]
     public static void AliasKernel(int[] data, int[] o)
     {
@@ -325,17 +287,6 @@ public static partial class OwnCopyAliasKernels
         o[7 * Threads + t] = Primary(data, t);
         o[8 * Threads + t] = ReadInt(i, ref i);
         o[9 * Threads + t] = ReadCounter(counter, ref counter.N);
-    }
-
-    // The copy of the first argument lives across the suspending call, which only the stack model can hold: a kernel of
-    // its own, so that AliasKernel stays on the state machine
-    [GpuKernel]
-    public static void ArgumentOrderKernel(int[] data, int[] o)
-    {
-        int t = ThreadIndex.X;
-        o[t] = ChangedByALaterArgument(default);
-        o[Threads + t] = IncrementedByALaterArgument(default);
-        o[2 * Threads + t] = SpanChangedByALaterArgument(data, t);
     }
 }
 
@@ -777,69 +728,5 @@ public static partial class OwnCopyChangeKernels
         o[7 * Threads + t] = SuspendingRefCallee(default, t);
         o[8 * Threads + t] = ChangeInALoop(default, t);
         o[9 * Threads + t] = EarlyReturn(default, t);
-    }
-}
-
-/// <summary>Forms that a state machine cannot keep: they run on the stack model, in a kernel of their own so that the
-/// other kernels stay on the state machine.</summary>
-public static unsafe partial class OwnCopyStackKernels
-{
-    private const int Threads = 32;
-
-    // C# allows this form of a by-value parameter only in an unsafe context (CS8167)
-    [GpuDeviceFunction]
-    private static int RefAssignment(OwnCopyCursor c, int t)
-    {
-        ref int z = ref c.Cells[1];
-        (z = ref c.Cells[0]) = t + 1;
-        Gpu.SyncThreads();
-        return c.Cells[0] * 10 + c.Cells[1];
-    }
-
-    [GpuDeviceFunction]
-    private static int HeldPointer(OwnCopyCursor c, int t)
-    {
-        int* q = c.Buffer;
-        q[0] = t + 1;
-        Gpu.SyncThreads();
-        q[0]++;
-        Gpu.SyncThreads();
-        return c.Buffer[0];
-    }
-
-    [GpuDeviceFunction]
-    private static int ReplacedArray(OwnCopyArrayCursor c, int[] other, int t)
-    {
-        c.Position = t;
-        c.Data = other;
-        Gpu.SyncThreads();
-        return c.Position + c.Data[t];
-    }
-
-    [GpuDeviceFunction]
-    private static int ReplaceAfterWrite(OwnCopyReader x, ref int p, int t)
-    {
-        p = 9;
-        Gpu.SyncThreads();
-        int r = x.Position * 10 + p + x.Data[t];
-        x.Data = default;
-        return r + x.Data.Length;
-    }
-
-    [GpuDeviceFunction]
-    private static int ReplacedSpanOfAnAlias(OwnCopyReader c, int t)
-    {
-        c.Position = 4;
-        return ReplaceAfterWrite(c, ref c.Position, t);
-    }
-
-    [GpuKernel]
-    public static void StackKernel(int[] data, int[] other, int[] o)
-    {
-        int t = ThreadIndex.X;
-        o[t] = HeldPointer(default, t);
-        o[Threads + t] = ReplacedArray(new OwnCopyArrayCursor { Data = data, Position = 0 }, other, t);
-        o[2 * Threads + t] = ReplacedSpanOfAnAlias(data, t);
-        o[3 * Threads + t] = RefAssignment(default, t);
     }
 }

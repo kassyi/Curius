@@ -13896,6 +13896,16 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_keep(ref __curius_ctx->__c
 }
 }
 #pragma warning restore CS8500
+#pragma warning disable CS8500 // The context is pinned by the launcher for the whole launch; a frame is a field of a pinned context
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static uint __curius_number_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__SpanBesideValues(ref object? __curius_ctx, uint next) => ((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__SpanBesideValues[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__SpanBesideValues>(1, pinned: true)))[0].__curius_number_warp_paths(next);
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static unsafe bool __curius_enter_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__SpanBesideValues(global::Kassyi.Curius.Tests.Shared.Differential.KeptReader r, int __curius_in_t, ref object? __curius_ctx, ref int __curius_result) {
+fixed (__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__SpanBesideValues* __curius_frame = &((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__SpanBesideValues[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__SpanBesideValues>(1, pinned: true)))[0]) {
+return __curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__SpanBesideValues(r, __curius_in_t, __curius_frame, ref __curius_result);
+}
+}
+#pragma warning restore CS8500
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__SpanBesideValues = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
 new global::Kassyi.Curius.Core.ManagedRaceSite("KeptParameterKernels.cs", 699, 9, "SpanBesideValues", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
@@ -13992,6 +14002,16 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_keep(ref __curius_ctx->__c
 }
 }
 #pragma warning restore CS8500
+#pragma warning disable CS8500 // The context is pinned by the launcher for the whole launch; a frame is a field of a pinned context
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static uint __curius_number_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__NestedRefStruct(ref object? __curius_ctx, uint next) => ((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__NestedRefStruct[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__NestedRefStruct>(1, pinned: true)))[0].__curius_number_warp_paths(next);
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static unsafe bool __curius_enter_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__NestedRefStruct(global::Kassyi.Curius.Tests.Shared.Differential.KeptOuter r, int __curius_in_t, ref object? __curius_ctx, ref int __curius_result) {
+fixed (__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__NestedRefStruct* __curius_frame = &((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__NestedRefStruct[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__NestedRefStruct>(1, pinned: true)))[0]) {
+return __curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__NestedRefStruct(r, __curius_in_t, __curius_frame, ref __curius_result);
+}
+}
+#pragma warning restore CS8500
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__NestedRefStruct = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
 new global::Kassyi.Curius.Core.ManagedRaceSite("KeptParameterKernels.cs", 716, 9, "NestedRefStruct", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
@@ -14077,6 +14097,16 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_keep(ref __curius_ctx->__c
 }
 }
 #pragma warning restore CS8500
+#pragma warning disable CS8500 // The context is pinned by the launcher for the whole launch; a frame is a field of a pinned context
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static uint __curius_number_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__BufferBesideSpan(ref object? __curius_ctx, uint next) => ((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__BufferBesideSpan[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__BufferBesideSpan>(1, pinned: true)))[0].__curius_number_warp_paths(next);
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static unsafe bool __curius_enter_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__BufferBesideSpan(global::Kassyi.Curius.Tests.Shared.Differential.KeptBufferReader r, int __curius_in_t, ref object? __curius_ctx, ref int __curius_result) {
+fixed (__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__BufferBesideSpan* __curius_frame = &((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__BufferBesideSpan[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__BufferBesideSpan>(1, pinned: true)))[0]) {
+return __curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__BufferBesideSpan(r, __curius_in_t, __curius_frame, ref __curius_result);
+}
+}
+#pragma warning restore CS8500
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__BufferBesideSpan = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
 new global::Kassyi.Curius.Core.ManagedRaceSite("KeptParameterKernels.cs", 724, 9, "BufferBesideSpan", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
@@ -14141,6 +14171,16 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_keep(ref __curius_ctx->__c
 }
 }
 #pragma warning restore CS8500
+#pragma warning disable CS8500 // The context is pinned by the launcher for the whole launch; a frame is a field of a pinned context
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static uint __curius_number_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__Boxed(ref object? __curius_ctx, uint next) => ((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__Boxed[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__Boxed>(1, pinned: true)))[0].__curius_number_warp_paths(next);
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static unsafe bool __curius_enter_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__Boxed(global::Kassyi.Curius.Tests.Shared.Differential.KeptBox<long> b, long __curius_in_value, ref object? __curius_ctx, ref long __curius_result) {
+fixed (__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__Boxed* __curius_frame = &((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__Boxed[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__Boxed>(1, pinned: true)))[0]) {
+return __curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__Boxed(b, __curius_in_value, __curius_frame, ref __curius_result);
+}
+}
+#pragma warning restore CS8500
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 internal unsafe struct __curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__Constructed {
@@ -14202,6 +14242,16 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_keep(ref __curius_ctx->__c
 }
 }
 #pragma warning restore CS8500
+#pragma warning disable CS8500 // The context is pinned by the launcher for the whole launch; a frame is a field of a pinned context
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static uint __curius_number_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__Constructed(ref object? __curius_ctx, uint next) => ((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__Constructed[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__Constructed>(1, pinned: true)))[0].__curius_number_warp_paths(next);
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static unsafe bool __curius_enter_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__Constructed(global::Kassyi.Curius.Tests.Shared.Differential.KeptReadOnlyCursor c, int __curius_in_by, ref object? __curius_ctx, ref int __curius_result) {
+fixed (__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__Constructed* __curius_frame = &((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__Constructed[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__Constructed>(1, pinned: true)))[0]) {
+return __curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__Constructed(c, __curius_in_by, __curius_frame, ref __curius_result);
+}
+}
+#pragma warning restore CS8500
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 internal unsafe struct __curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__Reset {
@@ -14252,6 +14302,16 @@ finally {
 if (__curius_ctx->__curius_state != 0) {
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_keep(ref __curius_ctx->__curius_kept_0, ref c, 1);
 }
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // The context is pinned by the launcher for the whole launch; a frame is a field of a pinned context
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static uint __curius_number_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__Reset(ref object? __curius_ctx, uint next) => ((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__Reset[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__Reset>(1, pinned: true)))[0].__curius_number_warp_paths(next);
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static unsafe bool __curius_enter_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__Reset(global::Kassyi.Curius.Tests.Shared.Differential.KeptCursor c, int __curius_in_by, ref object? __curius_ctx, ref int __curius_result) {
+fixed (__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__Reset* __curius_frame = &((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__Reset[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__Reset>(1, pinned: true)))[0]) {
+return __curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__Reset(c, __curius_in_by, __curius_frame, ref __curius_result);
 }
 }
 #pragma warning restore CS8500
@@ -14321,6 +14381,16 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_keep(ref __curius_ctx->__c
 }
 }
 #pragma warning restore CS8500
+#pragma warning disable CS8500 // The context is pinned by the launcher for the whole launch; a frame is a field of a pinned context
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static uint __curius_number_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__CalleeSuspends(ref object? __curius_ctx, uint next) => ((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__CalleeSuspends[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__CalleeSuspends>(1, pinned: true)))[0].__curius_number_warp_paths(next);
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static unsafe bool __curius_enter_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__CalleeSuspends(global::Kassyi.Curius.Tests.Shared.Differential.KeptCursor c, ref object? __curius_ctx, ref int __curius_result) {
+fixed (__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__CalleeSuspends* __curius_frame = &((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__CalleeSuspends[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__CalleeSuspends>(1, pinned: true)))[0]) {
+return __curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__CalleeSuspends(c, __curius_frame, ref __curius_result);
+}
+}
+#pragma warning restore CS8500
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 internal unsafe struct __curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__IncrementAroundABarrier {
@@ -14356,6 +14426,16 @@ return true;
 }
 }
 throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // The context is pinned by the launcher for the whole launch; a frame is a field of a pinned context
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static uint __curius_number_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__IncrementAroundABarrier(ref object? __curius_ctx, uint next) => ((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__IncrementAroundABarrier[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__IncrementAroundABarrier>(1, pinned: true)))[0].__curius_number_warp_paths(next);
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static unsafe bool __curius_enter_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__IncrementAroundABarrier(ref int v, ref object? __curius_ctx) {
+fixed (__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__IncrementAroundABarrier* __curius_frame = &((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__IncrementAroundABarrier[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__IncrementAroundABarrier>(1, pinned: true)))[0]) {
+return __curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__IncrementAroundABarrier(ref v, __curius_frame);
+}
 }
 #pragma warning restore CS8500
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__IncrementAroundABarrier = new global::Kassyi.Curius.Core.ManagedRaceSite[]
@@ -14432,6 +14512,16 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_keep(ref __curius_ctx->__c
 }
 }
 #pragma warning restore CS8500
+#pragma warning disable CS8500 // The context is pinned by the launcher for the whole launch; a frame is a field of a pinned context
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static uint __curius_number_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__PassOn(ref object? __curius_ctx, uint next) => ((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__PassOn[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__PassOn>(1, pinned: true)))[0].__curius_number_warp_paths(next);
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static unsafe bool __curius_enter_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__PassOn(global::Kassyi.Curius.Tests.Shared.Differential.KeptCursor c, int __curius_in_by, ref object? __curius_ctx, ref int __curius_result) {
+fixed (__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__PassOn* __curius_frame = &((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__PassOn[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__PassOn>(1, pinned: true)))[0]) {
+return __curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__PassOn(c, __curius_in_by, __curius_frame, ref __curius_result);
+}
+}
+#pragma warning restore CS8500
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 internal unsafe struct __curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__ChangeOwnCopy {
@@ -14482,6 +14572,16 @@ finally {
 if (__curius_ctx->__curius_state != 0) {
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_keep(ref __curius_ctx->__curius_kept_0, ref c, 1);
 }
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // The context is pinned by the launcher for the whole launch; a frame is a field of a pinned context
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static uint __curius_number_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__ChangeOwnCopy(ref object? __curius_ctx, uint next) => ((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__ChangeOwnCopy[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__ChangeOwnCopy>(1, pinned: true)))[0].__curius_number_warp_paths(next);
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static unsafe bool __curius_enter_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__ChangeOwnCopy(global::Kassyi.Curius.Tests.Shared.Differential.KeptCursor c, int __curius_in_by, ref object? __curius_ctx, ref int __curius_result) {
+fixed (__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__ChangeOwnCopy* __curius_frame = &((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__ChangeOwnCopy[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__ChangeOwnCopy>(1, pinned: true)))[0]) {
+return __curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__ChangeOwnCopy(c, __curius_in_by, __curius_frame, ref __curius_result);
 }
 }
 #pragma warning restore CS8500
@@ -14565,6 +14665,16 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_keep(ref __curius_ctx->__c
 }
 }
 #pragma warning restore CS8500
+#pragma warning disable CS8500 // The context is pinned by the launcher for the whole launch; a frame is a field of a pinned context
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static uint __curius_number_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__CalledInLoop(ref object? __curius_ctx, uint next) => ((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__CalledInLoop[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__CalledInLoop>(1, pinned: true)))[0].__curius_number_warp_paths(next);
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static unsafe bool __curius_enter_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__CalledInLoop(global::Kassyi.Curius.Tests.Shared.Differential.KeptCursor c, ref object? __curius_ctx, ref int __curius_result) {
+fixed (__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__CalledInLoop* __curius_frame = &((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__CalledInLoop[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__CalledInLoop>(1, pinned: true)))[0]) {
+return __curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__CalledInLoop(c, __curius_frame, ref __curius_result);
+}
+}
+#pragma warning restore CS8500
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 internal unsafe struct __curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__TwoParameters {
@@ -14622,6 +14732,16 @@ if (__curius_ctx->__curius_state != 0) {
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_keep(ref __curius_ctx->__curius_kept_0, ref a, 1);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_keep(ref __curius_ctx->__curius_kept_1, ref b, 1);
 }
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // The context is pinned by the launcher for the whole launch; a frame is a field of a pinned context
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static uint __curius_number_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__TwoParameters(ref object? __curius_ctx, uint next) => ((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__TwoParameters[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__TwoParameters>(1, pinned: true)))[0].__curius_number_warp_paths(next);
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static unsafe bool __curius_enter_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__TwoParameters(global::Kassyi.Curius.Tests.Shared.Differential.KeptCursor a, global::Kassyi.Curius.Tests.Shared.Differential.KeptCursor b, ref object? __curius_ctx, ref int __curius_result) {
+fixed (__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__TwoParameters* __curius_frame = &((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__TwoParameters[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__TwoParameters>(1, pinned: true)))[0]) {
+return __curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__TwoParameters(a, b, __curius_frame, ref __curius_result);
 }
 }
 #pragma warning restore CS8500
@@ -14697,6 +14817,16 @@ finally {
 if (__curius_ctx->__curius_state != 0) {
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_keep(ref __curius_ctx->__curius_kept_0, ref c, 1);
 }
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // The context is pinned by the launcher for the whole launch; a frame is a field of a pinned context
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static uint __curius_number_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__SuspendsInAnArgument(ref object? __curius_ctx, uint next) => ((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__SuspendsInAnArgument[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__SuspendsInAnArgument>(1, pinned: true)))[0].__curius_number_warp_paths(next);
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static unsafe bool __curius_enter_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__SuspendsInAnArgument(global::Kassyi.Curius.Tests.Shared.Differential.KeptCursor c, int __curius_in_t, ref object? __curius_ctx, ref int __curius_result) {
+fixed (__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__SuspendsInAnArgument* __curius_frame = &((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__SuspendsInAnArgument[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__SuspendsInAnArgument>(1, pinned: true)))[0]) {
+return __curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__SuspendsInAnArgument(c, __curius_in_t, __curius_frame, ref __curius_result);
 }
 }
 #pragma warning restore CS8500
@@ -14785,6 +14915,16 @@ finally {
 if (__curius_ctx->__curius_state != 0) {
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_keep(ref __curius_ctx->__curius_kept_0, ref c, 1);
 }
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // The context is pinned by the launcher for the whole launch; a frame is a field of a pinned context
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static uint __curius_number_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__ActiveMaskInABranch(ref object? __curius_ctx, uint next) => ((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__ActiveMaskInABranch[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__ActiveMaskInABranch>(1, pinned: true)))[0].__curius_number_warp_paths(next);
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static unsafe bool __curius_enter_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__ActiveMaskInABranch(global::Kassyi.Curius.Tests.Shared.Differential.KeptCursor c, int __curius_in_t, ref object? __curius_ctx, ref int __curius_result) {
+fixed (__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__ActiveMaskInABranch* __curius_frame = &((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__ActiveMaskInABranch[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__ActiveMaskInABranch>(1, pinned: true)))[0]) {
+return __curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__KeptParameterMixedKernels__ActiveMaskInABranch(c, __curius_in_t, __curius_frame, ref __curius_result);
 }
 }
 #pragma warning restore CS8500
@@ -17725,6 +17865,16 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_keep(ref __curius_ctx->__c
 }
 }
 #pragma warning restore CS8500
+#pragma warning disable CS8500 // The context is pinned by the launcher for the whole launch; a frame is a field of a pinned context
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static uint __curius_number_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PointerChange(ref object? __curius_ctx, uint next) => ((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PointerChange[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PointerChange>(1, pinned: true)))[0].__curius_number_warp_paths(next);
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static unsafe bool __curius_enter_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PointerChange(global::Kassyi.Curius.Tests.Shared.Differential.KeptCursor c, int __curius_in_zero, ref object? __curius_ctx, ref int __curius_result) {
+fixed (__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PointerChange* __curius_frame = &((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PointerChange[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PointerChange>(1, pinned: true)))[0]) {
+return __curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PointerChange(c, __curius_in_zero, __curius_frame, ref __curius_result);
+}
+}
+#pragma warning restore CS8500
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PointerChange = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
 new global::Kassyi.Curius.Core.ManagedRaceSite("KeptParameterKernels.cs", 523, 9, "PointerChange", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
@@ -17787,6 +17937,16 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_keep(ref __curius_ctx->__c
 }
 }
 #pragma warning restore CS8500
+#pragma warning disable CS8500 // The context is pinned by the launcher for the whole launch; a frame is a field of a pinned context
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static uint __curius_number_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PointerCopyChange(ref object? __curius_ctx, uint next) => ((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PointerCopyChange[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PointerCopyChange>(1, pinned: true)))[0].__curius_number_warp_paths(next);
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static unsafe bool __curius_enter_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PointerCopyChange(global::Kassyi.Curius.Tests.Shared.Differential.KeptCursor c, int __curius_in_zero, ref object? __curius_ctx, ref int __curius_result) {
+fixed (__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PointerCopyChange* __curius_frame = &((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PointerCopyChange[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PointerCopyChange>(1, pinned: true)))[0]) {
+return __curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PointerCopyChange(c, __curius_in_zero, __curius_frame, ref __curius_result);
+}
+}
+#pragma warning restore CS8500
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PointerCopyChange = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
 new global::Kassyi.Curius.Core.ManagedRaceSite("KeptParameterKernels.cs", 533, 9, "PointerCopyChange", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
@@ -17845,6 +18005,16 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_keep(ref __curius_ctx->__c
 }
 }
 #pragma warning restore CS8500
+#pragma warning disable CS8500 // The context is pinned by the launcher for the whole launch; a frame is a field of a pinned context
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static uint __curius_number_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PointerArgChange(ref object? __curius_ctx, uint next) => ((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PointerArgChange[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PointerArgChange>(1, pinned: true)))[0].__curius_number_warp_paths(next);
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static unsafe bool __curius_enter_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PointerArgChange(global::Kassyi.Curius.Tests.Shared.Differential.KeptCursor c, int __curius_in_zero, ref object? __curius_ctx, ref int __curius_result) {
+fixed (__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PointerArgChange* __curius_frame = &((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PointerArgChange[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PointerArgChange>(1, pinned: true)))[0]) {
+return __curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PointerArgChange(c, __curius_in_zero, __curius_frame, ref __curius_result);
+}
+}
+#pragma warning restore CS8500
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PointerArgChange = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
 new global::Kassyi.Curius.Core.ManagedRaceSite("KeptParameterKernels.cs", 543, 16, "PointerArgChange", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
@@ -17899,6 +18069,16 @@ finally {
 if (__curius_ctx->__curius_state != 0) {
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_keep(ref __curius_ctx->__curius_kept_0, ref c, 1);
 }
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // The context is pinned by the launcher for the whole launch; a frame is a field of a pinned context
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static uint __curius_number_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufAssignChange(ref object? __curius_ctx, uint next) => ((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufAssignChange[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufAssignChange>(1, pinned: true)))[0].__curius_number_warp_paths(next);
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static unsafe bool __curius_enter_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufAssignChange(global::Kassyi.Curius.Tests.Shared.Differential.KeptCursor c, int __curius_in_zero, ref object? __curius_ctx, ref int __curius_result) {
+fixed (__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufAssignChange* __curius_frame = &((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufAssignChange[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufAssignChange>(1, pinned: true)))[0]) {
+return __curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufAssignChange(c, __curius_in_zero, __curius_frame, ref __curius_result);
 }
 }
 #pragma warning restore CS8500
@@ -17960,6 +18140,16 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_keep(ref __curius_ctx->__c
 }
 }
 #pragma warning restore CS8500
+#pragma warning disable CS8500 // The context is pinned by the launcher for the whole launch; a frame is a field of a pinned context
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static uint __curius_number_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufIncrementChange(ref object? __curius_ctx, uint next) => ((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufIncrementChange[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufIncrementChange>(1, pinned: true)))[0].__curius_number_warp_paths(next);
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static unsafe bool __curius_enter_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufIncrementChange(global::Kassyi.Curius.Tests.Shared.Differential.KeptCursor c, int __curius_in_zero, ref object? __curius_ctx, ref int __curius_result) {
+fixed (__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufIncrementChange* __curius_frame = &((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufIncrementChange[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufIncrementChange>(1, pinned: true)))[0]) {
+return __curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufIncrementChange(c, __curius_in_zero, __curius_frame, ref __curius_result);
+}
+}
+#pragma warning restore CS8500
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufIncrementChange = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
 new global::Kassyi.Curius.Core.ManagedRaceSite("KeptParameterKernels.cs", 557, 9, "BufIncrementChange", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
@@ -18015,6 +18205,16 @@ finally {
 if (__curius_ctx->__curius_state != 0) {
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_keep(ref __curius_ctx->__curius_kept_0, ref c, 1);
 }
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // The context is pinned by the launcher for the whole launch; a frame is a field of a pinned context
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static uint __curius_number_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufRefArgChange(ref object? __curius_ctx, uint next) => ((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufRefArgChange[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufRefArgChange>(1, pinned: true)))[0].__curius_number_warp_paths(next);
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static unsafe bool __curius_enter_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufRefArgChange(global::Kassyi.Curius.Tests.Shared.Differential.KeptCursor c, int __curius_in_zero, ref object? __curius_ctx, ref int __curius_result) {
+fixed (__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufRefArgChange* __curius_frame = &((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufRefArgChange[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufRefArgChange>(1, pinned: true)))[0]) {
+return __curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufRefArgChange(c, __curius_in_zero, __curius_frame, ref __curius_result);
 }
 }
 #pragma warning restore CS8500
@@ -18075,6 +18275,16 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_keep(ref __curius_ctx->__c
 }
 }
 #pragma warning restore CS8500
+#pragma warning disable CS8500 // The context is pinned by the launcher for the whole launch; a frame is a field of a pinned context
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static uint __curius_number_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufDerefChange(ref object? __curius_ctx, uint next) => ((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufDerefChange[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufDerefChange>(1, pinned: true)))[0].__curius_number_warp_paths(next);
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static unsafe bool __curius_enter_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufDerefChange(global::Kassyi.Curius.Tests.Shared.Differential.KeptCursor c, int __curius_in_zero, ref object? __curius_ctx, ref int __curius_result) {
+fixed (__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufDerefChange* __curius_frame = &((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufDerefChange[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufDerefChange>(1, pinned: true)))[0]) {
+return __curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufDerefChange(c, __curius_in_zero, __curius_frame, ref __curius_result);
+}
+}
+#pragma warning restore CS8500
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufDerefChange = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
 new global::Kassyi.Curius.Core.ManagedRaceSite("KeptParameterKernels.cs", 573, 9, "BufDerefChange", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
@@ -18130,6 +18340,16 @@ finally {
 if (__curius_ctx->__curius_state != 0) {
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_keep(ref __curius_ctx->__curius_kept_0, ref c, 1);
 }
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // The context is pinned by the launcher for the whole launch; a frame is a field of a pinned context
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static uint __curius_number_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufPlusChange(ref object? __curius_ctx, uint next) => ((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufPlusChange[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufPlusChange>(1, pinned: true)))[0].__curius_number_warp_paths(next);
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static unsafe bool __curius_enter_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufPlusChange(global::Kassyi.Curius.Tests.Shared.Differential.KeptCursor c, int __curius_in_zero, ref object? __curius_ctx, ref int __curius_result) {
+fixed (__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufPlusChange* __curius_frame = &((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufPlusChange[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufPlusChange>(1, pinned: true)))[0]) {
+return __curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufPlusChange(c, __curius_in_zero, __curius_frame, ref __curius_result);
 }
 }
 #pragma warning restore CS8500
@@ -18192,6 +18412,16 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_keep(ref __curius_ctx->__c
 }
 }
 #pragma warning restore CS8500
+#pragma warning disable CS8500 // The context is pinned by the launcher for the whole launch; a frame is a field of a pinned context
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static uint __curius_number_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufRefLocalChange(ref object? __curius_ctx, uint next) => ((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufRefLocalChange[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufRefLocalChange>(1, pinned: true)))[0].__curius_number_warp_paths(next);
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static unsafe bool __curius_enter_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufRefLocalChange(global::Kassyi.Curius.Tests.Shared.Differential.KeptCursor c, int __curius_in_zero, ref object? __curius_ctx, ref int __curius_result) {
+fixed (__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufRefLocalChange* __curius_frame = &((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufRefLocalChange[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufRefLocalChange>(1, pinned: true)))[0]) {
+return __curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufRefLocalChange(c, __curius_in_zero, __curius_frame, ref __curius_result);
+}
+}
+#pragma warning restore CS8500
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__BufRefLocalChange = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
 new global::Kassyi.Curius.Core.ManagedRaceSite("KeptParameterKernels.cs", 590, 9, "BufRefLocalChange", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
@@ -18247,6 +18477,16 @@ finally {
 if (__curius_ctx->__curius_state != 0) {
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_keep(ref __curius_ctx->__curius_kept_0, ref c, 1);
 }
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // The context is pinned by the launcher for the whole launch; a frame is a field of a pinned context
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static uint __curius_number_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__CondBufChange(ref object? __curius_ctx, uint next) => ((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__CondBufChange[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__CondBufChange>(1, pinned: true)))[0].__curius_number_warp_paths(next);
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static unsafe bool __curius_enter_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__CondBufChange(global::Kassyi.Curius.Tests.Shared.Differential.KeptCursor c, int __curius_in_zero, ref object? __curius_ctx, ref int __curius_result) {
+fixed (__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__CondBufChange* __curius_frame = &((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__CondBufChange[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__CondBufChange>(1, pinned: true)))[0]) {
+return __curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__CondBufChange(c, __curius_in_zero, __curius_frame, ref __curius_result);
 }
 }
 #pragma warning restore CS8500
@@ -18310,6 +18550,16 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_keep(ref __curius_ctx->__c
 }
 }
 #pragma warning restore CS8500
+#pragma warning disable CS8500 // The context is pinned by the launcher for the whole launch; a frame is a field of a pinned context
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static uint __curius_number_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PtrElemChange(ref object? __curius_ctx, uint next) => ((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PtrElemChange[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PtrElemChange>(1, pinned: true)))[0].__curius_number_warp_paths(next);
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static unsafe bool __curius_enter_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PtrElemChange(global::Kassyi.Curius.Tests.Shared.Differential.KeptCursor c, int __curius_in_zero, ref object? __curius_ctx, ref int __curius_result) {
+fixed (__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PtrElemChange* __curius_frame = &((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PtrElemChange[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PtrElemChange>(1, pinned: true)))[0]) {
+return __curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PtrElemChange(c, __curius_in_zero, __curius_frame, ref __curius_result);
+}
+}
+#pragma warning restore CS8500
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PtrElemChange = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
 new global::Kassyi.Curius.Core.ManagedRaceSite("KeptParameterKernels.cs", 607, 9, "PtrElemChange", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
@@ -18369,6 +18619,16 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_keep(ref __curius_ctx->__c
 }
 }
 #pragma warning restore CS8500
+#pragma warning disable CS8500 // The context is pinned by the launcher for the whole launch; a frame is a field of a pinned context
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static uint __curius_number_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PtrArrowChange(ref object? __curius_ctx, uint next) => ((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PtrArrowChange[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PtrArrowChange>(1, pinned: true)))[0].__curius_number_warp_paths(next);
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static unsafe bool __curius_enter_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PtrArrowChange(global::Kassyi.Curius.Tests.Shared.Differential.KeptCursor c, int __curius_in_zero, ref object? __curius_ctx, ref int __curius_result) {
+fixed (__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PtrArrowChange* __curius_frame = &((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PtrArrowChange[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PtrArrowChange>(1, pinned: true)))[0]) {
+return __curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PtrArrowChange(c, __curius_in_zero, __curius_frame, ref __curius_result);
+}
+}
+#pragma warning restore CS8500
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PtrArrowChange = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
 new global::Kassyi.Curius.Core.ManagedRaceSite("KeptParameterKernels.cs", 616, 9, "PtrArrowChange", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
@@ -18425,6 +18685,16 @@ finally {
 if (__curius_ctx->__curius_state != 0) {
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_keep(ref __curius_ctx->__curius_kept_0, ref c, 1);
 }
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // The context is pinned by the launcher for the whole launch; a frame is a field of a pinned context
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static uint __curius_number_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PtrArrowCallChange(ref object? __curius_ctx, uint next) => ((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PtrArrowCallChange[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PtrArrowCallChange>(1, pinned: true)))[0].__curius_number_warp_paths(next);
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static unsafe bool __curius_enter_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PtrArrowCallChange(global::Kassyi.Curius.Tests.Shared.Differential.KeptCursor c, int __curius_in_zero, ref object? __curius_ctx, ref int __curius_result) {
+fixed (__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PtrArrowCallChange* __curius_frame = &((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PtrArrowCallChange[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PtrArrowCallChange>(1, pinned: true)))[0]) {
+return __curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__KeptParameterPointerKernels__PtrArrowCallChange(c, __curius_in_zero, __curius_frame, ref __curius_result);
 }
 }
 #pragma warning restore CS8500

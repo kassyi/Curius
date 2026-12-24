@@ -2022,6 +2022,26 @@
 - {file: "Differential/FixedScopeDifferentialKernels.cu.cs", method: "FixedScopeDifferentialKernels.FixedThenBarrierKernel", kind: "Kernel", count: 1}
 - {file: "Differential/FixedScopeDifferentialKernels.cu.cs", method: "FixedScopeDifferentialKernels.FixedTwoDeclaratorsThenBarrierKernel", kind: "Kernel", count: 1}
 - {file: "Differential/FloatAtomicAddMatrixKernels.cu.cs", method: "FloatAtomicAddMatrixKernels.FloatAtomicAddMatrixKernel", kind: "Kernel", count: 1}
+- {file: "Differential/FrameKindDifferentialKernels.cu.cs", method: "SafeFrameKernels.Active", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/FrameKindDifferentialKernels.cu.cs", method: "SafeFrameKernels.CallUnsafe", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/FrameKindDifferentialKernels.cu.cs", method: "SafeFrameKernels.Neighbour", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/FrameKindDifferentialKernels.cu.cs", method: "SafeFrameKernels.SafeCallsLibraryUnsafeKernel", kind: "Kernel", count: 1}
+- {file: "Differential/FrameKindDifferentialKernels.cu.cs", method: "SafeFrameKernels.SafeCallsPointerWriterKernel", kind: "Kernel", count: 1}
+- {file: "Differential/FrameKindDifferentialKernels.cu.cs", method: "SafeFrameKernels.SafeCallsPrivateBlockKernel", kind: "Kernel", count: 1}
+- {file: "Differential/FrameKindDifferentialKernels.cu.cs", method: "SafeFrameKernels.SafeCallsUnsafeInBothBranchesKernel", kind: "Kernel", count: 1}
+- {file: "Differential/FrameKindDifferentialKernels.cu.cs", method: "SafeFrameKernels.SafeCallsUnsafeInLoopKernel", kind: "Kernel", count: 1}
+- {file: "Differential/FrameKindDifferentialKernels.cu.cs", method: "SafeFrameKernels.SafeCallsUnsafeKernel", kind: "Kernel", count: 1}
+- {file: "Differential/FrameKindDifferentialKernels.cu.cs", method: "SafeFrameKernels.SafeNestedKernel", kind: "Kernel", count: 1}
+- {file: "Differential/FrameKindDifferentialKernels.cu.cs", method: "SafeFrameKernels.WithUnsafeBlock", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/FrameKindDifferentialKernels.cu.cs", method: "UnsafeFrameKernels.Active", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/FrameKindDifferentialKernels.cu.cs", method: "UnsafeFrameKernels.CallSafeThatCallsUnsafe", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/FrameKindDifferentialKernels.cu.cs", method: "UnsafeFrameKernels.Neighbour", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/FrameKindDifferentialKernels.cu.cs", method: "UnsafeFrameKernels.UnsafeCallsLibraryKernel", kind: "Kernel", count: 1}
+- {file: "Differential/FrameKindDifferentialKernels.cu.cs", method: "UnsafeFrameKernels.UnsafeCallsSafeInBothBranchesKernel", kind: "Kernel", count: 1}
+- {file: "Differential/FrameKindDifferentialKernels.cu.cs", method: "UnsafeFrameKernels.UnsafeCallsSafeInLoopKernel", kind: "Kernel", count: 1}
+- {file: "Differential/FrameKindDifferentialKernels.cu.cs", method: "UnsafeFrameKernels.UnsafeCallsSafeKernel", kind: "Kernel", count: 1}
+- {file: "Differential/FrameKindDifferentialKernels.cu.cs", method: "UnsafeFrameKernels.UnsafeNestedKernel", kind: "Kernel", count: 1}
+- {file: "Differential/FrameKindDifferentialKernels.cu.cs", method: "UnsafeFrameKernels.WritesThroughPointer", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "Differential/GenericPhantomDifferentialKernels.cu.cs", method: "GenericPhantomDifferentialKernels.Phantom", kind: "DeviceFunction", count: 1}
 - {file: "Differential/GenericPhantomDifferentialKernels.cu.cs", method: "GenericPhantomDifferentialKernels.Phantom", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
 - {file: "Differential/GenericPhantomDifferentialKernels.cu.cs", method: "GenericPhantomDifferentialKernels.Phantom", unsupported: "NativePlain:IrAssignment/-", count: 1}
@@ -3176,6 +3196,100 @@
 - {file: "Differential/NullableSwitchDifferentialKernels.cu.cs", method: "NullableSwitchDifferentialKernels.SharedSectionsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/OversizedSharedMemoryKernels.cu.cs", method: "OversizedSharedMemoryKernels.FillAndSumOversizedKernel", kind: "Kernel", count: 1}
 - {file: "Differential/OversizedSharedMemoryKernels.cu.cs", method: "OversizedSharedMemoryKernels.WriteThreadRankOversizedKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.AliasKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.BesideSpan", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.Element", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.Field", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.FieldOfAnUnchangedParameter", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.Nested", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.PassOn", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.Primary", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.ReadAfterReceiverWrite", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.ReadAfterTwoWrites", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.ReadAfterWrite", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.ReadBesideSpan", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.ReadCounter", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.ReadElementAfterWrite", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.ReadInt", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.ReadPrimary", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.TwoBarriers", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.WholeVariable", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.Add", kind: "DeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.Add", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.Add", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.Broadcast", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.ChangeInALoop", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.ChangeKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.EarlyReturn", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.ExpressionBody", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.Extension", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.LocalFunction", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.MemberOfARefConditional", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.Next", kind: "DeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.Next", reason: "UnsupportedForm", detail: "NativePlain:IrIncrement/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.Next", unsupported: "NativePlain:IrIncrement/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.PartialFunction", kind: "DeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.PartialFunction", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.RefConditional", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.RefConditionalArgument", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.StepAndWait", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.SuspendingRefCallee", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyExtensions.Move", kind: "DeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyExtensions.Move", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyExtensions.Move", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyInner.Add", kind: "DeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyInner.Add", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyInner.Add", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyInner.Sum", kind: "DeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyInner.Sum", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyInner.Sum", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyOuter.Move", kind: "DeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyOuter.Move", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyOuter.Move", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyOuter.Sum", kind: "DeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyOuter.Sum", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyOuter.Sum", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.AddToFirst", kind: "DeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.AddToFirst", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.AddToFirst", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.AddToFirst", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.AssignmentExpression", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.ChainedAssignment", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.CompoundAssignment", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.Decrement", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.IncrementedArgument", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.IndexedIncrement", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.Loop", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.PassedToACallee", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.PointerKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.PostIncrement", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.PreIncrement", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.ReadBufferAfterWrite", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.SpanArgument", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.SpanElement", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.SpanFill", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.StoredIncrement", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.SwitchExpression", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.Write", kind: "DeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.Write", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPrimary.Next", kind: "DeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPrimary.Next", reason: "OpaqueNode", detail: "UnsupportedShape/IdentifierName", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPrimary.Sum", kind: "DeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPrimary.Sum", reason: "OpaqueNode", detail: "UnsupportedShape/IdentifierName", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyReader.Inside", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.ArrayBesideValue", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.ArrayElementOfTheCaller", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.ArrayInAPlainStruct", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.Generic", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.PlainStruct", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.PrimaryConstructor", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.PrivateRefStruct", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.SetArray", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.SetCursor", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.SetSpan", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.SpanElementOfTheCaller", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.TypeKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.ValuesOfTheCaller", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "Differential/ParenthesizedSuspendingCallKernels.cu.cs", method: "ParenthesizedSuspendingCallKernels.ArgumentKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ParenthesizedSuspendingCallKernels.cu.cs", method: "ParenthesizedSuspendingCallKernels.AssignedKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ParenthesizedSuspendingCallKernels.cu.cs", method: "ParenthesizedSuspendingCallKernels.BinaryOperandKernel", kind: "Kernel", count: 1}
@@ -12190,6 +12304,12 @@
 - {file: "TestCases/Analyzers/SuspendingCallProtectedFrame.cs", method: "ProtectedFrameBase.HoldsProtectedTypeProtected", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/SuspendingCallProtectedFrame.cs", method: "ProtectedFrameDerived.DerivedKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SuspendingCallProtectedFrame.cs", method: "ProtectedFrameUnrelated.UnrelatedKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/SuspendingCallUnsafeFrame.cs", method: "SafeFrameOwner.CallerKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/SuspendingCallUnsafeFrame.cs", method: "SafeFrameOwner.PrivateUnsafeBlock", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/SuspendingCallUnsafeFrame.cs", method: "SafeFrameOwner.Safe", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/SuspendingCallUnsafeFrame.cs", method: "SafeFrameOwner.UnsafeModifier", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/SuspendingCallUnsafeFrame.cs", method: "UnsafeFrameOwner.HoldsPrivate", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/SuspendingCallUnsafeFrame.cs", method: "UnsafeFrameOwner.InUnsafeClass", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/SyncGridBodySadPath.cs", method: "SyncGridBodySadPath.DeclarationsKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SyncGridBodySadPath.cs", method: "SyncGridBodySadPath.GotoKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SyncGridBodySadPath.cs", method: "SyncGridBodySadPath.Read", kind: "DeviceFunction", count: 1}

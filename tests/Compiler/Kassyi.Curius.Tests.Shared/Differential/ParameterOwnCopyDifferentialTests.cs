@@ -63,6 +63,7 @@ public sealed class ParameterOwnCopyDifferentialTests
             ],
             static o => OwnCopyAliasKernels.LaunchAliasKernel(Data(), o, blockDimX: Threads));
 
+#if CURIUS_BOTH_STACKS || CURIUS_AUTO_STACKS || CURIUS_CUDA
     // The arguments are evaluated from left to right, so the parameter gets the value before the change
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
@@ -73,7 +74,8 @@ public sealed class ParameterOwnCopyDifferentialTests
                 ("IncrementedByALaterArgument", static _ => 44),
                 ("SpanChangedByALaterArgument", static t => 45 + t * 10)
             ],
-            static o => OwnCopyAliasKernels.LaunchArgumentOrderKernel(Data(), o, blockDimX: Threads));
+            static o => OwnCopyArgumentOrderKernels.LaunchArgumentOrderKernel(Data(), o, blockDimX: Threads));
+#endif
 
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
@@ -135,6 +137,7 @@ public sealed class ParameterOwnCopyDifferentialTests
             ],
             static o => OwnCopyChangeKernels.LaunchChangeKernel(o, blockDimX: Threads));
 
+#if CURIUS_BOTH_STACKS || CURIUS_AUTO_STACKS || CURIUS_CUDA
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
     public void FormThatAStateMachineCannotKeep_RunsOnTheStackModel_KeepsTheChange() =>
@@ -147,4 +150,5 @@ public sealed class ParameterOwnCopyDifferentialTests
             ],
             static o => OwnCopyStackKernels.LaunchStackKernel(
                 Data(), Enumerable.Range(1000, Threads).ToArray(), o, blockDimX: Threads));
+#endif
 }

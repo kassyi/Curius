@@ -870,6 +870,24 @@
 - {file: "Differential/FieldKeywordPropertyDifferentialKernels.cu.cs", method: "FieldKeywordPropertyDifferentialKernels.ReadTwice", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/Getter", count: 1}
 - {file: "Differential/FieldKeywordPropertyDifferentialKernels.cu.cs", method: "FieldKeywordPropertyDifferentialKernels.ReadTwice", unsupported: "Cuda:IrPropertyReference/Getter", count: 2}
 - {file: "Differential/FixedEmptyArrayDifferentialKernels.cu.cs", method: "FixedEmptyArrayDifferentialKernels.Pin", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
+- {file: "Differential/FrameKindDifferentialKernels.cu.cs", method: "SafeFrameKernels.Active", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/FrameKindDifferentialKernels.cu.cs", method: "SafeFrameKernels.Active", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/FrameKindDifferentialKernels.cu.cs", method: "SafeFrameKernels.CallUnsafe", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/FrameKindDifferentialKernels.cu.cs", method: "SafeFrameKernels.CallUnsafe", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/FrameKindDifferentialKernels.cu.cs", method: "SafeFrameKernels.Neighbour", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/FrameKindDifferentialKernels.cu.cs", method: "SafeFrameKernels.Neighbour", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/FrameKindDifferentialKernels.cu.cs", method: "SafeFrameKernels.Neighbour", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 2}
+- {file: "Differential/FrameKindDifferentialKernels.cu.cs", method: "SafeFrameKernels.Neighbour", unsupported: "Cuda:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "Differential/FrameKindDifferentialKernels.cu.cs", method: "SafeFrameKernels.WithUnsafeBlock", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "Differential/FrameKindDifferentialKernels.cu.cs", method: "UnsafeFrameKernels.Active", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/FrameKindDifferentialKernels.cu.cs", method: "UnsafeFrameKernels.Active", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/FrameKindDifferentialKernels.cu.cs", method: "UnsafeFrameKernels.CallSafeThatCallsUnsafe", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/FrameKindDifferentialKernels.cu.cs", method: "UnsafeFrameKernels.CallSafeThatCallsUnsafe", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/FrameKindDifferentialKernels.cu.cs", method: "UnsafeFrameKernels.Neighbour", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/FrameKindDifferentialKernels.cu.cs", method: "UnsafeFrameKernels.Neighbour", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/FrameKindDifferentialKernels.cu.cs", method: "UnsafeFrameKernels.Neighbour", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 2}
+- {file: "Differential/FrameKindDifferentialKernels.cu.cs", method: "UnsafeFrameKernels.Neighbour", unsupported: "Cuda:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "Differential/FrameKindDifferentialKernels.cu.cs", method: "UnsafeFrameKernels.WritesThroughPointer", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
 - {file: "Differential/GenericPhantomDifferentialKernels.cu.cs", method: "GenericPhantomDifferentialKernels.Phantom", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/GenericPhantomDifferentialKernels.cu.cs", method: "GenericPhantomDifferentialKernels.Phantom", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/GenericPhantomDifferentialKernels.cu.cs", method: "GenericPhantomDifferentialKernels.PhantomForward", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
@@ -1328,6 +1346,151 @@
 - {file: "Differential/NullableSwitchDifferentialKernels.cu.cs", method: "NullableSwitchDifferentialKernels.MakeCell", reason: "UnsupportedForm", detail: "Cuda:IrDefaultValue/Default", count: 1}
 - {file: "Differential/NullableSwitchDifferentialKernels.cu.cs", method: "NullableSwitchDifferentialKernels.MakeCell", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/NullableSwitchDifferentialKernels.cu.cs", method: "NullableSwitchDifferentialKernels.MakeCell", unsupported: "Cuda:IrDefaultValue/Default", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.BesideSpan", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.BesideSpan", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.BesideSpan", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.Element", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.Field", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.Field", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.Field", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.FieldOfAnUnchangedParameter", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.FieldOfAnUnchangedParameter", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.Nested", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.Nested", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.Nested", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.PassOn", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.PassOn", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.Primary", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.Primary", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.ReadAfterReceiverWrite", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.ReadAfterReceiverWrite", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.ReadAfterReceiverWrite", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.ReadAfterTwoWrites", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.ReadAfterTwoWrites", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.ReadAfterTwoWrites", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 2}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.ReadAfterTwoWrites", unsupported: "Cuda:IrIncrement/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.ReadAfterWrite", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.ReadAfterWrite", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.ReadAfterWrite", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.ReadBesideSpan", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.ReadBesideSpan", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.ReadBesideSpan", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.ReadBesideSpan", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.ReadCounter", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.ReadCounter", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.ReadCounter", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.ReadElementAfterWrite", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.ReadInt", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.ReadInt", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.ReadInt", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.ReadPrimary", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.ReadPrimary", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.ReadPrimary", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.TwoBarriers", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.TwoBarriers", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.TwoBarriers", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.WholeVariable", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.WholeVariable", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyAliasKernels.WholeVariable", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.Add", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.Add", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.Broadcast", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.Broadcast", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.Broadcast", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.ChangeInALoop", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.EarlyReturn", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.ExpressionBody", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.ExpressionBody", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.Extension", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.Extension", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.Extension", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.LocalFunction", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.MemberOfARefConditional", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.Next", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.Next", unsupported: "Cuda:IrIncrement/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.PartialFunction", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.RefConditional", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.RefConditional", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.RefConditional", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.RefConditional", unsupported: "Cuda:IrConditional/RefConditional", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.RefConditionalArgument", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.RefConditionalArgument", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.RefConditionalArgument", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.RefConditionalArgument", unsupported: "Cuda:IrConditional/RefConditional", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.StepAndWait", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.StepAndWait", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.StepAndWait", unsupported: "Cuda:IrCompoundAssignment/-", count: 2}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.SuspendingRefCallee", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyExtensions.Move", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyExtensions.Move", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyInner.Add", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyInner.Add", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyInner.Sum", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyInner.Sum", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyOuter.Move", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyOuter.Move", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyOuter.Sum", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyOuter.Sum", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.AddToFirst", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.AddToFirst", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.AddToFirst", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.AssignmentExpression", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.ChainedAssignment", reason: "OpaqueNode", detail: "UnsupportedShape/SimpleMemberAccessExpression", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.CompoundAssignment", reason: "OpaqueNode", detail: "UnsupportedShape/SimpleMemberAccessExpression", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.Decrement", reason: "OpaqueNode", detail: "UnsupportedShape/SimpleMemberAccessExpression", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.IncrementedArgument", reason: "OpaqueNode", detail: "UnsupportedShape/SimpleMemberAccessExpression", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.IndexedIncrement", reason: "OpaqueNode", detail: "UnsupportedShape/SimpleMemberAccessExpression", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.Loop", reason: "OpaqueNode", detail: "UnsupportedShape/SimpleMemberAccessExpression", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.PassedToACallee", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.PostIncrement", reason: "OpaqueNode", detail: "UnsupportedShape/SimpleMemberAccessExpression", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.PreIncrement", reason: "OpaqueNode", detail: "UnsupportedShape/SimpleMemberAccessExpression", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.ReadBufferAfterWrite", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.SpanArgument", reason: "OpaqueNode", detail: "UnsupportedShape/SimpleMemberAccessExpression", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.SpanElement", reason: "OpaqueNode", detail: "UnsupportedShape/SimpleMemberAccessExpression", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.SpanFill", reason: "OpaqueNode", detail: "UnsupportedShape/SimpleMemberAccessExpression", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.StoredIncrement", reason: "OpaqueNode", detail: "UnsupportedShape/SimpleMemberAccessExpression", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.SwitchExpression", reason: "OpaqueNode", detail: "UnsupportedOperation/SwitchExpression", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.Write", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPrimary.Next", reason: "OpaqueNode", detail: "UnsupportedShape/IdentifierName", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPrimary.Sum", reason: "OpaqueNode", detail: "UnsupportedShape/IdentifierName", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyReader.Inside", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyReader.Inside", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyReader.Inside", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyReader.Inside", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.ArrayBesideValue", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.ArrayBesideValue", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.ArrayBesideValue", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.ArrayElementOfTheCaller", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.ArrayElementOfTheCaller", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.ArrayElementOfTheCaller", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.ArrayInAPlainStruct", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.ArrayInAPlainStruct", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.ArrayInAPlainStruct", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.Generic", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.Generic", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.Generic", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.PlainStruct", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.PlainStruct", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.PlainStruct", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.PrimaryConstructor", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.PrimaryConstructor", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.PrimaryConstructor", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.PrivateRefStruct", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.PrivateRefStruct", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.PrivateRefStruct", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.SetArray", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.SetArray", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.SetArray", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.SetCursor", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.SetSpan", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.SetSpan", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.SetSpan", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.SetSpan", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.SpanElementOfTheCaller", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.SpanElementOfTheCaller", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.SpanElementOfTheCaller", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.SpanElementOfTheCaller", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyTypeKernels.ValuesOfTheCaller", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
 - {file: "Differential/ParenthesizedSuspendingCallKernels.cu.cs", method: "ParenthesizedSuspendingCallKernels.Identity", reason: "None", count: 1}
 - {file: "Differential/ParenthesizedSuspendingCallKernels.cu.cs", method: "ParenthesizedSuspendingCallKernels.NeighborInExpressionBody", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "Differential/ParenthesizedSuspendingCallKernels.cu.cs", method: "ParenthesizedSuspendingCallKernels.NeighborInExpressionBody", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
@@ -6059,6 +6222,19 @@
 - {file: "TestCases/Analyzers/SuspendingCallProtectedFrame.cs", method: "ProtectedFrameBase.HoldsProtectedTypeProtected", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 1}
 - {file: "TestCases/Analyzers/SuspendingCallProtectedFrame.cs", method: "ProtectedFrameBase.HoldsProtectedTypeProtected", unsupported: "Cuda:IrInitializedObject/-", count: 1}
 - {file: "TestCases/Analyzers/SuspendingCallProtectedFrame.cs", method: "ProtectedFrameBase.HoldsProtectedTypeProtected", unsupported: "Cuda:IrStructCreation/-", count: 1}
+- {file: "TestCases/Analyzers/SuspendingCallUnsafeFrame.cs", method: "SafeFrameOwner.PrivateUnsafeBlock", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analyzers/SuspendingCallUnsafeFrame.cs", method: "SafeFrameOwner.Safe", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/SuspendingCallUnsafeFrame.cs", method: "SafeFrameOwner.Safe", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/SuspendingCallUnsafeFrame.cs", method: "SafeFrameOwner.UnsafeModifier", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/SuspendingCallUnsafeFrame.cs", method: "SafeFrameOwner.UnsafeModifier", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/SuspendingCallUnsafeFrame.cs", method: "UnsafeFrameOwner.HoldsPrivate", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "TestCases/Analyzers/SuspendingCallUnsafeFrame.cs", method: "UnsafeFrameOwner.HoldsPrivate", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/SuspendingCallUnsafeFrame.cs", method: "UnsafeFrameOwner.HoldsPrivate", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/SuspendingCallUnsafeFrame.cs", method: "UnsafeFrameOwner.HoldsPrivate", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 1}
+- {file: "TestCases/Analyzers/SuspendingCallUnsafeFrame.cs", method: "UnsafeFrameOwner.HoldsPrivate", unsupported: "Cuda:IrInitializedObject/-", count: 1}
+- {file: "TestCases/Analyzers/SuspendingCallUnsafeFrame.cs", method: "UnsafeFrameOwner.HoldsPrivate", unsupported: "Cuda:IrStructCreation/-", count: 1}
+- {file: "TestCases/Analyzers/SuspendingCallUnsafeFrame.cs", method: "UnsafeFrameOwner.InUnsafeClass", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/SuspendingCallUnsafeFrame.cs", method: "UnsafeFrameOwner.InUnsafeClass", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analyzers/SyncGridBodySadPath.cs", method: "SyncGridBodySadPath.Read", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/SyncGridBodySadPath.cs", method: "SyncGridBodySadPath.Read", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/SyncGridCooperativeSadPath.cs", method: "CURI_30_SyncGridCooperativeSadPath.DeviceFunctionValid", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
