@@ -124,7 +124,8 @@ public static class KernelDiagnostics
     // #error ""<path>(<line>,<column>): <ID>: ..."" in a verbatim string of the generated C#, or <no original span>
 #pragma warning disable RS0030 // Generated #error text has no syntax tree; pairs its place and ID with the analyzer
     private static readonly Regex s_statedFailure = new(
-        "#error \"\"(?:(?<path>[^\"\r\n]*?)\\((?<line>\\d+),(?<column>\\d+)\\)|(?<none><no original span>)): (?<id>(?:CURI|CTMP)\\d{4}):",
+        "#error \"\"(?:(?<path>[^\"\r\n]*?)\\((?<line>\\d+),(?<column>\\d+)\\)|(?<none><no original span>)): " +
+        "(?<id>(?:CURI|CTMP)\\d{4}):",
         RegexOptions.Compiled);
 #pragma warning restore RS0030
 

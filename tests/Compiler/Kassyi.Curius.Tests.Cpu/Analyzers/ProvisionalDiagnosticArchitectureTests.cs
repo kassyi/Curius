@@ -41,7 +41,9 @@ public class ProvisionalDiagnosticArchitectureTests
     {
         var folder = RepositoryPaths.Combine(
             "tests", "Compiler", "Kassyi.Curius.Tests.Shared", "TestCases", "Provisional");
-        string[] files = Directory.Exists(folder) ? Directory.GetFiles(folder) : [];
+        string[] files = Directory.Exists(folder)
+            ? Directory.GetFiles(folder, "*", SearchOption.AllDirectories)
+            : [];
 
         Assert.Empty(await FindProblemsAsync(DiagnosticCatalogFile.ReadProvisional(), files));
     }
@@ -221,7 +223,9 @@ public class ProvisionalDiagnosticArchitectureTests
         }
 
         // A file whose name is wrong is checked for no entry, so its form would look covered
-        problems.AddRange(files.Where(strays.Contains).Select(static f => $"{Path.GetFileName(f)}: belongs to no entry"));
+        problems.AddRange(files
+            .Where(strays.Contains)
+            .Select(static file => $"{Path.GetFileName(file)}: belongs to no entry"));
 
         return problems;
     }
