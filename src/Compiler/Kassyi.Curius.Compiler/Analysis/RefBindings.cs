@@ -48,8 +48,9 @@ internal static class RefBindings
     /// </summary>
     /// <remarks>
     /// Read from the syntax alone, by name, so that the operations of a control flow graph, which have no semantic
-    /// model, get the same answer. Another variable of the same name in the member counts as the parameter, and so does
-    /// every by-reference parameter without syntax: the answer for one that may be bound is always yes.
+    /// model, get the same answer. Only the body that declares the parameter can bind it, not a local function or lambda
+    /// inside (CS1628), whose own variables may have the same name. A by-reference parameter without syntax counts as
+    /// bound.
     /// </remarks>
     public static bool IsRebound(IParameterSymbol parameter)
     {
@@ -66,9 +67,12 @@ internal static class RefBindings
             parameter = implementation.Parameters[parameter.Ordinal];
         }
 
+        // The method, accessor, local function or lambda that declares the parameter, around its parameter list
         return parameter.DeclaringSyntaxReferences is not [var reference, ..] ||
-               AliasedVariables.GetOutermostMember(reference.GetSyntax()) is not { } member ||
-               s_reboundNames.GetValue(member, static m => CollectNames(m)).Contains(parameter.Name);
+               reference.GetSyntax() is not ParameterSyntax declaration ||
+               (declaration.Parent is LambdaExpressionSyntax ? declaration.Parent : declaration.Parent?.Parent)
+               is not { } owner ||
+               s_reboundNames.GetValue(owner, static o => CollectNames(o)).Contains(parameter.Name);
     }
 
     /// <summary>
@@ -126,10 +130,12 @@ internal static class RefBindings
         assignment.Parent is ExpressionStatementSyntax ||
         (assignment.Parent is ForStatementSyntax loop && loop.Condition != assignment);
 
-    private static HashSet<string> CollectNames(SyntaxNode member)
+    // The names that a ref assignment in owner binds, without those in the functions inside it
+    private static HashSet<string> CollectNames(SyntaxNode owner)
     {
         var names = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var node in member.DescendantNodesAndSelf())
+        foreach (var node in owner.DescendantNodes(inner =>
+                     inner == owner || inner is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax)))
         {
             if (node is AssignmentExpressionSyntax { Right: RefExpressionSyntax } assignment &&
                 assignment.Left.UnwrapParentheses() is IdentifierNameSyntax target)

@@ -95,7 +95,6 @@ internal sealed class MemoryUniformity(UniformityRecorder recorder)
             // The parameter x of x = ref y (or the capture of it) reaches any memory from here on (MemoryResolver)
             case ISimpleAssignmentOperation { IsRef: true }:
                 _values.DefineUnfollowed();
-                AddWrite(target, node);
                 return;
             case ISimpleAssignmentOperation when target is ILocalReferenceOperation { Local: { IsRef: false } local } &&
                                                  IsMemoryType(local.Type):
