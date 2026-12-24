@@ -33,28 +33,20 @@ internal sealed class ReferencePartChanges
     // Of a parameter of the method, or of the struct that the method runs on when there is none
     private bool ChangesIn(IMethodSymbol method, IParameterSymbol? parameter)
     {
-        // [WHY] The parts of a partial method have parameters of their own, and the body names those of its part
-        var definition = (method.ReducedFrom ?? method).OriginalDefinition;
-        definition = definition.PartialImplementationPart ?? definition;
+        var definition = DeviceFunctionBodies.GetMethodWithBody(method);
         ISymbol variable = parameter is null ? definition : definition.Parameters[parameter.Ordinal];
         if (!_visited.Add(variable))
         {
             return false;
         }
 
-        if (!DeviceFunctionBodies.TryGet(definition, _compilation, out var bodies))
+        if (!DeviceFunctionBodies.TryGetOperations(definition, _compilation, out var roots))
         {
             return true;
         }
 
-        foreach (var body in bodies)
+        foreach (var root in roots)
         {
-            var syntax = body is ArrowExpressionClauseSyntax arrow ? arrow.Expression : body;
-            if (_compilation.GetCachedSemanticModel(syntax.SyntaxTree).GetOperation(syntax) is not { } root)
-            {
-                return true;
-            }
-
             foreach (var operation in root.DescendantsAndSelf())
             {
                 if (ReferenceWrites.IsReferenceTo(operation, variable) && MayChange(operation))

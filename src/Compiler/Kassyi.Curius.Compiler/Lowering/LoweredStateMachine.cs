@@ -32,7 +32,7 @@ public sealed record LoweredStateMachine(
     int WarpSiteCount = 0)
 {
     /// <summary>
-    /// The by-value ref struct parameters that the body changes and the frame keeps
+    /// The by-value ref struct parameters whose values the frame keeps, changed or not
     /// (<see cref="Analysis.KeptParameters"/>).
     /// Empty when the body has no split point.
     /// </summary>

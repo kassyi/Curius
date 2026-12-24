@@ -151,22 +151,15 @@ internal sealed class ReferenceWrites
             return true;
         }
 
-        var definition = GetMethodWithBody(method);
+        var definition = DeviceFunctionBodies.GetMethodWithBody(method);
         return parameter.Ordinal >= definition.Parameters.Length ||
                Writes(definition.Parameters[parameter.Ordinal], definition);
     }
 
     private bool WritesReceiver(IMethodSymbol method)
     {
-        var definition = GetMethodWithBody(method);
+        var definition = DeviceFunctionBodies.GetMethodWithBody(method);
         return Writes(definition, definition);
-    }
-
-    // [WHY] The parts of a partial method have parameters of their own, and the body names those of its part
-    private static IMethodSymbol GetMethodWithBody(IMethodSymbol method)
-    {
-        var definition = (method.ReducedFrom ?? method).OriginalDefinition;
-        return definition.PartialImplementationPart ?? definition;
     }
 
     // [WHY] The question is whether a write can be reached, so a function met before in the same walk adds nothing: its
@@ -267,9 +260,16 @@ internal sealed class ReferenceWrites
     /// Whether the operation names the variable: a parameter, or the struct that a method runs on, for which the method
     /// itself stands.
     /// </summary>
+    /// <remarks>
+    /// A member names a field of its struct also by the parameter of the primary constructor that the field holds
+    /// (<c>struct Counter(int n) { void Add(int by) =&gt; n += by; }</c>).
+    /// </remarks>
     internal static bool IsReferenceTo(IOperation operation, ISymbol variable) => operation switch
     {
-        IParameterReferenceOperation reference => SymbolEqualityComparer.Default.Equals(reference.Parameter, variable),
+        IParameterReferenceOperation reference =>
+            SymbolEqualityComparer.Default.Equals(reference.Parameter, variable) ||
+            (variable is IMethodSymbol && reference.Parameter.ContainingSymbol is IMethodSymbol constructor &&
+             !SymbolEqualityComparer.Default.Equals(constructor, variable) && constructor.IsPrimaryConstructor()),
         IInstanceReferenceOperation { ReferenceKind: InstanceReferenceKind.ContainingTypeInstance } =>
             variable is IMethodSymbol,
         _ => false

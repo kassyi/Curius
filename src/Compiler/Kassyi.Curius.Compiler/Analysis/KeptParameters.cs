@@ -44,18 +44,45 @@ internal static class KeptParameters
     }
 
     /// <summary>
-    /// Whether <paramref name="parameter"/> has after a split every change that its function made before it.
+    /// Whether <paramref name="parameter"/> has after a split every change that its function made before it, and no
+    /// suspending callee gets a later change of it in place of the value it was passed (<see cref="UnkeptArguments"/>).
     /// </summary>
     public static bool KeepsChanges(IParameterSymbol parameter, Compilation compilation) =>
         TryCreate(parameter, compilation, out var kept) &&
         (kept.References.IsEmpty ||
-         !ReferencePartChanges.MayChange(parameter, (IMethodSymbol)parameter.ContainingSymbol, compilation));
+         (!ReferencePartChanges.MayChange(parameter, (IMethodSymbol)parameter.ContainingSymbol, compilation) &&
+          !UnkeptArguments.Exist(parameter, compilation)));
 
-    // The parts of the parameter, when the frame can hold those without a reference
+    /// <summary>
+    /// Whether a resume passes values of the by-value <paramref name="parameter"/> again, because the frame of its
+    /// function cannot keep them. A span is not a value: the caller answers for a change of it.
+    /// </summary>
+    /// <remarks>
+    /// The definition decides, as in <see cref="Find"/>, which the lowering asks for the declared function.
+    /// </remarks>
+    public static bool LosesValues(IParameterSymbol parameter, Compilation compilation)
+    {
+        var definition = parameter.OriginalDefinition;
+        return definition.Type.IsRefLikeType && !definition.Type.IsSharedMemoryType() &&
+               !definition.Type.IsSpanOrReadOnlySpan() &&
+               !TryCollect(definition, compilation, out _);
+    }
+
+    // The parts of the parameter, when the frame can hold those without a reference and there is one
     private static bool TryCreate(IParameterSymbol parameter, Compilation compilation,
         [NotNullWhen(true)] out KeptParameter? kept)
     {
-        kept = null;
+        kept = TryCollect(parameter, compilation, out var parts) && parts.Values.Count > 0
+            ? new KeptParameter(parameter, parts.Values.ToImmutable(), parts.References.ToImmutable())
+            : null;
+        return kept is not null;
+    }
+
+    // Every part of the parameter, when the frame can hold those without a reference
+    private static bool TryCollect(IParameterSymbol parameter, Compilation compilation,
+        [NotNullWhen(true)] out PartCollector? parts)
+    {
+        parts = null;
         if (!LivenessRecorder.IsTrackedParameter(parameter) || parameter.Type.IsSpanOrReadOnlySpan() ||
             parameter.ContainingSymbol is not IMethodSymbol { ContainingType: { } within } method ||
             method.HasAttribute(KnownAttributes.GpuKernel))
@@ -63,13 +90,13 @@ internal static class KeptParameters
             return false;
         }
 
-        var parts = new PartCollector(within, compilation);
-        if (!parts.TryAdd(parameter.Type, ImmutableArray<StructAbiMember>.Empty) || parts.Values.Count == 0)
+        var collector = new PartCollector(within, compilation);
+        if (!collector.TryAdd(parameter.Type, ImmutableArray<StructAbiMember>.Empty))
         {
             return false;
         }
 
-        kept = new KeptParameter(parameter, parts.Values.ToImmutable(), parts.References.ToImmutable());
+        parts = collector;
         return true;
     }
 
