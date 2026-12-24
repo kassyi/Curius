@@ -10,7 +10,8 @@ namespace Kassyi.Curius.Tests.Shared.Differential;
 [TestTarget(ExecutionTarget.GpuExecution)]
 public partial class StackScopeTests
 {
-    private static partial bool RunsOnAStack(DiffPath path);
+    // Whether the path runs a split point in the scope of a using or fixed statement, which the state machine cannot
+    internal static partial bool RunsOnAStack(DiffPath path);
 
     static partial void AssertManagedStackLaunch(DiffPathRunner path, Action launch);
 

@@ -49,7 +49,7 @@ public static class AstLoweringPipeline
         var names = new LoweringTempNames();
         var irPass = CreateIrPass(bodyModel, owner, body, names, IrSpillForm.Stack);
         var structuredBody = RunStructuredPasses(body, ReturnsValue(method), bodyModel, names, irPass, reconvergence,
-            new UsingDeclarationScopes(), IrSpillForm.Stack);
+            new UsingDeclarationScopes(bodyModel, movesFunctions: false), IrSpillForm.Stack);
         // [WHY] PrepareBody detached the labels of the targets that hold a split point (LabeledStatementSplitter), so a
         // labeled break or continue to them finds its target only by the mark; the state machine turns those into plain
         // jumps and gotos right after the regions, and so does the stack body
@@ -198,7 +198,8 @@ public static class AstLoweringPipeline
         var warpRewriter = new WarpInstructionRewriter(bodyModel, names);
         var branchRewriter = new BranchRewriter(bodyModel);
         var passes = ImmutableArray.CreateBuilder<IBlockLoweringPass>(12);
-        passes.AddRange(CreateStructuredPasses(conditionalRewriter, warpRewriter, reconvergence, irPass));
+        passes.AddRange(CreateStructuredPasses(conditionalRewriter, warpRewriter, reconvergence, irPass,
+            new UsingDeclarationScopes(bodyModel, movesFunctions: true)));
 
         // [WHY] After the reconvergence regions, which follow the structure of the source (a break to a loop leaves
         // the regions up to its end, and the lanes meet where the break label is, after the loop), and before the

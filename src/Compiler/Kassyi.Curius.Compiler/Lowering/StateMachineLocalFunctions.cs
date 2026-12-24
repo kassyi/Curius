@@ -98,8 +98,8 @@ internal static class StateMachineLocalFunctions
         return new MovedLocalFunctions(functions, captured);
     }
 
-    // The keys of the names the function reads or writes in a value position
-    private static HashSet<DeclarationKey> FindReferences(
+    /// <summary>The keys of the names that <paramref name="function"/> reads or writes in a value position.</summary>
+    public static HashSet<DeclarationKey> FindReferences(
         LocalFunctionStatementSyntax function,
         SemanticModel? semanticModel)
     {

@@ -241,6 +241,9 @@ Lowering:
     ReconvergeContinueLabelPrefix: __curius_ReconvergeContinue_
     # The rendezvous point at a forward goto target (__curius_ReconvergeJoin_<site>)
     ReconvergeJoinLabelPrefix: __curius_ReconvergeJoin_
+    # The place after a using or fixed statement where the lanes that jump out of it wait before they jump on, and the
+    # end of those places (__curius_ReconvergeExit_<n>, state machine only)
+    ReconvergeExitLabelPrefix: __curius_ReconvergeExit_
     # The continue and break targets that the emitter writes for a labeled loop or switch that a labeled break or
     # continue jumps to (__curius_LabeledContinue_<id>_<name>, __curius_LabeledBreak_<id>_<name>, #1990)
     LabeledBreakLabelPrefix: __curius_LabeledBreak_

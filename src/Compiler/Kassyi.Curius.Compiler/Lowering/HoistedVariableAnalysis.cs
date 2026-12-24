@@ -135,8 +135,10 @@ internal static class HoistedVariableAnalysis
     private static bool IsConstDeclarator(VariableDeclaratorSyntax decl) =>
         decl.Parent?.Parent is LocalDeclarationStatementSyntax { IsConst: true };
 
-    // Whether the declaration belongs to the body itself: a local of a local function or a lambda stays in it
-    private static bool IsBodyLocal(VariableDeclaratorSyntax decl) =>
+    /// <summary>
+    /// Whether the declaration belongs to the body itself: a local of a local function or a lambda stays in it.
+    /// </summary>
+    public static bool IsBodyLocal(VariableDeclaratorSyntax decl) =>
         !decl.Ancestors()
             .AsStackEnumerable()
             .Any(static ancestor => ancestor is LocalFunctionStatementSyntax or AnonymousFunctionExpressionSyntax);

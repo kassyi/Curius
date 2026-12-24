@@ -157,8 +157,8 @@ public static partial class WarpStackModelKernels
         }
     }
 
-    // The lanes whose t + i is even continue before a using declaration: the native stack model keeps the kernel on the
-    // state machine, as the C++ form of the using would put the end of the loop body inside a try
+    // The lanes whose t + i is even continue before a using declaration whose scope reads the mask: only the stack models
+    // and CUDA run it, as the state machine cannot split in the scope of a using
     [GpuKernel]
     public static void ContinuePastUsingKernel(int[] output)
     {

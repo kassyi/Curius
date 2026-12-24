@@ -14,7 +14,7 @@ public partial class StackScopeTests
     private const bool BuiltWithManagedStack = false;
 #endif
 
-    private static partial bool RunsOnAStack(DiffPath path) => path switch
+    internal static partial bool RunsOnAStack(DiffPath path) => path switch
     {
         DiffPath.Native => NativeStackTests.IsStackBuild(),
         DiffPath.Managed => BuiltWithManagedStack,
