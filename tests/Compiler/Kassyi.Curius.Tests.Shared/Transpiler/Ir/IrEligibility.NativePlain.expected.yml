@@ -3726,6 +3726,57 @@
 - {file: "Differential/ReferenceFormGetterKernels.cu.cs", method: "ReferenceFormGetterKernels.ChangingElementsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ReferenceFormGetterKernels.cu.cs", method: "ReferenceFormGetterKernels.ChangingReferencesKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ReferenceFormGetterKernels.cu.cs", method: "ReferenceFormGetterKernels.ReadingKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReferenceWithoutKeywordExtensions.AddressIn", kind: "DeviceFunction", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReferenceWithoutKeywordExtensions.AddressIn", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReferenceWithoutKeywordExtensions.Inc", kind: "DeviceFunction", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReferenceWithoutKeywordExtensions.Inc", reason: "UnsupportedForm", detail: "NativePlain:IrIncrement/-", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReferenceWithoutKeywordExtensions.Inc", unsupported: "NativePlain:IrIncrement/-", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReferenceWithoutKeywordExtensions.IncAndGet", kind: "DeviceFunction", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReferenceWithoutKeywordExtensions.IncAndGet", reason: "UnsupportedForm", detail: "NativePlain:IrIncrement/-", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReferenceWithoutKeywordExtensions.IncAndGet", unsupported: "NativePlain:IrIncrement/-", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReferenceWithoutKeywordExtensions.Peek", kind: "DeviceFunction", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReferenceWithoutKeywordExtensions.Peek", reason: "None", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReferenceWithoutKeywordExtensions.PeekIn", kind: "DeviceFunction", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReferenceWithoutKeywordExtensions.PeekIn", reason: "None", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReferenceWithoutKeywordExtensions.Pick", kind: "DeviceFunction", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReferenceWithoutKeywordExtensions.Pick", reason: "None", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReferenceWithoutKeywordExtensions.PickEither", kind: "DeviceFunction", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReferenceWithoutKeywordExtensions.PickEither", reason: "UnsupportedForm", detail: "NativePlain:IrConditional/RefConditional", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReferenceWithoutKeywordExtensions.PickEither", unsupported: "NativePlain:IrConditional/RefConditional", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReferenceWithoutKeywordExtensions.PickIn", kind: "DeviceFunction", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReferenceWithoutKeywordExtensions.PickIn", reason: "None", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReferenceWithoutKeywordExtensions.PickThroughCall", kind: "DeviceFunction", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReferenceWithoutKeywordExtensions.PickThroughCall", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReferenceWithoutKeywordExtensions.PickThroughCall", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReferenceWithoutKeywordExtensions.Same", kind: "DeviceFunction", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReferenceWithoutKeywordExtensions.Same", reason: "None", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReturnedReferenceDifferentialKernels.Either", kind: "DeviceFunction", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReturnedReferenceDifferentialKernels.Either", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReturnedReferenceDifferentialKernels.Holder", kind: "DeviceFunction", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReturnedReferenceDifferentialKernels.Holder", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReturnedReferenceDifferentialKernels.InArgument", kind: "DeviceFunction", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReturnedReferenceDifferentialKernels.InArgument", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReturnedReferenceDifferentialKernels.InReceiver", kind: "DeviceFunction", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReturnedReferenceDifferentialKernels.InReceiver", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReturnedReferenceDifferentialKernels.InnerScopeKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReturnedReferenceDifferentialKernels.Receiver", kind: "DeviceFunction", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReturnedReferenceDifferentialKernels.Receiver", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReturnedReferenceDifferentialKernels.Replaced", kind: "DeviceFunction", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReturnedReferenceDifferentialKernels.Replaced", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReturnedReferenceDifferentialKernels.ReturnKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReturnedReferenceDifferentialKernels.ThroughCall", kind: "DeviceFunction", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReturnedReferenceDifferentialKernels.ThroughCall", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "UnrollReferenceDifferentialKernels.AcrossBarrierKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "UnrollReferenceDifferentialKernels.CapturedKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "UnrollReferenceDifferentialKernels.ChangeAfterReadKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "UnrollReferenceDifferentialKernels.ChangeBeforeReadKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "UnrollReferenceDifferentialKernels.ChangedIndexKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "UnrollReferenceDifferentialKernels.GridStrideKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "UnrollReferenceDifferentialKernels.InArgumentKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "UnrollReferenceDifferentialKernels.NestedAcrossBarrierKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "UnrollReferenceDifferentialKernels.NestedKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "UnrollReferenceDifferentialKernels.ReadsKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "UnrollReferenceDifferentialKernels.RefLocalKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SameNameLabelDifferentialKernels.cu.cs", method: "SameNameLabelDifferentialKernels.SiblingLabelsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.AddTo", kind: "DeviceFunction", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.AddTo", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
@@ -11699,6 +11750,17 @@
 - {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.BlockReceiver", unsupported: "NativePlain:IrArrayCreation/-", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.BlockReceiver", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.BlockReceiver", unsupported: "NativePlain:IrElementReference/StackArray", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.BothBranches", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.BothBranches", reason: "UnsupportedForm", detail: "NativePlain:IrArrayCreation/-", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.BothBranches", unsupported: "NativePlain:IrArrayCreation/-", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.BothBranches", unsupported: "NativePlain:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.BothBranches", unsupported: "NativePlain:IrConditional/RefConditional", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.BothBranches", unsupported: "NativePlain:IrElementReference/StackArray", count: 2}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.BothBranchesOfCallee", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.BothBranchesOfCallee", reason: "UnsupportedForm", detail: "NativePlain:IrArrayCreation/-", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.BothBranchesOfCallee", unsupported: "NativePlain:IrArrayCreation/-", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.BothBranchesOfCallee", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.BothBranchesOfCallee", unsupported: "NativePlain:IrElementReference/StackArray", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.CallerArray", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.CallerArray", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.CallerArray", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
@@ -11707,11 +11769,6 @@
 - {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.HolderOfCallerArray", unsupported: "NativePlain:IrArrayCreation/-", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.HolderOfCallerArray", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.HolderOfCallerArray", unsupported: "NativePlain:IrElementReference/StackArray", count: 1}
-- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.HolderOfElement", kind: "DeviceFunction", count: 1}
-- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.HolderOfElement", reason: "UnsupportedForm", detail: "NativePlain:IrArrayCreation/-", count: 1}
-- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.HolderOfElement", unsupported: "NativePlain:IrArrayCreation/-", count: 1}
-- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.HolderOfElement", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
-- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.HolderOfElement", unsupported: "NativePlain:IrElementReference/StackArray", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.InArgument", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.InArgument", reason: "UnsupportedForm", detail: "NativePlain:IrArrayCreation/-", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.InArgument", unsupported: "NativePlain:IrArrayCreation/-", count: 1}
@@ -11722,20 +11779,76 @@
 - {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.InReceiver", unsupported: "NativePlain:IrArrayCreation/-", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.InReceiver", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.InReceiver", unsupported: "NativePlain:IrElementReference/StackArray", count: 1}
-- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.OwnerOfCallerElement", kind: "DeviceFunction", count: 1}
-- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.OwnerOfCallerElement", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
-- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.OwnerOfCallerElement", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
-- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.OwnerOfElement", kind: "DeviceFunction", count: 1}
-- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.OwnerOfElement", reason: "UnsupportedForm", detail: "NativePlain:IrArrayCreation/-", count: 1}
-- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.OwnerOfElement", unsupported: "NativePlain:IrArrayCreation/-", count: 1}
-- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.OwnerOfElement", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
-- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.OwnerOfElement", unsupported: "NativePlain:IrElementReference/StackArray", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.LocalOfCallee", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.LocalOfCallee", reason: "UnsupportedForm", detail: "NativePlain:IrArrayCreation/-", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.LocalOfCallee", unsupported: "NativePlain:IrArrayCreation/-", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.LocalOfCallee", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.LocalOfCallee", unsupported: "NativePlain:IrElementReference/StackArray", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.NamedArguments", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.NamedArguments", reason: "UnsupportedForm", detail: "NativePlain:IrArrayCreation/-", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.NamedArguments", unsupported: "NativePlain:IrArrayCreation/-", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.NamedArguments", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.NamedArguments", unsupported: "NativePlain:IrElementReference/StackArray", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.NamedArguments", unsupported: "NativePlain:IrSequence/Location", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.OnBothPaths", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.OnBothPaths", reason: "UnsupportedForm", detail: "NativePlain:IrArrayCreation/-", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.OnBothPaths", unsupported: "NativePlain:IrArrayCreation/-", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.OnBothPaths", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.OnBothPaths", unsupported: "NativePlain:IrElementReference/StackArray", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.OnePathOfCallee", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.OnePathOfCallee", reason: "UnsupportedForm", detail: "NativePlain:IrArrayCreation/-", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.OnePathOfCallee", unsupported: "NativePlain:IrArrayCreation/-", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.OnePathOfCallee", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.OnePathOfCallee", unsupported: "NativePlain:IrElementReference/StackArray", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.OnePathOfCaller", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.OnePathOfCaller", reason: "UnsupportedForm", detail: "NativePlain:IrArrayCreation/-", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.OnePathOfCaller", unsupported: "NativePlain:IrArrayCreation/-", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.OnePathOfCaller", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.OnePathOfCaller", unsupported: "NativePlain:IrConditional/RefConditional", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.OnePathOfCaller", unsupported: "NativePlain:IrElementReference/StackArray", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.OtherArgument", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.OtherArgument", reason: "UnsupportedForm", detail: "NativePlain:IrArrayCreation/-", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.OtherArgument", unsupported: "NativePlain:IrArrayCreation/-", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.OtherArgument", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.OtherArgument", unsupported: "NativePlain:IrElementReference/StackArray", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.OtherArgument", unsupported: "NativePlain:IrSequence/Location", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.ReceiverKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.RecursiveCallee", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.RecursiveCallee", reason: "UnsupportedForm", detail: "NativePlain:IrArrayCreation/-", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.RecursiveCallee", unsupported: "NativePlain:IrArrayCreation/-", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.RecursiveCallee", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.RecursiveCallee", unsupported: "NativePlain:IrElementReference/StackArray", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.RefReceiver", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.RefReceiver", reason: "UnsupportedForm", detail: "NativePlain:IrArrayCreation/-", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.RefReceiver", unsupported: "NativePlain:IrArrayCreation/-", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.RefReceiver", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.RefReceiver", unsupported: "NativePlain:IrElementReference/StackArray", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.ReplacedLocal", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.ReplacedLocal", reason: "UnsupportedForm", detail: "NativePlain:IrArrayCreation/-", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.ReplacedLocal", unsupported: "NativePlain:IrArrayCreation/-", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.ReplacedLocal", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.ReplacedLocal", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.ReplacedLocal", unsupported: "NativePlain:IrElementReference/StackArray", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.ReplacedLocal", unsupported: "NativePlain:IrLocalDeclaration/Ref", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.ReplacedLocal", unsupported: "NativePlain:IrVariableReference/RefLocal", count: 2}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.ReplacedLocalOfCallee", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.ReplacedLocalOfCallee", reason: "UnsupportedForm", detail: "NativePlain:IrArrayCreation/-", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.ReplacedLocalOfCallee", unsupported: "NativePlain:IrArrayCreation/-", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.ReplacedLocalOfCallee", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.ReplacedLocalOfCallee", unsupported: "NativePlain:IrElementReference/StackArray", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.ReturnedArgument", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.ReturnedArgument", reason: "UnsupportedForm", detail: "NativePlain:IrArrayCreation/-", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.ReturnedArgument", unsupported: "NativePlain:IrArrayCreation/-", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.ReturnedArgument", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.ReturnedArgument", unsupported: "NativePlain:IrElementReference/StackArray", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.ReturnedArgument", unsupported: "NativePlain:IrSequence/Location", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.ThroughCallAndLocal", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.ThroughCallAndLocal", reason: "UnsupportedForm", detail: "NativePlain:IrArrayCreation/-", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.ThroughCallAndLocal", unsupported: "NativePlain:IrArrayCreation/-", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.ThroughCallAndLocal", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.ThroughCallAndLocal", unsupported: "NativePlain:IrElementReference/StackArray", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.ThroughCallAndLocal", unsupported: "NativePlain:IrLocalDeclaration/Ref", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.ThroughCallAndLocal", unsupported: "NativePlain:IrVariableReference/RefLocal", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.ValueOfReceiver", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.ValueOfReceiver", reason: "UnsupportedForm", detail: "NativePlain:IrArrayCreation/-", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.ValueOfReceiver", unsupported: "NativePlain:IrArrayCreation/-", count: 1}
@@ -11743,21 +11856,41 @@
 - {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverEscapeKernels.ValueOfReceiver", unsupported: "NativePlain:IrElementReference/StackArray", count: 2}
 - {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.BlockSelf", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.BlockSelf", reason: "OpaqueNode", detail: "UnsupportedShape/IdentifierName", count: 1}
-- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.Hold", kind: "DeviceFunction", count: 1}
-- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.Hold", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
-- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.Own", kind: "DeviceFunction", count: 1}
-- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.Own", reason: "UnsupportedForm", detail: "NativePlain:IrStructCreation/-", count: 1}
-- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.Own", unsupported: "NativePlain:IrAssignment/-", count: 2}
-- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.Own", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
-- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.Own", unsupported: "NativePlain:IrFieldReference/InitializerTarget", count: 2}
-- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.Own", unsupported: "NativePlain:IrInitializedObject/-", count: 2}
-- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.Own", unsupported: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.OtherThroughLocal", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.OtherThroughLocal", reason: "UnsupportedForm", detail: "NativePlain:IrLocalDeclaration/Ref", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.OtherThroughLocal", unsupported: "NativePlain:IrLocalDeclaration/Ref", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.OtherThroughLocal", unsupported: "NativePlain:IrVariableReference/RefLocal", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.OtherThroughReplacedLocal", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.OtherThroughReplacedLocal", reason: "UnsupportedForm", detail: "NativePlain:IrLocalDeclaration/Ref", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.OtherThroughReplacedLocal", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.OtherThroughReplacedLocal", unsupported: "NativePlain:IrLocalDeclaration/Ref", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.OtherThroughReplacedLocal", unsupported: "NativePlain:IrVariableReference/RefLocal", count: 2}
 - {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.Pass", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.Pass", reason: "None", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.Repeat", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.Repeat", reason: "UnsupportedForm", detail: "NativePlain:IrConditional/RefConditional", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.Repeat", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.Repeat", unsupported: "NativePlain:IrConditional/RefConditional", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.Second", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.Second", reason: "None", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.Self", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.Self", reason: "None", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.SelfIn", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.SelfIn", reason: "None", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.SelfOnBothBranches", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.SelfOnBothBranches", reason: "UnsupportedForm", detail: "NativePlain:IrConditional/RefConditional", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.SelfOnBothBranches", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.SelfOnBothBranches", unsupported: "NativePlain:IrConditional/RefConditional", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.SelfOnBothPaths", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.SelfOnBothPaths", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.SelfOnBothPaths", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.SelfOrOther", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.SelfOrOther", reason: "None", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.SelfThroughCall", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.SelfThroughCall", reason: "UnsupportedForm", detail: "NativePlain:IrLocalDeclaration/Ref", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.SelfThroughCall", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.SelfThroughCall", unsupported: "NativePlain:IrLocalDeclaration/Ref", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.SelfThroughCall", unsupported: "NativePlain:IrVariableReference/RefLocal", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.Twice", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.Twice", reason: "None", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs", method: "ReferenceReceiverExtensions.Wrap", kind: "DeviceFunction", count: 1}
@@ -13422,7 +13555,7 @@
 - {file: "TestCases/Diagnostics/MacroLoopVariableReceivers.cu.cs", method: "LoopVariableExtensions.Twice", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/MacroLoopVariableReceivers.cu.cs", method: "LoopVariableExtensions.Twice", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/MacroLoopVariableReceivers.cu.cs", method: "MacroLoopVariableReceiverKernels.AllowedReceiverKernel", kind: "Kernel", count: 1}
-- {file: "TestCases/Diagnostics/MacroLoopVariableReceivers.cu.cs", method: "MacroLoopVariableReceiverKernels.RefLocalKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/MacroLoopVariableReceivers.cu.cs", method: "MacroLoopVariableReceiverKernels.AllowedRefLocalKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/MacroLoopVariableReceivers.cu.cs", method: "MacroLoopVariableReceiverKernels.RefReceiverKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/MacroNamedArguments.cu.cs", method: "MacroNamedArgumentKernels.BodyFirstReturnKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/MacroNamedArguments.cu.cs", method: "MacroNamedArgumentKernels.ConstantReorderedKernel", kind: "Kernel", count: 1}
