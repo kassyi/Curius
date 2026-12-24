@@ -813,7 +813,7 @@ global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotCont
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
 }
 }
 #pragma warning restore CS8500
@@ -1147,7 +1147,7 @@ __curius_delegate_NullablesKernel __curius_hfunc = global::Kassyi.Curius.Runtime
 global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_System__Nullable_g1_bKassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Job_e __curius_native_1 = default;
 global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = new();
 global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_System__Nullable_g1_bKassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Job_e __curius_native_2 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_2 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_2 = __curius_allocated_ptrs_1;
 try
 {
 global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.Marshal___curius_ty_System__Nullable_g1_bKassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Job_e(ref first, ref __curius_native_1, __curius_allocated_ptrs_1, hStream);
@@ -1162,8 +1162,7 @@ global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotCont
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_2) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_1);
 }
 }
 #pragma warning restore CS8500
@@ -1542,7 +1541,7 @@ __curius_delegate_TuplesKernel __curius_hfunc = global::Kassyi.Curius.Runtime.Ao
 global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_System__ValueTuple_g2_bKassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Item_bSystem__Int32_e __curius_native_1 = default;
 global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = new();
 global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_System__Nullable_g1_bSystem__ValueTuple_g2_bKassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Item_bSystem__Int32_e_e __curius_native_2 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_2 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_2 = __curius_allocated_ptrs_1;
 try
 {
 global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.Marshal___curius_ty_System__ValueTuple_g2_bKassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Item_bSystem__Int32_e(ref first, ref __curius_native_1, __curius_allocated_ptrs_1, hStream);
@@ -1557,8 +1556,7 @@ global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotCont
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_2) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_1);
 }
 }
 #pragma warning restore CS8500
@@ -1937,7 +1935,7 @@ __curius_delegate_OtherTuplesKernel __curius_hfunc = global::Kassyi.Curius.Runti
 global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_System__ValueTuple_g2_bKassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Item_bSystem__Int32_e __curius_native_1 = default;
 global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = new();
 global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_System__Nullable_g1_bSystem__ValueTuple_g2_bKassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Item_bSystem__Int32_e_e __curius_native_2 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_2 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_2 = __curius_allocated_ptrs_1;
 try
 {
 global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.Marshal___curius_ty_System__ValueTuple_g2_bKassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Item_bSystem__Int32_e(ref first, ref __curius_native_1, __curius_allocated_ptrs_1, hStream);
@@ -1952,8 +1950,7 @@ global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotCont
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_2) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_1);
 }
 }
 #pragma warning restore CS8500
