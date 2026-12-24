@@ -19,6 +19,18 @@ public static partial class NestedSameClassKernels
     }
 }
 
+/// <summary>A kernel that the explicit static constructor of its own class launches.</summary>
+[SkipSnapshotConsistency("Verified by NestedManagedLaunchTests")]
+public static partial class NestedCSharpConstructorKernels
+{
+    [GpuKernel]
+    public static void CountKernel(int[] values)
+    {
+        int tid = ThreadIndex.X;
+        values[tid] = tid + 1;
+    }
+}
+
 /// <summary>The kernels that the static constructors of the helper classes launch from inside another launch.</summary>
 [SkipSnapshotConsistency("Verified by NestedManagedLaunchTests")]
 public static partial class NestedInnerKernels

@@ -246,6 +246,13 @@
 - {file: "Core/SharedMemoryFieldKernels.cu.cs", method: "SharedMemoryFieldKernels.WriteThroughRef", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "Core/SharedMemoryFieldKernels.cu.cs", method: "SharedMemoryFieldKernels.WriteThroughRef", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Core/SharedMemoryFieldKernels.cu.cs", method: "SharedMemoryFieldKernels.WriteThroughRef", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "Core/SharedMemoryGenericDisposeKernels.cu.cs", method: "SharedMemoryGenericDisposeKernels.Exchange", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Core/SharedMemoryGenericDisposeKernels.cu.cs", method: "SharedMemoryGenericDisposeKernels.Exchange", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Core/SharedMemoryGenericDisposeKernels.cu.cs", method: "SharedMemoryGenericDisposeKernels.Exchange", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
+- {file: "Core/SharedMemoryGenericDisposeKernels.cu.cs", method: "SharedMemoryGenericDisposeKernels.Split", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Core/SharedMemoryGenericDisposeKernels.cu.cs", method: "SharedMemoryGenericDisposeKernels.Split", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Core/SharedMemoryGenericDisposeKernels.cu.cs", method: "SharedMemoryGenericDisposeKernels.StoreByte", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalDeclarationStatement", count: 1}
+- {file: "Core/SharedMemoryGenericDisposeKernels.cu.cs", method: "SharedMemoryGenericDisposeKernels.StoreShort", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalDeclarationStatement", count: 1}
 - {file: "Core/SharedMemoryGenericOperatorKernels.cu.cs", method: "SharedMemoryGenericOperatorKernels.CastInDeviceFunction", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
 - {file: "Core/SharedMemoryGenericOperatorKernels.cu.cs", method: "SharedMemoryGenericOperatorKernels.CastInDeviceFunction", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Core/SharedMemoryGenericOperatorKernels.cu.cs", method: "SharedMemoryGenericOperatorKernels.CastInDeviceFunction", unsupported: "Cuda:IrConversion/Unsupported", count: 1}
@@ -3684,6 +3691,8 @@
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "ArgumentOps.AddAlias", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "ArgumentOps.AddIn", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "ArgumentOps.AddIn", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "ArgumentOps.AddLongAlias", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "ArgumentOps.AddLongAlias", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "ArgumentOps.AddOut", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "ArgumentOps.AddOut", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "ArgumentOps.AddOut", unsupported: "Cuda:IrStructCreation/-", count: 1}
@@ -3702,6 +3711,23 @@
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.AddThroughProperty", unsupported: "Cuda:IrBinary/UserDefined", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.AddThroughProperty", unsupported: "Cuda:IrDefaultValue/Default", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.AddThroughProperty", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.Replace", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.Replace", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.Replace", unsupported: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceConvertible", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceConvertible", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceConvertible", unsupported: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceInt", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceInt", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceInt", unsupported: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceItems", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceNative", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceNative", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceNative", unsupported: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceNullable", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceNullable", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceNullable", unsupported: "Cuda:IrConversion/Unsupported", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceNullable", unsupported: "Cuda:IrStructCreation/-", count: 2}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.SumInto", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.SumInto", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.SumInto", unsupported: "Cuda:IrBinary/UserDefined", count: 1}
@@ -5435,6 +5461,7 @@
 - {file: "TestCases/Analyzers/SharedMemoryDeclaration/SharedMemoryDistinctKeyKernels.cu.cs", method: "SharedMemoryDistinctKeyKernels.SumPair", reason: "SharedMemoryLocal", count: 1}
 - {file: "TestCases/Analyzers/SharedMemoryDeclaration/SharedMemorySameLineKernels.cu.cs", method: "SharedMemorySameLineKernels.SumPair", reason: "SharedMemoryLocal", count: 1}
 - {file: "TestCases/Analyzers/SharedMemoryDeclaration/SharedMemorySameLineOverloadKernels.cu.cs", method: "SharedMemorySameLineOverloadKernels.Scratch", reason: "SharedMemoryLocal", count: 2}
+- {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedDisposeKernels.cu.cs", method: "TypeKeyedDisposeKernels.DisposeByte", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalDeclarationStatement", count: 1}
 - {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedOperatorInScopeKernels.cu.cs", method: "TypeKeyedOperatorInScopeKernels.Widen", reason: "None", count: 1}
 - {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedUseInScopeKernels.cu.cs", method: "InScopeCell.ReadOnDevice", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/Getter", count: 1}
 - {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedUseInScopeKernels.cu.cs", method: "InScopeCell.ReadOnDevice", unsupported: "Cuda:IrPropertyReference/Getter", count: 1}
@@ -6232,8 +6259,12 @@
 - {file: "TestCases/Diagnostics/OperatorMacroOverload.cu.cs", method: "ShlOps.Shl", reason: "None", count: 2}
 - {file: "TestCases/Diagnostics/OperatorMacroOverload.cu.cs", method: "TargetOps.Add", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "CastOps.Sub", reason: "None", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "OptionalProductOps.Join", reason: "None", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "OptionalProductOps.Remainder", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "PositionOps.Add", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "PositionOps.Next", reason: "None", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "ProductOps.Dot", reason: "None", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "ProductOps.Scale", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "WidthOps.SubNarrow", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "WidthOps.SubWide", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroUnreachableTarget.cu.cs", method: "Hidden.Add", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}

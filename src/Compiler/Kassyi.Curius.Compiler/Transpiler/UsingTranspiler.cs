@@ -387,6 +387,7 @@ internal static class UsingTranspiler
             {
                 using (context.Emitter.Writer.Scope())
                 {
+                    StatementPrelude.Emit(expression, ref context);
                     context.Visitor.Visit(expression);
                     context.Emitter.Writer.AppendLine(";");
                 }

@@ -31,6 +31,8 @@ export interface ResolvedRemoteRules {
   readonly ignoredEnvLower: ReadonlySet<string>;
   /** Lower-cased `ignoredEnvPrefixes` (matched case-insensitively on every platform). */
   readonly ignoredEnvPrefixesLower: readonly string[];
+  /** Absolute folders outside the worktree whose logs a remote command may write by redirection. */
+  readonly logFolders: readonly string[];
   readonly syncExcludePrefixes: readonly string[];
   readonly syncExcludeFindNames: readonly string[];
   readonly failureArtifacts: readonly RemoteFailureArtifactRule[];
@@ -61,6 +63,7 @@ export const EmptyRemoteRules: ResolvedRemoteRules = {
   ignoredEnv: new Set(),
   ignoredEnvLower: new Set(),
   ignoredEnvPrefixesLower: [],
+  logFolders: [],
   syncExcludePrefixes: [],
   syncExcludeFindNames: [],
   failureArtifacts: [],
@@ -207,6 +210,7 @@ function collectCrashSummaries(target: RemoteCrashSummaryRule[], raw: unknown, e
   }
 }
 
+const asAbsoluteFolder = (s: string): string | null => (path.isAbsolute(s) ? path.resolve(s) : null);
 const asProgram = (s: string): string | null =>
   SafeProgramPattern.test(s) && s !== "." && s !== ".." ? s.toLowerCase() : null;
 const asOption = (s: string): string | null => (s.startsWith("-") ? s.toLowerCase() : null);
@@ -307,6 +311,7 @@ export function resolveRemoteRules(entries: readonly RemoteContributionEntry[]):
   const localOnlyEnvPrefixes = new Set<string>();
   const ignoredEnv = new Set<string>();
   const ignoredEnvPrefixes = new Set<string>();
+  const logFolders = new Set<string>();
   const syncExcludePrefixes = new Set<string>();
   const syncExcludeFindNames = new Set<string>();
   const failureArtifacts: RemoteFailureArtifactRule[] = [];
@@ -330,6 +335,7 @@ export function resolveRemoteRules(entries: readonly RemoteContributionEntry[]):
     collectStrings(localOnlyEnvPrefixes, c.localOnlyEnvPrefixes, asEnvPrefix);
     collectStrings(ignoredEnv, c.ignoredEnv, asEnvKey);
     collectStrings(ignoredEnvPrefixes, c.ignoredEnvPrefixes, asEnvPrefix);
+    collectStrings(logFolders, c.logFolders, asAbsoluteFolder);
     collectStrings(syncExcludePrefixes, c.syncExcludePrefixes, asPrefix);
     collectStrings(syncExcludeFindNames, c.syncExcludeFindNames, asFindName);
     collectFailureArtifacts(failureArtifacts, c.failureArtifacts);
@@ -382,6 +388,7 @@ export function resolveRemoteRules(entries: readonly RemoteContributionEntry[]):
     ignoredEnv,
     ignoredEnvLower: new Set([...ignoredEnv].map((key) => key.toLowerCase())),
     ignoredEnvPrefixesLower: [...ignoredEnvPrefixes],
+    logFolders: [...logFolders],
     syncExcludePrefixes: [...syncExcludePrefixes],
     syncExcludeFindNames: [...syncExcludeFindNames],
     failureArtifacts,

@@ -5,8 +5,8 @@ namespace Kassyi.Curius.Compiler.Diagnostics.Host;
 
 /// <summary>
 /// Reports the uses of a property or an indexer of a generic struct that declares <c>SharedMemory&lt;T&gt;</c> that
-/// managed execution runs outside the type-key scope of their closed struct (CURI0128), and the same for a conversion
-/// or a truth test (<c>operator true</c>) of such a struct.
+/// managed execution runs outside the type-key scope of their closed struct (CURI0128), and the same for a conversion,
+/// a truth test (<c>operator true</c>) or a <c>using</c> of such a struct.
 /// </summary>
 /// <remarks>
 /// [WHY] CUDA and the native CPU path emit such an accessor for each closed struct type, so its declarations are one
@@ -31,8 +31,8 @@ public class SharedMemoryTypeKeyScopeAnalyzer : DiagnosticAnalyzer
 {
     private enum MemberKind
     {
-        // A property or indexer accessor, a constructor, a conversion or a truth operator: it runs inside the scope of
-        // its own closed struct
+        // A property or indexer accessor, a constructor, a conversion, a truth operator or the Dispose of a using: it
+        // runs inside the scope of its own closed struct
         OwnScope,
 
         // A [GpuKernel] or [GpuDeviceFunction] method, whose body the managed path copies and scopes
@@ -134,6 +134,13 @@ public class SharedMemoryTypeKeyScopeAnalyzer : DiagnosticAnalyzer
                 if (node is ExpressionSyntax use)
                 {
                     AnalyzeUse(context, use, member, kind, self);
+                }
+                else if (kind != MemberKind.Copied &&
+                         ManagedTypeKeyedMembers.FindDisposeStruct(node, model, out var resource) is { } disposed &&
+                         resource is not null && !IsInOwnScope(kind, disposed, self))
+                {
+                    Report(context, resource, "'using'", disposed,
+                        GetCallerScopeReason(member, model, context.CancellationToken));
                 }
             }
         }
@@ -385,7 +392,7 @@ public class SharedMemoryTypeKeyScopeAnalyzer : DiagnosticAnalyzer
         return $"'{name}' runs as written there, inside the scope of whatever called it";
     }
 
-    // Only an accessor or a constructor of the same closed struct runs inside its scope
+    // Only a member of kind OwnScope of the same closed struct runs inside its scope
     private static bool IsInOwnScope(MemberKind kind, INamedTypeSymbol closedStruct, INamedTypeSymbol self) =>
         kind == MemberKind.OwnScope && SymbolEqualityComparer.Default.Equals(closedStruct, self);
 
@@ -403,8 +410,10 @@ public class SharedMemoryTypeKeyScopeAnalyzer : DiagnosticAnalyzer
             FieldDeclarationSyntax field when !field.Modifiers.Any(SyntaxKind.StaticKeyword) &&
                                               !field.Modifiers.Any(SyntaxKind.ConstKeyword) => MemberKind.OwnScope,
             MethodDeclarationSyntax method
-                when model.GetDeclaredSymbol(method, cancellationToken) is { } symbol && IsCopied(symbol) =>
-                MemberKind.Copied,
+                when model.GetDeclaredSymbol(method, cancellationToken) is { } symbol =>
+                IsCopied(symbol) ? MemberKind.Copied
+                : UsingDisposeLookup.IsDispose(symbol, model.Compilation) ? MemberKind.OwnScope
+                : MemberKind.CallerScope,
             _ => MemberKind.CallerScope
         };
 

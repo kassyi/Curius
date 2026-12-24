@@ -10,7 +10,7 @@ internal static class OperatorMacroPosition
 {
     /// <summary>
     /// Why the operator macro expression <paramref name="operatorExpression"/> is not expanded where it is, or
-    /// <see langword="null"/> when it is: as the right side of an assignment statement (inside parentheses and casts),
+    /// <see langword="null"/> when it is: as the right side of an assignment statement (inside parentheses and identity casts),
     /// or as an operand of an operator macro that is. <see cref="OperatorMacroResolver.TryResolve"/> reports what goes
     /// wrong there; anywhere else (a statement of its own such as <c>++x;</c>, an initializer, an argument) the
     /// operator would reach C++ as a struct operator that does not exist.
@@ -36,7 +36,7 @@ internal static class OperatorMacroPosition
         Expanded,
         Elsewhere,
 
-        // Inside a cast with a user-defined conversion, which the expansion would not apply (#759)
+        // Inside a cast that converts the value, which the expansion would not apply (#759, #3092)
         UnderConversion
     }
 
