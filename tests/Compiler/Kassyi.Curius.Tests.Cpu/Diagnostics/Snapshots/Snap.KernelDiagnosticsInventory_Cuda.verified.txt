@@ -130,6 +130,10 @@
 (195,25)-(195,30) CURI0003 analyzer: The syntax 'Operator macro '*' is under a conversion, which its expansion would drop; assign it to a variable first, as in 't = a + b;', and convert the variable' is not supported in Curius GPU kernels
 (196,30)-(196,35) CURI0003 analyzer: The syntax 'Operator macro '*' is under a conversion, which its expansion would drop; assign it to a variable first, as in 't = a + b;', and convert the variable' is not supported in Curius GPU kernels
 (197,24)-(197,29) CURI0003 analyzer: The syntax 'Operator macro '*' is under a conversion, which its expansion would drop; assign it to a variable first, as in 't = a + b;', and convert the variable' is not supported in Curius GPU kernels
+(241,20)-(241,25) CURI0003 analyzer: The syntax 'Operator macro '%' is under a conversion, which its expansion would drop; assign it to a variable first, as in 't = a + b;', and convert the variable' is not supported in Curius GPU kernels
+(242,21)-(242,26) CURI0003 analyzer: The syntax 'Operator macro '%' is under a conversion, which its expansion would drop; assign it to a variable first, as in 't = a + b;', and convert the variable' is not supported in Curius GPU kernels
+(243,24)-(243,29) CURI0003 analyzer: The syntax 'Operator macro '%' is under a conversion, which its expansion would drop; assign it to a variable first, as in 't = a + b;', and convert the variable' is not supported in Curius GPU kernels
+(244,19)-(244,24) CURI0003 analyzer: The syntax 'Operator macro '%' is under a conversion, which its expansion would drop; assign it to a variable first, as in 't = a + b;', and convert the variable' is not supported in Curius GPU kernels
 
 ## Diagnostics/OperatorMacroUnreachableTarget.cu.cs
 

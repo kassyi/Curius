@@ -31,12 +31,32 @@ internal static class OperatorMacroSyntax
 
     // A cast that the expansion can skip: an identity conversion, which changes no value. Any other one is not, a kind
     // of conversion that this does not know included.
-    // [WHY] A built-in cast of a T? result never expands: the operator is lifted, or its result does not match the
-    // target. It is skipped so that OperatorMacroResolver reports that reason
+    // [WHY] A built-in cast of the T? result of a lifted operator is skipped so that OperatorMacroResolver reports the
+    // lifted operator, which never expands. An operator declared to return T? does expand, so a cast of its result is
+    // one that converts
     internal static bool IsTransparentCast(CastExpressionSyntax cast, SemanticModel semanticModel) =>
-        semanticModel.GetSafeOperation(cast) is IConversionOperation { Conversion: var conversion, Operand: var operand } &&
+        semanticModel.GetSafeOperation(cast) is IConversionOperation { Conversion: var conversion } &&
         (conversion.IsIdentity ||
-         (!conversion.IsUserDefined && operand.Type?.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T));
+         (!conversion.IsUserDefined && IsLiftedOperator(cast.Expression, semanticModel)));
+
+    // Whether the operator call inside the parentheses and casts of an expression is lifted to nullable operands
+    private static bool IsLiftedOperator(ExpressionSyntax expression, SemanticModel semanticModel)
+    {
+        while (true)
+        {
+            switch (expression)
+            {
+                case ParenthesizedExpressionSyntax parenthesized:
+                    expression = parenthesized.Expression;
+                    break;
+                case CastExpressionSyntax cast:
+                    expression = cast.Expression;
+                    break;
+                default:
+                    return GetOperator(expression, semanticModel).IsLifted;
+            }
+        }
+    }
 
     // The user-defined operator that a binary, unary, increment or decrement expression calls, whether it is lifted to
     // nullable operands, whether it is an increment or decrement, and for a user-defined && or || the operator false or

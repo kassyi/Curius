@@ -387,7 +387,7 @@ public class UnsupportedConstructDiagnosticsTests
                 "Operator macro target 'FormOps.Mul' has no overload that takes (FormRef result, FormRef left, FormRef right): Mul(T, T, T): generic methods are not candidates"));
         // The five forms above, the three unassigned targets, the two unassigned contexts, the computed property target,
         // and the type parameter T in the signature of Mul<T> (a generic device function, reported on its own)
-        Assert.Equal(12, diagnostics.Length);
+        Assert.Equal(16, diagnostics.Length);
     }
 
     // An operator macro nested in another one is computed into a temporary only when its target takes the result as a ref or
@@ -486,6 +486,14 @@ public class UnsupportedConstructDiagnosticsTests
             diagnostics.Ranges(
                 CuriusDiagnostics.UnsupportedSyntax.Id,
                 "Operator macro '*' is under a conversion, which its expansion would drop;"));
+        Assert.Equal(
+            [
+                (Analyzer, 241, 20, 241, 25), (Analyzer, 242, 21, 242, 26), (Analyzer, 243, 24, 243, 29),
+                (Analyzer, 244, 19, 244, 24)
+            ],
+            diagnostics.Ranges(
+                CuriusDiagnostics.UnsupportedSyntax.Id,
+                "Operator macro '%' is under a conversion, which its expansion would drop;"));
     }
 
     // StructSizeDiagnostics: DoubleSharedKernel, SharedMemory<double>(5000), is 40000 bytes; HugeSharedKernel and

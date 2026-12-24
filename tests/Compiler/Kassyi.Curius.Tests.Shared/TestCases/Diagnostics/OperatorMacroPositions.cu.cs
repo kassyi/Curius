@@ -200,3 +200,50 @@ public static partial class OperatorMacroPositionKernels
         output[0] = d + (int)kind;
     }
 }
+
+// An operator macro declared to return int?: it is not lifted, so it expands, and a cast around it converts the value
+public struct OptionalProductValue
+{
+    public int Value;
+
+    [GpuOperatorMacro(typeof(OptionalProductOps), nameof(OptionalProductOps.Remainder))]
+    public static int? operator %(OptionalProductValue left, OptionalProductValue right) =>
+        throw new InvalidOperationException();
+
+    [GpuOperatorMacro(typeof(OptionalProductOps), nameof(OptionalProductOps.Join))]
+    public static int? operator ^(OptionalProductValue left, int? right) => throw new InvalidOperationException();
+}
+
+public static partial class OptionalProductOps
+{
+    [GpuDeviceFunction]
+    public static void Remainder(ref int? result, OptionalProductValue left, OptionalProductValue right)
+    {
+    }
+
+    [GpuDeviceFunction]
+    public static void Join(ref int? result, OptionalProductValue left, int? right)
+    {
+    }
+}
+
+public static partial class OperatorMacroPositionKernels
+{
+    // CURI0003: u % v is under a conversion of its int? result, at the top level and nested; (int?) is an identity
+    [GpuKernel]
+    [SkipSnapshotConsistency("Diagnostics case")]
+    public static void NullableCastKernel(int[] output)
+    {
+        OptionalProductValue u = default;
+        OptionalProductValue v = default;
+        int? k = null;
+        int d = 0;
+        k = (byte)(u % v);
+        k = (byte?)(u % v);
+        k = u ^ (byte)(u % v);
+        d = (int)(u % v);
+        k = (int?)(u % v);
+        k = u ^ (int?)(u % v);
+        output[0] = d + k.GetValueOrDefault();
+    }
+}
