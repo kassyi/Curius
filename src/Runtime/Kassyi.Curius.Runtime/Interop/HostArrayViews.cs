@@ -11,9 +11,10 @@ namespace Kassyi.Curius.Runtime.Interop;
 /// launch, which passes the address of the view's first element to the native kernel (#1267).
 /// </summary>
 /// <remarks>
-/// The launcher releases every handle it records with <c>GCHandle.Free</c> after the launch. A view over an array or a
+/// The launcher releases every handle it records with <see cref="Free"/> after the launch. A view over an array or a
 /// string pins that object; a view over memory a <c>MemoryManager&lt;T&gt;</c> owns keeps the manager's
-/// <c>MemoryHandle</c> in a holder, which releases it when the holder is collected after the launch freed its handle.
+/// <c>MemoryHandle</c> in a holder, and a view that its manager cannot pin is held by a
+/// <see cref="HostAliasViewHolder{T}"/>.
 /// </remarks>
 [EditorBrowsable(EditorBrowsableState.Never)]
 public static class HostArrayViews
@@ -59,10 +60,57 @@ public static class HostArrayViews
             return handle.AddrOfPinnedObject() + (start * sizeof(char));
         }
 
-        var pinned = memory.Pin();
-        var holder = new PinnedMemory(pinned);
-        handles.Add(GCHandle.ToIntPtr(GCHandle.Alloc(holder)));
-        return (IntPtr)pinned.Pointer;
+        IDisposable pin;
+        nint address;
+        try
+        {
+            var pinned = memory.Pin();
+            pin = pinned;
+            address = (nint)pinned.Pointer;
+        }
+        catch (Exception)
+        {
+            // Managed code can use the view without Pin, so whatever the owner throws, the memory is held another way; an
+            // owner that gives no span throws again there
+            pin = new HostAliasViewHolder<T>(memory, out address);
+        }
+
+        handles.Add(GCHandle.ToIntPtr(GCHandle.Alloc(new PinnedMemory(pin))));
+        return address;
+    }
+
+    /// <summary>
+    /// Frees the handles that a launch recorded, and lets go of the memory that its views held through a
+    /// <c>MemoryManager&lt;T&gt;</c>.
+    /// </summary>
+    /// <param name="handles">The handles, or <see langword="null"/> for a launch that recorded none.</param>
+    public static void Free(List<IntPtr>? handles)
+    {
+        if (handles is null)
+        {
+            return;
+        }
+
+        // Every handle is freed before an owner's Unpin runs, which may throw
+        List<PinnedMemory>? held = null;
+        foreach (var value in handles)
+        {
+            var handle = GCHandle.FromIntPtr(value);
+            if (handle.Target is PinnedMemory memory)
+            {
+                (held ??= []).Add(memory);
+            }
+
+            handle.Free();
+        }
+
+        if (held is not null)
+        {
+            foreach (var memory in held)
+            {
+                memory.Dispose();
+            }
+        }
     }
 
     private static IntPtr PinObject(Array array, int offset, int elementSize, List<IntPtr> handles)
@@ -72,11 +120,16 @@ public static class HostArrayViews
         return handle.AddrOfPinnedObject() + (offset * elementSize);
     }
 
-    // Keeps a MemoryManager's pin until the launcher freed the handle of the holder and the holder is collected
-    private sealed class PinnedMemory(MemoryHandle handle)
+    // Keeps the memory of a view that a MemoryManager owns until Free
+    private sealed class PinnedMemory(IDisposable pin) : IDisposable
     {
-        private MemoryHandle _handle = handle;
+        // For the holders that are left when the Unpin of another one threw
+        ~PinnedMemory() => pin.Dispose();
 
-        ~PinnedMemory() => _handle.Dispose();
+        public void Dispose()
+        {
+            GC.SuppressFinalize(this);
+            pin.Dispose();
+        }
     }
 }

@@ -18,7 +18,6 @@ internal static class CpuHostLaunchEmitter
         CuriusInternalNames.Launcher.ModuleContext + "." + AotModuleNames.NativeLibraryPathField;
 
     private const string FunctionHandle = CuriusInternalNames.Launcher.FunctionHandle;
-    private const string PinnedHandle = CuriusInternalNames.Launcher.PinnedHandle;
     private const string GridBlockCount = CuriusInternalNames.Launcher.GridBlockCount;
     private const string LaunchFailure = CuriusInternalNames.Launcher.ReferenceFailure;
     private const string ArrayPinningType = HostTypeNames.ArrayPinning;
@@ -518,7 +517,7 @@ internal static class CpuHostLaunchEmitter
         }
     }
 
-    // foreach (IntPtr __curius_handle in __curius_allocated_ptrs_<ord>) GCHandle.FromIntPtr(__curius_handle).Free();
+    // HostArrayViews.Free(__curius_allocated_ptrs_<ord>);
     // if (__curius_shadow_<ord> != null) ArrayPool<byte>.Shared.Return(__curius_shadow_<ord>);                        (converted array)
     // A shared shadow goes back to the pool from its owner only: ... && __curius_shared_shadow_<ord> == null
     private static void WriteConvertedRelease(SourceWriter writer, in ArraySharingPlan sharing, int index,
@@ -548,7 +547,7 @@ internal static class CpuHostLaunchEmitter
             $"{HostTypeNames.PointerList} {KernelHostNames.GetLocal(LauncherLocal.AllocatedPointers, shape)} = " +
             (hostArrays ? CuriusInternalNames.Launcher.HostArrays : "new()") + ";");
 
-    // foreach (IntPtr <handle> in __curius_allocated_<ord>) GCHandle.FromIntPtr(<handle>).Free();
+    // HostArrayViews.Free(__curius_allocated_ptrs_<ord>);
     // (none for a launch whose lists are its HostArrayRegions, which HeldArrayWriteBack.WriteCpuRelease frees once)
     private static void WriteHandleRelease(SourceWriter writer, in KernelParameterShape shape, bool hostArrays)
     {
@@ -558,8 +557,7 @@ internal static class CpuHostLaunchEmitter
         }
 
         var pointers = KernelHostNames.GetLocal(LauncherLocal.AllocatedPointers, shape);
-        writer.Append($"foreach ({HostTypeNames.IntPtr} {PinnedHandle} in {pointers}) ");
-        writer.AppendLine($"{HostTypeNames.GCHandle}.FromIntPtr({PinnedHandle}).Free();");
+        writer.AppendLine($"{HostTypeNames.HostArrayViews}.Free({pointers});");
     }
 
     private static void WriteFixedBlocksAndInvoke(SourceWriter writer, in KernelHostModel kernel,

@@ -199,19 +199,13 @@ internal static class AliasGroupEmitter
     public static void WriteCpuHandlesDeclaration(SourceWriter writer, in LaunchAliasPlan plan) =>
         writer.AppendLineIf(plan.HasConversions, $"{HostTypeNames.PointerList}? {Handles} = null;");
 
-    // if (__curius_alias_handles != null) foreach (IntPtr __curius_handle in ...) GCHandle.FromIntPtr(...).Free();
+    // HostArrayViews.Free(__curius_alias_handles);
     // (none when the handles go into the launch's HostArrayRegions <host arrays>, which frees them once)
     /// <summary>CPU: frees the handles of <see cref="WriteCpuHandlesDeclaration"/>, in the finally block.</summary>
     public static void WriteCpuHandlesRelease(SourceWriter writer, in LaunchAliasPlan plan, string? hostArrays)
     {
-        if (!plan.HasConversions || hostArrays is not null)
-        {
-            return;
-        }
-
-        const string Handle = CuriusInternalNames.Launcher.PinnedHandle;
-        writer.Append($"if ({Handles} != null) foreach ({HostTypeNames.IntPtr} {Handle} in {Handles}) ");
-        writer.AppendLine($"{HostTypeNames.GCHandle}.FromIntPtr({Handle}).Free();");
+        writer.AppendLineIf(plan.HasConversions && hostArrays is null,
+            $"{HostTypeNames.HostArrayViews}.Free({Handles});");
     }
 
     /// <summary>
