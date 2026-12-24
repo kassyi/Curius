@@ -16,10 +16,11 @@ namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Algorithms;
 /// <list type="bullet">
 /// <item><description><b>P-block</b>: <c>M(0, T)</c> and <c>delta_T</c> equal plain divsteps, <c>det = 2^T</c>, every
 /// downloaded window equals <c>X(uS, S)</c>.</description></item>
-/// <item><description><b>P-range</b>: <c>delta</c> one past each end is rejected without an enqueue and without poisoning;
-/// the ends themselves run correctly.</description></item>
-/// <item><description><b>P-capture</b>: while the user captures the workspace stream, <c>RunBlock</c> and the constructor
-/// are refused without a node in the graph of the user; the driver runs the next block correctly.</description></item>
+/// <item><description><b>P-range</b>: <c>delta</c> one past each end is rejected without an enqueue and without
+/// poisoning; the ends themselves run correctly.</description></item>
+/// <item><description><b>P-capture</b>: while the user captures the workspace stream, <c>RunBlock</c> and the
+/// constructor are refused without a node in the graph of the user; the driver runs the next block
+/// correctly.</description></item>
 /// <item><description><b>P-two-blocks</b>: two blocks from different windows in one driver.</description></item>
 /// <item><description><b>P-background</b>: a piece behind each turn but the last sees the window of that turn; the event
 /// record, the call and the end of each turn come in that order.</description></item>
@@ -49,7 +50,8 @@ public class DivstepBlockDriverTests(ITestOutputHelper output)
     private static readonly DivstepTreeShape s_wide = new(256, 1 << 16, 1 << 9);
 
     /// <summary>The plain divsteps of one block, subtree by subtree, on <see cref="BigInteger"/>.</summary>
-    /// <param name="LowF">The low <c>S</c> bits of <c>f</c> of <c>X(uS, S)</c>, for <c>u</c> from 0 to <c>T/S - 1</c>.</param>
+    /// <param name="LowF">The low <c>S</c> bits of <c>f</c> of <c>X(uS, S)</c>, for <c>u</c> from 0 to
+    /// <c>T/S - 1</c>.</param>
     /// <param name="LowG">The same for <c>g</c>.</param>
     /// <param name="Block">The entries of <c>M(0, T)</c>.</param>
     /// <param name="Delta">The <c>delta</c> after the block.</param>
@@ -138,7 +140,8 @@ public class DivstepBlockDriverTests(ITestOutputHelper output)
         public void UploadStart(BigInteger f, BigInteger g)
         {
             var levels = Tree.Levels;
-            Upload(Tree.Window(levels), [.. ToWords(f, Tree.WindowWords(levels)), .. ToWords(g, Tree.WindowWords(levels))]);
+            var words = Tree.WindowWords(levels);
+            Upload(Tree.Window(levels), [.. ToWords(f, words), .. ToWords(g, words)]);
         }
 
         public void Dispose()
@@ -236,7 +239,8 @@ public class DivstepBlockDriverTests(ITestOutputHelper output)
             (1, half, half << (t / 2), "g = 0 in mid-block"),
             (1, BigInteger.MinusOne, BigInteger.MinusOne, "all-ones"),
             (-(1L << 62), RandomTwosComplement(random, t) | 1, RandomTwosComplement(random, t), "delta = -2^62"),
-            (MaxDelta(shape), RandomTwosComplement(random, t) | 1, RandomTwosComplement(random, t) | 1, "delta at the upper end"),
+            (MaxDelta(shape), RandomTwosComplement(random, t) | 1, RandomTwosComplement(random, t) | 1,
+                "delta at the upper end"),
             (1, RandomTwosComplement(random, t) | 1, (RandomBits(random, t - 42) | 1) << 40, "carry across a word"),
         ];
 
@@ -318,6 +322,26 @@ public class DivstepBlockDriverTests(ITestOutputHelper output)
         Assert.Equal(0, rig.Driver.TurnsEnqueued);
         Assert.Equal(0, rig.Tasks);
         RunChecked(rig, 1, f, g, "after the refused capture");
+    }
+
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DivstepBlockDriver.cs:DivstepBlockDriver `if (!ReferenceEquals(tree.Workspace, workspace))` -> `if (false)` (the graphs capture the other stream and stay empty)
+    // input: s_small; a driver over the rig's tree and subtree, given a second workspace
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void Constructor_TreeOfAnotherWorkspace_IsRefusedBeforeAnyWork()
+    {
+        CudaCapability.EnsureGpuAvailable();
+        var random = new Random(Seed + 23);
+        using var rig = new Rig(s_small);
+        using var other = new GpuWorkspace(1 << 24);
+
+        var refused = Assert.Throws<ArgumentException>(() => new DivstepBlockDriver(other, rig.Tree, rig.Subtree));
+
+        Assert.Equal("tree", refused.ParamName);
+        var f = RandomTwosComplement(random, s_small.BlockSteps) | 1;
+        var g = RandomTwosComplement(random, s_small.BlockSteps);
+        rig.UploadStart(f, g);
+        RunChecked(rig, 1, f, g, "after the refused driver");
     }
 
     // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DivstepBlockDriver.cs:RunBlock `if (Volatile.Read(ref _waiting) != 0)` -> `if (Volatile.Read(ref _waiting) < 0)` (the second call overwrites the request and the first caller waits forever)
@@ -479,7 +503,8 @@ public class DivstepBlockDriverTests(ITestOutputHelper output)
                 upload[entryWords] = 2;
             }
         };
-        rig.UploadStart(RandomTwosComplement(random, s_wide.BlockSteps) | 1, RandomTwosComplement(random, s_wide.BlockSteps));
+        rig.UploadStart(
+            RandomTwosComplement(random, s_wide.BlockSteps) | 1, RandomTwosComplement(random, s_wide.BlockSteps));
         var fault = Assert.Throws<InvalidOperationException>(() => rig.Driver.RunBlock(1));
         Assert.Contains($"turn {turn} (", fault.Message);
         Assert.True(rig.Tasks > 0, "The first block called no TaskStarted hook.");
@@ -514,7 +539,8 @@ public class DivstepBlockDriverTests(ITestOutputHelper output)
                 throw new IOException("Injected task failure.");
             }
         });
-        rig.UploadStart(RandomTwosComplement(random, s_wide.BlockSteps) | 1, RandomTwosComplement(random, s_wide.BlockSteps));
+        rig.UploadStart(
+            RandomTwosComplement(random, s_wide.BlockSteps) | 1, RandomTwosComplement(random, s_wide.BlockSteps));
         var thrown = Assert.Throws<InvalidOperationException>(() => rig.Driver.RunBlock(1));
         Assert.Equal(3, rig.Ended);
         Assert.Equal(3, rig.Driver.TurnsEnqueued);
@@ -547,7 +573,8 @@ public class DivstepBlockDriverTests(ITestOutputHelper output)
                 Thread.Sleep(200);
             }
         });
-        rig.UploadStart(RandomTwosComplement(random, s_wide.BlockSteps) | 1, RandomTwosComplement(random, s_wide.BlockSteps));
+        rig.UploadStart(
+            RandomTwosComplement(random, s_wide.BlockSteps) | 1, RandomTwosComplement(random, s_wide.BlockSteps));
         var block = Task.Run(() => rig.Driver.RunBlock(1));
         Assert.True(signalled.Wait(s_watchdog), "The subtree of turn 7 did not start.");
         rig.Driver.Dispose();
@@ -586,7 +613,10 @@ public class DivstepBlockDriverTests(ITestOutputHelper output)
         rig.Driver.PinnedFreeTaken = (name, busy) => frees.Add((name, busy));
         var background = new DisposingBackground(10) { Driver = rig.Driver };
         RunChecked(
-            rig, 1, RandomTwosComplement(random, s_small.BlockSteps) | 1, RandomTwosComplement(random, s_small.BlockSteps),
+            rig,
+            1,
+            RandomTwosComplement(random, s_small.BlockSteps) | 1,
+            RandomTwosComplement(random, s_small.BlockSteps),
             "callback dispose", background);
         Assert.IsType<InvalidOperationException>(background.Thrown);
         Assert.Empty(frees);
@@ -594,6 +624,36 @@ public class DivstepBlockDriverTests(ITestOutputHelper output)
         rig.Driver.Dispose();
         AssertFreedWhileIdle(frees);
     });
+
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DivstepBlockDriver.cs:ReleaseResources `Attempt(ref first, () => FreePinned(ref _upload, "upload"));` -> `FreePinned(ref _upload, "upload");` (its failure stops the download free)
+    // input: s_small; no block, a free hook that throws for the upload buffer
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void Dispose_FirstFreeFails_TriesTheRestAndThrowsThatFailure()
+    {
+        CudaCapability.EnsureGpuAvailable();
+        using var rig = new Rig(s_small);
+        var frees = new List<string>();
+        var failure = new InvalidOperationException("upload free failed");
+        rig.Driver.PinnedFreeTaken = (name, _) =>
+        {
+            frees.Add(name);
+            if (name == "upload")
+            {
+                throw failure;
+            }
+        };
+
+        var thrown = Assert.Throws<InvalidOperationException>(rig.Driver.Dispose);
+
+        Assert.Same(failure, thrown);
+        Assert.Equal(["upload", "download"], frees);
+        using (rig.Workspace.ActivateContext())
+        {
+            // The upload buffer the hook refused is still the driver's; free it for real
+            rig.Driver.FreeAbandonedBuffers();
+        }
+    }
 
     /// <summary>A piece behind one turn that spins on a mapped flag.</summary>
     private sealed class SpinBackground(Rig rig, IntPtr signal, int turn) : IDivstepBackground
@@ -643,8 +703,10 @@ public class DivstepBlockDriverTests(ITestOutputHelper output)
                     throw new IOException("Injected task failure.");
                 }
             });
-            rig.UploadStart(RandomTwosComplement(random, s_wide.BlockSteps) | 1, RandomTwosComplement(random, s_wide.BlockSteps));
-            var thrown = Assert.Throws<InvalidOperationException>(() => rig.Driver.RunBlock(1, new SpinBackground(rig, device, 4)));
+            rig.UploadStart(
+            RandomTwosComplement(random, s_wide.BlockSteps) | 1, RandomTwosComplement(random, s_wide.BlockSteps));
+            var thrown = Assert.Throws<InvalidOperationException>(
+                () => rig.Driver.RunBlock(1, new SpinBackground(rig, device, 4)));
             Assert.True(Marshal.ReadInt32(host, 4) == 1, "The piece was not running when the block threw.");
             Assert.Contains("abandoned", thrown.Message);
             Assert.True(rig.Driver.StreamAbandoned);
@@ -738,7 +800,8 @@ public class DivstepBlockDriverTests(ITestOutputHelper output)
         rig.Driver.PinnedFreeTaken = (name, busy) => frees.Add((name, busy));
         rig.Driver.AbortBound = TimeSpan.FromMilliseconds(50);
         rig.Driver.ContextAtFirstEnqueue = _ => waiting.Set();
-        rig.UploadStart(RandomTwosComplement(random, s_small.BlockSteps) | 1, RandomTwosComplement(random, s_small.BlockSteps));
+        rig.UploadStart(
+            RandomTwosComplement(random, s_small.BlockSteps) | 1, RandomTwosComplement(random, s_small.BlockSteps));
         gate.Enqueue(rig.Workspace.Stream);
         var block = Task.Run(() => rig.Driver.RunBlock(1));
         Assert.True(waiting.Wait(s_watchdog), "The driver did not reach the wait behind the gate.");
@@ -776,15 +839,18 @@ public class DivstepBlockDriverTests(ITestOutputHelper output)
         using var rig = new Rig(s_small);
         using var release = new ManualResetEventSlim();
         rig.Driver.BlockEnded = () => release.Wait(s_watchdog);
-        rig.UploadStart(RandomTwosComplement(random, s_small.BlockSteps) | 1, RandomTwosComplement(random, s_small.BlockSteps));
+        rig.UploadStart(
+            RandomTwosComplement(random, s_small.BlockSteps) | 1, RandomTwosComplement(random, s_small.BlockSteps));
         rig.Driver.RunBlock(1);
         var enqueued = rig.Driver.TurnsEnqueued;
         var block = Task.Run(() => rig.Driver.RunBlock(1));
-        Assert.True(SpinWait.SpinUntil(() => rig.Driver.HasRequest, s_watchdog), "The second block was not handed over.");
+        Assert.True(
+            SpinWait.SpinUntil(() => rig.Driver.HasRequest, s_watchdog), "The second block was not handed over.");
         var dispose = Task.Run(rig.Driver.Dispose);
         Assert.True(SpinWait.SpinUntil(() => rig.Driver.IsAborting, s_watchdog), "Dispose did not start.");
         release.Set();
-        var thrown = Assert.ThrowsAny<Exception>(() => Assert.True(block.Wait(s_watchdog), "The second block did not end."));
+        var thrown = Assert.ThrowsAny<Exception>(
+            () => Assert.True(block.Wait(s_watchdog), "The second block did not end."));
         Assert.IsType<ObjectDisposedException>(Assert.IsType<AggregateException>(thrown).InnerException);
         Assert.True(dispose.Wait(s_watchdog), "Dispose did not end.");
         Assert.Equal(enqueued, rig.Driver.TurnsEnqueued);

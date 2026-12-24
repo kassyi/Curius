@@ -1,6 +1,8 @@
 using System.Runtime.ExceptionServices;
 
-#pragma warning disable RS0030 // Banned API: the block driver owns pinned copies, events and graph launches; it takes its stream from the gate and checks it before the first copy
+// The block driver owns pinned copies, events and graph launches; it takes its stream from the gate and checks it
+// before the first copy
+#pragma warning disable RS0030 // Banned API: pinned copies, events and graph launches of the block driver
 
 namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
@@ -12,8 +14,9 @@ namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Turn <c>t</c> (<c>u = t + 1</c>, <c>nu = v_2(u)</c>): the host runs the subtree on the low <c>S</c> bits of the window
-/// the previous turn downloaded, converts the four entries to two's complement in a pinned upload buffer, and enqueues
+/// Turn <c>t</c> (<c>u = t + 1</c>, <c>nu = v_2(u)</c>): the host runs the subtree on the low <c>S</c> bits of the
+/// window the previous turn downloaded, converts the four entries to two's complement in a pinned upload buffer, and
+/// enqueues
 /// the descriptor, the upload, the captured segment graph of shape <c>nu</c>, the download of the low <c>S</c> bits of
 /// <c>f</c> and <c>g</c> of <c>Window(nu)</c> and the fault word, and an event. It then calls the background, waits for
 /// the event and reads the fault word. The last turn (<c>nu = Levels</c>) applies nothing and downloads only the fault.
@@ -80,13 +83,21 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
     /// Creates the driver: warms the tree up, captures one graph per segment shape, allocates the pinned buffers and
     /// starts the driver thread. The constructor runs on the calling thread with the workspace context current.
     /// </summary>
-    /// <exception cref="ArgumentException">The subtree's steps differ from the tree's subtree steps.</exception>
+    /// <exception cref="ArgumentException">The tree belongs to another workspace, or the subtree's steps differ from
+    /// the tree's subtree steps.</exception>
     /// <exception cref="NotSupportedException">The user captures the workspace stream.</exception>
     public DivstepBlockDriver(GpuWorkspace workspace, DivstepDeviceTree tree, HostDivstepSubtree subtree)
     {
         ArgumentNullException.ThrowIfNull(workspace);
         ArgumentNullException.ThrowIfNull(tree);
         ArgumentNullException.ThrowIfNull(subtree);
+        if (!ReferenceEquals(tree.Workspace, workspace))
+        {
+            // The graphs capture this workspace's stream; a tree of another workspace enqueues on its own stream, so
+            // every graph would be empty and each block would return the unchanged device state
+            throw new ArgumentException("The tree belongs to another workspace.", nameof(tree));
+        }
+
         var shape = tree.Shape;
         if (shape.SubtreeSteps != subtree.SubtreeSteps)
         {
@@ -123,21 +134,29 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
                     _graphs[nu] = CapturedStreamGraph.Capture(workspace, () => tree.IssueSegment(segment));
                 }
 
-                Check(CudaDriverApi.cuMemHostAlloc(out _upload, _uploadWords * sizeof(uint), CudaDriverApi.MemHostAllocPortable));
-                Check(CudaDriverApi.cuMemHostAlloc(out _download, _downloadWords * sizeof(uint), CudaDriverApi.MemHostAllocPortable));
+                var portable = CudaDriverApi.MemHostAllocPortable;
+                Check(CudaDriverApi.cuMemHostAlloc(out _upload, _uploadWords * sizeof(uint), portable));
+                Check(CudaDriverApi.cuMemHostAlloc(out _download, _downloadWords * sizeof(uint), portable));
                 Check(CudaDriverApi.cuEventCreate(out _turnEvent, EventDisableTiming));
                 Check(CudaDriverApi.cuEventCreate(out _abortEvent, EventDisableTiming));
                 Check(CudaDriverApi.cuStreamSynchronize(workspace.OperationStream));
+
+                // Inside the cleanup: a thread that cannot start leaves no driver to dispose
+                _thread = new Thread(DriverMain) { IsBackground = true, Name = "DivstepBlockDriver" };
+                _thread.Start();
             }
-            catch
+            catch (Exception failure)
             {
-                ReleaseResources();
+                // Nothing runs on the stream yet, so everything is freed; a failing free does not hide the cause
+                if (ReleaseResources() is { } cleanup)
+                {
+                    throw new AggregateException("The block driver could not start, and freeing its buffers failed.",
+                        failure, cleanup);
+                }
+
                 throw;
             }
         }
-
-        _thread = new Thread(DriverMain) { IsBackground = true, Name = "DivstepBlockDriver" };
-        _thread.Start();
     }
 
     /// <summary>One call of <see cref="RunBlock"/> and its own result, so that no later call can overwrite it; the
@@ -153,10 +172,12 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
         public Exception? Error { get; set; }
     }
 
-    /// <summary>A hook of the tests on the pinned upload of a turn: the descriptor word, then the four entries.</summary>
+    /// <summary>A hook of the tests on the pinned upload of a turn: the descriptor word, then the four
+    /// entries.</summary>
     internal delegate void UploadHook(int turn, Span<uint> upload);
 
-    /// <summary>A hook of the tests on the downloaded window <c>X(uS, S)</c>, the low <c>S</c> bits of f and g.</summary>
+    /// <summary>A hook of the tests on the downloaded window <c>X(uS, S)</c>, the low <c>S</c> bits of f and
+    /// g.</summary>
     internal delegate void WindowHook(int u, ReadOnlySpan<uint> f, ReadOnlySpan<uint> g);
 
     /// <summary>Gets or sets the hook of the tests on the upload, called before the turn is enqueued.</summary>
@@ -172,7 +193,8 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
     /// thread.</summary>
     internal Action<IntPtr>? ContextAtFirstEnqueue { get; set; }
 
-    /// <summary>Gets or sets the hook of the tests called on the driver thread after it released a block's caller.</summary>
+    /// <summary>Gets or sets the hook of the tests called on the driver thread after it released a block's
+    /// caller.</summary>
     internal Action? BlockEnded { get; set; }
 
     /// <summary>Gets whether a block was handed over that the driver thread has not taken yet; for the tests.</summary>
@@ -373,7 +395,9 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
             }
 
             Volatile.Write(ref _hostTouchingPinned, 1);
-            upload[0] = nu < _levels ? (uint)(u == 1 << nu ? _levels : BitOperations.TrailingZeroCount(u - (1 << nu))) : 0u;
+            upload[0] = nu < _levels
+                ? (uint)(u == 1 << nu ? _levels : BitOperations.TrailingZeroCount(u - (1 << nu)))
+                : 0u;
             for (var e = 0; e < 4; e++)
             {
                 var negative = _subtree.CopyEntry(e >> 1, e & 1, _entry);
@@ -395,7 +419,8 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
             if (download[2 * _windowWords] != 0)
             {
                 throw new InvalidOperationException(
-                    $"The device divstep tree reported a fault in the segment of shape {nu} of turn {t} (turn value {TurnValue(t)}).");
+                    $"The device divstep tree reported a fault in the segment of shape {nu} of turn {t} " +
+                    $"(turn value {TurnValue(t)}).");
             }
 
             if (nu < _levels)
@@ -483,7 +508,8 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
     }
 
     // A block copies host memory to the device and reads values back, which a capture of the user cannot record. The
-    // gate asks with the context of the workspace, so a calling thread with another context current gets the right answer
+    // gate asks with the context of the workspace, so a calling thread with another context current gets the right
+    // answer
     private void ThrowIfCapturing()
     {
         if (!CaptureGate.RunsDirectly(_workspace))
@@ -500,15 +526,16 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
     {
         if (Volatile.Read(ref _abort) != 0)
         {
-            throw new ObjectDisposedException(nameof(DivstepBlockDriver), "The block driver was disposed during the block.");
+            throw new ObjectDisposedException(
+                nameof(DivstepBlockDriver), "The block driver was disposed during the block.");
         }
     }
 
     // Spins on the event: the query also enters the CUDA driver, which submits batched launches. The end of a turn is
     // reported at the query that saw it, so that nothing of the turn loop can run between the end and the report.
     // No deadline: the event also waits for work of the caller and of the background, whose length the driver does not
-    // know, so elapsed time cannot tell slow work from a hang. An error of the device ends the wait through the query, a
-    // Dispose through the abort flag
+    // know, so elapsed time cannot tell slow work from a hang. An error of the device ends the wait through the query,
+    // a Dispose through the abort flag
     private void Wait(IntPtr cudaEvent, int turn)
     {
         while (true)
@@ -598,7 +625,8 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
     {
         Volatile.Write(ref _abandoned, 1);
         return new InvalidOperationException(
-            $"A divstep block failed and the stream was abandoned: {why}. The pinned upload and download buffers are leaked; do not dispose the tree, the block node, the workspace or the buffers of background pieces.",
+            $"A divstep block failed and the stream was abandoned: {why}. The pinned upload and download buffers are " +
+            "leaked; do not dispose the tree, the block node, the workspace or the buffers of background pieces.",
             failure);
     }
 
@@ -617,8 +645,8 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
     /// Stops the driver: a block in progress ends through the abort path and its <see cref="RunBlock"/> throws
     /// <see cref="ObjectDisposedException"/>; then frees what no stream work can reach. After
     /// <see cref="StreamAbandoned"/> it frees nothing the stream may reach. Does not dispose the tree or the subtree. A
-    /// call during another <see cref="Dispose"/> returns after that one ended. Between blocks, the free may wait for work
-    /// the caller has on the workspace's streams.
+    /// call during another <see cref="Dispose"/> returns after that one ended. Between blocks, the free may wait for
+    /// work the caller has on the workspace's streams.
     /// </summary>
     /// <exception cref="InvalidOperationException">Called on the driver thread (from a background callback): the
     /// driver cannot wait for its own thread.</exception>
@@ -662,7 +690,10 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
 
         _request.Dispose();
         _done.Dispose();
-        ReleaseResources();
+        if (ReleaseResources() is { } failure)
+        {
+            ExceptionDispatchInfo.Throw(failure);
+        }
     }
 
     /// <summary>
@@ -673,26 +704,47 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
     {
         Volatile.Write(ref _abandoned, 0);
         PinnedFreeTaken = null;
-        ReleaseResources();
+        if (ReleaseResources() is { } failure)
+        {
+            ExceptionDispatchInfo.Throw(failure);
+        }
     }
 
-    private void ReleaseResources()
+    // Tries every free even when one fails, so that one failure strands nothing else; returns the first failure
+    private Exception? ReleaseResources()
     {
         if (StreamAbandoned)
         {
-            return;
+            return null;
         }
 
+        Exception? first = null;
         using var context = _workspace.ActivateContext();
-        FreePinned(ref _upload, "upload");
-        FreePinned(ref _download, "download");
+        Attempt(ref first, () => FreePinned(ref _upload, "upload"));
+        Attempt(ref first, () => FreePinned(ref _download, "download"));
         _lastEvent = IntPtr.Zero;
-        DestroyEvent(ref _turnEvent);
-        DestroyEvent(ref _abortEvent);
+        Attempt(ref first, () => DestroyEvent(ref _turnEvent));
+        Attempt(ref first, () => DestroyEvent(ref _abortEvent));
         for (var nu = 0; nu < _graphs.Length; nu++)
         {
-            _graphs[nu]?.Dispose();
+            var graph = _graphs[nu];
             _graphs[nu] = null;
+            Attempt(ref first, () => graph?.Dispose());
+        }
+
+        return first;
+    }
+
+    private static void Attempt(ref Exception? first, Action release)
+    {
+        try
+        {
+            release();
+        }
+        catch (Exception failure)
+        {
+            // Kept for the caller, which throws the first one after the rest was tried
+            first ??= failure;
         }
     }
 

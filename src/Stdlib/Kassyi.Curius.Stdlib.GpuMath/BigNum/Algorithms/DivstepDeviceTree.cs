@@ -139,6 +139,9 @@ internal sealed class DivstepDeviceTree : IDisposable
     /// <summary>Gets the shape.</summary>
     public DivstepTreeShape Shape => _shape;
 
+    /// <summary>Gets the workspace whose stream the segments are enqueued on.</summary>
+    internal GpuWorkspace Workspace => _workspace;
+
     /// <summary>Gets the matrix <c>N_0</c> of an odd subtree: 4 entries of <c>EntryWords(0)</c> words, row-major.</summary>
     public GpuBigUInt RightSubtreeMatrix { get; }
 
