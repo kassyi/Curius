@@ -19,6 +19,7 @@ import {
   validateQuarantineRootAncestors,
 } from "./artifact-collector.ts";
 import type { RemoteCommandPlan } from "./command-translator.ts";
+import { LogWriteBack } from "./log-writeback.ts";
 import { EmptyRemoteRules, type ResolvedRemoteRules } from "./rules.ts";
 import {
   bashQuote,
@@ -91,6 +92,9 @@ export function buildExecScript(options: ExecScriptOptions): string {
     .filter((d) => d !== "" && d !== ".")
     .map((d) => `mkdir -p -- ${bashQuote(d)}`)
     .join("\n");
+  // A log of an earlier run would be taken for this one's when the step that writes it does not run
+  const logs = options.plan.logs ?? [];
+  const removeOldLogs = logs.length > 0 ? `rm -f -- ${logs.map((log) => bashQuote(log.remote)).join(" ")}` : "";
 
   const quotedDigest = bashQuote(options.expectedDigest);
   const integrityCheck = options.verifyIntegrity
@@ -123,6 +127,7 @@ export function buildExecScript(options: ExecScriptOptions): string {
     integrityCheck,
     ...buildCleanupLines(options.remoteRules),
     mkdirDirs,
+    removeOldLogs,
     cdSubdir,
     'export PATH="/usr/local/bin:$HOME/.dotnet:$HOME/.cargo/bin:$PATH"',
     envExports,
@@ -292,6 +297,25 @@ export class RemoteRunner {
     signal?: AbortSignal,
     jobId?: number,
   ): Promise<RemoteRunResult> {
+    const logs = new LogWriteBack(plan.logs ?? [], this.transport.spec.name, jobId, prefix);
+    let why = "ended with an error";
+    try {
+      const result = await this.executeSteps(plan, onChild, logs, localManifestOverride, signal, jobId);
+      why = result.transportFailed === true ? "did not start" : result.signaled ? "was stopped" : why;
+      return result;
+    } finally {
+      logs.abandon(why);
+    }
+  }
+
+  private async executeSteps(
+    plan: RemoteCommandPlan,
+    onChild: (child: ChildProcess) => void,
+    logs: LogWriteBack,
+    localManifestOverride?: Record<string, string>,
+    signal?: AbortSignal,
+    jobId?: number,
+  ): Promise<RemoteRunResult> {
     if (signal?.aborted) {
       return { code: 1, signaled: true };
     }
@@ -307,6 +331,9 @@ export class RemoteRunner {
 
     if (signal?.aborted) {
       return { code: 1, signaled: true };
+    }
+    if (!logs.begin()) {
+      return { code: 255, signaled: false, transportFailed: true };
     }
     let attempt = await this.runOnce(plan, synced.digest, true, onChild, signal);
     if (attempt.code === 254 && !attempt.signaled && !attempt.execStarted && !signal?.aborted) {
@@ -370,6 +397,15 @@ export class RemoteRunner {
       );
       if (signal?.aborted) {
         return { code: attempt.code !== 0 ? attempt.code : 1, signaled: true };
+      }
+      const notCopied = logs.end({
+        files: new Map(pulled.writtenFiles.map((rel) => [rel, path.join(pulled.quarantineDir, ...rel.split("/"))])),
+        complete: pulled.complete,
+        rejected: new Map(pulled.rejectedFiles.map((file) => [file.path, file.reason])),
+      });
+      if (notCopied > 0 && runResult.code === 0) {
+        // The caller would read the missing log as an empty success
+        runResult.code = 1;
       }
       if (pulled.crashedTests.length > 0) {
         prefix(

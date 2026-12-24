@@ -685,7 +685,7 @@ save restores the granted job as waiting until its client adopts it.
 ## Remote offload artifact quarantine
 
 Files pulled back from a remote Linux CPU worker (`ArtifactCollector` in `remote/artifact-collector.ts`) are treated as
-untrusted external downloads and **never** written into the local worktree (so `*.received.cs` snapshots or scripts
+untrusted external downloads and, logs under `tmp/` aside, **never** written into the local worktree (so `*.received.cs` snapshots or scripts
 can never be compiled or executed by a subsequent local build):
 
 -   **Write target**: `<mainCheckout>/tmp/job-queue/remote-quarantine/<jobId>/<relPosix>` (uses the full numeric
@@ -694,6 +694,12 @@ can never be compiled or executed by a subsequent local build):
     validation gates; a folder that already exists under that `jobId` (an id reused after the state was reset) is
     emptied first, removing links inside it without following them. There is intentionally no automatic restore
     command; inspect diffs manually and copy verified changes by hand if desired.
+-   **Logs written by redirection** (`remote/log-writeback.ts`): the one kind of file that also reaches the path the
+    command names. `> tmp/run.log` (`.log` or `.txt` below `tmp/`) is overwritten with one line when the remote run
+    starts, so a log of an earlier run is never read as this one's, and receives the text that passed the gates when it
+    ends. The worker's own old log is removed before the run. A log that cannot be copied leaves one line with the
+    reason and turns exit code 0 into 1; a step that never ran leaves "did not write this log". Any other target, `>>`
+    to a log the command did not begin, or two spellings of one path keep the job local.
 -   **`--results-directory` redirection**: Commands specifying `--results-directory <dir>` write to `<dir>` on the
     remote worker and pull results into the quarantine directory, not local `<dir>`. The 1-line end-of-job stderr summary
     and `status <id>` (`--json` too, for ended remote jobs with quarantine metadata) report the quarantine path, file
