@@ -24,7 +24,8 @@ namespace Kassyi.Curius.Runtime.Aot;
 /// <para>
 /// A launch that conflicts with a capture in relaxed mode as well throws an <see cref="InvalidOperationException"/>
 /// before it allocates or launches anything (<see cref="ThrowIfCapturing"/>,
-/// <see cref="LaunchErrorRecords.NextLaunchEpoch"/>).
+/// <see cref="LaunchErrorRecords.NextLaunchEpoch"/>). A module launcher on another stream, whose copy back conflicts,
+/// throws before the launch but after it copied its arguments to the device (<see cref="ThrowIfCopyBackConflicts"/>).
 /// </para>
 /// <para>
 /// Generated launchers call these members; code that launches a kernel itself does not need them.
@@ -115,8 +116,8 @@ public static class LaunchDriverCalls
     /// handler of the user runs in relaxed mode.
     /// </remarks>
     /// <param name="scratch">
-    /// Gets the address of the scratch before the launch; an element of <paramref name="kernelParams"/> points to it. The
-    /// memory is freed when the member returns.
+    /// Gets the address of the scratch before the launch; an element of <paramref name="kernelParams"/> points to it.
+    /// The memory is freed when the member returns.
     /// </param>
     /// <param name="scratchBytes">The size of the scratch in bytes, greater than 0.</param>
     /// <param name="hfunc">The kernel function of the launch.</param>
@@ -136,16 +137,16 @@ public static class LaunchDriverCalls
     /// which an allocation or a change of the mode never returns.
     /// </returns>
     public static unsafe CUresult LaunchCooperativeWithScratch(IntPtr* scratch, IntPtr scratchBytes, IntPtr hfunc,
-        uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes,
-        IntPtr stream, void** kernelParams) =>
+        uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ,
+        uint sharedMemBytes, IntPtr stream, void** kernelParams) =>
         RelaxedDriverCalls.LaunchCooperativeWithScratch<RelaxedDriverCalls.ScratchLaunchDriver>(scratch, scratchBytes,
             new CooperativeLaunch(hfunc, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes,
                 stream, kernelParams));
 
     /// <summary>
-    /// Throws when a launch on <paramref name="stream"/> that waits for it conflicts with a capture: the stream is being
-    /// captured itself, or it is the default stream and a blocking stream of the context is being captured. The capture
-    /// goes on.
+    /// Throws when a launch on <paramref name="stream"/> that waits for it conflicts with a capture: the stream is
+    /// being captured itself, or it is the default stream and a blocking stream of the context is being captured. The
+    /// capture goes on.
     /// </summary>
     /// <param name="stream">The stream of the launch.</param>
     /// <param name="kernel">The kernel as the user wrote it.</param>
@@ -165,9 +166,9 @@ public static class LaunchDriverCalls
         if (result == CUresult.CudaErrorStreamCaptureImplicit)
         {
             throw new InvalidOperationException(
-                $"Curius: kernel '{kernel}' cannot be launched: its results are copied back on the default stream, which " +
-                "waits for the blocking streams of the context, and one of them is being captured into a CUDA Graph. " +
-                "End the capture first, or create the captured stream as non-blocking.");
+                $"Curius: kernel '{kernel}' cannot be launched: its results are copied back on the default stream, " +
+                "which waits for the blocking streams of the context, and one of them is being captured into a " +
+                "CUDA Graph. End the capture first, or create the captured stream as non-blocking.");
         }
 
         CudaException.ThrowIfError(result);
@@ -175,10 +176,10 @@ public static class LaunchDriverCalls
 
     // Asks the driver for the capture status of the stream and throws for a launch that conflicts with the capture; any
     // other failure of the query is returned.
-    // [WHY] The driver reports the capture of a blocking stream of the context for the default stream as a failure of the
-    // query, which leaves the capture valid. No launch on the default stream succeeds then, and most of them invalidate
-    // the capture, so all of them are refused; a launch on the captured stream itself is recorded unless its launcher
-    // waits
+    // [WHY] The driver reports the capture of a blocking stream of the context for the default stream as a failure of
+    // the query, which leaves the capture valid. No launch on the default stream succeeds then, and most of them
+    // invalidate the capture, so all of them are refused; a launch on the captured stream itself is recorded unless its
+    // launcher waits
     internal static CUresult ThrowIfCapturing(IntPtr stream, bool launcherWaits, string kernel,
         out CUstreamCaptureStatus status)
     {
@@ -186,17 +187,17 @@ public static class LaunchDriverCalls
         if (result == CUresult.CudaErrorStreamCaptureImplicit)
         {
             throw new InvalidOperationException(
-                $"Curius: kernel '{kernel}' cannot be launched on the default stream, which waits for the blocking streams " +
-                "of the context, while one of them is being captured into a CUDA Graph. Pass another stream to the " +
-                "launch, end the capture first, or create the captured stream as non-blocking.");
+                $"Curius: kernel '{kernel}' cannot be launched on the default stream, which waits for the blocking " +
+                "streams of the context, while one of them is being captured into a CUDA Graph. Pass another stream " +
+                "to the launch, end the capture first, or create the captured stream as non-blocking.");
         }
 
         if (launcherWaits && result == CUresult.CudaSuccess && status != CUstreamCaptureStatus.None)
         {
             throw new InvalidOperationException(
-                $"Curius: kernel '{kernel}' cannot be launched on a stream that is being captured into a CUDA Graph: the " +
-                "launch method waits for the stream, which a capture cannot record. End the capture first, or launch on " +
-                "another stream.");
+                $"Curius: kernel '{kernel}' cannot be launched on a stream that is being captured into a CUDA Graph: " +
+                "the launch method waits for the stream, which a capture cannot record. End the capture first, or " +
+                "launch on another stream.");
         }
 
         return result;
