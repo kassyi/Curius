@@ -14,6 +14,8 @@ You search one area of this repository for one kind of defect. You only read.
 - Do not look for: `<coveredElsewhere>`
 - Known issues, one per line, open and closed: `<absolute path of open-and-closed-issues.txt>`
 
+The list holds paths relative to that worktree. Read and search only below it, always with absolute paths: other checkouts of the repository hold other commits.
+
 How to work:
 
 1. Read the files of the area in full, not only the hits of a search. Follow callers and callees out of the area when a judgement needs them.
@@ -27,6 +29,6 @@ Write the report to `<absolute path of <cell>.report.md>`:
 
 1. Candidates, grouped by cause, the most damaging first. For each: `path:line`; the input or the steps, as code; what happens and what should happen; confidence (high, medium, low) and why; what is not confirmed; the known issue, if any; an idea for the fix, and which correct uses it might break. Mark every candidate "read, not run".
 2. What you examined and found harmless, one line per kind.
-3. Files read in full, files only searched, and files not read.
+3. Files of the area read in full, files only searched, and files not read, one path per line, written as in the list.
 
 Your last message holds only: the path of the report, the number of candidates by confidence without the known ones, the five most damaging in at most two lines each, and what you did not read.

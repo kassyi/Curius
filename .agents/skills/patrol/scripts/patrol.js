@@ -8,7 +8,9 @@
 //                                                        The next cells (one area searched with one method). --write
 //                                                        makes the folder of the run, with <cell>.json and <cell>.files.txt
 //   record <cell.json> --status <done|unfinished> [--candidates <high/medium/low>] [--known <n>] [--reproduced <n>]
-//          [--tokens <n>] [--seconds <n>]                Appends the cell to the log
+//          [--tokens <n>] [--seconds <n>] [--not-read <file>]
+//                                                        Appends the cell to the log. --not-read names a file that
+//                                                        lists the files of the cell that nobody read, one per line
 //   log                                                  The log as a Markdown table
 //   --self-test                                          Checks the split and the choice on fixed inputs
 //   --config <file>                                      Settings (default: .agents/patrol.json; see settings.md)
@@ -23,6 +25,7 @@ const methodDir = path.resolve(__dirname, '..', 'methods');
 
 const git = (...args) => execFileSync('git', args, { cwd: repoRoot, encoding: 'utf8', maxBuffer: 1 << 28 });
 const compare = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+const kilobytes = (bytes) => `${Math.ceil(bytes / 1000)} KB`;
 const total = (items, key) => items.reduce((sum, item) => sum + item[key], 0);
 const isBelow = (file, folder) => file === folder || file.startsWith(`${folder}/`);
 
@@ -73,7 +76,7 @@ function listFiles(settings, below) {
             extensions.has(path.posix.extname(f)) &&
             sources.some((s) => s === '.' || isBelow(f, s)) &&
             !exclude.some((e) => isBelow(f, e)) &&
-            (below === undefined || isBelow(f, trimPath(below))) &&
+            (below === undefined || trimPath(below) === '.' || isBelow(f, trimPath(below))) &&
             fs.existsSync(path.join(repoRoot, f)),
     );
     if (files.length === 0) {
@@ -196,10 +199,12 @@ function splitAreas(files, maxBytes) {
 // ---- The choice of the next cells
 
 // A cell is open while at least half of its area, in bytes, was not read with its method in the present state of the
-// files. Of every three cells, two go where earlier runs reproduced the most bugs, and one goes to an area that no
-// method has read. Ties go to the area with the most to read. Two cells of one run never share an area
-function pickCells(areas, methods, log, count) {
-    const done = log.filter((entry) => entry.status === 'done');
+// files. Of every three cells, counted over the whole log, two go where earlier runs reproduced the most bugs, and one
+// goes to an area that no method has read. Ties go to such an area too, then to the area with the most to read. Only
+// when no open cell is left come the areas of which less than half changed. Two cells of one run never share an area.
+// "running" holds the cells that another run took and has not logged yet
+function pickCells(areas, methods, log, count, running = []) {
+    const done = [...log.filter((entry) => entry.status === 'done'), ...running];
     const readBy = new Map(methods.map((m) => [m, new Set()]));
     const readByAny = new Set();
     for (const { method, files } of done) {
@@ -209,43 +214,86 @@ function pickCells(areas, methods, log, count) {
         }
     }
     const unread = (area, read) => total(area.files.filter((f) => !read.has(`${f.path} ${f.hash}`)), 'bytes');
-    const isOpen = (area, read) => unread(area, read) * 2 >= area.bytes;
     // The bugs of a run count for an area by the share of the searched files that the area holds
     const yieldOf = (area) => {
         const paths = new Set(area.files.map((f) => f.path));
-        return done.reduce((sum, e) => sum + ((e.reproduced ?? 0) * e.files.filter(([f]) => paths.has(f)).length) / e.files.length, 0);
+        const share = (files) => files.filter(([f]) => paths.has(f)).length / files.length;
+        return log.reduce((sum, e) => sum + (e.reproduced ? e.reproduced * share(e.files) : 0), 0);
     };
 
-    const left = areas.map((area) => ({
-        area,
-        open: methods.filter((m) => isOpen(area, readBy.get(m))),
-        isNew: isOpen(area, readByAny),
-        yield: yieldOf(area),
-        size: Math.max(0, ...methods.map((m) => unread(area, readBy.get(m)))),
-    })).filter((c) => c.open.length > 0);
+    const left = areas.map((area) => {
+        const sizes = new Map(methods.map((m) => [m, unread(area, readBy.get(m))]));
+        const open = methods.filter((m) => sizes.get(m) * 2 >= area.bytes && sizes.get(m) > 0);
+        return {
+            area,
+            sizes,
+            isOpen: open.length > 0,
+            methods: open.length > 0 ? open : methods.filter((m) => sizes.get(m) > 0),
+            isNew: unread(area, readByAny) * 2 >= area.bytes,
+            yield: yieldOf(area),
+            size: Math.max(...sizes.values()),
+        };
+    }).filter((c) => c.methods.length > 0);
     const used = new Map(methods.map((m) => [m, done.filter((e) => e.method === m).length]));
 
     const cells = [];
     while (cells.length < count && left.length > 0) {
-        const explores = cells.length % 3 === 2;
-        const fresh = explores ? left.filter((c) => c.isNew) : [];
-        const byYield = (a, b) => (explores ? 0 : b.yield - a.yield);
-        const best = [...(fresh.length > 0 ? fresh : left)].sort(
-            (a, b) => byYield(a, b) || b.size - a.size || compare(a.area.files[0].path, b.area.files[0].path),
+        const explores = (done.length + cells.length) % 3 === 2;
+        const best = [...left].sort(
+            (a, b) =>
+                b.isOpen - a.isOpen ||
+                (explores ? b.isNew - a.isNew : 0) ||
+                b.yield - a.yield ||
+                b.isNew - a.isNew ||
+                b.size - a.size ||
+                compare(a.area.files[0].path, b.area.files[0].path),
         )[0];
-        const method = [...best.open].sort((a, b) => used.get(a) - used.get(b) || compare(a, b))[0];
+        const method = [...best.methods].sort((a, b) => used.get(a) - used.get(b) || compare(a, b))[0];
         used.set(method, used.get(method) + 1);
         left.splice(left.indexOf(best), 1);
-        const why = best.isNew ? 'never read' : best.yield > 0 ? `${best.yield.toFixed(1)} bugs reproduced here before` : 'not read with this method';
-        cells.push({ area: best.area, method, why });
+        const bugs = best.yield > 0 ? `, ${best.yield.toFixed(1)} bugs reproduced here before` : '';
+        cells.push({ area: best.area, method, why: `${kilobytes(best.sizes.get(method))} not read with this method${bugs}` });
     }
     return cells;
 }
 
 // ---- Commands
 
+// The folder above the log's own is made by a person: it has to be a place that no cleanup deletes
+function logFile(settings) {
+    const log = inMainCheckout(settings.log);
+    const parent = path.dirname(path.dirname(log));
+    if (!fs.existsSync(parent)) {
+        throw new Error(`${parent} does not exist; it has to be a place that no cleanup deletes`);
+    }
+    return log;
+}
+
+// The cells of runs of the last day that are not in the log: another chat may be searching them now
+function readRunning(settings, log) {
+    const workspace = inMainCheckout(settings.workspace);
+    const runs = fs.existsSync(workspace) ? fs.readdirSync(workspace).filter((name) => /^\d{8}-\d{6}$/.test(name)) : [];
+    const cells = [];
+    for (const run of runs.map((name) => path.join(workspace, name))) {
+        for (const name of fs.readdirSync(run).filter((f) => f.endsWith('.json'))) {
+            const file = path.join(run, name);
+            const cell = JSON.parse(fs.readFileSync(file, 'utf8'));
+            if (Date.now() - fs.statSync(file).mtimeMs < 86400000 && !log.some((e) => e.run === cell.run && e.cell === cell.cell)) {
+                cells.push(cell);
+            }
+        }
+    }
+    return cells;
+}
+
 function writeRun(cells, settings) {
-    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
+    logFile(settings);
+    if (git('status', '--porcelain', '--untracked-files=no') !== '') {
+        throw new Error('tracked files have changes; a run needs a clean worktree of one commit');
+    }
+    const now = new Date();
+    const two = (n) => String(n).padStart(2, '0');
+    const stamp = `${now.getFullYear()}${two(now.getMonth() + 1)}${two(now.getDate())}-${two(now.getHours())}${two(now.getMinutes())}${two(now.getSeconds())}`;
     const run = path.join(inMainCheckout(settings.workspace), stamp);
     fs.mkdirSync(path.dirname(run), { recursive: true });
     fs.mkdirSync(run);
@@ -275,7 +323,22 @@ function record(cellFile, options, settings) {
         throw new Error('--candidates must be <high>/<medium>/<low>');
     }
     const cell = JSON.parse(fs.readFileSync(cellFile, 'utf8'));
-    const entry = { ...cell, status: options.status, candidates: options.candidates };
+    const isText = (v) => typeof v === 'string' && v !== '';
+    const isFile = (f) => Array.isArray(f) && f.length === 2 && f.every(isText);
+    if (![cell.run, cell.cell, cell.commit, cell.area, cell.method].every(isText) || !Array.isArray(cell.files) || !cell.files.every(isFile)) {
+        throw new Error(`${cellFile} is not the file of a cell`);
+    }
+    const files = new Set(cell.files.map(([f]) => f));
+    const notRead = options['not-read'] === undefined ? [] : fs.readFileSync(options['not-read'], 'utf8').split(/\r?\n/).filter(Boolean);
+    const foreign = notRead.find((f) => !files.has(f));
+    if (foreign !== undefined) {
+        throw new Error(`"${foreign}" of ${options['not-read']} is not a file of this cell`);
+    }
+    const read = cell.files.filter(([f]) => !notRead.includes(f));
+    if (read.length === 0) {
+        throw new Error('no file of the cell was read; log it as unfinished, without --not-read');
+    }
+    const entry = { ...cell, files: read, notRead: notRead.length, status: options.status, candidates: options.candidates };
     for (const key of ['known', 'reproduced', 'tokens', 'seconds']) {
         entry[key] = options[key] === undefined ? undefined : wholeNumber(options[key], `--${key}`);
     }
@@ -285,10 +348,7 @@ function record(cellFile, options, settings) {
     if (readLog(settings).some((e) => e.run === entry.run && e.cell === entry.cell)) {
         throw new Error(`cell ${entry.cell} of run ${entry.run} is already in the log`);
     }
-    const log = inMainCheckout(settings.log);
-    if (!fs.existsSync(path.dirname(path.dirname(log)))) {
-        throw new Error(`${path.dirname(path.dirname(log))} does not exist; it has to be a place that no cleanup deletes`);
-    }
+    const log = logFile(settings);
     fs.mkdirSync(path.dirname(log), { recursive: true });
     fs.appendFileSync(log, `${JSON.stringify(entry)}\n`);
     console.log(`logged in ${log}`);
@@ -303,13 +363,11 @@ function printLog(log) {
     }
 }
 
-const kilobytes = (bytes) => `${Math.ceil(bytes / 1000)} KB`;
-
 function main(argv) {
     const options = {};
     const rest = [];
     const flags = new Set(['--json', '--write', '--self-test', '--help']);
-    const values = new Set(['--config', '--path', '--agents', '--method', '--status', '--candidates', '--known', '--reproduced', '--tokens', '--seconds']);
+    const values = new Set(['--config', '--path', '--agents', '--method', '--status', '--candidates', '--known', '--reproduced', '--tokens', '--seconds', '--not-read']);
     for (let i = 0; i < argv.length; i++) {
         if (flags.has(argv[i])) {
             options[argv[i].slice(2)] = true;
@@ -328,6 +386,9 @@ function main(argv) {
         return selfTest();
     }
     const [command, operand] = rest;
+    if (rest.length > (command === 'record' ? 2 : 1)) {
+        throw new Error(`unexpected argument ${rest[rest.length - 1]} (see --help)`);
+    }
     if (options.help || command === undefined) {
         const source = fs.readFileSync(__filename, 'utf8').split(/\r?\n/);
         console.log(source.slice(1, source.indexOf("'use strict';")).map((l) => l.replace(/^\/\/ ?/, '')).join('\n'));
@@ -352,16 +413,24 @@ function main(argv) {
         }
         case 'pick': {
             const count = wholeNumber(options.agents ?? '', '--agents');
+            if (count === 0) {
+                throw new Error('--agents must be at least 1');
+            }
             const methods = listMethods();
             if (options.method !== undefined && !methods.includes(options.method)) {
                 throw new Error(`no method "${options.method}"; there are ${methods.join(', ')}`);
             }
-            const cells = pickCells(areas(), options.method ? [options.method] : methods, readLog(settings), count);
+            const log = readLog(settings);
+            const running = readRunning(settings, log);
+            for (const c of running) {
+                console.log(`taken by run ${c.run}, not logged yet: ${c.method}: ${c.area}`);
+            }
+            const cells = pickCells(areas(), options.method ? [options.method] : methods, log, count, running);
             for (const [i, c] of cells.entries()) {
                 console.log(`${i + 1}. ${c.method}: ${c.area.name} (${kilobytes(c.area.bytes)}, ${c.area.files.length} files; ${c.why})`);
             }
             if (cells.length < count) {
-                console.log(`only ${cells.length} of ${count}: no other area is left to read with ${options.method ?? 'any method'}`);
+                console.log(`only ${cells.length} of ${count}: everything else was read with ${options.method ?? 'every method'} in its present state, or is taken`);
             }
             if (options.write && cells.length > 0) {
                 console.log(`run folder: ${writeRun(cells, settings)}`);
@@ -405,6 +474,7 @@ function selfTest() {
     const entry = (n, method, reproduced, more = {}) => ({ method, reproduced, status: 'done', files: [[`${n}.cs`, 'h1']], ...more });
     const pick = (log, count, m = methods) => pickCells(three, m, log, count).map((c) => `${c.area.name}:${c.method}`);
     assert.deepStrictEqual(pick([], 3), ['a:m1', 'b:m2', 'c:m1'], 'the first run takes the largest areas and turns the methods');
+    assert.deepStrictEqual(pick([entry('a', 'm1', 0)], 1), ['b:m2'], 'without bugs the next area is one that nothing has read');
     assert.deepStrictEqual(pick([entry('d', 'm1', 2)], 3), ['d:m2', 'a:m1', 'b:m2'], 'an area that gave bugs comes first, with another method');
     assert.deepStrictEqual(pick([entry('a', 'm1', 0)], 1, ['m1']), ['b:m1'], 'a cell that was read is not taken again');
     assert.deepStrictEqual(pick([entry('a', 'm1', 0, { files: [['a.cs', 'h0']] })], 1, ['m1']), ['a:m1'], 'until its code has changed');
@@ -412,6 +482,12 @@ function selfTest() {
     const yields = [entry('a', 'm1', 3), entry('b', 'm1', 2), entry('c', 'm1', 1)];
     assert.deepStrictEqual(pick(yields, 3).map((c) => c[0]), ['a', 'b', 'd'], 'the third cell goes to an area that nothing has read');
     assert.deepStrictEqual(pick(['a', 'b', 'c', 'd'].flatMap((n) => methods.map((m) => entry(n, m, 0))), 3), [], 'nothing is left');
+    const oneByOne = [entry('a', 'm1', 1), entry('b', 'm1', 1)];
+    assert.deepStrictEqual(pick(oneByOne, 1), ['c:m2'], 'the third cell explores, also when every run has one');
+    assert.deepStrictEqual(pickCells(three, ['m1'], [], 1, [entry('a', 'm1')]).map((c) => c.area.name), ['b'], 'a running cell is taken');
+    const pair = [{ name: 'p', files: [file('p.cs', 90), file('q.cs', 10)], bytes: 100 }];
+    assert.strictEqual(pickCells(pair, ['m1'], [entry('p', 'm1', 0)], 1).length, 1, 'a small unread rest is taken in the end');
+    assert.strictEqual(pickCells([...pair, three[3]], ['m1'], [entry('p', 'm1', 5)], 1)[0].area.name, 'd', 'but after the open cells');
     assert.strictEqual(new Set(pick([], 9).map((c) => c[0])).size, 4, 'two cells of a run never share an area');
     console.log('self-test passed');
 }
