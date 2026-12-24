@@ -4,8 +4,9 @@
 // Usage:
 //   node scripts/human/check-provisional-diagnostics.js --pr <n> [--repo <owner/name>]
 //       before a merge into the default branch: fails when the merge would close an issue whose entry stays, remove the
-//       entry of an issue that stays open, or add an entry whose issue is not open (CI: review-gate.yml). While there
-//       is an entry, a pull request into another branch fails too: it is checked after its base changes
+//       entry of an issue that stays open, or add an entry whose issue is not open (CI: review-gate.yml). While the
+//       default branch, the base or the head has an entry, a pull request into another branch fails too: it is
+//       checked after its base changes
 //   node scripts/human/check-provisional-diagnostics.js --closed-issue <n> [--apply] [--repo <owner/name>]
 //       after an issue was closed: when its entry is still on the default branch, prints so; with --apply opens the
 //       issue again and comments (CI: provisional-diagnostics.yml)
@@ -70,8 +71,9 @@ let lookUp = lookUpClosing;
 
 // The text of the list at a commit, or null when the commit has no such file
 function readList(repo, ref) {
+    const file = `repos/${repo}/contents/${listPath}?ref=${encodeURIComponent(ref)}`;
     try {
-        return gh(['api', '-H', 'Accept: application/vnd.github.raw+json', `repos/${repo}/contents/${listPath}?ref=${ref}`]);
+        return gh(['api', '-H', 'Accept: application/vnd.github.raw+json', file]);
     } catch (error) {
         if (/HTTP 404/.test(String(error.stderr))) return null;
         throw error;
@@ -104,10 +106,11 @@ function readClosing(repo, number) {
 function checkPullRequest(repo, number) {
     const pr = JSON.parse(gh(['api', `repos/${repo}/pulls/${number}`]));
     const defaultBranch = pr.base.repo.default_branch;
-    // Without an entry on either side the merge has none. Most pull requests end here: GitHub makes the merge result some
+    // Without an entry on any side the merge has none. Most pull requests end here: GitHub makes the merge result some
     // time after a push, and not at all while there are conflicts, and neither may fail a gate that has nothing to check.
-    const hasEntries = ref => readIssues(readList(repo, ref) ?? '').size > 0;
-    if (!hasEntries(defaultBranch) && !hasEntries(pr.head.sha)) return [];
+    // Another base counts as well: its entry reaches the default branch before this pull request, which may remove it.
+    const refs = new Set([defaultBranch, pr.base.ref, pr.head.sha]);
+    if (![...refs].some(ref => readIssues(readList(repo, ref) ?? '').size > 0)) return [];
     if (pr.base.ref !== defaultBranch) {
         // GitHub links no issue to such a pull request, so what it closes cannot be read. The status belongs to the
         // commit and stays when the base changes: a pass here would let it into the default branch unchecked. Only the
@@ -270,17 +273,21 @@ function selfTest() {
         'a pull request into another branch passes only while there is no entry': () => {
             const stacked = { ...pull, base: { ...pull.base, ref: 'feat' } };
             const check = lists => withGh({ '/pulls/1': stacked, ...lists }, () => checkPullRequest('o/n', 1)).result;
-            const unchecked = ['Not checked: the base is not main. Change the base, then comment to run the gate again'];
+            const unchecked = [
+                'Not checked: the base is not main. Change the base, then comment to run the gate again',
+            ];
             assert.deepStrictEqual(check({}), []);
             assert.deepStrictEqual(check({ '?ref=main': '# none\n', '?ref=new': '# none\n' }), []);
             assert.deepStrictEqual(check({ '?ref=main': entry }), unchecked);
             assert.deepStrictEqual(check({ '?ref=new': entry }), unchecked);
+            assert.deepStrictEqual(check({ '?ref=feat': entry }), unchecked);
         },
         'the same pull request is checked after its base changes': () => {
             const lists = { '?ref=main': entry, '?ref=b': entry, '?ref=new': entry, '?ref=m': entry };
             const merge = { sha: 'm', parents: [{ sha: 'b' }, { sha: 'new' }] };
             const check = ref => {
-                const answers = { '/pulls/1': { ...pull, base: { ...pull.base, ref } }, '/pull/1/merge': merge, ...lists };
+                const changed = { ...pull, base: { ...pull.base, ref } };
+                const answers = { '/pulls/1': changed, '/pull/1/merge': merge, ...lists };
                 return withGh(answers, () => checkPullRequest('o/n', 1), closes5).result;
             };
             assert.match(check('feat')[0], /^Not checked/);
