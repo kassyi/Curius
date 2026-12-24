@@ -204,9 +204,10 @@ internal static class StructConversionEmitter
         }
     }
 
-    // __device__ inline S() = default;
+    // S() = default;
     // A constructor of its own takes away the implicit default constructor that S{} needs. A defaulted one keeps S{} a
-    // zeroing initialization, as C# defines default and the fields an object initializer leaves out; {} would not
+    // zeroing initialization, as C# defines default and the fields an object initializer leaves out; {} would not. nvcc
+    // makes it callable on both sides by itself and warns about a __device__ in front of it (#20012-D)
     private static void WriteDefaultConstructorOnce(INamedTypeSymbol structSym, ref TranspileContext context,
         ref bool hasDefaultConstructor)
     {
@@ -215,8 +216,7 @@ internal static class StructConversionEmitter
             return;
         }
 
-        context.Emitter.Writer.Append("__device__ inline ").AppendFullyQualifiedCppName(structSym)
-            .AppendLine("() = default;");
+        context.Emitter.Writer.AppendFullyQualifiedCppName(structSym).AppendLine("() = default;");
         hasDefaultConstructor = true;
     }
 

@@ -173,7 +173,7 @@ return __curius_seq_0+__curius_seq_1;
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__PickRef
 {
 CuriusArray<unsigned int> __curius_mb_Data;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__PickRef() = default;
+__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__PickRef() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__PickRef(CuriusArray<unsigned int> v);
 __device__ inline operator CuriusArray<unsigned int>() const;
 }
@@ -219,7 +219,7 @@ __curius_array_at(__curius_id_0_result, __curius_id_3_tid, ""Curius: a null arra
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__SubRef
 {
 CuriusArray<unsigned int> __curius_mb_Data;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__SubRef() = default;
+__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__SubRef() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__SubRef(CuriusArray<unsigned int> v);
 }
 ;
@@ -250,7 +250,7 @@ return __curius_seq_0-__curius_seq_1;
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__SubRef
 {
 CuriusArray<unsigned int> __curius_mb_Data;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__SubRef() = default;
+__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__SubRef() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__SubRef(CuriusArray<unsigned int> v);
 }
 ;
@@ -301,7 +301,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__ShiftC
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__CtxRef
 {
 CuriusArray<unsigned int> __curius_mb_Data;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__CtxRef() = default;
+__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__CtxRef() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__CtxRef(CuriusArray<unsigned int> v);
 __device__ inline operator CuriusArray<unsigned int>() const;
 }
@@ -487,7 +487,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__ShiftC
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__ShiftRef
 {
 CuriusArray<unsigned int> __curius_mb_Data;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__ShiftRef() = default;
+__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__ShiftRef() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__ShiftRef(CuriusArray<unsigned int> v);
 __device__ inline operator CuriusArray<unsigned int>() const;
 }
@@ -685,7 +685,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__ShiftC
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__ReversedShiftRef
 {
 CuriusArray<unsigned int> __curius_mb_Data;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__ReversedShiftRef() = default;
+__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__ReversedShiftRef() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__ReversedShiftRef(CuriusArray<unsigned int> v);
 __device__ inline operator CuriusArray<unsigned int>() const;
 }
@@ -872,7 +872,7 @@ public const string PickKernel_Source = @"#ifndef __CURIUS_STRUCT___curius_ty_Ka
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__PickRef
 {
 CuriusArray<unsigned int> __curius_mb_Data;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__PickRef() = default;
+__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__PickRef() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__PickRef(CuriusArray<unsigned int> v);
 __device__ inline operator CuriusArray<unsigned int>() const;
 }
@@ -1102,7 +1102,7 @@ public const string CastPickKernel_Source = @"#ifndef __CURIUS_STRUCT___curius_t
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__PickRef
 {
 CuriusArray<unsigned int> __curius_mb_Data;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__PickRef() = default;
+__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__PickRef() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__PickRef(CuriusArray<unsigned int> v);
 __device__ inline operator CuriusArray<unsigned int>() const;
 }
@@ -1332,7 +1332,7 @@ public const string ShrKernel_Source = @"#ifndef __CURIUS_STRUCT___curius_ty_Kas
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__ShrRef
 {
 CuriusArray<unsigned int> __curius_mb_Data;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__ShrRef() = default;
+__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__ShrRef() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__ShrRef(CuriusArray<unsigned int> v);
 __device__ inline operator CuriusArray<unsigned int>() const;
 }
@@ -1513,7 +1513,7 @@ public const string SubKernel_Source = @"#ifndef __CURIUS_STRUCT___curius_ty_Kas
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__SubRef
 {
 CuriusArray<unsigned int> __curius_mb_Data;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__SubRef() = default;
+__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__SubRef() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__SubRef(CuriusArray<unsigned int> v);
 }
 ;
@@ -1749,7 +1749,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__ShiftC
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__CtxRef
 {
 CuriusArray<unsigned int> __curius_mb_Data;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__CtxRef() = default;
+__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__CtxRef() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__CtxRef(CuriusArray<unsigned int> v);
 __device__ inline operator CuriusArray<unsigned int>() const;
 }
@@ -1985,7 +1985,7 @@ public const string ConstantShrKernel_Source = @"#ifndef __CURIUS_STRUCT___curiu
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__ConstantShrRef
 {
 CuriusArray<unsigned int> __curius_mb_Data;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__ConstantShrRef() = default;
+__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__ConstantShrRef() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__ConstantShrRef(CuriusArray<unsigned int> v);
 __device__ inline operator CuriusArray<unsigned int>() const;
 }

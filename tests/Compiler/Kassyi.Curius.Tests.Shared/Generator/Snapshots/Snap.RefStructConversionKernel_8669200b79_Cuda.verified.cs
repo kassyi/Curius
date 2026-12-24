@@ -70,7 +70,7 @@ inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__RefStru
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MixedRef
 {
 int __curius_mb_V;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MixedRef() = default;
+__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MixedRef() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MixedRef(int v);
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MixedRef(long long v) {
 this->__curius_mb_V = v;
@@ -215,7 +215,7 @@ public const string ImplicitRefStructConversionKernel_Source = @"#ifndef __CURIU
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__ScaledRef
 {
 int __curius_mb_V;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__ScaledRef() = default;
+__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__ScaledRef() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__ScaledRef(int v);
 __device__ inline operator int() const;
 }
@@ -451,7 +451,7 @@ public const string ExplicitRefStructConversionKernel_Source = @"#ifndef __CURIU
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__ExplicitScaledRef
 {
 int __curius_mb_V;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__ExplicitScaledRef() = default;
+__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__ExplicitScaledRef() = default;
 __device__ inline explicit __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__ExplicitScaledRef(int v);
 __device__ inline explicit operator int() const;
 }
@@ -700,7 +700,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__AlphaRef
 {
 int __curius_mb_V;
 __device__ inline operator __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__ZetaRef() const;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__AlphaRef() = default;
+__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__AlphaRef() = default;
 __device__ inline explicit __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__AlphaRef(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__ZetaRef v);
 }
 ;
@@ -995,7 +995,7 @@ public const string MixedRefStructConversionKernel_Source = @"#ifndef __CURIUS_S
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MixedRef
 {
 int __curius_mb_V;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MixedRef() = default;
+__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MixedRef() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MixedRef(int v);
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MixedRef(long long v) {
 this->__curius_mb_V = v;
@@ -1178,7 +1178,7 @@ public const string MixedRefMacroConversionKernel_Source = @"#ifndef __CURIUS_ST
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MixedRef
 {
 int __curius_mb_V;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MixedRef() = default;
+__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MixedRef() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MixedRef(int v);
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MixedRef(long long v) {
 this->__curius_mb_V = v;
@@ -1362,7 +1362,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__PartlySetRef
 {
 int __curius_mb_V;
 int __curius_mb_Rest;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__PartlySetRef() = default;
+__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__PartlySetRef() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__PartlySetRef(int v);
 }
 ;
