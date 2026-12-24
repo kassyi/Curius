@@ -398,11 +398,15 @@ export class RemoteRunner {
       if (signal?.aborted) {
         return { code: attempt.code !== 0 ? attempt.code : 1, signaled: true };
       }
-      const notCopied = logs.end({
-        files: new Map(pulled.writtenFiles.map((rel) => [rel, path.join(pulled.quarantineDir, ...rel.split("/"))])),
-        complete: pulled.complete,
-        rejected: new Map(pulled.rejectedFiles.map((file) => [file.path, file.reason])),
-      });
+      const cutOff = timedOut ? "was stopped at the time limit" : runResult.code === 255 ? "lost its connection" : null;
+      const notCopied = logs.end(
+        {
+          files: new Map(pulled.writtenFiles.map((rel) => [rel, path.join(pulled.quarantineDir, ...rel.split("/"))])),
+          complete: pulled.complete,
+          rejected: new Map(pulled.rejectedFiles.map((file) => [file.path, file.reason])),
+        },
+        cutOff,
+      );
       if (notCopied > 0 && runResult.code === 0) {
         // The caller would read the missing log as an empty success
         runResult.code = 1;

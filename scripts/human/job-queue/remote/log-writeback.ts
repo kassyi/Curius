@@ -50,6 +50,10 @@ export function logFileFor(
   };
   const inside = below(worktree);
   if (inside !== null && /^tmp\//i.test(inside)) {
+    // On the worker that folder holds the logs from outside: one of them could take the same name
+    if (inside.toLowerCase().startsWith(`${OutsideLogFolder}/`)) {
+      return null;
+    }
     return { remote: inside, root: worktree, local: inside };
   }
   for (const root of folders) {
@@ -120,12 +124,15 @@ export class LogWriteBack {
     return true;
   }
 
-  /** Copies the collected logs; returns how many could not be copied. */
-  end(collected: CollectedLogs): number {
+  /**
+   * Copies the collected logs; returns how many could not be copied. `cutOff` says why the command did not end by
+   * itself: each copied log then ends with it.
+   */
+  end(collected: CollectedLogs, cutOff: string | null = null): number {
     let failed = 0;
     for (const log of [...this.pending]) {
       this.pending.delete(log);
-      const reason = this.copy(log, collected);
+      const reason = this.copy(log, collected, cutOff);
       if (reason !== null) {
         failed++;
         const line = `the log of the run on ${this.where} could not be copied: ${sanitizeRemoteLogText(reason)}`;
@@ -145,7 +152,7 @@ export class LogWriteBack {
   }
 
   /** Copies one log; returns why it could not. */
-  private copy(log: RemoteLogFile, collected: CollectedLogs): string | null {
+  private copy(log: RemoteLogFile, collected: CollectedLogs, cutOff: string | null): string | null {
     const file = collected.files.get(log.remote);
     if (file === undefined) {
       const rejected = collected.rejected.get(log.remote);
@@ -163,7 +170,8 @@ export class LogWriteBack {
         return "it is not a text file";
       }
       const sanitizer = new RemoteStreamSanitizer();
-      writeLocal(log, sanitizer.push(data) + sanitizer.flush());
+      const end = cutOff === null ? "" : `\n[job-queue] the run on ${this.where} ${cutOff}; this log is not complete\n`;
+      writeLocal(log, sanitizer.push(data) + sanitizer.flush() + end);
       return null;
     } catch (err) {
       return errorMessage(err);

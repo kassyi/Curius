@@ -876,6 +876,11 @@ function rewriteRedirections(
   addLog: (target: string, append: boolean) => string | null,
 ): string[] | null {
   const outRedirs: string[] = [];
+  // PowerShell sends both streams to the file in either order, bash only after the redirection to it
+  const merged = redirections.findIndex((redir) => /^[2*]>&1$/.test(redir));
+  if (/^(?:pwsh|powershell)$/.test(shell) && merged >= 0 && merged !== redirections.length - 1) {
+    return null;
+  }
   for (const redir of redirections) {
     if (redir === "2>&1" || ((shell === "pwsh" || shell === "powershell") && redir === "*>&1")) {
       outRedirs.push("2>&1");

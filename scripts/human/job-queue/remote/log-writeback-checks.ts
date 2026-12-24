@@ -5,6 +5,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { EndOfArtifactsRecord, removeReadOnlyTree } from "./artifact-collector.ts";
+import type { ShellName } from "../constants.ts";
 import { captureStderr, FakeRemoteTransport, makeFrame, makeRemote, type AssertModule } from "./checks-support.ts";
 import { translateForRemote, type RemoteCommandPlan } from "./command-translator.ts";
 import { logFileFor } from "./log-writeback.ts";
@@ -101,6 +102,8 @@ export const RemoteLogWriteBackChecks: Record<string, (assert: AssertModule) => 
       "tmp/.log",
       "tmp/T.received.txt",
       "tmp/T.verified.txt",
+      "tmp/job-queue-logs/1.log",
+      "tmp/Job-Queue-Logs/1.log",
       "../other/tmp/a.log",
       "../main/tmp/a.log",
       "../main/tmp/agent-workspaces/a.log",
@@ -119,11 +122,11 @@ export const RemoteLogWriteBackChecks: Record<string, (assert: AssertModule) => 
       fs.mkdirSync(path.join(worktree, "scripts"));
       const script = path.join(worktree, "scripts", "a.js");
       fs.writeFileSync(script, "");
-      const translate = (command: string): RemoteCommandPlan | null =>
+      const translate = (command: string, shell: ShellName = "bash"): RemoteCommandPlan | null =>
         translateForRemote(command, {
           cwd: worktree,
           worktree,
-          shell: "bash",
+          shell,
           places: { [script]: { root: worktree, ignored: false } },
           cpus: 4,
           keepBuildServersWarm: true,
@@ -146,6 +149,11 @@ export const RemoteLogWriteBackChecks: Record<string, (assert: AssertModule) => 
         mixed.bashCommand.endsWith("> tmp/job-queue-logs/1.log") ||
           mixed.bashCommand.endsWith("'tmp/job-queue-logs/1.log'"),
       );
+      // PowerShell sends errors to the file in both orders, bash in one
+      const power = (command: string): unknown => translate(command, "pwsh");
+      assert.ok(power(`${run} > tmp/b.log 2>&1`) !== null);
+      assert.strictEqual(power(`${run} 2>&1 > tmp/b.log`), null);
+      assert.strictEqual(power(`${run} *>&1 > tmp/b.log`), null);
       // An append to a log this command began is one log; to one it did not begin, the worker has nothing to append to
       assert.strictEqual(translate(`${run} > tmp/b.log && ${run} >> tmp/b.log`)?.logs?.length, 1);
       for (const local of [
@@ -173,6 +181,19 @@ export const RemoteLogWriteBackChecks: Record<string, (assert: AssertModule) => 
     const failed = await runCase({ exitCode: 1, payload: complete(makeFrame(LogPath, "Failed Suite.Case\n")) });
     assert.strictEqual(failed.log, "Failed Suite.Case\n");
     assert.strictEqual(failed.result.code, 1);
+
+    // Both streams of a stopped run stay below what the caller reads last
+    for (const [exitCode, why] of [
+      [124, /was stopped at the time limit; this log is not complete\n$/],
+      [255, /lost its connection; this log is not complete\n$/],
+    ] as const) {
+      const cut = await runCase({ exitCode, payload: complete(makeFrame(LogPath, "Passed: 3\n")) });
+      assert.ok(cut.log.startsWith("Passed: 3\n") && why.test(cut.log), cut.log);
+      assert.strictEqual(cut.result.code, exitCode);
+    }
+
+    const control = await runCase({ payload: complete(makeFrame(LogPath, "a\u001b]52;c;QQ==\u0007b")) });
+    assert.strictEqual(control.log, "ab", "no terminal control sequence reaches a reader");
 
     // The build failed, so the test step wrote nothing
     const notReached = await runCase({ exitCode: 1, payload: complete() });
