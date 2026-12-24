@@ -20,6 +20,8 @@ public sealed class ParameterOwnCopyDifferentialTests
 
     private static int[] Data() => Enumerable.Range(0, Threads).Select(static i => i * 10).ToArray();
 
+    private static int[] Other() => Enumerable.Range(1000, Threads).ToArray();
+
     // Runs a kernel on every path and names each form whose block has a wrong value
     private static void Check((string Name, Func<int, int> Value)[] forms, Action<int[]> launch)
     {
@@ -67,17 +69,21 @@ public sealed class ParameterOwnCopyDifferentialTests
     // The arguments are evaluated from left to right, so the parameter gets the value before the change
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
-    public void ArgumentChangedByALaterOne_PassedToASuspendingCallee_KeepsTheEarlierValue() =>
-        Check(
-            [
-                ("ChangedByALaterArgument", static _ => 45),
-                ("IncrementedByALaterArgument", static _ => 44),
-                ("SpanChangedByALaterArgument", static t => 45 + t * 10),
-                ("NewArgument", static t => t * 10 + 1),
-                ("SlicedArgument", static t => (t & 15) * 10 + 10),
-                ("SumOfASlice", static t => (t & 15) * 20 + 10)
-            ],
-            static o => OwnCopyArgumentOrderKernels.LaunchArgumentOrderKernel(Data(), o, blockDimX: Threads));
+    public void ArgumentChangedByALaterOne_PassedToASuspendingCallee_KeepsTheEarlierValue()
+    {
+        Check([("ChangedByALaterArgument", static _ => 45)],
+            static o => OwnCopyArgumentOrderKernels.LaunchChangedByALaterArgumentKernel(o, blockDimX: Threads));
+        Check([("IncrementedByALaterArgument", static _ => 44)],
+            static o => OwnCopyArgumentOrderKernels.LaunchIncrementedByALaterArgumentKernel(o, blockDimX: Threads));
+        Check([("SpanChangedByALaterArgument", static t => 45 + t * 10)],
+            static o => OwnCopyArgumentOrderKernels.LaunchSpanChangedByALaterArgumentKernel(Data(), o, blockDimX: Threads));
+        Check([("NewArgument", static t => t * 10 + 1)],
+            static o => OwnCopyArgumentOrderKernels.LaunchNewArgumentKernel(o, blockDimX: Threads));
+        Check([("SlicedArgument", static t => (t & 15) * 10 + 10)],
+            static o => OwnCopyArgumentOrderKernels.LaunchSlicedArgumentKernel(Data(), o, blockDimX: Threads));
+        Check([("SumOfASlice", static t => (t & 15) * 20 + 10)],
+            static o => OwnCopyArgumentOrderKernels.LaunchSumOfASliceKernel(Data(), o, blockDimX: Threads));
+    }
 #endif
 
     [SkippableFact]
@@ -143,20 +149,26 @@ public sealed class ParameterOwnCopyDifferentialTests
 #if CURIUS_BOTH_STACKS || CURIUS_AUTO_STACKS || CURIUS_CUDA
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
-    public void FormThatAStateMachineCannotKeep_RunsOnTheStackModel_KeepsTheChange() =>
-        Check(
-            [
-                ("HeldPointer", static t => t + 2),
-                ("ReplacedArray", static t => t + 1000 + t),
-                ("ReplacedSpanOfAnAlias", static t => 49 + t * 10),
-                ("RefAssignment", static t => (t + 1) * 10),
-                ("FieldOfAnUnkeptArgument", static t => 49 + t * 10),
-                ("UnkeptArgumentBehindAReference", static t => 49 + t * 10),
-                ("UnkeptArgumentWrittenWhole", static t => 4 + t * 10),
-                ("ReplacedCapturedArray", static t => 1000 + t),
-                ("CapturedValueOfAnElement", static t => t + 1)
-            ],
-            static o => OwnCopyStackKernels.LaunchStackKernel(
-                Data(), Enumerable.Range(1000, Threads).ToArray(), o, blockDimX: Threads));
+    public void FormThatAStateMachineCannotKeep_RunsOnTheStackModel_KeepsTheChange()
+    {
+        Check([("HeldPointer", static t => t + 2)],
+            static o => OwnCopyStackKernels.LaunchHeldPointerKernel(o, blockDimX: Threads));
+        Check([("ReplacedArray", static t => t + 1000 + t)],
+            static o => OwnCopyStackKernels.LaunchReplacedArrayKernel(Data(), Other(), o, blockDimX: Threads));
+        Check([("ReplacedSpanOfAnAlias", static t => 49 + t * 10)],
+            static o => OwnCopyStackKernels.LaunchReplacedSpanOfAnAliasKernel(Data(), o, blockDimX: Threads));
+        Check([("RefAssignment", static t => (t + 1) * 10)],
+            static o => OwnCopyStackKernels.LaunchRefAssignmentKernel(o, blockDimX: Threads));
+        Check([("FieldOfAnUnkeptArgument", static t => 49 + t * 10)],
+            static o => OwnCopyStackKernels.LaunchFieldOfAnUnkeptArgumentKernel(Data(), o, blockDimX: Threads));
+        Check([("UnkeptArgumentBehindAReference", static t => 49 + t * 10)],
+            static o => OwnCopyStackKernels.LaunchUnkeptArgumentBehindAReferenceKernel(Data(), o, blockDimX: Threads));
+        Check([("UnkeptArgumentWrittenWhole", static t => 4 + t * 10)],
+            static o => OwnCopyStackKernels.LaunchUnkeptArgumentWrittenWholeKernel(Data(), o, blockDimX: Threads));
+        Check([("ReplacedCapturedArray", static t => t + 1000 + t)],
+            static o => OwnCopyStackKernels.LaunchReplacedCapturedArrayKernel(Data(), Other(), o, blockDimX: Threads));
+        Check([("CapturedValueOfAnElement", static t => t + 1)],
+            static o => OwnCopyStackKernels.LaunchCapturedValueOfAnElementKernel(Data(), o, blockDimX: Threads));
+    }
 #endif
 }

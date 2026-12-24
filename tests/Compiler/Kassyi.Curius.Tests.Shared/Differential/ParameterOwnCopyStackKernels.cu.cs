@@ -14,8 +14,6 @@ namespace Kassyi.Curius.Tests.Shared.Differential;
 public static partial class OwnCopyArgumentOrderKernels
 {
 #if CURIUS_BOTH_STACKS || CURIUS_AUTO_STACKS || CURIUS_CUDA
-    private const int Threads = 32;
-
     [GpuDeviceFunction]
     private static int Next(ref int value) => ++value;
 
@@ -75,17 +73,30 @@ public static partial class OwnCopyArgumentOrderKernels
         return sum;
     }
 
+    // [WHY] One kernel for each form: a kernel runs on stacks as a whole, so one form would hide another that is missed
     [GpuKernel]
-    public static void ArgumentOrderKernel(int[] data, int[] o)
-    {
-        int t = ThreadIndex.X;
-        o[t] = ChangedByALaterArgument(default);
-        o[Threads + t] = IncrementedByALaterArgument(default);
-        o[2 * Threads + t] = SpanChangedByALaterArgument(data, t);
-        o[3 * Threads + t] = ReadWithValue(new OwnCopyCursor { Position = t }, 1);
-        o[4 * Threads + t] = ReadAt(data.AsSpan(1), t & 15);
-        o[5 * Threads + t] = SumOfASlice(data, t);
-    }
+    public static void ChangedByALaterArgumentKernel(int[] o) =>
+        o[ThreadIndex.X] = ChangedByALaterArgument(default);
+
+    [GpuKernel]
+    public static void IncrementedByALaterArgumentKernel(int[] o) =>
+        o[ThreadIndex.X] = IncrementedByALaterArgument(default);
+
+    [GpuKernel]
+    public static void SpanChangedByALaterArgumentKernel(int[] data, int[] o) =>
+        o[ThreadIndex.X] = SpanChangedByALaterArgument(data, ThreadIndex.X);
+
+    [GpuKernel]
+    public static void NewArgumentKernel(int[] o) =>
+        o[ThreadIndex.X] = ReadWithValue(new OwnCopyCursor { Position = ThreadIndex.X }, 1);
+
+    [GpuKernel]
+    public static void SlicedArgumentKernel(int[] data, int[] o) =>
+        o[ThreadIndex.X] = ReadAt(data.AsSpan(1), ThreadIndex.X & 15);
+
+    [GpuKernel]
+    public static void SumOfASliceKernel(int[] data, int[] o) =>
+        o[ThreadIndex.X] = SumOfASlice(data, ThreadIndex.X);
 #endif
 }
 
@@ -134,10 +145,15 @@ public ref partial struct OwnCopyHiddenReader
 }
 
 #nullable disable
-/// <summary>A ref struct whose primary constructor captures an array.</summary>
+/// <summary>
+/// A ref struct whose primary constructor captures an array, beside a value: a frame keeps no part of a parameter
+/// without one, whatever its body changes.
+/// </summary>
 public ref partial struct OwnCopyCapturedArray(int[] data)
 {
-    public static implicit operator OwnCopyCapturedArray(int[] data) => new(data);
+    public int Position;
+
+    public static implicit operator OwnCopyCapturedArray(int[] data) => new(data) { Position = 0 };
 
     [GpuDeviceFunction]
     public void Replace(int[] other) => data = other;
@@ -182,8 +198,6 @@ public unsafe ref struct OwnCopyPrivateBuffer
 public static unsafe partial class OwnCopyStackKernels
 {
 #if CURIUS_BOTH_STACKS || CURIUS_AUTO_STACKS || CURIUS_CUDA
-    private const int Threads = 32;
-
     // C# allows this form of a by-value parameter only in an unsafe context (CS8167)
     [GpuDeviceFunction]
     private static int RefAssignment(OwnCopyCursor c, int t)
@@ -250,9 +264,10 @@ public static unsafe partial class OwnCopyStackKernels
     [GpuDeviceFunction]
     private static int ReplacedCapturedArray(OwnCopyCapturedArray c, int[] other, int t)
     {
+        c.Position = t;
         c.Replace(other);
         Gpu.SyncThreads();
-        return c.At(t);
+        return c.Position + c.At(t);
     }
 
     [GpuDeviceFunction]
@@ -263,19 +278,41 @@ public static unsafe partial class OwnCopyStackKernels
         return c.Items[0].Value();
     }
 
+    // [WHY] One kernel for each form: a kernel runs on stacks as a whole, so one form would hide another that is missed
     [GpuKernel]
-    public static void StackKernel(int[] data, int[] other, int[] o)
-    {
-        int t = ThreadIndex.X;
-        o[t] = HeldPointer(default, t);
-        o[Threads + t] = ReplacedArray(new OwnCopyArrayCursor { Data = data, Position = 0 }, other, t);
-        o[2 * Threads + t] = ReplacedSpanOfAnAlias(data, t);
-        o[3 * Threads + t] = RefAssignment(default, t);
-        o[4 * Threads + t] = OwnCopyHiddenReader.FieldOfAnUnkeptArgument(data, t);
-        o[5 * Threads + t] = OwnCopyHiddenReader.UnkeptArgumentBehindAReference(data, t);
-        o[6 * Threads + t] = OwnCopyHiddenReader.UnkeptArgumentWrittenWhole(data, t);
-        o[7 * Threads + t] = ReplacedCapturedArray(data, other, t);
-        o[8 * Threads + t] = CapturedValueOfAnElement(data, t);
-    }
+    public static void HeldPointerKernel(int[] o) =>
+        o[ThreadIndex.X] = HeldPointer(default, ThreadIndex.X);
+
+    [GpuKernel]
+    public static void ReplacedArrayKernel(int[] data, int[] other, int[] o) =>
+        o[ThreadIndex.X] = ReplacedArray(new OwnCopyArrayCursor { Data = data, Position = 0 }, other, ThreadIndex.X);
+
+    [GpuKernel]
+    public static void ReplacedSpanOfAnAliasKernel(int[] data, int[] o) =>
+        o[ThreadIndex.X] = ReplacedSpanOfAnAlias(data, ThreadIndex.X);
+
+    [GpuKernel]
+    public static void RefAssignmentKernel(int[] o) =>
+        o[ThreadIndex.X] = RefAssignment(default, ThreadIndex.X);
+
+    [GpuKernel]
+    public static void FieldOfAnUnkeptArgumentKernel(int[] data, int[] o) =>
+        o[ThreadIndex.X] = OwnCopyHiddenReader.FieldOfAnUnkeptArgument(data, ThreadIndex.X);
+
+    [GpuKernel]
+    public static void UnkeptArgumentBehindAReferenceKernel(int[] data, int[] o) =>
+        o[ThreadIndex.X] = OwnCopyHiddenReader.UnkeptArgumentBehindAReference(data, ThreadIndex.X);
+
+    [GpuKernel]
+    public static void UnkeptArgumentWrittenWholeKernel(int[] data, int[] o) =>
+        o[ThreadIndex.X] = OwnCopyHiddenReader.UnkeptArgumentWrittenWhole(data, ThreadIndex.X);
+
+    [GpuKernel]
+    public static void ReplacedCapturedArrayKernel(int[] data, int[] other, int[] o) =>
+        o[ThreadIndex.X] = ReplacedCapturedArray(data, other, ThreadIndex.X);
+
+    [GpuKernel]
+    public static void CapturedValueOfAnElementKernel(int[] data, int[] o) =>
+        o[ThreadIndex.X] = CapturedValueOfAnElement(data, ThreadIndex.X);
 #endif
 }
