@@ -331,6 +331,40 @@ public static partial class SplitAssignmentOrderDifferentialKernels
         result[t] = x * 100 + y * 10 + p;
     }
 
+    // The earlier element is a tuple local that nested targets take apart and the later element assigns. The expected
+    // value reads section 12.23.3 of the C# standard, "evaluated exactly once in order left to right": x and y are the
+    // 4 and the 5. The .NET 10 compiler gives 676 (#3134, The CPU paths disagree on a tuple local that a later element
+    // of the same deconstruction reassigns). The model is named, as a stack kernel without the mask still differs on
+    // the managed path (EvaluationOrderPendingBugsDifferentialKernels)
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void NestedTargetsOfATupleLocalKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int x;
+        int y;
+        int z;
+        (int, int) u = (4, 5);
+        ((x, y), z) = (u, Warp.ShuffleSync(Full, (u = (6, 7)).Item1, t));
+        result[t] = x * 100 + y * 10 + z;
+    }
+
+    [GpuKernel]
+    public static void NestedTargetsOfATupleLocalWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int x;
+        int y;
+        int z;
+        (int, int) u = (4, 5);
+        ((x, y), z) = (u, Warp.ShuffleSync(Full, (u = (6, 7)).Item1, t));
+        result[t] = x * 100 + y * 10 + z;
+    }
+
     // The later element is a call that writes the memory that the earlier one reads: x is the 0
     [GpuKernel]
     public static void EarlierElementInMemoryKernel(int[] values, int[] result)

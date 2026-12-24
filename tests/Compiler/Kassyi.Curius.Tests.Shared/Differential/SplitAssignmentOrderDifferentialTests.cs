@@ -9,7 +9,9 @@ namespace Kassyi.Curius.Tests.Shared.Differential;
 /// The operands that C# evaluates before a split point of a deconstruction, a tuple literal and an assignment of a
 /// user-defined <c>&amp;&amp;</c>, on the CPU paths and CUDA. The reference is the C# of one thread
 /// with a shuffle that reads the calling lane replaced by the value it shuffles, which is the same number for every
-/// thread.
+/// thread. The two cases of a tuple local expect the value of the C# standard, section 12.23.3; the .NET 10 compiler
+/// gives another one (#3134, The CPU paths disagree on a tuple local that a later element of the same deconstruction
+/// reassigns).
 /// </summary>
 [Category(TestCategory.Differential)]
 [TestTarget(ExecutionTarget.GpuExecution)]
@@ -98,6 +100,14 @@ public class SplitAssignmentOrderDifferentialTests
         ["EarlierElementWithMask"] = ValueResult(
             nameof(K.EarlierElementWithMaskKernel), 133,
             static (v, r, s) => K.LaunchEarlierElementWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["NestedTargetsOfATupleLocal"] = ValueResult(
+            nameof(K.NestedTargetsOfATupleLocalKernel), 456,
+            static (v, r, s) => K.LaunchNestedTargetsOfATupleLocalKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["NestedTargetsOfATupleLocalWithMask"] = ValueResult(
+            nameof(K.NestedTargetsOfATupleLocalWithMaskKernel), 456,
+            static (v, r, s) => K.LaunchNestedTargetsOfATupleLocalWithMaskKernel(v, r, gridDimX: s.GridX,
                 blockDimX: s.BlockX)),
         ["EarlierElementInMemory"] = ValueResult(
             nameof(K.EarlierElementInMemoryKernel), 57,

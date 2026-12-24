@@ -9,7 +9,8 @@ namespace Kassyi.Curius.Tests.Shared.Differential;
 /// issue: #2822 (an array element assigned from <c>&amp;&amp;</c> or <c>||</c> over operator macros is checked before
 /// the operands, so their exception or writes are lost), #2783 (when two call arguments each check, the native CPU
 /// path can throw the later argument's exception first), #3044 (a deconstruction with a split in a later target is
-/// evaluated out of C# order on the state machine of the CPU paths). The kernels of #2978
+/// evaluated out of C# order on the state machine of the CPU paths), #3134 (a tuple local that a later element of the
+/// same deconstruction assigns is read after it on a managed stack). The kernels of #2978
 /// (<c>q.GetValueOrDefault(d)</c> passed to an <c>in</c> parameter aliases <c>q</c> or <c>d</c> on the native CPU and
 /// CUDA paths) stay as regression cases of that fixed form. Each device function holds one form and each kernel calls
 /// it once on one thread; the kernels with a split hold their form themselves and run on a block of 32 threads.
@@ -216,5 +217,26 @@ public static partial class EvaluationOrderPendingBugsDifferentialKernels
         int[] b = result;
         (SelectSlot(ref slot, log, t), b[t + Warp.ShuffleSync(0xFFFFFFFFu, (b = log)[t] * 0, t)]) = (3, 5);
         result[t] += slot * 10;
+    }
+
+    // --- A tuple local that a later element of the same deconstruction assigns ---
+
+    // The elements are evaluated from left to right, so x and y are the 4 and the 5. A stack kernel that does not read
+    // the mask takes u apart after the split on the managed path. A build without stacks has no such kernel; the case
+    // stays defined there and its test does not run
+#if CURIUS_BOTH_STACKS || CURIUS_AUTO_STACKS
+    [GpuKernel(CpuExecutionModel.Stack)]
+#else
+    [GpuKernel]
+#endif
+    public static void NestedTargetsOfATupleLocalOnStacksKernel(int[] result)
+    {
+        int t = ThreadIndex.X;
+        int x;
+        int y;
+        int z;
+        (int, int) u = (4, 5);
+        ((x, y), z) = (u, Warp.ShuffleSync(0xFFFFFFFFu, (u = (6, 7)).Item1, t));
+        result[t] = x * 100 + y * 10 + z;
     }
 }

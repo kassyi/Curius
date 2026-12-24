@@ -174,6 +174,19 @@ public class EvaluationOrderPendingBugsDifferentialTests
         log: 1,
         result: 35);
 
+    // The C# standard, section 12.23.3, evaluates each element once from left to right: 4 * 100 + 5 * 10 + 6. The
+    // .NET 10 compiler gives 676, so the expected value is written out
+    internal static readonly DifferentialCase s_nestedTargetsOfATupleLocalOnStacks =
+        new(DiffKernelNames.Of(typeof(K), nameof(K.NestedTargetsOfATupleLocalOnStacksKernel)))
+        {
+            Shape = LaunchShape.ForRows(32, blockX: 32),
+            Seeds = [0],
+            Inputs = static (_, shape) => new DiffBuffers().Out<int>("result", shape.Rows, OutputPolicy.Exact),
+            Launch = static (b, s) => K.LaunchNestedTargetsOfATupleLocalOnStacksKernel(
+                b.Get<int>("result"), gridDimX: s.GridX, blockDimX: s.BlockX),
+            Reference = static (b, _) => b.Get<int>("result").AsSpan().Fill(456),
+        };
+
     // #2822 (an array element assigned from && or || over operator macros is checked before the operands, so their
     // exception or writes are lost): the entry in KnownDivergences.yaml lists the cells that still differ; #2981 (IR:
     // operator macros, with their C++ and managed writers) is the issue whose work fixes it
@@ -270,6 +283,15 @@ public class EvaluationOrderPendingBugsDifferentialTests
     [Scenario(TestScenario.HappyPath)]
     public void Deconstruction_LaterIndexRebindsItsArray_StoresIntoTheArrayReadFirst() =>
         DifferentialRunner.Run(s_indexWritesArrayAfterRefCallTarget);
+
+#if CURIUS_BOTH_STACKS || CURIUS_AUTO_STACKS
+    // #3134 (The CPU paths disagree on a tuple local that a later element of the same deconstruction reassigns): the
+    // entry in KnownDivergences.yaml lists the cells that still differ
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Deconstruction_LaterElementAssignsATupleLocalOnStacks_ReadsTheTupleFirst() =>
+        DifferentialRunner.Run(s_nestedTargetsOfATupleLocalOnStacks);
+#endif
 
     // C#: T.false(1) is false, so 100 / y runs and T.&(1, 100 / y) is stored last, which checks a
     private static void AndRightThrowsModel(DiffBuffers b, LaunchShape _)

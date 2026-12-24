@@ -232,3 +232,12 @@
     - case: EvaluationOrderPendingBugsDifferentialKernels.IndexWritesArrayAfterRefCallTargetKernel
       paths: [Managed, Native]
       columns: [log, result]
+
+- issue: 3134
+  title: "[Bug]: The CPU paths disagree on a tuple local that a later element of the same deconstruction reassigns"
+  entries:
+    # A managed stack kernel without the mask runs the deconstruction as written, and the .NET compiler reads the
+    # elements of the tuple local after the later element has assigned it
+    - case: EvaluationOrderPendingBugsDifferentialKernels.NestedTargetsOfATupleLocalOnStacksKernel
+      paths: [Managed]
+      columns: [result]
