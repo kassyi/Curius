@@ -84,20 +84,31 @@ internal static class HostShadowStructs
     public static bool HoldsViewFields(ITypeSymbol type)
     {
         using var visits = StructVisits.Start();
-        return HoldsViewFields(type, visits);
+        return HoldsViewFields(type, visits, readOnly: false);
     }
 
-    private static bool HoldsViewFields(ITypeSymbol type, StructVisits visits)
+    /// <summary>
+    /// As <see cref="HoldsViewFields(ITypeSymbol)"/>, for the views that the kernel cannot write
+    /// (<c>ReadOnlyMemory&lt;T&gt;</c>, <c>ImmutableArray&lt;T&gt;</c>).
+    /// </summary>
+    public static bool HoldsReadOnlyViewFields(ITypeSymbol type)
+    {
+        using var visits = StructVisits.Start();
+        return HoldsViewFields(type, visits, readOnly: true);
+    }
+
+    private static bool HoldsViewFields(ITypeSymbol type, StructVisits visits, bool readOnly)
     {
         var unwrapped = type.UnwrapNullable();
-        if (unwrapped.IsArrayLikeType() && unwrapped is not IArrayTypeSymbol)
+        if (unwrapped.IsArrayLikeType() && unwrapped is not IArrayTypeSymbol &&
+            (!readOnly || InParameterAliasing.IsReadOnlyContainer(unwrapped)))
         {
             return true;
         }
 
         if (unwrapped.TryGetArrayLikeElementType(out var element))
         {
-            return HoldsViewFields(element, visits);
+            return HoldsViewFields(element, visits, readOnly);
         }
 
         if (unwrapped is not INamedTypeSymbol { TypeKind: TypeKind.Struct } named ||
@@ -109,7 +120,7 @@ internal static class HostShadowStructs
 
         foreach (var member in StructAbiMembers.Get(named))
         {
-            if (HoldsViewFields(member.Type, visits))
+            if (HoldsViewFields(member.Type, visits, readOnly))
             {
                 return true;
             }

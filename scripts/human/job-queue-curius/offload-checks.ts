@@ -221,8 +221,7 @@ export async function checkRepoBaselineConfig(assert: AssertModule): Promise<voi
         name: "./scripts/human/job-queue-remote-tests",
         options: {
           project: "tests/Compiler/Kassyi.Curius.Tests.Cpu",
-          names: ["Transpiler.Ir.", "Backends.Cpp."],
-          auto: false,
+          auto: true,
         },
       },
       {
@@ -299,9 +298,13 @@ export function checkOffloadClassification(assert: AssertModule, host: PluginHos
     ["just test-sanitized", true],
     ["just -f justfile test-sanitized", true],
     ["just --set blame_crash '' test-sanitized", true],
-    // Marked <CuriusRemoteOffload>local</CuriusRemoteOffload> projects stay local with 1-line reason
-    [`dotnet test ${cpuTests}/Kassyi.Curius.Tests.Cpu.csproj --filter 'FullyQualifiedName~WarpStackModelTests'`, false],
-    [`$env:DiffEngine_Disabled='true'; dotnet test ${cpuTests}/Kassyi.Curius.Tests.Cpu.csproj`, false],
+    // The remote-tests plugin answers for the plain runs of Tests.Cpu; its checkOffload keeps those with Windows-only tests
+    [`dotnet test ${cpuTests}/Kassyi.Curius.Tests.Cpu.csproj --filter 'FullyQualifiedName~WarpStackModelTests'`, true],
+    [`$env:DiffEngine_Disabled='true'; dotnet test ${cpuTests}/Kassyi.Curius.Tests.Cpu.csproj`, true],
+    [`dotnet build ${cpuTests} && dotnet test ${cpuTests} --no-build`, true],
+    // Marked <CuriusRemoteOffload>local</CuriusRemoteOffload> projects stay local with 1-line reason in every other form
+    [`dotnet test ${cpuTests}/Kassyi.Curius.Tests.Cpu.csproj -p:Foo=1`, false],
+    [`$env:DiffEngine_Disabled='true'; dotnet test ${cpuTests}/Kassyi.Curius.Tests.Cpu.csproj -p:Foo=1`, false],
     [`dotnet build ${cpuTests} && dotnet test --no-build ${cpuTests}`, false],
     [`dotnet test ${gpuMathTests} --filter 'Category!=GpuExecution'`, false],
     ["just test-differential-cpu", false],
@@ -333,7 +336,7 @@ export function checkOffloadClassification(assert: AssertModule, host: PluginHos
     [`dotnet test ${gpuMathTests} --filter 'Category!=GpuExecution|Category=GpuExecution'`, false],
     [`dotnet test ${benchTests}/Kassyi.Curius.Benchmarks.Tests.csproj`, false],
     [`dotnet test ${benchTests} --filter 'Category!=GpuExecution|Category=GpuExecution'`, false],
-    [`dotnet test ${cpuTests} --filter 'FullyQualifiedName~WindowsJobObjectTests'`, false],
+    [`dotnet test ${cpuTests} --no-build --filter 'FullyQualifiedName~WindowsJobObjectTests'`, false],
     ["dotnet test tests/Compiler/Kassyi.Curius.Tests.Integration/Kassyi.Curius.Tests.Integration.csproj", false],
     ["just test", false],
   ];
@@ -350,7 +353,7 @@ export function checkOffloadClassification(assert: AssertModule, host: PluginHos
 
   // Marked-local projects, CUDA builds, and whole-solution runs provide 1-line localReason
   for (const [cmd, expectedToken] of [
-    [`dotnet test ${cpuTests}`, "CuriusRemoteOffload=local"],
+    [`dotnet test ${cpuTests} -p:Foo=1`, "CuriusRemoteOffload=local"],
     [`dotnet test ${gpuMathTests} --filter 'Category!=GpuExecution'`, "Kassyi.Curius.Stdlib.GpuMath.Tests"],
     ["dotnet test tests/Compiler/Kassyi.Curius.Tests.Integration", "Kassyi.Curius.Tests.Integration"],
     ["just test-differential-cpu", "Kassyi.Curius.Tests.Cpu"],

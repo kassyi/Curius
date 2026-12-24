@@ -274,6 +274,11 @@ export interface RemoteOffloadContribution {
   readonly ignoredEnv?: readonly string[];
   /** Name prefixes (case-insensitive) of caller variables that neither forward nor force local. */
   readonly ignoredEnvPrefixes?: readonly string[];
+  /**
+   * Absolute folders outside the worktree where a remote command may write a `.log` or `.txt` by redirection, as it
+   * may below `tmp/` of the worktree.
+   */
+  readonly logFolders?: readonly string[];
   /** Additional worktree-relative POSIX directory prefixes excluded from remote source sync. */
   readonly syncExcludePrefixes?: readonly string[];
   /** Additional `find -name` glob patterns excluded from remote source sync (e.g. ["*.received.*", "*.user"]). */

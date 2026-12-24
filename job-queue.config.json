@@ -8,8 +8,7 @@
       "name": "./scripts/human/job-queue-remote-tests",
       "options": {
         "project": "tests/Compiler/Kassyi.Curius.Tests.Cpu",
-        "names": ["Transpiler.Ir.", "Backends.Cpp."],
-        "auto": false
+        "auto": true
       }
     },
     {

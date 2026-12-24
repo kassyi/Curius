@@ -58,16 +58,16 @@ public sealed class InAliasViewFormSelectionTests
     // The in value is a raw float and the struct beside it is converted between the host and the device layout (the CPU
     // layout of the struct is the host one, so only CUDA has two layouts to join)
     [SkippableFact]
-    [Scenario(TestScenario.SadPath)]
-    public void Launch_InFloatOfConvertedStructBesideIt_ThrowsDifferentConversions()
+    [Scenario(TestScenario.Boundary)]
+    public void Launch_InFloatOfConvertedStructBesideIt_ReadsTheWriteThroughTheStruct()
     {
         var element = new DiffVec2Padded { A = 1f };
         var observed = new float[1];
 
-        var exception = Assert.Throws<NotSupportedException>(() =>
-            InAliasViewDifferentialKernels.LaunchConvertedFieldViewKernel(
-                in element.A, ref element, observed, blockDimX: 1));
+        InAliasViewDifferentialKernels.LaunchConvertedFieldViewKernel(
+            in element.A, ref element, observed, blockDimX: 1);
 
-        Assert.Contains("differ in different ways", exception.Message, StringComparison.Ordinal);
+        Assert.Equal(9f, observed[0]);
+        Assert.Equal(9f, element.A);
     }
 }

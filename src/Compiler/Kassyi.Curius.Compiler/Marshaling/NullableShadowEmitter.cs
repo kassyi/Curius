@@ -213,8 +213,10 @@ internal static class NullableShadowEmitter
     }
 
     // public static unsafe void UnmarshalArrays_<key>(in <T?> host, ref <shadow> native, [ILaunchArrayRegions? launchArrays, ]IntPtr hStream = default)
-    // { if (!host.HasValue || native.HasValue == 0) return;
+    // { if (!host.HasValue[ || native.HasValue == 0]) return;
     //   <T> value = host.GetValueOrDefault(); <read arrays>; }
+    // [WHY] With the launch's arrays, a cleared native value does not end the copy: a kernel that sets the struct around
+    // this Nullable to null clears its HasValue too, and the elements it wrote before are found by the launch's arrays
     private static void WriteUnmarshalArrays(SourceWriter writer, NullableShadowPlan plan, ITranspilerDialect dialect,
         bool resolves)
     {
@@ -233,7 +235,9 @@ internal static class NullableShadowEmitter
         writer.AppendLine();
         using (writer.Scope())
         {
-            writer.AppendLine($"if (!{Host}.HasValue || {Native}.HasValue == 0)");
+            writer.AppendLine(resolves
+                ? $"if (!{Host}.HasValue)"
+                : $"if (!{Host}.HasValue || {Native}.HasValue == 0)");
             using (writer.Scope())
             {
                 writer.AppendLine("return;");
@@ -357,13 +361,10 @@ internal static class NullableShadowEmitter
         {
             case NullableHeldArray array:
             {
-                var converted = array.ElementIsConverted ? "true" : "false";
-                var cuda = StructArrayHelperEmitter.CudaAlignmentArgument(
-                    array.ElementAlignment, array.ElementCudaAlignment);
                 writer.AppendLine($"if ({value} != null)");
                 using (writer.Scope())
                 {
-                    writer.AppendLine($"{Held}.Add({value}, {array.ElementAlignment}, 0, {converted}{cuda});");
+                    writer.AppendLine($"{Held}.Add({value}, {array.ElementPlan.GetArguments()});");
                     if (array.Element is { } element)
                     {
                         var indexVar = depth == 0 ? "i" : $"i{depth}";
@@ -381,14 +382,10 @@ internal static class NullableShadowEmitter
             {
                 var view = viewPlan.View;
                 var writable = view.IsReadOnly ? "false" : "true";
-                var converted = viewPlan.ElementIsConverted ? "true" : "false";
-                var typedArray = view.RequiresTypedArray ? ", true" : "";
-                var cuda = StructArrayHelperEmitter.CudaAlignmentArgument(
-                    viewPlan.ElementAlignment, viewPlan.ElementCudaAlignment);
                 writer.AppendLine(
                     $"{Held}.AddView<{view.ElementTypeName}>(" +
-                    $"{view.MemoryExpression(value)}, {writable}, {viewPlan.ElementAlignment}, 0, " +
-                    $"{converted}{typedArray}{cuda});");
+                    $"{view.MemoryExpression(value)}, {writable}, " +
+                    $"{viewPlan.ElementPlan.GetArguments(view.RequiresTypedArray)});");
                 if (viewPlan.Element is { } element)
                 {
                     using (writer.Scope())
