@@ -2112,6 +2112,7 @@
 - {file: "Differential/HeldAliasPartKernels.cu.cs", method: "HeldAliasPartKernels.SpanAndRefTagKernel", kind: "Kernel", count: 1}
 - {file: "Differential/HeldAliasPartKernels.cu.cs", method: "HeldAliasPartKernels.SpanRefTagAndHolderKernel", kind: "Kernel", count: 1}
 - {file: "Differential/HeldAliasPartKernels.cu.cs", method: "HeldAliasPartKernels.TwoRefTagsKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasPartKernels.cu.cs", method: "HeldAliasPartKernels.TwoViewHoldersKernel", kind: "Kernel", count: 1}
 - {file: "Differential/HeldAliasPartKernels.cu.cs", method: "HeldAliasPartKernels.ValueViewArgumentsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/HeldAliasPartKernels.cu.cs", method: "HeldAliasPartKernels.ValueViewRowsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/HeldAliasPartKernels.cu.cs", method: "HeldAliasPartKernels.ValueViewsKernel", kind: "Kernel", count: 1}

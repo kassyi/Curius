@@ -6732,7 +6732,7 @@ __curius_delegate_AssignArrayStructKernel __curius_hfunc = global::Kassyi.Curius
 global::Kassyi.Curius.Tests.Shared.Core.ReadOnlySlotWriteKernels.AotContexts.ReadOnlySlotArrays __curius_native_1 = default;
 global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = new();
 global::Kassyi.Curius.Tests.Shared.Core.ReadOnlySlotWriteKernels.AotContexts.ReadOnlySlotArrays __curius_native_2 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_2 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_2 = __curius_allocated_ptrs_1;
 try
 {
 global::Kassyi.Curius.Tests.Shared.Core.ReadOnlySlotWriteKernels.AotContexts.Marshal_ReadOnlySlotArrays(ref h, ref __curius_native_1, __curius_allocated_ptrs_1, hStream);
@@ -6748,7 +6748,6 @@ global::Kassyi.Curius.Tests.Shared.Core.ReadOnlySlotWriteKernels.AotContexts.Unm
 finally
 {
 global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_1);
-global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_2);
 }
 }
 #pragma warning restore CS8500

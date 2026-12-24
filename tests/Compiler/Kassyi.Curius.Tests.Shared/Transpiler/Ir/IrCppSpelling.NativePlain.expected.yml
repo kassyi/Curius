@@ -8314,6 +8314,14 @@
     "IrFieldReference/Field": {matched: 6}
     "IrVariableReference/Parameter": {matched: 6}
     "IrVariableReference/RefParameter": {matched: 2}
+  "HeldAliasPartKernels.TwoViewHoldersKernel":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 4}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrFieldReference/Field": {matched: 2}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 3}
   "HeldAliasPartKernels.ValueViewArgumentsKernel":
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 9}

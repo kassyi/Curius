@@ -5468,7 +5468,7 @@ __curius_delegate_SubnormalIeeeExactMatrixKernel __curius_hfunc = global::Kassyi
 global::Kassyi.Curius.Tests.Shared.Differential.MathDifferentialKernels.AotContexts.SingleOperandPair __curius_native_0 = default;
 global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_0 = new();
 global::Kassyi.Curius.Tests.Shared.Differential.MathDifferentialKernels.AotContexts.DoubleOperandPair __curius_native_1 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = __curius_allocated_ptrs_0;
 try
 {
 global::Kassyi.Curius.Tests.Shared.Differential.MathDifferentialKernels.AotContexts.Marshal_SingleOperandPair(ref singleOperands, ref __curius_native_0, __curius_allocated_ptrs_0, hStream);
@@ -5485,7 +5485,6 @@ global::Kassyi.Curius.Tests.Shared.Differential.MathDifferentialKernels.AotConte
 finally
 {
 global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
-global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_1);
 }
 }
 #pragma warning restore CS8500
@@ -5921,7 +5920,7 @@ __curius_delegate_TranscendentalSpecialValuesKernel __curius_hfunc = global::Kas
 global::Kassyi.Curius.Tests.Shared.Differential.MathDifferentialKernels.AotContexts.TranscendentalSingleSpecialInputs __curius_native_0 = default;
 global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_0 = new();
 global::Kassyi.Curius.Tests.Shared.Differential.MathDifferentialKernels.AotContexts.TranscendentalDoubleSpecialInputs __curius_native_1 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = __curius_allocated_ptrs_0;
 try
 {
 global::Kassyi.Curius.Tests.Shared.Differential.MathDifferentialKernels.AotContexts.Marshal_TranscendentalSingleSpecialInputs(ref singleInputs, ref __curius_native_0, __curius_allocated_ptrs_0, hStream);
@@ -5938,7 +5937,6 @@ global::Kassyi.Curius.Tests.Shared.Differential.MathDifferentialKernels.AotConte
 finally
 {
 global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
-global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_1);
 }
 }
 #pragma warning restore CS8500
@@ -6752,7 +6750,7 @@ __curius_delegate_FloatComparisonAndLargeTieMatrixKernel __curius_hfunc = global
 global::Kassyi.Curius.Tests.Shared.Differential.MathDifferentialKernels.AotContexts.FloatComparisonInputs __curius_native_0 = default;
 global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_0 = new();
 global::Kassyi.Curius.Tests.Shared.Differential.MathDifferentialKernels.AotContexts.FloatComparisonResults __curius_native_1 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = __curius_allocated_ptrs_0;
 try
 {
 global::Kassyi.Curius.Tests.Shared.Differential.MathDifferentialKernels.AotContexts.Marshal_FloatComparisonInputs(ref inputs, ref __curius_native_0, __curius_allocated_ptrs_0, hStream);
@@ -6765,7 +6763,6 @@ global::Kassyi.Curius.Tests.Shared.Differential.MathDifferentialKernels.AotConte
 finally
 {
 global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
-global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_1);
 }
 }
 #pragma warning restore CS8500
@@ -7926,7 +7923,7 @@ __curius_delegate_DoubleAndPromotedSingleTranscendentalMatrixKernel __curius_hfu
 global::Kassyi.Curius.Tests.Shared.Differential.MathDifferentialKernels.AotContexts.DoubleTranscendentalInputs __curius_native_0 = default;
 global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_0 = new();
 global::Kassyi.Curius.Tests.Shared.Differential.MathDifferentialKernels.AotContexts.PromotedSingleTranscendentalInputs __curius_native_1 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = __curius_allocated_ptrs_0;
 try
 {
 global::Kassyi.Curius.Tests.Shared.Differential.MathDifferentialKernels.AotContexts.Marshal_DoubleTranscendentalInputs(ref doubleInputs, ref __curius_native_0, __curius_allocated_ptrs_0, hStream);
@@ -7942,7 +7939,6 @@ global::Kassyi.Curius.Tests.Shared.Differential.MathDifferentialKernels.AotConte
 finally
 {
 global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
-global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_1);
 }
 }
 #pragma warning restore CS8500

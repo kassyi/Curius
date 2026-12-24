@@ -4555,16 +4555,16 @@ __curius_delegate_AutoLayoutAllPositionsKernel __curius_hfunc = global::Kassyi.C
 global::Kassyi.Curius.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.DiffAutoMixed __curius_native_0 = default;
 global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_0 = new();
 global::Kassyi.Curius.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.DiffAutoMixed __curius_native_1 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = __curius_allocated_ptrs_0;
 global::Kassyi.Curius.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.DiffAutoMixed __curius_native_2 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_2 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_2 = __curius_allocated_ptrs_0;
 global::Kassyi.Curius.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.DiffAutoMixed __curius_native_3 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_3 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_3 = __curius_allocated_ptrs_0;
 byte[]? __curius_shadow_4 = null;
-global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_4 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_4 = __curius_allocated_ptrs_0;
 int __curius_size_4 = checked((arr?.Length ?? 0) * sizeof(global::Kassyi.Curius.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.DiffAutoMixed));
 global::Kassyi.Curius.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.DiffAutoNested __curius_native_5 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_5 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_5 = __curius_allocated_ptrs_0;
 byte[]? __curius_auto_result_shadow = null;
 int __curius_auto_result_size = checked(__curius_auto_result.Length * sizeof(global::Kassyi.Curius.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.DiffAutoMixed));
 global::System.Collections.Generic.List<global::System.IntPtr>? __curius_alias_handles = null;
@@ -4572,7 +4572,7 @@ try
 {
 if (__curius_aliases != null)
 {
-__curius_alias_handles = new();
+__curius_alias_handles = __curius_allocated_ptrs_0;
 fixed (byte* __curius_alias_pin_1 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __curius_alias_ref_1)), __curius_alias_pin_2 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref refVal), __curius_alias_pin_3 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref outVal), __curius_alias_pin_4 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(arr), __curius_alias_pin_5 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref nested), __curius_alias_pin_6 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(probe))
 {
 global::System.IntPtr* __curius_alias_ranges = stackalloc global::System.IntPtr[36];
@@ -4769,13 +4769,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.MarshalingBoundaryDifferentialKe
 finally
 {
 global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
-global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_1);
-global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_2);
-global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_3);
-global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_4);
 if (__curius_shadow_4 != null) global::System.Buffers.ArrayPool<byte>.Shared.Return(__curius_shadow_4);
-global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_5);
-global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_alias_handles);
 if (__curius_auto_result_shadow != null) global::System.Buffers.ArrayPool<byte>.Shared.Return(__curius_auto_result_shadow);
 }
 return __curius_auto_result;

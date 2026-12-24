@@ -1224,7 +1224,7 @@ __curius_delegate_FloatRemainderKernel __curius_hfunc = global::Kassyi.Curius.Ru
 global::Kassyi.Curius.Tests.Shared.Differential.AssignmentFormsDifferentialKernels.AotContexts.FloatRemainderOperands __curius_native_0 = default;
 global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_0 = new();
 global::Kassyi.Curius.Tests.Shared.Differential.AssignmentFormsDifferentialKernels.AotContexts.FloatRemainderResults __curius_native_1 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = __curius_allocated_ptrs_0;
 try
 {
 global::Kassyi.Curius.Tests.Shared.Differential.AssignmentFormsDifferentialKernels.AotContexts.Marshal_FloatRemainderOperands(ref operands, ref __curius_native_0, __curius_allocated_ptrs_0, hStream);
@@ -1237,7 +1237,6 @@ global::Kassyi.Curius.Tests.Shared.Differential.AssignmentFormsDifferentialKerne
 finally
 {
 global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
-global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_1);
 }
 }
 #pragma warning restore CS8500
@@ -3008,7 +3007,7 @@ __curius_delegate_ComputedPropertyKernel __curius_hfunc = global::Kassyi.Curius.
 global::Kassyi.Curius.Tests.Shared.Differential.AssignmentFormsDifferentialKernels.AotContexts.ComputedPropertyOperands __curius_native_0 = default;
 global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_0 = new();
 global::Kassyi.Curius.Tests.Shared.Differential.AssignmentFormsDifferentialKernels.AotContexts.ComputedPropertyResults __curius_native_1 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = __curius_allocated_ptrs_0;
 try
 {
 global::Kassyi.Curius.Tests.Shared.Differential.AssignmentFormsDifferentialKernels.AotContexts.Marshal_ComputedPropertyOperands(ref operands, ref __curius_native_0, __curius_allocated_ptrs_0, hStream);
@@ -3021,7 +3020,6 @@ global::Kassyi.Curius.Tests.Shared.Differential.AssignmentFormsDifferentialKerne
 finally
 {
 global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
-global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_1);
 }
 }
 #pragma warning restore CS8500

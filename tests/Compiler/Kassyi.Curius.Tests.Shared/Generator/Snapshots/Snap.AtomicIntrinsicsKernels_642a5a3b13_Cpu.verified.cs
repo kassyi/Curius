@@ -2194,11 +2194,11 @@ __curius_delegate_AtomicOldValueKernel __curius_hfunc = global::Kassyi.Curius.Ru
 global::Kassyi.Curius.Tests.Shared.Syntax.AtomicIntrinsicsKernels.AotContexts.Int32AtomicSlots __curius_native_0 = default;
 global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_0 = new();
 global::Kassyi.Curius.Tests.Shared.Syntax.AtomicIntrinsicsKernels.AotContexts.UInt32AtomicSlots __curius_native_1 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = __curius_allocated_ptrs_0;
 global::Kassyi.Curius.Tests.Shared.Syntax.AtomicIntrinsicsKernels.AotContexts.UInt64AtomicSlots __curius_native_2 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_2 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_2 = __curius_allocated_ptrs_0;
 global::Kassyi.Curius.Tests.Shared.Syntax.AtomicIntrinsicsKernels.AotContexts.SingleAtomicSlots __curius_native_3 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_3 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_3 = __curius_allocated_ptrs_0;
 try
 {
 global::Kassyi.Curius.Tests.Shared.Syntax.AtomicIntrinsicsKernels.AotContexts.Marshal_Int32AtomicSlots(ref signed32, ref __curius_native_0, __curius_allocated_ptrs_0, hStream);
@@ -2215,9 +2215,6 @@ global::Kassyi.Curius.Tests.Shared.Syntax.AtomicIntrinsicsKernels.AotContexts.Un
 finally
 {
 global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
-global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_1);
-global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_2);
-global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_3);
 }
 }
 #pragma warning restore CS8500

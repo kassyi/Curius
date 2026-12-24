@@ -3519,7 +3519,7 @@ global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocate
 int __curius_size_0 = checked((first?.Length ?? 0) * sizeof(global::Kassyi.Curius.Tests.Shared.Core.SharedArrayArgumentKernels.AotContexts.SharedArrayAutoElement));
 byte[]? __curius_shared_shadow_1 = null;
 byte[]? __curius_shadow_1 = null;
-global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = __curius_allocated_ptrs_0;
 int __curius_size_1 = checked((second?.Length ?? 0) * sizeof(global::Kassyi.Curius.Tests.Shared.Core.SharedArrayArgumentKernels.AotContexts.SharedArrayAutoElement));
 try
 {
@@ -3560,7 +3560,6 @@ finally
 {
 global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
 if (__curius_shadow_0 != null) global::System.Buffers.ArrayPool<byte>.Shared.Return(__curius_shadow_0);
-global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_1);
 if (__curius_shadow_1 != null && __curius_shared_shadow_1 == null) global::System.Buffers.ArrayPool<byte>.Shared.Return(__curius_shadow_1);
 }
 }
