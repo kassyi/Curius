@@ -34,7 +34,7 @@ public class RelaxedDriverCallSiteTests
         "cuMemcpyDtoD_v2", "cuMemcpyDtoDAsync_v2", "cuMemcpyHtoDAsync_v2", "cuMemcpyDtoHAsync_v2",
         "cuModuleLoadDataEx", "cuMemsetD8Async", "cuMemsetD32Async", "cuMemGetInfo_v2",
         "cuMemHostGetDevicePointer",
-        "cuModuleGetFunction", "cuModuleGetGlobal_v2", "cuLaunchKernel",
+        "cuModuleGetFunction", "cuModuleGetGlobal_v2", "cuLaunchKernel", "cuLaunchCooperativeKernel",
         "cuOccupancyMaxActiveBlocksPerMultiprocessor", "cuCtxCreate_v2", "cuCtxDestroy_v2",
         "cuDevicePrimaryCtxRetain", "cuGraphLaunch", "cuGraphDestroy", "cuGraphGetNodes",
         "cuStreamGetCaptureInfo", "cuStreamUpdateCaptureDependencies", "cuGraphAddChildGraphNode"
@@ -51,7 +51,7 @@ public class RelaxedDriverCallSiteTests
         "cuCtxSetCurrent", "cuCtxGetCurrent", "cuCtxEnablePeerAccess", "cuCtxDisablePeerAccess",
         "cuDevicePrimaryCtxRelease_v2", "cuDevicePrimaryCtxReset_v2",
         "cuMemcpyHtoD_v2", "cuMemcpyDtoH_v2", "cuMemsetD8_v2",
-        "cuLaunchCooperativeKernel", "cuStreamWaitValue32_v2", "cuStreamWriteValue32_v2",
+        "cuStreamWaitValue32_v2", "cuStreamWriteValue32_v2",
         "cuFuncGetAttribute", "cuFuncGetModule", "cuFuncSetAttribute", "cuOccupancyMaxPotentialBlockSize",
         "cuMemHostUnregister", "cuMemRangeGetAttribute", "cuArrayCreate", "cuArrayDestroy", "cuTexObjectCreate",
         "cuTexObjectDestroy", "cuSurfObjectCreate", "cuSurfObjectDestroy"

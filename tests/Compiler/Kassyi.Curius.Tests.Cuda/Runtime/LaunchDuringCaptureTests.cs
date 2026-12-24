@@ -53,13 +53,15 @@ public class LaunchDuringCaptureTests
         RunInChild(static () => AssertSucceedsDuringCaptures(LaunchScalarOnly));
 
     // The device pointer launcher of a kernel that returns a value allocates the result and waits for it
+    // mutant: LaunchDriverCalls.cs:Free calls CudaDriverApi.cuMemFreeAsync
     [SkippableFact]
     [Scenario(TestScenario.HappyPath)]
     public void ReturningPointerLaunch_WhileAnotherStreamCaptures_SucceedsAndKeepsTheCapture() =>
         RunInChild(static () => AssertSucceedsDuringCaptures(LaunchReturningPointer));
 
-    // The device pointer launcher of a cooperative kernel with AsParallel() allocates and frees its scratch
-    // mutant: LaunchDriverCalls.cs:Free calls CudaDriverApi.cuMemFreeAsync
+    // The device pointer launcher of a cooperative kernel with AsParallel() allocates and frees its scratch in the call
+    // that launches
+    // mutant: RelaxedDriverCalls.cs:LaunchCooperativeWithScratch does not enter the relaxed mode
     [SkippableFact]
     [Scenario(TestScenario.HappyPath)]
     public void ParallelAggregatePointerLaunch_WhileAnotherStreamCaptures_SucceedsAndKeepsTheCapture() =>
