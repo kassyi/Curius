@@ -49,6 +49,7 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
     private readonly ulong[] _g;
     private readonly ulong[] _entry;
     private readonly Lock _gate = new();
+    private readonly Lock _disposeGate = new();
     private readonly SemaphoreSlim _request = new(0);
     private readonly SemaphoreSlim _done = new(0);
     private readonly Thread? _thread;
@@ -61,18 +62,13 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
     // The stream the current block took from the gate, or zero before it took one
     private IntPtr _blockStream;
 
-    // The request of RunBlock and its result; the semaphores order the writes and the reads
-    private long _requestDelta;
-    private IDivstepBackground? _requestBackground;
+    // The block handed to the driver thread and not taken yet
+    private BlockRequest? _pending;
     private long _blockIndex;
-    private int _pending;
     private int _waiting;
-    private long _resultDelta;
-    private Exception? _resultError;
 
     private int _disposed;
     private int _abort;
-    private int _stop;
     private Exception? _poison;
     private int _abandoned;
     private int _hostTouchingPinned;
@@ -144,6 +140,19 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
         _thread.Start();
     }
 
+    /// <summary>One call of <see cref="RunBlock"/> and its own result, so that no later call can overwrite it; the
+    /// semaphores order the writes and the reads.</summary>
+    private sealed class BlockRequest(long delta, IDivstepBackground? background)
+    {
+        public long Delta { get; } = delta;
+
+        public IDivstepBackground? Background { get; } = background;
+
+        public long Result { get; set; }
+
+        public Exception? Error { get; set; }
+    }
+
     /// <summary>A hook of the tests on the pinned upload of a turn: the descriptor word, then the four entries.</summary>
     internal delegate void UploadHook(int turn, Span<uint> upload);
 
@@ -163,6 +172,15 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
     /// thread.</summary>
     internal Action<IntPtr>? ContextAtFirstEnqueue { get; set; }
 
+    /// <summary>Gets or sets the hook of the tests called on the driver thread after it released a block's caller.</summary>
+    internal Action? BlockEnded { get; set; }
+
+    /// <summary>Gets whether a block was handed over that the driver thread has not taken yet; for the tests.</summary>
+    internal bool HasRequest => Volatile.Read(ref _pending) is not null;
+
+    /// <summary>Gets whether a <see cref="Dispose"/> told the driver thread to stop; for the tests.</summary>
+    internal bool IsAborting => Volatile.Read(ref _abort) != 0;
+
     /// <summary>
     /// Gets or sets the hook of the tests that takes over each free of a pinned buffer: it receives the buffer's name
     /// and whether a copy or a subtree was running, and the buffer is leaked instead of freed.
@@ -176,16 +194,21 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
     internal int TurnsEnqueued => Volatile.Read(ref _turnsEnqueued);
 
     /// <summary>
-    /// Gets whether an abort found the stream still busy after the abort bound. Work on the stream may then write to
-    /// the tree, the block node, the workspace's buffers and the buffers of background pieces: the caller must not
-    /// dispose any of them, and the driver has leaked its pinned buffers.
+    /// Gets whether an abort, after a failure or a <see cref="Dispose"/> during a block, found the stream still busy
+    /// after the abort bound, also when the work ahead of it was only slow, or could not ask the stream. Work on the
+    /// stream may then write to the tree, the block node, the workspace's buffers and the buffers of background pieces:
+    /// the caller must not dispose any of them and must keep them referenced (the finalizer of the workspace waits for
+    /// the stream), and the driver has leaked its pinned buffers. <see cref="Dispose"/> does not throw for it: check
+    /// this after a <see cref="Dispose"/> that ended a block.
     /// </summary>
     public bool StreamAbandoned => Volatile.Read(ref _abandoned) != 0;
 
     /// <summary>
     /// Runs one block from <c>Window(Levels)</c> and <paramref name="delta"/>; <c>M(0, T)</c> is in
     /// <c>tree.Matrix(Levels)</c> afterwards. One block at a time: a call from another thread while a block runs is
-    /// refused. Other work on the same workspace from another thread during a block is not supported.
+    /// refused. Other work on the same workspace from another thread during a block is not supported. The call has no
+    /// time limit: it also waits for the work enqueued on the stream before it, and only a <see cref="Dispose"/> from
+    /// another thread ends it early.
     /// </summary>
     /// <param name="delta">The start value, in <c>[-2^62, 2^62 - (S - L) - (T - S)]</c>.</param>
     /// <param name="background">Work to enqueue behind each turn but the last, or <see langword="null"/>.</param>
@@ -206,6 +229,7 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
                 "A block cannot be run from the driver's own thread (from a background callback).");
         }
 
+        var request = new BlockRequest(delta, background);
         lock (_gate)
         {
             ObjectDisposedException.ThrowIf(_disposed != 0, this);
@@ -235,21 +259,19 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
                 throw new InvalidOperationException("The turn values of this driver would wrap; create a new driver.");
             }
 
-            _requestDelta = delta;
-            _requestBackground = background;
-            Volatile.Write(ref _pending, 1);
+            Volatile.Write(ref _pending, request);
             Interlocked.Increment(ref _waiting);
             _request.Release();
         }
 
         _done.Wait();
         Interlocked.Decrement(ref _waiting);
-        if (_resultError is { } error)
+        if (request.Error is { } error)
         {
             ExceptionDispatchInfo.Throw(error);
         }
 
-        return _resultDelta;
+        return request.Result;
     }
 
     private void DriverMain()
@@ -283,34 +305,30 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
         while (true)
         {
             _request.Wait();
-            if (Interlocked.Exchange(ref _pending, 0) == 0)
+            if (Interlocked.Exchange(ref _pending, null) is not { } request)
             {
-                // Only Dispose releases without a request
+                // Only Dispose releases without a request. It is the only way out: a block handed over before the
+                // Dispose is still taken, and ends through the abort flag, so that its caller is always released
                 return;
             }
 
             try
             {
-                _resultDelta = startup is null
-                    ? RunTurns(_requestDelta, _requestBackground)
+                request.Result = startup is null
+                    ? RunTurns(request.Delta, request.Background)
                     : throw new InvalidOperationException("The block driver thread could not start.", startup);
-                _resultError = null;
             }
             catch (Exception failure)
             {
-                _resultError = Fail(failure);
+                request.Error = Fail(failure);
             }
             finally
             {
-                _requestBackground = null;
                 _blockIndex++;
             }
 
             _done.Release();
-            if (Volatile.Read(ref _stop) != 0)
-            {
-                return;
-            }
+            BlockEnded?.Invoke();
         }
     }
 
@@ -598,7 +616,9 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
     /// <summary>
     /// Stops the driver: a block in progress ends through the abort path and its <see cref="RunBlock"/> throws
     /// <see cref="ObjectDisposedException"/>; then frees what no stream work can reach. After
-    /// <see cref="StreamAbandoned"/> it frees nothing the stream may reach. Does not dispose the tree or the subtree.
+    /// <see cref="StreamAbandoned"/> it frees nothing the stream may reach. Does not dispose the tree or the subtree. A
+    /// call during another <see cref="Dispose"/> returns after that one ended. Between blocks, the free may wait for work
+    /// the caller has on the workspace's streams.
     /// </summary>
     /// <exception cref="InvalidOperationException">Called on the driver thread (from a background callback): the
     /// driver cannot wait for its own thread.</exception>
@@ -610,18 +630,26 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
                 "The block driver cannot be disposed on its own thread (from a background callback).");
         }
 
-        lock (_gate)
+        // A second Dispose returns only after the first freed everything: its caller may dispose the workspace next
+        lock (_disposeGate)
         {
-            if (_disposed != 0)
+            lock (_gate)
             {
-                return;
+                if (_disposed != 0)
+                {
+                    return;
+                }
+
+                _disposed = 1;
             }
 
-            _disposed = 1;
+            StopAndRelease();
         }
+    }
 
+    private void StopAndRelease()
+    {
         Volatile.Write(ref _abort, 1);
-        Volatile.Write(ref _stop, 1);
         _request.Release();
         _thread?.Join();
 

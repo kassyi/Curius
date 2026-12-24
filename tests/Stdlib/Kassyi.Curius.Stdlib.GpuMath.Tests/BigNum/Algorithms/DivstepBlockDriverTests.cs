@@ -203,7 +203,9 @@ public class DivstepBlockDriverTests(ITestOutputHelper output)
         Exception? thrown = null;
         var thread = new Thread(() => thrown = Record.Exception(body));
         thread.Start();
-        Assert.True(thread.Join(s_watchdog), "The test body did not end in time.");
+
+        // Longer than a wait inside the body, so that the message of the inner wait is the one reported
+        Assert.True(thread.Join(2 * s_watchdog), "The test body did not end in time.");
         if (thrown is not null)
         {
             // Rethrown as it is, so that a skip stays a skip and an assertion keeps its message
@@ -522,7 +524,7 @@ public class DivstepBlockDriverTests(ITestOutputHelper output)
         AssertFreedWhileIdle(frees);
     });
 
-    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DivstepBlockDriver.cs:Dispose `_thread?.Join();` removed (frees while the subtree runs)
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DivstepBlockDriver.cs:StopAndRelease `_thread?.Join();` removed (frees while the subtree runs)
     // input: (256, 2^16, 2^9); Dispose from the test thread while the subtree of turn 7 runs
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
@@ -675,7 +677,7 @@ public class DivstepBlockDriverTests(ITestOutputHelper output)
     }
 
     // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DivstepBlockDriver.cs:Wait throws a TimeoutException 3 s after the call
-    // input: (64, 2^14, 2^7); a closed gate on the stream before the block (-1) or behind turn 4, held for 4 s after the driver reached the wait behind it
+    // input: (64, 2^14, 2^7); a closed gate on the stream before the block (-1) or behind turn 4, held for 4 s from just before the wait behind it
     [SkippableTheory]
     [InlineData(-1)]
     [InlineData(4)]
@@ -687,6 +689,9 @@ public class DivstepBlockDriverTests(ITestOutputHelper output)
         using var rig = new Rig(s_small);
         using var gate = new CudaStreamGate();
         using var waiting = new ManualResetEventSlim();
+
+        // A failed block is reported while the gate is still closed, and not after the default bound of 3 s
+        rig.Driver.AbortBound = TimeSpan.FromMilliseconds(50);
         Action? beforeBlock = null;
         IDivstepBackground? background = null;
         if (heldTurn < 0)
@@ -749,13 +754,65 @@ public class DivstepBlockDriverTests(ITestOutputHelper output)
         finally
         {
             gate.Open();
-            dispose.Wait(s_watchdog);
-            using (rig.Workspace.ActivateContext())
+            if (dispose.Wait(s_watchdog))
             {
-                CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(rig.Workspace.Stream));
-                rig.Driver.FreeAbandonedBuffers();
+                using (rig.Workspace.ActivateContext())
+                {
+                    CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(rig.Workspace.Stream));
+                    rig.Driver.FreeAbandonedBuffers();
+                }
             }
         }
+    });
+
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DivstepBlockDriver.cs:Serve returns after `BlockEnded?.Invoke();` when the abort flag is set (the accepted block is never taken)
+    // input: (64, 2^14, 2^7); the driver thread held right after the first block, then a second RunBlock, then a Dispose
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void Dispose_AfterABlockWasHandedOver_ReleasesItsCaller() => AssertEnds(() =>
+    {
+        CudaCapability.EnsureGpuAvailable();
+        var random = new Random(Seed + 15);
+        using var rig = new Rig(s_small);
+        using var release = new ManualResetEventSlim();
+        rig.Driver.BlockEnded = () => release.Wait(s_watchdog);
+        rig.UploadStart(RandomTwosComplement(random, s_small.BlockSteps) | 1, RandomTwosComplement(random, s_small.BlockSteps));
+        rig.Driver.RunBlock(1);
+        var enqueued = rig.Driver.TurnsEnqueued;
+        var block = Task.Run(() => rig.Driver.RunBlock(1));
+        Assert.True(SpinWait.SpinUntil(() => rig.Driver.HasRequest, s_watchdog), "The second block was not handed over.");
+        var dispose = Task.Run(rig.Driver.Dispose);
+        Assert.True(SpinWait.SpinUntil(() => rig.Driver.IsAborting, s_watchdog), "Dispose did not start.");
+        release.Set();
+        var thrown = Assert.ThrowsAny<Exception>(() => Assert.True(block.Wait(s_watchdog), "The second block did not end."));
+        Assert.IsType<ObjectDisposedException>(Assert.IsType<AggregateException>(thrown).InnerException);
+        Assert.True(dispose.Wait(s_watchdog), "Dispose did not end.");
+        Assert.Equal(enqueued, rig.Driver.TurnsEnqueued);
+    });
+
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DivstepBlockDriver.cs:Dispose `lock (_disposeGate)` -> `lock (new Lock())` (the second Dispose returns before the first freed anything)
+    // input: (64, 2^14, 2^7); a second Dispose from another thread while the first frees its first pinned buffer
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void Dispose_DuringAnotherDispose_ReturnsAfterTheFirstEnded() => AssertEnds(() =>
+    {
+        CudaCapability.EnsureGpuAvailable();
+        using var rig = new Rig(s_small);
+        Task? second = null;
+        var returnedEarly = false;
+        rig.Driver.PinnedFreeTaken = (_, _) =>
+        {
+            if (second is null)
+            {
+                // The first Dispose waits in here, so the second cannot return in this time, however slow the machine is
+                second = Task.Run(rig.Driver.Dispose);
+                returnedEarly = second.Wait(TimeSpan.FromSeconds(1));
+            }
+        };
+        rig.Driver.Dispose();
+        Assert.NotNull(second);
+        Assert.False(returnedEarly, "The second Dispose returned while the first was still freeing.");
+        Assert.True(second.Wait(s_watchdog), "The second Dispose did not end.");
     });
 
     // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DivstepBlockDriver.cs:RunBlock the turns run on the calling thread (RunTurns called directly)
