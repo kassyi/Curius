@@ -27,6 +27,8 @@ public class StackBodySweepTests
     [Scenario(TestScenario.Boundary)]
     public void SharedFunctionsWithActiveMask_StackModel_StackFormsCompile()
     {
+        // This run holds more than any other test, and does not use what the tests before it bound
+        RoslynTestUtility.ReleaseSharedCompilation();
         var (output, generatedTrees, functions, exception) = RunWithStackModel();
         Assert.True(functions > 2000, $"only {functions} kernels and device functions got Warp.ActiveMask()");
         Assert.Null(exception);
@@ -89,8 +91,7 @@ public class StackBodySweepTests
     private static (Compilation Output, ImmutableArray<SyntaxTree> GeneratedTrees, int Functions, Exception? Exception)
         RunWithStackModel()
     {
-        var (compilation, functions) =
-            WithActiveMaskInEveryFunction((CSharpCompilation)RoslynTestUtility.SharedCompilation);
+        var (compilation, functions) = WithActiveMaskInEveryFunction();
         var driver = CSharpGeneratorDriver.Create(
                 generators: [new GpuKernelGenerator().AsSourceGenerator()],
                 additionalTexts: null,
@@ -108,10 +109,11 @@ public class StackBodySweepTests
     }
 
     // The compilation with global::Kassyi.Curius.Core.Warp.ActiveMask(); first in the block body of every kernel and
-    // device function of a .cu.cs file, and the number of such functions
-    private static (CSharpCompilation Compilation, int Functions) WithActiveMaskInEveryFunction(
-        CSharpCompilation shared)
+    // device function of a .cu.cs file, and the number of such functions. The symbols that find them are bound in a
+    // compilation that stays inside this method.
+    private static (CSharpCompilation Compilation, int Functions) WithActiveMaskInEveryFunction()
     {
+        var shared = RoslynTestUtility.CreateCorpusCompilation();
         var mutated = shared;
         var count = 0;
         foreach (var tree in shared.SyntaxTrees)

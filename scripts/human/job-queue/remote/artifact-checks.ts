@@ -8,6 +8,7 @@ import { gitBashPath } from "../shell.ts";
 import {
   ArtifactCollector,
   buildArtifactPullScript,
+  EndOfArtifactsRecord,
   isAllowedArtifactPath,
   MaxControlSeqLen,
   parseArtifactFrames,
@@ -439,7 +440,9 @@ export const RemoteArtifactChecks: Record<string, (assert: AssertModule) => void
         assert.strictEqual(fs.existsSync(path.join(wsDir, "keep.txt")), true, "GNU find must not delete keep.txt");
         const parsed = parseArtifactFrames(res.stdout);
         assert.deepStrictEqual(parsed.errors, []);
-        assert.deepStrictEqual(parsed.frames.map((f) => f.relPosix).sort(), ["-delete/a.txt", "tmp/trx/run1.trx"]);
+        const names = parsed.frames.map((f) => f.relPosix);
+        assert.strictEqual(names.pop(), EndOfArtifactsRecord, "the end record comes last");
+        assert.deepStrictEqual(names.sort(), ["-delete/a.txt", "tmp/trx/run1.trx"]);
       }
     } finally {
       removeReadOnlyTree(tmp);

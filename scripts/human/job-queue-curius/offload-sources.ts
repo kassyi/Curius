@@ -41,14 +41,14 @@ export interface OffloadSourceProbe {
 }
 
 const SkippedDirs = new Set(["bin", "obj"]);
-const BuildFileNames = ["Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props"];
+export const BuildFileNames = ["Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props"];
 
 function isRepositoryRoot(dir: string): boolean {
   return fs.existsSync(path.join(dir, ".git"));
 }
 
 /** The folders from the project's folder up to the repository root (the folder that holds `.git`), inclusive. */
-function foldersToRoot(projectDir: string): string[] {
+export function foldersToRoot(projectDir: string): string[] {
   const folders: string[] = [];
   let current = path.resolve(projectDir);
   for (;;) {
