@@ -380,6 +380,40 @@ public class ContextLifetimeTests
         });
     }
 
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void DestroyContext_RefusedByTheDriver_KeepsTheContextUsable()
+    {
+        // The driver does not destroy a primary context with cuCtxDestroy. Curius knows this one as the shared context
+        // only after its own start, so the child process passes it before. The context must open again, and Curius
+        // must still be able to start on it.
+        // mutant: CudaContextLifetime.cs:Destroy `Volatile.Write(ref _closed, 0)` removed
+        // mutant: CudaContextLifetime.cs:OfGlobal `&& known._isGlobal` removed
+        const string Name = nameof(DestroyContext_RefusedByTheDriver_KeepsTheContextUsable);
+        if (!IsolatedTestProcess.IsChild(Name))
+        {
+            CudaCapability.EnsureGpuAvailable();
+            IsolatedTestProcess.Run(typeof(ContextLifetimeTests), Name);
+            return;
+        }
+
+        CudaException.ThrowIfError(CudaDriverApi.cuInit(0));
+        CudaException.ThrowIfError(CudaDriverApi.cuDeviceGet(out var device, 0));
+        CudaException.ThrowIfError(CudaDriverApi.cuDevicePrimaryCtxRetain(out var primary, device));
+        var lifetime = CudaContextLifetime.Of(primary);
+
+        var error = Assert.Throws<CudaException>(() => GpuKernelLoader.DestroyContext(primary));
+
+        Assert.Equal(CUresult.CudaErrorInvalidContext, error.Result);
+        Assert.Same(lifetime, CudaContextLifetime.Find(primary));
+        Assert.True(lifetime.TryEnter(), "The context stayed closed although the driver did not destroy it.");
+        lifetime.Exit();
+
+        AssertSharedContextWorks();
+        Assert.NotSame(lifetime, CudaContextLifetime.Find(primary));
+        CudaException.ThrowIfError(CudaDriverApi.cuDevicePrimaryCtxRelease_v2(device));
+    }
+
     private static IntPtr Current()
     {
         CudaException.ThrowIfError(CudaDriverApi.cuCtxGetCurrent(out var context));

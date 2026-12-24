@@ -683,8 +683,9 @@ public static unsafe class GpuKernelLoader
     /// </summary>
     /// <param name="context">A context created with <c>cuCtxCreate</c>. It must not be used after this call.</param>
     /// <exception cref="CudaException">
-    /// <c>cuCtxDestroy</c> failed. Destroying the same context twice, also on two threads at once, is not defined: the
-    /// second call may throw this exception (error 709, <c>CUDA_ERROR_CONTEXT_IS_DESTROYED</c>) or end the process.
+    /// <c>cuCtxDestroy</c> failed. A context that the driver refused to destroy (one that <c>cuCtxCreate</c> did not
+    /// make) stays usable. Destroying the same context twice, also on two threads at once, is not defined: the second
+    /// call may throw this exception (error 709, <c>CUDA_ERROR_CONTEXT_IS_DESTROYED</c>) or end the process.
     /// </exception>
     /// <exception cref="TimeoutException">A watchdog tick did not leave the driver in time; the context was not destroyed.</exception>
     /// <remarks>
@@ -738,7 +739,13 @@ public static unsafe class GpuKernelLoader
         var lifetime = context == IntPtr.Zero || context == s_globalContext
             ? null
             : CudaContextLifetime.Of(context);
-        lifetime?.Close();
+        if (lifetime is not null)
+        {
+            // Before the close: when it throws, the context is still open for its buffers and scopes
+            CudaContextScope.LeaveBeforeDestroy(lifetime);
+            lifetime.Close();
+        }
+
         CudaModuleCache.ForgetContext(context);
         RecursiveLaunchNote.ForgetContext(context);
         if (lifetime is null)
@@ -747,7 +754,6 @@ public static unsafe class GpuKernelLoader
             return;
         }
 
-        CudaContextScope.LeaveBeforeDestroy(lifetime);
         CudaException.ThrowIfError(lifetime.Destroy());
     }
 

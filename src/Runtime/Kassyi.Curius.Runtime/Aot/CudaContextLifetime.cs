@@ -9,7 +9,7 @@ namespace Kassyi.Curius.Runtime.Aot;
 /// <b>[WHY]:</b> the driver gives the address of a destroyed context to a later one, and it ends the process when a
 /// destroyed handle is passed to it, so a stored handle cannot say that its context is gone. The object keeps this
 /// instance instead of the handle. <see cref="GpuKernelLoader.DestroyContext"/> closes the instance and then destroys
-/// the context; a closed instance never opens again.
+/// the context. A closed instance opens again only when the driver refused to destroy the context.
 /// </para>
 /// <para>
 /// <b>[NOTE]:</b> the check of the closed mark and the one driver call that passes the handle (<c>cuCtxSetCurrent</c>,
@@ -118,8 +118,21 @@ internal sealed class CudaContextLifetime
     }
 
     /// <summary>Registers the global context, which Curius never destroys.</summary>
-    public static CudaContextLifetime OfGlobal(IntPtr handle, ulong driverId) =>
-        s_live.GetOrAdd(handle, static (h, id) => new CudaContextLifetime(h, id, isGlobal: true), driverId);
+    /// <remarks>
+    /// It takes the place of an instance that <see cref="Of"/> made for the same context before Curius was initialized,
+    /// as for a primary context that the user passed to <see cref="GpuKernelLoader.DestroyContext"/>.
+    /// </remarks>
+    public static CudaContextLifetime OfGlobal(IntPtr handle, ulong driverId)
+    {
+        if (s_live.TryGetValue(handle, out var known) && known._isGlobal)
+        {
+            return known;
+        }
+
+        var created = new CudaContextLifetime(handle, driverId, isGlobal: true);
+        s_live[handle] = created;
+        return created;
+    }
 
     /// <summary>
     /// Returns the instance of the context at <paramref name="handle"/> when one is known, else null.
@@ -197,15 +210,25 @@ internal sealed class CudaContextLifetime
     private void MarkClosed() => Interlocked.Exchange(ref _closed, 1);
 
     /// <summary>
-    /// Destroys the context with <c>cuCtxDestroy</c>, outside the lock, and forgets the instance. Call it once, after
-    /// <see cref="Close"/>.
+    /// Destroys the context with <c>cuCtxDestroy</c>, outside the lock, and forgets the instance. Call it once after
+    /// each <see cref="Close"/>.
     /// </summary>
+    /// <remarks>
+    /// The driver refuses a context that <c>cuCtxCreate</c> did not make, such as the primary context of a device. The
+    /// context is alive then, so the instance opens again and stays registered.
+    /// </remarks>
     public CUresult Destroy()
     {
         // The registry entry goes after the call: until then Of finds this closed instance and tells a new context at
         // the same address apart by its driver ID, where removing it first would let Of build an instance for the
         // context that is being destroyed
         var result = CudaDriverApi.cuCtxDestroy_v2(Handle);
+        if (result is not (CUresult.CudaSuccess or CUresult.CudaErrorContextIsDestroyed) && IsTheContextOfTheDriver())
+        {
+            Volatile.Write(ref _closed, 0);
+            return result;
+        }
+
         s_live.TryRemove(new KeyValuePair<IntPtr, CudaContextLifetime>(Handle, this));
         return result;
     }

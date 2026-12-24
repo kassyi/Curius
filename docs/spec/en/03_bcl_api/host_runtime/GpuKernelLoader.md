@@ -238,7 +238,7 @@ A context created with `cuCtxCreate`. It must not be used after this call.
 #### Exceptions
 
 [CudaException](../01_diagnostics_and_exceptions.md#cudaexception)<br>
-`cuCtxDestroy` failed. Destroying the same context twice, also on two threads at once, is not defined: the second call may throw this exception (error 709, `CUDA_ERROR_CONTEXT_IS_DESTROYED`) or end the process.
+`cuCtxDestroy` failed. A context that the driver refused to destroy (one that `cuCtxCreate` did not make) stays usable. Destroying the same context twice, also on two threads at once, is not defined: the second call may throw this exception (error 709, `CUDA_ERROR_CONTEXT_IS_DESTROYED`) or end the process.
 
 `TimeoutException`<br>
 A watchdog tick did not leave the driver in time; the context was not destroyed.
