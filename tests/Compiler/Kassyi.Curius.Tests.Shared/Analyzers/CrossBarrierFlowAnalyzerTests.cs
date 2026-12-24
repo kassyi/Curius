@@ -212,4 +212,32 @@ public class CrossBarrierFlowAnalyzerTests : TranspilerTestBase
 
         Assert.Equal(expected, actual);
     }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public async Task ParameterPassedOnToACalleeThatCannotKeepIt_IsReportedAtTheCaller()
+    {
+        // mutant: UnkeptArguments.Exist always false -> the first two of HiddenPartCursor are lost
+        // mutant: UnkeptArguments without the way through a reference -> LostBehindAReference is lost
+        // mutant: ReferenceWrites.IsReferenceTo without the captured parameter -> LostCapturedArray is lost
+        const string TestCase = "Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs";
+        var (compilation, _, _) = RoslynTestUtility.GetTestCaseContext(TestCase);
+        Assert.DoesNotContain(compilation.GetDiagnostics(), static d => d.Severity == DiagnosticSeverity.Error);
+
+        var diagnostics = await GeneratorTestRunner.TestAnalyzer(TestCase, s_analyzer).GetDiagnosticsAsync();
+
+        var root = await compilation.SyntaxTrees
+            .Single(static t => t.ToString().Contains("class UnkeptArgumentFunctions", StringComparison.Ordinal))
+            .GetRootAsync();
+        Assert.Equal(
+            ["LostBehindAReference(c)", "LostCapturedArray(c)", "LostInACallee(c)"],
+            diagnostics
+                .Where(static d => d.Id == CuriusDiagnostics.CrossBarrierRefStructProhibited.Id)
+                .Select(d =>
+                {
+                    var method = root.FindNode(d.Location.SourceSpan).FirstAncestorOrSelf<MethodDeclarationSyntax>();
+                    return $"{method?.Identifier.Text}({root.GetText().ToString(d.Location.SourceSpan)})";
+                })
+                .Order(StringComparer.Ordinal));
+    }
 }

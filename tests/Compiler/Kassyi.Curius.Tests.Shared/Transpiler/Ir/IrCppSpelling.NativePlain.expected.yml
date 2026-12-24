@@ -41125,6 +41125,63 @@
     "IrElementReference/NullChecked": {matched: 1}
     "IrVariableReference/Local": {matched: 4}
     "IrVariableReference/Parameter": {matched: 1}
+"TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs":
+  "CapturedArrayCursor.Current":
+    "IrElementReference/NullChecked": {unobservable: 1}
+  "CapturedArrayCursor.Move":
+    "IrVariableReference/Parameter": {matched: 1}
+  "CapturedArrayCursor.Replace":
+    "IrVariableReference/Parameter": {matched: 1}
+  "HiddenPartCursor.CalleeWithoutABarrier":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrFieldReference/Field": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 3}
+  "HiddenPartCursor.KeptByTheCallee":
+    "IrConstant/Literal": {matched: 1}
+    "IrFieldReference/Field": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 3}
+  "HiddenPartCursor.LostBehindAReference":
+    "IrConstant/Literal": {matched: 1}
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "HiddenPartCursor.LostInACallee":
+    "IrConstant/Literal": {matched: 1}
+    "IrFieldReference/Field": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 3}
+  "HiddenPartCursor.PassOn":
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 2}
+  "HiddenPartCursor.ReadInside":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrFieldReference/Field": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "HiddenPartCursor.SpansAlone":
+    "IrConstant/Literal": {matched: 1}
+    "IrFieldReference/Field": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 3}
+  "UnkeptArgumentFunctions.KeptCapturedValue":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "UnkeptArgumentFunctions.LostCapturedArray":
+    "IrVariableReference/Parameter": {matched: 3}
+  "UnkeptArgumentFunctions.Read":
+    "IrConstant/Literal": {matched: 1}
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "UnkeptArgumentFunctions.ReadAtOnce":
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "UnkeptArgumentFunctions.ReadPair":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrFieldReference/Field": {matched: 2}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 1}
 "TestCases/Analyzers/BarrierUsage/UserRefLocalTargetKernels.cu.cs":
   "UserRefLocalTargetKernels.GetSlot":
     "IrElementReference/NullChecked": {matched: 1}

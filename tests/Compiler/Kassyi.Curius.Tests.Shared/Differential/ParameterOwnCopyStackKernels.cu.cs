@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Runtime.CompilerServices;
 using Kassyi.Curius.Core;
 
 namespace Kassyi.Curius.Tests.Shared.Differential;
@@ -88,6 +89,91 @@ public static partial class OwnCopyArgumentOrderKernels
 #endif
 }
 
+#if CURIUS_BOTH_STACKS || CURIUS_AUTO_STACKS || CURIUS_CUDA
+/// <summary>
+/// A ref struct whose private field has a type that only its own functions reach: the frame of a function of another
+/// class cannot keep a parameter of it.
+/// </summary>
+public ref partial struct OwnCopyHiddenReader
+{
+    public Span<int> Data;
+    public int Position;
+    private Hidden _hidden;
+
+    private struct Hidden
+    {
+        public int Value;
+    }
+
+    public static implicit operator OwnCopyHiddenReader(int[] data) =>
+        new() { Data = data, Position = 0, _hidden = new Hidden { Value = 0 } };
+
+    [GpuDeviceFunction]
+    private static int PassOn(ref OwnCopyHiddenReader x, int t) => OwnCopyStackKernels.ReadHidden(x, ref x.Position, t);
+
+    [GpuDeviceFunction]
+    public static int FieldOfAnUnkeptArgument(OwnCopyHiddenReader c, int t)
+    {
+        c.Position = 4;
+        return OwnCopyStackKernels.ReadHidden(c, ref c.Position, t);
+    }
+
+    [GpuDeviceFunction]
+    public static int UnkeptArgumentBehindAReference(OwnCopyHiddenReader c, int t)
+    {
+        c.Position = 4;
+        return PassOn(ref c, t);
+    }
+
+    [GpuDeviceFunction]
+    public static int UnkeptArgumentWrittenWhole(OwnCopyHiddenReader c, int t)
+    {
+        c.Position = 4;
+        return OwnCopyStackKernels.ReadHiddenBesideItsVariable(c, ref c, t) + c._hidden.Value;
+    }
+}
+
+#nullable disable
+/// <summary>A ref struct whose primary constructor captures an array.</summary>
+public ref partial struct OwnCopyCapturedArray(int[] data)
+{
+    public static implicit operator OwnCopyCapturedArray(int[] data) => new(data);
+
+    [GpuDeviceFunction]
+    public void Replace(int[] other) => data = other;
+
+    [GpuDeviceFunction]
+    public readonly int At(int i) => data[i];
+}
+#nullable enable
+
+/// <summary>A struct whose primary constructor captures a value.</summary>
+public partial struct OwnCopyCapturedValue(int n)
+{
+    [GpuDeviceFunction]
+    public void Add(int by) => n += by;
+
+    [GpuDeviceFunction]
+    public readonly int Value() => n;
+}
+
+[InlineArray(2)]
+public struct OwnCopyCapturedValues
+{
+    private OwnCopyCapturedValue _element;
+}
+
+/// <summary>A ref struct with a private buffer, which no frame keeps, beside an inline array.</summary>
+public unsafe ref struct OwnCopyPrivateBuffer
+{
+    private fixed int _buffer[2];
+    public Span<int> Data;
+    public OwnCopyCapturedValues Items;
+
+    public static implicit operator OwnCopyPrivateBuffer(int[] data) => new() { Data = data, Items = default };
+}
+#endif
+
 /// <summary>
 /// Changes of a by-value parameter that a state machine cannot keep: a pointer held across a barrier, an array or a
 /// span replaced as a whole, a <c>ref</c> local bound again.
@@ -145,6 +231,38 @@ public static unsafe partial class OwnCopyStackKernels
         return ReplaceAfterWrite(c, ref c.Position, t);
     }
 
+    [GpuDeviceFunction]
+    public static int ReadHidden(OwnCopyHiddenReader x, ref int p, int t)
+    {
+        p = 9;
+        Gpu.SyncThreads();
+        return x.Position * 10 + p + x.Data[t];
+    }
+
+    [GpuDeviceFunction]
+    public static int ReadHiddenBesideItsVariable(OwnCopyHiddenReader x, ref OwnCopyHiddenReader y, int t)
+    {
+        y.Position = 77;
+        Gpu.SyncThreads();
+        return x.Position + x.Data[t];
+    }
+
+    [GpuDeviceFunction]
+    private static int ReplacedCapturedArray(OwnCopyCapturedArray c, int[] other, int t)
+    {
+        c.Replace(other);
+        Gpu.SyncThreads();
+        return c.At(t);
+    }
+
+    [GpuDeviceFunction]
+    private static int CapturedValueOfAnElement(OwnCopyPrivateBuffer c, int t)
+    {
+        c.Items[0].Add(t + 1);
+        Gpu.SyncThreads();
+        return c.Items[0].Value();
+    }
+
     [GpuKernel]
     public static void StackKernel(int[] data, int[] other, int[] o)
     {
@@ -153,6 +271,11 @@ public static unsafe partial class OwnCopyStackKernels
         o[Threads + t] = ReplacedArray(new OwnCopyArrayCursor { Data = data, Position = 0 }, other, t);
         o[2 * Threads + t] = ReplacedSpanOfAnAlias(data, t);
         o[3 * Threads + t] = RefAssignment(default, t);
+        o[4 * Threads + t] = OwnCopyHiddenReader.FieldOfAnUnkeptArgument(data, t);
+        o[5 * Threads + t] = OwnCopyHiddenReader.UnkeptArgumentBehindAReference(data, t);
+        o[6 * Threads + t] = OwnCopyHiddenReader.UnkeptArgumentWrittenWhole(data, t);
+        o[7 * Threads + t] = ReplacedCapturedArray(data, other, t);
+        o[8 * Threads + t] = CapturedValueOfAnElement(data, t);
     }
 #endif
 }

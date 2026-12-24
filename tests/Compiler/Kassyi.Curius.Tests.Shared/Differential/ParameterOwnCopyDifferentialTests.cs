@@ -149,7 +149,12 @@ public sealed class ParameterOwnCopyDifferentialTests
                 ("HeldPointer", static t => t + 2),
                 ("ReplacedArray", static t => t + 1000 + t),
                 ("ReplacedSpanOfAnAlias", static t => 49 + t * 10),
-                ("RefAssignment", static t => (t + 1) * 10)
+                ("RefAssignment", static t => (t + 1) * 10),
+                ("FieldOfAnUnkeptArgument", static t => 49 + t * 10),
+                ("UnkeptArgumentBehindAReference", static t => 49 + t * 10),
+                ("UnkeptArgumentWrittenWhole", static t => 4 + t * 10),
+                ("ReplacedCapturedArray", static t => 1000 + t),
+                ("CapturedValueOfAnElement", static t => t + 1)
             ],
             static o => OwnCopyStackKernels.LaunchStackKernel(
                 Data(), Enumerable.Range(1000, Threads).ToArray(), o, blockDimX: Threads));
