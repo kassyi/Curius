@@ -60,8 +60,14 @@ internal static class ManagedStateMachineAvailability
     /// <paramref name="callees"/>, in call order; <see langword="null"/> when one of the callees has no frame, which it
     /// returns in <paramref name="unavailable"/>.
     /// </summary>
+    /// <remarks>
+    /// [WHY] An unsafe frame is a struct taken by pointer, any other a class (<see cref="UsesUnsafeFrame"/>), and the
+    /// caller's own context is one or the other as well (<paramref name="isUnsafe"/>). A class cannot hold the struct at
+    /// an address that stays, so it runs it through the entries, which keep it pinned; a struct holds the class and
+    /// creates it on first use.
+    /// </remarks>
     public static ImmutableArray<ManagedCallFrame>? PlanCallFrames(ImmutableArray<IMethodSymbol> callees,
-        INamedTypeSymbol within, Compilation compilation, out IMethodSymbol? unavailable)
+        INamedTypeSymbol within, bool isUnsafe, Compilation compilation, out IMethodSymbol? unavailable)
     {
         unavailable = null;
         var frames = ImmutableArray.CreateBuilder<ManagedCallFrame>(callees.Length);
@@ -74,11 +80,31 @@ internal static class ManagedStateMachineAvailability
                 return null;
             }
 
-            frames.Add(new ManagedCallFrame(callee, form == SuspendingCallForm.Entry));
+            var isUnsafeCallee = UsesUnsafeFrame(callee, compilation);
+            var throughEntry = form == SuspendingCallForm.Entry || (isUnsafeCallee && !isUnsafe);
+            frames.Add(new ManagedCallFrame(callee, throughEntry,
+                CreatedOnUse: !throughEntry && isUnsafe && !isUnsafeCallee));
         }
 
         return frames.MoveToImmutable();
     }
+
+    /// <summary>
+    /// Whether the entries of the state machine of <paramref name="method"/> are written: for callers that cannot name
+    /// its frame (<see cref="HasEntries"/>), and for those that cannot hold an unsafe one (<see cref="PlanCallFrames"/>).
+    /// </summary>
+    public static bool EmitsEntries(IMethodSymbol method, Accessibility frame, Compilation compilation) =>
+        HasEntries(method, frame) || UsesUnsafeFrame(method, compilation);
+
+    /// <summary>
+    /// Whether the frame of the device function <paramref name="method"/> is an unsafe struct taken by pointer rather
+    /// than a class. Not for a function of another assembly: its record sends every caller to the entries of such a frame
+    /// (<c>DeviceExportRecord.PrivateManagedFrame</c>).
+    /// </summary>
+    public static bool UsesUnsafeFrame(IMethodSymbol method, Compilation compilation) =>
+        !DeviceExportTable.IsOutside(method.OriginalDefinition, compilation) &&
+        method.OriginalDefinition.TryGetDeclaringSyntax<MethodDeclarationSyntax>(out var declaration) &&
+        NeedsUnsafe(method.OriginalDefinition, declaration);
 
     /// <summary>
     /// Whether the state machine of <paramref name="method"/>, whose frame has <paramref name="frame"/> accessibility,

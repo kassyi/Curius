@@ -1072,7 +1072,7 @@ public static partial class SplitOperandOrderNestedDifferentialKernels
         }
     }
 
-    // An unsafe block; its callee is unsafe too, since the two must agree (#1253)
+    // An unsafe block whose callee is unsafe too
     [GpuKernel]
     public static void UnsafeKernel(int[] data, int[] other)
     {
