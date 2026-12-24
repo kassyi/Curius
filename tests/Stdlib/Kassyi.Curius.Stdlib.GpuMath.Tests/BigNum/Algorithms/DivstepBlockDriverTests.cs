@@ -284,7 +284,6 @@ public class DivstepBlockDriverTests(ITestOutputHelper output)
     }
 
     // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DivstepBlockDriver.cs:RunBlock `ThrowIfCapturing();` removed (refused on the driver thread instead, which poisons the driver)
-    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DivstepBlockDriver.cs:DivstepBlockDriver `ThrowIfCapturing();` removed (the warm-up enqueues into the capture of the user)
     // input: (64, 2^14, 2^7); a relaxed capture of the user on the workspace stream around RunBlock and a new driver
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]

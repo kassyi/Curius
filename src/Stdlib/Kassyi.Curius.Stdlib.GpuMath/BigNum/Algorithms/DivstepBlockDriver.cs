@@ -113,7 +113,8 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
         {
             try
             {
-                ThrowIfCapturing();
+                // The first launch of the warm-up takes its stream from the gate, which refuses a capture of the user
+                // before anything is enqueued
                 tree.WarmUp();
                 for (var nu = 0; nu <= _levels; nu++)
                 {
