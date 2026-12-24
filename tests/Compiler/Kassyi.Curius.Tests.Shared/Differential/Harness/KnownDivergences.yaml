@@ -241,3 +241,20 @@
     - case: EvaluationOrderPendingBugsDifferentialKernels.NestedTargetsOfATupleLocalOnStacksKernel
       paths: [Managed]
       columns: [result]
+    # The same with a tuple in a field, in an array element, in a span element and behind a ref local
+    - case: SplitAssignmentOrderDifferentialKernels.NestedTargetsOfATupleFieldOnStacksKernel
+      paths: [Managed]
+      columns: [result]
+    - case: SplitAssignmentOrderDifferentialKernels.NestedTargetsOfATupleArrayElementOnStacksKernel
+      paths: [Managed]
+      columns: [result]
+    - case: SplitAssignmentOrderDifferentialKernels.NestedTargetsOfATupleSpanElementOnStacksKernel
+      paths: [Managed]
+      columns: [result]
+    - case: SplitAssignmentOrderDifferentialKernels.NestedTargetsOfATupleRefLocalOnStacksKernel
+      paths: [Managed]
+      columns: [result]
+    # Without a split the managed path runs the deconstruction as written on every model
+    - case: SplitAssignmentOrderDifferentialKernels.NestedTargetsOfATupleLocalWithoutASplitKernel
+      paths: [Managed]
+      columns: [result]

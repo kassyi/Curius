@@ -15,6 +15,12 @@ public struct SplitAssignmentCell
     }
 }
 
+/// <summary>A struct with a tuple field that a later element of a deconstruction assigns.</summary>
+public struct SplitAssignmentTupleHolder
+{
+    public (int, int) Values;
+}
+
 /// <summary>Two values that a later target of a deconstruction assigns.</summary>
 [System.Runtime.CompilerServices.InlineArray(2)]
 public struct SplitAssignmentPair
@@ -94,10 +100,11 @@ public static partial class SplitAssignmentOrderDifferentialKernels
         result.Value = left.Value * 100 + right.Value;
     }
 
+    // Adds to an element that holds 0, so a second call shows
     [GpuDeviceFunction]
     public static int StoreSync(int[] values, int i, int value)
     {
-        values[i] = value;
+        values[i] += value;
         Gpu.SyncThreads();
         return 5;
     }
@@ -149,7 +156,7 @@ public static partial class SplitAssignmentOrderDifferentialKernels
         int i = t;
         int x;
         (values[i], x) = ((i += 32) * 0 + Warp.ShuffleSync(Full, 5, t), 1);
-        return x;
+        return x * 10 + (i - t) / Rows;
     }
 
     [GpuDeviceFunction]
@@ -176,7 +183,8 @@ public static partial class SplitAssignmentOrderDifferentialKernels
         return new SplitAssignmentTruth(value);
     }
 
-    // The value reassigns the array of the target on the branch with the split: values[t] gets the 5
+    // The value reassigns the array of the target on the branch with the split: values[t] gets the 5, and
+    // the last statement writes the result through the new array
     [GpuKernel]
     public static void ConditionalValueWritesArrayKernel(int[] values, int[] result)
     {
@@ -184,7 +192,7 @@ public static partial class SplitAssignmentOrderDifferentialKernels
         int[] arr = values;
         int x;
         (arr[t], x) = (t >= 0 ? (arr = result)[t] + Warp.ShuffleSync(Full, 5, t) : 0, 1);
-        result[t] = values[t] * 10 + x;
+        arr[t] = values[t] * 10 + x;
     }
 
     [GpuKernel]
@@ -199,10 +207,11 @@ public static partial class SplitAssignmentOrderDifferentialKernels
         int[] arr = values;
         int x;
         (arr[t], x) = (t >= 0 ? (arr = result)[t] + Warp.ShuffleSync(Full, 5, t) : 0, 1);
-        result[t] = values[t] * 10 + x;
+        arr[t] = values[t] * 10 + x;
     }
 
-    // The same with the index: values[t] gets the 5, values[t + 32] keeps its 0
+    // The same with the index: values[t] gets the 5, values[t + 32] keeps its 0. The last digit counts
+    // how often the value adds the 32
     [GpuKernel]
     public static void ConditionalValueWritesIndexKernel(int[] values, int[] result)
     {
@@ -210,7 +219,7 @@ public static partial class SplitAssignmentOrderDifferentialKernels
         int i = t;
         int x;
         (values[i], x) = (t >= 0 ? (i += 32) * 0 + Warp.ShuffleSync(Full, 5, t) : 0, 1);
-        result[t] = values[t] * 100 + values[t + 32] * 10 + x;
+        result[t] = values[t] * 1000 + values[t + 32] * 100 + x * 10 + (i - t) / Rows;
     }
 
     [GpuKernel]
@@ -225,7 +234,7 @@ public static partial class SplitAssignmentOrderDifferentialKernels
         int i = t;
         int x;
         (values[i], x) = (t >= 0 ? (i += 32) * 0 + Warp.ShuffleSync(Full, 5, t) : 0, 1);
-        result[t] = values[t] * 100 + values[t + 32] * 10 + x;
+        result[t] = values[t] * 1000 + values[t + 32] * 100 + x * 10 + (i - t) / Rows;
     }
 
     // The split is the right operand of a &&, whose left operand writes the index
@@ -236,7 +245,7 @@ public static partial class SplitAssignmentOrderDifferentialKernels
         int i = t;
         int x;
         (values[i], x) = ((i += 32) >= 0 && Warp.ShuffleSync(Full, 5, t) == 5 ? 5 : 0, 1);
-        result[t] = values[t] * 100 + values[t + 32] * 10 + x;
+        result[t] = values[t] * 1000 + values[t + 32] * 100 + x * 10 + (i - t) / Rows;
     }
 
     [GpuKernel]
@@ -251,19 +260,46 @@ public static partial class SplitAssignmentOrderDifferentialKernels
         int i = t;
         int x;
         (values[i], x) = ((i += 32) >= 0 && Warp.ShuffleSync(Full, 5, t) == 5 ? 5 : 0, 1);
-        result[t] = values[t] * 100 + values[t + 32] * 10 + x;
+        result[t] = values[t] * 1000 + values[t + 32] * 100 + x * 10 + (i - t) / Rows;
+    }
+
+    // The split is the right operand of a ||, whose left operand writes the index
+    [GpuKernel]
+    public static void ShortCircuitOrValueWritesIndexKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int i = t;
+        int x;
+        (values[i], x) = ((i += 32) < 0 || Warp.ShuffleSync(Full, 5, t) == 5 ? 5 : 0, 1);
+        result[t] = values[t] * 1000 + values[t + 32] * 100 + x * 10 + (i - t) / Rows;
+    }
+
+    [GpuKernel]
+    public static void ShortCircuitOrValueWritesIndexWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = t;
+        int x;
+        (values[i], x) = ((i += 32) < 0 || Warp.ShuffleSync(Full, 5, t) == 5 ? 5 : 0, 1);
+        result[t] = values[t] * 1000 + values[t + 32] * 100 + x * 10 + (i - t) / Rows;
     }
 
     // A ref conditional target before a later target with a shuffle, which writes nothing the selection reads: the
     // state machine names the selected element after the split, which gives the same place. values[t] or
-    // values[t + 32] gets the 7, result[t] the 5
+    // values[t + 32] gets the 7, result[t] the 5; the other element, which keeps its 0, has another weight
     [GpuKernel]
     public static void RefConditionalBeforeALaterTargetSplitKernel(int[] values, int[] result)
     {
         int t = ThreadIndex.X;
         bool c = (t & 1) == 0;
         ((c ? ref values[t] : ref values[t + 32]), result[Warp.ShuffleSync(Full, t, t ^ 1) ^ 1]) = (7, 5);
-        result[t] += (values[t] + values[t + 32]) * 10;
+        int selected = t + (t & 1) * 32;
+        result[t] += values[selected] * 10 + values[selected ^ 32] * 100;
     }
 
     [GpuKernel]
@@ -277,7 +313,8 @@ public static partial class SplitAssignmentOrderDifferentialKernels
 
         bool c = (t & 1) == 0;
         ((c ? ref values[t] : ref values[t + 32]), result[Warp.ShuffleSync(Full, t, t ^ 1) ^ 1]) = (7, 5);
-        result[t] += (values[t] + values[t + 32]) * 10;
+        int selected = t + (t & 1) * 32;
+        result[t] += values[selected] * 10 + values[selected ^ 32] * 100;
     }
 
     // A target that a call selects before a later target with a barrier call, which writes values[t + 32] and reads
@@ -363,6 +400,181 @@ public static partial class SplitAssignmentOrderDifferentialKernels
         (int, int) u = (4, 5);
         ((x, y), z) = (u, Warp.ShuffleSync(Full, (u = (6, 7)).Item1, t));
         result[t] = x * 100 + y * 10 + z;
+    }
+
+    // The same with a tuple in a field, in an array element, in a span element and behind a ref local. The value is the
+    // one of the standard, 456, and the .NET 10 compiler gives 676. The last term is 0 only where the later element has
+    // assigned its (6, 7), so a write that is lost shows as well
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void NestedTargetsOfATupleFieldKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int x;
+        int y;
+        int z;
+        SplitAssignmentTupleHolder holder = default;
+        holder.Values = (4, 5);
+        ((x, y), z) = (holder.Values, Warp.ShuffleSync(Full, (holder.Values = (6, 7)).Item1, t));
+        result[t] = x * 100 + y * 10 + z + (holder.Values.Item2 - 7);
+    }
+
+    [GpuKernel]
+    public static void NestedTargetsOfATupleFieldWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int x;
+        int y;
+        int z;
+        SplitAssignmentTupleHolder holder = default;
+        holder.Values = (4, 5);
+        ((x, y), z) = (holder.Values, Warp.ShuffleSync(Full, (holder.Values = (6, 7)).Item1, t));
+        result[t] = x * 100 + y * 10 + z + (holder.Values.Item2 - 7);
+    }
+
+#pragma warning disable CURI0080 // An array of tuples is the form under test, so its conversion per element is meant
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void NestedTargetsOfATupleArrayElementKernel((int, int)[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int x;
+        int y;
+        int z;
+        values[t] = (4, 5);
+        ((x, y), z) = (values[t], Warp.ShuffleSync(Full, (values[t] = (6, 7)).Item1, t));
+        result[t] = x * 100 + y * 10 + z + (values[t].Item2 - 7);
+    }
+
+    [GpuKernel]
+    public static void NestedTargetsOfATupleArrayElementWithMaskKernel((int, int)[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int x;
+        int y;
+        int z;
+        values[t] = (4, 5);
+        ((x, y), z) = (values[t], Warp.ShuffleSync(Full, (values[t] = (6, 7)).Item1, t));
+        result[t] = x * 100 + y * 10 + z + (values[t].Item2 - 7);
+    }
+#pragma warning restore CURI0080
+
+#if CURIUS_BOTH_STACKS || CURIUS_AUTO_STACKS
+    // The state machine cannot keep the span or the ref local across the split, so these kernels are built only where
+    // the kernels run on CPU stacks
+    [GpuKernel]
+    public static void NestedTargetsOfATupleSpanElementWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int x;
+        int y;
+        int z;
+        Span<(int, int)> tuples = stackalloc (int, int)[1];
+        tuples[0] = (4, 5);
+        ((x, y), z) = (tuples[0], Warp.ShuffleSync(Full, (tuples[0] = (6, 7)).Item1, t));
+        result[t] = x * 100 + y * 10 + z + (tuples[0].Item2 - 7);
+    }
+
+    [GpuKernel]
+    public static void NestedTargetsOfATupleRefLocalWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int x;
+        int y;
+        int z;
+        (int, int) u = (4, 5);
+        ref (int, int) tuple = ref u;
+        ((x, y), z) = (tuple, Warp.ShuffleSync(Full, (u = (6, 7)).Item1, t));
+        result[t] = x * 100 + y * 10 + z + (u.Item2 - 7);
+    }
+
+    // Without the mask, the managed path of a stack kernel runs the deconstruction as it is written, and the .NET
+    // compiler takes the tuple apart after the later element has assigned it: KnownDivergences.yaml lists the managed
+    // path of these four under #3134
+    [GpuKernel(CpuExecutionModel.Stack)]
+    public static void NestedTargetsOfATupleFieldOnStacksKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int x;
+        int y;
+        int z;
+        SplitAssignmentTupleHolder holder = default;
+        holder.Values = (4, 5);
+        ((x, y), z) = (holder.Values, Warp.ShuffleSync(Full, (holder.Values = (6, 7)).Item1, t));
+        result[t] = x * 100 + y * 10 + z + (holder.Values.Item2 - 7);
+    }
+
+#pragma warning disable CURI0080 // An array of tuples is the form under test, so its conversion per element is meant
+    [GpuKernel(CpuExecutionModel.Stack)]
+    public static void NestedTargetsOfATupleArrayElementOnStacksKernel((int, int)[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int x;
+        int y;
+        int z;
+        values[t] = (4, 5);
+        ((x, y), z) = (values[t], Warp.ShuffleSync(Full, (values[t] = (6, 7)).Item1, t));
+        result[t] = x * 100 + y * 10 + z + (values[t].Item2 - 7);
+    }
+#pragma warning restore CURI0080
+
+    [GpuKernel(CpuExecutionModel.Stack)]
+    public static void NestedTargetsOfATupleSpanElementOnStacksKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int x;
+        int y;
+        int z;
+        Span<(int, int)> tuples = stackalloc (int, int)[1];
+        tuples[0] = (4, 5);
+        ((x, y), z) = (tuples[0], Warp.ShuffleSync(Full, (tuples[0] = (6, 7)).Item1, t));
+        result[t] = x * 100 + y * 10 + z + (tuples[0].Item2 - 7);
+    }
+
+    [GpuKernel(CpuExecutionModel.Stack)]
+    public static void NestedTargetsOfATupleRefLocalOnStacksKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int x;
+        int y;
+        int z;
+        (int, int) u = (4, 5);
+        ref (int, int) tuple = ref u;
+        ((x, y), z) = (tuple, Warp.ShuffleSync(Full, (u = (6, 7)).Item1, t));
+        result[t] = x * 100 + y * 10 + z + (u.Item2 - 7);
+    }
+#endif
+
+    // Without a split no pass takes the deconstruction apart, so the managed path runs it as it is written on every
+    // model: KnownDivergences.yaml lists it under #3134
+    [GpuKernel]
+    public static void NestedTargetsOfATupleLocalWithoutASplitKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int x;
+        int y;
+        int z;
+        (int, int) u = (4, 5);
+        ((x, y), z) = (u, (u = (6, 7)).Item1);
+        result[t] = x * 100 + y * 10 + z + (u.Item2 - 7);
     }
 
     // The later element is a call that writes the memory that the earlier one reads: x is the 0
@@ -605,13 +817,14 @@ public static partial class SplitAssignmentOrderDifferentialKernels
         result[t] = pair.First * 10 + pair.Second;
     }
 
-    // The tuple literal is an argument of a call
+    // The tuple literal is an argument of a call. The first digit is what the later element left in p
     [GpuKernel]
     public static void ElementsOfAnArgumentKernel(int[] values, int[] result)
     {
         int t = ThreadIndex.X;
         int p = 1;
-        result[t] = Combine((p, Warp.ShuffleSync(Full, p = 3, t)));
+        result[t] = Combine((p, Warp.ShuffleSync(Full, p += 2, t)));
+        result[t] += p * 100;
     }
 
     [GpuKernel]
@@ -624,7 +837,8 @@ public static partial class SplitAssignmentOrderDifferentialKernels
         }
 
         int p = 1;
-        result[t] = Combine((p, Warp.ShuffleSync(Full, p = 3, t)));
+        result[t] = Combine((p, Warp.ShuffleSync(Full, p += 2, t)));
+        result[t] += p * 100;
     }
 
     // The same with the split on one branch of the later element
@@ -633,7 +847,8 @@ public static partial class SplitAssignmentOrderDifferentialKernels
     {
         int t = ThreadIndex.X;
         int p = 1;
-        result[t] = Combine((p, t >= 0 ? Warp.ShuffleSync(Full, p = 3, t) : 0));
+        result[t] = Combine((p, t >= 0 ? Warp.ShuffleSync(Full, p += 2, t) : 0));
+        result[t] += p * 100;
     }
 
     [GpuKernel]
@@ -646,7 +861,8 @@ public static partial class SplitAssignmentOrderDifferentialKernels
         }
 
         int p = 1;
-        result[t] = Combine((p, t >= 0 ? Warp.ShuffleSync(Full, p = 3, t) : 0));
+        result[t] = Combine((p, t >= 0 ? Warp.ShuffleSync(Full, p += 2, t) : 0));
+        result[t] += p * 100;
     }
 
     // The tuple literal is the left operand of a ==, which compares after both are evaluated
@@ -831,7 +1047,7 @@ public static partial class SplitAssignmentOrderDifferentialKernels
             values[t + 32] += x;
         }
 
-        result[t] = values[t] * 100 + values[t + 32] * 10 + x;
+        result[t] = values[t] * 1000 + values[t + 32] * 100 + x * 10 + (i - t) / Rows;
     }
 
     [GpuKernel]
@@ -851,7 +1067,7 @@ public static partial class SplitAssignmentOrderDifferentialKernels
             values[t + 32] += x;
         }
 
-        result[t] = values[t] * 100 + values[t + 32] * 10 + x;
+        result[t] = values[t] * 1000 + values[t + 32] * 100 + x * 10 + (i - t) / Rows;
     }
 
     // A for incrementor, which every iteration runs: the last one gives (3, 5)
@@ -948,7 +1164,7 @@ public static partial class SplitAssignmentOrderDifferentialKernels
         else
             x = 7;
 
-        result[t] = values[t] * 100 + values[t + 32] * 10 + x;
+        result[t] = values[t] * 1000 + values[t + 32] * 100 + x * 10 + (i - t) / Rows;
     }
 
     [GpuKernel]
@@ -967,7 +1183,7 @@ public static partial class SplitAssignmentOrderDifferentialKernels
         else
             x = 7;
 
-        result[t] = values[t] * 100 + values[t + 32] * 10 + x;
+        result[t] = values[t] * 1000 + values[t + 32] * 100 + x * 10 + (i - t) / Rows;
     }
 
     // The left operand writes the index of the target: values[t] is 12, values[t + 32] keeps its 0
@@ -977,7 +1193,7 @@ public static partial class SplitAssignmentOrderDifferentialKernels
         int t = ThreadIndex.X;
         int i = t;
         truths[i] = MakeTruth(1, i += 32) && SuspendTruth(2);
-        result[t] = truths[t].Value * 100 + truths[t + 32].Value;
+        result[t] = truths[t].Value * 1000 + truths[t + 32].Value * 10 + (i - t) / Rows;
     }
 
     [GpuKernel]
@@ -991,7 +1207,7 @@ public static partial class SplitAssignmentOrderDifferentialKernels
 
         int i = t;
         truths[i] = MakeTruth(1, i += 32) && SuspendTruth(2);
-        result[t] = truths[t].Value * 100 + truths[t + 32].Value;
+        result[t] = truths[t].Value * 1000 + truths[t + 32].Value * 10 + (i - t) / Rows;
     }
 
     // A ref conditional that the split cannot change stays in place, and the index after it is read before the value
@@ -1004,7 +1220,7 @@ public static partial class SplitAssignmentOrderDifferentialKernels
         int i = t;
         int x;
         ((c ? ref result[t] : ref values[t]), values[i], x) = (1, 2, Warp.ShuffleSync(Full, (i += 32) * 0 + 5, t));
-        result[t] = result[t] * 1000 + values[t] * 100 + values[t + 32] * 10 + x;
+        result[t] = result[t] * 10000 + values[t] * 1000 + values[t + 32] * 100 + x * 10 + (i - t) / Rows;
     }
 
     [GpuKernel]
@@ -1020,7 +1236,7 @@ public static partial class SplitAssignmentOrderDifferentialKernels
         int i = t;
         int x;
         ((c ? ref result[t] : ref values[t]), values[i], x) = (1, 2, Warp.ShuffleSync(Full, (i += 32) * 0 + 5, t));
-        result[t] = result[t] * 1000 + values[t] * 100 + values[t + 32] * 10 + x;
+        result[t] = result[t] * 10000 + values[t] * 1000 + values[t + 32] * 100 + x * 10 + (i - t) / Rows;
     }
 
     // The index after the ref conditional writes its variable, which the value reads: x is t + 1
@@ -1087,7 +1303,7 @@ public static partial class SplitAssignmentOrderDifferentialKernels
         bool c = t >= 0;
         int i = t, x = 0, y = 0;
         ((c ? ref x : ref y), values[i], result[Warp.ShuffleSync(Full, (i += 32) * 0, t) + t]) = (1, 2, 3);
-        result[t] = x * 1000 + y * 5000 + values[t] * 100 + values[t + 32] * 10 + result[t];
+        result[t] = x * 10000 + y * 50000 + values[t] * 1000 + values[t + 32] * 100 + result[t] * 10 + (i - t) / Rows;
     }
 
     [GpuKernel]
@@ -1102,17 +1318,17 @@ public static partial class SplitAssignmentOrderDifferentialKernels
         bool c = t >= 0;
         int i = t, x = 0, y = 0;
         ((c ? ref x : ref y), values[i], result[Warp.ShuffleSync(Full, (i += 32) * 0, t) + t]) = (1, 2, 3);
-        result[t] = x * 1000 + y * 5000 + values[t] * 100 + values[t + 32] * 10 + result[t];
+        result[t] = x * 10000 + y * 50000 + values[t] * 1000 + values[t + 32] * 100 + result[t] * 10 + (i - t) / Rows;
     }
 
     // The index after the ref conditional writes what the condition reads, so both stay where they stand; the shuffle
-    // reads and writes neither
+    // reads and writes neither. The condition holds only before the write
     [GpuKernel]
     public static void RefConditionalReadsWhatALaterIndexWritesKernel(int[] values, int[] result)
     {
         int t = ThreadIndex.X;
         int i = t, x = 0, y = 0;
-        ((i >= 0 ? ref x : ref y), values[i = t + 32]) = (1, Warp.ShuffleSync(Full, 5, t));
+        ((i < Rows ? ref x : ref y), values[i = t + 32]) = (1, Warp.ShuffleSync(Full, 5, t));
         result[t] = x * 1000 + y * 5000 + values[t + 32] * 10 + (i - t) / 32;
     }
 
@@ -1126,7 +1342,7 @@ public static partial class SplitAssignmentOrderDifferentialKernels
         }
 
         int i = t, x = 0, y = 0;
-        ((i >= 0 ? ref x : ref y), values[i = t + 32]) = (1, Warp.ShuffleSync(Full, 5, t));
+        ((i < Rows ? ref x : ref y), values[i = t + 32]) = (1, Warp.ShuffleSync(Full, 5, t));
         result[t] = x * 1000 + y * 5000 + values[t + 32] * 10 + (i - t) / 32;
     }
 
@@ -1136,7 +1352,7 @@ public static partial class SplitAssignmentOrderDifferentialKernels
     {
         int t = ThreadIndex.X;
         int i = t, x = 0, y = 0;
-        ((i >= 0 ? ref x : ref y), values[i = t + 32]) = (1, Warp.ShuffleSync(Full, 5, t) + i);
+        ((i < Rows ? ref x : ref y), values[i = t + 32]) = (1, Warp.ShuffleSync(Full, 5, t) + i);
         result[t] = x * 1000 + y * 5000 + values[t + 32] - t;
     }
 
@@ -1150,7 +1366,7 @@ public static partial class SplitAssignmentOrderDifferentialKernels
         }
 
         int i = t, x = 0, y = 0;
-        ((i >= 0 ? ref x : ref y), values[i = t + 32]) = (1, Warp.ShuffleSync(Full, 5, t) + i);
+        ((i < Rows ? ref x : ref y), values[i = t + 32]) = (1, Warp.ShuffleSync(Full, 5, t) + i);
         result[t] = x * 1000 + y * 5000 + values[t + 32] - t;
     }
 
@@ -1162,7 +1378,7 @@ public static partial class SplitAssignmentOrderDifferentialKernels
         int i = t;
         int x;
         (values[i], x) = ((i += 32) * 0 + Warp.ShuffleSync(Full, 5, t), 1);
-        result[t] = values[t] * 100 + values[t + 32] * 10 + x;
+        result[t] = values[t] * 1000 + values[t + 32] * 100 + x * 10 + (i - t) / Rows;
     }
 
     [GpuKernel]
@@ -1177,7 +1393,7 @@ public static partial class SplitAssignmentOrderDifferentialKernels
         int i = t;
         int x;
         (values[i], x) = ((i += 32) * 0 + Warp.ShuffleSync(Full, 5, t), 1);
-        result[t] = values[t] * 100 + values[t + 32] * 10 + x;
+        result[t] = values[t] * 1000 + values[t + 32] * 100 + x * 10 + (i - t) / Rows;
     }
 
     // The index writes its variable, which the value reads: x is t + 1
@@ -1212,7 +1428,7 @@ public static partial class SplitAssignmentOrderDifferentialKernels
     {
         int t = ThreadIndex.X;
         int x = FillSpan(values, t);
-        result[t] = values[t] * 100 + values[t + 32] * 10 + x;
+        result[t] = values[t] * 1000 + values[t + 32] * 100 + x;
     }
 
     [GpuKernel]
@@ -1225,7 +1441,7 @@ public static partial class SplitAssignmentOrderDifferentialKernels
         }
 
         int x = FillSpan(values, t);
-        result[t] = values[t] * 100 + values[t + 32] * 10 + x;
+        result[t] = values[t] * 1000 + values[t + 32] * 100 + x;
     }
 
     // The element of a span stands after a ref conditional
@@ -1286,7 +1502,7 @@ public static partial class SplitAssignmentOrderDifferentialKernels
         int i = t;
         int x;
         (cells[i].Doubled, x) = ((i += 32) * 0 + Warp.ShuffleSync(Full, 5, t), 1);
-        result[t] = (cells[t].N ?? -1) * 1000 + (cells[t + 32].N ?? -1) * x;
+        result[t] = (cells[t].N ?? -1) * 1000 + (cells[t + 32].N ?? -1) * x + (i - t) / Rows * 10000;
     }
 
     [GpuKernel]
@@ -1301,7 +1517,7 @@ public static partial class SplitAssignmentOrderDifferentialKernels
         int i = t;
         int x;
         (cells[i].Doubled, x) = ((i += 32) * 0 + Warp.ShuffleSync(Full, 5, t), 1);
-        result[t] = (cells[t].N ?? -1) * 1000 + (cells[t + 32].N ?? -1) * x;
+        result[t] = (cells[t].N ?? -1) * 1000 + (cells[t + 32].N ?? -1) * x + (i - t) / Rows * 10000;
     }
 
     // The span is a ref parameter: the value writes an array and suspends, which leaves the span alone
@@ -1336,7 +1552,7 @@ public static partial class SplitAssignmentOrderDifferentialKernels
         int i = t;
         int x;
         (values[i], x) = (StoreElement(values, i += 32, 3) * 0 + Warp.ShuffleSync(Full, 5, t), 1);
-        result[t] = values[t] * 100 + values[t + 32] * 10 + x;
+        result[t] = values[t] * 1000 + values[t + 32] * 100 + x * 10 + (i - t) / Rows;
     }
 
     [GpuKernel]
@@ -1351,7 +1567,7 @@ public static partial class SplitAssignmentOrderDifferentialKernels
         int i = t;
         int x;
         (values[i], x) = (StoreElement(values, i += 32, 3) * 0 + Warp.ShuffleSync(Full, 5, t), 1);
-        result[t] = values[t] * 100 + values[t + 32] * 10 + x;
+        result[t] = values[t] * 1000 + values[t + 32] * 100 + x * 10 + (i - t) / Rows;
     }
 
     // C# calls the indexer on the variable, after the index has written it: the 5 goes to result[t]

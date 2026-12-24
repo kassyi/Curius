@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using K = Kassyi.Curius.Tests.Shared.Differential.SplitAssignmentOrderDifferentialKernels;
 
 namespace Kassyi.Curius.Tests.Shared.Differential;
@@ -9,9 +10,9 @@ namespace Kassyi.Curius.Tests.Shared.Differential;
 /// The operands that C# evaluates before a split point of a deconstruction, a tuple literal and an assignment of a
 /// user-defined <c>&amp;&amp;</c>, on the CPU paths and CUDA. The reference is the C# of one thread
 /// with a shuffle that reads the calling lane replaced by the value it shuffles, which is the same number for every
-/// thread. The two cases of a tuple local expect the value of the C# standard, section 12.23.3; the .NET 10 compiler
-/// gives another one (#3134, The CPU paths disagree on a tuple local that a later element of the same deconstruction
-/// reassigns).
+/// thread. The cases of a tuple that nested targets take apart (<c>NestedTargetsOfATuple</c>) expect the value of the
+/// C# standard, section 12.23.3; the .NET 10 compiler gives another one (#3134, The CPU paths disagree on a tuple local
+/// that a later element of the same deconstruction reassigns).
 /// </summary>
 [Category(TestCategory.Differential)]
 [TestTarget(ExecutionTarget.GpuExecution)]
@@ -34,20 +35,28 @@ public class SplitAssignmentOrderDifferentialTests
             static (v, r, s) => K.LaunchConditionalValueWritesArrayWithMaskKernel(v, r, gridDimX: s.GridX,
                 blockDimX: s.BlockX)),
         ["ConditionalValueWritesIndex"] = ValueResult(
-            nameof(K.ConditionalValueWritesIndexKernel), 501,
+            nameof(K.ConditionalValueWritesIndexKernel), 5011,
             static (v, r, s) => K.LaunchConditionalValueWritesIndexKernel(v, r, gridDimX: s.GridX,
                 blockDimX: s.BlockX)),
         ["ConditionalValueWritesIndexWithMask"] = ValueResult(
-            nameof(K.ConditionalValueWritesIndexWithMaskKernel), 501,
+            nameof(K.ConditionalValueWritesIndexWithMaskKernel), 5011,
             static (v, r, s) => K.LaunchConditionalValueWritesIndexWithMaskKernel(v, r, gridDimX: s.GridX,
                 blockDimX: s.BlockX)),
         ["ShortCircuitValueWritesIndex"] = ValueResult(
-            nameof(K.ShortCircuitValueWritesIndexKernel), 501,
+            nameof(K.ShortCircuitValueWritesIndexKernel), 5011,
             static (v, r, s) => K.LaunchShortCircuitValueWritesIndexKernel(v, r, gridDimX: s.GridX,
                 blockDimX: s.BlockX)),
         ["ShortCircuitValueWritesIndexWithMask"] = ValueResult(
-            nameof(K.ShortCircuitValueWritesIndexWithMaskKernel), 501,
+            nameof(K.ShortCircuitValueWritesIndexWithMaskKernel), 5011,
             static (v, r, s) => K.LaunchShortCircuitValueWritesIndexWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["ShortCircuitOrValueWritesIndex"] = ValueResult(
+            nameof(K.ShortCircuitOrValueWritesIndexKernel), 5011,
+            static (v, r, s) => K.LaunchShortCircuitOrValueWritesIndexKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["ShortCircuitOrValueWritesIndexWithMask"] = ValueResult(
+            nameof(K.ShortCircuitOrValueWritesIndexWithMaskKernel), 5011,
+            static (v, r, s) => K.LaunchShortCircuitOrValueWritesIndexWithMaskKernel(v, r, gridDimX: s.GridX,
                 blockDimX: s.BlockX)),
 
         // A target selected by a ref conditional, before a split in a later target
@@ -109,6 +118,32 @@ public class SplitAssignmentOrderDifferentialTests
             nameof(K.NestedTargetsOfATupleLocalWithMaskKernel), 456,
             static (v, r, s) => K.LaunchNestedTargetsOfATupleLocalWithMaskKernel(v, r, gridDimX: s.GridX,
                 blockDimX: s.BlockX)),
+        ["NestedTargetsOfATupleField"] = ValueResult(
+            nameof(K.NestedTargetsOfATupleFieldKernel), 456,
+            static (v, r, s) => K.LaunchNestedTargetsOfATupleFieldKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["NestedTargetsOfATupleFieldWithMask"] = ValueResult(
+            nameof(K.NestedTargetsOfATupleFieldWithMaskKernel), 456,
+            static (v, r, s) => K.LaunchNestedTargetsOfATupleFieldWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["NestedTargetsOfATupleArrayElement"] = TupleResult(
+            nameof(K.NestedTargetsOfATupleArrayElementKernel), 456,
+            static (v, r, s) => K.LaunchNestedTargetsOfATupleArrayElementKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["NestedTargetsOfATupleArrayElementWithMask"] = TupleResult(
+            nameof(K.NestedTargetsOfATupleArrayElementWithMaskKernel), 456,
+            static (v, r, s) => K.LaunchNestedTargetsOfATupleArrayElementWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+#if CURIUS_BOTH_STACKS || CURIUS_AUTO_STACKS
+        ["NestedTargetsOfATupleSpanElementWithMask"] = ValueResult(
+            nameof(K.NestedTargetsOfATupleSpanElementWithMaskKernel), 456,
+            static (v, r, s) => K.LaunchNestedTargetsOfATupleSpanElementWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["NestedTargetsOfATupleRefLocalWithMask"] = ValueResult(
+            nameof(K.NestedTargetsOfATupleRefLocalWithMaskKernel), 456,
+            static (v, r, s) => K.LaunchNestedTargetsOfATupleRefLocalWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+#endif
         ["EarlierElementInMemory"] = ValueResult(
             nameof(K.EarlierElementInMemoryKernel), 57,
             static (v, r, s) => K.LaunchEarlierElementInMemoryKernel(v, r, gridDimX: s.GridX,
@@ -182,19 +217,19 @@ public class SplitAssignmentOrderDifferentialTests
             static (v, r, s) => K.LaunchElementsOfAReturnedTupleWithMaskKernel(v, r, gridDimX: s.GridX,
                 blockDimX: s.BlockX)),
         ["ElementsOfAnArgument"] = ValueResult(
-            nameof(K.ElementsOfAnArgumentKernel), 13,
+            nameof(K.ElementsOfAnArgumentKernel), 313,
             static (v, r, s) => K.LaunchElementsOfAnArgumentKernel(v, r, gridDimX: s.GridX,
                 blockDimX: s.BlockX)),
         ["ElementsOfAnArgumentWithMask"] = ValueResult(
-            nameof(K.ElementsOfAnArgumentWithMaskKernel), 13,
+            nameof(K.ElementsOfAnArgumentWithMaskKernel), 313,
             static (v, r, s) => K.LaunchElementsOfAnArgumentWithMaskKernel(v, r, gridDimX: s.GridX,
                 blockDimX: s.BlockX)),
         ["ElementOfAnArgumentBeforeAConditional"] = ValueResult(
-            nameof(K.ElementOfAnArgumentBeforeAConditionalKernel), 13,
+            nameof(K.ElementOfAnArgumentBeforeAConditionalKernel), 313,
             static (v, r, s) => K.LaunchElementOfAnArgumentBeforeAConditionalKernel(v, r, gridDimX: s.GridX,
                 blockDimX: s.BlockX)),
         ["ElementOfAnArgumentBeforeAConditionalWithMask"] = ValueResult(
-            nameof(K.ElementOfAnArgumentBeforeAConditionalWithMaskKernel), 13,
+            nameof(K.ElementOfAnArgumentBeforeAConditionalWithMaskKernel), 313,
             static (v, r, s) => K.LaunchElementOfAnArgumentBeforeAConditionalWithMaskKernel(v, r, gridDimX: s.GridX,
                 blockDimX: s.BlockX)),
         ["ElementsOfAComparedTuple"] = ValueResult(
@@ -232,11 +267,11 @@ public class SplitAssignmentOrderDifferentialTests
 
         // Where the statement stands
         ["LoopInitializer"] = ValueResult(
-            nameof(K.LoopInitializerKernel), 521,
+            nameof(K.LoopInitializerKernel), 5211,
             static (v, r, s) => K.LaunchLoopInitializerKernel(v, r, gridDimX: s.GridX,
                 blockDimX: s.BlockX)),
         ["LoopInitializerWithMask"] = ValueResult(
-            nameof(K.LoopInitializerWithMaskKernel), 521,
+            nameof(K.LoopInitializerWithMaskKernel), 5211,
             static (v, r, s) => K.LaunchLoopInitializerWithMaskKernel(v, r, gridDimX: s.GridX,
                 blockDimX: s.BlockX)),
         ["LoopIncrementor"] = ValueResult(
@@ -256,21 +291,21 @@ public class SplitAssignmentOrderDifferentialTests
             static (v, r, s) => K.LaunchSwitchSectionWithMaskKernel(v, r, gridDimX: s.GridX,
                 blockDimX: s.BlockX)),
         ["EmbeddedStatement"] = ValueResult(
-            nameof(K.EmbeddedStatementKernel), 501,
+            nameof(K.EmbeddedStatementKernel), 5011,
             static (v, r, s) => K.LaunchEmbeddedStatementKernel(v, r, gridDimX: s.GridX,
                 blockDimX: s.BlockX)),
         ["EmbeddedStatementWithMask"] = ValueResult(
-            nameof(K.EmbeddedStatementWithMaskKernel), 501,
+            nameof(K.EmbeddedStatementWithMaskKernel), 5011,
             static (v, r, s) => K.LaunchEmbeddedStatementWithMaskKernel(v, r, gridDimX: s.GridX,
                 blockDimX: s.BlockX)),
 
         // Targets after one that stays in place, and elements of spans
         ["RefConditionalBeforeAnIndexTheValueWrites"] = ValueResult(
-            nameof(K.RefConditionalBeforeAnIndexTheValueWritesKernel), 1205,
+            nameof(K.RefConditionalBeforeAnIndexTheValueWritesKernel), 12051,
             static (v, r, s) => K.LaunchRefConditionalBeforeAnIndexTheValueWritesKernel(v, r, gridDimX: s.GridX,
                 blockDimX: s.BlockX)),
         ["RefConditionalBeforeAnIndexTheValueWritesWithMask"] = ValueResult(
-            nameof(K.RefConditionalBeforeAnIndexTheValueWritesWithMaskKernel), 1205,
+            nameof(K.RefConditionalBeforeAnIndexTheValueWritesWithMaskKernel), 12051,
             static (v, r, s) => K.LaunchRefConditionalBeforeAnIndexTheValueWritesWithMaskKernel(v, r, gridDimX: s.GridX,
                 blockDimX: s.BlockX)),
         ["RefConditionalBeforeAnIndexItWrites"] = ValueResult(
@@ -290,11 +325,11 @@ public class SplitAssignmentOrderDifferentialTests
             static (v, r, s) => K.LaunchRefConditionalOfLocalsBeforeAnIndexTheValueWritesWithMaskKernel(v, r,
                 gridDimX: s.GridX, blockDimX: s.BlockX)),
         ["RefConditionalBeforeAnIndexALaterTargetWrites"] = ValueResult(
-            nameof(K.RefConditionalBeforeAnIndexALaterTargetWritesKernel), 1203,
+            nameof(K.RefConditionalBeforeAnIndexALaterTargetWritesKernel), 12031,
             static (v, r, s) => K.LaunchRefConditionalBeforeAnIndexALaterTargetWritesKernel(v, r, gridDimX: s.GridX,
                 blockDimX: s.BlockX)),
         ["RefConditionalBeforeAnIndexALaterTargetWritesWithMask"] = ValueResult(
-            nameof(K.RefConditionalBeforeAnIndexALaterTargetWritesWithMaskKernel), 1203,
+            nameof(K.RefConditionalBeforeAnIndexALaterTargetWritesWithMaskKernel), 12031,
             static (v, r, s) => K.LaunchRefConditionalBeforeAnIndexALaterTargetWritesWithMaskKernel(v, r,
                 gridDimX: s.GridX, blockDimX: s.BlockX)),
         ["RefConditionalReadsWhatALaterIndexWrites"] = ValueResult(
@@ -314,11 +349,11 @@ public class SplitAssignmentOrderDifferentialTests
             static (v, r, s) => K.LaunchRefConditionalReadsWhatALaterIndexWritesBeforeTheValueWithMaskKernel(v, r,
                 gridDimX: s.GridX, blockDimX: s.BlockX)),
         ["SpanIndexTheValueWrites"] = ValueResult(
-            nameof(K.SpanIndexTheValueWritesKernel), 501,
+            nameof(K.SpanIndexTheValueWritesKernel), 5011,
             static (v, r, s) => K.LaunchSpanIndexTheValueWritesKernel(v, r, gridDimX: s.GridX,
                 blockDimX: s.BlockX)),
         ["SpanIndexTheValueWritesWithMask"] = ValueResult(
-            nameof(K.SpanIndexTheValueWritesWithMaskKernel), 501,
+            nameof(K.SpanIndexTheValueWritesWithMaskKernel), 5011,
             static (v, r, s) => K.LaunchSpanIndexTheValueWritesWithMaskKernel(v, r, gridDimX: s.GridX,
                 blockDimX: s.BlockX)),
         ["SpanIndexTheValueReads"] = ValueResult(
@@ -330,11 +365,11 @@ public class SplitAssignmentOrderDifferentialTests
             static (v, r, s) => K.LaunchSpanIndexTheValueReadsWithMaskKernel(v, r, gridDimX: s.GridX,
                 blockDimX: s.BlockX)),
         ["SpanIndexInAFunctionTheValueWrites"] = ValueResult(
-            nameof(K.SpanIndexInAFunctionTheValueWritesKernel), 501,
+            nameof(K.SpanIndexInAFunctionTheValueWritesKernel), 5011,
             static (v, r, s) => K.LaunchSpanIndexInAFunctionTheValueWritesKernel(v, r, gridDimX: s.GridX,
                 blockDimX: s.BlockX)),
         ["SpanIndexInAFunctionTheValueWritesWithMask"] = ValueResult(
-            nameof(K.SpanIndexInAFunctionTheValueWritesWithMaskKernel), 501,
+            nameof(K.SpanIndexInAFunctionTheValueWritesWithMaskKernel), 5011,
             static (v, r, s) => K.LaunchSpanIndexInAFunctionTheValueWritesWithMaskKernel(v, r, gridDimX: s.GridX,
                 blockDimX: s.BlockX)),
         ["RefConditionalBeforeASpanIndexTheValueWrites"] = ValueResult(
@@ -354,11 +389,11 @@ public class SplitAssignmentOrderDifferentialTests
             static (v, r, s) => K.LaunchSpanElementsAfterARefCallTargetWithMaskKernel(v, r, gridDimX: s.GridX,
                 blockDimX: s.BlockX)),
         ["SpanSetterIndexTheValueWrites"] = CellResult(
-            nameof(K.SpanSetterIndexTheValueWritesKernel), 9999,
+            nameof(K.SpanSetterIndexTheValueWritesKernel), 19999,
             static (v, r, s) => K.LaunchSpanSetterIndexTheValueWritesKernel(v, r, gridDimX: s.GridX,
                 blockDimX: s.BlockX)),
         ["SpanSetterIndexTheValueWritesWithMask"] = CellResult(
-            nameof(K.SpanSetterIndexTheValueWritesWithMaskKernel), 9999,
+            nameof(K.SpanSetterIndexTheValueWritesWithMaskKernel), 19999,
             static (v, r, s) => K.LaunchSpanSetterIndexTheValueWritesWithMaskKernel(v, r, gridDimX: s.GridX,
                 blockDimX: s.BlockX)),
         ["RefSpanElementAcrossAnArrayWrite"] = ValueResult(
@@ -377,14 +412,14 @@ public class SplitAssignmentOrderDifferentialTests
                     blockDimX: s.BlockX);
             }),
         ["RefSpanIndexTheValueWrites"] = ValueResult(
-            nameof(K.RefSpanIndexTheValueWritesKernel), 531,
+            nameof(K.RefSpanIndexTheValueWritesKernel), 5311,
             static (v, r, s) =>
             {
                 Span<int> values = v;
                 K.LaunchRefSpanIndexTheValueWritesKernel(ref values, r, gridDimX: s.GridX, blockDimX: s.BlockX);
             }),
         ["RefSpanIndexTheValueWritesWithMask"] = ValueResult(
-            nameof(K.RefSpanIndexTheValueWritesWithMaskKernel), 531,
+            nameof(K.RefSpanIndexTheValueWritesWithMaskKernel), 5311,
             static (v, r, s) =>
             {
                 Span<int> values = v;
@@ -857,14 +892,50 @@ public class SplitAssignmentOrderDifferentialTests
 
         // A user-defined && or ||
         ["UserDefinedAndWritesIndex"] = TruthResult(
-            nameof(K.UserDefinedAndWritesIndexKernel), 1200,
+            nameof(K.UserDefinedAndWritesIndexKernel), 12001,
             static (v, r, s) => K.LaunchUserDefinedAndWritesIndexKernel(v, r, gridDimX: s.GridX,
                 blockDimX: s.BlockX)),
         ["UserDefinedAndWritesIndexWithMask"] = TruthResult(
-            nameof(K.UserDefinedAndWritesIndexWithMaskKernel), 1200,
+            nameof(K.UserDefinedAndWritesIndexWithMaskKernel), 12001,
             static (v, r, s) => K.LaunchUserDefinedAndWritesIndexWithMaskKernel(v, r, gridDimX: s.GridX,
                 blockDimX: s.BlockX)),
     };
+
+    // Tuples that still give the value of the .NET 10 compiler, 676, on the managed path of a stack kernel without the
+    // mask (#3134, The CPU paths disagree on a tuple local that a later element of the same deconstruction reassigns).
+    // A build without stacks has no such kernels; the names stay for KnownDivergencesTests, and the test does not run
+    internal static readonly DifferentialCase[] s_tuplesOnStacks =
+    [
+#if CURIUS_BOTH_STACKS || CURIUS_AUTO_STACKS
+        ValueResult(
+            nameof(K.NestedTargetsOfATupleFieldOnStacksKernel), 456,
+            static (v, r, s) => K.LaunchNestedTargetsOfATupleFieldOnStacksKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        TupleResult(
+            nameof(K.NestedTargetsOfATupleArrayElementOnStacksKernel), 456,
+            static (v, r, s) => K.LaunchNestedTargetsOfATupleArrayElementOnStacksKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ValueResult(
+            nameof(K.NestedTargetsOfATupleSpanElementOnStacksKernel), 456,
+            static (v, r, s) => K.LaunchNestedTargetsOfATupleSpanElementOnStacksKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ValueResult(
+            nameof(K.NestedTargetsOfATupleRefLocalOnStacksKernel), 456,
+            static (v, r, s) => K.LaunchNestedTargetsOfATupleRefLocalOnStacksKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+#else
+        ValueResult("NestedTargetsOfATupleFieldOnStacksKernel", 456, NotBuiltWithoutStacks),
+        ValueResult("NestedTargetsOfATupleArrayElementOnStacksKernel", 456, NotBuiltWithoutStacks),
+        ValueResult("NestedTargetsOfATupleSpanElementOnStacksKernel", 456, NotBuiltWithoutStacks),
+        ValueResult("NestedTargetsOfATupleRefLocalOnStacksKernel", 456, NotBuiltWithoutStacks),
+#endif
+    ];
+
+    // The same value on the managed path of every model, as no split takes the deconstruction apart (#3134)
+    internal static readonly DifferentialCase s_tupleWithoutASplit = ValueResult(
+        nameof(K.NestedTargetsOfATupleLocalWithoutASplitKernel), 456,
+        static (v, r, s) => K.LaunchNestedTargetsOfATupleLocalWithoutASplitKernel(v, r, gridDimX: s.GridX,
+            blockDimX: s.BlockX));
 
     public static TheoryData<string> CaseNames => new(s_cases.Keys);
 
@@ -872,6 +943,23 @@ public class SplitAssignmentOrderDifferentialTests
     [MemberData(nameof(CaseNames))]
     public void Kernel_OperandsBeforeASplitOfAnAssignment_AreEvaluatedBeforeIt(string kernel) =>
         DifferentialRunner.Run(s_cases[kernel]);
+
+    // KnownDivergences.yaml lists the managed path of these kernels under #3134; the entry must go once it gives 456
+    [SkippableFact]
+    public void NestedTargets_LaterElementAssignsATupleWithoutASplit_ReadTheTupleFirst() =>
+        DifferentialRunner.Run(s_tupleWithoutASplit);
+
+#if CURIUS_BOTH_STACKS || CURIUS_AUTO_STACKS
+    public static TheoryData<int> TuplesOnStacks => new(Enumerable.Range(0, s_tuplesOnStacks.Length));
+
+    [SkippableTheory]
+    [MemberData(nameof(TuplesOnStacks))]
+    public void NestedTargets_LaterElementAssignsATupleOnStacks_ReadTheTupleFirst(int index) =>
+        DifferentialRunner.Run(s_tuplesOnStacks[index]);
+#else
+    private static void NotBuiltWithoutStacks(int[] values, int[] result, LaunchShape shape) =>
+        throw new InvalidOperationException("The kernel is built only where kernels run on CPU stacks.");
+#endif
 
     // A kernel that gets a zeroed buffer of two elements per thread and writes one number per thread
     private static DifferentialCase ValueResult(string kernel, int expected,
@@ -903,6 +991,9 @@ public class SplitAssignmentOrderDifferentialTests
 
     private static DifferentialCase CellResult(string kernel, int expected,
         Action<SplitAssignmentCell[], int[], LaunchShape> launch) => Result(kernel, expected, launch);
+
+    private static DifferentialCase TupleResult(string kernel, int expected,
+        Action<(int, int)[], int[], LaunchShape> launch) => Result(kernel, expected, launch);
 
     private static DifferentialCase TruthResult(string kernel, int expected,
         Action<SplitAssignmentTruth[], int[], LaunchShape> launch) => Result(kernel, expected, launch);
