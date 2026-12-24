@@ -25,9 +25,9 @@ public static partial class SafeFrameKernels
     [GpuDeviceFunction]
     public static int CallUnsafe(int[] data, int t) => UnsafeFrameKernels.Neighbour(data, t) + 1;
 
-    /// <summary>The bits of the threads below 4 of <paramref name="mask"/>, which every thread of it calls.</summary>
+    /// <summary>The threads that run the call together, plus <paramref name="tag"/>.</summary>
     [GpuDeviceFunction]
-    public static uint Ballot(uint mask, int t) => Warp.BallotSync(mask, t < 4);
+    public static uint Active(uint tag) => Warp.ActiveMask() + tag;
 
     // An unsafe block alone makes the frame unsafe
     [GpuDeviceFunction]
@@ -87,16 +87,16 @@ public static partial class SafeFrameKernels
     }
 
     [GpuKernel]
-    public static void SafeCallsUnsafeBallotKernel(int[] o)
+    public static void SafeCallsUnsafeInBothBranchesKernel(int[] o)
     {
         int t = ThreadIndex.X;
         if ((t & 1) == 0)
         {
-            o[t] = (int)UnsafeFrameKernels.Ballot(0x55555555u, t);
+            o[t] = (int)UnsafeFrameKernels.Active(1u) - 1;
         }
         else
         {
-            o[t] = (int)Ballot(0xAAAAAAAAu, t);
+            o[t] = (int)UnsafeFrameKernels.Active(2u) - 2;
         }
     }
 
@@ -143,9 +143,9 @@ public static unsafe partial class UnsafeFrameKernels
     [GpuDeviceFunction]
     public static int CallSafeThatCallsUnsafe(int[] data, int t) => SafeFrameKernels.CallUnsafe(data, t) + 1;
 
-    /// <summary>The bits of the threads below 4 of <paramref name="mask"/>, which every thread of it calls.</summary>
+    /// <summary>The threads that run the call together, plus <paramref name="tag"/>.</summary>
     [GpuDeviceFunction]
-    public static uint Ballot(uint mask, int t) => Warp.BallotSync(mask, t < 4);
+    public static uint Active(uint tag) => Warp.ActiveMask() + tag;
 
     [GpuKernel]
     public static void UnsafeCallsSafeKernel(int[] data, int[] o)
@@ -175,16 +175,16 @@ public static unsafe partial class UnsafeFrameKernels
     }
 
     [GpuKernel]
-    public static void UnsafeCallsSafeBallotKernel(int[] o)
+    public static void UnsafeCallsSafeInBothBranchesKernel(int[] o)
     {
         int t = ThreadIndex.X;
         if ((t & 1) == 0)
         {
-            o[t] = (int)SafeFrameKernels.Ballot(0x55555555u, t);
+            o[t] = (int)SafeFrameKernels.Active(1u) - 1;
         }
         else
         {
-            o[t] = (int)Ballot(0xAAAAAAAAu, t);
+            o[t] = (int)SafeFrameKernels.Active(2u) - 2;
         }
     }
 

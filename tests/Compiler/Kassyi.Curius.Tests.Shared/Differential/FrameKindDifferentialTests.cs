@@ -34,8 +34,8 @@ public sealed class FrameKindDifferentialTests
     // What the next thread wrote
     private static int Next(int t) => (t + 1) % Threads + 1;
 
-    // The threads below 4 of the even or the odd half
-    private static int Ballot(int t) => (t & 1) == 0 ? 0b0101 : 0b1010;
+    // The even or the odd half of the warp
+    private static int Half(int t) => unchecked((int)((t & 1) == 0 ? 0x55555555u : 0xAAAAAAAAu));
 
     [SkippableFact]
     [Scenario(TestScenario.HappyPath)]
@@ -87,16 +87,17 @@ public sealed class FrameKindDifferentialTests
         Check(static t => t * 100 + Next(t) + 1,
             static o => UnsafeFrameKernels.LaunchUnsafeNestedKernel(new int[Threads], o, blockDimX: Threads));
 
-    // The halves of the warp call two collectives at the same time, which their numbers keep apart
+    // The halves of the warp call the same function from two places at the same time; only the numbers of the two frames
+    // keep their collectives apart
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
-    public void CollectivesInBothFrames_FromSafeKernel_AreNumberedApart() =>
-        Check(Ballot, static o => SafeFrameKernels.LaunchSafeCallsUnsafeBallotKernel(o, blockDimX: Threads));
+    public void CollectiveCalledFromTwoBranches_FromSafeKernel_IsNumberedApart() =>
+        Check(Half, static o => SafeFrameKernels.LaunchSafeCallsUnsafeInBothBranchesKernel(o, blockDimX: Threads));
 
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
-    public void CollectivesInBothFrames_FromUnsafeKernel_AreNumberedApart() =>
-        Check(Ballot, static o => UnsafeFrameKernels.LaunchUnsafeCallsSafeBallotKernel(o, blockDimX: Threads));
+    public void CollectiveCalledFromTwoBranches_FromUnsafeKernel_IsNumberedApart() =>
+        Check(Half, static o => UnsafeFrameKernels.LaunchUnsafeCallsSafeInBothBranchesKernel(o, blockDimX: Threads));
 
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
