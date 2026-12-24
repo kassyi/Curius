@@ -19,6 +19,12 @@ public unsafe struct Element
     public static implicit operator int(in Element element) => element.Value;
 }
 
+[System.Runtime.CompilerServices.InlineArray(4)]
+public struct Row
+{
+    private int _first;
+}
+
 public unsafe ref struct Keeper
 {
     public int* P;
@@ -84,6 +90,15 @@ public static unsafe class InState
         int* s = stackalloc int[4];
         int[] data = [1, 2, 3];
         int r = Math.Abs(s[n]) + data[s[0]];
+        Gpu.SyncThreads();
+        return r;
+    }
+
+    public static int InlineArrayElement(int n)
+    {
+        Row* s = stackalloc Row[2];
+        s[1][2] = n;
+        int r = s[1][2] + (*s)[0];
         Gpu.SyncThreads();
         return r;
     }
@@ -244,6 +259,22 @@ public static unsafe class Escaping
         int* p = s[1].Buffer;
         Gpu.SyncThreads();
         return *p;
+    }
+
+    public static int InlineArrayAsSpan(int n)
+    {
+        Row* s = stackalloc Row[2];
+        Keep(s[1]);
+        Gpu.SyncThreads();
+        return *s_kept;
+    }
+
+    public static int InlineArraySlice(int n)
+    {
+        Row* s = stackalloc Row[2];
+        Keep(s[1][1..]);
+        Gpu.SyncThreads();
+        return *s_kept;
     }
 
     public static int Difference(int n)

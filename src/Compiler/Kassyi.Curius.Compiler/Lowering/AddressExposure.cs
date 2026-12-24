@@ -47,10 +47,9 @@ internal static class AddressExposure
     /// </summary>
     public static bool IsValueUse(ExpressionSyntax variable, SemanticModel model)
     {
-        // The native build keeps a small array on the stack, so an element is part of the variable as a field is
         while (variable.Parent is ParenthesizedExpressionSyntax or MemberAccessExpressionSyntax ||
                (variable.Parent is ElementAccessExpressionSyntax access && access.Expression == variable &&
-                model.GetTypeSymbol(variable) is IArrayTypeSymbol))
+                IsElementInVariable(access, model)))
         {
             if (variable.Parent is MemberAccessExpressionSyntax member && !IsPlainField(member, model))
             {
@@ -61,8 +60,8 @@ internal static class AddressExposure
             variable = (ExpressionSyntax)variable.Parent;
         }
 
-        // A conversion operator may take its operand by reference (in)
-        if (model.GetConversion(variable).IsUserDefined)
+        // A conversion operator may take its operand by reference (in), and a span of an inline array points into it
+        if (model.GetConversion(variable) is { IsUserDefined: true } or { IsInlineArray: true })
         {
             return false;
         }
@@ -85,6 +84,12 @@ internal static class AddressExposure
             _ => HasNoMembersByReference(model.GetTypeSymbol(variable))
         };
     }
+
+    // Whether the element is part of the variable as a field is: the native build keeps a small array on the stack, and an
+    // inline array holds its elements. A range of an inline array is a span that points into it
+    private static bool IsElementInVariable(ElementAccessExpressionSyntax access, SemanticModel model) =>
+        model.GetTypeSymbol(access.Expression) is IArrayTypeSymbol ||
+        model.GetOperation(access) is IInlineArrayAccessOperation { Type.IsRefLikeType: false };
 
     // A number, an enum, a pointer or the reference to an object: no syntax calls a member that gets a reference to it
     private static bool HasNoMembersByReference(ITypeSymbol? type) =>

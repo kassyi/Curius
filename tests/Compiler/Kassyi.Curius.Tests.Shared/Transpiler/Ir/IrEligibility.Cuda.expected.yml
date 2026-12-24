@@ -7950,6 +7950,7 @@
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "OrderStructWithGetters.MutatingAdd", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "OrderStructWithGetters.MutatingAdd", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "TestCases/Transpiler/Frames/StateMachineFrameSource.cs", method: "FrameKernels.AddressOf", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
+- {file: "TestCases/Transpiler/Frames/StateMachineFrameSource.cs", method: "FrameKernels.PointerTo", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
 - {file: "TestCases/Transpiler/Frames/StateMachineFrameSource.cs", method: "FrameKernels.Set", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Transpiler/Frames/StateMachineFrameSource.cs", method: "FrameKernels.Set", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Transpiler/Frames/StateMachineFrameSource.cs", method: "FrameKernels.Step", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}

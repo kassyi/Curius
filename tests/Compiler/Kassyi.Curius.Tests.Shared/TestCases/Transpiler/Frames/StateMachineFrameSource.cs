@@ -37,6 +37,8 @@ public static partial class FrameKernels
         int* q = null;
         int* r = null;
         int* s = null;
+        int* u = null;
+        int* v = null;
         Func<int> read = null;
         switch (n)
         {
@@ -52,11 +54,17 @@ public static partial class FrameKernels
                 read = () => captured;
                 Set(tid, out int byOut);
                 s = &byOut;
+                Elements converted = default;
+                u = PointerTo(converted);
+                Elements sliced = default;
+                v = PointerTo(sliced[1..]);
+                Elements elements = default;
+                elements[1] = tid;
                 int inside = tid + 1;
-                *p += inside;
+                *p += inside + elements[1];
                 goto case 2;
             case 2:
-                a[tid] = *p + *q + *r + *s + read();
+                a[tid] = *p + *q + *r + *s + *u + *v + read();
                 break;
             default:
                 break;
@@ -73,7 +81,22 @@ public static partial class FrameKernels
     }
 
     [GpuDeviceFunction]
+    public static unsafe int* PointerTo(Span<int> span)
+    {
+        fixed (int* p = span)
+        {
+            return p;
+        }
+    }
+
+    [GpuDeviceFunction]
     public static void Set(int value, out int target) => target = value;
+
+    [System.Runtime.CompilerServices.InlineArray(4)]
+    public struct Elements
+    {
+        private int _first;
+    }
 
     public struct Pair
     {

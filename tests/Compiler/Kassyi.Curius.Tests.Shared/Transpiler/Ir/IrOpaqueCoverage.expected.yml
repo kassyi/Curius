@@ -3052,6 +3052,7 @@
 - {file: "TestCases/Transpiler/Frames/StateMachineFrameSource.cs", method: "FrameKernels.NestedBodyKernel", node: "statement", reason: "UnsupportedOperation", operation: "LocalFunction", syntax: "LocalFunctionStatement", count: 1}
 - {file: "TestCases/Transpiler/Frames/StateMachineFrameSource.cs", method: "FrameKernels.PointerKernel", node: "expression", reason: "UnsupportedOperation", operation: "None", syntax: "ElementAccessExpression", count: 2}
 - {file: "TestCases/Transpiler/Frames/StateMachineFrameSource.cs", method: "FrameKernels.PointerKernel", node: "expression", reason: "UnsupportedOperation", operation: "None", syntax: "StackAllocArrayCreationExpression", count: 1}
+- {file: "TestCases/Transpiler/Frames/StateMachineFrameSource.cs", method: "FrameKernels.PointerTo", node: "statement", reason: "UnsupportedOperation", operation: "None", syntax: "FixedStatement", count: 1}
 - {file: "TestCases/Transpiler/Frames/StateMachineFrameSource.cs", method: "FrameKernels.SectionsKernel", node: "statement", reason: "UnsupportedOperation", operation: "Switch", syntax: "SwitchStatement", count: 1}
 - {file: "TestCases/Transpiler/Frames/StateMachineFrameSource.cs", method: "FrameKernels.SlotsKernel", node: "expression", reason: "UnsupportedOperation", operation: "None", syntax: "StackAllocArrayCreationExpression", count: 1}
 - {file: "TestCases/Transpiler/Frames/StateMachineFrameSource.cs", method: "FrameKernels.StorageKernel", node: "expression", reason: "UnsupportedOperation", operation: "CollectionExpression", syntax: "CollectionExpression", count: 1}

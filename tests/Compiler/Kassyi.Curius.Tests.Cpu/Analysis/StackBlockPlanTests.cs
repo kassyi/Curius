@@ -16,9 +16,9 @@ public class StackBlockPlanTests
 
     [Theory]
     [Scenario(TestScenario.Boundary)]
-    [InlineData("InState", 6)]
+    [InlineData("InState", 7)]
     [InlineData("ReadAfterSplit", 2)]
-    [InlineData("Escaping", 21)]
+    [InlineData("Escaping", 23)]
     public void Create_EveryUseOfTheLocal_PutsTheBlockWhereItsClassSays(string place, int count)
     {
         var (model, root) = s_cases.Value;

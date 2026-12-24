@@ -59,6 +59,9 @@ public class StateMachineFrameTests
     [InlineData("field", true)]
     [InlineData("captured", true)]
     [InlineData("byOut", true)]
+    [InlineData("converted", true)]
+    [InlineData("sliced", true)]
+    [InlineData("elements", false)]
     [InlineData("inside", false)]
     public void Lower_VariableOfASectionReadThroughAPointerInTheNext_IsInTheFrame(string local, bool isInFrame)
     {
