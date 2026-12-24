@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.Buffers;
+using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -274,8 +275,11 @@ public sealed class HeldAliasPartTests
     // The native launch pins each view twice: to compare the arguments, and for the kernel
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
-    public void Launch_SecondUnpinOfTheFirstArgumentThrows_LetsTheSecondArgumentGo() =>
-        HeldAliasRunner.Run("0,0", [3], static seen =>
+    public void Launch_SecondUnpinOfTheFirstArgumentThrows_LetsTheSecondArgumentGo()
+    {
+        // One entry per path, in the order of DiffPaths.Available
+        var threw = new List<bool>();
+        HeldAliasRunner.Run("0,0", [3], seen =>
         {
             var pinned = GC.AllocateArray<int>(2, pinned: true);
             (pinned[0], pinned[1]) = (1, 2);
@@ -285,8 +289,19 @@ public sealed class HeldAliasPartTests
                 new HeldValueViews { First = first.Memory[..1] }, new HeldValueViews { First = second.Memory[1..] }, seen,
                 blockDimX: 1));
             Assert.True(error is null or InvalidOperationException, error?.ToString());
+            threw.Add(error is not null);
             return HeldAliasRunner.Join([first.Pins, second.Pins]);
         });
+
+        // Without the exception the launch would let the second argument go anyway, and the test would check nothing
+        for (var i = 0; i < threw.Count; i++)
+        {
+            if (DiffPaths.Available[i].Path == DiffPath.Native)
+            {
+                Assert.True(threw[i], "the native launch did not unpin the first view twice");
+            }
+        }
+    }
 
     [SkippableFact]
     public void WriteThroughInnerViews_ManagerThatCannotPin_OneMemory() =>

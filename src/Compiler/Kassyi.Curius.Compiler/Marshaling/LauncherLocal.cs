@@ -41,7 +41,7 @@ internal enum LauncherLocal
     /// <summary>The shared shadow buffer local of a parameter on the CPU, <c>__curius_shared_shadow_{ordinal}</c>.</summary>
     SharedShadow,
 
-    /// <summary>The list of pinned <c>GCHandle</c> pointers of a parameter on the CPU, <c>__curius_allocated_ptrs_{ordinal}</c>.</summary>
+    /// <summary>The list of pinned <c>GCHandle</c> pointers that a parameter records into on the CPU, <c>__curius_allocated_ptrs_{ordinal}</c>: one list for the launch.</summary>
     AllocatedPointers,
 
     /// <summary>The element loop index local of a converted array parameter, <c>__curius_index_{ordinal}</c>.</summary>
