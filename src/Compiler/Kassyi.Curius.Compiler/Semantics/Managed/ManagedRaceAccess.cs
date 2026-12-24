@@ -353,6 +353,10 @@ internal static class ManagedRaceAccess
                 return GetReceiverUse(member, expression, model);
             case ElementAccessExpressionSyntax element when element.Expression == current:
                 return model.GetTypeSymbol(expression) is { IsValueType: true } ? RaceUse.None : RaceUse.Read;
+            case ForEachStatementSyntax loop when loop.Expression == current && RefForEachSplit.IsRefLoop(loop) &&
+                                                  model.GetTypeSymbol(expression) is { } collection &&
+                                                  collection.HasAttribute(KnownAttributes.InlineArray):
+                return RaceUse.None;
             default:
                 return RaceUse.Read;
         }
