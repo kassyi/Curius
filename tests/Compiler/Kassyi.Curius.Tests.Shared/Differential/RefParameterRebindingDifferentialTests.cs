@@ -70,6 +70,24 @@ public class RefParameterRebindingDifferentialTests
         ["LocalFunction"] = Case(nameof(K.LocalFunctionKernel),
             static (r, c) => K.LaunchLocalFunctionKernel(r, gridDimX: c.GridX, blockDimX: c.BlockX),
             static t => Pack(t + 2, 1, t + 2)),
+        ["KernelIn"] = Case(nameof(K.KernelInKernel),
+            static (r, c) => K.LaunchKernelInKernel(3, 4, r, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static t => Pack(3, t % 2 == 0 ? 4 : 3, 4)),
+        ["KernelRefReadOnly"] = Case(nameof(K.KernelRefReadOnlyKernel),
+            static (r, c) => LaunchRefReadOnly(r, c),
+            static t => Pack(3, 6, 5)),
+        ["KernelElement"] = Case(nameof(K.KernelElementKernel),
+            static (r, c) => K.LaunchKernelElementKernel(7, r, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static t => Pack(0, 7, t + 6)),
+        ["KernelArray"] = Case(nameof(K.KernelArrayKernel),
+            static (r, c) => K.LaunchKernelArrayKernel([3], [4], r, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static t => Pack(0, 3, 4)),
+        ["KernelRefArray"] = Case(nameof(K.KernelRefArrayKernel),
+            static (r, c) => LaunchRefArray(r, c),
+            static t => Pack(0, 3, 4)),
+        ["KernelBarrier"] = Case(nameof(K.KernelBarrierKernel),
+            static (r, c) => K.LaunchKernelBarrierKernel(3, 4, r, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static t => Pack(6, 4, 0)),
         ["Barrier"] = Case(nameof(K.BarrierKernel),
             static (r, c) => K.LaunchBarrierKernel(r, gridDimX: c.GridX, blockDimX: c.BlockX),
             static t => Pack(t + 5, 1, t + 5)),
@@ -82,6 +100,20 @@ public class RefParameterRebindingDifferentialTests
     [MemberData(nameof(CaseNames))]
     public void Kernel_RefAssignmentToAParameter_BindsTheOtherVariable(string name) =>
         DifferentialRunner.Run(s_cases[name]);
+
+    private static void LaunchRefReadOnly(int[] result, LaunchShape shape)
+    {
+        var x = new RefParameterPair { X = 3, Y = 4 };
+        var y = new RefParameterPair { X = 5, Y = 6 };
+        K.LaunchKernelRefReadOnlyKernel(in x, in y, result, gridDimX: shape.GridX, blockDimX: shape.BlockX);
+    }
+
+    private static void LaunchRefArray(int[] result, LaunchShape shape)
+    {
+        int[] x = [3];
+        int[] y = [4];
+        K.LaunchKernelRefArrayKernel(ref x, ref y, result, gridDimX: shape.GridX, blockDimX: shape.BlockX);
+    }
 
     private static int Pack(int returned, int a, int b) => returned * 1000000 + a * 1000 + b;
 

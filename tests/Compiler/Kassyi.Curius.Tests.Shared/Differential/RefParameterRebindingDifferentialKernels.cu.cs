@@ -318,6 +318,71 @@ public static partial class RefParameterRebindingDifferentialKernels
         }
     }
 
+    // Parameters of a kernel that it takes as a value: x starts at that value
+    [GpuKernel]
+    public static void KernelInKernel(in int x, in int y, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int first = x;
+        if (t % 2 == 0)
+        {
+            x = ref y;
+        }
+
+        result[t] = Pack(first, x, y);
+    }
+
+    [GpuKernel]
+    public static void KernelRefReadOnlyKernel(ref readonly RefParameterPair x, in RefParameterPair y, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int first = x.X;
+        int second = (x = ref y).Y;
+        result[t] = Pack(first, second, x.X);
+    }
+
+    // x and result may share memory, so the kernel has a form that takes x by address
+    [GpuKernel]
+    public static void KernelElementKernel(in int x, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int first = x;
+        result[t] = t + 1;
+        x = ref result[t];
+        result[t] += 5;
+        result[t] = Pack(0, first, x);
+    }
+
+    [GpuKernel]
+    public static void KernelArrayKernel(in int[] x, in int[] y, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int first = x[0];
+        x = ref y;
+        result[t] = Pack(0, first, x[0]);
+    }
+
+    [GpuKernel]
+    public static void KernelRefArrayKernel(ref int[] x, ref int[] y, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int first = x[0];
+        x = ref y;
+        result[t] = Pack(0, first, x[0]);
+    }
+
+    // The kernel suspends: x starts at the value again in every state
+    [GpuKernel]
+    public static void KernelBarrierKernel(in int x, in int y, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int first = x;
+        Gpu.SyncThreads();
+        first += x;
+        x = ref y;
+        result[t] = Pack(first, x, 0);
+    }
+
     // The parameter is bound before the barrier and again after it. No use after the barrier reads the first binding,
     // which the state machine does not keep (CURI0039; kept in StackLiftedLocalsDifferentialKernels)
     [GpuDeviceFunction]

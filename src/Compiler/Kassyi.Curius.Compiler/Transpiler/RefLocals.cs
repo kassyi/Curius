@@ -165,8 +165,8 @@ internal static class RefLocals
     /// Writes <c>&lt;name&gt; = &lt;pointer&gt;</c> for the statement <c>a = ref y;</c> and
     /// <c>(*(&lt;name&gt; = &lt;pointer&gt;))</c> where the assignment is part of an expression, or returns
     /// <see langword="false"/> when <paramref name="node"/> is not the rebinding of a ref local or of a by-reference
-    /// parameter. A parameter that the signature does not declare as a pointer (an <c>in</c> parameter of a kernel that
-    /// is passed as a value) has nothing to bind, so its rebinding is reported.
+    /// parameter. A parameter that the body does not read through a pointer (<see cref="ParameterPointers"/>) has nothing
+    /// to bind, so its rebinding is reported.
     /// </summary>
     public static bool TryWriteRebinding(AssignmentExpressionSyntax node, ref TranspileContext context)
     {
@@ -289,16 +289,19 @@ internal static class RefLocals
     }
 
     // [const ]<type>* , the type of the pointer that the ref local holds
-    internal static void WriteType(ILocalSymbol local, ref TranspileContext context)
+    internal static void WriteType(ILocalSymbol local, ref TranspileContext context) =>
+        WriteType(local.Type, local.RefKind == RefKind.RefReadOnly, ref context);
+
+    /// <summary>Writes <c>[const ]&lt;type&gt;* </c>, the pointer that a reference to a <paramref name="type"/> is.</summary>
+    internal static void WriteType(ITypeSymbol type, bool isReadOnly, ref TranspileContext context)
     {
         // A SharedMemory<T> is the pointer to its memory: the ref local holds a T**, and a readonly one a T* const*
         // (the handle is readonly, the elements are not; #2406)
-        var isReadOnly = local.RefKind == RefKind.RefReadOnly;
-        var isSharedMemory = local.Type.IsSharedMemoryType();
-        CppTypeWriter.AppendReadOnlyBefore(context.Emitter.Writer, isReadOnly && !isSharedMemory, local.Type);
-        context.Emitter.Dialect.AppendType(ref context, local.Type);
+        var isSharedMemory = type.IsSharedMemoryType();
+        CppTypeWriter.AppendReadOnlyBefore(context.Emitter.Writer, isReadOnly && !isSharedMemory, type);
+        context.Emitter.Dialect.AppendType(ref context, type);
         context.Emitter.Writer.AppendIf(isReadOnly && isSharedMemory, " const");
-        CppTypeWriter.AppendReadOnlyAfter(context.Emitter.Writer, isReadOnly && !isSharedMemory, local.Type);
+        CppTypeWriter.AppendReadOnlyAfter(context.Emitter.Writer, isReadOnly && !isSharedMemory, type);
         context.Emitter.Writer.Append("* ");
     }
 }
