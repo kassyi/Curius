@@ -110,13 +110,7 @@ template <class T> struct __curius_unaligned_ref {
         : location(reinterpret_cast<__curius_unaligned<T>*>(const_cast<T*>(address))) {}
     __device__ __host__ inline __curius_unaligned<T>& operator*() const { return *location; }
 };
-template <class T> __device__ __host__ inline __curius_unaligned<T>& __curius_unaligned_at(T* address) {
-    return *reinterpret_cast<__curius_unaligned<T>*>(address);
-}
-template <class T> __device__ __host__ inline __curius_unaligned<T>& __curius_unaligned_at(const T* address) {
-    return *reinterpret_cast<__curius_unaligned<T>*>(const_cast<T*>(address));
-}
-// The same for an address made by __curius_unaligned_member, which has no T to deduce
+// T is given explicitly, as for __curius_unaligned_copy: the address may be a void* from __curius_unaligned_member
 template <class T> __device__ __host__ inline __curius_unaligned<T>& __curius_unaligned_at(const volatile void* address) {
     return *static_cast<__curius_unaligned<T>*>(const_cast<void*>(address));
 }

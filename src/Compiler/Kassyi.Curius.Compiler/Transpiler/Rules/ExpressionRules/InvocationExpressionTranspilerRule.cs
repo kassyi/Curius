@@ -84,8 +84,8 @@ public sealed class InvocationExpressionTranspilerRule : SyntaxNodeTranspilerRul
             StructMemberSuspendingCall.FailIfInStructMember(node, symbol, ref context);
             if (symbol.RefKind != RefKind.None && UnalignedForms.SelectsUnaligned(node, ref context))
             {
-                // __curius_unaligned_at(&<call>).__curius_target
-                context.Emitter.Writer.Append(CuriusInternalNames.Prelude.UnalignedAt);
+                // __curius_unaligned_at<T>(&<call>).__curius_target
+                UnalignedAddress.AppendWrapperName(node, ref context);
                 using (context.Emitter.Writer.Parentheses())
                 {
                     context.Emitter.Writer.Append('&');

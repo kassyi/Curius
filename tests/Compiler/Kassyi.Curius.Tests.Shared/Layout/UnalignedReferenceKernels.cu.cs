@@ -225,7 +225,7 @@ public partial struct RefAccess
         (this.Sum, this.Kept) = (this.Kept + 7, this.Sum);
         this.Kept += 2;
         this[2] = this[3] + 1;
-        this[1] += 4;
+        this[1] = this[1] + 4;
         return this.Kept * 100 + this[5];
     }
 
@@ -816,9 +816,9 @@ public static partial class UnalignedReferenceKernels
                 d[t].Cells[next++] = next + Depth(in d[t].Value, 2);
                 d[t].Cells[next] += next++ * 5;
                 (d[t].Cells[0], d[t].Cells[2]) = (d[t].Cells[2], d[t].Cells[0]);
-                fixed (RefPacked* item = &d[t])
+                fixed (RefPacked* holder = &d[t])
                 {
-                    r[t] = SumCells(item, 2);
+                    r[t] = SumCells(holder, 2);
                 }
 
                 r[n + t] = next;

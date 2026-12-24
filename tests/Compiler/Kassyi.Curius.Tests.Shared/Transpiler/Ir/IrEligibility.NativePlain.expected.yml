@@ -6691,6 +6691,16 @@
 - {file: "Layout/StructCycleKernels.cu.cs", method: "StructCycleKernels.GetterCycleKernel", kind: "Kernel", count: 1}
 - {file: "Layout/StructCycleKernels.cu.cs", method: "StructCycleKernels.InlineArrayCycleKernel", kind: "Kernel", count: 1}
 - {file: "Layout/StructCycleKernels.cu.cs", method: "StructCycleKernels.ThreeWayConstructorCycleKernel", kind: "Kernel", count: 1}
+- {file: "Layout/UnalignedInArgumentKernels.cu.cs", method: "UnalignedInArgumentKernels.AddTo", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedInArgumentKernels.cu.cs", method: "UnalignedInArgumentKernels.AddTo", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedInArgumentKernels.cu.cs", method: "UnalignedInArgumentKernels.AddTo", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedInArgumentKernels.cu.cs", method: "UnalignedInArgumentKernels.InArgumentAcrossABarrierKernel", kind: "Kernel", count: 1}
+- {file: "Layout/UnalignedInArgumentKernels.cu.cs", method: "UnalignedInArgumentKernels.InArgumentKernel", kind: "Kernel", count: 1}
+- {file: "Layout/UnalignedInArgumentKernels.cu.cs", method: "UnalignedInArgumentKernels.NaturalOffsetKernel", kind: "Kernel", count: 1}
+- {file: "Layout/UnalignedInArgumentKernels.cu.cs", method: "UnalignedInArgumentKernels.Sum", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedInArgumentKernels.cu.cs", method: "UnalignedInArgumentKernels.Sum", reason: "None", count: 1}
+- {file: "Layout/UnalignedInArgumentKernels.cu.cs", method: "UnalignedInArgumentKernels.Twice", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedInArgumentKernels.cu.cs", method: "UnalignedInArgumentKernels.Twice", reason: "None", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedConstInner.Bump", kind: "DeviceFunction", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedConstInner.Bump", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedConstInner.Bump", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
@@ -6803,6 +6813,160 @@
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.SuppressedAliasArgumentKernel", kind: "Kernel", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.ThrowAfterChangeKernel", kind: "Kernel", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.WriteAfterStoreKernel", kind: "Kernel", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefAccess.UseCells", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefAccess.UseCells", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefAccess.UseExplicitThis", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefAccess.UseExplicitThis", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefAccess.UseFlag", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefAccess.UseFlag", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefAccess.UseFlag", unsupported: "NativePlain:IrCall/DeviceFunction", count: 2}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefAccess.UseFlag", unsupported: "NativePlain:IrCompoundAssignment/-", count: 2}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefAccess.UseFlag", unsupported: "NativePlain:IrVariableReference/ImplicitThisNotField", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefAccess.UseImplicitThis", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefAccess.UseImplicitThis", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefAccess.UseReadOnlyThis", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefAccess.UseReadOnlyThis", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefAccess.UseReadOnlyThis", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefAccess.UseReadOnlyThis", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefAccess.UseReadOnlyThis", unsupported: "NativePlain:IrPropertyReference/Getter", count: 5}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefAccess.UseReadOnlyThis", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefAccess.UseReadOnlyThis", unsupported: "NativePlain:IrSequence/Store", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefAccess.UseReadOnlyThis", unsupported: "NativePlain:IrVariableReference/ImplicitThisNotField", count: 4}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefExtensions.Grow", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefExtensions.Grow", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefExtensions.Grow", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.Add", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.Add", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.Add", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.Add", unsupported: "NativePlain:IrIncrement/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.AddToCopy", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.AddToCopy", reason: "OpaqueNode", detail: "UnsupportedOperation/WithExpression", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.AddTwice", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.AddTwice", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.AddTwice", unsupported: "NativePlain:IrCall/DeviceFunction", count: 3}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.AddTwice", unsupported: "NativePlain:IrCompoundAssignment/-", count: 2}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.AddTwice", unsupported: "NativePlain:IrVariableReference/ImplicitThisNotField", count: 2}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.BumpBoth", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.BumpBoth", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.BumpBoth", unsupported: "NativePlain:IrCompoundAssignment/-", count: 2}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.Ping", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.Ping", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.Ping", unsupported: "NativePlain:IrCall/DeviceFunction", count: 2}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.Ping", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.Ping", unsupported: "NativePlain:IrVariableReference/ImplicitThisNotField", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.Pong", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.Pong", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.Pong", unsupported: "NativePlain:IrCall/DeviceFunction", count: 2}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.Pong", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.Pong", unsupported: "NativePlain:IrVariableReference/ImplicitThisNotField", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.Snapshot", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.Snapshot", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.Snapshot", unsupported: "NativePlain:IrCall/DeviceFunction", count: 2}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.Snapshot", unsupported: "NativePlain:IrCompoundAssignment/-", count: 2}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.Snapshot", unsupported: "NativePlain:IrVariableReference/ImplicitThisNotField", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefLarge.Bump", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefLarge.Bump", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.AddNumbers", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.AddNumbers", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.AddNumbers", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.AddNumbers", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.AddTo", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.AddTo", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.AddTo", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.AddWide", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.AddWide", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.AddWide", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Bump", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Bump", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Bump", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Bump", unsupported: "NativePlain:IrFieldReference/PackedLayout", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.ChangeInner", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.ChangeInner", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.ChangeInner", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.ChangeInner", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.ChangeInner", unsupported: "NativePlain:IrCompoundAssignment/-", count: 2}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.ChangePacked", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.ChangePacked", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.ChangePacked", unsupported: "NativePlain:IrCall/DeviceFunction", count: 2}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.ChangePacked", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.ChangePacked", unsupported: "NativePlain:IrFieldReference/PackedLayout", count: 4}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Construct", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Construct", reason: "UnsupportedForm", detail: "NativePlain:IrFieldReference/PackedLayout", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Construct", unsupported: "NativePlain:IrFieldReference/PackedLayout", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Construct", unsupported: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Countdown", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Countdown", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Countdown", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Countdown", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Depth", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Depth", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Depth", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Divide", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Divide", reason: "UnsupportedForm", detail: "NativePlain:IrCall/TargetNull", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Divide", unsupported: "NativePlain:IrCall/TargetNull", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Either", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Either", reason: "UnsupportedForm", detail: "NativePlain:IrConditional/RefConditional", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Either", unsupported: "NativePlain:IrConditional/RefConditional", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Even", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Even", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Even", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Even", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.ExtraKernel", kind: "Kernel", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Forward", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Forward", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Forward", unsupported: "NativePlain:IrCall/DeviceFunction", count: 4}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Forward", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Forward", unsupported: "NativePlain:IrLocalDeclaration/Ref", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Forward", unsupported: "NativePlain:IrVariableReference/Declaration", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Forward", unsupported: "NativePlain:IrVariableReference/RefLocal", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.KernelBodyKernel", kind: "Kernel", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Odd", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Odd", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Odd", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Odd", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.OperatorMacroKernel", kind: "Kernel", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Pass", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Pass", reason: "None", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.PassReadOnly", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.PassReadOnly", reason: "None", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Poll", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Poll", reason: "None", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.ReplaceInt", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.ReplaceInt", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.ReplaceInt", unsupported: "NativePlain:IrAssignment/-", count: 2}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.ReplaceShort", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.ReplaceShort", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.ReplaceShort", unsupported: "NativePlain:IrAssignment/-", count: 2}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.ReplaceWide", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.ReplaceWide", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.ReplaceWide", unsupported: "NativePlain:IrAssignment/-", count: 2}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Rotate", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Rotate", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Rotate", unsupported: "NativePlain:IrAssignment/-", count: 3}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Run", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Run", reason: "OpaqueNode", detail: "UnsupportedOperation/SwitchStatement", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.ScenarioKernel", kind: "Kernel", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Select", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Select", reason: "UnsupportedForm", detail: "NativePlain:IrFieldReference/PackedLayout", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Select", unsupported: "NativePlain:IrFieldReference/PackedLayout", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Set", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Set", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Set", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.StoreAndRead", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.StoreAndRead", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.StoreAndRead", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Sum", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Sum", reason: "None", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.SumCells", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.SumCells", reason: "OpaqueNode", detail: "UnsupportedShape/ForEachStatement", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Total", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Total", reason: "None", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.UseAccess", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.UseAccess", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.UseLarge", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.UseLarge", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.UseNullable", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.UseNullable", reason: "OpaqueNode", detail: "UnsupportedOperation/CoalesceAssignmentExpression", count: 1}
 - {file: "Layout/WideHolderKernels.cu.cs", method: "WideHolderKernels.NestedWideHolderKernel", kind: "Kernel", count: 1}
 - {file: "Marshaling/AutoPropertyMarshalingKernels.cu.cs", method: "AutoPropertyMarshalingKernels.AutoPropertyKernel", kind: "Kernel", count: 1}
 - {file: "Marshaling/AutoPropertyMarshalingKernels.cu.cs", method: "AutoPropertyMarshalingKernels.GetOnlyAutoPropertyKernel", kind: "Kernel", count: 1}

@@ -23,8 +23,8 @@ public sealed class ConditionalExpressionTranspilerRule : SyntaxNodeTranspilerRu
         {
             if (UnalignedForms.SelectsUnaligned(node, ref context))
             {
-                // __curius_unaligned_at((<condition>?<pointer>:<pointer>)).__curius_target
-                context.Emitter.Writer.Append(CuriusInternalNames.Prelude.UnalignedAt);
+                // __curius_unaligned_at<T>((<condition>?<pointer>:<pointer>)).__curius_target
+                UnalignedAddress.AppendWrapperName(node, ref context);
                 TranspileBranches(node, ref context);
                 UnalignedForms.AppendTarget(ref context);
                 return;

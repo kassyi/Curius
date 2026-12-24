@@ -170,7 +170,7 @@ internal static class UnalignedForms
 
     /// <summary>
     /// Whether <paramref name="selection"/> names a variable that may be unaligned. A ref conditional or a call that
-    /// returns a reference is then written <c>__curius_unaligned_at(&amp;&lt;selection&gt;).__curius_target</c>.
+    /// returns a reference is then written <c>__curius_unaligned_at&lt;T&gt;(&amp;&lt;selection&gt;).__curius_target</c>.
     /// </summary>
     public static bool SelectsUnaligned(ExpressionSyntax selection, ref TranspileContext context) =>
         context.Emitter.CallsUnalignedForms &&

@@ -5,7 +5,7 @@ using System.Collections.Generic;
 namespace Kassyi.Curius.Tests.Shared.Helpers;
 
 /// <summary>
-/// Finds the uses of an unaligned location (<c>(*r).__curius_target</c>, <c>__curius_unaligned_at(p).__curius_target</c>
+/// Finds the uses of an unaligned location (<c>(*r).__curius_target</c>, <c>__curius_unaligned_at&lt;T&gt;(p).__curius_target</c>
 /// and the names bound to one) in a generated CUDA module that break the rule of the unaligned forms: a field is selected
 /// from the location, its address goes to a <c>__curius_unaligned_ref</c> or a <c>void*</c>, or it is assigned. A read of
 /// a whole struct and a call of a member function use the alignment of the struct and fault (CUDA error 716). A value is
@@ -19,7 +19,7 @@ public sealed class UnalignedLocationScanner
 {
     private const string Target = ".__curius_target";
     private const string Reference = "__curius_unaligned_ref<";
-    private const string At = "__curius_unaligned_at";
+    private const string At = "__curius_unaligned_at<";
     private const string Copy = "__curius_unaligned_copy<";
 
     // The addresses that no T* or T& stands behind (UnalignedAddress and the foreach over an inline array)
@@ -235,7 +235,7 @@ public sealed class UnalignedLocationScanner
         }
     }
 
-    // The parenthesis of "__curius_unaligned_at(p)" and "__curius_unaligned_at<T>(p)", or -1
+    // The parenthesis of "__curius_unaligned_at<T>(p)", or -1
     private int OpenOfWrapper(int at)
     {
         if (!StartsWith(at, At))
@@ -243,8 +243,7 @@ public sealed class UnalignedLocationScanner
             return -1;
         }
 
-        var open = at + At.Length;
-        open = _text[open] == '<' ? CloseAngle(open) + 1 : open;
+        var open = CloseAngle(at + At.Length - 1) + 1;
         return _text[open] == '(' ? open : -1;
     }
 
@@ -506,15 +505,10 @@ public sealed class UnalignedLocationScanner
             return _references.GetValueOrDefault(operand[2..^1].ToString());
         }
 
-        if (operand.StartsWith(At + "<"))
+        if (operand.StartsWith(At))
         {
-            var type = start + At.Length + 1;
+            var type = start + At.Length;
             return Unqualified(_text.AsSpan(type, CloseAngle(type - 1) - type)).ToString();
-        }
-
-        if (operand.StartsWith(At + "("))
-        {
-            return _text[start + At.Length + 1] == '&' ? TypeOfLocation(start + At.Length + 2, end - 1) : null;
         }
 
         return _references.GetValueOrDefault(operand.ToString());

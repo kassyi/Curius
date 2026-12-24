@@ -253,7 +253,7 @@ __curius_switch_2_state_0:
 {
 ([&]() {
 auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 982900834u);
-auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 auto&& __curius_seq_2 = __curius_seq_1.__curius_value();
 __curius_fn_Kassyi__Curius__Tests__Shared__Layout__RaceInner__SlowBump(&__curius_seq_2);
 __curius_seq_1.__curius_store();
@@ -266,7 +266,7 @@ __curius_switch_2_state_1:
 ([&]() {
 auto&& __curius_seq_3 = __curius_array_at(__curius_id_0_d, 0, 107435314u);
 int __curius_seq_4 = 30;
-auto __curius_seq_5 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_3.__curius_mb_Inner));
+auto __curius_seq_5 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_3, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_3)>>, __curius_mb_Inner)));
 auto&& __curius_seq_6 = __curius_seq_5.__curius_value();
 __curius_seq_6.__curius_mb_SlowScaled(__curius_seq_4);
 __curius_seq_5.__curius_store();
@@ -278,7 +278,7 @@ __curius_switch_2_state_default:
 {
 __curius_array_at(__curius_id_1_r, 0, 1714872890u)=([&]() {
 auto&& __curius_seq_7 = __curius_array_at(__curius_id_0_d, 0, 878474812u);
-auto __curius_seq_8 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_7.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_7.__curius_mb_Inner));
+auto __curius_seq_8 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_7.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_7, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_7)>>, __curius_mb_Inner)));
 auto&& __curius_seq_9 = __curius_seq_8.__curius_value();
 auto __curius_seq_10 = __curius_seq_9.__curius_mb_SlowCounted();
 __curius_seq_8.__curius_store();
@@ -303,7 +303,7 @@ else
 ([&]() {
 auto&& __curius_seq_11 = __curius_array_at(__curius_id_0_d, 0, 1442425206u);
 int __curius_seq_12 = 5;
-auto __curius_seq_13 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_11.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_11.__curius_mb_Inner));
+auto __curius_seq_13 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_11.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_11, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_11)>>, __curius_mb_Inner)));
 auto&& __curius_seq_14 = __curius_seq_13.__curius_value();
 __curius_fn_Kassyi__Curius__Tests__Shared__Layout__RaceInner__SetY(&__curius_seq_14,__curius_seq_12);
 __curius_seq_13.__curius_store();

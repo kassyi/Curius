@@ -33,12 +33,23 @@ internal static class UnalignedAddress
     /// </summary>
     public static void AppendWrapper(ExpressionSyntax location, ref TranspileContext context)
     {
+        AppendWrapperName(location, ref context);
+        using (context.Emitter.Writer.Parentheses())
+        {
+            Append(location, ref context);
+        }
+    }
+
+    /// <summary>
+    /// Writes <c>__curius_unaligned_at&lt;T&gt;</c> for the type of <paramref name="location"/>, whose address the caller
+    /// writes: what a call or a <c>ref</c> conditional selects.
+    /// </summary>
+    public static void AppendWrapperName(ExpressionSyntax location, ref TranspileContext context)
+    {
         var writer = context.Emitter.Writer;
         writer.Append(CuriusInternalNames.Prelude.UnalignedAt).Append('<');
         context.Emitter.Dialect.AppendType(ref context, context.Query.SemanticModel.GetTypeSymbol(location));
-        writer.Append(">(");
-        Append(location, ref context);
-        writer.Append(')');
+        writer.Append('>');
     }
 
     /// <summary>

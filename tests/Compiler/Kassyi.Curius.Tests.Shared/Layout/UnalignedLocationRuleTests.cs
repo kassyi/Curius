@@ -142,7 +142,7 @@ public class UnalignedLocationRuleTests
     [InlineData("auto&& s = (*__curius_this).__curius_target.__curius_mb_Pair;\nint x = s.__curius_mb_B;", "use of an aligned reference")]
     [InlineData("auto&& s = (*__curius_id_v).__curius_target;\ns = 3;", "use of an aligned reference")]
     [InlineData("auto&& s = (*__curius_this);\ns.__curius_target.__curius_mb_Pair.__curius_mb_Sum();", "member call")]
-    [InlineData("__curius_unaligned_at(&(*__curius_this).__curius_target.__curius_mb_Pair).__curius_target.__curius_mb_Sum();", "member call")]
+    [InlineData("__curius_unaligned_at<__curius_ty_Pair>(&(*__curius_this).__curius_target.__curius_mb_Pair).__curius_target.__curius_mb_Sum();", "member call")]
     [InlineData("__curius_unaligned_at<__curius_ty_Pair>(p).__curius_target.__curius_mb_Sum();", "member call")]
     [InlineData("__curius_unaligned_copy<__curius_ty_Pair>(static_cast<const void*>(&(*__curius_this).__curius_target.__curius_mb_Pair));", "value copied from a typed address")]
     [InlineData("__curius_unaligned_copy<int>(__curius_id_p);", "value copied from a typed address")]
@@ -159,14 +159,14 @@ public class UnalignedLocationRuleTests
     [InlineData("int x = (*__curius_this).__curius_target.__curius_mb_Opt.Value;")]
     [InlineData("int x = (*__curius_this).__curius_target.__curius_mb_Tup.Item1;")]
     [InlineData("float x = (*__curius_this).__curius_target.__curius_mb_Vec.y;")]
-    [InlineData("int x = __curius_unaligned_at(&(*__curius_this).__curius_target.__curius_mb_Cells[1]).__curius_target;")]
+    [InlineData("int x = __curius_unaligned_at<int>(&(*__curius_this).__curius_target.__curius_mb_Cells[1]).__curius_target;")]
     [InlineData("__curius_unaligned___curius_fn_G(&(*__curius_this).__curius_target.__curius_mb_Pair,3);")]
     [InlineData("__curius_unaligned_copy<__curius_ty_Pair>(__curius_unaligned_member((*__curius_this), __builtin_offsetof(P, __curius_target.__curius_mb_Pair)));")]
     [InlineData("__curius_unaligned_copy<System_ValueTuple<int, int>>(static_cast<const void*>(&static_cast<const unsigned char*>(p)[1]));")]
     [InlineData("int x = __curius_unaligned_at<int>(p).__curius_target;")]
     [InlineData("__curius_unaligned_ref<int> r = &(*__curius_id_v).__curius_target;\nr = &(*__curius_this).__curius_target.__curius_mb_V;")]
     [InlineData("auto&& s = (*__curius_this).__curius_target.__curius_mb_Pair;\n__curius_unaligned___curius_fn_G(&s,3);")]
-    [InlineData("auto&& s = __curius_unaligned_at(&(*__curius_this).__curius_target.__curius_mb_Cells[1]);\ns.__curius_target = 3;")]
+    [InlineData("auto&& s = __curius_unaligned_at<int>(&(*__curius_this).__curius_target.__curius_mb_Cells[1]);\ns.__curius_target = 3;")]
     public void Scan_FieldAddressOrStore_IsNotReported(string body)
     {
         var scan = Scan(body);

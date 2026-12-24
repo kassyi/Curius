@@ -1257,7 +1257,7 @@ __curius_switch_1_state_0:
 {
 int __curius_id_2_tid = (int)threadIdx.x;
 __curius_array_at(__curius_id_1_result, __curius_id_2_tid, 1820400792u)=([&]() -> auto {
-auto&& __curius_fusion_src = __curius_source_argument(__curius_unaligned_copy<CuriusArray<int>>(static_cast<const void*>(&__curius_array_at(__curius_id_0_data, 0, 62182569u).__curius_mb_Items)), 668414199u);
+auto&& __curius_fusion_src = __curius_source_argument(__curius_unaligned_copy<CuriusArray<int>>(__curius_unaligned_member(__curius_array_at(__curius_id_0_data, 0, 62182569u), __builtin_offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__PackedSource, __curius_mb_Items))), 668414199u);
 long long __curius_fusion_res = 0;
 int __curius_fusion_lo = 0;
 int __curius_fusion_hi = __curius_fusion_src.length;

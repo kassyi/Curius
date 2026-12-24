@@ -7,13 +7,13 @@ namespace Kassyi.Curius.Compiler.Transpiler.Helpers;
 /// auto&amp;&amp; __curius_seq_0 = &lt;aligned struct&gt;;   // Bind
 /// &lt;the arguments or the value, into temporaries&gt;
 /// auto __curius_seq_2 = __curius_unaligned_store_back&lt;std::remove_reference_t&lt;decltype(__curius_seq_0.Inner)&gt;&gt;(
-///     static_cast&lt;void*&gt;(&amp;__curius_seq_0.Inner));                        // BeginCall
+///     __curius_unaligned_member(__curius_seq_0, __builtin_offsetof(&lt;struct&gt;, Inner)));  // BeginCall
 /// auto&amp;&amp; __curius_seq_3 = __curius_seq_2.__curius_value();             // the copy, which the receiver now writes
 /// &lt;the call on __curius_seq_3&gt;;
 /// __curius_seq_2.__curius_store();                                        // EndCall
 /// </code>
 /// A call that cannot change the copy is made on
-/// <c>auto __curius_seq_2 = __curius_unaligned_copy&lt;...&gt;(static_cast&lt;const void*&gt;(&amp;&lt;location&gt;));</c>
+/// <c>auto __curius_seq_2 = __curius_unaligned_copy&lt;...&gt;(&lt;address&gt;);</c> (<see cref="UnalignedAddress"/>)
 /// instead, without a guard. Nothing but the call runs between
 /// the copy and the store back, so the copy is taken after everything C# evaluates before the call and is seen by
 /// everything C# evaluates after it. The store writes only the bytes the call changed: C# writes only the fields a call
@@ -89,7 +89,7 @@ internal static class UnalignedReceiverEmitter
 
     /// <summary>
     /// Copies the receiver out of <paramref name="location"/>
-    /// (<c>auto __curius_seq_&lt;n&gt; = __curius_unaligned_copy&lt;...&gt;(static_cast&lt;const void*&gt;(&amp;&lt;location&gt;));</c>) and
+    /// (<c>auto __curius_seq_&lt;n&gt; = __curius_unaligned_copy&lt;...&gt;(&lt;address&gt;);</c>) and
     /// makes the receiver write the copy until <see cref="EndCall"/>. When the call may change the copy, the copy is held by the guard of the store
     /// back, which also keeps the bytes as they were.
     /// </summary>

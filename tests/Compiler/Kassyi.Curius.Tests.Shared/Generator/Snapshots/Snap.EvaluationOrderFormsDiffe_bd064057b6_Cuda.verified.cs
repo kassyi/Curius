@@ -453,7 +453,7 @@ inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Differential__E
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__EvalOrderFormPackedLength __curius_id_2_p = {};
 __curius_id_2_p.__curius_mb_Length.__curius_mb_Length=__curius_id_0_length;
 __curius_id_2_p.__curius_mb_Length.__curius_mb_Count=__curius_id_1_count;
-return __curius_add_i32(__curius_mul_i32(__curius_fn_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__SumOfFields(__curius_unaligned_copy<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__EvalOrderFormLengthAndCount>(static_cast<const void*>(&__curius_id_2_p.__curius_mb_Length))),100),__curius_id_2_p.__curius_mb_Length.__curius_mb_Length);
+return __curius_add_i32(__curius_mul_i32(__curius_fn_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__SumOfFields(__curius_unaligned_copy<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__EvalOrderFormLengthAndCount>(__curius_unaligned_member(__curius_id_2_p, __builtin_offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__EvalOrderFormPackedLength, __curius_mb_Length)))),100),__curius_id_2_p.__curius_mb_Length.__curius_mb_Length);
 }
 
 #pragma pack(push, 1)
@@ -4239,17 +4239,17 @@ __curius_launch_epoch = __curius_epoch;
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__EvalOrderFormPackedArray __curius_id_3_p = {};
 __curius_id_3_p.__curius_mb_T=System_ValueTuple<int, CuriusArray<int>>{__curius_id_2_x, __curius_id_1_a};
 int __curius_id_4_sum = 0;
-for(int __curius_id_5_value : __curius_array_ref(__curius_unaligned_copy<CuriusArray<int>>(static_cast<const void*>(&__curius_id_3_p.__curius_mb_T.Item2)), 1792387358u))
+for(int __curius_id_5_value : __curius_array_ref(__curius_unaligned_copy<CuriusArray<int>>(__curius_unaligned_member(__curius_id_3_p, __builtin_offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__EvalOrderFormPackedArray, __curius_mb_T.Item2))), 1792387358u))
 {
 __curius_id_4_sum=__curius_add_i32(__curius_id_4_sum,__curius_id_5_value);
 }
 __curius_array_at(__curius_id_0_o, 0, 590597066u)=([&]() {
 auto __curius_seq_0 = __curius_add_i32(([&]() {
-auto __curius_seq_1 = __curius_add_i32(__curius_mul_i32(__curius_id_3_p.__curius_mb_T.Item1,10000),__curius_mul_i32(__curius_array_at(__curius_unaligned_copy<CuriusArray<int>>(static_cast<const void*>(&__curius_id_3_p.__curius_mb_T.Item2)), 1, 268975198u),1000));
-auto __curius_seq_2 = __curius_mul_i32(__curius_array_ref(__curius_unaligned_copy<CuriusArray<int>>(static_cast<const void*>(&__curius_id_3_p.__curius_mb_T.Item2)), 443637410u).length,100);
+auto __curius_seq_1 = __curius_add_i32(__curius_mul_i32(__curius_id_3_p.__curius_mb_T.Item1,10000),__curius_mul_i32(__curius_array_at(__curius_unaligned_copy<CuriusArray<int>>(__curius_unaligned_member(__curius_id_3_p, __builtin_offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__EvalOrderFormPackedArray, __curius_mb_T.Item2))), 1, 268975198u),1000));
+auto __curius_seq_2 = __curius_mul_i32(__curius_array_ref(__curius_unaligned_copy<CuriusArray<int>>(__curius_unaligned_member(__curius_id_3_p, __builtin_offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__EvalOrderFormPackedArray, __curius_mb_T.Item2))), 443637410u).length,100);
 return __curius_add_i32(__curius_seq_1,__curius_seq_2);
 }()),__curius_mul_i32(__curius_id_4_sum,10));
-auto __curius_seq_3 = __curius_fn_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__FirstPlusLength(__curius_array_ref(__curius_unaligned_copy<CuriusArray<int>>(static_cast<const void*>(&__curius_id_3_p.__curius_mb_T.Item2)), 874045204u));
+auto __curius_seq_3 = __curius_fn_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__FirstPlusLength(__curius_array_ref(__curius_unaligned_copy<CuriusArray<int>>(__curius_unaligned_member(__curius_id_3_p, __builtin_offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__EvalOrderFormPackedArray, __curius_mb_T.Item2))), 874045204u));
 return __curius_add_i32(__curius_seq_0,__curius_seq_3);
 }());
 }

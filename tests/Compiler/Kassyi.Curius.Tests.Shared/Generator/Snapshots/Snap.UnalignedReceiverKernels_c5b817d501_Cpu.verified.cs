@@ -780,7 +780,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner __curius_mb_In
 __device__ inline int __curius_mb_OwnTwice() const {
 return ([&]() {
 auto&& __curius_seq_0 = (*this);
-auto __curius_seq_1 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_1 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 return __curius_seq_1.__curius_mb_Twice();
 }());
 }
@@ -934,7 +934,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner __curius_mb_In
 __device__ inline int __curius_mb_OwnTwice() const {
 return ([&]() {
 auto&& __curius_seq_6 = (*this);
-auto __curius_seq_7 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_6.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_6.__curius_mb_Inner));
+auto __curius_seq_7 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_6.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_6, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_6)>>, __curius_mb_Inner)));
 return __curius_seq_7.__curius_mb_Twice();
 }());
 }
@@ -949,14 +949,14 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__Unalig
 inline void __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter__BumpOwn(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter* __curius_this){
 ([&]() {
 auto&& __curius_seq_0 = (*__curius_this);
-auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 auto&& __curius_seq_2 = __curius_seq_1.__curius_value();
 __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__Bump(&__curius_seq_2);
 __curius_seq_1.__curius_store();
 }());
 ([&]() {
 auto&& __curius_seq_3 = (*__curius_this);
-auto __curius_seq_4 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_3.__curius_mb_Inner));
+auto __curius_seq_4 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_3, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_3)>>, __curius_mb_Inner)));
 auto&& __curius_seq_5 = __curius_seq_4.__curius_value();
 __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__Bump(&__curius_seq_5);
 __curius_seq_4.__curius_store();
@@ -1267,7 +1267,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner __curius_mb_In
 __device__ inline int __curius_mb_OwnTwice() const {
 return ([&]() {
 auto&& __curius_seq_3 = (*this);
-auto __curius_seq_4 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_3.__curius_mb_Inner));
+auto __curius_seq_4 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_3, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_3)>>, __curius_mb_Inner)));
 return __curius_seq_4.__curius_mb_Twice();
 }());
 }
@@ -1282,7 +1282,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__Unalig
 inline void __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__BumpThroughRef(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter* __curius_id_0_outer){
 ([&]() {
 auto&& __curius_seq_0 = (*__curius_id_0_outer);
-auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 auto&& __curius_seq_2 = __curius_seq_1.__curius_value();
 __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__Bump(&__curius_seq_2);
 __curius_seq_1.__curius_store();
@@ -1360,7 +1360,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner __curius_mb_In
 __device__ inline int __curius_mb_OwnTwice() const {
 return ([&]() {
 auto&& __curius_seq_2 = (*this);
-auto __curius_seq_3 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_2.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_2.__curius_mb_Inner));
+auto __curius_seq_3 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_2.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_2, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_2)>>, __curius_mb_Inner)));
 return __curius_seq_3.__curius_mb_Twice();
 }());
 }
@@ -1375,7 +1375,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__Unalig
 inline int __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__BumpThroughIn(const __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter* __curius_id_0_outer){
 ([&]() {
 auto&& __curius_seq_0 = (*__curius_id_0_outer);
-auto __curius_seq_1 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_1 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__Bump(&__curius_seq_1);
 }());
 return (*__curius_id_0_outer).__curius_mb_Inner.__curius_mb_X;
@@ -1452,7 +1452,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner __curius_mb_In
 __device__ inline int __curius_mb_OwnTwice() const {
 return ([&]() {
 auto&& __curius_seq_6 = (*this);
-auto __curius_seq_7 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_6.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_6.__curius_mb_Inner));
+auto __curius_seq_7 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_6.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_6, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_6)>>, __curius_mb_Inner)));
 return __curius_seq_7.__curius_mb_Twice();
 }());
 }
@@ -1468,12 +1468,12 @@ inline int __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverK
 return ([&]() {
 auto __curius_seq_0 = ([&]() {
 auto&& __curius_seq_1 = (*__curius_id_0_outer);
-auto __curius_seq_2 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_1.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_1.__curius_mb_Inner));
+auto __curius_seq_2 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_1.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_1, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_1)>>, __curius_mb_Inner)));
 return __curius_seq_2.__curius_mb_Twice();
 }());
 auto __curius_seq_3 = ([&]() {
 auto&& __curius_seq_4 = (*__curius_id_0_outer);
-auto __curius_seq_5 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_4.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_4.__curius_mb_Inner));
+auto __curius_seq_5 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_4.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_4, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_4)>>, __curius_mb_Inner)));
 return __curius_seq_5.__curius_mb_Counted();
 }());
 return __curius_add_i32(__curius_seq_0,__curius_seq_3);
@@ -1551,7 +1551,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner __curius_mb_In
 __device__ inline int __curius_mb_OwnTwice() const {
 return ([&]() {
 auto&& __curius_seq_0 = (*this);
-auto __curius_seq_1 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_1 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 return __curius_seq_1.__curius_mb_Twice();
 }());
 }
@@ -1663,7 +1663,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner __curius_mb_In
 __device__ inline int __curius_mb_OwnTwice() const {
 return ([&]() {
 auto&& __curius_seq_4 = (*this);
-auto __curius_seq_5 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_4.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_4.__curius_mb_Inner));
+auto __curius_seq_5 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_4.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_4, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_4)>>, __curius_mb_Inner)));
 return __curius_seq_5.__curius_mb_Twice();
 }());
 }
@@ -1678,7 +1678,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__Unalig
 inline void __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__AddXToSelected(const __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter* __curius_id_0_o, int* __curius_id_1_a, int* __curius_id_2_b, bool __curius_id_3_second){
 ([&]() {
 auto&& __curius_seq_0 = (*__curius_id_0_o);
-auto __curius_seq_1 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_1 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 auto&& __curius_seq_2 = ((*(__curius_id_3_second?&(*__curius_id_1_a):&(*__curius_id_2_b))));
 int __curius_seq_3 = 5;
 __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__AddXTo(&__curius_seq_1,&__curius_seq_2,__curius_seq_3);
@@ -2288,7 +2288,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner __curius_mb_In
 __device__ inline int __curius_mb_OwnTwice() const {
 return ([&]() {
 auto&& __curius_seq_2 = (*this);
-auto __curius_seq_3 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_2.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_2.__curius_mb_Inner));
+auto __curius_seq_3 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_2.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_2, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_2)>>, __curius_mb_Inner)));
 return __curius_seq_3.__curius_mb_Twice();
 }());
 }
@@ -2318,7 +2318,7 @@ __curius_switch_1_state_0:
 {
 __curius_array_at(__curius_id_1_r, 0, 68272120u)=([&]() {
 auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 1749881749u);
-auto __curius_seq_1 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_1 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 return __curius_seq_1.__curius_mb_Twice();
 }());
 __curius_state=-1;
@@ -2687,7 +2687,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner __curius_mb_In
 __device__ inline int __curius_mb_OwnTwice() const {
 return ([&]() {
 auto&& __curius_seq_3 = (*this);
-auto __curius_seq_4 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_3.__curius_mb_Inner));
+auto __curius_seq_4 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_3, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_3)>>, __curius_mb_Inner)));
 return __curius_seq_4.__curius_mb_Twice();
 }());
 }
@@ -2718,7 +2718,7 @@ __curius_switch_1_state_0:
 __curius_array_at(__curius_id_1_r, 0, 1792693572u)=([&]() {
 auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 2123183857u);
 int __curius_seq_1 = 4;
-auto __curius_seq_2 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_2 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 return __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__Plus(&__curius_seq_2,__curius_seq_1);
 }());
 __curius_state=-1;
@@ -3086,7 +3086,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner __curius_mb_In
 __device__ inline int __curius_mb_OwnTwice() const {
 return ([&]() {
 auto&& __curius_seq_4 = (*this);
-auto __curius_seq_5 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_4.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_4.__curius_mb_Inner));
+auto __curius_seq_5 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_4.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_4, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_4)>>, __curius_mb_Inner)));
 return __curius_seq_5.__curius_mb_Twice();
 }());
 }
@@ -3117,7 +3117,7 @@ __curius_switch_1_state_0:
 ([&]() {
 auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 251540956u);
 int __curius_seq_1 = 30;
-auto __curius_seq_2 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_2 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 auto&& __curius_seq_3 = __curius_seq_2.__curius_value();
 __curius_seq_3.__curius_mb_Scaled(__curius_seq_1);
 __curius_seq_2.__curius_store();
@@ -3491,7 +3491,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner __curius_mb_In
 __device__ inline int __curius_mb_OwnTwice() const {
 return ([&]() {
 auto&& __curius_seq_3 = (*this);
-auto __curius_seq_4 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_3.__curius_mb_Inner));
+auto __curius_seq_4 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_3, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_3)>>, __curius_mb_Inner)));
 return __curius_seq_4.__curius_mb_Twice();
 }());
 }
@@ -3521,7 +3521,7 @@ __curius_switch_1_state_0:
 {
 ([&]() {
 auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 333042428u);
-auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 auto&& __curius_seq_2 = __curius_seq_1.__curius_value();
 __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__Bump(&__curius_seq_2);
 __curius_seq_1.__curius_store();
@@ -3894,7 +3894,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner __curius_mb_In
 __device__ inline int __curius_mb_OwnTwice() const {
 return ([&]() {
 auto&& __curius_seq_3 = (*this);
-auto __curius_seq_4 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_3.__curius_mb_Inner));
+auto __curius_seq_4 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_3, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_3)>>, __curius_mb_Inner)));
 return __curius_seq_4.__curius_mb_Twice();
 }());
 }
@@ -3925,7 +3925,7 @@ __curius_switch_1_state_0:
 __curius_array_at(__curius_id_1_r, 0, 1327518996u)=([&]() {
 auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 1484340161u);
 int __curius_seq_1 = __curius_array_at(__curius_id_0_d, 0, 386747265u).__curius_mb_Inner.__curius_mb_X=5;
-auto __curius_seq_2 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_2 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 return __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__Plus(&__curius_seq_2,__curius_seq_1);
 }());
 __curius_state=-1;
@@ -4294,7 +4294,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner __curius_mb_In
 __device__ inline int __curius_mb_OwnTwice() const {
 return ([&]() {
 auto&& __curius_seq_6 = (*this);
-auto __curius_seq_7 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_6.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_6.__curius_mb_Inner));
+auto __curius_seq_7 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_6.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_6, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_6)>>, __curius_mb_Inner)));
 return __curius_seq_7.__curius_mb_Twice();
 }());
 }
@@ -4325,7 +4325,7 @@ __curius_switch_1_state_0:
 __curius_array_at(__curius_id_1_r, 0, 100206280u)=([&]() {
 auto __curius_seq_0 = __curius_mul_i32(([&]() {
 auto&& __curius_seq_1 = __curius_array_at(__curius_id_0_d, 0, 702364103u);
-auto __curius_seq_2 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_1.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_1.__curius_mb_Inner));
+auto __curius_seq_2 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_1.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_1, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_1)>>, __curius_mb_Inner)));
 auto&& __curius_seq_3 = __curius_seq_2.__curius_value();
 auto __curius_seq_4 = __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__BumpGet(&__curius_seq_3);
 __curius_seq_2.__curius_store();
@@ -4700,7 +4700,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner __curius_mb_In
 __device__ inline int __curius_mb_OwnTwice() const {
 return ([&]() {
 auto&& __curius_seq_7 = (*this);
-auto __curius_seq_8 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_7.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_7.__curius_mb_Inner));
+auto __curius_seq_8 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_7.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_7, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_7)>>, __curius_mb_Inner)));
 return __curius_seq_8.__curius_mb_Twice();
 }());
 }
@@ -4731,7 +4731,7 @@ __curius_switch_1_state_0:
 int __curius_id_2_k = 1;
 ([&]() {
 auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, __curius_sub_i32((__curius_id_2_k=__curius_add_i32(__curius_id_2_k,1)),1), 1371315012u);
-auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 auto&& __curius_seq_2 = __curius_seq_1.__curius_value();
 __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__Bump(&__curius_seq_2);
 __curius_seq_1.__curius_store();
@@ -4739,7 +4739,7 @@ __curius_seq_1.__curius_store();
 ([&]() {
 auto&& __curius_seq_3 = __curius_array_at(__curius_id_0_d, __curius_sub_i32((__curius_id_2_k=__curius_add_i32(__curius_id_2_k,1)),1), 1715954388u);
 int __curius_seq_4 = 30;
-auto __curius_seq_5 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_3.__curius_mb_Inner));
+auto __curius_seq_5 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_3, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_3)>>, __curius_mb_Inner)));
 auto&& __curius_seq_6 = __curius_seq_5.__curius_value();
 __curius_seq_6.__curius_mb_Scaled(__curius_seq_4);
 __curius_seq_5.__curius_store();
@@ -5114,7 +5114,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner __curius_mb_In
 __device__ inline int __curius_mb_OwnTwice() const {
 return ([&]() {
 auto&& __curius_seq_8 = (*this);
-auto __curius_seq_9 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_8.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_8.__curius_mb_Inner));
+auto __curius_seq_9 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_8.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_8, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_8)>>, __curius_mb_Inner)));
 return __curius_seq_9.__curius_mb_Twice();
 }());
 }
@@ -5145,7 +5145,7 @@ __curius_switch_1_state_0:
 int __curius_id_1_tid = (int)threadIdx.x;
 ([&]() {
 auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, __curius_id_1_tid, 1575642516u);
-auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 auto&& __curius_seq_2 = __curius_seq_1.__curius_value();
 __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__Bump(&__curius_seq_2);
 __curius_seq_1.__curius_store();
@@ -5155,7 +5155,7 @@ auto&& __curius_seq_3 = __curius_array_at(__curius_id_0_d, __curius_id_1_tid, 18
 int __curius_seq_4 = ([&]() {
 auto&& __curius_seq_5 = __curius_array_at(__curius_id_0_d, __curius_id_1_tid, 50506673u);
 int __curius_seq_6 = __curius_id_1_tid;
-auto __curius_seq_7 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_5.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_5.__curius_mb_Inner));
+auto __curius_seq_7 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_5.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_5, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_5)>>, __curius_mb_Inner)));
 return __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__Plus(&__curius_seq_7,__curius_seq_6);
 }());
 return __curius_seq_3.__curius_mb_Inner.__curius_mb_Y = __curius_seq_4;
@@ -5522,7 +5522,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner __curius_mb_In
 __device__ inline int __curius_mb_OwnTwice() const {
 return ([&]() {
 auto&& __curius_seq_5 = (*this);
-auto __curius_seq_6 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_5.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_5.__curius_mb_Inner));
+auto __curius_seq_6 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_5.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_5, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_5)>>, __curius_mb_Inner)));
 return __curius_seq_6.__curius_mb_Twice();
 }());
 }
@@ -5553,14 +5553,14 @@ __curius_switch_1_state_0:
 auto __curius_id_2_outer = __curius_array_at(__curius_id_0_d, 0, 1306584121u);
 ([&]() {
 auto&& __curius_seq_0 = __curius_id_2_outer;
-auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 auto&& __curius_seq_2 = __curius_seq_1.__curius_value();
 __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__Bump(&__curius_seq_2);
 __curius_seq_1.__curius_store();
 }());
 __curius_array_at(__curius_id_1_r, 0, 560438960u)=([&]() {
 auto&& __curius_seq_3 = __curius_id_2_outer;
-auto __curius_seq_4 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_3.__curius_mb_Inner));
+auto __curius_seq_4 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_3, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_3)>>, __curius_mb_Inner)));
 return __curius_seq_4.__curius_mb_Twice();
 }());
 __curius_array_at(__curius_id_0_d, 0, 1929258528u)=__curius_id_2_outer;
@@ -5934,7 +5934,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner __curius_mb_In
 __device__ inline int __curius_mb_OwnTwice() const {
 return ([&]() {
 auto&& __curius_seq_3 = (*this);
-auto __curius_seq_4 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_3.__curius_mb_Inner));
+auto __curius_seq_4 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_3, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_3)>>, __curius_mb_Inner)));
 return __curius_seq_4.__curius_mb_Twice();
 }());
 }
@@ -5966,7 +5966,7 @@ __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__Bum
 __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter* __curius_id_2_outer = &__curius_array_at(__curius_id_0_d, 0, 2021148952u);
 ([&]() {
 auto&& __curius_seq_0 = (*__curius_id_2_outer);
-auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 auto&& __curius_seq_2 = __curius_seq_1.__curius_value();
 __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__Bump(&__curius_seq_2);
 __curius_seq_1.__curius_store();
@@ -6343,7 +6343,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner __curius_mb_In
 __device__ inline int __curius_mb_OwnTwice() const {
 return ([&]() {
 auto&& __curius_seq_0 = (*this);
-auto __curius_seq_1 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_1 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 return __curius_seq_1.__curius_mb_Twice();
 }());
 }
@@ -6778,14 +6778,14 @@ __curius_switch_1_state_0:
 {
 ([&]() {
 auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 1726964948u).__curius_mb_Middle;
-auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 auto&& __curius_seq_2 = __curius_seq_1.__curius_value();
 __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__Bump(&__curius_seq_2);
 __curius_seq_1.__curius_store();
 }());
 __curius_array_at(__curius_id_1_r, 0, 1645957616u)=([&]() {
 auto&& __curius_seq_3 = __curius_array_at(__curius_id_0_d, 0, 1454933559u).__curius_mb_Middle;
-auto __curius_seq_4 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_3.__curius_mb_Inner));
+auto __curius_seq_4 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_3, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_3)>>, __curius_mb_Inner)));
 return __curius_seq_4.__curius_mb_Twice();
 }());
 __curius_state=-1;
@@ -7197,7 +7197,7 @@ __curius_switch_1_state_0:
 {
 ([&]() {
 auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 579670988u);
-auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Holder.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Holder.__curius_mb_Inner));
+auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Holder.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Holder.__curius_mb_Inner)));
 auto&& __curius_seq_2 = __curius_seq_1.__curius_value();
 __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__Bump(&__curius_seq_2);
 __curius_seq_1.__curius_store();
@@ -7205,7 +7205,7 @@ __curius_seq_1.__curius_store();
 __curius_array_at(__curius_id_1_r, 0, 1779443908u)=([&]() {
 auto&& __curius_seq_3 = __curius_array_at(__curius_id_0_d, 0, 1317283655u);
 int __curius_seq_4 = __curius_array_at(__curius_id_0_d, 0, 1718808358u).__curius_mb_Holder.__curius_mb_K;
-auto __curius_seq_5 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Holder.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_3.__curius_mb_Holder.__curius_mb_Inner));
+auto __curius_seq_5 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Holder.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_3, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_3)>>, __curius_mb_Holder.__curius_mb_Inner)));
 return __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__Plus(&__curius_seq_5,__curius_seq_4);
 }());
 __curius_state=-1;
@@ -7581,7 +7581,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner __curius_mb_In
 __device__ inline int __curius_mb_OwnTwice() const {
 return ([&]() {
 auto&& __curius_seq_2 = (*this);
-auto __curius_seq_3 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_2.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_2.__curius_mb_Inner));
+auto __curius_seq_3 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_2.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_2, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_2)>>, __curius_mb_Inner)));
 return __curius_seq_3.__curius_mb_Twice();
 }());
 }
@@ -7611,7 +7611,7 @@ __curius_switch_1_state_0:
 {
 __curius_array_at(__curius_id_1_r, 0, 1174261620u)=([&]() {
 auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 2067787051u);
-auto __curius_seq_1 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_1 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 return __curius_seq_1.__curius_mb_Pair();
 }()).__curius_mb_Sum();
 __curius_state=-1;
@@ -7980,7 +7980,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner __curius_mb_In
 __device__ inline int __curius_mb_OwnTwice() const {
 return ([&]() {
 auto&& __curius_seq_26 = (*this);
-auto __curius_seq_27 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_26.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_26.__curius_mb_Inner));
+auto __curius_seq_27 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_26.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_26, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_26)>>, __curius_mb_Inner)));
 return __curius_seq_27.__curius_mb_Twice();
 }());
 }
@@ -8010,25 +8010,25 @@ __curius_switch_1_state_0:
 {
 ([&]() {
 auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 2084204184u);
-auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 auto&& __curius_seq_2 = __curius_seq_1.__curius_value();
 auto __curius_seq_3 = __curius_seq_2.__curius_mb_Scaled();
 __curius_seq_1.__curius_store();
 auto __curius_seq_4 = 3;
 auto __curius_seq_5 = (int)__curius_add_i32(__curius_seq_3,__curius_seq_4);
-auto __curius_seq_6 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_6 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 auto&& __curius_seq_7 = __curius_seq_6.__curius_value();
 __curius_seq_7.__curius_mb_Scaled(__curius_seq_5);
 __curius_seq_6.__curius_store();
 }());
 __curius_array_at(__curius_id_1_r, 0, 1131661392u)=([&]() {
 auto&& __curius_seq_8 = __curius_array_at(__curius_id_0_d, 0, 128559183u);
-auto __curius_seq_9 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_8.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_8.__curius_mb_Inner));
+auto __curius_seq_9 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_8.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_8, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_8)>>, __curius_mb_Inner)));
 auto&& __curius_seq_10 = __curius_seq_9.__curius_value();
 auto __curius_seq_11 = __curius_seq_10.__curius_mb_Scaled();
 __curius_seq_9.__curius_store();
 auto __curius_seq_12 = (int)__curius_add_i32(__curius_seq_11,1);
-auto __curius_seq_13 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_8.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_8.__curius_mb_Inner));
+auto __curius_seq_13 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_8.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_8, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_8)>>, __curius_mb_Inner)));
 auto&& __curius_seq_14 = __curius_seq_13.__curius_value();
 __curius_seq_14.__curius_mb_Scaled(__curius_seq_12);
 __curius_seq_13.__curius_store();
@@ -8036,12 +8036,12 @@ return __curius_seq_12;
 }());
 __curius_array_at(__curius_id_1_r, 1, 860392852u)=([&]() {
 auto&& __curius_seq_15 = __curius_array_at(__curius_id_0_d, 0, 622902129u);
-auto __curius_seq_16 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_15.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_15.__curius_mb_Inner));
+auto __curius_seq_16 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_15.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_15, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_15)>>, __curius_mb_Inner)));
 auto&& __curius_seq_17 = __curius_seq_16.__curius_value();
 auto __curius_seq_18 = __curius_seq_17.__curius_mb_Scaled();
 __curius_seq_16.__curius_store();
 auto __curius_seq_19 = (int)__curius_add_i32(__curius_seq_18,1);
-auto __curius_seq_20 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_15.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_15.__curius_mb_Inner));
+auto __curius_seq_20 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_15.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_15, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_15)>>, __curius_mb_Inner)));
 auto&& __curius_seq_21 = __curius_seq_20.__curius_value();
 __curius_seq_21.__curius_mb_Scaled(__curius_seq_19);
 __curius_seq_20.__curius_store();
@@ -8050,7 +8050,7 @@ return __curius_seq_18;
 __curius_array_at(__curius_id_1_r, 2, 1217640124u)=([&]() {
 auto&& __curius_seq_22 = __curius_array_at(__curius_id_0_d, 0, 1420475251u);
 int __curius_seq_23 = 60;
-auto __curius_seq_24 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_22.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_22.__curius_mb_Inner));
+auto __curius_seq_24 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_22.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_22, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_22)>>, __curius_mb_Inner)));
 auto&& __curius_seq_25 = __curius_seq_24.__curius_value();
 __curius_seq_25.__curius_mb_Scaled(__curius_seq_23);
 __curius_seq_24.__curius_store();
@@ -8434,7 +8434,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner __curius_mb_In
 __device__ inline int __curius_mb_OwnTwice() const {
 return ([&]() {
 auto&& __curius_seq_26 = (*this);
-auto __curius_seq_27 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_26.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_26.__curius_mb_Inner));
+auto __curius_seq_27 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_26.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_26, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_26)>>, __curius_mb_Inner)));
 return __curius_seq_27.__curius_mb_Twice();
 }());
 }
@@ -8464,25 +8464,25 @@ __curius_switch_1_state_0:
 {
 ([&]() {
 auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 287515312u);
-auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 auto&& __curius_seq_2 = __curius_seq_1.__curius_value();
 auto __curius_seq_3 = __curius_seq_2.__curius_mb_Tripled();
 __curius_seq_1.__curius_store();
 auto __curius_seq_4 = 3;
 auto __curius_seq_5 = (int)__curius_add_i32(__curius_seq_3,__curius_seq_4);
-auto __curius_seq_6 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_6 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 auto&& __curius_seq_7 = __curius_seq_6.__curius_value();
 __curius_seq_7.__curius_mb_Tripled(__curius_seq_5);
 __curius_seq_6.__curius_store();
 }());
 __curius_array_at(__curius_id_1_r, 0, 987943868u)=([&]() {
 auto&& __curius_seq_8 = __curius_array_at(__curius_id_0_d, 0, 1046211337u);
-auto __curius_seq_9 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_8.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_8.__curius_mb_Inner));
+auto __curius_seq_9 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_8.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_8, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_8)>>, __curius_mb_Inner)));
 auto&& __curius_seq_10 = __curius_seq_9.__curius_value();
 auto __curius_seq_11 = __curius_seq_10.__curius_mb_Tripled();
 __curius_seq_9.__curius_store();
 auto __curius_seq_12 = (int)__curius_add_i32(__curius_seq_11,1);
-auto __curius_seq_13 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_8.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_8.__curius_mb_Inner));
+auto __curius_seq_13 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_8.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_8, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_8)>>, __curius_mb_Inner)));
 auto&& __curius_seq_14 = __curius_seq_13.__curius_value();
 __curius_seq_14.__curius_mb_Tripled(__curius_seq_12);
 __curius_seq_13.__curius_store();
@@ -8490,12 +8490,12 @@ return __curius_seq_12;
 }());
 __curius_array_at(__curius_id_1_r, 1, 1278981424u)=([&]() {
 auto&& __curius_seq_15 = __curius_array_at(__curius_id_0_d, 0, 79580471u);
-auto __curius_seq_16 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_15.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_15.__curius_mb_Inner));
+auto __curius_seq_16 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_15.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_15, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_15)>>, __curius_mb_Inner)));
 auto&& __curius_seq_17 = __curius_seq_16.__curius_value();
 auto __curius_seq_18 = __curius_seq_17.__curius_mb_Tripled();
 __curius_seq_16.__curius_store();
 auto __curius_seq_19 = (int)__curius_add_i32(__curius_seq_18,1);
-auto __curius_seq_20 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_15.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_15.__curius_mb_Inner));
+auto __curius_seq_20 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_15.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_15, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_15)>>, __curius_mb_Inner)));
 auto&& __curius_seq_21 = __curius_seq_20.__curius_value();
 __curius_seq_21.__curius_mb_Tripled(__curius_seq_19);
 __curius_seq_20.__curius_store();
@@ -8504,7 +8504,7 @@ return __curius_seq_18;
 __curius_array_at(__curius_id_1_r, 2, 341148420u)=([&]() {
 auto&& __curius_seq_22 = __curius_array_at(__curius_id_0_d, 0, 221681561u);
 int __curius_seq_23 = 60;
-auto __curius_seq_24 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_22.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_22.__curius_mb_Inner));
+auto __curius_seq_24 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_22.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_22, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_22)>>, __curius_mb_Inner)));
 auto&& __curius_seq_25 = __curius_seq_24.__curius_value();
 __curius_seq_25.__curius_mb_Tripled(__curius_seq_23);
 __curius_seq_24.__curius_store();
@@ -8866,14 +8866,14 @@ __curius_switch_1_state_0:
 {
 ([&]() {
 auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 1704579188u);
-auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 auto&& __curius_seq_2 = __curius_seq_1.__curius_value();
 __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedConstInner__Bump(&__curius_seq_2);
 __curius_seq_1.__curius_store();
 }());
 __curius_array_at(__curius_id_1_r, 0, 1431646800u)=([&]() {
 auto&& __curius_seq_3 = __curius_array_at(__curius_id_0_d, 0, 1293579903u);
-auto __curius_seq_4 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_3.__curius_mb_Inner));
+auto __curius_seq_4 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_3, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_3)>>, __curius_mb_Inner)));
 return __curius_seq_4.__curius_mb_Next();
 }());
 __curius_state=-1;
@@ -9243,7 +9243,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner __curius_mb_In
 __device__ inline int __curius_mb_OwnTwice() const {
 return ([&]() {
 auto&& __curius_seq_3 = (*this);
-auto __curius_seq_4 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_3.__curius_mb_Inner));
+auto __curius_seq_4 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_3, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_3)>>, __curius_mb_Inner)));
 return __curius_seq_4.__curius_mb_Twice();
 }());
 }
@@ -9276,7 +9276,7 @@ int __curius_id_2_x;
 auto __curius_tuple_0 = 30;
 auto __curius_tuple_1 = 1;
 auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 1563567279u);
-auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 auto&& __curius_seq_2 = __curius_seq_1.__curius_value();
 __curius_seq_2.__curius_mb_Scaled(__curius_tuple_0);
 __curius_seq_1.__curius_store();
@@ -9652,7 +9652,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner __curius_mb_In
 __device__ inline int __curius_mb_OwnTwice() const {
 return ([&]() {
 auto&& __curius_seq_5 = (*this);
-auto __curius_seq_6 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_5.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_5.__curius_mb_Inner));
+auto __curius_seq_6 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_5.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_5, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_5)>>, __curius_mb_Inner)));
 return __curius_seq_6.__curius_mb_Twice();
 }());
 }
@@ -9682,14 +9682,14 @@ __curius_switch_1_state_0:
 {
 ([&]() {
 auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 1363034940u);
-auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 auto&& __curius_seq_2 = __curius_seq_1.__curius_value();
 __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInnerExtensions__BumpByRef(&__curius_seq_2);
 __curius_seq_1.__curius_store();
 }());
 __curius_array_at(__curius_id_1_r, 0, 794481436u)=([&]() {
 auto&& __curius_seq_3 = __curius_array_at(__curius_id_0_d, 0, 1276970679u);
-auto __curius_seq_4 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_3.__curius_mb_Inner));
+auto __curius_seq_4 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_3, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_3)>>, __curius_mb_Inner)));
 return __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInnerExtensions__ReadByIn(&__curius_seq_4);
 }());
 __curius_state=-1;
@@ -10058,7 +10058,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner __curius_mb_In
 __device__ inline int __curius_mb_OwnTwice() const {
 return ([&]() {
 auto&& __curius_seq_4 = (*this);
-auto __curius_seq_5 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_4.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_4.__curius_mb_Inner));
+auto __curius_seq_5 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_4.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_4, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_4)>>, __curius_mb_Inner)));
 return __curius_seq_5.__curius_mb_Twice();
 }());
 }
@@ -10088,7 +10088,7 @@ __curius_switch_1_state_0:
 {
 __curius_array_at(__curius_id_1_r, 0, 740446580u)=([&]() {
 auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 1938936151u);
-auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 auto&& __curius_seq_2 = __curius_seq_1.__curius_value();
 auto __curius_seq_3 = __curius_seq_2.__curius_mb_Counted();
 __curius_seq_1.__curius_store();
@@ -10498,7 +10498,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner __curius_mb_In
 __device__ inline int __curius_mb_OwnTwice() const {
 return ([&]() {
 auto&& __curius_seq_9 = (*this);
-auto __curius_seq_10 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_9.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_9.__curius_mb_Inner));
+auto __curius_seq_10 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_9.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_9, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_9)>>, __curius_mb_Inner)));
 return __curius_seq_10.__curius_mb_Twice();
 }());
 }
@@ -10530,19 +10530,19 @@ __curius_array_at(__curius_id_2_r, 0, 305444964u)=([&]() {
 auto __curius_seq_0 = ([&]() {
 auto&& __curius_seq_1 = __curius_array_at(__curius_id_0_h, 0, 854263759u);
 int __curius_seq_2 = 1;
-auto __curius_seq_3 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_1.__curius_mb_Frozen)>>(static_cast<const void*>(&__curius_seq_1.__curius_mb_Frozen));
+auto __curius_seq_3 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_1.__curius_mb_Frozen)>>(__curius_unaligned_member(__curius_seq_1, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_1)>>, __curius_mb_Frozen)));
 return __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedFrozen__Plus(&__curius_seq_3,__curius_seq_2);
 }());
 auto __curius_seq_4 = ([&]() {
 auto&& __curius_seq_5 = __curius_array_at(__curius_id_0_h, 0, 1304687675u);
-auto __curius_seq_6 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_5.__curius_mb_Frozen)>>(static_cast<const void*>(&__curius_seq_5.__curius_mb_Frozen));
+auto __curius_seq_6 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_5.__curius_mb_Frozen)>>(__curius_unaligned_member(__curius_seq_5, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_5)>>, __curius_mb_Frozen)));
 return __curius_seq_6.__curius_mb_Twice();
 }());
 return __curius_add_i32(__curius_seq_0,__curius_seq_4);
 }());
 __curius_array_at(__curius_id_2_r, 1, 1694447044u)=([&]() {
 auto&& __curius_seq_7 = __curius_array_at(__curius_id_1_d, 0, 832791257u);
-auto __curius_seq_8 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_7.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_7.__curius_mb_Inner));
+auto __curius_seq_8 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_7.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_7, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_7)>>, __curius_mb_Inner)));
 return __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__ReadSum(&__curius_seq_8);
 }());
 __curius_state=-1;
@@ -10952,7 +10952,7 @@ __curius_switch_1_state_0:
 {
 ([&]() {
 auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 1274026356u);
-auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 auto&& __curius_seq_2 = __curius_seq_1.__curius_value();
 __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__Bump(&__curius_seq_2);
 __curius_seq_1.__curius_store();
@@ -10960,7 +10960,7 @@ __curius_seq_1.__curius_store();
 __curius_array_at(__curius_id_1_r, 0, 1208828916u)=([&]() {
 auto&& __curius_seq_3 = __curius_array_at(__curius_id_0_d, 0, 374899983u);
 int __curius_seq_4 = 0;
-auto __curius_seq_5 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_3.__curius_mb_Inner));
+auto __curius_seq_5 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_3, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_3)>>, __curius_mb_Inner)));
 return __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__Plus(&__curius_seq_5,__curius_seq_4);
 }());
 __curius_state=-1;
@@ -11680,7 +11680,7 @@ __curius_switch_1_state_0:
 ([&]() {
 auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 1706051816u);
 long long __curius_seq_1 = 9;
-auto __curius_seq_2 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_2 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 auto&& __curius_seq_3 = __curius_seq_2.__curius_value();
 __curius_seq_3.__curius_mb_Address(__curius_seq_1);
 __curius_seq_2.__curius_store();
@@ -12054,7 +12054,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner __curius_mb_In
 __device__ inline int __curius_mb_OwnTwice() const {
 return ([&]() {
 auto&& __curius_seq_11 = (*this);
-auto __curius_seq_12 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_11.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_11.__curius_mb_Inner));
+auto __curius_seq_12 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_11.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_11, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_11)>>, __curius_mb_Inner)));
 return __curius_seq_12.__curius_mb_Twice();
 }());
 }
@@ -12084,7 +12084,7 @@ __curius_switch_1_state_0:
 {
 ([&]() {
 auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 677531460u);
-auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 auto&& __curius_seq_2 = __curius_seq_1.__curius_value();
 __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__Bump(&__curius_seq_2);
 __curius_seq_1.__curius_store();
@@ -12092,13 +12092,13 @@ __curius_seq_1.__curius_store();
 __curius_array_at(__curius_id_0_d, 0, 463059512u).__curius_mb_Inner.__curius_mb_X=5;
 ([&]() {
 auto&& __curius_seq_3 = __curius_array_at(__curius_id_0_d, 1, 1719203032u);
-auto __curius_seq_4 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_3.__curius_mb_Inner));
+auto __curius_seq_4 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_3, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_3)>>, __curius_mb_Inner)));
 auto&& __curius_seq_5 = __curius_seq_4.__curius_value();
 auto __curius_seq_6 = __curius_seq_5.__curius_mb_Mirrored();
 __curius_seq_4.__curius_store();
 auto __curius_seq_7 = 10;
 auto __curius_seq_8 = (int)__curius_add_i32(__curius_seq_6,__curius_seq_7);
-auto __curius_seq_9 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_3.__curius_mb_Inner));
+auto __curius_seq_9 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_3, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_3)>>, __curius_mb_Inner)));
 auto&& __curius_seq_10 = __curius_seq_9.__curius_value();
 __curius_seq_10.__curius_mb_Mirrored(__curius_seq_8);
 __curius_seq_9.__curius_store();
@@ -12451,7 +12451,7 @@ __curius_switch_1_state_0:
 ([&]() {
 auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 677386404u);
 unsigned char __curius_seq_1 = 5;
-auto __curius_seq_2 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_2 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 auto&& __curius_seq_3 = __curius_seq_2.__curius_value();
 __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedPadded__SetB(&__curius_seq_3,__curius_seq_1);
 __curius_seq_2.__curius_store();
@@ -13200,7 +13200,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner __curius_mb_In
 __device__ inline int __curius_mb_OwnTwice() const {
 return ([&]() {
 auto&& __curius_seq_9 = (*this);
-auto __curius_seq_10 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_9.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_9.__curius_mb_Inner));
+auto __curius_seq_10 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_9.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_9, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_9)>>, __curius_mb_Inner)));
 return __curius_seq_10.__curius_mb_Twice();
 }());
 }
@@ -13228,11 +13228,11 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-auto __curius_id_2_other = __curius_unaligned_copy<__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner>(static_cast<const void*>(&__curius_array_at(__curius_id_0_d, 1, 2135746651u).__curius_mb_Inner));
+auto __curius_id_2_other = __curius_unaligned_copy<__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner>(__curius_unaligned_member(__curius_array_at(__curius_id_0_d, 1, 2135746651u), __builtin_offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter, __curius_mb_Inner)));
 ([&]() {
 auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 206402724u);
 auto&& __curius_seq_1 = __curius_id_2_other;
-auto __curius_seq_2 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_2 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 auto&& __curius_seq_3 = __curius_seq_2.__curius_value();
 __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__Absorb(&__curius_seq_3,&__curius_seq_1);
 __curius_seq_2.__curius_store();
@@ -13241,7 +13241,7 @@ auto __curius_id_3_outer = __curius_array_at(__curius_id_0_d, 0, 647337861u);
 __curius_array_at(__curius_id_1_r, 0, 650574460u)=([&]() {
 auto&& __curius_seq_4 = __curius_id_3_outer;
 CuriusArray<int> __curius_seq_5 = __curius_id_1_r;
-auto __curius_seq_6 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_4.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_4.__curius_mb_Inner));
+auto __curius_seq_6 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_4.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_4, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_4)>>, __curius_mb_Inner)));
 auto&& __curius_seq_7 = __curius_seq_6.__curius_value();
 auto __curius_seq_8 = __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__AddFirst(&__curius_seq_7,__curius_seq_5);
 __curius_seq_6.__curius_store();
@@ -13622,7 +13622,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner __curius_mb_In
 __device__ inline int __curius_mb_OwnTwice() const {
 return ([&]() {
 auto&& __curius_seq_5 = (*this);
-auto __curius_seq_6 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_5.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_5.__curius_mb_Inner));
+auto __curius_seq_6 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_5.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_5, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_5)>>, __curius_mb_Inner)));
 return __curius_seq_6.__curius_mb_Twice();
 }());
 }
@@ -13671,7 +13671,7 @@ if(__curius_id_4_tid==0)
 __curius_array_at(__curius_id_2_r, 0, 1728599837u)=([&]() {
 auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 796554451u);
 int __curius_seq_1 = __curius_id_3_k;
-auto __curius_seq_2 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_2 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 auto&& __curius_seq_3 = __curius_seq_2.__curius_value();
 auto __curius_seq_4 = __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__BumpThenDivide(&__curius_seq_3,__curius_seq_1);
 __curius_seq_2.__curius_store();
@@ -14072,7 +14072,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner __curius_mb_In
 __device__ inline int __curius_mb_OwnTwice() const {
 return ([&]() {
 auto&& __curius_seq_0 = (*this);
-auto __curius_seq_1 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_1 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 return __curius_seq_1.__curius_mb_Twice();
 }());
 }
@@ -14466,7 +14466,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner __curius_mb_In
 __device__ inline int __curius_mb_OwnTwice() const {
 return ([&]() {
 auto&& __curius_seq_0 = (*this);
-auto __curius_seq_1 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_1 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 return __curius_seq_1.__curius_mb_Twice();
 }());
 }
@@ -14863,7 +14863,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner __curius_mb_In
 __device__ inline int __curius_mb_OwnTwice() const {
 return ([&]() {
 auto&& __curius_seq_7 = (*this);
-auto __curius_seq_8 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_7.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_7.__curius_mb_Inner));
+auto __curius_seq_8 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_7.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_7, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_7)>>, __curius_mb_Inner)));
 return __curius_seq_8.__curius_mb_Twice();
 }());
 }
@@ -14894,7 +14894,7 @@ __curius_switch_1_state_0:
 int __curius_discard_0{};
 ([&]() {
 auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 327184172u);
-auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 auto&& __curius_seq_2 = __curius_seq_1.__curius_value();
 __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__TakeX(&__curius_seq_2,&__curius_discard_0);
 __curius_seq_1.__curius_store();
@@ -14903,7 +14903,7 @@ int __curius_id_2_taken;
 ([&]() {
 auto&& __curius_seq_3 = __curius_array_at(__curius_id_0_d, 0, 1594910188u);
 auto&& __curius_seq_4 = __curius_id_2_taken;
-auto __curius_seq_5 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_3.__curius_mb_Inner));
+auto __curius_seq_5 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_3, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_3)>>, __curius_mb_Inner)));
 auto&& __curius_seq_6 = __curius_seq_5.__curius_value();
 __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__TakeX(&__curius_seq_6,&__curius_seq_4);
 __curius_seq_5.__curius_store();
@@ -15276,7 +15276,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner __curius_mb_In
 __device__ inline int __curius_mb_OwnTwice() const {
 return ([&]() {
 auto&& __curius_seq_2 = (*this);
-auto __curius_seq_3 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_2.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_2.__curius_mb_Inner));
+auto __curius_seq_3 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_2.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_2, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_2)>>, __curius_mb_Inner)));
 return __curius_seq_3.__curius_mb_Twice();
 }());
 }
@@ -15328,7 +15328,7 @@ __curius_switch_1_state_0:
 {
 __curius_array_at(__curius_id_0_r, 0, 880044040u)=([&]() {
 auto __curius_seq_0 = __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__MakeBuffer(5)[1];
-auto __curius_seq_1 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_1 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 return __curius_seq_1.__curius_mb_Twice();
 }());
 __curius_state=-1;
@@ -15674,7 +15674,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner __curius_mb_In
 __device__ inline int __curius_mb_OwnTwice() const {
 return ([&]() {
 auto&& __curius_seq_7 = (*this);
-auto __curius_seq_8 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_7.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_7.__curius_mb_Inner));
+auto __curius_seq_8 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_7.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_7, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_7)>>, __curius_mb_Inner)));
 return __curius_seq_8.__curius_mb_Twice();
 }());
 }
@@ -15705,7 +15705,7 @@ __curius_switch_1_state_0:
 bool __curius_id_2_second = __curius_array_at(__curius_id_1_r, 0, 1829847595u)==1;
 ([&]() {
 auto&& __curius_seq_0 = (*(__curius_id_2_second?&__curius_array_at(__curius_id_0_d, 1, 342601565u):&__curius_array_at(__curius_id_0_d, 0, 1256717199u)));
-auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 auto&& __curius_seq_2 = __curius_seq_1.__curius_value();
 __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__Bump(&__curius_seq_2);
 __curius_seq_1.__curius_store();
@@ -15714,7 +15714,7 @@ __curius_array_at(__curius_id_1_r, 1, 364225364u)=__curius_array_at(__curius_id_
 ([&]() {
 auto&& __curius_seq_3 = (*(__curius_id_2_second?&__curius_array_at(__curius_id_0_d, 1, 972781879u):&__curius_array_at(__curius_id_0_d, 0, 600620281u)));
 int __curius_seq_4 = 30;
-auto __curius_seq_5 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_3.__curius_mb_Inner));
+auto __curius_seq_5 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_3, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_3)>>, __curius_mb_Inner)));
 auto&& __curius_seq_6 = __curius_seq_5.__curius_value();
 __curius_seq_6.__curius_mb_Scaled(__curius_seq_4);
 __curius_seq_5.__curius_store();
@@ -16090,7 +16090,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner __curius_mb_In
 __device__ inline int __curius_mb_OwnTwice() const {
 return ([&]() {
 auto&& __curius_seq_0 = (*this);
-auto __curius_seq_1 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_1 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 return __curius_seq_1.__curius_mb_Twice();
 }());
 }
@@ -16484,7 +16484,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner __curius_mb_In
 __device__ inline int __curius_mb_OwnTwice() const {
 return ([&]() {
 auto&& __curius_seq_16 = (*this);
-auto __curius_seq_17 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_16.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_16.__curius_mb_Inner));
+auto __curius_seq_17 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_16.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_16, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_16)>>, __curius_mb_Inner)));
 return __curius_seq_17.__curius_mb_Twice();
 }());
 }
@@ -16522,7 +16522,7 @@ auto __curius_coalesce_tmp = ([&]() {
 auto __curius_seq_0 = __curius_id_2_q;
 return (__curius_seq_0.HasValue) ? System_Nullable<int>(([&]() {
 auto&& __curius_seq_1 = __curius_seq_0.Value;
-auto __curius_seq_2 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_1.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_1.__curius_mb_Inner));
+auto __curius_seq_2 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_1.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_1, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_1)>>, __curius_mb_Inner)));
 return __curius_seq_2.__curius_mb_Twice();
 }())) : System_Nullable<int>();
 }());
@@ -16533,7 +16533,7 @@ auto __curius_coalesce_tmp = ([&]() {
 auto __curius_seq_3 = __curius_id_2_q;
 return (__curius_seq_3.HasValue) ? System_Nullable<int>(([&]() {
 auto&& __curius_seq_4 = __curius_seq_3.Value;
-auto __curius_seq_5 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_4.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_4.__curius_mb_Inner));
+auto __curius_seq_5 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_4.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_4, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_4)>>, __curius_mb_Inner)));
 return __curius_seq_5.__curius_mb_Counted();
 }())) : System_Nullable<int>();
 }());
@@ -16544,7 +16544,7 @@ auto __curius_coalesce_tmp = ([&]() {
 auto __curius_seq_6 = __curius_id_2_q;
 return (__curius_seq_6.HasValue) ? System_Nullable<int>(([&]() {
 auto&& __curius_seq_7 = __curius_seq_6.Value;
-auto __curius_seq_8 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_7.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_7.__curius_mb_Inner));
+auto __curius_seq_8 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_7.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_7, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_7)>>, __curius_mb_Inner)));
 auto&& __curius_seq_9 = __curius_seq_8.__curius_value();
 auto __curius_seq_10 = __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__BumpGet(&__curius_seq_9);
 __curius_seq_8.__curius_store();
@@ -16559,7 +16559,7 @@ auto __curius_seq_11 = __curius_id_2_q;
 return (__curius_seq_11.HasValue) ? System_Nullable<int>(([&]() {
 auto&& __curius_seq_12 = __curius_seq_11.Value;
 int __curius_seq_13 = __curius_array_at(__curius_id_1_r, 0, 396372457u);
-auto __curius_seq_14 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_12.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_12.__curius_mb_Inner));
+auto __curius_seq_14 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_12.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_12, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_12)>>, __curius_mb_Inner)));
 return __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__Plus(&__curius_seq_14,__curius_seq_13);
 }())) : System_Nullable<int>();
 }());
@@ -16962,7 +16962,7 @@ auto __curius_coalesce_tmp = ([&]() {
 auto __curius_seq_0 = __curius_id_2_q;
 return (__curius_seq_0.HasValue) ? System_Nullable<int>(([&]() {
 auto&& __curius_seq_1 = __curius_seq_0.Value;
-auto __curius_seq_2 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_1.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_1.__curius_mb_Inner));
+auto __curius_seq_2 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_1.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_1, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_1)>>, __curius_mb_Inner)));
 return __curius_seq_2.__curius_mb_Picked();
 }())) : System_Nullable<int>();
 }());
@@ -16974,7 +16974,7 @@ auto __curius_seq_3 = __curius_id_2_q;
 return (__curius_seq_3.HasValue) ? System_Nullable<int>(([&]() {
 auto&& __curius_seq_4 = __curius_seq_3.Value;
 int __curius_seq_5 = 5;
-auto __curius_seq_6 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_4.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_4.__curius_mb_Inner));
+auto __curius_seq_6 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_4.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_4, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_4)>>, __curius_mb_Inner)));
 auto&& __curius_seq_7 = __curius_seq_6.__curius_value();
 auto __curius_seq_8 = __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedPick__AddToPicked(&__curius_seq_7,__curius_seq_5);
 __curius_seq_6.__curius_store();
@@ -16988,7 +16988,7 @@ auto __curius_coalesce_tmp = ([&]() {
 auto __curius_seq_9 = __curius_id_2_q;
 return (__curius_seq_9.HasValue) ? System_Nullable<int>(([&]() {
 auto&& __curius_seq_10 = __curius_seq_9.Value;
-auto __curius_seq_11 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_10.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_10.__curius_mb_Inner));
+auto __curius_seq_11 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_10.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_10, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_10)>>, __curius_mb_Inner)));
 return __curius_seq_11.__curius_mb_Picked();
 }())) : System_Nullable<int>();
 }());

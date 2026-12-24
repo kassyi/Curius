@@ -6456,7 +6456,7 @@ __curius_array_at(__curius_id_0_o, 0, 1144583955u)=([&]() {
 auto&& __curius_seq_0 = __curius_id_3_packed;
 int __curius_seq_1 = (int)__curius_id_2_i;
 auto&& __curius_seq_2 = __curius_id_2_i;
-auto __curius_seq_3 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_3 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 auto&& __curius_seq_4 = __curius_seq_3.__curius_value();
 auto __curius_seq_5 = __curius_fn_Kassyi__Curius__Tests__Shared__Differential__SequencedArgumentInner__AddAfterAssign(&__curius_seq_4,&__curius_seq_1,&__curius_seq_2);
 __curius_seq_3.__curius_store();
@@ -6793,7 +6793,7 @@ __curius_array_at(__curius_id_0_o, 0, 1946463007u)=([&]() {
 auto&& __curius_seq_0 = __curius_id_3_packed;
 auto&& __curius_seq_1 = __curius_id_2_i;
 auto&& __curius_seq_2 = __curius_id_2_i;
-auto __curius_seq_3 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_3 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 auto&& __curius_seq_4 = __curius_seq_3.__curius_value();
 auto __curius_seq_5 = __curius_fn_Kassyi__Curius__Tests__Shared__Differential__SequencedArgumentInner__AddAfterAssign(&__curius_seq_4,&__curius_seq_1,&__curius_seq_2);
 __curius_seq_3.__curius_store();
@@ -7130,7 +7130,7 @@ __curius_array_at(__curius_id_0_o, 0, 1950982691u)=([&]() {
 auto&& __curius_seq_0 = __curius_id_3_packed;
 auto&& __curius_seq_1 = __curius_id_2_i;
 auto&& __curius_seq_2 = __curius_id_2_i;
-auto __curius_seq_3 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_3 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 auto&& __curius_seq_4 = __curius_seq_3.__curius_value();
 auto __curius_seq_5 = __curius_fn_Kassyi__Curius__Tests__Shared__Differential__SequencedArgumentInner__AddAfterAssign(&__curius_seq_4,&__curius_seq_1,&__curius_seq_2);
 __curius_seq_3.__curius_store();
@@ -7482,7 +7482,7 @@ __curius_array_at(__curius_id_0_o, 0, 572018063u)=([&]() {
 auto&& __curius_seq_0 = __curius_id_3_packed;
 auto&& __curius_seq_1 = __curius_id_2_pair.__curius_mb_X;
 auto&& __curius_seq_2 = __curius_id_2_pair.__curius_mb_X;
-auto __curius_seq_3 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_3 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 auto&& __curius_seq_4 = __curius_seq_3.__curius_value();
 auto __curius_seq_5 = __curius_fn_Kassyi__Curius__Tests__Shared__Differential__SequencedArgumentInner__AddAfterAssign(&__curius_seq_4,&__curius_seq_1,&__curius_seq_2);
 __curius_seq_3.__curius_store();
@@ -7822,7 +7822,7 @@ __curius_array_at(__curius_id_0_o, 0, 777608163u)=([&]() {
 auto&& __curius_seq_0 = __curius_id_3_packed;
 auto&& __curius_seq_1 = __curius_id_2_i;
 auto&& __curius_seq_2 = __curius_id_2_i;
-auto __curius_seq_3 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_3 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 auto&& __curius_seq_4 = __curius_seq_3.__curius_value();
 auto __curius_seq_5 = __curius_fn_Kassyi__Curius__Tests__Shared__Differential__SequencedArgumentInner__AddNullableAfterAssign(&__curius_seq_4,&__curius_seq_1,&__curius_seq_2);
 __curius_seq_3.__curius_store();
@@ -8153,7 +8153,7 @@ __curius_mb_Result=([&]() {
 auto&& __curius_seq_0 = __curius_id_0_packed;
 auto&& __curius_seq_1 = __curius_bf_Property;
 auto&& __curius_seq_2 = __curius_bf_Property;
-auto __curius_seq_3 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_3 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 auto&& __curius_seq_4 = __curius_seq_3.__curius_value();
 auto __curius_seq_5 = __curius_fn_Kassyi__Curius__Tests__Shared__Differential__SequencedArgumentInner__AddAfterAssign(&__curius_seq_4,&__curius_seq_1,&__curius_seq_2);
 __curius_seq_3.__curius_store();
@@ -9398,7 +9398,7 @@ int __curius_id_4_returned = ([&]() {
 auto&& __curius_seq_0 = __curius_id_3_packed;
 auto&& __curius_seq_1 = __curius_id_2_i;
 auto&& __curius_seq_2 = __curius_id_2_i;
-auto __curius_seq_3 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_3 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 auto&& __curius_seq_4 = __curius_seq_3.__curius_value();
 auto __curius_seq_5 = __curius_fn_Kassyi__Curius__Tests__Shared__Differential__SequencedArgumentInner__AddAfterAssign(&__curius_seq_4,&__curius_seq_1,&__curius_seq_2);
 __curius_seq_3.__curius_store();
@@ -9737,7 +9737,7 @@ int __curius_id_4_returned = ([&]() {
 auto&& __curius_seq_0 = __curius_id_3_packed;
 auto&& __curius_seq_1 = __curius_id_2_i;
 auto&& __curius_seq_2 = __curius_id_2_i;
-auto __curius_seq_3 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_3 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 auto&& __curius_seq_4 = __curius_seq_3.__curius_value();
 auto __curius_seq_5 = __curius_fn_Kassyi__Curius__Tests__Shared__Differential__SequencedArgumentInner__AddAfterAssign(&__curius_seq_4,&__curius_seq_1,&__curius_seq_2);
 __curius_seq_3.__curius_store();
@@ -10073,7 +10073,7 @@ auto __curius_id_2_packed = __curius_type<__curius_ty_Kassyi__Curius__Tests__Sha
 __curius_id_2_packed.__curius_mb_Inner.__curius_mb_Y=__curius_id_1_x;
 int __curius_id_3_returned = ([&]() {
 auto&& __curius_seq_0 = __curius_id_2_packed;
-auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
+auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(__curius_unaligned_member(__curius_seq_0, __builtin_offsetof(std::remove_cv_t<std::remove_reference_t<decltype(__curius_seq_0)>>, __curius_mb_Inner)));
 auto&& __curius_seq_2 = __curius_seq_1.__curius_value();
 auto __curius_seq_3 = __curius_seq_2.__curius_mb_Next();
 __curius_seq_1.__curius_store();

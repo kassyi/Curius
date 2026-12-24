@@ -308,6 +308,7 @@ internal readonly record struct UnalignedMemberPath(ExpressionSyntax? Base, Immu
         for (var i = 0; i < arguments.Count; i++)
         {
             if (callee.FindParameter(arguments, i) is { RefKind: not RefKind.None } &&
+                !IsValue(arguments[i].Expression, model) &&
                 IsReferenceUnaligned(arguments[i].Expression, model, dialect, references))
             {
                 return true;
@@ -316,6 +317,11 @@ internal readonly record struct UnalignedMemberPath(ExpressionSyntax? Base, Immu
 
         return false;
     }
+
+    // [WHY] An in parameter also takes a value (a property that does not return a reference, Nullable<T>.Value): C# passes
+    // an aligned temporary. An expression without an operation counts as a location, which only costs the unaligned form
+    private static bool IsValue(ExpressionSyntax argument, SemanticModel model) =>
+        model.GetSafeOperation(argument.UnwrapParenthesesAndNullForgiving()) is { } operation && !operation.IsVariable();
 
     /// <summary>
     /// Whether the receiver of <paramref name="call"/>, of a struct or of an extension method that takes it by

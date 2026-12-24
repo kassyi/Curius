@@ -78,6 +78,7 @@ public class UnalignedValueReadTests
     [InlineData("UserStructArgument", "V", 0)]
     [InlineData("NullableMethodReceiver", "O", 0)]
     [InlineData("NullableCoalesce", "O", 0)]
+    [InlineData("NullableConditionalAccess", "O", 0)]
     [InlineData("AssignmentValue", "A", 1)]
     [InlineData("NullableStructValue", "Value", 0)]
     [InlineData("NullableBagData", "Data", 0)]
@@ -169,7 +170,6 @@ public class UnalignedValueReadTests
     [InlineData("InlineArrayElement", "Arr")]
     [InlineData("NullableHasValue", "O")]
     [InlineData("NullableValueField", "O")]
-    [InlineData("NullableConditionalAccess", "O")]
     [InlineData("InlineArrayForEach", "Arr")]
     public void TryPlan_StructSelectedOrCalled_IsNotPlanned(string name, string field)
     {
