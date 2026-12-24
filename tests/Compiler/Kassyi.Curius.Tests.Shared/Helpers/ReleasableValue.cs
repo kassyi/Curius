@@ -18,7 +18,9 @@ public sealed class ReleasableValue<T>(Func<T> factory)
     private readonly Lock _lock = new();
     private T? _kept;
 
-    /// <summary>Gets the value: the kept one, else the released one if it is still alive, else a new one that is kept.</summary>
+    /// <summary>
+    /// Gets the value: the kept one, else the released one if it is still alive, else a new one that is kept.
+    /// </summary>
     public T Value
     {
         get

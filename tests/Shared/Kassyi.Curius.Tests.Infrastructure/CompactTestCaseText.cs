@@ -1,3 +1,4 @@
+#nullable enable
 using Xunit.Abstractions;
 using Xunit.Sdk;
 
@@ -11,7 +12,8 @@ public static class CompactTestCaseText
 {
     private const string Prefix = ":Curius:";
 
-    // A value of xUnit is "type:text" with every string in Base64, so it is never one of these two and has no line break
+    // A value of xUnit is "type:text" with every string in Base64, so it is never one of these two and has no line
+    // break
     private const string NullValue = "-";
     private const string TestMethodValue = "=";
 

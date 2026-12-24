@@ -9,9 +9,9 @@ namespace Kassyi.Curius.Tests.Infrastructure;
 /// <see cref="Xunit.TestFrameworkAttribute"/>.
 /// </summary>
 /// <remarks>
-/// The runner holds the text form of every discovered test case until the run ends. xUnit writes a fact without arguments
-/// as its class and method name, but any other test case (a theory row, a skippable fact) as nested Base64 of the whole
-/// chain up to the assembly, about 3,400 characters each. This framework writes those by name as well.
+/// The runner holds the text form of every discovered test case until the run ends. xUnit writes a fact without
+/// arguments as its class and method name, but any other test case (a theory row, a skippable fact) as nested Base64 of
+/// the whole chain up to the assembly, about 3,400 characters each. This framework writes those by name as well.
 /// </remarks>
 public sealed class CompactTestFramework(IMessageSink messageSink) : XunitTestFramework(messageSink)
 {

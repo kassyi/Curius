@@ -192,8 +192,8 @@ public static class RoslynTestUtility
     /// <summary>
     /// Stops keeping <see cref="SharedCompilation"/>, for a test that needs the memory: what the tests before it bound,
     /// and what the compiler keeps for that compilation, is free once no running test holds a symbol or a model of it.
-    /// Until then every read still returns the same compilation, so no test mixes the symbols of two; a later read gives
-    /// a new one with the same syntax trees.
+    /// Until then every read still returns the same compilation, so no test mixes the symbols of two; a later read
+    /// gives a new one with the same syntax trees.
     /// </summary>
     internal static void ReleaseSharedCompilation() => MegaCompilationCache.ReleaseCompilation();
 

@@ -94,6 +94,46 @@ public sealed class CompactTestCaseTextTests
         Assert.Same(first.TestMethod.TestClass, second.TestMethod.TestClass);
     }
 
+    // The definition carries DisableParallelization: without it the collection would run in parallel with the others
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.Boundary)]
+    public void Deserialize_PrivateMethodOfADefinedCollection_KeepsTheCollection()
+    {
+        var type = typeof(DefinedCollectionSample);
+        var collections = new CollectionPerClassTestCollectionFactory(
+            new TestAssembly(Reflector.Wrap(s_assembly)), s_sink);
+        var collection = collections.Get(Reflector.Wrap(type));
+        var written = new NotedTestCase(s_sink, Method(type, collection, BindingFlags.NonPublic), [1], null);
+
+        var read = Executor().Deserialize(Discoverer().Serialize(written));
+
+        var readCollection = read.TestMethod.TestClass.TestCollection;
+        Assert.Equal(typeof(SampleCollection).FullName, readCollection.CollectionDefinition?.Name);
+        Assert.Equal(SampleCollection.Name, readCollection.DisplayName);
+        Assert.Equal(collection.UniqueID, readCollection.UniqueID);
+        Assert.Equal(written.TestMethod.Method.Name, read.TestMethod.Method.Name);
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.Boundary)]
+    public void Deserialize_OneClassInTwoCollections_KeepsBothCollectionIds()
+    {
+        var discoverer = Discoverer();
+        var executor = Executor();
+
+        // Method creates a collection with a new ID on each call
+        foreach (var method in new[] { Method(typeof(Sample)), Method(typeof(Sample)) })
+        {
+            var read = executor.Deserialize(discoverer.Serialize(new NotedTestCase(s_sink, method, [1], null)));
+
+            Assert.Equal(method.TestClass.TestCollection.UniqueID, read.TestMethod.TestClass.TestCollection.UniqueID);
+        }
+    }
+
     [Fact]
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Category(TestCategory.Unit)]
@@ -143,16 +183,31 @@ public sealed class CompactTestCaseTextTests
         new(s_assembly.GetName(), new NoSourceInformation(), s_sink);
 
     // The first public method of the type, in a collection with a new ID
-    private static TestMethod Method(Type type)
+    private static TestMethod Method(Type type) =>
+        Method(type, new TestCollection(new TestAssembly(Reflector.Wrap(type.Assembly)), null, "samples"),
+            BindingFlags.Public);
+
+    private static TestMethod Method(Type type, ITestCollection collection, BindingFlags visibility)
     {
-        var collection = new TestCollection(new TestAssembly(Reflector.Wrap(type.Assembly)), null, "samples");
-        var method = type.GetMethods(BindingFlags.Public | BindingFlags.Static)[0];
+        var method = type.GetMethods(visibility | BindingFlags.Static)[0];
         return new TestMethod(new TestClass(collection, Reflector.Wrap(type)), Reflector.Wrap(method));
     }
 
     public static class Sample
     {
         public static void Run(object? value) => _ = value;
+    }
+
+    [CollectionDefinition(Name, DisableParallelization = true)]
+    public sealed class SampleCollection
+    {
+        public const string Name = "defined samples";
+    }
+
+    [Collection(SampleCollection.Name)]
+    public static class DefinedCollectionSample
+    {
+        private static void Run(object? value) => _ = value;
     }
 
     private sealed class NoSourceInformation : ISourceInformationProvider
