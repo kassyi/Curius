@@ -94,18 +94,28 @@ const listMethods = () =>
 // The log and the runs belong to the main checkout, so that every worktree of the repository shares them
 const inMainCheckout = (p) => path.resolve(path.dirname(git('rev-parse', '--path-format=absolute', '--git-common-dir').trim()), p);
 
+// Parses the JSON of a cell, from its file in a run folder or from a line of the log
+function parseCell(text, place) {
+    const isText = (v) => typeof v === 'string' && v !== '';
+    const isFile = (f) => Array.isArray(f) && f.length === 2 && f.every(isText);
+    let cell;
+    try {
+        cell = JSON.parse(text);
+    } catch (error) {
+        throw new Error(`${place}: ${error.message}`);
+    }
+    if (![cell?.run, cell?.cell, cell?.commit, cell?.area, cell?.method].every(isText) || !Array.isArray(cell.files) || cell.files.length === 0 || !cell.files.every(isFile)) {
+        throw new Error(`${place}: not the data of a cell`);
+    }
+    return cell;
+}
+
 function readLog(settings) {
     const file = inMainCheckout(settings.log);
     if (!fs.existsSync(file)) {
         return [];
     }
-    return fs.readFileSync(file, 'utf8').split(/\r?\n/).filter(Boolean).map((line, i) => {
-        try {
-            return JSON.parse(line);
-        } catch (error) {
-            throw new Error(`${file}:${i + 1}: ${error.message}`);
-        }
-    });
+    return fs.readFileSync(file, 'utf8').split(/\r?\n/).flatMap((line, i) => (line === '' ? [] : [parseCell(line, `${file}:${i + 1}`)]));
 }
 
 // ---- Areas
@@ -201,7 +211,7 @@ function splitAreas(files, maxBytes) {
 // A cell is open while at least half of its area, in bytes, was not read with its method in the present state of the
 // files. Of every three cells, counted over the whole log, two go where earlier runs reproduced the most bugs, and one
 // goes to an area that no method has read. Ties go to such an area too, then to the area with the most to read. Only
-// when no open cell is left come the areas of which less than half changed. Two cells of one run never share an area.
+// when no open cell is left come the areas of which less than half changed, with only the files that are not read. Two cells of one run never share an area.
 // "running" holds the cells that another run took and has not logged yet
 function pickCells(areas, methods, log, count, running = []) {
     const done = [...log.filter((entry) => entry.status === 'done'), ...running];
@@ -213,7 +223,8 @@ function pickCells(areas, methods, log, count, running = []) {
             readByAny.add(`${file} ${hash}`);
         }
     }
-    const unread = (area, read) => total(area.files.filter((f) => !read.has(`${f.path} ${f.hash}`)), 'bytes');
+    const unreadFiles = (area, read) => area.files.filter((f) => !read.has(`${f.path} ${f.hash}`));
+    const unread = (area, read) => total(unreadFiles(area, read), 'bytes');
     // The bugs of a run count for an area by the share of the searched files that the area holds
     const yieldOf = (area) => {
         const paths = new Set(area.files.map((f) => f.path));
@@ -252,7 +263,8 @@ function pickCells(areas, methods, log, count, running = []) {
         used.set(method, used.get(method) + 1);
         left.splice(left.indexOf(best), 1);
         const bugs = best.yield > 0 ? `, ${best.yield.toFixed(1)} bugs reproduced here before` : '';
-        cells.push({ area: best.area, method, why: `${kilobytes(best.sizes.get(method))} not read with this method${bugs}` });
+        const area = best.isOpen ? best.area : { ...best.area, files: unreadFiles(best.area, readBy.get(method)), bytes: best.sizes.get(method) };
+        cells.push({ area, method, why: `${kilobytes(best.sizes.get(method))} not read with this method${bugs}` });
     }
     return cells;
 }
@@ -277,8 +289,17 @@ function readRunning(settings, log) {
     for (const run of runs.map((name) => path.join(workspace, name))) {
         for (const name of fs.readdirSync(run).filter((f) => f.endsWith('.json'))) {
             const file = path.join(run, name);
-            const cell = JSON.parse(fs.readFileSync(file, 'utf8'));
-            if (Date.now() - fs.statSync(file).mtimeMs < 86400000 && !log.some((e) => e.run === cell.run && e.cell === cell.cell)) {
+            if (Date.now() - fs.statSync(file).mtimeMs >= 86400000) {
+                continue;
+            }
+            let cell;
+            try {
+                cell = parseCell(fs.readFileSync(file, 'utf8'), file);
+            } catch (error) {
+                console.log(`skipped, so its cell may be picked again: ${error.message}`);
+                continue;
+            }
+            if (!log.some((e) => e.run === cell.run && e.cell === cell.cell)) {
                 cells.push(cell);
             }
         }
@@ -322,12 +343,7 @@ function record(cellFile, options, settings) {
     if (options.candidates !== undefined && !/^\d+\/\d+\/\d+$/.test(options.candidates)) {
         throw new Error('--candidates must be <high>/<medium>/<low>');
     }
-    const cell = JSON.parse(fs.readFileSync(cellFile, 'utf8'));
-    const isText = (v) => typeof v === 'string' && v !== '';
-    const isFile = (f) => Array.isArray(f) && f.length === 2 && f.every(isText);
-    if (![cell.run, cell.cell, cell.commit, cell.area, cell.method].every(isText) || !Array.isArray(cell.files) || !cell.files.every(isFile)) {
-        throw new Error(`${cellFile} is not the file of a cell`);
-    }
+    const cell = parseCell(fs.readFileSync(cellFile, 'utf8'), cellFile);
     const files = new Set(cell.files.map(([f]) => f));
     const notRead = options['not-read'] === undefined ? [] : fs.readFileSync(options['not-read'], 'utf8').split(/\r?\n/).filter(Boolean);
     const foreign = notRead.find((f) => !files.has(f));
@@ -350,15 +366,17 @@ function record(cellFile, options, settings) {
     }
     const log = logFile(settings);
     fs.mkdirSync(path.dirname(log), { recursive: true });
-    fs.appendFileSync(log, `${JSON.stringify(entry)}\n`);
+    // An edit by hand may have left the last line without its end
+    const joins = fs.existsSync(log) && !/(^|\n)$/.test(fs.readFileSync(log, 'utf8'));
+    fs.appendFileSync(log, `${joins ? '\n' : ''}${JSON.stringify(entry)}\n`);
     console.log(`logged in ${log}`);
 }
 
 function printLog(log) {
-    console.log('| Run | Commit | Area | Method | Status | Candidates (high / medium / low) | Known | Reproduced | Tokens | Seconds |');
-    console.log('| :- | :- | :- | :- | :- | :- | -: | -: | -: | -: |');
+    console.log('| Run | Commit | Area | Method | Status | Candidates (high / medium / low) | Files read | Not read | Known | Reproduced | Tokens | Seconds |');
+    console.log('| :- | :- | :- | :- | :- | :- | -: | -: | -: | -: | -: | -: |');
     for (const e of log) {
-        const row = [e.run, e.commit.slice(0, 10), e.area, e.method, e.status, e.candidates, e.known, e.reproduced, e.tokens, e.seconds];
+        const row = [e.run, e.commit.slice(0, 10), e.area, e.method, e.status, e.candidates, e.files.length, e.notRead, e.known, e.reproduced, e.tokens, e.seconds];
         console.log(`| ${row.map((v) => v ?? '').join(' | ')} |`);
     }
 }
@@ -487,8 +505,15 @@ function selfTest() {
     assert.deepStrictEqual(pickCells(three, ['m1'], [], 1, [entry('a', 'm1')]).map((c) => c.area.name), ['b'], 'a running cell is taken');
     const pair = [{ name: 'p', files: [file('p.cs', 90), file('q.cs', 10)], bytes: 100 }];
     assert.strictEqual(pickCells(pair, ['m1'], [entry('p', 'm1', 0)], 1).length, 1, 'a small unread rest is taken in the end');
+    assert.deepStrictEqual(pickCells(pair, ['m1'], [entry('p', 'm1', 0)], 1)[0].area.files.map((f) => f.path), ['q.cs'], 'without the files that were read');
     assert.strictEqual(pickCells([...pair, three[3]], ['m1'], [entry('p', 'm1', 5)], 1)[0].area.name, 'd', 'but after the open cells');
     assert.strictEqual(new Set(pick([], 9).map((c) => c[0])).size, 4, 'two cells of a run never share an area');
+
+    const cell = { run: 'r', cell: '1-m1', commit: 'c', area: 'a', method: 'm1', files: [['a.cs', 'h1']] };
+    assert.deepStrictEqual(parseCell(JSON.stringify(cell), 'x'), cell);
+    for (const bad of ['', '{"a":', 'null', '{"a":1}', JSON.stringify({ ...cell, files: [] }), JSON.stringify({ ...cell, files: ['a.cs'] })]) {
+        assert.throws(() => parseCell(bad, 'x.json'), /^Error: x\.json: /, `not a cell: ${bad}`);
+    }
     console.log('self-test passed');
 }
 

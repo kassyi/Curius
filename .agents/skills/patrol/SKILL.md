@@ -15,7 +15,7 @@ When a cell stops giving results, change the area, then the method, then the dep
 
 When `.agents/patrol.json` is missing, stop and say so, also with `skipinterview`. Offer to write it with the person from [settings.md](settings.md).
 
-Make a throwaway worktree of the tip of the default branch, below the `workspace` of the main checkout: `git worktree add --detach <main checkout>/<workspace>/tree-<date>-<time> <commit>`. Everything below happens in it, so that the cells the person sees are the ones that are searched, and the code does not change meanwhile. Remove it when the person cancels.
+Make a throwaway worktree of the tip of the default branch, below the `workspace` of the main checkout: `git worktree add --detach <main checkout>/<workspace>/tree-<date>-<time> <commit>`. Everything below happens in it, so that the cells the person sees are the ones that are searched, and the code does not change meanwhile. Remove it when the person cancels, and whenever the run stops before the search.
 
 `patrol.js pick --agents <n> [--path <p>] [--method <m>]` shows the cells that a run would take. It changes nothing without `--write`.
 
@@ -50,11 +50,11 @@ The command, or the answers of the interview, approve this one run: the number o
 
 - A cell is open while at least half of its area was not read with its method in the present state of the files. A changed file counts as not read.
 - Of every three cells, counted over the whole log, two go to the areas where earlier runs reproduced the most bugs, and one to an area that no method has read. Ties go to such an area too, then to the one with the most to read.
-- Areas of which less than half changed come after every open cell.
-- A cell that another run took in the last day and has not logged counts as read. `pick` names it.
+- Areas of which less than half is not read come after every open cell, and then only with the files that are not read.
+- A cell that another run took in the last day and has not logged counts as read. `pick` names it. When that run was given up, `record <its cell file> --status unfinished` frees the cell at once.
 - The method is the one used least so far. Two cells of one run never share an area.
 
-When it returns fewer cells than asked for, start only those and say that a new method is due. A new method is one more file in `methods/`.
+When it returns fewer cells than asked for, start only those. If it names cells taken by another run, say that these are being searched; otherwise say that a new method is due. A new method is one more file in `methods/`.
 
 ## 3. Search
 
@@ -84,7 +84,7 @@ For every cell, also one without results:
 node .agents/skills/patrol/scripts/patrol.js record <run folder>/<cell>.json --status done --candidates 2/8/11 --known 4 --reproduced 6 --tokens 277162 --seconds 511
 ```
 
-`--candidates` is high/medium/low, `--reproduced` counts new bugs only. Files that the report names as only searched or not read go into a list, one path per line, passed as `--not-read <file>`: they stay open for a later run. Copy the reports and the results of the probes into the folder of the `log`, as `<run>-<cell>.report.md`: the run folder may be deleted at any time. `patrol.js log` prints the log. Update `tokensPerAgent` when the logged usage moves away from it.
+`--candidates` is high/medium/low, `--reproduced` counts new bugs only. Files that the report names as only searched or not read go into a list, one path per line, passed as `--not-read <file>`: they count as not read for a later run. Copy the reports and the results of the probes into the folder of the `log`, as `<run>-<cell>.report.md`: the run folder may be deleted at any time. `patrol.js log` prints the log. Update `tokensPerAgent` when the logged usage moves away from it.
 
 ## 6. Report and file
 
