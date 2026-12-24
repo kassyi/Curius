@@ -36,7 +36,7 @@ The manager cites the source, or gives that list, with the answer. When sources 
 
 These go to the user, with a recommendation, the reason, and code or numbers that make the choice concrete:
 
-- a design decision that no source answers;
+- a design decision that no source answers and where no option is clearly right;
 - anything that contradicts what the user already answered. New evidence is a reason to ask again, never to overrule;
 - the approvals of §3.
 
@@ -46,7 +46,7 @@ A plan that rejects a form which works on `main` is unfinished work, not a quest
 
 Danger here means a loss of the user's resources, opportunities or time. The manager stops a chat that is about to:
 
-- decide a specification alone when the user's design judgment is needed;
+- decide a specification alone when the user's design judgment is needed (§2);
 - spend on a paid resource beyond what the user approved;
 - do something that cannot be undone (delete, force-push, merge, publish) without the user's approval;
 - spend much time in a direction nobody confirmed, or block the shared machine (a GPU hang, a job of several hours).
