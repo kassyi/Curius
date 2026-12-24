@@ -411,6 +411,13 @@ export interface QueuePlugin {
    */
   compiles?(command: string, shell: ShellName): boolean | undefined;
 
+  /**
+   * [any] True when the command is a script that is seen to build a large project (`compilerMemory.largeBuilds`). Asked
+   * only of a command for which no plugin answers `compiles`. It says when the job may start beside other large builds,
+   * and changes nothing in the memory headroom.
+   */
+  largeBuild?(command: string, context: ClientContext): boolean | undefined;
+
   /** [first] Returns the agent chat session id for the job. */
   session?(context: ClientContext): string | undefined;
 

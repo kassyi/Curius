@@ -42,7 +42,7 @@ internal static class ConvertedArrayEmitter
 
     // for (...) { Marshal_<E>(ref __curius_host_<ord>[__curius_index_<ord>], ref __curius_native_<ord>[__curius_index_<ord>], false, <allocations>,
     // hStream); }, through the spans of WriteShadowAndHostSpans. <allocations> records what Marshal_ allocates: the CUDA
-    // launcher's DeviceArrayRegions, or the CPU launcher's list of GCHandles of the parameter.
+    // launcher's DeviceArrayRegions, or the list of GCHandles that the parameters of a CPU launcher share.
     internal static void WriteElementMarshalLoop(SourceWriter writer, in KernelParameterShape shape,
         in ParameterTransfer transfer, string allocations)
     {

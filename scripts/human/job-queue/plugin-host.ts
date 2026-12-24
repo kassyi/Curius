@@ -509,6 +509,13 @@ export class PluginHost {
     return undefined;
   }
 
+  /** [any] Whether a plugin's `largeBuild` says that the command is a script that builds a large project. */
+  largeBuild(command: string, context: BaseClientContext): boolean {
+    return this.plugins.some(
+      (_, i) => this.callHook(i, "largeBuild", (p) => p.largeBuild?.(command, this.contextFor(i, context))) === true,
+    );
+  }
+
   /** [first] Returns the first non-empty session identifier. */
   session(context: BaseClientContext): string | undefined {
     for (let i = 0; i < this.plugins.length; i++) {

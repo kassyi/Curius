@@ -232,7 +232,7 @@ export async function checkRepoBaselineConfig(assert: AssertModule): Promise<voi
           sharedRecipes: ["test", "test-differential-cuda"],
         },
       },
-      { name: "dotnet" },
+      { name: "dotnet", options: { largeProjects: ["Tests.Cpu", "Tests.Cuda", "Curius.slnx"] } },
       {
         name: "just",
         options: {
@@ -250,6 +250,7 @@ export async function checkRepoBaselineConfig(assert: AssertModule): Promise<voi
         },
       },
     ]);
+    assert.deepStrictEqual(repoConfig.config.compilerMemory, { largeBuilds: {} });
     assert.strictEqual(repoConfig.config.resources?.gpu?.slots, 2);
     assert.strictEqual(repoConfig.config.resources?.gpu?.lock?.seats.length, 2);
     assert.deepStrictEqual(repoConfig.config.resources?.gpu?.probe, {

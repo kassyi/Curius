@@ -82,6 +82,11 @@ export interface JobRequest {
    * older clients): the scheduler counts the compile memory of a job that does (memory headroom).
    */
   compiles?: boolean;
+  /**
+   * True when the plugins' `largeBuild` hook saw that the command, a script, builds a large project (absent otherwise, and
+   * from older clients). Read by the rule on large builds alone: the memory headroom counts what it did without it.
+   */
+  largeBuild?: true;
   /** Estimate fallback keys computed by the client (absent from older clients). */
   keys?: CommandKeys;
   /** The turn resource of a --gpu run or a holder (a name of resources.ts; absent from older clients: "gpu"). */
@@ -191,6 +196,8 @@ export interface JobView {
   memoryMb?: number;
   /** Whether its command compiles, as its client's plugins said; absent when they did not know (JobRequest.compiles). */
   compiles?: boolean;
+  /** Whether it is a script that builds a large project (JobRequest.largeBuild). */
+  largeBuild?: true;
   /**
    * The memory the compiler server of its worktree is learned to grow by for this command, in MB, and where the value
    * came from (exact, normalized, shape, kind, largest, default); absent for a job with nothing to say (older schedulers too).

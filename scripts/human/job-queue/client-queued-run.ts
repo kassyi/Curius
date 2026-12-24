@@ -113,6 +113,8 @@ export class QueuedRun {
   private memoryMb: number | null = null;
   /** Whether the plugins say the command compiles (null: none knew); resolved once at the first registration. */
   private compiles: boolean | null | undefined = undefined;
+  /** Whether the plugins saw a script that builds a large project; resolved with `compiles`. */
+  private largeBuild = false;
   /** Precomputed remote CPU offload preference; resolved once at the first registration. */
   private offload: OffloadPreference | null = null;
   /** Remote worker name granted by the scheduler (sent back in adopt after a scheduler restart). */
@@ -602,7 +604,7 @@ export class QueuedRun {
     const { left, waiting } = confirmed as Record<string, unknown>;
     prefix(
       `${formatJobId(this.jobId)} runs alone: it starts once the running jobs (${Number(left)}) have ended, and ` +
-        `the jobs waiting now (${Number(waiting)}) and any queued later start after it`,
+        `the jobs waiting now (${Number(waiting)}) and any queued later start on this machine after it`,
     );
   }
 
@@ -1006,8 +1008,9 @@ export class QueuedRun {
     // The scheduler counts the compile memory of a job that compiles, a GPU turn included (`just test --gpu` compiles
     // inside its turn: the build step splits dotnet commands alone)
     if (hasPlugins && this.compiles === undefined) {
-      this.compiles =
-        (this.plugins as PluginHost).compiles(options.command, CommandShell.resolve(options.shell).name) ?? null;
+      const plugins = this.plugins as PluginHost;
+      this.compiles = plugins.compiles(options.command, CommandShell.resolve(options.shell).name) ?? null;
+      this.largeBuild = this.compiles === null && plugins.largeBuild(options.command, context(plugins));
     }
     const compiles = this.compiles ?? undefined;
     const offload = !this.gpuTurn ? (this.offload ?? undefined) : undefined;
@@ -1060,6 +1063,7 @@ export class QueuedRun {
       ...(keys !== undefined ? { keys } : {}),
       ...(memoryMb !== undefined ? { memoryMb } : {}),
       ...(compiles !== undefined ? { compiles } : {}),
+      ...(this.largeBuild ? { largeBuild: true as const } : {}),
       ...(this.gpuTurn ? { resource: "gpu" } : {}),
       ...(share !== undefined ? { share } : {}),
       ...(shareReason !== undefined ? { shareReason } : {}),
