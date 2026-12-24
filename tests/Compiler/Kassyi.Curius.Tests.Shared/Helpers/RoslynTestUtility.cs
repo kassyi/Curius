@@ -184,6 +184,20 @@ public static class RoslynTestUtility
     public static Compilation SharedCompilation => MegaCompilationCache.Compilation;
 
     /// <summary>
+    /// Creates a compilation with the syntax trees of <see cref="SharedCompilation"/> that shares nothing it binds with
+    /// it, for a test that binds most of the corpus and frees it again before it ends.
+    /// </summary>
+    internal static CSharpCompilation CreateCorpusCompilation() => MegaCompilationCache.CreateCorpusCompilation();
+
+    /// <summary>
+    /// Stops keeping <see cref="SharedCompilation"/>, for a test that needs the memory: what the tests before it bound,
+    /// and what the compiler keeps for that compilation, is free once no running test holds a symbol or a model of it.
+    /// Until then every read still returns the same compilation, so no test mixes the symbols of two; a later read
+    /// gives a new one with the same syntax trees.
+    /// </summary>
+    internal static void ReleaseSharedCompilation() => MegaCompilationCache.ReleaseCompilation();
+
+    /// <summary>
     /// Gets a compilation of every source file of the compiler project (outside its <c>obj</c> and <c>bin</c>
     /// directories), each tree with its full path, for the architecture tests that scan the compiler.
     /// </summary>
@@ -423,8 +437,11 @@ public static class RoslynTestUtility
             Path.Combine("Transpiler", "MemoryExtensionsTranspilerRuleKernels.cu.cs")
         ];
 
-        private static readonly Lazy<(CSharpCompilation Compilation, Dictionary<string, SyntaxTree> Trees)> s_shared =
-            new(CreateSharedCompilation, LazyThreadSafetyMode.ExecutionAndPublication);
+        // The compilation in it is only copied, never handed out, so it stays unbound
+        private static readonly Lazy<(CSharpCompilation Unbound, Dictionary<string, SyntaxTree> Trees)> s_corpus =
+            new(ParseCorpus, LazyThreadSafetyMode.ExecutionAndPublication);
+
+        private static readonly ReleasableValue<CSharpCompilation> s_shared = new(CreateCorpusCompilation);
 
         /// <summary>The number of isolated compilations the cache keeps alive by itself.</summary>
         /// <remarks>
@@ -443,7 +460,13 @@ public static class RoslynTestUtility
         public static CSharpCompilation BaseCompilation => s_baseCompilation.Value;
 
         /// <summary>Gets the single compilation holding every shared source file, parsed once per process.</summary>
-        public static CSharpCompilation Compilation => s_shared.Value.Compilation;
+        public static CSharpCompilation Compilation => s_shared.Value;
+
+        /// <summary>Creates an unbound compilation with the trees of <see cref="Compilation"/>.</summary>
+        public static CSharpCompilation CreateCorpusCompilation() => s_corpus.Value.Unbound.Clone();
+
+        /// <summary>Stops keeping <see cref="Compilation"/> alive.</summary>
+        public static void ReleaseCompilation() => s_shared.Release();
 
         /// <summary>
         /// Returns the compilation and syntax tree for <paramref name="path"/>: the shared compilation for files built into the
@@ -452,10 +475,9 @@ public static class RoslynTestUtility
         public static (CSharpCompilation Compilation, SyntaxTree Tree) GetSourceContext(string path)
         {
             var fullPath = Path.GetFullPath(path);
-            var shared = s_shared.Value;
-            if (shared.Trees.TryGetValue(fullPath, out var tree))
+            if (s_corpus.Value.Trees.TryGetValue(fullPath, out var tree))
             {
-                return (shared.Compilation, tree);
+                return (Compilation, tree);
             }
 
             if (!IsIsolated(fullPath))
@@ -541,7 +563,7 @@ public static class RoslynTestUtility
             return (model, methodSymbol);
         }
 
-        private static (CSharpCompilation, Dictionary<string, SyntaxTree>) CreateSharedCompilation()
+        private static (CSharpCompilation, Dictionary<string, SyntaxTree>) ParseCorpus()
         {
             var paths = Directory.EnumerateFiles(s_sharedRoot, "*.cs", SearchOption.AllDirectories)
                 .Select(Path.GetFullPath)

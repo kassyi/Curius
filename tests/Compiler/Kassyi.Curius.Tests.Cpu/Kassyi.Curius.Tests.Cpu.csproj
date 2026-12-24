@@ -126,4 +126,11 @@
   <ItemGroup Condition="'$(CuriusManagedBarrierModel)' != ''">
     <AssemblyMetadata Include="CuriusManagedBarrierModel" Value="$(CuriusManagedBarrierModel)" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Shorter text of the test cases, which the runner holds until the run ends -->
+    <AssemblyAttribute Include="Xunit.TestFrameworkAttribute">
+      <_Parameter1>Kassyi.Curius.Tests.Infrastructure.CompactTestFramework</_Parameter1>
+      <_Parameter2>Kassyi.Curius.Tests.Infrastructure</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
 </Project>
