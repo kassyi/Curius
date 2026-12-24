@@ -42,6 +42,8 @@ export interface ServerJob extends SchedulerJob, JobFacts {
   keys?: CommandKeys;
   /** Whether its command compiles, as the plugins of its client said (JobRequest.compiles); absent when unknown. */
   compiles?: boolean;
+  /** Whether it is a script that builds a large project (JobRequest.largeBuild). */
+  largeBuild?: true;
   /** The agent chat that queued it (JobRequest.session), kept for the chat panel; absent when none was sent. */
   session?: string;
   command: string;
@@ -88,6 +90,7 @@ export function describeJob(job: ServerJob): JobView {
     gpuTurn: job.gpuTurn === true,
     memoryMb: job.memoryMb ?? 0,
     ...(job.compiles !== undefined ? { compiles: job.compiles } : {}),
+    ...(job.largeBuild === true ? { largeBuild: true as const } : {}),
     ...(job.resource !== undefined ? { resource: job.resource } : {}),
     ...(job.share === "shared" ? { share: "shared" as const } : {}),
     ...(job.gpuTurn === true && job.shareReason !== undefined ? { shareReason: job.shareReason } : {}),

@@ -92,6 +92,18 @@ export interface CompilerMemoryConfig {
    * needs no code change). Default true.
    */
   grant?: boolean;
+  /** Present (also when empty): a large build waits while another one compiles (large-build.ts). Absent: no such wait. */
+  largeBuilds?: LargeBuildsConfig;
+}
+
+/** The large builds that do not compile at once; it needs the memory headroom (`grant`) and the memory watch. */
+export interface LargeBuildsConfig {
+  /** The compile memory from which a job is a large build, in MB. Default 3000. */
+  mb?: number;
+  /** How many large builds may compile at once. Default 1. */
+  atOnce?: number;
+  /** How long one compile holds back the next large build at most, in seconds. Default 240. */
+  settleSeconds?: number;
 }
 
 /** The priorities of the chats (job-queue.js priority). */
@@ -164,8 +176,9 @@ const ResourceKeys = new Set(["slots", "lock", "probe", "holderWatch"]);
 const LockKeys = new Set(["seats"]);
 const ProbeKeys = new Set(["argv", "min", "timeoutMs", "settleMs"]);
 const LegacyClientsKeys = new Set(["testPattern", "testMemoryMb"]);
-const CompilerMemoryKeys = new Set(["unknownMb", "reserveMb", "grant", "realizedRatio"]);
+const CompilerMemoryKeys = new Set(["unknownMb", "reserveMb", "grant", "realizedRatio", "largeBuilds"]);
 const PrioritiesKeys = new Set(["shares"]);
+const LargeBuildsKeys = new Set(["mb", "atOnce", "settleSeconds"]);
 const RealizedRatioKeys = new Set(["quantile", "min"]);
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -445,7 +458,34 @@ function validateCompilerMemory(raw: unknown, warn: (message: string) => void): 
   if (raw.realizedRatio !== undefined) {
     compilerMemory.realizedRatio = validateRealizedRatio(raw.realizedRatio, warn);
   }
+  if (raw.largeBuilds !== undefined) {
+    compilerMemory.largeBuilds = validateLargeBuilds(raw.largeBuilds, warn);
+  }
   return compilerMemory;
+}
+
+function validateLargeBuilds(raw: unknown, warn: (message: string) => void): LargeBuildsConfig {
+  if (!isPlainObject(raw)) {
+    throw new Error("config compilerMemory.largeBuilds must be an object");
+  }
+  warnUnknownKeys(raw, LargeBuildsKeys, "compilerMemory.largeBuilds", warn);
+  const largeBuilds: LargeBuildsConfig = {};
+  for (const key of ["mb", "settleSeconds"] as const) {
+    const value = raw[key];
+    if (value !== undefined) {
+      if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) {
+        throw new Error(`config compilerMemory.largeBuilds.${key} must be a positive finite number`);
+      }
+      largeBuilds[key] = value;
+    }
+  }
+  if (raw.atOnce !== undefined) {
+    if (!Number.isInteger(raw.atOnce) || (raw.atOnce as number) < 1) {
+      throw new Error("config compilerMemory.largeBuilds.atOnce must be a whole number of at least 1");
+    }
+    largeBuilds.atOnce = raw.atOnce as number;
+  }
+  return largeBuilds;
 }
 
 function validateRealizedRatio(raw: unknown, warn: (message: string) => void): RealizedRatioConfig {
