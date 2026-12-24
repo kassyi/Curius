@@ -21,6 +21,13 @@ public struct SplitAssignmentTupleHolder
     public (int, int) Values;
 }
 
+/// <summary>Two values that an object initializer assigns.</summary>
+public struct SplitAssignmentFields
+{
+    public int First;
+    public int Second;
+}
+
 /// <summary>Two values that a later target of a deconstruction assigns.</summary>
 [System.Runtime.CompilerServices.InlineArray(2)]
 public struct SplitAssignmentPair
@@ -168,6 +175,30 @@ public static partial class SplitAssignmentOrderDifferentialKernels
 
     [GpuDeviceFunction]
     public static int Combine((int First, int Second) pair) => pair.First * 10 + pair.Second;
+
+    [GpuDeviceFunction]
+    public static int Join(int first, int second) => first * 1000 + second;
+
+    [GpuDeviceFunction]
+    public static int Store(int[] values, int i, int value)
+    {
+        values[i] = value;
+        return value;
+    }
+
+    [GpuDeviceFunction]
+    public static int Increment(ref int value)
+    {
+        value += 1;
+        return value;
+    }
+
+    [GpuDeviceFunction]
+    public static int ValueAfterSync(int value)
+    {
+        Gpu.SyncThreads();
+        return value;
+    }
 
     [GpuDeviceFunction]
     public static ref SplitAssignmentPair Pick(ref SplitAssignmentPair first, ref SplitAssignmentPair second, int i) =>
@@ -2782,5 +2813,337 @@ public static partial class SplitAssignmentOrderDifferentialKernels
         int kept = k;
         cells[t + 32].N ??= Combine((k = 2, Warp.ShuffleSync(Full, 5, t)));
         result[t] = kept * 10000 + (cells[t].N ?? -1) * 1000 + (cells[t + 32].N ?? -1) * 10 + k;
+    }
+
+    // The operand before the tuple literal writes the variable that its first element reads: the element is the 2 after
+    [GpuKernel]
+    public static void OperandWritesBeforeElementsKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int i = 1;
+        result[t] = Join(i += 1, Combine((i * 1, Warp.ShuffleSync(Full, 5, t))));
+    }
+
+    [GpuKernel]
+    public static void OperandWritesBeforeElementsWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = 1;
+        result[t] = Join(i += 1, Combine((i * 1, Warp.ShuffleSync(Full, 5, t))));
+    }
+
+    // The same with a call that writes the array
+    [GpuKernel]
+    public static void OperandStoresBeforeElementsKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        values[t] = 4;
+        result[t] = Join(Store(values, t, 9), Combine((values[t], Warp.ShuffleSync(Full, 5, t))));
+    }
+
+    [GpuKernel]
+    public static void OperandStoresBeforeElementsWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        values[t] = 4;
+        result[t] = Join(Store(values, t, 9), Combine((values[t], Warp.ShuffleSync(Full, 5, t))));
+    }
+
+    // The same with a call that writes a local through its parameter
+    [GpuKernel]
+    public static void RefOperandWritesBeforeElementsKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int i = 1;
+        result[t] = Join(Increment(ref i), Combine((i * 1, Warp.ShuffleSync(Full, 5, t))));
+    }
+
+    [GpuKernel]
+    public static void RefOperandWritesBeforeElementsWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = 1;
+        result[t] = Join(Increment(ref i), Combine((i * 1, Warp.ShuffleSync(Full, 5, t))));
+    }
+
+    // The same before a call that suspends
+    [GpuKernel]
+    public static void OperandStoresBeforeSuspendingElementKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        values[t] = 4;
+        result[t] = Join(Store(values, t, 9), Combine((values[t], ValueAfterSync(5))));
+    }
+
+    [GpuKernel]
+    public static void OperandStoresBeforeSuspendingElementWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        values[t] = 4;
+        result[t] = Join(Store(values, t, 9), Combine((values[t], ValueAfterSync(5))));
+    }
+
+    // The index of a compound target writes it
+    [GpuKernel]
+    public static void CompoundTargetWritesBeforeElementsKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int i = 1;
+        result[t] = 0;
+        result[t + (i += 1) * 0] += Combine((i * 1, Warp.ShuffleSync(Full, 5, t)));
+    }
+
+    [GpuKernel]
+    public static void CompoundTargetWritesBeforeElementsWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = 1;
+        result[t] = 0;
+        result[t + (i += 1) * 0] += Combine((i * 1, Warp.ShuffleSync(Full, 5, t)));
+    }
+
+    // An earlier variable of the same declaration writes it
+    [GpuKernel]
+    public static void DeclaratorWritesBeforeElementsKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int i = 1;
+        int p = (i += 1), s = Combine((i * 1, Warp.ShuffleSync(Full, 5, t)));
+        result[t] = p * 1000 + s;
+    }
+
+    [GpuKernel]
+    public static void DeclaratorWritesBeforeElementsWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = 1;
+        int p = (i += 1), s = Combine((i * 1, Warp.ShuffleSync(Full, 5, t)));
+        result[t] = p * 1000 + s;
+    }
+
+    // An earlier member of an object initializer writes it
+    [GpuKernel]
+    public static void InitializerWritesBeforeElementsKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int i = 1;
+        SplitAssignmentFields fields = new SplitAssignmentFields
+        {
+            First = (i += 1), Second = Combine((i * 1, Warp.ShuffleSync(Full, 5, t)))
+        };
+        result[t] = fields.First * 1000 + fields.Second;
+    }
+
+    [GpuKernel]
+    public static void InitializerWritesBeforeElementsWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = 1;
+        SplitAssignmentFields fields = new SplitAssignmentFields
+        {
+            First = (i += 1), Second = Combine((i * 1, Warp.ShuffleSync(Full, 5, t)))
+        };
+        result[t] = fields.First * 1000 + fields.Second;
+    }
+
+    // The tuple literal is in the value of an assignment that is the later operand
+    [GpuKernel]
+    public static void OperandWritesBeforeAssignedElementsKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int i = 1;
+        result[t] = Join(i += 1, values[t] = Combine((i * 1, Warp.ShuffleSync(Full, 5, t))));
+    }
+
+    [GpuKernel]
+    public static void OperandWritesBeforeAssignedElementsWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = 1;
+        result[t] = Join(i += 1, values[t] = Combine((i * 1, Warp.ShuffleSync(Full, 5, t))));
+    }
+
+    // The operands are in the condition of an if
+    [GpuKernel]
+    public static void ConditionStoresBeforeElementsKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        values[t] = 4;
+        if (Join(Store(values, t, 9), Combine((values[t], Warp.ShuffleSync(Full, 5, t)))) == 9095)
+        {
+            result[t] = 1;
+        }
+        else
+        {
+            result[t] = 2;
+        }
+    }
+
+    [GpuKernel]
+    public static void ConditionStoresBeforeElementsWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        values[t] = 4;
+        if (Join(Store(values, t, 9), Combine((values[t], Warp.ShuffleSync(Full, 5, t)))) == 9095)
+        {
+            result[t] = 1;
+        }
+        else
+        {
+            result[t] = 2;
+        }
+    }
+
+    // The operands are in an element of a deconstruction
+    [GpuKernel]
+    public static void DeconstructedOperandStoresBeforeElementsKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        values[t] = 4;
+        int x;
+        (result[t], x) = (Join(Store(values, t, 9), Combine((values[t], Warp.ShuffleSync(Full, 5, t)))), 1);
+    }
+
+    [GpuKernel]
+    public static void DeconstructedOperandStoresBeforeElementsWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        values[t] = 4;
+        int x;
+        (result[t], x) = (Join(Store(values, t, 9), Combine((values[t], Warp.ShuffleSync(Full, 5, t)))), 1);
+    }
+
+    // Two tuple literals: the second one reads what the shuffle of the first one left in p
+    [GpuKernel]
+    public static void ElementsOfTwoOperandsKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int p = 1;
+        result[t] = Join(Combine((p, Warp.ShuffleSync(Full, p = 3, t))),
+            Combine((p, Warp.ShuffleSync(Full, p = 4, t))));
+    }
+
+    [GpuKernel]
+    public static void ElementsOfTwoOperandsWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int p = 1;
+        result[t] = Join(Combine((p, Warp.ShuffleSync(Full, p = 3, t))),
+            Combine((p, Warp.ShuffleSync(Full, p = 4, t))));
+    }
+
+    // The value of a ?? whose left operand is not null: the k = 1 never runs
+    [GpuKernel]
+    public static void ElementsOfAnUnusedCoalescedValueKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int k = 0;
+        SplitAssignmentCell cell = default;
+        cell.N = 4;
+        int value = cell.N ?? Combine((k = 1, Warp.ShuffleSync(Full, 5, t)));
+        result[t] = value * 10 + k;
+    }
+
+    [GpuKernel]
+    public static void ElementsOfAnUnusedCoalescedValueWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int k = 0;
+        SplitAssignmentCell cell = default;
+        cell.N = 4;
+        int value = cell.N ?? Combine((k = 1, Warp.ShuffleSync(Full, 5, t)));
+        result[t] = value * 10 + k;
+    }
+
+    // An arm of a switch expression that is not selected: the k = 1 never runs
+    [GpuKernel]
+    public static void ElementsOfAnUnusedSwitchArmKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int k = 0;
+        int value = (t >= 0 ? 0 : 1) switch
+        {
+            1 => Combine((k = 1, Warp.ShuffleSync(Full, 5, t))),
+            _ => 7
+        };
+        result[t] = value * 10 + k;
+    }
+
+    [GpuKernel]
+    public static void ElementsOfAnUnusedSwitchArmWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int k = 0;
+        int value = (t >= 0 ? 0 : 1) switch
+        {
+            1 => Combine((k = 1, Warp.ShuffleSync(Full, 5, t))),
+            _ => 7
+        };
+        result[t] = value * 10 + k;
     }
 }

@@ -93,6 +93,112 @@ public class SplitAssignmentOrderDifferentialTests
             static (v, r, s) => K.LaunchIndexWritesIndexAfterRefCallTargetWithMaskKernel(v, r, gridDimX: s.GridX,
                 blockDimX: s.BlockX)),
 
+        // An operand before a tuple literal writes what an element before a split reads
+        ["OperandWritesBeforeElements"] = ValueResult(
+            nameof(K.OperandWritesBeforeElementsKernel), 2025,
+            static (v, r, s) => K.LaunchOperandWritesBeforeElementsKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["OperandWritesBeforeElementsWithMask"] = ValueResult(
+            nameof(K.OperandWritesBeforeElementsWithMaskKernel), 2025,
+            static (v, r, s) => K.LaunchOperandWritesBeforeElementsWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["OperandStoresBeforeElements"] = ValueResult(
+            nameof(K.OperandStoresBeforeElementsKernel), 9095,
+            static (v, r, s) => K.LaunchOperandStoresBeforeElementsKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["OperandStoresBeforeElementsWithMask"] = ValueResult(
+            nameof(K.OperandStoresBeforeElementsWithMaskKernel), 9095,
+            static (v, r, s) => K.LaunchOperandStoresBeforeElementsWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["RefOperandWritesBeforeElements"] = ValueResult(
+            nameof(K.RefOperandWritesBeforeElementsKernel), 2025,
+            static (v, r, s) => K.LaunchRefOperandWritesBeforeElementsKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["RefOperandWritesBeforeElementsWithMask"] = ValueResult(
+            nameof(K.RefOperandWritesBeforeElementsWithMaskKernel), 2025,
+            static (v, r, s) => K.LaunchRefOperandWritesBeforeElementsWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["OperandStoresBeforeSuspendingElement"] = ValueResult(
+            nameof(K.OperandStoresBeforeSuspendingElementKernel), 9095,
+            static (v, r, s) => K.LaunchOperandStoresBeforeSuspendingElementKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["OperandStoresBeforeSuspendingElementWithMask"] = ValueResult(
+            nameof(K.OperandStoresBeforeSuspendingElementWithMaskKernel), 9095,
+            static (v, r, s) => K.LaunchOperandStoresBeforeSuspendingElementWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["CompoundTargetWritesBeforeElements"] = ValueResult(
+            nameof(K.CompoundTargetWritesBeforeElementsKernel), 25,
+            static (v, r, s) => K.LaunchCompoundTargetWritesBeforeElementsKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["CompoundTargetWritesBeforeElementsWithMask"] = ValueResult(
+            nameof(K.CompoundTargetWritesBeforeElementsWithMaskKernel), 25,
+            static (v, r, s) => K.LaunchCompoundTargetWritesBeforeElementsWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["DeclaratorWritesBeforeElements"] = ValueResult(
+            nameof(K.DeclaratorWritesBeforeElementsKernel), 2025,
+            static (v, r, s) => K.LaunchDeclaratorWritesBeforeElementsKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["DeclaratorWritesBeforeElementsWithMask"] = ValueResult(
+            nameof(K.DeclaratorWritesBeforeElementsWithMaskKernel), 2025,
+            static (v, r, s) => K.LaunchDeclaratorWritesBeforeElementsWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["InitializerWritesBeforeElements"] = ValueResult(
+            nameof(K.InitializerWritesBeforeElementsKernel), 2025,
+            static (v, r, s) => K.LaunchInitializerWritesBeforeElementsKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["InitializerWritesBeforeElementsWithMask"] = ValueResult(
+            nameof(K.InitializerWritesBeforeElementsWithMaskKernel), 2025,
+            static (v, r, s) => K.LaunchInitializerWritesBeforeElementsWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["OperandWritesBeforeAssignedElements"] = ValueResult(
+            nameof(K.OperandWritesBeforeAssignedElementsKernel), 2025,
+            static (v, r, s) => K.LaunchOperandWritesBeforeAssignedElementsKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["OperandWritesBeforeAssignedElementsWithMask"] = ValueResult(
+            nameof(K.OperandWritesBeforeAssignedElementsWithMaskKernel), 2025,
+            static (v, r, s) => K.LaunchOperandWritesBeforeAssignedElementsWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["ConditionStoresBeforeElements"] = ValueResult(
+            nameof(K.ConditionStoresBeforeElementsKernel), 1,
+            static (v, r, s) => K.LaunchConditionStoresBeforeElementsKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["ConditionStoresBeforeElementsWithMask"] = ValueResult(
+            nameof(K.ConditionStoresBeforeElementsWithMaskKernel), 1,
+            static (v, r, s) => K.LaunchConditionStoresBeforeElementsWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["DeconstructedOperandStoresBeforeElements"] = ValueResult(
+            nameof(K.DeconstructedOperandStoresBeforeElementsKernel), 9095,
+            static (v, r, s) => K.LaunchDeconstructedOperandStoresBeforeElementsKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["DeconstructedOperandStoresBeforeElementsWithMask"] = ValueResult(
+            nameof(K.DeconstructedOperandStoresBeforeElementsWithMaskKernel), 9095,
+            static (v, r, s) => K.LaunchDeconstructedOperandStoresBeforeElementsWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["ElementsOfTwoOperands"] = ValueResult(
+            nameof(K.ElementsOfTwoOperandsKernel), 13034,
+            static (v, r, s) => K.LaunchElementsOfTwoOperandsKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["ElementsOfTwoOperandsWithMask"] = ValueResult(
+            nameof(K.ElementsOfTwoOperandsWithMaskKernel), 13034,
+            static (v, r, s) => K.LaunchElementsOfTwoOperandsWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["ElementsOfAnUnusedCoalescedValue"] = ValueResult(
+            nameof(K.ElementsOfAnUnusedCoalescedValueKernel), 40,
+            static (v, r, s) => K.LaunchElementsOfAnUnusedCoalescedValueKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["ElementsOfAnUnusedCoalescedValueWithMask"] = ValueResult(
+            nameof(K.ElementsOfAnUnusedCoalescedValueWithMaskKernel), 40,
+            static (v, r, s) => K.LaunchElementsOfAnUnusedCoalescedValueWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["ElementsOfAnUnusedSwitchArm"] = ValueResult(
+            nameof(K.ElementsOfAnUnusedSwitchArmKernel), 70,
+            static (v, r, s) => K.LaunchElementsOfAnUnusedSwitchArmKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["ElementsOfAnUnusedSwitchArmWithMask"] = ValueResult(
+            nameof(K.ElementsOfAnUnusedSwitchArmWithMaskKernel), 70,
+            static (v, r, s) => K.LaunchElementsOfAnUnusedSwitchArmWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+
         // The elements of the value, before a split in a later one
         ["NullForgivingTuple"] = ValueResult(
             nameof(K.NullForgivingTupleKernel), 13,

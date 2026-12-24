@@ -148,12 +148,18 @@ internal static class DeconstructionTargets
     /// none for <c>var (x, y)</c>, and the left side of any other assignment.
     /// </summary>
     public static ImmutableArray<ExpressionSyntax> Leaves(AssignmentExpressionSyntax assignment) =>
-        assignment.Left switch
-        {
-            TupleExpressionSyntax targets => Leaves(targets),
-            DeclarationExpressionSyntax => ImmutableArray<ExpressionSyntax>.Empty,
-            var target => [target]
-        };
+        LeavesOfTarget(assignment.Left);
+
+    /// <summary>
+    /// The targets that <paramref name="target"/>, the left side of an assignment, holds, in the order C# evaluates
+    /// them.
+    /// </summary>
+    public static ImmutableArray<ExpressionSyntax> LeavesOfTarget(ExpressionSyntax target) => target switch
+    {
+        TupleExpressionSyntax targets => Leaves(targets),
+        DeclarationExpressionSyntax => ImmutableArray<ExpressionSyntax>.Empty,
+        _ => [target]
+    };
 
     /// <summary>
     /// Whether <see cref="SplitAssignmentBinder"/> binds the targets of <paramref name="assignment"/> before its value:

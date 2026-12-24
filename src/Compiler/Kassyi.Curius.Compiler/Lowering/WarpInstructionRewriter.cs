@@ -95,8 +95,13 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
         ImmutableArray<StatementSyntax>.Builder hoistedAssignments)
         : CSharpSyntaxRewriter
     {
-        // Whether the visit is in the value of a ??=, which C# evaluates only when the target is null
-        private bool _inCoalescedValue;
+        // Whether C# evaluates what is visited exactly once, after _earlier: every node around it, up to the statement, is
+        // one of EvaluatesOperandsInOrder
+        private bool _isInOrder = true;
+
+        // What the statement still evaluates before the visited expression: the operands on its left, as their visit left
+        // them (a hoisted split is its temporary). A target is evaluated to its location only
+        private readonly List<(ExpressionSyntax Operand, bool IsTarget)> _earlier = [];
 
         // Nested statement lists hoist into their own scope instead of in front of the root statement
         public override SyntaxNode VisitBlock(BlockSyntax node) => parent.VisitBlock(node);
@@ -129,8 +134,47 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
                 return parent.VisitBlock(SyntaxFactory.Block(statement));
             }
 
-            return base.Visit(node);
+            var isOuterInOrder = _isInOrder;
+            var start = _earlier.Count;
+            _isInOrder &= node == null || EvaluatesOperandsInOrder(node);
+            var visited = base.Visit(node);
+            _isInOrder = isOuterInOrder;
+            if (visited is ExpressionSyntax operand)
+            {
+                KeepInStatement(start, operand);
+            }
+
+            return visited;
         }
+
+        // Whether C# evaluates each operand of node exactly once, in the order they are visited. A kind that is not
+        // listed is taken as one that does not: an arm of a switch expression, the member after ?., an initializer
+        private static bool EvaluatesOperandsInOrder(SyntaxNode node) => node switch
+        {
+            StatementSyntax or VariableDeclaratorSyntax or EqualsValueClauseSyntax or ArgumentSyntax or
+                BaseArgumentListSyntax => true,
+            // The variable of an earlier declarator is declared in the statement, so nothing after it may move in front
+            VariableDeclarationSyntax declaration => declaration.Variables.Count == 1,
+            AssignmentExpressionSyntax assignment => !assignment.IsKind(SyntaxKind.CoalesceAssignmentExpression),
+            BinaryExpressionSyntax binary => !binary.IsKind(SyntaxKind.CoalesceExpression,
+                SyntaxKind.LogicalAndExpression, SyntaxKind.LogicalOrExpression),
+            ParenthesizedExpressionSyntax or CastExpressionSyntax or CheckedExpressionSyntax or
+                PrefixUnaryExpressionSyntax or PostfixUnaryExpressionSyntax or TupleExpressionSyntax or
+                InvocationExpressionSyntax or MemberAccessExpressionSyntax or ElementAccessExpressionSyntax or
+                BaseObjectCreationExpressionSyntax or RefExpressionSyntax => true,
+            _ => false
+        };
+
+        // Replaces the operands from start on, which are parts of operand or its form before a spill, with operand
+        private void KeepInStatement(int start, ExpressionSyntax operand, bool isTarget = false)
+        {
+            _earlier.RemoveRange(start, _earlier.Count - start);
+            _earlier.Add((operand, isTarget));
+        }
+
+        private ExpressionSyntax VisitOperand(ExpressionSyntax operand) =>
+            Visit(operand) as ExpressionSyntax
+            ?? throw new InvalidOperationException("Warp instruction hoisting removed an operand.");
 
         public override SyntaxNode? VisitInvocationExpression(InvocationExpressionSyntax node)
         {
@@ -206,23 +250,16 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
         }
 
         // [WHY] ConditionalEvaluationRewriter binds an assignment or a tuple literal that nothing in its statement runs
-        // before. One that follows another operand comes here with its splits, after that operand was hoisted
+        // before. One that follows another operand comes here with its splits, after the splits of that operand were
+        // hoisted
         public override SyntaxNode? VisitAssignmentExpression(AssignmentExpressionSyntax node)
         {
-            if (!node.IsKind(SyntaxKind.CoalesceAssignmentExpression))
-            {
-                return Bind(node) is AssignmentExpressionSyntax bound ? base.VisitAssignmentExpression(bound) : node;
-            }
-
-            var coalesce = Bind(node) as AssignmentExpressionSyntax ?? node;
-            var target = Visit(coalesce.Left) as ExpressionSyntax
-                         ?? throw new InvalidOperationException("Warp instruction hoisting removed a target.");
-            var outer = _inCoalescedValue;
-            _inCoalescedValue = true;
-            var value = Visit(coalesce.Right) as ExpressionSyntax
-                        ?? throw new InvalidOperationException("Warp instruction hoisting removed a value.");
-            _inCoalescedValue = outer;
-            return coalesce.WithLeft(target).WithRight(value);
+            var assignment = Bind(node) as AssignmentExpressionSyntax ?? node;
+            var start = _earlier.Count;
+            var target = VisitOperand(assignment.Left);
+            KeepInStatement(start, target, isTarget: node.IsKind(SyntaxKind.SimpleAssignmentExpression));
+            var value = VisitOperand(assignment.Right);
+            return assignment.WithLeft(target).WithRight(value);
         }
 
         public override SyntaxNode? VisitTupleExpression(TupleExpressionSyntax node) =>
@@ -240,14 +277,79 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
                 return expression;
             }
 
-            // [WHY] The splits of the value of a ??= run even where the target is not null (#3130). What else the value
-            // evaluates stays in it: in front of the statement it would run there too
+            // [WHY] A split moves in front of the statement wherever it stands (#3130, #3172). What else the expression
+            // evaluates moves there only where that is known to change nothing: C# always evaluates it, and no operand
+            // that stays in the statement and runs before it interferes with it
             var prefix = ImmutableArray.CreateBuilder<StatementSyntax>();
-            var bound = _inCoalescedValue
-                ? binder.BindTargetsOnly(expression, prefix)
-                : binder.Bind(expression, prefix);
+            var names = parent._names.Fork();
+            var bound = _isInOrder ? binder.Bind(expression, prefix) : expression;
+            if (!_isInOrder || !IsIndependentOfEarlier(prefix))
+            {
+                parent._names.Adopt(names);
+                prefix.Clear();
+                bound = binder.BindTargetsOnly(expression, prefix);
+            }
+
             hoistedAssignments.AddRange(parent.RewriteStatements(SyntaxFactory.List(prefix)));
             return bound;
+        }
+
+        // Whether the declared temporaries evaluate the same in front of the operands that stay in the statement and run
+        // before them. A temporary of a split alone is left out: the split is hoisted in any case
+        private bool IsIndependentOfEarlier(ImmutableArray<StatementSyntax>.Builder prefix)
+        {
+            if (prefix.Count == 0 || _earlier.Count == 0)
+            {
+                return true;
+            }
+
+            if (parent._semanticModel is not { } model)
+            {
+                return false;
+            }
+
+            foreach (var statement in prefix)
+            {
+                if (statement is not LocalDeclarationStatementSyntax
+                    {
+                        Declaration.Variables: [{ Initializer.Value: { } value }]
+                    })
+                {
+                    return false;
+                }
+
+                if (value is InvocationExpressionSyntax call && BarrierHelper.IsWarpPrimitive(call))
+                {
+                    continue;
+                }
+
+                var moved = ExpressionEffects.Of(value, model);
+                foreach (var (operand, isTarget) in _earlier)
+                {
+                    if (isTarget
+                            ? IsTargetInterfering(operand, moved, model)
+                            : ExpressionEffects.Of(operand, model).InterferesWith(moved))
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            return true;
+        }
+
+        private static bool IsTargetInterfering(ExpressionSyntax target, in ExpressionEffects moved,
+            SemanticModel model)
+        {
+            foreach (var leaf in DeconstructionTargets.LeavesOfTarget(target))
+            {
+                if (ExpressionEffects.OfAssignmentTarget(leaf, model).InterferesWith(moved))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         // [WHY] C# evaluates the left operand before the right one, so a split hoisted out of the right operand would
@@ -256,21 +358,19 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
         // <spilled left> <op> <right with its splits hoisted>
         public override SyntaxNode? VisitBinaryExpression(BinaryExpressionSyntax node)
         {
-            if (!BarrierHelper.ContainsWarpPrimitive(node.Right) ||
-                !SpilledArguments.IsSpilledLeftOperand(node, parent._semanticModel))
+            var start = _earlier.Count;
+            var left = VisitOperand(node.Left);
+            if (BarrierHelper.ContainsWarpPrimitive(node.Right) &&
+                SpilledArguments.IsSpilledLeftOperand(node, parent._semanticModel))
             {
-                return base.VisitBinaryExpression(node);
+                // A left operand that is itself a hoisted call is already its temporary
+                left = BarrierHelper.ContainsWarpPrimitive(node.Left) && left is IdentifierNameSyntax
+                    ? left
+                    : Spill(left);
+                KeepInStatement(start, left);
             }
 
-            var left = Visit(node.Left) as ExpressionSyntax
-                       ?? throw new InvalidOperationException("Warp instruction hoisting removed an operand.");
-            // A left operand that is itself a hoisted call is already its temporary
-            var spilledLeft = BarrierHelper.ContainsWarpPrimitive(node.Left) && left is IdentifierNameSyntax
-                ? left
-                : Spill(left);
-            var right = Visit(node.Right) as ExpressionSyntax
-                        ?? throw new InvalidOperationException("Warp instruction hoisting removed an operand.");
-            return node.WithLeft(spilledLeft).WithRight(right);
+            return node.WithLeft(left).WithRight(VisitOperand(node.Right));
         }
 
         private static bool HasNestedWarpPrimitiveArgument(InvocationExpressionSyntax call) =>
@@ -326,15 +426,19 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
                 ? SliceArguments(written, lastSplitArgIndex + 1)
                 : written;
             var laterOnly = !spillArguments;
+            var start = _earlier.Count;
             var expression = VisitStructReceiver(call.Expression, op, effectiveWritten, laterOnly);
+            KeepInStatement(start, expression);
             var arguments = written;
             for (var i = 0; i < arguments.Count; i++)
             {
+                start = _earlier.Count;
                 var visited = Visit(arguments[i]) as ArgumentSyntax
                               ?? throw new InvalidOperationException("Warp instruction hoisting removed an argument.");
                 var rewritten = spillArguments || i < lastSplitArgIndex
                     ? SpillArgument(effectiveWritten, i, visited, laterOnly)
                     : visited;
+                KeepInStatement(start, rewritten.Expression);
                 arguments = arguments.Replace(arguments[i], rewritten);
             }
 
@@ -432,9 +536,12 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
             var arguments = written;
             for (var i = 0; i < arguments.Count; i++)
             {
+                var start = _earlier.Count;
                 var visited = Visit(arguments[i]) as ArgumentSyntax
                               ?? throw new InvalidOperationException("Warp instruction hoisting removed an argument.");
-                arguments = arguments.Replace(arguments[i], SpillArgument(written, i, visited));
+                var spilled = SpillArgument(written, i, visited);
+                KeepInStatement(start, spilled.Expression);
+                arguments = arguments.Replace(arguments[i], spilled);
             }
 
             return call
