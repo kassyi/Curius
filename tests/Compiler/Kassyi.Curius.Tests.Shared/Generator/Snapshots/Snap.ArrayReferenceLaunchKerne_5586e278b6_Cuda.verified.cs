@@ -249,6 +249,11 @@ if (host.Items != null)
 held.Add(host.Items, 4, 0, false);
 }
 }
+public static unsafe void AliasLayout_ArrayReferenceHolder(global::Kassyi.Curius.Runtime.Interop.HostAliasLayout layout, nint hostStart, nint deviceStart)
+{
+global::Kassyi.Curius.Tests.Cuda.ArrayReferenceHolder host = default;
+layout.AddArray<global::System.Int32[]>(hostStart + global::Kassyi.Curius.Runtime.Interop.HostAliasLayout.OffsetOf(in host, in host.Items), deviceStart + 0);
+}
 #pragma warning restore CS8500
 }
 public const string PickAfterGridSyncKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Cuda__ArrayReferenceLaunchKernels__PickAfterGridSyncKernel(CuriusArray<int> __curius_id_0_src, CuriusArray<int>* __curius_id_1_dst, unsigned int __curius_epoch){
@@ -887,7 +892,17 @@ __curius_alias_ranges[26] = sizeof(global::System.Int32);
 __curius_alias_ranges[27] = sizeof(global::System.Int32);
 __curius_alias_ranges[28] = 4;
 __curius_alias_ranges[29] = 0;
-__curius_aliases = global::Kassyi.Curius.Runtime.Interop.HostAliasGroups.Find(__curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 30)), __curius_alias_held.Combine(new byte[] {11, 11, 3, 11, 11}), __curius_alias_held.Combine("keys,src,holder,dst,result"));
+__curius_aliases = global::Kassyi.Curius.Runtime.Interop.HostAliasGroups.Find(__curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 30)), __curius_alias_held.Combine(new byte[] {11, 11, 3, 11, 11}), __curius_alias_held.Combine("keys,src,holder,dst,result"), static (key, layout) =>
+{
+switch (key)
+{
+case 1:
+layout.Of<global::Kassyi.Curius.Tests.Cuda.ArrayReferenceHolder, global::Kassyi.Curius.Tests.Cuda.ArrayReferenceLaunchKernels.AotContexts.ArrayReferenceHolder>();
+global::Kassyi.Curius.Tests.Cuda.ArrayReferenceLaunchKernels.AotContexts.AliasLayout_ArrayReferenceHolder(layout, 0, 0);
+break;
+}
+}
+);
 if (__curius_aliases != null)
 {
 __curius_aliases.CopyToDevice(__curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 30)), hStream);
@@ -896,20 +911,17 @@ if (__curius_aliases.IsMember(0)) __curius_device_arrays.AddShared(keys, __curiu
 if (__curius_aliases.IsMember(1)) __curius_device_arrays.AddShared(src, __curius_aliases.GetDevicePointer(1));
 if (__curius_aliases.IsMember(3)) __curius_device_arrays.AddShared(dst, __curius_aliases.GetDevicePointer(3));
 if (__curius_aliases.IsMember(4)) __curius_device_arrays.AddShared(result, __curius_aliases.GetDevicePointer(4));
-for (int __curius_alias_group = 0; __curius_alias_group < __curius_aliases.GroupCount; __curius_alias_group++)
+for (int __curius_alias_run = 0; __curius_alias_run < __curius_aliases.ConversionCount; __curius_alias_run++)
 {
-if (__curius_aliases.GetGroupLayout(__curius_alias_group).ConversionKey != 1) continue;
-global::System.Span<global::Kassyi.Curius.Tests.Cuda.ArrayReferenceHolder> __curius_alias_host = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetHostElements<global::Kassyi.Curius.Tests.Cuda.ArrayReferenceHolder>(__curius_aliases, __curius_alias_group, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 30)));
-global::System.Span<global::Kassyi.Curius.Tests.Cuda.ArrayReferenceLaunchKernels.AotContexts.ArrayReferenceHolder> __curius_alias_native = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetBuffer<global::Kassyi.Curius.Tests.Cuda.ArrayReferenceLaunchKernels.AotContexts.ArrayReferenceHolder>(__curius_aliases, __curius_alias_group);
-if (__curius_aliases.GetGroupLayout(__curius_alias_group).CopiesIn)
-{
+if (__curius_aliases.GetConversion(__curius_alias_run).Key != 1 || !__curius_aliases.GetConversion(__curius_alias_run).CopiesIn) continue;
+global::System.Span<global::Kassyi.Curius.Tests.Cuda.ArrayReferenceHolder> __curius_alias_host = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetHostElements<global::Kassyi.Curius.Tests.Cuda.ArrayReferenceHolder>(__curius_aliases, __curius_alias_run, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 30)));
+global::System.Span<global::Kassyi.Curius.Tests.Cuda.ArrayReferenceLaunchKernels.AotContexts.ArrayReferenceHolder> __curius_alias_native = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetBuffer<global::Kassyi.Curius.Tests.Cuda.ArrayReferenceLaunchKernels.AotContexts.ArrayReferenceHolder>(__curius_aliases, __curius_alias_run);
 for (int __curius_alias_index = 0; __curius_alias_index < __curius_alias_host.Length; __curius_alias_index++)
 {
 global::Kassyi.Curius.Tests.Cuda.ArrayReferenceLaunchKernels.AotContexts.Marshal_ArrayReferenceHolder(ref __curius_alias_host[__curius_alias_index], ref __curius_alias_native[__curius_alias_index], __curius_device_arrays, hStream);
 }
-global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.CopyToDevice(__curius_aliases, __curius_alias_group, hStream);
 }
-}
+global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.CopyToDevice(__curius_aliases, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 30)), hStream);
 }
 }
 // Marshal array: keys
@@ -1100,20 +1112,18 @@ __curius_alias_ranges[27] = sizeof(global::System.Int32);
 __curius_alias_ranges[28] = 4;
 __curius_alias_ranges[29] = 0;
 __curius_aliases.CopyToHost(__curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 30)), hStream);
-for (int __curius_alias_group = 0; __curius_alias_group < __curius_aliases.GroupCount; __curius_alias_group++)
+global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.CopyToHost(__curius_aliases, hStream);
+for (int __curius_alias_run = 0; __curius_alias_run < __curius_aliases.ConversionCount; __curius_alias_run++)
 {
-if (__curius_aliases.GetGroupLayout(__curius_alias_group).ConversionKey != 1) continue;
-global::System.Span<global::Kassyi.Curius.Tests.Cuda.ArrayReferenceHolder> __curius_alias_host = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetHostElements<global::Kassyi.Curius.Tests.Cuda.ArrayReferenceHolder>(__curius_aliases, __curius_alias_group, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 30)));
-global::System.Span<global::Kassyi.Curius.Tests.Cuda.ArrayReferenceLaunchKernels.AotContexts.ArrayReferenceHolder> __curius_alias_native = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetBuffer<global::Kassyi.Curius.Tests.Cuda.ArrayReferenceLaunchKernels.AotContexts.ArrayReferenceHolder>(__curius_aliases, __curius_alias_group);
-if (__curius_aliases.GetGroupLayout(__curius_alias_group).CopiesBack)
-{
-global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.CopyToHost(__curius_aliases, __curius_alias_group, hStream);
+if (__curius_aliases.GetConversion(__curius_alias_run).Key != 1 || !__curius_aliases.GetConversion(__curius_alias_run).CopiesBack) continue;
+global::System.Span<global::Kassyi.Curius.Tests.Cuda.ArrayReferenceHolder> __curius_alias_host = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetHostElements<global::Kassyi.Curius.Tests.Cuda.ArrayReferenceHolder>(__curius_aliases, __curius_alias_run, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 30)));
+global::System.Span<global::Kassyi.Curius.Tests.Cuda.ArrayReferenceLaunchKernels.AotContexts.ArrayReferenceHolder> __curius_alias_native = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetBuffer<global::Kassyi.Curius.Tests.Cuda.ArrayReferenceLaunchKernels.AotContexts.ArrayReferenceHolder>(__curius_aliases, __curius_alias_run);
 for (int __curius_alias_index = 0; __curius_alias_index < __curius_alias_host.Length; __curius_alias_index++)
 {
 global::Kassyi.Curius.Tests.Cuda.ArrayReferenceLaunchKernels.AotContexts.Unmarshal_ArrayReferenceHolder(ref __curius_alias_host[__curius_alias_index], ref __curius_alias_native[__curius_alias_index], __curius_device_arrays, hStream);
 }
 }
-}
+global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.CopyBytesBack(__curius_aliases, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 30)));
 }
 }
 // Copy back array: keys
