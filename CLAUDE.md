@@ -12,6 +12,7 @@ Rules read on demand: read the file before the work its description names, and f
 - .agents/rules/issue-labels.md: Read before creating or recoloring a GitHub label - three tiers by style, one hue family per label, the dark-mode check.
 - .agents/rules/issue-milestones.md: Read before filing or triaging an issue, choosing a milestone, or picking what to work on next - milestones M1 to M5 and Future, how to assign one, the order of work.
 - .agents/rules/job-queue-reference.md: Read before using the job queue beyond run, wait and status - ordering, --after dependencies, moves, pause, slots and memory budgets, GPU turns, scheduler restarts, the hook rules.
+- .agents/rules/manager-charter.md: Read when you are the manager chat, when the manager sends a plan back, or before asking the user a question that a rule, a decision or evidence may already answer - duties and authority of the manager, what goes to the user.
 - .agents/rules/model-routing.md: Read before choosing a model for a subagent, using Fable, or meeting a math optimization or complexity problem to hand to the user.
 - .agents/rules/spec-writing.md: Read before writing or editing documentation under docs/spec/ - paragraph length, code-first snippets, user-facing vs compiler internals split, flat lookup tables, and the MSDN API page template.
 - .agents/rules/test-architecture.md: Read before writing or changing a test - test tiers, snapshot rules, test attributes and names, the test analyzers, the APIs banned in tests.
