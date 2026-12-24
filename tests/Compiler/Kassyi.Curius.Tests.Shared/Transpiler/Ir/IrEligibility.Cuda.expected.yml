@@ -6251,6 +6251,8 @@
 - {file: "TestCases/Diagnostics/OperatorMacroOverload.cu.cs", method: "ShlOps.Shl", reason: "None", count: 2}
 - {file: "TestCases/Diagnostics/OperatorMacroOverload.cu.cs", method: "TargetOps.Add", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "CastOps.Sub", reason: "None", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "OptionalProductOps.Join", reason: "None", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "OptionalProductOps.Remainder", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "PositionOps.Add", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "PositionOps.Next", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "ProductOps.Dot", reason: "None", count: 1}

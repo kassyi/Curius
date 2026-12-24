@@ -13342,9 +13342,14 @@
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "CastOps.Sub", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "OperatorMacroPositionKernels.ConvertedNestedKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "OperatorMacroPositionKernels.NestedBufferKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "OperatorMacroPositionKernels.NullableCastKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "OperatorMacroPositionKernels.NumericCastKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "OperatorMacroPositionKernels.OutsideAssignmentKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "OperatorMacroPositionKernels.UserDefinedCastKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "OptionalProductOps.Join", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "OptionalProductOps.Join", reason: "None", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "OptionalProductOps.Remainder", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "OptionalProductOps.Remainder", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "PositionOps.Add", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "PositionOps.Add", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "PositionOps.Next", kind: "DeviceFunction", count: 1}

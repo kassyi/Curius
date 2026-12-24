@@ -387,7 +387,7 @@ public class UnsupportedConstructDiagnosticsTests
                 "Operator macro target 'FormOps.Mul' has no overload that takes (FormRef result, FormRef left, FormRef right): Mul(T, T, T): generic methods are not candidates"));
         // The five forms above, the three unassigned targets, the two unassigned contexts, the computed property target,
         // and the type parameter T in the signature of Mul<T> (a generic device function, reported on its own)
-        Assert.Equal(16, diagnostics.Length);
+        Assert.Equal(12, diagnostics.Length);
     }
 
     // An operator macro nested in another one is computed into a temporary only when its target takes the result as a ref or
@@ -431,7 +431,7 @@ public class UnsupportedConstructDiagnosticsTests
         Assert.Equal(
             [(Analyzer, 59, 23, 59, 28)],
             diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "Operator macro '+' is expanded only as the right side of an assignment statement"));
-        Assert.Equal(12, diagnostics.Length);
+        Assert.Equal(16, diagnostics.Length);
     }
 
     // A GPU function is transpiled from its body: an extern method and a partial kernel without an implementing

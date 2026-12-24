@@ -45965,6 +45965,13 @@
   "OperatorMacroPositionKernels.NestedBufferKernel":
     "IrVariableReference/Local": {matched: 4}
     "IrVariableReference/Parameter": {unobservable: 3}
+  "OperatorMacroPositionKernels.NullableCastKernel":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrConversion/Cast": {unobservable: 2}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 22}
+    "IrVariableReference/Parameter": {matched: 1}
   "OperatorMacroPositionKernels.NumericCastKernel":
     "IrBinary/Helper": {matched: 1}
     "IrConstant/Literal": {matched: 2}
