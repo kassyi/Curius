@@ -9,8 +9,8 @@ namespace Kassyi.Curius.Runtime.Aot;
 /// inside a <see cref="GpuExecution.Use"/> scope of <see cref="KernelExecution.CSharp"/>.
 /// </summary>
 /// <remarks>
-/// The threads run on a host thread of their own, which starts with no thread context and ends with none, so a failing
-/// GPU thread never leaves a context behind on the caller's thread. Each GPU thread runs with its coordinates set, as
+/// The threads run on the host thread of the caller, whose own thread context is put aside for the run and given back
+/// after it, so a failing GPU thread never leaves a context behind. Each GPU thread runs with its coordinates set, as
 /// <c>ThreadIndex</c>, <c>BlockIndex</c>, <c>BlockDimension</c> and <c>GridDimension</c> read them; the operations
 /// that need the other threads of the block or grid throw (<c>Gpu.SyncThreads()</c>, <c>SharedMemory&lt;T&gt;</c>).
 /// </remarks>
@@ -67,29 +67,17 @@ public static class CSharpKernelRunner
         ArgumentNullException.ThrowIfNull(thread);
         var shape = new LaunchGeometry(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ);
         var order = s_threadOrder.Value;
-        ExceptionDispatchInfo? failure = null;
-        var host = new Thread(() =>
+        // [WHY] Not on a host thread of its own: when a static constructor of the kernel's class makes the launch, any
+        // other thread waits for that constructor, which waits for the launch (#2849)
+        var caller = ManagedGpuContext.BeginCSharpExecution();
+        try
         {
-            try
-            {
-                RunThreads(shape, order, thread, managedFallback);
-            }
-            catch (Exception ex)
-            {
-                failure = ExceptionDispatchInfo.Capture(ex);
-            }
-            finally
-            {
-                ManagedGpuContext.EndCSharpExecution();
-            }
-        })
+            RunThreads(shape, order, thread, managedFallback);
+        }
+        finally
         {
-            Name = "Curius C# kernel execution",
-            IsBackground = true
-        };
-        host.Start();
-        host.Join();
-        failure?.Throw();
+            ManagedGpuContext.EndCSharpExecution(caller);
+        }
     }
 
     /// <summary>

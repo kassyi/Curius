@@ -107,10 +107,10 @@ selection, also the launches that a library makes on its own.
 
 The launcher checks its arguments and the launch dimensions as it always does, then calls the kernel method that the
 user wrote, not the code that Curius generates from it, once per GPU thread of the launch. The threads run one after
-another, in the order of their linear index (x fastest, then y and z; the blocks in the same order), on a host thread
-of their own, each with its coordinates set, so `ThreadIndex`, `BlockIndex`, `BlockDimension` and `GridDimension` read
-the values of that thread. The result is the value that C# gives for each thread when no other thread runs at the same
-time: the reference that the GPU, native CPU and managed results are compared with.
+another, in the order of their linear index (x fastest, then y and z; the blocks in the same order), on the host thread
+that makes the launch, each with its coordinates set, so `ThreadIndex`, `BlockIndex`, `BlockDimension` and
+`GridDimension` read the values of that thread. The result is the value that C# gives for each thread when no other
+thread runs at the same time: the reference that the GPU, native CPU and managed results are compared with.
 
 - The arguments are the ones passed to the launcher, as a C# call takes them. The copies that the launchers make for
   `[In]` arrays do not apply: a write to such an array reaches the caller's array. One thing differs from a C# call: an
