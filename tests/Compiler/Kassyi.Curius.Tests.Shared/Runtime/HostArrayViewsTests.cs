@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Kassyi.Curius.Runtime.Interop;
@@ -43,7 +44,7 @@ public class HostArrayViewsTests
         }
         finally
         {
-            Free(handles);
+            HostArrayViews.Free(handles);
         }
     }
 
@@ -62,7 +63,7 @@ public class HostArrayViewsTests
         }
         finally
         {
-            Free(handles);
+            HostArrayViews.Free(handles);
         }
     }
 
@@ -81,7 +82,7 @@ public class HostArrayViewsTests
         }
         finally
         {
-            Free(handles);
+            HostArrayViews.Free(handles);
         }
     }
 
@@ -101,7 +102,7 @@ public class HostArrayViewsTests
         }
         finally
         {
-            Free(handles);
+            HostArrayViews.Free(handles);
         }
     }
 
@@ -113,11 +114,58 @@ public class HostArrayViewsTests
         Assert.Throws<ArgumentNullException>(() => HostArrayViews.Pin<int>(new int[1], null!));
     }
 
-    private static void Free(List<IntPtr> handles)
+    [Theory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Free_MemoryOfAMemoryManager_LetsTheMemoryGoAtOnce(bool canPin)
     {
-        foreach (var handle in handles)
+        var manager = new CountingManager([7, 8, 9], canPin);
+        var handles = new List<IntPtr>();
+
+        var address = HostArrayViews.Pin<int>(manager.Memory[1..], handles);
+        GC.Collect();
+        var first = Marshal.ReadInt32(address);
+        var pinsBefore = manager.Pins;
+        HostArrayViews.Free(handles);
+
+        Assert.Equal(8, first);
+        Assert.Equal(canPin ? 1 : 0, pinsBefore);
+        Assert.Equal(0, manager.Pins);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Free_NullList_DoesNothing() => Assert.Null(Record.Exception(static () => HostArrayViews.Free(null)));
+
+    private sealed class CountingManager(int[] values, bool canPin) : MemoryManager<int>
+    {
+        private GCHandle _handle;
+
+        public int Pins { get; private set; }
+
+        public override Span<int> GetSpan() => values;
+
+        public override unsafe MemoryHandle Pin(int elementIndex = 0)
         {
-            GCHandle.FromIntPtr(handle).Free();
+            if (!canPin)
+            {
+                throw new NotSupportedException("this memory cannot be pinned");
+            }
+
+            _handle = GCHandle.Alloc(values, GCHandleType.Pinned);
+            Pins++;
+            return new MemoryHandle((int*)_handle.AddrOfPinnedObject() + elementIndex, default, this);
+        }
+
+        public override void Unpin()
+        {
+            _handle.Free();
+            Pins--;
+        }
+
+        protected override void Dispose(bool disposing)
+        {
         }
     }
 }

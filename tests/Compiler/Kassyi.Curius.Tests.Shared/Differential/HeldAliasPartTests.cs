@@ -59,6 +59,8 @@ public sealed class HeldAliasPartTests
 
     private delegate void PairLaunch(ShiftedPairViews views, int[] observed);
 
+    private delegate void ValueViewLaunch(Memory<int> first, Memory<int> second, int[] observed);
+
     private delegate void OuterLaunch(HeldOuterBag[] outers, int[] observed);
 
     // Runs the launch over three arrays 1, 2, 3 in a row; First starts at the first and Second at the second. An array
@@ -78,6 +80,16 @@ public sealed class HeldAliasPartTests
                 Second = new PairManager(slots, 1, canPin).Memory
             }, seen);
             return HeldAliasRunner.Join(slots.Select(static s => s[0]));
+        });
+
+    // Runs the launch over the values 1, 2, 3, 4 and the same values from the second on, whose owner cannot pin them
+    private static void RunUnpinnable(ValueViewLaunch launch) =>
+        HeldAliasRunner.Run("1,12,103,4", [12, 103], seen =>
+        {
+            int[] values = [1, 2, 3, 4];
+            var memory = new UnpinnableManager(values).Memory;
+            launch(memory, memory[1..], seen);
+            return HeldAliasRunner.Join(values);
         });
 
     // Runs the launch over two outer elements: ids 1, 2, tags 3, 4, data 5, 6
@@ -219,11 +231,29 @@ public sealed class HeldAliasPartTests
 
     [SkippableFact]
     public void WriteThroughViews_ManagerThatCannotPin_OneMemory() =>
-        HeldAliasRunner.Run("1,12,103,4", [12, 103], static seen =>
-        {
-            int[] values = [1, 2, 3, 4];
-            var memory = new UnpinnableManager(values).Memory;
-            K.LaunchValueViewsKernel(new HeldValueViews { First = memory, Second = memory.Slice(1) }, seen, blockDimX: 1);
-            return HeldAliasRunner.Join(values);
-        });
+        RunUnpinnable(static (first, second, seen) =>
+            K.LaunchValueViewsKernel(new HeldValueViews { First = first, Second = second }, seen, blockDimX: 1));
+
+    [SkippableFact]
+    public void WriteThroughInnerViews_ManagerThatCannotPin_OneMemory() =>
+        RunUnpinnable(static (first, second, seen) =>
+            K.LaunchInnerValueViewsKernel(
+                new HeldInnerValueViews { Inner = new HeldValueViews { First = first, Second = second } }, seen,
+                blockDimX: 1));
+
+    [SkippableFact]
+    public void WriteThroughOptionalViews_ManagerThatCannotPin_OneMemory() =>
+        RunUnpinnable(static (first, second, seen) =>
+            K.LaunchOptionalValueViewsKernel(new HeldOptionalValueViews { First = first, Second = second }, seen,
+                blockDimX: 1));
+
+    [SkippableFact]
+    public void WriteThroughViewRows_ManagerThatCannotPin_OneMemory() =>
+        RunUnpinnable(static (first, second, seen) =>
+            K.LaunchValueViewRowsKernel(new HeldValueViewRows { Rows = [first, second] }, seen, blockDimX: 1));
+
+    [SkippableFact]
+    public void WriteThroughViewArguments_ManagerThatCannotPin_OneMemory() =>
+        RunUnpinnable(static (first, second, seen) =>
+            K.LaunchValueViewArgumentsKernel(first, second, seen, blockDimX: 1));
 }

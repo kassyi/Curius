@@ -177,7 +177,7 @@ public sealed class HostAliasPlacementTests
         var exception = Assert.Throws<NotSupportedException>(() =>
             Find((0, host * 4, host, device, key), (offset, length, 4, 4, 0)));
 
-        Assert.Contains("'p0, p1'", exception.Message, StringComparison.Ordinal);
+        Assert.Contains("'p0', 'p1'", exception.Message, StringComparison.Ordinal);
         Assert.Contains(reason, exception.Message, StringComparison.Ordinal);
     }
 

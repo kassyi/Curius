@@ -39,6 +39,26 @@ public struct HeldValueViews
     public Memory<int> Second;
 }
 
+/// <summary>Views of values in a struct of the argument.</summary>
+public struct HeldInnerValueViews
+{
+    public int Id;
+    public HeldValueViews Inner;
+}
+
+/// <summary>Views of values that may be missing.</summary>
+public struct HeldOptionalValueViews
+{
+    public Memory<int>? First;
+    public Memory<int>? Second;
+}
+
+/// <summary>An array of views of values that may be missing.</summary>
+public struct HeldValueViewRows
+{
+    public Memory<int>?[] Rows;
+}
+
 /// <summary>
 /// Kernels with an argument that is a part of an element (a field, an inner struct) beside a struct that holds the array of
 /// the element, and with views of elements that start inside an element of each other.
@@ -281,6 +301,54 @@ public static partial class HeldAliasPartKernels
             observed[0] = h.Second.Span[0];
             h.Second.Span[1] += 100;
             observed[1] = h.First.Span[2];
+        }
+    }
+
+    [GpuKernel]
+    public static void InnerValueViewsKernel(HeldInnerValueViews h, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            h.Inner.First.Span[1] += 10;
+            observed[0] = h.Inner.Second.Span[0];
+            h.Inner.Second.Span[1] += 100;
+            observed[1] = h.Inner.First.Span[2];
+        }
+    }
+
+    [GpuKernel]
+    public static void OptionalValueViewsKernel(HeldOptionalValueViews h, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            h.First.Value.Span[1] += 10;
+            observed[0] = h.Second.Value.Span[0];
+            h.Second.Value.Span[1] += 100;
+            observed[1] = h.First.Value.Span[2];
+        }
+    }
+
+    [GpuKernel]
+    public static void ValueViewRowsKernel(HeldValueViewRows h, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            h.Rows[0].Value.Span[1] += 10;
+            observed[0] = h.Rows[1].Value.Span[0];
+            h.Rows[1].Value.Span[1] += 100;
+            observed[1] = h.Rows[0].Value.Span[2];
+        }
+    }
+
+    [GpuKernel]
+    public static void ValueViewArgumentsKernel(Memory<int> first, Memory<int> second, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            first.Span[1] += 10;
+            observed[0] = second.Span[0];
+            second.Span[1] += 100;
+            observed[1] = first.Span[2];
         }
     }
 }
