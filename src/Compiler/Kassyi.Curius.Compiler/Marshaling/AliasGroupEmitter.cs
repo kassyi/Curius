@@ -200,11 +200,11 @@ internal static class AliasGroupEmitter
         writer.AppendLineIf(plan.HasConversions, $"{HostTypeNames.PointerList}? {Handles} = null;");
 
     // HostArrayViews.Free(__curius_alias_handles);
-    // (none when the handles go into the launch's HostArrayRegions <host arrays>, which frees them once)
+    // (none when the handles go into the launch's list <handles>, which is freed once)
     /// <summary>CPU: frees the handles of <see cref="WriteCpuHandlesDeclaration"/>, in the finally block.</summary>
-    public static void WriteCpuHandlesRelease(SourceWriter writer, in LaunchAliasPlan plan, string? hostArrays)
+    public static void WriteCpuHandlesRelease(SourceWriter writer, in LaunchAliasPlan plan, string? handles)
     {
-        writer.AppendLineIf(plan.HasConversions && hostArrays is null,
+        writer.AppendLineIf(plan.HasConversions && handles is null,
             $"{HostTypeNames.HostArrayViews}.Free({Handles});");
     }
 
@@ -226,9 +226,11 @@ internal static class AliasGroupEmitter
     /// without one: the group's <c>Marshal_</c> pins into it and records the arrays it pins. Back, it is the launch's
     /// arrays that its <c>Unmarshal_</c> resolves an array field the kernel assigned against, as for the other arguments
     /// (<see cref="HeldArrayWriteBack.CpuRegions"/>), or <see langword="null"/> for the overload that resolves nothing.
+    /// <paramref name="handles"/> is, to the device, the launch's list of handles, into which the groups pin as well, or
+    /// <see langword="null"/> for a launch without one, whose groups get a list of their own.
     /// </remarks>
     public static void WriteCpuConversions(SourceWriter writer, in LaunchAliasPlan plan, bool toDevice,
-        string? hostArrays)
+        string? hostArrays, string? handles = null)
     {
         if (!plan.HasConversions)
         {
@@ -238,7 +240,7 @@ internal static class AliasGroupEmitter
         writer.AppendLine($"if ({Aliases} != null)");
         using (writer.Scope())
         {
-            writer.AppendLineIf(toDevice, $"{Handles} = {hostArrays ?? "new()"};");
+            writer.AppendLineIf(toDevice, $"{Handles} = {handles ?? "new()"};");
             // [WHY] Before any element is converted: an element may hold an array of the group itself
             writer.AppendLineIf(toDevice && plan.MayConvertHeldArrays && hostArrays is not null,
                 $"{Held}.AddStagedRegions({Aliases}, {plan.Ranges.Length}, {hostArrays});");
