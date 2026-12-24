@@ -57,7 +57,7 @@ Some forms are stopped only until Curius supports them. They are reported as `CT
 | [CURI0038](CURI0038.md) | Error | Exception handling is not supported in GPU kernels |
 | [CURI0039](CURI0039.md) | Error | ref structs cannot be held across barrier synchronization |
 | [CURI0040](CURI0040.md) | Error | goto statements cannot cross barrier synchronization |
-| [CURI0041](CURI0041.md) | Error | Stack pointers cannot be held across barrier synchronization |
+| [CURI0041](CURI0041.md) | Error | Stack pointers cannot be held across barrier synchronization (Deprecated) |
 | [CURI0042](CURI0042.md) | Error | Gpu.SyncThreads() cannot be called from methods that are not GPU code |
 | [CURI0043](CURI0043.md) | Error | Gpu.SyncThreads() cannot be called inside a fixed block |
 | [CURI0045](CURI0045.md) | Error | Recursive local functions cannot contain Gpu.SyncThreads() |
