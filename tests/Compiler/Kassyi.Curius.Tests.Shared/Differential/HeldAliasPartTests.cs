@@ -63,6 +63,37 @@ public sealed class HeldAliasPartTests
         }
     }
 
+    // Counts the pins that a launch has not let go; its owner may refuse every Unpin after the first
+    private sealed class CountingManager(int[] pinnedValues, bool throwsAgain) : MemoryManager<int>
+    {
+        private bool _wasUnpinned;
+
+        public int Pins { get; private set; }
+
+        public override Span<int> GetSpan() => pinnedValues;
+
+        public override unsafe MemoryHandle Pin(int elementIndex = 0)
+        {
+            Pins++;
+            return new MemoryHandle(Unsafe.AsPointer(ref pinnedValues[elementIndex]), default, this);
+        }
+
+        public override void Unpin()
+        {
+            Pins--;
+            if (_wasUnpinned && throwsAgain)
+            {
+                throw new InvalidOperationException("the owner cannot let the memory go");
+            }
+
+            _wasUnpinned = true;
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+        }
+    }
+
     private delegate void PairLaunch(ShiftedPairViews views, int[] observed);
 
     private delegate void ValueViewLaunch(Memory<int> first, Memory<int> second, int[] observed);
@@ -240,6 +271,23 @@ public sealed class HeldAliasPartTests
         RunUnpinnable(static (first, second, seen) =>
             K.LaunchValueViewsKernel(new HeldValueViews { First = first, Second = second }, seen, blockDimX: 1));
 
+    // The native launch pins each view twice: to compare the arguments, and for the kernel
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void Launch_SecondUnpinOfTheFirstArgumentThrows_LetsTheSecondArgumentGo() =>
+        HeldAliasRunner.Run("0,0", [3], static seen =>
+        {
+            var pinned = GC.AllocateArray<int>(2, pinned: true);
+            (pinned[0], pinned[1]) = (1, 2);
+            var first = new CountingManager(pinned, throwsAgain: true);
+            var second = new CountingManager(pinned, throwsAgain: false);
+            var error = Record.Exception(() => K.LaunchTwoViewHoldersKernel(
+                new HeldValueViews { First = first.Memory[..1] }, new HeldValueViews { First = second.Memory[1..] }, seen,
+                blockDimX: 1));
+            Assert.True(error is null or InvalidOperationException, error?.ToString());
+            return HeldAliasRunner.Join([first.Pins, second.Pins]);
+        });
+
     [SkippableFact]
     public void WriteThroughInnerViews_ManagerThatCannotPin_OneMemory() =>
         RunUnpinnable(static (first, second, seen) =>
@@ -265,12 +313,14 @@ public sealed class HeldAliasPartTests
 
     [SkippableFact]
     public void WriteThroughFirstHolder_SecondFieldOfTheSameStructTypeHoldsTheArray_OneMemory() =>
-        HeldAliasRunner.RunBags(static (bags, seen) =>
+        HeldAliasRunner.Run("1,2,3,14", [14], static seen =>
         {
-            var holder = new HeldRefBagHolder { Bags = bags };
-            K.LaunchHolderPairOfArraysKernel(new HeldRefBagHolderPair { First = holder, Second = holder }, seen,
+            HeldAutoPair[] pairs = [new() { First = 1, Second = 2 }, new() { First = 3, Second = 4 }];
+            var holder = new HeldAutoPairHolder { Pairs = pairs };
+            K.LaunchHolderPairOfArraysKernel(new HeldAutoPairHolderPair { First = holder, Second = holder }, seen,
                 blockDimX: 1);
-        }, [12], [1, 12, 3, 4], _data);
+            return HeldAliasRunner.Join(MemoryMarshal.Cast<HeldAutoPair, int>(pairs).ToArray());
+        });
 
     [SkippableFact]
     public void WriteThroughHeldValues_SpanOfConvertedElementsOverTheirStart_OneMemory() =>

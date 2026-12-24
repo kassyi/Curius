@@ -32,19 +32,27 @@ public struct ShiftedPairViews
     public Memory<ShiftedPair> Second;
 }
 
-/// <summary>Two fields of one struct type, each of which holds an array.</summary>
-public struct HeldRefBagHolderPair
-{
-    public HeldRefBagHolder First;
-    public HeldRefBagHolder Second;
-}
-
 /// <summary>Two values whose layout the host chooses, so the launcher converts them; both layouts are the same.</summary>
 [StructLayout(LayoutKind.Auto)]
 public struct HeldAutoPair
 {
     public int First;
     public int Second;
+}
+
+/// <summary>A struct that holds an array of <see cref="HeldAutoPair"/>.</summary>
+public struct HeldAutoPairHolder
+{
+    public HeldAutoPair[] Pairs;
+}
+
+/// <summary>
+/// Two fields of one struct type, each of which holds an array of converted elements that hold no arrays themselves.
+/// </summary>
+public struct HeldAutoPairHolderPair
+{
+    public HeldAutoPairHolder First;
+    public HeldAutoPairHolder Second;
 }
 
 /// <summary>A struct that holds an array of values.</summary>
@@ -326,6 +334,15 @@ public static partial class HeldAliasPartKernels
     }
 
     [GpuKernel]
+    public static void TwoViewHoldersKernel(HeldValueViews first, HeldValueViews second, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            observed[0] = first.First.Span[0] + second.First.Span[0];
+        }
+    }
+
+    [GpuKernel]
     public static void InnerValueViewsKernel(HeldInnerValueViews h, [Out] int[] observed)
     {
         if (ThreadIndex.X == 0)
@@ -374,12 +391,12 @@ public static partial class HeldAliasPartKernels
     }
 
     [GpuKernel]
-    public static void HolderPairOfArraysKernel(HeldRefBagHolderPair pair, [Out] int[] observed)
+    public static void HolderPairOfArraysKernel(HeldAutoPairHolderPair pair, [Out] int[] observed)
     {
         if (ThreadIndex.X == 0)
         {
-            pair.First.Bags[1].Tag += 10;
-            observed[0] = pair.Second.Bags[1].Tag;
+            pair.First.Pairs[1].Second += 10;
+            observed[0] = pair.Second.Pairs[1].Second;
         }
     }
 
