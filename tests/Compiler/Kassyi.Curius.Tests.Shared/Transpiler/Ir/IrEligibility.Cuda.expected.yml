@@ -5562,6 +5562,8 @@
 - {file: "TestCases/Analyzers/SharedMemoryDeclaration/SharedMemoryDistinctKeyKernels.cu.cs", method: "SharedMemoryDistinctKeyKernels.SumPair", reason: "SharedMemoryLocal", count: 1}
 - {file: "TestCases/Analyzers/SharedMemoryDeclaration/SharedMemorySameLineKernels.cu.cs", method: "SharedMemorySameLineKernels.SumPair", reason: "SharedMemoryLocal", count: 1}
 - {file: "TestCases/Analyzers/SharedMemoryDeclaration/SharedMemorySameLineOverloadKernels.cu.cs", method: "SharedMemorySameLineOverloadKernels.Scratch", reason: "SharedMemoryLocal", count: 2}
+- {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedDisposeKernels.cu.cs", method: "DisposeScopeValue.Add", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedDisposeKernels.cu.cs", method: "DisposeScopeValue.Add", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedDisposeKernels.cu.cs", method: "TypeKeyedDisposeKernels.DisposeByte", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalDeclarationStatement", count: 1}
 - {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedOperatorInScopeKernels.cu.cs", method: "TypeKeyedOperatorInScopeKernels.Widen", reason: "None", count: 1}
 - {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedUseInScopeKernels.cu.cs", method: "InScopeCell.ReadOnDevice", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/Getter", count: 1}

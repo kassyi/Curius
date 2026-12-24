@@ -412,6 +412,15 @@
 - {file: "Core/SharedArrayFieldKernels.cu.cs", method: "SharedArrayFieldKernels.TwoFieldsKernel", kind: "Kernel", count: 1}
 - {file: "Core/SharedArrayFieldKernels.cu.cs", method: "SharedArrayFieldKernels.TwoStructsKernel", kind: "Kernel", count: 1}
 - {file: "Core/SharedMemoryAccessorKernels.cu.cs", method: "SharedMemoryAccessorKernels.AccessorsKernel", kind: "Kernel", count: 1}
+- {file: "Core/SharedMemoryCopiedDisposeKernels.cu.cs", method: "SharedMemoryCopiedDisposeKernels.DeclarationKernel", kind: "Kernel", count: 1}
+- {file: "Core/SharedMemoryCopiedDisposeKernels.cu.cs", method: "SharedMemoryCopiedDisposeKernels.IteratorKernel", kind: "Kernel", count: 1}
+- {file: "Core/SharedMemoryCopiedDisposeKernels.cu.cs", method: "SharedMemoryCopiedDisposeKernels.PropertyKernel", kind: "Kernel", count: 1}
+- {file: "Core/SharedMemoryCopiedDisposeKernels.cu.cs", method: "SharedMemoryCopiedDisposeKernels.PropertyOfDisposeKernel", kind: "Kernel", count: 1}
+- {file: "Core/SharedMemoryCopiedDisposeKernels.cu.cs", method: "SharedMemoryCopiedDisposeKernels.RefStructKernel", kind: "Kernel", count: 1}
+- {file: "Core/SharedMemoryCopiedDisposeKernels.cu.cs", method: "SharedMemoryCopiedDisposeKernels.StatementKernel", kind: "Kernel", count: 1}
+- {file: "Core/SharedMemoryCopiedDisposeKernels.cu.cs", method: "SharedMemoryCopiedDisposeKernels.ThrowingVariableKernel", kind: "Kernel", count: 1}
+- {file: "Core/SharedMemoryCopiedDisposeKernels.cu.cs", method: "SharedMemoryCopiedDisposeKernels.UseInBodyKernel", kind: "Kernel", count: 1}
+- {file: "Core/SharedMemoryCopiedDisposeKernels.cu.cs", method: "SharedMemoryCopiedDisposeKernels.YieldInUsing", kind: "Iterator", count: 1}
 - {file: "Core/SharedMemoryCreationOrderKernels.cu.cs", method: "SharedMemoryCreationOrderExtensions.At", kind: "DeviceFunction", count: 1}
 - {file: "Core/SharedMemoryCreationOrderKernels.cu.cs", method: "SharedMemoryCreationOrderExtensions.At", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/Other", count: 1}
 - {file: "Core/SharedMemoryCreationOrderKernels.cu.cs", method: "SharedMemoryCreationOrderExtensions.At", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
@@ -11621,6 +11630,9 @@
 - {file: "TestCases/Analyzers/SharedMemoryDeclaration/SharedMemorySameLineOverloadKernels.cu.cs", method: "SharedMemorySameLineOverloadKernels.Scratch", kind: "DeviceFunction", count: 2}
 - {file: "TestCases/Analyzers/SharedMemoryDeclaration/SharedMemorySameLineOverloadKernels.cu.cs", method: "SharedMemorySameLineOverloadKernels.Scratch", reason: "SharedMemoryLocal", count: 2}
 - {file: "TestCases/Analyzers/SharedMemoryDisposable_SadPath.cs", method: "SharedMemoryDisposableKernels.DisposableElementKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedDisposeKernels.cu.cs", method: "DisposeScopeValue.Add", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedDisposeKernels.cu.cs", method: "DisposeScopeValue.Add", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedDisposeKernels.cu.cs", method: "DisposeScopeValue.Add", unsupported: "NativePlain:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedDisposeKernels.cu.cs", method: "TypeKeyedDisposeKernels.DisposeByte", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedDisposeKernels.cu.cs", method: "TypeKeyedDisposeKernels.DisposeByte", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalDeclarationStatement", count: 1}
 - {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedDisposeKernels.cu.cs", method: "TypeKeyedDisposeKernels.DisposeKernel", kind: "Kernel", count: 1}
