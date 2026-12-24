@@ -148,3 +148,102 @@ public static partial class OperatorMacroPositionKernels
         output[0] = c.Value;
     }
 }
+
+// An operator macro that returns a number: a numeric or enum cast around it converts the value
+public struct ProductValue
+{
+    public int Value;
+
+    [GpuOperatorMacro(typeof(ProductOps), nameof(ProductOps.Dot))]
+    public static int operator *(ProductValue left, ProductValue right) => throw new InvalidOperationException();
+
+    [GpuOperatorMacro(typeof(ProductOps), nameof(ProductOps.Scale))]
+    public static int operator *(ProductValue left, int right) => throw new InvalidOperationException();
+}
+
+public enum ProductKind : byte
+{
+    None
+}
+
+public static partial class ProductOps
+{
+    [GpuDeviceFunction]
+    public static void Dot(ref int result, ProductValue left, ProductValue right)
+    {
+    }
+
+    [GpuDeviceFunction]
+    public static void Scale(ref int result, ProductValue left, int right)
+    {
+    }
+}
+
+public static partial class OperatorMacroPositionKernels
+{
+    // CURI0003: u * v is under a conversion that changes the value, at the top level and nested; (int) is an identity
+    [GpuKernel]
+    [SkipSnapshotConsistency("Diagnostics case")]
+    public static void NumericCastKernel(int[] output)
+    {
+        ProductValue u = default;
+        ProductValue v = default;
+        int d = 0;
+        ProductKind kind = default;
+        d = (byte)(u * v);
+        d = (int)(byte)(u * v);
+        d = (int)(long)(u * v);
+        kind = (ProductKind)(u * v);
+        d = u * (byte)(u * v);
+        d = (int)(u * v);
+        d = u * (int)(u * v);
+        output[0] = d + (int)kind;
+    }
+}
+
+// An operator macro declared to return int?: it is not lifted, so it expands, and a cast around it converts the value
+public struct OptionalProductValue
+{
+    public int Value;
+
+    [GpuOperatorMacro(typeof(OptionalProductOps), nameof(OptionalProductOps.Remainder))]
+    public static int? operator %(OptionalProductValue left, OptionalProductValue right) =>
+        throw new InvalidOperationException();
+
+    [GpuOperatorMacro(typeof(OptionalProductOps), nameof(OptionalProductOps.Join))]
+    public static int? operator ^(OptionalProductValue left, int? right) => throw new InvalidOperationException();
+}
+
+public static partial class OptionalProductOps
+{
+    [GpuDeviceFunction]
+    public static void Remainder(ref int? result, OptionalProductValue left, OptionalProductValue right)
+    {
+    }
+
+    [GpuDeviceFunction]
+    public static void Join(ref int? result, OptionalProductValue left, int? right)
+    {
+    }
+}
+
+public static partial class OperatorMacroPositionKernels
+{
+    // CURI0003: u % v is under a conversion of its int? result, at the top level and nested; (int?) is an identity
+    [GpuKernel]
+    [SkipSnapshotConsistency("Diagnostics case")]
+    public static void NullableCastKernel(int[] output)
+    {
+        OptionalProductValue u = default;
+        OptionalProductValue v = default;
+        int? k = null;
+        int d = 0;
+        k = (byte)(u % v);
+        k = (byte?)(u % v);
+        k = u ^ (byte)(u % v);
+        d = (int)(u % v);
+        k = (int?)(u % v);
+        k = u ^ (int?)(u % v);
+        output[0] = d + k.GetValueOrDefault();
+    }
+}

@@ -15,10 +15,19 @@ internal struct HostAliasGroup
     public bool CopiesBack;
 
     // 0 when the device reads the bytes as they are; otherwise the converted element type of every member, whose host
-    // and device sizes these are
+    // and device sizes these are, or of the longest one when the members differ (Members)
     public int ConversionKey;
     public nint HostElementSize;
     public nint DeviceElementSize;
+
+    // The members, when their element types differ or they start at different fields (HostAliasPlacement); otherwise null
+    public HostAliasPlacedMember[]? Members;
+
+    // The indices in Members whose conversion converts every element of the group
+    public int[]? Conversions;
+
+    // Whether any member's elements hold references (only with Members)
+    public bool HoldsReferences;
 
     // Every member is copied in and none is copied back ([In] on the CPU)
     public bool KernelGetsCopy;

@@ -649,7 +649,7 @@ global::Kassyi.Curius.Tests.Shared.Syntax.OperatorMacroContextKernels.AotContext
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_1);
 }
 }
 #pragma warning restore CS8500
@@ -1336,7 +1336,7 @@ global::Kassyi.Curius.Tests.Shared.Syntax.OperatorMacroContextKernels.AotContext
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_1);
 }
 }
 #pragma warning restore CS8500
@@ -1773,7 +1773,7 @@ global::Kassyi.Curius.Tests.Shared.Syntax.OperatorMacroContextKernels.AotContext
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_1);
 }
 }
 #pragma warning restore CS8500

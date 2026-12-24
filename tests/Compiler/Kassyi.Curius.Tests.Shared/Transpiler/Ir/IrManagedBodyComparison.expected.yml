@@ -87,8 +87,12 @@
 - {file: "TestCases/Diagnostics/OperatorMacroOverload.cu.cs", method: "ShlOps.Shl", outcome: "Equal", differences: "", count: 2}
 - {file: "TestCases/Diagnostics/OperatorMacroOverload.cu.cs", method: "TargetOps.Add", outcome: "Equal", differences: "", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "CastOps.Sub", outcome: "Equal", differences: "", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "OptionalProductOps.Join", outcome: "Equal", differences: "", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "OptionalProductOps.Remainder", outcome: "Equal", differences: "", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "PositionOps.Add", outcome: "Equal", differences: "", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "PositionOps.Next", outcome: "Equal", differences: "", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "ProductOps.Dot", outcome: "Equal", differences: "", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "ProductOps.Scale", outcome: "Equal", differences: "", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "WidthOps.SubNarrow", outcome: "Equal", differences: "", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "WidthOps.SubWide", outcome: "Equal", differences: "", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroUnsupportedForms.cu.cs", method: "FormOps.Add", outcome: "Equal", differences: "", count: 1}

@@ -59,6 +59,22 @@ public class KernelDiagnosticsLeakTests
             KernelDiagnostics.FindStatedFailures(run));
     }
 
+    // A provisional diagnostic (CTMPxxxx) that no analyzer reports is found as any other
+    [Theory]
+    [InlineData("CURI0002")]
+    [InlineData("CTMP0969")]
+    [Scenario(TestScenario.Boundary)]
+    public void FindStatedFailures_UnreportedFailure_FoundForEveryIdPrefix(string id)
+    {
+        var input = RoslynTestUtility.CreateCompilation("class C { }");
+        var generated = CSharpSyntaxTree.ParseText(
+            $"class G {{ const string S = @\"#error \"\"a.cs(1,2): {id}: m\"\"\"; }}",
+            (CSharpParseOptions)input.SyntaxTrees.First().Options);
+        var run = new KernelDiagnosticsRun(input, input.AddSyntaxTrees(generated), [], []);
+
+        Assert.Equal([($"a.cs(1,2): {id}", false)], KernelDiagnostics.FindStatedFailures(run));
+    }
+
     // The kernels of the standard library build in both dialects with nothing stated as #error. Both dialects share one
     // compilation of the library, which the test does not keep: it is bound in full and takes hundreds of MB.
     [Fact]
