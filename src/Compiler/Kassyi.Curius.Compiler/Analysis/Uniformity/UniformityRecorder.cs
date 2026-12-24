@@ -86,6 +86,12 @@ internal sealed class UniformityRecorder(IMethodSymbol method, ArgumentMasks mas
     /// </summary>
     public ImmutableArray<ISymbol> GetRefAliases(ISymbol reference) => Values.GetRefAliases(reference);
 
+    /// <summary>Whether <paramref name="symbol"/> is another name for the locations it is bound to.</summary>
+    public bool HasRefBinding(ISymbol symbol) => Values.HasRefBinding(symbol);
+
+    /// <summary>Whether the analysis knows everything that the context parameter <paramref name="reference"/> may name.</summary>
+    public bool IsFollowed(ISymbol reference) => Values.IsFollowed(reference);
+
     /// <summary>The locals and parameters whose address the method takes.</summary>
     public ImmutableArray<ISymbol> AddressExposed => Values.AddressExposed;
 
@@ -523,17 +529,15 @@ internal sealed class UniformityRecorder(IMethodSymbol method, ArgumentMasks mas
         }
     }
 
-    // The body of Gpu.ForUnroll(ref k, ...) names k by its first parameter, as a ref local does: a read of the parameter
-    // reads k, and a write to it writes k. A context that is not a local or parameter, or a member of one, keeps the
-    // parameter thread-variant, as an element may change under another name
+    // The body of Gpu.ForUnroll(ref k, ...) names k by its first parameter. The parameter is treated as ref int c = ref k
+    // is: it starts with the value of k, a read of it also reads the variables and the memory it names, and a write to it
+    // writes them. One bound to a location that is not followed (FollowedLocations) is thread-variant
     private void BindContext(IParameterSymbol parameter, IOperation context, ControlFlowGraph graph, int node)
     {
         Values.AddRefBinding(parameter, context, graph);
-        if (UniformityWrites.GetRootSymbol(UniformityWrites.GetStructRoot(context) ?? context) is
-            IParameterSymbol or INamedTypeSymbol or ILocalSymbol { IsRef: false })
-        {
-            Define(parameter, ThreadVariance.Uniform, node);
-        }
+        Memory.BindContext(parameter, context, graph);
+        Nodes[node].Events.Add(new UniformityEvent(UniformityEventKind.Bind, context, graph, null,
+            Values.ValueOf(parameter)));
     }
 
     private void AddWrite(IOperation operation, ControlFlowGraph graph, int node)

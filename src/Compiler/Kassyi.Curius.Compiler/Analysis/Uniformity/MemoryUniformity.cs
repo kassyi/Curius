@@ -102,6 +102,33 @@ internal sealed class MemoryUniformity(UniformityRecorder recorder)
         }
     }
 
+    /// <summary>
+    /// <c>Gpu.ForUnroll(ref value, ...)</c>: its body names <paramref name="value"/> by <paramref name="parameter"/>, as a
+    /// ref local does.
+    /// </summary>
+    // The branches of a ref conditional, and the variable that holds an inline array, are bound themselves: otherwise a
+    // write through the parameter would count as a write to any memory
+    public void BindContext(IParameterSymbol parameter, IOperation value, ControlFlowGraph graph)
+    {
+        switch (ContainingFieldLocation(value))
+        {
+            case IInlineArrayAccessOperation { Instance: var holder }:
+                BindContext(parameter, holder, graph);
+                return;
+            case IFlowCaptureReferenceOperation capture
+                when recorder.GetCaptureDefinitions(graph, capture.Id) is { IsEmpty: false } definitions:
+                foreach (var definition in definitions)
+                {
+                    BindContext(parameter, definition, graph);
+                }
+
+                return;
+            default:
+                MemoryRecording.BindContext(_values, _references, parameter, value);
+                return;
+        }
+    }
+
     /// <summary>A flow capture: what it refers to, when it holds a reference to memory.</summary>
     public void AddCapture(IFlowCaptureOperation capture) => MemoryRecording.Capture(_values, _references, capture);
 

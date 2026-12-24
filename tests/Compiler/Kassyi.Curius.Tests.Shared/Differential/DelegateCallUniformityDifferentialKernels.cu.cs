@@ -357,4 +357,46 @@ public static partial class DelegateCallUniformityDifferentialKernels
         Gpu.ForUnroll(ref k, 0, 4, static (ref int context, int i) => { context += i; });
         o[ThreadIndex.X] = s.AsStackEnumerable().Where(x => x > k).AsParallel().Sum();
     }
+
+    // The context is a ref local, another name for k
+    [GpuKernel]
+    public static void RefLocalContextKernel(int[] s, int[] o, int n)
+    {
+        int k = n - n;
+        ref int r = ref k;
+        Gpu.ForUnroll(ref r, 0, 4, static (ref int context, int i) => { context += ThreadIndex.X; });
+        o[ThreadIndex.X] = s.AsStackEnumerable().Where(x => x > k).AsParallel().Sum();
+    }
+
+    // Each thread passes another variable
+    [GpuKernel]
+    public static void ConditionalContextKernel(int[] s, int[] o, int n)
+    {
+        int low = n;
+        int high = n + 1;
+        int k = 0;
+        Gpu.ForUnroll(ref (ThreadIndex.X > 3 ? ref high : ref low), 0, 1, (ref int context, int i) => { k = context; });
+        o[ThreadIndex.X] = s.AsStackEnumerable().Where(x => x > k).AsParallel().Sum();
+    }
+
+    // The getter returns another element to each thread
+    [GpuKernel]
+    public static void GetterContextKernel(int[] s, int[] own, int[] o, int n)
+    {
+        int k = 0;
+        var cells = new LaneCells { Data = own };
+        Gpu.ForUnroll(ref cells.Cell, 0, 1, (ref int context, int i) => { k = context; });
+        o[ThreadIndex.X] = s.AsStackEnumerable().Where(x => x > k).AsParallel().Sum();
+    }
+
+    [GpuDeviceFunction]
+    public static int Lane() => ThreadIndex.X;
+}
+
+/// <summary>A getter that returns the element of the calling thread.</summary>
+public partial struct LaneCells
+{
+    public int[] Data;
+
+    public ref int Cell => ref Data[DelegateCallUniformityDifferentialKernels.Lane()];
 }

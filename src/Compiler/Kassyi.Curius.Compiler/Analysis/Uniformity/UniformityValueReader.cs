@@ -28,6 +28,11 @@ internal sealed class UniformityValueReader(UniformityState state)
                 recorder.Memory.Read(refLocal, current),
             ILocalReferenceOperation local =>
                 recorder.TryGetValue(local.Local, out var index) ? current[index] : ReadUnrecordedLocal(local.Local),
+            IParameterReferenceOperation { Parameter: var bound } context when recorder.HasRefBinding(bound) =>
+                recorder.IsFollowed(bound)
+                    ? ReadParameter(bound, current) | ReadAliases(bound, current) |
+                      recorder.Memory.Read(context, current)
+                    : ThreadVariance.Block,
             IParameterReferenceOperation parameter => ReadParameter(parameter.Parameter, current),
             IFlowCaptureReferenceOperation capture =>
                 recorder.TryGetCapture(graph, capture.Id, out var captured) ? current[captured] : ThreadVariance.Uniform,
@@ -362,7 +367,7 @@ internal sealed class UniformityValueReader(UniformityState state)
     // defined where it is spliced belongs to a body whose callers are not followed
     private ThreadVariance ReadParameter(IParameterSymbol parameter, ThreadVariance[] current) =>
         IsReadAsUniform(parameter) ? ThreadVariance.Uniform :
-        state.Recorder.TryGetValue(parameter, out var index) ? current[index] | ReadAliases(parameter, current) :
+        state.Recorder.TryGetValue(parameter, out var index) ? current[index] :
         parameter.ContainingSymbol.IsEqualTo(state.Method) ? ThreadVariance.Uniform : ThreadVariance.Block;
 
     private bool IsReadAsUniform(IParameterSymbol parameter) =>

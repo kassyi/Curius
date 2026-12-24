@@ -269,4 +269,129 @@ public static partial class DelegateCallUniformityKernels
 
         buffer[ThreadIndex.X] = k;
     }
+
+    // The context is a ref local bound to k
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void RefLocalContextKernel(int[] buffer, int n)
+    {
+        int k = n;
+        ref int r = ref k;
+        Gpu.ForUnroll(ref r, 0, 4, static (ref int context, int i) => { context += ThreadIndex.X; });
+        if (k > 4) // reported
+        {
+            Gpu.SyncThreads();
+        }
+
+        buffer[ThreadIndex.X] = k;
+    }
+
+    // The same, where every thread adds the same
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void UniformRefLocalContextKernel(int[] buffer, int n)
+    {
+        int k = n;
+        ref int r = ref k;
+        Gpu.ForUnroll(ref r, 0, 4, static (ref int context, int i) => { context += i; });
+        if (k > 4)
+        {
+            Gpu.SyncThreads(); // not reported
+        }
+
+        buffer[ThreadIndex.X] = k;
+    }
+
+    // The threads pass different variables
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void ConditionalContextKernel(int[] buffer, int n)
+    {
+        int low = n;
+        int high = n + 1;
+        int k = 0;
+        Gpu.ForUnroll(ref (ThreadIndex.X > 3 ? ref high : ref low), 0, 4, (ref int context, int i) => { k = context; });
+        if (k > 4) // reported
+        {
+            Gpu.SyncThreads();
+        }
+
+        buffer[ThreadIndex.X] = k;
+    }
+
+    // Every thread passes the same variable, and adds the same
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void UniformConditionalContextKernel(int[] buffer, int n)
+    {
+        int k = n;
+        int other = 0;
+        Gpu.ForUnroll(ref (n > 3 ? ref k : ref other), 0, 4, static (ref int context, int i) => { context += i; });
+        if (k > 4)
+        {
+            Gpu.SyncThreads(); // not reported
+        }
+
+        buffer[ThreadIndex.X] = k;
+    }
+
+    // The getter returns another element to each thread
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void GetterContextKernel(int[] own, int[] buffer, int n)
+    {
+        int k = 0;
+        var cells = new LaneCellsCase { Data = own };
+        Gpu.ForUnroll(ref cells.Cell, 0, 4, (ref int context, int i) => { k = context; });
+        if (k > 4) // reported
+        {
+            Gpu.SyncThreads();
+        }
+
+        buffer[ThreadIndex.X] = k;
+    }
+
+    // k is written under its own name after its address is taken
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static unsafe void PointerContextKernel(int[] buffer, int n)
+    {
+        int k = 0;
+        int v = n;
+        int* p = &v;
+        v = ThreadIndex.X;
+        Gpu.ForUnroll(ref *p, 0, 1, (ref int context, int i) => { k = context; });
+        if (k > 4) // reported
+        {
+            Gpu.SyncThreads();
+        }
+
+        buffer[ThreadIndex.X] = k;
+    }
+
+    // A uniform write through the context leaves the memory of input alone
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void ConditionalContextLeavesMemoryKernel(int[] input, int[] buffer, int n)
+    {
+        int k = n;
+        int other = 0;
+        Gpu.ForUnroll(ref (n > 3 ? ref k : ref other), 0, 4, static (ref int context, int i) => { context += i; });
+        if (input[n] > 4)
+        {
+            Gpu.SyncThreads(); // not reported
+        }
+
+        buffer[ThreadIndex.X] = k;
+    }
+
+    [GpuDeviceFunction]
+    public static int Lane() => ThreadIndex.X;
+}
+
+public partial struct LaneCellsCase
+{
+    public int[] Data;
+
+    public ref int Cell => ref Data[DelegateCallUniformityKernels.Lane()];
 }

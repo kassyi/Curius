@@ -222,4 +222,25 @@ public class DelegateCallUniformityDifferentialTests
         AssertEveryPath(
             static (s, o) => DelegateCallUniformityDifferentialKernels.LaunchUniformUnrolledContextKernel(s, o, Count, blockDimX: Threads),
             PerThread(static _ => Count + 6));
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AsParallelSum_RefLocalContext_StaysPerThread() =>
+        AssertEveryPath(
+            static (s, o) => DelegateCallUniformityDifferentialKernels.LaunchRefLocalContextKernel(s, o, Count, blockDimX: Threads),
+            PerThread(static t => 4 * t));
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AsParallelSum_ConditionalContext_StaysPerThread() =>
+        AssertEveryPath(
+            static (s, o) => DelegateCallUniformityDifferentialKernels.LaunchConditionalContextKernel(s, o, Count, blockDimX: Threads),
+            PerThread(static t => t > 3 ? Count + 1 : Count));
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AsParallelSum_GetterContext_StaysPerThread() =>
+        AssertEveryPath(
+            static (s, o) => DelegateCallUniformityDifferentialKernels.LaunchGetterContextKernel(s, Enumerable.Range(0, Threads).ToArray(), o, Count, blockDimX: Threads),
+            OwnValue());
 }

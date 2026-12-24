@@ -60,6 +60,8 @@ internal sealed class UniformityValues(UniformityRecorder recorder)
 
     private readonly Dictionary<ISymbol, ImmutableArray<ISymbol>> _aliases = new(SymbolEqualityComparer.Default);
 
+    private readonly Dictionary<ISymbol, bool> _followed = new(SymbolEqualityComparer.Default);
+
     private bool _completed;
 
     /// <summary>A write to <paramref name="Target"/>, recorded at <paramref name="Node"/>, whose symbols are not known yet.</summary>
@@ -214,6 +216,26 @@ internal sealed class UniformityValues(UniformityRecorder recorder)
         }
 
         return aliases;
+    }
+
+    /// <summary>
+    /// Whether the analysis knows everything that the context parameter <paramref name="reference"/> may name
+    /// (<see cref="FollowedLocations"/>).
+    /// </summary>
+    public bool IsFollowed(ISymbol reference)
+    {
+        if (!_completed)
+        {
+            return false;
+        }
+
+        if (!_followed.TryGetValue(reference, out var followed))
+        {
+            followed = FollowedLocations.IsFollowed(reference, this);
+            _followed.Add(reference, followed);
+        }
+
+        return followed;
     }
 
     /// <summary>Records that the method takes the address of <paramref name="location"/>.</summary>
