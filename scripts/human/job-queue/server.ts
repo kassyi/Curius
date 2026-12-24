@@ -349,11 +349,11 @@ export class JobServer {
     };
   }
 
-  /** How many jobs run beside this one; a GPU turn and the command it started are one job. */
+  /** How many jobs run beside this one on this machine; a GPU turn and the command it started are one job. */
   private runningBeside(job: ServerJob): number {
     const { running } = this.scheduler;
     const started = (other: ServerJob): boolean => other.gpu && running.some((turn) => turn.id === other.turn);
-    return running.filter((other) => other !== job && !started(other)).length;
+    return running.filter((other) => other !== job && other.remote === undefined && !started(other)).length;
   }
 
   /** The exclusive job that holds the queue now, as status shows it; undefined without one. */

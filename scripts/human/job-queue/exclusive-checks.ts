@@ -84,7 +84,20 @@ export function checkExclusiveSeveral(assert: AssertModule): void {
   assert.deepStrictEqual(chained.grant(1000), [], "now it holds the queue");
 }
 
-/** Every way a job starts is held: by hand, a turn, a worker, a holder of the GPU lock from outside. */
+/** A scheduler with one worker of the given mode and slots. */
+const withWorker = (mode: string, slots: number): Scheduler<SchedulerJob> => {
+  const spec = {
+    ...{ name: "worker", host: "h", user: "u", port: 22, slots, cpus: 4, memoryMb: 1000, mode, workspaceRoot: "/w" },
+    probe: { argv: ["x"], min: 0, timeoutMs: 1, settleMs: 0 },
+  };
+  type Remotes = ConstructorParameters<typeof Scheduler>[5];
+  return new Scheduler<SchedulerJob>(8, 0, "hrrn", Infinity, undefined, [spec] as unknown as Remotes);
+};
+
+const probed = (s: Scheduler<SchedulerJob>, ok: boolean): void =>
+  s.recordRemoteProbe("worker", { ok, at: 1000 } as Parameters<typeof s.recordRemoteProbe>[1]);
+
+/** Every way a job starts on this machine is held: by hand, a turn, a job that no worker can take now. */
 export function checkExclusiveHoldsEveryGrant(assert: AssertModule): void {
   const others = (): SchedulerJob[] => [
     of(2, { startNow: true }),
@@ -93,29 +106,71 @@ export function checkExclusiveHoldsEveryGrant(assert: AssertModule): void {
     of(5, { offload: "auto" }),
     of(6, { offload: "force", startNow: true }),
   ];
-  const spec = {
-    name: "worker",
-    host: "h",
-    user: "u",
-    port: 22,
-    slots: 2,
-    cpus: 4,
-    memoryMb: 1000,
-    mode: "prefer-remote",
-    workspaceRoot: "/w",
-    probe: { argv: ["x"], min: 0, timeoutMs: 1, settleMs: 0 },
-  };
-  type Remotes = ConstructorParameters<typeof Scheduler>[5];
-  const s = new Scheduler<SchedulerJob>(8, 0, "hrrn", Infinity, undefined, [spec] as unknown as Remotes);
+  const s = withWorker("prefer-remote", 2);
   s.add(of(1, { exclusive: Alone }));
   assert.deepStrictEqual(ids(s.grant(1000)), [1]);
   others().forEach((one) => s.add(one));
-  assert.deepStrictEqual(s.grant(1000), []);
-  assert.deepStrictEqual(s.remoteProbesWanted(1000), [], "nothing is measured for a held job");
+  probed(s, false);
+  assert.deepStrictEqual(s.grant(1000), [], "a worker that is down does not let them in here");
   s.detach(s.running[0] as SchedulerJob);
-  assert.deepStrictEqual(s.remoteProbesWanted(1000), ["worker"], "it is measured once nothing holds the job");
-  s.recordRemoteProbe("worker", { ok: true, at: 1000 } as Parameters<typeof s.recordRemoteProbe>[1]);
+  probed(s, true);
   assert.deepStrictEqual(ids(s.grant(1000)).sort(), [2, 3, 4, 5, 6], "they start after it");
+}
+
+/** An exclusive job has this machine, not the workers: they go on beside it, and it does not wait for them. */
+export function checkExclusiveLeavesTheWorkers(assert: AssertModule): void {
+  for (const mode of ["prefer-remote", "remote-only", "spillover"]) {
+    const s = withWorker(mode, 1);
+    const wait = (one: SchedulerJob) => s.waitFor(one, 1000);
+    s.add(of(1));
+    assert.deepStrictEqual(ids(s.grant(1000)), [1], mode);
+    const alone = of(2, { exclusive: Alone, offload: "never" });
+    const [local, sent, next] = [of(3), of(4, { offload: "auto" }), of(5, { offload: "auto" })];
+    [alone, local, sent, next].forEach((one) => s.add(one));
+    assert.deepStrictEqual(s.remoteProbesWanted(1000), ["worker"], `${mode}: the worker is measured for a held job`);
+    probed(s, true);
+    assert.deepStrictEqual([wait(alone), wait(local), wait(sent)], ["drain", "exclusive", undefined], mode);
+    assert.deepStrictEqual(ids(s.grant(1000)), [4], `${mode}: the worker has one slot`);
+    assert.strictEqual(sent.remote, "worker");
+    assert.strictEqual(wait(next), mode === "remote-only" ? "remote" : "exclusive");
+    // Only the job of this machine is waited for, and the one on the worker is no company
+    s.detach(s.running.find((one) => one.id === 1) as SchedulerJob);
+    assert.deepStrictEqual(ids(s.grant(1000)), [2], mode);
+    assert.strictEqual(s.companyOf(alone), undefined, mode);
+    // The worker takes the next one while the exclusive job runs
+    s.detach(sent);
+    assert.deepStrictEqual(ids(s.grant(1000)), [5], mode);
+    assert.strictEqual(next.remote, "worker");
+    // A job whose transfer failed comes back for a local slot (fallback-local): it waits for the machine
+    s.detach(next);
+    s.add(of(6, { offload: "never" }));
+    assert.deepStrictEqual(s.grant(1000), [], mode);
+    s.detach(alone);
+    assert.deepStrictEqual(ids(s.grant(1000)).sort(), [3, 6], mode);
+  }
+  // Started by hand for a worker alone: it goes there too
+  const byHand = withWorker("prefer-remote", 1);
+  byHand.add(of(1, { exclusive: Alone }));
+  byHand.grant(1000);
+  probed(byHand, true);
+  byHand.setPaused(true, 1000);
+  byHand.add(of(2, { offload: "force", startNow: true }));
+  assert.deepStrictEqual(ids(byHand.grant(1000)), [2], "a start works while paused, and beside an exclusive job");
+  // The status counts the jobs of this machine as those it still waits for
+  const server = new JobServer({
+    ...{ slots: 4, memoryMb: 1e9, policy: "hrrn", port: 0, noMemoryWatch: true, log: () => {} },
+    stateDir: path.join(os.tmpdir(), "job-queue-exclusive-unused"),
+  });
+  const { running, waiting } = server.scheduler;
+  running.push(...([of(1), of(2, { remote: "worker" })] as unknown as typeof running));
+  waiting.push(of(3, { exclusive: Alone }) as unknown as (typeof waiting)[number]);
+  assert.strictEqual(server.exclusiveStatus(new Map())?.left, 1);
+  // A job that is exclusive itself never goes to a worker, whatever its registration says
+  const s = withWorker("prefer-remote", 1);
+  s.add(of(1, { exclusive: Alone, offload: "auto" }));
+  s.add(of(2, { exclusive: Alone, offload: "auto" }));
+  probed(s, true);
+  assert.deepStrictEqual([ids(s.grant(1000)), s.running[0]?.remote], [[1], undefined]);
 }
 
 /** What the running work needs to end is not held, or nothing would ever end. */
@@ -481,6 +536,7 @@ export const ExclusiveChecks: Record<string, (assert: AssertModule) => void | Pr
   checkExclusiveAlone,
   checkExclusiveSeveral,
   checkExclusiveHoldsEveryGrant,
+  checkExclusiveLeavesTheWorkers,
   checkExclusiveOwnWork,
   checkExclusiveCompany,
   checkExclusivePauseAndAway,

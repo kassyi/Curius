@@ -74,7 +74,8 @@ The second after Space again: the queue runs, the play mark is on the screen and
 
 While an exclusive job (`run --exclusive`) holds the queue, a line under the header says so: `draining` with the
 number of jobs that still run, or how long it has run, when it is expected to end, how many jobs wait, and who asked for
-it and why. The other jobs wait for `alone jnnnn`. Space and `s` then change nothing and say why:
+it and why. The other jobs wait for `alone jnnnn`, except those that a remote worker
+takes. Space and `s` then change nothing and say why:
 
 ![An exclusive job waits for the running jobs](images/exclusive.svg)
 
@@ -218,8 +219,10 @@ sequenceDiagram
 -   **Exclusive runs** (`run --exclusive --reason "<why>"`, with `--gpu` a GPU turn): `Scheduler.exclusiveJob()` is the
     exclusive job that runs, else the first waiting one that could run (by pin, then arrival); nothing about the hold is
     stored, so it ends with the job, however that ends. `exclusiveHold(job)`, read through `isBlocked`, keeps every
-    other waiting job back from every kind of grant, and the exclusive one while anything runs (remote jobs too). Not
-    kept back is what the running jobs need to end, or the queue would deadlock: a job that a running job's command
+    other waiting job back from every kind of grant on this machine, and the exclusive one while anything runs here. The
+    remote workers are other machines: they go on taking jobs (`isBlockedRemotely`), and the exclusive job does not wait
+    for theirs. Sending a job reads and hashes its changed files here for some seconds, which a timing can notice. Not
+    kept back here is what the running jobs need to end, or the queue would deadlock: a job that a running job's command
     registered (`turn`, `parent`), and a command that holds the GPU lock from outside the queue (the exclusive command may
     wait for that lock). `Scheduler.companyOf` finds what then runs beside the exclusive job without being part of it, and
     a job that registers late with a scheduler that did not know it; the client is told once (`not-alone`), and warns at
