@@ -39,6 +39,8 @@ internal sealed class UniformityRecorder(IMethodSymbol method, ArgumentMasks mas
 
     private UniformityDelegateCalls? _delegateCalls;
 
+    private UniformityRecursiveCalls? _recursiveCalls;
+
     public ImmutableArray<UniformityNode>.Builder Nodes { get; } = ImmutableArray.CreateBuilder<UniformityNode>();
 
     /// <summary>The nodes where a call or object creation is evaluated.</summary>
@@ -61,6 +63,9 @@ internal sealed class UniformityRecorder(IMethodSymbol method, ArgumentMasks mas
     /// <summary>The calls that may run a lambda or local function through a delegate.</summary>
     public UniformityDelegateCalls DelegateCalls => _delegateCalls ??= new UniformityDelegateCalls(Nodes, Values);
 
+    private UniformityRecursiveCalls RecursiveCalls =>
+        _recursiveCalls ??= new UniformityRecursiveCalls(Nodes, Values, DelegateCalls);
+
     /// <summary>The number of values: locals, parameters, flow captures, local function results and memory.</summary>
     public int ValueCount => Values.Count + Memory.Count;
 
@@ -68,12 +73,14 @@ internal sealed class UniformityRecorder(IMethodSymbol method, ArgumentMasks mas
 
     /// <summary>
     /// Resolves every write recorded, once the whole graph was recorded (<see cref="UniformityValues.Complete"/>), then
-    /// the calls through a delegate; the <see cref="UniformityState"/> that solves the graph calls it first.
+    /// the calls through a delegate and the recursive calls; the <see cref="UniformityState"/> that solves the graph calls
+    /// it first.
     /// </summary>
     public void Complete(SemanticModel model)
     {
         Values.Complete();
         DelegateCalls.Complete(model);
+        _recursiveCalls?.Complete();
     }
 
     /// <summary>What a write to <paramref name="target"/> changes, by the table of <see cref="UniformityWriteTargets"/>.</summary>
@@ -88,6 +95,12 @@ internal sealed class UniformityRecorder(IMethodSymbol method, ArgumentMasks mas
 
     /// <summary>Whether <paramref name="symbol"/> is another name for the locations it is bound to.</summary>
     public bool HasRefBinding(ISymbol symbol) => Values.HasRefBinding(symbol);
+
+    /// <summary>Whether the graph has a <c>Gpu.ForUnroll</c> body with a context parameter.</summary>
+    public bool HasContexts { get; private set; }
+
+    /// <summary>The variables written through a context parameter.</summary>
+    public ImmutableArray<int> ContextTargets => Values.ContextTargets;
 
     /// <summary>Whether the analysis knows everything that the context parameter <paramref name="reference"/> may name.</summary>
     public bool IsFollowed(ISymbol reference) => Values.IsFollowed(reference);
@@ -345,6 +358,12 @@ internal sealed class UniformityRecorder(IMethodSymbol method, ArgumentMasks mas
     // any variable whose address the method takes
     public void OnCallReturned(IInvocationOperation invocation, ControlFlowGraph graph, int node)
     {
+        if (invocation.TargetMethod is { MethodKind: MethodKind.LocalFunction, OriginalDefinition: var function } &&
+            function.TryGetDeclaringSyntax(out LocalFunctionStatementSyntax? syntax) && _bodies.Contains(syntax))
+        {
+            RecursiveCalls.Add(invocation, syntax, node);
+        }
+
         DelegateCalls.Add(invocation, graph, _bodies.Opaque, node);
         if (UniformityWrites.WritesReceiver(invocation) || UniformityWrites.PassesAddress(invocation))
         {
@@ -394,7 +413,7 @@ internal sealed class UniformityRecorder(IMethodSymbol method, ArgumentMasks mas
 
         if (body is { Context: { } context, CallGraph: { } contextGraph })
         {
-            BindContext(parameters[0], context.Value, contextGraph, node);
+            BindContext(parameters[0], context.Value, contextGraph);
         }
 
         if (body is { Call: { } call, CallGraph: { } callGraph })
@@ -529,15 +548,13 @@ internal sealed class UniformityRecorder(IMethodSymbol method, ArgumentMasks mas
         }
     }
 
-    // The body of Gpu.ForUnroll(ref k, ...) names k by its first parameter. The parameter is treated as ref int c = ref k
-    // is: it starts with the value of k, a read of it also reads the variables and the memory it names, and a write to it
-    // writes them. One bound to a location that is not followed (FollowedLocations) is thread-variant
-    private void BindContext(IParameterSymbol parameter, IOperation context, ControlFlowGraph graph, int node)
+    // The body of Gpu.ForUnroll(ref k, ...) names k by its first parameter: what is written through the parameter also
+    // writes the variables and the memory it names (UniformitySolver.Solve). The parameter itself stays thread-variant
+    private void BindContext(IParameterSymbol parameter, IOperation context, ControlFlowGraph graph)
     {
+        HasContexts = true;
         Values.AddRefBinding(parameter, context, graph);
         Memory.BindContext(parameter, context, graph);
-        Nodes[node].Events.Add(new UniformityEvent(UniformityEventKind.Bind, context, graph, null,
-            Values.ValueOf(parameter)));
     }
 
     private void AddWrite(IOperation operation, ControlFlowGraph graph, int node)

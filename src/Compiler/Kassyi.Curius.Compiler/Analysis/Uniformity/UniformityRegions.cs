@@ -13,6 +13,9 @@ internal sealed class UniformityRegions(UniformityState state)
     // The values written in the influence region of each branch, each once, computed on first use
     private ImmutableArray<int>?[] _writtenInRegion = [];
 
+    // The same while the context parameters are followed (UniformitySolver.Solve), with what is written through them
+    private ImmutableArray<int>?[] _followedInRegion = [];
+
     // Whether the influence region of each branch has a call through a delegate, computed on first use
     private bool?[] _hasDelegateCallInRegion = [];
 
@@ -20,6 +23,7 @@ internal sealed class UniformityRegions(UniformityState state)
     public void Reset(int count)
     {
         _writtenInRegion = new ImmutableArray<int>?[count];
+        _followedInRegion = new ImmutableArray<int>?[count];
         _hasDelegateCallInRegion = new bool?[count];
     }
 
@@ -91,7 +95,8 @@ internal sealed class UniformityRegions(UniformityState state)
     // The region does not change, only the variance of the branch grows
     public ImmutableArray<int> GetWrittenInRegion(int branch)
     {
-        if (_writtenInRegion[branch] is { } cached)
+        var cache = state.Reader.FollowsContexts ? _followedInRegion : _writtenInRegion;
+        if (cache[branch] is { } cached)
         {
             return cached;
         }
@@ -100,19 +105,28 @@ internal sealed class UniformityRegions(UniformityState state)
         var written = ImmutableArray.CreateBuilder<int>();
         foreach (var member in state.PostDominators.GetRegion(branch))
         {
-            foreach (var value in state.NodeAt(member).Written)
+            AddUnseen(state.NodeAt(member).Written, seen, written);
+            if (state.Reader.FollowsContexts)
             {
-                if (!seen[value])
-                {
-                    seen[value] = true;
-                    written.Add(value);
-                }
+                AddUnseen(state.NodeAt(member).ContextWritten, seen, written);
             }
         }
 
         var result = written.ToImmutable();
-        _writtenInRegion[branch] = result;
+        cache[branch] = result;
         return result;
+    }
+
+    private static void AddUnseen(ImmutableArray<int>.Builder values, bool[] seen, ImmutableArray<int>.Builder written)
+    {
+        foreach (var value in values)
+        {
+            if (!seen[value])
+            {
+                seen[value] = true;
+                written.Add(value);
+            }
+        }
     }
 
     /// <summary>

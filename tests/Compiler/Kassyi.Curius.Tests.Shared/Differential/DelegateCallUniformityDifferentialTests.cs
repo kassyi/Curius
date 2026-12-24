@@ -243,4 +243,60 @@ public class DelegateCallUniformityDifferentialTests
         AssertEveryPath(
             static (s, o) => DelegateCallUniformityDifferentialKernels.LaunchGetterContextKernel(s, Enumerable.Range(0, Threads).ToArray(), o, Count, blockDimX: Threads),
             OwnValue());
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AsParallelSum_ReferenceParameterContext_StaysPerThread() =>
+        AssertEveryPath(
+            static (s, o) => DelegateCallUniformityDifferentialKernels.LaunchReferenceParameterContextKernel(s, o, Count, blockDimX: Threads),
+            PerThread(static t => 4 * t));
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AsParallelSum_VariableContext_StaysPerThread() =>
+        AssertEveryPath(
+            static (s, o) => DelegateCallUniformityDifferentialKernels.LaunchVariableContextKernel(s, o, Count, blockDimX: Threads),
+            PerThread(static t => 4 * t));
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AsParallelSum_RecursiveWrite_StaysPerThread() =>
+        AssertEveryPath(
+            static (s, o) => DelegateCallUniformityDifferentialKernels.LaunchRecursiveWriteKernel(s, o, Count, blockDimX: Threads),
+            PerThread(static t => 4 * t));
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AsParallelSum_RecursiveWriteContext_StaysPerThread() =>
+        AssertEveryPath(
+            static (s, o) => DelegateCallUniformityDifferentialKernels.LaunchRecursiveWriteContextKernel(s, o, Count, blockDimX: Threads),
+            PerThread(static t => 4 * t));
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AsParallelSum_Swap_StaysPerThread() =>
+        AssertEveryPath(
+            static (s, o) => DelegateCallUniformityDifferentialKernels.LaunchSwapKernel(s, o, Count, blockDimX: Threads),
+            PerThread(static t => 4 * t));
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AsParallelSum_SwapContext_StaysPerThread() =>
+        AssertEveryPath(
+            static (s, o) => DelegateCallUniformityDifferentialKernels.LaunchSwapContextKernel(s, o, Count, blockDimX: Threads),
+            PerThread(static t => 4 * t));
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AsParallelSum_LaterArgumentContext_StaysPerThread() =>
+        AssertEveryPath(
+            static (s, o) => DelegateCallUniformityDifferentialKernels.LaunchLaterArgumentContextKernel(s, o, Count, blockDimX: Threads),
+            PerThread(static t => 4 * t));
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AsParallelSum_PointerReadContext_StaysPerThread() =>
+        AssertEveryPath(
+            static (s, o) => DelegateCallUniformityDifferentialKernels.LaunchPointerReadContextKernel(s, o, Count, blockDimX: Threads),
+            PerThread(static t => 4 * t));
 }

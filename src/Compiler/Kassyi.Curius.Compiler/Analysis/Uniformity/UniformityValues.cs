@@ -62,6 +62,8 @@ internal sealed class UniformityValues(UniformityRecorder recorder)
 
     private readonly Dictionary<ISymbol, bool> _followed = new(SymbolEqualityComparer.Default);
 
+    private readonly ImmutableArray<int>.Builder _contextTargets = ImmutableArray.CreateBuilder<int>();
+
     private bool _completed;
 
     /// <summary>A write to <paramref name="Target"/>, recorded at <paramref name="Node"/>, whose symbols are not known yet.</summary>
@@ -74,6 +76,12 @@ internal sealed class UniformityValues(UniformityRecorder recorder)
     /// <see cref="Complete"/>.
     /// </summary>
     public ImmutableArray<ISymbol> AddressExposed { get; private set; } = ImmutableArray<ISymbol>.Empty;
+
+    /// <summary>
+    /// The variables written through the context parameter of a <c>Gpu.ForUnroll</c> body. Known after
+    /// <see cref="Complete"/>.
+    /// </summary>
+    public ImmutableArray<int> ContextTargets { get; private set; } = ImmutableArray<int>.Empty;
 
     /// <summary>The number of values: locals, parameters, flow captures and local function results.</summary>
     public int Count => _symbols.Count + _captures.Count + _results.Count;
@@ -321,8 +329,23 @@ internal sealed class UniformityValues(UniformityRecorder recorder)
                     UniformityWrites.AddWritten(write.Node, ValueOf(symbol));
                 }
             }
+
+            foreach (var symbol in resolved.ContextUnresolved ? AddressExposed : resolved.ContextSymbols)
+            {
+                var value = ValueOf(symbol);
+                if (!write.Node.ContextWritten.Contains(value))
+                {
+                    write.Node.ContextWritten.Add(value);
+                }
+
+                if (!_contextTargets.Contains(value))
+                {
+                    _contextTargets.Add(value);
+                }
+            }
         }
 
+        ContextTargets = _contextTargets.ToImmutable();
         _pendingWrites.Clear();
         foreach (var node in _addressWrites)
         {

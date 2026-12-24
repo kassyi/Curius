@@ -89,6 +89,24 @@ internal sealed class UniformityDelegateCalls(ImmutableArray<UniformityNode>.Bui
         }
     }
 
+    /// <summary>
+    /// The locals and parameters declared outside the local function <paramref name="function"/> that its splice around
+    /// <paramref name="node"/> writes; called after <see cref="Complete"/>, which adds what delegates write.
+    /// </summary>
+    public HashSet<int> GetOuterWrites(SyntaxNode function, int node)
+    {
+        var bodies = new List<UniformityBodyRange>();
+        foreach (var range in _bodies)
+        {
+            if (range.Body.Syntax == function && range.Contains(node))
+            {
+                bodies.Add(range);
+            }
+        }
+
+        return GetOuterWrites(bodies, values.GetSymbols());
+    }
+
     /// <summary>What the recorded call <paramref name="operation"/> may run; false when it runs no body of the graph.</summary>
     public bool TryGet(IOperation operation, [NotNullWhen(true)] out UniformityDelegateCall? call) =>
         _resolved.TryGetValue(operation, out call);
@@ -200,17 +218,24 @@ internal sealed class UniformityDelegateCalls(ImmutableArray<UniformityNode>.Bui
         {
             for (var node = body.First; node <= body.Last; node++)
             {
-                foreach (var value in nodes[node].Written)
-                {
-                    if (symbols.TryGetValue(value, out var symbol) && !IsDeclaredInAny(symbol, bodies))
-                    {
-                        written.Add(value);
-                    }
-                }
+                AddOuter(nodes[node].Written, bodies, symbols, written);
+                AddOuter(nodes[node].ContextWritten, bodies, symbols, written);
             }
         }
 
         return written;
+    }
+
+    private static void AddOuter(ImmutableArray<int>.Builder values, List<UniformityBodyRange> bodies,
+        Dictionary<int, ISymbol> symbols, HashSet<int> written)
+    {
+        foreach (var value in values)
+        {
+            if (symbols.TryGetValue(value, out var symbol) && !IsDeclaredInAny(symbol, bodies))
+            {
+                written.Add(value);
+            }
+        }
     }
 
     private static bool IsDeclaredInAny(ISymbol symbol, List<UniformityBodyRange> bodies)

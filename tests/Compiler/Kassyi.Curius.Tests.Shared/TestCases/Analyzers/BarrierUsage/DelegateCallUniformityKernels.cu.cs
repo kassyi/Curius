@@ -385,6 +385,228 @@ public static partial class DelegateCallUniformityKernels
         buffer[ThreadIndex.X] = k;
     }
 
+    // The context is the ref parameter of a local function, and the variable is written under its own name
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void ReferenceParameterContextKernel(int[] buffer, int n)
+    {
+        int k = 0;
+        int v = n;
+        Read(ref v);
+        if (k > 4) // reported
+        {
+            Gpu.SyncThreads();
+        }
+
+        buffer[ThreadIndex.X] = k;
+
+        void Read(ref int q)
+        {
+            v = ThreadIndex.X;
+            Gpu.ForUnroll(ref q, 0, 1, (ref int context, int i) => { k = context; });
+        }
+    }
+
+    // The other way round: the context is the variable, which is written through the ref parameter
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void VariableContextKernel(int[] buffer, int n)
+    {
+        int k = 0;
+        int v = n;
+        Read(ref v);
+        if (k > 4) // reported
+        {
+            Gpu.SyncThreads();
+        }
+
+        buffer[ThreadIndex.X] = k;
+
+        void Read(ref int q)
+        {
+            q = ThreadIndex.X;
+            Gpu.ForUnroll(ref v, 0, 1, (ref int context, int i) => { k = context; });
+        }
+    }
+
+    // What the unrolled body adds through the ref parameter of a local function is the same in every thread
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void UniformParameterContextKernel(int[] buffer, int n)
+    {
+        int k = n;
+        Add(ref k);
+        if (k > 4)
+        {
+            Gpu.SyncThreads(); // not reported
+        }
+
+        buffer[ThreadIndex.X] = k;
+
+        static void Add(ref int sum)
+        {
+            Gpu.ForUnroll(ref sum, 0, 4, static (ref int context, int i) => { context += i; });
+        }
+    }
+
+    // The unrolled body reads the context in a condition and through a local, and every thread writes the same
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void UniformBranchContextKernel(int[] buffer, int n)
+    {
+        int k = n;
+        Gpu.ForUnroll(ref k, 0, 4, static (ref int context, int i) =>
+        {
+            int next = context + 1;
+            if (i > context)
+            {
+                context = next;
+            }
+        });
+        if (k > 4)
+        {
+            Gpu.SyncThreads(); // not reported
+        }
+
+        buffer[ThreadIndex.X] = k;
+    }
+
+    // The same, where the condition differs between the threads
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void VariantBranchContextKernel(int[] buffer, int n)
+    {
+        int k = n;
+        Gpu.ForUnroll(ref k, 0, 4, static (ref int context, int i) =>
+        {
+            if (i > ThreadIndex.X)
+            {
+                context = 5;
+            }
+        });
+        if (k > 4) // reported
+        {
+            Gpu.SyncThreads();
+        }
+
+        buffer[ThreadIndex.X] = k;
+    }
+
+    // The recursive call of a local function writes the captured variable
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void RecursiveWriteKernel(int[] buffer, int n)
+    {
+        int k = n;
+        Store(0, 1);
+        if (k > 4) // reported
+        {
+            Gpu.SyncThreads();
+        }
+
+        buffer[ThreadIndex.X] = k;
+
+        void Store(int value, int depth)
+        {
+            k = value;
+            if (depth > 0)
+            {
+                Store(ThreadIndex.X, depth - 1);
+            }
+        }
+    }
+
+    // A recursive function that writes only its own variables changes no captured one
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void RecursiveReadKernel(int[] buffer, int n)
+    {
+        int k = n;
+        buffer[ThreadIndex.X] = Count(3);
+        if (k > 4)
+        {
+            Gpu.SyncThreads(); // not reported
+        }
+
+        buffer[ThreadIndex.X] = k;
+
+        int Count(int depth)
+        {
+            int own = depth + k;
+            return depth > 0 ? own + Count(depth - 1) : own;
+        }
+    }
+
+    // Both values are read before the first variable is written
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void SwapKernel(int[] buffer, int n)
+    {
+        int a = ThreadIndex.X;
+        int k = n;
+        (a, k) = (k, a);
+        if (k > 4) // reported
+        {
+            Gpu.SyncThreads();
+        }
+
+        buffer[ThreadIndex.X] = k;
+    }
+
+    // The variable that receives the uniform value is uniform after the exchange
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void SwapUniformKernel(int[] buffer, int n)
+    {
+        int k = ThreadIndex.X;
+        int b = n;
+        (k, b) = (b, k);
+        if (k > 4)
+        {
+            Gpu.SyncThreads(); // not reported
+        }
+
+        buffer[ThreadIndex.X] = k;
+    }
+
+    // The unrolled body adds the same in every thread through the ref parameter of a device function
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void DeviceParameterContextKernel(int[] buffer, int n)
+    {
+        int k = n;
+        AddIndices(ref k);
+        if (k > 4)
+        {
+            Gpu.SyncThreads(); // not reported
+        }
+
+        buffer[ThreadIndex.X] = k;
+    }
+
+    // The same, where each thread adds its own index
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void VariantDeviceParameterContextKernel(int[] buffer, int n)
+    {
+        int k = n;
+        AddLanes(ref k);
+        if (k > 4) // reported
+        {
+            Gpu.SyncThreads();
+        }
+
+        buffer[ThreadIndex.X] = k;
+    }
+
+    [GpuDeviceFunction]
+    public static void AddIndices(ref int sum) =>
+        Gpu.ForUnroll(ref sum, 0, 4, static (ref int context, int i) => { context += i; });
+
+    [GpuDeviceFunction]
+    public static void AddLanes(ref int sum) =>
+        Gpu.ForUnroll(ref sum, 0, 4, static (ref int context, int i) => { context += ThreadIndex.X; });
+
     [GpuDeviceFunction]
     public static int Lane() => ThreadIndex.X;
 }

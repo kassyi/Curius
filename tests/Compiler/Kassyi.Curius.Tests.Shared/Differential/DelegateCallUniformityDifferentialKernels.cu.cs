@@ -389,6 +389,125 @@ public static partial class DelegateCallUniformityDifferentialKernels
         o[ThreadIndex.X] = s.AsStackEnumerable().Where(x => x > k).AsParallel().Sum();
     }
 
+    // The context is the ref parameter of a local function, and v is written under its own name
+    [GpuKernel]
+    public static void ReferenceParameterContextKernel(int[] s, int[] o, int n)
+    {
+        int k = 0;
+        int v = n - n;
+        Read(ref v);
+        o[ThreadIndex.X] = s.AsStackEnumerable().Where(x => x > k).AsParallel().Sum();
+
+        void Read(ref int q)
+        {
+            v = 4 * ThreadIndex.X;
+            Gpu.ForUnroll(ref q, 0, 1, (ref int context, int i) => { k = context; });
+        }
+    }
+
+    // The context is v, which is written through the ref parameter of a local function
+    [GpuKernel]
+    public static void VariableContextKernel(int[] s, int[] o, int n)
+    {
+        int k = 0;
+        int v = n - n;
+        Read(ref v);
+        o[ThreadIndex.X] = s.AsStackEnumerable().Where(x => x > k).AsParallel().Sum();
+
+        void Read(ref int q)
+        {
+            q = 4 * ThreadIndex.X;
+            Gpu.ForUnroll(ref v, 0, 1, (ref int context, int i) => { k = context; });
+        }
+    }
+
+    // The recursive call of a local function writes the captured variable
+    [GpuKernel]
+    public static void RecursiveWriteKernel(int[] s, int[] o, int n)
+    {
+        int m = n - n;
+        Store(0, 1);
+        int k = m;
+        o[ThreadIndex.X] = s.AsStackEnumerable().Where(x => x > k).AsParallel().Sum();
+
+        void Store(int value, int depth)
+        {
+            m = value;
+            if (depth > 0)
+            {
+                Store(4 * ThreadIndex.X, depth - 1);
+            }
+        }
+    }
+
+    // The same, read through the context of a loop
+    [GpuKernel]
+    public static void RecursiveWriteContextKernel(int[] s, int[] o, int n)
+    {
+        int k = 0;
+        int m = n - n;
+        Store(0, 1);
+        Gpu.ForUnroll(ref m, 0, 1, (ref int context, int i) => { k = context; });
+        o[ThreadIndex.X] = s.AsStackEnumerable().Where(x => x > k).AsParallel().Sum();
+
+        void Store(int value, int depth)
+        {
+            m = value;
+            if (depth > 0)
+            {
+                Store(4 * ThreadIndex.X, depth - 1);
+            }
+        }
+    }
+
+    // Both values are read before the first variable is written
+    [GpuKernel]
+    public static void SwapKernel(int[] s, int[] o, int n)
+    {
+        int a = 4 * ThreadIndex.X;
+        int k = n - n;
+        (a, k) = (k, a);
+        o[ThreadIndex.X] = s.AsStackEnumerable().Where(x => x > k).AsParallel().Sum();
+    }
+
+    // The same, read through the context of a loop
+    [GpuKernel]
+    public static void SwapContextKernel(int[] s, int[] o, int n)
+    {
+        int k = 0;
+        int a = 4 * ThreadIndex.X;
+        int b = n - n;
+        (a, b) = (b, a);
+        Gpu.ForUnroll(ref b, 0, 1, (ref int context, int i) => { k = context; });
+        o[ThreadIndex.X] = s.AsStackEnumerable().Where(x => x > k).AsParallel().Sum();
+    }
+
+    // The analysis takes v as uniform here, as the later argument replaces its value; the context still differs
+    [GpuKernel]
+    public static void LaterArgumentContextKernel(int[] s, int[] o, int n)
+    {
+        int k = 0;
+        int m = 4 * ThreadIndex.X;
+        int v = First(m, m = 0);
+        Gpu.ForUnroll(ref v, 0, 1, (ref int context, int i) => { k = context; });
+        o[ThreadIndex.X] = s.AsStackEnumerable().Where(x => x > k).AsParallel().Sum();
+
+        static int First(int first, int second) => first;
+    }
+
+    // The same for a value read through a pointer
+    [GpuKernel]
+    public static unsafe void PointerReadContextKernel(int[] s, int[] o, int n)
+    {
+        int k = 0;
+        int own = n - n;
+        int* p = &own;
+        own = 4 * ThreadIndex.X;
+        int v = *p;
+        Gpu.ForUnroll(ref v, 0, 1, (ref int context, int i) => { k = context; });
+        o[ThreadIndex.X] = s.AsStackEnumerable().Where(x => x > k).AsParallel().Sum();
+    }
+
     [GpuDeviceFunction]
     public static int Lane() => ThreadIndex.X;
 }

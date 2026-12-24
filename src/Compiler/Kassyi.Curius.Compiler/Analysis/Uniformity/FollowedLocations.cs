@@ -11,7 +11,8 @@ namespace Kassyi.Curius.Compiler.Analysis;
 /// The list is closed: a variable, a field held by value in one, and a <c>ref</c> local, context parameter or <c>ref</c>
 /// conditional that names only those. Anything else (a getter or a call that returns by reference, a pointer, a
 /// <c>ref</c> or <c>static</c> field) may name a variable that was written under its own name. An element is not in the
-/// list, because a write to an element of a stack array or of an inline array is not recorded.
+/// list, because a write to an element of a stack array or of an inline array is not recorded. A field of a
+/// <c>ref struct</c> is not in it for the same reason.
 /// </remarks>
 internal static class FollowedLocations
 {
@@ -50,7 +51,7 @@ internal static class FollowedLocations
         IFieldReferenceOperation
         {
             Field: { IsStatic: false, RefKind: RefKind.None },
-            Instance: { Type.IsValueType: true } owner
+            Instance: { Type: { IsValueType: true, IsRefLikeType: false } } owner
         } => IsFollowed(owner, graph, walk),
         IFlowCaptureReferenceOperation capture => AreDefinitionsFollowed(capture, graph, walk),
         _ => false

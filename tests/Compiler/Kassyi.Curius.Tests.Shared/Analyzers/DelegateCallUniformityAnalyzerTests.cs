@@ -22,7 +22,8 @@ public class DelegateCallUniformityAnalyzerTests : TranspilerTestBase
         // after the call; the condition before it is not reported. 122: BranchInBodyKernel. 139: WritesArgumentKernel.
         // 157: MethodGroupResultKernel. 183: CalledByPartOfBlockKernel. 235: SetterRunsValueKernel.
         // 250: UnrolledContextKernel. 281: RefLocalContextKernel. 314: ConditionalContextKernel. 346: GetterContextKernel.
-        // 364: PointerContextKernel
+        // 364: PointerContextKernel. 396: ReferenceParameterContextKernel. 418: VariableContextKernel.
+        // 487: VariantBranchContextKernel. 502: RecursiveWriteKernel. 548: SwapKernel. 594: VariantDeviceParameterContextKernel
         Assert.Equal(
             [
                 (CuriusDiagnostics.BarrierAfterDivergentExit.Id, 17),
@@ -36,7 +37,13 @@ public class DelegateCallUniformityAnalyzerTests : TranspilerTestBase
                 (CuriusDiagnostics.BarrierAfterDivergentExit.Id, 281),
                 (CuriusDiagnostics.BarrierAfterDivergentExit.Id, 314),
                 (CuriusDiagnostics.BarrierAfterDivergentExit.Id, 346),
-                (CuriusDiagnostics.BarrierAfterDivergentExit.Id, 364)
+                (CuriusDiagnostics.BarrierAfterDivergentExit.Id, 364),
+                (CuriusDiagnostics.BarrierAfterDivergentExit.Id, 396),
+                (CuriusDiagnostics.BarrierAfterDivergentExit.Id, 418),
+                (CuriusDiagnostics.BarrierAfterDivergentExit.Id, 487),
+                (CuriusDiagnostics.BarrierAfterDivergentExit.Id, 502),
+                (CuriusDiagnostics.BarrierAfterDivergentExit.Id, 548),
+                (CuriusDiagnostics.BarrierAfterDivergentExit.Id, 594)
             ],
             diagnostics
                 .Select(static d => (d.Id, Line: d.Location.GetLineSpan().StartLinePosition.Line + 1))

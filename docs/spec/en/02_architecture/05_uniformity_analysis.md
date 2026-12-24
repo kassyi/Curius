@@ -18,10 +18,10 @@ The analysis is a forward data flow on the method's control flow graph, with lam
 
 | Call / Closure Kind | How Variance Is Propagated |
 | :--- | :--- |
-| **Local function** | Spliced at each call site (except recursive calls). Parameters start with the call's argument variance, and returned or `ref` / `out` values propagate back to the call. |
+| **Local function** | Spliced at each call site (except recursive calls). Parameters start with the call's argument variance, and returned or `ref` / `out` values propagate back to the call. A recursive call is not spliced: what it returns, and every captured variable that the function writes, is thread-variant after it (`UniformityRecursiveCalls`). |
 | **Device function, struct member, or getter** | Summarized per argument mask (`UniformityValueReader.GetCalleeSummary`) when the body is in the compilation. Bodies read `this` fields as uniform, so the receiver's variance is merged into the result. |
 | **Inline lambda** (StackLinq or delegate-taking device function) | Evaluated with its own parameters (and enclosing lambda parameters) assumed uniform (`UniformitySolver.EvaluateAssigned`), adding captured variables and thread indices it reads. Does not follow thread-variant memory elements. |
-| **`Gpu.ForUnroll` body** | Spliced at the call, in a loop. The context parameter is treated as a `ref` local bound to the argument. It starts with the variance of the argument. A read of it reads the variables and the memory that it names, and a write to it writes them. When the argument is not a variable, a field, or a `ref` local or `ref` conditional over those (`FollowedLocations`), a read of the parameter is thread-variant. |
+| **`Gpu.ForUnroll` body** | Spliced at the call, in a loop. The context parameter is thread-variant when it is read. A write to it also adds to the variables and the memory that the argument names. For that addition, the graph is solved once more with the parameter read as those variables (`UniformitySolver.Solve`), so `s += i` leaves a uniform sum uniform. When the argument is not a variable, a field, or a `ref` local or `ref` conditional over those (`FollowedLocations`), the parameter is thread-variant there too. |
 | **Delegate call** | The bodies that the delegate may refer to run again on the values at the call (`UniformityDelegateReplay`), so the captured variables they write get their variance there, with the lambda's own parameters thread-variant. When only some threads make the call inside a device function (`CalleeVariance.DelegateReach`), or the method has no body to analyze (`Gpu.SingleThread`), those variables are thread-variant, and so is the context that `Gpu.GridStrideLoop` takes by `ref`. A setter counts as a call that is given the assigned value. The receiver of a struct member counts as such a branch, because its body reads the fields as uniform. For a StackLinq terminal, what its lambdas return at the call counts too: a filter decides how often the lambdas after it run. The return value and `ref` / `out` arguments of the call are always treated as thread-variant. Writes to memory are not replayed. |
 
 Every value has a variance:
@@ -39,6 +39,7 @@ A write changes the variance of the locals and parameters it names. Every target
 | Target | What is written |
 | :--- | :--- |
 | Local, parameter, `this` of a struct | The variable, replaced (added to inside a branch or a lambda body) |
+| Elements of a deconstruction (`(a, b) = (b, a);`) | Each target, by the row of its form, with the variance of its own value. All values are read before the first target is written |
 | Field or property of a struct variable | The struct variable, added to |
 | Target captured before the value branches (`k = c ? a : b;`, `k += c ? a : b;`, `(k, j) = c ? (a, b) : (b, a);`) | The variable the capture was taken from, with the row of its form |
 | Ref local (`ref int r = ref k; r = v;`) | The ref local and every variable it is bound to, added to, since the binding is not followed in order; a read of `r` reads them all |

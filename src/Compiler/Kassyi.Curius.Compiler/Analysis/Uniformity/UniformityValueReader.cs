@@ -28,11 +28,11 @@ internal sealed class UniformityValueReader(UniformityState state)
                 recorder.Memory.Read(refLocal, current),
             ILocalReferenceOperation local =>
                 recorder.TryGetValue(local.Local, out var index) ? current[index] : ReadUnrecordedLocal(local.Local),
-            IParameterReferenceOperation { Parameter: var bound } context when recorder.HasRefBinding(bound) =>
-                recorder.IsFollowed(bound)
-                    ? ReadParameter(bound, current) | ReadAliases(bound, current) |
-                      recorder.Memory.Read(context, current)
-                    : ThreadVariance.Block,
+            // A followed context names variables only. The memory recorded for a ref parameter among them is left out, as
+            // in a read of the parameter itself (ReadParameter): any write to it makes that memory thread-variant
+            IParameterReferenceOperation { Parameter: var context }
+                when FollowsContexts && recorder.HasRefBinding(context) =>
+                recorder.IsFollowed(context) ? ReadAliases(context, current) : ThreadVariance.Block,
             IParameterReferenceOperation parameter => ReadParameter(parameter.Parameter, current),
             IFlowCaptureReferenceOperation capture =>
                 recorder.TryGetCapture(graph, capture.Id, out var captured) ? current[captured] : ThreadVariance.Uniform,
@@ -87,6 +87,12 @@ internal sealed class UniformityValueReader(UniformityState state)
         return variance;
     }
 
+    /// <summary>
+    /// Whether the context parameter of a <c>Gpu.ForUnroll</c> body reads as the variables it names, and not as
+    /// thread-variant (<see cref="UniformitySolver.Solve"/>).
+    /// </summary>
+    public bool FollowsContexts { get; set; }
+
     // A ref local, or the context parameter of a Gpu.ForUnroll body, is a name for the variables it is bound to: a read
     // of it reads them all
     private ThreadVariance ReadAliases(ISymbol reference, ThreadVariance[] current)
@@ -94,6 +100,12 @@ internal sealed class UniformityValueReader(UniformityState state)
         var variance = ThreadVariance.Uniform;
         foreach (var alias in state.Recorder.GetRefAliases(reference))
         {
+            // A context that names another context names the variables of that one, which are in the list as well
+            if (FollowsContexts && alias is IParameterSymbol && state.Recorder.HasRefBinding(alias))
+            {
+                continue;
+            }
+
             if (state.Recorder.TryGetValue(alias, out var index))
             {
                 variance |= current[index];

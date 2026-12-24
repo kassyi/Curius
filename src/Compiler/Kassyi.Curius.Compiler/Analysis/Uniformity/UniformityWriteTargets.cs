@@ -19,7 +19,7 @@ namespace Kassyi.Curius.Compiler.Analysis;
 /// <listheader><term>Target</term><description>Symbols written (strong when the caller asks for it)</description></listheader>
 /// <item><term>Local that is not a ref local; a ref local that the assignment binds</term><description>The local (strong)</description></item>
 /// <item><term>Ref local written through</term><description>The ref local and every variable it is bound to (weak)</description></item>
-/// <item><term>Context parameter of a <c>Gpu.ForUnroll</c> body</term><description>The parameter and what the call passes for it (weak)</description></item>
+/// <item><term>Context parameter of a <c>Gpu.ForUnroll</c> body</term><description>The parameter (strong), and what the call passes for it, kept apart as <see cref="WriteTarget.ContextSymbols"/> (weak)</description></item>
 /// <item><term>Any other parameter, <c>this</c> of a struct</term><description>The parameter or the struct type (strong)</description></item>
 /// <item><term>Field or property of a struct</term><description>The struct variable it is in, or the capture of it (weak)</description></item>
 /// <item><term>Flow capture</term><description>What each of its definitions refers to (strong when it has one, which is strong); none for a value that C# copies (the operand of <c>with</c>, a branch of a conditional that is not by reference)</description></item>
@@ -40,7 +40,9 @@ internal static class UniformityWriteTargets
     {
         var walk = new Walk(values);
         var strong = Collect(target, graph, isRebind, walk);
-        return new WriteTarget(walk.Symbols.ToImmutable(), strong && walk.Symbols.Count == 1, walk.Unresolved);
+        return new WriteTarget(walk.Symbols.ToImmutable(), strong && walk.Symbols.Count == 1, walk.Unresolved,
+            walk.HasContext ? walk.Context.Symbols.ToImmutable() : ImmutableArray<ISymbol>.Empty,
+            walk.HasContext && walk.Context.Unresolved);
     }
 
     /// <summary>
@@ -51,7 +53,7 @@ internal static class UniformityWriteTargets
     {
         var walk = new Walk(values);
         CollectAliases(reference, walk);
-        return walk.Symbols.ToImmutable();
+        return walk.GetAllSymbols();
     }
 
     /// <summary>The variable that <paramref name="location"/> names when its address is taken, when it names one.</summary>
@@ -59,7 +61,7 @@ internal static class UniformityWriteTargets
     {
         var walk = new Walk(values);
         Collect(location, graph, isRebind: true, walk);
-        return walk.Symbols.ToImmutable();
+        return walk.GetAllSymbols();
     }
 
     // Whether the write replaces the one variable it names
@@ -80,8 +82,7 @@ internal static class UniformityWriteTargets
                 walk.Add(parameter.Parameter);
                 if (!isRebind && walk.Values.HasRefBinding(parameter.Parameter))
                 {
-                    CollectAliases(parameter.Parameter, walk);
-                    return false;
+                    CollectAliases(parameter.Parameter, walk.Context);
                 }
 
                 return true;
@@ -205,7 +206,14 @@ internal static class UniformityWriteTargets
     // and one that several bindings name (r2 = ref (c ? ref r1 : ref r1)) adds no symbol the second time
     private sealed class Walk(UniformityValues values)
     {
+        private Walk? _context;
+
         public UniformityValues Values { get; } = values;
+
+        // What a context parameter names, and what a context parameter bound to that one names in turn
+        public Walk Context => _context ??= CreateContext();
+
+        public bool HasContext => _context != null;
 
         public ImmutableArray<ISymbol>.Builder Symbols { get; } = ImmutableArray.CreateBuilder<ISymbol>();
 
@@ -221,6 +229,26 @@ internal static class UniformityWriteTargets
             {
                 Symbols.Add(symbol);
             }
+        }
+
+        public ImmutableArray<ISymbol> GetAllSymbols()
+        {
+            if (_context is { } context && context != this)
+            {
+                foreach (var symbol in context.Symbols)
+                {
+                    Add(symbol);
+                }
+            }
+
+            return Symbols.ToImmutable();
+        }
+
+        private Walk CreateContext()
+        {
+            var context = new Walk(Values);
+            context._context = context;
+            return context;
         }
     }
 }
