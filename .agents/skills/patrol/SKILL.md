@@ -5,15 +5,17 @@ description: Searches a large code base for the bugs that agents typically leave
 
 # Patrol
 
-A patrol run is described by three values: **area x method x amount** (how many subagents). One subagent takes one cell, which is one area searched with one method. The procedure and the methods hold for any repository; everything about this one is in [.agents/patrol.json](../../patrol.json).
+A patrol run is described by three values: **area x method x amount** (how many subagents). One subagent takes one **cell**: one area, searched with one method. The procedure and the [methods](methods) hold for any repository; everything about this one is in `.agents/patrol.json`, described in [settings.md](settings.md).
 
-A patrol never ends by itself. When a cell stops giving results, change the area, then the method, then the depth (interleavings, rare combinations of conditions); more subagents with the same method on the same area add little.
+When a cell stops giving results, change the area, then the method, then the depth (interleavings, rare combinations of conditions). More subagents with the same method on the same area add little.
 
-## 1. Start
+`patrol.js` below is `node .agents/skills/patrol/scripts/patrol.js`. It splits the sources, picks the cells and keeps the log; `--help` lists its commands.
 
-1. Read `.agents/patrol.json`. When it is missing, ask for its values and write it; do not guess the definition of a correct result.
-2. List the areas: `node .agents/skills/patrol/scripts/split-areas.js`. An area is a set of files that one subagent can read in full.
-3. Read the log (§6) to see which cells were searched, when, and with what result.
+## 1. Settle the amount
+
+When `.agents/patrol.json` is missing, stop and say so, also with `skipinterview`. Offer to write it with the person from [settings.md](settings.md).
+
+`patrol.js pick --agents <n> [--path <p>] [--method <m>]` shows the cells that a run would take. It changes nothing without `--write`.
 
 ### With an interview: `/patrol`
 
@@ -21,59 +23,70 @@ Ask everything in one question dialog, with the default first and marked as reco
 
 | Question | Choices |
 | :- | :- |
-| Number of subagents | The default, 1, and a larger number. Show the expected usage of each: the number times `defaults.tokensPerAgent` |
-| Areas | The cells that rule §2 picks, a part of the code base the person names, or all areas |
-| Method | The methods of rule §2, or one file of [methods/](methods) for every subagent |
-| Model and effort | The defaults, or others |
-
-"All areas" needs as many subagents as there are areas. Show that number and its usage before starting, and start them in groups of the chosen number.
+| Number of subagents | `agents`, 1, and a larger number up to `maxAgents`. Show the expected usage of each: the number times `tokensPerAgent` |
+| Areas | The cells that `pick` shows for the default, or a folder the person names |
+| Method | Mixed (`pick` decides), or one file of `methods/` for every subagent |
+| Model and effort | `model` and `effort`, or others |
 
 ### Without an interview: `/patrol skipinterview`
 
-Ask nothing. Take every value from `defaults`, pick the cells with rule §2, say in one line what starts (subagents, model, effort, cells, expected usage), and start. Typing the command approves this amount and no more: a second round needs a new approval.
+Ask nothing. Take `agents`, `model` and `effort` from the settings and let `pick` choose the cells. Say in one line what starts (subagents, model, effort, cells, expected usage), and start.
 
-Any other argument narrows the run and leaves the rest to the interview, or to the defaults when `skipinterview` is given too: a number is the number of subagents, a path is the area, and the name of a method file is the method.
+### Other arguments
 
-## 2. Choosing the cells
+They narrow the run, and leave the rest to the interview, or to the defaults with `skipinterview`:
 
-1. Take a cell that was never searched before one that was.
-2. Of three subagents, send two next to cells that gave confirmed bugs, and one to an area that no method has covered.
-3. After two runs of one cell in a row without a new confirmed bug, do not take it again until its code has changed. Use another method there.
-4. Do not send an agent after anything `coveredElsewhere` names. A machine that compares results does that better than a reader.
-5. Two methods on one area give an estimate of what is left: total = (found by the first x found by the second) / found by both. Bugs that both methods miss are not in it, so the estimate is low.
+- a number is the number of subagents
+- a path is passed as `--path`: only the files at or below it are split and searched. When `patrol.js` finds no source there, report its message and stop
+- the name of a method file is passed as `--method`
+
+The command, or the answers of the interview, approve this one run: the number of subagents that was typed, chosen or set as the default. A number above `maxAgents` needs a confirmation, also with `skipinterview`. Another round, and restarting a subagent that failed, need a new approval.
+
+## 2. How cells are picked
+
+`patrol.js pick` applies these rules, so that two agents choose the same cells:
+
+- A cell is open while at least half of its area was not read with its method in the present state of the files. A changed file counts as not read.
+- Of every three cells, two go to the areas where earlier runs reproduced the most bugs, and one to an area that no method has read. Ties go to the area with the most to read.
+- The method is the one used least so far. Two cells of one run never share an area.
+
+When it returns fewer cells than asked for, start only those and say that a new method is due. A new method is one more file in `methods/`.
 
 ## 3. Search
 
-1. Note the commit, and export the open issues to `<workspace>/<date>/open-issues.txt` with the `openIssues` command.
-2. Write one brief per subagent from [brief.md](brief.md): fill in the area (its list of files, from `split-areas.js --area <id>`), the method file and the report path. Do not tell a subagent what you expect it to find.
-3. Start the subagents together, in the background, with the chosen model and effort. They only read: they run no build and no test, and write only their report.
-4. Do not search the same areas while they run.
+1. Make a throwaway worktree of the tip of the default branch: `git worktree add --detach <workspace>/tree-<date>-<time> <commit>`. Everything below happens in it, so the code does not change while it is searched.
+2. In that worktree, run `patrol.js pick` with the chosen values and `--write`. It prints the run folder, with `<cell>.json` and `<cell>.files.txt` for each cell.
+3. Run the `issues` command and save its output as `open-and-closed-issues.txt` in the run folder.
+4. Write one brief per cell from [brief.md](brief.md), as `<cell>.brief.md` in the run folder; its report goes to `<cell>.report.md` there. Do not tell a subagent what you expect it to find.
+5. Start the subagents together, in the background, with the chosen model and effort. They only read. Do not search the same areas yourself while they run.
+6. When all have ended, run `git status --short` in the worktree. It must be empty: a subagent that changed a file broke its brief. Say so in the report and restore the worktree before any probe.
 
-When a subagent fails or stops early, log the cell as not finished. It does not count as a run without results.
+When a subagent fails or stops early, do not restart it. Use the candidates of its report, if there are any, and log its cell as `unfinished`; the cell stays open for a later run.
 
 ## 4. Check what they found
 
 A candidate is a hypothesis until it was reproduced. In one patrol, four of the ten candidates of high and medium confidence did not happen when they were probed.
 
-1. **Merge by cause.** Two reports of one cause are one candidate. When several candidates share a cause, write the cause down: it is a question for the next patrol, and may be a method file of its own.
-2. **Compare with the open and closed issues.** A known one is dropped, or noted on its issue when the report adds something.
+1. **Merge by cause.** Two reports of one cause are one candidate. When several candidates share a cause, write the cause down: it may be a method file of its own.
+2. **Compare with the open and closed issues.** Drop a known one, or propose a comment on its issue when the report adds something. A closed issue whose bug still happens is a finding.
 3. **Open the code** at the place of each candidate and drop what the reading already refutes.
-4. **Probe the rest**, high and medium confidence first: the smallest program that shows the result, in a throwaway worktree at the noted commit, run with `runPrefix`. Take the expected value from the `definition`, by running the original form where possible, and add a control that must pass. See the `review-probing` skill where the project has it.
+4. **Probe the rest**, high and medium confidence first: the smallest program that shows the result, in the worktree of the run, by the rules in `probeRules`. Take the expected value from the `definition`, by running the original form where possible, and add a control that must pass.
 5. Sort every candidate into **reproduced**, **not reproduced** (say what happened instead) or **not run** (say why). Never report a candidate that was not run as a bug.
 
-## 5. Report and file
+## 5. Log
 
-Tell the person the reproduced bugs, with the damage of each, the candidates that did not reproduce, and what was not read. Then ask once whether to file the issues. File one issue per cause, by `issueRules` and with `issueLabels`, and state in it the commit, what was run, and what was not.
+For every cell, also one without results:
 
-A patrol changes no product code. A fix is separate work.
+```sh
+node .agents/skills/patrol/scripts/patrol.js record <run folder>/<cell>.json --status done --candidates 2/8/11 --known 4 --reproduced 6 --tokens 277162 --seconds 511
+```
 
-## 6. Log
+`--candidates` is high/medium/low, `--reproduced` counts new bugs only. Copy the reports and the results of the probes into the folder of the `log`, as `<run>-<cell>.report.md`: the run folder may be deleted at any time. `patrol.js log` prints the log. Update `tokensPerAgent` when the logged usage moves away from it.
 
-Add one row per cell, also for a cell without results: a later run has to know that it was searched. The log is the issue `logIssue`; while it is null, use `<workspace>/log.md` and say so in the report.
+## 6. Report and file
 
-Write the name of an area, not its id: the ids shift when files are added.
+Tell the person the reproduced bugs, with the damage of each, the candidates that did not reproduce, what was not run, and what was not read. Then ask once what to publish: the new issues, and any comments on existing ones. Nothing is written to the issue tracker before the answer, also with `skipinterview`.
 
-| Date | Commit | Area | Method | Candidates (high / medium / low) | Known | Reproduced | Tokens | Time |
-| :- | :- | :- | :- | :- | -: | :- | -: | -: |
+File one issue per cause, by `issueRules` and with `issueLabels`, and state in it the commit, what was run, and what was not.
 
-Count only reproduced, new bugs as results. Update `defaults.tokensPerAgent` when the logged usage moves away from it.
+Remove the worktree at the end, after moving out what has to stay. A patrol changes no product code; a fix is separate work.
