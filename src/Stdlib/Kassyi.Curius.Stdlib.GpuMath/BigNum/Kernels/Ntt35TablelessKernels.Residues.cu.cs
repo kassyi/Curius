@@ -36,6 +36,10 @@ public static partial class Ntt35TablelessKernels
         public bool ApplyTwiddleAfter;
         public int MaxBlocks;
         public int CurrentL;
+
+        // See NttTablelessRowContext
+        public int RowOffset;
+        public int RowsPerTransform;
     }
 
     /// <summary>The fused middle-pass arguments of the three primes, in the order of the primes.</summary>
@@ -104,7 +108,9 @@ public static partial class Ntt35TablelessKernels
             Pm = BarrettMagic1,
             ApplyTwiddleAfter = ctx.ApplyTwiddleAfter,
             MaxBlocks = ctx.MaxBlocks,
-            CurrentL = ctx.CurrentL
+            CurrentL = ctx.CurrentL,
+            RowOffset = ctx.RowOffset,
+            RowsPerTransform = ctx.RowsPerTransform
         };
         if (BlockIndex.Y == 1)
         {

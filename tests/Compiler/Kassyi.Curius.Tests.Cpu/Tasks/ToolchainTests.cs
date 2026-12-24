@@ -52,9 +52,9 @@ public class ToolchainTests
         // existing object files stay valid
         Assert.Equal(
             "/Oi /Ot /Oy /Ob2 /GF /Gy /c /nologo /std:c++17 /openmp /EHs /Zc:preprocessor /bigobj /we4533 \"a.cpp\" /Fo:\"a.obj\"",
-            toolchain.BuildCompileObjectArguments("a.cpp", "a.obj", "x64"));
+            toolchain.BuildCompileObjectArguments("a.cpp", "a.obj", "x64", runsOnNativeStacks: false));
         Assert.True(toolchain.TryLinkSharedLibrary(
-            [Path.Combine(ctx.TempDir, "a.obj")], Path.Combine(ctx.TempDir, "m.dll"), "x64", log));
+            [Path.Combine(ctx.TempDir, "a.obj")], Path.Combine(ctx.TempDir, "m.dll"), "x64", runsOnNativeStacks: false, log));
         var link = ctx.Runner.Invocations.Last(static i => i.Arguments.Contains("/LD", StringComparison.Ordinal));
         Assert.Equal(
             $"/nologo /LD /openmp \"{Path.Combine(ctx.TempDir, "a.obj")}\" /Fe:\"{Path.Combine(ctx.TempDir, "m.dll")}\"",
@@ -73,7 +73,8 @@ public class ToolchainTests
         var log = new Microsoft.Build.Utilities.TaskLoggingHelper(ctx.BuildEngine, "test");
         Assert.Equal(ToolchainPreparationResult.Ready, toolchain.PrepareEnvironment(["x64"], log));
 
-        Assert.True(toolchain.TryCompileToObject(source, Path.Combine(ctx.TempDir, "kernel.obj"), "x64", log));
+        Assert.True(toolchain.TryCompileToObject(
+            source, Path.Combine(ctx.TempDir, "kernel.obj"), "x64", runsOnNativeStacks: false, log));
 
         Assert.Equal([(@"X:\__dummy__\kernel.cpp", 42, 7)], ctx.BuildEngine.LoggedWarningLocations);
         Assert.Equal(["-Wbraced-scalar-init"], ctx.BuildEngine.LoggedWarningCodes);

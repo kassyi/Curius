@@ -51,7 +51,7 @@ public sealed class FiniteLoopToolchainTests
             var executable = Path.Combine(directory, "endless_loop");
 
             Assert.True(
-                toolchain.TryCompileToObject(source, objectFile, "x64", log),
+                toolchain.TryCompileToObject(source, objectFile, "x64", runsOnNativeStacks: false, log),
                 string.Join(Environment.NewLine, engine.LoggedErrors));
 
             var link = ProcessRunner.Default.Run(

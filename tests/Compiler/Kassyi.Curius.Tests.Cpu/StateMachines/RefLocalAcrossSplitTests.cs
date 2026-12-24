@@ -113,7 +113,8 @@ public class RefLocalAcrossSplitTests
     // stop the managed build
     private static Assembly CompileManagedAssembly(string testCase)
     {
-        var (_, output, _) = GeneratorTestRunner.RunGenerator(RoslynTestUtility.ReadTestCase(testCase), "Cpu");
+        var (_, output, _) = GeneratorTestRunner.RunGenerator(RoslynTestUtility.ReadTestCase(testCase), "Cpu",
+            new Dictionary<string, string> { ["build_property.CuriusManagedBarrierModel"] = "StateMachine" });
         using var stream = new MemoryStream();
         var result = output.Emit(stream);
         Assert.True(

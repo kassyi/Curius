@@ -4,9 +4,9 @@
     // m1 -> __curius_id_3_m1
     // m2 -> __curius_id_4_m2
     // m3 -> __curius_id_5_m3
+    // __curius_warp_temp_0 -> __curius_warp_temp_0
     // __curius_warp_temp_1 -> __curius_warp_temp_1
     // __curius_warp_temp_2 -> __curius_warp_temp_2
-    // __curius_warp_temp_3 -> __curius_warp_temp_3
     public void LoweredMethod()
 {
     switch (__curius_state)
@@ -40,8 +40,8 @@
 
         case 2:
         {
-            __curius_ctx->__curius_warp_temp_1 = __curius_warp_active_mask_read(__curius_root, __curius_ctx, 2, "ReconvergenceSwitchJoin.cs(17,22)");
-            __curius_ctx->m1 = __curius_ctx->__curius_warp_temp_1;
+            __curius_ctx->__curius_warp_temp_0 = __curius_warp_active_mask_read(__curius_root, __curius_ctx, 2, "ReconvergenceSwitchJoin.cs(17,22)");
+            __curius_ctx->m1 = __curius_ctx->__curius_warp_temp_0;
             __curius_warp_publish(__curius_root, __curius_ctx, 3, 0, 0, "Warp.ActiveMask", "ReconvergenceSwitchJoin.cs(18,22)");
             __curius_state = 3;
             return;
@@ -49,8 +49,8 @@
 
         case 3:
         {
-            __curius_ctx->__curius_warp_temp_2 = __curius_warp_active_mask_read(__curius_root, __curius_ctx, 3, "ReconvergenceSwitchJoin.cs(18,22)");
-            __curius_ctx->m2 = __curius_ctx->__curius_warp_temp_2;
+            __curius_ctx->__curius_warp_temp_1 = __curius_warp_active_mask_read(__curius_root, __curius_ctx, 3, "ReconvergenceSwitchJoin.cs(18,22)");
+            __curius_ctx->m2 = __curius_ctx->__curius_warp_temp_1;
             goto case 5;
             goto case 4;
         }
@@ -78,8 +78,8 @@
 
         case 7:
         {
-            __curius_ctx->__curius_warp_temp_3 = __curius_warp_active_mask_read(__curius_root, __curius_ctx, 4, "ReconvergenceSwitchJoin.cs(21,22)");
-            __curius_ctx->m3 = __curius_ctx->__curius_warp_temp_3;
+            __curius_ctx->__curius_warp_temp_2 = __curius_warp_active_mask_read(__curius_root, __curius_ctx, 4, "ReconvergenceSwitchJoin.cs(21,22)");
+            __curius_ctx->m3 = __curius_ctx->__curius_warp_temp_2;
             goto case 8;
             goto case 8;
         }
@@ -104,8 +104,8 @@
 
         case 10:
         {
-            var __curius_warp_temp_0 = __curius_warp_active_mask_read(__curius_root, __curius_ctx, 5, "ReconvergenceSwitchJoin.cs(28,21)");
-            __curius_ctx->r[__curius_ctx->t + 96] = __curius_warp_temp_0;
+            var __curius_warp_temp_3 = __curius_warp_active_mask_read(__curius_root, __curius_ctx, 5, "ReconvergenceSwitchJoin.cs(28,21)");
+            __curius_ctx->r[__curius_ctx->t + 96] = __curius_warp_temp_3;
             __curius_state = -1;
             return;
         }

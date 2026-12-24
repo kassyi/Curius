@@ -317,10 +317,33 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
     private static void Check(ISymbol symbol, ISymbol named, Location location, ref ValidationContext context)
     {
         foreach (var problem in FindProblems(symbol, named, context.SemanticModel.Compilation, context.Dialect.IsCuda,
-                     context.NeedsManagedStateMachines, context.BothOnStacks))
+                     context.NeedsManagedStateMachines, RunsOnStacksOnBothPaths(in context)))
         {
             ReportProblem(problem, location, ref context);
         }
+    }
+
+    // Whether the method being checked runs on stacks on both CPU paths (CpuModelChoice): the switches alone do not say
+    // so, as a kernel that the stacks cannot run falls back. They decide where no CPU path is built and for a member
+    // that has no model of its own
+    private static bool RunsOnStacksOnBothPaths(in ValidationContext context)
+    {
+        if (context.BarrierModels is not { } models)
+        {
+            return false;
+        }
+
+        if ((context.BothOnStacks && !models.BuildsCpuPaths) ||
+            !context.MethodSymbol.TryGetDeclaringSyntax<MethodDeclarationSyntax>(out var declaration) ||
+            declaration.SyntaxTree != context.SemanticModel.SyntaxTree)
+        {
+            return context.BothOnStacks;
+        }
+
+        var (bodyDeclaration, bodyModel) = GpuKernelGenerator.GetBodyDeclaration(
+            declaration, context.MethodSymbol, context.SemanticModel);
+        return CpuModelChoice.RunsOnStacksOnEveryPath(
+            context.MethodSymbol, bodyDeclaration, bodyModel, models, CpuAnalysisStage.Source);
     }
 
     /// <summary>
@@ -371,8 +394,8 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
 
     /// <summary>
     /// The uses in <paramref name="method"/> of a function of another assembly that has only a stack form
-    /// (<see cref="IsStackOnlyUse"/>), at the places this rule reports them: the walk of
-    /// <see cref="GpuKernelValidationWalker"/> over the same nodes, asking <see cref="FindUses"/> at each.
+    /// (<see cref="IsStackOnlyUse"/>), at the places this rule reports them: the nodes that
+    /// <see cref="GpuKernelValidationWalker"/> visits, asking <see cref="FindUses"/> at each.
     /// </summary>
     /// <param name="method">The kernel or device function.</param>
     /// <param name="model">The semantic model of its tree.</param>
@@ -389,7 +412,13 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
         }
 
         var found = ImmutableArray.CreateBuilder<StackOnlyUse>();
-        foreach (var node in method.DescendantNodesAndSelf())
+        var nodes = ImmutableArray.CreateBuilder<SyntaxNode>();
+        using (var walker = GpuKernelValidationWalker.RentToCollect(nodes))
+        {
+            walker.Visit(method);
+        }
+
+        foreach (var node in nodes)
         {
             foreach (var use in FindUses(node, model))
             {
@@ -515,8 +544,9 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
                     return new Problem(CuriusDiagnostics.DeviceExportUnusable,
                     [
                         displayName, assemblyName,
-                        $"'{displayName}' of '{assemblyName}' runs only on the stack models; build the consumer with " +
-                        "CuriusNativeBarrierModel=Stack and CuriusManagedBarrierModel=Stack"
+                        $"'{displayName}' of '{assemblyName}' runs only on the stack models, and a CPU path runs this " +
+                        "use on the state machine; set neither CuriusNativeBarrierModel nor CuriusManagedBarrierModel " +
+                        "to StateMachine, and use it only from kernels that CpuExecutionModel.Stack accepts"
                     ]);
                 }
             }
@@ -559,7 +589,7 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
                 (start.AssemblyName, start.Record.Id)
             };
             var pending = new Queue<(string Name, ImportedDeviceRecord Referrer)>();
-            foreach (var name in start.Record.GetDialect(isCuda).References)
+            foreach (var name in GetReferences(start.Record, isCuda, bothOnStacks))
             {
                 pending.Enqueue((name, start));
             }
@@ -594,7 +624,7 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
                     continue;
                 }
 
-                foreach (var reference in chosen.Record.GetDialect(isCuda).References)
+                foreach (var reference in GetReferences(chosen.Record, isCuda, bothOnStacks))
                 {
                     pending.Enqueue((reference, chosen));
                 }
@@ -602,6 +632,11 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
 
             return problems.ToImmutable();
         }
+
+        // What the text of the record reaches. A stack-only record has no other C++ text than that of its stack form
+        private static EquatableArray<string> GetReferences(DeviceExportRecord record, bool isCuda,
+            bool bothOnStacks) =>
+            record.GetDialect(isCuda, onStacks: bothOnStacks || record.Traits.StackOnly).References;
 
         private ImportedDeviceRecord[] Find(string name) => _byName.TryGetValue(name, out var records) ? records : [];
 

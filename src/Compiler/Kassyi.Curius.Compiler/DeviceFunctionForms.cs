@@ -13,9 +13,13 @@ internal readonly record struct DeviceFunctionForms(
     string ManagedSource,
     ExportedManagedForms Managed)
 {
-    /// <summary>The frame and the managed forms of the device function of <paramref name="plan"/>.</summary>
+    /// <summary>
+    /// The frame and the managed forms of the device function of <paramref name="plan"/>. With
+    /// <paramref name="omitsManagedStateMachine"/> (<see cref="Analysis.CpuModelChoice.OmitsStateMachineForm"/>) the
+    /// managed path runs the function on stacks only, and it has no managed state machine.
+    /// </summary>
     public static DeviceFunctionForms Create(in MethodEmissionPlan plan, MethodDeclarationSyntax bodyDeclaration,
-        IMethodSymbol method, Compilation compilation)
+        IMethodSymbol method, Compilation compilation, bool omitsManagedStateMachine)
     {
         var frameName = "";
         var frameDependencies = ImmutableArray.CreateBuilder<string>();
@@ -31,7 +35,7 @@ internal readonly record struct DeviceFunctionForms(
             }
 
             // Left out when it could not compile (ManagedStateMachineAvailability); the record says so
-            if (ManagedStateMachineAvailability.CanEmit(method, compilation))
+            if (!omitsManagedStateMachine && ManagedStateMachineAvailability.CanEmit(method, compilation))
             {
                 managedSource = MethodTranspiler.GenerateManagedDeviceFunctionSource(in plan);
             }

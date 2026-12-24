@@ -172,14 +172,18 @@ total = t0 + Reduce(v);
 
 C# reads `shared[i]` before `Reduce` starts, but another thread may write `shared[i]` while this one waits at the barrier, so the planner evaluates it first. A constant, or a local that no other name reaches, could not change across the split and stays in place (`IrStayInPlace`). The general rule is the one Roslyn's `SpillSequenceSpiller` uses for `await`: in each list of operands, every operand before the last one that holds a split is evaluated first, in C# order.
 
-`AstLoweringPipeline` adds the bridge, `IrSplitLoweringPass` in `Lowering/IrBridge/`, to both CPU lowerings (the state machine and the stack body). A split point is any call that `BarrierHelper.IsPhaseBarrier` accepts: a block or grid barrier, a warp collective such as `Warp.ShuffleSync` or `Warp.ActiveMask`, a reconvergence point, or a call to a device function that may suspend. For a method with a split point reachable through blocks and `if` statements, the bridge does four things in order:
+`AstLoweringPipeline` adds the bridge, `IrSplitLoweringPass` in `Lowering/IrBridge/`, to both CPU lowerings (the state machine and the stack body). A split point is any call that `BarrierHelper.IsPhaseBarrier` accepts: a block or grid barrier, a warp collective such as `Warp.ShuffleSync` or `Warp.ActiveMask`, a reconvergence point, or a call to a device function that may suspend. For a method with a split point outside its lambdas and local functions, the bridge does four things in order:
 
 1. Builds and classifies the IR (`IrBuilder.TryBuild`, `IrClassifier.Classify`).
 2. Plans each statement (`IrSpillPlanner` in `Ir/Splitting/`, which reads `IrEffects`).
 3. Applies the plan (`IrSpillRewriter`) and checks the result (`IrLoweredInvariants`).
 4. Prints the statement back as syntax (`IrLoweredSyntaxPrinter`).
 
-A method without such a split point never builds the IR. Decide and sequence never run here. A statement the planner cannot plan stays with the syntax passes.
+The bridge reaches a statement through blocks, `if` branches, loop bodies, labels, the sections of a `switch` and the lambda body of a macro (`Gpu.ForUnroll`, `Gpu.GridStrideLoop`, `Gpu.SyncGrid(body)`). A `switch`, a loop without a node and a macro call are opaque, so `IrBuilder.TryBuildNested` builds the statements inside them as a body of their own, and the bridge plans them the same way.
+
+The macro expansion replaces the parameters of the lambda before the bridge runs. Each replacement keeps the span of the parameter it stands for (`LoweringAnnotations.MacroParameterSpanAnnotationKind`), so the bridge can compare the expanded statement with the source. After a `return` in the body of `Gpu.SyncGrid(body)`, the expansion declares a local before the guard and assigns its initializer inside; the bridge matches each assignment to its declarator.
+
+A method without such a split point never builds the IR. Decide and sequence never run here. The header of a loop, the operand of a `switch` and a statement the planner cannot plan stay with the syntax passes.
 
 The pass is transitional. It exists only because the CPU paths resume after a split: the plan of issue 1561 writes no IR writer for the state machine, and issue 2105 removes the state machine. Issue 2315 deletes `Lowering/` and `Lowering/IrBridge/` once the IR writers handle warp sites and reconvergence. Whether `Ir/Splitting/` stays after that is not decided.
 

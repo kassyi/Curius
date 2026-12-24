@@ -3,7 +3,7 @@ using Kassyi.Curius.Core;
 
 namespace Kassyi.Curius.Tests.Shared.Differential;
 
-#if CURIUS_BOTH_STACKS
+#if CURIUS_BOTH_STACKS || CURIUS_AUTO_STACKS
 /// <summary>A struct with a field and a property that sets it, the variables that a ref local names.</summary>
 public partial struct ReboundTargetPlain
 {
@@ -33,14 +33,14 @@ public struct ReboundTargetInlineInt2
 /// Kernels that store through a <c>ref</c> variable which a later operand of the same statement binds to another
 /// variable, with a split point in the value. C# finds the variable of each target from left to right before the value
 /// runs, so the store goes to the variable that the target named. The state machine cannot keep the <c>ref</c> local
-/// across the split, so the kernels are built only with both CPU paths on stacks. Each kernel reads
-/// <c>Warp.ActiveMask()</c> first, which puts it on the structured passes of the stack models, and writes the values
-/// of the variables as the digits of one number.
+/// across the split, so the kernels are built only where they run on CPU stacks. Each kernel but
+/// <c>PerLaneValueWithoutMaskKernel</c> reads <c>Warp.ActiveMask()</c> first, which puts it on the structured passes
+/// of the stack models, and writes the values of the variables as the digits of one number.
 /// </summary>
-[SkipSnapshotConsistency("Built only with both CPU paths on stacks, where the state machine would reject it")]
+[SkipSnapshotConsistency("Built only where the kernels run on CPU stacks; the state machine would reject it")]
 public static partial class ReboundTargetStackDifferentialKernels
 {
-#if CURIUS_BOTH_STACKS
+#if CURIUS_BOTH_STACKS || CURIUS_AUTO_STACKS
     public const uint Full = 0xFFFFFFFFu;
 
     // The second target binds r again: the 5 goes to a, the variable r named first
@@ -691,6 +691,37 @@ public static partial class ReboundTargetStackDifferentialKernels
         Span<ReboundTargetPlain> w = cells.AsSpan(ThreadIndex.X * 2, 2);
         (w[r.X].Value, r.X) = (ThreadIndex.X >= 0 ? (r = ref b).X + Warp.ShuffleSync(Full, 5, 0) : 1, 2);
         result[ThreadIndex.X] = w[0].X * 1000 + w[1].X * 100 + a.X * 10 + b.X;
+    }
+
+    // Every lane passes another value, so a value of another thread shows
+    [GpuKernel]
+    public static void PerLaneValueKernel(int[] result)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int t = ThreadIndex.X;
+        ReboundTargetPlain a = default;
+        ReboundTargetPlain b = default;
+        ReboundTargetPlain d = default;
+        ref ReboundTargetPlain r = ref a;
+        (r.X, d.X) = ((r = ref b).X + Warp.ShuffleSync(Full, t + 1, 31 - t), 3);
+        result[t] = a.X * 1000 + b.X * 100 + d.X;
+    }
+
+    // The same without the read of the mask
+    [GpuKernel]
+    public static void PerLaneValueWithoutMaskKernel(int[] result)
+    {
+        int t = ThreadIndex.X;
+        ReboundTargetPlain a = default;
+        ReboundTargetPlain b = default;
+        ReboundTargetPlain d = default;
+        ref ReboundTargetPlain r = ref a;
+        (r.X, d.X) = ((r = ref b).X + Warp.ShuffleSync(Full, t + 1, 31 - t), 3);
+        result[t] = a.X * 1000 + b.X * 100 + d.X;
     }
 #endif
 }
