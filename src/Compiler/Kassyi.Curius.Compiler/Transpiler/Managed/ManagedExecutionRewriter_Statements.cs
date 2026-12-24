@@ -321,11 +321,19 @@ internal sealed partial class ManagedExecutionRewriter
     // file, for an assignment to the variable that the user's source already reports
     public override SyntaxNode? VisitUsingStatement(UsingStatementSyntax node)
     {
-        var rewritten = base.VisitUsingStatement(node);
-        if (rewritten is not UsingStatementSyntax visited ||
-            visited is not { Declaration: null, Expression: IdentifierNameSyntax variable })
+        if (base.VisitUsingStatement(node) is not UsingStatementSyntax visited)
         {
-            return rewritten;
+            return null;
+        }
+
+        return ScopeDispose(node, DeclareHiddenResource(node, visited));
+    }
+
+    private UsingStatementSyntax DeclareHiddenResource(UsingStatementSyntax node, UsingStatementSyntax visited)
+    {
+        if (visited is not { Declaration: null, Expression: IdentifierNameSyntax variable })
+        {
+            return visited;
         }
 
         var name = CuriusInternalNames.Using.ResourcePrefix + _nextUsingResourceId++;

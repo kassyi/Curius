@@ -27,7 +27,7 @@ public partial class EmissionShapeTests
         Assert.Contains("__curius_id_2_Run(0u);", kernel, StringComparison.Ordinal);
     }
 
-    // The same for a lambda; the kernel has no mask of its own, so the read is not narrowed
+    // The same for a lambda held in a local that is only called: it takes the hidden mask as a local function does
     [Fact]
     [Scenario(TestScenario.HappyPath)]
     public void ActiveMaskIterations_LoopInLambda_CountsInTheLambda()
@@ -38,17 +38,19 @@ public partial class EmissionShapeTests
         Assert.True(run > 0, kernel);
         Assert.True(kernel.IndexOf("__curius_iteration_0", StringComparison.Ordinal) > run, "A counter is declared before the lambda");
         Assert.Contains(
-            "auto __curius_id_2_run = [&]() {\nunsigned long long __curius_iteration_0 = 0ull;\n",
+            "auto __curius_id_2_run = [&](unsigned int __curius_iteration_mask) {\nunsigned long long __curius_iteration_0 = 0ull;\n",
             kernel,
             StringComparison.Ordinal);
         Assert.Contains(
-            "__match_any_sync(__activemask(),__curius_iteration_0);",
+            " = __curius_same_iteration(__match_any_sync(__activemask(),__curius_iteration_0),__curius_iteration_mask);",
             kernel,
             StringComparison.Ordinal);
-        Assert.DoesNotContain("__curius_iteration_mask", kernel, StringComparison.Ordinal);
+        Assert.Equal(1, CountOccurrences(kernel, "__match_any_sync"));
+        Assert.Contains("__curius_id_2_run(0u);", kernel, StringComparison.Ordinal);
     }
 
-    // The loop of the kernel and the loop of its lambda have a counter each, each declared in the scope that runs it
+    // The loop of the kernel and the loop of its lambda have a counter each, each declared in the scope that runs it. The
+    // read of the kernel, the read of the lambda and the argument of its call are keyed
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void ActiveMaskIterations_LoopsOfKernelAndLambda_DeclareOneCounterEach()
@@ -64,10 +66,18 @@ public partial class EmissionShapeTests
         Assert.True(first >= 0 && first < run && second > run, "One counter before the lambda and one in it");
         Assert.Equal(2, CountOccurrences(kernel, Declaration));
         Assert.Contains(
-            "auto __curius_id_3_run = [&]() {\n" + Declaration + "\n",
+            "auto __curius_id_3_run = [&](unsigned int __curius_iteration_mask) {\n" + Declaration + "\n",
             kernel,
             StringComparison.Ordinal);
-        Assert.Equal(2, CountOccurrences(kernel, "__match_any_sync(__activemask(),__curius_iteration_0)"));
+        Assert.Contains(
+            "__curius_same_iteration(__match_any_sync(__activemask(),__curius_iteration_0),__curius_iteration_mask)",
+            kernel,
+            StringComparison.Ordinal);
+        Assert.Contains(
+            "__curius_id_3_run(__curius_iteration_set(__match_any_sync(__activemask(),__curius_iteration_0)));",
+            kernel,
+            StringComparison.Ordinal);
+        Assert.Equal(3, CountOccurrences(kernel, "__match_any_sync(__activemask(),__curius_iteration_0)"));
     }
 
     // A scoped read in the body of Gpu.SyncGrid of a device function that takes the hidden mask is narrowed to it
@@ -228,15 +238,15 @@ public partial class EmissionShapeTests
             StringComparison.Ordinal);
     }
 
-    // The key of a loop around a macro body does not follow a lambda made in the body: the lambda runs where it is called
+    // The key of a loop around a macro body does not follow a lambda made in the body: the lambda runs where it is called,
+    // so the call passes the key and the read in the lambda names the hidden mask only
     [Fact]
     [Scenario(TestScenario.HappyPath)]
     public void ActiveMaskIterations_LambdaInForUnrollBodyInLoop_KeepsNoKeyOfTheLoopAround()
     {
         var kernel = KernelSource(Generate(NestedCallableCases, "Cuda"), "LambdaInForUnrollBodyInLoopKernel");
 
-        Assert.Contains("__activemask()", kernel, StringComparison.Ordinal);
-        Assert.DoesNotContain("__match_any_sync", kernel, StringComparison.Ordinal);
+        AssertLambdaTakesTheKeyOfTheLoopAround(kernel);
     }
 
     // The same with an expression-bodied lambda, which is written without a block of its own
@@ -246,8 +256,17 @@ public partial class EmissionShapeTests
     {
         var kernel = KernelSource(Generate(NestedCallableCases, "Cuda"), "ExpressionLambdaInForUnrollBodyInLoopKernel");
 
-        Assert.Contains("__activemask()", kernel, StringComparison.Ordinal);
-        Assert.DoesNotContain("__match_any_sync", kernel, StringComparison.Ordinal);
+        AssertLambdaTakesTheKeyOfTheLoopAround(kernel);
+    }
+
+    private static void AssertLambdaTakesTheKeyOfTheLoopAround(string kernel)
+    {
+        Assert.Contains(" = __curius_same_iteration(__activemask(),__curius_iteration_mask);", kernel, StringComparison.Ordinal);
+        Assert.Contains(
+            "_read(__curius_iteration_set(__match_any_sync(__activemask(),__curius_iteration_0)));",
+            kernel,
+            StringComparison.Ordinal);
+        Assert.Equal(1, CountOccurrences(kernel, "__match_any_sync"));
     }
 
     // The unscoped overload is the plain instruction, in a loop of the kernel and in one of a local function
@@ -309,13 +328,20 @@ public partial class EmissionShapeTests
             StringComparison.Ordinal);
     }
 
+    // The lambda counts its goto loop, and the kernel counts the foreach around the call, whose key the call passes
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void ActiveMaskIterations_GotoLoopInLambdaInForEachBody_CountsAfterTheLabel()
     {
         var kernel = KernelSource(Generate(NestedCallableCases, "Cuda"), "GotoLoopInLambdaInForEachBodyKernel");
+        var lambda = kernel.IndexOf("_run = [&](unsigned int __curius_iteration_mask) {", StringComparison.Ordinal);
+        var call = kernel.IndexOf(
+            "_run(__curius_iteration_set(__match_any_sync(__activemask(),__curius_iteration_0)));", StringComparison.Ordinal);
 
-        AssertGotoLoopCounted(kernel);
+        Assert.True(lambda > 0 && call > lambda, kernel);
+        AssertGotoLoopCounted(kernel[lambda..call]);
+        Assert.Equal(2, CountOccurrences(kernel, "unsigned long long __curius_iteration_0 = 0ull;"));
+        Assert.Equal(2, CountOccurrences(kernel, "++__curius_iteration_0;"));
     }
 
     private static void AssertGotoLoopCounted(string kernel)
