@@ -18,8 +18,8 @@ public enum KernelExecution
 
     /// <summary>
     /// The kernel's own C# method, once per GPU thread of the launch, one thread after another in the order of their
-    /// linear index, on a host thread of its own: the value that C# gives for each thread. A kernel that reaches a
-    /// barrier, a warp intrinsic, shared memory or code that only the managed path rewrites throws
+    /// linear index, on the host thread that makes the launch: the value that C# gives for each thread. A kernel that
+    /// reaches a barrier, a warp intrinsic, shared memory or code that only the managed path rewrites throws
     /// <see cref="Kassyi.Curius.Core.CSharpExecutionUnsupportedException"/> instead of running, since no other thread
     /// runs beside the one being run.
     /// </summary>

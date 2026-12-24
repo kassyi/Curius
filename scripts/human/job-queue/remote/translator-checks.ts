@@ -525,9 +525,9 @@ export const RemoteTranslatorChecks: Record<string, (assert: AssertModule) => vo
       });
       assert.ok(dotdotFooDir !== null);
       assert.deepStrictEqual(dotdotFooDir.collectPaths, [{ path: "..foo", kind: "dir" }]);
-      const dotdotFooRedir = translateForRemote("node scripts/a.js > ..foo.log", baseOpts);
+      const dotdotFooRedir = translateForRemote("node scripts/a.js > tmp/..foo.log", baseOpts);
       assert.ok(dotdotFooRedir !== null);
-      assert.deepStrictEqual(dotdotFooRedir.collectPaths, [{ path: "..foo.log", kind: "file" }]);
+      assert.deepStrictEqual(dotdotFooRedir.collectPaths, [{ path: "tmp/..foo.log", kind: "file" }]);
       assert.strictEqual(translateForRemote("node ../escape.js", baseOpts), null);
 
       // NB6: worktree containment after --, in MSBuild /p /bl /flp /l -p --property switches, and @rsp

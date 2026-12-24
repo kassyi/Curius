@@ -52,6 +52,13 @@ internal static class TypeKeyedUnscopedCalls
                 {
                     return found;
                 }
+
+                if (ManagedTypeKeyedMembers.FindDisposeStruct(node, model, out _) is { } disposed &&
+                    typeArguments.Substitute(disposed) is INamedTypeSymbol closedStruct &&
+                    !SymbolEqualityComparer.Default.Equals(closedStruct, openScope))
+                {
+                    return closedStruct;
+                }
             }
         }
 

@@ -37,7 +37,8 @@ It keeps no session name: a person can rename a session (`/rename`), so the name
   Exit 1 means no chat has that name, exit 2 means it is ambiguous. Ask the user in both cases; do not guess.
 - Find the row with that ref in `ListAgents`. No row means the chat has ended: tell the user instead of sending.
 - Load `SendMessage` with ToolSearch before sending, and send to `<name shown in that row> [<ref>]`.
-- Never send to a ref that is not in the registry, and never ask a chat to do work outside its topic.
+- Never send to a ref that is not in the registry, and never ask a chat to do work outside its topic. The one exception:
+  the manager may offer such work, and the chat may decline ([Manager Charter](../../.agents/rules/manager-charter.md) §4).
 
 ## 3. Keeping it current
 
