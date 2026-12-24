@@ -90,6 +90,39 @@ public class OperatorMacroArgumentTests : TranspilerTestBase
         Assert.Equal(OperatorMacroArgumentCases.PropertyTarget, result);
     }
 
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Expand_ValueOperandOfTheTargetVariable_IsACopy()
+    {
+        AliasValue[] values = [new AliasValue(1), new AliasValue(10)];
+        var result = new int[8];
+
+        OperatorMacroArgumentKernels.LaunchValueOperandKernel(values, result, 1, blockDimX: 1);
+
+        Assert.Equal(OperatorMacroArgumentCases.ValueOperand, result);
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Expand_ValueOperandBeforeAWriteOfItsVariable_IsCopiedFirst()
+    {
+        var result = new int[7];
+
+        OperatorMacroArgumentKernels.LaunchValueOperandSpillKernel(result, 1, blockDimX: 1);
+
+        Assert.Equal(OperatorMacroArgumentCases.ValueOperandSpill, result);
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Expand_CheckedOperand_IsTheVariableItNames()
+    {
+        var result = new int[5];
+
+        OperatorMacroArgumentKernels.LaunchCheckedOperandKernel(result, 1, blockDimX: 1);
+
+        Assert.Equal(OperatorMacroArgumentCases.CheckedOperand, result);
+    }
 }
 
 /// <summary>The expected values of <see cref="OperatorMacroArgumentKernels"/>.</summary>
@@ -116,4 +149,15 @@ internal static class OperatorMacroArgumentCases
     // 121 + 121 * 100 (11221 if left were a copy). o.Holder.P = x + y as the first; h.P = o.Auto.P + y reads a copy
     // of o.Holder: 121 + 111 * 100. The device function: as the first
     public static readonly int[] PropertyTarget = [111, 12221, 111, 11221, 111];
+
+    // Left is a copy of 1 and right is 10: 1 + 10 = 11, then 11 + 1 * 100 (1111 if left were the result itself)
+    public static readonly int[] ValueOperand = [111, 111, 111, 111, 111, 111, 111, 111];
+
+    // Left is a copy of 1, made before right writes 6 to its variable and returns 6: 1 + 6 = 7, then 7 + 1 * 100 (612
+    // if left were read after the write)
+    public static readonly int[] ValueOperandSpill = [107, 107, 107, 107, 107, 107, 107];
+
+    // left is the variable that the target has written: 1 + 10 = 11, then 11 + 11 * 100; a conditional operand is a
+    // copy of 1: 11 + 1 * 100
+    public static readonly int[] CheckedOperand = [1111, 1111, 111, 1111, 111];
 }

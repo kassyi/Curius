@@ -92,4 +92,40 @@ public class OperatorMacroArgumentManagedTests : TranspilerTestBase
         Assert.Equal(OperatorMacroArgumentCases.PropertyTarget, result);
     }
 
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Expand_ManagedValueOperandOfTheTargetVariable_IsACopy()
+    {
+        AliasValue[] values = [new AliasValue(1), new AliasValue(10)];
+        var result = new int[8];
+
+        ManagedKernelRun.Run(() =>
+            OperatorMacroArgumentKernels.LaunchValueOperandKernel(values, result, 1, blockDimX: 1));
+
+        Assert.Equal(OperatorMacroArgumentCases.ValueOperand, result);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Expand_ManagedValueOperandBeforeAWriteOfItsVariable_IsCopiedFirst()
+    {
+        var result = new int[7];
+
+        ManagedKernelRun.Run(() =>
+            OperatorMacroArgumentKernels.LaunchValueOperandSpillKernel(result, 1, blockDimX: 1));
+
+        Assert.Equal(OperatorMacroArgumentCases.ValueOperandSpill, result);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Expand_ManagedCheckedOperand_IsTheVariableItNames()
+    {
+        var result = new int[5];
+
+        ManagedKernelRun.Run(() =>
+            OperatorMacroArgumentKernels.LaunchCheckedOperandKernel(result, 1, blockDimX: 1));
+
+        Assert.Equal(OperatorMacroArgumentCases.CheckedOperand, result);
+    }
 }

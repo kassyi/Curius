@@ -308,8 +308,8 @@ internal static class GpuOperatorMacroTranspiler
 
     // In the order of the arguments (PlanArguments): an operator macro among them as <T> __curius_seq_<n>{}; and its
     // own expansion, which computes it into that temporary; an operand that spills as auto&& __curius_seq_<n> =
-    // <operand passed by reference>; or auto __curius_seq_<n> = <operand>; (-1 in <temps>, indexed by MacroOperandRole:
-    // emitted in place)
+    // <storage passed by reference>;, <parameter type> __curius_seq_<n> = <value passed by reference>; or
+    // auto __curius_seq_<n> = <operand>; (-1 in <temps>, indexed by MacroOperandRole: emitted in place)
     private static bool DeclareOperandTemps(ImmutableArray<MacroArgument> arguments, int operandCount,
         SyntaxNode site, ref TranspileContext context, out int[] temps)
     {
@@ -327,8 +327,11 @@ internal static class GpuOperatorMacroTranspiler
 
                     break;
                 case { Kind: MacroArgumentKind.Operand, Spills: true, Operand: { } operand }:
-                    temps[(int)argument.Role] = EvaluationOrder.DeclareTemp(ref context, operand,
-                        argument.IsPassedByReference);
+                    // [WHY] The call takes the address of the temporary, so a value has the parameter's type already
+                    var isLocation = IsPassedAsLocation(operand, argument.Parameter, argument.Role,
+                        context.Query.SemanticModel);
+                    temps[(int)argument.Role] = EvaluationOrder.DeclareTemp(ref context, operand, isLocation,
+                        argument.IsPassedByReference && !isLocation ? argument.Parameter.Type : null);
                     break;
             }
         }
