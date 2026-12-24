@@ -132,6 +132,182 @@ public sealed class NestedManagedLaunchTests
         Assert.False(ManagedThreadContext.IsCSharpExecution);
     }
 
+    // The explicit static constructor of the kernel's class launches the kernel: only the thread that runs the
+    // constructor can enter the class before it ends, so the C# body must run on that thread
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Launch_StaticConstructorOfTheKernelClassUnderCSharp_BothLaunchesGiveTheirValues()
+    {
+        var values = new int[NestedCSharpConstructorKernels.Count];
+
+        using (GpuExecution.Use(KernelExecution.CSharp))
+        {
+            NestedCSharpConstructorKernels.LaunchCountKernel(
+                values, blockDimX: NestedCSharpConstructorKernels.Count);
+        }
+
+        int[] expected = [1, 2, 3, 4];
+        Assert.Equal(expected, values);
+        Assert.Equal(expected, NestedCSharpConstructorKernels.FromConstructor);
+    }
+
+    // The C# execution runs on the thread of the caller and gives back its coordinates and requests, also when the
+    // kernel throws
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void CSharpRun_InsideAnotherContext_GivesBackEveryMemberOfTheCaller(bool throws)
+    {
+        ManagedThreadContext.Set(s_caller);
+        ManagedGpuContext.GridSyncRequested = true;
+        ManagedGpuContext.BlockBarrierRequested = true;
+        var requestedInside = true;
+        try
+        {
+            void Run() => CSharpKernelRunner.Run(1, 1, 1, 1, 1, 1, _ =>
+            {
+                requestedInside = ManagedGpuContext.GridSyncRequested || ManagedGpuContext.BlockBarrierRequested;
+                if (throws)
+                {
+                    throw new InvalidOperationException("kernel");
+                }
+            });
+
+            if (throws)
+            {
+                Assert.Throws<InvalidOperationException>(Run);
+            }
+            else
+            {
+                Run();
+            }
+
+            Assert.False(requestedInside);
+            Assert.Equal((true, s_caller, true, true), ReadContext());
+            Assert.False(ManagedThreadContext.IsCSharpExecution);
+        }
+        finally
+        {
+            ResetContext();
+        }
+    }
+
+    // The mode of the caller comes back too: after the inner run the outer one is still a C# execution of its own kind,
+    // which only the error message tells apart
+    // mutant: EndCSharpExecution leaves IsCSharpExecution off (shared memory no longer throws)
+    // mutant: EndCSharpExecution leaves RunsAsManagedFallback off (the message of the other kind)
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void CSharpRun_InsideAnotherCSharpExecution_GivesItsModeBack(bool outerIsFallback)
+    {
+        string before = "";
+        string inside = "";
+        string after = "";
+
+        void Outer(long _)
+        {
+            before = ReadSharedMemoryError();
+            if (outerIsFallback)
+            {
+                CSharpKernelRunner.Run(1, 1, 1, 1, 1, 1, _ => inside = ReadSharedMemoryError());
+            }
+            else
+            {
+                CSharpKernelRunner.RunAsManagedFallback(1, 1, 1, 1, 1, 1, _ => inside = ReadSharedMemoryError());
+            }
+
+            after = ReadSharedMemoryError();
+        }
+
+        if (outerIsFallback)
+        {
+            CSharpKernelRunner.RunAsManagedFallback(1, 1, 1, 1, 1, 1, Outer);
+        }
+        else
+        {
+            CSharpKernelRunner.Run(1, 1, 1, 1, 1, 1, Outer);
+        }
+
+        Assert.Equal(outerIsFallback, before.Contains("file-local", StringComparison.Ordinal));
+        Assert.Equal(!outerIsFallback, inside.Contains("file-local", StringComparison.Ordinal));
+        Assert.Equal(before, after);
+    }
+
+    // The type argument of the generic constructor that the caller is in is part of the key of its shared memory
+    // mutant: BeginCSharpExecution keeps the salt of the caller; EndCSharpExecution does not give it back
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void CSharpRun_InsideATypeKeyScope_HasNoSaltAndGivesTheOuterOneBack()
+    {
+        var previous = ManagedGpuContext.BeginTypeKeyScope<int>();
+        try
+        {
+            var outer = ReadTypeKeySalt();
+            var inside = ulong.MaxValue;
+
+            CSharpKernelRunner.Run(1, 1, 1, 1, 1, 1, _ => inside = ReadTypeKeySalt());
+
+            Assert.NotEqual(0ul, outer);
+            Assert.Equal(0ul, inside);
+            Assert.Equal(outer, ReadTypeKeySalt());
+        }
+        finally
+        {
+            ManagedGpuContext.EndTypeKeyScope(previous, 0);
+        }
+    }
+
+    // The salt is internal to the runtime: entering a scope returns the one it replaces
+    private static ulong ReadTypeKeySalt()
+    {
+        var salt = ManagedGpuContext.BeginTypeKeyScope<int>();
+        return ManagedGpuContext.EndTypeKeyScope(salt, salt);
+    }
+
+    // The block state holds the shared memory of the interrupted launch: the C# execution must not see it, and the
+    // launch must find it again
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void CSharpRun_InsideALaunchWithABlockState_HasItsOwnAndGivesTheOuterOneBack()
+    {
+        var outer = ManagedStackRunner.BlockStateOfThisThread;
+        object? inside = null;
+
+        CSharpKernelRunner.Run(1, 1, 1, 1, 1, 1, _ => inside = ManagedStackRunner.BlockStateOfThisThread);
+
+        Assert.NotNull(inside);
+        Assert.NotSame(outer, inside);
+        Assert.Same(outer, ManagedStackRunner.BlockStateOfThisThread);
+    }
+
+    // Inside the C# execution the stack thread of the outer launch is out of reach, so a barrier fails there instead of
+    // waiting for the outer block. After it the barrier of the outer launch works
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void CSharpRun_InsideAStackThread_BarrierFailsInsideAndWaitsForTheBlockAfterwards()
+    {
+        const int threads = 2;
+        var failures = new Exception?[threads];
+        var arrived = new bool[threads];
+        var sawEveryThread = new bool[threads];
+
+        ManagedStackRunner.Run(1, 1, 1, threads, 1, 1, 0, "Test.CSharpInsideStack", reachesWarpCollective: false, tid =>
+        {
+            CSharpKernelRunner.Run(1, 1, 1, 1, 1, 1, _ =>
+                failures[tid] = Record.Exception(
+                    static () => ManagedGpuContext.__curius_stack_block_barrier("Test(1,1)")));
+            arrived[tid] = true;
+            ManagedGpuContext.__curius_stack_block_barrier("Test(2,1)");
+            sawEveryThread[tid] = arrived[0] && arrived[1];
+        });
+
+        Assert.All(failures, static failure => Assert.IsType<InvalidOperationException>(failure));
+        Assert.Equal([true, true], sawEveryThread);
+    }
+
     // Shared memory throws in a C# execution. The inner launch is a managed one and declares shared memory in a generic
     // constructor, so it fails if the mode of the outer launch is still on
     [Fact]
