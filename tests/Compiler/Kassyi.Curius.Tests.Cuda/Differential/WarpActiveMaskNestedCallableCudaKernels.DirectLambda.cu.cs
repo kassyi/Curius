@@ -366,7 +366,7 @@ public static partial class WarpActiveMaskNestedCallableCudaKernels
             result[t + 128] = Local();
             result[t + 160] = outer();
             result[t + 192] = cast();
-            Gpu.ForUnroll(7, 8, k =>
+            Gpu.ForUnroll(7, 1, k =>
             {
                 Func<uint> read = () => Warp.ActiveMask();
                 result[t + 32 * k] = read();
