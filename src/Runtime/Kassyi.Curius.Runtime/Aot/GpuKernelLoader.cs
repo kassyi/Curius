@@ -124,10 +124,11 @@ public static unsafe class GpuKernelLoader
         internal static CudaContextLifetime DefaultLifetime => Default(t_activeContext, GlobalLifetime);
 
         /// <summary>
-        /// The active context of the thread, or the shared one when none is active or it was destroyed.
+        /// The active context of the thread (see <see cref="CudaContextLifetime.FindOpen"/>), or the shared one when
+        /// none is active or it was destroyed.
         /// </summary>
         private static CudaContextLifetime Default(CudaContextLifetime? active, CudaContextLifetime global) =>
-            active is { IsClosed: false } ? active : global;
+            active is { IsClosed: false } ? active : active?.FindOpen() ?? global;
 
         /// <summary>The handle of <see cref="DefaultLifetime"/>.</summary>
         internal static IntPtr DefaultTarget => DefaultLifetime.Handle;
@@ -156,8 +157,7 @@ public static unsafe class GpuKernelLoader
         /// The driver has no context at <paramref name="customContext"/>, as after <see cref="DestroyContext"/>.
         /// </exception>
         /// <exception cref="ObjectDisposedException">
-        /// <see cref="DestroyContext"/> closed the context at <paramref name="customContext"/> and is still destroying
-        /// it.
+        /// <see cref="DestroyContext"/> closed the context at <paramref name="customContext"/> while the scope opened.
         /// </exception>
         public CudaContextScope(IntPtr customContext) : this(customContext, null)
         {
@@ -175,7 +175,8 @@ public static unsafe class GpuKernelLoader
                 throw UnsupportedDriver();
             }
 
-            if (use == GpuUse.Cpu)
+            // An object that kept its context has device memory, also when the thread is in CPU fallback mode now
+            if (use == GpuUse.Cpu && customLifetime is null)
             {
                 return;
             }
@@ -202,7 +203,7 @@ public static unsafe class GpuKernelLoader
                     ? null
                     : active?.Handle == _prevContext
                         ? active
-                        : CudaContextLifetime.Find(_prevContext);
+                        : CudaContextLifetime.OfPrevious(_prevContext);
                 MakeCurrent(target);
             }
             else if (target.IsClosed)
@@ -279,13 +280,13 @@ public static unsafe class GpuKernelLoader
 
         private void RestorePrevious()
         {
-            if (_prevLifetime is not { } saved)
+            if (_prevLifetime is not { } previous)
             {
                 CudaDriverApi.cuCtxSetCurrent(_prevContext);
                 return;
             }
 
-            if (!saved.TryEnterToUse())
+            if (previous.FindOpen() is not { } saved || !saved.TryEnterToUse())
             {
                 // The saved context was destroyed. The shared context takes its place, so that the depth of the
                 // context stack stays what the scopes around this one expect.
@@ -314,8 +315,8 @@ public static unsafe class GpuKernelLoader
         /// </remarks>
         internal static void LeaveBeforeDestroy(CudaContextLifetime context)
         {
-            if (t_activeContext != context || CudaDriverApi.cuCtxGetCurrent(out var current) != CUresult.CudaSuccess ||
-                current != context.Handle)
+            if (t_activeContext?.FindOpen() != context ||
+                CudaDriverApi.cuCtxGetCurrent(out var current) != CUresult.CudaSuccess || current != context.Handle)
             {
                 return;
             }
@@ -709,8 +710,10 @@ public static unsafe class GpuKernelLoader
     /// objects of the context behave as follows. A <see cref="GpuBuffer{T}"/> of the context throws
     /// <see cref="ObjectDisposedException"/> when it is read or written, and does nothing when it is disposed or
     /// finalized (the driver released its memory with the context). A <see cref="CudaContextScope"/> opened on the
-    /// context throws <see cref="ObjectDisposedException"/>. A scope that is open on another thread stays open and its
-    /// thread keeps working: when it closes, the shared context is made current in the place of the destroyed one.
+    /// context throws <see cref="CudaException"/> when the driver answers that it has no context at the handle; the
+    /// driver does not define that call, so it may end the process instead. A scope that is open on another thread stays
+    /// open and its thread keeps working: when it closes, the shared context is made current in the place of the
+    /// destroyed one.
     /// </para>
     /// <para>
     /// <b>[NOTE]:</b> the caller must make sure that no other thread is inside an operation on the context (a launch, a
@@ -733,28 +736,43 @@ public static unsafe class GpuKernelLoader
     {
         CudaStreamCompletionSource.AbandonContext(context);
 
-        // A context that Curius has not seen yet gets its lifetime here, so that the first scope that another thread
-        // opens on it meanwhile finds the closed mark. The zero handle names no context (the driver takes it for the
-        // current one), and the global context is never closed: cuCtxDestroy decides what happens with these two
-        var lifetime = context == IntPtr.Zero || context == s_globalContext
-            ? null
-            : CudaContextLifetime.Of(context);
-        if (lifetime is not null)
+        // The zero handle names no context (the driver takes it for the current one), and the global context is never
+        // closed: cuCtxDestroy decides what happens with these two
+        if (context == IntPtr.Zero || context == s_globalContext)
         {
-            // Before the close: when it throws, the context is still open for its buffers and scopes
-            CudaContextScope.LeaveBeforeDestroy(lifetime);
-            lifetime.Close();
-        }
-
-        CudaModuleCache.ForgetContext(context);
-        RecursiveLaunchNote.ForgetContext(context);
-        if (lifetime is null)
-        {
-            CudaException.ThrowIfError(CudaDriverApi.cuCtxDestroy_v2(context));
+            DestroyUnknown(context);
             return;
         }
 
+        // A context that Curius has not seen yet gets its lifetime here, so that the first scope that another thread
+        // opens on it meanwhile finds the closed mark
+        var answer = CudaContextLifetime.TryOf(context, out var lifetime);
+        if (lifetime is null)
+        {
+            if (answer is CUresult.CudaErrorContextIsDestroyed or CUresult.CudaErrorInvalidContext)
+            {
+                throw CreateExceptionForDriverError(answer);
+            }
+
+            // The context exists but gives no ID, as the driver may do after a kernel fault: only a destroy helps it
+            lifetime = CudaContextLifetime.Find(context);
+            if (lifetime is null)
+            {
+                DestroyUnknown(context);
+                return;
+            }
+        }
+
+        // Before the close: when it throws, the context is still open for its buffers and scopes
+        CudaContextScope.LeaveBeforeDestroy(lifetime);
         CudaException.ThrowIfError(lifetime.Destroy());
+    }
+
+    private static void DestroyUnknown(IntPtr context)
+    {
+        CudaModuleCache.ForgetContext(context);
+        RecursiveLaunchNote.ForgetContext(context);
+        CudaException.ThrowIfError(CudaDriverApi.cuCtxDestroy_v2(context));
     }
 
     /// <summary>

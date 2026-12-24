@@ -16,16 +16,32 @@ namespace Kassyi.Curius.Runtime.Aot;
 /// or the push, the release and the pop of a release) run under one lock, which <see cref="Close"/> takes too. The
 /// context is destroyed after the lock is left, so a thread that is inside the lock never uses a handle that another
 /// thread is about to destroy. Nothing is counted, and no user code or wait runs inside the lock: a thread holds one
-/// lock of this type at a time, so the locks cannot wait for each other in a cycle.
+/// <c>_sync</c> at a time, so the locks cannot wait for each other in a cycle.
+/// </para>
+/// <para>
+/// <b>[NOTE]:</b> two more locks keep the table of the known contexts true. Neither is taken inside <c>_sync</c>.
+/// <c>s_registration</c> joins the question for the ID of a context with its entry in the table, so that a context
+/// that another thread destroys in between never gets an open instance. <c>_destroying</c> is held from the closed
+/// mark until <c>cuCtxDestroy</c> has returned and the entry is gone, so that a thread that finds the closed instance
+/// can wait and then ask the driver what is at the address.
 /// </para>
 /// </remarks>
 internal sealed class CudaContextLifetime
 {
     private static readonly ConcurrentDictionary<IntPtr, CudaContextLifetime> s_live = new();
+    private static readonly Lock s_registration = new();
     private static long s_lastId;
 
+    // Stands for a context that the driver no longer has
+    private static readonly CudaContextLifetime s_gone = new(IntPtr.Zero, driverId: 0, isGlobal: false) { _closed = 1 };
+
     private readonly Lock _sync = new();
+    private readonly Lock _destroying = new();
     private int _closed;
+
+    // The instance of the context that the driver created at the address of this one, which the user destroyed without
+    // DestroyContext; null for a context that DestroyContext destroyed. Written before the closed mark.
+    private CudaContextLifetime? _successor;
 
     // The ID the driver gave the context, which it never gives to another one: finds a context that was destroyed
     // without DestroyContext (a direct cuCtxDestroy, a reset of the primary context)
@@ -46,8 +62,30 @@ internal sealed class CudaContextLifetime
     /// <summary>The number of this context, which no other context gets, unlike <see cref="Handle"/>.</summary>
     public long Id { get; }
 
-    /// <summary>Gets whether <see cref="GpuKernelLoader.DestroyContext"/> closed the context (one read).</summary>
+    /// <summary>
+    /// Gets whether the context is known to be gone (one read): <see cref="GpuKernelLoader.DestroyContext"/> closed it,
+    /// or the driver has another context at its address.
+    /// </summary>
     public bool IsClosed => Volatile.Read(ref _closed) != 0;
+
+    /// <summary>
+    /// Returns the instance to use for a scope that was opened on this one: itself while it is open, the instance of
+    /// the context that took its address, or null when <see cref="GpuKernelLoader.DestroyContext"/> destroyed it.
+    /// </summary>
+    /// <remarks>
+    /// A scope on a handle does not ask the driver, so it can hold the instance of an earlier context at the address
+    /// until an object that is created in it asks. The scope is on the new context all the time.
+    /// </remarks>
+    public CudaContextLifetime? FindOpen()
+    {
+        var candidate = this;
+        while (candidate is { IsClosed: true })
+        {
+            candidate = Volatile.Read(ref candidate._successor);
+        }
+
+        return candidate;
+    }
 
     /// <summary>
     /// Returns the instance of the live context at <paramref name="handle"/>, created at the first request. A context
@@ -56,33 +94,86 @@ internal sealed class CudaContextLifetime
     /// <exception cref="CudaException">No context exists at <paramref name="handle"/>.</exception>
     public static CudaContextLifetime Of(IntPtr handle)
     {
+        var result = TryOf(handle, out var lifetime);
+        return lifetime ?? throw GpuKernelLoader.CreateExceptionForDriverError(result);
+    }
+
+    /// <summary>
+    /// Finds or creates the instance as <see cref="Of"/> does, or returns the answer of the driver, with
+    /// <paramref name="lifetime"/> null, when it gives no ID for <paramref name="handle"/>.
+    /// </summary>
+    /// <remarks>
+    /// Waits while <see cref="GpuKernelLoader.DestroyContext"/> destroys the context at the address: the driver may
+    /// give the address to a new context before that call has returned.
+    /// </remarks>
+    public static CUresult TryOf(IntPtr handle, out CudaContextLifetime? lifetime)
+    {
         while (true)
         {
-            if (s_live.TryGetValue(handle, out var known) && (known._isGlobal || known.IsTheContextOfTheDriver()))
+            var known = Find(handle);
+            if (known is not null)
             {
-                return known;
+                if (known._isGlobal)
+                {
+                    lifetime = known;
+                    return CUresult.CudaSuccess;
+                }
+
+                if (known.TryEnter())
+                {
+                    known.Exit();
+                    lifetime = known;
+                    return CUresult.CudaSuccess;
+                }
+
+                if (known.IsClosed)
+                {
+                    known.WaitForDestroy();
+                    continue;
+                }
             }
 
-            CudaException.ThrowIfError(CudaDriverApi.cuCtxGetId(handle, out var id));
-            var created = new CudaContextLifetime(handle, id, isGlobal: false);
-            if (known is null)
+            // Either nothing is known, or the known context was destroyed without DestroyContext
+            lock (s_registration)
             {
-                return s_live.GetOrAdd(handle, created);
-            }
+                if (Find(handle) != known)
+                {
+                    continue;
+                }
 
-            // The known instance is of a context that was destroyed without DestroyContext (or is being destroyed
-            // by it), and the driver gave its address to this context
-            known.MarkClosed();
-            if (s_live.TryUpdate(handle, created, known))
-            {
-                return created;
+                var result = CudaDriverApi.cuCtxGetId(handle, out var id);
+                if (result != CUresult.CudaSuccess)
+                {
+                    lifetime = null;
+                    return result;
+                }
+
+                lifetime = new CudaContextLifetime(handle, id, isGlobal: false);
+                s_live[handle] = lifetime;
+                known?.ReplaceWith(lifetime);
+                return CUresult.CudaSuccess;
             }
+        }
+    }
+
+    // The table has the successor already, so a thread that finds this instance closed finds the other one next
+    private void ReplaceWith(CudaContextLifetime successor)
+    {
+        Volatile.Write(ref _successor, successor);
+        Volatile.Write(ref _closed, 1);
+    }
+
+    private void WaitForDestroy()
+    {
+        lock (_destroying)
+        {
+            // The entry of this instance left the table, or the instance is open again
         }
     }
 
     /// <summary>
     /// Returns the known instance at <paramref name="handle"/> as it is, without asking the driver, or what
-    /// <see cref="Of"/> returns when none is known.
+    /// <see cref="Of"/> returns when none is known or the known one is closed.
     /// </summary>
     /// <remarks>
     /// For a scope, which holds the instance only while it is open. An object that keeps the instance asks for
@@ -90,12 +181,31 @@ internal sealed class CudaContextLifetime
     /// when the driver gave its address to the context in the scope.
     /// </remarks>
     public static CudaContextLifetime OfKnown(IntPtr handle) =>
-        s_live.TryGetValue(handle, out var known) ? known : Of(handle);
+        Find(handle) is { IsClosed: false } known ? known : Of(handle);
+
+    /// <summary>
+    /// Returns the instance of the context that a scope found current and restores when it closes. The scope does not
+    /// fail when the driver has no such context any more: it gets a closed instance then.
+    /// </summary>
+    /// <remarks>
+    /// A context that <c>cuCtxCreate</c> left current gets its instance here, so that the scope learns when
+    /// <see cref="GpuKernelLoader.DestroyContext"/> destroys it.
+    /// </remarks>
+    public static CudaContextLifetime OfPrevious(IntPtr handle)
+    {
+        if (Find(handle) is { IsClosed: false } known)
+        {
+            return known;
+        }
+
+        _ = TryOf(handle, out var lifetime);
+        return lifetime ?? s_gone;
+    }
 
     /// <summary>
     /// Returns this instance when the driver still has this context at <see cref="Handle"/>, else the instance of the
-    /// context that the driver has there now (as <see cref="Of"/>). A closed instance and the global one are returned
-    /// as they are.
+    /// context that the driver has there now (as <see cref="Of"/>). The global instance, and one that
+    /// <see cref="GpuKernelLoader.DestroyContext"/> closed, are returned as they are.
     /// </summary>
     /// <remarks>
     /// Asks the driver under the lock that <see cref="Close"/> takes, so that the handle is not passed to it while
@@ -114,7 +224,7 @@ internal sealed class CudaContextLifetime
             return this;
         }
 
-        return IsClosed ? this : Of(Handle);
+        return IsClosed && Volatile.Read(ref _successor) is null ? this : Of(Handle);
     }
 
     /// <summary>Registers the global context, which Curius never destroys.</summary>
@@ -124,14 +234,17 @@ internal sealed class CudaContextLifetime
     /// </remarks>
     public static CudaContextLifetime OfGlobal(IntPtr handle, ulong driverId)
     {
-        if (s_live.TryGetValue(handle, out var known) && known._isGlobal)
+        lock (s_registration)
         {
-            return known;
-        }
+            if (Find(handle) is { _isGlobal: true } known)
+            {
+                return known;
+            }
 
-        var created = new CudaContextLifetime(handle, driverId, isGlobal: true);
-        s_live[handle] = created;
-        return created;
+            var created = new CudaContextLifetime(handle, driverId, isGlobal: true);
+            s_live[handle] = created;
+            return created;
+        }
     }
 
     /// <summary>
@@ -186,51 +299,60 @@ internal sealed class CudaContextLifetime
     /// <summary>Leaves the lock that <see cref="TryEnter"/> or <see cref="TryEnterToUse"/> entered.</summary>
     public void Exit() => _sync.Exit();
 
-    /// <summary>
-    /// Marks the context as closed, after waiting for a thread that is inside the lock. The context is destroyed by
-    /// <see cref="Destroy"/>, which the caller calls next.
-    /// </summary>
-    /// <exception cref="CudaException">The context was closed before (error 709).</exception>
-    public void Close()
+    // Waits for a thread that is inside the lock; the ones that come later find the closed mark
+    private void Close()
     {
-        _sync.Enter();
-        try
+        lock (_sync)
         {
-            if (Interlocked.Exchange(ref _closed, 1) != 0)
+            if (IsClosed)
             {
                 throw new CudaException(CUresult.CudaErrorContextIsDestroyed);
             }
-        }
-        finally
-        {
-            _sync.Exit();
+
+            Volatile.Write(ref _closed, 1);
         }
     }
 
-    private void MarkClosed() => Interlocked.Exchange(ref _closed, 1);
-
     /// <summary>
-    /// Destroys the context with <c>cuCtxDestroy</c>, outside the lock, and forgets the instance. Call it once after
-    /// each <see cref="Close"/>.
+    /// Marks the context as closed, after waiting for a thread that is inside the lock, drops what Curius keeps for
+    /// it, destroys it with <c>cuCtxDestroy</c> and forgets the instance.
     /// </summary>
+    /// <returns>The answer of <c>cuCtxDestroy</c>.</returns>
+    /// <exception cref="CudaException">The context was closed before (error 709).</exception>
     /// <remarks>
     /// The driver refuses a context that <c>cuCtxCreate</c> did not make, such as the primary context of a device. The
     /// context is alive then, so the instance opens again and stays registered.
     /// </remarks>
     public CUresult Destroy()
     {
-        // The registry entry goes after the call: until then Of finds this closed instance and tells a new context at
-        // the same address apart by its driver ID, where removing it first would let Of build an instance for the
-        // context that is being destroyed
-        var result = CudaDriverApi.cuCtxDestroy_v2(Handle);
-        if (result is not (CUresult.CudaSuccess or CUresult.CudaErrorContextIsDestroyed) && IsTheContextOfTheDriver())
+        lock (_destroying)
         {
-            Volatile.Write(ref _closed, 0);
-            return result;
-        }
+            Close();
+            var destroyed = false;
+            try
+            {
+                CudaModuleCache.ForgetContext(Handle);
+                RecursiveLaunchNote.ForgetContext(Handle);
 
-        s_live.TryRemove(new KeyValuePair<IntPtr, CudaContextLifetime>(Handle, this));
-        return result;
+                var result = CudaDriverApi.cuCtxDestroy_v2(Handle);
+                destroyed = result is CUresult.CudaSuccess or CUresult.CudaErrorContextIsDestroyed ||
+                            !IsTheContextOfTheDriver();
+                return result;
+            }
+            finally
+            {
+                if (destroyed)
+                {
+                    // After the driver call: until then a thread that asks for the handle finds this closed instance
+                    // and waits, where an empty table would let it ask the driver for a context that is being destroyed
+                    s_live.TryRemove(new KeyValuePair<IntPtr, CudaContextLifetime>(Handle, this));
+                }
+                else
+                {
+                    Volatile.Write(ref _closed, 0);
+                }
+            }
+        }
     }
 
     /// <summary>

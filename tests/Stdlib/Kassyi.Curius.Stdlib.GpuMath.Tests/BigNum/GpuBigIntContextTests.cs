@@ -427,7 +427,7 @@ public class GpuBigIntContextTests
         // outer(A), a native call makes X current, inner(A) saves X, DestroyContext(A) makes the shared context
         // current, and closing inner must put X back: the destroyed A is the only context it may skip.
         // mutant: src/Runtime/Kassyi.Curius.Runtime/Aot/GpuKernelLoader.cs:RestorePrevious
-        // `{ CudaDriverApi.cuCtxSetCurrent(_prevContext); return;` -> `{ return;`
+        // `cuCtxSetCurrent(_prevContext)` of the `try` block removed
         CudaCapability.EnsureGpuAvailable();
         _ = GpuKernelLoader.GlobalContext;
         RunOnOwnThread(() =>

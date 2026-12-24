@@ -1,5 +1,6 @@
 #nullable enable
 using System.Runtime.ExceptionServices;
+using System.Runtime.InteropServices;
 using Kassyi.Curius.Runtime;
 using Kassyi.Curius.Runtime.Interop;
 
@@ -27,7 +28,7 @@ public class ContextLifetimeTests
         // The other thread holds the context current when it is destroyed. It must not pass the destroyed handle to the
         // driver again: a launch in the shared context, which the scope falls back to, works, and closing the scope
         // leaves the thread as it was before.
-        // mutant: GpuKernelLoader.cs:CudaContextScope.Default `active is { IsClosed: false }` -> `active is { }`
+        // mutant: GpuKernelLoader.cs:CudaContextScope.Default `active is { IsClosed: false }` -> `active is not null`
         CudaCapability.EnsureGpuAvailable();
         const string Name = nameof(DestroyContext_WhileScopeIsOpenOnOtherThread_KeepsThatThreadWorking);
         if (!IsolatedTestProcess.IsChild(Name))
@@ -72,8 +73,8 @@ public class ContextLifetimeTests
         // and the cuCtxSetCurrent that follows it exclude the destruction, so a scope either makes the context current
         // while it exists or stops at the exception. Without the lock, a scope can pass the destroyed handle to the
         // driver. The window is small: 900 rounds of the measurement never hit it, so the lock is also checked by
-        // CudaContextLifetimeTests.Close_WhileThreadIsInsideTheLock_Waits.
-        // mutant: CudaContextLifetime.cs:Close `_sync.Enter()` and its Exit removed
+        // CudaContextLifetimeTests.Destroy_WhileThreadIsInsideTheLock_Waits.
+        // mutant: CudaContextLifetime.cs:Close `lock (_sync)` removed
         CudaCapability.EnsureGpuAvailable();
         const string Name = nameof(ScopeAndDestroy_RacingOnTwoThreads_NeverSetADestroyedContext);
         if (!IsolatedTestProcess.IsChild(Name))
@@ -185,7 +186,8 @@ public class ContextLifetimeTests
         // context at its address may find that entry without asking the driver, but a buffer must not keep it: the
         // release of a buffer that holds the entry of the old context finds another ID and does nothing, and the memory
         // stays allocated. Skips when 50 contexts show no reuse.
-        // mutant: GpuKernelLoader.cs:CudaContextScope.Lifetime the identity check of the target -> `_target`
+        // mutant: GpuKernelLoader.cs:CudaContextScope.Lifetime `.Confirm()` removed
+        // mutant: GpuKernelLoader.cs:CudaContextScope.Default `active?.FindOpen() ?? global` -> `global`
         CudaCapability.EnsureGpuAvailable();
         const string Name = nameof(Buffer_CreatedInScopeOnReusedAddress_IsReleasedInTheNewContext);
         if (!IsolatedTestProcess.IsChild(Name))
@@ -213,6 +215,14 @@ public class ContextLifetimeTests
             using (new GpuKernelLoader.CudaContextScope(next))
             {
                 buffer = new GpuBuffer<int>(16);
+
+                // The first buffer made Curius see that the old context is gone. The scope is on the new one, so what
+                // is created next must go there too, not to the shared context
+                Assert.Equal(next, GpuKernelLoader.CudaContextScope.DefaultTarget);
+                using (new GpuKernelLoader.CudaContextScope())
+                {
+                    Assert.Equal(next, Current());
+                }
             }
 
             var pointer = buffer.DevicePointer;
@@ -245,6 +255,8 @@ public class ContextLifetimeTests
         // current in its place, and the outer scope then restores the context it saved, which is none.
         // mutant: GpuKernelLoader.cs:CudaContextScope.RestorePrevious the
         // `CudaDriverApi.cuCtxSetCurrent(s_globalContext)` of the `!saved.TryEnterToUse()` block removed
+        // mutant: GpuKernelLoader.cs:CudaContextScope.RestorePrevious `cuCtxSetCurrent(_prevContext)` before the
+        // `return` removed
         CudaCapability.EnsureGpuAvailable();
         const string Name = nameof(ScopesClosedOutOfOrder_AfterDestroy_LeaveTheStackAsBefore);
         if (!IsolatedTestProcess.IsChild(Name))
@@ -388,7 +400,7 @@ public class ContextLifetimeTests
         // only after its own start, so the child process passes it before. The context must open again, and Curius
         // must still be able to start on it.
         // mutant: CudaContextLifetime.cs:Destroy `Volatile.Write(ref _closed, 0)` removed
-        // mutant: CudaContextLifetime.cs:OfGlobal `&& known._isGlobal` removed
+        // mutant: CudaContextLifetime.cs:OfGlobal `{ _isGlobal: true }` -> `{ }`
         const string Name = nameof(DestroyContext_RefusedByTheDriver_KeepsTheContextUsable);
         if (!IsolatedTestProcess.IsChild(Name))
         {
@@ -412,6 +424,151 @@ public class ContextLifetimeTests
         AssertSharedContextWorks();
         Assert.NotSame(lifetime, CudaContextLifetime.Find(primary));
         CudaException.ThrowIfError(CudaDriverApi.cuDevicePrimaryCtxRelease_v2(device));
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void DestroyContext_OfAContextThatWasCurrentBeforeTheScope_LeavesTheSharedOne()
+    {
+        // cuCtxCreate leaves its context current, and Curius hears of it only when a scope saves it. The scope must not
+        // give the handle back to the driver when the context was destroyed inside it.
+        // mutant: GpuKernelLoader.cs:CudaContextScope `OfPrevious(_prevContext)` -> `Find(_prevContext)`
+        CudaCapability.EnsureGpuAvailable();
+        const string Name = nameof(DestroyContext_OfAContextThatWasCurrentBeforeTheScope_LeavesTheSharedOne);
+        if (!IsolatedTestProcess.IsChild(Name))
+        {
+            IsolatedTestProcess.Run(typeof(ContextLifetimeTests), Name);
+            return;
+        }
+
+        var shared = GpuKernelLoader.GlobalContext;
+        RunOnOwnThread(() =>
+        {
+            CudaException.ThrowIfError(CudaDriverApi.cuDeviceGet(out var device, 0));
+            CudaException.ThrowIfError(CudaDriverApi.cuCtxCreate_v2(out var context, 0, device));
+            using (new GpuKernelLoader.CudaContextScope())
+            {
+                GpuKernelLoader.DestroyContext(context);
+            }
+
+            Assert.Equal(shared, Current());
+            AssertSharedContextWorks();
+        });
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Of_WhileAnotherThreadDestroysTheContext_WaitsForTheDriver()
+    {
+        // The driver may give the address to a new context before the destruction has returned, so what is at the
+        // address is known only afterwards. A blocked host function keeps cuCtxDestroy, which drains the streams, busy.
+        // mutant: CudaContextLifetime.cs:TryOf `known.WaitForDestroy(); continue;` -> `lifetime = known; return ...`
+        CudaCapability.EnsureGpuAvailable();
+        const string Name = nameof(Of_WhileAnotherThreadDestroysTheContext_WaitsForTheDriver);
+        if (!IsolatedTestProcess.IsChild(Name))
+        {
+            IsolatedTestProcess.Run(typeof(ContextLifetimeTests), Name);
+            return;
+        }
+
+        var handle = CreateContext();
+        var lifetime = CudaContextLifetime.Of(handle);
+        using (new GpuKernelLoader.CudaContextScope(handle))
+        {
+            BlockNewStream();
+        }
+
+        var destroying = StartThread(() => GpuKernelLoader.DestroyContext(handle));
+        SpinWait.SpinUntil(() => lifetime.IsClosed);
+        CudaContextLifetime? found = null;
+        var asking = StartThread(() => CudaContextLifetime.TryOf(handle, out found));
+
+        var answeredWhileDestroying = asking.Thread.Join(TimeSpan.FromMilliseconds(300));
+        s_unblock.Set();
+        Join(destroying);
+        Join(asking);
+
+        Assert.False(answeredWhileDestroying, "The context was looked up while the driver was destroying it.");
+        Assert.Null(found);
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task WaitAsync_WhenThePrimaryContextIsReset_ThrowsToTheAwaiter()
+    {
+        // The watchdog finds the reset on a timer thread, where an exception that is not handed to the awaiter ends the
+        // process. The stream is in a context of its own, which survives the reset. A blocked host function keeps it
+        // from completing before the watchdog looks; the reset waits for that function, so it runs on another thread.
+        // mutant: CudaStreamCompletionSource.cs:QueryStreamUnderBarrier `catch (Exception ex)` ->
+        // `catch (CudaException ex)`
+        CudaCapability.EnsureGpuAvailable();
+        const string Name = nameof(WaitAsync_WhenThePrimaryContextIsReset_ThrowsToTheAwaiter);
+        if (!IsolatedTestProcess.IsChild(Name))
+        {
+            IsolatedTestProcess.Run(typeof(ContextLifetimeTests), Name);
+            return;
+        }
+
+        _ = GpuKernelLoader.GlobalContext;
+        var handle = CreateContext();
+        ValueTask pending;
+        using (new GpuKernelLoader.CudaContextScope(handle))
+        {
+            pending = CudaStreamCompletion.WaitAsync(BlockNewStream());
+        }
+
+        CudaException.ThrowIfError(CudaDriverApi.cuDeviceGet(out var device, 0));
+        var reset = StartThread(() => CudaException.ThrowIfError(CudaDriverApi.cuDevicePrimaryCtxReset_v2(device)));
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(async () => await pending);
+        s_unblock.Set();
+        Join(reset);
+
+        Assert.Contains("was reset", error.Message, StringComparison.Ordinal);
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Copy_OfADeviceBufferInCpuFallbackMode_UsesItsContext()
+    {
+        // The buffer was created on the GPU and stays there. The mode of the thread decides where new work goes, not
+        // where existing memory is.
+        // mutant: GpuKernelLoader.cs:CudaContextScope `&& customLifetime is null` removed
+        CudaCapability.EnsureGpuAvailable();
+        RunOnOwnThread(() =>
+        {
+            int[] expected = [1, 2, 3, 4];
+            var read = new int[4];
+            using var buffer = new GpuBuffer<int>(4);
+            GpuKernelLoader.ForceCpuFallback = true;
+            try
+            {
+                buffer.CopyToDevice(expected);
+                buffer.CopyToHost(read);
+            }
+            finally
+            {
+                GpuKernelLoader.ForceCpuFallback = false;
+            }
+
+            Assert.Equal(expected, read);
+            Assert.Equal(IntPtr.Zero, Current());
+        });
+    }
+
+    // Each test that uses it runs in a child process of its own
+    private static readonly ManualResetEventSlim s_unblock = new();
+
+    [UnmanagedCallersOnly]
+    private static void WaitForUnblock(IntPtr _) => s_unblock.Wait();
+
+    // A stream of the current context with work that ends when s_unblock is set
+    private static unsafe IntPtr BlockNewStream()
+    {
+        CudaException.ThrowIfError(CudaDriverApi.cuStreamCreate(out var stream, 0));
+        delegate* unmanaged<IntPtr, void> callback = &WaitForUnblock;
+        CudaException.ThrowIfError(CudaDriverApi.cuLaunchHostFunc(stream, (IntPtr)callback, IntPtr.Zero));
+        return stream;
     }
 
     private static IntPtr Current()

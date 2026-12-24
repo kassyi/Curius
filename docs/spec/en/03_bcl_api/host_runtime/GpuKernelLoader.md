@@ -249,7 +249,7 @@ The awaiters of the faulted waits observe an `ObjectDisposedException`. The GPU 
 
 #### What the objects of the context do afterwards
 
-The method marks the context as destroyed, under a lock that a `CudaContextScope` and the release of a `GpuBuffer<T>` take for their one driver call, and then calls `cuCtxDestroy`. The driver gives the address of a destroyed context to a later one and ends the process when it is given a destroyed handle, so Curius never passes the handle of a destroyed context to it again:
+The method marks the context as destroyed, under a lock that a `CudaContextScope` and the release of a `GpuBuffer<T>` take for their one driver call, and then calls `cuCtxDestroy`. The driver gives the address of a destroyed context to a later one and ends the process when it is given a destroyed handle, so the objects that Curius made in the context never pass its handle to the driver again. A handle that your code passes again does reach the driver:
 
 | Object or call | After `DestroyContext(context)` |
 | --- | --- |
@@ -261,7 +261,7 @@ The method marks the context as destroyed, under a lock that a `CudaContextScope
 
 A context that was destroyed with `cuCtxDestroy` directly is not known to Curius. The release of a `GpuBuffer<T>` asks the driver for the context ID and does nothing when the driver answers that the context is gone. This is best effort: the driver does not define a call with a destroyed handle, and it may end the process instead of answering, more likely some time after the destroy than right after it. Destroy contexts with `DestroyContext`.
 
-A `CudaContextScope` on a handle does not ask the driver, so a handle of a context destroyed this way reaches `cuCtxSetCurrent` and the driver may end the process. When the driver has created a new context at the same address, a `GpuBuffer<T>` created in the scope asks once and belongs to the new context. From then on Curius treats the old context as destroyed: until that scope closes, scopes without a context, and the launches and allocations in them, use the shared context without an error.
+A `CudaContextScope` on a handle does not ask the driver, so a handle of a context destroyed this way reaches `cuCtxSetCurrent` and the driver may end the process. When the driver has created a new context at the same address, a `GpuBuffer<T>` created in the scope asks once and belongs to the new context. From then on Curius treats the old context as destroyed, and the scope counts as a scope on the new one.
 
 #### Operations in progress
 
@@ -355,7 +355,7 @@ public readonly struct CudaContextScope : IDisposable
 }
 ```
 
-`CudaContextScope` is a scoped RAII structure that activates a CUDA context on the current thread (`cuCtxSetCurrent`) and restores the previous context upon disposal. When `IsCpuFallbackMode` is active, it operates as a zero-overhead no-op.
+`CudaContextScope` is a scoped RAII structure that activates a CUDA context on the current thread (`cuCtxSetCurrent`) and restores the previous context upon disposal. When `IsCpuFallbackMode` is active, it operates as a zero-overhead no-op. A `GpuBuffer<T>` that was created on the GPU can still be read and written in that mode.
 
 The scope keeps the context it restores as an object that knows whether [DestroyContext](#destroycontextintptr) destroyed the context, not as a handle. It checks that, and calls `cuCtxSetCurrent`, under the lock that `DestroyContext` takes before it destroys the context; so a thread never makes a context current while another thread destroys it. When the context to restore was destroyed meanwhile, closing the scope makes the shared context current in its place. A scope opened on a context that `DestroyContext` destroyed throws (see [DestroyContext](#destroycontextintptr)).
 

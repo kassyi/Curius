@@ -15,34 +15,28 @@ public class CudaContextLifetimeTests
 
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
-    public void Close_Twice_ThrowsCudaException()
+    public void Destroy_Twice_ThrowsCudaException()
     {
-        // The second Close finds the context closed, not destroyed yet, and refuses it.
-        // mutant: CudaContextLifetime.cs:Close the `!= 0` check of `Interlocked.Exchange` removed
+        // The second Destroy finds the context closed and refuses it, without a driver call on the destroyed handle.
+        // mutant: CudaContextLifetime.cs:Close the `if (IsClosed)` check removed
         CudaCapability.EnsureGpuAvailable();
         var handle = CreateContext();
 
         var lifetime = CudaContextLifetime.Of(handle);
-        lifetime.Close();
-        try
-        {
-            var error = Assert.Throws<CudaException>(lifetime.Close);
-            Assert.Equal(CUresult.CudaErrorContextIsDestroyed, error.Result);
-            Assert.True(lifetime.IsClosed);
-        }
-        finally
-        {
-            Assert.Equal(CUresult.CudaSuccess, lifetime.Destroy());
-        }
+        Assert.Equal(CUresult.CudaSuccess, lifetime.Destroy());
+
+        var error = Assert.Throws<CudaException>(() => lifetime.Destroy());
+        Assert.Equal(CUresult.CudaErrorContextIsDestroyed, error.Result);
+        Assert.True(lifetime.IsClosed);
     }
 
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
-    public void Close_WhileThreadIsInsideTheLock_Waits()
+    public void Destroy_WhileThreadIsInsideTheLock_Waits()
     {
-        // A thread that entered the lock to make the context current is not overtaken by the destruction: Close waits
-        // for its Exit, and the entry that follows the close finds the context closed.
-        // mutant: CudaContextLifetime.cs:Close `_sync.Enter()` and its Exit removed
+        // A thread that entered the lock to make the context current is not overtaken by the destruction: Destroy waits
+        // for its Exit, and the entry that follows finds the context closed.
+        // mutant: CudaContextLifetime.cs:Close `lock (_sync)` removed
         CudaCapability.EnsureGpuAvailable();
         var handle = CreateContext();
         var lifetime = CudaContextLifetime.Of(handle);
@@ -57,23 +51,16 @@ public class CudaContextLifetimeTests
         });
         entered.Wait();
 
-        var closing = Task.Run(lifetime.Close);
-        var closedWhileInside = closing.Wait(HoldTime);
+        var destroying = Task.Run(lifetime.Destroy);
+        var destroyedWhileInside = destroying.Wait(HoldTime);
         leave.Set();
         inside.Wait();
-        closing.Wait();
+        Assert.Equal(CUresult.CudaSuccess, destroying.Result);
 
-        try
-        {
-            Assert.False(closedWhileInside, "Close returned while a thread was inside the lock.");
-            Assert.True(lifetime.IsClosed);
-            Assert.False(lifetime.TryEnterToUse());
-            Assert.False(lifetime.TryEnter());
-        }
-        finally
-        {
-            lifetime.Destroy();
-        }
+        Assert.False(destroyedWhileInside, "Destroy returned while a thread was inside the lock.");
+        Assert.True(lifetime.IsClosed);
+        Assert.False(lifetime.TryEnterToUse());
+        Assert.False(lifetime.TryEnter());
     }
 
     [SkippableFact]
@@ -131,7 +118,8 @@ public class CudaContextLifetimeTests
         // The driver reuses addresses: a context that the user destroyed with cuCtxDestroy stays in the table, and the
         // new context at its address must not meet that instance nor keep its number. Skips when 50 contexts show no
         // reuse.
-        // mutant: CudaContextLifetime.cs:Of the `known.IsTheContextOfTheDriver()` condition -> `true`
+        // mutant: CudaContextLifetime.cs:TryEnter `IsTheContextOfTheDriver()` removed
+        // mutant: CudaContextLifetime.cs:ReplaceWith the write of `_successor` removed
         CudaCapability.EnsureGpuAvailable();
         for (var attempt = 0; attempt < 50; attempt++)
         {
@@ -152,15 +140,18 @@ public class CudaContextLifetimeTests
                 Assert.NotSame(old, created);
                 Assert.NotEqual(old.Id, created.Id);
                 Assert.True(old.IsClosed);
+                Assert.Same(created, old.FindOpen());
+                Assert.Same(created, old.Confirm());
                 Assert.False(created.IsClosed);
                 Assert.True(created.TryEnter());
                 created.Exit();
             }
             finally
             {
-                created.Close();
                 created.Destroy();
             }
+
+            Assert.Null(old.FindOpen());
 
             return;
         }
