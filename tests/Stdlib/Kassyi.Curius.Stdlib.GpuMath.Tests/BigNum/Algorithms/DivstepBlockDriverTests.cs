@@ -18,6 +18,8 @@ namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Algorithms;
 /// downloaded window equals <c>X(uS, S)</c>.</description></item>
 /// <item><description><b>P-range</b>: <c>delta</c> one past each end is rejected without an enqueue and without poisoning;
 /// the ends themselves run correctly.</description></item>
+/// <item><description><b>P-capture</b>: while the user captures the workspace stream, <c>RunBlock</c> and the constructor
+/// are refused without a node in the graph of the user; the driver runs the next block correctly.</description></item>
 /// <item><description><b>P-two-blocks</b>: two blocks from different windows in one driver.</description></item>
 /// <item><description><b>P-background</b>: a piece behind each turn but the last sees the window of that turn; the event
 /// record, the call and the end of each turn come in that order.</description></item>
@@ -281,6 +283,36 @@ public class DivstepBlockDriverTests(ITestOutputHelper output)
         RunChecked(rig, max, f, g | 1, "delta at the upper end");
     }
 
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DivstepBlockDriver.cs:RunBlock `ThrowIfCapturing();` removed (refused on the driver thread instead, which poisons the driver)
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DivstepBlockDriver.cs:DivstepBlockDriver `ThrowIfCapturing();` removed (the warm-up enqueues into the capture of the user)
+    // input: (64, 2^14, 2^7); a relaxed capture of the user on the workspace stream around RunBlock and a new driver
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void RunBlock_UserCapturesTheStream_IsRefusedAndTheDriverStaysUsable()
+    {
+        CudaCapability.EnsureGpuAvailable();
+        var random = new Random(Seed + 11);
+        using var rig = new Rig(s_small);
+        var f = RandomTwosComplement(random, s_small.BlockSteps) | 1;
+        var g = RandomTwosComplement(random, s_small.BlockSteps);
+        rig.UploadStart(f, g);
+
+        var nodes = -1;
+        using (UserCapture.Record(rig.Workspace, () =>
+        {
+            Assert.Throws<NotSupportedException>(() => rig.Driver.RunBlock(1));
+            Assert.Throws<NotSupportedException>(() => new DivstepBlockDriver(rig.Workspace, rig.Tree, rig.Subtree));
+            nodes = UserCapture.State(rig.Workspace.Stream).Nodes;
+        }))
+        {
+            Assert.Equal(0, nodes);
+        }
+
+        Assert.Equal(0, rig.Driver.TurnsEnqueued);
+        Assert.Equal(0, rig.Tasks);
+        RunChecked(rig, 1, f, g, "after the refused capture");
+    }
+
     // input: (64, 2^14, 2^7); the second window's low S bits differ from the first's
     [SkippableFact]
     [Scenario(TestScenario.HappyPath)]
@@ -540,7 +572,7 @@ public class DivstepBlockDriverTests(ITestOutputHelper output)
     }
 
     // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DivstepBlockDriver.cs:Abandon `Volatile.Write(ref _abandoned, 1);` removed (StreamAbandoned not set)
-    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DivstepBlockDriver.cs:AbortPath records and polls `_turnEvent` instead of `_abortEvent` (the event of the last turn)
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DivstepBlockDriver.cs:AbortPath `var recorded = CudaDriverApi.cuEventRecord(_abortEvent, stream);` -> `var recorded = CUresult.CudaSuccess;` together with `var result = CudaDriverApi.cuEventQuery(_abortEvent);` -> `var result = CudaDriverApi.cuEventQuery(_turnEvent);` (polls the event of the last turn)
     // input: (256, 2^16, 2^9); H_5 fails while the piece behind turn 4 spins; abort bound 50 ms
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]

@@ -1,5 +1,7 @@
 using System.Runtime.ExceptionServices;
 
+#pragma warning disable RS0030 // Banned API: the block driver owns pinned copies, events and graph launches; it takes its stream from the gate and checks it before the first copy
+
 namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
 /// <summary>
@@ -51,6 +53,9 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
     private IntPtr _abortEvent;
     private IntPtr _lastEvent;
 
+    // The stream the current block took from the gate, or zero before it took one
+    private IntPtr _blockStream;
+
     // The request of RunBlock and its result; the semaphores order the writes and the reads
     private long _requestDelta;
     private IDivstepBackground? _requestBackground;
@@ -75,6 +80,7 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
     /// starts the driver thread. The constructor runs on the calling thread with the workspace context current.
     /// </summary>
     /// <exception cref="ArgumentException">The subtree's steps differ from the tree's subtree steps.</exception>
+    /// <exception cref="NotSupportedException">The user captures the workspace stream.</exception>
     public DivstepBlockDriver(GpuWorkspace workspace, DivstepDeviceTree tree, HostDivstepSubtree subtree)
     {
         ArgumentNullException.ThrowIfNull(workspace);
@@ -107,6 +113,7 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
         {
             try
             {
+                ThrowIfCapturing();
                 tree.WarmUp();
                 for (var nu = 0; nu <= _levels; nu++)
                 {
@@ -118,7 +125,7 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
                 Check(CudaDriverApi.cuMemHostAlloc(out _download, _downloadWords * sizeof(uint), CudaDriverApi.MemHostAllocPortable));
                 Check(CudaDriverApi.cuEventCreate(out _turnEvent, EventDisableTiming));
                 Check(CudaDriverApi.cuEventCreate(out _abortEvent, EventDisableTiming));
-                Check(CudaDriverApi.cuStreamSynchronize(workspace.Stream));
+                Check(CudaDriverApi.cuStreamSynchronize(workspace.OperationStream));
             }
             catch
             {
@@ -184,6 +191,8 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
     /// fault, a subtree failed, or the stream was abandoned after a failure.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="delta"/> is out of range; the driver stays
     /// usable.</exception>
+    /// <exception cref="NotSupportedException">The user captures the workspace stream; the driver stays usable when the
+    /// capture is seen before the hand-over.</exception>
     public long RunBlock(long delta, IDivstepBackground? background = null)
     {
         if (_thread is { } own && Thread.CurrentThread == own)
@@ -208,6 +217,8 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
                     nameof(delta), delta, "delta must lie in [-2^62, 2^62 - (S - L) - (T - S)].");
             }
 
+            // Refused before the hand-over, so the driver stays usable
+            ThrowIfCapturing();
             if ((_blockIndex + 1) * _turns > uint.MaxValue)
             {
                 throw new InvalidOperationException("The turn values of this driver would wrap; create a new driver.");
@@ -294,8 +305,13 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
 
     private long RunTurns(long delta, IDivstepBackground? background)
     {
+        _blockStream = IntPtr.Zero;
         ThrowIfAborting();
-        var stream = _workspace.Stream;
+
+        // RunBlock refused a capture already; this catches one the user began during the hand-over
+        ThrowIfCapturing();
+        var stream = _workspace.OperationStream;
+        _blockStream = stream;
         var download = new Span<uint>((void*)_download, _downloadWords);
         var upload = new Span<uint>((void*)_upload, _uploadWords);
 
@@ -437,6 +453,18 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
         }
     }
 
+    // A block copies host memory to the device and reads values back, which a capture of the user cannot record. The
+    // gate asks with the context of the workspace, so a calling thread with another context current gets the right answer
+    private void ThrowIfCapturing()
+    {
+        if (!CaptureGate.RunsDirectly(_workspace))
+        {
+            throw new NotSupportedException(
+                "A divstep block copies host memory to the device and reads values back, which a CUDA graph capture " +
+                "cannot record. Run the block outside the capture.");
+        }
+    }
+
     private long TurnValue(int t) => (_blockIndex * _turns) + t + 1;
 
     private void ThrowIfAborting()
@@ -501,10 +529,16 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
         return new ObjectDisposedException("The block driver was disposed during the block.", abandoned ?? failure);
     }
 
-    // The event of the last turn is not enough: a background piece may run behind it
+    // The event of the last turn is not enough: a background piece may run behind it. A block that failed before it
+    // took its stream enqueued nothing, and the earlier blocks ended idle
     private Exception? AbortPath(Exception failure)
     {
-        var stream = _workspace.Stream;
+        var stream = _blockStream;
+        if (stream == IntPtr.Zero)
+        {
+            return null;
+        }
+
         var recorded = CudaDriverApi.cuEventRecord(_abortEvent, stream);
         if (recorded != CUresult.CudaSuccess)
         {
