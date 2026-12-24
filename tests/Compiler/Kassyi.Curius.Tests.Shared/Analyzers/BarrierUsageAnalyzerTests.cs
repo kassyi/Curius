@@ -1697,8 +1697,7 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
         "RefCallElseValueWithMaskKernel",
         "RefCallOrValueWithMaskKernel",
         "RefCallSetterTargetWithMaskKernel",
-        "RefCallUserDefinedAndTargetWithMaskKernel",
-        "SpanSetterTargetWithMaskKernel"
+        "RefCallUserDefinedAndTargetWithMaskKernel"
     ];
 
     // An expression-bodied kernel that reaches Warp.ActiveMask() is one statement of its stack body, which the split

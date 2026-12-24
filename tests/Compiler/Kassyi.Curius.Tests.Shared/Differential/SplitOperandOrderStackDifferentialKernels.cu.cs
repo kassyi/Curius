@@ -913,9 +913,9 @@ public static partial class SplitOperandOrderStackDifferentialKernels
         result[t] = truth.Value;
     }
 
-    // A split in a branch of a ref conditional target, in kernels without the mask, which both CPU paths write as they
-    // are: C# selects the element, ReduceLog (2) included, before the value runs Bump (+1)
-    [GpuKernel]
+    // A split in a branch of a ref conditional target, without the mask, on stacks: the C# of the state machine does not
+    // compile (CS8373). C# selects the element, ReduceLog (2) included, before the value runs Bump (+1)
+    [GpuKernel(CpuExecutionModel.Stack)]
     public static void RefConditionalBranchTargetKernel(int[] log, int[] result)
     {
         int t = ThreadIndex.X;
@@ -925,7 +925,7 @@ public static partial class SplitOperandOrderStackDifferentialKernels
     }
 
     // The same as the first target of a deconstruction
-    [GpuKernel]
+    [GpuKernel(CpuExecutionModel.Stack)]
     public static void RefConditionalBranchDeconstructionTargetKernel(int[] log, int[] result)
     {
         int t = ThreadIndex.X;
@@ -936,7 +936,7 @@ public static partial class SplitOperandOrderStackDifferentialKernels
     }
 
     // A shuffle in the branch, whose argument runs Bump (+1) before the value reads the log
-    [GpuKernel]
+    [GpuKernel(CpuExecutionModel.Stack)]
     public static void RefConditionalBranchShuffleTargetKernel(int[] log, int[] result)
     {
         int t = ThreadIndex.X;
