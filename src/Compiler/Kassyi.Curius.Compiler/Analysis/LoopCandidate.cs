@@ -310,7 +310,7 @@ internal sealed class LoopCandidate
 
         for (var current = node; current != null; current = current.Parent)
         {
-            if (ActiveMaskIterationPlanner.IsNestedCallable(current))
+            if (CallableSyntax.IsNestedCallable(current))
             {
                 return false;
             }
@@ -347,7 +347,7 @@ internal sealed class LoopCandidate
 
         for (var current = node; current != null; current = current.Parent)
         {
-            if (ActiveMaskIterationPlanner.IsNestedCallable(current))
+            if (CallableSyntax.IsNestedCallable(current))
             {
                 return false;
             }
@@ -370,7 +370,7 @@ internal sealed class LoopCandidate
     {
         for (var current = node; current != null; current = current.Parent)
         {
-            if (ActiveMaskIterationPlanner.IsNestedCallable(current))
+            if (CallableSyntax.IsNestedCallable(current))
             {
                 return false;
             }
