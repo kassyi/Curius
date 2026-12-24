@@ -105,6 +105,14 @@ public static partial class EvaluationOrderPendingBugsDifferentialKernels
         a[0] = new TruthValue(1) & new TruthValue(100 / y);
     }
 
+    // Only one operand checks, so the check of the element alone asks for the order
+    [GpuKernel]
+    public static void ElementTargetOneCheckKernel(int[] o, TruthValue[]? a, int y)
+    {
+        var one = new TruthValue(1);
+        a[0] = one & new TruthValue(100 / y);
+    }
+
     [GpuKernel]
     public static void CheckedArrayTargetKernel(int[] o, TruthValue[]? a, int y)
     {

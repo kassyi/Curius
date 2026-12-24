@@ -46,6 +46,7 @@ public class EvaluationOrderPendingBugsDifferentialTests
     internal static readonly DifferentialCase[] s_wrappedTargets =
     [
         CreateWrappedTarget(nameof(K.ElementTargetKernel), K.LaunchElementTargetKernel),
+        CreateWrappedTarget(nameof(K.ElementTargetOneCheckKernel), K.LaunchElementTargetOneCheckKernel),
         CreateWrappedTarget(nameof(K.CheckedArrayTargetKernel), K.LaunchCheckedArrayTargetKernel),
         CreateWrappedTarget(nameof(K.ForgivenArrayTargetKernel), K.LaunchForgivenArrayTargetKernel),
     ];
