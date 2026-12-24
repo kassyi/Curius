@@ -1,9 +1,9 @@
 namespace Kassyi.Curius.Core;
 
 // The C# execution of a kernel (KernelExecution.CSharp of Kassyi.Curius.Runtime): the runtime runs the kernel's own C#
-// method once per GPU thread, one thread after another on one host thread, with the context of that thread set. An
-// operation that waits for the other threads of the block or grid, or reads their values, has no meaning there: it
-// throws, instead of returning at once (a barrier) or reading lanes that never run beside it.
+// method once per GPU thread, one thread after another on the host thread that launches it, with the context of that
+// thread set. An operation that waits for the other threads of the block or grid, or reads their values, has no meaning
+// there: it throws, instead of returning at once (a barrier) or reading lanes that never run beside it.
 public static partial class ManagedGpuContext
 {
     /// <summary>Whether the current host thread runs the C# body of a kernel one GPU thread at a time.</summary>
@@ -17,6 +17,21 @@ public static partial class ManagedGpuContext
     [field: ThreadStatic]
     internal static bool RunsAsManagedFallback { get; private set; }
 
+    /// <summary>
+    /// Starts a C# execution on the current host thread with no thread context, block state or stack thread, and
+    /// returns what the thread had: the launch can run inside another one, when a GPU thread of that one runs a static
+    /// constructor that launches a kernel.
+    /// </summary>
+    /// <returns>What <see cref="EndCSharpExecution"/> gives back.</returns>
+    internal static ManagedCSharpCaller BeginCSharpExecution()
+    {
+        var caller = new ManagedCSharpCaller(CaptureThreadState(), t_blockState, t_stackThread);
+        RestoreThreadState(default);
+        t_blockState = null;
+        t_stackThread = null;
+        return caller;
+    }
+
     /// <summary>Sets the context of the GPU thread whose C# body the current host thread runs next.</summary>
     /// <param name="ctx">The coordinates of the GPU thread.</param>
     /// <param name="runsAsManagedFallback">Whether the managed path runs the kernel's C# method.</param>
@@ -27,12 +42,16 @@ public static partial class ManagedGpuContext
         RunsAsManagedFallback = runsAsManagedFallback;
     }
 
-    /// <summary>Clears the context after the last GPU thread of a C# execution, also when one of them threw.</summary>
-    internal static void EndCSharpExecution()
+    /// <summary>
+    /// Gives the current host thread back what it had before a C# execution, after the last GPU thread, also when one
+    /// of them threw.
+    /// </summary>
+    /// <param name="caller">What <see cref="BeginCSharpExecution"/> returned.</param>
+    internal static void EndCSharpExecution(in ManagedCSharpCaller caller)
     {
-        IsCSharpExecution = false;
-        RunsAsManagedFallback = false;
-        ClearThreadContext();
+        RestoreThreadState(caller.Thread);
+        t_blockState = caller.BlockState;
+        t_stackThread = caller.StackThread;
     }
 
     /// <summary>
