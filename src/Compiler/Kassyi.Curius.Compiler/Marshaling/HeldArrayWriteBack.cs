@@ -30,21 +30,14 @@ internal static class HeldArrayWriteBack
              .AsStackEnumerable()
              .Any(static shape => shape.IsCpuConvertedStruct || shape.IsCpuConvertedArray));
 
-    // foreach (IntPtr <handle> in __curius_host_arrays) GCHandle.FromIntPtr(<handle>).Free();
+    // HostArrayViews.Free(__curius_host_arrays);
     /// <summary>
     /// Frees, in the CPU launcher's <c>finally</c> block, the handles that <c>Marshal_</c> pinned into the launch's
     /// <c>HostArrayRegions</c>, which every argument's list of handles is (<see cref="UsesHostArrays(in KernelHostModel)"/>).
     /// </summary>
     public static void WriteCpuRelease(SourceWriter writer, in KernelHostModel kernel)
     {
-        if (!UsesHostArrays(kernel))
-        {
-            return;
-        }
-
-        const string Handle = CuriusInternalNames.Launcher.PinnedHandle;
-        writer.Append($"foreach ({HostTypeNames.IntPtr} {Handle} in {HostArrays}) ");
-        writer.AppendLine($"{HostTypeNames.GCHandle}.FromIntPtr({Handle}).Free();");
+        writer.AppendLineIf(UsesHostArrays(kernel), $"{HostTypeNames.HostArrayViews}.Free({HostArrays});");
     }
 
     // <regions>.ThrowIfUnresolved("<kernel>");

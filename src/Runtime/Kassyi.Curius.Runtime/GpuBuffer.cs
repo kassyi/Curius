@@ -15,40 +15,14 @@ public sealed class GpuBuffer<T> : IDisposable where T : unmanaged
     private IntPtr _devicePointer;
     private IntPtr _transferStream;
     private readonly nint _byteSize;
-    private readonly IntPtr _owningContext;
+    // Null for an empty buffer and in CPU fallback mode, which have no device memory
+    private readonly CudaContextLifetime? _context;
     private readonly bool _isCpuFallback;
     private bool _isDisposed;
 
-    private readonly struct ContextScope : IDisposable
-    {
-        private readonly bool _pushed;
-
-        public ContextScope(IntPtr owningContext)
-        {
-            if (owningContext != IntPtr.Zero)
-            {
-                if (owningContext == GpuKernelLoader.GlobalContext)
-                {
-                    GpuKernelLoader.ThrowIfGlobalContextReset();
-                }
-
-                CudaException.ThrowIfError(CudaDriverApi.cuCtxPushCurrent_v2(owningContext));
-                _pushed = true;
-            }
-            else
-            {
-                _pushed = false;
-            }
-        }
-
-        public void Dispose()
-        {
-            if (_pushed)
-            {
-                CudaException.ThrowIfError(CudaDriverApi.cuCtxPopCurrent_v2(out _));
-            }
-        }
-    }
+    // Only the buffers with device memory use it
+    private CudaContextLifetime Context =>
+        _context ?? throw new InvalidOperationException("The buffer has no device memory.");
 
     /// <summary>
     /// Gets the raw CUDA device pointer to the allocated memory.
@@ -92,6 +66,9 @@ public sealed class GpuBuffer<T> : IDisposable where T : unmanaged
     /// <remarks>
     /// The buffer is allocated in the context of the calling thread's active
     /// <see cref="GpuKernelLoader.CudaContextScope"/>, or in the global context when no scope is active.
+    /// <see cref="CopyToDevice"/> and <see cref="CopyToHost"/> use that context. When
+    /// <see cref="GpuKernelLoader.DestroyContext"/> destroys it, they throw <see cref="ObjectDisposedException"/>, and
+    /// <see cref="Dispose"/> and the finalizer do nothing, because the driver released the memory with the context.
     /// </remarks>
     /// <param name="length">Number of elements.</param>
     public unsafe GpuBuffer(int length)
@@ -111,13 +88,12 @@ public sealed class GpuBuffer<T> : IDisposable where T : unmanaged
         if (GpuKernelLoader.IsCpuFallbackMode)
         {
             _isCpuFallback = true;
-            _owningContext = IntPtr.Zero;
             _devicePointer = Marshal.AllocHGlobal(_byteSize);
             return;
         }
 
         using var scope = new GpuKernelLoader.CudaContextScope();
-        CudaException.ThrowIfError(CudaDriverApi.cuCtxGetCurrent(out _owningContext));
+        _context = scope.Lifetime;
         CudaException.ThrowIfError(RelaxedDriverCalls.MemAlloc(out _devicePointer, _byteSize));
     }
 
@@ -158,7 +134,7 @@ public sealed class GpuBuffer<T> : IDisposable where T : unmanaged
                 return;
             }
 
-            using var scope = new ContextScope(_owningContext);
+            using var scope = new GpuKernelLoader.CudaContextScope(Context);
             UploadThroughStaging((byte*)ptr, byteCount, GetOrCreateTransferStream());
         }
     }
@@ -234,7 +210,7 @@ public sealed class GpuBuffer<T> : IDisposable where T : unmanaged
                 return;
             }
 
-            using var scope = new ContextScope(_owningContext);
+            using var scope = new GpuKernelLoader.CudaContextScope(Context);
             CudaException.ThrowIfError(CudaDriverApi.cuMemcpyDtoH_v2((IntPtr)ptr, _devicePointer, byteCount));
             DeviceErrorSlot.ThrowIfDeviceError();
         }
@@ -255,24 +231,20 @@ public sealed class GpuBuffer<T> : IDisposable where T : unmanaged
         }
 
         var stream = Interlocked.Exchange(ref _transferStream, IntPtr.Zero);
-        var pushed = _owningContext != IntPtr.Zero &&
-                     CudaDriverApi.cuCtxPushCurrent_v2(_owningContext) == CUresult.CudaSuccess;
-        try
-        {
-            if (stream != IntPtr.Zero)
-            {
-                CudaDriverApi.cuStreamDestroy(stream);
-            }
 
-            return RelaxedDriverCalls.MemFree(devicePtr);
-        }
-        finally
+        // The memory and the stream were released with a context that was destroyed or reset
+        using var release = CudaContextLifetime.OpenForRelease(_context);
+        if (!release.IsOpen)
         {
-            if (pushed)
-            {
-                CudaDriverApi.cuCtxPopCurrent_v2(out _);
-            }
+            return CUresult.CudaSuccess;
         }
+
+        if (stream != IntPtr.Zero)
+        {
+            CudaDriverApi.cuStreamDestroy(stream);
+        }
+
+        return RelaxedDriverCalls.MemFree(devicePtr);
     }
 
     /// <inheritdoc/>

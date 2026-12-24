@@ -266,8 +266,13 @@ internal static class StructMarshalMethodEmitter
             writer.AppendLine($"{native}.Data = handle.AddrOfPinnedObject();");
             // [WHY] A launch that resolves the arrays a kernel assigns (HostArrayRegions) records each one with the
             // address the kernel sees, the shadow's for converted elements
-            writer.AppendLineIf(resolves,
+            // An array of elements that are read as they are may lie in the buffer of a group with converted elements, which
+            // the kernel then gets instead: if (allocatedPtrs is HostArrayRegions held) <native>.Data = held.RecordHeld(...);
+            var isConverted = KernelParameterShape.IsConverted(elementType, dialect);
+            writer.AppendLineIf(resolves && isConverted,
                 $"({Handles} as {HostTypeNames.HostArrayRegions})?.Record({host}, {native}.Data);");
+            writer.AppendLineIf(resolves && !isConverted,
+                $"if ({Handles} is {HostTypeNames.HostArrayRegions} held) {native}.Data = held.RecordHeld({host}, {native}.Data);");
             writer.AppendLine($"{native}.Length = {host}.Length;");
         }
     }
