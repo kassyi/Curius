@@ -221,7 +221,8 @@ sequenceDiagram
     stored, so it ends with the job, however that ends. `exclusiveHold(job)`, read through `isBlocked`, keeps every
     other waiting job back from every kind of grant on this machine, and the exclusive one while anything runs here. The
     remote workers are other machines: they go on taking jobs (`isUnready`), and the exclusive job does not wait
-    for theirs. Sending a job reads and hashes its changed files here for some seconds, which a timing can notice. Not
+    for theirs. Sending a job reads and hashes its changed files here for some seconds, and a probe of a worker with a
+    free slot runs ssh here (every 15 s while it is down), which a timing can notice. Not
     kept back here is what the running jobs need to end, or the queue would deadlock: a job that a running job's command
     registered (`turn`, `parent`), and a command that holds the GPU lock from outside the queue (the exclusive command may
     wait for that lock). `Scheduler.companyOf` finds what then runs beside the exclusive job without being part of it, and

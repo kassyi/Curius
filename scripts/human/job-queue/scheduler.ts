@@ -379,8 +379,13 @@ export class Scheduler<J extends SchedulerJob> {
       return [];
     }
     const wanted: string[] = [];
+    const alone = this.exclusiveJob() !== undefined;
     for (const [name, state] of this.remotes) {
       if (!remoteNeedsProbe(state, now)) {
+        continue;
+      }
+      // A probe runs ssh on this machine: none beside an exclusive job for a worker that could take nothing anyway
+      if (alone && remoteUsageOf(this.running, name).jobs.length >= state.spec.slots) {
         continue;
       }
       const hasCandidate = this.waiting.some((job) => !this.isUnready(job) && remoteAcceptsJob(job, state.spec));

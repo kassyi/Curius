@@ -148,6 +148,24 @@ export function checkExclusiveLeavesTheWorkers(assert: AssertModule): void {
     s.detach(alone);
     assert.deepStrictEqual(ids(s.grant(1000)).sort(), [3, 6], mode);
   }
+  // Beside an exclusive job a worker is probed only while it could take a job, and gets only jobs that may start
+  for (const mode of ["prefer-remote", "remote-only", "spillover"]) {
+    const s = withWorker(mode, 1);
+    s.add(of(1, { exclusive: Alone }));
+    assert.deepStrictEqual(ids(s.grant(1000)), [1], mode);
+    probed(s, true);
+    s.add(of(2, { offload: "auto", after: 1 }));
+    s.add(of(3, { offload: "auto", detached: true }));
+    assert.deepStrictEqual(s.grant(1000), [], `${mode}: its predecessor runs, its client is away`);
+    const sent = of(4, { offload: "auto" });
+    s.add(sent);
+    s.add(of(5, { offload: "auto" }));
+    assert.deepStrictEqual(ids(s.grant(1000)), [4], mode);
+    const later = 1000 + 60 * 60_000;
+    assert.deepStrictEqual(s.remoteProbesWanted(later), [], `${mode}: its only slot is taken`);
+    s.detach(sent);
+    assert.deepStrictEqual(s.remoteProbesWanted(later), ["worker"], mode);
+  }
   // Started by hand for a worker alone: it goes there too
   const byHand = withWorker("prefer-remote", 1);
   byHand.add(of(1, { exclusive: Alone }));
