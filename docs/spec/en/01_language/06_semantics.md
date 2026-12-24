@@ -51,13 +51,9 @@ A data race is the exception to the second row: only the managed path detects on
 
 C# says nothing about some forms, and the NVIDIA documents about them are ambiguous or disagree. Curius does not call such a form undefined, and it does not invent a meaning.
 
-| What the NVIDIA documents say, where C# does not define the form | Curius |
-| :--- | :--- |
-| The form is undefined | An error, as above |
-| Unclear, but the wording of a document supports a result, and a measurement on at least one GPU generation agrees | Returns that result. The documentation quotes the wording and names the generations that were not measured |
-| Unclear, without both kinds of support | Not known yet. The documentation says what has to be checked next |
+Curius returns a value for such a form when the wording of a document supports the value and a measurement on at least one GPU generation agrees. The documentation of the form then quotes the wording and names the generations that were not measured. Those generations are not rejected, because that could reject correct code. If one of them turns out to measure differently, the value loses its support there, and its treatment is decided again.
 
-A GPU generation that was not measured is not rejected, because that could reject correct code. If a generation measures differently from the wording, the result has no support there, and its treatment is decided again.
+Without that support the answer is "not known yet", and the documentation says what has to be checked next. A form that C# does not define and an NVIDIA document states to be undefined stays an error, as above.
 
 Every value therefore comes from the C# standard or an NVIDIA specification, so a run on a GPU can check it. A meaning of Curius's own could not be checked that way. It exists only behind a marker you wrote (§6.1).
 
@@ -74,12 +70,9 @@ for (int i = 0; i < 2; i++)
 }
 ```
 
-The documents say:
+The [CUDA Programming Guide](https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/cpp-language-extensions.html) (v13.5) says: "Warp threads may call the intrinsic concurrently with different mask values, provided the masks are disjoint." The [PTX ISA](https://docs.nvidia.com/cuda/parallel-thread-execution/index.html) (9.5) says: "shfl.sync will cause executing thread to wait until all non-exited threads corresponding to membermask have executed shfl.sync with the same qualifiers and same membermask value before resuming execution." Neither sentence mentions loop iterations.
 
-- [CUDA Programming Guide](https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/cpp-language-extensions.html) v13.5: "Warp threads may call the intrinsic concurrently with different mask values, provided the masks are disjoint."
-- [PTX ISA](https://docs.nvidia.com/cuda/parallel-thread-execution/index.html) 9.5: "shfl.sync will cause executing thread to wait until all non-exited threads corresponding to membermask have executed shfl.sync with the same qualifiers and same membermask value before resuming execution."
-
-Neither sentence mentions loop iterations. The rest is how Curius reads them, not a guarantee by NVIDIA. The Guide leaves open whether a lane that waits in one iteration is "concurrent" with a lane that calls in another. The PTX sentence, applied to calls from different iterations, lets each group of lanes exchange its values.
+The rest is how Curius reads them, not a guarantee by NVIDIA. The Guide leaves open whether a lane that waits in one iteration is "concurrent" with a lane that calls in another. The PTX sentence, applied to calls from different iterations, lets each group of lanes exchange its values.
 
 A measurement on `sm_86` agrees with that reading. `sm_90` and later were not measured, so a run on such a GPU is what has to be checked next.
 
