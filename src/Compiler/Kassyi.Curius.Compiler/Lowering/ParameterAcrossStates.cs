@@ -225,11 +225,9 @@ internal static class ParameterAcrossStates
 
     private sealed class EventWalker(IParameterSymbol parameter, SemanticModel semanticModel,
         ImmutableArray<(string Name, int State)> labels,
-        ImmutableArray<(EventKind Kind, int Target)>.Builder events) : CSharpSyntaxWalker
+        ImmutableArray<(EventKind Kind, int Target)>.Builder events) : LoweredStateWalker(semanticModel)
     {
         private readonly bool _isByReference = parameter.RefKind != RefKind.None;
-
-        private int _suspendingCallDepth;
 
         // Whether the walk is inside the section of the state, so that a further section is one of the user's switch
         private bool _isInState;
@@ -301,17 +299,6 @@ internal static class ParameterAcrossStates
             base.VisitGotoStatement(node);
         }
 
-        public override void VisitInvocationExpression(InvocationExpressionSyntax node)
-        {
-            var suspends = node.Expression is IdentifierNameSyntax
-            {
-                Identifier.ValueText: CuriusInternalNames.SuspendingCall.ResumeCall
-            };
-            _suspendingCallDepth += suspends ? 1 : 0;
-            base.VisitInvocationExpression(node);
-            _suspendingCallDepth -= suspends ? 1 : 0;
-        }
-
         public override void VisitAssignmentExpression(AssignmentExpressionSyntax node)
         {
             if (node is
@@ -350,8 +337,7 @@ internal static class ParameterAcrossStates
             if (!_isByReference && node.RefKindKeyword.IsKind(SyntaxKind.OutKeyword) &&
                 node.Expression.UnwrapParentheses() is IdentifierNameSyntax name && IsParameter(name))
             {
-                // The callee of a suspending call may write it and then split, which loses the value
-                if (_suspendingCallDepth == 0 || !OutParameterSplit.IsWrittenBeforeASplit(node, semanticModel))
+                if (KeepsOutValue(node))
                 {
                     AddReplacement(node);
                 }
@@ -383,7 +369,7 @@ internal static class ParameterAcrossStates
 
             // A by-reference parameter keeps its binding whatever is written through it
             if (!_isByReference &&
-                (semanticModel.GetSafeOperation(node) is not { } use || ParameterChanges.MayChange(use)))
+                (SemanticModel.GetSafeOperation(node) is not { } use || ParameterChanges.MayChange(use)))
             {
                 events.Add((EventKind.Change, 0));
             }
@@ -395,7 +381,7 @@ internal static class ParameterAcrossStates
         // A name that lowering made and that has no symbol counts as the parameter of the same name
         private bool IsParameter(IdentifierNameSyntax name) =>
             name.Identifier.ValueText == parameter.Name &&
-            LoweringIdentity.ForReference(name, semanticModel).Symbol is var symbol &&
+            LoweringIdentity.ForReference(name, SemanticModel).Symbol is var symbol &&
             (symbol is null || symbol.IsEqualTo(parameter.OriginalDefinition));
 
         // An element of the left side of (s, (n, m)) = <value>
