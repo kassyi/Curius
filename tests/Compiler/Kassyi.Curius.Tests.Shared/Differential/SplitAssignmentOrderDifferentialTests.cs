@@ -134,6 +134,14 @@ public class SplitAssignmentOrderDifferentialTests
             nameof(K.CompoundTargetWritesBeforeElementsWithMaskKernel), 25,
             static (v, r, s) => K.LaunchCompoundTargetWritesBeforeElementsWithMaskKernel(v, r, gridDimX: s.GridX,
                 blockDimX: s.BlockX)),
+        ["CompoundTargetReadsBeforeElements"] = ValueResult(
+            nameof(K.CompoundTargetReadsBeforeElementsKernel), 99,
+            static (v, r, s) => K.LaunchCompoundTargetReadsBeforeElementsKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["CompoundTargetReadsBeforeElementsWithMask"] = ValueResult(
+            nameof(K.CompoundTargetReadsBeforeElementsWithMaskKernel), 99,
+            static (v, r, s) => K.LaunchCompoundTargetReadsBeforeElementsWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
         ["DeclaratorWritesBeforeElements"] = ValueResult(
             nameof(K.DeclaratorWritesBeforeElementsKernel), 2025,
             static (v, r, s) => K.LaunchDeclaratorWritesBeforeElementsKernel(v, r, gridDimX: s.GridX,

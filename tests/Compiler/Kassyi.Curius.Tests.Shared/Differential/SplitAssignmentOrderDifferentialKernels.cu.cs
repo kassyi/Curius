@@ -2927,6 +2927,30 @@ public static partial class SplitAssignmentOrderDifferentialKernels
         result[t + (i += 1) * 0] += Combine((i * 1, Warp.ShuffleSync(Full, 5, t)));
     }
 
+    // A compound target is read before the call in the first element writes it: 4 + 95
+    [GpuKernel]
+    public static void CompoundTargetReadsBeforeElementsKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        values[t] = 4;
+        values[t] += Combine((Store(values, t, 9), Warp.ShuffleSync(Full, 5, t)));
+        result[t] = values[t];
+    }
+
+    [GpuKernel]
+    public static void CompoundTargetReadsBeforeElementsWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        values[t] = 4;
+        values[t] += Combine((Store(values, t, 9), Warp.ShuffleSync(Full, 5, t)));
+        result[t] = values[t];
+    }
+
     // An earlier variable of the same declaration writes it
     [GpuKernel]
     public static void DeclaratorWritesBeforeElementsKernel(int[] values, int[] result)
