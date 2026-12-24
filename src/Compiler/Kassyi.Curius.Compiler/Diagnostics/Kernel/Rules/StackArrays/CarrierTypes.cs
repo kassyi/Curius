@@ -23,44 +23,6 @@ internal sealed class CarrierTypes
     /// </summary>
     public bool IsCarrier(ITypeSymbol? type) => IsCarrier(type, parameters: null);
 
-    /// <summary>
-    /// Whether a value of <paramref name="type"/> can hold the address of a variable: a pointer, a ref struct, or a struct
-    /// with a field of such a type. An array or a delegate refers to a storage, but never to an element or a variable
-    /// that a call receives by reference.
-    /// </summary>
-    public static bool CanHoldAddress(ITypeSymbol type) => CanHoldAddress(type, enclosing: null);
-
-    // A struct that contains itself does not compile, but its walk has to end
-    private static bool CanHoldAddress(ITypeSymbol type, HashSet<ISymbol>? enclosing)
-    {
-        if (type is IPointerTypeSymbol || type.IsRefLikeType)
-        {
-            return true;
-        }
-
-        if (type is not INamedTypeSymbol { TypeKind: TypeKind.Struct, SpecialType: SpecialType.None } structType)
-        {
-            return false;
-        }
-
-        enclosing ??= new HashSet<ISymbol>(SymbolEqualityComparer.Default);
-        if (!enclosing.Add(structType.OriginalDefinition))
-        {
-            return false;
-        }
-
-        foreach (var member in structType.GetMembers())
-        {
-            if (member is IFieldSymbol { IsStatic: false } field && CanHoldAddress(field.Type, enclosing))
-            {
-                return true;
-            }
-        }
-
-        enclosing.Remove(structType.OriginalDefinition);
-        return false;
-    }
-
     // Adds the type parameters that type holds a value of to parameters: their arguments decide
     private bool IsCarrier(ITypeSymbol? type, ImmutableArray<ITypeParameterSymbol>.Builder? parameters)
     {

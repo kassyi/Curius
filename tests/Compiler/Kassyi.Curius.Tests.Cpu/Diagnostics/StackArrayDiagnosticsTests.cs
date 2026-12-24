@@ -98,7 +98,8 @@ public class StackArrayDiagnosticsTests
                 .Order());
     }
 
-    // A receiver of an extension method, and an argument of an in parameter, are passed by reference without a keyword
+    // A receiver of an extension method, and an argument of an in parameter, are passed by reference without a keyword.
+    // Only a call that returns that reference on every path is reported: Pick returns another one
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
@@ -113,8 +114,12 @@ public class StackArrayDiagnosticsTests
                 (Analyzer, 50, 16, 50, 33),
                 (Analyzer, 57, 16, 57, 58),
                 (Analyzer, 64, 16, 64, 36),
-                (Analyzer, 126, 16, 126, 27),
-                (Analyzer, 133, 16, 133, 26)
+                (Analyzer, 151, 16, 151, 21),
+                (Analyzer, 158, 16, 158, 42),
+                (Analyzer, 222, 16, 222, 63),
+                (Analyzer, 229, 16, 229, 45),
+                (Analyzer, 236, 16, 236, 66),
+                (Analyzer, 250, 16, 250, 72)
             ],
             diagnostics.Ranges(CuriusDiagnostics.StackArrayEscapes.Id));
     }
