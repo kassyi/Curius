@@ -57,7 +57,7 @@ internal static class OperatorMacroMessages
         "compute into; assign it to a variable first, as in 't = a + b; c = c + t;'";
 
     internal static string UnderConversion(string op) =>
-        $"Operator macro '{op}' is under a user-defined conversion, which its expansion would drop; assign it to a " +
+        $"Operator macro '{op}' is under a conversion, which its expansion would drop; assign it to a " +
         "variable first, as in 't = a + b;', and convert the variable";
 
     internal static string NotExpandedHere(string op) =>

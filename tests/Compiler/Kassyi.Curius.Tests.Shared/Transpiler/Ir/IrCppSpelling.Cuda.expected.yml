@@ -31375,6 +31375,12 @@
     "IrFieldReference/Field": {matched: 3}
     "IrVariableReference/Parameter": {matched: 1}
     "IrVariableReference/RefParameter": {matched: 2}
+  "ArgumentOps.AddLongAlias":
+    "IrBinary/Helper": {matched: 3}
+    "IrConstant/Literal": {matched: 1}
+    "IrConversion/Cast": {matched: 2}
+    "IrFieldReference/Field": {matched: 4}
+    "IrVariableReference/RefParameter": {matched: 6}
   "ArgumentOps.AddOut":
     "IrBinary/Helper": {matched: 1}
     "IrFieldReference/Field": {matched: 2}
@@ -31406,6 +31412,14 @@
     "IrFieldReference/Field": {unobservable: 1}
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 2}
+  "OperatorMacroArgumentKernels.CheckedOperandKernel":
+    "IrBinary/Plain": {matched: 2}
+    "IrConditional/Plain": {matched: 2}
+    "IrConstant/Literal": {matched: 13}
+    "IrElementReference/NullChecked": {matched: 5}
+    "IrFieldReference/Field": {matched: 5}
+    "IrVariableReference/Local": {matched: 26}
+    "IrVariableReference/Parameter": {matched: 7}
   "OperatorMacroArgumentKernels.InArgumentKernel":
     "IrConstant/Literal": {matched: 4}
     "IrElementReference/NullChecked": {matched: 1}
@@ -31442,6 +31456,27 @@
     "IrFieldReference/Field": {matched: 2}
     "IrVariableReference/Local": {matched: 5}
     "IrVariableReference/Parameter": {matched: 2}
+  "OperatorMacroArgumentKernels.Replace":
+    "IrConstant/Literal": {matched: 2}
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "OperatorMacroArgumentKernels.ReplaceConvertible":
+    "IrConstant/Literal": {matched: 2}
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "OperatorMacroArgumentKernels.ReplaceInt":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "OperatorMacroArgumentKernels.ReplaceItems":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "OperatorMacroArgumentKernels.ReplaceNative":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "OperatorMacroArgumentKernels.ReplaceNullable":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 1}
   "OperatorMacroArgumentKernels.SharedRefSpillKernel":
     "IrConstant/Literal": {matched: 14}
     "IrElementReference/NullChecked": {matched: 3}
@@ -31451,6 +31486,23 @@
   "OperatorMacroArgumentKernels.SumInto":
     "IrVariableReference/Parameter": {matched: 2}
     "IrVariableReference/RefParameter": {matched: 1}
+  "OperatorMacroArgumentKernels.ValueOperandKernel":
+    "IrBinary/Plain": {matched: 5}
+    "IrConditional/Plain": {matched: 5}
+    "IrConstant/Literal": {matched: 25}
+    "IrConversion/Cast": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 12, unobservable: 1}
+    "IrFieldReference/Field": {matched: 9, unobservable: 2}
+    "IrVariableReference/Local": {matched: 38}
+    "IrVariableReference/Parameter": {matched: 19}
+  "OperatorMacroArgumentKernels.ValueOperandSpillKernel":
+    "IrBinary/Plain": {matched: 2}
+    "IrConditional/Plain": {matched: 2}
+    "IrConstant/Literal": {matched: 17}
+    "IrElementReference/NullChecked": {matched: 7}
+    "IrFieldReference/Field": {matched: 9}
+    "IrVariableReference/Local": {matched: 31, unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 9}
 "Syntax/OperatorMacroConditionalKernels.cu.cs":
   "OperatorMacroConditionalKernels.Advance":
     "IrConstant/Literal": {matched: 1}
@@ -45947,6 +45999,20 @@
   "OperatorMacroPositionKernels.NestedBufferKernel":
     "IrVariableReference/Local": {matched: 4}
     "IrVariableReference/Parameter": {unobservable: 3}
+  "OperatorMacroPositionKernels.NullableCastKernel":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrConversion/Cast": {unobservable: 2}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 22}
+    "IrVariableReference/Parameter": {matched: 1}
+  "OperatorMacroPositionKernels.NumericCastKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrConversion/Cast": {matched: 1, unobservable: 9}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 25}
+    "IrVariableReference/Parameter": {matched: 1}
   "OperatorMacroPositionKernels.OutsideAssignmentKernel":
     "IrVariableReference/Local": {matched: 4}
     "IrVariableReference/Parameter": {unobservable: 2}
