@@ -292,6 +292,8 @@ If a parameter is an array, the launcher computes its byte size, pins the host a
 
 The launcher allocates, waits and frees through `LaunchDriverCalls` only, which makes these driver calls in relaxed stream capture mode. A launch while another stream is being captured into a CUDA graph therefore leaves the capture valid. `LaunchErrorRecords.NextLaunchEpoch` refuses a launch that conflicts with a capture, with the one `cuStreamIsCapturing` query that every launch makes; the launcher passes it whether it waits. A launcher of an external module has no epoch and calls `LaunchDriverCalls.ThrowIfCapturing`.
 
+The kernel launch itself keeps the capture mode of the caller, with one exception. The release `Launch{Kernel}Ptr` launcher of a cooperative kernel with an `AsParallel()` grid aggregate has nothing to do between the launch and the release of the aggregate's scratch. It makes the allocation, the launch and the release with one call (`LaunchDriverCalls.LaunchCooperativeWithScratch`), which changes the capture mode once (`ScratchLaunchPlan`). The call returns a failure instead of throwing it, so an exception filter of the user runs in the mode of the caller.
+
 ### 1.4.4 Deep Struct Marshaling & `AotContexts` Architecture
 
 For structs whose host and device layouts diverge—including context structs containing managed arrays (`T[]`)—the generator emits a nested `AotContexts` static partial class inside the user's `partial` kernel class (enforced by `CURI0036`):

@@ -152,7 +152,8 @@ internal static class CudaHostLaunchEmitter
                     writer.AppendLine("finally");
                     using (writer.Scope())
                     {
-                        KernelLaunchEmitter.WriteCleanup(writer, kernel.Host, sharing, isDevicePtr, readsOwnRecord);
+                        KernelLaunchEmitter.WriteCleanup(writer, kernel.Host, sharing, isDevicePtr, isCheckedBuild,
+                            readsOwnRecord);
                     }
 
                     if (resultAfterCaptureCheck)

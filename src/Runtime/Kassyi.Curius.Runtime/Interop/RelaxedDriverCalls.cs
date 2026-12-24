@@ -109,6 +109,52 @@ internal static class RelaxedDriverCalls
         }
     }
 
+    // A scratch allocation, the cooperative launch that uses it and its release, in one relaxed scope; the launch does not
+    // run when the allocation failed, and the scratch is released once whatever the launch returned. The result is the
+    // first failure of the allocation and the launch; that of the release is dropped, as for every launcher.
+    // [WHY] The failure is returned and not thrown: the exception filters of the callers and the handlers of
+    // AppDomain.FirstChanceException run before a finally block restores the mode, so an exception thrown in the scope
+    // would run code of the user in relaxed mode, where the driver no longer reports its unsafe calls
+    public static unsafe CUresult LaunchCooperativeWithScratch<TDriver>(IntPtr* scratch, IntPtr scratchBytes,
+        in CooperativeLaunch launch) where TDriver : struct, IScratchLaunchDriver
+    {
+        *scratch = default;
+        var entered = RelaxedCaptureMode.TryEnter(out var relaxed);
+        if (entered != CUresult.CudaSuccess)
+        {
+            return entered;
+        }
+
+        using (relaxed)
+        {
+            var allocated = TDriver.Allocate(out *scratch, scratchBytes, launch.Stream);
+            if (allocated != CUresult.CudaSuccess)
+            {
+                return allocated;
+            }
+
+            try
+            {
+                return TDriver.Launch(launch);
+            }
+            finally
+            {
+                TDriver.Free(*scratch, launch.Stream);
+            }
+        }
+    }
+
+    /// <summary>The calls of the CUDA driver.</summary>
+    public readonly struct ScratchLaunchDriver : IScratchLaunchDriver
+    {
+        public static CUresult Allocate(out IntPtr scratch, IntPtr bytes, IntPtr stream) =>
+            CudaDriverApi.cuMemAllocAsync(out scratch, bytes, stream);
+
+        public static CUresult Launch(in CooperativeLaunch launch) => launch.Run();
+
+        public static CUresult Free(IntPtr scratch, IntPtr stream) => CudaDriverApi.cuMemFreeAsync(scratch, stream);
+    }
+
     public static CUresult MemHostAlloc(out IntPtr pointer, IntPtr bytes, uint flags)
     {
         var entered = RelaxedCaptureMode.TryEnter(out var relaxed);

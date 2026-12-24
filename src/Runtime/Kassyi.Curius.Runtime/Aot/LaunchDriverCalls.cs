@@ -18,7 +18,8 @@ namespace Kassyi.Curius.Runtime.Aot;
 /// The mode of the calling thread is changed for the driver calls of one member only and is restored when the member
 /// returns or throws. The kernel launch, and the code of the caller that a launcher runs (the <c>Span</c> of a
 /// <c>Memory&lt;T&gt;</c>), keep the mode of the caller. Calls that follow each other share one change of the mode
-/// (<see cref="AllocateAndCopy"/>).
+/// (<see cref="AllocateAndCopy"/>). The one launch made in relaxed mode is that of
+/// <see cref="LaunchCooperativeWithScratch"/>, which runs no code of the caller.
 /// </para>
 /// <para>
 /// A launch that conflicts with a capture in relaxed mode as well throws an <see cref="InvalidOperationException"/>
@@ -103,6 +104,43 @@ public static class LaunchDriverCalls
     /// exception of the launch, so the member does not throw.
     /// </returns>
     public static CUresult Free(IntPtr device, IntPtr stream) => RelaxedDriverCalls.MemFreeAsync(device, stream);
+
+    /// <summary>
+    /// Allocates the scratch of a cooperative launch, launches the kernel and frees the scratch, all in the order of
+    /// <paramref name="stream"/> and with one change of the capture mode.
+    /// </summary>
+    /// <remarks>
+    /// For a launcher that has nothing to do between the launch and the release. The member does not throw for a failed
+    /// call: the launcher throws after the mode of the thread is restored, so that no exception filter or first-chance
+    /// handler of the user runs in relaxed mode.
+    /// </remarks>
+    /// <param name="scratch">
+    /// Gets the address of the scratch before the launch; an element of <paramref name="kernelParams"/> points to it. The
+    /// memory is freed when the member returns.
+    /// </param>
+    /// <param name="scratchBytes">The size of the scratch in bytes, greater than 0.</param>
+    /// <param name="hfunc">The kernel function of the launch.</param>
+    /// <param name="gridDimX">The number of blocks in x.</param>
+    /// <param name="gridDimY">The number of blocks in y.</param>
+    /// <param name="gridDimZ">The number of blocks in z.</param>
+    /// <param name="blockDimX">The number of threads per block in x.</param>
+    /// <param name="blockDimY">The number of threads per block in y.</param>
+    /// <param name="blockDimZ">The number of threads per block in z.</param>
+    /// <param name="sharedMemBytes">The dynamic shared memory of the launch, in bytes.</param>
+    /// <param name="stream">The stream of the launch.</param>
+    /// <param name="kernelParams">The addresses of the kernel arguments.</param>
+    /// <returns>
+    /// The result of the allocation when it failed, and that of the launch otherwise.
+    /// <see cref="CooperativeLaunchLimit.ThrowIfError"/> turns both into the exception that a separate allocation and a
+    /// separate launch give: it treats only <see cref="CUresult.CudaErrorCooperativeLaunchTooLarge"/> in a special way,
+    /// which an allocation or a change of the mode never returns.
+    /// </returns>
+    public static unsafe CUresult LaunchCooperativeWithScratch(IntPtr* scratch, IntPtr scratchBytes, IntPtr hfunc,
+        uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes,
+        IntPtr stream, void** kernelParams) =>
+        RelaxedDriverCalls.LaunchCooperativeWithScratch<RelaxedDriverCalls.ScratchLaunchDriver>(scratch, scratchBytes,
+            new CooperativeLaunch(hfunc, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes,
+                stream, kernelParams));
 
     /// <summary>
     /// Throws when a launch on <paramref name="stream"/> that waits for it conflicts with a capture: the stream is being

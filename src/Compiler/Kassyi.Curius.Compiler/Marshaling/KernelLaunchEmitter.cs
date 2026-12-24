@@ -165,11 +165,12 @@ internal static class KernelLaunchEmitter
         ArrayReferenceWriteBack.WriteCudaSlotSharing(writer, kernel.Host, isDevicePtr);
         AutoResultEmitter.WriteCudaMarshal(writer, kernel.Host, kernel.Host.Parameters.Length);
         // The epoch is the last slot, the grid scratch the one before it
-        WriteGridScratchAllocation(writer, kernel.Host, kernelParamCount - 2);
+        var joinsScratch = ScratchLaunchPlan.JoinsLaunch(kernel.Host, isDevicePtr, isCheckedBuild);
+        WriteGridScratchArgument(writer, kernel.Host, kernelParamCount - 2, allocates: !joinsScratch);
         writer.AppendLine($"{KernelParams}[{kernelParamCount - 1}] = &{LaunchEpoch};");
         writer.AppendLine();
 
-        WriteLaunchKernelCall(writer, kernel.Host);
+        WriteLaunchKernelCall(writer, kernel.Host, joinsScratch);
 
         // [WHY] A thread that recurses past its stack faults with an illegal address and no record; the note lets the
         // exception name the kernel. It is written after the driver accepted the launch, so that a rejected launch
@@ -361,23 +362,31 @@ internal static class KernelLaunchEmitter
         }
     }
 
-    // One slot per block for its partial result and one for the total, freed after the launch (WriteCleanup)
-    private static void WriteGridScratchAllocation(SourceWriter writer, in KernelHostModel kernel, int slot)
+    // The kernel argument of the grid scratch, and its allocation unless the launch call makes it (WriteLaunchKernelCall);
+    // a scratch allocated here is freed after the launch (WriteCleanup)
+    private static void WriteGridScratchArgument(SourceWriter writer, in KernelHostModel kernel, int slot, bool allocates)
     {
         if (kernel.GridScratchSlotBytes <= 0)
         {
             return;
         }
 
-        writer.AppendLine("// Allocate the scratch of the grid strategy of AsParallel() aggregates");
-        WriteDeviceAllocation(writer, DeviceGridScratch,
-            $"(((long)gridDimX * gridDimY * gridDimZ + 1) * {kernel.GridScratchSlotBytes})");
+        if (allocates)
+        {
+            writer.AppendLine("// Allocate the scratch of the grid strategy of AsParallel() aggregates");
+            WriteDeviceAllocation(writer, DeviceGridScratch, GetGridScratchSize(kernel));
+        }
+
         writer.AppendLine($"{KernelParams}[{slot}] = &{DeviceGridScratch};");
     }
 
+    // One slot per block for its partial result and one for the total
+    private static string GetGridScratchSize(in KernelHostModel kernel) =>
+        $"(((long)gridDimX * gridDimY * gridDimZ + 1) * {kernel.GridScratchSlotBytes})";
+
     /// <summary>Emits cleanup code to asynchronously free allocated device memory buffers.</summary>
     internal static void WriteCleanup(SourceWriter writer, in KernelHostModel kernel, in ArraySharingPlan plan,
-        bool isDevicePtr, bool readsOwnRecord)
+        bool isDevicePtr, bool isCheckedBuild, bool readsOwnRecord)
     {
         // A launch that ends before its launcher read the record (an argument copy failed) leaves the record to the
         // next synchronization; after ThrowIfLaunchError this does nothing
@@ -391,7 +400,7 @@ internal static class KernelLaunchEmitter
         ArrayReferenceWriteBack.WriteCudaFree(writer, kernel);
         AliasGroupEmitter.WriteCudaFree(writer, plan.Aliases);
 
-        if (kernel.GridScratchSlotBytes > 0)
+        if (kernel.GridScratchSlotBytes > 0 && !ScratchLaunchPlan.JoinsLaunch(kernel, isDevicePtr, isCheckedBuild))
         {
             writer.AppendLine(
                 $"if ({DeviceGridScratch} != {IntPtrType}.Zero) " +
@@ -993,7 +1002,10 @@ internal static class KernelLaunchEmitter
     // [WHY] A cooperative launch that the GPU rejects as too large reports only
     // CUDA_ERROR_COOPERATIVE_LAUNCH_TOO_LARGE; CooperativeLaunchLimit turns it into the exception that names how many
     // blocks fit. It queries nothing on success.
-    private static void WriteLaunchKernelCall(SourceWriter writer, in KernelHostModel kernel)
+    // [WHY] joinsScratch (ScratchLaunchPlan): one call allocates the scratch, launches and frees it, and returns the first
+    // failure. CooperativeLaunchLimit gives a failed allocation the exception that LaunchDriverCalls.Allocate throws: it
+    // treats only CUDA_ERROR_COOPERATIVE_LAUNCH_TOO_LARGE in a special way, which an allocation never returns
+    private static void WriteLaunchKernelCall(SourceWriter writer, in KernelHostModel kernel, bool joinsScratch)
     {
         var isCooperative = kernel.IsCooperative;
         writer.Append(isCooperative
@@ -1001,10 +1013,14 @@ internal static class KernelLaunchEmitter
             : $"{CudaExceptionType}.ThrowIfError");
         using (writer.Parentheses())
         {
-            writer.Append(isCooperative ? $"{CudaDriverApiType}.cuLaunchCooperativeKernel" : $"{CudaDriverApiType}.cuLaunchKernel");
+            writer.Append(joinsScratch ? $"{LaunchDriverCallsType}.LaunchCooperativeWithScratch"
+                : isCooperative ? $"{CudaDriverApiType}.cuLaunchCooperativeKernel"
+                : $"{CudaDriverApiType}.cuLaunchKernel");
             using (writer.Parentheses())
             {
                 writer.AppendLine();
+                writer.AppendLineIf(joinsScratch,
+                    $"&{DeviceGridScratch}, ({IntPtrType}){GetGridScratchSize(kernel)}, // Scratch");
                 writer.AppendLine($"{FunctionHandle},");
                 writer.AppendLine("gridDimX, gridDimY, gridDimZ, // Grid dim");
                 writer.AppendLine("blockDimX, blockDimY, blockDimZ, // Block dim");
