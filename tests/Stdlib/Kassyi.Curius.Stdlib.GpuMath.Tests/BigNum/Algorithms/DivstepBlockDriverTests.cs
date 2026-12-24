@@ -209,7 +209,8 @@ public class DivstepBlockDriverTests(ITestOutputHelper output)
 
     // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DivstepBlockDriver.cs:EnqueueTurn `var destination = t % 2 == 0 ? _tree.Matrix(0) : _tree.RightSubtreeMatrix;` -> `var destination = _tree.Matrix(0);` (upload into Matrix(0) for odd t)
     // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DivstepBlockDriver.cs:RunTurns `WriteTwosComplement(_entry, negative, ...)` -> `WriteTwosComplement(_entry, false, ...)` (the sign dropped)
-    // input: (64, 2^14, 2^7), all 9 segment shapes; random, negative f, g = 0 from the start and in mid-block, all-ones, delta at both ends
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DivstepBlockDriver.cs:WriteTwosComplement `carry = sum >> 32;` -> `carry = 0;` (the carry stops at the low word)
+    // input: (64, 2^14, 2^7), all 9 segment shapes; random, negative f, g = 0 from the start and in mid-block, all-ones, delta at both ends, and g = odd * 2^40, whose 40 halvings give the first entry q = -2^40 (low word zero, so the negation carries into the next word)
     [SkippableTheory]
     [InlineData(64, 1 << 14, 1 << 7)]
     [InlineData(256, 1 << 16, 1 << 9)]
@@ -230,6 +231,7 @@ public class DivstepBlockDriverTests(ITestOutputHelper output)
             (1, BigInteger.MinusOne, BigInteger.MinusOne, "all-ones"),
             (-(1L << 62), RandomTwosComplement(random, t) | 1, RandomTwosComplement(random, t), "delta = -2^62"),
             (MaxDelta(shape), RandomTwosComplement(random, t) | 1, RandomTwosComplement(random, t) | 1, "delta at the upper end"),
+            (1, RandomTwosComplement(random, t) | 1, (RandomBits(random, t - 42) | 1) << 40, "carry across a word"),
         ];
 
         using var rig = new Rig(shape);
@@ -311,6 +313,38 @@ public class DivstepBlockDriverTests(ITestOutputHelper output)
         Assert.Equal(0, rig.Tasks);
         RunChecked(rig, 1, f, g, "after the refused capture");
     }
+
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DivstepBlockDriver.cs:RunBlock `if (Volatile.Read(ref _waiting) != 0)` -> `if (Volatile.Read(ref _waiting) < 0)` (the second call overwrites the request and the first caller waits forever)
+    // input: (256, 2^16, 2^9); a second RunBlock from the test thread while the first product task of a block runs
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void RunBlock_FromASecondThreadDuringABlock_IsRefusedAndTheFirstEnds() => AssertEnds(() =>
+    {
+        CudaCapability.EnsureGpuAvailable();
+        var random = new Random(Seed + 12);
+        using var rig = new Rig(s_wide);
+        using var started = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        var once = 0;
+        rig.OnTask(() =>
+        {
+            if (Interlocked.Exchange(ref once, 1) == 0)
+            {
+                started.Set();
+
+                // Keep the first product task running until the test thread made its second call
+                release.Wait(s_watchdog);
+            }
+        });
+        var f = RandomTwosComplement(random, s_wide.BlockSteps) | 1;
+        var g = RandomTwosComplement(random, s_wide.BlockSteps);
+        var block = Task.Run(() => RunChecked(rig, 1, f, g, "the first block"));
+        Assert.True(started.Wait(s_watchdog), "The first product task did not start.");
+        Assert.Throws<InvalidOperationException>(() => rig.Driver.RunBlock(1));
+        release.Set();
+        Assert.True(block.Wait(s_watchdog), "The first block did not end.");
+        RunChecked(rig, -1, f, g, "after the refused call");
+    });
 
     // input: (64, 2^14, 2^7); the second window's low S bits differ from the first's
     [SkippableFact]

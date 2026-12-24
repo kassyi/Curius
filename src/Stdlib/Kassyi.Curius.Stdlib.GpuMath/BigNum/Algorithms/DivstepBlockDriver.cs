@@ -182,14 +182,16 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
 
     /// <summary>
     /// Runs one block from <c>Window(Levels)</c> and <paramref name="delta"/>; <c>M(0, T)</c> is in
-    /// <c>tree.Matrix(Levels)</c> afterwards. Not thread-safe: one block at a time.
+    /// <c>tree.Matrix(Levels)</c> afterwards. One block at a time: a call from another thread while a block runs is
+    /// refused. Other work on the same workspace from another thread during a block is not supported.
     /// </summary>
     /// <param name="delta">The start value, in <c>[-2^62, 2^62 - (S - L) - (T - S)]</c>.</param>
     /// <param name="background">Work to enqueue behind each turn but the last, or <see langword="null"/>.</param>
     /// <returns>The <c>delta</c> after the block.</returns>
     /// <exception cref="ObjectDisposedException">The driver is disposed, before or during the block.</exception>
-    /// <exception cref="InvalidOperationException">The driver is poisoned by an earlier failure, the device reported a
-    /// fault, a subtree failed, or the stream was abandoned after a failure.</exception>
+    /// <exception cref="InvalidOperationException">A block is already running on another thread (the driver stays
+    /// usable), the driver is poisoned by an earlier failure, the device reported a fault, a subtree failed, or the
+    /// stream was abandoned after a failure.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="delta"/> is out of range; the driver stays
     /// usable.</exception>
     /// <exception cref="NotSupportedException">The user captures the workspace stream; the driver stays usable when the
@@ -205,6 +207,12 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
         lock (_gate)
         {
             ObjectDisposedException.ThrowIf(_disposed != 0, this);
+            if (Volatile.Read(ref _waiting) != 0)
+            {
+                throw new InvalidOperationException(
+                    "A block is already running on another thread; the driver runs one block at a time.");
+            }
+
             if (Volatile.Read(ref _poison) is { } first)
             {
                 throw new InvalidOperationException(
@@ -309,8 +317,8 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
         _blockStream = IntPtr.Zero;
         ThrowIfAborting();
 
-        // RunBlock refused a capture already; this catches one the user began during the hand-over
-        ThrowIfCapturing();
+        // RunBlock refused a capture already; the gate refuses one the user began during the hand-over, before the
+        // block took its stream
         var stream = _workspace.OperationStream;
         _blockStream = stream;
         var download = new Span<uint>((void*)_download, _downloadWords);
