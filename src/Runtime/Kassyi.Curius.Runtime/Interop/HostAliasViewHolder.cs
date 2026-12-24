@@ -1,4 +1,4 @@
-using System.Runtime.ExceptionServices;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace Kassyi.Curius.Runtime.Interop;
@@ -11,7 +11,8 @@ namespace Kassyi.Curius.Runtime.Interop;
 /// <remarks>
 /// A launch compares such a view with its other arguments by address (<see cref="HostAliasHeldArrays"/>), and no handle
 /// pins the memory behind a span of an unknown owner. Starting the thread costs far more than a pin, so only a view whose
-/// <c>Pin</c> threw gets here.
+/// <c>Pin</c> threw gets here. The thread runs no code of the owner: an owner may answer only the launching thread, give
+/// each thread a buffer of its own, or take a lock that the launching thread holds.
 /// </remarks>
 /// <typeparam name="T">The element type of the view.</typeparam>
 internal sealed unsafe class HostAliasViewHolder<T> : IDisposable
@@ -19,7 +20,6 @@ internal sealed unsafe class HostAliasViewHolder<T> : IDisposable
     private readonly ManualResetEventSlim _held = new();
     private readonly ManualResetEventSlim _released = new();
     private readonly Thread _thread;
-    private ExceptionDispatchInfo? _failure;
     private nint _address;
 
     /// <summary>Holds <paramref name="view"/>.</summary>
@@ -27,15 +27,16 @@ internal sealed unsafe class HostAliasViewHolder<T> : IDisposable
     /// <param name="address">The address of the first element of the view.</param>
     public HostAliasViewHolder(ReadOnlyMemory<T> view, out nint address)
     {
-        _thread = new Thread(() => Hold(view)) { IsBackground = true, Name = "Curius view holder" };
-        _thread.Start();
-        _held.Wait();
-        if (_failure is { } failure)
-        {
-            Dispose();
-            failure.Throw();
-        }
+        var span = view.Span;
 
+        // The span stays in this frame until the thread holds its memory. The collector updates the reference in it when
+        // it moves the memory, and the thread reads it from here, so it never holds an address that is out of date
+        var source = (nint)Unsafe.AsPointer(ref span);
+        _thread = new Thread(() => Hold(source)) { IsBackground = true, Name = "Curius view holder" };
+
+        // Without the execution context: its change handlers are code of the caller
+        _thread.UnsafeStart();
+        WaitUntilHeld();
         address = _address;
     }
 
@@ -48,22 +49,35 @@ internal sealed unsafe class HostAliasViewHolder<T> : IDisposable
         _released.Dispose();
     }
 
-    private void Hold(ReadOnlyMemory<T> view)
+    // An interrupt must not end the frame that the other thread reads from: it is raised again afterwards
+    private void WaitUntilHeld()
     {
-        try
+        var interrupted = false;
+        while (!_held.IsSet)
         {
-            fixed (T* start = &MemoryMarshal.GetReference(view.Span))
+            try
             {
-                _address = (nint)start;
-                _held.Set();
-                _released.Wait();
+                _held.Wait();
+            }
+            catch (ThreadInterruptedException)
+            {
+                interrupted = true;
             }
         }
-        catch (Exception exception) when (!_held.IsSet)
+
+        if (interrupted)
         {
-            // The owner gave no span: the launch reports it on its own thread
-            _failure = ExceptionDispatchInfo.Capture(exception);
+            Thread.CurrentThread.Interrupt();
+        }
+    }
+
+    private void Hold(nint source)
+    {
+        fixed (T* start = &MemoryMarshal.GetReference(Unsafe.AsRef<ReadOnlySpan<T>>((void*)source)))
+        {
+            _address = (nint)start;
             _held.Set();
+            _released.Wait();
         }
     }
 }

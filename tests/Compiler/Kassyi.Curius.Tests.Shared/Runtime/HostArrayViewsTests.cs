@@ -3,6 +3,8 @@ using System;
 using System.Buffers;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using System.Threading;
+using System.Threading.Tasks;
 using Kassyi.Curius.Runtime.Interop;
 using Xunit;
 
@@ -136,15 +138,80 @@ public class HostArrayViewsTests
 
     [Fact]
     [Scenario(TestScenario.Boundary)]
+    public async Task Pin_ManagerThatCannotPin_CollectionsMoveTheMemory_AddressStaysOnTheElement()
+    {
+        using var stop = new CancellationTokenSource();
+        var collections = Task.Run(() =>
+        {
+            while (!stop.IsCancellationRequested)
+            {
+                GC.Collect(0, GCCollectionMode.Forced, blocking: true, compacting: true);
+            }
+        });
+        var wrong = 0;
+        for (var i = 0; i < 64; i++)
+        {
+            // The dropped array leaves a gap below the next one, so that a collection moves it
+            _ = new int[64];
+            int[] values = [i, i + 1, i + 2];
+            var handles = new List<IntPtr>();
+            var address = HostArrayViews.Pin<int>(new CountingManager(values, false).Memory[1..], handles);
+            values[1] = -i - 1;
+            wrong += Marshal.ReadInt32(address) == -i - 1 ? 0 : 1;
+            HostArrayViews.Free(handles);
+        }
+
+        await stop.CancelAsync();
+        await collections;
+
+        Assert.Equal(0, wrong);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Pin_ManagerThatCannotPin_InterruptedThread_HoldsTheMemoryAndKeepsTheInterrupt()
+    {
+        var first = 0;
+        var interrupted = false;
+        var thread = new Thread(() =>
+        {
+            var handles = new List<IntPtr>();
+            Thread.CurrentThread.Interrupt();
+            first = Marshal.ReadInt32(HostArrayViews.Pin<int>(new CountingManager([7, 8], false).Memory, handles));
+            try
+            {
+                Thread.CurrentThread.Join(1);
+            }
+            catch (ThreadInterruptedException)
+            {
+                interrupted = true;
+            }
+
+            HostArrayViews.Free(handles);
+        });
+        thread.Start();
+        thread.Join();
+
+        Assert.Equal(7, first);
+        Assert.True(interrupted);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
     public void Free_NullList_DoesNothing() => Assert.Null(Record.Exception(static () => HostArrayViews.Free(null)));
 
     private sealed class CountingManager(int[] values, bool canPin) : MemoryManager<int>
     {
+        private readonly int _owner = Environment.CurrentManagedThreadId;
         private GCHandle _handle;
 
         public int Pins { get; private set; }
 
-        public override Span<int> GetSpan() => values;
+        // An owner may serve only the thread that launches
+        public override Span<int> GetSpan() =>
+            Environment.CurrentManagedThreadId == _owner
+                ? values
+                : throw new InvalidOperationException("another thread than the launching one took the span");
 
         public override unsafe MemoryHandle Pin(int elementIndex = 0)
         {
