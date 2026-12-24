@@ -46,6 +46,29 @@ public class MegaCompilationCacheTests
 
     [Fact]
     [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.HappyPath)]
+    public void CreateCorpusCompilation_TwoCalls_ShareTheTreesAndOnlyReferencedSymbols()
+    {
+        var first = RoslynTestUtility.CreateCorpusCompilation();
+        var second = RoslynTestUtility.CreateCorpusCompilation();
+
+        Assert.Equal(first.SyntaxTrees, second.SyntaxTrees);
+        Assert.NotSame(first.Assembly, second.Assembly);
+        // A symbol of a referenced assembly does not hold its compilation, so a test may hold one across a release
+        var referenced = first.SourceModule.ReferencedAssemblySymbols;
+        var referencedAgain = second.SourceModule.ReferencedAssemblySymbols;
+        Assert.NotEmpty(referenced);
+        Assert.Equal(referenced.Length, referencedAgain.Length);
+        for (var i = 0; i < referenced.Length; i++)
+        {
+            Assert.Same(referenced[i], referencedAgain[i]);
+        }
+
+        Assert.Same(first.GetSpecialType(SpecialType.System_Int32), second.GetSpecialType(SpecialType.System_Int32));
+    }
+
+    [Fact]
+    [Category(TestCategory.Unit)]
     public void GetSourceContext_TestCase_IsIsolatedPerFile()
     {
         var (compA, treeA) = RoslynTestUtility.GetSourceContext(GetTestCasePath("MacroExpansion.cu.cs"));
