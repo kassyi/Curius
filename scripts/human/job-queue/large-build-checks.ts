@@ -474,25 +474,40 @@ export function checkLargeBuildHoldEnds(assert: AssertModule): void {
   assert.deepStrictEqual(paused.settle(2000 + LargeBuildHoldMs), [], "after the pause");
   assert.deepStrictEqual(paused.settle(1000 + 2 * LargeBuildHoldMs), [2]);
 
-  // Nor does the time in which it could not have started anyway: here no memory is free
+  // It runs while no memory and no slot is free: nothing is reserved for a held job, so others could take them for ever.
+  // Let go, the job waits for them as any other does, and the next one is held until it started
   const short = start();
   short.state.availableMb = 3000;
-  assert.deepStrictEqual(short.settle(1000), []);
-  short.state.availableMb = 100_000;
-  assert.deepStrictEqual(short.settle(1000 + LargeBuildHoldMs), [], "the clock starts with the memory");
-  assert.deepStrictEqual(short.settle(1000 + 2 * LargeBuildHoldMs), [2]);
-
-  // Nor the time in which every slot is taken
-  const full = watched({ settleMs: 100 * LargeBuildHoldMs });
   const wide = built(4, 0, 7);
-  full.scheduler.add(built(1, 5000));
-  full.scheduler.add(wide);
-  assert.deepStrictEqual(full.settle(0), [1, 4]);
-  full.scheduler.add(built(2, 5000));
-  assert.deepStrictEqual(full.settle(1000), []);
-  full.scheduler.detach(wide);
-  assert.deepStrictEqual(full.settle(1000 + LargeBuildHoldMs), [], "the clock starts with the slot");
-  assert.deepStrictEqual(full.settle(1000 + 2 * LargeBuildHoldMs), [2]);
+  short.scheduler.add(wide);
+  assert.deepStrictEqual(short.settle(1000), [4]);
+  const [second, third] = short.scheduler.waiting as [Built, Built];
+  assert.deepStrictEqual(short.settle(1000 + LargeBuildHoldMs), []);
+  assert.strictEqual(short.scheduler.waitFor(second, 1000 + LargeBuildHoldMs), "slots");
+  short.scheduler.detach(wide);
+  assert.deepStrictEqual(short.settle(2000 + LargeBuildHoldMs), []);
+  assert.strictEqual(short.scheduler.waitFor(second, 2000 + LargeBuildHoldMs), "headroom");
+  assert.strictEqual(short.scheduler.waitFor(third, 1000 + 2 * LargeBuildHoldMs), "large-build", "no clock yet");
+  short.state.availableMb = 100_000;
+  assert.deepStrictEqual(short.settle(1000 + 2 * LargeBuildHoldMs), [2]);
+  assert.deepStrictEqual(short.settle(2000 + 2 * LargeBuildHoldMs), []);
+  assert.deepStrictEqual(short.settle(2000 + 3 * LargeBuildHoldMs), [3]);
+
+  // Another job that becomes the first one gets no second clock
+  const moved = start();
+  assert.deepStrictEqual(moved.settle(1000), []);
+  moved.scheduler.pinFirst(moved.scheduler.waiting[1] as Built);
+  assert.deepStrictEqual(moved.settle(2000), []);
+  assert.deepStrictEqual(moved.settle(2000 + LargeBuildHoldMs), [2], "the one that has the clock, alone");
+  assert.deepStrictEqual(moved.settle(3000 + LargeBuildHoldMs), []);
+  assert.deepStrictEqual(moved.settle(3000 + 2 * LargeBuildHoldMs), [3]);
+
+  // The clock of a job whose client went away goes to the next one
+  const away = start();
+  assert.deepStrictEqual(away.settle(1000), []);
+  Object.assign(away.scheduler.waiting[0] as Built, { detached: true });
+  assert.deepStrictEqual(away.settle(2000), []);
+  assert.deepStrictEqual(away.settle(2000 + LargeBuildHoldMs), [3]);
 }
 
 /** Config compilerMemory.largeBuilds: valid values are kept, others refused, unknown keys warned about. */

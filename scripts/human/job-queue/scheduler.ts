@@ -702,24 +702,22 @@ export class Scheduler<J extends SchedulerJob> {
   }
 
   /**
-   * Starts the clock of the first held large build when it would start now without the rule. Only the first has one: with
-   * a clock for each, all that wait would be let go together, and their compiles would overlap again.
+   * Starts the clock of the first held large build. One clock runs at a time, also when the order changes or its job
+   * waits for slots or memory once it is let go: with several, builds would be let go shortly one after the other, and
+   * their compiles would overlap again. It does not wait for free slots or memory: nothing is reserved for a held job, so
+   * the jobs that pass it could take them for ever. A job whose client went away gives the clock to the next one.
    */
-  private noteLargeBuildHold(reading: HeadroomReading | undefined, now: number): void {
+  private noteLargeBuildHold(now: number): void {
     for (const job of [...this.passedSince.keys()]) {
-      if (!this.waiting.includes(job)) {
+      if (!this.waiting.includes(job) || job.detached === true) {
         this.passedSince.delete(job);
       }
     }
+    if (this.passedSince.size > 0) {
+      return;
+    }
     const first = this.waiting.find((job) => this.mayTakeSlots(job, now) && this.heldByLargeBuild(job, now));
-    if (
-      first !== undefined &&
-      !this.passedSince.has(first) &&
-      this.used + first.weight <= this.capacity &&
-      !this.atFixedLimit(first, reading) &&
-      this.fitsMemory(first) &&
-      this.fitsHeadroom(first, reading)
-    ) {
+    if (first !== undefined) {
       this.passedSince.set(first, now);
     }
   }
@@ -1480,7 +1478,7 @@ export class Scheduler<J extends SchedulerJob> {
         this.serve(candidate, now);
       }
     }
-    this.noteLargeBuildHold(reading, now);
+    this.noteLargeBuildHold(now);
     for (;;) {
       const first = this.waiting.find((job) => this.mayTakeSlots(job, now) && !this.heldByLargeBuild(job, now));
       if (first === undefined) {

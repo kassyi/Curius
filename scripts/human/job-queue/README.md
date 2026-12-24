@@ -462,9 +462,12 @@ not attributed`; later claims say `is ambiguous`). A build root read from a comm
     before it was held. (As the first job it would stop the grants, and backfilling starts nothing while a running job has
     no recorded time.) A held job is logged once, with the jobs it waits for.
     -   *How long at most* (`LargeBuildHoldMs`, 10 minutes). Scripts that build again and again would pass a held build
-        for ever, so after this time it waits as any other job does. The clock runs only for the first held build, from
-        the moment at which slots and memory would let it start, and not during a pause: with a clock for each, all would
-        be let go together, and their compiles would overlap again.
+        for ever, so after this time it waits as any other job does. One clock runs at a
+        time, from the moment at which the first build is held and not during a pause; the next one starts when that build
+        left the queue (or its client went away). With a clock for each, builds would be let go together, and their
+        compiles would overlap again. The clock does not wait for free slots or memory: nothing is reserved for a held
+        build, so the jobs that pass it could take them for ever. A build that is let go may still start beside one more
+        compile.
     -   *When a compile ends* (`nextPhase`, a pure function of the readings, updated before each grant). A job of which a
         large compile is expected counts as compiling from its grant, until its compile memory
         (`MemoryTracker.compileHeldMb`: the growth of the build servers of its worktree and its own compilers) fell to

@@ -45,8 +45,8 @@ export const DefaultLargeBuildsAtOnce = 1;
  */
 export const DefaultLargeBuildSettleSeconds = 240;
 /**
- * How long other compiles may keep back a large build that would start without the rule. The limit of one compile does
- * not end that: scripts that build again and again would be passed one after the other.
+ * How long other compiles may keep back a large build, which waits as any other job does after that. The limit of one
+ * compile does not end that: scripts that build again and again would be passed one after the other.
  */
 export const LargeBuildHoldMs = 10 * 60 * 1000;
 /**
