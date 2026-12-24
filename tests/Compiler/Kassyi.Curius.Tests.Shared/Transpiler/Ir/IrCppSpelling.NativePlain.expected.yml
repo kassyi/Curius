@@ -37586,6 +37586,33 @@
     "IrVariableReference/Parameter": {matched: 2}
   "DelegateCallUniformityKernels.RunWhen":
     "IrVariableReference/Parameter": {matched: 1}
+  "DelegateCallUniformityKernels.SelectorCallCountKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 6}
+    "IrVariableReference/Parameter": {matched: 4}
+  "DelegateCallUniformityKernels.SetterRunsCombinedValueKernel":
+    "IrBinary/Plain": {matched: 1, unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 2}
+  "DelegateCallUniformityKernels.SetterRunsConditionalValueKernel":
+    "IrBinary/Plain": {matched: 2, unobservable: 1}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 4}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 6}
+    "IrVariableReference/Parameter": {matched: 3}
+  "DelegateCallUniformityKernels.SetterRunsDeconstructedValueKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrBinary/Plain": {matched: 1, unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 2}
   "DelegateCallUniformityKernels.SetterRunsValueKernel":
     "IrBinary/Plain": {matched: 1, unobservable: 1}
     "IrConstant/Literal": {matched: 3}

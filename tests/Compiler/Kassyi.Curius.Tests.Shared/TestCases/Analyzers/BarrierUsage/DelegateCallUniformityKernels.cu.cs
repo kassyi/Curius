@@ -1,5 +1,6 @@
 using System;
 using Kassyi.Curius.Core;
+using Kassyi.ZeroAlloc.Linq;
 
 namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage;
 
@@ -597,6 +598,104 @@ public static partial class DelegateCallUniformityKernels
         }
 
         buffer[ThreadIndex.X] = k;
+    }
+
+    // A compound assignment runs the setter with a delegate that is no operand of its own
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void SetterRunsCombinedValueKernel(int[] buffer, int n)
+    {
+        int k = 0;
+        Action set = () => k = 5;
+        var runner = new ReadableRunner { IsOpen = ThreadIndex.X > 3 };
+        k = n;
+        runner.Assigned += set;
+        if (k > 4) // reported
+        {
+            Gpu.SyncThreads();
+        }
+
+        buffer[ThreadIndex.X] = k;
+    }
+
+    // A deconstruction assigns the delegate through the setter
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void SetterRunsDeconstructedValueKernel(int[] buffer, int n)
+    {
+        int k = 0;
+        int other;
+        Action set = () => k = 5;
+        var runner = new AssignedRunner { IsOpen = ThreadIndex.X > 3 };
+        k = n;
+        (runner.Assigned, other) = (set, n);
+        if (k > 4) // reported
+        {
+            Gpu.SyncThreads();
+        }
+
+        buffer[ThreadIndex.X] = k + other;
+    }
+
+    // The target is captured before the branches of the value
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void SetterRunsConditionalValueKernel(int[] buffer, int n)
+    {
+        int k = 0;
+        Action set = () => k = 5;
+        Action clear = () => k = 6;
+        var runner = new AssignedRunner { IsOpen = ThreadIndex.X > 3 };
+        k = n;
+        runner.Assigned = n > 7 ? set : clear;
+        if (k > 4) // reported
+        {
+            Gpu.SyncThreads();
+        }
+
+        buffer[ThreadIndex.X] = k;
+    }
+
+    // The filter passes another number of elements to the selector in each thread, which only the value j has at the call
+    // shows; every call of the selector writes the same
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void SelectorCallCountKernel(int[] input, int[] buffer, int n)
+    {
+        int k = 0;
+        int j = n;
+        var query = input.AsStackEnumerable().Where(x => x > j).Select(x =>
+        {
+            k = 5;
+            return x;
+        });
+        j = ThreadIndex.X;
+        k = n;
+        int total = query.Sum();
+        if (k > 4) // reported
+        {
+            Gpu.SyncThreads();
+        }
+
+        buffer[ThreadIndex.X] = k + total;
+    }
+
+    // Holds no delegate either, and can be read, which a compound assignment needs
+    public partial struct ReadableRunner
+    {
+        public bool IsOpen;
+
+        public Action Assigned
+        {
+            get => static () => { };
+            set
+            {
+                if (IsOpen)
+                {
+                    value();
+                }
+            }
+        }
     }
 
     [GpuDeviceFunction]
