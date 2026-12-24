@@ -18,7 +18,6 @@ internal static class CpuHostLaunchEmitter
         CuriusInternalNames.Launcher.ModuleContext + "." + AotModuleNames.NativeLibraryPathField;
 
     private const string FunctionHandle = CuriusInternalNames.Launcher.FunctionHandle;
-    private const string PinnedHandle = CuriusInternalNames.Launcher.PinnedHandle;
     private const string GridBlockCount = CuriusInternalNames.Launcher.GridBlockCount;
     private const string LaunchFailure = CuriusInternalNames.Launcher.ReferenceFailure;
     private const string ArrayPinningType = HostTypeNames.ArrayPinning;
@@ -71,26 +70,41 @@ internal static class CpuHostLaunchEmitter
                 AliasGroupEmitter.WriteCpuInReferenceDeclarations(writer, sharing);
                 HeldArrayWriteBack.WriteCpuOriginals(writer, kernel.Host, sharing);
                 CpuArrayCopyEmitter.WriteCopyTableDeclaration(writer, sharing);
+                var keepsHeldPinned = AliasGroupEmitter.SharesStagedHeldArrays(sharing);
                 using (AliasGroupEmitter.WriteCpuHeldTry(writer, sharing.Aliases))
                 {
                     using (AliasGroupEmitter.WriteCpuGroups(writer, sharing))
                     {
                         CpuArrayCopyEmitter.WriteKernelCopies(writer, sharing);
                     }
+
+                    if (keepsHeldPinned)
+                    {
+                        WriteCpuExecution(writer, kernel, sharing, arguments, useStack);
+                    }
                 }
 
                 AliasGroupEmitter.WriteCpuHeldRelease(writer, sharing.Aliases);
-
-                ManagedFallbackEmitter.WriteManagedExecutionFallback(writer, kernel.Host, sharing, useStack);
-
-                // [WHY] Only the native launcher reads the host bytes as the C++ layout; the managed fallback uses the values
-                WrapperEmitter.WriteLayoutGuards(writer, kernel.Host.CpuLayoutGuards, kernel.MemberKey);
-                WriteCpuDelegateGetOrCompile(writer, kernel);
-                WriteCpuFixedBlocksAndInvoke(writer, kernel.Host, sharing, arguments.WithAliases(sharing.Aliases));
+                if (!keepsHeldPinned)
+                {
+                    WriteCpuExecution(writer, kernel, sharing, arguments, useStack);
+                }
             }
 
             ArrayReferenceWriteBack.WriteOutPendingCatch(writer, kernel.Host);
         }
+    }
+
+    // <the managed execution, which returns>; <the layout checks>; <the load of the native kernel>; <the native launch>
+    private static void WriteCpuExecution(SourceWriter writer, in KernelEmission kernel, in ArraySharingPlan sharing,
+        in CpuNativeArgumentPlan arguments, bool useStack)
+    {
+        ManagedFallbackEmitter.WriteManagedExecutionFallback(writer, kernel.Host, sharing, useStack);
+
+        // [WHY] Only the native launcher reads the host bytes as the C++ layout; the managed fallback uses the values
+        WrapperEmitter.WriteLayoutGuards(writer, kernel.Host.CpuLayoutGuards, kernel.MemberKey);
+        WriteCpuDelegateGetOrCompile(writer, kernel);
+        WriteCpuFixedBlocksAndInvoke(writer, kernel.Host, sharing, arguments.WithAliases(sharing.Aliases));
     }
 
     // [UnmanagedFunctionPointer(Cdecl)] private unsafe delegate void <delegate>(<launch dimensions>, <arguments>);
@@ -193,10 +207,11 @@ internal static class CpuHostLaunchEmitter
         var parameters = kernel.Parameters;
         var hasConverted = false;
         var hostArrays = HeldArrayWriteBack.UsesHostArrays(kernel);
+        string? handles = hostArrays ? CuriusInternalNames.Launcher.HostArrays : null;
         HeldArrayWriteBack.WriteCpuDeclaration(writer, kernel, sharing);
         for (var i = 0; i < parameters.Length; i++)
         {
-            hasConverted |= TryWriteConvertedDeclaration(writer, sharing, i, hostArrays);
+            hasConverted |= TryWriteConvertedDeclaration(writer, sharing, i, ref handles);
         }
 
         hasConverted |= AutoResultEmitter.TryWriteCpuConvertedDeclaration(writer, kernel);
@@ -224,7 +239,7 @@ internal static class CpuHostLaunchEmitter
             }
 
             AliasGroupEmitter.WriteCpuConversions(writer, sharing.Aliases, toDevice: true,
-                HeldArrayWriteBack.Regions(kernel, isCuda: false));
+                HeldArrayWriteBack.Regions(kernel, isCuda: false), handles);
 
             // [WHY] The same order as the CUDA launcher: an [Out] array that shares a shadow comes after the holders
             // that convert their elements into it (#721)
@@ -260,12 +275,12 @@ internal static class CpuHostLaunchEmitter
         {
             for (var i = 0; i < parameters.Length; i++)
             {
-                WriteConvertedRelease(writer, sharing, i, hostArrays);
+                WriteConvertedRelease(writer, sharing, i, handles);
             }
 
             HeldArrayWriteBack.WriteCpuRelease(writer, kernel);
 
-            AliasGroupEmitter.WriteCpuHandlesRelease(writer, sharing.Aliases, HeldArrayWriteBack.Regions(kernel, isCuda: false));
+            AliasGroupEmitter.WriteCpuHandlesRelease(writer, sharing.Aliases, handles);
 
             AutoResultEmitter.WriteCpuConvertedRelease(writer, kernel);
         }
@@ -277,10 +292,11 @@ internal static class CpuHostLaunchEmitter
     // Converted array: byte[]? __curius_shadow_<ord> = null; List<IntPtr> __curius_allocated_ptrs_<ord> = new();
     //   int __curius_size_<ord> = checked(...);
     // byte[]? __curius_shared_shadow_<ord> = null;                         (a converted T[] that an earlier holder may share)
+    // <handles> is the launch's one list of handles, null until a parameter declared it (WriteAllocatedPointerList)
     // Returns whether it wrote the declarations of a converted parameter. The size is computed before the try block,
     // when nothing is allocated.
     private static bool TryWriteConvertedDeclaration(SourceWriter writer, in ArraySharingPlan sharing, int index,
-        bool hostArrays)
+        ref string? handles)
     {
         var shape = sharing.Parameters[index];
         writer.AppendLineIf(sharing.HasShadowSource(index), $"byte[]? {KernelHostNames.GetLocal(LauncherLocal.SharedShadow, shape)} = null;");
@@ -288,11 +304,11 @@ internal static class CpuHostLaunchEmitter
         {
             case { IsCpuConvertedStruct: true, AotStructPath: { } shadow }:
                 writer.AppendLine($"{shadow} {KernelHostNames.GetLocal(LauncherLocal.Native, shape)} = default;");
-                WriteAllocatedPointerList(writer, shape, hostArrays);
+                WriteAllocatedPointerList(writer, shape, ref handles);
                 return true;
             case { IsCpuConvertedArray: true, Cpu.ConvertedElementAotStructPath: { } element }:
                 writer.AppendLine($"byte[]? {KernelHostNames.GetLocal(LauncherLocal.Shadow, shape)} = null;");
-                WriteAllocatedPointerList(writer, shape, hostArrays);
+                WriteAllocatedPointerList(writer, shape, ref handles);
                 writer.AppendLine($"int {KernelHostNames.GetLocal(LauncherLocal.Size, shape)} = checked({shape.LengthExpression} * sizeof({element}));");
                 return true;
             default:
@@ -503,48 +519,48 @@ internal static class CpuHostLaunchEmitter
         }
     }
 
-    // foreach (IntPtr __curius_handle in __curius_allocated_ptrs_<ord>) GCHandle.FromIntPtr(__curius_handle).Free();
+    // HostArrayViews.Free(__curius_allocated_ptrs_<ord>);                  (the parameter that declared the list)
     // if (__curius_shadow_<ord> != null) ArrayPool<byte>.Shared.Return(__curius_shadow_<ord>);                        (converted array)
     // A shared shadow goes back to the pool from its owner only: ... && __curius_shared_shadow_<ord> == null
     private static void WriteConvertedRelease(SourceWriter writer, in ArraySharingPlan sharing, int index,
-        bool hostArrays)
+        string? handles)
     {
         var shape = sharing.Parameters[index];
         var notShared = sharing.HasShadowSource(index) ? $" && {KernelHostNames.GetLocal(LauncherLocal.SharedShadow, shape)} == null" : "";
         switch (shape)
         {
             case { IsCpuConvertedStruct: true }:
-                WriteHandleRelease(writer, shape, hostArrays);
+                WriteHandleRelease(writer, shape, handles);
                 break;
             case { IsCpuConvertedArray: true }:
                 var shadow = KernelHostNames.GetLocal(LauncherLocal.Shadow, shape);
-                WriteHandleRelease(writer, shape, hostArrays);
+                WriteHandleRelease(writer, shape, handles);
                 writer.AppendLine(
                     $"if ({shadow} != null{notShared}) global::System.Buffers.ArrayPool<byte>.Shared.Return({shadow});");
                 break;
         }
     }
 
-    // List<IntPtr> __curius_allocated_<ord> = new();
-    // List<IntPtr> __curius_allocated_<ord> = __curius_host_arrays;   (a launch that keeps a HostArrayRegions)
+    // List<IntPtr> __curius_allocated_ptrs_<ord> = new();                             (the first converted parameter)
+    // List<IntPtr> __curius_allocated_ptrs_<ord> = __curius_allocated_ptrs_<first>;   (every later one)
+    // List<IntPtr> __curius_allocated_ptrs_<ord> = __curius_host_arrays;   (a launch that keeps a HostArrayRegions)
+    // [WHY] One list for the launch: Free lets every view go before it throws what the owner of one threw, and a second
+    // list, freed by a statement after that one, would never be released
     private static void WriteAllocatedPointerList(SourceWriter writer, in KernelParameterShape shape,
-        bool hostArrays) =>
-        writer.AppendLine(
-            $"{HostTypeNames.PointerList} {KernelHostNames.GetLocal(LauncherLocal.AllocatedPointers, shape)} = " +
-            (hostArrays ? CuriusInternalNames.Launcher.HostArrays : "new()") + ";");
-
-    // foreach (IntPtr <handle> in __curius_allocated_<ord>) GCHandle.FromIntPtr(<handle>).Free();
-    // (none for a launch whose lists are its HostArrayRegions, which HeldArrayWriteBack.WriteCpuRelease frees once)
-    private static void WriteHandleRelease(SourceWriter writer, in KernelParameterShape shape, bool hostArrays)
+        ref string? handles)
     {
-        if (hostArrays)
-        {
-            return;
-        }
+        var name = KernelHostNames.GetLocal(LauncherLocal.AllocatedPointers, shape);
+        writer.AppendLine($"{HostTypeNames.PointerList} {name} = {handles ?? "new()"};");
+        handles ??= name;
+    }
 
+    // HostArrayViews.Free(__curius_allocated_ptrs_<ord>);
+    // (none for a parameter that shares the list <handles> of an earlier one, or the launch's HostArrayRegions, which
+    // HeldArrayWriteBack.WriteCpuRelease frees)
+    private static void WriteHandleRelease(SourceWriter writer, in KernelParameterShape shape, string? handles)
+    {
         var pointers = KernelHostNames.GetLocal(LauncherLocal.AllocatedPointers, shape);
-        writer.Append($"foreach ({HostTypeNames.IntPtr} {PinnedHandle} in {pointers}) ");
-        writer.AppendLine($"{HostTypeNames.GCHandle}.FromIntPtr({PinnedHandle}).Free();");
+        writer.AppendLineIf(pointers == handles, $"{HostTypeNames.HostArrayViews}.Free({pointers});");
     }
 
     private static void WriteFixedBlocksAndInvoke(SourceWriter writer, in KernelHostModel kernel,

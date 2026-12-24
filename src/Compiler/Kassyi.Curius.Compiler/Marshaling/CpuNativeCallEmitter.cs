@@ -65,8 +65,8 @@ internal static class CpuNativeCallEmitter
     // The argument in the form that CpuNativeArgumentPlan chose
     // [WHY] A switch statement, not a switch expression: each form is written straight into the writer, so no argument
     // string is built (transpiler-emission.md section 1)
-    // <group> of the argument is the member test and buffer address of a converted member of a group of overlapping
-    // arguments, which the native kernel takes instead of the member's own shadow
+    // <group> of the argument is the member test and buffer address of a member of a converted group of overlapping
+    // arguments, which the native kernel takes instead of the member's own shadow or memory
     private static void WriteArgument(SourceWriter writer, in KernelParameterShape shape,
         in CpuNativeArgument argument)
     {
@@ -87,6 +87,8 @@ internal static class CpuNativeCallEmitter
                 writer.Append($"&{KernelHostNames.GetLocal(LauncherLocal.ReferenceSlot, shape)}");
                 break;
             case CpuNativeArgumentForm.PinnedAddress:
+                writer.AppendIf(argument.Group is not null,
+                    $"{argument.Group?.Member} ? ({argument.TypeName}){argument.Group?.Pointer} : ");
                 writer.Append(KernelHostNames.GetLocal(LauncherLocal.Pinned, shape));
                 break;
             case CpuNativeArgumentForm.ValueAddress:

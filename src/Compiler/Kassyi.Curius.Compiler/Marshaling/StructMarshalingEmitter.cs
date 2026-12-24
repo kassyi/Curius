@@ -30,6 +30,7 @@ internal static class StructMarshalingEmitter
             foreach (var s in structs)
             {
                 writer.Append(s.GetText(isCuda));
+                writer.Append(s.GetLayoutText(isCuda));
             }
         }
     }
@@ -67,6 +68,36 @@ internal static class StructMarshalingEmitter
         }
 
         return sources.MoveToImmutable().AsEquatableArray();
+    }
+
+    /// <summary>
+    /// Adds the <c>AliasLayout_</c> methods to the structs that <see cref="RenderStructs"/> rendered for
+    /// <paramref name="kernel"/>, for each dialect whose launcher may convert overlapping arguments
+    /// (<see cref="LaunchAliasPlan.HasConversions"/>).
+    /// </summary>
+    internal static EquatableArray<StructHostSource> AddAliasLayouts(IMethodSymbol kernel,
+        EquatableArray<StructHostSource> sources, bool onCuda, bool onCpu)
+    {
+        if (sources.Length == 0 || (!onCuda && !onCpu))
+        {
+            return sources;
+        }
+
+        // The same walk as RenderStructs, so the structs come in the order of their sources
+        var names = AotShadowNames.Of(kernel.ContainingType);
+        var structTypes = CollectUniqueStructs([kernel], names, null);
+        var added = ImmutableArray.CreateBuilder<StructHostSource>(sources.Length);
+        for (var i = 0; i < sources.Length; i++)
+        {
+            var type = structTypes[i];
+            added.Add(sources[i].WithLayouts(
+                onCuda ? StructLayoutMethodEmitter.Render(type, names, HostDialects.Cuda, kernel.ContainingAssembly) : "",
+                onCpu && sources[i].CpuText.Length > 0
+                    ? StructLayoutMethodEmitter.Render(type, names, HostDialects.Cpu, kernel.ContainingAssembly)
+                    : ""));
+        }
+
+        return added.MoveToImmutable().AsEquatableArray();
     }
 
     // [WHY] The overloads that resolve the arrays a kernel assigned come after the others, which every launch whose

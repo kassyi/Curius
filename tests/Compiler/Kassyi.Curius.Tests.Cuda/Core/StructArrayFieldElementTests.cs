@@ -30,10 +30,10 @@ public class StructArrayFieldElementTests
     }
 
     [SkippableTheory]
-    [Scenario(TestScenario.SadPath)]
+    [Scenario(TestScenario.Boundary)]
     [InlineData(1, 3)]
     [InlineData(2, 2)]
-    public void LaunchConvertedElementsKernel_OverlappingHeldViews_ThrowsNotSupportedException(
+    public void LaunchConvertedElementsKernel_OverlappingHeldViews_TheCallerGetsTheWrites(
         int secondStart,
         int secondLength)
     {
@@ -51,14 +51,12 @@ public class StructArrayFieldElementTests
             ElementSegment = new ArraySegment<ArrayViewElement>(elements, secondStart, secondLength),
             Managed = managed.AsMemory(),
         };
-        var r = new float[4];
+        var r = new float[12];
 
-        var exception = Assert.Throws<NotSupportedException>(
-            () => ArrayViewFieldDifferentialKernels.LaunchConvertedElementsKernel(
-                fields, r, gridDimX: 1, blockDimX: 4));
+        ArrayViewFieldDifferentialKernels.LaunchConvertedElementsKernel(fields, r, gridDimX: 1, blockDimX: 4);
 
-        Assert.Contains("converted between the host and device layouts", exception.Message,
-            StringComparison.Ordinal);
-        Assert.DoesNotContain("not aligned", exception.Message, StringComparison.Ordinal);
+        // The segment only reads, so a copy of its own would give the caller the elements as they were
+        Assert.Equal([new(0, 1), new(1, 2), new(2, 3), new(3, 4), new(4, -4)], Array.ConvertAll(elements, static e => e.V));
+        Assert.Equal([8, 9], managed);
     }
 }

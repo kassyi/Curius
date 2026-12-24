@@ -59,8 +59,8 @@ internal readonly struct CpuNativeArgumentPlan
     }
 
     /// <summary>
-    /// The plan with the group of each converted member of a launch whose arguments overlap (the buffer that the native
-    /// kernel takes instead of the member's own shadow); the same plan when no argument is such a member.
+    /// The plan with the group of each argument of a launch that may be in a converted group (the buffer that the native
+    /// kernel takes instead of the argument's own shadow or memory); the same plan when no argument may be.
     /// </summary>
     /// <param name="aliases">The overlapping arguments of the launch.</param>
     public CpuNativeArgumentPlan WithAliases(in LaunchAliasPlan aliases)

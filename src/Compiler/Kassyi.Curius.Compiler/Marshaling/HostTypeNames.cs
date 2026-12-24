@@ -31,6 +31,7 @@ internal static class HostTypeNames
     public const string StructLayout = "global::System.Runtime.InteropServices.StructLayout";
     public const string LayoutKind = "global::System.Runtime.InteropServices.LayoutKind";
     public const string FieldOffset = "global::System.Runtime.InteropServices.FieldOffset";
+    public const string HostArrayViews = "global::Kassyi.Curius.Runtime.Interop.HostArrayViews";
     public const string PointerList = "global::System.Collections.Generic.List<global::System.IntPtr>";
     public const string ArrayPoolShared = "global::System.Buffers.ArrayPool<byte>.Shared";
     public const string Span = "global::System.Span";

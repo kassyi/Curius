@@ -864,7 +864,7 @@ global::Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels.GpuStreamCompactionKernels.A
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_4) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_4);
 }
 }
 #pragma warning restore CS8500
@@ -1919,7 +1919,7 @@ global::Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels.GpuStreamCompactionKernels.A
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_8) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_8);
 }
 }
 #pragma warning restore CS8500
@@ -2313,7 +2313,7 @@ global::Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels.GpuStreamCompactionKernels.A
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_10) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_10);
 }
 }
 #pragma warning restore CS8500
