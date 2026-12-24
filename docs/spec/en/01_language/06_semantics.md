@@ -47,6 +47,42 @@ Curius treats a form that neither C# nor the GPU defines like `1 / 0` in C#:
 
 A data race is the exception to the second row: only the managed path detects one, between the threads of one block. It throws [`GpuDataRaceException`](../03_bcl_api/01_diagnostics_and_exceptions.md#gpudataraceexception). The native CPU build and the checked CUDA build do not check for races.
 
+### When the Specification Is Unclear
+
+C# says nothing about some forms, and the NVIDIA documents about them are ambiguous or disagree. Curius does not call such a form undefined, and it does not invent a meaning.
+
+| What the NVIDIA documents say, where C# does not define the form | Curius |
+| :--- | :--- |
+| The form is undefined | An error, as above |
+| Unclear, but the wording of a document supports a result, and a measurement on at least one GPU generation agrees | Returns that result. The documentation quotes the wording and names the generations that were not measured |
+| Unclear, without both kinds of support | Not known yet. The documentation says what has to be checked next |
+
+A GPU generation that was not measured is not rejected, because that could reject correct code. If a generation measures differently from the wording, the result has no support there, and its treatment is decided again.
+
+Every value therefore comes from the C# standard or an NVIDIA specification, so a run on a GPU can check it. A meaning of Curius's own could not be checked that way. It exists only behind a marker you wrote (§6.1).
+
+In this example, the masks of a warp shuffle overlap between two iterations of a loop:
+
+```csharp
+for (int i = 0; i < 2; i++)
+{
+    if (((ThreadIndex.X >> i) & 1) == 1)
+    {
+        uint mask = i == 0 ? 0xAAAAAAAAu : 0xCCCCCCCCu; // both masks contain lane 3
+        v += Warp.ShuffleXorSync(mask, v, 2 >> i);
+    }
+}
+```
+
+The documents say:
+
+- [CUDA Programming Guide](https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/cpp-language-extensions.html) v13.5: "Warp threads may call the intrinsic concurrently with different mask values, provided the masks are disjoint."
+- [PTX ISA](https://docs.nvidia.com/cuda/parallel-thread-execution/index.html) 9.5: "shfl.sync will cause executing thread to wait until all non-exited threads corresponding to membermask have executed shfl.sync with the same qualifiers and same membermask value before resuming execution."
+
+Neither sentence mentions loop iterations. The rest is how Curius reads them, not a guarantee by NVIDIA. The Guide leaves open whether a lane that waits in one iteration is "concurrent" with a lane that calls in another. The PTX sentence, applied to calls from different iterations, lets each group of lanes exchange its values.
+
+A measurement on `sm_86` agrees with that reading. `sm_90` and later were not measured, so a run on such a GPU is what has to be checked next.
+
 ### Checks Kept in Release CUDA Builds
 
 The release CUDA build keeps four checks. Each adds a test and a branch that normal use does not take (a compare for a division or an addition, the high word for a 64-bit multiply, both ends of the range for a floating-point conversion):
