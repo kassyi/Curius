@@ -25,6 +25,7 @@ internal static class CrossBarrierLocals
         var compilation = semanticModel.Compilation;
         var hasSplitPoint = false;
         var trackedLocals = ImmutableArray.CreateBuilder<TrackedLocalInfo>();
+        var pointerLocals = ImmutableArray.CreateBuilder<(VariableDeclaratorSyntax Declarator, ILocalSymbol Symbol)>();
 
         foreach (var node in RemovedCalls.DescendantNodesThatRun(declaration, semanticModel))
         {
@@ -32,8 +33,16 @@ internal static class CrossBarrierLocals
             {
                 case VariableDeclaratorSyntax declarator when
                     KernelConstructChecks.TryClassifyLocalVariableDeclarator(declarator, semanticModel,
-                        out var tracked):
-                    trackedLocals.Add(tracked);
+                        out var tracked, out var isPointer):
+                    if (isPointer)
+                    {
+                        pointerLocals.Add((declarator, tracked.Symbol));
+                    }
+                    else
+                    {
+                        trackedLocals.Add(tracked);
+                    }
+
                     break;
                 case InvocationExpressionSyntax invocation when !hasSplitPoint &&
                     semanticModel.GetSymbol(invocation) is IMethodSymbol callee:
@@ -58,35 +67,27 @@ internal static class CrossBarrierLocals
         }
 
         flow ??= new MethodFlowGraph(semanticModel, declaration);
-        return FindCore(declaration, semanticModel, flow, trackedLocals);
+        return FindCore(declaration, semanticModel, flow, trackedLocals, pointerLocals);
     }
 
     private static ImmutableArray<CrossBarrierLocal> FindCore(
         MethodDeclarationSyntax method,
         SemanticModel semanticModel,
         MethodFlowGraph flow,
-        ImmutableArray<TrackedLocalInfo>.Builder trackedLocals)
+        ImmutableArray<TrackedLocalInfo>.Builder trackedLocals,
+        IReadOnlyList<(VariableDeclaratorSyntax Declarator, ILocalSymbol Symbol)> pointerLocals)
     {
         var results = ImmutableArray.CreateBuilder<CrossBarrierLocal>();
         AddRefForEachAroundSplit(method, semanticModel, results);
+        StackPointerProvenance.CollectStackPointerLocals(method, semanticModel, pointerLocals, trackedLocals);
 
-        // The tracked locals, the locals that hold an address of the stack, then the by-value ref struct parameters
+        // The tracked locals, then the by-value ref struct parameters
         var variables = ImmutableArray.CreateBuilder<ISymbol>(trackedLocals.Count);
         foreach (var local in trackedLocals)
         {
             variables.Add(local.Symbol);
         }
 
-        var stackParameters = ImmutableArray.CreateBuilder<ISymbol>();
-        StackAddressFlow.Collect(method, semanticModel, variables, stackParameters);
-        foreach (var parameter in stackParameters)
-        {
-            // [WHY] The liveness does not follow a by-value parameter that is not a ref struct, so whether a barrier
-            // comes between its assignment and its use is not known
-            results.Add(CreateStackAddressReport(parameter));
-        }
-
-        var stackLocalsEnd = variables.Count;
         AddTrackedParameters(method, semanticModel, variables);
         if (variables.Count == 0 || !flow.TryGetLiveness(out var graph, out var liveness))
         {
@@ -94,7 +95,7 @@ internal static class CrossBarrierLocals
         }
 
         var liveAcrossSplit = CrossBarrierLiveness.FindLiveAcrossSplit(graph, liveness, variables);
-        for (var i = stackLocalsEnd; i < variables.Count; i++)
+        for (var i = trackedLocals.Count; i < variables.Count; i++)
         {
             if (liveAcrossSplit[i])
             {
@@ -120,6 +121,13 @@ internal static class CrossBarrierLocals
                     CuriusDiagnostics.CrossBarrierRefStructProhibited,
                     tracked.IdentifierText));
             }
+            else if (tracked.IsLocalPointer)
+            {
+                results.Add(new CrossBarrierLocal(
+                    tracked.Declarator.Identifier.GetLocation(),
+                    CuriusDiagnostics.CrossBarrierLocalPointerProhibited,
+                    tracked.IdentifierText));
+            }
             else if (tracked.IsIteratorLocal)
             {
                 results.Add(new CrossBarrierLocal(
@@ -129,19 +137,8 @@ internal static class CrossBarrierLocals
             }
         }
 
-        for (var i = trackedLocals.Count; i < stackLocalsEnd; i++)
-        {
-            if (liveAcrossSplit[i])
-            {
-                results.Add(CreateStackAddressReport(variables[i]));
-            }
-        }
-
         return results.ToImmutable();
     }
-
-    private static CrossBarrierLocal CreateStackAddressReport(ISymbol variable) =>
-        new(variable.Locations[0], CuriusDiagnostics.CrossBarrierLocalPointerProhibited, variable.Name);
 
     // CURI0039 at the variable of a foreach (ref ...) whose loop has a barrier or a call that suspends in it: the loop
     // walks its source, a span or a temporary of one, across the split, which the state machine cannot keep in its

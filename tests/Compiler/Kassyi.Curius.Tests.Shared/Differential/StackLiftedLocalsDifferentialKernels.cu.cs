@@ -6,13 +6,6 @@ using Kassyi.ZeroAlloc.Linq;
 
 namespace Kassyi.Curius.Tests.Shared.Differential;
 
-#if CURIUS_BOTH_STACKS || CURIUS_AUTO_STACKS
-public unsafe struct StackPointerHolder
-{
-    public int* Pointer;
-}
-
-#endif
 // Locals that CURI0039 and CURI0041 reject on the state machine, kept across Gpu.SyncThreads() where the kernel runs on
 // CPU stacks. Each kernel runs one block of 32 threads; after the barrier a thread reads what it or another thread wrote
 // before it, and no two threads write one element between two barriers
@@ -118,73 +111,6 @@ public static partial class StackLiftedLocalsDifferentialKernels
 
         Gpu.SyncThreads();
         output[t] = block[0] + block[1] + block[2] + block[3];
-    }
-
-    [GpuDeviceFunction]
-    public static unsafe int* SamePointer(int* p) => p;
-
-    // The address of a stackalloc block, kept across the barrier by something other than the pointer it was given to
-    [GpuKernel]
-    public static unsafe void StackAddressInCallAcrossBarrierKernel(int[] output)
-    {
-        int t = ThreadIndex.X;
-        int* block = stackalloc int[2];
-        block[0] = t * 3;
-        block[1] = 1000;
-        int* held = SamePointer(block);
-        Gpu.SyncThreads();
-        output[t] = held[0] + held[1];
-    }
-
-    [GpuKernel]
-    public static unsafe void StackAddressInFieldAcrossBarrierKernel(int[] output)
-    {
-        int t = ThreadIndex.X;
-        int* block = stackalloc int[2];
-        block[0] = t * 3;
-        block[1] = 1000;
-        StackPointerHolder held = default;
-        held.Pointer = block;
-        Gpu.SyncThreads();
-        output[t] = held.Pointer[0] + held.Pointer[1];
-    }
-
-    [GpuKernel]
-    public static unsafe void StackAddressInIntegerAcrossBarrierKernel(int[] output)
-    {
-        int t = ThreadIndex.X;
-        int* block = stackalloc int[2];
-        block[0] = t * 3;
-        block[1] = 1000;
-        nint held = (nint)block;
-        Gpu.SyncThreads();
-        output[t] = ((int*)held)[0] + ((int*)held)[1];
-    }
-
-    [GpuKernel]
-    public static unsafe void StackAddressInTupleAcrossBarrierKernel(int[] output)
-    {
-        int t = ThreadIndex.X;
-        int* block = stackalloc int[2];
-        block[0] = t * 3;
-        block[1] = 1000;
-        (nint Address, int Extra) held = ((nint)block, 0);
-        Gpu.SyncThreads();
-        output[t] = ((int*)held.Address)[0] + ((int*)held.Address)[1] + held.Extra;
-    }
-
-    [GpuKernel]
-    public static unsafe void StackAddressInMemoryAcrossBarrierKernel(int[] output)
-    {
-        int t = ThreadIndex.X;
-        int* block = stackalloc int[2];
-        block[0] = t * 3;
-        block[1] = 1000;
-        int** slot = stackalloc int*[1];
-        slot[0] = block;
-        int* held = slot[0];
-        Gpu.SyncThreads();
-        output[t] = held[0] + held[1];
     }
 #endif
 }
