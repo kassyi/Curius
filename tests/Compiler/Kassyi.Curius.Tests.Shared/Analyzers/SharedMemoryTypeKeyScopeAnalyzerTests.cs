@@ -20,6 +20,8 @@ public class SharedMemoryTypeKeyScopeAnalyzerTests : TranspilerTestBase
 
     private const string FieldInitializer = "Analyzers/SharedMemoryTypeKeyScope/TypeKeyedFieldInitializer.cs";
 
+    private const string DisposeCase = "Analyzers/SharedMemoryTypeKeyScope/TypeKeyedDisposeKernels.cu.cs";
+
     private static readonly SharedMemoryTypeKeyScopeAnalyzer s_analyzer = new();
 
     [Fact]
@@ -83,6 +85,25 @@ public class SharedMemoryTypeKeyScopeAnalyzerTests : TranspilerTestBase
         await GeneratorTestRunner.TestAnalyzer(OperatorInScope, s_analyzer)
                                .WithDialect("Cpu")
                                .ReportsNoDiagnosticsAsync();
+    }
+
+    // The Dispose of a using, in order: of another closed type in a getter, in a getter of another struct, and in a
+    // device function that the getter calls as written
+    // mutant: Dispose is no member that runs in its own scope (its use of Value is reported); no using in the walk of a
+    // device function (the last is missing); a Dispose with a copy counts as OwnScope (its using is reported) or as
+    // Copied (its use of Value is reported)
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task TypeKeyedDispose_OutsideTheScopeOfItsClosedStruct_ReportsCURI0128()
+    {
+        var diagnostics = await GeneratorTestRunner.TestAnalyzer(DisposeCase, s_analyzer)
+                                                   .WithDialect("Cpu")
+                                                   .GetDiagnosticsAsync();
+
+        Assert.All(diagnostics, diagnostic => Assert.Equal("CURI0128", diagnostic.Id));
+        Assert.Equal(
+            ["032:19-032:42", "056:20-056:79", "065:37-065:48"],
+            diagnostics.Select(diagnostic => Describe(diagnostic)).OrderBy(line => line, StringComparer.Ordinal));
     }
 
     [Fact]

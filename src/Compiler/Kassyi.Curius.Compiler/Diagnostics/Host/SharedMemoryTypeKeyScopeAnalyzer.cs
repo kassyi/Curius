@@ -5,8 +5,8 @@ namespace Kassyi.Curius.Compiler.Diagnostics.Host;
 
 /// <summary>
 /// Reports the uses of a property or an indexer of a generic struct that declares <c>SharedMemory&lt;T&gt;</c> that
-/// managed execution runs outside the type-key scope of their closed struct (CURI0128), and the same for a conversion
-/// or a truth test (<c>operator true</c>) of such a struct.
+/// managed execution runs outside the type-key scope of their closed struct (CURI0128), and the same for a conversion,
+/// a truth test (<c>operator true</c>) or a <c>using</c> of such a struct.
 /// </summary>
 /// <remarks>
 /// [WHY] CUDA and the native CPU path emit such an accessor for each closed struct type, so its declarations are one
@@ -31,12 +31,16 @@ public class SharedMemoryTypeKeyScopeAnalyzer : DiagnosticAnalyzer
 {
     private enum MemberKind
     {
-        // A property or indexer accessor, a constructor, a conversion or a truth operator: it runs inside the scope of
-        // its own closed struct
+        // A property or indexer accessor, a constructor, a conversion, a truth operator or the Dispose of a using: it
+        // runs inside the scope of its own closed struct
         OwnScope,
 
         // A [GpuKernel] or [GpuDeviceFunction] method, whose body the managed path copies and scopes
         Copied,
+
+        // A Dispose that the managed path copies although no attribute asks for it (ManagedMemberCopies): the copy opens
+        // the scopes of its body, and a using runs it inside the scope of its own closed struct
+        CopiedInOwnScope,
 
         // Any other member, which runs as written inside the scope of its caller
         CallerScope
@@ -135,6 +139,13 @@ public class SharedMemoryTypeKeyScopeAnalyzer : DiagnosticAnalyzer
                 {
                     AnalyzeUse(context, use, member, kind, self);
                 }
+                else if (!IsCopied(kind) &&
+                         ManagedTypeKeyedMembers.FindDisposeStruct(node, model, out var resource) is { } disposed &&
+                         resource is not null && !IsInOwnScope(kind, disposed, self))
+                {
+                    Report(context, resource, "'using'", disposed,
+                        GetCallerScopeReason(member, model, context.CancellationToken));
+                }
             }
         }
     }
@@ -143,7 +154,7 @@ public class SharedMemoryTypeKeyScopeAnalyzer : DiagnosticAnalyzer
         MemberDeclarationSyntax member, MemberKind kind, INamedTypeSymbol self)
     {
         var model = context.SemanticModel;
-        if (kind != MemberKind.Copied && use is SimpleNameSyntax name)
+        if (!IsCopied(kind) && use is SimpleNameSyntax name)
         {
             AnalyzeCall(context, name, member, kind, self);
         }
@@ -157,7 +168,7 @@ public class SharedMemoryTypeKeyScopeAnalyzer : DiagnosticAnalyzer
                 !IsInOwnScope(kind, closedStruct, self) &&
                 !NameofOperator.Encloses(identifier, model))
             {
-                Report(context, identifier, $"use of '{property.Name}'", closedStruct, kind == MemberKind.Copied
+                Report(context, identifier, $"use of '{property.Name}'", closedStruct, IsCopied(kind)
                     ? "a member named without 'this.' in a device function of the struct is not given a scope"
                     : GetCallerScopeReason(member, model, context.CancellationToken));
             }
@@ -168,7 +179,7 @@ public class SharedMemoryTypeKeyScopeAnalyzer : DiagnosticAnalyzer
         // The copied bodies are scoped by the managed rewrite; an expression that runs members of two closed structs
         // has no scope anywhere (AnalyzeMixedClosedStructs). FindScopeStruct leaves out the operand of nameof, which
         // runs nothing
-        if (kind == MemberKind.Copied ||
+        if (IsCopied(kind) ||
             ManagedTypeKeyedMembers.FindScopeStruct(use, model) is not { } scopeStruct ||
             IsInOwnScope(kind, scopeStruct, self))
         {
@@ -267,12 +278,13 @@ public class SharedMemoryTypeKeyScopeAnalyzer : DiagnosticAnalyzer
         var self = GetMemberSymbol(member, model, context.CancellationToken)?.ContainingType;
         foreach (var call in calls)
         {
-            if (ManagedTypeKeyedMembers.GetScopeStruct(call.Method, context.Compilation) is not { } closedStruct)
+            if (ManagedTypeKeyedMembers.GetScopeStruct(call.Method, context.Compilation) is not { } closedStruct ||
+                (self is not null && IsInOwnScope(kind, closedStruct, self)))
             {
                 continue;
             }
 
-            if (kind == MemberKind.Copied)
+            if (IsCopied(kind))
             {
                 if (!call.HasExpression || !IsWrapped(syntax, closedStruct, model))
                 {
@@ -280,7 +292,7 @@ public class SharedMemoryTypeKeyScopeAnalyzer : DiagnosticAnalyzer
                         call.Label, closedStruct.GetFullyQualifiedCsharpName(), call.Reason);
                 }
             }
-            else if (self is null || !IsInOwnScope(kind, closedStruct, self))
+            else
             {
                 context.ReportDiagnostic(CuriusDiagnostics.TypeKeyedSharedMemoryUseOutsideScope, syntax, call.Label,
                     closedStruct.GetFullyQualifiedCsharpName(),
@@ -385,9 +397,9 @@ public class SharedMemoryTypeKeyScopeAnalyzer : DiagnosticAnalyzer
         return $"'{name}' runs as written there, inside the scope of whatever called it";
     }
 
-    // Only an accessor or a constructor of the same closed struct runs inside its scope
+    // Only a member of these kinds of the same closed struct runs inside its scope
     private static bool IsInOwnScope(MemberKind kind, INamedTypeSymbol closedStruct, INamedTypeSymbol self) =>
-        kind == MemberKind.OwnScope && SymbolEqualityComparer.Default.Equals(closedStruct, self);
+        kind is MemberKind.OwnScope or MemberKind.CopiedInOwnScope && SymbolEqualityComparer.Default.Equals(closedStruct, self);
 
     private static MemberKind Classify(MemberDeclarationSyntax member, SemanticModel model,
         CancellationToken cancellationToken) =>
@@ -403,16 +415,33 @@ public class SharedMemoryTypeKeyScopeAnalyzer : DiagnosticAnalyzer
             FieldDeclarationSyntax field when !field.Modifiers.Any(SyntaxKind.StaticKeyword) &&
                                               !field.Modifiers.Any(SyntaxKind.ConstKeyword) => MemberKind.OwnScope,
             MethodDeclarationSyntax method
-                when model.GetDeclaredSymbol(method, cancellationToken) is { } symbol &&
-                     IsCopied(symbol, model.Compilation) =>
-                MemberKind.Copied,
+                when model.GetDeclaredSymbol(method, cancellationToken) is { } symbol =>
+                ClassifyMethod(symbol, model.Compilation),
             _ => MemberKind.CallerScope
         };
 
+    private static MemberKind ClassifyMethod(IMethodSymbol method, Compilation compilation)
+    {
+        // [WHY] A device function named Dispose can be called by its name too, where no scope is open
+        if (HasDeviceAttribute(method))
+        {
+            return MemberKind.Copied;
+        }
+
+        var isCopied = ManagedMemberCopies.HasCopy(method, compilation);
+        return UsingDisposeLookup.IsDispose(method, compilation)
+            ? isCopied ? MemberKind.CopiedInOwnScope : MemberKind.OwnScope
+            : isCopied ? MemberKind.Copied : MemberKind.CallerScope;
+    }
+
+    private static bool IsCopied(MemberKind kind) => kind is MemberKind.Copied or MemberKind.CopiedInOwnScope;
+
+    private static bool HasDeviceAttribute(IMethodSymbol method) =>
+        method.HasDeviceFunctionAttribute() || method.HasAttribute(KnownAttributes.GpuKernel);
+
     // ManagedMemberCopies: a Dispose or a comparison member that is copied for another reason is scoped as well
     private static bool IsCopied(IMethodSymbol method, Compilation compilation) =>
-        method.HasDeviceFunctionAttribute() || method.HasAttribute(KnownAttributes.GpuKernel) ||
-        ManagedMemberCopies.HasCopy(method, compilation);
+        HasDeviceAttribute(method) || ManagedMemberCopies.HasCopy(method, compilation);
 
     private static ISymbol? GetMemberSymbol(MemberDeclarationSyntax member, SemanticModel model,
         CancellationToken cancellationToken) =>

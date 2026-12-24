@@ -33,28 +33,58 @@ internal sealed partial class ManagedExecutionRewriter
     // <S> <g> = <value>; using <disposer> <d> = new <disposer>(ref <g>);
     // [WHY] <g> is an ordinary local for every struct, a ref struct included: like the using variable, it does not
     // move, so C# takes the address of a field of it and reads a fixed-size buffer of it as a pointer
+    // and, when Dispose needs the type-key scope of its closed struct (ManagedTypeKeyedMembers.FindDisposeStruct), the
+    // resource that enters it: C# disposes that one first
+    // using <disposal> <b> = <context>.BeginTypeKeyScopeBeforeDispose<<S>>();
     // <leading> is the trivia before the resource in the user's code, and the value keeps its own: a #pragma there
     // covers the statement that holds the value
     private void OpenResource(ImmutableArray<StatementSyntax>.Builder statements, INamedTypeSymbol type, string disposer,
-        string variable, ExpressionSyntax value, SyntaxTriviaList leading, bool yields)
+        string variable, ExpressionSyntax value, SyntaxTriviaList leading, INamedTypeSymbol? scopeStruct,
+        List<(int Start, string Disposer, string Variable)>? opened)
     {
         statements.Add(DeclareResource(type, variable, value, leading));
-        // [WHY] A disposer is a ref struct and does not live across a yield: CloseResource makes it after the scope
-        if (yields)
+        if (opened is not null)
         {
-            return;
+            // [WHY] A disposer is a ref struct and does not live across a yield: CloseResource makes it after the scope
+            opened.Add((statements.Count, disposer, variable));
+        }
+        else
+        {
+            statements.Add(DeclareDisposer(disposer, variable));
         }
 
+        if (scopeStruct is not null)
+        {
+            statements.Add(DeclareDisposal(BeginTypeKeyScopeBeforeDispose(scopeStruct)));
+        }
+    }
+
+    // using <disposer> <d> = new <disposer>(ref <g>);
+    private LocalDeclarationStatementSyntax DeclareDisposer(string disposer, string variable)
+    {
         var name = CuriusInternalNames.Using.ResourcePrefix + _nextUsingResourceId++;
         var disposerType = SyntaxFactory.ParseTypeName(disposer);
         var argument = SyntaxFactory.Argument(SyntaxFactory.IdentifierName(variable))
             .WithRefKindKeyword(SyntaxFactory.Token(SyntaxKind.RefKeyword));
-        statements.Add(SyntaxFactory.LocalDeclarationStatement(DeclareVariable(
+        return SyntaxFactory.LocalDeclarationStatement(DeclareVariable(
                 disposerType,
                 name,
                 SyntaxFactory.ObjectCreationExpression(disposerType)
                     .WithArgumentList(SyntaxFactory.ArgumentList(SyntaxFactory.SingletonSeparatedList(argument)))))
-            .WithUsingKeyword(SyntaxFactory.Token(SyntaxKind.UsingKeyword)));
+            .WithUsingKeyword(SyntaxFactory.Token(SyntaxKind.UsingKeyword));
+    }
+
+    // using <disposal> <e> = <context>.EndTypeKeyScopeAfterDispose(); before the resources of a using whose Dispose
+    // needs a type-key scope, whose closed struct is returned
+    private INamedTypeSymbol? OpenDisposeScope(ImmutableArray<StatementSyntax>.Builder statements, SyntaxNode statement)
+    {
+        var scopeStruct = ManagedTypeKeyedMembers.FindDisposeStruct(statement, semanticModel, out _);
+        if (scopeStruct is not null)
+        {
+            statements.Add(DeclareDisposal(EndTypeKeyScopeAfterDispose()));
+        }
+
+        return scopeStruct;
     }
 
     // <S> <g> = <value>;
@@ -101,18 +131,15 @@ internal sealed partial class ManagedExecutionRewriter
     {
         var start = statement.FullSpan.Start;
         var yields = ManagedMemberCopies.YieldsInUsing(statement);
+        var scopeStruct = OpenDisposeScope(statements, statement);
         foreach (var variable in declaration.Variables)
         {
             var value = Visit(variable.Initializer?.Value) as ExpressionSyntax ??
                         throw new InvalidOperationException(
                             $"The using variable '{variable.Identifier.ValueText}' has no value.");
             OpenResource(statements, type, disposer, variable.Identifier.Text, value,
-                GetDirectives(statement, start, value: variable.Initializer?.Value), yields);
-            if (yields)
-            {
-                opened.Add((statements.Count, disposer, variable.Identifier.Text));
-            }
-
+                GetDirectives(statement, start, value: variable.Initializer?.Value), scopeStruct,
+                yields ? opened : null);
             start = variable.FullSpan.End;
         }
     }
@@ -139,13 +166,16 @@ internal sealed partial class ManagedExecutionRewriter
     }
 
     // <label>: ; <the statements of OpenResource for each variable> in place of a using declaration whose Dispose has a
-    // copy; the block of any other statements is visited as it is
+    // copy, and <label>: ; <the statements of ScopeDeclaration> in place of any other whose Dispose needs a type-key
+    // scope; the block of any other statements is visited as it is
     public override SyntaxNode? VisitBlock(BlockSyntax node)
     {
-        var hasCopiedUsing = node.Statements
+        var hasRewrittenUsing = node.Statements
             .AsStackEnumerable()
-            .Any(this, static (statement, self) => self.IsCopiedUsing(statement, out _, out _, out _));
-        if (!hasCopiedUsing)
+            .Any(this, static (statement, self) =>
+                self.IsCopiedUsing(statement, out _, out _, out _) || self.FindDisposeStruct(statement) is not null
+            );
+        if (!hasRewrittenUsing)
         {
             return base.VisitBlock(node);
         }
@@ -154,7 +184,9 @@ internal sealed partial class ManagedExecutionRewriter
         var opened = new List<(int Start, string Disposer, string Variable)>();
         foreach (var statement in node.Statements)
         {
-            if (!IsCopiedUsing(statement, out var declaration, out var type, out var disposer))
+            var isCopied = IsCopiedUsing(statement, out var declaration, out var type, out var disposer);
+            var scopeStruct = isCopied ? null : FindDisposeStruct(statement);
+            if (!isCopied && scopeStruct is null)
             {
                 if (Visit(statement) is StatementSyntax visited)
                 {
@@ -164,12 +196,20 @@ internal sealed partial class ManagedExecutionRewriter
                 continue;
             }
 
-            for (var current = statement; current is LabeledStatementSyntax labeled; current = labeled.Statement)
+            var unlabeled = statement;
+            for (; unlabeled is LabeledStatementSyntax labeled; unlabeled = labeled.Statement)
             {
                 statements.Add(LoweringSyntax.EmptyLabel(labeled.Identifier.Text));
             }
 
-            OpenResources(statements, declaration.Declaration, type, disposer, declaration, opened);
+            if (scopeStruct is not null)
+            {
+                ScopeDeclaration(statements, unlabeled, scopeStruct);
+            }
+            else if (declaration is not null && type is not null && disposer is not null)
+            {
+                OpenResources(statements, declaration.Declaration, type, disposer, declaration, opened);
+            }
         }
 
         return node.WithStatements(SyntaxFactory.List(CloseResources(statements.ToImmutable(), opened)));
@@ -209,13 +249,10 @@ internal sealed partial class ManagedExecutionRewriter
             var value = Visit(node.Expression) as ExpressionSyntax ??
                         throw new InvalidOperationException("A using statement has no resource.");
             var variable = CuriusInternalNames.Using.ResourcePrefix + _nextUsingResourceId++;
-            var yields = ManagedMemberCopies.YieldsInUsing(node);
+            var scopeStruct = OpenDisposeScope(statements, node);
             OpenResource(statements, type, disposer, variable, value,
-                GetDirectives(node, node.FullSpan.Start, node.Expression), yields);
-            if (yields)
-            {
-                opened.Add((statements.Count, disposer, variable));
-            }
+                GetDirectives(node, node.FullSpan.Start, node.Expression), scopeStruct,
+                ManagedMemberCopies.YieldsInUsing(node) ? opened : null);
         }
 
         statements.Add(Visit(node.Statement) as StatementSyntax ??

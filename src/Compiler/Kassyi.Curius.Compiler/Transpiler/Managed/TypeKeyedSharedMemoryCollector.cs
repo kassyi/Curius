@@ -40,9 +40,10 @@ internal static class TypeKeyedSharedMemoryCollector
     }
 
     /// <summary>
-    /// Collects site keys of the shared memory creations inside the constructors and accessors of a generic struct, and
-    /// the local functions and lambdas in them. A method is emitted once for the struct definition in every dialect, so
-    /// its declarations are one buffer for all closed types and take no key.
+    /// Collects site keys of the shared memory creations inside the constructors, the accessors, the conversions, the
+    /// truth operators and the <c>Dispose</c> of a <c>using</c> of a generic struct, and the local functions and
+    /// lambdas in them. Any other method is emitted once for the struct definition in every dialect, so its
+    /// declarations are one buffer for all closed types and take no key.
     /// </summary>
     public static EquatableArray<ulong> Collect(GeneratorSyntaxContext context)
     {
@@ -64,13 +65,8 @@ internal static class TypeKeyedSharedMemoryCollector
         foreach (var node in typeDecl.DescendantNodes(
                      descendant => descendant == typeDecl || descendant is not TypeDeclarationSyntax))
         {
-            // A dynamic declaration (a count that is not a C# constant) in an accessor is one region per declaration on
-            // CUDA, whichever closed struct runs it (the slot table has one slot per declaration), so it takes no type
-            // key here either; a constructor takes its key for a dynamic declaration too, as it always did
             if (node is BaseObjectCreationExpressionSyntax creation &&
-                model.GetTypeSymbol(creation).IsSharedMemoryType() &&
-                GetCallerMemberName(creation, model) is { } memberName &&
-                (memberName == CallerInfoSiteKey.ConstructorMemberName || !IsDynamic(creation, model)))
+                FindTypeKeyedMemberName(creation, model) is { } memberName)
             {
                 builder.Add(CallerInfoSiteKey.ComputeSiteKey(
                     creation.SyntaxTree,
@@ -83,13 +79,33 @@ internal static class TypeKeyedSharedMemoryCollector
         return builder.Count == 0 ? default : builder.ToImmutable().AsEquatableArray();
     }
 
+    /// <summary>
+    /// Whether <paramref name="creation"/>, a node of the user's source, declares one buffer for each closed type of a
+    /// generic struct: one that <see cref="Collect"/> finds.
+    /// </summary>
+    public static bool IsTypeKeyed(BaseObjectCreationExpressionSyntax creation, SemanticModel model) =>
+        creation.FirstAncestorOrSelf<TypeDeclarationSyntax>() is { } declaration &&
+        model.GetDeclaredSymbol(declaration) is INamedTypeSymbol { TypeKind: TypeKind.Struct, IsGenericType: true } &&
+        FindTypeKeyedMemberName(creation, model) is not null;
+
+    // The name of the member that a creation takes a type key in, or null when it takes none
+    // A dynamic declaration (a count that is not a C# constant) in an accessor is one region per declaration on CUDA,
+    // whichever closed struct runs it (the slot table has one slot per declaration), so it takes no type key here
+    // either; a constructor takes its key for a dynamic declaration too, as it always did
+    private static string? FindTypeKeyedMemberName(BaseObjectCreationExpressionSyntax creation, SemanticModel model) =>
+        model.GetTypeSymbol(creation).IsSharedMemoryType() &&
+        GetCallerMemberName(creation, model) is { } memberName &&
+        (memberName == CallerInfoSiteKey.ConstructorMemberName || !IsDynamic(creation, model))
+            ? memberName
+            : null;
+
     private static bool IsDynamic(BaseObjectCreationExpressionSyntax creation, SemanticModel model) =>
         DynamicSharedMemoryAnalysis.TryGetCount(creation, model, out _, out var constantCount) &&
         constantCount == null;
 
     // What [CallerMemberName] gives a creation: ".ctor" for a constructor, the property for an accessor (an indexer is
     // Item), the conversion or the truth operator for an operator; a local function or a lambda belongs to the member
-    // around it. A method or any other operator has no name here: it takes no key
+    // around it. Any other method or operator has no name here: it takes no key
     private static string? GetCallerMemberName(SyntaxNode creation, SemanticModel model)
     {
         for (var current = creation.Parent; current != null; current = current.Parent)
@@ -109,6 +125,12 @@ internal static class TypeKeyedSharedMemoryCollector
                 case OperatorDeclarationSyntax { OperatorToken.RawKind: (int)SyntaxKind.TrueKeyword or
                     (int)SyntaxKind.FalseKeyword } truthOperator:
                     return model.GetDeclaredSymbol(truthOperator)?.MetadataName;
+                // The Dispose that a using calls is written for each closed struct, and runs in its scope. C# gives an
+                // explicit implementation the name without the interface
+                case MethodDeclarationSyntax method
+                    when model.GetDeclaredSymbol(method) is { } symbol &&
+                         UsingDisposeLookup.IsDispose(symbol, model.Compilation):
+                    return nameof(IDisposable.Dispose);
                 case BaseMethodDeclarationSyntax:
                     return null;
                 case ArrowExpressionClauseSyntax { Parent: PropertyDeclarationSyntax property }:

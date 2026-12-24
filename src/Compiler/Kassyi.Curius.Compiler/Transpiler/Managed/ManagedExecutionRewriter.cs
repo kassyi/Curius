@@ -354,7 +354,8 @@ internal sealed partial class ManagedExecutionRewriter(
         if (visited is BaseObjectCreationExpressionSyntax rewritten &&
             semanticModel.GetTypeSymbol(node).IsSharedMemoryType())
         {
-            return SharedMemorySiteKeyAnnotator.AddSharedMemorySiteKey(node, rewritten, semanticModel);
+            return SaltTypeKeyedSite(node,
+                SharedMemorySiteKeyAnnotator.AddSharedMemorySiteKey(node, rewritten, semanticModel));
         }
 
         return null;

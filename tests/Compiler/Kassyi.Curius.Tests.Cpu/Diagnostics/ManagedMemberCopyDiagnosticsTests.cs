@@ -258,6 +258,28 @@ public class ManagedMemberCopyDiagnosticsTests
         Assert.True(ManagedMemberCopies.RunsWrong(method, compilation));
     }
 
+    // A getter or a conversion runs in the type-key scope of its own closed struct, so a using, a conversion or a truth test of that
+    // struct is right as written; CURI0128 reports those of another one
+    // mutant: ManagedRewriteClassifier.cs:IsTypeKeyedUse without the using (OwnType)
+    // mutant: ManagedRewriteClassifier.cs:IsTypeKeyedUse without HasOperatorScope (op_Explicit)
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("TypeKeyedDisposeKernels", "DisposeScopeCell`1", "get_OwnType")]
+    [InlineData("TypeKeyedOperatorInScopeKernels", "OperatorInScopeCell`1", "op_Explicit")]
+    public void RunsWrong_OfMemberInItsOwnTypeKeyScope_IsFalse(string testCase, string typeName, string methodName)
+    {
+        var source = RoslynTestUtility.ReadTestCase($"Analyzers/SharedMemoryTypeKeyScope/{testCase}.cu.cs");
+        var compilation = RoslynTestUtility.CreateCompilation(source);
+        var type = compilation.GetTypeByMetadataName(
+            $"Kassyi.Curius.Tests.Shared.TestCases.Analyzers.SharedMemoryTypeKeyScope.{typeName}");
+        Assert.NotNull(type);
+
+        // The last op_Explicit is the one that converts the struct to int first
+        var method = type.GetMembers(methodName).OfType<IMethodSymbol>().Last();
+
+        Assert.False(ManagedMemberCopies.RunsWrong(method, compilation));
+    }
+
     // The record of an exported struct lists what the device code of another assembly could run
     // mutant: ManagedMemberCopies.cs:ListMembersWithoutCopy without the check of a private method (Hidden)
     // mutant: ManagedMemberCopies.cs:ListMembersWithoutCopy leaves out every private member (IReadable.Read)

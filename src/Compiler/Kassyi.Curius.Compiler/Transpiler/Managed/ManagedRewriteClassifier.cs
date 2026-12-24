@@ -29,7 +29,10 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// <c>SharedMemory&lt;T&gt;</c> (<see cref="ManagedTypeKeyedMembers"/>, #543), which runs inside the type-key scope of
 /// the closed struct so that each closed type gets its own buffer, as on CUDA;</description></item>
 /// <item><description>a user-defined conversion or <c>operator true</c> of such a struct, which C# runs on the value of
-/// an expression (<see cref="ManagedTypeKeyedMembers.FindOperatorScopes"/>) and runs in the same scope.</description></item>
+/// an expression (<see cref="ManagedTypeKeyedMembers.FindOperatorScopes"/>) and runs in the same
+/// scope;</description></item>
+/// <item><description>a <c>using</c> of such a struct whose <c>Dispose</c> may reach a declaration
+/// (<see cref="ManagedTypeKeyedMembers.FindDisposeStruct"/>), which runs in the same scope.</description></item>
 /// </list>
 /// </para>
 /// <para>
@@ -66,6 +69,9 @@ internal static class ManagedRewriteClassifier
             "a use of a member of a generic struct that declares SharedMemory<T> (one buffer per closed type)",
         ExpressionSyntax use when ManagedTypeKeyedMembers.HasOperatorScope(use, semanticModel) =>
             "a conversion or a truth test of a generic struct that declares SharedMemory<T> (one buffer per closed type)",
+        UsingStatementSyntax or LocalDeclarationStatementSyntax
+            when ManagedTypeKeyedMembers.FindDisposeStruct(node, semanticModel, out _) != null =>
+            "a using of a generic struct whose Dispose declares SharedMemory<T> (one buffer per closed type)",
         _ => null
     };
 
@@ -73,8 +79,9 @@ internal static class ManagedRewriteClassifier
     /// Whether a body that holds <paramref name="node"/> must run as a copy on the managed path: C# computes another value
     /// than the GPU there, or throws, without the rewrite. Three kinds are left out. C# computes the GPU's value of an
     /// integer division, except that the minimum divided by -1 throws. The Sum of a StackEnumerable adds from start to
-    /// end like the SumSequential that the rewrite calls. CURI0128 reports a member of a generic
-    /// struct with SharedMemory&lt;T&gt; that is used where nothing opens its scope.
+    /// end like the SumSequential that the rewrite calls. CURI0128 reports a use of a member of a
+    /// generic struct with SharedMemory&lt;T&gt; (a conversion, a truth test and a using included) where nothing opens its
+    /// scope.
     /// </summary>
     /// <remarks>
     /// A device function is copied for a division too (<see cref="IsSemanticRewrite"/>); a struct member that C# runs
@@ -86,7 +93,13 @@ internal static class ManagedRewriteClassifier
         ManagedDivision.Plan(node, semanticModel) is null &&
         ManagedDivision.PlanDivRemMethodGroup(node, semanticModel) is null &&
         !(node is InvocationExpressionSyntax sum && IsSequentialSum(sum, semanticModel)) &&
-        (node is not ExpressionSyntax use || ManagedTypeKeyedMembers.FindScopeStruct(use, semanticModel) is null);
+        !IsTypeKeyedUse(node, semanticModel);
+
+    private static bool IsTypeKeyedUse(SyntaxNode node, SemanticModel semanticModel) =>
+        node is ExpressionSyntax use
+            ? ManagedTypeKeyedMembers.FindScopeStruct(use, semanticModel) is not null ||
+              ManagedTypeKeyedMembers.HasOperatorScope(use, semanticModel)
+            : ManagedTypeKeyedMembers.FindDisposeStruct(node, semanticModel, out _) is not null;
 
     /// <summary>
     /// The operator macro that the managed path expands at <paramref name="assignment"/>: a simple assignment statement
