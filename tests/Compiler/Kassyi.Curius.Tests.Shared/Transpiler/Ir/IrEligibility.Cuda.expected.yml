@@ -1637,6 +1637,11 @@
 - {file: "Differential/SharedCountOrderDifferentialKernels.cu.cs", method: "SharedCountOrderDifferentialKernels.Sum", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/SharedCountOrderDifferentialKernels.cu.cs", method: "SharedCountOrderDifferentialKernels.Sum", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/SharedCountOrderDifferentialKernels.cu.cs", method: "SharedCountOrderDifferentialKernels.Sum", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
+- {file: "Differential/SpanElementArgumentDifferentialKernels.cu.cs", method: "SpanElementArgumentDifferentialKernels.WriteThenRead", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/SpanElementArgumentDifferentialKernels.cu.cs", method: "SpanElementArgumentDifferentialKernels.WriteThenRead", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "Differential/SpanElementArgumentDifferentialKernels.cu.cs", method: "SpanElementArgumentDifferentialKernels.WriteThenRead", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/SpanElementArgumentDifferentialKernels.cu.cs", method: "SpanElementArgumentDifferentialKernels.WriteThenRead", unsupported: "Cuda:IrPropertyReference/DialectIntrinsic", count: 2}
+- {file: "Differential/SpanElementArgumentDifferentialKernels.cu.cs", method: "SpanElementArgumentDifferentialKernels.WriteThenRead", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
 - {file: "Differential/SpanReceiverDifferentialKernels.cu.cs", method: "SpanReceiverDifferentialKernels.SliceOfParameter", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/SpanReceiverDifferentialKernels.cu.cs", method: "SpanReceiverDifferentialKernels.SliceOfParameter", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "Differential/SpanReceiverDifferentialKernels.cu.cs", method: "SpanReceiverDifferentialKernels.SliceOfParameter", unsupported: "Cuda:IrCall/TargetNull", count: 2}
@@ -1796,6 +1801,24 @@
 - {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.StoreAndRead", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.StoreAndRead", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.StoreAndRead", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/StableReferenceArgumentDifferentialKernels.cu.cs", method: "StableReferenceArgumentDifferentialKernels.AddAfterBarrier", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/StableReferenceArgumentDifferentialKernels.cu.cs", method: "StableReferenceArgumentDifferentialKernels.AddAfterBarrier", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/StableReferenceArgumentDifferentialKernels.cu.cs", method: "StableReferenceArgumentDifferentialKernels.AddAfterBarrier", unsupported: "Cuda:IrCompoundAssignment/-", count: 2}
+- {file: "Differential/StableReferenceArgumentDifferentialKernels.cu.cs", method: "StableReferenceArgumentDifferentialKernels.AddTo", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/StableReferenceArgumentDifferentialKernels.cu.cs", method: "StableReferenceArgumentDifferentialKernels.AddTo", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/StableReferenceArgumentDifferentialKernels.cu.cs", method: "StableReferenceArgumentDifferentialKernels.Exchange", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/StableReferenceArgumentDifferentialKernels.cu.cs", method: "StableReferenceArgumentDifferentialKernels.Exchange", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/StableReferenceArgumentDifferentialKernels.cu.cs", method: "StableReferenceArgumentDifferentialKernels.Exchange", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/StableReferenceArgumentDifferentialKernels.cu.cs", method: "StableReferenceArgumentDifferentialKernels.Exchange", unsupported: "Cuda:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "Differential/StableReferenceArgumentDifferentialKernels.cu.cs", method: "StableReferenceArgumentDifferentialKernels.SecondOf", reason: "None", count: 1}
+- {file: "Differential/StableReferenceArgumentDifferentialKernels.cu.cs", method: "StableReferenceArgumentDifferentialKernels.Slot", reason: "None", count: 1}
+- {file: "Differential/StableReferenceArgumentDifferentialKernels.cu.cs", method: "StableReferenceArgumentDifferentialKernels.Sum", reason: "None", count: 1}
+- {file: "Differential/StableReferenceArgumentDifferentialKernels.cu.cs", method: "StableReferenceArgumentDifferentialKernels.WriteThenExchange", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/StableReferenceArgumentDifferentialKernels.cu.cs", method: "StableReferenceArgumentDifferentialKernels.WriteThenExchange", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/StableReferenceArgumentDifferentialKernels.cu.cs", method: "StableReferenceArgumentDifferentialKernels.WriteThenExchange", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/StableReferenceArgumentDifferentialKernels.cu.cs", method: "StableReferenceArgumentDifferentialKernels.WriteThenRead", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/StableReferenceArgumentDifferentialKernels.cu.cs", method: "StableReferenceArgumentDifferentialKernels.WriteThenRead", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/StableReferenceArgumentDifferentialKernels.cu.cs", method: "StableReferenceArgumentDifferentialKernels.WriteThenRead", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "Differential/StackArrayFieldDifferentialKernels.cu.cs", method: "StackArrayFieldDifferentialKernels.AddressOfField", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
 - {file: "Differential/StackArrayFieldDifferentialKernels.cu.cs", method: "StackArrayFieldDifferentialKernels.Advance", reason: "UnsupportedForm", detail: "Cuda:IrVariableReference/Type:Pointer", count: 1}
 - {file: "Differential/StackArrayFieldDifferentialKernels.cu.cs", method: "StackArrayFieldDifferentialKernels.Advance", unsupported: "Cuda:IrVariableReference/Type:Pointer", count: 1}
@@ -4836,6 +4859,30 @@
 - {file: "TestCases/Analyzers/BarrierUsage/GridCalleeKernels.cu.cs", method: "GridCalleeKernels.BlockSyncCallee", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/GridCalleeKernels.cu.cs", method: "GridCalleeKernels.BlockSyncCallee", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/GridCalleeKernels.cu.cs", method: "GridCalleeKernels.GridSyncCallee", reason: "Macro", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.Add", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.Add", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.AddLast", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.AddLast", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.AddTwo", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.AddTwo", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.AddValues", reason: "None", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.MakePair", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.MakePair", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.MakePair", unsupported: "Cuda:IrDefaultValue/Default", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.PairSlot", reason: "None", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.Put", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.Put", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.Read", reason: "None", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.Reduce", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.Reduce", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.Reduce", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.Reduce", unsupported: "Cuda:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.Slot", reason: "None", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.WriteThenRead", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.WriteThenRead", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.WriteThenRead", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.WriteThenRead", unsupported: "Cuda:IrPropertyReference/DialectIntrinsic", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.WriteThenRead", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/InterproceduralUniformityKernels.cu.cs", method: "InterproceduralUniformityKernels.ExitIfBeyond", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/InterproceduralUniformityKernels.cu.cs", method: "InterproceduralUniformityKernels.ExitIfBeyond", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/InterproceduralUniformityKernels.cu.cs", method: "InterproceduralUniformityKernels.ExitIfBeyond", unsupported: "Cuda:IrPropertyReference/DialectIntrinsic", count: 1}
@@ -5208,6 +5255,27 @@
 - {file: "TestCases/Analyzers/BarrierUsage/ReturnAndLambdaVarianceKernels.cu.cs", method: "ReturnAndLambdaVarianceKernels.ReturnUnderBranch", unsupported: "Cuda:IrPropertyReference/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/ShortCircuitSuspendingCallKernels.cu.cs", method: "ShortCircuitSuspendingCallKernels.WaitAndConfirm", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/ShortCircuitSuspendingCallKernels.cu.cs", method: "ShortCircuitSuspendingCallKernels.WaitAndConfirm", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.Add", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.Add", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.AddThenStep", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.AddThenStep", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.AddThenStep", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.AddThenStep", unsupported: "Cuda:IrIncrement/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.FieldSlot", reason: "None", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.IndirectSlot", reason: "None", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.LoggedSlot", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.LoggedSlot", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.Next", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.Next", unsupported: "Cuda:IrIncrement/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.Reduce", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.Reduce", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.Reduce", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.Reduce", unsupported: "Cuda:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.Slot", reason: "None", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.WriteThenRead", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.WriteThenRead", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.WriteThenRead", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.WriteThenRead", unsupported: "Cuda:IrPropertyReference/DialectIntrinsic", count: 2}
 - {file: "TestCases/Analyzers/BarrierUsage/StackDeconstructionValueKernels.cu.cs", method: "Kernels.Slot", reason: "None", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/StackDeconstructionValueKernels.cu.cs", method: "Kernels.Suspender", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/StackDeconstructionValueKernels.cu.cs", method: "Kernels.Suspender", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
