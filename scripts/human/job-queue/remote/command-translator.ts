@@ -16,6 +16,7 @@ import {
   isSafeEnvKey,
   resolveCallerEnv,
 } from "./env-policy.ts";
+import { logFileFor, type RemoteLogFile } from "./log-writeback.ts";
 import { EmptyRemoteRules, type ResolvedRemoteRules } from "./rules.ts";
 import { bashQuote } from "./spec.ts";
 
@@ -32,6 +33,8 @@ export interface RemoteCommandPlan {
   collectPaths: CollectPathSpec[];
   /** Relative POSIX paths passed to plugin `collectDirOptions` (e.g. `--results-directory`), redirected to quarantine. */
   redirectedResultsDirs?: string[];
+  /** Logs the command writes by redirection: cleared on both sides before the run, copied back after it. */
+  logs?: RemoteLogFile[];
   /** Optional grant-line note from plugins (e.g. "4 MSBuild nodes"). */
   note?: string;
 }
@@ -870,9 +873,14 @@ function rewriteRedirections(
   shell: ShellName,
   targetWorktree: string,
   remoteBaseDir: string,
-  addCollect: (rel: string, kind: "file" | "dir") => boolean,
+  addLog: (target: string, append: boolean) => string | null,
 ): string[] | null {
   const outRedirs: string[] = [];
+  // PowerShell sends both streams to the file in either order, bash only after the redirection to it
+  const merged = redirections.findIndex((redir) => /^[2*]>&1$/.test(redir));
+  if (/^(?:pwsh|powershell)$/.test(shell) && merged >= 0 && merged !== redirections.length - 1) {
+    return null;
+  }
   for (const redir of redirections) {
     if (redir === "2>&1" || ((shell === "pwsh" || shell === "powershell") && redir === "*>&1")) {
       outRedirs.push("2>&1");
@@ -908,10 +916,11 @@ function rewriteRedirections(
       return null;
     }
     const abs = resolveArgPath(targetToken, cwd);
-    if (!isInside(targetWorktree, abs) || !addCollect(relativePosix(targetWorktree, abs), "file")) {
+    const remote = addLog(abs, op === ">>");
+    if (remote === null) {
       return null;
     }
-    const rel = path.relative(remoteBaseDir, abs).split(path.sep).join("/");
+    const rel = path.relative(remoteBaseDir, path.resolve(targetWorktree, remote)).split(path.sep).join("/");
     outRedirs.push(`${fd}${op} ${bashQuote(rel)}`);
   }
   return outRedirs;
@@ -927,6 +936,7 @@ function rewriteStatementToBash(
   cpus: number,
   rules: ResolvedRemoteRules,
   addCollect: (rel: string, kind: "file" | "dir", fromCollectDirOption?: boolean) => boolean,
+  addLog: (target: string, append: boolean) => string | null,
 ): string | null {
   const subcommand = (stmt.args[0] ?? "").toLowerCase();
   const translatedArgs = translateArgsToPosix(stmt, targetWorktree, remoteBaseDir, rules, addCollect);
@@ -947,7 +957,7 @@ function rewriteStatementToBash(
     }
   }
   const outWords = [bashQuote(stmt.program), ...(rewritten.args ?? translatedArgs).map((arg) => bashQuote(arg))];
-  const outRedirs = rewriteRedirections(stmt.redirections, stmt.cwd, shell, targetWorktree, remoteBaseDir, addCollect);
+  const outRedirs = rewriteRedirections(stmt.redirections, stmt.cwd, shell, targetWorktree, remoteBaseDir, addLog);
   if (outRedirs === null) {
     return null;
   }
@@ -1049,6 +1059,22 @@ export function translateForRemote(command: string, options: TranslateOptions): 
     return true;
   };
 
+  // Keyed without case: two spellings of one Windows file would be two files on the worker
+  const logs = new Map<string, RemoteLogFile>();
+  const addLog = (absolute: string, append: boolean): string | null => {
+    const known = logs.get(absolute.toLowerCase());
+    const log = logFileFor(absolute, target.targetWorktree, rules.logFolders, logs.size);
+    if (known !== undefined) {
+      return known.local === log?.local ? known.remote : null;
+    }
+    // The worker has no earlier content to append to
+    if (append || log === null || !addCollect(log.remote, "file")) {
+      return null;
+    }
+    logs.set(absolute.toLowerCase(), log);
+    return log.remote;
+  };
+
   const bashParts: string[] = [];
   for (let i = 0; i < validated.parsed.length; i++) {
     const stmt = validated.parsed[i] as ParsedStatement;
@@ -1061,6 +1087,7 @@ export function translateForRemote(command: string, options: TranslateOptions): 
       options.cpus,
       rules,
       addCollect,
+      addLog,
     );
     if (core === null) {
       return null;
@@ -1099,6 +1126,7 @@ export function translateForRemote(command: string, options: TranslateOptions): 
     env,
     collectPaths: [...collectMap.values()],
     ...(resultsDirs.length > 0 ? { redirectedResultsDirs: resultsDirs } : {}),
+    ...(logs.size > 0 ? { logs: [...logs.values()] } : {}),
     ...(prepared.note !== undefined ? { note: prepared.note } : {}),
   };
 }
