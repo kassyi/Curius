@@ -12,9 +12,10 @@ namespace Kassyi.Curius.Compiler.Analysis;
 /// [WHY] A by-value parameter is a variable of its own from the moment the function starts, but every resume passes the
 /// argument again. It then has the value that the variable of the caller has now: a change of the parameter is lost,
 /// and a change of that variable through a <c>ref</c> argument of the same call shows up in the parameter. So the frame
-/// keeps every parameter that it can, changed or not. The managed frame is a class, which cannot hold a ref struct (CS8345), but it can hold the bytes of
-/// the parts that contain no reference. The parts that do contain one (a span) come again with each resume, which is
-/// the right value as long as the body does not replace them (<see cref="ReferencePartChanges"/>).
+/// keeps every parameter that it can, changed or not. The managed frame is a class or a plain struct, which cannot hold
+/// a ref struct (CS8345), but it can hold the bytes of the parts that contain no reference. The parts that do contain
+/// one (a span) come again with each resume, which is the right value as long as the body does not replace them
+/// (<see cref="ReferencePartChanges"/>).
 /// </para>
 /// <para>
 /// A change of a parameter that this cannot keep whole is reported: one whose references change, one with a

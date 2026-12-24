@@ -7,9 +7,8 @@ namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// A by-value parameter of a ref struct type is a variable of the function, so a change of its value is still there
-/// after
-/// a barrier. The CPU paths leave the function at a barrier and enter it again with the argument of the caller, so they
-/// keep the values of the parameter themselves; the expected values are those of the C# rules, worked out by hand.
+/// after a barrier. The CPU paths leave the function at a barrier and enter it again with the argument of the caller, so
+/// they keep the values of the parameter themselves; the expected values are those of the C# rules, worked out by hand.
 /// </summary>
 [Category(TestCategory.Differential)]
 [TestTarget(ExecutionTarget.GpuExecution)]
