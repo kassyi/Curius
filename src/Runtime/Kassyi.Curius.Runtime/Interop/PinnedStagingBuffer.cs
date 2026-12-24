@@ -44,7 +44,9 @@ internal sealed unsafe class PinnedStagingBuffer : IStreamCompletionHook, IDispo
     /// <exception cref="CudaException">The driver could not allocate page-locked memory.</exception>
     public static PinnedStagingBuffer Allocate()
     {
-        using var scope = new GpuKernelLoader.CudaContextScope(GpuKernelLoader.GlobalContext);
+        // The buffer outlives the context of the copy that needs it first. The lifetime, unlike the handle, makes the
+        // shared context current also when the thread is in CPU fallback mode.
+        using var scope = new GpuKernelLoader.CudaContextScope(GpuKernelLoader.GlobalLifetime);
         CudaException.ThrowIfError(RelaxedDriverCalls.MemHostAlloc(out var pointer, Size, PortableFlag));
         return new PinnedStagingBuffer(pointer);
     }
