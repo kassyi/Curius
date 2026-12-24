@@ -18,8 +18,8 @@ public static partial class ManagedGpuContext
     internal static bool RunsAsManagedFallback { get; private set; }
 
     /// <summary>
-    /// Starts a C# execution on the current host thread with no thread context, block state or stack thread, and returns
-    /// what the thread had: the launch can run inside another one, when a GPU thread of that one runs a static
+    /// Starts a C# execution on the current host thread with no thread context, block state or stack thread, and
+    /// returns what the thread had: the launch can run inside another one, when a GPU thread of that one runs a static
     /// constructor that launches a kernel.
     /// </summary>
     /// <returns>What <see cref="EndCSharpExecution"/> gives back.</returns>
@@ -43,8 +43,8 @@ public static partial class ManagedGpuContext
     }
 
     /// <summary>
-    /// Gives the current host thread back what it had before a C# execution, after the last GPU thread, also when one of
-    /// them threw.
+    /// Gives the current host thread back what it had before a C# execution, after the last GPU thread, also when one
+    /// of them threw.
     /// </summary>
     /// <param name="caller">What <see cref="BeginCSharpExecution"/> returned.</param>
     internal static void EndCSharpExecution(in ManagedCSharpCaller caller)
