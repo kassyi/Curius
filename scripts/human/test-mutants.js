@@ -197,7 +197,8 @@ async function main(inputFile, only, checkOnly) {
         return 1;
       }
       const minutes = ((Date.now() - started) / 60_000).toFixed(1);
-      console.log(`${mutant.name}: ${result.kind} (${result.detail}), ${minutes} min, ${path.relative(repoRoot, log)}`);
+      const kind = mutant.name === unchanged && result.kind === 'SURVIVED' ? 'passed' : result.kind;
+      console.log(`${mutant.name}: ${kind} (${result.detail}), ${minutes} min, ${path.relative(repoRoot, log)}`);
       if (mutant.name === unchanged) {
         if (result.kind !== 'SURVIVED') {
           console.log('the tests do not pass without a mutant: nothing else was run');
