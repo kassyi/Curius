@@ -9,6 +9,17 @@ A patrol run is described by three values: **area x method x amount** (how many 
 
 When a cell stops giving results, change the area, then the method, then the depth (interleavings, rare combinations of conditions). More subagents with the same method on the same area add little.
 
+The command, and the settings that this file names:
+
+```text
+/patrol [skipinterview] [<number of subagents>] [<path>] [<method>]
+
+agents, maxAgents, model, effort, tokensPerAgent      the amount and its expected usage
+definition, probeRules                                how a candidate is checked
+issues, issueRules, issueLabels                       the known issues, and how to file one
+workspace, log                                        where the runs and the log are
+```
+
 `patrol.js` below is `node .agents/skills/patrol/scripts/patrol.js`. It splits the sources, picks the cells and keeps the log; `--help` lists its commands.
 
 ## 1. Settle the amount
