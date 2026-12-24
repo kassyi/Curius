@@ -351,6 +351,46 @@
     ir:     spill(t + 1) spill(Inc(ref t)) split(SuspendWith(Inc(ref t), 0))
     syntax: spill(Inc(ref t)) split(SuspendWith(Inc(ref t), 0))
 #991 a part of a target location that the split may change
+  ParameterAcrossStates.cu.cs ParameterAcrossStatesKernels.BoundAgain: values[(x = ref y).X] = Suspend(5);
+    ir:     spill((x = ref y).X) split(Suspend(5))
+    syntax: split(Suspend(5))
+#991 a part of a target location that the split may change
+  ParameterAcrossStates.cu.cs ParameterAcrossStatesKernels.BoundAgainInAnArm: values[(x = ref y).X] = Suspend(5);
+    ir:     spill((x = ref y).X) split(Suspend(5))
+    syntax: split(Suspend(5))
+#991 a part of a target location that the split may change
+  ParameterAcrossStates.cu.cs ParameterAcrossStatesKernels.BoundAgainOnOnePath: values[(x = ref y).X] = Suspend(5);
+    ir:     spill((x = ref y).X) split(Suspend(5))
+    syntax: split(Suspend(5))
+#991 a part of a target location that the split may change
+  ParameterAcrossStates.cu.cs ParameterAcrossStatesKernels.ElementTarget: values[(x = ref y).X] = Suspend(5);
+    ir:     spill((x = ref y).X) split(Suspend(5))
+    syntax: split(Suspend(5))
+#991 a part of a target location that the split may change
+  ParameterAcrossStates.cu.cs ParameterAcrossStatesKernels.NotUsedAfter: values[(x = ref y).X] = Suspend(5);
+    ir:     spill((x = ref y).X) split(Suspend(5))
+    syntax: split(Suspend(5))
+#991 a part of a target location that the split may change
+  ParameterAcrossStates.cu.cs ParameterAcrossStatesKernels.OnlyRead: values[s[0]] = Suspend(5);
+    ir:     spill(s[0]) split(Suspend(5))
+    syntax: split(Suspend(5))
+#991 a part of a target location that the split may change
+  ParameterAcrossStates.cu.cs ParameterAcrossStatesKernels.OperandAfterCall: => values[(x = ref y).X] = Suspend(5) + x.Y
+    ir:     spill((x = ref y).X) split(Suspend(5))
+    syntax: split(Suspend(5))
+#991 a part of a target location that the split may change
+  ParameterAcrossStates.cu.cs ParameterAcrossStatesKernels.ReadBehindABranch: values[(x = ref y).X] = Suspend(5);
+    ir:     spill((x = ref y).X) split(Suspend(5))
+    syntax: split(Suspend(5))
+#991 a part of a target location that the split may change
+  ParameterAcrossStates.cu.cs ParameterAcrossStatesKernels.ReplacedWhole: values[(s = s.Slice(1))[0]] = Suspend(5);
+    ir:     spill((s = s.Slice(1))[0]) split(Suspend(5))
+    syntax: split(Suspend(5))
+#991 a part of a target location that the split may change
+  ParameterAcrossStates.cu.cs ParameterAcrossStatesKernels.SlicedInTarget: values[(s = s.Slice(1))[0]] = Suspend(5);
+    ir:     spill((s = s.Slice(1))[0]) split(Suspend(5))
+    syntax: split(Suspend(5))
+#991 a part of a target location that the split may change
   ReconvergenceJumpNestedFunctionKernels.cu.cs ReconvergenceJumpNestedFunctionKernels.LambdaMiddleGotoKernel: result[tid] = Warp.ActiveMask() ^ run(tid);
     ir:     spill(result) spill(tid) split(Warp.ActiveMask())
     syntax: split(Warp.ActiveMask())
@@ -502,6 +542,10 @@
   IrSplitLoweringCases.cs Cases.OperandWithoutNaturalType: result[0] = TakeLong(c ? 1u : -1, Suspend());
     ir:     spill(c ? 1u : -1) split(Suspend())
     syntax: split(Suspend())
+#991 an earlier operand of an operation that does not split
+  ParameterAcrossStates.cu.cs ParameterAcrossStatesKernels.EarlierArgument: int joined = Join(x = ref y, Suspend(2));
+    ir:     spill(x = ref y) split(Suspend(2))
+    syntax: split(Suspend(2))
 #991 an earlier operand of an operation that does not split
   PrivateFrameTypeKernels.cu.cs PrivateFrameTypeKernels.SpillFunction: => SpillUse(SpillMake(data), SpillWait(data))
     ir:     spill(SpillMake(data)) split(SpillWait(data))

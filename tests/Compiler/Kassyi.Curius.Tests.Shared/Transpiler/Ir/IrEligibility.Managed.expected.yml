@@ -3675,6 +3675,9 @@
 - {file: "TestCases/Analyzers/BarrierUsage/PropertyVarianceKernels.cu.cs", method: "Scale.Times", unsupported: "Managed:IrBinary/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/PropertyVarianceKernels.cu.cs", method: "Scale.Times", unsupported: "Managed:IrFieldReference/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/PropertyVarianceKernels.cu.cs", method: "Scale.Times", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/ReboundRefParameterKernels.cu.cs", method: "ReboundRefParameterKernels.Pick", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/ReboundRefParameterKernels.cu.cs", method: "ReboundRefParameterKernels.Pick", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/ReboundRefParameterKernels.cu.cs", method: "ReboundRefParameterKernels.Pick", unsupported: "Managed:IrVariableReference/ByReference", count: 3}
 - {file: "TestCases/Analyzers/BarrierUsage/ReboundRefParameterKernels.cu.cs", method: "ReboundRefParameterKernels.WriteThenBind", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/ReboundRefParameterKernels.cu.cs", method: "ReboundRefParameterKernels.WriteThenBind", unsupported: "Managed:IrAssignment/-", count: 3}
 - {file: "TestCases/Analyzers/BarrierUsage/ReboundRefParameterKernels.cu.cs", method: "ReboundRefParameterKernels.WriteThenBind", unsupported: "Managed:IrPropertyReference/DialectIntrinsic", count: 1}
