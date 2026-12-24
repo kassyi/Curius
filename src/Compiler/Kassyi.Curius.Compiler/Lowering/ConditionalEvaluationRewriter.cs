@@ -126,10 +126,16 @@ public class ConditionalEvaluationRewriter(LoweringTempNames? names = null, Sema
                 continue;
             }
 
+            // var <result> = c ? x : S();  is the temporary of the operator already (SplitAssignmentBinder)
+            var declared = FindDeclaredResult(statement, conditional);
             var (prefix, temp) = conditional is BinaryExpressionSyntax logical && IsUserDefined(logical)
-                ? LowerUserDefined(logical)
-                : Lower(conditional);
-            pending.Push(statement.ReplaceNode(conditional, temp.WithTriviaFrom(conditional)));
+                ? LowerUserDefined(logical, declared)
+                : Lower(conditional, declared);
+            if (declared == null)
+            {
+                pending.Push(statement.ReplaceNode(conditional, temp.WithTriviaFrom(conditional)));
+            }
+
             PushAll(pending, prefix);
         }
     }
@@ -143,17 +149,26 @@ public class ConditionalEvaluationRewriter(LoweringTempNames? names = null, Sema
         }
     }
 
+    // The name that statement declares for the value of conditional alone, or null
+    private static string? FindDeclaredResult(StatementSyntax statement, ExpressionSyntax conditional) =>
+        statement is LocalDeclarationStatementSyntax
+        {
+            Declaration.Variables: [{ Identifier.ValueText: var name, Initializer.Value: var value }]
+        } && LoweringTempNames.IsConditionTemp(name) && value.UnwrapParentheses() == conditional
+            ? name
+            : null;
+
     private bool IsUserDefined(BinaryExpressionSyntax binary) =>
         _semanticModel != null && OperatorMacroSyntax.IsUserDefinedShortCircuit(binary, _semanticModel);
 
     // var <left> = default; <left> = <x>; var <result> = default;
     // if (__curius_truth_test(<left>)) { <result> = <left>; } else { <result> = <left> & <y>; }
     private (ImmutableArray<StatementSyntax> Prefix, IdentifierNameSyntax Temp) LowerUserDefined(
-        BinaryExpressionSyntax binary)
+        BinaryExpressionSyntax binary, string? declared)
     {
         var compilation = _semanticModel?.Compilation;
         var leftName = _names.NextCondition();
-        var resultName = _names.NextCondition();
+        var resultName = declared ?? _names.NextCondition();
         var left = SyntaxFactory.IdentifierName(leftName).WithSpilledTypeSpanFrom(binary, compilation);
         var result = SyntaxFactory.IdentifierName(resultName).WithSpilledTypeSpanFrom(binary, compilation);
         var testArguments = SyntaxFactory.ArgumentList(
@@ -184,9 +199,10 @@ public class ConditionalEvaluationRewriter(LoweringTempNames? names = null, Sema
     private static LiteralExpressionSyntax TypedDefault(ExpressionSyntax typed) =>
         SyntaxFactory.LiteralExpression(SyntaxKind.DefaultLiteralExpression).WithOriginalSpanFrom(typed);
 
-    private (ImmutableArray<StatementSyntax> Prefix, IdentifierNameSyntax Temp) Lower(ExpressionSyntax conditional)
+    private (ImmutableArray<StatementSyntax> Prefix, IdentifierNameSyntax Temp) Lower(ExpressionSyntax conditional,
+        string? declared)
     {
-        var name = _names.NextCondition();
+        var name = declared ?? _names.NextCondition();
         // The type of the conditional, which a later rule asks of the temporary (fixed over an array, #2902)
         var temp = SyntaxFactory.IdentifierName(name).WithSpilledTypeSpanFrom(conditional, _semanticModel?.Compilation);
 
@@ -233,21 +249,29 @@ public class ConditionalEvaluationRewriter(LoweringTempNames? names = null, Sema
     {
         foreach (var node in LoweringSyntax.OwnExpressionNodes(statement))
         {
-            switch (node)
+            if (node is ExpressionSyntax expression && HoldsSplitOnABranch(expression))
             {
-                case BinaryExpressionSyntax binary when
-                    binary.IsKind(SyntaxKind.LogicalAndExpression, SyntaxKind.LogicalOrExpression) &&
-                    BarrierHelper.ContainsWarpPrimitive(binary.Right):
-                    return binary;
-                case ConditionalExpressionSyntax ternary when
-                    BarrierHelper.ContainsWarpPrimitive(ternary.WhenTrue) ||
-                    BarrierHelper.ContainsWarpPrimitive(ternary.WhenFalse):
-                    return ternary;
+                return expression;
             }
         }
 
         return null;
     }
+
+    /// <summary>
+    /// Whether <paramref name="expression"/> is a conditional operator with a split on a branch, which this pass writes
+    /// out as an <c>if</c> that assigns a temporary.
+    /// </summary>
+    internal static bool HoldsSplitOnABranch(ExpressionSyntax expression) => expression switch
+    {
+        BinaryExpressionSyntax binary =>
+            binary.IsKind(SyntaxKind.LogicalAndExpression, SyntaxKind.LogicalOrExpression) &&
+            BarrierHelper.ContainsWarpPrimitive(binary.Right),
+        ConditionalExpressionSyntax ternary =>
+            BarrierHelper.ContainsWarpPrimitive(ternary.WhenTrue) ||
+            BarrierHelper.ContainsWarpPrimitive(ternary.WhenFalse),
+        _ => false
+    };
 
     // <target> = <value>;
     private static ExpressionStatementSyntax Assign(IdentifierNameSyntax target, ExpressionSyntax value) =>

@@ -473,8 +473,7 @@ internal sealed class SplitAssignmentBinder(LoweringTempNames names, SemanticMod
         var bound = new Dictionary<SyntaxNode, SyntaxNode>();
         for (var i = 0; i < Math.Min(lastSplit, count); i++)
         {
-            if (!IsConditionTemporary(elements[i]) &&
-                !SpilledArguments.CanStayInPlace(elements[i], arguments, i, model, laterOnly: true))
+            if (!SpilledArguments.CanStayInPlace(elements[i], arguments, i, model, laterOnly: true))
             {
                 bound[elements[i]] = Spill(elements[i], prefix);
             }
@@ -482,12 +481,6 @@ internal sealed class SplitAssignmentBinder(LoweringTempNames names, SemanticMod
 
         return value.ReplaceNodes(bound.Keys, (element, _) => bound[element]);
     }
-
-    // Whether an element is the temporary of a conditional expression that was written as an if: nothing writes it
-    // after the if, so it needs no second temporary
-    private static bool IsConditionTemporary(ExpressionSyntax element) =>
-        element.UnwrapParentheses() is IdentifierNameSyntax name &&
-        LoweringTempNames.IsConditionTemp(name.Identifier.ValueText);
 
     // The index of the last expression that holds a split, or -1
     private static int FindLastSplit(ImmutableArray<ExpressionSyntax> expressions)
@@ -504,22 +497,33 @@ internal sealed class SplitAssignmentBinder(LoweringTempNames names, SemanticMod
     }
 
     // var __curius_<kind>_temp_<n> = <expression>;  and the name in its place. [WHY] A call that is a split itself
-    // takes the name that WarpInstructionRewriter gives it, so that pass leaves the call at the top of the statement
+    // takes the name that WarpInstructionRewriter gives it, so that pass leaves the call at the top of the statement.
+    // [WHY] A conditional operator with a split on a branch has one temporary, the one its if assigns: nothing writes it
+    // after the if, so it is never copied into another. One not written out yet is declared under that name
     private IdentifierNameSyntax Spill(ExpressionSyntax expression, ImmutableArray<StatementSyntax>.Builder prefix)
     {
         var compilation = model.Compilation;
-        var split = expression.UnwrapParentheses() is InvocationExpressionSyntax invocation &&
-                    BarrierHelper.IsWarpPrimitive(invocation)
+        var operand = expression.UnwrapParentheses();
+        if (operand is IdentifierNameSyntax written && LoweringTempNames.IsConditionTemp(written.Identifier.ValueText))
+        {
+            return written.WithTriviaFrom(expression);
+        }
+
+        var split = operand is InvocationExpressionSyntax invocation && BarrierHelper.IsWarpPrimitive(invocation)
             ? invocation
             : null;
-        var name = split == null ? names.NextArgument() :
+        var isConditional = ConditionalEvaluationRewriter.HoldsSplitOnABranch(operand);
+        var name = isConditional ? names.NextCondition() :
+            split == null ? names.NextArgument() :
             BarrierHelper.IsSuspendingCall(split) ? names.NextCall() : names.NextWarp();
         prefix.Add(LoweringSyntax.DeclareTemporary(
             name,
             (split ?? expression).WithoutTrivia().WithSpilledTypeSpanFrom(expression, compilation),
             expression,
             compilation,
-            split == null ? [new SyntaxAnnotation(LoweringAnnotations.ArgumentTempAnnotationKind)] : []));
+            split == null && !isConditional
+                ? [new SyntaxAnnotation(LoweringAnnotations.ArgumentTempAnnotationKind)]
+                : []));
         return SyntaxFactory.IdentifierName(name)
             .WithSpilledTypeSpanFrom(expression, compilation)
             .WithTriviaFrom(expression);
