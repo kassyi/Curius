@@ -5,6 +5,9 @@ using Kassyi.Curius.Compiler.Extensions;
 using Kassyi.Curius.Compiler.Instantiation;
 using Kassyi.Curius.Compiler.Lowering;
 using Kassyi.Curius.Tests.Shared.Transpiler.Ir;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Kassyi.Curius.Tests.Shared.Analysis;
@@ -24,6 +27,46 @@ public class StateMachineOnlyFormFinderTests(ITestOutputHelper output)
 
     private static readonly StateMachineOnlySourceContext s_sourceContext =
         new(BuildsCpuPaths: true, IsCuda: false, NeedsManagedStateMachines: true);
+
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(SyntaxKind.OperatorDeclaration)]
+    [InlineData(SyntaxKind.ConversionOperatorDeclaration)]
+    [InlineData(SyntaxKind.GetAccessorDeclaration)]
+    [InlineData(SyntaxKind.PropertyDeclaration)]
+    [InlineData(SyntaxKind.IndexerDeclaration)]
+    [InlineData(SyntaxKind.DestructorDeclaration)]
+    public void FindInSource_MemberThatIsNoMethod_FindsTheSplitInIt(SyntaxKind kind)
+    {
+        var (model, root) = MemberKindCases();
+        var member = root.DescendantNodes().First(node =>
+            node.IsKind(kind) && node is not PropertyDeclarationSyntax { ExpressionBody: null });
+
+        var found = StateMachineOnlyFormFinder.FindInSource(member, model, s_sourceContext);
+
+        Assert.Equal(StateMachineOnlyForm.SuspendingCallInRefReturnTargetValue, Assert.Single(found).Form);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void FindInSource_NodeThatIsNoMember_Throws()
+    {
+        var (model, root) = MemberKindCases();
+        var type = root.DescendantNodes().First(static node => node.IsKind(SyntaxKind.ClassDeclaration));
+
+        Assert.Throws<InvalidOperationException>(
+            () => StateMachineOnlyFormFinder.FindInSource(type, model, s_sourceContext));
+    }
+
+    private static (SemanticModel Model, SyntaxNode Root) MemberKindCases()
+    {
+        var compilation = RoslynTestUtility.CreateCompilation(File.ReadAllText(RepositoryPaths.Combine(
+            "tests", "Compiler", "Kassyi.Curius.Tests.Cpu", "Analysis", "Cases",
+            "StateMachineOnlyMemberKindCases.cs")));
+        var tree = compilation.SyntaxTrees.Single(static t =>
+            t.ToString().Contains("StateMachineOnlyMemberKindCases", StringComparison.Ordinal));
+        return (compilation.GetSemanticModel(tree), tree.GetRoot());
+    }
 
     [Fact]
     [Scenario(TestScenario.Boundary)]

@@ -466,6 +466,17 @@ static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibSoloCa
 static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibSoloCart)==4,""Kassyi.Curius.Tests.DeviceLibrary.LibSoloCart: alignment"");
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibSoloCart,__curius_mb_X)==0,""Kassyi.Curius.Tests.DeviceLibrary.LibSoloCart.X: offset"");
 #endif
+#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibSoloPolar__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibSoloPolar__
+struct __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibSoloPolar
+{
+int __curius_mb_R;
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibSoloPolar)==4,""Kassyi.Curius.Tests.DeviceLibrary.LibSoloPolar: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibSoloPolar)==4,""Kassyi.Curius.Tests.DeviceLibrary.LibSoloPolar: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibSoloPolar,__curius_mb_R)==0,""Kassyi.Curius.Tests.DeviceLibrary.LibSoloPolar.R: offset"");
+#endif
 #ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibCycleTag__
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibCycleTag__
 struct __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibCycleTag
@@ -490,6 +501,19 @@ static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibTagge
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibTaggedCart,__curius_mb_Tag)==0,""Kassyi.Curius.Tests.DeviceLibrary.LibTaggedCart.Tag: offset"");
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibTaggedCart,__curius_mb_X)==4,""Kassyi.Curius.Tests.DeviceLibrary.LibTaggedCart.X: offset"");
 #endif
+#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibTaggedPolar__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibTaggedPolar__
+struct __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibTaggedPolar
+{
+__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibCycleTag __curius_mb_Tag;
+int __curius_mb_R;
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibTaggedPolar)==8,""Kassyi.Curius.Tests.DeviceLibrary.LibTaggedPolar: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibTaggedPolar)==4,""Kassyi.Curius.Tests.DeviceLibrary.LibTaggedPolar: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibTaggedPolar,__curius_mb_Tag)==0,""Kassyi.Curius.Tests.DeviceLibrary.LibTaggedPolar.Tag: offset"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibTaggedPolar,__curius_mb_R)==4,""Kassyi.Curius.Tests.DeviceLibrary.LibTaggedPolar.R: offset"");
+#endif
 #ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRingA__
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRingA__
 struct __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRingA
@@ -500,6 +524,28 @@ int __curius_mb_V;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRingA)==4,""Kassyi.Curius.Tests.DeviceLibrary.LibRingA: size"");
 static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRingA)==4,""Kassyi.Curius.Tests.DeviceLibrary.LibRingA: alignment"");
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRingA,__curius_mb_V)==0,""Kassyi.Curius.Tests.DeviceLibrary.LibRingA.V: offset"");
+#endif
+#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRingC__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRingC__
+struct __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRingC
+{
+int __curius_mb_V;
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRingC)==4,""Kassyi.Curius.Tests.DeviceLibrary.LibRingC: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRingC)==4,""Kassyi.Curius.Tests.DeviceLibrary.LibRingC: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRingC,__curius_mb_V)==0,""Kassyi.Curius.Tests.DeviceLibrary.LibRingC.V: offset"");
+#endif
+#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRingB__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRingB__
+struct __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRingB
+{
+int __curius_mb_V;
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRingB)==4,""Kassyi.Curius.Tests.DeviceLibrary.LibRingB: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRingB)==4,""Kassyi.Curius.Tests.DeviceLibrary.LibRingB: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRingB,__curius_mb_V)==0,""Kassyi.Curius.Tests.DeviceLibrary.LibRingB.V: offset"");
 #endif
 #ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibOuterCart__
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibOuterCart__
@@ -522,6 +568,34 @@ int __curius_mb_X;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibOddM)==4,""Kassyi.Curius.Tests.DeviceLibrary.LibOddM: size"");
 static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibOddM)==4,""Kassyi.Curius.Tests.DeviceLibrary.LibOddM: alignment"");
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibOddM,__curius_mb_X)==0,""Kassyi.Curius.Tests.DeviceLibrary.LibOddM.X: offset"");
+#endif
+#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Core__Float3__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Core__Float3__
+struct __curius_ty_Kassyi__Curius__Core__Float3
+{
+float __curius_mb_X;
+float __curius_mb_Y;
+float __curius_mb_Z;
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Core__Float3)==12,""Kassyi.Curius.Core.Float3: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Core__Float3)==4,""Kassyi.Curius.Core.Float3: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Core__Float3,__curius_mb_X)==0,""Kassyi.Curius.Core.Float3.X: offset"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Core__Float3,__curius_mb_Y)==4,""Kassyi.Curius.Core.Float3.Y: offset"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Core__Float3,__curius_mb_Z)==8,""Kassyi.Curius.Core.Float3.Z: offset"");
+#endif
+#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibOddN__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibOddN__
+struct __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibOddN
+{
+int __curius_mb_X;
+__curius_ty_Kassyi__Curius__Core__Float3 __curius_mb_Extra;
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibOddN)==16,""Kassyi.Curius.Tests.DeviceLibrary.LibOddN: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibOddN)==4,""Kassyi.Curius.Tests.DeviceLibrary.LibOddN: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibOddN,__curius_mb_X)==0,""Kassyi.Curius.Tests.DeviceLibrary.LibOddN.X: offset"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibOddN,__curius_mb_Extra)==4,""Kassyi.Curius.Tests.DeviceLibrary.LibOddN.Extra: offset"");
 #endif
 struct __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRefCycleA;
 struct __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRefCycleB;
@@ -583,17 +657,17 @@ __curius_array_at(__curius_id_2_r, __curius_id_6_o+0, 247744976u)=__curius_fn_Ka
 auto __curius_id_7_solo = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibSoloCart __curius_tmp{}; __curius_tmp.__curius_mb_X = __curius_id_4_x; return __curius_tmp; }
 ());
-__curius_array_at(__curius_id_2_r, __curius_add_i32(__curius_id_6_o,1), 1444103314u)=__curius_id_7_solo.__curius_mb_Polar().__curius_mb_Cart().__curius_mb_X;
+__curius_array_at(__curius_id_2_r, __curius_add_i32(__curius_id_6_o,1), 1444103314u)=__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibSoloPolar(__curius_id_7_solo.__curius_mb_Polar()).__curius_mb_Cart().__curius_mb_X;
 auto __curius_id_8_tagged = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibTaggedCart __curius_tmp{}; __curius_tmp.__curius_mb_Tag = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibCycleTag __curius_tmp{}; __curius_tmp.__curius_mb_T = __curius_id_5_y; return __curius_tmp; }
 ()); __curius_tmp.__curius_mb_X = __curius_id_4_x; return __curius_tmp; }
 ());
-__curius_array_at(__curius_id_2_r, __curius_add_i32(__curius_id_6_o,2), 1575249772u)=__curius_id_8_tagged.__curius_mb_Polar().__curius_mb_Cart().__curius_mb_X;
+__curius_array_at(__curius_id_2_r, __curius_add_i32(__curius_id_6_o,2), 1575249772u)=__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibTaggedPolar(__curius_id_8_tagged.__curius_mb_Polar()).__curius_mb_Cart().__curius_mb_X;
 auto __curius_id_9_ring = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRingA __curius_tmp{}; __curius_tmp.__curius_mb_V = __curius_id_4_x; return __curius_tmp; }
 ());
-__curius_array_at(__curius_id_2_r, __curius_add_i32(__curius_id_6_o,3), 853986256u)=__curius_id_9_ring.__curius_mb_Next().__curius_mb_Next().__curius_mb_Next().__curius_mb_V;
+__curius_array_at(__curius_id_2_r, __curius_add_i32(__curius_id_6_o,3), 853986256u)=__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRingC(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRingB(__curius_id_9_ring.__curius_mb_Next()).__curius_mb_Next()).__curius_mb_Next().__curius_mb_V;
 auto __curius_id_10_outer = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibOuterCart __curius_tmp{}; __curius_tmp.__curius_mb_X = __curius_id_4_x; return __curius_tmp; }
 ());
@@ -601,7 +675,7 @@ __curius_array_at(__curius_id_2_r, __curius_add_i32(__curius_id_6_o,4), 65349965
 auto __curius_id_11_odd = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibOddM __curius_tmp{}; __curius_tmp.__curius_mb_X = __curius_id_4_x; return __curius_tmp; }
 ());
-__curius_array_at(__curius_id_2_r, __curius_add_i32(__curius_id_6_o,5), 269408120u)=__curius_id_11_odd.__curius_mb_Go().__curius_mb_Back().__curius_mb_X;
+__curius_array_at(__curius_id_2_r, __curius_add_i32(__curius_id_6_o,5), 269408120u)=__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibOddN(__curius_id_11_odd.__curius_mb_Go()).__curius_mb_Back().__curius_mb_X;
 auto __curius_id_12_first = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRefCycleA __curius_tmp{}; __curius_tmp.__curius_mb_V = __curius_id_4_x; return __curius_tmp; }
 ());
@@ -805,14 +879,8 @@ return;
 }
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-int __curius_context_count = global::Kassyi.Curius.Runtime.LaunchLimits.GetManagedContextCount(__curius_launch_block_count, blockDimX, blockDimY, blockDimZ, "CrossAssemblyDifferentialKernels.CrossAssemblyStructCycleKernel");
-int __curius_total_blocks = (int)__curius_launch_block_count;
 int __curius_threads_per_block = (int)(blockDimX * blockDimY * blockDimZ);
-__curius_context_Kassyi__Curius__Tests__Shared__Differential__CrossAssemblyDifferentialKernels__CrossAssemblyStructCycleKernel[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__Shared__Differential__CrossAssemblyDifferentialKernels__CrossAssemblyStructCycleKernel[__curius_context_count];
-for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
-{
-__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__Shared__Differential__CrossAssemblyDifferentialKernels__CrossAssemblyStructCycleKernel();
-}
+__curius_context_Kassyi__Curius__Tests__Shared__Differential__CrossAssemblyDifferentialKernels__CrossAssemblyStructCycleKernel[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__Shared__Differential__CrossAssemblyDifferentialKernels__CrossAssemblyStructCycleKernel[__curius_threads_per_block];
 bool[] __curius_thread_at_block_barrier = new bool[__curius_contexts.Length];
 fixed (global::System.Int32* __curius_race_pin_0 = xs)
 fixed (global::System.Int32* __curius_race_pin_1 = ys)
@@ -824,19 +892,18 @@ new((global::System.IntPtr)__curius_race_pin_0, (global::System.IntPtr)(xs?.Leng
 new((global::System.IntPtr)__curius_race_pin_1, (global::System.IntPtr)(ys?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "ys"),
 new((global::System.IntPtr)__curius_race_pin_2, (global::System.IntPtr)(r?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "r")
 ];
-global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_total_blocks, sharedMemBytes, false, __curius_race_ranges);
+global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_launch_block_count, sharedMemBytes, false, __curius_race_ranges);
 global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __curius_first_failure = null;
-bool __curius_any_grid_active = true;
 try
 {
-while (__curius_any_grid_active)
+for (long __curius_block_index = 0; __curius_block_index < __curius_launch_block_count; __curius_block_index++)
 {
-__curius_any_grid_active = false;
-for (int __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
+(int __curius_bx, int __curius_by, int __curius_bz) = global::Kassyi.Curius.Runtime.LaunchLimits.GetBlockIndex(__curius_block_index, gridDimX, gridDimY);
+for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
 {
-int __curius_bx = __curius_block_index % (int)gridDimX;
-int __curius_by = (__curius_block_index / (int)gridDimX) % (int)gridDimY;
-int __curius_bz = __curius_block_index / (int)(gridDimX * gridDimY);
+__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__Shared__Differential__CrossAssemblyDifferentialKernels__CrossAssemblyStructCycleKernel();
+}
+global::System.Array.Clear(__curius_thread_at_block_barrier);
 global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = true;
 try
 {
@@ -863,32 +930,30 @@ int __curius_tz = __curius_thread_index / (int)(blockDimX * blockDimY);
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxX = __curius_tx;
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxY = __curius_ty;
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxZ = __curius_tz;
-int __curius_linear_tid = __curius_block_index * __curius_threads_per_block + __curius_thread_index;
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_contexts[__curius_thread_index].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_thread_index])
 {
-__curius_any_grid_active = true;
 try
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested = false;
 global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested = false;
-__curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__CrossAssemblyDifferentialKernels__CrossAssemblyStructCycleKernel(xs, ys, r, __curius_contexts[__curius_linear_tid]);
+__curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__CrossAssemblyDifferentialKernels__CrossAssemblyStructCycleKernel(xs, ys, r, __curius_contexts[__curius_thread_index]);
 if (global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested)
 {
 throw global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncInKernelThatIsNotCooperative("CrossAssemblyDifferentialKernels.CrossAssemblyStructCycleKernel");
 }
 if (global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested)
 {
-__curius_thread_at_block_barrier[__curius_linear_tid] = true;
+__curius_thread_at_block_barrier[__curius_thread_index] = true;
 }
 }
 catch (global::System.Exception __curius_failure)
 {
 __curius_first_failure ??= global::System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(__curius_failure);
 global::Kassyi.Curius.Core.ManagedGpuContext.ResetTypeKeyScope();
-__curius_contexts[__curius_linear_tid].__curius_state = -1;
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_contexts[__curius_thread_index].__curius_state = -1;
+__curius_thread_at_block_barrier[__curius_thread_index] = false;
 }
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_contexts[__curius_thread_index].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_thread_index])
 {
 __curius_any_block_active = true;
 }
@@ -896,11 +961,11 @@ __curius_any_block_active = true;
 }
 if (!__curius_any_block_active)
 {
-for (int __curius_linear_tid = __curius_block_index * __curius_threads_per_block; __curius_linear_tid < (__curius_block_index + 1) * __curius_threads_per_block; __curius_linear_tid++)
+for (int __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
 {
-if (__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_thread_at_block_barrier[__curius_thread_index])
 {
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_thread_at_block_barrier[__curius_thread_index] = false;
 __curius_any_block_active = true;
 }
 }
@@ -914,7 +979,6 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_barrier();
 finally
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = false;
-}
 }
 }
 }

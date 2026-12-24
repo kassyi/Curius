@@ -6,7 +6,16 @@ namespace Kassyi.Curius.Compiler.Analysis;
 /// </summary>
 internal static class CrossBarrierLocals
 {
-    public static ImmutableArray<CrossBarrierLocal> Find(MethodDeclarationSyntax declaration, SemanticModel semanticModel)
+    /// <summary>
+    /// The one preparation of the analyzer (CURI0039, CURI0041, CURI0072) and of the finder that picks the CPU model.
+    /// </summary>
+    /// <param name="declaration">The kernel or device function.</param>
+    /// <param name="semanticModel">The semantic model of <paramref name="declaration"/>.</param>
+    /// <param name="flow">The flow graph of <paramref name="declaration"/> if the caller has one already.</param>
+    public static ImmutableArray<CrossBarrierLocal> Find(
+        MethodDeclarationSyntax declaration,
+        SemanticModel semanticModel,
+        MethodFlowGraph? flow = null)
     {
         if (declaration.Body == null && declaration.ExpressionBody == null)
         {
@@ -57,14 +66,9 @@ internal static class CrossBarrierLocals
             return ImmutableArray<CrossBarrierLocal>.Empty;
         }
 
-        var flow = new MethodFlowGraph(semanticModel, declaration);
+        flow ??= new MethodFlowGraph(semanticModel, declaration);
         return FindCore(declaration, semanticModel, flow, trackedLocals, pointerLocals);
     }
-
-    internal static ImmutableArray<CrossBarrierLocal> Find(KernelBarrierScan scan) =>
-        scan.HasSplitPoint
-            ? FindCore(scan.Method, scan.SemanticModel, scan.Flow, scan.TrackedLocals, scan.PointerLocals)
-            : ImmutableArray<CrossBarrierLocal>.Empty;
 
     private static ImmutableArray<CrossBarrierLocal> FindCore(
         MethodDeclarationSyntax method,

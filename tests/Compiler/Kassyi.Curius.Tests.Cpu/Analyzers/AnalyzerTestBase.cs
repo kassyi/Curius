@@ -66,5 +66,6 @@ public abstract class AnalyzerTestBase
     }
 
     private static bool IsAnalyzerDiagnostic(Diagnostic diagnostic) =>
-        diagnostic.Id.StartsWith("CURI") || diagnostic.Id.StartsWith("CDEV") || diagnostic.Id.StartsWith("SLQ");
+        diagnostic.Id.StartsWith("CURI") || diagnostic.Id.StartsWith("CTMP") ||
+        diagnostic.Id.StartsWith("CDEV") || diagnostic.Id.StartsWith("SLQ");
 }

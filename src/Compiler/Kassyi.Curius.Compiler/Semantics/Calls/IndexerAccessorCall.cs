@@ -124,7 +124,7 @@ internal static class IndexerAccessorCall
         INamedTypeSymbol? currentStruct) =>
         !PropertyAccessorCall.IsAssignmentTarget(access) &&
         model.GetSafeOperation(access) is IPropertyReferenceOperation { Instance: { } receiver } &&
-        (IsValue(receiver) || CopiesReadOnlyVariable(access, indexer, receiver, model))
+        (ValueReceivers.IsValue(receiver) || CopiesReadOnlyVariable(access, indexer, receiver, model))
             ? PropertyAccessorCall.CopyTypeOf(indexer, currentStruct, model.Compilation)
             : null;
 
@@ -149,34 +149,6 @@ internal static class IndexerAccessorCall
 
         return false;
     }
-
-    // Whether the receiver is a value that C# calls the getter on a temporary of, rather than a variable. The value
-    // forms are listed and anything else is a variable: a name, an element, this, a ref result, a field of a variable,
-    // and the forms Roslyn gives no public operation type (a pointer indirection *p, p->F, p[i]), which are variables
-    // in C#. A form missing from the list would call the getter on the variable itself, which is what C++ does for
-    // the same receiver, so only the copy of a value needs the list to be complete.
-    // A field of a struct is a value only when the struct is: (f ? a : b).Field and an auto property's value .Field
-    // are values, as in ReadOnlyReceivers.IsReadOnlyVariable.
-    private static bool IsValue(IOperation receiver) =>
-        receiver switch
-        {
-            IParenthesizedOperation parenthesized => IsValue(parenthesized.Operand),
-            IFieldReferenceOperation { Instance: { } instance, Field.ContainingType.IsValueType: true } =>
-                IsValue(instance),
-            IInlineArrayAccessOperation inlineArray => IsValue(inlineArray.Instance),
-            IInvocationOperation invocation => invocation.TargetMethod.RefKind == RefKind.None,
-            IFunctionPointerInvocationOperation pointerInvocation =>
-                pointerInvocation.Target.Type is IFunctionPointerTypeSymbol { Signature.RefKind: RefKind.None },
-            IPropertyReferenceOperation reference => reference.Property.RefKind == RefKind.None,
-            IConditionalOperation conditional => !conditional.IsRef,
-            ISimpleAssignmentOperation simple => !simple.IsRef,
-            IAssignmentOperation or IObjectCreationOperation or ITypeParameterObjectCreationOperation or
-                IDefaultValueOperation or IWithOperation or IConversionOperation or IUnaryOperation or
-                IBinaryOperation or IIncrementOrDecrementOperation or ICoalesceOperation or
-                ISwitchExpressionOperation or IConditionalAccessOperation or IConditionalAccessInstanceOperation or
-                IAwaitOperation or ILiteralOperation => true,
-            _ => false
-        };
 
     /// <summary>
     /// The name of the accessor member function: the metadata name of the accessor (<c>get_Item</c>, or

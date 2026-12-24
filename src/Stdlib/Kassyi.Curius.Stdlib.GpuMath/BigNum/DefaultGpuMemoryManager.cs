@@ -31,8 +31,14 @@ namespace Kassyi.Curius.Stdlib.GpuMath.BigNum;
 /// has not come back. <see cref="CaptureGate"/> decides which of the three a free is. A capture of <see
 /// cref="CapturedStreamGraph"/> records on a non-blocking stream of its own; the graph runs on the workspace stream.
 /// </para>
+/// <para>
+/// <b>Execution mode:</b> the buffers belong to the mode the workspace was created in. A caller can hold the manager, or
+/// a <see cref="ScopedBigIntMemory"/>, across a change of the mode: an allocation then throws, and a release runs in the
+/// mode of the workspace.
+/// </para>
 /// </remarks>
-internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, IntPtr stream, IntPtr context = 0)
+internal sealed class DefaultGpuMemoryManager(
+    GpuWorkspace workspace, IGpuExecutionProvider provider, IntPtr stream, IntPtr context = 0)
     : IGpuMemoryManager, IDisposable
 {
     // Free buffers per word count; a handle is created for each lease, so a sub-range handle never enters the pool
@@ -63,9 +69,14 @@ internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, In
     /// <param name="numWords">The number of 32-bit limbs to allocate.</param>
     /// <returns>A <see cref="GpuBigIntMemoryHandle"/> referencing the device buffer.</returns>
     /// <exception cref="ObjectDisposedException">The manager (its workspace) has been disposed.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// The workspace was created on the GPU and <see cref="GpuKernelLoader.IsCpuFallbackMode"/> is on now, or the
+    /// reverse.
+    /// </exception>
     public GpuBigIntMemoryHandle Allocate(int numWords)
     {
         ThrowIfDisposed();
+        workspace.ThrowIfExecutionModeChanged();
         if (numWords == 0)
         {
             return default;
@@ -153,7 +164,7 @@ internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, In
     /// </param>
     /// <remarks>
     /// Freeing a default handle, a handle of external memory, or a handle whose lease has already ended (a second free of
-    /// a copy, or a free after <see cref="Dispose"/>) does nothing.
+    /// a copy, or a free after <see cref="Dispose"/>) does nothing. A free works in any execution mode.
     /// </remarks>
     /// <exception cref="ArgumentException"><paramref name="handle"/> was allocated by another memory manager.</exception>
     /// <exception cref="InvalidOperationException">
@@ -185,6 +196,7 @@ internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, In
             return;
         }
 
+        using var ownMode = workspace.EnterOwnExecutionMode();
         CountRelease(buffer.TotalWords);
         Observer?.Released(buffer.Pointer, buffer.TotalWords);
         ReleaseToPool(buffer);
@@ -368,6 +380,7 @@ internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, In
     internal void TrimPool()
     {
         ThrowIfDisposed();
+        using var ownMode = workspace.EnterOwnExecutionMode();
         if (CaptureGate.RunsDirectly(this))
         {
             DrainPool(null);

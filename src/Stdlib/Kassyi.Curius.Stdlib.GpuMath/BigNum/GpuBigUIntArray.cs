@@ -83,7 +83,15 @@ public readonly struct GpuBigUIntArray : IDisposable, IEquatable<GpuBigUIntArray
     /// </summary>
     /// <returns>The pointer and the word count of the device words.</returns>
     /// <exception cref="ObjectDisposedException">The buffer has been freed.</exception>
-    public CuriusArrayProxy ToProxy() => new() { Data = DevicePointer, Length = TotalWords };
+    /// <exception cref="InvalidOperationException">
+    /// The workspace was created on the GPU and <see cref="GpuKernelLoader.IsCpuFallbackMode"/> is on now, or the
+    /// reverse.
+    /// </exception>
+    public CuriusArrayProxy ToProxy()
+    {
+        Workspace?.ThrowIfExecutionModeChanged();
+        return new CuriusArrayProxy { Data = DevicePointer, Length = TotalWords };
+    }
 
     /// <summary>
     /// Returns the element at <paramref name="index"/> as a <see cref="GpuBigUInt"/> that does not own the buffer, for
@@ -172,7 +180,7 @@ public readonly struct GpuBigUIntArray : IDisposable, IEquatable<GpuBigUIntArray
     {
         if (Handle.OwnsBuffer)
         {
-            Workspace.MemoryManager.Free(Handle);
+            Workspace.Free(Handle);
         }
     }
 }

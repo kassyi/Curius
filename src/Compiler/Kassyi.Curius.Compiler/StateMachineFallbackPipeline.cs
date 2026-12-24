@@ -58,26 +58,20 @@ internal static class StateMachineFallbackPipeline
             return builder.ToImmutable().AsEquatableArray();
         });
 
-        var fallbackConfig = config.Select(static (value, _) =>
-            (RunsOnNativeStacks: value.RunsOnNativeStacks,
-                ManagedOnStack: value.ManagedBarrierModel == ManagedBarrierModel.Stack,
-                Active: value.RunsOnNativeStacks || value.ManagedBarrierModel == ManagedBarrierModel.Stack,
-                value.EmitSource));
-        var managedFallbacks = stackForms
-            .Combine(fallbackConfig)
-            .Select(static (input, _) => input.Right.ManagedOnStack ? input.Left.Fallbacks : default);
+        // Every entry comes from a project switch of Stack: only then do the translations list what stays behind
+        var emitSource = config.Select(static (value, _) => value.EmitSource);
+        var managedFallbacks = stackForms.Select(static (forms, _) => forms.Fallbacks);
 
         var outputInput = nativeKernelFallbacks
             .Combine(nativeDeviceFallbacks)
             .Combine(managedFallbacks)
-            .Combine(fallbackConfig)
+            .Combine(emitSource)
             .Select(static (input, _) =>
                 CreateOutputInput(
                     input.Left.Left.Left,
                     input.Left.Left.Right,
                     input.Left.Right,
-                    input.Right.Active,
-                    input.Right.EmitSource))
+                    input.Right))
             .WithTrackingName(TrackingName);
 
         context.RegisterSourceOutput(outputInput, static (spc, input) => EmitFallbacks(spc, input));
@@ -87,14 +81,8 @@ internal static class StateMachineFallbackPipeline
         EquatableArray<StateMachineFallback> nativeKernels,
         EquatableArray<StateMachineFallback> nativeDevices,
         EquatableArray<StateMachineFallback> managedFallbacks,
-        bool active,
         bool emitSource)
     {
-        if (!active)
-        {
-            return default;
-        }
-
         var count = nativeKernels.Length + nativeDevices.Length + managedFallbacks.Length;
         if (count == 0)
         {

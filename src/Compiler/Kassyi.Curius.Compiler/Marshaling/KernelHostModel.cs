@@ -290,7 +290,7 @@ internal readonly record struct KernelHostModel
 
     // The copy of a kernel that names a file-local type, or whose copy needs a body that does, cannot be written: the
     // user's method runs when no copy is needed, and the managed launch throws otherwise (CURI0119)
-    private static (ManagedKernelMode Mode, string? Reason) PlanManagedMode(IMethodSymbol kernel,
+    internal static (ManagedKernelMode Mode, string? Reason) PlanManagedMode(IMethodSymbol kernel,
         SemanticModel? model)
     {
         if (model is null)
