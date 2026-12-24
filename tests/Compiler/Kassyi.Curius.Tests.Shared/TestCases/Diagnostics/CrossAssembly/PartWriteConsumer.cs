@@ -42,7 +42,7 @@ namespace CrossAssemblyConsumer
         [GpuKernel]
         public static void PartKernel(int[] data)
         {
-            data[ThreadIndex.X] = ReadPart(new ConsumerCursor()) + ChangePart(new ConsumerCursor());
+            data[ThreadIndex.X] = ReadPart(default) + ChangePart(default);
         }
     }
 }

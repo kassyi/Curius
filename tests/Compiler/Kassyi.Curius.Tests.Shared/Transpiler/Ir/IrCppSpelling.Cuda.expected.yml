@@ -48107,6 +48107,28 @@
     "IrElementReference/NullChecked": {matched: 2}
     "IrVariableReference/Local": {matched: 4}
     "IrVariableReference/Parameter": {matched: 2}
+"TestCases/Diagnostics/RefStructArgumentAcrossStates.cu.cs":
+  "RefStructArgumentKernels.CreatedInTheArgument":
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefStructArgumentKernels.First":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefStructArgumentKernels.Read":
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefStructArgumentKernels.SlicedInTheArgument":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "RefStructArgumentKernels.WrittenAgainOnTheResume":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1, unobservable: 1}
 "TestCases/Diagnostics/ResumeStackAllocSizeKernels.cu.cs":
   "ResumeStackAllocSizeKernels.CastStackAllocKernel":
     "IrConstant/Literal": {matched: 4}

@@ -72,7 +72,10 @@ public sealed class ParameterOwnCopyDifferentialTests
             [
                 ("ChangedByALaterArgument", static _ => 45),
                 ("IncrementedByALaterArgument", static _ => 44),
-                ("SpanChangedByALaterArgument", static t => 45 + t * 10)
+                ("SpanChangedByALaterArgument", static t => 45 + t * 10),
+                ("NewArgument", static t => t * 10 + 1),
+                ("SlicedArgument", static t => (t & 15) * 10 + 10),
+                ("SumOfASlice", static t => (t & 15) * 20 + 10)
             ],
             static o => OwnCopyArgumentOrderKernels.LaunchArgumentOrderKernel(Data(), o, blockDimX: Threads));
 #endif

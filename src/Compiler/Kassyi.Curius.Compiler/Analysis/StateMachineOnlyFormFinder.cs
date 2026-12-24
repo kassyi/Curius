@@ -319,7 +319,7 @@ internal static class StateMachineOnlyFormFinder
     /// CURI0039 (<see cref="StateMachineOnlyForm.HeldRefLocal"/>, CURI0003: rebound with <c>= ref</c>, used in another
     /// state, or a <c>ref</c> foreach variable that holds no split), then the span locals that a state reads before it
     /// writes them (<see cref="StateMachineOnlyForm.HeldRefStruct"/>, CURI0039 of the generator), in the order of the
-    /// frame. The name of a span is its identifier.
+    /// frame. The name of a span is its identifier, and that of a temporary of the lowering the expression it holds.
     /// </summary>
     internal static ImmutableArray<StateMachineOnlyFinding> FindHeldRefForms(
         LoweredStateMachine lowered,
@@ -338,11 +338,71 @@ internal static class StateMachineOnlyFormFinder
 
         foreach (var span in lowered.SpansAcrossStates)
         {
-            found.Add(new StateMachineOnlyFinding(
-                StateMachineOnlyForm.HeldRefStruct, HeldRefLocalSite.IdentifierLocation(span, model),
-                span.Identifier.ValueText, Node: span));
+            var location = HeldRefLocalSite.IdentifierLocation(span, model);
+            if (!IsSourceOfAReportedLoop(span, location, lowered, model))
+            {
+                found.Add(new StateMachineOnlyFinding(
+                    StateMachineOnlyForm.HeldRefStruct, location, GetReportedName(span, location, model), Node: span));
+            }
         }
 
         return found.ToImmutable();
+    }
+
+    // Whether the span is the source that ForEachRewriter keeps for a ref foreach whose variable is a held ref local:
+    // the analyzer (CURI0039) or the loop above (CURI0003) reports that variable, so the source would be a second
+    // report of the same loop. The source of a loop by value has no such variable and is reported
+    private static bool IsSourceOfAReportedLoop(VariableDeclaratorSyntax span, Location location,
+        LoweredStateMachine lowered, SemanticModel model)
+    {
+        if (!span.Identifier.ValueText.StartsWith(CuriusInternalNames.Lowering.ForEachSourcePrefix,
+                StringComparison.Ordinal) ||
+            FindLoop(location) is not { } loop)
+        {
+            return false;
+        }
+
+        foreach (var held in lowered.HeldRefLocals)
+        {
+            if (FindLoop(model.GetReportLocation(held.Declarator)) == loop)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // The innermost foreach statement of the user's source around a location
+    private static ForEachStatementSyntax? FindLoop(Location location) =>
+        location.SourceTree?.GetRoot().FindNode(location.SourceSpan, getInnermostNodeForTie: true)
+            .FirstAncestorOrSelf<ForEachStatementSyntax>();
+
+    // What the message calls the span: the user's local, or for a temporary of the lowering, whose name the user never
+    // wrote, the expression whose value it holds, on one line
+    private static string GetReportedName(VariableDeclaratorSyntax span, Location location, SemanticModel model)
+    {
+        if (LoweringIdentity.ForDeclaration(span, model).Symbol != null || location.SourceTree is not { } tree)
+        {
+            return span.Identifier.ValueText;
+        }
+
+        // Runs of white space, line breaks included, become one space
+        var text = tree.GetText();
+        var name = new char[location.SourceSpan.Length];
+        var length = 0;
+        for (var i = location.SourceSpan.Start; i < location.SourceSpan.End; i++)
+        {
+            if (!char.IsWhiteSpace(text[i]))
+            {
+                name[length++] = text[i];
+            }
+            else if (!char.IsWhiteSpace(text[i - 1]))
+            {
+                name[length++] = ' ';
+            }
+        }
+
+        return new string(name, 0, length);
     }
 }

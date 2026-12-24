@@ -14032,6 +14032,11 @@
 - {file: "TestCases/Diagnostics/RefLocalHeldByCpuStateMachine.cu.cs", method: "RefLocalHeldByCpuStateMachineKernels.RefForEachUsedBeforeSyncThreads", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/RefLocalHeldByCpuStateMachine.cu.cs", method: "RefLocalHeldByCpuStateMachineKernels.RefForEachWithoutSplit", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/RefLocalHeldByCpuStateMachine.cu.cs", method: "RefLocalHeldByCpuStateMachineKernels.UsedInAnotherSwitchSection", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/RefStructArgumentAcrossStates.cu.cs", method: "RefStructArgumentKernels.CreatedInTheArgument", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/RefStructArgumentAcrossStates.cu.cs", method: "RefStructArgumentKernels.First", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/RefStructArgumentAcrossStates.cu.cs", method: "RefStructArgumentKernels.Read", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/RefStructArgumentAcrossStates.cu.cs", method: "RefStructArgumentKernels.SlicedInTheArgument", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/RefStructArgumentAcrossStates.cu.cs", method: "RefStructArgumentKernels.WrittenAgainOnTheResume", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/ResumeStackAllocSizeKernels.cu.cs", method: "ResumeStackAllocSizeKernels.CastStackAllocKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/ResumeStackAllocSizeKernels.cu.cs", method: "ResumeStackAllocSizeKernels.ConstexprSizeKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/ResumeStackAllocSizeKernels.cu.cs", method: "ResumeStackAllocSizeKernels.PointerWithoutBarrierKernel", kind: "Kernel", count: 1}

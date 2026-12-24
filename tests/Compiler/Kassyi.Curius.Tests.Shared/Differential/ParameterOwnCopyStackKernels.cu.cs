@@ -1,11 +1,13 @@
 #nullable enable
+using System;
 using Kassyi.Curius.Core;
 
 namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
-/// The caller changes a parameter while it passes it. The copy of the first argument lives across the suspending call,
-/// which a state machine cannot hold, so the kernels are built only where the CPU paths can run them on stacks.
+/// The caller changes a parameter while it passes it, or passes a value that no variable of its own holds. The copy of
+/// the argument lives across the suspending call, which a state machine cannot hold, so the kernels are built only
+/// where the CPU paths can run them on stacks.
 /// </summary>
 [SkipSnapshotConsistency("Built only where the CPU paths can run the kernels on stacks, and on CUDA")]
 public static partial class OwnCopyArgumentOrderKernels
@@ -51,6 +53,27 @@ public static partial class OwnCopyArgumentOrderKernels
         return ReadWithValue(c, c.Position++);
     }
 
+    [GpuDeviceFunction]
+    private static int ReadAt(Span<int> s, int i)
+    {
+        Gpu.SyncThreads();
+        return s[i];
+    }
+
+    // The loop walks a span that no local names
+    [GpuDeviceFunction]
+    private static int SumOfASlice(int[] data, int t)
+    {
+        int sum = 0;
+        foreach (int e in data.AsSpan(t & 15, 2))
+        {
+            sum += e;
+            Gpu.SyncThreads();
+        }
+
+        return sum;
+    }
+
     [GpuKernel]
     public static void ArgumentOrderKernel(int[] data, int[] o)
     {
@@ -58,6 +81,9 @@ public static partial class OwnCopyArgumentOrderKernels
         o[t] = ChangedByALaterArgument(default);
         o[Threads + t] = IncrementedByALaterArgument(default);
         o[2 * Threads + t] = SpanChangedByALaterArgument(data, t);
+        o[3 * Threads + t] = ReadWithValue(new OwnCopyCursor { Position = t }, 1);
+        o[4 * Threads + t] = ReadAt(data.AsSpan(1), t & 15);
+        o[5 * Threads + t] = SumOfASlice(data, t);
     }
 #endif
 }

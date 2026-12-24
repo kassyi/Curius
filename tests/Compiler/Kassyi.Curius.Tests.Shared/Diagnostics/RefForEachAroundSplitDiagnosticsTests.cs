@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
 namespace Kassyi.Curius.Tests.Shared.Diagnostics;
@@ -21,20 +22,29 @@ public class RefForEachAroundSplitDiagnosticsTests
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         // Shuffle, SyncWarp, SyncGrid, ref readonly, a barrier in a nested loop, a suspending call through a second
-        // function, the second of two loops, and the outer of two nested loops. Not reported: the plain foreach and
-        // the loop whose only barrier is in a local function (CURI0037 reports that barrier)
-        Assert.Equal(
-            [
-                (Analyzer, 29, 26, 29, 27),
-                (Analyzer, 39, 26, 39, 27),
-                (Analyzer, 50, 26, 50, 27),
-                (Analyzer, 61, 35, 61, 36),
-                (Analyzer, 72, 26, 72, 27),
-                (Analyzer, 87, 26, 87, 27),
-                (Analyzer, 104, 26, 104, 32),
-                (Analyzer, 116, 26, 116, 31)
-            ],
-            diagnostics.Ranges(CuriusDiagnostics.CrossBarrierRefStructProhibited.Id));
+        // function, the second of two loops, and the outer of two nested loops. Not reported: the loop whose only
+        // barrier is in a local function (CURI0037 reports that barrier). The plain foreach has no ref variable, but the
+        // state machine cannot hold the span that it walks: the generator reports it at the source of the loop, where
+        // the CPU dialect splits
+        // mutant: StateMachineOnlyFormFinder.IsSourceOfAReportedLoop always false -> each ref loop is reported twice
+        // mutant: StateMachineOnlyFormFinder.IsSourceOfAReportedLoop always true for a loop -> the plain one is lost
+        List<(DiagnosticOrigin, int, int, int, int)> expected =
+        [
+            (Analyzer, 29, 26, 29, 27),
+            (Analyzer, 39, 26, 39, 27),
+            (Analyzer, 50, 26, 50, 27),
+            (Analyzer, 61, 35, 61, 36),
+            (Analyzer, 72, 26, 72, 27),
+            (Analyzer, 87, 26, 87, 27),
+            (Analyzer, 104, 26, 104, 32),
+            (Analyzer, 116, 26, 116, 31)
+        ];
+        if (dialect == "Cpu")
+        {
+            expected.Add((DiagnosticOrigin.Generator, 133, 27, 133, 53));
+        }
+
+        Assert.Equal(expected, diagnostics.Ranges(CuriusDiagnostics.CrossBarrierRefStructProhibited.Id));
     }
 
     [Fact]
