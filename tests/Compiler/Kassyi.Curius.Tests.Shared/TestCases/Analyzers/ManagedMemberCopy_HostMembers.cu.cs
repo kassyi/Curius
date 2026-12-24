@@ -45,7 +45,7 @@ public interface IReadable
 
 public interface IShows
 {
-    int Show<T>(T value) where T : struct, INamed;
+    int Show<T>(T value) where T : struct, IReadable;
 }
 
 // Generic code runs the members of the type that the caller gives, although it names those of the interface
@@ -53,7 +53,7 @@ public static class Constrained
 {
     public static int ReadDefault<T>(T value) where T : struct, IDefaultPrice => value.DefaultPrice();
 
-    public static int ShowPrice<T>(T value) where T : struct, IShows => value.Show(default(DeviceNamed));
+    public static int ShowPrice<T>(T value) where T : struct, IShows => value.Show(default(Readable));
 }
 
 // Its members run on the host only: each calls a method that is not compiled for the GPU
@@ -69,6 +69,12 @@ public struct DeviceNamed : INamed
 {
     public int V;
     public int Name => Money.Twice(V);
+}
+
+public struct Readable : IReadable
+{
+    public int V;
+    public int Read() => Money.Twice(V);
 }
 
 public struct DefaultPriced : IDefaultPrice
