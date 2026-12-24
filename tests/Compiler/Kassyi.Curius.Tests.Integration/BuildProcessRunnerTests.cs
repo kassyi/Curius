@@ -34,17 +34,17 @@ public sealed class BuildProcessRunnerTests : IAsyncLifetime
         _timeoutCts.Dispose();
         if (_child is { HasExited: false })
         {
-            _child.Kill();
+            _spawnedPids.Add(_child.Id);
         }
 
-        _child?.Dispose();
-        _grandchild?.Dispose();
         CollectSpawnedPids();
         foreach (var pid in _spawnedPids)
         {
             KillProcessIfRunning(pid);
         }
 
+        _child?.Dispose();
+        _grandchild?.Dispose();
         foreach (var file in _otherFiles)
         {
             File.Delete(file);
@@ -67,11 +67,12 @@ public sealed class BuildProcessRunnerTests : IAsyncLifetime
             binaryLogPath: BinaryLogPath,
             limit: "hang limit of the test",
             outputDrainTimeout: TimeSpan.FromMilliseconds(300),
+            processStarted: processId => _child = OpenProcess(processId),
             lineReceived: lines.Receive,
             timeoutToken: _timeoutCts.Token
         );
         await WaitForLinesAsync(lines, _runnerTask);
-        (_child, _grandchild) = OpenProcesses(launcher);
+        _grandchild = OpenProcess(launcher.GrandchildPidFile);
 
         // The grandchild holds the pipes and the lines have been read: only now let the child exit
         await File.WriteAllTextAsync(launcher.ReleaseFile, "");
@@ -107,11 +108,12 @@ public sealed class BuildProcessRunnerTests : IAsyncLifetime
             binaryLogPath: BinaryLogPath,
             limit: "cancelled by the test, or by its hang limit",
             outputDrainTimeout: TimeSpan.FromMilliseconds(300),
+            processStarted: processId => _child = OpenProcess(processId),
             lineReceived: lines.Receive,
             timeoutToken: _timeoutCts.Token
         );
         await WaitForLinesAsync(lines, _runnerTask);
-        (_child, _grandchild) = OpenProcesses(launcher);
+        _grandchild = OpenProcess(launcher.GrandchildPidFile);
 
         // The grandchild holds the pipes and the lines have been read: only now time out
         await _timeoutCts.CancelAsync();
@@ -136,31 +138,27 @@ public sealed class BuildProcessRunnerTests : IAsyncLifetime
     public async Task RunProcessAsync_ChildOutlivesTimeout_ThrowsTimeoutWithLimit()
     {
         // The child outlives the hang limit, so only the timeout can end it, however long its startup takes
-        var childPidFile = Path.Combine(Path.GetTempPath(), $"curius-child-{Guid.NewGuid():N}.pid");
-        _otherFiles.Add(childPidFile);
-        var startInfo = CreateNodeStartInfo(
-            "require('fs').writeFileSync(process.argv[1], String(process.pid)); setTimeout(() => {}, 600000);",
-            childPidFile
-        );
+        var startInfo = CreateNodeStartInfo("setTimeout(() => {}, 600000);");
 
         _runnerTask = BuildProcessRunner.RunProcessAsync(
             startInfo,
             commandLine: "test-build never-exits",
             binaryLogPath: "/tmp/test-never-exits.binlog",
             timeout: TimeSpan.FromMilliseconds(500),
-            outputDrainTimeout: TimeSpan.FromSeconds(5)
+            outputDrainTimeout: TimeSpan.FromSeconds(5),
+            processStarted: processId => _child = OpenProcess(processId)
         );
 
         var completed = await Task.WhenAny(_runnerTask, Task.Delay(s_hangLimit));
-        _child = TryOpenProcess(childPidFile);
-        var childRuns = _child is { HasExited: false };
+        Assert.NotNull(_child);
+        var childExited = _child.HasExited;
         Assert.True(
             ReferenceEquals(_runnerTask, completed),
-            $"RunProcessAsync did not return within {s_hangLimit.TotalSeconds} s (child still runs: {childRuns})."
+            $"RunProcessAsync did not return within {s_hangLimit.TotalSeconds} s (child exited: {childExited})."
         );
 
         var exception = await Assert.ThrowsAsync<TimeoutException>(async () => await _runnerTask);
-        Assert.False(childRuns, "RunProcessAsync returned while the child was still running.");
+        Assert.True(childExited, "RunProcessAsync returned while the child was still running.");
         exception.Message.Should().Contain("Build process 'test-build never-exits' timed out after");
         exception.Message.Should().Contain(
             $"(limit {0.5} s, override with {BuildProcessRunner.TimeoutEnvironmentVariable})"
@@ -204,10 +202,11 @@ public sealed class BuildProcessRunnerTests : IAsyncLifetime
     // Checks states, not times: the runner returned, the child is gone, and the grandchild still holds the pipes
     private static async Task<TimeoutException> CatchTimeoutAsync(
         Task<BuildResult> runnerTask,
-        Process child,
+        Process? child,
         Process grandchild,
         string hangMessage)
     {
+        Assert.NotNull(child);
         var completed = await Task.WhenAny(runnerTask, Task.Delay(s_hangLimit));
         Assert.True(
             ReferenceEquals(runnerTask, completed),
@@ -221,29 +220,16 @@ public sealed class BuildProcessRunnerTests : IAsyncLifetime
         return exception;
     }
 
-    private static (Process Child, Process Grandchild) OpenProcesses(GrandchildLauncher launcher)
-    {
-        var childPid = int.Parse(File.ReadAllText(launcher.ChildPidFile), CultureInfo.InvariantCulture);
-        var grandchildPid = int.Parse(File.ReadAllText(launcher.GrandchildPidFile), CultureInfo.InvariantCulture);
-        return (Process.GetProcessById(childPid), Process.GetProcessById(grandchildPid));
-    }
+    private static Process OpenProcess(string pidFile) =>
+        OpenProcess(int.Parse(File.ReadAllText(pidFile), CultureInfo.InvariantCulture));
 
-    // Null when the process has ended, or was killed before it could write the file
-    private static Process? TryOpenProcess(string pidFile)
+    private static Process OpenProcess(int processId)
     {
-        if (!File.Exists(pidFile) || !int.TryParse(File.ReadAllText(pidFile), CultureInfo.InvariantCulture, out var pid))
-        {
-            return null;
-        }
+        var process = Process.GetProcessById(processId);
 
-        try
-        {
-            return Process.GetProcessById(pid);
-        }
-        catch (ArgumentException)
-        {
-            return null;
-        }
+        // Open the handle now: while it is open, Windows gives the ID to no other process
+        _ = process.SafeHandle;
+        return process;
     }
 
     // The child writes its two lines once the grandchild holds the pipes, then runs until the release file exists
@@ -254,7 +240,6 @@ public sealed class BuildProcessRunnerTests : IAsyncLifetime
         // the grandchild, while the grandchild still inherits the redirected stdout and stderr file descriptors (1, 2).
         var pathPrefix = Path.Combine(Path.GetTempPath(), $"curius-grandchild-{Guid.NewGuid():N}");
         var pidFile = pathPrefix + ".pid";
-        var childPidFile = pathPrefix + ".child.pid";
         var releaseFile = pathPrefix + ".release";
         const string InnerScript =
             "const { spawn } = require('child_process');" +
@@ -267,8 +252,7 @@ public sealed class BuildProcessRunnerTests : IAsyncLifetime
         const string OuterScript =
             "const { spawn } = require('child_process');" +
             "const fs = require('fs');" +
-            "const [, pidFile, innerScript, stdoutLine, stderrLine, releaseFile, childPidFile] = process.argv;" +
-            "fs.writeFileSync(childPidFile, String(process.pid));" +
+            "const [, pidFile, innerScript, stdoutLine, stderrLine, releaseFile] = process.argv;" +
             "const mid = spawn(process.execPath, ['-e', innerScript, pidFile], { stdio: ['ignore', 1, 2] });" +
             "mid.on('exit', code => {" +
             "  if (code !== 0) process.exit(1);" +
@@ -279,17 +263,16 @@ public sealed class BuildProcessRunnerTests : IAsyncLifetime
             "});";
 
         _pidFiles.Add(pidFile);
-        _otherFiles.AddRange([releaseFile, childPidFile]);
+        _otherFiles.Add(releaseFile);
         var startInfo = CreateNodeStartInfo(
             OuterScript,
             pidFile,
             InnerScript,
             stdoutLine,
             stderrLine,
-            releaseFile,
-            childPidFile
+            releaseFile
         );
-        return new GrandchildLauncher(startInfo, childPidFile, pidFile, releaseFile);
+        return new GrandchildLauncher(startInfo, pidFile, releaseFile);
     }
 
     private static ProcessStartInfo CreateNodeStartInfo(string script, params string[] arguments)
@@ -362,7 +345,6 @@ public sealed class BuildProcessRunnerTests : IAsyncLifetime
 
     private sealed record GrandchildLauncher(
         ProcessStartInfo StartInfo,
-        string ChildPidFile,
         string GrandchildPidFile,
         string ReleaseFile);
 
