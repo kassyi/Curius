@@ -82,11 +82,12 @@ internal sealed class UniformityValueReader(UniformityState state)
         return variance;
     }
 
-    // A ref local is a name for the variables it is bound to: a read of it reads them all
-    private ThreadVariance ReadAliases(ILocalSymbol refLocal, ThreadVariance[] current)
+    // A ref local, or the context parameter of a Gpu.ForUnroll body, is a name for the variables it is bound to: a read
+    // of it reads them all
+    private ThreadVariance ReadAliases(ISymbol reference, ThreadVariance[] current)
     {
         var variance = ThreadVariance.Uniform;
-        foreach (var alias in state.Recorder.GetRefAliases(refLocal))
+        foreach (var alias in state.Recorder.GetRefAliases(reference))
         {
             if (state.Recorder.TryGetValue(alias, out var index))
             {
@@ -361,7 +362,7 @@ internal sealed class UniformityValueReader(UniformityState state)
     // defined where it is spliced belongs to a body whose callers are not followed
     private ThreadVariance ReadParameter(IParameterSymbol parameter, ThreadVariance[] current) =>
         IsReadAsUniform(parameter) ? ThreadVariance.Uniform :
-        state.Recorder.TryGetValue(parameter, out var index) ? current[index] :
+        state.Recorder.TryGetValue(parameter, out var index) ? current[index] | ReadAliases(parameter, current) :
         parameter.ContainingSymbol.IsEqualTo(state.Method) ? ThreadVariance.Uniform : ThreadVariance.Block;
 
     private bool IsReadAsUniform(IParameterSymbol parameter) =>

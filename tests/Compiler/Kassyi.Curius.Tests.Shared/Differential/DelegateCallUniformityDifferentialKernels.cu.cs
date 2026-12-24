@@ -327,4 +327,34 @@ public static partial class DelegateCallUniformityDifferentialKernels
         k = n;
         o[ThreadIndex.X] = s.AsStackEnumerable().Where(x => x > k).AsParallel().Sum();
     }
+
+    // The body of the unrolled loop names k by its context parameter
+    [GpuKernel]
+    public static void UnrolledContextKernel(int[] s, int[] o, int n)
+    {
+        int k = n - n;
+        Gpu.ForUnroll(ref k, 0, 4, static (ref int context, int i) => { context += ThreadIndex.X; });
+        o[ThreadIndex.X] = s.AsStackEnumerable().Where(x => x > k).AsParallel().Sum();
+    }
+
+    // The same through the context of an inner loop
+    [GpuKernel]
+    public static void NestedUnrolledContextKernel(int[] s, int[] o, int n)
+    {
+        int k = n - n;
+        Gpu.ForUnroll(ref k, 0, 2, static (ref int outer, int i) =>
+        {
+            Gpu.ForUnroll(ref outer, 0, 2, static (ref int inner, int j) => { inner += ThreadIndex.X; });
+        });
+        o[ThreadIndex.X] = s.AsStackEnumerable().Where(x => x > k).AsParallel().Sum();
+    }
+
+    // Every thread adds the same: 0 + 1 + 2 + 3
+    [GpuKernel]
+    public static void UniformUnrolledContextKernel(int[] s, int[] o, int n)
+    {
+        int k = n;
+        Gpu.ForUnroll(ref k, 0, 4, static (ref int context, int i) => { context += i; });
+        o[ThreadIndex.X] = s.AsStackEnumerable().Where(x => x > k).AsParallel().Sum();
+    }
 }

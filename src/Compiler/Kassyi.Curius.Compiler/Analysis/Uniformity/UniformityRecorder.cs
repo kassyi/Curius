@@ -80,8 +80,11 @@ internal sealed class UniformityRecorder(IMethodSymbol method, ArgumentMasks mas
     public WriteTarget GetWriteTarget(IOperation target, ControlFlowGraph graph, bool isRebind) =>
         Values.GetWriteTarget(target, graph, isRebind);
 
-    /// <summary>The variables that the ref local <paramref name="refLocal"/> refers to.</summary>
-    public ImmutableArray<ISymbol> GetRefAliases(ILocalSymbol refLocal) => Values.GetRefAliases(refLocal);
+    /// <summary>
+    /// The variables that <paramref name="reference"/> refers to: a ref local, or the context parameter of a
+    /// <c>Gpu.ForUnroll</c> body; none for any other variable.
+    /// </summary>
+    public ImmutableArray<ISymbol> GetRefAliases(ISymbol reference) => Values.GetRefAliases(reference);
 
     /// <summary>The locals and parameters whose address the method takes.</summary>
     public ImmutableArray<ISymbol> AddressExposed => Values.AddressExposed;
@@ -383,6 +386,11 @@ internal sealed class UniformityRecorder(IMethodSymbol method, ArgumentMasks mas
             Define(parameters[i], isIndex ? ThreadVariance.Uniform : ThreadVariance.Block, node);
         }
 
+        if (body is { Context: { } context, CallGraph: { } contextGraph })
+        {
+            BindContext(parameters[0], context.Value, contextGraph, node);
+        }
+
         if (body is { Call: { } call, CallGraph: { } callGraph })
         {
             BindArguments(call, callGraph, parameters, node);
@@ -512,6 +520,19 @@ internal sealed class UniformityRecorder(IMethodSymbol method, ArgumentMasks mas
 
             Nodes[node].Events.Add(new UniformityEvent(UniformityEventKind.Bind, argument.Value, callGraph, null,
                 Values.ValueOf(parameters[ordinal])));
+        }
+    }
+
+    // The body of Gpu.ForUnroll(ref k, ...) names k by its first parameter, as a ref local does: a read of the parameter
+    // reads k, and a write to it writes k. A context that is not a local or parameter, or a member of one, keeps the
+    // parameter thread-variant, as an element may change under another name
+    private void BindContext(IParameterSymbol parameter, IOperation context, ControlFlowGraph graph, int node)
+    {
+        Values.AddRefBinding(parameter, context, graph);
+        if (UniformityWrites.GetRootSymbol(UniformityWrites.GetStructRoot(context) ?? context) is
+            IParameterSymbol or INamedTypeSymbol or ILocalSymbol { IsRef: false })
+        {
+            Define(parameter, ThreadVariance.Uniform, node);
         }
     }
 

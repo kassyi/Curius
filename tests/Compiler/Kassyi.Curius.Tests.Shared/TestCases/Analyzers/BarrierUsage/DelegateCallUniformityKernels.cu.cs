@@ -204,4 +204,69 @@ public static partial class DelegateCallUniformityKernels
 
         buffer[ThreadIndex.X] = k;
     }
+
+    // Holds no delegate, so only the assigned value shows that the setter may run one
+    public partial struct AssignedRunner
+    {
+        public bool IsOpen;
+
+        public Action Assigned
+        {
+            set
+            {
+                if (IsOpen)
+                {
+                    value();
+                }
+            }
+        }
+    }
+
+    // A setter runs the delegate it is assigned
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void SetterRunsValueKernel(int[] buffer, int n)
+    {
+        int k = 0;
+        Action set = () => k = 5;
+        var runner = new AssignedRunner { IsOpen = ThreadIndex.X > 3 };
+        k = n;
+        runner.Assigned = set;
+        if (k > 4) // reported
+        {
+            Gpu.SyncThreads();
+        }
+
+        buffer[ThreadIndex.X] = k;
+    }
+
+    // The context parameter of an unrolled body is another name for k
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void UnrolledContextKernel(int[] buffer, int n)
+    {
+        int k = n;
+        Gpu.ForUnroll(ref k, 0, 4, static (ref int context, int i) => { context += ThreadIndex.X; });
+        if (k > 4) // reported
+        {
+            Gpu.SyncThreads();
+        }
+
+        buffer[ThreadIndex.X] = k;
+    }
+
+    // What the unrolled body adds is the same in every thread
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void UniformUnrolledContextKernel(int[] buffer, int n)
+    {
+        int k = n;
+        Gpu.ForUnroll(ref k, 0, 4, static (ref int context, int i) => { context += i; });
+        if (k > 4)
+        {
+            Gpu.SyncThreads(); // not reported
+        }
+
+        buffer[ThreadIndex.X] = k;
+    }
 }

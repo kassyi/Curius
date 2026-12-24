@@ -20,7 +20,8 @@ public class DelegateCallUniformityAnalyzerTests : TranspilerTestBase
 
         // At the condition that sends threads out past the last barrier. 17: WrittenByCallKernel. 97: ReadsValueAtCallKernel,
         // after the call; the condition before it is not reported. 122: BranchInBodyKernel. 139: WritesArgumentKernel.
-        // 157: MethodGroupResultKernel. 183: CalledByPartOfBlockKernel
+        // 157: MethodGroupResultKernel. 183: CalledByPartOfBlockKernel. 235: SetterRunsValueKernel.
+        // 250: UnrolledContextKernel
         Assert.Equal(
             [
                 (CuriusDiagnostics.BarrierAfterDivergentExit.Id, 17),
@@ -28,7 +29,9 @@ public class DelegateCallUniformityAnalyzerTests : TranspilerTestBase
                 (CuriusDiagnostics.BarrierAfterDivergentExit.Id, 122),
                 (CuriusDiagnostics.BarrierAfterDivergentExit.Id, 139),
                 (CuriusDiagnostics.BarrierAfterDivergentExit.Id, 157),
-                (CuriusDiagnostics.BarrierAfterDivergentExit.Id, 183)
+                (CuriusDiagnostics.BarrierAfterDivergentExit.Id, 183),
+                (CuriusDiagnostics.BarrierAfterDivergentExit.Id, 235),
+                (CuriusDiagnostics.BarrierAfterDivergentExit.Id, 250)
             ],
             diagnostics
                 .Select(static d => (d.Id, Line: d.Location.GetLineSpan().StartLinePosition.Line + 1))

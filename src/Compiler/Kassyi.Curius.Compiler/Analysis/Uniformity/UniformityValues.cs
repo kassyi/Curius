@@ -35,8 +35,9 @@ internal sealed class UniformityValues(UniformityRecorder recorder)
     private readonly Dictionary<(ControlFlowGraph Graph, CaptureId Id), ImmutableArray<IOperation>.Builder>
         _captureDefinitions = new();
 
-    // The locations each ref local is bound to, by every statement that binds it (ref int r = ref k; r = ref j;)
-    private readonly Dictionary<ILocalSymbol, ImmutableArray<(IOperation Value, ControlFlowGraph Graph)>.Builder>
+    // The locations each ref local is bound to, by every statement that binds it (ref int r = ref k; r = ref j;), and the
+    // context parameter of each Gpu.ForUnroll body, by the call
+    private readonly Dictionary<ISymbol, ImmutableArray<(IOperation Value, ControlFlowGraph Graph)>.Builder>
         _refBindings = new(SymbolEqualityComparer.Default);
 
     // The locations whose address the method takes, until Complete says which variables they are
@@ -57,7 +58,7 @@ internal sealed class UniformityValues(UniformityRecorder recorder)
     // differently for ref r = ref x and r = x)
     private readonly Dictionary<(IOperation Target, bool IsRebind), WriteTarget> _resolved = new();
 
-    private readonly Dictionary<ILocalSymbol, ImmutableArray<ISymbol>> _aliases = new(SymbolEqualityComparer.Default);
+    private readonly Dictionary<ISymbol, ImmutableArray<ISymbol>> _aliases = new(SymbolEqualityComparer.Default);
 
     private bool _completed;
 
@@ -174,36 +175,42 @@ internal sealed class UniformityValues(UniformityRecorder recorder)
         definitions.Add(value);
     }
 
-    /// <summary>The locations the ref local <paramref name="refLocal"/> is bound to, and the graphs they are in.</summary>
-    public ImmutableArray<(IOperation Value, ControlFlowGraph Graph)> GetRefBindings(ILocalSymbol refLocal) =>
-        _refBindings.TryGetValue(refLocal, out var bindings)
+    /// <summary>Whether <paramref name="symbol"/> is another name for the locations it is bound to.</summary>
+    public bool HasRefBinding(ISymbol symbol) => _refBindings.ContainsKey(symbol);
+
+    /// <summary>The locations that <paramref name="reference"/> is bound to, and the graphs they are in.</summary>
+    public ImmutableArray<(IOperation Value, ControlFlowGraph Graph)> GetRefBindings(ISymbol reference) =>
+        _refBindings.TryGetValue(reference, out var bindings)
             ? bindings.ToImmutable()
             : ImmutableArray<(IOperation Value, ControlFlowGraph Graph)>.Empty;
 
-    /// <summary>Records <c>ref int r = ref value</c> (or <c>r = ref value</c>), which binds <paramref name="refLocal"/>.</summary>
-    public void AddRefBinding(ILocalSymbol refLocal, IOperation value, ControlFlowGraph graph)
+    /// <summary>
+    /// Records <c>ref int r = ref value</c> (or <c>r = ref value</c>), or <c>Gpu.ForUnroll(ref value, ...)</c> for the
+    /// first parameter of its body, which binds <paramref name="reference"/>.
+    /// </summary>
+    public void AddRefBinding(ISymbol reference, IOperation value, ControlFlowGraph graph)
     {
-        if (!_refBindings.TryGetValue(refLocal, out var bindings))
+        if (!_refBindings.TryGetValue(reference, out var bindings))
         {
             bindings = ImmutableArray.CreateBuilder<(IOperation Value, ControlFlowGraph Graph)>();
-            _refBindings.Add(refLocal, bindings);
+            _refBindings.Add(reference, bindings);
         }
 
         bindings.Add((value, graph));
     }
 
-    /// <summary>The variables that the ref local <paramref name="refLocal"/> refers to (see <see cref="UniformityWriteTargets"/>).</summary>
-    public ImmutableArray<ISymbol> GetRefAliases(ILocalSymbol refLocal)
+    /// <summary>The variables that <paramref name="reference"/> refers to (see <see cref="UniformityWriteTargets"/>).</summary>
+    public ImmutableArray<ISymbol> GetRefAliases(ISymbol reference)
     {
         if (!_completed)
         {
             return ImmutableArray<ISymbol>.Empty;
         }
 
-        if (!_aliases.TryGetValue(refLocal, out var aliases))
+        if (!_aliases.TryGetValue(reference, out var aliases))
         {
-            aliases = UniformityWriteTargets.GetAliases(refLocal, this);
-            _aliases.Add(refLocal, aliases);
+            aliases = UniformityWriteTargets.GetAliases(reference, this);
+            _aliases.Add(reference, aliases);
         }
 
         return aliases;

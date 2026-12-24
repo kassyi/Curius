@@ -16,8 +16,9 @@ namespace Kassyi.Curius.Compiler.Analysis;
 /// thread-variant. <see cref="UniformityDelegateReplay"/> runs the bodies again at each of these calls.
 /// </para>
 /// <para>
-/// A call counts when it invokes a delegate, or when its receiver or an argument has a type that can hold one. The body
-/// of a delegate that <see cref="TryResolve"/> cannot follow may be any body of the method that becomes a delegate.
+/// A call counts when it invokes a delegate, or when its receiver, an argument or the value a setter stores has a type
+/// that can hold one. The body of a delegate that <see cref="TryResolve"/> cannot follow may be any body of the method
+/// that becomes a delegate.
 /// </para>
 /// </remarks>
 /// <param name="nodes">The recorded nodes of the graph.</param>
@@ -345,7 +346,7 @@ internal sealed class UniformityDelegateCalls(ImmutableArray<UniformityNode>.Bui
             case IObjectCreationOperation creation:
                 return GetOperands(null, creation.Arguments);
             case IPropertyReferenceOperation property:
-                return GetOperands(property.Instance, property.Arguments);
+                return GetPropertyOperands(property);
             case IBinaryOperation { OperatorMethod: not null }:
             case IUnaryOperation { OperatorMethod: not null }:
             case IConversionOperation { OperatorMethod: not null }:
@@ -355,6 +356,19 @@ internal sealed class UniformityDelegateCalls(ImmutableArray<UniformityNode>.Bui
             default:
                 return ImmutableArray<IOperation>.Empty;
         }
+    }
+
+    // A setter also takes the value: the assigned one, or, for a write that has no single value (a deconstruction, a
+    // compound assignment, a target captured before its value), the property itself, which no body is followed from
+    private static ImmutableArray<IOperation> GetPropertyOperands(IPropertyReferenceOperation property)
+    {
+        var operands = GetOperands(property.Instance, property.Arguments);
+        return property.Parent switch
+        {
+            ISimpleAssignmentOperation assignment when assignment.Target == property => operands.Add(assignment.Value),
+            ICompoundAssignmentOperation or ITupleOperation or IFlowCaptureOperation => operands.Add(property),
+            _ => operands
+        };
     }
 
     private static ImmutableArray<IOperation> GetOperands(IOperation? instance,

@@ -19,7 +19,8 @@ namespace Kassyi.Curius.Compiler.Analysis;
 /// <listheader><term>Target</term><description>Symbols written (strong when the caller asks for it)</description></listheader>
 /// <item><term>Local that is not a ref local; a ref local that the assignment binds</term><description>The local (strong)</description></item>
 /// <item><term>Ref local written through</term><description>The ref local and every variable it is bound to (weak)</description></item>
-/// <item><term>Parameter, <c>this</c> of a struct</term><description>The parameter or the struct type (strong)</description></item>
+/// <item><term>Context parameter of a <c>Gpu.ForUnroll</c> body</term><description>The parameter and what the call passes for it (weak)</description></item>
+/// <item><term>Any other parameter, <c>this</c> of a struct</term><description>The parameter or the struct type (strong)</description></item>
 /// <item><term>Field or property of a struct</term><description>The struct variable it is in, or the capture of it (weak)</description></item>
 /// <item><term>Flow capture</term><description>What each of its definitions refers to (strong when it has one, which is strong); none for a value that C# copies (the operand of <c>with</c>, a branch of a conditional that is not by reference)</description></item>
 /// <item><term>Call that returns by reference</term><description>The variables passed to it by reference, and its receiver when that is a struct (weak)</description></item>
@@ -43,13 +44,13 @@ internal static class UniformityWriteTargets
     }
 
     /// <summary>
-    /// The variables that the ref local <paramref name="refLocal"/> refers to, in every statement that binds it, followed
-    /// through the ref locals and flow captures they name.
+    /// The variables that <paramref name="reference"/> (a ref local, or the context parameter of a <c>Gpu.ForUnroll</c>
+    /// body) refers to, in everything that binds it, followed through the references and flow captures they name.
     /// </summary>
-    public static ImmutableArray<ISymbol> GetAliases(ILocalSymbol refLocal, UniformityValues values)
+    public static ImmutableArray<ISymbol> GetAliases(ISymbol reference, UniformityValues values)
     {
         var walk = new Walk(values);
-        CollectAliases(refLocal, walk);
+        CollectAliases(reference, walk);
         return walk.Symbols.ToImmutable();
     }
 
@@ -77,6 +78,12 @@ internal static class UniformityWriteTargets
                 return true;
             case IParameterReferenceOperation parameter:
                 walk.Add(parameter.Parameter);
+                if (!isRebind && walk.Values.HasRefBinding(parameter.Parameter))
+                {
+                    CollectAliases(parameter.Parameter, walk);
+                    return false;
+                }
+
                 return true;
             case IInstanceReferenceOperation { Type: { } self }:
                 walk.Add(self);
@@ -181,20 +188,20 @@ internal static class UniformityWriteTargets
         }
     }
 
-    private static void CollectAliases(ILocalSymbol refLocal, Walk walk)
+    private static void CollectAliases(ISymbol reference, Walk walk)
     {
-        if (!walk.RefLocals.Add(refLocal))
+        if (!walk.References.Add(reference))
         {
             return;
         }
 
-        foreach (var (value, graph) in walk.Values.GetRefBindings(refLocal))
+        foreach (var (value, graph) in walk.Values.GetRefBindings(reference))
         {
             Collect(value, graph, isRebind: false, walk);
         }
     }
 
-    // What one resolution collects, and the captures and ref locals it has followed. Each is followed once: a cycle ends,
+    // What one resolution collects, and the captures and references it has followed. Each is followed once: a cycle ends,
     // and one that several bindings name (r2 = ref (c ? ref r1 : ref r1)) adds no symbol the second time
     private sealed class Walk(UniformityValues values)
     {
@@ -206,7 +213,7 @@ internal static class UniformityWriteTargets
 
         public HashSet<(ControlFlowGraph Graph, CaptureId Id)> Captures { get; } = new();
 
-        public HashSet<ILocalSymbol> RefLocals { get; } = new(SymbolEqualityComparer.Default);
+        public HashSet<ISymbol> References { get; } = new(SymbolEqualityComparer.Default);
 
         public void Add(ISymbol symbol)
         {
