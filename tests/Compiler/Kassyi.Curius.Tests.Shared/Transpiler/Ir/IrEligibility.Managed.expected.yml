@@ -1442,6 +1442,63 @@
 - {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Target", unsupported: "Managed:IrLocalDeclaration/Ref", count: 1}
 - {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Target", unsupported: "Managed:IrStructCreation/-", count: 3}
 - {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Target", unsupported: "Managed:IrVariableReference/ByReference", count: 2}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.AddOne", reason: "UnsupportedForm", detail: "Managed:IrIncrement/-", count: 1}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.AddOne", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.AddOne", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.BindBool", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.BindBool", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.BindBool", unsupported: "Managed:IrVariableReference/ByReference", count: 3}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.BindElement", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.BindElement", unsupported: "Managed:IrAssignment/-", count: 2}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.BindElement", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.BindElement", unsupported: "Managed:IrElementReference/None", count: 1}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.BindElement", unsupported: "Managed:IrVariableReference/ByReference", count: 3}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.BindIn", reason: "UnsupportedForm", detail: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.BindIn", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.BindIn", unsupported: "Managed:IrBinary/-", count: 2}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.BindIn", unsupported: "Managed:IrVariableReference/ByReference", count: 4}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.BindInLoop", reason: "UnsupportedForm", detail: "Managed:IrLocalDeclaration/Ref", count: 1}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.BindInLoop", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.BindInLoop", unsupported: "Managed:IrBinary/-", count: 4}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.BindInLoop", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.BindInLoop", unsupported: "Managed:IrConditional/-", count: 1}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.BindInLoop", unsupported: "Managed:IrFor/-", count: 1}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.BindInLoop", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.BindInLoop", unsupported: "Managed:IrLocalDeclaration/Ref", count: 1}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.BindInLoop", unsupported: "Managed:IrVariableReference/ByReference", count: 6}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.BindInParentheses", reason: "UnsupportedForm", detail: "Managed:IrLocalDeclaration/Ref", count: 1}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.BindInParentheses", unsupported: "Managed:IrAssignment/-", count: 2}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.BindInParentheses", unsupported: "Managed:IrCompoundAssignment/-", count: 2}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.BindInParentheses", unsupported: "Managed:IrLocalDeclaration/Ref", count: 1}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.BindInParentheses", unsupported: "Managed:IrVariableReference/ByReference", count: 8}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.BindInTarget", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.BindInValue", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.BindInValue", unsupported: "Managed:IrAssignment/-", count: 2}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.BindInValue", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.BindInValue", unsupported: "Managed:IrFieldReference/-", count: 2}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.BindInValue", unsupported: "Managed:IrVariableReference/ByReference", count: 3}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.BindOut", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.BindOut", unsupported: "Managed:IrAssignment/-", count: 3}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.BindOut", unsupported: "Managed:IrVariableReference/ByReference", count: 5}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.BindRefReadOnly", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.BindRefReadOnly", unsupported: "Managed:IrAssignment/-", count: 2}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.BindRefReadOnly", unsupported: "Managed:IrVariableReference/ByReference", count: 4}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.BindStruct", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.BindStruct", unsupported: "Managed:IrAssignment/-", count: 2}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.BindStruct", unsupported: "Managed:IrFieldReference/-", count: 2}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.BindStruct", unsupported: "Managed:IrVariableReference/ByReference", count: 4}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.Bump", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.Bump", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.Bump", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.Bump", unsupported: "Managed:IrVariableReference/ByReference", count: 3}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.PassOn", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.PassOn", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.PassOn", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.PassOn", unsupported: "Managed:IrVariableReference/ByReference", count: 4}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.WriteAfter", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.WriteAfter", unsupported: "Managed:IrAssignment/-", count: 2}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.WriteAfter", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RefParameterRebindingDifferentialKernels.cu.cs", method: "RefParameterRebindingDifferentialKernels.WriteAfter", unsupported: "Managed:IrVariableReference/ByReference", count: 5}
 - {file: "Differential/ReferenceFormGetterKernels.cu.cs", method: "ReferenceFormCell.Digest", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
 - {file: "Differential/ReferenceFormGetterKernels.cu.cs", method: "ReferenceFormCell.Step", reason: "UnsupportedForm", detail: "Managed:IrIncrement/-", count: 1}
 - {file: "Differential/ReferenceFormGetterKernels.cu.cs", method: "ReferenceFormCell.Step", unsupported: "Managed:IrIncrement/-", count: 1}
@@ -3618,6 +3675,10 @@
 - {file: "TestCases/Analyzers/BarrierUsage/PropertyVarianceKernels.cu.cs", method: "Scale.Times", unsupported: "Managed:IrBinary/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/PropertyVarianceKernels.cu.cs", method: "Scale.Times", unsupported: "Managed:IrFieldReference/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/PropertyVarianceKernels.cu.cs", method: "Scale.Times", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/ReboundRefParameterKernels.cu.cs", method: "ReboundRefParameterKernels.WriteThenBind", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/ReboundRefParameterKernels.cu.cs", method: "ReboundRefParameterKernels.WriteThenBind", unsupported: "Managed:IrAssignment/-", count: 3}
+- {file: "TestCases/Analyzers/BarrierUsage/ReboundRefParameterKernels.cu.cs", method: "ReboundRefParameterKernels.WriteThenBind", unsupported: "Managed:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/ReboundRefParameterKernels.cu.cs", method: "ReboundRefParameterKernels.WriteThenBind", unsupported: "Managed:IrVariableReference/ByReference", count: 4}
 - {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.GetHolder", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.GetHolder", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.GetHolder", unsupported: "Managed:IrBinary/-", count: 2}
@@ -4148,6 +4209,9 @@
 - {file: "TestCases/Diagnostics/ReadOnlyArrayWrites.cu.cs", method: "ReadOnlyArrayWriteKernels.WriteSecond", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Diagnostics/ReadOnlyArrayWrites.cu.cs", method: "ReadOnlyArrayWriteKernels.WriteSecond", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Diagnostics/ReadOnlyArrayWrites.cu.cs", method: "ReadOnlyArrayWriteKernels.WriteSecond", unsupported: "Managed:IrElementReference/NullChecked", count: 2}
+- {file: "TestCases/Diagnostics/RefParameterAcrossSplit.cu.cs", method: "RefParameterAcrossSplitKernels.Bump", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/RefParameterAcrossSplit.cu.cs", method: "RefParameterAcrossSplitKernels.Bump", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/RefParameterAcrossSplit.cu.cs", method: "RefParameterAcrossSplitKernels.Bump", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
 - {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.CallsShared40K", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.CallsShared40K", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.Shared16K", reason: "SharedMemoryLocal", count: 1}
