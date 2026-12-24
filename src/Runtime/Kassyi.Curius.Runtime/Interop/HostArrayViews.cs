@@ -1,6 +1,7 @@
 using System.Buffers;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 
 namespace Kassyi.Curius.Runtime.Interop;
@@ -106,9 +107,29 @@ public static class HostArrayViews
 
         if (held is not null)
         {
-            foreach (var memory in held)
+            ExceptionDispatchInfo? error = null;
+            Release(held, ref error);
+            error?.Throw();
+        }
+    }
+
+    /// <summary>
+    /// Lets go of every pin, also after one whose owner throws, whose exception the caller throws at the end.
+    /// </summary>
+    /// <param name="pins">The pins.</param>
+    /// <param name="error">The first exception of the launch's owners.</param>
+    /// <typeparam name="TPin">The type of the pins.</typeparam>
+    internal static void Release<TPin>(List<TPin> pins, ref ExceptionDispatchInfo? error) where TPin : IDisposable
+    {
+        foreach (var pin in pins)
+        {
+            try
             {
-                memory.Dispose();
+                pin.Dispose();
+            }
+            catch (Exception exception)
+            {
+                error ??= ExceptionDispatchInfo.Capture(exception);
             }
         }
     }
@@ -123,13 +144,6 @@ public static class HostArrayViews
     // Keeps the memory of a view that a MemoryManager owns until Free
     private sealed class PinnedMemory(IDisposable pin) : IDisposable
     {
-        // For the holders that are left when the Unpin of another one threw
-        ~PinnedMemory() => pin.Dispose();
-
-        public void Dispose()
-        {
-            GC.SuppressFinalize(this);
-            pin.Dispose();
-        }
+        public void Dispose() => pin.Dispose();
     }
 }

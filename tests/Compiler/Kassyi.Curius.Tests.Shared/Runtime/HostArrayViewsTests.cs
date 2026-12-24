@@ -2,6 +2,7 @@
 using System;
 using System.Buffers;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
@@ -196,6 +197,109 @@ public class HostArrayViewsTests
         Assert.True(interrupted);
     }
 
+    // The table of the arrays that the arguments hold (true), or the handles of the launch (false)
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Free_UnpinOfOneOwnerThrows_LetsTheOthersGoAndThrows(bool table)
+    {
+        var (thrown, held) = LaunchThreeViews(table, throws: true, interrupt: false);
+
+        Assert.IsType<InvalidOperationException>(thrown);
+        Assert.Equal(0, CountHeld(held));
+    }
+
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Free_InterruptedThread_LetsEveryViewGoAndKeepsTheInterrupt(bool table)
+    {
+        WeakReference[] held = [];
+        Exception? thrown = null;
+        var interrupted = false;
+        var thread = new Thread(() =>
+        {
+            (thrown, held) = LaunchThreeViews(table, throws: false, interrupt: true);
+            try
+            {
+                Thread.CurrentThread.Join(1);
+            }
+            catch (ThreadInterruptedException)
+            {
+                interrupted = true;
+            }
+        });
+        thread.Start();
+        thread.Join();
+
+        Assert.Null(thrown);
+        Assert.True(interrupted);
+        Assert.Equal(0, CountHeld(held));
+    }
+
+    // Pins and frees a view whose owner can pin it and two whose owners cannot; the weak references are to the memory of
+    // the latter
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static (Exception? Thrown, WeakReference[] Held) LaunchThreeViews(bool table, bool throws, bool interrupt)
+    {
+        int[] second = [2], third = [3];
+        ReadOnlyMemory<int>[] views =
+        [
+            new CountingManager([1], true) { UnpinThrows = throws }.Memory,
+            new CountingManager(second, false).Memory,
+            new CountingManager(third, false).Memory,
+        ];
+        var arrays = new HostAliasHeldArrays();
+        var handles = new List<IntPtr>();
+        foreach (var view in views)
+        {
+            if (table)
+            {
+                arrays.AddView(view, writable: false, sizeof(int));
+            }
+            else
+            {
+                HostArrayViews.Pin(view, handles);
+            }
+        }
+
+        if (table)
+        {
+            arrays.Pin();
+        }
+
+        if (interrupt)
+        {
+            Thread.CurrentThread.Interrupt();
+        }
+
+        var thrown = Record.Exception(() =>
+        {
+            if (table)
+            {
+                arrays.Free();
+            }
+            else
+            {
+                HostArrayViews.Free(handles);
+            }
+        });
+        return (thrown, [new WeakReference(second), new WeakReference(third)]);
+    }
+
+    private static int CountHeld(WeakReference[] memory)
+    {
+        for (var i = 0; i < 3; i++)
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+        }
+
+        return Array.FindAll(memory, static m => m.IsAlive).Length;
+    }
+
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void Free_NullList_DoesNothing() => Assert.Null(Record.Exception(static () => HostArrayViews.Free(null)));
@@ -206,6 +310,8 @@ public class HostArrayViewsTests
         private GCHandle _handle;
 
         public int Pins { get; private set; }
+
+        public bool UnpinThrows { get; init; }
 
         // An owner may serve only the thread that launches
         public override Span<int> GetSpan() =>
@@ -229,6 +335,10 @@ public class HostArrayViewsTests
         {
             _handle.Free();
             Pins--;
+            if (UnpinThrows)
+            {
+                throw new InvalidOperationException("the owner cannot let the memory go");
+            }
         }
 
         protected override void Dispose(bool disposing)

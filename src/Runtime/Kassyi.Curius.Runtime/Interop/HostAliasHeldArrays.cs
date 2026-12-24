@@ -1,6 +1,7 @@
 using System.Buffers;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 
 namespace Kassyi.Curius.Runtime.Interop;
@@ -711,18 +712,11 @@ public sealed class HostAliasHeldArrays
             pin.Dispose();
         }
 
-        foreach (var pin in _viewPins)
-        {
-            pin.Dispose();
-        }
-
+        ExceptionDispatchInfo? error = null;
+        HostArrayViews.Release(_viewPins, ref error);
         if (_viewHolders is not null)
         {
-            foreach (var holder in _viewHolders)
-            {
-                holder.Dispose();
-            }
-
+            HostArrayViews.Release(_viewHolders, ref error);
             _viewHolders = null;
         }
 
@@ -736,5 +730,6 @@ public sealed class HostAliasHeldArrays
         _heldCudaAlignments = [];
         _heldNames = "";
         _combined = null;
+        error?.Throw();
     }
 }

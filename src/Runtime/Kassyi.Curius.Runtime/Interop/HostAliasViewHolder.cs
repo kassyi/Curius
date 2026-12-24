@@ -36,28 +36,33 @@ internal sealed unsafe class HostAliasViewHolder<T> : IDisposable
 
         // Without the execution context: its change handlers are code of the caller
         _thread.UnsafeStart();
-        WaitUntilHeld();
+        FinishWait(_held.Wait);
         address = _address;
     }
 
     /// <summary>Lets the memory go.</summary>
     public void Dispose()
     {
-        _released.Set();
-        _thread.Join();
+        FinishWait(() =>
+        {
+            _released.Set();
+            _thread.Join();
+        });
         _held.Dispose();
         _released.Dispose();
     }
 
-    // An interrupt must not end the frame that the other thread reads from: it is raised again afterwards
-    private void WaitUntilHeld()
+    // An interrupt must not end the frame that the other thread reads from, nor leave the views after this one held: the
+    // wait starts again, and the interrupt is raised again afterwards
+    private static void FinishWait(Action wait)
     {
         var interrupted = false;
-        while (!_held.IsSet)
+        for (var waiting = true; waiting;)
         {
             try
             {
-                _held.Wait();
+                wait();
+                waiting = false;
             }
             catch (ThreadInterruptedException)
             {
