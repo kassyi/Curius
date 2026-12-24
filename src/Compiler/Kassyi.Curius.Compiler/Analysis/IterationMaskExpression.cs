@@ -8,8 +8,8 @@ namespace Kassyi.Curius.Compiler.Analysis;
 /// </summary>
 /// <param name="Keys">The keys of the loops that hold the call, outermost first; empty outside such loops.</param>
 /// <param name="UsesOwnMask">
-/// Whether the code that holds the call has an iteration mask of its own to match against (a device function or local
-/// function that takes one); a kernel and a struct member have none.
+/// Whether the code that holds the call has an iteration mask of its own to match against (a device function, local
+/// function or lambda that takes one); a kernel and a struct member have none.
 /// </param>
 internal readonly record struct IterationMaskExpression(ImmutableArray<IterationKey> Keys, bool UsesOwnMask)
 {

@@ -109,7 +109,7 @@ internal static partial class Ntt35ConvolutionLauncher
             NumWords = operand.NumWords
         };
 
-    private static void LaunchUnpack35(
+    internal static void LaunchUnpack35(
         GpuWorkspace workspace,
         GpuBigUInt operand,
         GpuBigUInt[] buffers,
@@ -160,7 +160,7 @@ internal static partial class Ntt35ConvolutionLauncher
             unpackCtx, gridDimX: Math.Min(maxTileBlocks, totalTiles), blockDimX: 1024, hStream: workspace.OperationStream);
     }
 
-    private static void ResolveNtt35Carries(
+    internal static void ResolveNtt35Carries(
         GpuWorkspace workspace,
         NttLaunchShape shape,
         NttProductScratch scratch,

@@ -28,7 +28,7 @@ internal static class SwitchSectionCycles
             foreach (var node in RemovedCalls.DescendantNodesThatRun(
                          sections[s],
                          semanticModel,
-                         static (n, _) => ActiveMaskIterationPlanner.IsNestedCallable(n)))
+                         static (n, _) => CallableSyntax.IsNestedCallable(n)))
             {
                 if (node is not GotoStatementSyntax gotoStmt)
                 {

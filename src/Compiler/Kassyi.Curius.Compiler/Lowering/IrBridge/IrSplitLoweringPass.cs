@@ -13,12 +13,15 @@ namespace Kassyi.Curius.Compiler.Lowering;
 /// statement stays to them.
 /// </summary>
 /// <remarks>
-/// The unit is one statement of the source, reached through blocks and the branches of an <see langword="if"/> (a
-/// loop is a node of the IR but stays to the syntax passes (<see cref="IrSpillApplySkip.LoopCondition"/>), and so do
-/// a jump and a labeled statement; the statements of a switch or a try are inside opaque nodes of the IR). A
-/// statement is written out when all of these hold: the plan of each of its IR statements has no
-/// fallback; the prepared statement is the statement of the source (no expansion, removal or mutant switch changed
-/// it); the plan can be applied
+/// The unit is one statement of the source, reached through blocks (those of <see langword="unsafe"/> too), the
+/// branches of an <see langword="if"/>, the body of a loop, a label and the sections of a <see langword="switch"/>. The
+/// header of a loop stays to the syntax passes (<see cref="IrSpillApplySkip.LoopCondition"/>), and so do the operand of
+/// a <see langword="switch"/> and every statement inside another opaque node of the IR (a <c>try</c>, a <c>using</c>, a
+/// <c>fixed</c>, a <see langword="checked"/> or <see langword="unchecked"/> block, a lambda). The body of a macro is
+/// reached where <see cref="PreLoweringExpander"/> put its statements; a guarded declaration that
+/// <see cref="SyncGridExpansion"/> split is reached as one assignment per declarator. A statement is written out when
+/// all of these hold: the plan of each of its IR statements has no fallback; the prepared statement is the statement of
+/// the source (no expansion, removal or mutant switch changed it); the plan can be applied
 /// (<see cref="IrSpillRewriter"/>); every operand evaluated into a <c>var</c> temporary can be copied out of its
 /// statement (<see cref="IrOperandCopies"/>); the split annotations of the syntax agree with the splits of the IR,
 /// before and after the statement is written (<see cref="IrSplitAnnotationCheck"/>); and every node has syntax to copy
@@ -50,17 +53,20 @@ internal sealed class IrSplitLoweringPass(SemanticModel semanticModel, IMethodSy
             return block;
         }
 
-        return new Writer(this, statements, CountSources(block, statements.TreeOrdinal)).RewriteBlock(block);
+        return new Writer(this, statements, CountSources(block, statements)).RewriteBlock(block);
     }
 
-    // How many statements of the prepared body stand for each statement of the source: more than one after an expansion
-    private static Dictionary<TextSpan, int> CountSources(BlockSyntax block, int treeOrdinal)
+    // How many statements of the prepared body stand for each statement of the source, or for each declarator of a
+    // declaration that the expansion of Gpu.SyncGrid(body) split: more than one after an expansion
+    private static Dictionary<TextSpan, int> CountSources(BlockSyntax block, IrSplitStatements statements)
     {
         var counts = new Dictionary<TextSpan, int>();
         foreach (var node in block.DescendantNodes())
         {
-            if (node is StatementSyntax && IrSyntaxIndex.OriginalSpanOf(node, treeOrdinal) is { } span)
+            if (node is StatementSyntax statement &&
+                SourceSpanOf(statement, statements.TreeOrdinal) is { } source)
             {
+                var span = SplitDeclaratorOf(statement, statements)?.Span ?? source;
                 counts[span] = counts.TryGetValue(span, out var count) ? count + 1 : 1;
             }
         }
@@ -68,29 +74,59 @@ internal sealed class IrSplitLoweringPass(SemanticModel semanticModel, IMethodSy
         return counts;
     }
 
-    // Walks the blocks and the branches of the ifs of one body
+    // The span of the statement of the source that statement stands for; null for the guard that a Gpu.SyncGrid(body)
+    // puts around a statement (SyncGridExpansion), which carries the span of the statement it holds
+    private static TextSpan? SourceSpanOf(StatementSyntax statement, int treeOrdinal)
+    {
+        var span = IrSyntaxIndex.OriginalSpanOf(statement, treeOrdinal);
+        return statement is IfStatementSyntax { Statement: BlockSyntax block } &&
+               block.Statements
+                   .AsStackEnumerable()
+                   .Any((span, treeOrdinal), static (inner, guard) =>
+                       IrSyntaxIndex.OriginalSpanOf(inner, guard.treeOrdinal) == guard.span)
+            ? null
+            : span;
+    }
+
+    // The declarator of the source that statement, <name> = <initializer>;, initializes: SyncGridExpansion declares a
+    // guarded local before the guard and assigns its initializer in the guard. The name has the span of the declarator
+    private static VariableDeclaratorSyntax? SplitDeclaratorOf(StatementSyntax statement,
+        IrSplitStatements statements) =>
+        statement is ExpressionStatementSyntax
+        {
+            Expression: AssignmentExpressionSyntax { Left: IdentifierNameSyntax name }
+        } &&
+        IrSyntaxIndex.OriginalSpanOf(name, statements.TreeOrdinal) is { } span
+            ? statements.Root.FindNode(span, getInnermostNodeForTie: true) as VariableDeclaratorSyntax
+            : null;
+
+    // Walks the statement lists and the embedded statements of one body
     private sealed class Writer(IrSplitLoweringPass pass, IrSplitStatements statements,
         Dictionary<TextSpan, int> sourceCounts)
     {
-        public BlockSyntax RewriteBlock(BlockSyntax block)
+        public BlockSyntax RewriteBlock(BlockSyntax block) => block.WithStatements(RewriteList(block.Statements));
+
+        private SyntaxList<StatementSyntax> RewriteList(SyntaxList<StatementSyntax> list)
         {
-            var rewritten = ImmutableArray.CreateBuilder<StatementSyntax>(block.Statements.Count);
-            foreach (var statement in block.Statements)
+            var rewritten = ImmutableArray.CreateBuilder<StatementSyntax>(list.Count);
+            foreach (var statement in list)
             {
                 rewritten.AddRange(RewriteStatement(statement, out _));
             }
 
-            return block.WithStatements(SyntaxFactory.List(rewritten));
+            return SyntaxFactory.List(rewritten);
         }
 
         // The statements that replace statement: what the IR wrote, or statement with its nested statements rewritten
         private ImmutableArray<StatementSyntax>.Builder RewriteStatement(StatementSyntax statement, out bool lowered)
         {
             lowered = false;
-            if (IrSyntaxIndex.OriginalSpanOf(statement, statements.TreeOrdinal) is { } source &&
-                statements.TryGetPlanned(source, out var irStatements))
+            if (SourceSpanOf(statement, statements.TreeOrdinal) is { } source &&
+                !IsDeclarationWithoutInitializer(statement) &&
+                statements.TryGetPlanned(source, out var irStatements) &&
+                TrySelect(irStatements, SplitDeclaratorOf(statement, statements), out var selected))
             {
-                var outcome = Lower(statement, source, irStatements, out var remainingIf);
+                var outcome = Lower(statement, source, selected, out var remainingIf);
                 pass._outcomes.Add(outcome);
                 if (outcome.IsLowered)
                 {
@@ -114,16 +150,65 @@ internal sealed class IrSplitLoweringPass(SemanticModel semanticModel, IMethodSy
             return unchanged;
         }
 
+        // <type> <name>;: it runs nothing, and SyncGridExpansion leaves one with the span of the declaration it split
+        private static bool IsDeclarationWithoutInitializer(StatementSyntax statement) =>
+            statement is LocalDeclarationStatementSyntax declaration &&
+            declaration.Declaration.Variables
+                .AsStackEnumerable()
+                .All(static variable => variable.Initializer is null);
+
+        // The IR statement of declarator, when the prepared statement stands for one declarator of a declaration;
+        // otherwise all of irStatements. False when that one statement has no plan
+        private bool TrySelect(ImmutableArray<IrStatement>.Builder irStatements, VariableDeclaratorSyntax? declarator,
+            out ImmutableArray<IrStatement>.Builder selected)
+        {
+            selected = irStatements;
+            if (declarator is null)
+            {
+                return true;
+            }
+
+            selected = ImmutableArray.CreateBuilder<IrStatement>(1);
+            foreach (var irStatement in irStatements)
+            {
+                if (irStatement.Source.Span == declarator.Span && statements.TryGetPlan(irStatement, out _))
+                {
+                    selected.Add(irStatement);
+                }
+            }
+
+            return selected.Count > 0;
+        }
+
         private StatementSyntax Descend(StatementSyntax statement) => statement switch
         {
             BlockSyntax block => RewriteBlock(block),
             IfStatementSyntax @if => @if
                 .WithStatement(RewriteEmbedded(@if.Statement))
                 .WithElse(@if.Else?.WithStatement(RewriteEmbedded(@if.Else.Statement))),
+            WhileStatementSyntax @while => @while.WithStatement(RewriteEmbedded(@while.Statement)),
+            DoStatementSyntax @do => @do.WithStatement(RewriteEmbedded(@do.Statement)),
+            ForStatementSyntax @for => @for.WithStatement(RewriteEmbedded(@for.Statement)),
+            CommonForEachStatementSyntax forEach => forEach.WithStatement(RewriteEmbedded(forEach.Statement)),
+            UnsafeStatementSyntax @unsafe => @unsafe.WithBlock(RewriteBlock(@unsafe.Block)),
+            // The statement of a label that still has one holds no split itself (LabeledStatementSplitter)
+            LabeledStatementSyntax labeled => labeled.WithStatement(Descend(labeled.Statement)),
+            SwitchStatementSyntax @switch => RewriteSections(@switch),
             _ => statement
         };
 
-        // A branch without braces gets a block when the IR writes it out
+        private SwitchStatementSyntax RewriteSections(SwitchStatementSyntax node)
+        {
+            var sections = ImmutableArray.CreateBuilder<SwitchSectionSyntax>(node.Sections.Count);
+            foreach (var section in node.Sections)
+            {
+                sections.Add(section.WithStatements(RewriteList(section.Statements)));
+            }
+
+            return node.WithSections(SyntaxFactory.List(sections));
+        }
+
+        // A branch or a loop body without braces gets a block when the IR writes it out
         private StatementSyntax RewriteEmbedded(StatementSyntax statement)
         {
             if (statement is BlockSyntax block)
@@ -207,8 +292,9 @@ internal sealed class IrSplitLoweringPass(SemanticModel semanticModel, IMethodSy
             out Dictionary<IrStatement, IrLoweredStatement> lowered)
         {
             lowered = [];
-            if ((sourceCounts.TryGetValue(source, out var count) && count != 1) ||
-                !IsSourceStatement(statement, statements.SourceOf(source)))
+            var declarator = SplitDeclaratorOf(statement, statements);
+            if ((sourceCounts.TryGetValue(declarator?.Span ?? source, out var count) && count != 1) ||
+                !IsSourceStatement(statement, declarator ?? statements.SourceOf(source)))
             {
                 return IrSpillApplySkip.PreparedSyntaxDiffers;
             }
@@ -280,16 +366,88 @@ internal sealed class IrSplitLoweringPass(SemanticModel semanticModel, IMethodSy
         // [WHY] One structural comparison covers every pass that changes a statement before this one: the expansions,
         // the removal of calls C# removes and of Stryker's switches. An expression body is the synthesized statement
         // of its expression.
-        private static bool IsSourceStatement(StatementSyntax prepared, SyntaxNode source) => source switch
+        private bool IsSourceStatement(StatementSyntax statement, SyntaxNode source)
         {
-            ArrowExpressionClauseSyntax arrow => prepared switch
+            var prepared = WithMacroParameters(statement, source);
+            return IsEquivalent(prepared, source) ||
+                   (WithMovedOutVariables(source) is { } moved && IsEquivalent(prepared, moved));
+        }
+
+        // source with out <name> for each out variable it declares, as SyncGridExpansion writes a guarded statement;
+        // null when it declares none
+        private static SyntaxNode? WithMovedOutVariables(SyntaxNode source)
+        {
+            if (source is ExpressionSyntax body)
             {
-                ReturnStatementSyntax { Expression: { } returned } => returned.IsEquivalentTo(arrow.Expression, false),
-                ExpressionStatementSyntax expression => expression.Expression.IsEquivalentTo(arrow.Expression, false),
-                _ => false
-            },
-            _ => prepared.IsEquivalentTo(source, topLevel: false)
-        };
+                // The expression body of a macro lambda is a statement of its own once the macro is expanded; the
+                // statement around it is the call of the macro, whose variables end at the lambda
+                source = SyntaxFactory.ExpressionStatement(body);
+            }
+
+            var statement = source.FirstAncestorOrSelf<StatementSyntax>();
+            if (statement is null)
+            {
+                return null;
+            }
+
+            var variables = ImmutableArray.CreateBuilder<DeclarationExpressionSyntax>();
+            SyncGridBody.AddMovedOutVariables(statement, variables);
+            for (var i = variables.Count - 1; i >= 0; i--)
+            {
+                if (!source.Span.Contains(variables[i].Span))
+                {
+                    variables.RemoveAt(i);
+                }
+            }
+
+            return variables.Count == 0 ? null : SyncGridBody.RewriteOutVariables(source, variables);
+        }
+
+        private static bool IsEquivalent(StatementSyntax prepared, SyntaxNode source) =>
+            source switch
+            {
+                ArrowExpressionClauseSyntax arrow => prepared switch
+                {
+                    ReturnStatementSyntax { Expression: { } returned } =>
+                        returned.IsEquivalentTo(arrow.Expression, false),
+                    ExpressionStatementSyntax expression =>
+                        expression.Expression.IsEquivalentTo(arrow.Expression, false),
+                    _ => false
+                },
+                // The expression body of a macro lambda
+                ExpressionSyntax body => prepared is ExpressionStatementSyntax expression &&
+                                         expression.Expression.IsEquivalentTo(body, false),
+                // The assignment that SyncGridExpansion splits from a declaration (SplitDeclaratorOf)
+                VariableDeclaratorSyntax { Initializer: { } initializer } =>
+                    prepared is ExpressionStatementSyntax { Expression: AssignmentExpressionSyntax assignment } &&
+                    assignment.Right.IsEquivalentTo(initializer.Value, false),
+                // [WHY] Only the condition is written out; the statements of the branches are compared on their own,
+                // so an expansion in a branch does not leave the condition to the syntax passes
+                IfStatementSyntax @if => prepared is IfStatementSyntax preparedIf &&
+                                         preparedIf.Condition.IsEquivalentTo(@if.Condition, false),
+                _ => prepared.IsEquivalentTo(source, topLevel: false)
+            };
+
+        // statement with the references to macro parameters that the expansion of the macro replaced
+        // (MacroLambdaSubstituter), as source has them
+        private StatementSyntax WithMacroParameters(StatementSyntax statement, SyntaxNode source)
+        {
+            var references = new Dictionary<SyntaxNode, SyntaxNode>();
+            foreach (var node in statement.GetAnnotatedNodes(LoweringAnnotations.MacroParameterSpanAnnotationKind))
+            {
+                foreach (var span in IrSyntaxIndex.MacroParameterSpansOf(node, statements.TreeOrdinal))
+                {
+                    if (source.Span.Contains(span))
+                    {
+                        references[node] = source.FindNode(span, getInnermostNodeForTie: true);
+                    }
+                }
+            }
+
+            return references.Count == 0
+                ? statement
+                : statement.ReplaceNodes(references.Keys, (node, _) => references[node]);
+        }
 
         private static IrSplitLoweringOutcome Left(TextSpan source, IrSpillFallback fallback, IrSpillApplySkip skip,
             ImmutableArray<IrStatementSpillPlan> plans) =>
