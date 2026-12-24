@@ -211,7 +211,7 @@ Lowering:
     # Per-iteration 64-bit counter of a keyed loop on CUDA, reset in front of the loop and incremented in its body or after its label:
     # unsigned long long __curius_iteration_<n> = 0ull;
     IterationCounterPrefix: __curius_iteration_
-    # The hidden last parameter of a CUDA device function that reaches Warp.ActiveMask(), and the argument that fills it: the lanes of the
+    # The hidden last parameter of a CUDA device function, local function or direct lambda that reaches Warp.ActiveMask(), and the argument that fills it: the lanes of the
     # caller that are in the same iteration of its loops (0u where no loop of the caller tells iterations apart, as from a kernel).
     # Warp.ActiveMask() in the function keeps the lanes that were passed the same set (Prelude.SameIteration):
     # unsigned int __curius_iteration_mask
@@ -523,7 +523,7 @@ Prelude:
     DelegateIsNull: { Value: __curius_delegate_is_null, Prelude: ErrorChannel.hpp }
     DelegateCopy: { Value: __curius_delegate_copy, Prelude: ErrorChannel.hpp }
     NullDelegate: { Value: __curius_null_delegate, Prelude: ../Prelude.cu }
-    # Warp.ActiveMask() in a device function or local function that takes the hidden iteration mask: the lanes of __activemask() that
+    # Warp.ActiveMask() in a function or lambda that takes the hidden iteration mask: the lanes of __activemask() that
     # were passed the same set as the calling lane, or all of them when the set is 0 (no loop of the callers); and the set that a
     # call in a loop passes, which is never 0
     SameIteration: { Value: __curius_same_iteration, Prelude: ../Prelude.cu }
