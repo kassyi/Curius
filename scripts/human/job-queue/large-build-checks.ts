@@ -9,7 +9,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { describeWaitFor } from "./client-commands.ts";
 import { validateConfig } from "./config.ts";
-import { HeadroomDrainMs } from "./constants.ts";
+import { HeadroomDrainMs, LargeBuildHoldMs } from "./constants.ts";
 import { LargeBuildWatch, nextPhase, startPhase, type CompileReading, type LargeBuildRule } from "./large-build.ts";
 import { Scheduler, type MemoryHeadroom, type SchedulerJob } from "./scheduler.ts";
 import { job, times } from "./scheduler-checks.ts";
@@ -188,7 +188,7 @@ const built = (id: number, charge: number, weight = 1): Built =>
 
 /** A watch whose readings the check sets by job id; an absent one is a reading that failed. */
 function watched(rule: Partial<LargeBuildRule> = {}) {
-  const state = { readings: new Map<number, CompileReading>(), watching: true };
+  const state = { readings: new Map<number, CompileReading>(), watching: true, availableMb: 100_000 };
   const watch = new LargeBuildWatch<Built>(
     { ...Rule, ...rule },
     {
@@ -198,7 +198,7 @@ function watched(rule: Partial<LargeBuildRule> = {}) {
     },
   );
   const headroom: MemoryHeadroom<Built> = {
-    availableMb: () => 100_000,
+    availableMb: () => state.availableMb,
     chargeMb: (other) => other.charge ?? 0,
     outstandingMb: () => 0,
     reserveMb: 1000,
@@ -245,7 +245,9 @@ export function checkLargeBuildPassed(assert: AssertModule): void {
   assert.deepStrictEqual(settle(1000), [1]);
   const held = built(2, 5000);
   s.add(held);
-  s.add(built(3, 1000));
+  const small = built(3, 1000);
+  s.add(small);
+  assert.strictEqual(s.waitFor(small, 2000), undefined, "the next grant takes it");
   s.add(Object.assign(built(4, 0), { estimate: null }));
   assert.deepStrictEqual(settle(2000), [3, 4], "the jobs behind it start");
   assert.strictEqual(s.waitFor(held, 2000), "large-build");
@@ -416,6 +418,83 @@ export function checkLargeBuildServer(assert: AssertModule): void {
   }
 }
 
+/**
+ * A large build that waited for the free memory until it drained the others, and is then held by another compile, must
+ * not stop the grants: nothing would run any more once the jobs that run ended.
+ */
+export function checkLargeBuildOwnsNoDrain(assert: AssertModule): void {
+  const { state, scheduler: s, settle } = watched({ settleMs: 100 * LargeBuildHoldMs });
+  state.availableMb = 3000;
+  const large = built(1, 5000);
+  s.add(built(9, 0));
+  assert.deepStrictEqual(settle(0), [9]);
+  s.add(large);
+  assert.deepStrictEqual(settle(0), [], "no memory for the large one");
+  s.add(built(2, 0));
+  assert.deepStrictEqual(settle(HeadroomDrainMs), [], "it drains the others");
+  // A person starts another large build by hand while the drain holds
+  s.add(Object.assign(built(3, 5000), { startNow: true }));
+  assert.deepStrictEqual(settle(HeadroomDrainMs + 5000), [3, 2], "held from now on: the others go on");
+  assert.strictEqual(s.waitFor(large, HeadroomDrainMs + 5000), "large-build");
+  s.add(built(4, 0));
+  assert.deepStrictEqual(settle(HeadroomDrainMs + 10_000), [4], "and so does the next one");
+  // The time it was held does not count as waiting for the memory once the other compile ended
+  s.detach(s.running.find((one) => one.id === 3) as Built);
+  s.add(built(0, 0));
+  assert.deepStrictEqual(
+    settle(HeadroomDrainMs + 15_000),
+    [0],
+    "its wait begins anew: a job that came earlier is not kept back",
+  );
+  assert.strictEqual(s.waitFor(large, HeadroomDrainMs + 15_000), "headroom");
+}
+
+/** Builds that follow one another pass a large build for LargeBuildHoldMs at most, and only one is let go at a time. */
+export function checkLargeBuildHoldEnds(assert: AssertModule): void {
+  const start = () => {
+    const all = watched({ settleMs: 100 * LargeBuildHoldMs });
+    all.scheduler.add(built(1, 5000));
+    assert.deepStrictEqual(all.settle(0), [1]);
+    all.scheduler.add(built(2, 5000));
+    all.scheduler.add(built(3, 5000));
+    return all;
+  };
+  const plain = start();
+  assert.deepStrictEqual(plain.settle(1000), []);
+  assert.deepStrictEqual(plain.settle(1000 + LargeBuildHoldMs - 1), [], "within the limit");
+  assert.deepStrictEqual(plain.settle(1000 + LargeBuildHoldMs), [2], "at the limit, and only the first");
+  assert.deepStrictEqual(plain.settle(2000 + LargeBuildHoldMs), [], "the clock of the next one starts now");
+  assert.deepStrictEqual(plain.settle(2000 + 2 * LargeBuildHoldMs), [3]);
+
+  // The time of a pause does not count
+  const paused = start();
+  assert.deepStrictEqual(paused.settle(1000), []);
+  paused.scheduler.setPaused(true, 2000);
+  paused.scheduler.setPaused(false, 2000 + LargeBuildHoldMs);
+  assert.deepStrictEqual(paused.settle(2000 + LargeBuildHoldMs), [], "after the pause");
+  assert.deepStrictEqual(paused.settle(1000 + 2 * LargeBuildHoldMs), [2]);
+
+  // Nor does the time in which it could not have started anyway: here no memory is free
+  const short = start();
+  short.state.availableMb = 3000;
+  assert.deepStrictEqual(short.settle(1000), []);
+  short.state.availableMb = 100_000;
+  assert.deepStrictEqual(short.settle(1000 + LargeBuildHoldMs), [], "the clock starts with the memory");
+  assert.deepStrictEqual(short.settle(1000 + 2 * LargeBuildHoldMs), [2]);
+
+  // Nor the time in which every slot is taken
+  const full = watched({ settleMs: 100 * LargeBuildHoldMs });
+  const wide = built(4, 0, 7);
+  full.scheduler.add(built(1, 5000));
+  full.scheduler.add(wide);
+  assert.deepStrictEqual(full.settle(0), [1, 4]);
+  full.scheduler.add(built(2, 5000));
+  assert.deepStrictEqual(full.settle(1000), []);
+  full.scheduler.detach(wide);
+  assert.deepStrictEqual(full.settle(1000 + LargeBuildHoldMs), [], "the clock starts with the slot");
+  assert.deepStrictEqual(full.settle(1000 + 2 * LargeBuildHoldMs), [2]);
+}
+
 /** Config compilerMemory.largeBuilds: valid values are kept, others refused, unknown keys warned about. */
 export function checkLargeBuildConfig(assert: AssertModule): void {
   const warnings: string[] = [];
@@ -448,6 +527,8 @@ export const LargeBuildChecks: Record<string, (assert: AssertModule) => void | P
   checkLargeBuildGrants,
   checkLargeBuildPassed,
   checkLargeBuildCounts,
+  checkLargeBuildOwnsNoDrain,
+  checkLargeBuildHoldEnds,
   checkLargeBuildExceptions,
   checkLargeBuildRestart,
   checkLargeBuildServer,

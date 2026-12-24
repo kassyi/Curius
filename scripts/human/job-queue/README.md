@@ -458,9 +458,13 @@ not attributed`; later claims say `is ambiguous`). A build root read from a comm
     empty object switches it on) a job whose charge has at least `mb` (3000) of compile memory is not granted while
     `atOnce` (1) other jobs are in a large compile. It waits for `large-build` (`big build` in the live view)
     and keeps its place in the order, but it is passed over, as a job whose predecessor still runs is: the jobs behind it
-    start as if it were not there, and nothing is reserved for it or drained. (As the first job it would stop the
-    grants, and backfilling starts nothing while a running job has no recorded time.) A held job is logged once, with the
-    jobs it waits for.
+    start as if it were not there, and nothing is reserved for it or drained, also when it had begun to drain the others
+    before it was held. (As the first job it would stop the grants, and backfilling starts nothing while a running job has
+    no recorded time.) A held job is logged once, with the jobs it waits for.
+    -   *How long at most* (`LargeBuildHoldMs`, 10 minutes). Scripts that build again and again would pass a held build
+        for ever, so after this time it waits as any other job does. The clock runs only for the first held build, from
+        the moment at which slots and memory would let it start, and not during a pause: with a clock for each, all would
+        be let go together, and their compiles would overlap again.
     -   *When a compile ends* (`nextPhase`, a pure function of the readings, updated before each grant). A job of which a
         large compile is expected counts as compiling from its grant, until its compile memory
         (`MemoryTracker.compileHeldMb`: the growth of the build servers of its worktree and its own compilers) fell to

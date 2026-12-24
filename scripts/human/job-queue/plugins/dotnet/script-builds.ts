@@ -102,7 +102,7 @@ function scriptOf(words: readonly string[]): { file: string; shell: boolean } | 
 /** The literal assignments of a shell script (`A=/p/x`), by name. */
 function assignments(source: string): Map<string, string> {
   const values = new Map<string, string>();
-  for (const match of source.matchAll(/^\s*(?:export\s+)?([A-Za-z_]\w*)=(["']?)([^"'\s;$`]+)\2\s*(?:$|;)/gm)) {
+  for (const match of source.matchAll(/^[ \t]*(?:export\s+)?([A-Za-z_]\w*)=(["']?)([^"'\s;$`]+)\2\s*(?:$|;)/gm)) {
     values.set(match[1] as string, match[3] as string);
   }
   return values;

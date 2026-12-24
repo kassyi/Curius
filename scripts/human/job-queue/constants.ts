@@ -45,6 +45,11 @@ export const DefaultLargeBuildsAtOnce = 1;
  */
 export const DefaultLargeBuildSettleSeconds = 240;
 /**
+ * How long other compiles may keep back a large build that would start without the rule. The limit of one compile does
+ * not end that: scripts that build again and again would be passed one after the other.
+ */
+export const LargeBuildHoldMs = 10 * 60 * 1000;
+/**
  * How long the first waiting job may wait for the machine's free memory before the grants behind it stop, in ms: the
  * running jobs then drain and the job is granted alone (memory held outside the queue never comes back by itself).
  */

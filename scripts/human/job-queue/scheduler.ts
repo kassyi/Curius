@@ -8,6 +8,7 @@ import {
   LongestRunMs,
   UnknownTypicalMs,
   HeadroomDrainMs,
+  LargeBuildHoldMs,
   DefaultPolicy,
   DefaultFixedJobs,
   type Policy,
@@ -337,6 +338,8 @@ export class Scheduler<J extends SchedulerJob> {
   readonly headroomNotes = new WeakMap<SchedulerJob, HeadroomNote>();
   /** When each waiting job began to wait for the machine's free memory (grant); the entry goes when it does not. */
   private readonly headroomSince = new Map<J, number>();
+  /** Since when the rule of the large builds alone kept a waiting job back (noteLargeBuildHold). */
+  private readonly passedSince = new Map<J, number>();
 
   /**
    * `resources`: the turn resources (default: "gpu", one slot, no probe). `remotes`: configured remote CPU workers.
@@ -684,17 +687,46 @@ export class Scheduler<J extends SchedulerJob> {
    * the jobs behind it start as if it were not there, and nothing is reserved for it or drained. (As the first job it
    * would stop the pass, and backfilling starts nothing while a running job has no recorded time.) Asked only of the
    * jobs that take slots: a GPU turn is not held, since the GPU would idle, and the command that it runs is the job that
-   * counts as compiling.
+   * counts as compiling. No longer true once the job was passed over for LargeBuildHoldMs (noteLargeBuildHold): it then
+   * waits as any other job does.
    */
-  private heldByLargeBuild(job: J, chosen: readonly J[] = []): boolean {
+  private heldByLargeBuild(job: J, now: number, chosen: readonly J[] = []): boolean {
     const large = this.headroom?.largeBuilds;
-    if (large === undefined || !large.isLarge(job)) {
+    if (large === undefined || !large.isLarge(job) || now - (this.passedSince.get(job) ?? now) >= LargeBuildHoldMs) {
       return false;
     }
     const compiling = this.running.filter(
       (other) => other.gpuTurn !== true && this.takesLocalMemory(other) && large.isCompiling(other),
     ).length;
     return compiling + chosen.filter((other) => large.isLarge(other)).length >= large.atOnce;
+  }
+
+  /**
+   * Starts the clock of the first held large build when it would start now without the rule. Only the first has one: with
+   * a clock for each, all that wait would be let go together, and their compiles would overlap again.
+   */
+  private noteLargeBuildHold(reading: HeadroomReading | undefined, now: number): void {
+    for (const job of [...this.passedSince.keys()]) {
+      if (!this.waiting.includes(job)) {
+        this.passedSince.delete(job);
+      }
+    }
+    const first = this.waiting.find((job) => this.mayTakeSlots(job, now) && this.heldByLargeBuild(job, now));
+    if (
+      first !== undefined &&
+      !this.passedSince.has(first) &&
+      this.used + first.weight <= this.capacity &&
+      !this.atFixedLimit(first, reading) &&
+      this.fitsMemory(first) &&
+      this.fitsHeadroom(first, reading)
+    ) {
+      this.passedSince.set(first, now);
+    }
+  }
+
+  /** True for a waiting job that only the slots, the memory and the rule of the large builds may still keep back here. */
+  private mayTakeSlots(job: J, now: number): boolean {
+    return !job.gpuTurn && !this.isBlocked(job) && !this.mustRunRemotely(job, now) && !this.awaitsRemoteProbe(job, now);
   }
 
   /** True while another job has waited for the machine's free memory so long that nothing is granted ahead of it. */
@@ -723,9 +755,9 @@ export class Scheduler<J extends SchedulerJob> {
    * The waiting job that has waited for the machine's free memory for HeadroomDrainMs, if any. Then no other job is
    * granted (nor backfilled) ahead of it, so that the running jobs drain and it is granted alone: memory held outside
    * the queue never comes back, and jobs that need none would fill the slots for ever. A job that cannot be granted
-   * here (it waits for its predecessor or its client, or runs remotely) does not drain, and nor does a job a person
-   * placed (isManual): it is not promoted ahead of the others, so the jobs held for it would wait for a job that is
-   * never looked at.
+   * here (it waits for its predecessor, its client or another large build, or runs remotely) does not drain, and nor
+   * does a job a person placed (isManual): it is not promoted ahead of the others, so the jobs held for it would wait
+   * for a job that is never looked at.
    */
   private starvingJob(now: number): J | undefined {
     for (const [job, since] of this.headroomSince) {
@@ -735,7 +767,8 @@ export class Scheduler<J extends SchedulerJob> {
         !this.isManual(job) &&
         !this.isBlocked(job) &&
         !this.mustRunRemotely(job, now) &&
-        !this.awaitsRemoteProbe(job, now)
+        !this.awaitsRemoteProbe(job, now) &&
+        !this.heldByLargeBuild(job, now)
       ) {
         return job;
       }
@@ -749,12 +782,14 @@ export class Scheduler<J extends SchedulerJob> {
    * the pass looked at and that fit the headroom, held by slots or not: their wait ends, as a job that waits only for
    * slots must not drain. A job short of both, and a job that the pass did not look at (another is ahead of it), keep
    * the wait they have, so that the drain of a job does not lift when another job is ordered ahead of it. A wait also
-   * ends when the job leaves the queue (granted or cancelled) or cannot be granted (blocked), and when a person places
+   * ends when the job leaves the queue (granted or cancelled) or cannot be granted (blocked, or held by another large
+   * build: it is passed over and must not keep the others back), and when a person places
    * it (a manual place never owns a drain): no wait begins for such a job either.
    */
   private noteHeadroomWaits(short: ReadonlySet<J>, fitting: ReadonlySet<J>, now: number): void {
     for (const job of [...this.headroomSince.keys()]) {
-      if (fitting.has(job) || !this.waiting.includes(job) || this.isBlocked(job) || this.isManual(job)) {
+      const cannotStart = this.isBlocked(job) || this.heldByLargeBuild(job, now);
+      if (fitting.has(job) || !this.waiting.includes(job) || cannotStart || this.isManual(job)) {
         this.headroomSince.delete(job);
       }
     }
@@ -780,6 +815,9 @@ export class Scheduler<J extends SchedulerJob> {
       const length = Math.max(0, now - this.pausedAt);
       for (const [job, since] of this.headroomSince) {
         this.headroomSince.set(job, since + length);
+      }
+      for (const [job, since] of this.passedSince) {
+        this.passedSince.set(job, since + length);
       }
     }
     this.paused = paused;
@@ -1045,7 +1083,7 @@ export class Scheduler<J extends SchedulerJob> {
       }
       return "slots";
     }
-    if (this.heldByLargeBuild(job)) {
+    if (this.heldByLargeBuild(job, now)) {
       for (const state of this.remotes.values()) {
         if (state.spec.mode === "spillover" && fitsRemote(job, state, this.running, now)) {
           return undefined;
@@ -1080,13 +1118,7 @@ export class Scheduler<J extends SchedulerJob> {
 
   /** The first waiting job that takes local slots and that grant looks at (the `first` of its loop). */
   private firstGrantable(now: number): J | undefined {
-    return this.waiting.find(
-      (other) =>
-        !other.gpuTurn &&
-        !this.isBlocked(other) &&
-        !this.mustRunRemotely(other, now) &&
-        !this.awaitsRemoteProbe(other, now),
-    );
+    return this.waiting.find((other) => this.mayTakeSlots(other, now) && !this.heldByLargeBuild(other, now));
   }
 
   /** move --first: ahead of every waiting job, the pinned ones included. */
@@ -1448,15 +1480,9 @@ export class Scheduler<J extends SchedulerJob> {
         this.serve(candidate, now);
       }
     }
+    this.noteLargeBuildHold(reading, now);
     for (;;) {
-      const first = this.waiting.find(
-        (job) =>
-          !job.gpuTurn &&
-          !this.isBlocked(job) &&
-          !this.mustRunRemotely(job, now) &&
-          !this.awaitsRemoteProbe(job, now) &&
-          !this.heldByLargeBuild(job),
-      );
+      const first = this.waiting.find((job) => this.mayTakeSlots(job, now) && !this.heldByLargeBuild(job, now));
       if (first === undefined) {
         break;
       }
@@ -1514,14 +1540,7 @@ export class Scheduler<J extends SchedulerJob> {
     if (this.starvingJob(now) !== undefined) {
       return []; // the running jobs drain, so that the job that waits for headroom is granted alone
     }
-    const grantable = this.waiting.filter(
-      (job) =>
-        !job.gpuTurn &&
-        !this.isBlocked(job) &&
-        !this.mustRunRemotely(job, now) &&
-        !this.awaitsRemoteProbe(job, now) &&
-        !this.heldByLargeBuild(job),
-    );
+    const grantable = this.waiting.filter((job) => this.mayTakeSlots(job, now) && !this.heldByLargeBuild(job, now));
     if (grantable.length < 2) {
       return [];
     }
@@ -1564,7 +1583,7 @@ export class Scheduler<J extends SchedulerJob> {
         continue;
       }
       const charge = this.chargeOf(job);
-      if (this.heldByLargeBuild(job, chosen)) {
+      if (this.heldByLargeBuild(job, now, chosen)) {
         continue;
       }
       if (this.atFixedLimit(job, left) || !this.fitsHeadroom(job, left, alone && chosen.length === 0)) {
