@@ -237,8 +237,30 @@ public class ManagedMemberCopyDiagnosticsTests
         Assert.Contains(messages, static m => m.Contains("IDefaultPrice.DefaultPrice()", StringComparison.Ordinal));
     }
 
+    // A call by the name of an interface member names no host method: device code can run it through a constraint
+    // mutant: ManagedMemberCopies.cs:IsHostCall without the check of an interface (ReadDefault)
+    // mutant: ManagedMemberCopies.cs:IsHostCall without the comparison of the definitions (ShowPrice)
+    // mutant: ManagedMemberCopies.cs:FindsRewrite skips an Endless use (Endless)
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("HostMembers", "MemberCopyHost.Constrained", "ReadDefault")]
+    [InlineData("HostMembers", "MemberCopyHost.Constrained", "ShowPrice")]
+    [InlineData("EndlessTypeArguments", "MemberCopyEndless.Kernels", "Endless")]
+    public void RunsWrong_OfMemberNotNamedByTheBody_IsTrue(string testCase, string typeName, string methodName)
+    {
+        var source = RoslynTestUtility.ReadTestCase($"Analyzers/ManagedMemberCopy_{testCase}.cu.cs");
+        var compilation = RoslynTestUtility.CreateCompilation(source);
+        var type = compilation.GetTypeByMetadataName(typeName);
+        Assert.NotNull(type);
+
+        var method = type.GetMembers(methodName).OfType<IMethodSymbol>().Single();
+
+        Assert.True(ManagedMemberCopies.RunsWrong(method, compilation));
+    }
+
     // The record of an exported struct lists what the device code of another assembly could run
     // mutant: ManagedMemberCopies.cs:ListMembersWithoutCopy without the check of a private method (Hidden)
+    // mutant: ManagedMemberCopies.cs:ListMembersWithoutCopy leaves out every private member (IReadable.Read)
     // mutant: ManagedMemberCopies.cs:IsHostCall `=> false` (Format)
     [Fact]
     [Scenario(TestScenario.Boundary)]
@@ -255,6 +277,7 @@ public class ManagedMemberCopyDiagnosticsTests
                 "M:MemberCopyHost.Exported.#ctor(System.Int32)",
                 "M:MemberCopyHost.Exported.Deconstruct(System.Int32@,System.Int32@)",
                 "M:MemberCopyHost.Exported.GetHashCode",
+                "M:MemberCopyHost.Exported.MemberCopyHost#IReadable#Read",
                 "M:MemberCopyHost.Exported.get_Price"
             ],
             members.AsImmutableArray().Order(StringComparer.Ordinal));
