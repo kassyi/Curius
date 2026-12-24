@@ -7,7 +7,8 @@ import * as path from "node:path";
 import { EndOfArtifactsRecord, removeReadOnlyTree } from "./artifact-collector.ts";
 import { captureStderr, FakeRemoteTransport, makeFrame, makeRemote, type AssertModule } from "./checks-support.ts";
 import { translateForRemote, type RemoteCommandPlan } from "./command-translator.ts";
-import { isWritableLogPath } from "./log-writeback.ts";
+import { logFileFor } from "./log-writeback.ts";
+import { EmptyRemoteRules } from "./rules.ts";
 import { RemoteRunner, type RemoteRunResult } from "./runner.ts";
 
 const OldText = "Passed! an earlier run\n";
@@ -77,9 +78,18 @@ async function runCase(options: Case): Promise<Outcome> {
 
 export const RemoteLogWriteBackChecks: Record<string, (assert: AssertModule) => void | Promise<void>> = {
   remoteLogPaths(assert: AssertModule): void {
+    const worktree = path.resolve("/x/wt");
+    const folder = path.resolve("/x/main/tmp/agent-workspace");
+    const log = (target: string): ReturnType<typeof logFileFor> =>
+      logFileFor(path.resolve(worktree, target), worktree, [folder], 2);
     for (const good of ["tmp/a.log", "tmp/a/b.c/run.TXT", "tmp/a b.log"]) {
-      assert.ok(isWritableLogPath(good), good);
+      assert.deepStrictEqual(log(good), { remote: good, root: worktree, local: good });
     }
+    const outside = { root: folder, local: "topic/Run 1.TXT" };
+    assert.deepStrictEqual(log(path.join(folder, "topic/Run 1.TXT")), {
+      remote: "tmp/job-queue-logs/2.txt",
+      ...outside,
+    });
     for (const bad of [
       "a.log",
       "src/a.log",
@@ -91,13 +101,19 @@ export const RemoteLogWriteBackChecks: Record<string, (assert: AssertModule) => 
       "tmp/.log",
       "tmp/T.received.txt",
       "tmp/T.verified.txt",
+      "../other/tmp/a.log",
+      "../main/tmp/a.log",
+      "../main/tmp/agent-workspaces/a.log",
+      "../main/tmp/agent-workspace/a.cs",
+      "../main/tmp/agent-workspace/T.received.txt",
     ]) {
-      assert.ok(!isWritableLogPath(bad), bad);
+      assert.strictEqual(log(bad), null, bad);
     }
   },
 
   remoteLogRedirections(assert: AssertModule): void {
     const worktree = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-log-tr-")));
+    const outside = path.join(path.dirname(worktree), "job-queue-log-outside");
     try {
       fs.mkdirSync(path.join(worktree, ".git"));
       fs.mkdirSync(path.join(worktree, "scripts"));
@@ -112,12 +128,24 @@ export const RemoteLogWriteBackChecks: Record<string, (assert: AssertModule) => 
           cpus: 4,
           keepBuildServersWarm: true,
           env: {},
+          remoteRules: { ...EmptyRemoteRules, logFolders: [outside] },
         });
       const run = "node scripts/a.js";
       assert.deepStrictEqual(translate(`${run} > tmp/b.log 2>&1 && ${run} > tmp/t.log`)?.logs, [
         { remote: "tmp/b.log", root: worktree, local: "tmp/b.log" },
         { remote: "tmp/t.log", root: worktree, local: "tmp/t.log" },
       ]);
+      const shared = `${outside.replace(/\\/g, "/")}/topic/run.log`;
+      const mixed = translate(`${run} > tmp/b.log && ${run} > ${shared}`);
+      assert.deepStrictEqual(mixed?.logs?.[1], {
+        remote: "tmp/job-queue-logs/1.log",
+        root: outside,
+        local: "topic/run.log",
+      });
+      assert.ok(
+        mixed.bashCommand.endsWith("> tmp/job-queue-logs/1.log") ||
+          mixed.bashCommand.endsWith("'tmp/job-queue-logs/1.log'"),
+      );
       // An append to a log this command began is one log; to one it did not begin, the worker has nothing to append to
       assert.strictEqual(translate(`${run} > tmp/b.log && ${run} >> tmp/b.log`)?.logs?.length, 1);
       for (const local of [

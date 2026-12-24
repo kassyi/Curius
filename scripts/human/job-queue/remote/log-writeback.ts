@@ -25,11 +25,40 @@ export interface CollectedLogs {
   readonly rejected: ReadonlyMap<string, string>;
 }
 
-/** Only plain text logs below tmp/ are written back; snapshots never are. */
-export function isWritableLogPath(relPosix: string): boolean {
-  return (
-    /^tmp\/(?:.*\/)?[^/]*[^/.][^/]*\.(?:log|txt)$/i.test(relPosix) && !/\.(?:received|verified)\.[^/]+$/i.test(relPosix)
-  );
+/** Folder of the worker's workspace that receives the logs whose local path lies outside the worktree. */
+const OutsideLogFolder = "tmp/job-queue-logs";
+
+/** Only plain text logs are written back; snapshots never are. */
+function isLogName(relPosix: string): boolean {
+  return /(?:^|\/)[^/]*[^/.][^/]*\.(?:log|txt)$/i.test(relPosix) && !/\.(?:received|verified)\.[^/]+$/i.test(relPosix);
+}
+
+/**
+ * The log a redirection to the absolute path `target` writes: below `tmp/` of the worktree, or below one of `folders`
+ * (absolute, contributed by plugins); null when a worker may not write it. `index` keeps the names of the logs from
+ * outside apart on the worker.
+ */
+export function logFileFor(
+  target: string,
+  worktree: string,
+  folders: readonly string[],
+  index: number,
+): RemoteLogFile | null {
+  const below = (root: string): string | null => {
+    const rel = path.relative(root, target).split(path.sep).join("/");
+    return rel === "" || rel === ".." || rel.startsWith("../") || path.isAbsolute(rel) || !isLogName(rel) ? null : rel;
+  };
+  const inside = below(worktree);
+  if (inside !== null && /^tmp\//i.test(inside)) {
+    return { remote: inside, root: worktree, local: inside };
+  }
+  for (const root of folders) {
+    const local = below(root);
+    if (local !== null) {
+      return { remote: `${OutsideLogFolder}/${index}${path.posix.extname(local).toLowerCase()}`, root, local };
+    }
+  }
+  return null;
 }
 
 function lstatOrNull(target: string): fs.Stats | null {

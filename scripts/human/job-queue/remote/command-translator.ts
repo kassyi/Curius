@@ -16,7 +16,7 @@ import {
   isSafeEnvKey,
   resolveCallerEnv,
 } from "./env-policy.ts";
-import { isWritableLogPath, type RemoteLogFile } from "./log-writeback.ts";
+import { logFileFor, type RemoteLogFile } from "./log-writeback.ts";
 import { EmptyRemoteRules, type ResolvedRemoteRules } from "./rules.ts";
 import { bashQuote } from "./spec.ts";
 
@@ -873,7 +873,7 @@ function rewriteRedirections(
   shell: ShellName,
   targetWorktree: string,
   remoteBaseDir: string,
-  addLog: (rel: string, append: boolean) => boolean,
+  addLog: (target: string, append: boolean) => string | null,
 ): string[] | null {
   const outRedirs: string[] = [];
   for (const redir of redirections) {
@@ -911,10 +911,11 @@ function rewriteRedirections(
       return null;
     }
     const abs = resolveArgPath(targetToken, cwd);
-    if (!isInside(targetWorktree, abs) || !addLog(relativePosix(targetWorktree, abs), op === ">>")) {
+    const remote = addLog(abs, op === ">>");
+    if (remote === null) {
       return null;
     }
-    const rel = path.relative(remoteBaseDir, abs).split(path.sep).join("/");
+    const rel = path.relative(remoteBaseDir, path.resolve(targetWorktree, remote)).split(path.sep).join("/");
     outRedirs.push(`${fd}${op} ${bashQuote(rel)}`);
   }
   return outRedirs;
@@ -930,7 +931,7 @@ function rewriteStatementToBash(
   cpus: number,
   rules: ResolvedRemoteRules,
   addCollect: (rel: string, kind: "file" | "dir", fromCollectDirOption?: boolean) => boolean,
-  addLog: (rel: string, append: boolean) => boolean,
+  addLog: (target: string, append: boolean) => string | null,
 ): string | null {
   const subcommand = (stmt.args[0] ?? "").toLowerCase();
   const translatedArgs = translateArgsToPosix(stmt, targetWorktree, remoteBaseDir, rules, addCollect);
@@ -1055,17 +1056,18 @@ export function translateForRemote(command: string, options: TranslateOptions): 
 
   // Keyed without case: two spellings of one Windows file would be two files on the worker
   const logs = new Map<string, RemoteLogFile>();
-  const addLog = (rel: string, append: boolean): boolean => {
-    const known = logs.get(rel.toLowerCase());
+  const addLog = (absolute: string, append: boolean): string | null => {
+    const known = logs.get(absolute.toLowerCase());
+    const log = logFileFor(absolute, target.targetWorktree, rules.logFolders, logs.size);
     if (known !== undefined) {
-      return known.remote === rel;
+      return known.local === log?.local ? known.remote : null;
     }
     // The worker has no earlier content to append to
-    if (append || !isWritableLogPath(rel) || !addCollect(rel, "file")) {
-      return false;
+    if (append || log === null || !addCollect(log.remote, "file")) {
+      return null;
     }
-    logs.set(rel.toLowerCase(), { remote: rel, root: target.targetWorktree, local: rel });
-    return true;
+    logs.set(absolute.toLowerCase(), log);
+    return log.remote;
   };
 
   const bashParts: string[] = [];
