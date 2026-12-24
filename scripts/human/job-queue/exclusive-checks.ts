@@ -165,12 +165,20 @@ export function checkExclusiveLeavesTheWorkers(assert: AssertModule): void {
   running.push(...([of(1), of(2, { remote: "worker" })] as unknown as typeof running));
   waiting.push(of(3, { exclusive: Alone }) as unknown as (typeof waiting)[number]);
   assert.strictEqual(server.exclusiveStatus(new Map())?.left, 1);
-  // A job that is exclusive itself never goes to a worker, whatever its registration says
-  const s = withWorker("prefer-remote", 1);
-  s.add(of(1, { exclusive: Alone, offload: "auto" }));
-  s.add(of(2, { exclusive: Alone, offload: "auto" }));
-  probed(s, true);
-  assert.deepStrictEqual([ids(s.grant(1000)), s.running[0]?.remote], [[1], undefined]);
+  // A job that is exclusive itself runs here, and waits for no worker, whatever its registration says
+  for (const mode of ["prefer-remote", "remote-only", "spillover"]) {
+    for (const offload of ["auto", "force"] as const) {
+      for (const probe of [undefined, true, false]) {
+        const s = withWorker(mode, 1);
+        s.add(of(1, { exclusive: Alone, offload }));
+        if (probe !== undefined) {
+          probed(s, probe);
+        }
+        const text = `${mode}, ${offload}, probe ${probe}`;
+        assert.deepStrictEqual([ids(s.grant(1000)), s.running[0]?.remote], [[1], undefined], text);
+      }
+    }
+  }
 }
 
 /** What the running work needs to end is not held, or nothing would ever end. */
