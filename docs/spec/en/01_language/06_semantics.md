@@ -267,7 +267,22 @@ The same holds across calls. When a loop calls a device function that reaches `W
 
 In a `foreach` over a device iterator, one pass of the loop is one element: a loop written in its body is separated by iteration like any other loop, and a read after a `continue` holds the lanes of the same element. A `foreach` that holds such a read costs one counter and one increment per element, and it is never proved uniform, because the iterator has a body of its own.
 
-A local function that reaches `Warp.ActiveMask()` receives its caller's iteration mask in the same way. A loop written inside a local function or lambda is separated by iteration like a loop in a kernel body: each call of the local function or lambda counts the iterations of its own loops. The same holds for the body of `Gpu.SyncGrid`, `Gpu.ForUnroll`, `Gpu.GridStrideLoop` and `Gpu.SingleThread`, and for a `Gpu.SyncGrid` body nested in another. A `Gpu.ForUnroll`, `Gpu.SingleThread` or `Gpu.SyncGrid` body written inside a loop also reads the iteration of that loop, because it runs where the macro is called. The remaining gap is a lambda that is invoked inside a loop of the code that holds it, including a lambda made in such a body. A read in it is narrowed to the iterations of the loops inside the lambda, and to the mask of the function that holds the lambda, but not to the iteration of the caller's loop that invokes it, so it can hold lanes of other iterations of that loop.
+A local function that reaches `Warp.ActiveMask()` receives its caller's iteration mask in the same way. A loop written inside a local function or lambda is separated by iteration like a loop in a kernel body: each call of the local function or lambda counts the iterations of its own loops. The same holds for the body of `Gpu.SyncGrid`, `Gpu.ForUnroll`, `Gpu.GridStrideLoop` and `Gpu.SingleThread`, and for a `Gpu.SyncGrid` body nested in another. A `Gpu.ForUnroll`, `Gpu.SingleThread` or `Gpu.SyncGrid` body written inside a loop also reads the iteration of that loop, because it runs where the macro is called.
+
+A lambda receives its caller's iteration mask like a local function when it is assigned to a local where the local is declared, and the local is only called: `f(...)` or `f.Invoke(...)`. Every local function or lambda that calls it must only be called too, and so must their own callers. No lambda written inside it may read the mask, unless that lambda is only called as well or is the body of a macro such as `Gpu.ForUnroll`.
+
+The remaining gap is every other lambda: one that is passed to a method (a LINQ operator included), one whose local is copied to another local, one called from such a lambda or from a function that is converted to a delegate, and one that holds such a lambda. A read in such a lambda is narrowed to the loops inside the lambda and to the mask of the function that holds it. It is not narrowed to the iteration of the loop that invokes it, so it can hold lanes of other iterations of that loop.
+
+```csharp
+Func<uint> read = () => Warp.ActiveMask();
+Func<uint> passed = () => Warp.ActiveMask();
+for (int i = 0; i <= (ThreadIndex.X & 3); i++)
+{
+    int at = ThreadIndex.X + 32 * i;
+    masks[at] = read();         // ✅ only lanes in the same iteration
+    others[at] = Apply(passed); // ❌ may hold lanes of other iterations (no diagnostic)
+}
+```
 
 The CPU paths return the classic value. That is the set of lanes that took the same path through thread-dependent branches since the warp last ran together ([Warp guide](../04_guides/01_warp_programming_guide.md)), and that are in the same pass of every enclosing loop the call can still return to. A pass is one trip from the start of the loop back to it.
 
