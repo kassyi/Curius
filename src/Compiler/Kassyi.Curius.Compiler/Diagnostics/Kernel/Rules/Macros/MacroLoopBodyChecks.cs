@@ -53,8 +53,8 @@ internal static class MacroLoopBodyChecks
         }
     }
 
-    // [WHY] In C# the loop variable is a parameter, so assigning it or taking its address is legal. The transpiler
-    // replaces it by the iteration index, which is a value and has no address
+    // [WHY] In C# the loop variable is a parameter, so assigning it or taking its address is legal, but it reads like a
+    // change of the loop. A reference that the call does not show (i.Inc()) gets a variable of the iteration instead
     private static void CheckLoopVariableUse(
         LambdaExpressionSyntax body,
         ParameterSyntax loopParameter,
@@ -71,11 +71,14 @@ internal static class MacroLoopBodyChecks
         var name = loopParameter.Identifier.ValueText;
         foreach (var node in body.Body.DescendantNodesAndSelf())
         {
-            var isWrite = IsWriteOfLoopVariable(node, semanticModel, loopSymbol);
-            var isReference = IsReferenceToLoopVariable(node, semanticModel, loopSymbol);
-            if (isWrite || isReference)
+            var kind = MacroLoopVariableUses.Classify(node, semanticModel, loopSymbol) switch
             {
-                var kind = isWrite ? "assignment to" : "reference to";
+                MacroLoopVariableUse.Write => "assignment to",
+                MacroLoopVariableUse.Address => "reference to",
+                _ => null
+            };
+            if (kind != null)
+            {
                 context.ReportDiagnostic(
                     CuriusDiagnostics.UnsupportedSyntax,
                     node,
@@ -83,57 +86,4 @@ internal static class MacroLoopBodyChecks
             }
         }
     }
-
-    // An assignment, an increment or decrement, a ref / out argument of the loop variable, or a member of an extension
-    // that takes the loop variable by ref (i.Inc() of 'static void Inc(this ref int x)')
-    private static bool IsWriteOfLoopVariable(SyntaxNode node, SemanticModel semanticModel, ISymbol loopSymbol) =>
-        node switch
-        {
-            AssignmentExpressionSyntax assignment =>
-                IsLoopVariable(assignment.Left, semanticModel, loopSymbol),
-            PrefixUnaryExpressionSyntax unary
-                when unary.IsKind(SyntaxKind.PreIncrementExpression, SyntaxKind.PreDecrementExpression) =>
-                IsLoopVariable(unary.Operand, semanticModel, loopSymbol),
-            PostfixUnaryExpressionSyntax unary
-                when unary.IsKind(SyntaxKind.PostIncrementExpression, SyntaxKind.PostDecrementExpression) =>
-                IsLoopVariable(unary.Operand, semanticModel, loopSymbol),
-            ArgumentSyntax argument
-                when argument.RefKindKeyword.IsKind(SyntaxKind.RefKeyword, SyntaxKind.OutKeyword) =>
-                IsLoopVariable(argument.Expression, semanticModel, loopSymbol),
-            MemberAccessExpressionSyntax member =>
-                IsLoopVariable(member.Expression, semanticModel, loopSymbol) &&
-                ExtensionBlocks.GetReceiverRefKind(semanticModel.GetSymbol(member)) == RefKind.Ref,
-            _ => false
-        };
-
-    // The address of the loop variable, a ref expression of it (ref int r = ref i), or the variable passed as an in
-    // argument
-    private static bool IsReferenceToLoopVariable(SyntaxNode node, SemanticModel semanticModel, ISymbol loopSymbol) =>
-        node switch
-        {
-            PrefixUnaryExpressionSyntax unary when unary.IsKind(SyntaxKind.AddressOfExpression) =>
-                IsLoopVariable(unary.Operand, semanticModel, loopSymbol),
-            RefExpressionSyntax reference => IsLoopVariable(reference.Expression, semanticModel, loopSymbol),
-            ArgumentSyntax argument when argument.RefKindKeyword.IsKind(SyntaxKind.InKeyword) =>
-                IsLoopVariable(argument.Expression, semanticModel, loopSymbol),
-            _ => false
-        };
-
-    // The loop variable, possibly in parentheses or among the targets of a deconstruction
-    private static bool IsLoopVariable(ExpressionSyntax expression, SemanticModel semanticModel, ISymbol loopSymbol) =>
-        expression switch
-        {
-            IdentifierNameSyntax name =>
-                semanticModel.GetSymbol(name)?.OriginalDefinition.IsEqualTo(loopSymbol) == true,
-            ParenthesizedExpressionSyntax parenthesized =>
-                IsLoopVariable(parenthesized.Expression, semanticModel, loopSymbol),
-            TupleExpressionSyntax tuple => tuple.Arguments
-                .AsStackEnumerable()
-                .Any(
-                    (semanticModel, loopSymbol),
-                    static (argument, state) =>
-                        IsLoopVariable(argument.Expression, state.semanticModel, state.loopSymbol)
-                ),
-            _ => false
-        };
 }

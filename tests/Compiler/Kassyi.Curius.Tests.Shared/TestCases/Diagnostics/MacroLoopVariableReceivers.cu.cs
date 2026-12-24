@@ -20,7 +20,8 @@ public static partial class LoopVariableExtensions
     }
 }
 
-// The loop variable as the receiver of an extension member, which has no ref or in keyword at the call
+// The loop variable as the receiver of an extension member, which has no ref or in keyword at the call, is a variable
+// of the iteration; the keyword form stays an error
 [SkipSnapshotConsistency("Diagnostics case")]
 public static partial class MacroLoopVariableReceiverKernels
 {
@@ -41,7 +42,7 @@ public static partial class MacroLoopVariableReceiverKernels
     }
 
     [GpuKernel]
-    public static void RefLocalKernel(int[] data)
+    public static void AllowedRefLocalKernel(int[] data)
     {
         Gpu.ForUnroll(0, 4, i =>
         {
@@ -50,7 +51,6 @@ public static partial class MacroLoopVariableReceiverKernels
         });
     }
 
-    // A copy may be changed, and a receiver taken by in or by value is only read
     [GpuKernel]
     public static void AllowedReceiverKernel(int[] data)
     {

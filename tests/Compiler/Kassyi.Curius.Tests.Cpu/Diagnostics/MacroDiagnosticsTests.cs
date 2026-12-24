@@ -147,36 +147,20 @@ public class MacroDiagnosticsTests
                 "reference to the Gpu.GridStrideLoop loop variable 'i'"));
     }
 
-    // i.Inc() of 'static void Inc(this ref int x)' changes the loop variable without a keyword at the call
+    // A reference that the call does not show (i.Inc(), ref int r = ref i) gets a variable of the iteration: only the
+    // argument with a keyword is an error
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
-    [Scenario(TestScenario.SadPath)]
-    public async Task ReceiverOfExtension_LoopVariableByReference_ReportsCuri0003AtUse(string dialect)
+    [Scenario(TestScenario.Boundary)]
+    public async Task ReceiverOfExtension_LoopVariableByReference_ReportsOnlyTheKeywordForm(string dialect)
     {
         var diagnostics =
             await KernelDiagnostics.RunTestCaseAsync("Diagnostics/MacroLoopVariableReceivers.cu.cs", dialect);
 
         Assert.Equal(
-            [
-                (Analyzer, 32, 13, 32, 18),
-                (Analyzer, 33, 13, 33, 20),
-                (Analyzer, 34, 40, 34, 45),
-                (Analyzer, 35, 13, 35, 19)
-            ],
-            diagnostics.Ranges(
-                CuriusDiagnostics.UnsupportedSyntax.Id,
-                "assignment to the Gpu.ForUnroll loop variable 'i'"));
-        Assert.Equal(
-            [(Analyzer, 39, 13, 39, 18)],
-            diagnostics.Ranges(
-                CuriusDiagnostics.UnsupportedSyntax.Id,
-                "assignment to the Gpu.GridStrideLoop loop variable 'i'"));
-        Assert.Equal(
-            [(Analyzer, 48, 25, 48, 30)],
-            diagnostics.Ranges(
-                CuriusDiagnostics.UnsupportedSyntax.Id,
-                "reference to the Gpu.ForUnroll loop variable 'i'"));
+            [(Analyzer, 35, 40, 35, 45)],
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id));
     }
 
     // Named arguments in another order than the parameters: each check reads the argument its parameter receives
