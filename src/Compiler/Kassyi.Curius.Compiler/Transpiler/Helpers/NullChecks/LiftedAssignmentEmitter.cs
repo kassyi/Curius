@@ -62,7 +62,7 @@ internal static class LiftedAssignmentEmitter
             }
             else
             {
-                EvaluationOrder.AppendLocation(ref context, in location);
+                EvaluationOrder.AppendValue(ref context, in location);
             }
         }
 
@@ -118,7 +118,7 @@ internal static class LiftedAssignmentEmitter
         if (isValueUsed)
         {
             sequence.Return();
-            EvaluationOrder.AppendLocation(ref context, in location);
+            EvaluationOrder.AppendValue(ref context, in location);
         }
 
         return true;

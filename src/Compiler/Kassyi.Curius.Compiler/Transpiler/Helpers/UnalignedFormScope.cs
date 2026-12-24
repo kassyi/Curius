@@ -18,11 +18,15 @@ internal readonly struct UnalignedFormScope
     private readonly ImmutableArray<IMethodSymbol>.Builder? _outerForms;
     private readonly UnalignedReferences? _outerReferences;
 
+    // Whether Begin replaced the writer: not inside a form, whose caller holds the forms that the definition calls
+    private readonly bool _isRedirected;
+
     private UnalignedFormScope(in TranspileContext context)
     {
         _outer = context.Emitter.Writer;
         _outerForms = context.Emitter.CalledUnalignedForms;
         _outerReferences = context.Emitter.UnalignedReferences;
+        _isRedirected = !context.Emitter.LeavesUnalignedFormsToCaller;
     }
 
     /// <summary>Redirects the writer to the text of the definition. Only the CUDA output has unaligned forms.</summary>
@@ -36,7 +40,7 @@ internal readonly struct UnalignedFormScope
         var scope = new UnalignedFormScope(in context);
         context.Emitter.CallsUnalignedForms = true;
         context.Emitter.UnalignedReferences = UnalignedReferences.None;
-        if (!context.Emitter.LeavesUnalignedFormsToCaller)
+        if (scope._isRedirected)
         {
             context.Emitter.Writer = new SourceWriter();
             context.Emitter.CalledUnalignedForms = ImmutableArray.CreateBuilder<IMethodSymbol>();
@@ -48,7 +52,7 @@ internal readonly struct UnalignedFormScope
     /// <summary>Writes the definition, with the forms that it calls, to the writer that <see cref="Begin"/> replaced.</summary>
     public void Complete(ref TranspileContext context)
     {
-        if (_outer is { } outer && !ReferenceEquals(outer, context.Emitter.Writer))
+        if (_isRedirected && _outer is { } outer)
         {
             UnalignedForms.WriteDefinitions(outer, context.Emitter.Writer.ToString(), ref context);
         }
@@ -64,7 +68,7 @@ internal readonly struct UnalignedFormScope
 
         context.Emitter.CallsUnalignedForms = false;
         context.Emitter.UnalignedReferences = outerReferences;
-        if (!ReferenceEquals(outer, context.Emitter.Writer))
+        if (_isRedirected)
         {
             context.Emitter.Writer.Dispose();
             context.Emitter.Writer = outer;

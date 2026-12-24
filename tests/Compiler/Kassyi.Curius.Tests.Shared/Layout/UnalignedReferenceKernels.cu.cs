@@ -43,6 +43,96 @@ public partial struct RefInner
         other += copy.Value;
         return BumpBoth(ref other);
     }
+
+    // Calls itself, then reads itself as a value: copied, passed, selected and returned
+    [GpuDeviceFunction]
+    public RefInner Snapshot(ref int other, int n)
+    {
+        if (n > 0)
+        {
+            return Snapshot(ref other, n - 1);
+        }
+
+        RefInner copy = this;
+        copy.Value += UnalignedReferenceKernels.Total(this);
+        other += copy.Value;
+        if (other % 4 == 0)
+        {
+            return this;
+        }
+
+        return other % 2 == 0 ? copy : this;
+    }
+
+    // Two members that call each other
+    [GpuDeviceFunction]
+    public int Ping(ref int other, int n)
+    {
+        other += 1;
+        return n == 0 ? UnalignedReferenceKernels.Total(this) : Pong(ref other, n - 1);
+    }
+
+    [GpuDeviceFunction]
+    public int Pong(ref int other, int n)
+    {
+        Value += 3;
+        return n == 0 ? -UnalignedReferenceKernels.Total(this) : Ping(ref other, n - 1);
+    }
+
+    // C# calls a member that may write on a copy of a readonly this
+    [GpuDeviceFunction]
+    public readonly int AddToCopy(ref int other)
+    {
+        Add(100);
+        this.Add(100);
+        other += Value;
+        return Value + UnalignedReferenceKernels.Total(this with { Low = 1 });
+    }
+
+    // Reads one field of a value parameter: nvcc drops the copy of the others
+    [GpuDeviceFunction]
+    public static explicit operator int(RefInner inner) => inner.Value + 1;
+}
+
+[InlineArray(48)]
+public struct RefManyCells
+{
+    private int _element;
+}
+
+// A struct of about 200 bytes: a copy of it in each of a few frames exceeds the default stack of a CUDA thread
+public partial struct RefLarge
+{
+    public long Wide;
+    public int Value;
+    public RefManyCells Cells;
+
+    public int Sum
+    {
+        get => (int)Wide + Value;
+        set
+        {
+            Wide = value;
+            Value = value + 1;
+        }
+    }
+
+    [GpuDeviceFunction]
+    public int Bump(int k)
+    {
+        Value += k;
+        Cells[k]++;
+        return Value;
+    }
+}
+
+[StructLayout(LayoutKind.Sequential, Pack = 1)]
+public partial struct RefExtra
+{
+    public byte Tag;
+    public int? Maybe;
+    public RefInner? MaybeInner;
+    public RefLarge Large;
 }
 
 public struct RefFlag
@@ -50,7 +140,149 @@ public struct RefFlag
     public volatile int Ready;
 }
 
-// Every int and double lies at an offset that its alignment does not divide in some element of an array: 59 bytes
+// Accessors, an indexer and storage that its own members use, with and without this. The members are recursive: the
+// compiler cannot inline them and so hide an access with the wrong alignment
+public partial struct RefAccess
+{
+    public long Wide;
+    public int Value;
+    public RefCells Cells;
+    public RefFlag Flag;
+
+    public int Sum
+    {
+        get => (int)Wide + Value;
+        set
+        {
+            Wide = value;
+            Value = value + 1;
+        }
+    }
+
+    // A getter that writes
+    public int Count
+    {
+        get
+        {
+            Wide += 1;
+            return (int)Wide;
+        }
+    }
+
+    public int Kept
+    {
+        get => field;
+        set
+        {
+            field = value;
+            Value++;
+        }
+    }
+
+    public int this[int i]
+    {
+        get => (int)Wide + Value * i;
+        set
+        {
+            Wide = value;
+            Value = value + i;
+        }
+    }
+
+    [GpuDeviceFunction]
+    public int UseImplicitThis(ref int other, int n)
+    {
+        if (n > 0)
+        {
+            return UseImplicitThis(ref other, n - 1);
+        }
+
+        other += Sum;
+        other = other * 3 + Count;
+        Sum = 40;
+        other = other * 3 + (Sum += 10);
+        other = other * 3 + Sum++;
+        other = other * 3 + --Sum;
+        (Sum, Kept) = (Kept + 7, Sum);
+        Kept += 2;
+        return Kept * 100 + Sum;
+    }
+
+    [GpuDeviceFunction]
+    public int UseExplicitThis(ref int other, int n)
+    {
+        if (n > 0)
+        {
+            return this.UseExplicitThis(ref other, n - 1);
+        }
+
+        other += this.Sum;
+        other = other * 3 + this.Count;
+        this.Sum = 40;
+        other = other * 3 + (this.Sum += 10);
+        other = other * 3 + this.Sum++;
+        other = other * 3 + --this.Sum;
+        (this.Sum, this.Kept) = (this.Kept + 7, this.Sum);
+        this.Kept += 2;
+        this[2] = this[3] + 1;
+        this[1] += 4;
+        return this.Kept * 100 + this[5];
+    }
+
+    // C# calls a getter that may write on a copy of a readonly this
+    [GpuDeviceFunction]
+    public readonly int UseReadOnlyThis(ref int other, int n)
+    {
+        if (n > 0)
+        {
+            return UseReadOnlyThis(ref other, n - 1);
+        }
+
+        other += Count + this.Count * 3 + Kept;
+        return Sum * 100 + this.Sum + this[2];
+    }
+
+    [GpuDeviceFunction]
+    public int UseCells(ref int other, int n)
+    {
+        if (n > 0)
+        {
+            return UseCells(ref other, n - 1);
+        }
+
+        Cells[1] = 4;
+        this.Cells[2] += 5;
+        ref int cell = ref Cells[0];
+        cell += 2;
+        UnalignedReferenceKernels.AddTo(ref this.Cells[1], 3);
+        int all = 0;
+        foreach (int value in Cells)
+        {
+            all = all * 10 + value;
+        }
+
+        int last = 2;
+        RefCells copy = Cells;
+        other += copy[1];
+        return all * 10 + this.Cells[last] + Cells[1];
+    }
+
+    [GpuDeviceFunction]
+    public int UseFlag(ref int other, int n)
+    {
+        if (n > 0)
+        {
+            return UseFlag(ref other, n - 1);
+        }
+
+        Flag.Ready += 3;
+        other += this.Flag.Ready;
+        RefFlag copy = Flag;
+        return copy.Ready + UnalignedReferenceKernels.Poll(in Flag);
+    }
+}
+
+// Every int and double lies at an offset that its alignment does not divide in some element of an array: 91 bytes
 [StructLayout(LayoutKind.Sequential, Pack = 1)]
 public unsafe struct RefPacked
 {
@@ -63,6 +295,7 @@ public unsafe struct RefPacked
     public fixed int Buffer[3];
     public short Short;
     public long Long;
+    public RefAccess Access;
 }
 
 // A struct whose own members pass references to its fields, which lie at offsets 1 and 5. The device functions that they
@@ -157,13 +390,78 @@ public static partial class RefExtensions
 /// </summary>
 public static partial class UnalignedReferenceKernels
 {
-    public const int ScenarioCount = 25;
+    public const int ScenarioCount = 36;
 
     [GpuDeviceFunction]
     public static void AddTo(ref int target, int value) => target += value;
 
     [GpuDeviceFunction]
     public static void Set(out int target, int value) => target = value;
+
+    [GpuDeviceFunction]
+    public static int Total(RefInner inner) => inner.Value * 10 + inner.Low;
+
+    [GpuDeviceFunction]
+    public static unsafe int SumCells(RefPacked* item, int n)
+    {
+        if (n > 0)
+        {
+            return SumCells(item, n - 1);
+        }
+
+        int sum = 0;
+        foreach (int cell in item->Cells)
+        {
+            sum = sum * 3 + cell;
+        }
+
+        foreach (long cell in item->Cells)
+        {
+            sum = sum * 3 + (int)cell;
+        }
+
+        return sum;
+    }
+
+    // Nullable fields: the location is found once and read after the argument
+    [GpuDeviceFunction]
+    public static int UseNullable(ref RefExtra extra, int n)
+    {
+        if (n > 0)
+        {
+            return UseNullable(ref extra, n - 1);
+        }
+
+        int i = 1;
+        int sum = extra.Maybe.GetValueOrDefault(i++);
+        extra.Maybe ??= 5;
+        sum = sum * 10 + extra.Maybe.GetValueOrDefault(i++);
+        extra.MaybeInner ??= new RefInner { Low = 2, Value = 7 };
+        RefInner inner = extra.MaybeInner.GetValueOrDefault();
+        return sum * 1000 + Total(inner) + i + (extra.MaybeInner?.Value ?? 0);
+    }
+
+    [GpuDeviceFunction]
+    public static int UseLarge(ref RefLarge large, int n)
+    {
+        if (n > 0)
+        {
+            return UseLarge(ref large, n - 1);
+        }
+
+        large.Sum = 40;
+        large.Sum += 2;
+        int sum = large.Bump(3);
+        return sum * 100 + large.Sum + large.Cells[3];
+    }
+
+    [GpuKernel]
+    public static void ExtraKernel(RefExtra[] d, int[] r)
+    {
+        int t = ThreadIndex.X;
+        r[t] = UseNullable(ref d[t], 2);
+        r[d.Length + t] = UseLarge(ref d[t].Large, 3);
+    }
 
     [GpuDeviceFunction]
     public static void AddWide(ref double target) => target += 0.5;
@@ -297,6 +595,29 @@ public static partial class UnalignedReferenceKernels
         AddTo(ref item.Value, 4);
         item.Short += 1;
         AddTo(ref item.Inner.Value, item.Value);
+    }
+
+    [GpuDeviceFunction]
+    public static int UseAccess(ref RefAccess access, ref int other, int n)
+    {
+        if (n > 0)
+        {
+            return UseAccess(ref access, ref other, n - 1);
+        }
+
+        other += access.Sum;
+        other = other * 3 + access.Count;
+        access.Sum = 40;
+        other = other * 3 + (access.Sum += 10);
+        other = other * 3 + access.Sum++;
+        (access.Sum, access.Kept) = (access.Kept + 7, access.Sum);
+        access[2] = access[3] + 1;
+        access.Cells[1] += 4;
+        ref RefAccess again = ref access;
+        again.Kept += 2;
+        RefAccess copy = again;
+        copy.Sum = 5;
+        return access.Kept * 100 + access[5] + again.Cells[1] + copy.Value;
     }
 
     [GpuDeviceFunction]
@@ -458,6 +779,49 @@ public static partial class UnalignedReferenceKernels
                 keys[2].Value = 5;
                 keys.Sort();
                 r[t] = keys[0].Value * 100 + keys[1].Value * 10 + keys[2].Value;
+                break;
+            case 25: // a member that calls itself and reads itself as a value
+                r[t] = Total(d[t].Inner.Snapshot(ref d[t].Value, 2));
+                break;
+            case 26: // members that call each other
+                r[t] = d[t].Inner.Ping(ref d[t].Value, 5);
+                r[n + t] = d[t].Inner.Ping(ref d[t].Value, 4);
+                break;
+            case 27: // a readonly member that calls members that write
+                r[t] = d[t].Inner.AddToCopy(ref d[t].Value);
+                break;
+            case 28: // accessors of this, not written
+                r[t] = d[t].Access.UseImplicitThis(ref d[t].Value, 2);
+                break;
+            case 29: // accessors and the indexer of this, written
+                r[t] = d[t].Access.UseExplicitThis(ref d[t].Value, 2);
+                break;
+            case 30: // getters of a readonly this
+                r[t] = d[t].Access.UseReadOnlyThis(ref d[t].Value, 2);
+                break;
+            case 31: // elements of an inline array
+                r[t] = d[t].Access.UseCells(ref d[t].Value, 2);
+                break;
+            case 32: // a volatile field, which is not copied
+                r[t] = d[t].Access.UseFlag(ref d[t].Value, 2);
+                break;
+            case 33: // the same accessors through a reference
+                r[t] = UseAccess(ref d[t].Access, ref d[t].Value, 2);
+                break;
+            case 34: // a value parameter of which one field is read
+                r[t] = (int)d[t].Inner;
+                break;
+            case 35: // elements of an inline array written in order, and behind a pointer
+                int next = 0;
+                d[t].Cells[next++] = next + Depth(in d[t].Value, 2);
+                d[t].Cells[next] += next++ * 5;
+                (d[t].Cells[0], d[t].Cells[2]) = (d[t].Cells[2], d[t].Cells[0]);
+                fixed (RefPacked* item = &d[t])
+                {
+                    r[t] = SumCells(item, 2);
+                }
+
+                r[n + t] = next;
                 break;
         }
     }

@@ -443,6 +443,20 @@ internal readonly record struct UnalignedMemberPath(ExpressionSyntax? Base, Immu
         symbol is IPropertySymbol { Name: "Value", IsStatic: false, ContainingType: { } owner } &&
         owner.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T;
 
+    /// <summary>
+    /// Whether <paramref name="location"/> selects a field, or an auto-property, of the native layout of a struct: by
+    /// <c>.</c>, by <c>-&gt;</c>, or as the bare name of a field of <c>this</c>. The struct is the
+    /// <see cref="ISymbol.ContainingType"/> of <paramref name="field"/>.
+    /// </summary>
+    public static bool TryGetField(ExpressionSyntax location, SemanticModel model, [NotNullWhen(true)] out ISymbol? field)
+    {
+        var selection = location.UnwrapParenthesesAndNullForgiving();
+        field = selection is MemberAccessExpressionSyntax or IdentifierNameSyntax
+            ? model.GetSymbol(selection)
+            : null;
+        return field is { ContainingType.TypeKind: TypeKind.Struct } && (IsInstanceMember(field) || IsNullableValue(field));
+    }
+
     // A field or an auto-property of a struct: a member of its native layout, selected by name. A property with an
     // accessor of its own is a call, which a member name cannot express: the location is not a path. The accessor then
     // runs with the address of the struct as it lies, which is a misaligned address when the struct sits at an odd

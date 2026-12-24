@@ -318,9 +318,12 @@ public sealed class InvocationExpressionTranspilerRule : SyntaxNodeTranspilerRul
 
         var checks = PlanArgumentChecks(callee, node.ArgumentList.Arguments, ref context);
         StructOrdering.RegisterUsedStructIfApplicable(symbol.ReturnType, ref context);
-        // A receiver whose copy cannot be told from it is copied; any other one, and any unaligned argument, takes the
-        // unaligned form of the function
+        // A receiver whose copy cannot be told from it is copied; any other one, one reached through a reference, and any
+        // unaligned argument take the unaligned form of the function. C# itself copies a readonly receiver
         if (!UnalignedForms.IsNeededForArguments(node, symbol, ref context) &&
+            !(receiver is { Form: ReceiverForm.Address, Expression: { } location } &&
+              UnalignedForms.StartsAtUnalignedReference(location, ref context) &&
+              UnalignedForms.IsNeeded(node, symbol, ref context)) &&
             UnalignedReceiverEmitter.TryPlanCall(node, callee, in receiver, ref context, out var unaligned))
         {
             TranspileUnalignedReceiverCall(node, symbol, callee, in unaligned, checks, ref context);

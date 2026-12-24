@@ -49,6 +49,40 @@ public static class UnalignedReferenceScenarios
         Assert.Equal([21, 22, 23, 24], items.Select(static item => item.Inner.Value));
     }
 
+    /// <summary>Nullable fields, and a struct whose copies would not fit the default stack of a CUDA thread.</summary>
+    public static void RunExtra(Action<Action> run)
+    {
+        var expectedItems = NewExtras();
+        var expected = NewResult();
+        for (var i = 0; i < Count; i++)
+        {
+            expected[i] = UnalignedReferenceKernels.UseNullable(ref expectedItems[i], 2);
+            expected[Count + i] = UnalignedReferenceKernels.UseLarge(ref expectedItems[i].Large, 3);
+        }
+
+        var items = NewExtras();
+        var result = NewResult();
+
+        run(() => UnalignedReferenceKernels.LaunchExtraKernel(items, result, blockDimX: Count));
+
+        Assert.Equal(expected, result);
+        Assert.Equal(expectedItems.Select(static item => (item.Maybe, item.Large.Wide, item.Large.Value, item.Large.Cells[3])),
+            items.Select(static item => (item.Maybe, item.Large.Wide, item.Large.Value, item.Large.Cells[3])));
+    }
+
+    private static RefExtra[] NewExtras()
+    {
+        var items = new RefExtra[Count];
+        for (var i = 0; i < Count; i++)
+        {
+            items[i].Maybe = i % 2 == 0 ? null : i + 3;
+            items[i].MaybeInner = i < 2 ? null : new RefInner { Low = 1, Value = i };
+            items[i].Large.Cells[3] = i;
+        }
+
+        return items;
+    }
+
     public static void RunOperatorMacro(Action<Action> run)
     {
         var numbers = new RefNumbers[Count];
@@ -85,10 +119,15 @@ public static class UnalignedReferenceScenarios
             item.Flag.Ready = 60 + i;
             item.Short = (short)(-i - 1);
             item.Long = 1_000_000_007L * (i + 1);
+            item.Access.Kept = 9 + i;
+            item.Access.Wide = 5 + i;
+            item.Access.Value = 3 * i + 2;
+            item.Access.Flag.Ready = 80 + i;
             for (var k = 0; k < 3; k++)
             {
                 item.Cells[k] = 100 * i + k;
                 item.Buffer[k] = 1000 * i + k;
+                item.Access.Cells[k] = i + k + 1;
             }
         }
 

@@ -220,6 +220,18 @@ public sealed class AssignmentExpressionTranspilerRule : SyntaxNodeTranspilerRul
         var target = EvaluationOrder.DeclareLocation(ref context, node.Left);
         var value = EvaluationOrder.DeclareTemp(ref context, node.Right, reference: false,
             context.Query.SemanticModel.GetTypeSymbol(node.Left));
+        if (target is { IsUnaligned: true, IsCopiedByBytes: true })
+        {
+            // [WHY] The assignment of a struct returns a T&, which C++ takes to be aligned: the value is the right side
+            EvaluationOrder.AppendLocation(ref context, in target);
+            context.Emitter.Writer.Append(" = ");
+            EvaluationOrder.AppendTempName(context.Emitter.Writer, value);
+            context.Emitter.Writer.AppendLine(";");
+            sequence.Return();
+            EvaluationOrder.AppendTempName(context.Emitter.Writer, value);
+            return;
+        }
+
         sequence.Return();
         EvaluationOrder.AppendLocation(ref context, in target);
         context.Emitter.Writer.Append(" = ");
@@ -278,7 +290,7 @@ public sealed class AssignmentExpressionTranspilerRule : SyntaxNodeTranspilerRul
                                MemberEffects.IsRefPropertyAccess(node.Left, model);
         using var sequence = EvaluationOrder.BeginSequence(writer);
         var target = EvaluationOrder.DeclareLocation(ref context, node.Left);
-        var current = readsBeforeRight || target.Path is not null
+        var current = readsBeforeRight || target.IsUnaligned
             ? EvaluationOrder.DeclareCopy(ref context, in target)
             : target.Temp;
         var value = EvaluationOrder.DeclareTemp(ref context, node.Right, reference: false,

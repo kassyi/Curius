@@ -18,6 +18,9 @@ internal sealed class UnalignedReferences
     /// <summary>A method in which every reference is aligned.</summary>
     public static readonly UnalignedReferences None = new();
 
+    /// <summary>An unaligned form in which only the receiver may be unaligned.</summary>
+    public static readonly UnalignedReferences Receiver = new() { IncludesReceiver = true };
+
     private readonly HashSet<ISymbol> _symbols = new(SymbolEqualityComparer.Default);
 
     private UnalignedReferences()
@@ -41,7 +44,7 @@ internal sealed class UnalignedReferences
 
     /// <summary>Finds the references of a method.</summary>
     /// <param name="unalignedForm">
-    /// The device function or constructor whose unaligned form is written, or <see langword="null"/> for the body of any
+    /// The device function, constructor or accessor whose unaligned form is written, or <see langword="null"/> for the body of any
     /// other function.
     /// </param>
     /// <param name="body">Its declaration, or its body.</param>

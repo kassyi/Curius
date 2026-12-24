@@ -149,14 +149,7 @@ A member called on a struct that lies at an offset its alignment does not divide
 
 A call that C# itself makes on a copy (a member that is not `readonly` called on a readonly variable) needs only the first four. The operations of the last condition count as writes themselves. For a property, the address condition looks only at the accessors the access calls: the getter of an assignment counts only in a compound assignment or a `++` / `--`. The exchange condition looks at both accessors in every access.
 
-A call that fails these conditions is made on the struct itself, which faults on CUDA. On native C++ it runs on the misaligned struct too, which C++ leaves undefined. An indexer of such a struct is not called on a copy: its use is [CURI0003](../03_bcl_api/diagnostics/CURI0003.md).
-
-These uses are not covered yet. They access the misaligned memory directly, which faults on CUDA, and no diagnostic is reported:
-
-- A member called on an element of an inline array in a packed struct (`p.Items[1].Bump()`), or on the `.Value` of a nullable field of one (`p.Maybe!.Value.Twice`). `p.Maybe?.Twice` is covered, as is `q?.Inner.Twice` on a nullable packed struct `q`.
-- The copy that C# makes when a field of an `in` parameter is passed by value or read through a property (`Use(p.Inner)`, `p.Prop.Bump()` with `in p`).
-
-Remove the `Pack`, or order the fields so that the struct is aligned.
+A call that fails these conditions is made on the struct itself. On CUDA it calls the second version of the member (see [References to Unaligned Members](#references-to-unaligned-members)), which works at any address. On native C++ the ordinary member runs on the misaligned struct, which C++ leaves undefined. An indexer of such a struct is not called on a copy: its use is [CURI0003](../03_bcl_api/diagnostics/CURI0003.md).
 
 The bytes the member changed are stored back when it returns, except on a copy that C# makes itself (a member that is not `readonly` called on a readonly variable), whose changes C# discards as well. When a check fails inside the member, the native CPU build and the managed path keep the changes it made before the check, as C# does, while the CUDA build does not store them back yet, as with the `Dispose` of a `using` around such a call.
 
@@ -180,8 +173,11 @@ the second version only when a call needs it, and at most one.
 A constructor with a `ref`, `out` or `in` parameter has a second version as well, and the members of a packed struct can
 pass references to its own fields. The target of an operator macro is a device function like any other.
 
-A device function of a referenced assembly and a delegate have no second version: they still fault on CUDA with error 716
-when they receive such a reference. Copy the member to a local, pass the local and assign it back.
+These uses have no second version and fault on CUDA with error 716:
+
+- A device function of a referenced assembly or a delegate that receives such a reference. Copy the member to a local, pass the local and assign it back.
+- A raw pointer to such a member (`fixed (int* q = &p[i].I) { *q += 1; }`).
+- An atomic operation on such a member: the hardware has no unaligned one.
 
 ## 6.4 The cost of following C#
 

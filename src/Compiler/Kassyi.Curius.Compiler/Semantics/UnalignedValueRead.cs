@@ -13,8 +13,9 @@ namespace Kassyi.Curius.Compiler.Semantics;
 internal static class UnalignedValueRead
 {
     /// <summary>
-    /// Plans the copy of <paramref name="node"/> (<c>p[i].A</c>, or the bare name <c>A</c> of a field of this): the
-    /// field is unaligned, its type is a view or a struct that C++ copies, and C# reads its value.
+    /// Plans the copy of <paramref name="node"/> (<c>p[i].A</c>, the bare name <c>A</c> of a field of this, or
+    /// <c>this</c> in the unaligned form of a member): the location is unaligned, its type is a view or a struct that
+    /// C++ copies, and C# reads its value.
     /// </summary>
     /// <remarks>
     /// The type is asked first: one type lookup that most fields (numbers, booleans, enums) do not pass, before the
@@ -25,7 +26,7 @@ internal static class UnalignedValueRead
     {
         path = default;
         if (node is not (MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression }
-                or IdentifierNameSyntax))
+                or IdentifierNameSyntax or ThisExpressionSyntax))
         {
             return false;
         }
@@ -61,6 +62,22 @@ internal static class UnalignedValueRead
         /// </summary>
         Struct
     }
+
+    /// <summary>
+    /// Whether C# reads the value of <paramref name="node"/>, of a type that is copied when it is read out of an unaligned
+    /// location: what <see cref="TryPlan"/> asks, for a location that is no path of fields (an element of an
+    /// <c>[InlineArray]</c>, a field selected through a pointer).
+    /// </summary>
+    internal static bool ReadsCopiedValue(ExpressionSyntax node, SemanticModel model) =>
+        GetTypeGroup(model.GetTypeSymbol(node)) switch
+        {
+            TypeGroup.None => false,
+            TypeGroup.Struct => IsReadAsValue(node, model) && IsStructValueCopied(node, model),
+            _ => IsReadAsValue(node, model)
+        };
+
+    /// <summary>Whether a value of <paramref name="type"/> is copied when it is read out of an unaligned field.</summary>
+    internal static bool IsCopiedType(ITypeSymbol type) => GetTypeGroup(type) != TypeGroup.None;
 
     private static TypeGroup GetTypeGroup(ITypeSymbol? type)
     {
@@ -130,7 +147,7 @@ internal static class UnalignedValueRead
                 case IArgumentOperation argument:
                     return argument.Parameter is { RefKind: RefKind.None };
                 case IInvocationOperation invocation when invocation.Instance == operation:
-                    return IsValueReceiver(invocation.TargetMethod, operation.Type);
+                    return IsPropertyValue(operation) || IsValueReceiver(invocation.TargetMethod, operation.Type);
                 case IPropertyReferenceOperation property when property.Instance == operation:
                     return IsValueReceiver(property.Property, operation.Type);
                 case IImplicitIndexerReferenceOperation indexer when indexer.Instance == operation:
@@ -140,6 +157,10 @@ internal static class UnalignedValueRead
             }
         }
     }
+
+    // An auto-property is a field in C++, but C# calls a method on the value that its getter returns, a copy
+    private static bool IsPropertyValue(IOperation operation) =>
+        operation is IPropertyReferenceOperation { Property.RefKind: RefKind.None };
 
     /// <summary>
     /// Whether <paramref name="member"/>, called or read on a value of type <paramref name="receiverType"/>, leaves the
@@ -182,6 +203,8 @@ internal static class UnalignedValueRead
     /// object: they are made to work on the receiver itself where it lies, and are not planned here. The members of
     /// <c>Nullable&lt;T&gt;</c> have no address to take: <c>GetValueOrDefault()</c> reads a copy.
     /// </remarks>
+    /// <param name="node">The location.</param>
+    /// <param name="model">Its semantic model.</param>
     private static bool IsStructValueCopied(ExpressionSyntax node, SemanticModel model)
     {
         if (model.GetSafeOperation(node) is not { } operation)
@@ -198,8 +221,10 @@ internal static class UnalignedValueRead
         {
             IFieldReferenceOperation field => field.Instance != operation,
             IPropertyReferenceOperation property => property.Instance != operation,
-            IInlineArrayAccessOperation or IConditionalAccessOperation or IImplicitIndexerReferenceOperation => false,
-            IInvocationOperation invocation when invocation.Instance == operation =>
+            // The value of a Nullable is read once, before the test; a struct has no other conditional access
+            IConditionalAccessOperation conditional => conditional.Operation == operation,
+            IInlineArrayAccessOperation or IImplicitIndexerReferenceOperation => false,
+            IInvocationOperation invocation when invocation.Instance == operation => IsPropertyValue(operation) ||
                 invocation.TargetMethod.ContainingType.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T,
             // A struct that is deconstructed by a method of its own is a receiver: only a tuple is read as a whole
             IDeconstructionAssignmentOperation deconstruction => deconstruction.Value != operation ||

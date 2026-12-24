@@ -24,4 +24,9 @@ public class UnalignedReferenceManagedTests
     [Scenario(TestScenario.HappyPath)]
     public void UnalignedReference_ManagedOperatorMacro_GivesTheSum() =>
         UnalignedReferenceScenarios.RunOperatorMacro(ManagedKernelRun.Run);
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void UnalignedReference_ManagedNullableAndLargeStruct_GiveTheCSharpValues() =>
+        UnalignedReferenceScenarios.RunExtra(ManagedKernelRun.Run);
 }

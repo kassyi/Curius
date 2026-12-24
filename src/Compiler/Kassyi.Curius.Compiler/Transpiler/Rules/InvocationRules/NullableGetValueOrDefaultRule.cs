@@ -70,14 +70,14 @@ internal sealed class NullableGetValueOrDefaultRule : IInvocationTranspilerRule
         {
             using (writer.Parentheses())
             {
-                AppendSelection(plan, receiver: -1, fallback: -1, ref context);
+                AppendSelection(plan, receiver: null, fallback: -1, ref context);
             }
 
             return;
         }
 
         using var sequence = EvaluationOrder.BeginSequence(writer);
-        var receiver = EvaluationOrder.DeclareTemp(ref context, plan.Receiver, reference: true);
+        var receiver = EvaluationOrder.DeclareLocation(ref context, plan.Receiver);
         var fallback = plan.Fallback is { } argument
             ? EvaluationOrder.DeclareTemp(ref context, argument.Expression, reference: false, plan.ValueType)
             : -1;
@@ -86,13 +86,24 @@ internal sealed class NullableGetValueOrDefaultRule : IInvocationTranspilerRule
     }
 
     // <opt>.HasValue?<opt>.Value:<fallback or T{}>, with the temporaries that are not -1
-    private static void AppendSelection(in Plan plan, int receiver, int fallback, ref TranspileContext context)
+    private static void AppendSelection(in Plan plan, EvaluationOrder.LocationTemp? receiver, int fallback,
+        ref TranspileContext context)
     {
         var writer = context.Emitter.Writer;
         AppendReceiver(plan.Receiver, receiver, ref context);
         writer.Append(".HasValue?");
-        AppendReceiver(plan.Receiver, receiver, ref context);
-        writer.Append(".Value:");
+        if (receiver is { } location)
+        {
+            EvaluationOrder.AppendValue(ref context, in location, ".Value",
+                UnalignedValueRead.IsCopiedType(plan.ValueType));
+        }
+        else
+        {
+            AppendReceiver(plan.Receiver, receiver, ref context);
+            writer.Append(".Value");
+        }
+
+        writer.Append(':');
         if (fallback >= 0)
         {
             EvaluationOrder.AppendTempName(writer, fallback);
@@ -108,11 +119,12 @@ internal sealed class NullableGetValueOrDefaultRule : IInvocationTranspilerRule
     }
 
     // The receiver's temporary, or the receiver, parenthesized unless it is a primary expression
-    private static void AppendReceiver(ExpressionSyntax receiver, int temp, ref TranspileContext context)
+    private static void AppendReceiver(ExpressionSyntax receiver, EvaluationOrder.LocationTemp? temp,
+        ref TranspileContext context)
     {
-        if (temp >= 0)
+        if (temp is { } location)
         {
-            EvaluationOrder.AppendTempName(context.Emitter.Writer, temp);
+            EvaluationOrder.AppendLocation(ref context, in location);
             return;
         }
 

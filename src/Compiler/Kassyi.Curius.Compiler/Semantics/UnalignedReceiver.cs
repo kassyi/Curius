@@ -13,8 +13,8 @@ namespace Kassyi.Curius.Compiler.Semantics;
 /// C# calls the member on the receiver itself, so the copy gives the same result only when the call writes nothing, or
 /// when nothing the callee can reach besides <c>this</c> is the receiver's memory: <see cref="UnalignedReceiverIsolation"/>
 /// proves that. A call it cannot prove calls the unaligned form of the device function
-/// (<see cref="Transpiler.Helpers.UnalignedForms"/>); an accessor has no such form and is left as it was (it faults on
-/// CUDA, but gives no wrong value). A readonly receiver that C# copies itself (<see cref="CopiesFirst"/>) needs no proof.
+/// (<see cref="Transpiler.Helpers.UnalignedForms"/>) or accessor
+/// (<see cref="Transpiler.Helpers.UnalignedAccessors"/>). A readonly receiver that C# copies itself (<see cref="CopiesFirst"/>) needs no proof.
 /// </remarks>
 /// <param name="Receiver">The receiver as written.</param>
 /// <param name="Path">The aligned struct around the receiver and the fields from it to the receiver.</param>

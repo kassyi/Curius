@@ -423,6 +423,12 @@ public struct Emitter(
     /// </summary>
     internal bool CallsUnalignedForms;
 
+    /// <summary>
+    /// The unaligned location whose address is written now, without the parentheses around it: it is written as the
+    /// variable, also where C# reads its value (<see cref="Helpers.UnalignedForms.TryAppendValueCopy"/>).
+    /// </summary>
+    internal ExpressionSyntax? BoundUnalignedLocation;
+
     /// <summary>The device functions whose unaligned form the text calls, in the order of the first call.</summary>
     internal ImmutableArray<IMethodSymbol>.Builder CalledUnalignedForms { get; set; } =
         ImmutableArray.CreateBuilder<IMethodSymbol>();

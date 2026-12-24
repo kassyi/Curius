@@ -67,17 +67,20 @@ internal static class ArgumentNullCheckEmitter
             {
                 writer.Append(CuriusInternalNames.Prelude.UnalignedCopy).Append('<');
                 context.Emitter.Dialect.AppendType(ref context, fieldCheck.Path[^1].Type);
-                writer.Append(">(").Append(UnalignedValueReadEmitter.GetAddressCast(fieldCheck.Path[^1]));
+                writer.Append(">(");
+                UnalignedAddress.AppendOfName("s", fieldCheck.Path, ref context);
+                writer.Append(')');
             }
-
-            writer.Append('s');
-            foreach (var field in fieldCheck.Path)
+            else
             {
-                writer.Append(".");
-                CppNameResolver.AppendSymbolName(field, ref context);
+                writer.Append('s');
+                foreach (var field in fieldCheck.Path)
+                {
+                    writer.Append(".");
+                    CppNameResolver.AppendSymbolName(field, ref context);
+                }
             }
 
-            writer.AppendIf(unaligned, "))");
             writer.Append(", ");
             NullCheckSiteWriter.AppendSite(writer, fieldCheck.Site);
             writer.Append("); }");

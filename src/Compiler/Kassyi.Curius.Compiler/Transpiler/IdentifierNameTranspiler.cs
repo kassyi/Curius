@@ -75,7 +75,7 @@ internal static class IdentifierNameTranspiler
             valueRead.Base is null &&
             context.Query.SemanticModel.GetTypeSymbol(node) is { } valueType)
         {
-            UnalignedValueReadEmitter.Append(ref context, in valueRead, valueType);
+            UnalignedAddress.AppendCopy(node, valueType, ref context);
             return;
         }
 
@@ -88,10 +88,10 @@ internal static class IdentifierNameTranspiler
     {
         var model = context.Query.SemanticModel;
         if (UnalignedValueRead.TryPlan(node, model, context.Emitter.Dialect, context.Emitter.UnalignedReferences,
-                out var read) &&
+                out _) &&
             model.GetTypeSymbol(node) is { } type)
         {
-            UnalignedValueReadEmitter.Append(ref context, in read, type);
+            UnalignedAddress.AppendCopy(node, type, ref context);
             return;
         }
 
@@ -146,6 +146,14 @@ internal static class IdentifierNameTranspiler
         }
 
         var copyType = PropertyAccessorCallEmitter.PlanCopyType(node, symbol, ref context);
+        if (copyType == null && UnalignedAccessors.IsGetterNeeded(node, symbol, ref context) &&
+            symbol is IPropertySymbol { GetMethod: { } getter })
+        {
+            UnalignedAccessors.BeginCall(null, getter, ref context);
+            context.Emitter.Writer.Append(')');
+            return;
+        }
+
         if (copyType == null && IsSelfMember(node, symbol, ref context))
         {
             ThisExpressionTranspilerRule.AppendSelf(ref context);
@@ -171,12 +179,7 @@ internal static class IdentifierNameTranspiler
         if (copyType != null)
         {
             var named = ReceiverCopyStorage.Begin(node, symbol, ref context);
-            context.Emitter.Dialect.AppendType(ref context, copyType);
-            using (context.Emitter.Writer.Parentheses())
-            {
-                ThisExpressionTranspilerRule.AppendSelf(ref context);
-            }
-
+            ThisExpressionTranspilerRule.AppendSelfCopy(ref context, copyType);
             ReceiverCopyStorage.End(named, ref context);
             context.Emitter.Writer.Append('.');
         }

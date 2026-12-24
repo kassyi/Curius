@@ -73,7 +73,7 @@ internal static class UnalignedForms
         context.Emitter.Writer.Append(GetName(function));
     }
 
-    /// <summary>The C++ name of the unaligned form of <paramref name="function"/>, a device function or a constructor.</summary>
+    /// <summary>The C++ name of the unaligned form of <paramref name="function"/>, a device function, a constructor or an accessor.</summary>
     public static string GetName(IMethodSymbol function) =>
         CuriusInternalNames.Lowering.UnalignedFormPrefix + (function.MethodKind == MethodKind.Constructor
             ? GlobalCppNames.GetConstructorName(function)
@@ -178,6 +178,87 @@ internal static class UnalignedForms
             context.Emitter.UnalignedReferences);
 
     /// <summary>
+    /// Whether <paramref name="receiver"/> (<see langword="null"/> for a <c>this</c> that is not written) is a variable
+    /// that lies at an address its alignment may not divide.
+    /// </summary>
+    public static bool IsUnaligned(ExpressionSyntax? receiver, ref TranspileContext context) =>
+        IsThis(receiver)
+            ? context.Emitter.UnalignedReferences.IncludesReceiver
+            : context.Emitter.CallsUnalignedForms &&
+              context.Query.SemanticModel.GetSafeOperation(receiver.UnwrapParenthesesAndNullForgiving()).IsVariable() &&
+              UnalignedMemberPath.IsReferenceUnaligned(receiver, context.Query.SemanticModel, context.Emitter.Dialect,
+                  context.Emitter.UnalignedReferences);
+
+    /// <summary>
+    /// Whether <paramref name="receiver"/> is a reference that may be unaligned (<c>this</c> included), or a field of what
+    /// it refers to. A member is then called through its unaligned form when it has one, not on a copy
+    /// (<see cref="UnalignedReceiverEmitter"/>).
+    /// </summary>
+    /// <remarks>
+    /// [WHY] A copy that is stored back holds the struct twice in the frame of the caller. The device functions that take
+    /// references are the ones that recurse, and three frames with a 200-byte struct exceed the 1 KiB stack that a CUDA
+    /// thread has by default.
+    /// </remarks>
+    public static bool StartsAtUnalignedReference(ExpressionSyntax receiver, ref TranspileContext context) =>
+        context.Emitter.CallsUnalignedForms &&
+        UnalignedMemberPath.TryFind(receiver, context.Query.SemanticModel, context.Emitter.Dialect,
+            context.Emitter.UnalignedReferences, out var path) &&
+        path.StartsAtReference;
+
+    /// <summary>
+    /// Writes the variable that <paramref name="receiver"/> names, <c>this</c> when it is <see langword="null"/>, without
+    /// copying it.
+    /// </summary>
+    public static void AppendLocation(ExpressionSyntax? receiver, ref TranspileContext context)
+    {
+        if (IsThis(receiver))
+        {
+            Rules.ExpressionRules.ThisExpressionTranspilerRule.AppendSelf(ref context);
+            return;
+        }
+
+        context.Visitor.Visit(receiver);
+    }
+
+    /// <summary>
+    /// Writes a copy of the value of <paramref name="location"/> when C# reads it as a struct or a view of memory and
+    /// it may be unaligned (<see cref="UnalignedAddress.AppendCopy"/>).
+    /// </summary>
+    public static bool TryAppendValueCopy(ExpressionSyntax location, ref TranspileContext context)
+    {
+        if (!context.Emitter.CallsUnalignedForms ||
+            location == context.Emitter.BoundUnalignedLocation ||
+            !UnalignedValueRead.ReadsCopiedValue(location, context.Query.SemanticModel) ||
+            !IsUnaligned(location, ref context) ||
+            context.Query.SemanticModel.GetTypeSymbol(location) is not { } type)
+        {
+            return false;
+        }
+
+        UnalignedAddress.AppendCopy(location, type, ref context);
+        return true;
+    }
+
+    private static bool IsThis([NotNullWhen(false)] ExpressionSyntax? receiver) =>
+        receiver is null || receiver.UnwrapParenthesesAndNullForgiving() is ThisExpressionSyntax;
+
+    /// <summary>
+    /// Writes the copy of <paramref name="receiver"/> (<see langword="null"/> for a <c>this</c> that is not written) that
+    /// C# makes for a call on a readonly variable, by its bytes, when it may be unaligned: the copy constructor
+    /// (<c>&lt;type&gt;(&lt;receiver&gt;)</c>) would read it with the alignment of <paramref name="type"/>.
+    /// </summary>
+    public static bool TryAppendCopy(ExpressionSyntax? receiver, INamedTypeSymbol type, ref TranspileContext context)
+    {
+        if (!IsUnaligned(receiver, ref context))
+        {
+            return false;
+        }
+
+        UnalignedAddress.AppendCopy(receiver, type, ref context);
+        return true;
+    }
+
+    /// <summary>
     /// Whether <paramref name="argument"/> passes a location that may be unaligned as the <c>out</c>
     /// <paramref name="parameter"/> of a BCL method that the dialect maps to a Prelude function (<c>Math.DivRem</c>,
     /// <c>Math.BigMul</c>). The function has an overload for <c>__curius_unaligned_ref&lt;T&gt;</c>, which the argument
@@ -216,12 +297,12 @@ internal static class UnalignedForms
         {
             var function = forms[i];
             var name = GetName(function);
-            if (function.MethodKind == MethodKind.Constructor)
+            if (function.MethodKind is MethodKind.Constructor or MethodKind.PropertyGet or MethodKind.PropertySet)
             {
                 AppendGuarded(writer, name + "_declared",
-                    GetConstructorText(function, StructBodyPlacement.Declaration, ref context));
+                    GetMemberText(function, StructBodyPlacement.Declaration, ref context));
                 AppendGuarded(definitions, name + "_defined",
-                    GetConstructorText(function, StructBodyPlacement.Definition, ref context));
+                    GetMemberText(function, StructBodyPlacement.Definition, ref context));
                 continue;
             }
 
@@ -242,8 +323,9 @@ internal static class UnalignedForms
         writer.Append(text).Append(definitions.ToString());
     }
 
-    // A constructor is written with the context of the text that calls it, like the ordinary one after its struct
-    private static string GetConstructorText(IMethodSymbol constructor, StructBodyPlacement placement,
+    // A constructor or an accessor is written with the context of the text that calls it, like the ordinary one after its
+    // struct
+    private static string GetMemberText(IMethodSymbol member, StructBodyPlacement placement,
         ref TranspileContext context)
     {
         var outer = context.Emitter.Writer;
@@ -253,7 +335,14 @@ internal static class UnalignedForms
         context.Emitter.CallsUnalignedForms = true;
         try
         {
-            StructConstructorEmitter.WriteUnalignedForm(constructor, placement, ref context);
+            if (member.MethodKind == MethodKind.Constructor)
+            {
+                StructConstructorEmitter.WriteUnalignedForm(member, placement, ref context);
+            }
+            else
+            {
+                StructPropertyEmitter.WriteUnalignedForm(member, placement, ref context);
+            }
         }
         finally
         {

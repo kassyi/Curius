@@ -59,7 +59,8 @@ internal static class PropertyAccessorAssignment
         ExpressionSyntax? Value,
         bool IsValueUsed,
         IPropertySymbol? StoredProperty,
-        UnalignedReceiver? Unaligned
+        UnalignedReceiver? Unaligned,
+        IPropertySymbol? UnalignedForm
     );
 
     /// <summary>
@@ -127,8 +128,17 @@ internal static class PropertyAccessorAssignment
                                            out var plan)
             ? plan
             : null;
-        return new Plan(form, target, unaligned is null ? receiver : null, model.GetTypeSymbol(target),
-            compoundOperator, value, IntegerSemanticsEmitter.IsValueUsed(node, model), storedProperty, unaligned);
+        // One that cannot be copied: the unaligned forms of the accessors are called on it
+        var unalignedForm = storedProperty is null && unaligned is null &&
+                            UnalignedAccessors.IsTargetNeeded(target, ref context, out var property, out _)
+            ? property
+            : null;
+        // [WHY] this is found without evaluating anything, however it is written
+        var isFound = unaligned is not null || (unalignedForm is not null &&
+                                                receiver?.UnwrapParenthesesAndNullForgiving() is ThisExpressionSyntax);
+        return new Plan(form, target, isFound ? null : receiver, model.GetTypeSymbol(target),
+            compoundOperator, value, IntegerSemanticsEmitter.IsValueUsed(node, model), storedProperty, unaligned,
+            unalignedForm);
     }
 
     private static void Emit(in Plan plan, ref TranspileContext context)
@@ -247,6 +257,13 @@ internal static class PropertyAccessorAssignment
     private static void AppendGetterCall(in Plan plan, ref TranspileContext context)
     {
         var writer = context.Emitter.Writer;
+        if (plan.UnalignedForm is { GetMethod: { } getter })
+        {
+            UnalignedAccessors.BeginCall(GetReceiver(plan.Target), getter, ref context);
+            writer.Append(')');
+            return;
+        }
+
         if (plan.StoredProperty is not { } property)
         {
             context.Visitor.Visit(plan.Target);
@@ -268,10 +285,23 @@ internal static class PropertyAccessorAssignment
         writer.AppendCppName(CppNameResolver.Resolve(property, property.Name, context.Emitter.Dialect)).Append("()");
     }
 
+    // The receiver as written, null for a this that is not
+    private static ExpressionSyntax? GetReceiver(ExpressionSyntax target) =>
+        (target as MemberAccessExpressionSyntax)?.Expression;
+
     // <target>(<new value>), or <target>=<new value> for a property whose backing field the constructor writes
     private static void AppendStore(in Plan plan, int updated, ref TranspileContext context)
     {
         var writer = context.Emitter.Writer;
+        if (plan.UnalignedForm is { SetMethod: { } setter })
+        {
+            UnalignedAccessors.BeginCall(GetReceiver(plan.Target), setter, ref context);
+            writer.Append(',');
+            EvaluationOrder.AppendTempName(writer, updated);
+            writer.Append(')');
+            return;
+        }
+
         context.Visitor.Visit(plan.Target);
         if (plan.StoredProperty != null)
         {

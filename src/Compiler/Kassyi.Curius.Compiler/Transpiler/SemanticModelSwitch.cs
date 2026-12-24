@@ -35,7 +35,7 @@ internal readonly struct SemanticModelSwitch
     /// </summary>
     /// <param name="context">The transpilation.</param>
     /// <param name="body">The body to write, or the declaration that holds it.</param>
-    /// <param name="unalignedForm">The constructor whose unaligned form is written; <see langword="null"/> otherwise.</param>
+    /// <param name="unalignedForm">The constructor or accessor whose unaligned form is written; <see langword="null"/> otherwise.</param>
     public static SemanticModelSwitch Enter(ref TranspileContext context, SyntaxNode body,
         IMethodSymbol? unalignedForm = null)
     {

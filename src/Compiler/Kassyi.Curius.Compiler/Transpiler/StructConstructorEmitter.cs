@@ -129,7 +129,8 @@ internal static class StructConstructorEmitter
         }
     }
 
-    private static void WriteForwardDeclaration(ITypeSymbol type, ref TranspileContext context)
+    /// <summary>Declares <paramref name="type"/> when it is a struct that Curius writes: <c>struct &lt;name&gt;;</c>.</summary>
+    internal static void WriteForwardDeclaration(ITypeSymbol type, ref TranspileContext context)
     {
         if (type is INamedTypeSymbol named && EmittedUserTypes.IsEmittedUserType(named))
         {

@@ -360,12 +360,28 @@ public sealed class MemberAccessExpressionTranspilerRule : SyntaxNodeTranspilerR
             return;
         }
 
+        if (member is { CopyType: null, Shape: MemberNameShape.Resolved, Symbol: IPropertySymbol { GetMethod: { } getter } } &&
+            node.IsKind(SyntaxKind.SimpleMemberAccessExpression) && !PropertyAccessorCall.IsAssignmentTarget(node) &&
+            PropertyAccessorCall.IsGetter(member.Symbol, context.Emitter.Dialect) &&
+            UnalignedAccessors.IsNeeded(node.Expression, getter, ref context))
+        {
+            // The receiver cannot be copied: the unaligned form of the getter reads it where it lies
+            UnalignedAccessors.BeginCall(node.Expression, getter, ref context);
+            context.Emitter.Writer.Append(')');
+            return;
+        }
+
         if (UnalignedValueRead.TryPlan(node, context.Query.SemanticModel, context.Emitter.Dialect,
-                context.Emitter.UnalignedReferences, out var valueRead) &&
+                context.Emitter.UnalignedReferences, out _) &&
             context.Query.SemanticModel.GetTypeSymbol(node) is { } valueType)
         {
             // A view or a struct read out of a field at an unaligned offset of a packed struct: its copy
-            UnalignedValueReadEmitter.Append(ref context, in valueRead, valueType);
+            UnalignedAddress.AppendCopy(node, valueType, ref context);
+            return;
+        }
+
+        if (UnalignedForms.TryAppendValueCopy(node, ref context))
+        {
             return;
         }
 
@@ -374,10 +390,13 @@ public sealed class MemberAccessExpressionTranspilerRule : SyntaxNodeTranspilerR
             // <struct type>(<receiver>): the copy of a readonly receiver that C# calls the getter on (#610); a ref
             // getter into the receiver is called on a named copy: (__curius_copy_<n> = <struct type>(<receiver>))
             var named = ReceiverCopyStorage.Begin(node, member.Symbol, ref context);
-            context.Emitter.Dialect.AppendType(ref context, copyType);
-            using (context.Emitter.Writer.Parentheses())
+            if (!UnalignedForms.TryAppendCopy(node.Expression, copyType, ref context))
             {
-                AppendMemberReceiver(node, memberSymbol, ref context);
+                context.Emitter.Dialect.AppendType(ref context, copyType);
+                using (context.Emitter.Writer.Parentheses())
+                {
+                    AppendMemberReceiver(node, memberSymbol, ref context);
+                }
             }
 
             ReceiverCopyStorage.End(named, ref context);

@@ -652,6 +652,8 @@ Prelude:
     SequencedArguments: { Value: __curius_args, Prelude: StandardTypes.hpp }
     # A copy of a struct that may lie at an address its alignment does not divide (UnalignedReceiverEmitter)
     UnalignedCopy: { Value: __curius_unaligned_copy, Prelude: StandardTypes.hpp }
+    # The address that it copies from, as an offset in the struct around it (UnalignedAddress)
+    UnalignedMember: { Value: __curius_unaligned_member, Prelude: StandardTypes.hpp }
     # The store back of that copy, of the bytes the call changed, also when the call throws on a CPU path; Store does it
     # on the ordinary path, at the place where C# has finished the call
     UnalignedStoreBack: { Value: __curius_unaligned_store_back, Prelude: StandardTypes.hpp }

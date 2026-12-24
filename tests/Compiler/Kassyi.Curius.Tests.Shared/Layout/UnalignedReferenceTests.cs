@@ -26,4 +26,9 @@ public class UnalignedReferenceTests
     [Scenario(TestScenario.HappyPath)]
     public void UnalignedReference_AsAnOperandOfAnOperatorMacro_GivesTheSum() =>
         UnalignedReferenceScenarios.RunOperatorMacro(static launch => launch());
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void UnalignedReference_ToNullableAndLargeStructs_GivesTheCSharpValues() =>
+        UnalignedReferenceScenarios.RunExtra(static launch => launch());
 }
