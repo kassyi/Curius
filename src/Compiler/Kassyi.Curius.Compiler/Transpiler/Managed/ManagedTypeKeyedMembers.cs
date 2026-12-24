@@ -43,6 +43,11 @@ internal static class ManagedTypeKeyedMembers
     /// </remarks>
     public static INamedTypeSymbol? FindScopeStruct(ExpressionSyntax use, SemanticModel model)
     {
+        if (!SourceStructs.HasTypeKeyedStruct(model.Compilation))
+        {
+            return null;
+        }
+
         if (use is AssignmentExpressionSyntax { Left: TupleExpressionSyntax targets } deconstruction &&
             deconstruction.IsKind(SyntaxKind.SimpleAssignmentExpression))
         {
@@ -81,8 +86,8 @@ internal static class ManagedTypeKeyedMembers
     public static void FindOperatorScopes(ExpressionSyntax use, SemanticModel model,
         ImmutableArray<TypeKeyedOperator>.Builder into)
     {
-        if (use is ParenthesizedExpressionSyntax || use.Parent is MemberAccessExpressionSyntax access &&
-            access.Name == use)
+        if (!SourceStructs.HasTypeKeyedStruct(model.Compilation) || use is ParenthesizedExpressionSyntax ||
+            use.Parent is MemberAccessExpressionSyntax access && access.Name == use)
         {
             return;
         }
@@ -173,7 +178,8 @@ internal static class ManagedTypeKeyedMembers
                 local.Declaration.Type,
             _ => null
         };
-        return resource is not null && model.GetTypeSymbol(resource) is INamedTypeSymbol type &&
+        return resource is not null && SourceStructs.HasTypeKeyedStruct(model.Compilation) &&
+               model.GetTypeSymbol(resource) is INamedTypeSymbol type &&
                UsingDisposeLookup.Find(type, model.Compilation) is { } dispose
             ? GetScopeStruct(dispose, model.Compilation)
             : null;

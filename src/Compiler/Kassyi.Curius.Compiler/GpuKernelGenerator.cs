@@ -544,7 +544,7 @@ public class GpuKernelGenerator : IIncrementalGenerator
         if (symbol.PartialImplementationPart is { } implementation &&
             implementation.TryGetDeclaringSyntax<MethodDeclarationSyntax>(out var implementing))
         {
-            return (implementing, model.Compilation.GetSemanticModel(implementing.SyntaxTree));
+            return (implementing, model.Compilation.GetCachedSemanticModel(implementing.SyntaxTree));
         }
 
         return (declaration, model);

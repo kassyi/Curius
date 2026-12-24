@@ -265,7 +265,7 @@ internal static class ManagedStateMachineAvailability
             .AsStackEnumerable()
             .Select(static p => p.Type)
             .AddTo(builder);
-        var model = compilation.GetSemanticModel(declaration.SyntaxTree);
+        var model = compilation.GetCachedSemanticModel(declaration.SyntaxTree);
         foreach (var node in bodyNode.DescendantNodesAndSelf())
         {
             switch (node)

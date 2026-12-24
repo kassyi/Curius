@@ -406,8 +406,10 @@ internal sealed partial class ManagedExecutionRewriter(
             return readOnly.WithTriviaFrom(node);
         }
 
-        if (ManagedMemberCopies.FindPropertyCopyName(semanticModel.GetSymbol(node), semanticModel.Compilation) is
-            { } propertyCopy)
+        // [WHY] The written name rules out most identifiers without the semantic model
+        if (SourceStructs.HasPropertyWithBody(node.Identifier.ValueText, semanticModel.Compilation) &&
+            ManagedMemberCopies.FindPropertyCopyName(semanticModel.GetSymbol(node), semanticModel.Compilation) is
+                { } propertyCopy)
         {
             return SyntaxFactory.IdentifierName(propertyCopy).WithTriviaFrom(node);
         }

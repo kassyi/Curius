@@ -64,7 +64,7 @@ internal static class OutParameterSplit
             return true;
         }
 
-        var model = compilation.GetSemanticModel(declaration.SyntaxTree);
+        var model = compilation.GetCachedSemanticModel(declaration.SyntaxTree);
         var states = ReadStates(declaration, callee, parameter, model);
         var splits = FindStatesThatSplit(states);
         foreach (var events in states.Values)

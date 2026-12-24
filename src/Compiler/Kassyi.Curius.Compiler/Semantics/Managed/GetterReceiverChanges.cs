@@ -82,7 +82,7 @@ internal static class GetterReceiverChanges
             }
 
             if (GetBody(syntax) is { } body &&
-                compilation.GetSemanticModel(syntax.SyntaxTree).GetOperation(body) is { } root &&
+                compilation.GetCachedSemanticModel(syntax.SyntaxTree).GetOperation(body) is { } root &&
                 ChangesInstance(root, type, compilation, visiting))
             {
                 return true;
