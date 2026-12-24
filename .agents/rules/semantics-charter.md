@@ -50,3 +50,20 @@ Every design, compiler change and new diagnostic follows it. The full user-facin
 - Never recommend a design that adds meaning implicitly (unwritten synchronization, changing how many times code runs, choosing cooperative launch automatically). If the behavior is needed, propose it as an explicit API or attribute.
 - Never "define away" undefined behavior by adopting one dialect's result. Treat it as a diagnostic under §3.
 - Existing code and designs that break this charter are listed by an inventory and filed as issues.
+- **"It cannot be done" is a claim to falsify, too.** Before any of these for a form that works on `main`, or whose result
+  C# defines: a compile error, a run-time exception, support on some paths only, "not supported" in the specification,
+  advice to rewrite the code, or a separate issue instead of the fix - probe it. A probe is both:
+  1. research: the CUDA and PTX documents, the C# specification, other compilers and libraries, papers. It tells a solved
+     problem (use the known answer), one proven impossible (cite the proof) and an open one (stop and report it; do not try to
+     solve it) apart;
+  2. an experiment: a version that works, built and run.
+
+  If it works, implement it. If not, show why it is impossible in principle, or quote the document that leaves it undefined.
+  With neither, the answer is "not known yet": say what to try next.
+  Cryptography is the exception to "try to break it": do not look for ways to break a scheme, not even to protect it. Check the
+  implementation against its specification, published test vectors and a reference implementation. When a safety check stops
+  legitimate work, follow what its message offers: rephrase the request so that it says plainly what the work is, or switch
+  the model. Never reword a request to hide its purpose. If it stops again, tell the user.
+- **Stopping at an unlisted form is a stopgap, not an answer.** Code that branches on a kind of form reports a kind it does not
+  list, so that no wrong value comes out. Each such form is work still to be done: record it in an issue, and support it unless
+  the point above shows that it is impossible.
