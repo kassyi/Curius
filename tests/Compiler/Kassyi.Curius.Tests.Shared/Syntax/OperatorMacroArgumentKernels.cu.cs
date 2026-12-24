@@ -1,4 +1,5 @@
 // ReSharper disable All
+using System.Runtime.CompilerServices;
 using Kassyi.Curius.Core;
 
 namespace Kassyi.Curius.Tests.Shared.Syntax;
@@ -71,6 +72,34 @@ public struct AliasValue
 
     [GpuOperatorMacro(typeof(ArgumentOps), nameof(ArgumentOps.AddAlias))]
     public static AliasValue operator +(AliasValue left, AliasValue right) => throw new GpuOnlyException();
+
+    [GpuOperatorMacro(typeof(ArgumentOps), nameof(ArgumentOps.AddLongAlias))]
+    public static AliasValue operator +(long left, AliasValue right) => throw new GpuOnlyException();
+}
+
+/// <summary>A value that C# converts to an <see cref="AliasValue"/> operand.</summary>
+public struct ConvertibleValue
+{
+    public int V;
+
+    public static implicit operator AliasValue(ConvertibleValue value) => new AliasValue(value.V);
+}
+
+[InlineArray(2)]
+public struct AliasBuffer
+{
+    private AliasValue _element0;
+}
+
+/// <summary>A struct whose auto-property is an inline array: an element of it is a value.</summary>
+public struct BufferHolder
+{
+    public AliasBuffer Items { get; set; }
+}
+
+public struct FieldHolder
+{
+    public AliasValue F;
 }
 
 /// <summary>A struct whose auto-property is the target or an operand of an operator macro.</summary>
@@ -135,6 +164,13 @@ public static partial class ArgumentOps
     }
 
     [GpuDeviceFunction]
+    public static void AddLongAlias(ref AliasValue result, in long left, in AliasValue right)
+    {
+        result.V = (int)left + right.V;
+        result.V = result.V + (int)left * 100;
+    }
+
+    [GpuDeviceFunction]
     public static ref InValue At(InValue[] values, int index) => ref values[index];
 }
 
@@ -142,7 +178,8 @@ public static partial class ArgumentOps
 /// The ways an operator macro passes its operands to the target (#711): by <c>in</c>, a variable passed by <c>in</c>
 /// before an inner operator macro that writes it (also an element returned by reference from a call or a shared memory
 /// indexer), a result passed by <c>ref</c> before an inner operator macro that changes its index, an <c>out</c> result,
-/// and an auto-property as the result and as an operand. <see cref="OperatorMacroArgumentTests"/> checks the values on the
+/// an auto-property as the result and as an operand, and an operand that C# passes as a value although its C++
+/// expression is an lvalue (<c>c ? a : b</c>). <see cref="OperatorMacroArgumentTests"/> checks the values on the
 /// native target, <c>OperatorMacroArgumentManagedTests</c> on the managed fallback.
 /// </summary>
 public static partial class OperatorMacroArgumentKernels
@@ -260,5 +297,162 @@ public static partial class OperatorMacroArgumentKernels
         PropHolder h = default;
         h.P = x + y;
         return h.P.V;
+    }
+
+    // Each left operand is a value in C#, and the variable it reads receives the result. The target writes the result
+    // before it reads left again, so it must have received a copy
+    [GpuKernel]
+    public static void ValueOperandKernel(AliasValue[] values, int[] result, int c)
+    {
+        values[0] = (c > 0 ? values[0] : values[1]) + values[c];
+        result[0] = values[0].V;
+
+        AliasValue y = new AliasValue(10);
+        AliasValue x = new AliasValue(1);
+        x = checked(c > 0 ? (c > 1 ? y : x) : y) + y;
+        result[1] = x.V;
+
+        x = new AliasValue(1);
+        AliasValue z = y;
+        z = (z = x) + y;
+        result[2] = z.V;
+
+        x = new AliasValue(1);
+        AliasValue? none = null;
+        x = none.GetValueOrDefault(x) + y;
+        result[3] = x.V;
+
+        x = new AliasValue(1);
+        x = (AliasValue)x + y;
+        result[4] = x.V;
+
+        FieldHolder f = new FieldHolder { F = new AliasValue(1) };
+        FieldHolder g = new FieldHolder { F = y };
+        f.F = (c > 0 ? f : g).F + y;
+        result[5] = f.F.V;
+
+        PropHolder h = new PropHolder { P = new AliasValue(1) };
+        PropHolder k = new PropHolder { P = y };
+        h.P = (c > 0 ? h : k).P + y;
+        result[6] = h.P.V;
+
+        AliasBuffer a = default;
+        AliasBuffer b = default;
+        a[0] = new AliasValue(1);
+        b[0] = y;
+        a[0] = (c > 0 ? a : b)[0] + y;
+        result[7] = a[0].V;
+    }
+
+    // checked(x) is the variable x in C#, so the target reads x after it has written it; checked(c ? x : y) is a value
+    [GpuKernel]
+    public static void CheckedOperandKernel(int[] result, int c)
+    {
+        AliasValue y = new AliasValue(10);
+        AliasValue x = new AliasValue(1);
+        x = checked(x) + y;
+        result[0] = x.V;
+
+        x = new AliasValue(1);
+        x = unchecked((checked(x))) + y;
+        result[1] = x.V;
+
+        x = new AliasValue(1);
+        x = checked(c > 0 ? x : y) + y;
+        result[2] = x.V;
+
+        x = new AliasValue(1);
+        ArgumentOps.AddAlias(ref x, checked(x), y);
+        result[3] = x.V;
+
+        x = new AliasValue(1);
+        ArgumentOps.AddAlias(ref x, checked(c > 0 ? x : y), y);
+        result[4] = x.V;
+    }
+
+    // Each left operand is a value in C#, and the right operand changes the variable it reads: the value is copied
+    // before the right operand is evaluated
+    [GpuKernel]
+    public static void ValueOperandSpillKernel(int[] result, int c)
+    {
+        AliasValue y = new AliasValue(10);
+        AliasValue x = new AliasValue(1);
+        AliasValue r = default;
+        r = (c > 0 ? x : y) + Replace(ref x);
+        result[0] = r.V;
+
+        FieldHolder f = new FieldHolder { F = new AliasValue(1) };
+        FieldHolder g = new FieldHolder { F = y };
+        r = (c > 0 ? f : g).F + Replace(ref f.F);
+        result[1] = r.V;
+
+        AliasValue? some = new AliasValue(1);
+        r = some.Value + ReplaceNullable(ref some);
+        result[2] = r.V;
+
+        BufferHolder items = default;
+        AliasBuffer a = default;
+        a[0] = new AliasValue(1);
+        items.Items = a;
+        r = items.Items[0] + ReplaceItems(ref items);
+        result[3] = r.V;
+
+        // Converted by C#: the operand is not the variable either
+        nint n = 1;
+        r = n + ReplaceNative(ref n);
+        result[4] = r.V;
+
+        ConvertibleValue v = new ConvertibleValue { V = 1 };
+        r = v + ReplaceConvertible(ref v);
+        result[5] = r.V;
+
+        // Converted without a C++ cast: the temporary itself has to be a long
+        int i = 1;
+        r = i + ReplaceInt(ref i);
+        result[6] = r.V;
+    }
+
+    [GpuDeviceFunction]
+    public static AliasValue Replace(ref AliasValue value)
+    {
+        value.V = 6;
+        return new AliasValue(6);
+    }
+
+    [GpuDeviceFunction]
+    public static AliasValue ReplaceNullable(ref AliasValue? value)
+    {
+        value = new AliasValue(6);
+        return new AliasValue(6);
+    }
+
+    [GpuDeviceFunction]
+    public static AliasValue ReplaceItems(ref BufferHolder holder)
+    {
+        AliasBuffer items = default;
+        items[0] = new AliasValue(6);
+        holder.Items = items;
+        return new AliasValue(6);
+    }
+
+    [GpuDeviceFunction]
+    public static AliasValue ReplaceInt(ref int value)
+    {
+        value = 6;
+        return new AliasValue(6);
+    }
+
+    [GpuDeviceFunction]
+    public static AliasValue ReplaceNative(ref nint value)
+    {
+        value = 6;
+        return new AliasValue(6);
+    }
+
+    [GpuDeviceFunction]
+    public static AliasValue ReplaceConvertible(ref ConvertibleValue value)
+    {
+        value.V = 6;
+        return new AliasValue(6);
     }
 }
