@@ -1,8 +1,8 @@
 namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
-/// Which callables take the hidden iteration mask parameter of the CUDA dialect: the device functions and the local
-/// functions that reach <c>Warp.ActiveMask()</c>.
+/// Which callables take the hidden iteration mask parameter of the CUDA dialect: the device functions, the local
+/// functions and the direct lambdas (<see cref="DirectLambdas"/>) that reach <c>Warp.ActiveMask()</c>.
 /// </summary>
 /// <remarks>
 /// [WHY] Inside a loop, <c>Warp.ActiveMask()</c> holds only the lanes that are in the same iteration (the specification,
@@ -39,4 +39,28 @@ internal static class IterationMaskParameters
                !SyncIntrinsicClassifier.IsWarpActiveMask(function) &&
                SuspensionAnalysis.ReachesActiveMaskOnStack(function, compilation);
     }
+
+    /// <summary>
+    /// Whether <paramref name="lambda"/>, which may be a copy that lowering made, is emitted for
+    /// <paramref name="dialect"/> with the hidden iteration mask as its last parameter: a direct lambda that reaches
+    /// <c>Warp.ActiveMask()</c>. On CUDA the local that holds a lambda is the closure itself, so its calls can pass one
+    /// more argument than the delegate type declares.
+    /// </summary>
+    public static bool TakesLambda(AnonymousFunctionExpressionSyntax lambda, SemanticModel semanticModel,
+        ITranspilerDialect dialect) =>
+        dialect.IsCuda &&
+        DirectLambdas.TryGetDirect(lambda, semanticModel, out var original) &&
+        SuspensionAnalysis.LambdaReachesActiveMask(original, semanticModel.Compilation);
+
+    /// <summary>
+    /// Whether <paramref name="call"/>, a call of <paramref name="callee"/>, passes the hidden iteration mask: the callee
+    /// takes it, or the call runs a direct lambda that does.
+    /// </summary>
+    public static bool TakesAtCall(InvocationExpressionSyntax call, IMethodSymbol callee, SemanticModel semanticModel,
+        ITranspilerDialect dialect) =>
+        DelegateInvocation.IsDelegateInvoke(callee)
+            ? dialect.IsCuda &&
+              DirectLambdas.TryGetCalled(call, semanticModel, out var lambda) &&
+              SuspensionAnalysis.LambdaReachesActiveMask(lambda, semanticModel.Compilation)
+            : Takes(callee, dialect, semanticModel.Compilation);
 }
