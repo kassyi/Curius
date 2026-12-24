@@ -80,6 +80,10 @@ internal sealed class ReferencePartChanges
 
             switch (use.Parent)
             {
+                // What is written through an array or another object is not a part of the variable
+                case IArrayElementReferenceOperation or IBinaryOperation when use.Type is { IsReferenceType: true }:
+                case IMemberReferenceOperation or IInvocationOperation when use.Type is { IsReferenceType: true }:
+                    return false;
                 case IFieldReferenceOperation field when field.Instance == use && field.Field.RefKind == RefKind.None:
                     use = field;
                     continue;

@@ -99,7 +99,7 @@ internal static class CrossBarrierLocals
         {
             if (liveAcrossSplit[i] &&
                 !(variables[i] is IParameterSymbol parameter &&
-                  KeptParameters.TryCreate(parameter, semanticModel.Compilation, out _)))
+                  KeptParameters.KeepsChanges(parameter, semanticModel.Compilation)))
             {
                 results.Add(new CrossBarrierLocal(
                     variables[i].Locations[0],

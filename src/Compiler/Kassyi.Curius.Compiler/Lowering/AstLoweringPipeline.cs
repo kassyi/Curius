@@ -177,8 +177,8 @@ public static class AstLoweringPipeline
         {
             HeldRefLocals = FindHeldRefLocals(contextFields, bodyModel, refLocals),
             KeptParameters = hoister.HasSplitPoint && isDeviceFunction && owner != null && bodyModel != null &&
-                             body.Parent is MethodDeclarationSyntax declaration
-                ? KeptParameters.Find(owner, declaration, bodyModel)
+                             body.Parent is MethodDeclarationSyntax
+                ? KeptParameters.Find(owner, bodyModel.Compilation)
                 : ImmutableArray<KeptParameter>.Empty
         };
         return lowered with

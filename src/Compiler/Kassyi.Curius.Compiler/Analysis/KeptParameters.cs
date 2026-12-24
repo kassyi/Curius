@@ -9,41 +9,31 @@ namespace Kassyi.Curius.Compiler.Analysis;
 /// </summary>
 /// <remarks>
 /// <para>
-/// [WHY] The caller passes the original arguments again on every resume, so a change of a parameter is lost unless the
-/// frame keeps it. The managed frame is a class, which cannot hold a ref struct (CS8345), but it can hold the bytes of
+/// [WHY] A by-value parameter is a variable of its own from the moment the function starts, but every resume passes the
+/// argument again. It then has the value that the variable of the caller has now: a change of the parameter is lost,
+/// and a change of that variable through a <c>ref</c> argument of the same call shows up in the parameter. So the frame
+/// keeps every parameter that it can, changed or not. The managed frame is a class, which cannot hold a ref struct (CS8345), but it can hold the bytes of
 /// the parts that contain no reference. The parts that do contain one (a span) come again with each resume, which is
 /// the right value as long as the body does not replace them (<see cref="ReferencePartChanges"/>).
 /// </para>
 /// <para>
-/// A parameter that this cannot keep is refused, never kept in part: one whose references change, one with a
+/// A change of a parameter that this cannot keep whole is reported: one whose references change, one with a
 /// <c>ref</c> field, and one with a part that the managed code cannot name.
 /// </para>
 /// </remarks>
 internal static class KeptParameters
 {
     /// <summary>
-    /// The parameters of <paramref name="method"/> that some statement of its body changes and that can be kept. The
-    /// frame keeps each of them whether or not it is live after a split, because the lowering adds splits that the
-    /// flow graph does not have (the reconvergence points of <c>Warp.ActiveMask()</c>).
+    /// The parameters of <paramref name="method"/> whose values the frame keeps, whether or not one is live after a
+    /// split, because the lowering adds splits that the flow graph does not have (the reconvergence points of
+    /// <c>Warp.ActiveMask()</c>).
     /// </summary>
-    public static ImmutableArray<KeptParameter> Find(IMethodSymbol method, MethodDeclarationSyntax declaration,
-        SemanticModel model)
+    public static ImmutableArray<KeptParameter> Find(IMethodSymbol method, Compilation compilation)
     {
-        if (!method.Parameters
-                .AsStackEnumerable()
-                .Any(static p => LivenessRecorder.IsTrackedParameter(p) && !p.Type.IsSpanOrReadOnlySpan()))
-        {
-            return ImmutableArray<KeptParameter>.Empty;
-        }
-
-        var hasLiveness = new MethodFlowGraph(model, declaration).TryGetLiveness(out var graph, out var liveness);
         var kept = ImmutableArray.CreateBuilder<KeptParameter>();
         foreach (var parameter in method.Parameters)
         {
-            // Without a flow graph every change is possible
-            if (LivenessRecorder.IsTrackedParameter(parameter) &&
-                (!hasLiveness || graph is null || liveness is null || IsChanged(parameter, graph, liveness)) &&
-                TryCreate(parameter, model.Compilation, out var created))
+            if (TryCreate(parameter, compilation, out var created))
             {
                 kept.Add(created);
             }
@@ -52,12 +42,20 @@ internal static class KeptParameters
         return kept.ToImmutable();
     }
 
-    /// <summary>Whether <paramref name="parameter"/> can be kept, and its parts when it can.</summary>
-    public static bool TryCreate(IParameterSymbol parameter, Compilation compilation,
+    /// <summary>
+    /// Whether <paramref name="parameter"/> has after a split every change that its function made before it.
+    /// </summary>
+    public static bool KeepsChanges(IParameterSymbol parameter, Compilation compilation) =>
+        TryCreate(parameter, compilation, out var kept) &&
+        (kept.References.IsEmpty ||
+         !ReferencePartChanges.MayChange(parameter, (IMethodSymbol)parameter.ContainingSymbol, compilation));
+
+    // The parts of the parameter, when the frame can hold those without a reference
+    private static bool TryCreate(IParameterSymbol parameter, Compilation compilation,
         [NotNullWhen(true)] out KeptParameter? kept)
     {
         kept = null;
-        if (!LivenessRecorder.IsTrackedParameter(parameter) ||
+        if (!LivenessRecorder.IsTrackedParameter(parameter) || parameter.Type.IsSpanOrReadOnlySpan() ||
             parameter.ContainingSymbol is not IMethodSymbol { ContainingType: { } within } method ||
             method.HasAttribute(KnownAttributes.GpuKernel))
         {
@@ -65,8 +63,7 @@ internal static class KeptParameters
         }
 
         var parts = new PartCollector(within, compilation);
-        if (!parts.TryAdd(parameter.Type, ImmutableArray<StructAbiMember>.Empty) || parts.Values.Count == 0 ||
-            (parts.References.Count > 0 && ReferencePartChanges.MayChange(parameter, method, compilation)))
+        if (!parts.TryAdd(parameter.Type, ImmutableArray<StructAbiMember>.Empty) || parts.Values.Count == 0)
         {
             return false;
         }
@@ -76,22 +73,19 @@ internal static class KeptParameters
     }
 
     /// <summary>
-    /// Whether a value of <paramref name="type"/> contains a reference: a span, a <c>ref</c> field, or a ref struct of
-    /// another assembly, whose private fields the compilation does not list.
+    /// Whether a value of <paramref name="type"/> contains a reference: a span, a <c>ref</c> field, an array or another
+    /// managed object, or a ref struct of another assembly, whose private fields the compilation does not list.
+    /// The bytes of a frame can hold none of them.
     /// </summary>
     public static bool HoldsReference(ITypeSymbol type)
     {
-        if (type is ITypeParameterSymbol parameter)
-        {
-            return parameter.AllowsRefLikeType;
-        }
-
-        if (!type.IsRefLikeType)
+        // Pointers, enums, numbers and the structs made only of these
+        if (type.IsUnmanagedType)
         {
             return false;
         }
 
-        if (type is not INamedTypeSymbol named || !IsListed(named))
+        if (type is not INamedTypeSymbol { IsValueType: true } named || !IsListed(named))
         {
             return true;
         }
@@ -107,30 +101,8 @@ internal static class KeptParameters
         return false;
     }
 
-    // Whether the compilation lists every field of the ref struct
+    // Whether the compilation lists every field of the struct
     private static bool IsListed(INamedTypeSymbol type) => !type.DeclaringSyntaxReferences.IsEmpty;
-
-    private static bool IsChanged(IParameterSymbol parameter, SplicedFlowGraph graph, LivenessRecorder liveness)
-    {
-        var index = liveness.IndexOf(parameter);
-        if (index < 0)
-        {
-            return false;
-        }
-
-        foreach (var node in graph.Nodes)
-        {
-            foreach (var flowEvent in liveness.EventsOf(node.Index))
-            {
-                if (flowEvent.Kind == LivenessEventKind.Change && flowEvent.Local == index)
-                {
-                    return true;
-                }
-            }
-        }
-
-        return false;
-    }
 
     /// <summary>
     /// Whether code in <paramref name="within"/> can take a <c>ref</c> to the field of <paramref name="member"/> by its
@@ -160,13 +132,15 @@ internal static class KeptParameters
                 return true;
             }
 
-            if (type is not INamedTypeSymbol named)
+            if (type is not INamedTypeSymbol { IsValueType: true } named || !IsListed(named))
             {
-                return false;
-            }
+                // An array or another object, and a span: the whole part is the reference. Any other type may have
+                // values beside its references that nobody can name
+                if (!type.IsReferenceType && !type.IsSpanOrReadOnlySpan())
+                {
+                    return false;
+                }
 
-            if (!IsListed(named))
-            {
                 References.Add(path);
                 return true;
             }

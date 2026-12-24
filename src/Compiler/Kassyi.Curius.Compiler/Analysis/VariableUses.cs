@@ -132,17 +132,24 @@ internal static class VariableUses
                 return parent.Type is IPointerTypeSymbol ? VariableUse.Sliced : VariableUse.Read;
             case IVariableInitializerOperation { Parent: IVariableDeclaratorOperation }:
                 return VariableUse.Stored;
-            // p = q, p += 1 and p++ make the local hold another pointer
-            case IAssignmentOperation assignment when assignment.Target == use:
-            case IIncrementOrDecrementOperation:
+            // p = q makes the local hold another pointer; the value of p += 1 and p++ still points to the variable
+            case ISimpleAssignmentOperation assignment when assignment.Target == use:
                 return VariableUse.Read;
+            case ICompoundAssignmentOperation or IIncrementOrDecrementOperation:
+                return IsStatement(parent) ? VariableUse.Read : VariableUse.Sliced;
             case ISimpleAssignmentOperation { Target: ILocalReferenceOperation }:
-                return VariableUse.Stored;
+                return ClassifyStore(parent);
             // Passed, or stored elsewhere: whoever holds the pointer can write through it
             default:
                 return VariableUse.Taken;
         }
     }
+
+    // *(p = q) = 1: the local keeps the reference, and the value of the assignment is a second one that nobody follows
+    private static VariableUse ClassifyStore(IOperation assignment) =>
+        IsStatement(assignment) ? VariableUse.Stored : VariableUse.Taken;
+
+    private static bool IsStatement(IOperation operation) => operation.Parent is IExpressionStatementOperation;
 
     // Roslyn gives the indirection of p->M the syntax of p, the left side of the arrow
     private static bool NamesTarget(IOperation use, SyntaxNode syntax) =>
@@ -176,7 +183,7 @@ internal static class VariableUses
         IVariableInitializerOperation { Parent: IVariableDeclaratorOperation } => VariableUse.Stored,
         // s = other makes the local hold another span
         ISimpleAssignmentOperation assignment when assignment.Target == use => VariableUse.Read,
-        ISimpleAssignmentOperation { Target: ILocalReferenceOperation } => VariableUse.Stored,
+        ISimpleAssignmentOperation { Target: ILocalReferenceOperation } => ClassifyStore(parent),
         // Passed, or stored elsewhere: whoever holds the span can write through it
         _ => VariableUse.Taken
     };
