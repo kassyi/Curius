@@ -1175,11 +1175,12 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__SpillValue __curius_id_3_a = 
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__SpillValue __curius_id_4_b = __curius_ctor_Kassyi__Curius__Tests__Shared__Syntax__SpillValue(2);
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__SpillValue __curius_id_5_c = __curius_ctor_Kassyi__Curius__Tests__Shared__Syntax__SpillValue(3);
 {
-auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_values, __curius_id_2_ctx.__curius_mb_Calls, 1839045438u);
-auto __curius_seq_1 = __curius_id_3_a;
-__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__SpillValue __curius_seq_2{};
-__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ArgumentOps__Combine(&__curius_id_2_ctx,&__curius_seq_2,__curius_id_4_b,__curius_id_5_c);
-__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ArgumentOps__Combine(&__curius_id_2_ctx,&__curius_seq_0,__curius_seq_1,__curius_seq_2);
+auto __curius_seq_0 = __curius_id_0_values;
+auto __curius_seq_1 = __curius_id_2_ctx.__curius_mb_Calls;
+auto __curius_seq_2 = __curius_id_3_a;
+__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__SpillValue __curius_seq_3{};
+__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ArgumentOps__Combine(&__curius_id_2_ctx,&__curius_seq_3,__curius_id_4_b,__curius_id_5_c);
+__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ArgumentOps__Combine(&__curius_id_2_ctx,&__curius_array_at(__curius_seq_0, __curius_seq_1, 1839045438u),__curius_seq_2,__curius_seq_3);
 }
 __curius_array_at(__curius_id_1_calls, 0, 1789860029u)=__curius_id_2_ctx.__curius_mb_Calls;
 __curius_state=-1;

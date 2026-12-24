@@ -5,12 +5,12 @@ using Kassyi.Curius.Tests.Shared.Syntax;
 namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
-/// Forms of the order of evaluation that differ from C# on main, each listed in <c>KnownDivergences.yaml</c> under its
-/// issue: #2822 (an array element assigned from <c>&amp;&amp;</c> or <c>||</c> over operator macros is checked before
-/// the operands, so their exception or writes are lost). The kernels of #2783 (when two call arguments each check, the
-/// native CPU path can throw the later argument's exception first) and #2978 (<c>q.GetValueOrDefault(d)</c> passed to
-/// an <c>in</c> parameter aliases <c>q</c> or <c>d</c> on the native CPU and CUDA paths) stay as regression cases of
-/// those fixed forms. Each device function holds one form and each kernel calls it once on one thread.
+/// Regression cases of forms of the order of evaluation that once differed from C#: #2822 (an array element assigned
+/// from <c>&amp;&amp;</c> or <c>||</c> over operator macros is checked before the operands, so their exception or
+/// writes are lost), #2783 (when two call arguments each check, the native CPU path can throw the later argument's
+/// exception first) and #2978 (<c>q.GetValueOrDefault(d)</c> passed to an <c>in</c> parameter aliases <c>q</c> or
+/// <c>d</c> on the native CPU and CUDA paths). Each device function holds one form and each kernel calls it once on
+/// one thread.
 /// </summary>
 #pragma warning disable CS8602, CS8604 // C#: NullReferenceException on a null array, which the tests check
 [SkipSnapshotConsistency("Pending bug verification")]
@@ -94,6 +94,28 @@ public static partial class EvaluationOrderPendingBugsDifferentialKernels
     public static void OrRightWritesKernel(int[] o, TruthValue[]? a)
     {
         OrRightWrites(o, a);
+    }
+
+    // --- An element of a wrapped array receives the result: checked(a) and a! are a, so the right operand throws
+    // DivideByZeroException before the store checks a ---
+
+    [GpuKernel]
+    public static void ElementTargetKernel(int[] o, TruthValue[]? a, int y)
+    {
+        a[0] = new TruthValue(1) & new TruthValue(100 / y);
+    }
+
+    [GpuKernel]
+    public static void CheckedArrayTargetKernel(int[] o, TruthValue[]? a, int y)
+    {
+        checked(a)[0] = new TruthValue(1) & new TruthValue(100 / y);
+    }
+
+    [GpuKernel]
+    public static void ForgivenArrayTargetKernel(int[] o, TruthValue[]? a, int y)
+    {
+        // The null-forgiving operator is the form under test: a is null on purpose
+        a![0] = new TruthValue(1) & new TruthValue(100 / y);
     }
 
     // --- Two call arguments that each check: C# evaluates them from left to right ---

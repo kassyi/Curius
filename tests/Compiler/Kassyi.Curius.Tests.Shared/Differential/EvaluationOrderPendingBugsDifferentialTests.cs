@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Linq;
 using Kassyi.Curius.Tests.Shared.Syntax;
 using Xunit;
 using K = Kassyi.Curius.Tests.Shared.Differential.EvaluationOrderPendingBugsDifferentialKernels;
@@ -7,8 +8,8 @@ using K = Kassyi.Curius.Tests.Shared.Differential.EvaluationOrderPendingBugsDiff
 namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
-/// Forms of the order of evaluation that differ from C# on main, on the managed, native and CUDA paths. The cells that
-/// still differ are listed in <c>KnownDivergences.yaml</c> under their issue; the rest of each case is compared, and a
+/// Forms of the order of evaluation that once differed from C#, on the managed, native and CUDA paths. A cell that
+/// differs again is listed in <c>KnownDivergences.yaml</c> under its issue; the rest of each case is compared, and a
 /// listed cell that starts to match fails the test so that its entry is removed. The operator macros of
 /// <see cref="TruthValue"/> have no C# body, so the cases over them use a model that writes out the C# definition of
 /// <c>&amp;&amp;</c> and <c>||</c>; the other cases use the C# of the kernel.
@@ -39,6 +40,15 @@ public class EvaluationOrderPendingBugsDifferentialTests
             2 => Throws<NullReferenceException>(),
             _ => null,
         });
+
+    // C#: a wrapper around the array names the same array, so each case is s_andRightThrows again
+    // (T.&(1, 25) = 35 for & as well)
+    internal static readonly DifferentialCase[] s_wrappedTargets =
+    [
+        CreateWrappedTarget(nameof(K.ElementTargetKernel), K.LaunchElementTargetKernel),
+        CreateWrappedTarget(nameof(K.CheckedArrayTargetKernel), K.LaunchCheckedArrayTargetKernel),
+        CreateWrappedTarget(nameof(K.ForgivenArrayTargetKernel), K.LaunchForgivenArrayTargetKernel),
+    ];
 
     // C#: as && with ||: T.true(0) is false, so the right operand runs: T.|(0, 25) = 0 * 100 + 25 = 25
     internal static readonly DifferentialCase s_orRightThrows = CreateMacro(
@@ -158,52 +168,54 @@ public class EvaluationOrderPendingBugsDifferentialTests
         seeds: [0, 1]);
 
     // #2822 (an array element assigned from && or || over operator macros is checked before the operands, so their
-    // exception or writes are lost): the entry in KnownDivergences.yaml lists the cells that still differ; #2981 (IR:
-    // operator macros, with their C++ and managed writers) is the issue whose work fixes it
+    // exception or writes are lost)
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
     public void MacroAnd_RightOperandThrowsIntoNullArray_ThrowsTheOperandException() =>
         DifferentialRunner.Run(s_andRightThrows);
 
     // #2822 (an array element assigned from && or || over operator macros is checked before the operands, so their
-    // exception or writes are lost): the entry in KnownDivergences.yaml lists the cells that still differ; #2981 (IR:
-    // operator macros, with their C++ and managed writers) is the issue whose work fixes it
+    // exception or writes are lost)
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
     public void MacroOr_RightOperandThrowsIntoNullArray_ThrowsTheOperandException() =>
         DifferentialRunner.Run(s_orRightThrows);
 
     // #2822 (an array element assigned from && or || over operator macros is checked before the operands, so their
-    // exception or writes are lost): the entry in KnownDivergences.yaml lists the cells that still differ; #2981 (IR:
-    // operator macros, with their C++ and managed writers) is the issue whose work fixes it
+    // exception or writes are lost)
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
     public void MacroAnd_LeftOperandWritesIntoNullArray_KeepsTheWrite() =>
         DifferentialRunner.Run(s_andLeftWrites);
 
     // #2822 (an array element assigned from && or || over operator macros is checked before the operands, so their
-    // exception or writes are lost): the entry in KnownDivergences.yaml lists the cells that still differ; #2981 (IR:
-    // operator macros, with their C++ and managed writers) is the issue whose work fixes it
+    // exception or writes are lost)
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
     public void MacroAnd_RightOperandWritesIntoNullArray_KeepsTheWrite() =>
         DifferentialRunner.Run(s_andRightWrites);
 
     // #2822 (an array element assigned from && or || over operator macros is checked before the operands, so their
-    // exception or writes are lost): the entry in KnownDivergences.yaml lists the cells that still differ; #2981 (IR:
-    // operator macros, with their C++ and managed writers) is the issue whose work fixes it
+    // exception or writes are lost)
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
     public void MacroOr_LeftOperandWritesIntoNullArray_KeepsTheWrite() =>
         DifferentialRunner.Run(s_orLeftWrites);
 
     // #2822 (an array element assigned from && or || over operator macros is checked before the operands, so their
-    // exception or writes are lost): the entry in KnownDivergences.yaml lists the cells that still differ; #2981 (IR:
-    // operator macros, with their C++ and managed writers) is the issue whose work fixes it
+    // exception or writes are lost)
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
     public void MacroOr_RightOperandWritesIntoNullArray_KeepsTheWrite() =>
         DifferentialRunner.Run(s_orRightWrites);
+
+    public static TheoryData<string> WrappedTargetNames => [.. s_wrappedTargets.Select(static c => c.Name)];
+
+    [SkippableTheory]
+    [MemberData(nameof(WrappedTargetNames))]
+    [Scenario(TestScenario.SadPath)]
+    public void Macro_TargetInWrapper_ThrowsTheOperandExceptionBeforeTheStore(string caseName) =>
+        DifferentialRunner.Run(s_wrappedTargets.Single(c => c.Name == caseName));
 
     // #2783 (when two call arguments each check, the native CPU path can throw the later argument's exception first):
     // every path now keeps the C# order, so the case has no entry in KnownDivergences.yaml
@@ -371,6 +383,23 @@ public class EvaluationOrderPendingBugsDifferentialTests
             Oracle = model,
             ExpectedException = (rng, _) => thrown(rng.Seed),
         };
+
+    // A kernel that stores T(1) & T(100 / y) (or &&) into the first element of a
+    private static DifferentialCase CreateWrappedTarget(string kernel, DiffLaunch<int[], TruthValue[]?, int> launch) =>
+        CreateMacro(
+            kernel,
+            inputs: static seed => Truths(seed == 1 ? new TruthValue[1] : null).InScalar("y", seed == 0 ? 0 : 4),
+            launch: (b, s) => launch(
+                b.Get<int>("o"), b.GetNullable<TruthValue>("a"), b.GetScalar<int>("y"),
+                s.GridX, s.GridY, s.GridZ, s.BlockX, s.BlockY, s.BlockZ, 0, default, default),
+            model: AndRightThrowsModel,
+            seeds: [0, 1, 2],
+            thrown: static seed => seed switch
+            {
+                0 => Throws<DivideByZeroException>(),
+                2 => Throws<NullReferenceException>(),
+                _ => null,
+            });
 
     // One thread, the oracle is the C# of the kernel
     private static DifferentialCase Create(

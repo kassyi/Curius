@@ -19,10 +19,12 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// state machine keeps in its context is a field there.
 /// </para>
 /// <para>
-/// A C# call evaluates its arguments from left to right, which is the order of the operator (result, then operands).
+/// A C# call evaluates its arguments from left to right, which is the order of the operator (result, then operands),
+/// except that a result argument checks an array element that the operator checks when it stores the value: the
+/// operands that check or write are evaluated into temporaries first (<see cref="LastOperandBeforeStoreCheck"/>).
 /// An inner operator macro is computed into a temporary before the outer call, so the operands before it that
 /// interfere with it are evaluated into temporaries first, in the C# order, as the C++ emitter does
-/// (<see cref="EvaluationOrder.LastSpilledOperand"/>).
+/// (<see cref="LastSequencedOperand"/>).
 /// </para>
 /// <para>
 /// An operand passed by reference is passed as the storage it names, as the C++ emitter passes its address: a variable,
@@ -120,8 +122,10 @@ internal static class ManagedOperatorMacroExpander
                 return false;
             }
 
-            var plan = PlanConditional(call, macro, GetOperandEffects(call, macro, site, semanticModel));
-            var arguments = PlanArguments(call, macro, null, -1, semanticModel);
+            var effects = GetOperandEffects(call, macro, site, semanticModel);
+            var plan = PlanConditional(call, macro, effects, semanticModel);
+            var last = plan.SpillsRight ? (int)MacroOperandRole.Right : -1;
+            var arguments = PlanArguments(call, macro, effects, last, semanticModel);
             var resultArgument = PrepareTarget(result, resultTemp, resultParameter, plan, FindResult(arguments),
                 out var target);
 
@@ -287,13 +291,21 @@ internal static class ManagedOperatorMacroExpander
                 return null;
             }
 
-            // Only an inner operator macro moves a computation in front of the call
+            // An inner operator macro moves a computation in front of the call, and an array element that receives the
+            // result is checked after the operands
             var last = -1;
             ExpressionEffects[]? effects = null;
             if (!macro.Nested.IsDefaultOrEmpty)
             {
                 effects = GetOperandEffects(call, macro, site, semanticModel);
-                last = EvaluationOrder.LastSpilledOperand(effects);
+                last = LastSequencedOperand(call, effects, semanticModel);
+            }
+            else if (result?.UnwrapValueWrappers() is ElementAccessExpressionSyntax)
+            {
+                effects = GetOperandEffects(call, macro, site, semanticModel);
+                last = LastOperandBeforeStoreCheck(call, effects, semanticModel) >= 0
+                    ? LastSequencedOperand(call, effects, semanticModel)
+                    : -1;
             }
 
             var plan = PlanArguments(call, macro, effects, last, semanticModel);

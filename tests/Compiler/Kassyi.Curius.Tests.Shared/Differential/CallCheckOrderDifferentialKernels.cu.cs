@@ -17,6 +17,32 @@ public partial struct CallCheckOrderBox
     public readonly int this[int x, int y] => V * 100 + x * 10 + y;
 }
 
+/// <summary>A struct whose indexer has a setter that takes arguments that check.</summary>
+public partial struct CallCheckOrderSlots
+{
+    public int V;
+
+    public int this[int x, int y]
+    {
+        readonly get => V;
+        set => V = x * 100 + y * 10 + value;
+    }
+}
+
+/// <summary>A struct whose operators are macros, with operands that check.</summary>
+public partial struct CallCheckOrderNumber
+{
+    public int V;
+
+    [GpuOperatorMacro(typeof(CallCheckOrderNumber), nameof(Join))]
+    public static CallCheckOrderNumber operator +(CallCheckOrderNumber x, CallCheckOrderNumber y) =>
+        new() { V = x.V * 100 + y.V };
+
+    [GpuDeviceFunction]
+    public static void Join(ref CallCheckOrderNumber result, CallCheckOrderNumber x, CallCheckOrderNumber y) =>
+        result.V = x.V * 100 + y.V;
+}
+
 /// <summary>
 /// Kernels whose calls take several operands that each run a check, or a check beside an argument that the call checks
 /// for null (#2783 (when two call arguments each check, the native CPU path can throw the later argument's exception
@@ -97,6 +123,84 @@ public static partial class CallCheckOrderDifferentialKernels
         o[0] = box[100 / y, a[0]];
     }
 
+    // The element that receives the call checks before the arguments
+    [GpuKernel]
+    public static void IndexerOfElementKernel(int[] o, int[]? a, int y)
+    {
+        var boxes = new CallCheckOrderBox[3];
+        boxes[2].V = 3;
+        o[0] = boxes[a[0] - 5][100 / y, a[1]];
+    }
+
+    [GpuKernel]
+    public static void IndexerOfOutsideElementKernel(int[] o, int[]? a, int y)
+    {
+        var boxes = new CallCheckOrderBox[3];
+        o[0] = boxes[y][100 / y, a[0]];
+    }
+
+    [GpuKernel]
+    public static void IndexerStoreKernel(int[] o, int[]? a, int y)
+    {
+        var slots = new CallCheckOrderSlots();
+        slots[a[0], 100 / y] = a[1];
+        o[0] = slots.V;
+    }
+
+    [GpuKernel]
+    public static void IndexerStoreValueKernel(int[] o, int[]? a, int y)
+    {
+        var slots = new CallCheckOrderSlots();
+        slots[y, 100 / y] = a[0];
+        o[0] = slots.V;
+    }
+
+    // --- The operands and the target of an operator macro ---
+
+    [GpuKernel]
+    public static void MacroNullThenDivisionKernel(int[] o, int[]? a, int y)
+    {
+        CallCheckOrderNumber sum = default;
+        sum = NumberOf(a) + NumberOf(y);
+        o[0] = sum.V;
+    }
+
+    [GpuKernel]
+    public static void MacroDivisionThenNullKernel(int[] o, int[]? a, int y)
+    {
+        CallCheckOrderNumber sum = default;
+        sum = NumberOf(y) + NumberOf(a);
+        o[0] = sum.V;
+    }
+
+    [GpuKernel]
+    public static void MacroNestedKernel(int[] o, int[]? a, int y)
+    {
+        CallCheckOrderNumber one = default;
+        one.V = 1;
+        CallCheckOrderNumber sum = default;
+        sum = NumberOf(a) + (one + NumberOf(y));
+        o[0] = sum.V;
+    }
+
+    // C# evaluates the index of the target before the operands
+    [GpuKernel]
+    public static void MacroTargetIndexKernel(int[] o, int[]? a, int y)
+    {
+        var sums = new CallCheckOrderNumber[26];
+        sums[100 / y] = NumberOf(a) + NumberOf(a);
+        o[0] = sums[25].V;
+    }
+
+    // and checks the element when it stores the value, after them
+    [GpuKernel]
+    public static void MacroOutsideTargetKernel(int[] o, int[]? a, int y)
+    {
+        var sums = new CallCheckOrderNumber[2];
+        sums[y + 2] = NumberOf(a) + NumberOf(y);
+        o[0] = sums[0].V;
+    }
+
     [GpuKernel]
     public static void MathMaxKernel(int[] o, int[]? a, int y) => o[0] = Math.Max(100 / y, a[0]);
 
@@ -151,6 +255,12 @@ public static partial class CallCheckOrderDifferentialKernels
 
     [GpuDeviceFunction]
     private static int PlusTen(this int x, int y) => x * 10 + y;
+
+    [GpuDeviceFunction]
+    private static CallCheckOrderNumber NumberOf(int[]? a) => new() { V = a[0] };
+
+    [GpuDeviceFunction]
+    private static CallCheckOrderNumber NumberOf(int y) => new() { V = 100 / y };
 
     [GpuDeviceFunction]
     private static int First(int[]? a) => a[0];

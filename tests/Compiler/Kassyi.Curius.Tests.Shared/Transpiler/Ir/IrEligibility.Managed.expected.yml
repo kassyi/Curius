@@ -305,12 +305,24 @@
 - {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.ArrayAndValue", unsupported: "Managed:IrElementReference/None", count: 1}
 - {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.First", reason: "UnsupportedForm", detail: "Managed:IrElementReference/NullChecked", count: 1}
 - {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.First", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.NumberOf", reason: "UnsupportedForm", detail: "Managed:IrConversion/Transparent", count: 1}
+- {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.NumberOf", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.NumberOf", unsupported: "Managed:IrConversion/Transparent", count: 1}
+- {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.NumberOf", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.NumberOf", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.NumberOf", unsupported: "Managed:IrInitializedObject/-", count: 1}
+- {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.NumberOf", unsupported: "Managed:IrStructCreation/-", count: 1}
 - {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.TwoIn", reason: "UnsupportedForm", detail: "Managed:IrBinary/-", count: 1}
 - {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.TwoIn", unsupported: "Managed:IrBinary/-", count: 2}
 - {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.TwoIn", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
 - {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.ValueAndArray", reason: "UnsupportedForm", detail: "Managed:IrBinary/-", count: 1}
 - {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.ValueAndArray", unsupported: "Managed:IrBinary/-", count: 2}
 - {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.ValueAndArray", unsupported: "Managed:IrElementReference/None", count: 1}
+- {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderNumber.Join", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderNumber.Join", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderNumber.Join", unsupported: "Managed:IrBinary/-", count: 2}
+- {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderNumber.Join", unsupported: "Managed:IrFieldReference/-", count: 3}
+- {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderNumber.Join", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
 - {file: "Differential/CallerInfoDifferentialKernels.cu.cs", method: "CallerInfoDifferentialKernels.LineWithSum", reason: "UnsupportedForm", detail: "Managed:IrBinary/-", count: 1}
 - {file: "Differential/CallerInfoDifferentialKernels.cu.cs", method: "CallerInfoDifferentialKernels.LineWithSum", unsupported: "Managed:IrBinary/-", count: 2}
 - {file: "Differential/CallerInfoDifferentialKernels.cu.cs", method: "CallerInfoDifferentialKernels.LineWithSum", unsupported: "Managed:IrCall/TargetNull", count: 2}

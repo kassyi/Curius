@@ -73,6 +73,17 @@ internal static class OperandEvaluationOrder
     }
 
     /// <summary>
+    /// Whether <paramref name="operands"/> need a sequence that would run the check of one of them before a check of
+    /// <paramref name="receiver"/>, which C# evaluates first: the receiver has to be the first operand of the sequence.
+    /// Not when an operand interferes with the receiver in another way (<see cref="InterferesWithAny"/>).
+    /// </summary>
+    public static bool MustSequenceReceiverCheck(ReadOnlySpan<ExpressionEffects> operands,
+        in ExpressionEffects receiver) =>
+        MustSequenceArguments(operands, receiver: null) &&
+        !InterferesWithAny(receiver, operands, withChecks: false) &&
+        InterferesWithAny(receiver, operands, withChecks: true);
+
+    /// <summary>
     /// Whether <paramref name="receiver"/>, evaluated before <paramref name="operands"/>, interferes with one of them
     /// that a sequence would move, by its checks too when <paramref name="withChecks"/> is set.
     /// </summary>

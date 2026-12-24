@@ -176,28 +176,3 @@
     - case: BoundsAndMemoryDifferentialKernels.BoundsCheckEliminationUpperOnlyKernel
       paths: [Cuda]
       columns: [$exception]
-
-- issue: 2822
-  title: "[Bug]: An array element assigned from && or || over operator macros is checked before the operands, so their exception or writes are lost"
-  entries:
-    # The store checks the element before the right operand runs: the managed and CUDA paths throw
-    # NullReferenceException where C# throws the operand's DivideByZeroException (native matches)
-    - case: EvaluationOrderPendingBugsDifferentialKernels.AndRightThrowsKernel
-      paths: [Managed, Cuda]
-      columns: [$exception]
-    - case: EvaluationOrderPendingBugsDifferentialKernels.OrRightThrowsKernel
-      paths: [Managed, Cuda]
-      columns: [$exception]
-    # The element check throws before an operand writes o
-    - case: EvaluationOrderPendingBugsDifferentialKernels.AndLeftWritesKernel
-      paths: [Managed, Native, Cuda]
-      columns: [o]
-    - case: EvaluationOrderPendingBugsDifferentialKernels.AndRightWritesKernel
-      paths: [Managed, Native, Cuda]
-      columns: [o]
-    - case: EvaluationOrderPendingBugsDifferentialKernels.OrLeftWritesKernel
-      paths: [Managed, Native, Cuda]
-      columns: [o]
-    - case: EvaluationOrderPendingBugsDifferentialKernels.OrRightWritesKernel
-      paths: [Managed, Native, Cuda]
-      columns: [o]

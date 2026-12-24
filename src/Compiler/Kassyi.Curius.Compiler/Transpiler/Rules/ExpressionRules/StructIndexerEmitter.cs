@@ -47,9 +47,12 @@ internal static class StructIndexerEmitter
             return true;
         }
 
-        var receiver = new ReceiverPlan(isRebound ? ReceiverForm.Address : ReceiverForm.Copy, node.Expression, default,
-            copyType, ReadOnlyCallee: false);
-        using var sequence = copyType is null && !isRebound
+        // Two arguments that check behind a receiver that checks (w[x][100 / y, a[0]]): the receiver is found first
+        var findsReceiverFirst = isRebound || (copyType is null &&
+            EvaluationOrder.MustSequenceReceiverCheck(node.Expression, arguments, getter, context.Query.SemanticModel));
+        var receiver = new ReceiverPlan(findsReceiverFirst ? ReceiverForm.Address : ReceiverForm.Copy, node.Expression,
+            default, copyType, ReadOnlyCallee: false);
+        using var sequence = copyType is null && !findsReceiverFirst
             ? EvaluationOrder.BeginCall(ref context, node, arguments, getter, node.Expression, spillAll: false)
             : EvaluationOrder.BeginReceiverCall(ref context, node, in receiver, arguments, getter);
         if (!sequence.TryAppendReceiverObject(ref context))
@@ -72,7 +75,7 @@ internal static class StructIndexerEmitter
     /// </summary>
     public static bool TryTranspileAssignment(AssignmentExpressionSyntax node, ref TranspileContext context)
     {
-        if (node.Left.UnwrapParentheses() is not ElementAccessExpressionSyntax access ||
+        if (node.Left.UnwrapValueWrappers() is not ElementAccessExpressionSyntax access ||
             !TryGetIndexer(access, ref context, out var indexer))
         {
             return false;
@@ -91,7 +94,7 @@ internal static class StructIndexerEmitter
             return true;
         }
 
-        if (ArgumentsInterfereWithValue(access, node.Right, ref context))
+        if (ArgumentsInterfereWithValue(access, node.Right, ref context, out var checksInOrder))
         {
             // The order that a ref assignment makes visible (r[0] = F(ref (r = ref p))) is written out
             if (RefBindings.HoldsRefAssignment(node))
@@ -101,6 +104,13 @@ internal static class StructIndexerEmitter
             }
 
             DeconstructionAssignment.Fail(node, GpuCodeConstraints.StructIndexerInterference, ref context);
+            return true;
+        }
+
+        // The check of the first operand that fails is the exception of C# (w[a[0], 100 / y] = b[0])
+        if (checksInOrder)
+        {
+            AppendSequencedStore(node, access, indexer, setter, ref context);
             return true;
         }
 
@@ -228,9 +238,10 @@ internal static class StructIndexerEmitter
     }
 
     // Whether two of the receiver (when it has effects of its own), the arguments and the value interfere: the call
-    // would evaluate them in an order C++ does not fix. The effect of finding a variable is the binding of a ref variable
+    // would evaluate them in an order C++ does not fix. The effect of finding a variable is the binding of a ref
+    // variable. <checksInOrder>: they do not, but two of them each run a check, whose order decides the exception
     private static bool ArgumentsInterfereWithValue(ElementAccessExpressionSyntax access, ExpressionSyntax value,
-        ref TranspileContext context)
+        ref TranspileContext context, out bool checksInOrder)
     {
         var model = context.Query.SemanticModel;
         var arguments = access.ArgumentList.Arguments;
@@ -254,7 +265,10 @@ internal static class StructIndexerEmitter
             }
 
             effects[next] = ExpressionEffects.Of(value, model);
-            return EvaluationOrder.LastSpilledOperand(effects.AsSpan(0, count)) >= 0;
+            var operands = effects.AsSpan(0, count);
+            var interferes = EvaluationOrder.LastSpilledOperand(operands) >= 0;
+            checksInOrder = !interferes && EvaluationOrder.LastSequencedOperand(operands) >= 0;
+            return interferes;
         }
         finally
         {

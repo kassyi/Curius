@@ -268,7 +268,26 @@ internal static class EvaluationOrder
     /// <see cref="ReceiverForm.Copy"/>).
     /// </summary>
     public static bool LeavesArgumentsUnsequenced(ExpressionSyntax receiver,
-        SeparatedSyntaxList<ArgumentSyntax> arguments, IMethodSymbol? callee, SemanticModel model)
+        SeparatedSyntaxList<ArgumentSyntax> arguments, IMethodSymbol? callee, SemanticModel model) =>
+        AskArguments(receiver, arguments, callee, model, static (effects, location) =>
+            LastSpilledOperand(effects) >= 0 &&
+            OperandEvaluationOrder.InterferesWithAny(location, effects, withChecks: false));
+
+    /// <summary>
+    /// Whether <see cref="BeginCall"/> would run a check of an argument before a check of
+    /// <paramref name="receiver"/>, or leave the arguments in the order C++ picks because of it: the receiver has to be
+    /// the first operand of the sequence (<see cref="BeginReceiverCall"/> with <see cref="ReceiverForm.Address"/>).
+    /// </summary>
+    public static bool MustSequenceReceiverCheck(ExpressionSyntax receiver,
+        SeparatedSyntaxList<ArgumentSyntax> arguments, IMethodSymbol? callee, SemanticModel model) =>
+        AskArguments(receiver, arguments, callee, model, static (effects, location) =>
+            OperandEvaluationOrder.MustSequenceReceiverCheck(effects, in location));
+
+    private delegate bool ArgumentQuestion(ReadOnlySpan<ExpressionEffects> arguments, ExpressionEffects receiver);
+
+    // The answer of <question> for the effects of two or more arguments and of the location of the receiver
+    private static bool AskArguments(ExpressionSyntax receiver, SeparatedSyntaxList<ArgumentSyntax> arguments,
+        IMethodSymbol? callee, SemanticModel model, ArgumentQuestion question)
     {
         if (arguments.Count < 2)
         {
@@ -280,9 +299,7 @@ internal static class EvaluationOrder
         {
             var effectsSpan = effects.AsSpan(0, arguments.Count);
             CollectCallEffects(default, arguments, callee, model, effectsSpan);
-            var last = LastSpilledOperand(effectsSpan);
-            return last >= 0 && OperandEvaluationOrder.InterferesWithAny(
-                ExpressionEffects.OfLocation(receiver, model), effectsSpan, withChecks: false);
+            return question(effectsSpan, ExpressionEffects.OfLocation(receiver, model));
         }
         finally
         {

@@ -58,6 +58,15 @@ global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernel
 global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.WarmupFunctionPointerReceiverThenArgumentKernel();
 global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.WarmupFunctionPointerInstanceKernel();
 global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.WarmupFunctionPointerIndexerKernel();
+global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.WarmupFunctionPointerIndexerOfElementKernel();
+global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.WarmupFunctionPointerIndexerOfOutsideElementKernel();
+global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.WarmupFunctionPointerIndexerStoreKernel();
+global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.WarmupFunctionPointerIndexerStoreValueKernel();
+global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.WarmupFunctionPointerMacroNullThenDivisionKernel();
+global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.WarmupFunctionPointerMacroDivisionThenNullKernel();
+global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.WarmupFunctionPointerMacroNestedKernel();
+global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.WarmupFunctionPointerMacroTargetIndexKernel();
+global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.WarmupFunctionPointerMacroOutsideTargetKernel();
 global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.WarmupFunctionPointerMathMaxKernel();
 global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.WarmupFunctionPointerDelegateKernel();
 global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.WarmupFunctionPointerSpanSliceKernel();
@@ -76,6 +85,9 @@ internal static class CuriusSharedCudaDeviceCode
 public const string Source = @"struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderBox;
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderBox__Plus(const __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderBox* __curius_this, int __curius_id_0_x, int __curius_id_1_y);
 
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber;
+inline __device__ void __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber__Join(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber* __curius_id_0_result, __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber __curius_id_1_x, __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber __curius_id_2_y);
+
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__Two(int __curius_id_0_x, int __curius_id_1_y);
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__Three(int __curius_id_0_x, int __curius_id_1_y, int __curius_id_2_z);
@@ -91,6 +103,12 @@ inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Differential__C
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__ArrayAndValue(CuriusArray<int> __curius_id_0_a, int __curius_id_1_x);
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__PlusTen(int __curius_id_0_x, int __curius_id_1_y);
+
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber;
+inline __device__ __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__NumberOf_o0(CuriusArray<int> __curius_id_0_a);
+
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber;
+inline __device__ __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__NumberOf_o1(int __curius_id_0_y);
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__First(CuriusArray<int> __curius_id_0_a);
 
@@ -117,6 +135,21 @@ return __curius_self;
 #endif
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderBox__Plus(const __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderBox* __curius_this, int __curius_id_0_x, int __curius_id_1_y){
 return __curius_add_i32(__curius_add_i32(__curius_mul_i32((*__curius_this).__curius_mb_V,100),__curius_mul_i32(__curius_id_0_x,10)),__curius_id_1_y);
+}
+
+#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber
+{
+int __curius_mb_V;
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber)==4,""Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderNumber: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber)==4,""Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderNumber: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber,__curius_mb_V)==0,""Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderNumber.V: offset"");
+#endif
+inline __device__ void __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber__Join(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber* __curius_id_0_result, __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber __curius_id_1_x, __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber __curius_id_2_y){
+(*__curius_id_0_result).__curius_mb_V=__curius_add_i32(__curius_mul_i32(__curius_id_1_x.__curius_mb_V,100),__curius_id_2_y.__curius_mb_V);
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__Two(int __curius_id_0_x, int __curius_id_1_y){
@@ -152,12 +185,46 @@ inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Differential__C
 return __curius_add_i32(__curius_mul_i32(__curius_id_0_x,10),__curius_id_1_y);
 }
 
+#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber
+{
+int __curius_mb_V;
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber)==4,""Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderNumber: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber)==4,""Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderNumber: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber,__curius_mb_V)==0,""Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderNumber.V: offset"");
+#endif
+inline __device__ __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__NumberOf_o0(CuriusArray<int> __curius_id_0_a){
+return ([&]() {
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber __curius_tmp{}; __curius_tmp.__curius_mb_V = __curius_array_at(__curius_id_0_a, 0, ""Curius: a null array is read at CallCheckOrderDifferentialKernels.cs(260,75)""); return __curius_tmp; }
+());
+}
+
+#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber
+{
+int __curius_mb_V;
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber)==4,""Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderNumber: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber)==4,""Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderNumber: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber,__curius_mb_V)==0,""Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderNumber.V: offset"");
+#endif
+inline __device__ __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__NumberOf_o1(int __curius_id_0_y){
+return ([&]() {
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber __curius_tmp{}; __curius_tmp.__curius_mb_V = __curius_div_i32(100,__curius_id_0_y,""Attempted to divide by zero. at CallCheckOrderDifferentialKernels.cs(263,72)""); return __curius_tmp; }
+());
+}
+
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__First(CuriusArray<int> __curius_id_0_a){
-return __curius_array_at(__curius_id_0_a, 0, ""Curius: a null array is read at CallCheckOrderDifferentialKernels.cs(156,43)"");
+return __curius_array_at(__curius_id_0_a, 0, ""Curius: a null array is read at CallCheckOrderDifferentialKernels.cs(266,43)"");
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__Quotient(int __curius_id_0_y){
-return __curius_div_i32(100,__curius_id_0_y,""Attempted to divide by zero. at CallCheckOrderDifferentialKernels.cs(159,43)"");
+return __curius_div_i32(100,__curius_id_0_y,""Attempted to divide by zero. at CallCheckOrderDifferentialKernels.cs(269,43)"");
 }
 
 ";
@@ -205,7 +272,7 @@ public partial class CallCheckOrderDifferentialKernels
 private static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__TwoIn(int x, in int y) => x * 10 + global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in y, __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__TwoIn);
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__TwoIn = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
-new global::Kassyi.Curius.Core.ManagedRaceSite("CallCheckOrderDifferentialKernels.cs", 137, 59, "TwoIn", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.Curius.Core.ManagedRaceSite("CallCheckOrderDifferentialKernels.cs", 241, 59, "TwoIn", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__TwoIn = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__TwoIn);
 
@@ -217,8 +284,8 @@ return global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in x, __c
 }
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__AddRef = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
-new global::Kassyi.Curius.Core.ManagedRaceSite("CallCheckOrderDifferentialKernels.cs", 142, 9, "AddRef", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
-new global::Kassyi.Curius.Core.ManagedRaceSite("CallCheckOrderDifferentialKernels.cs", 143, 16, "AddRef", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.Curius.Core.ManagedRaceSite("CallCheckOrderDifferentialKernels.cs", 246, 9, "AddRef", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
+new global::Kassyi.Curius.Core.ManagedRaceSite("CallCheckOrderDifferentialKernels.cs", 247, 16, "AddRef", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__AddRef = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__AddRef);
 
@@ -226,7 +293,7 @@ private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tes
 private static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__ValueAndArray(int x, int[] a) => x * 10 + global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in a[0], __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__ValueAndArray);
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__ValueAndArray = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
-new global::Kassyi.Curius.Core.ManagedRaceSite("CallCheckOrderDifferentialKernels.cs", 147, 66, "ValueAndArray", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.Curius.Core.ManagedRaceSite("CallCheckOrderDifferentialKernels.cs", 251, 66, "ValueAndArray", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__ValueAndArray = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__ValueAndArray);
 
@@ -234,15 +301,26 @@ private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tes
 private static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__ArrayAndValue(int[] a, int x) => x * 10 + global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in a[0], __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__ArrayAndValue);
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__ArrayAndValue = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
-new global::Kassyi.Curius.Core.ManagedRaceSite("CallCheckOrderDifferentialKernels.cs", 150, 66, "ArrayAndValue", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.Curius.Core.ManagedRaceSite("CallCheckOrderDifferentialKernels.cs", 254, 66, "ArrayAndValue", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__ArrayAndValue = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__ArrayAndValue);
+
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderNumber __curius_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__NumberOf_o0(int[]? a) => new()
+{
+V = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in a[0], __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__NumberOf_o0)
+};
+private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__NumberOf_o0 = new global::Kassyi.Curius.Core.ManagedRaceSite[]
+{
+new global::Kassyi.Curius.Core.ManagedRaceSite("CallCheckOrderDifferentialKernels.cs", 260, 75, "NumberOf", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__NumberOf_o0 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__NumberOf_o0);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 private static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__First(int[]? a) => global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in a[0], __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__First);
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__First = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
-new global::Kassyi.Curius.Core.ManagedRaceSite("CallCheckOrderDifferentialKernels.cs", 156, 43, "First", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.Curius.Core.ManagedRaceSite("CallCheckOrderDifferentialKernels.cs", 266, 43, "First", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__First = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__First);
 
@@ -274,61 +352,85 @@ internal static class __curius_sites
 {
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[] Table = new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[]
 {
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(52558238u, "CallCheckOrderDifferentialKernels.cs", 33, 76, "NullThenDivisionKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1718605904u, "CallCheckOrderDifferentialKernels.cs", 33, 87, "NullThenDivisionKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1700456224u, "CallCheckOrderDifferentialKernels.cs", 33, 93, "NullThenDivisionKernel", "Attempted to divide by zero."),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1849911830u, "CallCheckOrderDifferentialKernels.cs", 36, 76, "DivisionThenNullKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(420338401u, "CallCheckOrderDifferentialKernels.cs", 36, 87, "DivisionThenNullKernel", "Attempted to divide by zero."),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(82902122u, "CallCheckOrderDifferentialKernels.cs", 36, 96, "DivisionThenNullKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(310507994u, "CallCheckOrderDifferentialKernels.cs", 39, 72, "CallThenCallKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1740619528u, "CallCheckOrderDifferentialKernels.cs", 43, 65, "ApartKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(967382449u, "CallCheckOrderDifferentialKernels.cs", 43, 78, "ApartKernel", "Attempted to divide by zero."),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1571226150u, "CallCheckOrderDifferentialKernels.cs", 43, 90, "ApartKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1650062464u, "CallCheckOrderDifferentialKernels.cs", 46, 75, "NamedOutOfOrderKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(133994693u, "CallCheckOrderDifferentialKernels.cs", 46, 89, "NamedOutOfOrderKernel", "Attempted to divide by zero."),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(396088802u, "CallCheckOrderDifferentialKernels.cs", 46, 101, "NamedOutOfOrderKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1407522954u, "CallCheckOrderDifferentialKernels.cs", 49, 66, "NestedKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(623613938u, "CallCheckOrderDifferentialKernels.cs", 49, 84, "NestedKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(366050228u, "CallCheckOrderDifferentialKernels.cs", 49, 95, "NestedKernel", "Attempted to divide by zero."),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2134703631u, "CallCheckOrderDifferentialKernels.cs", 54, 9, "NineKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(485700456u, "CallCheckOrderDifferentialKernels.cs", 54, 21, "NineKernel", "Attempted to divide by zero."),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1703912300u, "CallCheckOrderDifferentialKernels.cs", 54, 75, "NineKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2117466551u, "CallCheckOrderDifferentialKernels.cs", 58, 69, "InElementKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1827369586u, "CallCheckOrderDifferentialKernels.cs", 58, 82, "InElementKernel", "Attempted to divide by zero."),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(786373566u, "CallCheckOrderDifferentialKernels.cs", 58, 94, "InElementKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1692582095u, "CallCheckOrderDifferentialKernels.cs", 63, 9, "RefElementKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(580028596u, "CallCheckOrderDifferentialKernels.cs", 63, 27, "RefElementKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(100975527u, "CallCheckOrderDifferentialKernels.cs", 63, 33, "RefElementKernel", "Attempted to divide by zero."),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1127685648u, "CallCheckOrderDifferentialKernels.cs", 69, 77, "DivisionThenArrayKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(192472687u, "CallCheckOrderDifferentialKernels.cs", 69, 107, "DivisionThenArrayKernel", "Curius: a null array is passed to the non-nullable parameter 'a' of ValueAndArray. Curius checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (int[]?) to keep the C# behavior."),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1561284116u, "CallCheckOrderDifferentialKernels.cs", 69, 98, "DivisionThenArrayKernel", "Attempted to divide by zero."),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(46019232u, "CallCheckOrderDifferentialKernels.cs", 72, 77, "ArrayThenDivisionKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(293249749u, "CallCheckOrderDifferentialKernels.cs", 72, 98, "ArrayThenDivisionKernel", "Curius: a null array is passed to the non-nullable parameter 'a' of ArrayAndValue. Curius checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (int[]?) to keep the C# behavior."),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(325344028u, "CallCheckOrderDifferentialKernels.cs", 72, 101, "ArrayThenDivisionKernel", "Attempted to divide by zero."),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1062228892u, "CallCheckOrderDifferentialKernels.cs", 79, 41, "ConstructorKernel", "Attempted to divide by zero."),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(268819658u, "CallCheckOrderDifferentialKernels.cs", 79, 50, "ConstructorKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1008957693u, "CallCheckOrderDifferentialKernels.cs", 80, 9, "ConstructorKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(17552158u, "CallCheckOrderDifferentialKernels.cs", 84, 80, "ReceiverThenArgumentKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(864404664u, "CallCheckOrderDifferentialKernels.cs", 84, 87, "ReceiverThenArgumentKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1949951150u, "CallCheckOrderDifferentialKernels.cs", 84, 100, "ReceiverThenArgumentKernel", "Attempted to divide by zero."),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1059193399u, "CallCheckOrderDifferentialKernels.cs", 90, 9, "InstanceKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(830859577u, "CallCheckOrderDifferentialKernels.cs", 90, 25, "InstanceKernel", "Attempted to divide by zero."),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(27959434u, "CallCheckOrderDifferentialKernels.cs", 90, 34, "InstanceKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(543207877u, "CallCheckOrderDifferentialKernels.cs", 97, 9, "IndexerKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(690219378u, "CallCheckOrderDifferentialKernels.cs", 97, 20, "IndexerKernel", "Attempted to divide by zero."),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(605852555u, "CallCheckOrderDifferentialKernels.cs", 97, 29, "IndexerKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(458379920u, "CallCheckOrderDifferentialKernels.cs", 101, 67, "MathMaxKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1782259385u, "CallCheckOrderDifferentialKernels.cs", 101, 83, "MathMaxKernel", "Attempted to divide by zero."),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1747312922u, "CallCheckOrderDifferentialKernels.cs", 101, 92, "MathMaxKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1064086365u, "CallCheckOrderDifferentialKernels.cs", 107, 9, "DelegateKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1020778004u, "CallCheckOrderDifferentialKernels.cs", 107, 20, "DelegateKernel", "Attempted to divide by zero."),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1363497323u, "CallCheckOrderDifferentialKernels.cs", 107, 29, "DelegateKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1366789653u, "CallCheckOrderDifferentialKernels.cs", 115, 9, "SpanSliceKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(358927851u, "CallCheckOrderDifferentialKernels.cs", 115, 24, "SpanSliceKernel", "Attempted to divide by zero."),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(383739536u, "CallCheckOrderDifferentialKernels.cs", 115, 33, "SpanSliceKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1187949279u, "CallCheckOrderDifferentialKernels.cs", 122, 23, "ArrayFillKernel", "Attempted to divide by zero."),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(535924129u, "CallCheckOrderDifferentialKernels.cs", 123, 9, "ArrayFillKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1429735362u, "CallCheckOrderDifferentialKernels.cs", 123, 16, "ArrayFillKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1212690990u, "CallCheckOrderDifferentialKernels.cs", 59, 76, "NullThenDivisionKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(306723808u, "CallCheckOrderDifferentialKernels.cs", 59, 87, "NullThenDivisionKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1350327228u, "CallCheckOrderDifferentialKernels.cs", 59, 93, "NullThenDivisionKernel", "Attempted to divide by zero."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(343202874u, "CallCheckOrderDifferentialKernels.cs", 62, 76, "DivisionThenNullKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1389023357u, "CallCheckOrderDifferentialKernels.cs", 62, 87, "DivisionThenNullKernel", "Attempted to divide by zero."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1402345586u, "CallCheckOrderDifferentialKernels.cs", 62, 96, "DivisionThenNullKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(314711726u, "CallCheckOrderDifferentialKernels.cs", 65, 72, "CallThenCallKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(6254364u, "CallCheckOrderDifferentialKernels.cs", 69, 65, "ApartKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(405780253u, "CallCheckOrderDifferentialKernels.cs", 69, 78, "ApartKernel", "Attempted to divide by zero."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(143077274u, "CallCheckOrderDifferentialKernels.cs", 69, 90, "ApartKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(909784428u, "CallCheckOrderDifferentialKernels.cs", 72, 75, "NamedOutOfOrderKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1564426045u, "CallCheckOrderDifferentialKernels.cs", 72, 89, "NamedOutOfOrderKernel", "Attempted to divide by zero."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(152823676u, "CallCheckOrderDifferentialKernels.cs", 72, 101, "NamedOutOfOrderKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(401580778u, "CallCheckOrderDifferentialKernels.cs", 75, 66, "NestedKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(656696990u, "CallCheckOrderDifferentialKernels.cs", 75, 84, "NestedKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(703662576u, "CallCheckOrderDifferentialKernels.cs", 75, 95, "NestedKernel", "Attempted to divide by zero."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1008957693u, "CallCheckOrderDifferentialKernels.cs", 80, 9, "NineKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2959460u, "CallCheckOrderDifferentialKernels.cs", 80, 21, "NineKernel", "Attempted to divide by zero."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1412315484u, "CallCheckOrderDifferentialKernels.cs", 80, 75, "NineKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(343566723u, "CallCheckOrderDifferentialKernels.cs", 84, 69, "InElementKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(79298954u, "CallCheckOrderDifferentialKernels.cs", 84, 82, "InElementKernel", "Attempted to divide by zero."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1642472858u, "CallCheckOrderDifferentialKernels.cs", 84, 94, "InElementKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1650197043u, "CallCheckOrderDifferentialKernels.cs", 89, 9, "RefElementKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(392044672u, "CallCheckOrderDifferentialKernels.cs", 89, 27, "RefElementKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(137210751u, "CallCheckOrderDifferentialKernels.cs", 89, 33, "RefElementKernel", "Attempted to divide by zero."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2017078456u, "CallCheckOrderDifferentialKernels.cs", 95, 77, "DivisionThenArrayKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(734028721u, "CallCheckOrderDifferentialKernels.cs", 95, 107, "DivisionThenArrayKernel", "Curius: a null array is passed to the non-nullable parameter 'a' of ValueAndArray. Curius checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (int[]?) to keep the C# behavior."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(677912024u, "CallCheckOrderDifferentialKernels.cs", 95, 98, "DivisionThenArrayKernel", "Attempted to divide by zero."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1313112328u, "CallCheckOrderDifferentialKernels.cs", 98, 77, "ArrayThenDivisionKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1318818209u, "CallCheckOrderDifferentialKernels.cs", 98, 98, "ArrayThenDivisionKernel", "Curius: a null array is passed to the non-nullable parameter 'a' of ArrayAndValue. Curius checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (int[]?) to keep the C# behavior."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(100889172u, "CallCheckOrderDifferentialKernels.cs", 98, 101, "ArrayThenDivisionKernel", "Attempted to divide by zero."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1288587676u, "CallCheckOrderDifferentialKernels.cs", 105, 41, "ConstructorKernel", "Attempted to divide by zero."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(611246914u, "CallCheckOrderDifferentialKernels.cs", 105, 50, "ConstructorKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1266214945u, "CallCheckOrderDifferentialKernels.cs", 106, 9, "ConstructorKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1588205828u, "CallCheckOrderDifferentialKernels.cs", 110, 80, "ReceiverThenArgumentKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1049505080u, "CallCheckOrderDifferentialKernels.cs", 110, 87, "ReceiverThenArgumentKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(708519278u, "CallCheckOrderDifferentialKernels.cs", 110, 100, "ReceiverThenArgumentKernel", "Attempted to divide by zero."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1757708965u, "CallCheckOrderDifferentialKernels.cs", 116, 9, "InstanceKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1460187253u, "CallCheckOrderDifferentialKernels.cs", 116, 25, "InstanceKernel", "Attempted to divide by zero."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(885874026u, "CallCheckOrderDifferentialKernels.cs", 116, 34, "InstanceKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(535924129u, "CallCheckOrderDifferentialKernels.cs", 123, 9, "IndexerKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1565636172u, "CallCheckOrderDifferentialKernels.cs", 123, 20, "IndexerKernel", "Attempted to divide by zero."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1563612055u, "CallCheckOrderDifferentialKernels.cs", 123, 29, "IndexerKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(870209693u, "CallCheckOrderDifferentialKernels.cs", 132, 9, "IndexerOfElementKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1174520579u, "CallCheckOrderDifferentialKernels.cs", 132, 16, "IndexerOfElementKernel", "Index was outside the bounds of the array."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1896150044u, "CallCheckOrderDifferentialKernels.cs", 132, 22, "IndexerOfElementKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1573936946u, "CallCheckOrderDifferentialKernels.cs", 132, 32, "IndexerOfElementKernel", "Attempted to divide by zero."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1554318164u, "CallCheckOrderDifferentialKernels.cs", 132, 41, "IndexerOfElementKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(620888977u, "CallCheckOrderDifferentialKernels.cs", 139, 9, "IndexerOfOutsideElementKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1413460979u, "CallCheckOrderDifferentialKernels.cs", 139, 16, "IndexerOfOutsideElementKernel", "Index was outside the bounds of the array."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(798408167u, "CallCheckOrderDifferentialKernels.cs", 139, 25, "IndexerOfOutsideElementKernel", "Attempted to divide by zero."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1010495816u, "CallCheckOrderDifferentialKernels.cs", 139, 34, "IndexerOfOutsideElementKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1395834864u, "CallCheckOrderDifferentialKernels.cs", 146, 15, "IndexerStoreKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(201545322u, "CallCheckOrderDifferentialKernels.cs", 146, 21, "IndexerStoreKernel", "Attempted to divide by zero."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(696257304u, "CallCheckOrderDifferentialKernels.cs", 146, 32, "IndexerStoreKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1937971429u, "CallCheckOrderDifferentialKernels.cs", 147, 9, "IndexerStoreKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(445142097u, "CallCheckOrderDifferentialKernels.cs", 154, 18, "IndexerStoreValueKernel", "Attempted to divide by zero."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1275228011u, "CallCheckOrderDifferentialKernels.cs", 154, 29, "IndexerStoreValueKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1937489093u, "CallCheckOrderDifferentialKernels.cs", 155, 9, "IndexerStoreValueKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1148391277u, "CallCheckOrderDifferentialKernels.cs", 165, 9, "MacroNullThenDivisionKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(208485633u, "CallCheckOrderDifferentialKernels.cs", 173, 9, "MacroDivisionThenNullKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(720536261u, "CallCheckOrderDifferentialKernels.cs", 183, 9, "MacroNestedKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(721440393u, "CallCheckOrderDifferentialKernels.cs", 191, 9, "MacroTargetIndexKernel", "Index was outside the bounds of the array."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(854989939u, "CallCheckOrderDifferentialKernels.cs", 191, 14, "MacroTargetIndexKernel", "Attempted to divide by zero."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(846305685u, "CallCheckOrderDifferentialKernels.cs", 192, 9, "MacroTargetIndexKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(693094519u, "CallCheckOrderDifferentialKernels.cs", 200, 9, "MacroOutsideTargetKernel", "Index was outside the bounds of the array."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1525050049u, "CallCheckOrderDifferentialKernels.cs", 201, 9, "MacroOutsideTargetKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1116570642u, "CallCheckOrderDifferentialKernels.cs", 205, 67, "MathMaxKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1866378123u, "CallCheckOrderDifferentialKernels.cs", 205, 83, "MathMaxKernel", "Attempted to divide by zero."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1698466924u, "CallCheckOrderDifferentialKernels.cs", 205, 92, "MathMaxKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1916841389u, "CallCheckOrderDifferentialKernels.cs", 211, 9, "DelegateKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1687048936u, "CallCheckOrderDifferentialKernels.cs", 211, 20, "DelegateKernel", "Attempted to divide by zero."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1803864915u, "CallCheckOrderDifferentialKernels.cs", 211, 29, "DelegateKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(214690733u, "CallCheckOrderDifferentialKernels.cs", 219, 9, "SpanSliceKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1898128669u, "CallCheckOrderDifferentialKernels.cs", 219, 24, "SpanSliceKernel", "Attempted to divide by zero."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1689384762u, "CallCheckOrderDifferentialKernels.cs", 219, 33, "SpanSliceKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1790276465u, "CallCheckOrderDifferentialKernels.cs", 226, 23, "ArrayFillKernel", "Attempted to divide by zero."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(239311365u, "CallCheckOrderDifferentialKernels.cs", 227, 9, "ArrayFillKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(188950512u, "CallCheckOrderDifferentialKernels.cs", 227, 16, "ArrayFillKernel", "Curius: a null array is read"),
 };
 }
 internal static partial class __curius_functions
@@ -348,6 +450,15 @@ internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_ReceiverThenArgumentKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__ReceiverThenArgumentKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_InstanceKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__InstanceKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_IndexerKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__IndexerKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_IndexerOfElementKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__IndexerOfElementKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_IndexerOfOutsideElementKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__IndexerOfOutsideElementKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_IndexerStoreKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__IndexerStoreKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_IndexerStoreValueKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__IndexerStoreValueKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_MacroNullThenDivisionKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__MacroNullThenDivisionKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_MacroDivisionThenNullKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__MacroDivisionThenNullKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_MacroNestedKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__MacroNestedKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_MacroTargetIndexKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__MacroTargetIndexKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_MacroOutsideTargetKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__MacroOutsideTargetKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_MathMaxKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__MathMaxKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_DelegateKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__DelegateKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_SpanSliceKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__SpanSliceKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
@@ -361,7 +472,7 @@ public static partial class AotContexts
 }
 public const string NullThenDivisionKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__NullThenDivisionKernel(CuriusArray<int> __curius_id_0_o, CuriusArray<int> __curius_id_1_a, int __curius_id_2_y, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(__curius_id_0_o, 0, 52558238u)=(__curius_args{static_cast<int>(__curius_array_at(__curius_id_1_a, 0, 1718605904u)), static_cast<int>(__curius_div_i32(100,__curius_id_2_y,1700456224u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__Two(__curius_seq_0,__curius_seq_1); }));
+__curius_array_at(__curius_id_0_o, 0, 1212690990u)=(__curius_args{static_cast<int>(__curius_array_at(__curius_id_1_a, 0, 306723808u)), static_cast<int>(__curius_div_i32(100,__curius_id_2_y,1350327228u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__Two(__curius_seq_0,__curius_seq_1); }));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -525,7 +636,7 @@ finally
 #pragma warning restore CS8500
 public const string DivisionThenNullKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__DivisionThenNullKernel(CuriusArray<int> __curius_id_0_o, CuriusArray<int> __curius_id_1_a, int __curius_id_2_y, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(__curius_id_0_o, 0, 1849911830u)=(__curius_args{static_cast<int>(__curius_div_i32(100,__curius_id_2_y,420338401u)), static_cast<int>(__curius_array_at(__curius_id_1_a, 0, 82902122u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__Two(__curius_seq_0,__curius_seq_1); }));
+__curius_array_at(__curius_id_0_o, 0, 343202874u)=(__curius_args{static_cast<int>(__curius_div_i32(100,__curius_id_2_y,1389023357u)), static_cast<int>(__curius_array_at(__curius_id_1_a, 0, 1402345586u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__Two(__curius_seq_0,__curius_seq_1); }));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -689,7 +800,7 @@ finally
 #pragma warning restore CS8500
 public const string CallThenCallKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__CallThenCallKernel(CuriusArray<int> __curius_id_0_o, CuriusArray<int> __curius_id_1_a, int __curius_id_2_y, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(__curius_id_0_o, 0, 310507994u)=(__curius_args{static_cast<int>(__curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__First(__curius_id_1_a)), static_cast<int>(__curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__Quotient(__curius_id_2_y))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__Two(__curius_seq_0,__curius_seq_1); }));
+__curius_array_at(__curius_id_0_o, 0, 314711726u)=(__curius_args{static_cast<int>(__curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__First(__curius_id_1_a)), static_cast<int>(__curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__Quotient(__curius_id_2_y))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__Two(__curius_seq_0,__curius_seq_1); }));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -853,7 +964,7 @@ finally
 #pragma warning restore CS8500
 public const string ApartKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__ApartKernel(CuriusArray<int> __curius_id_0_o, CuriusArray<int> __curius_id_1_a, int __curius_id_2_y, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(__curius_id_0_o, 0, 1740619528u)=(__curius_args{static_cast<int>(__curius_div_i32(100,__curius_id_2_y,967382449u)), static_cast<int>(__curius_id_2_y), static_cast<int>(__curius_array_at(__curius_id_1_a, 0, 1571226150u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1, auto&& __curius_seq_2) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__Three(__curius_seq_0,__curius_seq_1,__curius_seq_2); }));
+__curius_array_at(__curius_id_0_o, 0, 6254364u)=(__curius_args{static_cast<int>(__curius_div_i32(100,__curius_id_2_y,405780253u)), static_cast<int>(__curius_id_2_y), static_cast<int>(__curius_array_at(__curius_id_1_a, 0, 143077274u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1, auto&& __curius_seq_2) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__Three(__curius_seq_0,__curius_seq_1,__curius_seq_2); }));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -1017,7 +1128,7 @@ finally
 #pragma warning restore CS8500
 public const string NamedOutOfOrderKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__NamedOutOfOrderKernel(CuriusArray<int> __curius_id_0_o, CuriusArray<int> __curius_id_1_a, int __curius_id_2_y, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(__curius_id_0_o, 0, 1650062464u)=(__curius_args{static_cast<int>(__curius_div_i32(100,__curius_id_2_y,133994693u)), static_cast<int>(__curius_array_at(__curius_id_1_a, 0, 396088802u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__Two(__curius_seq_1,__curius_seq_0); }));
+__curius_array_at(__curius_id_0_o, 0, 909784428u)=(__curius_args{static_cast<int>(__curius_div_i32(100,__curius_id_2_y,1564426045u)), static_cast<int>(__curius_array_at(__curius_id_1_a, 0, 152823676u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__Two(__curius_seq_1,__curius_seq_0); }));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -1181,7 +1292,7 @@ finally
 #pragma warning restore CS8500
 public const string NestedKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__NestedKernel(CuriusArray<int> __curius_id_0_o, CuriusArray<int> __curius_id_1_a, int __curius_id_2_y, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(__curius_id_0_o, 0, 1407522954u)=(__curius_args{static_cast<int>(__curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__Two(__curius_id_2_y,__curius_array_at(__curius_id_1_a, 0, 623613938u))), static_cast<int>(__curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__Two(__curius_div_i32(100,__curius_id_2_y,366050228u),__curius_id_2_y))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__Two(__curius_seq_0,__curius_seq_1); }));
+__curius_array_at(__curius_id_0_o, 0, 401580778u)=(__curius_args{static_cast<int>(__curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__Two(__curius_id_2_y,__curius_array_at(__curius_id_1_a, 0, 656696990u))), static_cast<int>(__curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__Two(__curius_div_i32(100,__curius_id_2_y,703662576u),__curius_id_2_y))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__Two(__curius_seq_0,__curius_seq_1); }));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -1345,7 +1456,7 @@ finally
 #pragma warning restore CS8500
 public const string NineKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__NineKernel(CuriusArray<int> __curius_id_0_o, CuriusArray<int> __curius_id_1_a, int __curius_id_2_y, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(__curius_id_0_o, 0, 2134703631u)=(__curius_args{static_cast<int>(__curius_div_i32(100,__curius_id_2_y,485700456u)), static_cast<int>(__curius_id_2_y), static_cast<int>(__curius_add_i32(__curius_id_2_y,1)), static_cast<int>(__curius_add_i32(__curius_id_2_y,2)), static_cast<int>(__curius_add_i32(__curius_id_2_y,3)), static_cast<int>(__curius_add_i32(__curius_id_2_y,4)), static_cast<int>(__curius_add_i32(__curius_id_2_y,5)), __curius_args{static_cast<int>(__curius_add_i32(__curius_id_2_y,6)), static_cast<int>(__curius_array_at(__curius_id_1_a, 0, 1703912300u))}}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1, auto&& __curius_seq_2, auto&& __curius_seq_3, auto&& __curius_seq_4, auto&& __curius_seq_5, auto&& __curius_seq_6, auto&& __curius_seq_rest) { return __curius_seq_rest.call([&](auto&& __curius_seq_7, auto&& __curius_seq_8) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__Nine(__curius_seq_0,__curius_seq_1,__curius_seq_2,__curius_seq_3,__curius_seq_4,__curius_seq_5,__curius_seq_6,__curius_seq_7,__curius_seq_8); }); }));
+__curius_array_at(__curius_id_0_o, 0, 1008957693u)=(__curius_args{static_cast<int>(__curius_div_i32(100,__curius_id_2_y,2959460u)), static_cast<int>(__curius_id_2_y), static_cast<int>(__curius_add_i32(__curius_id_2_y,1)), static_cast<int>(__curius_add_i32(__curius_id_2_y,2)), static_cast<int>(__curius_add_i32(__curius_id_2_y,3)), static_cast<int>(__curius_add_i32(__curius_id_2_y,4)), static_cast<int>(__curius_add_i32(__curius_id_2_y,5)), __curius_args{static_cast<int>(__curius_add_i32(__curius_id_2_y,6)), static_cast<int>(__curius_array_at(__curius_id_1_a, 0, 1412315484u))}}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1, auto&& __curius_seq_2, auto&& __curius_seq_3, auto&& __curius_seq_4, auto&& __curius_seq_5, auto&& __curius_seq_6, auto&& __curius_seq_rest) { return __curius_seq_rest.call([&](auto&& __curius_seq_7, auto&& __curius_seq_8) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__Nine(__curius_seq_0,__curius_seq_1,__curius_seq_2,__curius_seq_3,__curius_seq_4,__curius_seq_5,__curius_seq_6,__curius_seq_7,__curius_seq_8); }); }));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -1509,7 +1620,7 @@ finally
 #pragma warning restore CS8500
 public const string InElementKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__InElementKernel(CuriusArray<int> __curius_id_0_o, CuriusArray<int> __curius_id_1_a, int __curius_id_2_y, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(__curius_id_0_o, 0, 2117466551u)=(__curius_args{static_cast<int>(__curius_div_i32(100,__curius_id_2_y,1827369586u)), &__curius_array_at(__curius_id_1_a, 0, 786373566u)}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__TwoIn(__curius_seq_0,__curius_seq_1); }));
+__curius_array_at(__curius_id_0_o, 0, 343566723u)=(__curius_args{static_cast<int>(__curius_div_i32(100,__curius_id_2_y,79298954u)), &__curius_array_at(__curius_id_1_a, 0, 1642472858u)}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__TwoIn(__curius_seq_0,__curius_seq_1); }));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -1673,7 +1784,7 @@ finally
 #pragma warning restore CS8500
 public const string RefElementKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__RefElementKernel(CuriusArray<int> __curius_id_0_o, CuriusArray<int> __curius_id_1_a, int __curius_id_2_y, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(__curius_id_0_o, 0, 1692582095u)=(__curius_args{&__curius_array_at(__curius_id_1_a, 0, 580028596u), static_cast<int>(__curius_div_i32(100,__curius_id_2_y,100975527u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__AddRef(__curius_seq_0,__curius_seq_1); }));
+__curius_array_at(__curius_id_0_o, 0, 1650197043u)=(__curius_args{&__curius_array_at(__curius_id_1_a, 0, 392044672u), static_cast<int>(__curius_div_i32(100,__curius_id_2_y,137210751u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__AddRef(__curius_seq_0,__curius_seq_1); }));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -1837,7 +1948,7 @@ finally
 #pragma warning restore CS8500
 public const string DivisionThenArrayKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__DivisionThenArrayKernel(CuriusArray<int> __curius_id_0_o, CuriusArray<int> __curius_id_1_a, int __curius_id_2_y, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(__curius_id_0_o, 0, 1127685648u)=(__curius_args{static_cast<int>(__curius_div_i32(100,__curius_id_2_y,1561284116u)), static_cast<CuriusArray<int>>(__curius_id_1_a)}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__ValueAndArray(__curius_seq_0,__curius_array_ref(__curius_seq_1, 192472687u)); }));
+__curius_array_at(__curius_id_0_o, 0, 2017078456u)=(__curius_args{static_cast<int>(__curius_div_i32(100,__curius_id_2_y,677912024u)), static_cast<CuriusArray<int>>(__curius_id_1_a)}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__ValueAndArray(__curius_seq_0,__curius_array_ref(__curius_seq_1, 734028721u)); }));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -2001,7 +2112,7 @@ finally
 #pragma warning restore CS8500
 public const string ArrayThenDivisionKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__ArrayThenDivisionKernel(CuriusArray<int> __curius_id_0_o, CuriusArray<int> __curius_id_1_a, int __curius_id_2_y, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(__curius_id_0_o, 0, 46019232u)=(__curius_args{static_cast<CuriusArray<int>>(__curius_id_1_a), static_cast<int>(__curius_div_i32(100,__curius_id_2_y,325344028u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__ArrayAndValue(__curius_array_ref(__curius_seq_0, 293249749u),__curius_seq_1); }));
+__curius_array_at(__curius_id_0_o, 0, 1313112328u)=(__curius_args{static_cast<CuriusArray<int>>(__curius_id_1_a), static_cast<int>(__curius_div_i32(100,__curius_id_2_y,100889172u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__ArrayAndValue(__curius_array_ref(__curius_seq_0, 1318818209u),__curius_seq_1); }));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -2184,8 +2295,8 @@ return __curius_self;
 #endif
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__ConstructorKernel(CuriusArray<int> __curius_id_0_o, CuriusArray<int> __curius_id_1_a, int __curius_id_2_y, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-auto __curius_id_3_box = (__curius_args{static_cast<int>(__curius_div_i32(100,__curius_id_2_y,1062228892u)), static_cast<int>(__curius_array_at(__curius_id_1_a, 0, 268819658u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_ctor_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderBox(__curius_seq_0, __curius_seq_1); }));
-__curius_array_at(__curius_id_0_o, 0, 1008957693u)=__curius_id_3_box.__curius_mb_V;
+auto __curius_id_3_box = (__curius_args{static_cast<int>(__curius_div_i32(100,__curius_id_2_y,1288587676u)), static_cast<int>(__curius_array_at(__curius_id_1_a, 0, 611246914u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_ctor_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderBox(__curius_seq_0, __curius_seq_1); }));
+__curius_array_at(__curius_id_0_o, 0, 1266214945u)=__curius_id_3_box.__curius_mb_V;
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -2349,7 +2460,7 @@ finally
 #pragma warning restore CS8500
 public const string ReceiverThenArgumentKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__ReceiverThenArgumentKernel(CuriusArray<int> __curius_id_0_o, CuriusArray<int> __curius_id_1_a, int __curius_id_2_y, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(__curius_id_0_o, 0, 17552158u)=(__curius_args{static_cast<int>(__curius_array_at(__curius_id_1_a, 0, 864404664u)), static_cast<int>(__curius_div_i32(100,__curius_id_2_y,1949951150u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__PlusTen(__curius_seq_0,__curius_seq_1); }));
+__curius_array_at(__curius_id_0_o, 0, 1588205828u)=(__curius_args{static_cast<int>(__curius_array_at(__curius_id_1_a, 0, 1049505080u)), static_cast<int>(__curius_div_i32(100,__curius_id_2_y,708519278u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__PlusTen(__curius_seq_0,__curius_seq_1); }));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -2535,7 +2646,7 @@ __curius_launch_epoch = __curius_epoch;
 auto __curius_id_3_box = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderBox __curius_tmp{}; __curius_tmp.__curius_mb_V = 3; return __curius_tmp; }
 ());
-__curius_array_at(__curius_id_0_o, 0, 1059193399u)=(__curius_args{&__curius_id_3_box, static_cast<int>(__curius_div_i32(100,__curius_id_2_y,830859577u)), static_cast<int>(__curius_array_at(__curius_id_1_a, 0, 27959434u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1, auto&& __curius_seq_2) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderBox__Plus(__curius_seq_0,__curius_seq_1,__curius_seq_2); }));
+__curius_array_at(__curius_id_0_o, 0, 1757708965u)=(__curius_args{&__curius_id_3_box, static_cast<int>(__curius_div_i32(100,__curius_id_2_y,1460187253u)), static_cast<int>(__curius_array_at(__curius_id_1_a, 0, 885874026u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1, auto&& __curius_seq_2) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderBox__Plus(__curius_seq_0,__curius_seq_1,__curius_seq_2); }));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -2721,7 +2832,7 @@ __curius_launch_epoch = __curius_epoch;
 auto __curius_id_3_box = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderBox __curius_tmp{}; __curius_tmp.__curius_mb_V = 3; return __curius_tmp; }
 ());
-__curius_array_at(__curius_id_0_o, 0, 543207877u)=(__curius_args{static_cast<int>(__curius_div_i32(100,__curius_id_2_y,690219378u)), static_cast<int>(__curius_array_at(__curius_id_1_a, 0, 605852555u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_id_3_box.__curius_mb_get_Item(__curius_seq_0,__curius_seq_1); }));
+__curius_array_at(__curius_id_0_o, 0, 535924129u)=(__curius_args{static_cast<int>(__curius_div_i32(100,__curius_id_2_y,1565636172u)), static_cast<int>(__curius_array_at(__curius_id_1_a, 0, 1563612055u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_id_3_box.__curius_mb_get_Item(__curius_seq_0,__curius_seq_1); }));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -2883,9 +2994,1624 @@ finally
 }
 }
 #pragma warning restore CS8500
+public const string IndexerOfElementKernel_Source = @"#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderBox__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderBox__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderBox
+{
+int __curius_mb_V;
+__device__ inline int __curius_mb_get_Item(int __curius_id_x, int __curius_id_y) const {
+return __curius_add_i32(__curius_add_i32(__curius_mul_i32(__curius_mb_V,100),__curius_mul_i32(__curius_id_x,10)),__curius_id_y);
+}
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderBox)==4,""Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderBox: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderBox)==4,""Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderBox: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderBox,__curius_mb_V)==0,""Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderBox.V: offset"");
+__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderBox __curius_ctor_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderBox(int __curius_id_0_x, int __curius_id_1_y) {
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderBox __curius_self{};
+__curius_self.__curius_mb_V=__curius_add_i32(__curius_mul_i32(__curius_id_0_x,10),__curius_id_1_y);
+return __curius_self;
+}
+#endif
+extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__IndexerOfElementKernel(CuriusArray<int> __curius_id_0_o, CuriusArray<int> __curius_id_1_a, int __curius_id_2_y, unsigned int __curius_epoch){
+__curius_launch_epoch = __curius_epoch;
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderBox __curius_id_3_boxes[3]{};
+__curius_id_3_boxes[2].__curius_mb_V=3;
+__curius_array_at(__curius_id_0_o, 0, 870209693u)=(__curius_args{&__curius_id_3_boxes[__curius_element_index(__curius_sub_i32(__curius_array_at(__curius_id_1_a, 0, 1896150044u),5), 3, 1174520579u)], static_cast<int>(__curius_div_i32(100,__curius_id_2_y,1573936946u)), static_cast<int>(__curius_array_at(__curius_id_1_a, 1, 1554318164u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1, auto&& __curius_seq_2) { return (*__curius_seq_0).__curius_mb_get_Item(__curius_seq_1,__curius_seq_2); }));
+}
+";
+/// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
+public static void WarmupFunctionPointerIndexerOfElementKernel() => global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_functions.__curius_hfunc_IndexerOfElementKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_sites.Table);
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchIndexerOfElementKernel(global::System.Int32[] o, global::System.Int32[]? a, global::System.Int32 y, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "CallCheckOrderDifferentialKernels.IndexerOfElementKernel");
+if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
+{
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckTargetSharedMemory(sharedMemBytes, 0, 101376, "sm_86", "CallCheckOrderDifferentialKernels.IndexerOfElementKernel");
+global::System.Int32[] __curius_csharp_arg_0 = o;
+global::System.Int32[]? __curius_csharp_arg_1 = a;
+global::System.Int32 __curius_csharp_arg_2 = y;
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.IndexerOfElementKernel(__curius_csharp_arg_0, __curius_csharp_arg_1, __curius_csharp_arg_2));
+return;
+}
+using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
+{
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_functions.__curius_hfunc_IndexerOfElementKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "CallCheckOrderDifferentialKernels.IndexerOfElementKernel");
+global::System.IntPtr __curius_d_0 = global::System.IntPtr.Zero;
+global::System.IntPtr __curius_d_1 = global::System.IntPtr.Zero;
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
+try
+{
+void** __curius_kernel_params = stackalloc void*[4];
+// Marshal array: o
+int __curius_size_0 = checked((o?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __curius_proxy_0 = stackalloc global::System.IntPtr[2];
+__curius_proxy_0[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(o) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 1;
+((int*)(__curius_proxy_0 + 1))[0] = (o?.Length ?? 0);
+((int*)(__curius_proxy_0 + 1))[1] = 0;
+if (__curius_size_0 > 0)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __curius_d_0, (global::System.IntPtr)__curius_size_0, hStream));
+fixed (global::System.Int32* __curius_p_0 = o)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__curius_d_0, (global::System.IntPtr)__curius_p_0, (global::System.IntPtr)__curius_size_0, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+__curius_proxy_0[0] = __curius_d_0;
+}
+__curius_kernel_params[0] = __curius_proxy_0;
+// Marshal array: a
+int __curius_size_1 = checked((a?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __curius_proxy_1 = stackalloc global::System.IntPtr[2];
+__curius_proxy_1[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(a) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 2;
+((int*)(__curius_proxy_1 + 1))[0] = (a?.Length ?? 0);
+((int*)(__curius_proxy_1 + 1))[1] = 0;
+if (__curius_size_1 > 0)
+{
+if (global::System.Object.ReferenceEquals(a, o))
+{
+__curius_d_1 = __curius_d_0;
+}
+else
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __curius_d_1, (global::System.IntPtr)__curius_size_1, hStream));
+fixed (global::System.Int32* __curius_p_1 = a)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__curius_d_1, (global::System.IntPtr)__curius_p_1, (global::System.IntPtr)__curius_size_1, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+__curius_proxy_1[0] = __curius_d_1;
+}
+else if (a is not null && global::System.Object.ReferenceEquals(a, o)) __curius_proxy_1[0] = (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 1;
+__curius_kernel_params[1] = __curius_proxy_1;
+// Marshal scalar: y
+__curius_kernel_params[2] = &y;
+__curius_kernel_params[3] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__curius_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__curius_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+// Copy back array: o
+if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
+{
+fixed (global::System.Int32* __curius_p_0 = o)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__curius_p_0, __curius_d_0, (global::System.IntPtr)__curius_size_0, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+// Copy back array: a
+if (__curius_size_1 > 0 && __curius_d_1 != global::System.IntPtr.Zero && !global::System.Object.ReferenceEquals(a, o))
+{
+fixed (global::System.Int32* __curius_p_1 = a)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__curius_p_1, __curius_d_1, (global::System.IntPtr)__curius_size_1, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__curius_epoch);
+}
+finally
+{
+global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__curius_epoch);
+if (__curius_d_0 != global::System.IntPtr.Zero) global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__curius_d_0, hStream);
+if (__curius_d_1 != global::System.IntPtr.Zero && __curius_d_1 != __curius_d_0) global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__curius_d_1, hStream);
+}
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchIndexerOfElementKernelPtr(global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy a, global::System.Int32 y, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(o, "o");
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(a, "a");
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "CallCheckOrderDifferentialKernels.IndexerOfElementKernel");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("CallCheckOrderDifferentialKernels.IndexerOfElementKernel", "LaunchIndexerOfElementKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchIndexerOfElementKernel");
+using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
+{
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_functions.__curius_hfunc_IndexerOfElementKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "CallCheckOrderDifferentialKernels.IndexerOfElementKernel");
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
+try
+{
+void** __curius_kernel_params = stackalloc void*[4];
+// Marshal device array: o
+global::System.IntPtr* __curius_proxy_0 = stackalloc global::System.IntPtr[2];
+__curius_proxy_0[0] = o.Data;
+((int*)(__curius_proxy_0 + 1))[0] = o.Length;
+((int*)(__curius_proxy_0 + 1))[1] = 0;
+__curius_kernel_params[0] = __curius_proxy_0;
+// Marshal device array: a
+global::System.IntPtr* __curius_proxy_1 = stackalloc global::System.IntPtr[2];
+__curius_proxy_1[0] = a.Data;
+((int*)(__curius_proxy_1 + 1))[0] = a.Length;
+((int*)(__curius_proxy_1 + 1))[1] = 0;
+__curius_kernel_params[1] = __curius_proxy_1;
+// Marshal scalar: y
+__curius_kernel_params[2] = &y;
+__curius_kernel_params[3] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__curius_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__curius_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+}
+finally
+{
+}
+}
+}
+#pragma warning restore CS8500
+public const string IndexerOfOutsideElementKernel_Source = @"#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderBox__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderBox__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderBox
+{
+int __curius_mb_V;
+__device__ inline int __curius_mb_get_Item(int __curius_id_x, int __curius_id_y) const {
+return __curius_add_i32(__curius_add_i32(__curius_mul_i32(__curius_mb_V,100),__curius_mul_i32(__curius_id_x,10)),__curius_id_y);
+}
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderBox)==4,""Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderBox: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderBox)==4,""Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderBox: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderBox,__curius_mb_V)==0,""Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderBox.V: offset"");
+__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderBox __curius_ctor_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderBox(int __curius_id_0_x, int __curius_id_1_y) {
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderBox __curius_self{};
+__curius_self.__curius_mb_V=__curius_add_i32(__curius_mul_i32(__curius_id_0_x,10),__curius_id_1_y);
+return __curius_self;
+}
+#endif
+extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__IndexerOfOutsideElementKernel(CuriusArray<int> __curius_id_0_o, CuriusArray<int> __curius_id_1_a, int __curius_id_2_y, unsigned int __curius_epoch){
+__curius_launch_epoch = __curius_epoch;
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderBox __curius_id_3_boxes[3]{};
+__curius_array_at(__curius_id_0_o, 0, 620888977u)=(__curius_args{&__curius_id_3_boxes[__curius_element_index(__curius_id_2_y, 3, 1413460979u)], static_cast<int>(__curius_div_i32(100,__curius_id_2_y,798408167u)), static_cast<int>(__curius_array_at(__curius_id_1_a, 0, 1010495816u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1, auto&& __curius_seq_2) { return (*__curius_seq_0).__curius_mb_get_Item(__curius_seq_1,__curius_seq_2); }));
+}
+";
+/// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
+public static void WarmupFunctionPointerIndexerOfOutsideElementKernel() => global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_functions.__curius_hfunc_IndexerOfOutsideElementKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_sites.Table);
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchIndexerOfOutsideElementKernel(global::System.Int32[] o, global::System.Int32[]? a, global::System.Int32 y, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "CallCheckOrderDifferentialKernels.IndexerOfOutsideElementKernel");
+if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
+{
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckTargetSharedMemory(sharedMemBytes, 0, 101376, "sm_86", "CallCheckOrderDifferentialKernels.IndexerOfOutsideElementKernel");
+global::System.Int32[] __curius_csharp_arg_0 = o;
+global::System.Int32[]? __curius_csharp_arg_1 = a;
+global::System.Int32 __curius_csharp_arg_2 = y;
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.IndexerOfOutsideElementKernel(__curius_csharp_arg_0, __curius_csharp_arg_1, __curius_csharp_arg_2));
+return;
+}
+using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
+{
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_functions.__curius_hfunc_IndexerOfOutsideElementKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "CallCheckOrderDifferentialKernels.IndexerOfOutsideElementKernel");
+global::System.IntPtr __curius_d_0 = global::System.IntPtr.Zero;
+global::System.IntPtr __curius_d_1 = global::System.IntPtr.Zero;
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
+try
+{
+void** __curius_kernel_params = stackalloc void*[4];
+// Marshal array: o
+int __curius_size_0 = checked((o?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __curius_proxy_0 = stackalloc global::System.IntPtr[2];
+__curius_proxy_0[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(o) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 1;
+((int*)(__curius_proxy_0 + 1))[0] = (o?.Length ?? 0);
+((int*)(__curius_proxy_0 + 1))[1] = 0;
+if (__curius_size_0 > 0)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __curius_d_0, (global::System.IntPtr)__curius_size_0, hStream));
+fixed (global::System.Int32* __curius_p_0 = o)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__curius_d_0, (global::System.IntPtr)__curius_p_0, (global::System.IntPtr)__curius_size_0, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+__curius_proxy_0[0] = __curius_d_0;
+}
+__curius_kernel_params[0] = __curius_proxy_0;
+// Marshal array: a
+int __curius_size_1 = checked((a?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __curius_proxy_1 = stackalloc global::System.IntPtr[2];
+__curius_proxy_1[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(a) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 2;
+((int*)(__curius_proxy_1 + 1))[0] = (a?.Length ?? 0);
+((int*)(__curius_proxy_1 + 1))[1] = 0;
+if (__curius_size_1 > 0)
+{
+if (global::System.Object.ReferenceEquals(a, o))
+{
+__curius_d_1 = __curius_d_0;
+}
+else
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __curius_d_1, (global::System.IntPtr)__curius_size_1, hStream));
+fixed (global::System.Int32* __curius_p_1 = a)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__curius_d_1, (global::System.IntPtr)__curius_p_1, (global::System.IntPtr)__curius_size_1, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+__curius_proxy_1[0] = __curius_d_1;
+}
+else if (a is not null && global::System.Object.ReferenceEquals(a, o)) __curius_proxy_1[0] = (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 1;
+__curius_kernel_params[1] = __curius_proxy_1;
+// Marshal scalar: y
+__curius_kernel_params[2] = &y;
+__curius_kernel_params[3] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__curius_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__curius_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+// Copy back array: o
+if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
+{
+fixed (global::System.Int32* __curius_p_0 = o)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__curius_p_0, __curius_d_0, (global::System.IntPtr)__curius_size_0, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+// Copy back array: a
+if (__curius_size_1 > 0 && __curius_d_1 != global::System.IntPtr.Zero && !global::System.Object.ReferenceEquals(a, o))
+{
+fixed (global::System.Int32* __curius_p_1 = a)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__curius_p_1, __curius_d_1, (global::System.IntPtr)__curius_size_1, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__curius_epoch);
+}
+finally
+{
+global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__curius_epoch);
+if (__curius_d_0 != global::System.IntPtr.Zero) global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__curius_d_0, hStream);
+if (__curius_d_1 != global::System.IntPtr.Zero && __curius_d_1 != __curius_d_0) global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__curius_d_1, hStream);
+}
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchIndexerOfOutsideElementKernelPtr(global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy a, global::System.Int32 y, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(o, "o");
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(a, "a");
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "CallCheckOrderDifferentialKernels.IndexerOfOutsideElementKernel");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("CallCheckOrderDifferentialKernels.IndexerOfOutsideElementKernel", "LaunchIndexerOfOutsideElementKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchIndexerOfOutsideElementKernel");
+using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
+{
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_functions.__curius_hfunc_IndexerOfOutsideElementKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "CallCheckOrderDifferentialKernels.IndexerOfOutsideElementKernel");
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
+try
+{
+void** __curius_kernel_params = stackalloc void*[4];
+// Marshal device array: o
+global::System.IntPtr* __curius_proxy_0 = stackalloc global::System.IntPtr[2];
+__curius_proxy_0[0] = o.Data;
+((int*)(__curius_proxy_0 + 1))[0] = o.Length;
+((int*)(__curius_proxy_0 + 1))[1] = 0;
+__curius_kernel_params[0] = __curius_proxy_0;
+// Marshal device array: a
+global::System.IntPtr* __curius_proxy_1 = stackalloc global::System.IntPtr[2];
+__curius_proxy_1[0] = a.Data;
+((int*)(__curius_proxy_1 + 1))[0] = a.Length;
+((int*)(__curius_proxy_1 + 1))[1] = 0;
+__curius_kernel_params[1] = __curius_proxy_1;
+// Marshal scalar: y
+__curius_kernel_params[2] = &y;
+__curius_kernel_params[3] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__curius_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__curius_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+}
+finally
+{
+}
+}
+}
+#pragma warning restore CS8500
+public const string IndexerStoreKernel_Source = @"#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderSlots__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderSlots__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderSlots
+{
+int __curius_mb_V;
+__device__ inline int __curius_mb_get_Item(int __curius_id_x, int __curius_id_y) const {
+return __curius_mb_V;
+}
+__device__ inline void __curius_mb_set_Item(int __curius_id_x, int __curius_id_y, int __curius_id_value) {
+__curius_mb_V=__curius_add_i32(__curius_add_i32(__curius_mul_i32(__curius_id_x,100),__curius_mul_i32(__curius_id_y,10)),__curius_id_value);
+}
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderSlots)==4,""Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderSlots: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderSlots)==4,""Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderSlots: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderSlots,__curius_mb_V)==0,""Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderSlots.V: offset"");
+#endif
+extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__IndexerStoreKernel(CuriusArray<int> __curius_id_0_o, CuriusArray<int> __curius_id_1_a, int __curius_id_2_y, unsigned int __curius_epoch){
+__curius_launch_epoch = __curius_epoch;
+auto __curius_id_3_slots = __curius_type<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderSlots>();
+([&]() {
+auto&& __curius_seq_0 = __curius_id_3_slots;
+int __curius_seq_1 = __curius_array_at(__curius_id_1_a, 0, 1395834864u);
+int __curius_seq_2 = __curius_div_i32(100,__curius_id_2_y,201545322u);
+__curius_seq_0.__curius_mb_set_Item(__curius_seq_1,__curius_seq_2,__curius_array_at(__curius_id_1_a, 1, 696257304u));
+}());
+__curius_array_at(__curius_id_0_o, 0, 1937971429u)=__curius_id_3_slots.__curius_mb_V;
+}
+";
+/// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
+public static void WarmupFunctionPointerIndexerStoreKernel() => global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_functions.__curius_hfunc_IndexerStoreKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_sites.Table);
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchIndexerStoreKernel(global::System.Int32[] o, global::System.Int32[]? a, global::System.Int32 y, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "CallCheckOrderDifferentialKernels.IndexerStoreKernel");
+if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
+{
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckTargetSharedMemory(sharedMemBytes, 0, 101376, "sm_86", "CallCheckOrderDifferentialKernels.IndexerStoreKernel");
+global::System.Int32[] __curius_csharp_arg_0 = o;
+global::System.Int32[]? __curius_csharp_arg_1 = a;
+global::System.Int32 __curius_csharp_arg_2 = y;
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.IndexerStoreKernel(__curius_csharp_arg_0, __curius_csharp_arg_1, __curius_csharp_arg_2));
+return;
+}
+using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
+{
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_functions.__curius_hfunc_IndexerStoreKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "CallCheckOrderDifferentialKernels.IndexerStoreKernel");
+global::System.IntPtr __curius_d_0 = global::System.IntPtr.Zero;
+global::System.IntPtr __curius_d_1 = global::System.IntPtr.Zero;
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
+try
+{
+void** __curius_kernel_params = stackalloc void*[4];
+// Marshal array: o
+int __curius_size_0 = checked((o?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __curius_proxy_0 = stackalloc global::System.IntPtr[2];
+__curius_proxy_0[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(o) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 1;
+((int*)(__curius_proxy_0 + 1))[0] = (o?.Length ?? 0);
+((int*)(__curius_proxy_0 + 1))[1] = 0;
+if (__curius_size_0 > 0)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __curius_d_0, (global::System.IntPtr)__curius_size_0, hStream));
+fixed (global::System.Int32* __curius_p_0 = o)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__curius_d_0, (global::System.IntPtr)__curius_p_0, (global::System.IntPtr)__curius_size_0, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+__curius_proxy_0[0] = __curius_d_0;
+}
+__curius_kernel_params[0] = __curius_proxy_0;
+// Marshal array: a
+int __curius_size_1 = checked((a?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __curius_proxy_1 = stackalloc global::System.IntPtr[2];
+__curius_proxy_1[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(a) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 2;
+((int*)(__curius_proxy_1 + 1))[0] = (a?.Length ?? 0);
+((int*)(__curius_proxy_1 + 1))[1] = 0;
+if (__curius_size_1 > 0)
+{
+if (global::System.Object.ReferenceEquals(a, o))
+{
+__curius_d_1 = __curius_d_0;
+}
+else
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __curius_d_1, (global::System.IntPtr)__curius_size_1, hStream));
+fixed (global::System.Int32* __curius_p_1 = a)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__curius_d_1, (global::System.IntPtr)__curius_p_1, (global::System.IntPtr)__curius_size_1, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+__curius_proxy_1[0] = __curius_d_1;
+}
+else if (a is not null && global::System.Object.ReferenceEquals(a, o)) __curius_proxy_1[0] = (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 1;
+__curius_kernel_params[1] = __curius_proxy_1;
+// Marshal scalar: y
+__curius_kernel_params[2] = &y;
+__curius_kernel_params[3] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__curius_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__curius_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+// Copy back array: o
+if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
+{
+fixed (global::System.Int32* __curius_p_0 = o)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__curius_p_0, __curius_d_0, (global::System.IntPtr)__curius_size_0, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+// Copy back array: a
+if (__curius_size_1 > 0 && __curius_d_1 != global::System.IntPtr.Zero && !global::System.Object.ReferenceEquals(a, o))
+{
+fixed (global::System.Int32* __curius_p_1 = a)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__curius_p_1, __curius_d_1, (global::System.IntPtr)__curius_size_1, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__curius_epoch);
+}
+finally
+{
+global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__curius_epoch);
+if (__curius_d_0 != global::System.IntPtr.Zero) global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__curius_d_0, hStream);
+if (__curius_d_1 != global::System.IntPtr.Zero && __curius_d_1 != __curius_d_0) global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__curius_d_1, hStream);
+}
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchIndexerStoreKernelPtr(global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy a, global::System.Int32 y, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(o, "o");
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(a, "a");
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "CallCheckOrderDifferentialKernels.IndexerStoreKernel");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("CallCheckOrderDifferentialKernels.IndexerStoreKernel", "LaunchIndexerStoreKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchIndexerStoreKernel");
+using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
+{
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_functions.__curius_hfunc_IndexerStoreKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "CallCheckOrderDifferentialKernels.IndexerStoreKernel");
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
+try
+{
+void** __curius_kernel_params = stackalloc void*[4];
+// Marshal device array: o
+global::System.IntPtr* __curius_proxy_0 = stackalloc global::System.IntPtr[2];
+__curius_proxy_0[0] = o.Data;
+((int*)(__curius_proxy_0 + 1))[0] = o.Length;
+((int*)(__curius_proxy_0 + 1))[1] = 0;
+__curius_kernel_params[0] = __curius_proxy_0;
+// Marshal device array: a
+global::System.IntPtr* __curius_proxy_1 = stackalloc global::System.IntPtr[2];
+__curius_proxy_1[0] = a.Data;
+((int*)(__curius_proxy_1 + 1))[0] = a.Length;
+((int*)(__curius_proxy_1 + 1))[1] = 0;
+__curius_kernel_params[1] = __curius_proxy_1;
+// Marshal scalar: y
+__curius_kernel_params[2] = &y;
+__curius_kernel_params[3] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__curius_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__curius_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+}
+finally
+{
+}
+}
+}
+#pragma warning restore CS8500
+public const string IndexerStoreValueKernel_Source = @"#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderSlots__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderSlots__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderSlots
+{
+int __curius_mb_V;
+__device__ inline int __curius_mb_get_Item(int __curius_id_x, int __curius_id_y) const {
+return __curius_mb_V;
+}
+__device__ inline void __curius_mb_set_Item(int __curius_id_x, int __curius_id_y, int __curius_id_value) {
+__curius_mb_V=__curius_add_i32(__curius_add_i32(__curius_mul_i32(__curius_id_x,100),__curius_mul_i32(__curius_id_y,10)),__curius_id_value);
+}
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderSlots)==4,""Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderSlots: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderSlots)==4,""Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderSlots: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderSlots,__curius_mb_V)==0,""Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderSlots.V: offset"");
+#endif
+extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__IndexerStoreValueKernel(CuriusArray<int> __curius_id_0_o, CuriusArray<int> __curius_id_1_a, int __curius_id_2_y, unsigned int __curius_epoch){
+__curius_launch_epoch = __curius_epoch;
+auto __curius_id_3_slots = __curius_type<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderSlots>();
+([&]() {
+auto&& __curius_seq_0 = __curius_id_3_slots;
+int __curius_seq_1 = __curius_id_2_y;
+int __curius_seq_2 = __curius_div_i32(100,__curius_id_2_y,445142097u);
+__curius_seq_0.__curius_mb_set_Item(__curius_seq_1,__curius_seq_2,__curius_array_at(__curius_id_1_a, 0, 1275228011u));
+}());
+__curius_array_at(__curius_id_0_o, 0, 1937489093u)=__curius_id_3_slots.__curius_mb_V;
+}
+";
+/// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
+public static void WarmupFunctionPointerIndexerStoreValueKernel() => global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_functions.__curius_hfunc_IndexerStoreValueKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_sites.Table);
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchIndexerStoreValueKernel(global::System.Int32[] o, global::System.Int32[]? a, global::System.Int32 y, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "CallCheckOrderDifferentialKernels.IndexerStoreValueKernel");
+if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
+{
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckTargetSharedMemory(sharedMemBytes, 0, 101376, "sm_86", "CallCheckOrderDifferentialKernels.IndexerStoreValueKernel");
+global::System.Int32[] __curius_csharp_arg_0 = o;
+global::System.Int32[]? __curius_csharp_arg_1 = a;
+global::System.Int32 __curius_csharp_arg_2 = y;
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.IndexerStoreValueKernel(__curius_csharp_arg_0, __curius_csharp_arg_1, __curius_csharp_arg_2));
+return;
+}
+using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
+{
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_functions.__curius_hfunc_IndexerStoreValueKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "CallCheckOrderDifferentialKernels.IndexerStoreValueKernel");
+global::System.IntPtr __curius_d_0 = global::System.IntPtr.Zero;
+global::System.IntPtr __curius_d_1 = global::System.IntPtr.Zero;
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
+try
+{
+void** __curius_kernel_params = stackalloc void*[4];
+// Marshal array: o
+int __curius_size_0 = checked((o?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __curius_proxy_0 = stackalloc global::System.IntPtr[2];
+__curius_proxy_0[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(o) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 1;
+((int*)(__curius_proxy_0 + 1))[0] = (o?.Length ?? 0);
+((int*)(__curius_proxy_0 + 1))[1] = 0;
+if (__curius_size_0 > 0)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __curius_d_0, (global::System.IntPtr)__curius_size_0, hStream));
+fixed (global::System.Int32* __curius_p_0 = o)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__curius_d_0, (global::System.IntPtr)__curius_p_0, (global::System.IntPtr)__curius_size_0, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+__curius_proxy_0[0] = __curius_d_0;
+}
+__curius_kernel_params[0] = __curius_proxy_0;
+// Marshal array: a
+int __curius_size_1 = checked((a?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __curius_proxy_1 = stackalloc global::System.IntPtr[2];
+__curius_proxy_1[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(a) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 2;
+((int*)(__curius_proxy_1 + 1))[0] = (a?.Length ?? 0);
+((int*)(__curius_proxy_1 + 1))[1] = 0;
+if (__curius_size_1 > 0)
+{
+if (global::System.Object.ReferenceEquals(a, o))
+{
+__curius_d_1 = __curius_d_0;
+}
+else
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __curius_d_1, (global::System.IntPtr)__curius_size_1, hStream));
+fixed (global::System.Int32* __curius_p_1 = a)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__curius_d_1, (global::System.IntPtr)__curius_p_1, (global::System.IntPtr)__curius_size_1, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+__curius_proxy_1[0] = __curius_d_1;
+}
+else if (a is not null && global::System.Object.ReferenceEquals(a, o)) __curius_proxy_1[0] = (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 1;
+__curius_kernel_params[1] = __curius_proxy_1;
+// Marshal scalar: y
+__curius_kernel_params[2] = &y;
+__curius_kernel_params[3] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__curius_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__curius_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+// Copy back array: o
+if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
+{
+fixed (global::System.Int32* __curius_p_0 = o)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__curius_p_0, __curius_d_0, (global::System.IntPtr)__curius_size_0, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+// Copy back array: a
+if (__curius_size_1 > 0 && __curius_d_1 != global::System.IntPtr.Zero && !global::System.Object.ReferenceEquals(a, o))
+{
+fixed (global::System.Int32* __curius_p_1 = a)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__curius_p_1, __curius_d_1, (global::System.IntPtr)__curius_size_1, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__curius_epoch);
+}
+finally
+{
+global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__curius_epoch);
+if (__curius_d_0 != global::System.IntPtr.Zero) global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__curius_d_0, hStream);
+if (__curius_d_1 != global::System.IntPtr.Zero && __curius_d_1 != __curius_d_0) global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__curius_d_1, hStream);
+}
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchIndexerStoreValueKernelPtr(global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy a, global::System.Int32 y, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(o, "o");
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(a, "a");
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "CallCheckOrderDifferentialKernels.IndexerStoreValueKernel");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("CallCheckOrderDifferentialKernels.IndexerStoreValueKernel", "LaunchIndexerStoreValueKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchIndexerStoreValueKernel");
+using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
+{
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_functions.__curius_hfunc_IndexerStoreValueKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "CallCheckOrderDifferentialKernels.IndexerStoreValueKernel");
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
+try
+{
+void** __curius_kernel_params = stackalloc void*[4];
+// Marshal device array: o
+global::System.IntPtr* __curius_proxy_0 = stackalloc global::System.IntPtr[2];
+__curius_proxy_0[0] = o.Data;
+((int*)(__curius_proxy_0 + 1))[0] = o.Length;
+((int*)(__curius_proxy_0 + 1))[1] = 0;
+__curius_kernel_params[0] = __curius_proxy_0;
+// Marshal device array: a
+global::System.IntPtr* __curius_proxy_1 = stackalloc global::System.IntPtr[2];
+__curius_proxy_1[0] = a.Data;
+((int*)(__curius_proxy_1 + 1))[0] = a.Length;
+((int*)(__curius_proxy_1 + 1))[1] = 0;
+__curius_kernel_params[1] = __curius_proxy_1;
+// Marshal scalar: y
+__curius_kernel_params[2] = &y;
+__curius_kernel_params[3] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__curius_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__curius_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+}
+finally
+{
+}
+}
+}
+#pragma warning restore CS8500
+public const string MacroNullThenDivisionKernel_Source = @"#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber
+{
+int __curius_mb_V;
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber)==4,""Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderNumber: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber)==4,""Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderNumber: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber,__curius_mb_V)==0,""Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderNumber.V: offset"");
+#endif
+extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__MacroNullThenDivisionKernel(CuriusArray<int> __curius_id_0_o, CuriusArray<int> __curius_id_1_a, int __curius_id_2_y, unsigned int __curius_epoch){
+__curius_launch_epoch = __curius_epoch;
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber __curius_id_3_sum = {};
+([&]() {
+auto __curius_seq_0 = __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__NumberOf_o0(__curius_id_1_a);
+auto __curius_seq_1 = __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__NumberOf_o1(__curius_id_2_y);
+return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber__Join(&__curius_id_3_sum,__curius_seq_0,__curius_seq_1);
+}());
+__curius_array_at(__curius_id_0_o, 0, 1148391277u)=__curius_id_3_sum.__curius_mb_V;
+}
+";
+/// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
+public static void WarmupFunctionPointerMacroNullThenDivisionKernel() => global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_functions.__curius_hfunc_MacroNullThenDivisionKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_sites.Table);
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchMacroNullThenDivisionKernel(global::System.Int32[] o, global::System.Int32[]? a, global::System.Int32 y, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "CallCheckOrderDifferentialKernels.MacroNullThenDivisionKernel");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("CallCheckOrderDifferentialKernels.MacroNullThenDivisionKernel", "it reaches an operator macro ([GpuOperatorMacro]), which only the generated code expands");
+using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
+{
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_functions.__curius_hfunc_MacroNullThenDivisionKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "CallCheckOrderDifferentialKernels.MacroNullThenDivisionKernel");
+global::System.IntPtr __curius_d_0 = global::System.IntPtr.Zero;
+global::System.IntPtr __curius_d_1 = global::System.IntPtr.Zero;
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
+try
+{
+void** __curius_kernel_params = stackalloc void*[4];
+// Marshal array: o
+int __curius_size_0 = checked((o?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __curius_proxy_0 = stackalloc global::System.IntPtr[2];
+__curius_proxy_0[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(o) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 1;
+((int*)(__curius_proxy_0 + 1))[0] = (o?.Length ?? 0);
+((int*)(__curius_proxy_0 + 1))[1] = 0;
+if (__curius_size_0 > 0)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __curius_d_0, (global::System.IntPtr)__curius_size_0, hStream));
+fixed (global::System.Int32* __curius_p_0 = o)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__curius_d_0, (global::System.IntPtr)__curius_p_0, (global::System.IntPtr)__curius_size_0, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+__curius_proxy_0[0] = __curius_d_0;
+}
+__curius_kernel_params[0] = __curius_proxy_0;
+// Marshal array: a
+int __curius_size_1 = checked((a?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __curius_proxy_1 = stackalloc global::System.IntPtr[2];
+__curius_proxy_1[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(a) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 2;
+((int*)(__curius_proxy_1 + 1))[0] = (a?.Length ?? 0);
+((int*)(__curius_proxy_1 + 1))[1] = 0;
+if (__curius_size_1 > 0)
+{
+if (global::System.Object.ReferenceEquals(a, o))
+{
+__curius_d_1 = __curius_d_0;
+}
+else
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __curius_d_1, (global::System.IntPtr)__curius_size_1, hStream));
+fixed (global::System.Int32* __curius_p_1 = a)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__curius_d_1, (global::System.IntPtr)__curius_p_1, (global::System.IntPtr)__curius_size_1, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+__curius_proxy_1[0] = __curius_d_1;
+}
+else if (a is not null && global::System.Object.ReferenceEquals(a, o)) __curius_proxy_1[0] = (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 1;
+__curius_kernel_params[1] = __curius_proxy_1;
+// Marshal scalar: y
+__curius_kernel_params[2] = &y;
+__curius_kernel_params[3] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__curius_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__curius_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+// Copy back array: o
+if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
+{
+fixed (global::System.Int32* __curius_p_0 = o)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__curius_p_0, __curius_d_0, (global::System.IntPtr)__curius_size_0, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+// Copy back array: a
+if (__curius_size_1 > 0 && __curius_d_1 != global::System.IntPtr.Zero && !global::System.Object.ReferenceEquals(a, o))
+{
+fixed (global::System.Int32* __curius_p_1 = a)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__curius_p_1, __curius_d_1, (global::System.IntPtr)__curius_size_1, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__curius_epoch);
+}
+finally
+{
+global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__curius_epoch);
+if (__curius_d_0 != global::System.IntPtr.Zero) global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__curius_d_0, hStream);
+if (__curius_d_1 != global::System.IntPtr.Zero && __curius_d_1 != __curius_d_0) global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__curius_d_1, hStream);
+}
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchMacroNullThenDivisionKernelPtr(global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy a, global::System.Int32 y, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(o, "o");
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(a, "a");
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "CallCheckOrderDifferentialKernels.MacroNullThenDivisionKernel");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("CallCheckOrderDifferentialKernels.MacroNullThenDivisionKernel", "LaunchMacroNullThenDivisionKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchMacroNullThenDivisionKernel");
+using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
+{
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_functions.__curius_hfunc_MacroNullThenDivisionKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "CallCheckOrderDifferentialKernels.MacroNullThenDivisionKernel");
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
+try
+{
+void** __curius_kernel_params = stackalloc void*[4];
+// Marshal device array: o
+global::System.IntPtr* __curius_proxy_0 = stackalloc global::System.IntPtr[2];
+__curius_proxy_0[0] = o.Data;
+((int*)(__curius_proxy_0 + 1))[0] = o.Length;
+((int*)(__curius_proxy_0 + 1))[1] = 0;
+__curius_kernel_params[0] = __curius_proxy_0;
+// Marshal device array: a
+global::System.IntPtr* __curius_proxy_1 = stackalloc global::System.IntPtr[2];
+__curius_proxy_1[0] = a.Data;
+((int*)(__curius_proxy_1 + 1))[0] = a.Length;
+((int*)(__curius_proxy_1 + 1))[1] = 0;
+__curius_kernel_params[1] = __curius_proxy_1;
+// Marshal scalar: y
+__curius_kernel_params[2] = &y;
+__curius_kernel_params[3] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__curius_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__curius_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+}
+finally
+{
+}
+}
+}
+#pragma warning restore CS8500
+public const string MacroDivisionThenNullKernel_Source = @"#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber
+{
+int __curius_mb_V;
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber)==4,""Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderNumber: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber)==4,""Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderNumber: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber,__curius_mb_V)==0,""Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderNumber.V: offset"");
+#endif
+extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__MacroDivisionThenNullKernel(CuriusArray<int> __curius_id_0_o, CuriusArray<int> __curius_id_1_a, int __curius_id_2_y, unsigned int __curius_epoch){
+__curius_launch_epoch = __curius_epoch;
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber __curius_id_3_sum = {};
+([&]() {
+auto __curius_seq_0 = __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__NumberOf_o1(__curius_id_2_y);
+auto __curius_seq_1 = __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__NumberOf_o0(__curius_id_1_a);
+return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber__Join(&__curius_id_3_sum,__curius_seq_0,__curius_seq_1);
+}());
+__curius_array_at(__curius_id_0_o, 0, 208485633u)=__curius_id_3_sum.__curius_mb_V;
+}
+";
+/// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
+public static void WarmupFunctionPointerMacroDivisionThenNullKernel() => global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_functions.__curius_hfunc_MacroDivisionThenNullKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_sites.Table);
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchMacroDivisionThenNullKernel(global::System.Int32[] o, global::System.Int32[]? a, global::System.Int32 y, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "CallCheckOrderDifferentialKernels.MacroDivisionThenNullKernel");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("CallCheckOrderDifferentialKernels.MacroDivisionThenNullKernel", "it reaches an operator macro ([GpuOperatorMacro]), which only the generated code expands");
+using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
+{
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_functions.__curius_hfunc_MacroDivisionThenNullKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "CallCheckOrderDifferentialKernels.MacroDivisionThenNullKernel");
+global::System.IntPtr __curius_d_0 = global::System.IntPtr.Zero;
+global::System.IntPtr __curius_d_1 = global::System.IntPtr.Zero;
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
+try
+{
+void** __curius_kernel_params = stackalloc void*[4];
+// Marshal array: o
+int __curius_size_0 = checked((o?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __curius_proxy_0 = stackalloc global::System.IntPtr[2];
+__curius_proxy_0[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(o) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 1;
+((int*)(__curius_proxy_0 + 1))[0] = (o?.Length ?? 0);
+((int*)(__curius_proxy_0 + 1))[1] = 0;
+if (__curius_size_0 > 0)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __curius_d_0, (global::System.IntPtr)__curius_size_0, hStream));
+fixed (global::System.Int32* __curius_p_0 = o)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__curius_d_0, (global::System.IntPtr)__curius_p_0, (global::System.IntPtr)__curius_size_0, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+__curius_proxy_0[0] = __curius_d_0;
+}
+__curius_kernel_params[0] = __curius_proxy_0;
+// Marshal array: a
+int __curius_size_1 = checked((a?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __curius_proxy_1 = stackalloc global::System.IntPtr[2];
+__curius_proxy_1[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(a) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 2;
+((int*)(__curius_proxy_1 + 1))[0] = (a?.Length ?? 0);
+((int*)(__curius_proxy_1 + 1))[1] = 0;
+if (__curius_size_1 > 0)
+{
+if (global::System.Object.ReferenceEquals(a, o))
+{
+__curius_d_1 = __curius_d_0;
+}
+else
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __curius_d_1, (global::System.IntPtr)__curius_size_1, hStream));
+fixed (global::System.Int32* __curius_p_1 = a)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__curius_d_1, (global::System.IntPtr)__curius_p_1, (global::System.IntPtr)__curius_size_1, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+__curius_proxy_1[0] = __curius_d_1;
+}
+else if (a is not null && global::System.Object.ReferenceEquals(a, o)) __curius_proxy_1[0] = (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 1;
+__curius_kernel_params[1] = __curius_proxy_1;
+// Marshal scalar: y
+__curius_kernel_params[2] = &y;
+__curius_kernel_params[3] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__curius_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__curius_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+// Copy back array: o
+if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
+{
+fixed (global::System.Int32* __curius_p_0 = o)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__curius_p_0, __curius_d_0, (global::System.IntPtr)__curius_size_0, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+// Copy back array: a
+if (__curius_size_1 > 0 && __curius_d_1 != global::System.IntPtr.Zero && !global::System.Object.ReferenceEquals(a, o))
+{
+fixed (global::System.Int32* __curius_p_1 = a)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__curius_p_1, __curius_d_1, (global::System.IntPtr)__curius_size_1, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__curius_epoch);
+}
+finally
+{
+global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__curius_epoch);
+if (__curius_d_0 != global::System.IntPtr.Zero) global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__curius_d_0, hStream);
+if (__curius_d_1 != global::System.IntPtr.Zero && __curius_d_1 != __curius_d_0) global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__curius_d_1, hStream);
+}
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchMacroDivisionThenNullKernelPtr(global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy a, global::System.Int32 y, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(o, "o");
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(a, "a");
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "CallCheckOrderDifferentialKernels.MacroDivisionThenNullKernel");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("CallCheckOrderDifferentialKernels.MacroDivisionThenNullKernel", "LaunchMacroDivisionThenNullKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchMacroDivisionThenNullKernel");
+using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
+{
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_functions.__curius_hfunc_MacroDivisionThenNullKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "CallCheckOrderDifferentialKernels.MacroDivisionThenNullKernel");
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
+try
+{
+void** __curius_kernel_params = stackalloc void*[4];
+// Marshal device array: o
+global::System.IntPtr* __curius_proxy_0 = stackalloc global::System.IntPtr[2];
+__curius_proxy_0[0] = o.Data;
+((int*)(__curius_proxy_0 + 1))[0] = o.Length;
+((int*)(__curius_proxy_0 + 1))[1] = 0;
+__curius_kernel_params[0] = __curius_proxy_0;
+// Marshal device array: a
+global::System.IntPtr* __curius_proxy_1 = stackalloc global::System.IntPtr[2];
+__curius_proxy_1[0] = a.Data;
+((int*)(__curius_proxy_1 + 1))[0] = a.Length;
+((int*)(__curius_proxy_1 + 1))[1] = 0;
+__curius_kernel_params[1] = __curius_proxy_1;
+// Marshal scalar: y
+__curius_kernel_params[2] = &y;
+__curius_kernel_params[3] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__curius_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__curius_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+}
+finally
+{
+}
+}
+}
+#pragma warning restore CS8500
+public const string MacroNestedKernel_Source = @"#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber
+{
+int __curius_mb_V;
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber)==4,""Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderNumber: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber)==4,""Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderNumber: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber,__curius_mb_V)==0,""Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderNumber.V: offset"");
+#endif
+extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__MacroNestedKernel(CuriusArray<int> __curius_id_0_o, CuriusArray<int> __curius_id_1_a, int __curius_id_2_y, unsigned int __curius_epoch){
+__curius_launch_epoch = __curius_epoch;
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber __curius_id_3_one = {};
+__curius_id_3_one.__curius_mb_V=1;
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber __curius_id_4_sum = {};
+{
+auto __curius_seq_0 = __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__NumberOf_o0(__curius_id_1_a);
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber __curius_seq_1{};
+__curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber__Join(&__curius_seq_1,__curius_id_3_one,__curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__NumberOf_o1(__curius_id_2_y));
+__curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber__Join(&__curius_id_4_sum,__curius_seq_0,__curius_seq_1);
+}
+__curius_array_at(__curius_id_0_o, 0, 720536261u)=__curius_id_4_sum.__curius_mb_V;
+}
+";
+/// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
+public static void WarmupFunctionPointerMacroNestedKernel() => global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_functions.__curius_hfunc_MacroNestedKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_sites.Table);
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchMacroNestedKernel(global::System.Int32[] o, global::System.Int32[]? a, global::System.Int32 y, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "CallCheckOrderDifferentialKernels.MacroNestedKernel");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("CallCheckOrderDifferentialKernels.MacroNestedKernel", "it reaches an operator macro ([GpuOperatorMacro]), which only the generated code expands");
+using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
+{
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_functions.__curius_hfunc_MacroNestedKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "CallCheckOrderDifferentialKernels.MacroNestedKernel");
+global::System.IntPtr __curius_d_0 = global::System.IntPtr.Zero;
+global::System.IntPtr __curius_d_1 = global::System.IntPtr.Zero;
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
+try
+{
+void** __curius_kernel_params = stackalloc void*[4];
+// Marshal array: o
+int __curius_size_0 = checked((o?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __curius_proxy_0 = stackalloc global::System.IntPtr[2];
+__curius_proxy_0[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(o) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 1;
+((int*)(__curius_proxy_0 + 1))[0] = (o?.Length ?? 0);
+((int*)(__curius_proxy_0 + 1))[1] = 0;
+if (__curius_size_0 > 0)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __curius_d_0, (global::System.IntPtr)__curius_size_0, hStream));
+fixed (global::System.Int32* __curius_p_0 = o)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__curius_d_0, (global::System.IntPtr)__curius_p_0, (global::System.IntPtr)__curius_size_0, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+__curius_proxy_0[0] = __curius_d_0;
+}
+__curius_kernel_params[0] = __curius_proxy_0;
+// Marshal array: a
+int __curius_size_1 = checked((a?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __curius_proxy_1 = stackalloc global::System.IntPtr[2];
+__curius_proxy_1[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(a) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 2;
+((int*)(__curius_proxy_1 + 1))[0] = (a?.Length ?? 0);
+((int*)(__curius_proxy_1 + 1))[1] = 0;
+if (__curius_size_1 > 0)
+{
+if (global::System.Object.ReferenceEquals(a, o))
+{
+__curius_d_1 = __curius_d_0;
+}
+else
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __curius_d_1, (global::System.IntPtr)__curius_size_1, hStream));
+fixed (global::System.Int32* __curius_p_1 = a)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__curius_d_1, (global::System.IntPtr)__curius_p_1, (global::System.IntPtr)__curius_size_1, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+__curius_proxy_1[0] = __curius_d_1;
+}
+else if (a is not null && global::System.Object.ReferenceEquals(a, o)) __curius_proxy_1[0] = (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 1;
+__curius_kernel_params[1] = __curius_proxy_1;
+// Marshal scalar: y
+__curius_kernel_params[2] = &y;
+__curius_kernel_params[3] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__curius_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__curius_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+// Copy back array: o
+if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
+{
+fixed (global::System.Int32* __curius_p_0 = o)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__curius_p_0, __curius_d_0, (global::System.IntPtr)__curius_size_0, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+// Copy back array: a
+if (__curius_size_1 > 0 && __curius_d_1 != global::System.IntPtr.Zero && !global::System.Object.ReferenceEquals(a, o))
+{
+fixed (global::System.Int32* __curius_p_1 = a)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__curius_p_1, __curius_d_1, (global::System.IntPtr)__curius_size_1, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__curius_epoch);
+}
+finally
+{
+global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__curius_epoch);
+if (__curius_d_0 != global::System.IntPtr.Zero) global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__curius_d_0, hStream);
+if (__curius_d_1 != global::System.IntPtr.Zero && __curius_d_1 != __curius_d_0) global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__curius_d_1, hStream);
+}
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchMacroNestedKernelPtr(global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy a, global::System.Int32 y, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(o, "o");
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(a, "a");
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "CallCheckOrderDifferentialKernels.MacroNestedKernel");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("CallCheckOrderDifferentialKernels.MacroNestedKernel", "LaunchMacroNestedKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchMacroNestedKernel");
+using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
+{
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_functions.__curius_hfunc_MacroNestedKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "CallCheckOrderDifferentialKernels.MacroNestedKernel");
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
+try
+{
+void** __curius_kernel_params = stackalloc void*[4];
+// Marshal device array: o
+global::System.IntPtr* __curius_proxy_0 = stackalloc global::System.IntPtr[2];
+__curius_proxy_0[0] = o.Data;
+((int*)(__curius_proxy_0 + 1))[0] = o.Length;
+((int*)(__curius_proxy_0 + 1))[1] = 0;
+__curius_kernel_params[0] = __curius_proxy_0;
+// Marshal device array: a
+global::System.IntPtr* __curius_proxy_1 = stackalloc global::System.IntPtr[2];
+__curius_proxy_1[0] = a.Data;
+((int*)(__curius_proxy_1 + 1))[0] = a.Length;
+((int*)(__curius_proxy_1 + 1))[1] = 0;
+__curius_kernel_params[1] = __curius_proxy_1;
+// Marshal scalar: y
+__curius_kernel_params[2] = &y;
+__curius_kernel_params[3] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__curius_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__curius_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+}
+finally
+{
+}
+}
+}
+#pragma warning restore CS8500
+public const string MacroTargetIndexKernel_Source = @"#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber
+{
+int __curius_mb_V;
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber)==4,""Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderNumber: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber)==4,""Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderNumber: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber,__curius_mb_V)==0,""Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderNumber.V: offset"");
+#endif
+extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__MacroTargetIndexKernel(CuriusArray<int> __curius_id_0_o, CuriusArray<int> __curius_id_1_a, int __curius_id_2_y, unsigned int __curius_epoch){
+__curius_launch_epoch = __curius_epoch;
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber __curius_id_3_sums[26]{};
+([&]() {
+auto&& __curius_seq_0 = __curius_id_3_sums;
+auto __curius_seq_1 = __curius_div_i32(100,__curius_id_2_y,854989939u);
+auto __curius_seq_2 = __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__NumberOf_o0(__curius_id_1_a);
+auto __curius_seq_3 = __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__NumberOf_o0(__curius_id_1_a);
+return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber__Join(&__curius_seq_0[__curius_element_index(__curius_seq_1, 26, 721440393u)],__curius_seq_2,__curius_seq_3);
+}());
+__curius_array_at(__curius_id_0_o, 0, 846305685u)=__curius_id_3_sums[25].__curius_mb_V;
+}
+";
+/// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
+public static void WarmupFunctionPointerMacroTargetIndexKernel() => global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_functions.__curius_hfunc_MacroTargetIndexKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_sites.Table);
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchMacroTargetIndexKernel(global::System.Int32[] o, global::System.Int32[]? a, global::System.Int32 y, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "CallCheckOrderDifferentialKernels.MacroTargetIndexKernel");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("CallCheckOrderDifferentialKernels.MacroTargetIndexKernel", "it reaches an operator macro ([GpuOperatorMacro]), which only the generated code expands");
+using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
+{
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_functions.__curius_hfunc_MacroTargetIndexKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "CallCheckOrderDifferentialKernels.MacroTargetIndexKernel");
+global::System.IntPtr __curius_d_0 = global::System.IntPtr.Zero;
+global::System.IntPtr __curius_d_1 = global::System.IntPtr.Zero;
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
+try
+{
+void** __curius_kernel_params = stackalloc void*[4];
+// Marshal array: o
+int __curius_size_0 = checked((o?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __curius_proxy_0 = stackalloc global::System.IntPtr[2];
+__curius_proxy_0[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(o) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 1;
+((int*)(__curius_proxy_0 + 1))[0] = (o?.Length ?? 0);
+((int*)(__curius_proxy_0 + 1))[1] = 0;
+if (__curius_size_0 > 0)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __curius_d_0, (global::System.IntPtr)__curius_size_0, hStream));
+fixed (global::System.Int32* __curius_p_0 = o)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__curius_d_0, (global::System.IntPtr)__curius_p_0, (global::System.IntPtr)__curius_size_0, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+__curius_proxy_0[0] = __curius_d_0;
+}
+__curius_kernel_params[0] = __curius_proxy_0;
+// Marshal array: a
+int __curius_size_1 = checked((a?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __curius_proxy_1 = stackalloc global::System.IntPtr[2];
+__curius_proxy_1[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(a) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 2;
+((int*)(__curius_proxy_1 + 1))[0] = (a?.Length ?? 0);
+((int*)(__curius_proxy_1 + 1))[1] = 0;
+if (__curius_size_1 > 0)
+{
+if (global::System.Object.ReferenceEquals(a, o))
+{
+__curius_d_1 = __curius_d_0;
+}
+else
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __curius_d_1, (global::System.IntPtr)__curius_size_1, hStream));
+fixed (global::System.Int32* __curius_p_1 = a)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__curius_d_1, (global::System.IntPtr)__curius_p_1, (global::System.IntPtr)__curius_size_1, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+__curius_proxy_1[0] = __curius_d_1;
+}
+else if (a is not null && global::System.Object.ReferenceEquals(a, o)) __curius_proxy_1[0] = (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 1;
+__curius_kernel_params[1] = __curius_proxy_1;
+// Marshal scalar: y
+__curius_kernel_params[2] = &y;
+__curius_kernel_params[3] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__curius_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__curius_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+// Copy back array: o
+if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
+{
+fixed (global::System.Int32* __curius_p_0 = o)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__curius_p_0, __curius_d_0, (global::System.IntPtr)__curius_size_0, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+// Copy back array: a
+if (__curius_size_1 > 0 && __curius_d_1 != global::System.IntPtr.Zero && !global::System.Object.ReferenceEquals(a, o))
+{
+fixed (global::System.Int32* __curius_p_1 = a)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__curius_p_1, __curius_d_1, (global::System.IntPtr)__curius_size_1, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__curius_epoch);
+}
+finally
+{
+global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__curius_epoch);
+if (__curius_d_0 != global::System.IntPtr.Zero) global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__curius_d_0, hStream);
+if (__curius_d_1 != global::System.IntPtr.Zero && __curius_d_1 != __curius_d_0) global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__curius_d_1, hStream);
+}
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchMacroTargetIndexKernelPtr(global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy a, global::System.Int32 y, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(o, "o");
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(a, "a");
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "CallCheckOrderDifferentialKernels.MacroTargetIndexKernel");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("CallCheckOrderDifferentialKernels.MacroTargetIndexKernel", "LaunchMacroTargetIndexKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchMacroTargetIndexKernel");
+using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
+{
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_functions.__curius_hfunc_MacroTargetIndexKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "CallCheckOrderDifferentialKernels.MacroTargetIndexKernel");
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
+try
+{
+void** __curius_kernel_params = stackalloc void*[4];
+// Marshal device array: o
+global::System.IntPtr* __curius_proxy_0 = stackalloc global::System.IntPtr[2];
+__curius_proxy_0[0] = o.Data;
+((int*)(__curius_proxy_0 + 1))[0] = o.Length;
+((int*)(__curius_proxy_0 + 1))[1] = 0;
+__curius_kernel_params[0] = __curius_proxy_0;
+// Marshal device array: a
+global::System.IntPtr* __curius_proxy_1 = stackalloc global::System.IntPtr[2];
+__curius_proxy_1[0] = a.Data;
+((int*)(__curius_proxy_1 + 1))[0] = a.Length;
+((int*)(__curius_proxy_1 + 1))[1] = 0;
+__curius_kernel_params[1] = __curius_proxy_1;
+// Marshal scalar: y
+__curius_kernel_params[2] = &y;
+__curius_kernel_params[3] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__curius_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__curius_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+}
+finally
+{
+}
+}
+}
+#pragma warning restore CS8500
+public const string MacroOutsideTargetKernel_Source = @"#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber
+{
+int __curius_mb_V;
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber)==4,""Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderNumber: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber)==4,""Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderNumber: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber,__curius_mb_V)==0,""Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderNumber.V: offset"");
+#endif
+extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__MacroOutsideTargetKernel(CuriusArray<int> __curius_id_0_o, CuriusArray<int> __curius_id_1_a, int __curius_id_2_y, unsigned int __curius_epoch){
+__curius_launch_epoch = __curius_epoch;
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber __curius_id_3_sums[2]{};
+([&]() {
+auto __curius_seq_0 = __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__NumberOf_o0(__curius_id_1_a);
+auto __curius_seq_1 = __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__NumberOf_o1(__curius_id_2_y);
+return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber__Join(&__curius_id_3_sums[__curius_element_index(__curius_add_i32(__curius_id_2_y,2), 2, 693094519u)],__curius_seq_0,__curius_seq_1);
+}());
+__curius_array_at(__curius_id_0_o, 0, 1525050049u)=__curius_id_3_sums[0].__curius_mb_V;
+}
+";
+/// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
+public static void WarmupFunctionPointerMacroOutsideTargetKernel() => global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_functions.__curius_hfunc_MacroOutsideTargetKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_sites.Table);
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchMacroOutsideTargetKernel(global::System.Int32[] o, global::System.Int32[]? a, global::System.Int32 y, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "CallCheckOrderDifferentialKernels.MacroOutsideTargetKernel");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("CallCheckOrderDifferentialKernels.MacroOutsideTargetKernel", "it reaches an operator macro ([GpuOperatorMacro]), which only the generated code expands");
+using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
+{
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_functions.__curius_hfunc_MacroOutsideTargetKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "CallCheckOrderDifferentialKernels.MacroOutsideTargetKernel");
+global::System.IntPtr __curius_d_0 = global::System.IntPtr.Zero;
+global::System.IntPtr __curius_d_1 = global::System.IntPtr.Zero;
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
+try
+{
+void** __curius_kernel_params = stackalloc void*[4];
+// Marshal array: o
+int __curius_size_0 = checked((o?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __curius_proxy_0 = stackalloc global::System.IntPtr[2];
+__curius_proxy_0[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(o) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 1;
+((int*)(__curius_proxy_0 + 1))[0] = (o?.Length ?? 0);
+((int*)(__curius_proxy_0 + 1))[1] = 0;
+if (__curius_size_0 > 0)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __curius_d_0, (global::System.IntPtr)__curius_size_0, hStream));
+fixed (global::System.Int32* __curius_p_0 = o)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__curius_d_0, (global::System.IntPtr)__curius_p_0, (global::System.IntPtr)__curius_size_0, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+__curius_proxy_0[0] = __curius_d_0;
+}
+__curius_kernel_params[0] = __curius_proxy_0;
+// Marshal array: a
+int __curius_size_1 = checked((a?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __curius_proxy_1 = stackalloc global::System.IntPtr[2];
+__curius_proxy_1[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(a) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 2;
+((int*)(__curius_proxy_1 + 1))[0] = (a?.Length ?? 0);
+((int*)(__curius_proxy_1 + 1))[1] = 0;
+if (__curius_size_1 > 0)
+{
+if (global::System.Object.ReferenceEquals(a, o))
+{
+__curius_d_1 = __curius_d_0;
+}
+else
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __curius_d_1, (global::System.IntPtr)__curius_size_1, hStream));
+fixed (global::System.Int32* __curius_p_1 = a)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__curius_d_1, (global::System.IntPtr)__curius_p_1, (global::System.IntPtr)__curius_size_1, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+__curius_proxy_1[0] = __curius_d_1;
+}
+else if (a is not null && global::System.Object.ReferenceEquals(a, o)) __curius_proxy_1[0] = (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 1;
+__curius_kernel_params[1] = __curius_proxy_1;
+// Marshal scalar: y
+__curius_kernel_params[2] = &y;
+__curius_kernel_params[3] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__curius_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__curius_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+// Copy back array: o
+if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
+{
+fixed (global::System.Int32* __curius_p_0 = o)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__curius_p_0, __curius_d_0, (global::System.IntPtr)__curius_size_0, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+// Copy back array: a
+if (__curius_size_1 > 0 && __curius_d_1 != global::System.IntPtr.Zero && !global::System.Object.ReferenceEquals(a, o))
+{
+fixed (global::System.Int32* __curius_p_1 = a)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__curius_p_1, __curius_d_1, (global::System.IntPtr)__curius_size_1, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__curius_epoch);
+}
+finally
+{
+global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__curius_epoch);
+if (__curius_d_0 != global::System.IntPtr.Zero) global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__curius_d_0, hStream);
+if (__curius_d_1 != global::System.IntPtr.Zero && __curius_d_1 != __curius_d_0) global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__curius_d_1, hStream);
+}
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchMacroOutsideTargetKernelPtr(global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy a, global::System.Int32 y, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(o, "o");
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(a, "a");
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "CallCheckOrderDifferentialKernels.MacroOutsideTargetKernel");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("CallCheckOrderDifferentialKernels.MacroOutsideTargetKernel", "LaunchMacroOutsideTargetKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchMacroOutsideTargetKernel");
+using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
+{
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_functions.__curius_hfunc_MacroOutsideTargetKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderDifferentialKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "CallCheckOrderDifferentialKernels.MacroOutsideTargetKernel");
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
+try
+{
+void** __curius_kernel_params = stackalloc void*[4];
+// Marshal device array: o
+global::System.IntPtr* __curius_proxy_0 = stackalloc global::System.IntPtr[2];
+__curius_proxy_0[0] = o.Data;
+((int*)(__curius_proxy_0 + 1))[0] = o.Length;
+((int*)(__curius_proxy_0 + 1))[1] = 0;
+__curius_kernel_params[0] = __curius_proxy_0;
+// Marshal device array: a
+global::System.IntPtr* __curius_proxy_1 = stackalloc global::System.IntPtr[2];
+__curius_proxy_1[0] = a.Data;
+((int*)(__curius_proxy_1 + 1))[0] = a.Length;
+((int*)(__curius_proxy_1 + 1))[1] = 0;
+__curius_kernel_params[1] = __curius_proxy_1;
+// Marshal scalar: y
+__curius_kernel_params[2] = &y;
+__curius_kernel_params[3] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__curius_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__curius_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+}
+finally
+{
+}
+}
+}
+#pragma warning restore CS8500
 public const string MathMaxKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__MathMaxKernel(CuriusArray<int> __curius_id_0_o, CuriusArray<int> __curius_id_1_a, int __curius_id_2_y, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(__curius_id_0_o, 0, 458379920u)=(__curius_args{static_cast<int>(__curius_div_i32(100,__curius_id_2_y,1782259385u)), static_cast<int>(__curius_array_at(__curius_id_1_a, 0, 1747312922u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return max(__curius_seq_0,__curius_seq_1); }));
+__curius_array_at(__curius_id_0_o, 0, 1116570642u)=(__curius_args{static_cast<int>(__curius_div_i32(100,__curius_id_2_y,1866378123u)), static_cast<int>(__curius_array_at(__curius_id_1_a, 0, 1698466924u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return max(__curius_seq_0,__curius_seq_1); }));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -3053,7 +4779,7 @@ auto __curius_id_3_two = [&](int __curius_id_4_p, int __curius_id_5_q) -> int {
 return __curius_add_i32(__curius_mul_i32(__curius_id_4_p,10),__curius_id_5_q);
 }
 ;
-__curius_array_at(__curius_id_0_o, 0, 1064086365u)=(__curius_args{__curius_id_3_two, static_cast<int>(__curius_div_i32(100,__curius_id_2_y,1020778004u)), static_cast<int>(__curius_array_at(__curius_id_1_a, 0, 1363497323u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1, auto&& __curius_seq_2) { return __curius_seq_0(__curius_seq_1,__curius_seq_2); }));
+__curius_array_at(__curius_id_0_o, 0, 1916841389u)=(__curius_args{__curius_id_3_two, static_cast<int>(__curius_div_i32(100,__curius_id_2_y,1687048936u)), static_cast<int>(__curius_array_at(__curius_id_1_a, 0, 1803864915u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1, auto&& __curius_seq_2) { return __curius_seq_0(__curius_seq_1,__curius_seq_2); }));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -3219,10 +4945,10 @@ public const string SpanSliceKernel_Source = @"extern ""C"" __global__ void __cu
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_3_s[30]{};
 __curius_id_3_s[25]=6;
-__curius_array_at(__curius_id_0_o, 0, 1366789653u)=([&]() {
-int __curius_seq_0 = __curius_div_i32(100,__curius_id_2_y,358927851u);
-int __curius_seq_1 = __curius_array_at(__curius_id_1_a, 1, 383739536u);
-return __curius_stackalloc_span(__curius_id_3_s).Slice(__curius_seq_0,__curius_seq_1, ""Curius: index was out of range at CallCheckOrderDifferentialKernels.cs(115,16)"");
+__curius_array_at(__curius_id_0_o, 0, 214690733u)=([&]() {
+int __curius_seq_0 = __curius_div_i32(100,__curius_id_2_y,1898128669u);
+int __curius_seq_1 = __curius_array_at(__curius_id_1_a, 1, 1689384762u);
+return __curius_stackalloc_span(__curius_id_3_s).Slice(__curius_seq_0,__curius_seq_1, ""Curius: index was out of range at CallCheckOrderDifferentialKernels.cs(219,16)"");
 }())[0];
 }
 ";
@@ -3389,10 +5115,10 @@ public const string ArrayFillKernel_Source = @"extern ""C"" __global__ void __cu
 __curius_launch_epoch = __curius_epoch;
 ([&]() {
 auto __curius_seq_0 = __curius_id_1_a;
-int __curius_seq_1 = __curius_div_i32(100,__curius_id_2_y,1187949279u);
+int __curius_seq_1 = __curius_div_i32(100,__curius_id_2_y,1790276465u);
 return __curius_array_argument(__curius_seq_0).Fill(__curius_seq_1);
 }());
-__curius_array_at(__curius_id_0_o, 0, 535924129u)=__curius_array_at(__curius_id_1_a, 1, 1429735362u);
+__curius_array_at(__curius_id_0_o, 0, 239311365u)=__curius_array_at(__curius_id_1_a, 1, 188950512u);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -3554,5 +5280,29 @@ finally
 }
 }
 #pragma warning restore CS8500
+}
+}
+
+
+// File: Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber.DeviceStateMachines.g.cs
+// <auto-generated/>
+#nullable enable annotations
+using System;
+using global::Kassyi.Curius.Core;
+using static global::Kassyi.Curius.Core.ManagedGpuContext;
+using global::Kassyi.ZeroAlloc.Linq;
+#pragma warning disable CS0162, CS0164, CS0219, CS0649, CS1718
+namespace Kassyi.Curius.Tests.Shared.Differential
+{
+public partial struct CallCheckOrderNumber
+{
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static void __curius_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber__Join(ref global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderNumber result, global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderNumber x, global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderNumber y) => global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref result.V, __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber__Join) = x.V * 100 + y.V;
+private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber__Join = new global::Kassyi.Curius.Core.ManagedRaceSite[]
+{
+new global::Kassyi.Curius.Core.ManagedRaceSite("CallCheckOrderDifferentialKernels.cs", 43, 9, "Join", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber__Join = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderNumber__Join);
+
 }
 }
