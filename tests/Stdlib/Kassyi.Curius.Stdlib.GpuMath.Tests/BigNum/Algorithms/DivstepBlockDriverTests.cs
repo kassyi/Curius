@@ -29,6 +29,8 @@ namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Algorithms;
 /// callback; no pinned buffer is freed while a copy or a subtree runs.</description></item>
 /// <item><description><b>P-stuck</b>: a piece that outlasts the abort bound abandons the stream and leaks the pinned
 /// buffers.</description></item>
+/// <item><description><b>P-slow</b>: work of the caller before the block or a background piece may hold the stream for
+/// any time; the block waits and is correct, and a <c>Dispose</c> ends the wait.</description></item>
 /// <item><description><b>P-caller</b>, <b>P-context</b>: the calling thread keeps its affinity and priority; the driver
 /// thread has the workspace's context current.</description></item>
 /// </list>
@@ -154,7 +156,8 @@ public class DivstepBlockDriverTests(ITestOutputHelper output)
 
     /// <summary>Runs one block and checks it against plain divsteps; returns the reference chain.</summary>
     private static Chain RunChecked(
-        Rig rig, long delta, BigInteger f, BigInteger g, string what, IDivstepBackground? background = null)
+        Rig rig, long delta, BigInteger f, BigInteger g, string what, IDivstepBackground? background = null,
+        Action? beforeBlock = null)
     {
         var shape = rig.Tree.Shape;
         var s = shape.SubtreeSteps;
@@ -162,6 +165,7 @@ public class DivstepBlockDriverTests(ITestOutputHelper output)
         var windows = new List<(int U, BigInteger F, BigInteger G)>();
         rig.Driver.WindowDownloaded = (u, wf, wg) =>
             windows.Add((u, Unsigned(wf.ToArray(), 0, wf.Length), Unsigned(wg.ToArray(), 0, wg.Length)));
+        beforeBlock?.Invoke();
         var got = rig.Driver.RunBlock(delta, background);
         rig.Driver.WindowDownloaded = null;
         var chain = ReferenceChain(shape, delta, f, g);
@@ -654,6 +658,102 @@ public class DivstepBlockDriverTests(ITestOutputHelper output)
                 CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(rig.Workspace.Stream));
                 rig.Driver.FreeAbandonedBuffers();
                 CudaException.ThrowIfError(CudaDriverApi.cuMemFreeHost(host));
+            }
+        }
+    });
+
+    /// <summary>A piece behind one turn that holds the stream until the test opens the gate.</summary>
+    private sealed class GateBackground(Rig rig, CudaStreamGate gate, int turn) : IDivstepBackground
+    {
+        public void EnqueueAfter(int t)
+        {
+            if (t == turn)
+            {
+                gate.Enqueue(rig.Workspace.Stream);
+            }
+        }
+    }
+
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DivstepBlockDriver.cs:Wait throws a TimeoutException 3 s after the call
+    // input: (64, 2^14, 2^7); a closed gate on the stream before the block (-1) or behind turn 4, held for 4 s after the driver reached the wait behind it
+    [SkippableTheory]
+    [InlineData(-1)]
+    [InlineData(4)]
+    [Scenario(TestScenario.Boundary)]
+    public void RunBlock_StreamHeldByOtherWork_WaitsAndIsCorrect(int heldTurn) => AssertEnds(() =>
+    {
+        CudaCapability.EnsureGpuAvailable();
+        var random = new Random(Seed + 13);
+        using var rig = new Rig(s_small);
+        using var gate = new CudaStreamGate();
+        using var waiting = new ManualResetEventSlim();
+        Action? beforeBlock = null;
+        IDivstepBackground? background = null;
+        if (heldTurn < 0)
+        {
+            beforeBlock = () => gate.Enqueue(rig.Workspace.Stream);
+            rig.Driver.ContextAtFirstEnqueue = _ => waiting.Set();
+        }
+        else
+        {
+            background = new GateBackground(rig, gate, heldTurn);
+            rig.Driver.PointReached = (point, turn) =>
+            {
+                if (point == DivstepDriverPoint.EventRecorded && turn == heldTurn + 1)
+                {
+                    waiting.Set();
+                }
+            };
+        }
+
+        var f = RandomTwosComplement(random, s_small.BlockSteps) | 1;
+        var g = RandomTwosComplement(random, s_small.BlockSteps);
+        var block = Task.Run(() => RunChecked(rig, 1, f, g, "held stream", background, beforeBlock));
+        Assert.True(waiting.Wait(s_watchdog), "The driver did not reach the wait behind the gate.");
+
+        // The block cannot end while the gate is closed, however slow the machine is; a time limit in the driver would
+        // make this wait throw
+        Assert.False(block.Wait(TimeSpan.FromSeconds(4)), "The block ended while the gate was closed.");
+        gate.Open();
+        Assert.True(block.Wait(s_watchdog), "The block did not end after the gate opened.");
+    });
+
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DivstepBlockDriver.cs:Wait `ThrowIfAborting();` removed (Dispose waits for the held stream)
+    // input: (64, 2^14, 2^7); a closed gate on the stream before the block, Dispose while the driver waits behind it; abort bound 50 ms
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void Dispose_WhileTheStreamIsHeld_EndsTheWait() => AssertEnds(() =>
+    {
+        CudaCapability.EnsureGpuAvailable();
+        var random = new Random(Seed + 14);
+        using var rig = new Rig(s_small);
+        using var gate = new CudaStreamGate();
+        using var waiting = new ManualResetEventSlim();
+        var frees = new List<(string Name, bool Busy)>();
+        rig.Driver.PinnedFreeTaken = (name, busy) => frees.Add((name, busy));
+        rig.Driver.AbortBound = TimeSpan.FromMilliseconds(50);
+        rig.Driver.ContextAtFirstEnqueue = _ => waiting.Set();
+        rig.UploadStart(RandomTwosComplement(random, s_small.BlockSteps) | 1, RandomTwosComplement(random, s_small.BlockSteps));
+        gate.Enqueue(rig.Workspace.Stream);
+        var block = Task.Run(() => rig.Driver.RunBlock(1));
+        Assert.True(waiting.Wait(s_watchdog), "The driver did not reach the wait behind the gate.");
+        var dispose = Task.Run(rig.Driver.Dispose);
+        try
+        {
+            Assert.True(dispose.Wait(s_watchdog), "Dispose waited for the held stream.");
+            var thrown = Assert.ThrowsAny<Exception>(() => block.Wait(s_watchdog));
+            Assert.IsType<ObjectDisposedException>(Assert.IsType<AggregateException>(thrown).InnerException);
+            Assert.True(rig.Driver.StreamAbandoned);
+            Assert.Empty(frees);
+        }
+        finally
+        {
+            gate.Open();
+            dispose.Wait(s_watchdog);
+            using (rig.Workspace.ActivateContext())
+            {
+                CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(rig.Workspace.Stream));
+                rig.Driver.FreeAbandonedBuffers();
             }
         }
     });

@@ -24,6 +24,11 @@ namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 /// failure inside a block poisons the driver: it accepts no further block. When the stream does not go idle within the
 /// abort bound after a failure, the driver is <see cref="StreamAbandoned"/> and leaks its pinned buffers.
 /// </para>
+/// <para>
+/// A block has no time limit: it also waits for the work the caller enqueued before it and for the background pieces,
+/// and slow work is not a failure. A wait ends when its event completes, when CUDA reports an error, or when another
+/// thread calls <see cref="Dispose"/>.
+/// </para>
 /// </remarks>
 internal sealed unsafe class DivstepBlockDriver : IDisposable
 {
@@ -166,9 +171,6 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
 
     /// <summary>Gets or sets how long the abort path waits for the stream to go idle (3 s; tests lower it).</summary>
     internal TimeSpan AbortBound { get; set; } = TimeSpan.FromSeconds(3);
-
-    /// <summary>Gets or sets how long a turn may take before the driver gives up (3 s).</summary>
-    internal TimeSpan WaitBound { get; set; } = TimeSpan.FromSeconds(3);
 
     /// <summary>Gets the number of turns the driver has enqueued since it was created.</summary>
     internal int TurnsEnqueued => Volatile.Read(ref _turnsEnqueued);
@@ -485,10 +487,12 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
     }
 
     // Spins on the event: the query also enters the CUDA driver, which submits batched launches. The end of a turn is
-    // reported at the query that saw it, so that nothing of the turn loop can run between the end and the report
+    // reported at the query that saw it, so that nothing of the turn loop can run between the end and the report.
+    // No deadline: the event also waits for work of the caller and of the background, whose length the driver does not
+    // know, so elapsed time cannot tell slow work from a hang. An error of the device ends the wait through the query, a
+    // Dispose through the abort flag
     private void Wait(IntPtr cudaEvent, int turn)
     {
-        var deadline = Stopwatch.GetTimestamp() + (long)(WaitBound.TotalSeconds * Stopwatch.Frequency);
         while (true)
         {
             var result = CudaDriverApi.cuEventQuery(cudaEvent);
@@ -508,12 +512,6 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
             }
 
             ThrowIfAborting();
-            if (Stopwatch.GetTimestamp() > deadline)
-            {
-                throw new TimeoutException(turn < 0
-                    ? $"The download of X(0, S) did not end within {WaitBound.TotalSeconds} s."
-                    : $"Turn {turn} (turn value {TurnValue(turn)}) did not end within {WaitBound.TotalSeconds} s.");
-            }
         }
     }
 
