@@ -1,5 +1,5 @@
 // Repository plugin: lets the test runs of a project that is marked <CuriusRemoteOffload>local</CuriusRemoteOffload> go
-// to a remote Linux worker when the run can select no Windows-only test. It answers only for a command it fully
+// to a remote Linux worker when the run can select no test that needs this machine (Windows, a GPU). It answers only for a command it fully
 // understands and leaves every other command to the plugins after it, which keep the project local. So it must stand
 // before ./scripts/human/job-queue-curius in job-queue.config.json; removing its entry turns it off.
 //
@@ -7,6 +7,7 @@
 // to a worker by itself; otherwise only `run --remote` sends it).
 
 import { createRequire } from "node:module";
+import * as fs from "node:fs";
 import * as path from "node:path";
 import {
   PluginApiVersion,
@@ -15,14 +16,16 @@ import {
   variablePrefix,
   type Classification,
   type ClientContext,
+  type GrantInfo,
   type OffloadAnswer,
   type OffloadCheckRequest,
+  type PreparedCommand,
   type QueuePlugin,
   type RemoteFailureArtifactRule,
   type RemoteOffloadContribution,
   type ResourceRequest,
 } from "../job-queue/plugin-api.ts";
-import { readWindowsTests, selectedWindowsTest } from "./windows-tests.ts";
+import { readLocalTests, selectedLocalTest } from "./local-tests.ts";
 
 const require = createRequire(import.meta.url);
 const { mainCheckout } = require("../job-queue/lib/main-checkout.js") as {
@@ -117,20 +120,36 @@ function readStep(words: readonly string[]): DotnetStep | null {
   return { verb, project, options, variant: [configuration, ...properties.sort()].join(" ") };
 }
 
+interface TestSteps {
+  readonly build: DotnetStep | undefined;
+  readonly test: DotnetStep;
+}
+
 export interface RemoteTestRun {
   /** The value of --filter; null for a run without one. */
   readonly filter: string | null;
+}
+
+export function readRemoteTestRun(
+  command: string,
+  options: RemoteTestsOptions,
+  context: Pick<ClientContext, "cwd" | "worktree" | "shell">,
+): RemoteTestRun | null {
+  const steps = readTestSteps(command, options, context);
+  return steps === null || (steps.build === undefined && steps.test.options.has("--no-build"))
+    ? null
+    : { filter: steps.test.options.get("--filter") ?? null };
 }
 
 /**
  * Reads `[dotnet build <project> &&] dotnet test <project>` with the options above, started in the repository root; null
  * for every other form. The variables and the redirections are judged later, by the translation for the worker.
  */
-export function readRemoteTestRun(
+function readTestSteps(
   command: string,
   options: RemoteTestsOptions,
   context: Pick<ClientContext, "cwd" | "worktree" | "shell">,
-): RemoteTestRun | null {
+): TestSteps | null {
   if (context.cwd !== "" && path.relative(context.worktree, context.cwd) !== "") {
     return null;
   }
@@ -154,10 +173,46 @@ export function readRemoteTestRun(
   if (test === undefined || test.verb !== "test" || steps.length > 2) {
     return null;
   }
-  if (build === undefined ? test.options.has("--no-build") : build.verb !== "build" || build.variant !== test.variant) {
-    return null;
+  return build !== undefined && (build.verb !== "build" || build.variant !== test.variant) ? null : { build, test };
+}
+
+/** The newest file below `folder` that `wanted` accepts, as its path and time. */
+function newestFile(folder: string, wanted: (file: string) => boolean): { file: string; ms: number } {
+  let newest = { file: "", ms: 0 };
+  for (const entry of fs.readdirSync(folder, { withFileTypes: true, recursive: true })) {
+    const file = path.join(entry.parentPath, entry.name);
+    if (entry.isFile() && wanted(file)) {
+      const ms = fs.statSync(file).mtimeMs;
+      newest = ms > newest.ms ? { file, ms } : newest;
+    }
   }
-  return { filter: test.options.get("--filter") ?? null };
+  return newest;
+}
+
+/**
+ * A source that is newer than every built assembly, or null. A test run with `--no-build` would test the code from
+ * before that change: a build that went to a worker leaves no output here.
+ */
+export function sourceNewerThanBuild(worktree: string, project: string, configuration: string): string | null {
+  const projectDir = path.join(worktree, project);
+  const bin = path.join(projectDir, "bin");
+  if (!fs.existsSync(bin)) {
+    return null; // The run fails by itself
+  }
+  // bin/win/Debug, not the output of a variant such as bin/win-both-stack/Debug
+  const output = new RegExp(`^(?:\\w+[\\\\/])?${configuration}[\\\\/].*\\.dll$`, "i");
+  // Any of them: a build that changes one referenced project leaves the assembly of the tests as it was
+  const built = newestFile(bin, (file) => output.test(path.relative(bin, file)));
+  const local = readLocalTests(path.join(projectDir, `${path.basename(project)}.csproj`));
+  const outputs = /[\\/](?:bin|obj)[\\/]/i;
+  const changed = [
+    newestFile(
+      path.join(worktree, "src"),
+      (file) => /\.(?:cs|csproj|yml|yaml|props|targets)$/i.test(file) && !outputs.test(file),
+    ),
+    ...(local.kind === "names" ? local.files.map((file) => ({ file, ms: fs.statSync(file).mtimeMs })) : []),
+  ].reduce((a, b) => (b.ms > a.ms ? b : a));
+  return built.ms > 0 && changed.ms > built.ms ? path.relative(worktree, changed.file).split(path.sep).join("/") : null;
 }
 
 /** The expected files of the IR tests that a failing test writes anew, below tmp/ (IrExpectedFiles.cs). */
@@ -205,14 +260,28 @@ const plugin = {
       return { offload: "local", reason: "these tests go to a remote worker only with --remote" };
     }
     const projectFile = path.join(context.worktree, options.project, `${path.basename(options.project)}.csproj`);
-    const windows = readWindowsTests(projectFile);
-    if (windows.kind === "unknown") {
-      return { offload: "local", reason: windows.reason };
+    const local = readLocalTests(projectFile);
+    if (local.kind === "unknown") {
+      return { offload: "local", reason: local.reason };
     }
-    const test = selectedWindowsTest(run.filter, windows.names);
+    const test = selectedLocalTest(run.filter, local.names);
     return test === null
       ? { offload: "allow" }
-      : { offload: "local", reason: `the run can select a Windows-only test (${test})` };
+      : { offload: "local", reason: `the run can select a test that needs this machine (${test})` };
+  },
+
+  /** Runs when the job starts here, after every job it waited for. */
+  prepareCommand(command: string, _grant: GrantInfo, context: ClientContext): PreparedCommand | undefined {
+    const options = readOptions(context.options);
+    const steps = options === null ? null : readTestSteps(command, options, context);
+    if (options === null || steps === null || steps.build !== undefined || !steps.test.options.has("--no-build")) {
+      return undefined;
+    }
+    const configuration = steps.test.variant.split(" ")[0] as string;
+    const changed = sourceNewerThanBuild(context.worktree, options.project, configuration);
+    return changed === null
+      ? undefined
+      : { note: `WARNING: tests an OLD build, ${changed} changed after it; build and test in one command` };
   },
 
   remoteOffload(context: ClientContext): RemoteOffloadContribution | undefined {

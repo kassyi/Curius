@@ -1,5 +1,5 @@
 // Checks of the remote-tests plugin: which commands it recognizes, that every other one is left to the next plugins,
-// and that a run which can select a Windows-only test stays on this machine.
+// and that a run which can select a test that needs this machine stays on this machine.
 
 import * as fs from "node:fs";
 import * as os from "node:os";
@@ -9,7 +9,7 @@ import { EntryScript } from "../job-queue/constants.ts";
 import type { AssertModule, ShellName } from "../job-queue/plugin-api.ts";
 import { PluginHost, type BaseClientContext } from "../job-queue/plugin-host.ts";
 import plugin, { readOptions, readRemoteTestRun, ReceivedInTmp, type RemoteTestsOptions } from "./plugin.ts";
-import { readWindowsTests, selectedWindowsTest } from "./windows-tests.ts";
+import { readLocalTests, selectedLocalTest } from "./local-tests.ts";
 
 const Name = "./scripts/human/job-queue-remote-tests";
 const Project = "tests/Compiler/Kassyi.Curius.Tests.Cpu";
@@ -102,7 +102,7 @@ const Marker = "[Platform(TestPlatform.Windows)]";
 
 function checkSelection(assert: AssertModule): void {
   const names = ["a.backends.cpptests.runs_onwindows", "a.other.itests.starts"];
-  const selects = (filter: string | null): string | null => selectedWindowsTest(filter, names);
+  const selects = (filter: string | null): string | null => selectedLocalTest(filter, names);
   for (const filter of [
     null,
     "",
@@ -118,7 +118,7 @@ function checkSelection(assert: AssertModule): void {
     "(((",
     "FullyQualifiedName~Nothing&(Category=Unit)",
   ]) {
-    assert.strictEqual(selects(filter), names[0], `can select a Windows-only test: ${filter}`);
+    assert.strictEqual(selects(filter), names[0], `can select a test of this machine: ${filter}`);
   }
   assert.strictEqual(selects("FullyQualifiedName~ITests"), names[1]);
   for (const filter of [
@@ -126,13 +126,12 @@ function checkSelection(assert: AssertModule): void {
     "FullyQualifiedName~Nothing&Category=Unit",
     "FullyQualifiedName~CppTests&FullyQualifiedName~ITests",
     `(FullyQualifiedName~Nothing|FullyQualifiedName~Neither)&${Whole}`,
-    `${Whole}&Platform!=Windows`,
-    `(FullyQualifiedName~CppTests)&Platform!=Windows&Category!=Stress`,
   ]) {
     assert.strictEqual(selects(filter), null, `selects none: ${filter}`);
   }
-  assert.strictEqual(selects(`${Whole}&Platform!=Linux`), names[0]);
-  assert.strictEqual(selectedWindowsTest(null, []), null, "without such a test every run may go");
+  // A test that needs the GPU has no platform
+  assert.strictEqual(selects(`${Whole}&Platform!=Windows`), names[0]);
+  assert.strictEqual(selectedLocalTest(null, []), null, "without such a test every run may go");
 }
 
 /** Every case is a small project of its own: its files, and the names that must come out (null: cannot be judged). */
@@ -145,7 +144,7 @@ function checkScan(assert: AssertModule): void {
       fs.mkdirSync(path.dirname(path.join(folder, name)), { recursive: true });
       fs.writeFileSync(path.join(folder, name), text);
     }
-    const found = readWindowsTests(path.join(folder, "P/P.csproj"), limits);
+    const found = readLocalTests(path.join(folder, "P/P.csproj"), limits);
     return found.kind === "names" ? [...found.names].sort() : null;
   };
   const plain = "namespace N; class C { public void Plain() { } }";
@@ -155,7 +154,9 @@ function checkScan(assert: AssertModule): void {
     assert.deepStrictEqual(scan({ "P/A.cs": plain }), []);
     assert.deepStrictEqual(scan({ "P/A.cs": marked("C") }), ["n.c.win"], "only the marked method");
     assert.deepStrictEqual(
-      scan({ "P/A.cs": `namespace N; ${Marker} class C { void A() { } async Task<int> B<T>() { } }` }),
+      scan({
+        "P/A.cs": `namespace N; ${Marker} class C { [Fact] void A() { } [Theory] async Task<int> B<T>() { } void Help() { } }`,
+      }),
       ["n.c.a", "n.c.b"],
     );
     assert.deepStrictEqual(
@@ -169,31 +170,110 @@ function checkScan(assert: AssertModule): void {
     );
     assert.deepStrictEqual(
       scan({
-        "P/A.cs": `namespace N; ${Marker} partial class C { void A() { } }`,
-        "P/B.cs": "namespace N; partial class C { void B() { } }",
+        "P/A.cs": `namespace N; ${Marker} partial class C { [Fact] void A() { } }`,
+        "P/B.cs": "namespace N; partial class C { [Fact] void B() { } }",
       }),
       ["n.c.a", "n.c.b"],
       "the other file of a partial class",
     );
     assert.deepStrictEqual(
-      scan({ "P/A.cs": marked("C"), "P/B.cs": "namespace M; class C { void B() { } }" }),
+      scan({ "P/A.cs": marked("C"), "P/B.cs": "namespace M; class C { [Fact] void B() { } }" }),
       ["n.c.win"],
       "a namesake in another namespace is another type",
     );
     assert.deepStrictEqual(
-      scan({ "P/A.cs": "namespace N; class C { void A() { if (p == TestPlatform.Windows) { } } void B() { } }" }),
+      scan({
+        "P/A.cs": "namespace N; class C { [Fact] void A() { if (p == TestPlatform.Windows) { } } [Fact] void B() { } }",
+      }),
       ["n.c.a", "n.c.b"],
       "a use that is no attribute marks the whole file",
     );
     assert.deepStrictEqual(
-      scan({ "P/A.cs": `[assembly: Platform(TestPlatform.Windows)] namespace N; class C { void A() { } }` }),
+      scan({ "P/A.cs": `[assembly: Platform(TestPlatform.Windows)] namespace N; class C { [Fact] void A() { } }` }),
       ["n.c.a"],
     );
-    const text = `namespace N; class C { string s = @"class X "" { ${Marker}"; string t = """\n${Marker} void Y()\n"""; char c = '"'; // ${Marker}\n void A() { } }`;
+    for (const spaced of ["TestPlatform . Windows", "TestPlatform\n  .Windows", "TestPlatform. /* x */ Windows"]) {
+      assert.deepStrictEqual(
+        scan({ "P/A.cs": `class C { [Platform(${spaced})] [Fact] void A() { } [Fact] void B() { } }` }),
+        ["c.a"],
+      );
+    }
+    const verbatim = `string s = @"class X "" { ${Marker}";`;
+    const raw = `string t = """\n${Marker} void Y()\n""";`;
+    const text = `namespace N; class C { ${verbatim} ${raw} char c = '"'; // ${Marker}\n [Fact] void A() { } }`;
     assert.deepStrictEqual(scan({ "P/A.cs": text }), [], "strings and comments declare nothing");
-    assert.deepStrictEqual(scan({ "P/A.cs": `class C { char c = '"'; ${Marker} void A() { } char d = '"'; }` }), [
-      "c.a",
-    ]);
+    assert.deepStrictEqual(
+      scan({ "P/A.cs": `class C { char c = '"'; ${Marker} [Fact] void A() { } char d = '"'; }` }),
+      ["c.a"],
+    );
+
+    // Where a type and a method stand, and how a marker reaches them
+    const tests = (body: string): string => `[Fact] void A() { ${body} } [Fact] void B() { }`;
+    const helper = "static class Cap { public static void Ensure() => Skip.IfNot(HasGpu, Why()); }";
+    const extension = "static class Ext { public static void Need(this T t) { Skip.IfNot(t.Gpu); } }";
+    const cases2: Record<string, [Record<string, string>, string[]]> = {
+      "a derived type with the marker and the tests of its base": [
+        { "P/A.cs": `namespace N; ${Marker} class D : C { }`, "P/B.cs": `namespace N; class C { ${tests("")} }` },
+        ["n.d.a", "n.d.b"],
+      ],
+      "a base named by an alias": [
+        { "P/A.cs": `using X = N.C; ${Marker} class D : X { }`, "P/B.cs": `namespace N; class C { ${tests("")} }` },
+        ["d.a", "d.b"],
+      ],
+      "nested namespaces and types": [
+        { "P/A.cs": `namespace A { namespace B.C { class O { class I { ${Marker} [Fact] void W() { } } } } }` },
+        ["a.b.c.o+i.w", "a.b.c.o.w"],
+      ],
+      "an attribute without the name of its enum": [
+        { "P/A.cs": `using static N.TestPlatform; class C { [Platform(Windows)] [Fact] void W() { } }` },
+        ["c.w"],
+      ],
+      "#if between the attribute and its method": [
+        { "P/A.cs": `class C { ${Marker} [Fact]\n#if X\n void A() { }\n#else\n void B() { }\n#endif\n }` },
+        ["c.a", "c.b"],
+      ],
+      "a name outside ASCII": [{ "P/A.cs": `class Größe { ${Marker} [Fact] void 検査() { } }` }, ["größe.検査"]],
+      "a skip without a GPU": [{ "P/A.cs": `class C { ${tests("Skip.If(header is null, x);")} }` }, ["c.a"]],
+      "a skip in the constructor": [
+        { "P/A.cs": `class C { C() { Skip.IfNot(HasGpu); } ${tests("")} }` },
+        ["c.a", "c.b"],
+      ],
+      "a skip by exception": [{ "P/A.cs": `class C { ${tests("throw new SkipException(w);")} }` }, ["c.a"]],
+      "an attribute with braces before the test": [
+        { "P/A.cs": "class C { [Theory]\n[InlineData(new[] { 1 })] public void A(int[] x) { Skip.If(NoGpu); } }" },
+        ["c.a"],
+      ],
+      "a helper of another file": [{ "P/A.cs": helper, "P/B.cs": `class C { ${tests("Cap.Ensure();")} }` }, ["c.a"]],
+      "a helper called through another one": [
+        {
+          "P/A.cs": helper,
+          "P/B.cs": "static class Two { static void Go() { Cap.Ensure(); } }",
+          "P/C.cs": `class C { ${tests("Two.Go();")} }`,
+        },
+        ["c.a"],
+      ],
+      "a helper by using static": [
+        { "P/A.cs": helper, "P/G.cs": "global using static Cap;", "P/B.cs": `class C { ${tests("Ensure();")} }` },
+        ["c.a"],
+      ],
+      "an extension method": [{ "P/A.cs": extension, "P/B.cs": `class C { ${tests("t.Need();")} }` }, ["c.a"]],
+      "skips that a worker decides as this machine does": [
+        {
+          "P/A.cs": `class C { ${tests(
+            "Skip.If(managed && IsCudaDialect, x); Skip.If(paths.Length == 0); Skip.IfNot(OperatingSystem.IsLinux()); f.Skip.ToString();",
+          )} }`,
+        },
+        [],
+      ],
+      "a skip on Linux": [{ "P/A.cs": `class C { ${tests("Skip.If(OperatingSystem.IsLinux());")} }` }, ["c.a"]],
+      "one condition of two that is not known": [
+        { "P/A.cs": `class C { ${tests("Skip.If(IsCudaDialect || NoGpu(a, b));")} }` },
+        ["c.a"],
+      ],
+    };
+    for (const [why, [files, expected]] of Object.entries(cases2)) {
+      assert.deepStrictEqual(scan(files), expected, why);
+    }
 
     const outside = { "P/obj/A.cs": marked("C"), "P/bin/A.cs": marked("C"), "P/A.verified.cs": marked("C") };
     assert.deepStrictEqual(scan(outside), [], "output and snapshots are not compiled");
@@ -213,6 +293,19 @@ function checkScan(assert: AssertModule): void {
     const include = '<Project><ItemGroup><Compile Include="..\\X\\A.cs" /></ItemGroup></Project>';
     assert.deepStrictEqual(scan({ "X/A.cs": marked("C"), "P/P.csproj": include }), ["n.c.win"], "a linked file");
 
+    const build = '<Project><ItemGroup><Compile Include="$(MSBuildThisFileDirectory)X\\A.cs" /></ItemGroup></Project>';
+    assert.deepStrictEqual(scan({ "P/Directory.Build.props": build, "P/X/A.cs": marked("C") }), ["n.c.win"]);
+    assert.deepStrictEqual(
+      scan({ "Directory.Build.props": build, "X/A.cs": marked("C") }),
+      ["n.c.win"],
+      "a file that a build file above the project compiles in",
+    );
+    const linked = path.join(root, String(count));
+    fs.mkdirSync(path.join(linked, "P"), { recursive: true });
+    fs.mkdirSync(path.join(linked, "Y"));
+    fs.symlinkSync(path.join(linked, "Y"), path.join(linked, "P/L"), process.platform === "win32" ? "junction" : "dir");
+    assert.strictEqual(scan({}), null, "a link among the sources");
+
     for (const [why, files] of [
       ["a linked file that is missing", { "P/P.csproj": include }],
       ["a linked file by a wildcard", { "P/P.csproj": include.replace("A.cs", "*.cs") }],
@@ -227,7 +320,7 @@ function checkScan(assert: AssertModule): void {
     }
     assert.strictEqual(scan({ "P/A.cs": plain, "P/B.cs": plain }, { files: 1, bytes: 1000 }), null, "too many files");
     assert.strictEqual(scan({ "P/A.cs": plain }, { files: 9, bytes: 10 }), null, "too many bytes");
-    assert.strictEqual(readWindowsTests(path.join(root, "none/P.csproj")).kind, "unknown");
+    assert.strictEqual(readLocalTests(path.join(root, "none/P.csproj")).kind, "unknown");
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -266,18 +359,24 @@ async function checkWithTheOthers(assert: AssertModule): Promise<void> {
   assert.strictEqual(byItself?.offload, options.auto ? "allow" : "local");
   assert.strictEqual(host.classify(run, { name: "gpu", forcedExclusive: false }, context).offloadable, false);
 
-  // The repository has Windows-only tests, so a scan that finds none is broken
-  for (const filter of [`--filter "${Whole}"`, "", '--filter "FullyQualifiedName~MsvcOptimizerShape"']) {
+  // The repository has such tests, so a scan that finds none is broken
+  for (const filter of [
+    `--filter "${Whole}"`,
+    `--filter "${Whole}&Platform!=Windows"`,
+    "",
+    '--filter "FullyQualifiedName~MsvcOptimizerShape"',
+    '--filter "FullyQualifiedName~CudaDriverApiEntryPointTests"',
+    '--filter "FullyQualifiedName~CuBlasInteropTests"',
+    '--filter "FullyQualifiedName~CudaStream"',
+  ]) {
     const whole = await host.checkOffload(
       `dotnet test ${Project} ${filter}`,
       { remoteForced: true, places: {} },
       context,
     );
     assert.strictEqual(whole?.offload, "local", `stays here: ${filter}`);
-    assert.ok(whole.reason?.includes("Windows-only test"), whole.reason);
+    assert.ok(whole.reason?.includes("a test that needs this machine"), whole.reason);
   }
-  const rest = `dotnet test ${Project} --filter "${Whole}&Platform!=Windows"`;
-  assert.strictEqual((await host.checkOffload(rest, { remoteForced: true, places: {} }, context))?.offload, "allow");
 
   // A worktree whose sources cannot be read
   const missing = { ...context, cwd: os.tmpdir(), worktree: os.tmpdir(), options: { project: Project, auto: true } };
@@ -293,6 +392,14 @@ async function checkWithTheOthers(assert: AssertModule): Promise<void> {
     `the next plugin gives its reason: ${refused.localReason}`,
   );
 
+  const grant = { cpus: 1, keepBuildServersWarm: false, env: {} };
+  const contribution = plugin.remoteOffload({ ...context, options: { project: Project } });
+  assert.match(
+    contribution?.prepareRemoteCommand?.(`dotnet build ${Project}`, grant)?.note ?? "",
+    /not in this worktree/,
+  );
+  assert.strictEqual(contribution?.prepareRemoteCommand?.(`dotnet test ${Project}`, grant), undefined);
+
   const rules = host.remoteOffload(context);
   assert.ok(
     rules.logFolders.length === 1 && rules.logFolders[0]?.endsWith(path.join("tmp", "agent-workspace")),
@@ -306,11 +413,58 @@ async function checkWithTheOthers(assert: AssertModule): Promise<void> {
   assert.ok(!ReceivedInTmp.allowPattern.test("tmp/a/b.received.txt"));
 }
 
+/** A run with --no-build says so when a source changed after the build here. */
+function checkOldBuild(assert: AssertModule): void {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "old-build-"));
+  try {
+    const write = (file: string, seconds: number, text = ""): void => {
+      fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+      fs.writeFileSync(path.join(root, file), text);
+      fs.utimesSync(path.join(root, file), seconds, seconds);
+    };
+    const note = (command: string): string | undefined =>
+      plugin.prepareCommand(
+        command,
+        { jobId: 1, cpus: 1, nested: false },
+        {
+          cwd: root,
+          worktree: root,
+          configRoot: root,
+          shell: "bash",
+          env: {},
+          log: () => {},
+          options: { project: Project },
+        },
+      )?.note;
+    const run = `dotnet test ${Project} --no-build --filter "${Ir}"`;
+    write(File, 100, "<Project />");
+    write(`${Project}/A.cs`, 100);
+    write("src/X/B.cs", 100);
+    write("src/X/obj/G.cs", 900);
+    assert.strictEqual(note(run), undefined, "without any build the run fails by itself");
+    write(`${Project}/bin/win/Debug/net10.0/T.dll`, 200);
+    write(`${Project}/bin/win-both-stack/Debug/net10.0/T.dll`, 900);
+    write(`${Project}/bin/win/Release/net10.0/T.dll`, 90);
+    assert.strictEqual(note(run), undefined, "built after every source");
+    assert.match(note(`${run} -c Release`) ?? "", /^WARNING: tests an OLD build/);
+    write("src/X/B.cs", 300);
+    assert.match(note(run) ?? "", /src\/X\/B\.cs changed after it/);
+    assert.strictEqual(note(`dotnet build ${Project} && ${run}`), undefined, "it builds first");
+    write(`${Project}/bin/win/Debug/net10.0/X.dll`, 301);
+    assert.strictEqual(note(run), undefined, "a build that changed a referenced assembly alone");
+    write(`${Project}/A.cs`, 400);
+    assert.match(note(run) ?? "", /A\.cs changed after it/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+}
+
 export async function checks(assert: AssertModule): Promise<void> {
   const root = path.resolve(path.dirname(EntryScript), "../..");
   checkOptions(assert);
   checkCommands(assert, root);
   checkSelection(assert);
   checkScan(assert);
+  checkOldBuild(assert);
   await checkWithTheOthers(assert);
 }
