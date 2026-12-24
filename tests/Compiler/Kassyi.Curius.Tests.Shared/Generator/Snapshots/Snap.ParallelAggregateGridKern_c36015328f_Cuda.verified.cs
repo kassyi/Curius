@@ -283,11 +283,10 @@ __curius_proxy_1[0] = result.Data;
 ((int*)(__curius_proxy_1 + 1))[0] = result.Length;
 ((int*)(__curius_proxy_1 + 1))[1] = 0;
 __curius_kernel_params[1] = __curius_proxy_1;
-// Allocate the scratch of the grid strategy of AsParallel() aggregates
-global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.Allocate(out d___curius_grid_scratch, (global::System.IntPtr)(((long)gridDimX * gridDimY * gridDimZ + 1) * 16), hStream);
 __curius_kernel_params[2] = &d___curius_grid_scratch;
 __curius_kernel_params[3] = &__curius_epoch;
-global::Kassyi.Curius.Runtime.Aot.CooperativeLaunchLimit.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchCooperativeKernel(
+global::Kassyi.Curius.Runtime.Aot.CooperativeLaunchLimit.ThrowIfError(global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.LaunchCooperativeWithScratch(
+&d___curius_grid_scratch, (global::System.IntPtr)(((long)gridDimX * gridDimY * gridDimZ + 1) * 16), // Scratch
 __curius_hfunc,
 gridDimX, gridDimY, gridDimZ, // Grid dim
 blockDimX, blockDimY, blockDimZ, // Block dim
@@ -299,7 +298,6 @@ __curius_hfunc, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, s
 }
 finally
 {
-if (d___curius_grid_scratch != global::System.IntPtr.Zero) global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.Free(d___curius_grid_scratch, hStream);
 }
 }
 }
@@ -459,11 +457,10 @@ __curius_proxy_1[0] = result.Data;
 ((int*)(__curius_proxy_1 + 1))[0] = result.Length;
 ((int*)(__curius_proxy_1 + 1))[1] = 0;
 __curius_kernel_params[1] = __curius_proxy_1;
-// Allocate the scratch of the grid strategy of AsParallel() aggregates
-global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.Allocate(out d___curius_grid_scratch, (global::System.IntPtr)(((long)gridDimX * gridDimY * gridDimZ + 1) * 16), hStream);
 __curius_kernel_params[2] = &d___curius_grid_scratch;
 __curius_kernel_params[3] = &__curius_epoch;
-global::Kassyi.Curius.Runtime.Aot.CooperativeLaunchLimit.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchCooperativeKernel(
+global::Kassyi.Curius.Runtime.Aot.CooperativeLaunchLimit.ThrowIfError(global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.LaunchCooperativeWithScratch(
+&d___curius_grid_scratch, (global::System.IntPtr)(((long)gridDimX * gridDimY * gridDimZ + 1) * 16), // Scratch
 __curius_hfunc,
 gridDimX, gridDimY, gridDimZ, // Grid dim
 blockDimX, blockDimY, blockDimZ, // Block dim
@@ -475,7 +472,6 @@ __curius_hfunc, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, s
 }
 finally
 {
-if (d___curius_grid_scratch != global::System.IntPtr.Zero) global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.Free(d___curius_grid_scratch, hStream);
 }
 }
 }
@@ -702,11 +698,10 @@ __curius_proxy_2[0] = result.Data;
 ((int*)(__curius_proxy_2 + 1))[0] = result.Length;
 ((int*)(__curius_proxy_2 + 1))[1] = 0;
 __curius_kernel_params[2] = __curius_proxy_2;
-// Allocate the scratch of the grid strategy of AsParallel() aggregates
-global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.Allocate(out d___curius_grid_scratch, (global::System.IntPtr)(((long)gridDimX * gridDimY * gridDimZ + 1) * 16), hStream);
 __curius_kernel_params[3] = &d___curius_grid_scratch;
 __curius_kernel_params[4] = &__curius_epoch;
-global::Kassyi.Curius.Runtime.Aot.CooperativeLaunchLimit.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchCooperativeKernel(
+global::Kassyi.Curius.Runtime.Aot.CooperativeLaunchLimit.ThrowIfError(global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.LaunchCooperativeWithScratch(
+&d___curius_grid_scratch, (global::System.IntPtr)(((long)gridDimX * gridDimY * gridDimZ + 1) * 16), // Scratch
 __curius_hfunc,
 gridDimX, gridDimY, gridDimZ, // Grid dim
 blockDimX, blockDimY, blockDimZ, // Block dim
@@ -718,7 +713,6 @@ __curius_hfunc, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, s
 }
 finally
 {
-if (d___curius_grid_scratch != global::System.IntPtr.Zero) global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.Free(d___curius_grid_scratch, hStream);
 }
 }
 }
