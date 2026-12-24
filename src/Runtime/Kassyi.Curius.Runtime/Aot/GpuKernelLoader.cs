@@ -718,8 +718,8 @@ public static unsafe class GpuKernelLoader
     /// <see cref="ObjectDisposedException"/> when it is read or written, and does nothing when it is disposed or
     /// finalized (the driver released its memory with the context). A <see cref="CudaContextScope"/> opened on the
     /// context throws <see cref="CudaException"/> when the driver answers that it has no context at the handle; the
-    /// driver does not define that call, so it may end the process instead. A scope that is open on another thread stays
-    /// open and its thread keeps working: when it closes, the shared context is made current in the place of the
+    /// driver does not define that call, so it may end the process instead. A scope that is open on another thread
+    /// stays open and its thread keeps working: when it closes, the shared context is made current in the place of the
     /// destroyed one.
     /// </para>
     /// <para>
