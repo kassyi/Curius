@@ -203,6 +203,41 @@ public static partial class ManagedGpuContext
     }
 
     /// <summary>
+    /// The type-key salt that the end of a <c>using</c> sets, around the <c>using</c> of a generic struct whose
+    /// <c>Dispose</c> declares shared memory. For generated code only.
+    /// </summary>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public readonly struct TypeKeyDisposal : IDisposable
+    {
+        private readonly ulong _salt;
+
+        internal TypeKeyDisposal(ulong salt) => _salt = salt;
+
+        /// <summary>Sets the salt.</summary>
+        public void Dispose() => s_currentTypeKeySalt = _salt;
+    }
+
+    /// <summary>
+    /// Returns a resource whose disposal leaves the type-key scope that a <c>Dispose</c> ran in: a <c>using</c> of it
+    /// stands around the <c>using</c> of the struct. For generated code only.
+    /// </summary>
+    /// <returns>The resource that sets the salt of now again.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static TypeKeyDisposal EndTypeKeyScopeAfterDispose() => new(s_currentTypeKeySalt);
+
+    /// <summary>
+    /// Returns a resource whose disposal enters the type-key scope of a closed struct: a <c>using</c> of it stands
+    /// inside the <c>using</c> of the struct, so that C# disposes it first and the <c>Dispose</c> of the struct runs in
+    /// the scope. The body of the <c>using</c> keeps the scope around it. For generated code only.
+    /// </summary>
+    /// <typeparam name="TKey">The closed generic struct type being disposed.</typeparam>
+    /// <returns>The resource that sets the salt of <typeparamref name="TKey"/>.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static TypeKeyDisposal BeginTypeKeyScopeBeforeDispose<TKey>()
+        where TKey : allows ref struct =>
+        new(TypeKeySalt<TKey>.Value);
+
+    /// <summary>
     /// Drops a value where C# takes only a call or an assignment: the head of a <c>for</c>. For generated code only.
     /// </summary>
     /// <typeparam name="T">The type of the value.</typeparam>
