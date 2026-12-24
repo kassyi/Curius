@@ -9,8 +9,8 @@ namespace Kassyi.Curius.Compiler;
 internal static class OperatorMacroSyntax
 {
     // The operator call inside the parentheses and the transparent casts written around it: c = (T)(a + b) calls +
-    // (#641). A cast with a user-defined conversion stops it: the expansion passes the operator's own result on, so
-    // the conversion would be dropped (#759); OperatorMacroPosition.GetPositionFailure reports the operator inside
+    // (#641). A cast that converts the value stops it: the expansion passes the operator's own result on, so the
+    // conversion would be dropped (#759, #3092); OperatorMacroPosition.GetPositionFailure reports the operator inside
     internal static ExpressionSyntax UnwrapExpression(ExpressionSyntax expression, SemanticModel semanticModel)
     {
         while (true)
@@ -29,9 +29,34 @@ internal static class OperatorMacroSyntax
         }
     }
 
-    // A cast whose conversion is not user-defined (an identity or built-in conversion), which the expansion can skip
+    // A cast that the expansion can skip: an identity conversion, which changes no value. Any other one is not, a kind
+    // of conversion that this does not know included.
+    // [WHY] A built-in cast of the T? result of a lifted operator is skipped so that OperatorMacroResolver reports the
+    // lifted operator, which never expands. An operator declared to return T? does expand, so a cast of its result is
+    // one that converts
     internal static bool IsTransparentCast(CastExpressionSyntax cast, SemanticModel semanticModel) =>
-        semanticModel.GetSafeOperation(cast) is not IConversionOperation { Conversion.IsUserDefined: true };
+        semanticModel.GetSafeOperation(cast) is IConversionOperation { Conversion: var conversion } &&
+        (conversion.IsIdentity ||
+         (!conversion.IsUserDefined && IsLiftedOperator(cast.Expression, semanticModel)));
+
+    // Whether the operator call inside the parentheses and casts of an expression is lifted to nullable operands
+    private static bool IsLiftedOperator(ExpressionSyntax expression, SemanticModel semanticModel)
+    {
+        while (true)
+        {
+            switch (expression)
+            {
+                case ParenthesizedExpressionSyntax parenthesized:
+                    expression = parenthesized.Expression;
+                    break;
+                case CastExpressionSyntax cast:
+                    expression = cast.Expression;
+                    break;
+                default:
+                    return GetOperator(expression, semanticModel).IsLifted;
+            }
+        }
+    }
 
     // The user-defined operator that a binary, unary, increment or decrement expression calls, whether it is lifted to
     // nullable operands, whether it is an increment or decrement, and for a user-defined && or || the operator false or

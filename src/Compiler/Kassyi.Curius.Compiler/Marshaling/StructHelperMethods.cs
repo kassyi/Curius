@@ -4,7 +4,10 @@ namespace Kassyi.Curius.Compiler.Marshaling;
 [Flags]
 internal enum StructHelpers
 {
-    /// <summary><c>Marshal_{key}</c> and <c>Unmarshal_{key}</c>, which every struct gets.</summary>
+    /// <summary>
+    /// <c>Marshal_{key}</c> and <c>Unmarshal_{key}</c>, which every struct gets, and <c>AliasLayout_{key}</c>, which it gets
+    /// when a launcher may convert overlapping arguments (<see cref="StructHostSource.WithLayouts"/>).
+    /// </summary>
     Conversion = 1,
 
     /// <summary><c>UnmarshalArrays_{key}</c> and <c>AliasHeldArrays_{key}</c>: the struct holds arrays or views.</summary>
@@ -63,6 +66,7 @@ internal static class StructHelperMethods
         var methods = ImmutableArray.CreateBuilder<string>();
         methods.Add(AotHostNames.GetMarshalMethodName(structType, names));
         methods.Add(AotHostNames.GetUnmarshalMethodName(structType, names));
+        methods.Add(AotHostNames.GetAliasLayoutMethodName(structType, names));
         if (helpers.Has(StructHelpers.HeldArrays))
         {
             methods.Add(AotHostNames.GetUnmarshalArraysMethodName(structType, names));

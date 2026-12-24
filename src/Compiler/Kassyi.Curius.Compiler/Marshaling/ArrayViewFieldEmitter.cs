@@ -277,7 +277,9 @@ internal static class ArrayViewFieldEmitter
 
     // List<IntPtr> pinnedHandles = allocatedPtrs ?? throw ...;
     // <native>.Data = HostArrayViews.Pin<E>(<memory of host>, pinnedHandles); <native>.Length = <memory>.Length;
-    // or, for converted elements, a pinned shadow array of the span's elements
+    // or, for converted elements, a pinned shadow array of the span's elements (with resolves, the buffer of the view's
+    // group when it overlaps an argument: if (allocatedPtrs is HostArrayRegions regions &&
+    // regions.TryGetViewRegion(view, out IntPtr region)) { <native>.Data = region; } else { <the shadow array> })
     // (with resolves and a writable view, HeldArrayResolution.RecordView(allocatedPtrs as HostArrayRegions, <memory>,
     // <native>.Data); after the address is known, also for a view that the kernel writes in place, so that a view the
     // kernel assigned is recognized)
@@ -307,11 +309,28 @@ internal static class ArrayViewFieldEmitter
         writer.AppendLine($"if (!{ArrayPinning}.IsNull({View}))");
         using (writer.Scope())
         {
-            WriteShadowMarshalLoop(writer, view, "shadow", Handles);
-            const string GcHandle = HostTypeNames.GCHandle;
-            writer.AppendLine($"{GcHandle} handle = {GcHandle}.Alloc(shadow, {HostTypeNames.GCHandleType}.Pinned);");
-            writer.AppendLine($"pinnedHandles.Add({GcHandle}.ToIntPtr(handle));");
-            writer.AppendLine($"{native}.Data = handle.AddrOfPinnedObject();");
+            if (resolves)
+            {
+                writer.AppendLine(
+                    $"if ({Handles} is {HostTypeNames.HostArrayRegions} regions && " +
+                    $"regions.TryGetViewRegion({View}, out {HostTypeNames.IntPtr} region))");
+                using (writer.Scope())
+                {
+                    writer.AppendLine($"{native}.Data = region;");
+                }
+
+                writer.AppendLine("else");
+            }
+
+            using (resolves ? writer.Scope() : default)
+            {
+                WriteShadowMarshalLoop(writer, view, "shadow", Handles);
+                const string GcHandle = HostTypeNames.GCHandle;
+                writer.AppendLine($"{GcHandle} handle = {GcHandle}.Alloc(shadow, {HostTypeNames.GCHandleType}.Pinned);");
+                writer.AppendLine($"pinnedHandles.Add({GcHandle}.ToIntPtr(handle));");
+                writer.AppendLine($"{native}.Data = handle.AddrOfPinnedObject();");
+            }
+
             if (resolves)
             {
                 WriteRecordView(writer, view, host, native, regions);
