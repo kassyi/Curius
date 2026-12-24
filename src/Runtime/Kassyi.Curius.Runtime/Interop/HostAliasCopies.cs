@@ -17,7 +17,9 @@ namespace Kassyi.Curius.Runtime.Interop;
 /// reinterprets its bytes, a <c>Memory&lt;T&gt;</c> goes through a <see cref="HostAliasMemoryManager{T}"/>, and an
 /// array of another element type of the same size (an <c>int[]</c> passed as a <c>uint[]</c>, which the CLR allows) is
 /// the same copy reinterpreted. A group without such an array (spans and memories only) shares a buffer of bytes placed
-/// at the caller's alignment when its members do not all start at boundaries of the first member's elements.
+/// at the caller's alignment when its members do not all start at boundaries of the first member's elements. A group of
+/// several element types that hold references (<see cref="HostAliasPlacement"/>) shares an array of one of them, whose
+/// references lie where every member has them.
 /// </remarks>
 [EditorBrowsable(EditorBrowsableState.Never)]
 public static class HostAliasCopies
@@ -70,7 +72,32 @@ public static class HostAliasCopies
 
         var size = Unsafe.SizeOf<T>();
         var offset = groups.GetOffset(index);
-        copy = group.HostCopy switch
+        if (group.HoldsReferences)
+        {
+            copy = GetPlacedCopy(ref group, ranges, index) as T[] ?? throw DifferentElementTypes(group.Names);
+            CopyPlacedArrays(groups, index, ranges, copies, copyArrays);
+        }
+        else
+        {
+            copy = GetTypedCopy(ref group, ranges, offset, copies, copyArrays);
+        }
+
+        // A buffer of bytes (CopyBytes) and a padded copy place the group at CopyStart; a typed copy at 0
+        if ((group.CopyStart + offset) % size != 0)
+        {
+            throw NotAtElementBoundaries<T>(group.Names);
+        }
+
+        start = (int)((group.CopyStart + offset) / size);
+        return true;
+    }
+
+    // The copy of a group as an array of T: the one there is, or a new one
+    private static T[] GetTypedCopy<T>(ref HostAliasGroup group, ReadOnlySpan<nint> ranges, nint offset,
+        HostArrayCopies? copies, HostArrayElementCopy<T>? copyArrays)
+    {
+        var size = Unsafe.SizeOf<T>();
+        return group.HostCopy switch
         {
             null when IsAtBoundaries<T>(ref group, offset) => CopyGroup(ref group, ranges, copies, copyArrays),
             null when !RuntimeHelpers.IsReferenceOrContainsReferences<T>() => CopyGroupPadded<T>(ref group, ranges,
@@ -80,14 +107,112 @@ public static class HostAliasCopies
             { } other when IsSameSizeWithoutReferences<T>(ref group) => Unsafe.As<T[]>(other),
             _ => throw DifferentElementTypes(group.Names)
         };
-        // A buffer of bytes (CopyBytes) and a padded copy place the group at CopyStart; a typed copy at 0
-        if ((group.CopyStart + offset) % size != 0)
+    }
+
+    // The copy of a group of several element types that hold references: an array of the elements of member <index>, or
+    // of the longest member whose elements hold references when the member's do not, that has every member's fields at
+    // the places where the member expects them
+    // [WHY] The runs that convert the group (HostAliasPlacement) cover every reference, so they are copied as elements,
+    // with write barriers, and the members without conversion as bytes
+    private static unsafe Array GetPlacedCopy(ref HostAliasGroup group, ReadOnlySpan<nint> ranges, int index)
+    {
+        if (group.HostCopy is { } existing)
         {
-            throw NotAtElementBoundaries<T>(group.Names);
+            return existing;
         }
 
-        start = (int)((group.CopyStart + offset) / size);
-        return true;
+        if (group.Members is not { } members || group.Conversions is not { } runs)
+        {
+            throw new InvalidOperationException("Expected the members of a group of several element types.");
+        }
+
+        var typed = FindStorageMember(members, runs, index);
+        if (typed.Layout is not { CreateStorage: { } create } layout)
+        {
+            throw DifferentElementTypes(group.Names);
+        }
+
+        var pad = (layout.HostSize - (typed.Host % layout.HostSize)) % layout.HostSize;
+        var count = (pad + group.Length + layout.HostSize - 1) / layout.HostSize;
+        if (!HostAliasPlacement.CanView(members, layout, pad, count * layout.HostSize))
+        {
+            throw DifferentElementTypes(group.Names);
+        }
+
+        var created = create(checked((int)count));
+        ref var first = ref Unsafe.AddByteOffset(ref MemoryMarshal.GetArrayDataReference(created), pad);
+        foreach (var run in runs)
+        {
+            ref readonly var member = ref members[run];
+            if (member.Layout is { CopyElements: { } copyElements, HostSize: var size })
+            {
+                copyElements(ranges[member.Index * HostAliasGroups.RangeFields],
+                    ref Unsafe.AddByteOffset(ref first, member.Host), checked((int)(member.HostLength / size)));
+            }
+        }
+
+        foreach (var member in members)
+        {
+            if (member.Layout is null)
+            {
+                var length = checked((int)member.HostLength);
+                new ReadOnlySpan<byte>((void*)ranges[member.Index * HostAliasGroups.RangeFields], length)
+                    .CopyTo(MemoryMarshal.CreateSpan(ref Unsafe.AddByteOffset(ref first, member.Host), length));
+            }
+        }
+
+        group.HostCopy = created;
+        group.HostCopyElementSize = (int)layout.HostSize;
+        group.HostCopyHasReferences = true;
+        group.CopyStart = (int)pad;
+        return created;
+    }
+
+    private static HostAliasPlacedMember FindStorageMember(HostAliasPlacedMember[] members, int[] runs, int index)
+    {
+        foreach (var member in members)
+        {
+            if (member.Index == index && member.Layout?.HoldsReferences == true)
+            {
+                return member;
+            }
+        }
+
+        foreach (var run in runs)
+        {
+            if (members[run].Layout?.HoldsReferences == true)
+            {
+                return members[run];
+            }
+        }
+
+        return default;
+    }
+
+    // Gives the elements of member <index> in the copy of a group of several element types copies of their arrays
+    private static void CopyPlacedArrays<T>(HostAliasGroups groups, int index, ReadOnlySpan<nint> ranges,
+        HostArrayCopies? copies, HostArrayElementCopy<T>? copyArrays)
+    {
+        if (copies is null || copyArrays is null)
+        {
+            return;
+        }
+
+        copies.TracksCopies();
+        var count = GetCount<T>(ranges, index);
+        for (var i = 0; i < count; i++)
+        {
+            copyArrays(ref GetCopiedElement<T>(groups, groups.GetGroup(index),
+                groups.GetOffset(index) + ((nint)i * Unsafe.SizeOf<T>())), copies);
+        }
+    }
+
+    // The element at byte <offset> of the copy of a group
+    internal static ref T GetCopiedElement<T>(HostAliasGroups groups, int group, nint offset)
+    {
+        ref var state = ref groups.GroupAt(group);
+        var copy = state.HostCopy ?? throw new InvalidOperationException("Expected the copy of the group.");
+        return ref Unsafe.As<byte, T>(ref GetByte(ref state, copy, offset));
     }
 
     /// <summary>
@@ -101,9 +226,11 @@ public static class HostAliasCopies
     /// The range list of <see cref="HostAliasGroups.Find"/>, with the arguments still pinned.
     /// </param>
     /// <param name="view">The member's elements in the copy.</param>
+    /// <param name="copies">As for <see cref="TryGetHostCopy{T}"/>.</param>
+    /// <param name="copyArrays">As for <see cref="TryGetHostCopy{T}"/>.</param>
     /// <typeparam name="T">The element type of the member.</typeparam>
     public static bool TryGetHostView<T>(HostAliasGroups groups, int index, ReadOnlySpan<nint> ranges,
-        out Span<T> view)
+        out Span<T> view, HostArrayCopies? copies = null, HostArrayElementCopy<T>? copyArrays = null)
     {
         if (!groups.IsMember(index))
         {
@@ -119,7 +246,8 @@ public static class HostAliasCopies
         }
 
         var count = GetCount<T>(ranges, index);
-        view = MemoryMarshal.CreateSpan(ref GetHostElement<T>(ref group, groups, index, ranges), count);
+        view = MemoryMarshal.CreateSpan(ref GetHostElement(ref group, groups, index, ranges, copies, copyArrays),
+            count);
         return true;
     }
 
@@ -134,13 +262,15 @@ public static class HostAliasCopies
     /// The range list of <see cref="HostAliasGroups.Find"/>, with the arguments still pinned.
     /// </param>
     /// <param name="current">The caller's reference to fall back to when the group passes the caller's memory.</param>
+    /// <param name="copies">As for <see cref="TryGetHostCopy{T}"/>.</param>
+    /// <param name="copyArrays">As for <see cref="TryGetHostCopy{T}"/>.</param>
     /// <typeparam name="T">The type of the <c>in</c> parameter.</typeparam>
     /// <exception cref="NotSupportedException">
     /// The group's copy holds references of another element type, or the member has references and does not start at
     /// an element boundary.
     /// </exception>
     public static ref readonly T GetHostReference<T>(HostAliasGroups groups, int index, ReadOnlySpan<nint> ranges,
-        in T current)
+        in T current, HostArrayCopies? copies = null, HostArrayElementCopy<T>? copyArrays = null)
     {
         if (!groups.IsMember(index))
         {
@@ -153,17 +283,24 @@ public static class HostAliasCopies
             return ref current;
         }
 
-        return ref GetHostElement<T>(ref group, groups, index, ranges);
+        return ref GetHostElement(ref group, groups, index, ranges, copies, copyArrays);
     }
 
     // The first element of member <index> inside a KernelGetsCopy group's host copy, typed as T
     private static ref T GetHostElement<T>(ref HostAliasGroup group, HostAliasGroups groups, int index,
-        ReadOnlySpan<nint> ranges)
+        ReadOnlySpan<nint> ranges, HostArrayCopies? copies = null, HostArrayElementCopy<T>? copyArrays = null)
     {
+        if (group.HoldsReferences)
+        {
+            _ = GetPlacedCopy(ref group, ranges, index);
+            CopyPlacedArrays(groups, index, ranges, copies, copyArrays);
+            return ref GetCopiedElement<T>(groups, groups.GetGroup(index), groups.GetOffset(index));
+        }
+
         if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
         {
             // Elements with references are never reinterpreted: one typed copy serves every member
-            if (!TryGetHostCopy<T>(groups, index, ranges, out var copy, out var start))
+            if (!TryGetHostCopy(groups, index, ranges, out var copy, out var start, copies, copyArrays))
             {
                 throw new InvalidOperationException("Expected a copy for a KernelGetsCopy group member.");
             }
@@ -205,6 +342,17 @@ public static class HostAliasCopies
         ref var group = ref groups.GroupAt(groups.GetGroup(index));
         var count = GetCount<T>(ranges, index);
         var offset = groups.GetOffset(index);
+        if (group.KernelGetsCopy && group.HoldsReferences)
+        {
+            var placed = GetPlacedCopy(ref group, ranges, index);
+            CopyPlacedArrays(groups, index, ranges, copies, copyArrays);
+            var at = checked((int)(group.CopyStart + offset));
+            memory = placed is T[] elements && at % Unsafe.SizeOf<T>() == 0
+                ? new Memory<T>(elements, at / Unsafe.SizeOf<T>(), count)
+                : new HostAliasMemoryManager<T>(placed, at, count, isPinned: true).Memory;
+            return true;
+        }
+
         if (group.KernelGetsCopy && !RuntimeHelpers.IsReferenceOrContainsReferences<T>() &&
             (group.HostCopy is { } other
                 ? !group.HostCopyHasReferences &&

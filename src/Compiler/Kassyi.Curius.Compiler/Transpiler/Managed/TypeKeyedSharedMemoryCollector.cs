@@ -40,9 +40,10 @@ internal static class TypeKeyedSharedMemoryCollector
     }
 
     /// <summary>
-    /// Collects site keys of the shared memory creations inside the constructors and accessors of a generic struct, and
-    /// the local functions and lambdas in them. A method is emitted once for the struct definition in every dialect, so
-    /// its declarations are one buffer for all closed types and take no key.
+    /// Collects site keys of the shared memory creations inside the constructors, the accessors, the conversions, the
+    /// truth operators and the <c>Dispose</c> of a <c>using</c> of a generic struct, and the local functions and
+    /// lambdas in them. Any other method is emitted once for the struct definition in every dialect, so its
+    /// declarations are one buffer for all closed types and take no key.
     /// </summary>
     public static EquatableArray<ulong> Collect(GeneratorSyntaxContext context)
     {
@@ -88,8 +89,8 @@ internal static class TypeKeyedSharedMemoryCollector
         constantCount == null;
 
     // What [CallerMemberName] gives a creation: ".ctor" for a constructor, the property for an accessor (an indexer is
-    // Item); a local function or a lambda belongs to the member around it. A method, an operator or a conversion has no
-    // name here: it takes no key
+    // Item), the conversion or the truth operator for an operator; a local function or a lambda belongs to the member
+    // around it. Any other method or operator has no name here: it takes no key
     private static string? GetCallerMemberName(SyntaxNode creation, SemanticModel model)
     {
         for (var current = creation.Parent; current != null; current = current.Parent)
@@ -102,6 +103,19 @@ internal static class TypeKeyedSharedMemoryCollector
                     return constructor.Modifiers.Any(SyntaxKind.StaticKeyword)
                         ? null
                         : CallerInfoSiteKey.ConstructorMemberName;
+                // A conversion and operator true / false run in the type-key scope of a use (op_Implicit, op_Explicit,
+                // op_True, op_False); any other operator is emitted once for the definition and takes no key
+                case ConversionOperatorDeclarationSyntax conversion:
+                    return model.GetDeclaredSymbol(conversion)?.MetadataName;
+                case OperatorDeclarationSyntax { OperatorToken.RawKind: (int)SyntaxKind.TrueKeyword or
+                    (int)SyntaxKind.FalseKeyword } truthOperator:
+                    return model.GetDeclaredSymbol(truthOperator)?.MetadataName;
+                // The Dispose that a using calls is written for each closed struct, and runs in its scope. C# gives an
+                // explicit implementation the name without the interface
+                case MethodDeclarationSyntax method
+                    when model.GetDeclaredSymbol(method) is { } symbol &&
+                         UsingDisposeLookup.IsDispose(symbol, model.Compilation):
+                    return nameof(IDisposable.Dispose);
                 case BaseMethodDeclarationSyntax:
                     return null;
                 case ArrowExpressionClauseSyntax { Parent: PropertyDeclarationSyntax property }:

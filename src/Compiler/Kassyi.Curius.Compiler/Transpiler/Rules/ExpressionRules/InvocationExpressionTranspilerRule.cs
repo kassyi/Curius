@@ -70,6 +70,16 @@ public sealed class InvocationExpressionTranspilerRule : SyntaxNodeTranspilerRul
                 return;
             }
 
+            // C# runs the interceptor of an intercepted call, whose body Curius cannot see when another generator wrote it
+            if (InterceptedCalls.TryGetInterceptor(context.Query.SemanticModel, node, out var interceptor))
+            {
+                context.Reporter.Fail(CuriusDiagnostics.InterceptedCallInGpuCode, node,
+                    symbol.ToDisplayString(SymbolDisplayFormat.CSharpShortErrorMessageFormat),
+                    interceptor.ToDisplayString(SymbolDisplayFormat.CSharpShortErrorMessageFormat));
+                context.Visitor.AppendUnsupportedPlaceholder(node);
+                return;
+            }
+
             // Before the custom rules, which write the warp intrinsics
             StructMemberSuspendingCall.FailIfInStructMember(node, symbol, ref context);
             if (TryTranspileCustomInvocation(node, symbol, ref context))
@@ -203,7 +213,7 @@ public sealed class InvocationExpressionTranspilerRule : SyntaxNodeTranspilerRul
 
             DynamicSharedMemoryEmitter.AppendTableArgument(node, symbol, ref context);
             IterationMaskEmitter.AppendArgument(node, symbol,
-                symbol.Parameters.Length > 0 ||
+                symbol.Parameters.Length > 0 || delegateSite is not null ||
                 DynamicSharedMemoryEmitter.TakesTable(symbol, context.Emitter.Dialect, context.Query.SemanticModel.Compilation),
                 ref context);
             if (stackWarp.Kind == StackWarpCallKind.FrameCall)

@@ -678,7 +678,7 @@ host = value;
 }
 public static unsafe void UnmarshalArrays___curius_nullable_of_RefArrayHolder(in global::System.Nullable<global::Kassyi.Curius.Tests.Shared.Differential.RefArrayHolder> host, ref AotContexts.__curius_nullable_of_RefArrayHolder native, global::Kassyi.Curius.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
-if (!host.HasValue || native.HasValue == 0)
+if (!host.HasValue)
 {
 return;
 }

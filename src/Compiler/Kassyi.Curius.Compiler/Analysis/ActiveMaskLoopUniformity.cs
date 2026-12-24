@@ -91,7 +91,7 @@ internal static class ActiveMaskLoopUniformity
         foreach (var node in RemovedCalls.DescendantNodesThatRun(
                      root,
                      semanticModel,
-                     static (n, model) => ActiveMaskIterationPlanner.IsNestedCallable(n) ||
+                     static (n, model) => CallableSyntax.IsNestedCallable(n) ||
                                           (n is InvocationExpressionSyntax inv && NameofOperator.Is(inv, model))))
         {
             if (IsConditionOrSourceThreadVariant(node, uniformity) ||

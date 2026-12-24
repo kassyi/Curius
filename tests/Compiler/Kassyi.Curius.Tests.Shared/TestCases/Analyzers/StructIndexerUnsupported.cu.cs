@@ -116,4 +116,15 @@ public static partial class StructIndexerUnsupported
         output[1] = aligned->Inner[1];
         aligned->Inner[0] = 2;
     }
+
+    // Not reported: the value binds the receiver to another variable, and the store is written out in the order of C#
+    [GpuKernel]
+    public static void ReboundReceiverKernel(int[] output)
+    {
+        var p = new Cell { A = 1 };
+        var q = new Cell { A = 2 };
+        ref var r = ref q;
+        r[0] = (r = ref p).A;
+        output[0] = q.A;
+    }
 }

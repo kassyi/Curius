@@ -628,10 +628,10 @@ namespace Kassyi.Curius.Tests.Cpu.LanguageFeatures
             o[t] = StackArrayLambdaPassedAsArgument(t);
         }
 
-#if CURIUS_BOTH_STACKS
+#if CURIUS_BOTH_STACKS || CURIUS_AUTO_STACKS
         // The kernels below keep a delegate across a barrier. On the CPU state machine the delegate and the variable it
-        // captures live in the frame and Curius reports CURI0127 (LambdaCaptureDiagnosticsTests); with both barrier models
-        // set to Stack they are real locals and the copy of the variable is all the closure needs.
+        // captures live in the frame and Curius reports CURI0127 (LambdaCaptureDiagnosticsTests); on CPU stacks they are
+        // real locals and the copy of the variable is all the closure needs.
         [GpuKernel]
         public static void ForeachVariableBarrierInLoopKernel(int[] src, int[] o)
         {

@@ -16,6 +16,7 @@ import { resolveWorktree } from "../../system.ts";
 import { shortCommand } from "../../view.ts";
 import { loadHolders } from "../../memory-watch.ts";
 import { compilesCommand } from "./build-split.ts";
+import { checkScriptBuilds } from "./script-builds-checks.ts";
 import { checkCharacterization, checkDotnetEstimateAndPlaces } from "./characterization-checks.ts";
 import { compilerServerIdentity } from "./memory-holder.ts";
 import {
@@ -660,6 +661,7 @@ export async function checks(assert: AssertModule): Promise<void> {
   await quietly(() => checkQueuedRunKeysAndEscape(assert, host));
   checkClassifyShortNameAndApi(assert);
   checkCompiles(assert);
+  checkScriptBuilds(assert);
   await checkCompilerServerHolder(assert, loaded.config, loaded.configRoot);
   checkDotnetBuildRoot(assert);
   checkDotnetMayUseUnattributed(assert);

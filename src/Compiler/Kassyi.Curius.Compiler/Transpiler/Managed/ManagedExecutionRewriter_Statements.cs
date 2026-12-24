@@ -107,6 +107,7 @@ internal sealed partial class ManagedExecutionRewriter
                 "A Gpu.SyncGrid(body) statement lost its body when binding copies to source.");
         }
 
+        body = ManagedShadowedLocals.RenameMacroBody(annotated.Expression, body, semanticModel);
         var expanded = SyncGridExpansion.Expand(annotated, body, semanticModel, ref _nextSyncGridId);
         // [WHY] SyncGridExpansion declares guarded locals and moved out variables at the top of the block without
         // initializers; StackBodyLocals gives them default(<type>) so the stack body satisfies C# definite assignment.
@@ -280,16 +281,13 @@ internal sealed partial class ManagedExecutionRewriter
             )
         );
 
-    // The names of every local that Curius declares start with it; a user name cannot (CURI0055)
-    private const string InternalNamePrefix = "__curius_";
-
     // var __curius_<name> = <value>, a temporary that lowering declared, becomes <type> __curius_<name> = <value>: the
     // body is emitted into the user's namespace, where a type named var would capture var
     public override SyntaxNode? VisitVariableDeclaration(VariableDeclarationSyntax node)
     {
         var visited = base.VisitVariableDeclaration(node);
         if (visited is not VariableDeclarationSyntax declaration || !node.Type.IsVar || node.Variables.Count != 1 ||
-            !node.Variables[0].Identifier.ValueText.StartsWith(InternalNamePrefix, StringComparison.Ordinal))
+            !CuriusInternalNames.IsCompilerName(node.Variables[0].Identifier.ValueText))
         {
             return visited;
         }
@@ -323,11 +321,19 @@ internal sealed partial class ManagedExecutionRewriter
     // file, for an assignment to the variable that the user's source already reports
     public override SyntaxNode? VisitUsingStatement(UsingStatementSyntax node)
     {
-        var rewritten = base.VisitUsingStatement(node);
-        if (rewritten is not UsingStatementSyntax visited ||
-            visited is not { Declaration: null, Expression: IdentifierNameSyntax variable })
+        if (base.VisitUsingStatement(node) is not UsingStatementSyntax visited)
         {
-            return rewritten;
+            return null;
+        }
+
+        return ScopeDispose(node, DeclareHiddenResource(node, visited));
+    }
+
+    private UsingStatementSyntax DeclareHiddenResource(UsingStatementSyntax node, UsingStatementSyntax visited)
+    {
+        if (visited is not { Declaration: null, Expression: IdentifierNameSyntax variable })
+        {
+            return visited;
         }
 
         var name = CuriusInternalNames.Using.ResourcePrefix + _nextUsingResourceId++;

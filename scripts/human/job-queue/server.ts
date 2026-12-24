@@ -8,6 +8,9 @@ import * as path from "node:path";
 import {
   DefaultCompilerReserveMb,
   DefaultCompilerUnknownMb,
+  DefaultLargeBuildMb,
+  DefaultLargeBuildSettleSeconds,
+  DefaultLargeBuildsAtOnce,
   DefaultRealizedRatioMin,
   DefaultRealizedRatioQuantile,
   FreeMemorySampleMs,
@@ -25,6 +28,8 @@ import {
 import { loadConfig, type QueueConfig } from "./config.ts";
 import { differingNames } from "./environment-hash.ts";
 import { FreeMemoryRecord, WarmupRatios } from "./free-memory.ts";
+import { JobTuner, stepTowards, type TuneStatus } from "./job-tuner.ts";
+import { UncountedMb } from "./memory-use.ts";
 import { PriorityShares, readPriorities, savePriorities, type PriorityEntry } from "./priority.ts";
 import { readGrantMode, saveGrantMode, type GrantMode, type GrantModeStatus } from "./grant-mode.ts";
 import type { EstimateLevel } from "./estimate-fallback.ts";
@@ -54,6 +59,7 @@ import {
 } from "./protocol.ts";
 import { exclusiveField, type ExclusiveStatus } from "./exclusive.ts";
 import { MachineProfile } from "./machine.ts";
+import { LargeBuildWatch } from "./large-build.ts";
 import { MemoryWatch } from "./memory-watch.ts";
 import { remoteSpecsFromConfig } from "./remote/spec.ts";
 import { resourceOf, specsFromConfig, usageOf } from "./resources.ts";
@@ -127,6 +133,10 @@ export class JobServer {
   private readonly stateDirectory: string;
   /** The machine's free memory, recorded for the realized ratio of the memory headroom (none without one). */
   private freeMemory: FreeMemoryRecord | undefined;
+  /** Works the number of jobs out from this machine's record (tune); undefined without a memory headroom. */
+  readonly tuner: JobTuner | undefined;
+  /** Fixed mode runs the tuner's number (mode tuned). */
+  private tuned = false;
   /** Where the mode of the grants is kept (job-queue.js mode), beside the state file of the jobs. */
   private readonly grantModePath: string;
   /** The mode is the one in that file, or none was ever set: the next scheduler will have it. */
@@ -169,6 +179,8 @@ export class JobServer {
   readonly probes = new ProbeRunner();
   /** Watches the build servers and test hosts (memory-watch.ts) for the headroom; runs as long as the scheduler. */
   readonly memory: MemoryWatch;
+  /** Which running jobs are in a large compile (compilerMemory.largeBuilds); undefined without that rule. */
+  readonly largeBuilds: LargeBuildWatch<ServerJob> | undefined;
 
   constructor(options: ServeOptions) {
     this.options = options;
@@ -205,6 +217,7 @@ export class JobServer {
     // nothing is granted before listening (see listen)
     const resources = specsFromConfig(this.config, options.gpuSlots ?? 0);
     const remotes = remoteSpecsFromConfig(this.config);
+    this.largeBuilds = this.largeBuildWatch();
     this.scheduler = new Scheduler<ServerJob>(
       slots,
       Infinity,
@@ -215,9 +228,19 @@ export class JobServer {
       this.memoryHeadroom(),
     );
     this.grantModePath = path.join(stateDirectory, "grant-mode.json");
-    const { mode, fixedJobs } = readGrantMode(this.grantModePath, this.log);
+    const { mode, fixedJobs, tuned } = readGrantMode(this.grantModePath, this.log);
+    this.tuned = tuned === true;
     this.scheduler.fixedMode = mode === "fixed";
     this.scheduler.fixedJobs = fixedJobs;
+    if (this.freeMemory !== undefined) {
+      this.tuner = new JobTuner({
+        directory: stateDirectory,
+        log: this.log,
+        totalMb: os.totalmem() / 1048576,
+        reserveMb: this.config.compilerMemory?.reserveMb ?? DefaultCompilerReserveMb,
+        slots,
+      });
+    }
     this.prioritiesPath = path.join(stateDirectory, "priorities.json");
     this.scheduler.priorities = new PriorityShares(this.config.priorities?.shares);
     const { entries, last } = this.scheduler.priorities;
@@ -333,11 +356,11 @@ export class JobServer {
     };
   }
 
-  /** How many jobs run beside this one; a GPU turn and the command it started are one job. */
+  /** How many jobs run beside this one on this machine; a GPU turn and the command it started are one job. */
   private runningBeside(job: ServerJob): number {
     const { running } = this.scheduler;
     const started = (other: ServerJob): boolean => other.gpu && running.some((turn) => turn.id === other.turn);
-    return running.filter((other) => other !== job && !started(other)).length;
+    return running.filter((other) => other !== job && other.remote === undefined && !started(other)).length;
   }
 
   /** The exclusive job that holds the queue now, as status shows it; undefined without one. */
@@ -393,6 +416,9 @@ export class JobServer {
         if (view.waitFor === "headroom" && job.lastWaitFor !== "headroom") {
           this.logHeld(job);
         }
+        if (view.waitFor === "large-build" && job.lastWaitFor !== "large-build") {
+          this.logHeldByBuild(job);
+        }
         job.lastPosition = index;
         job.lastStartAt = view.startAt;
         job.lastWaitFor = view.waitFor;
@@ -412,6 +438,15 @@ export class JobServer {
           `reserve ${Math.round(reading.reserveMb)} MB)`
         : "";
     this.log(`held ${formatJobId(job.id)} for memory headroom: charge ${Math.round(charge)} MB${left}: ${job.command}`);
+  }
+
+  /** Logs that a large build is held, and the jobs whose compile it waits for. */
+  private logHeldByBuild(job: ServerJob): void {
+    const large = this.scheduler.headroom?.largeBuilds;
+    const compiling = this.scheduler.running
+      .filter((other) => other.gpuTurn !== true && large?.isCompiling(other) === true)
+      .map((other) => formatJobId(other.id));
+    this.log(`held ${formatJobId(job.id)} for the large builds that compile (${compiling.join(", ")}): ${job.command}`);
   }
 
   /** Returns the dedicated RunHistory for remote worker `name`, separate from local history.json / accuracy.json. */
@@ -454,10 +489,10 @@ export class JobServer {
   }
 
   /** The compile memory of the job's command in MB and where it came from (RunHistory.compileMemory). */
-  private compileMemoryOf(job: ServerJob): CompileMemory {
+  private compileMemoryOf(job: ServerJob, compiles = job.compiles): CompileMemory {
     const unknownMb = this.config.compilerMemory?.unknownMb ?? DefaultCompilerUnknownMb;
     const context = { cwd: job.cwd, worktree: job.worktree, places: job.places };
-    return this.history.compileMemory(job.command, context, unknownMb, job.keys, job.compiles);
+    return this.history.compileMemory(job.command, context, unknownMb, job.keys, compiles);
   }
 
   /**
@@ -505,7 +540,33 @@ export class JobServer {
       reserveMb: compilerMemory?.reserveMb ?? DefaultCompilerReserveMb,
       // The share of the owed memory comes from this machine's own record of free memory
       ratio: () => this.learnedRatio(),
+      ...(this.largeBuilds !== undefined ? { largeBuilds: this.largeBuilds } : {}),
     };
+  }
+
+  /** The watch on the large builds; undefined without compilerMemory.largeBuilds in the configuration. */
+  private largeBuildWatch(): LargeBuildWatch<ServerJob> | undefined {
+    const config = this.config.compilerMemory?.largeBuilds;
+    if (config === undefined) {
+      return undefined;
+    }
+    const rule = {
+      mb: config.mb ?? DefaultLargeBuildMb,
+      atOnce: config.atOnce ?? DefaultLargeBuildsAtOnce,
+      settleMs: (config.settleSeconds ?? DefaultLargeBuildSettleSeconds) * 1000,
+    };
+    return new LargeBuildWatch(rule, {
+      // A script seen to build a large project counts as one; its charge in the headroom stays what was learned
+      expectedMb: (job) =>
+        job.largeBuild === true && job.remote === undefined
+          ? this.compileMemoryOf(job, true).mb
+          : this.compileChargeMb(job),
+      read: (job, now) => ({
+        heldMb: job.remote === undefined ? this.memory.tracker.compileHeldMb(job.id, now) : 0,
+        testing: this.memory.tracker.budgetTakenMb(job.id, now) > 0,
+      }),
+      watching: () => this.memory.watching,
+    });
   }
 
   private learnedRatio(): number | undefined {
@@ -523,7 +584,7 @@ export class JobServer {
       return undefined;
     }
     if (fixedMode) {
-      return { mode: "fixed", fixedJobs };
+      return { mode: "fixed", fixedJobs, ...(this.tuned ? { tuned: true as const } : {}) };
     }
     const ratio = headroom.ratio?.();
     return ratio !== undefined
@@ -535,9 +596,44 @@ export class JobServer {
   setGrantMode(mode: GrantMode): boolean {
     this.scheduler.fixedMode = mode.mode === "fixed";
     this.scheduler.fixedJobs = mode.fixedJobs;
-    this.log(`mode ${mode.mode}, fixed number ${mode.fixedJobs}`);
+    this.tuned = mode.tuned === true;
+    this.log(`mode ${this.tuned ? "tuned" : mode.mode}, fixed number ${mode.fixedJobs}`);
     this.grantModeKept = saveGrantMode(this.grantModePath, mode, this.log);
     return this.grantModeKept;
+  }
+
+  /** What tune worked out, and whether the readings it needs are being taken; undefined without a memory headroom. */
+  tuneStatus(): TuneStatus | undefined {
+    return this.tuner?.status(this.memory.active);
+  }
+
+  /** The mode in which the tuner sets the number; it starts at the tuner's number at once. */
+  tunedMode(): GrantMode | undefined {
+    const status = this.tuneStatus();
+    return status === undefined ? undefined : { mode: "fixed", fixedJobs: status.jobs, tuned: true };
+  }
+
+  /** In tuned mode, moves the number in use one job towards the tuner's: more jobs may be granted (settle). */
+  private followTuner(): void {
+    const wanted = this.tuned ? this.tuneStatus()?.jobs : undefined;
+    if (wanted === undefined || wanted === this.scheduler.fixedJobs) {
+      return;
+    }
+    this.setGrantMode({ mode: "fixed", fixedJobs: stepTowards(this.scheduler.fixedJobs, wanted), tuned: true });
+    this.settle();
+  }
+
+  /** What each running job that the number counts holds now; undefined when that is not known now. */
+  private heldByJob(now: number): Map<number, number> | undefined {
+    const held = new Map<number, number>();
+    for (const job of this.scheduler.countedRunning()) {
+      const mb = this.memory.tracker.holdsNowMb(job.id, now);
+      if (mb === undefined) {
+        return undefined;
+      }
+      held.set(job.id, mb + UncountedMb);
+    }
+    return held;
   }
 
   /** Gives a chat its priority, or takes it away with the last one; false when it could not be kept (logged). */
@@ -711,6 +807,7 @@ export class JobServer {
       ...(places !== undefined ? { places } : {}),
       ...(keys !== undefined ? { keys } : {}),
       ...(compiles !== undefined ? { compiles } : {}),
+      ...(message.largeBuild === true ? { largeBuild: true as const } : {}),
       ...(resource !== undefined ? { resource } : {}),
       ...(share !== undefined ? { share } : {}),
       ...(shareReason !== undefined ? { shareReason } : {}),
@@ -776,6 +873,12 @@ export class JobServer {
   finish(job: ServerJob, outcome: Outcome, why: string): void {
     this.log(`end ${formatJobId(job.id)}: ${outcome} (${why}${outcome === "failed" ? this.sharedWith(job) : ""})`);
     const compile = this.memory.tracker.finish(job.id);
+    this.tuner?.record.ended(
+      job.id,
+      outcome === "succeeded" && !job.adopted && job.grantedAt > 0
+        ? { command: job.command, worktree: job.worktree, ms: Date.now() - job.grantedAt }
+        : undefined,
+    );
     if (this.records.get(job.id) === job) {
       this.records.delete(job.id);
     }
@@ -882,6 +985,7 @@ export class JobServer {
         }
       }
     }
+    this.largeBuilds?.update(scheduler.running, Date.now());
     this.announce(scheduler.grant());
     this.noteCompany();
     this.store.persist();
@@ -1034,6 +1138,9 @@ export class JobServer {
       return;
     }
     const sample = (): void => {
+      if (this.stopping) {
+        return; // the record is saved already
+      }
       let mb = Number.NaN;
       try {
         mb = read();
@@ -1041,7 +1148,11 @@ export class JobServer {
         this.log(`could not read the free memory: ${errorMessage(error)}`);
       }
       // What the running jobs owed, with the free memory it is set against
-      record.add(Date.now(), mb, this.scheduler.owedMb());
+      const now = Date.now();
+      record.add(now, mb, this.scheduler.owedMb());
+      if (this.tuner?.read(now, mb, this.heldByJob(now)) === true) {
+        this.followTuner();
+      }
     };
     sample();
     setInterval(sample, FreeMemorySampleMs).unref();
@@ -1052,7 +1163,6 @@ export class JobServer {
     const { options, scheduler } = this;
     setInterval(() => void this.observer.observe(), OrphanPollMs).unref();
     void this.memory.start();
-    this.recordFreeMemory();
     this.server.on("error", (error: NodeJS.ErrnoException) => {
       if (error.code === "EADDRINUSE") {
         this.log(`port ${options.port} is in use; another scheduler runs`);
@@ -1069,8 +1179,11 @@ export class JobServer {
       );
       // Only the scheduler that owns the port restores. A current state file holds every job: the slots of the running
       // ones count from the first event, so nothing needs to wait.
+      // The free memory is read after that: a reading can move the number of jobs of mode tuned, which grants and saves
+      // the state, and before the restore that would save an empty one over the file.
       if (this.store.restore() === "current") {
         scheduler.holdUntil = Date.now();
+        this.recordFreeMemory();
         this.settle();
         return;
       }
@@ -1079,6 +1192,7 @@ export class JobServer {
       // nothing is granted (holdUntil stays Infinity) before settle has run with the re-registered jobs.
       setTimeout(() => {
         scheduler.holdUntil = Date.now();
+        this.recordFreeMemory();
         this.pendingAwaits.splice(0).forEach(({ socket, id }) => this.awaitJob(socket, id));
         this.settle();
       }, StartupGraceMs);
@@ -1087,11 +1201,21 @@ export class JobServer {
     // between two events, so grant again now and then while jobs wait
     setInterval(() => this.settle(), RegrantMs).unref();
     setInterval(() => {
-      // A paused queue stays: the scheduler would forget the pause when it exits
-      if (scheduler.isIdle() && !scheduler.paused && Date.now() - this.idleSince >= IdleExitMs) {
-        this.log("idle; exiting");
+      if (this.leavesIdle()) {
         process.exit(0);
       }
     }, 60 * 1000).unref();
+  }
+
+  /** Whether nothing was queued for IdleExitMs, so that the scheduler exits; the record is then saved. */
+  private leavesIdle(now = Date.now()): boolean {
+    const { scheduler } = this;
+    // A paused queue stays: the scheduler would forget the pause when it exits
+    if (!scheduler.isIdle() || scheduler.paused || now - this.idleSince < IdleExitMs) {
+      return false;
+    }
+    this.log("idle; exiting");
+    this.tuner?.record.flush();
+    return true;
   }
 }

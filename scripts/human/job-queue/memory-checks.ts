@@ -862,6 +862,34 @@ export function checkMemoryWorktreeMapping(assert: AssertModule): void {
   }
 }
 
+/** What a job holds now: its worktree's server above its start, its test hosts, and nothing told by an old sample. */
+export function checkHoldsNow(assert: AssertModule): void {
+  const t = new MemoryTracker(
+    () => {},
+    () => false,
+  );
+  t.setHolders([{ ...Stand, budgetedProcessNames: ["Host"] }]);
+  const jobOf = (id: number, worktree: string, pid: number, command: string): TrackedJob =>
+    job({ id, worktree, pid, commandPid: pid + 100, command });
+  const jobs = [jobOf(1, "wa", 100, "node x.js"), jobOf(2, "wa", 101, "node y.js")];
+  const at = 10000;
+  const host = { ...proc(600, 5000, 50, "Host"), workingSetMb: 50, held: true };
+  assert.strictEqual(t.holdsNowMb(1, at), undefined, "no sample yet: not known, not 0");
+  t.observe(jobs);
+  t.ingest(reading([proc(500, 5000, 100)], { 500: "srv:k1" }, chainFor(100, 500), at), jobs);
+  assert.strictEqual(t.holdsNowMb(1, at), 0, "one sample tells no growth");
+  t.ingest(reading([proc(500, 5000, 900)], {}, undefined, at), jobs);
+  assert.deepStrictEqual([t.holdsNowMb(1, at), t.holdsNowMb(2, at)], [800, 0], "credited to one job of the worktree");
+  assert.deepStrictEqual([t.compileHeldMb(1, at), t.compileHeldMb(2, at)], [800, 800], "both wait for its server");
+  t.ingest(reading([proc(500, 5000, 300), host], {}, chainFor(101, 600), at), jobs);
+  assert.deepStrictEqual([t.holdsNowMb(1, at), t.holdsNowMb(2, at)], [200, 50], "now, not the peak");
+  assert.deepStrictEqual([t.compileHeldMb(1, at), t.compileHeldMb(2, at)], [200, 200], "without its test hosts");
+  assert.strictEqual(t.holdsNowMb(1, at + HeldHandleTrustMs), undefined, "an old sample tells nothing");
+  assert.strictEqual(t.compileHeldMb(1, at + HeldHandleTrustMs), undefined, "for a compile neither");
+  t.ingest(reading([], {}, undefined, at), jobs);
+  assert.strictEqual(t.holdsNowMb(1, at), 0, "a server that ended holds nothing");
+}
+
 /**
  * What the processes that a test budget counts hold now, per job: it follows them down, and an old sample tells
  * nothing.
@@ -1910,6 +1938,7 @@ export const MemoryChecks: Record<string, (assert: AssertModule) => void | Promi
   checkMemoryTracker,
   checkMemoryWorktreeMapping,
   checkBudgetTaken,
+  checkHoldsNow,
   checkOwnCompilers,
   checkMemoryRestore,
   checkHolderValidation,

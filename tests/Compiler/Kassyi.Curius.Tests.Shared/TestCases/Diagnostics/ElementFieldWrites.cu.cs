@@ -314,4 +314,19 @@ public static partial class ElementFieldWriteKernels
 
         Gpu.SyncThreads();
     }
+
+    // The element written through a ref assignment, which is the variable it binds
+    [GpuKernel]
+    [SkipSnapshotConsistency("Diagnostics case")]
+    public static void RefAssignmentKernel(int[] a)
+    {
+        ref int r = ref a[1];
+        (r = ref a[ThreadIndex.X]) = 1;
+        if (a[0] == 0)
+        {
+            Gpu.SyncThreads();
+        }
+
+        Gpu.SyncThreads();
+    }
 }

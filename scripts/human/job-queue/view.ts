@@ -52,11 +52,11 @@ function waitsForProbe(job: StatusJob, reply: StatusReply): boolean {
 /**
  * What a waiting job waits for, in words a person reads without the docs: "after j0821" (its --after job), "GPU busy"
  * (another job has the GPU), "GPU memory" (a shared turn waits for the probe of the free GPU memory), "CPU full"
- * (every slot in use), "mem full" (the memory pool of the test runs), "mem low" (the machine's free memory, with the
- * compiler servers counted), "in line" (there is room, but an earlier job goes first), "paused" (the queue is paused;
- * start <id> still runs it), "alone j0821" (an exclusive job has the machine, or is about to), "draining" (that job,
- * while others still run), "away" (its client is gone for now) or "restart" (the scheduler waits for the running jobs
- * to re-register).
+ * (every slot in use), "big build" (another large build still compiles), "mem full" (the memory pool of the test
+ * runs), "mem low" (the machine's free memory, with the compiler servers counted), "in line" (there is room, but an
+ * earlier job goes first), "paused" (the queue is paused; start <id> still runs it), "alone j0821" (an exclusive job
+ * has the machine, or is about to), "draining" (that job, while others still run), "away" (its client is gone for now)
+ * or "restart" (the scheduler waits for the running jobs to re-register).
  */
 function waitReason(job: StatusJob, reply: StatusReply): string {
   // The scheduler's own answer (Scheduler.waitFor); the guesses below are for an older scheduler
@@ -81,6 +81,8 @@ function waitReason(job: StatusJob, reply: StatusReply): string {
       return "remote busy";
     case "slots":
       return "CPU full";
+    case "large-build":
+      return "big build";
     case "memory":
       return "mem full";
     case "headroom":
@@ -427,7 +429,10 @@ function headerLine(reply: StatusReply | null, jobs: ScreenJob[], columns: numbe
   // What limits the jobs that take memory, while it is a number: chosen by hand, or because auto is still learning
   const mode = reply.grantMode;
   if (mode !== undefined && (mode.mode === "fixed" || mode.learning !== undefined)) {
-    line.add(`  max ${mode.fixedJobs}${mode.mode === "auto" ? " (learning)" : ""}`, "dim");
+    line.add(
+      `  max ${mode.fixedJobs}${mode.mode === "auto" ? " (learning)" : mode.tuned === true ? " (tuned)" : ""}`,
+      "dim",
+    );
   }
   const keys = "  ?:keys";
   return line.width + keys.length <= columns ? line.padTo(columns - keys.length).add(keys, "dim") : line.padTo();

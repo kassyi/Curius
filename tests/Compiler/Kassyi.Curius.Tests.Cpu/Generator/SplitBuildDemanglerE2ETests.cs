@@ -48,11 +48,21 @@ public sealed class SplitBuildDemanglerE2ETests
             var lines = File.ReadLines(Path.Combine(objDir, unitFileName)).Take(2).ToArray();
             Assert.StartsWith(CuriusNameEncoding.SymbolHeaderPrefix, lines[0], StringComparison.Ordinal);
             Assert.True(NativeStacksLine.TryParse(lines[1].AsSpan(), out var runsOnNativeStacks), lines[1]);
-            Assert.Equal(NativeStackTests.IsStackBuild(), runsOnNativeStacks);
+            Assert.Equal(RunsKernelsOnNativeStacks(), runsOnNativeStacks);
         }
 
         var header = File.ReadAllText(Path.Combine(objDir, $"{ModuleStem}.g.hpp"));
         Assert.DoesNotContain(NativeStacksLine.Marker, header, StringComparison.Ordinal);
+    }
+
+    // Under Auto the module holds the kernels that only the stacks keep (AutoCpuModelKernels), so it runs on them
+    private static bool RunsKernelsOnNativeStacks()
+    {
+#if CURIUS_AUTO_STACKS
+        return true;
+#else
+        return NativeStackTests.IsStackBuild();
+#endif
     }
 
     [Fact]

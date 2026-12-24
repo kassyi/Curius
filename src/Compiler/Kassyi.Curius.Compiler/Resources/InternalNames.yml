@@ -116,6 +116,8 @@ RaceAccess:
     # C# order), report it to an entry and hand it back
     Load: { Value: __curius_race_load, Managed: ManagedGpuContext.RaceAccess.cs }
     ReadReference: { Value: __curius_race_read_ref, Managed: ManagedGpuContext.RaceAccess.cs }
+    # The receiver of a library method that may change it: the call runs on the location
+    ReadWritable: { Value: __curius_race_read_writable, Managed: ManagedGpuContext.RaceAccess.cs }
     WriteReference: { Value: __curius_race_write_ref, Managed: ManagedGpuContext.RaceAccess.cs }
     UpdateReference: { Value: __curius_race_update_ref, Managed: ManagedGpuContext.RaceAccess.cs }
     # The write to an out parameter, which may not be assigned yet and so cannot be passed by ref
@@ -209,7 +211,7 @@ Lowering:
     # Per-iteration 64-bit counter of a keyed loop on CUDA, reset in front of the loop and incremented in its body or after its label:
     # unsigned long long __curius_iteration_<n> = 0ull;
     IterationCounterPrefix: __curius_iteration_
-    # The hidden last parameter of a CUDA device function that reaches Warp.ActiveMask(), and the argument that fills it: the lanes of the
+    # The hidden last parameter of a CUDA device function, local function or direct lambda that reaches Warp.ActiveMask(), and the argument that fills it: the lanes of the
     # caller that are in the same iteration of its loops (0u where no loop of the caller tells iterations apart, as from a kernel).
     # Warp.ActiveMask() in the function keeps the lanes that were passed the same set (Prelude.SameIteration):
     # unsigned int __curius_iteration_mask
@@ -306,7 +308,7 @@ Launcher:
     Error: __curius_launch_error
     TotalBlocks: __curius_total_blocks
     # The number of blocks of the launch, counted in 64 bits by the managed wrapper (LaunchLimits.CheckLaunch) and
-    # passed to the native launcher, and the number of thread contexts of the managed path
+    # passed to the native launcher, and the number of thread contexts of a cooperative kernel on the managed path
     GridBlockCount: __curius_launch_block_count
     ContextCount: __curius_context_count
     ThreadsPerBlock: __curius_threads_per_block
@@ -341,6 +343,10 @@ Launcher:
     AliasCopyPrefix: __curius_alias_copy_
     AliasStartPrefix: __curius_alias_start_
     AliasReferencePrefix: __curius_alias_ref_
+    # The variable that the managed kernel gets for a ref / out array that may be a field of such a struct, and its array
+    # before the kernel runs
+    ManagedReferencePrefix: __curius_managed_ref_
+    ManagedReferenceBeforePrefix: __curius_managed_before_
     # A ref / out array parameter that the kernel may assign (KernelParameterKind.ArrayReference): the slot that holds
     # its CuriusArray during the launch (a device allocation on CUDA, a local on the CPU), the copy that the CUDA
     # launcher reads back into, the value it resolves to, and the element offset of a candidate argument; the slot that
@@ -358,9 +364,11 @@ Launcher:
     # True from the clearing of the out arrays until the launcher gives the caller what the kernel left: a failure while it
     # is true (before the kernel ran) gives each out variable the value it had
     ReferenceOutPending: __curius_out_pending
-    # A group of converted elements (HostAliasStaging): the loop over the groups, the host elements and their device
-    # layout of one group, the loop over its elements, and the handles that the CPU Marshal_ calls pin
-    AliasGroup: __curius_alias_group
+    # The groups of converted elements (HostAliasStaging): the loop over the runs of elements, the loop over the held
+    # arrays and views, the host elements and their device layout of one run, the loop over its elements, and the handles
+    # that the CPU Marshal_ calls pin
+    AliasRun: __curius_alias_run
+    AliasEntry: __curius_alias_entry
     AliasHost: __curius_alias_host
     AliasNative: __curius_alias_native
     AliasIndex: __curius_alias_index
@@ -521,7 +529,7 @@ Prelude:
     DelegateIsNull: { Value: __curius_delegate_is_null, Prelude: ErrorChannel.hpp }
     DelegateCopy: { Value: __curius_delegate_copy, Prelude: ErrorChannel.hpp }
     NullDelegate: { Value: __curius_null_delegate, Prelude: ../Prelude.cu }
-    # Warp.ActiveMask() in a device function or local function that takes the hidden iteration mask: the lanes of __activemask() that
+    # Warp.ActiveMask() in a function or lambda that takes the hidden iteration mask: the lanes of __activemask() that
     # were passed the same set as the calling lane, or all of them when the set is 0 (no loop of the callers); and the set that a
     # call in a loop passes, which is never 0
     SameIteration: { Value: __curius_same_iteration, Prelude: ../Prelude.cu }

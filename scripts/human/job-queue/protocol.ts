@@ -7,6 +7,7 @@ import type { ExclusiveRun, ExclusiveStatus } from "./exclusive.ts";
 import { MaxEnvKeys } from "./environment-hash.ts";
 import type { CommandKeys, PathPlace } from "./estimate-key.ts";
 import type { GrantModeName, GrantModeStatus } from "./grant-mode.ts";
+import type { TuneStatus } from "./job-tuner.ts";
 import type { PriorityStatus } from "./priority.ts";
 import { isRemoteName, type OffloadPreference } from "./remote/spec.ts";
 import { isResourceName, type ShareMode } from "./resources.ts";
@@ -81,6 +82,11 @@ export interface JobRequest {
    * older clients): the scheduler counts the compile memory of a job that does (memory headroom).
    */
   compiles?: boolean;
+  /**
+   * True when the plugins' `largeBuild` hook saw that the command, a script, builds a large project (absent otherwise, and
+   * from older clients). Read by the rule on large builds alone: the memory headroom counts what it did without it.
+   */
+  largeBuild?: true;
   /** Estimate fallback keys computed by the client (absent from older clients). */
   keys?: CommandKeys;
   /** The turn resource of a --gpu run or a holder (a name of resources.ts; absent from older clients: "gpu"). */
@@ -118,7 +124,9 @@ export type ClientMessage =
   /** Lets other jobs run beside a running exclusive job again; refused without `force`. `by`: the chat that asks. */
   | { type: "release-exclusive"; id: number; force?: true; by?: string }
   /** Switches how many jobs that take memory run at once (grant-mode.ts); without `mode` it only asks. */
-  | { type: "mode"; mode?: GrantModeName; fixedJobs?: number }
+  | { type: "mode"; mode?: GrantModeName | "tuned"; fixedJobs?: number }
+  /** Sets the minutes a day that the free memory may be below the reserve (job-tuner.ts); without them it only asks. */
+  | { type: "tune"; budgetMinutes?: number }
   /**
    * Gives a chat a priority (priority.ts; the last one takes its entry away) or, with `clear`, takes away every
    * entry; without either it only asks. With `from` the chat takes over the entry of that one, without a level: it
@@ -188,6 +196,8 @@ export interface JobView {
   memoryMb?: number;
   /** Whether its command compiles, as its client's plugins said; absent when they did not know (JobRequest.compiles). */
   compiles?: boolean;
+  /** Whether it is a script that builds a large project (JobRequest.largeBuild). */
+  largeBuild?: true;
   /**
    * The memory the compiler server of its worktree is learned to grow by for this command, in MB, and where the value
    * came from (exact, normalized, shape, kind, largest, default); absent for a job with nothing to say (older schedulers too).
@@ -279,6 +289,8 @@ export interface StatusReply {
   exclusive?: ExclusiveStatus;
   /** How many jobs that take memory run at once (absent without a memory headroom and from older schedulers). */
   grantMode?: GrantModeStatus;
+  /** The number of jobs worked out for this machine (absent as grantMode is). */
+  tune?: TuneStatus;
   /** The priorities of the chats and their shares (absent from older schedulers). */
   priorities?: PriorityStatus;
   /** The turn resources and who uses them (absent from older schedulers). */
@@ -347,8 +359,13 @@ export type ServerMessage =
   | { type: "resolved"; id: number }
   /** The answer of pause and resume: the queue's state now, and whether this call changed it. */
   | { type: "pause-result"; paused: boolean; changed: boolean; running: number; waiting: number; pausedAt: number }
-  /** The answer of mode: the mode now, whether this call changed it, and whether a later scheduler will keep it. */
-  | { type: "mode-result"; grantMode: GrantModeStatus; changed: boolean; kept: boolean }
+  /**
+   * The answer of mode: the mode now, whether this call changed it, and whether a later scheduler will keep it; for
+   * tuned also what the number comes from.
+   */
+  | { type: "mode-result"; grantMode: GrantModeStatus; changed: boolean; kept: boolean; tune?: TuneStatus }
+  /** The answer of tune: what was worked out, the mode it is used in or not, and whether the budget is saved. */
+  | { type: "tune-result"; tune: TuneStatus; grantMode: GrantModeStatus; kept: boolean }
   /** The answer of priority: the priorities now, whether this call changed them, and whether they are saved. */
   | { type: "priority-result"; priorities: PriorityStatus; changed: boolean; kept: boolean }
   | { type: "ended"; id: number; outcome: Outcome }
@@ -372,6 +389,7 @@ export function wireVersion(message: ClientMessage): number {
     case "resume":
     case "release-exclusive":
     case "mode":
+    case "tune":
     case "priority":
     case "downgrade":
     case "fallback-local":

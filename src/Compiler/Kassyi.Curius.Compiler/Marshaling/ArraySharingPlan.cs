@@ -188,7 +188,8 @@ internal readonly struct ArraySharingPlan
 
     /// <summary>
     /// CPU: whether the launcher copies through a <c>HostArrayCopies</c> table: some argument that the kernel gets a
-    /// copy of has elements that hold arrays, which every holder of one array must share (#985).
+    /// copy of has elements that hold arrays, which every holder of one array must share (#985), or a struct passed by
+    /// value takes the copy of a group (<see cref="TakesGroupCopiesInViews"/>).
     /// </summary>
     public bool UsesCopyTable
     {
@@ -196,7 +197,8 @@ internal readonly struct ArraySharingPlan
         {
             for (var i = 0; i < _parameters.Length; i++)
             {
-                if (NeedsKernelCopy(i) && _parameters[i].Cpu.ConvertedElementCopyArraysMethodName is not null)
+                if ((NeedsKernelCopy(i) && _parameters[i].Cpu.ConvertedElementCopyArraysMethodName is not null) ||
+                    TakesGroupCopiesInViews(i))
                 {
                     return true;
                 }
@@ -207,13 +209,89 @@ internal readonly struct ArraySharingPlan
     }
 
     /// <summary>
+    /// CPU: whether parameter <paramref name="index"/> is a struct passed by value whose read-only views may overlap an
+    /// argument that takes the copy of its group. The views then take that copy as well, in the launcher's own value of
+    /// the struct: in C# both are one memory.
+    /// </summary>
+    /// <remarks>
+    /// A group without a writer has a copy only when a member of it is <c>[In]</c>, or when the kernel can write a
+    /// read-only member through a pointer (<see cref="KernelParameterShape.PointerEscapes"/>); read-only arguments alone
+    /// never form a group.
+    /// </remarks>
+    public bool TakesGroupCopiesInViews(int index)
+    {
+        if (_parameters[index] is not
+            {
+                IsCustomStruct: true, RefKind: RefKind.None, HoldsReadOnlyViewFields: true,
+                HeldArraysMethodName: not null, CpuCopyArraysMethodName: not null
+            } holder)
+        {
+            return false;
+        }
+
+        for (var i = 0; i < _parameters.Length; i++)
+        {
+            var other = _parameters[i];
+            if (NeedsKernelCopy(i) ||
+                (((other.IsArray && other.IsReadOnlyContainer) || other.IsInReference) &&
+                 (holder.PointerEscapes || other.PointerEscapes)))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
     /// CPU: whether <c>in</c> parameter <paramref name="index"/> keeps a <c>ref readonly</c> local in the launcher
-    /// that rebinds to its group's copy when every member of the group is copied in only. Converted structs stay on
-    /// <c>HostAliasStaging</c> instead.
+    /// that rebinds to its group's copy when every member of the group is copied in only.
     /// </summary>
     public bool TakesInReferenceGroupCopy(int index) =>
-        _parameters[index] is { IsInReference: true, IsCpuConvertedStruct: false } &&
+        _parameters[index].IsInReference &&
+        (!_parameters[index].IsCpuConvertedStruct || TakesConvertedInReferenceGroupCopy(index)) &&
         Aliases.MayTakeGroupCopy(index);
+
+    /// <summary>
+    /// CPU: whether the caller may pass a field of an <c>in</c> struct that <see cref="TakesInReferenceGroupCopy"/> for
+    /// the <c>ref</c> / <c>out</c> array parameter <paramref name="index"/>. The managed kernel then gets the field of
+    /// the copy (<see cref="ManagedFallbackEmitter"/>).
+    /// </summary>
+    public bool TakesManagedReference(int index)
+    {
+        foreach (var alias in _parameters[index].StructFieldAliases)
+        {
+            if (TakesInReferenceGroupCopy(alias.StructOrdinal))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>CPU: what the launcher passes to the managed kernel for parameter <paramref name="index"/>.</summary>
+    public string ManagedArgumentName(int index) => true switch
+    {
+        _ when TakesInReferenceGroupCopy(index) =>
+            KernelHostNames.GetLocal(LauncherLocal.AliasReference, _parameters[index]),
+        _ when TakesManagedReference(index) =>
+            KernelHostNames.GetLocal(LauncherLocal.ManagedReference, _parameters[index]),
+        _ => _parameters[index].Identifier
+    };
+
+    /// <summary>
+    /// CPU: whether <see cref="TakesInReferenceGroupCopy"/> holds for a struct that the launcher converts, when it is a
+    /// candidate. The managed kernel reads the copy, and the conversion of the group for the native one starts from it
+    /// (<see cref="LaunchAliasPlan.ForCpu"/>).
+    /// </summary>
+    /// <remarks>
+    /// A copy of a struct that holds arrays needs the launch's table for them. Without the table no <c>[In]</c> argument
+    /// has elements that hold arrays, so no member of the group writes it and the caller's struct serves as well.
+    /// </remarks>
+    public bool TakesConvertedInReferenceGroupCopy(int index) =>
+        _parameters[index] is { IsInReference: true, IsCpuConvertedStruct: true } shape &&
+        (shape.CpuCopyArraysMethodName is null || UsesCopyTable);
 
     /// <summary>
     /// CPU: whether <paramref name="other"/> is an <c>[In]</c> <c>T[]</c> before <c>[In]</c> <c>T[]</c>

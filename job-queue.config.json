@@ -8,8 +8,7 @@
       "name": "./scripts/human/job-queue-remote-tests",
       "options": {
         "project": "tests/Compiler/Kassyi.Curius.Tests.Cpu",
-        "names": ["Transpiler.Ir.", "Backends.Cpp."],
-        "auto": false
+        "auto": true
       }
     },
     {
@@ -20,7 +19,12 @@
         "sharedRecipes": ["test", "test-differential-cuda"]
       }
     },
-    { "name": "dotnet" },
+    {
+      "name": "dotnet",
+      "options": {
+        "largeProjects": ["Tests.Cpu", "Tests.Cuda", "Curius.slnx"]
+      }
+    },
     {
       "name": "just",
       "options": {
@@ -43,6 +47,9 @@
     "minimumSlots": 2,
     "memoryShare": 0.5,
     "defaultTestMemoryMb": 0
+  },
+  "compilerMemory": {
+    "largeBuilds": {}
   },
   "resources": {
     "gpu": {

@@ -222,7 +222,7 @@ internal readonly record struct KernelHostModel
             ? BarrierSitePlaces.DescribeKernel(kernel, model?.Compilation)
             : (string.Empty, string.Empty);
 
-        return new KernelHostModel
+        var host = new KernelHostModel
         {
             Name = kernel.Name,
             OverloadOrdinal = GlobalCppNames.GetOverloadOrdinal(kernel),
@@ -279,6 +279,16 @@ internal readonly record struct KernelHostModel
             CudaLayoutGuards = hasLauncher ? CollectLayoutGuards(kernel, HostDialects.Cuda) : default,
             CpuLayoutGuards = hasLauncher ? CollectLayoutGuards(kernel, HostDialects.Cpu) : default
         };
+
+        // The plans of the overlapping arguments are made from the model, so the methods that they need follow it
+        return host.Structs.IsDefaultOrEmpty
+            ? host
+            : host with
+            {
+                Structs = StructMarshalingEmitter.AddAliasLayouts(kernel, host.Structs,
+                    ArraySharingPlan.ForCuda(host, isDevicePtr: false).Aliases.HasConversions,
+                    ArraySharingPlan.ForCpu(host).Aliases.HasConversions)
+            };
     }
 
     // <kernel> cannot be launched: the type '<T>' of field '<path>' is not accessible from '<class>' (CURI0108).
@@ -290,7 +300,7 @@ internal readonly record struct KernelHostModel
 
     // The copy of a kernel that names a file-local type, or whose copy needs a body that does, cannot be written: the
     // user's method runs when no copy is needed, and the managed launch throws otherwise (CURI0119)
-    private static (ManagedKernelMode Mode, string? Reason) PlanManagedMode(IMethodSymbol kernel,
+    internal static (ManagedKernelMode Mode, string? Reason) PlanManagedMode(IMethodSymbol kernel,
         SemanticModel? model)
     {
         if (model is null)

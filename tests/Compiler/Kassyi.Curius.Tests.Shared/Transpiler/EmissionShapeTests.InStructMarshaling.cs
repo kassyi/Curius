@@ -33,7 +33,7 @@ public partial class EmissionShapeTests
 
         Assert.Matches($@"UnmarshalArrays_[^(]+\(in first, ref __curius_native_0, {arrays}, hStream\);", launcher);
         Assert.Matches($@"UnmarshalArrays_[^(]+\(in second, ref __curius_native_1, {arrays}, hStream\);", launcher);
-        Assert.Matches($@"UnmarshalArrays_[^(]+\(in __curius_alias_host\[__curius_alias_index\], ref __curius_alias_native\[__curius_alias_index\], {arrays}, hStream\);", launcher);
+        Assert.Matches($@"UnmarshalArrays_[^(]+\(in __curius_alias_host\[0\], ref __curius_alias_native\[0\], {arrays}, hStream\);", launcher);
         Assert.DoesNotMatch(@"Unmarshal_[^(]+\([^\n;]*Unsafe\.AsRef\(in first\)", launcher);
         Assert.DoesNotMatch(@"Unmarshal_[^(]+\([^\n;]*Unsafe\.AsRef\(in second\)", launcher);
     }
