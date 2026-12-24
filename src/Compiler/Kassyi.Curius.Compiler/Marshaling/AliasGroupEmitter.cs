@@ -38,12 +38,19 @@ internal static class AliasGroupEmitter
         plan.MemberIndexOf(parameterIndex) is var index and >= 0 ? $"{Aliases}?.IsMember({index}) == true" : null;
 
     // <pins> { __curius_aliases = HostAliasGroups.Find(...);
-    //   if (__curius_aliases != null) { __curius_aliases.CopyToDevice(<ranges>, hStream); [<table>] } }
+    //   if (__curius_aliases != null) { [LaunchDriverCalls.ThrowIfCapturing(hStream, <kernel>);]
+    //     __curius_aliases.CopyToDevice(<ranges>, hStream); [<table>] } }
     /// <summary>
     /// CUDA: finds the groups, allocates and fills their device regions, and records the region of each <c>T[]</c>
     /// member in the launch's <c>DeviceArrayRegions</c>, so that a struct field that holds the same array takes it.
     /// </summary>
-    public static void WriteCudaGroups(SourceWriter writer, in ArraySharingPlan sharing)
+    /// <param name="writer">The writer of the launcher.</param>
+    /// <param name="sharing">The arrays and groups that the launch shares.</param>
+    /// <param name="refusedKernel">
+    /// The kernel as the user wrote it when a launch with a group must be refused while its stream is being captured,
+    /// because the copy of the group waits; <see langword="null"/> when the launcher has refused it already.
+    /// </param>
+    public static void WriteCudaGroups(SourceWriter writer, in ArraySharingPlan sharing, string? refusedKernel)
     {
         var plan = sharing.Aliases;
         if (!plan.IsActive)
@@ -60,6 +67,12 @@ internal static class AliasGroupEmitter
             writer.AppendLine($"if ({Aliases} != null)");
             using (writer.Scope())
             {
+                if (refusedKernel != null)
+                {
+                    writer.AppendLine($"{HostTypeNames.LaunchDriverCalls}.ThrowIfCapturing(hStream, " +
+                        $"{SymbolDisplay.FormatLiteral(refusedKernel, quote: true)});");
+                }
+
                 WriteCudaGroupRegions(writer, sharing);
             }
         }

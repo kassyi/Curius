@@ -289,6 +289,36 @@ public class LaunchDuringCaptureTests
         Assert.Null(Record.Exception(static () => DeviceErrorSlot.ThrowIfDeviceError()));
     }
 
+    // mutant: KernelLaunchEmitter.cs:AlwaysWaitsDuringCapture `IsInReference: false, ` removed
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void InLaunchWithAnEmptyArray_OfTheCheckedBuildOnTheCapturedStream_IsRecorded()
+    {
+        Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+        Skip.IfNot(DiffPaths.IsCudaCheckedBuild, "Only the launcher of the checked build does not wait.");
+        using var scope = new GpuKernelLoader.CudaContextScope();
+        using var stream = new CudaStream();
+
+        using var graph = CapturedGraph.Capture(stream, static handle =>
+            LaunchDuringCaptureKernels.LaunchAddInToArrayKernel([], 3, blockDimX: 1, hStream: handle));
+        graph.Launch(stream);
+        stream.Synchronize();
+
+        Assert.Null(Record.Exception(static () => DeviceErrorSlot.ThrowIfDeviceError()));
+    }
+
+    // An in argument inside an array that a struct holds shares its copy, which waits: the launcher finds that after it
+    // took its epoch, in a checked build
+    // mutant: KernelLaunchEmitter.cs:RefusesOverlapDuringCapture returns false (checked build)
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void LaunchWithOverlappingArguments_OnTheCapturedStream_ThrowsAndKeepsTheCapture()
+    {
+        Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+        AssertOwnStreamRefused(LaunchOverlappingStruct, "LaunchDuringCaptureKernels.AddToHeldKernel", Primary(),
+            NonBlockingStream, CUstreamCaptureMode.ThreadLocal);
+    }
+
     // The Span of a Memory<T> argument runs code of the caller, which keeps the capture mode of the thread
     // mutant: LaunchDriverCalls.cs:Allocate enters RelaxedCaptureMode without leaving it
     [SkippableFact]
@@ -354,6 +384,13 @@ public class LaunchDuringCaptureTests
         var holder = new LaunchDuringCaptureHolder { Items = [6] };
         LaunchDuringCaptureKernels.LaunchAddOneToHeldKernel(holder, blockDimX: 1, hStream: stream);
         Assert.Equal([7], holder.Items);
+    }
+
+    private static void LaunchOverlappingStruct(IntPtr stream)
+    {
+        var holder = new LaunchDuringCaptureHolder { Items = [6] };
+        LaunchDuringCaptureKernels.LaunchAddToHeldKernel(holder, in holder.Items[0], blockDimX: 1, hStream: stream);
+        Assert.Equal([12], holder.Items);
     }
 
     private static void LaunchScalarOnly(IntPtr stream) =>

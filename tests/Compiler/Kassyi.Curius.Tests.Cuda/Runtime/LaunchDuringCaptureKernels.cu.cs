@@ -43,6 +43,22 @@ public static partial class LaunchDuringCaptureKernels
         holder.Items[ThreadIndex.X] += 1;
     }
 
+    [GpuKernel]
+    public static void AddToHeldKernel(LaunchDuringCaptureHolder holder, in int value)
+    {
+        holder.Items[ThreadIndex.X] += value;
+    }
+
+    // An in argument that overlaps nothing goes by value
+    [GpuKernel]
+    public static void AddInToArrayKernel(int[] data, in int value)
+    {
+        if (ThreadIndex.X < data.Length)
+        {
+            data[ThreadIndex.X] += value;
+        }
+    }
+
     // Takes no memory: its launcher allocates nothing and still waits for the launch
     [GpuKernel]
     public static void ScalarOnlyKernel(int value)

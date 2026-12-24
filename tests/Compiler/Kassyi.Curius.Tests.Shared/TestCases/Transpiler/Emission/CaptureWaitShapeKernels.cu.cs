@@ -10,6 +10,13 @@ public struct CaptureWaitHolder
     public int[] Items;
 }
 
+/// <summary>A struct of values, which an <c>in</c> parameter takes.</summary>
+public struct CaptureWaitPair
+{
+    public int First;
+    public int Second;
+}
+
 [SkipSnapshotConsistency("Launcher shapes of the wait during a capture checked line by line by EmissionShapeTests")]
 public static partial class CaptureWaitShapeKernels
 {
@@ -35,6 +42,24 @@ public static partial class CaptureWaitShapeKernels
     public static void RefKernel(int[] a, ref int total)
     {
         total = a[0];
+    }
+
+    [GpuKernel]
+    public static void InKernel(int[] a, in int value)
+    {
+        a[0] = value;
+    }
+
+    [GpuKernel]
+    public static void InStructKernel(int[] a, in CaptureWaitPair pair)
+    {
+        a[0] = pair.First + pair.Second;
+    }
+
+    [GpuKernel]
+    public static void HeldInKernel(CaptureWaitHolder holder, in int value)
+    {
+        holder.Items[0] = value;
     }
 
     [GpuKernel]

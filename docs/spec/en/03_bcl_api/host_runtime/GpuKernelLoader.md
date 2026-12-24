@@ -53,6 +53,7 @@ CudaDriverApi.cuStreamBeginCapture(captured.Handle, CUstreamCaptureMode.Global);
 MyKernels.LaunchAddPtr(data.ToProxy(), hStream: captured.Handle); // ✅ recorded into the graph
 MyKernels.LaunchAdd(values, hStream: other.Handle);               // ✅ runs now, not recorded
 MyKernels.LaunchAdd(values, hStream: captured.Handle);            // ❌ InvalidOperationException
+MyKernels.LaunchAdd(values);                                      // ❌ if `captured` is a blocking stream
 CudaDriverApi.cuStreamEndCapture(captured.Handle, out var graph);
 ```
 
@@ -60,11 +61,11 @@ A launch that conflicts with the capture throws `InvalidOperationException` befo
 
 | Launch | Conflict |
 | :--- | :--- |
-| On the captured stream, by a launch method that waits: one with managed arrays, a returned value, or a `ref` / `out` array | The capture cannot record the wait. |
+| On the captured stream, by a launch method that waits: every launch method without the `Ptr` suffix, and one with a returned value or a `ref` / `out` array | The capture cannot record the wait. |
 | On the default stream (`hStream` is zero), while a blocking stream of the same context captures | The default stream waits for the blocking streams of its context. |
 | By a method of `[CudaImport]` or a YAML binding that copies a value back, while a blocking stream of the same context captures | The copy uses the default stream. |
 
-In a checked build, a launch method that copies no array and no value passed by reference does not wait after a captured launch, so it is recorded.
+In a checked build, a launch method without the `Ptr` suffix waits only when it copies something: a non-empty array, a `ref` / `out` value, or arguments that overlap in memory. Otherwise it is recorded.
 
 One conflict is not detected beforehand. A method of `[CudaImport]` or a YAML binding without a stream parameter waits for its whole context. While a non-blocking stream of that context captures, it throws `CudaException` (`CudaErrorStreamCaptureUnsupported`), and the capture is invalidated. Give the method a stream parameter to avoid it.
 

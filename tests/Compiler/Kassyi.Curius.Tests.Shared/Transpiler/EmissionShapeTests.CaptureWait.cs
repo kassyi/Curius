@@ -11,12 +11,15 @@ public partial class EmissionShapeTests
     // mutant: KernelLaunchEmitter.cs:AlwaysWaitsDuringCapture `!isCheckedBuild || ` removed (the release array rows)
     // mutant: KernelLaunchEmitter.cs:AlwaysWaitsDuringCapture `(!isCheckedBuild || <by reference>)` made true (the
     // checked array rows)
+    // mutant: KernelLaunchEmitter.cs:AlwaysWaitsDuringCapture `IsInReference: false, ` removed (the in rows)
     [Theory]
     [Scenario(TestScenario.Boundary)]
     [InlineData("LaunchScalarKernel", "true, true", "true, false")]
     [InlineData("LaunchArraysKernel", "true, true", "true, (a?.Length ?? 0) > 0 || b.Length > 0")]
     [InlineData("LaunchHeldKernel", "true, true", "true, false")]
     [InlineData("LaunchRefKernel", "true, true", "true, true")]
+    [InlineData("LaunchInKernel", "true, true", "true, (a?.Length ?? 0) > 0")]
+    [InlineData("LaunchInStructKernel", "true, true", "true, (a?.Length ?? 0) > 0")]
     [InlineData("LaunchResultKernel", "true, true", "true, true")]
     [InlineData("LaunchSlotKernel", "true, true", "true, true")]
     [InlineData("LaunchScalarKernelPtr", "false, false", "true, false")]
@@ -29,6 +32,29 @@ public partial class EmissionShapeTests
     {
         AssertEpochArguments(name, release, isCheckedBuild: false);
         AssertEpochArguments(name, checkedBuild, isCheckedBuild: true);
+    }
+
+    // Arguments that overlap share one copy, which waits. Only the launcher that did not refuse every captured launch
+    // asks again, and before it copies
+    // mutant: KernelLaunchEmitter.cs:RefusesOverlapDuringCapture returns false
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("LaunchInKernel", true)]
+    [InlineData("LaunchHeldInKernel", true)]
+    [InlineData("LaunchRefKernel", false)]
+    public void CudaLauncher_RefusesOverlappingArgumentsDuringACaptureBeforeItCopiesThem(string name, bool asksInCheckedBuild)
+    {
+        const string Refusal = "LaunchDriverCalls.ThrowIfCapturing(hStream, \"CaptureWaitShapeKernels.";
+        const string Copy = "__curius_aliases.CopyToDevice(";
+        var release = PointerLauncher(Generate("CaptureWaitShapeKernels", "Cuda"), name).ToString();
+        var checkedBuild = PointerLauncher(
+            Generate("CaptureWaitShapeKernels", "Cuda", isCheckedBuild: true), name).ToString();
+
+        Assert.Contains(Copy, release, StringComparison.Ordinal);
+        Assert.DoesNotContain(Refusal, release, StringComparison.Ordinal);
+        var refusal = checkedBuild.IndexOf(Refusal, StringComparison.Ordinal);
+        Assert.Equal(asksInCheckedBuild, refusal >= 0);
+        Assert.True(checkedBuild.IndexOf(Copy, StringComparison.Ordinal) > refusal, checkedBuild);
     }
 
     // The allocation joins the copy only where nothing but a fixed statement comes between them. The conversion of the

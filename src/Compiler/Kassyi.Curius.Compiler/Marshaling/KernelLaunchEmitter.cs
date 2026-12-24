@@ -63,13 +63,19 @@ internal static class KernelLaunchEmitter
     // [WHY] The launcher of the release build waits for every launch with managed arrays (DecidePostLaunchRead), and any
     // launcher waits to read a slot or a returned value back, which is never empty (LaunchLimitEmitter). The checked
     // build does not wait after a captured launch (SynchronizeAndThrowIfLaunchError), so there a launch with managed
-    // arrays waits only for what it copies: a value passed by address in every launch, an array when it is not empty.
-    // The copies of the arrays that a struct holds do not wait
+    // arrays waits only for what it copies: a ref or out value in every launch, an array when it is not empty. The copies of
+    // the arrays that a struct holds do not wait. An in argument goes by address, and arguments share one copy, only when
+    // they overlap, which the launcher finds later (RefusesOverlapDuringCapture)
     private static bool AlwaysWaitsDuringCapture(bool isDevicePtr, bool isCheckedBuild, in KernelHostModel kernel) =>
         kernel.ReturnsValue || ArrayReferenceWriteBack.HasSlots(kernel) ||
         (!isDevicePtr && (!isCheckedBuild || kernel.Parameters
             .AsStackEnumerable()
-            .Any(static shape => shape is { IsByRef: true, IsArray: false })));
+            .Any(static shape => shape is { IsByRef: true, IsInReference: false, IsArray: false })));
+
+    // Whether the launcher must refuse a launch on a captured stream once it finds arguments that overlap: their copy
+    // waits, which NextLaunchEpoch did not know
+    private static bool RefusesOverlapDuringCapture(bool isDevicePtr, bool isCheckedBuild, in KernelHostModel kernel) =>
+        !isDevicePtr && !AlwaysWaitsDuringCapture(isDevicePtr, isCheckedBuild, kernel);
 
     // true, false, or <length of array 1> > 0 || <length of array 2> > 0 ...
     // The argument with which LaunchErrorRecords.NextLaunchEpoch refuses a launch on a stream that is being captured,
@@ -155,7 +161,8 @@ internal static class KernelLaunchEmitter
         in ArraySharingPlan plan, bool isDevicePtr, bool isCheckedBuild = false)
     {
         var kernelParamCount = WriteKernelParamsDeclaration(writer, kernel.Host);
-        AliasGroupEmitter.WriteCudaGroups(writer, plan);
+        AliasGroupEmitter.WriteCudaGroups(writer, plan,
+            RefusesOverlapDuringCapture(isDevicePtr, isCheckedBuild, kernel.Host) ? kernel.Host.MessageName : null);
         if (!isDevicePtr && CudaTwoFormsLaunchEmitter.HasTwoForms(kernel.Host))
         {
             CudaTwoFormsLaunchEmitter.WriteDynamicSelection(writer, kernel, plan);
