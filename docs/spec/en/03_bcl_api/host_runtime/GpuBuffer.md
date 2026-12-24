@@ -102,7 +102,7 @@ The host memory span to copy from.
 #### Exceptions
 
 `ObjectDisposedException`<br>
-The buffer has been disposed.
+The buffer has been disposed, or the context of the buffer was destroyed with `GpuKernelLoader.DestroyContext`.
 
 `ArgumentException`<br>
 `source.Length` is greater than `Length`.
@@ -129,7 +129,7 @@ The host memory span to copy to.
 #### Exceptions
 
 `ObjectDisposedException`<br>
-The buffer has been disposed.
+The buffer has been disposed, or the context of the buffer was destroyed with `GpuKernelLoader.DestroyContext`.
 
 `ArgumentException`<br>
 `destination.Length` is greater than `Length`.
@@ -146,6 +146,8 @@ Releases the allocated device (or fallback unmanaged host) memory.
 ```csharp
 public void Dispose();
 ```
+
+When the context of the buffer was destroyed with `GpuKernelLoader.DestroyContext`, `Dispose` does nothing and succeeds: the driver released the memory and the transfer stream with the context. The finalizer behaves the same. The same holds, as far as the driver answers, when the context was destroyed with `cuCtxDestroy` directly or the primary context was reset. The driver does not define a call with a destroyed handle and may end the process instead of answering, so destroy contexts with `GpuKernelLoader.DestroyContext`.
 
 #### Exceptions
 
@@ -190,7 +192,11 @@ public static implicit operator CuriusArrayProxy(GpuBuffer<T>? buffer);
 
 ## Remarks
 
-`GpuBuffer<T>` allocates in the context of the calling thread's active [GpuKernelLoader.CudaContextScope](GpuKernelLoader.md#gpukernelloadercudacontextscope), or in the global context when no scope is active, so it needs no scope of its own. It keeps that context as its owning context and automatically pushes/pops it during `CopyToDevice`, `CopyToHost`, and `Dispose`. When [GpuKernelLoader.IsCpuFallbackMode](GpuKernelLoader.md#iscpufallbackmode) is active, `GpuBuffer<T>` transparently allocates unmanaged host memory via `Marshal.AllocHGlobal` and performs copies via `Buffer.MemoryCopy`.
+`GpuBuffer<T>` allocates in the context of the calling thread's active [GpuKernelLoader.CudaContextScope](GpuKernelLoader.md#gpukernelloadercudacontextscope), or in the global context when no scope is active, so it needs no scope of its own. It keeps that context and makes it current during `CopyToDevice` and `CopyToHost` (a [GpuKernelLoader.CudaContextScope](GpuKernelLoader.md#gpukernelloadercudacontextscope) on the context), and pushes it for `Dispose`.
+
+When [GpuKernelLoader.DestroyContext](GpuKernelLoader.md#destroycontextintptr) destroys the context, the buffer notices without passing the destroyed handle to the driver (the driver gives its address to a later context and ends the process when it is given a destroyed handle): `CopyToDevice` and `CopyToHost` throw `ObjectDisposedException`, and `Dispose` does nothing. The caller must not dispose, read or write a buffer on one thread while another thread destroys its context, as `cuCtxDestroy` requires.
+
+When [GpuKernelLoader.IsCpuFallbackMode](GpuKernelLoader.md#iscpufallbackmode) is active, `GpuBuffer<T>` transparently allocates unmanaged host memory via `Marshal.AllocHGlobal` and performs copies via `Buffer.MemoryCopy`.
 
 ## Examples
 
