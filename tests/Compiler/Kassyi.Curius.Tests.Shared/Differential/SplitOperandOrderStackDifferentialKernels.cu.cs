@@ -730,8 +730,9 @@ public static partial class SplitOperandOrderStackDifferentialKernels
         result[t] = slot + x - 1;
     }
 
-    // The split is in the index of a later target: GetSlot (1) runs before ReduceLog (2)
-    [GpuKernel]
+    // The split is in the index of a later target: GetSlot (1) runs before ReduceLog (2). On stacks, as the state
+    // machine evaluates the split before it selects the first target (EvaluationOrderPendingBugsDifferentialKernels)
+    [GpuKernel(CpuExecutionModel.Stack)]
     public static void RefCallBeforeLaterTargetSplitKernel(int[] log, int[] result)
     {
         int t = ThreadIndex.X;
@@ -740,7 +741,7 @@ public static partial class SplitOperandOrderStackDifferentialKernels
         result[t] += slot * 10;
     }
 
-    [GpuKernel]
+    [GpuKernel(CpuExecutionModel.Stack)]
     public static void RefCallBeforeLaterTargetSplitWithMaskKernel(int[] log, int[] result)
     {
         int t = ThreadIndex.X;
@@ -806,8 +807,9 @@ public static partial class SplitOperandOrderStackDifferentialKernels
         result[t] = cell.X + x - 1;
     }
 
-    // The split of a later target writes the array of its own element, after C# has read it: result[t] gets the 5
-    [GpuKernel]
+    // The split of a later target writes the array of its own element, after C# has read it: result[t] gets the 5. On
+    // stacks, as the state machine reads the array after the split (EvaluationOrderPendingBugsDifferentialKernels)
+    [GpuKernel(CpuExecutionModel.Stack)]
     public static void IndexWritesArrayAfterRefCallTargetKernel(int[] log, int[] result)
     {
         int t = ThreadIndex.X;
@@ -817,7 +819,7 @@ public static partial class SplitOperandOrderStackDifferentialKernels
         result[t] += slot * 10;
     }
 
-    [GpuKernel]
+    [GpuKernel(CpuExecutionModel.Stack)]
     public static void IndexWritesArrayAfterRefCallTargetWithMaskKernel(int[] log, int[] result)
     {
         int t = ThreadIndex.X;

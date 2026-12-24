@@ -219,3 +219,16 @@
       paths: [Native]
       compilers: [Msvc, Gcc, ClangCl]
       columns: [$exception]
+
+- issue: 3044
+  title: "[Bug]: A deconstruction with a split in a conditional value, a later target or a later value is evaluated out of C# order on the CPU paths"
+  entries:
+    # The state machine evaluates the split of the later target before the call that selects the first target. The
+    # result does not depend on that order
+    - case: EvaluationOrderPendingBugsDifferentialKernels.RefCallBeforeLaterTargetSplitKernel
+      paths: [Managed, Native]
+      columns: [log]
+    # The state machine reads the array of the later target after the split that rebinds it, so the 5 goes to the log
+    - case: EvaluationOrderPendingBugsDifferentialKernels.IndexWritesArrayAfterRefCallTargetKernel
+      paths: [Managed, Native]
+      columns: [log, result]

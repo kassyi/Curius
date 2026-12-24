@@ -11,7 +11,8 @@ namespace Kassyi.Curius.Tests.Shared.Differential;
 /// still differ are listed in <c>KnownDivergences.yaml</c> under their issue; the rest of each case is compared, and a
 /// listed cell that starts to match fails the test so that its entry is removed. The operator macros of
 /// <see cref="TruthValue"/> have no C# body, so the cases over them use a model that writes out the C# definition of
-/// <c>&amp;&amp;</c> and <c>||</c>; the other cases use the C# of the kernel.
+/// <c>&amp;&amp;</c> and <c>||</c>, and the cases with a split state the C# result of one thread; the other cases use
+/// the C# of the kernel.
 /// </summary>
 [Category(TestCategory.Differential)]
 [TestTarget(ExecutionTarget.GpuExecution)]
@@ -157,6 +158,22 @@ public class EvaluationOrderPendingBugsDifferentialTests
             b.Get<int>("o"), b.GetScalar<int>("x"), gridDimX: s.GridX, blockDimX: s.BlockX),
         seeds: [0, 1]);
 
+    // C#: SelectSlot makes the log 1, then LogAfterBarrier 12; result = 2 + 3 * 10 = 32
+    internal static readonly DifferentialCase s_refCallBeforeLaterTargetSplit = CreateSplit(
+        nameof(K.RefCallBeforeLaterTargetSplitKernel),
+        launch: static (b, s) => K.LaunchRefCallBeforeLaterTargetSplitKernel(
+            b.Get<int>("log"), b.Get<int>("result"), gridDimX: s.GridX, blockDimX: s.BlockX),
+        log: 12,
+        result: 32);
+
+    // C#: SelectSlot makes the log 1; the store goes to the array read before the split: result = 5 + 3 * 10 = 35
+    internal static readonly DifferentialCase s_indexWritesArrayAfterRefCallTarget = CreateSplit(
+        nameof(K.IndexWritesArrayAfterRefCallTargetKernel),
+        launch: static (b, s) => K.LaunchIndexWritesArrayAfterRefCallTargetKernel(
+            b.Get<int>("log"), b.Get<int>("result"), gridDimX: s.GridX, blockDimX: s.BlockX),
+        log: 1,
+        result: 35);
+
     // #2822 (an array element assigned from && or || over operator macros is checked before the operands, so their
     // exception or writes are lost): the entry in KnownDivergences.yaml lists the cells that still differ; #2981 (IR:
     // operator macros, with their C++ and managed writers) is the issue whose work fixes it
@@ -239,6 +256,20 @@ public class EvaluationOrderPendingBugsDifferentialTests
     [Scenario(TestScenario.Boundary)]
     public void GetValueOrDefault_FallbackPassedByInAndWrittenByTheCallee_PassesACopy() =>
         DifferentialRunner.Run(s_getValueOrDefaultAliasesFallback);
+
+    // #3044 (a deconstruction with a split in a conditional value, a later target or a later value is evaluated out of
+    // C# order on the CPU paths): the entry in KnownDivergences.yaml lists the cells that still differ
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Deconstruction_SplitInLaterTargetAfterRefCall_SelectsTheFirstTargetFirst() =>
+        DifferentialRunner.Run(s_refCallBeforeLaterTargetSplit);
+
+    // #3044 (a deconstruction with a split in a conditional value, a later target or a later value is evaluated out of
+    // C# order on the CPU paths): the entry in KnownDivergences.yaml lists the cells that still differ
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Deconstruction_LaterIndexRebindsItsArray_StoresIntoTheArrayReadFirst() =>
+        DifferentialRunner.Run(s_indexWritesArrayAfterRefCallTarget);
 
     // C#: T.false(1) is false, so 100 / y runs and T.&(1, 100 / y) is stored last, which checks a
     private static void AndRightThrowsModel(DiffBuffers b, LaunchShape _)
@@ -370,6 +401,27 @@ public class EvaluationOrderPendingBugsDifferentialTests
             Launch = launch,
             Oracle = model,
             ExpectedException = (rng, _) => thrown(rng.Seed),
+        };
+
+    // One warp over a kernel with a split, whose oracle is the C# result of each thread
+    private static DifferentialCase CreateSplit(
+        string kernel,
+        Action<DiffBuffers, LaunchShape> launch,
+        int log,
+        int result) =>
+        new(DiffKernelNames.Of(typeof(K), kernel))
+        {
+            Shape = LaunchShape.ForRows(32, blockX: 32),
+            Seeds = [0],
+            Inputs = static (_, shape) => new DiffBuffers()
+                .Out<int>("log", shape.Rows, OutputPolicy.Exact)
+                .Out<int>("result", shape.Rows, OutputPolicy.Exact),
+            Launch = launch,
+            Reference = (b, _) =>
+            {
+                b.Get<int>("log").AsSpan().Fill(log);
+                b.Get<int>("result").AsSpan().Fill(result);
+            },
         };
 
     // One thread, the oracle is the C# of the kernel
