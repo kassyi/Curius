@@ -135,7 +135,7 @@ function copyCheckout(source, copy) {
 /** Queues one build and test in the copy; its output also goes to the log. */
 function queued(copy, command, log) {
   const env = { ...process.env, DiffEngine_Disabled: 'true', DOTNET_CLI_UI_LANGUAGE: 'en', VSLANG: '1033' };
-  const args = [path.join(copy, 'scripts', 'human', 'job-queue.js'), 'run', '--timeout-minutes', '60', '--', command];
+  const args = [path.join(copy, 'scripts', 'human', 'job-queue.js'), 'run', '--', command];
   return new Promise((resolve) => {
     const child = spawn(process.execPath, args, { cwd: copy, env, stdio: ['ignore', 'pipe', 'pipe'] });
     const chunks = [];
