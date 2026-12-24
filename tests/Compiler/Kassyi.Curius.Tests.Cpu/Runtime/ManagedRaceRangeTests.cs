@@ -269,10 +269,9 @@ public class ManagedRaceRangeTests
         Assert.Equal("output", Assert.Single(launch).Name);
     }
 
-    // The detector starts a new epoch of a block when the block starts and each time a barrier releases its threads. The
-    // stack form starts the block once (a kernel with no barrier has no stack form and runs on the state machine). The
-    // state machine runs its grid loop once more after the last thread has ended, which starts every block once again:
-    // two starts per block, whatever the number of barriers
+    // The detector starts a new epoch of a block when the block starts and each time a barrier releases its threads. A
+    // block of a kernel that is not cooperative runs to its end at once, so it starts once, on the state machine and on
+    // the stack form, whatever the number of barriers
     [Theory]
     [Scenario(TestScenario.Boundary)]
     [InlineData(0, 1u)]
@@ -309,13 +308,7 @@ public class ManagedRaceRangeTests
             capture.Dispose();
         }
 
-        // A kernel with no barrier has no stack form, so the stack build runs it on the state machine as well
-#if CURIUS_MANAGED_STACK
-        var startsPerBlock = barriers == 0 ? 2 : 1;
-#else
-        const int startsPerBlock = 2;
-#endif
-        Assert.Equal(startsPerBlock * (int)blocks, capture.BlockStarts);
+        Assert.Equal((int)blocks, capture.BlockStarts);
         Assert.Equal(barriers * (int)blocks, capture.BarrierReleases);
     }
 

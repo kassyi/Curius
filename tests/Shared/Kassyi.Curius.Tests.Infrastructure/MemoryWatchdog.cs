@@ -412,7 +412,15 @@ public sealed class MemoryWatchdog(
             names.Sort(StringComparer.Ordinal);
             _unreported = new HashSet<string>(names, StringComparer.Ordinal);
             _runningAtBreach = names.Count == 0 ? "none (the breach happened between tests)" : string.Join(", ", names);
-            _snapshot = collectSnapshot is null ? null : Task.Run(collectSnapshot);
+            // A thread of its own: a breach can come while blocked tests hold every thread of the pool
+            _snapshot = collectSnapshot is null
+                ? null
+                : Task.Factory.StartNew(
+                    collectSnapshot,
+                    CancellationToken.None,
+                    TaskCreationOptions.LongRunning,
+                    TaskScheduler.Default
+                );
         }
     }
 

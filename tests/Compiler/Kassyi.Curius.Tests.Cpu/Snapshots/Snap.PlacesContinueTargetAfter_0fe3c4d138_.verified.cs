@@ -20,8 +20,10 @@
 
         )
         {
-            var __curius_warp_temp_0 = Warp.ActiveMask();
-            result[g] += __curius_warp_temp_0 & 0xFu;
+            var __curius_arg_temp_0 = result[g];
+            var __curius_warp_temp_1 = Warp.ActiveMask();
+            __curius_arg_temp_0 += __curius_warp_temp_1 & 0xFu;
+            result[g] = __curius_arg_temp_0;
         }
 
         __curius_ReconvergeContinue_0:

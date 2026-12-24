@@ -213,7 +213,7 @@ public sealed class InvocationExpressionTranspilerRule : SyntaxNodeTranspilerRul
 
             DynamicSharedMemoryEmitter.AppendTableArgument(node, symbol, ref context);
             IterationMaskEmitter.AppendArgument(node, symbol,
-                symbol.Parameters.Length > 0 ||
+                symbol.Parameters.Length > 0 || delegateSite is not null ||
                 DynamicSharedMemoryEmitter.TakesTable(symbol, context.Emitter.Dialect, context.Query.SemanticModel.Compilation),
                 ref context);
             if (stackWarp.Kind == StackWarpCallKind.FrameCall)

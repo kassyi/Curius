@@ -43,6 +43,7 @@ Only the rules marked *always loaded* are in your context from the start. Read e
 - [Test Architecture & TDD Methodology](.agents/rules/test-architecture.md): before writing or changing a test. Tiers, snapshots (`.verified.cs`), attributes and names, the test analyzers.
 - [Test Execution (`just`)](.agents/rules/test-execution.md): before running tests, fuzzing or mutation testing, or acting on a pull request (CI, review labels, merging).
 - [Chat Registry and Calls](.agents/rules/chat-registry.md): when starting a Claude chat or calling another chat ("call <name>"). The registry in tmp/status, the topic confirmation, resolving a call name before SendMessage.
+- [Manager Charter](.agents/rules/manager-charter.md): when you are the manager chat, when the manager sends a plan back, or before asking the user a question that a rule, a decision or evidence may already answer. Duties and authority of the manager, what goes to the user.
 - [Agent Scripts](.agents/rules/agent-scripts.md): before writing or changing a script or a `justfile` recipe. Node built-ins only (no `.sh` / `.ps1`), compiler-owned logic in a `Kassyi.Curius.Compiler.Generators` mode, the script catalog.
 - [Issue Priority (Milestones)](.agents/rules/issue-milestones.md): before filing or triaging an issue, choosing a milestone, or picking what to work on next.
 - [Label Colors](.agents/rules/issue-labels.md): before creating or recoloring a GitHub label.
