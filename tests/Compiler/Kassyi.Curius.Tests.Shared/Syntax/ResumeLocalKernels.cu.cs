@@ -232,8 +232,8 @@ public static partial class ResumeLocalKernels
         a[0] = p[0] + p[1];
     }
 
-    // A delegate that reads the stackalloc pointer runs only before the barrier (PR #771 item 1); the analyzer reports
-    // the same kernel when the delegate runs after the barrier (CURI0041): result[t] = t + 11
+    // A delegate that reads the stackalloc pointer runs only before the barrier (PR #771 item 1), so the pointer is not
+    // live after it: result[t] = t + 11
     [GpuKernel]
     public static unsafe void LambdaBeforeBarrierKernel(int[] result)
     {

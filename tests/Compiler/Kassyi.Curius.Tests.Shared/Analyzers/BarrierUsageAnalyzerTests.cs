@@ -86,11 +86,14 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
     }
 
     [Fact]
-    [Scenario(TestScenario.SadPath)]
-    public async Task CrossBarrierLocalPointer_Declaration_ReportsCURI0041()
+    [Scenario(TestScenario.HappyPath)]
+    public async Task CrossBarrierLocalPointer_Declaration_ReportsNothing()
     {
-        await GeneratorTestRunner.TestAnalyzer("Analyzers/BarrierUsage/CrossBarrierLocalPointerKernels.cu.cs", s_analyzer)
-                               .ReportsErrorsAsync("CURI0041");
+        var diagnostics = await GeneratorTestRunner
+            .TestAnalyzer("Analyzers/BarrierUsage/CrossBarrierLocalPointerKernels.cu.cs", s_analyzer)
+            .GetDiagnosticsAsync();
+
+        Assert.Empty(diagnostics);
     }
 
     [Fact]

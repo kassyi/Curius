@@ -6,7 +6,7 @@ using Kassyi.ZeroAlloc.Linq;
 
 namespace Kassyi.Curius.Tests.Shared.Differential;
 
-// Locals that CURI0039 and CURI0041 reject on the state machine, kept across Gpu.SyncThreads() where the kernel runs on
+// Locals that CURI0039 rejects on the state machine, kept across Gpu.SyncThreads() where the kernel runs on
 // CPU stacks. Each kernel runs one block of 32 threads; after the barrier a thread reads what it or another thread wrote
 // before it, and no two threads write one element between two barriers
 [SkipSnapshotConsistency("Built only where the kernels run on CPU stacks; the state machine would reject it")]
@@ -84,33 +84,6 @@ public static partial class StackLiftedLocalsDifferentialKernels
             Gpu.SyncThreads();
             element += t;
         }
-    }
-
-    // A pointer to a local of the thread, written through after the barrier
-    [GpuKernel]
-    public static unsafe void LocalAddressAcrossBarrierKernel(int[] output)
-    {
-        int t = ThreadIndex.X;
-        int value = t * 3;
-        int* pointer = &value;
-        Gpu.SyncThreads();
-        *pointer += 1;
-        output[t] = value + *pointer;
-    }
-
-    // A stackalloc block of the thread, written before the barrier and read after it
-    [GpuKernel]
-    public static unsafe void StackallocAcrossBarrierKernel(int[] output)
-    {
-        int t = ThreadIndex.X;
-        int* block = stackalloc int[4];
-        for (int i = 0; i < 4; i++)
-        {
-            block[i] = t + i;
-        }
-
-        Gpu.SyncThreads();
-        output[t] = block[0] + block[1] + block[2] + block[3];
     }
 #endif
 }

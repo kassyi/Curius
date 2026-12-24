@@ -32,12 +32,6 @@ public class CpuModelFallbackDiagnosticsTests
                     Gpu.SyncThreads();
                     return own[0];
             """,
-        ["Pointer"] = """
-            int x = t;
-                    int* own = &x;
-                    Gpu.SyncThreads();
-                    return *own;
-            """,
         ["ReboundRefLocal"] = """
             int x = t;
                     int y = t + 1;
@@ -157,9 +151,8 @@ public class CpuModelFallbackDiagnosticsTests
         Assert.DoesNotContain("__curius_frame_ModelCases__Functions__CallsHeld", deviceCode, StringComparison.Ordinal);
     }
 
-    // The managed state machine of an unsafe function takes its frame by pointer, which a caller that is not unsafe
-    // cannot pass (CS1503). Neither function is run as a state machine, so neither has one
-    // mutant: writing the managed state machine whatever the model fails with CS1503
+    // Neither function is run as a state machine, so neither has one
+    // mutant: writing the managed state machine whatever the model writes the one of Held
     [Theory]
     [InlineData("Cpu", "", "")]
     [InlineData("Cpu", "Stack", "")]
@@ -173,6 +166,7 @@ public class CpuModelFallbackDiagnosticsTests
         string managed)
     {
         var compilation = RoslynTestUtility.CreateCompilation("""
+            using System;
             using Kassyi.Curius.Core;
 
             namespace ModelCases;
@@ -182,11 +176,12 @@ public class CpuModelFallbackDiagnosticsTests
                 [GpuDeviceFunction]
                 public static unsafe int Held(int t)
                 {
-                    int x = t;
-                    int* own = &x;
+                    Span<int> own = stackalloc int[4];
+                    int* first = &t;
+                    own[0] = *first;
                     Gpu.SyncThreads();
-                    *own += 1;
-                    return x;
+                    own[0] += 1;
+                    return own[0];
                 }
 
                 [GpuDeviceFunction]
@@ -220,6 +215,54 @@ public class CpuModelFallbackDiagnosticsTests
             StringComparison.Ordinal);
         Assert.DoesNotContain("__curius_statemachine_ModelCases__Functions__CallsHeld", managedCode,
             StringComparison.Ordinal);
+    }
+
+    // An unsafe function keeps its frame in a struct that is taken by pointer, any other function in a class
+    // mutant: running the frame of the other kind directly fails with CS1503
+    [Theory]
+    [InlineData("unsafe", "", "public")]
+    [InlineData("", "unsafe", "public")]
+    [InlineData("unsafe", "", "private")]
+    [InlineData("", "unsafe", "private")]
+    [Scenario(TestScenario.Boundary)]
+    public void Generate_CallBetweenAnUnsafeAndASafeFunction_CompilesAsStateMachines(string caller, string callee,
+        string accessibility)
+    {
+        var compilation = RoslynTestUtility.CreateCompilation($$"""
+            using Kassyi.Curius.Core;
+
+            namespace ModelCases;
+
+            public static partial class Functions
+            {
+                [GpuDeviceFunction]
+                {{accessibility}} static {{callee}} int Callee(int t)
+                {
+                    Gpu.SyncThreads();
+                    return t + 1;
+                }
+
+                [GpuDeviceFunction]
+                public static {{caller}} int Caller(int t)
+                {
+                    int held = Callee(t);
+                    Gpu.SyncThreads();
+                    return held;
+                }
+
+                [GpuKernel(CpuExecutionModel.StateMachine)]
+                public static {{callee}} void Kernel(int[] data) => data[ThreadIndex.X] = Caller(1);
+            }
+            """);
+
+        var (driver, output, _) = GeneratorTestRunner.RunGenerator(compilation, "Cpu", Options("", ""));
+
+        Assert.Empty(output.GetDiagnostics().Where(static d => d.Severity == DiagnosticSeverity.Error));
+        var managedCode = string.Concat(driver.GetRunResult().GeneratedTrees
+            .Where(static t => t.FilePath.EndsWith("DeviceStateMachines.g.cs", StringComparison.Ordinal))
+            .Select(static t => t.GetText().ToString()));
+        Assert.Contains("__curius_statemachine_ModelCases__Functions__Caller", managedCode, StringComparison.Ordinal);
+        Assert.Contains("__curius_statemachine_ModelCases__Functions__Callee", managedCode, StringComparison.Ordinal);
     }
 
     // The library function has a stack form only, so a state machine of its caller would name a frame that no text defines

@@ -1367,6 +1367,16 @@ return true;
 throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
 }
 #pragma warning restore CS8500
+#pragma warning disable CS8500 // The context is pinned by the launcher for the whole launch; a frame is a field of a pinned context
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static uint __curius_number_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__PointerFieldStructKernels__PointerFieldStructAfterBarrier(ref object? __curius_ctx, uint next) => ((__curius_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__PointerFieldStructKernels__PointerFieldStructAfterBarrier[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__PointerFieldStructKernels__PointerFieldStructAfterBarrier>(1, pinned: true)))[0].__curius_number_warp_paths(next);
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static unsafe bool __curius_enter_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__PointerFieldStructKernels__PointerFieldStructAfterBarrier(int __curius_in_t, int[] __curius_in_a, ref object? __curius_ctx, ref int __curius_result) {
+fixed (__curius_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__PointerFieldStructKernels__PointerFieldStructAfterBarrier* __curius_frame = &((__curius_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__PointerFieldStructKernels__PointerFieldStructAfterBarrier[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__PointerFieldStructKernels__PointerFieldStructAfterBarrier>(1, pinned: true)))[0]) {
+return __curius_statemachine_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__PointerFieldStructKernels__PointerFieldStructAfterBarrier(__curius_in_t, __curius_in_a, __curius_frame, ref __curius_result);
+}
+}
+#pragma warning restore CS8500
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_sm_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__PointerFieldStructKernels__PointerFieldStructAfterBarrier = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
 new global::Kassyi.Curius.Core.ManagedRaceSite("CSharp1And2StructsKernels.cs", 370, 13, "PointerFieldStructAfterBarrier", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),

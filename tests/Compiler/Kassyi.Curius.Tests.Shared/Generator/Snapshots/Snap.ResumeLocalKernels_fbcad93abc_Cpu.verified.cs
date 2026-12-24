@@ -4477,6 +4477,7 @@ __curius_context_Kassyi__Curius__Tests__Shared__Syntax__ResumeLocalKernels__Zero
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_a;
+int* __curius_id_1_p;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__ResumeLocalKernels__ZeroLengthPointerBeforeBarrierKernel(const CuriusArray<int>& __curius_in___curius_id_0_a, __curius_context_Kassyi__Curius__Tests__Shared__Syntax__ResumeLocalKernels__ZeroLengthPointerBeforeBarrierKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
@@ -4486,14 +4487,13 @@ auto* __curius_root = __curius_ctx;
 if(__curius_state==0){
 __curius_ctx->__curius_id_0_a=__curius_in___curius_id_0_a;
 }
-int* __curius_id_1_p;
 switch(__curius_state)
 {
 case 0:
 __curius_switch_1_state_0:
 {
-__curius_id_1_p=nullptr;
-__curius_array_at(__curius_ctx->__curius_id_0_a, 0, 1988556286u)=__curius_add_i32((int)(__curius_id_1_p+0-__curius_id_1_p),5);
+__curius_ctx->__curius_id_1_p=nullptr;
+__curius_array_at(__curius_ctx->__curius_id_0_a, 0, 1988556286u)=__curius_add_i32((int)(__curius_ctx->__curius_id_1_p+0-__curius_ctx->__curius_id_1_p),5);
 __curius_yielded_for_block_barrier=true;
 __curius_state=1;
 return;
@@ -4601,6 +4601,10 @@ public unsafe struct __curius_context_Kassyi__Curius__Tests__Shared__Syntax__Res
 public int __curius_state;
 public uint __curius_warp_path;
 public int[] a;
+public int* p;
+[global::System.Runtime.CompilerServices.InlineArray(1)]
+public unsafe struct __curius_resume_storage_p_block { public int Element; }
+public __curius_resume_storage_p_block __curius_resume_storage_p;
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -4609,8 +4613,7 @@ return next;
 #pragma warning disable CS8500 // The context is pinned by the launcher for the whole launch; a frame is a field of a pinned context
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static unsafe void __curius_statemachine_Kassyi__Curius__Tests__Shared__Syntax__ResumeLocalKernels__ZeroLengthPointerBeforeBarrierKernel(int[] __curius_in_a, __curius_context_Kassyi__Curius__Tests__Shared__Syntax__ResumeLocalKernels__ZeroLengthPointerBeforeBarrierKernel* __curius_ctx) {
-int* __curius_resume_storage_p = stackalloc int[0];
-int* p = default;
+int* __curius_resume_storage_p = (int*)&__curius_ctx->__curius_resume_storage_p;
 if (__curius_ctx->__curius_state == 0) {
 __curius_ctx->a = __curius_in_a;
 }
@@ -4620,12 +4623,12 @@ switch (__curius_ctx->__curius_state)
 case 0:
 {
 {
-p = __curius_resume_storage_p;
+__curius_ctx->p = __curius_resume_storage_p;
 for (int __curius_resume_fill = 0; __curius_resume_fill < 0; __curius_resume_fill++)
 __curius_resume_storage_p[__curius_resume_fill] = default;
 }
 
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref __curius_ctx->a[0], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__ResumeLocalKernels__ZeroLengthPointerBeforeBarrierKernel) = (int)(p + 0 - p) + 5;
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref __curius_ctx->a[0], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__ResumeLocalKernels__ZeroLengthPointerBeforeBarrierKernel) = (int)(__curius_ctx->p + 0 - __curius_ctx->p) + 5;
 global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested = true;
 __curius_ctx->__curius_state = 1;
 return;
@@ -6004,7 +6007,9 @@ bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_result;
 int __curius_id_1_tid;
+int* __curius_id_2_p;
 std::function<int()> __curius_id_3_f;
+int __curius_stackalloc_1[4];
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__ResumeLocalKernels__LambdaBeforeBarrierKernel(const CuriusArray<int>& __curius_in___curius_id_0_result, __curius_context_Kassyi__Curius__Tests__Shared__Syntax__ResumeLocalKernels__LambdaBeforeBarrierKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
@@ -6014,22 +6019,16 @@ auto* __curius_root = __curius_ctx;
 if(__curius_state==0){
 __curius_ctx->__curius_id_0_result=__curius_in___curius_id_0_result;
 }
-int __curius_stack___curius_id_2_p[4];
-int* __curius_id_2_p;
 switch(__curius_state)
 {
 case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_1_tid=(int)threadIdx.x;
-__curius_id_2_p=__curius_stack___curius_id_2_p;
-for(auto __curius_resume_fill = 0;__curius_resume_fill<4;__curius_resume_fill++)
-{
-__curius_stack___curius_id_2_p[__curius_resume_fill]={};
-}
-__curius_id_2_p[0]=__curius_add_i32(__curius_ctx->__curius_id_1_tid,1);
-__curius_ctx->__curius_id_3_f=[&]() -> int {
-return __curius_id_2_p[0];
+__curius_ctx->__curius_id_2_p=__curius_stackalloc_zero(__curius_ctx->__curius_stackalloc_1);
+__curius_ctx->__curius_id_2_p[0]=__curius_add_i32(__curius_ctx->__curius_id_1_tid,1);
+__curius_ctx->__curius_id_3_f=[&, __curius_ctx]() -> int {
+return __curius_ctx->__curius_id_2_p[0];
 }
 ;
 __curius_array_at(__curius_ctx->__curius_id_0_result, __curius_ctx->__curius_id_1_tid, 339825441u)=__curius_ctx->__curius_id_3_f();
@@ -6141,6 +6140,10 @@ public int __curius_state;
 public uint __curius_warp_path;
 public int[] result;
 public int tid;
+public int* p;
+[global::System.Runtime.CompilerServices.InlineArray(4)]
+public unsafe struct __curius_resume_storage_p_block { public int Element; }
+public __curius_resume_storage_p_block __curius_resume_storage_p;
 public global::System.Func<int> f;
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
@@ -6150,8 +6153,7 @@ return next;
 #pragma warning disable CS8500 // The context is pinned by the launcher for the whole launch; a frame is a field of a pinned context
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static unsafe void __curius_statemachine_Kassyi__Curius__Tests__Shared__Syntax__ResumeLocalKernels__LambdaBeforeBarrierKernel(int[] __curius_in_result, __curius_context_Kassyi__Curius__Tests__Shared__Syntax__ResumeLocalKernels__LambdaBeforeBarrierKernel* __curius_ctx) {
-int* __curius_resume_storage_p = stackalloc int[4];
-int* p = default;
+int* __curius_resume_storage_p = (int*)&__curius_ctx->__curius_resume_storage_p;
 if (__curius_ctx->__curius_state == 0) {
 __curius_ctx->result = __curius_in_result;
 }
@@ -6162,13 +6164,13 @@ case 0:
 {
 __curius_ctx->tid = global::Kassyi.Curius.Core.ThreadIndex.X;
 {
-p = __curius_resume_storage_p;
+__curius_ctx->p = __curius_resume_storage_p;
 for (int __curius_resume_fill = 0; __curius_resume_fill < 4; __curius_resume_fill++)
 __curius_resume_storage_p[__curius_resume_fill] = default;
 }
 
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref p[0], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__ResumeLocalKernels__LambdaBeforeBarrierKernel) = __curius_ctx->tid + 1;
-__curius_ctx->f = () => global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in p[0], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__ResumeLocalKernels__LambdaBeforeBarrierKernel + 1);
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref __curius_ctx->p[0], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__ResumeLocalKernels__LambdaBeforeBarrierKernel) = __curius_ctx->tid + 1;
+__curius_ctx->f = () => global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in __curius_ctx->p[0], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__ResumeLocalKernels__LambdaBeforeBarrierKernel + 1);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(__curius_ctx->result, __curius_ctx->tid, __curius_ctx->f(), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__ResumeLocalKernels__LambdaBeforeBarrierKernel + 2);
 global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested = true;
 __curius_ctx->__curius_state = 1;
@@ -6346,6 +6348,8 @@ bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_data;
 CuriusArray<int> __curius_id_1_result;
 int __curius_id_2_tid;
+int* __curius_id_3_p;
+int __curius_stackalloc_1[1];
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__ResumeLocalKernels__StackLinqBeforeBarrierKernel(const CuriusArray<int>& __curius_in___curius_id_0_data, const CuriusArray<int>& __curius_in___curius_id_1_result, __curius_context_Kassyi__Curius__Tests__Shared__Syntax__ResumeLocalKernels__StackLinqBeforeBarrierKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
@@ -6356,20 +6360,14 @@ if(__curius_state==0){
 __curius_ctx->__curius_id_0_data=__curius_in___curius_id_0_data;
 __curius_ctx->__curius_id_1_result=__curius_in___curius_id_1_result;
 }
-int __curius_stack___curius_id_3_p[1];
-int* __curius_id_3_p;
 switch(__curius_state)
 {
 case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_2_tid=(int)threadIdx.x;
-__curius_id_3_p=__curius_stack___curius_id_3_p;
-for(auto __curius_resume_fill = 0;__curius_resume_fill<1;__curius_resume_fill++)
-{
-__curius_stack___curius_id_3_p[__curius_resume_fill]={};
-}
-__curius_id_3_p[0]=__curius_ctx->__curius_id_2_tid;
+__curius_ctx->__curius_id_3_p=__curius_stackalloc_zero(__curius_ctx->__curius_stackalloc_1);
+__curius_ctx->__curius_id_3_p[0]=__curius_ctx->__curius_id_2_tid;
 __curius_array_at(__curius_ctx->__curius_id_1_result, __curius_ctx->__curius_id_2_tid, 1050520825u)=([&]() -> auto {
 auto&& __curius_fusion_src = __curius_source_argument(__curius_ctx->__curius_id_0_data, 583225142u);
 long long __curius_fusion_res = 0;
@@ -6378,8 +6376,8 @@ int __curius_fusion_hi = __curius_fusion_src.length;
 for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __curius_i++)
 {
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-if (([&](auto __curius_id_4_x) -> bool {
-return __curius_id_4_x>__curius_id_3_p[0];
+if (([&, __curius_ctx](auto __curius_id_4_x) -> bool {
+return __curius_id_4_x>__curius_ctx->__curius_id_3_p[0];
 }
 )(__curius_val_0))
 {
@@ -6497,6 +6495,10 @@ public uint __curius_warp_path;
 public int[] data;
 public int[] result;
 public int tid;
+public int* p;
+[global::System.Runtime.CompilerServices.InlineArray(1)]
+public unsafe struct __curius_resume_storage_p_block { public int Element; }
+public __curius_resume_storage_p_block __curius_resume_storage_p;
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -6505,8 +6507,7 @@ return next;
 #pragma warning disable CS8500 // The context is pinned by the launcher for the whole launch; a frame is a field of a pinned context
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static unsafe void __curius_statemachine_Kassyi__Curius__Tests__Shared__Syntax__ResumeLocalKernels__StackLinqBeforeBarrierKernel(int[] __curius_in_data, int[] __curius_in_result, __curius_context_Kassyi__Curius__Tests__Shared__Syntax__ResumeLocalKernels__StackLinqBeforeBarrierKernel* __curius_ctx) {
-int* __curius_resume_storage_p = stackalloc int[1];
-int* p = default;
+int* __curius_resume_storage_p = (int*)&__curius_ctx->__curius_resume_storage_p;
 if (__curius_ctx->__curius_state == 0) {
 __curius_ctx->data = __curius_in_data;
 __curius_ctx->result = __curius_in_result;
@@ -6518,13 +6519,13 @@ case 0:
 {
 __curius_ctx->tid = global::Kassyi.Curius.Core.ThreadIndex.X;
 {
-p = __curius_resume_storage_p;
+__curius_ctx->p = __curius_resume_storage_p;
 for (int __curius_resume_fill = 0; __curius_resume_fill < 1; __curius_resume_fill++)
 __curius_resume_storage_p[__curius_resume_fill] = default;
 }
 
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref p[0], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__ResumeLocalKernels__StackLinqBeforeBarrierKernel) = __curius_ctx->tid;
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(__curius_ctx->result, __curius_ctx->tid, global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Sum(global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Where(global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.AsStackEnumerable(__curius_ctx->data), x => x > global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in p[0], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__ResumeLocalKernels__StackLinqBeforeBarrierKernel + 2))), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__ResumeLocalKernels__StackLinqBeforeBarrierKernel + 1);
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref __curius_ctx->p[0], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__ResumeLocalKernels__StackLinqBeforeBarrierKernel) = __curius_ctx->tid;
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(__curius_ctx->result, __curius_ctx->tid, global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Sum(global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Where(global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.AsStackEnumerable(__curius_ctx->data), x => x > global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in __curius_ctx->p[0], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__ResumeLocalKernels__StackLinqBeforeBarrierKernel + 2))), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__ResumeLocalKernels__StackLinqBeforeBarrierKernel + 1);
 global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested = true;
 __curius_ctx->__curius_state = 1;
 return;

@@ -47,16 +47,6 @@ public class StackLiftedLocalsDifferentialTests
             // Element i starts at i and its thread i / 2 adds itself once
             static () => Enumerable.Range(0, Threads * 2).Select(static i => i + (i / 2)).ToArray(),
             null),
-        ["LocalAddressAcrossBarrier"] = (0,
-            static (_, o) => StackLiftedLocalsDifferentialKernels.LaunchLocalAddressAcrossBarrierKernel(o,
-                blockDimX: Threads),
-            null,
-            static () => PerThread(static t => 2 * ((t * 3) + 1))),
-        ["StackallocAcrossBarrier"] = (0,
-            static (_, o) => StackLiftedLocalsDifferentialKernels.LaunchStackallocAcrossBarrierKernel(o,
-                blockDimX: Threads),
-            null,
-            static () => PerThread(static t => (4 * t) + 6)),
     };
 
     public static TheoryData<string> KernelNames() => new(s_kernels.Keys.Order(StringComparer.Ordinal));

@@ -28,6 +28,59 @@ public static partial class FrameKernels
         a[tid] = kept;
     }
 
+    // Each section is a state, and the second one reads the variables of the first through the pointers only
+    [GpuKernel]
+    public static unsafe void SectionsKernel(int[] a, int n)
+    {
+        int tid = ThreadIndex.X;
+        int* p = null;
+        int* q = null;
+        int* r = null;
+        int* s = null;
+        Func<int> read = null;
+        switch (n)
+        {
+            case 1:
+                Gpu.SyncThreads();
+                int address = tid;
+                p = &address;
+                int byReference = tid;
+                q = AddressOf(ref byReference);
+                Pair field = default;
+                r = &field.Second;
+                int captured = tid;
+                read = () => captured;
+                Set(tid, out int byOut);
+                s = &byOut;
+                int inside = tid + 1;
+                *p += inside;
+                goto case 2;
+            case 2:
+                a[tid] = *p + *q + *r + *s + read();
+                break;
+            default:
+                break;
+        }
+    }
+
+    [GpuDeviceFunction]
+    public static unsafe int* AddressOf(ref int value)
+    {
+        fixed (int* p = &value)
+        {
+            return p;
+        }
+    }
+
+    [GpuDeviceFunction]
+    public static void Set(int value, out int target) => target = value;
+
+    public struct Pair
+    {
+        public int First;
+        public int Second;
+    }
+
     [GpuKernel]
     public static void SharedKernel(int[] a)
     {

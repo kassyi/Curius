@@ -1818,6 +1818,33 @@
 - {file: "Differential/StackLinqSumDifferentialKernels.cu.cs", method: "StackLinqSumDifferentialKernels.DeviceFloatSum", reason: "UnsupportedForm", detail: "Cuda:IrCall/TargetNull", count: 1}
 - {file: "Differential/StackLinqSumDifferentialKernels.cu.cs", method: "StackLinqSumDifferentialKernels.DeviceFloatSum", unsupported: "Cuda:IrCall/TargetNull", count: 2}
 - {file: "Differential/StackLinqSumDifferentialKernels.cu.cs", method: "StackLinqSumDifferentialKernels.DeviceFloatSumTransitive", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.KeepInCallee", reason: "OpaqueNode", detail: "UnsupportedOperation/StackAllocArrayCreationExpression", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.MakeSpan", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.MakeSpan", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.MakeSpan", unsupported: "Cuda:IrConversion/Unsupported", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.MakeSpan", unsupported: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.MakeSpan", unsupported: "Cuda:IrVariableReference/Type:Pointer", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.ReadAfterBarrier", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.Same", reason: "UnsupportedForm", detail: "Cuda:IrVariableReference/Type:Pointer", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.Same", unsupported: "Cuda:IrVariableReference/Type:Pointer", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.SetAfterBarrier", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.SetAfterBarrier", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.SetAfterBarrier", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.TrySet", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.TrySet", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.Wrap", reason: "UnsupportedForm", detail: "Cuda:IrDefaultValue/Default", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.Wrap", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.Wrap", unsupported: "Cuda:IrDefaultValue/Default", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.Wrap", unsupported: "Cuda:IrFieldReference/Type:Pointer", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.Wrap", unsupported: "Cuda:IrVariableReference/Type:Pointer", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.ZeroAfterBarrier", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.ZeroAfterBarrier", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerSafeCallerDifferentialKernels.Relay", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerSafeCallerDifferentialKernels.Relay", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerSafeCallerDifferentialKernels.Relay", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerSafeCallerDifferentialKernels.WaitTwice", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerSafeCallerDifferentialKernels.WaitTwice", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 2}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerSafeCallerDifferentialKernels.WaitTwice", unsupported: "Cuda:IrIncrement/-", count: 1}
 - {file: "Differential/StackScopeKernels.cu.cs", method: "StackScopeKernels.ReadGuardedMask", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalDeclarationStatement", count: 1}
 - {file: "Differential/StackScopeKernels.cu.cs", method: "StackScopeKernels.SelectIndexWithBranchMask", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
 - {file: "Differential/StackScopeKernels.cu.cs", method: "StackScopeKernels.SelectIndexWithBranchMask", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
@@ -7914,6 +7941,9 @@
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "OrderStructExtensions.ExtMutatingAdd", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "OrderStructWithGetters.MutatingAdd", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "OrderStructWithGetters.MutatingAdd", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Transpiler/Frames/StateMachineFrameSource.cs", method: "FrameKernels.AddressOf", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
+- {file: "TestCases/Transpiler/Frames/StateMachineFrameSource.cs", method: "FrameKernels.Set", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Transpiler/Frames/StateMachineFrameSource.cs", method: "FrameKernels.Set", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Transpiler/Frames/StateMachineFrameSource.cs", method: "FrameKernels.Step", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Transpiler/Frames/StateMachineFrameSource.cs", method: "FrameKernels.Step", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Transpiler/Frames/StateMachineFrameSource.cs", method: "FrameKernels.Total", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/Other", count: 1}

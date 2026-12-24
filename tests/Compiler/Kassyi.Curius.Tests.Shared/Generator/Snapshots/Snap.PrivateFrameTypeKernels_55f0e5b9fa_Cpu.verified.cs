@@ -827,6 +827,72 @@ namespace Kassyi.Curius.Tests.Shared.Core
 public partial class PrivateFramePointerOwner
 {
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private unsafe struct __curius_frame_Kassyi__Curius__Tests__Shared__Core__PrivateFramePointerOwner__Step {
+internal int __curius_state;
+internal uint __curius_warp_path;
+internal int[] data;
+internal global::Kassyi.Curius.Tests.Shared.Core.PrivateFramePointerOwner.Pair pair;
+internal global::Kassyi.Curius.Tests.Shared.Core.PrivateFramePointerOwner.Pair* p;
+public uint __curius_number_warp_paths(uint next) {
+__curius_warp_path = next++;
+return next;
+}
+}
+#pragma warning disable CS8500 // The context is pinned by the launcher for the whole launch; a frame is a field of a pinned context
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static unsafe bool __curius_statemachine_Kassyi__Curius__Tests__Shared__Core__PrivateFramePointerOwner__Step(int[] __curius_in_data, __curius_frame_Kassyi__Curius__Tests__Shared__Core__PrivateFramePointerOwner__Step* __curius_ctx, ref int __curius_result) {
+if (__curius_ctx->__curius_state == 0) {
+__curius_ctx->data = __curius_in_data;
+}
+{
+switch (__curius_ctx->__curius_state)
+{
+case 0:
+{
+__curius_ctx->pair = new global::Kassyi.Curius.Tests.Shared.Core.PrivateFramePointerOwner.Pair
+{
+A = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in __curius_ctx->data[global::Kassyi.Curius.Core.ThreadIndex.X], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__PrivateFramePointerOwner__Step) * 5,
+B = 2
+};
+__curius_ctx->p = &__curius_ctx->pair;
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_update_ref(ref __curius_ctx->p->A, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__PrivateFramePointerOwner__Step + 1) += 1;
+global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested = true;
+__curius_ctx->__curius_state = 1;
+return false;
+}
+
+case 1:
+{
+{
+__curius_result = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in __curius_ctx->p->A, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__PrivateFramePointerOwner__Step + 2) + __curius_ctx->pair.B;
+__curius_ctx->__curius_state = 0;
+return true;
+}
+}
+}
+}
+throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // The context is pinned by the launcher for the whole launch; a frame is a field of a pinned context
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+internal static uint __curius_number_frame_Kassyi__Curius__Tests__Shared__Core__PrivateFramePointerOwner__Step(ref object? __curius_ctx, uint next) => ((__curius_frame_Kassyi__Curius__Tests__Shared__Core__PrivateFramePointerOwner__Step[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Core__PrivateFramePointerOwner__Step>(1, pinned: true)))[0].__curius_number_warp_paths(next);
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+internal static unsafe bool __curius_enter_Kassyi__Curius__Tests__Shared__Core__PrivateFramePointerOwner__Step(int[] __curius_in_data, ref object? __curius_ctx, ref int __curius_result) {
+fixed (__curius_frame_Kassyi__Curius__Tests__Shared__Core__PrivateFramePointerOwner__Step* __curius_frame = &((__curius_frame_Kassyi__Curius__Tests__Shared__Core__PrivateFramePointerOwner__Step[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Core__PrivateFramePointerOwner__Step>(1, pinned: true)))[0]) {
+return __curius_statemachine_Kassyi__Curius__Tests__Shared__Core__PrivateFramePointerOwner__Step(__curius_in_data, __curius_frame, ref __curius_result);
+}
+}
+#pragma warning restore CS8500
+private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Core__PrivateFramePointerOwner__Step = new global::Kassyi.Curius.Core.ManagedRaceSite[]
+{
+new global::Kassyi.Curius.Core.ManagedRaceSite("PrivateFrameTypeKernels.cs", 206, 35, "Step", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.Curius.Core.ManagedRaceSite("PrivateFrameTypeKernels.cs", 208, 9, "Step", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
+new global::Kassyi.Curius.Core.ManagedRaceSite("PrivateFrameTypeKernels.cs", 210, 16, "Step", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__PrivateFramePointerOwner__Step = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Core__PrivateFramePointerOwner__Step);
+
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 private unsafe struct __curius_frame_Kassyi__Curius__Tests__Shared__Core__PrivateFramePointerOwner__StepByValue {
 internal int __curius_state;
 internal uint __curius_warp_path;
@@ -2552,12 +2618,53 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 ";
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-public static void __curius_stackmodel_Kassyi__Curius__Tests__Shared__Core__PrivateFrameTypeCallers__PointerFrameKernel(int[] data, int[] result) => global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(result, global::Kassyi.Curius.Core.ThreadIndex.X, global::Kassyi.Curius.Tests.Shared.Core.PrivateFramePointerOwner.__curius_stackmodel_Kassyi__Curius__Tests__Shared__Core__PrivateFramePointerOwner__Step(data), __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Core__PrivateFrameTypeCallers__PointerFrameKernel);
-private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_stack_Kassyi__Curius__Tests__Shared__Core__PrivateFrameTypeCallers__PointerFrameKernel = new global::Kassyi.Curius.Core.ManagedRaceSite[]
+public class __curius_context_Kassyi__Curius__Tests__Shared__Core__PrivateFrameTypeCallers__PointerFrameKernel {
+public int __curius_state;
+public uint __curius_warp_path;
+public int[] data;
+public int[] result;
+public int __curius_call_temp_0;
+internal object? __curius_call_frame_0;
+public uint __curius_number_warp_paths(uint next) {
+__curius_warp_path = next++;
+next = global::Kassyi.Curius.Tests.Shared.Core.PrivateFramePointerOwner.__curius_number_frame_Kassyi__Curius__Tests__Shared__Core__PrivateFramePointerOwner__Step(ref __curius_call_frame_0, next);
+return next;
+}
+}
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static void __curius_statemachine_Kassyi__Curius__Tests__Shared__Core__PrivateFrameTypeCallers__PointerFrameKernel(int[] __curius_in_data, int[] __curius_in_result, __curius_context_Kassyi__Curius__Tests__Shared__Core__PrivateFrameTypeCallers__PointerFrameKernel __curius_ctx) {
+if (__curius_ctx.__curius_state == 0) {
+__curius_ctx.data = __curius_in_data;
+__curius_ctx.result = __curius_in_result;
+}
+{
+switch (__curius_ctx.__curius_state)
+{
+case 0:
+{
+goto case 1;
+}
+
+case 1:
+{
+if (!global::Kassyi.Curius.Tests.Shared.Core.PrivateFramePointerOwner.__curius_enter_Kassyi__Curius__Tests__Shared__Core__PrivateFramePointerOwner__Step(__curius_ctx.data, ref __curius_ctx.__curius_call_frame_0, ref __curius_ctx.__curius_call_temp_0))
+{
+__curius_ctx.__curius_state = 1;
+return;
+}
+
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(__curius_ctx.result, global::Kassyi.Curius.Core.ThreadIndex.X, __curius_ctx.__curius_call_temp_0, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__PrivateFrameTypeCallers__PointerFrameKernel);
+__curius_ctx.__curius_state = -1;
+return;
+}
+}
+}
+}
+private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Core__PrivateFrameTypeCallers__PointerFrameKernel = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
 new global::Kassyi.Curius.Core.ManagedRaceSite("PrivateFrameTypeKernels.cs", 189, 9, "PointerFrameKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
-private static readonly int __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Core__PrivateFrameTypeCallers__PointerFrameKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_stack_Kassyi__Curius__Tests__Shared__Core__PrivateFrameTypeCallers__PointerFrameKernel);
+private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__PrivateFrameTypeCallers__PointerFrameKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Core__PrivateFrameTypeCallers__PointerFrameKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_PointerFrameKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy result);
@@ -2570,17 +2677,116 @@ long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.Ch
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("PrivateFrameTypeCallers.PointerFrameKernel", "it reaches Gpu.SyncThreads(), and the C# execution runs one GPU thread at a time");
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-global::System.Int32[] __curius_csharp_arg_0 = data;
-global::System.Int32[] __curius_csharp_arg_1 = result;
-fixed (global::System.Int32* __curius_race_pin_0 = __curius_csharp_arg_0)
-fixed (global::System.Int32* __curius_race_pin_1 = __curius_csharp_arg_1)
+int __curius_threads_per_block = (int)(blockDimX * blockDimY * blockDimZ);
+__curius_context_Kassyi__Curius__Tests__Shared__Core__PrivateFrameTypeCallers__PointerFrameKernel[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__Shared__Core__PrivateFrameTypeCallers__PointerFrameKernel[__curius_threads_per_block];
+bool[] __curius_thread_at_block_barrier = new bool[__curius_contexts.Length];
+fixed (global::System.Int32* __curius_race_pin_0 = data)
+fixed (global::System.Int32* __curius_race_pin_1 = result)
 {
 global::System.ReadOnlySpan<global::Kassyi.Curius.Core.ManagedRaceRange> __curius_race_ranges =
 [
-new((global::System.IntPtr)__curius_race_pin_0, (global::System.IntPtr)(__curius_csharp_arg_0?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "data"),
-new((global::System.IntPtr)__curius_race_pin_1, (global::System.IntPtr)(__curius_csharp_arg_1?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "result")
+new((global::System.IntPtr)__curius_race_pin_0, (global::System.IntPtr)(data?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "data"),
+new((global::System.IntPtr)__curius_race_pin_1, (global::System.IntPtr)(result?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "result")
 ];
-global::Kassyi.Curius.Runtime.Aot.ManagedStackRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "PrivateFrameTypeCallers.PointerFrameKernel", false, false, __curius_race_ranges, __curius_csharp_thread => global::Kassyi.Curius.Tests.Shared.Core.PrivateFrameTypeCallers.__curius_stackmodel_Kassyi__Curius__Tests__Shared__Core__PrivateFrameTypeCallers__PointerFrameKernel(__curius_csharp_arg_0, __curius_csharp_arg_1));
+global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_launch_block_count, sharedMemBytes, false, __curius_race_ranges);
+global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __curius_first_failure = null;
+try
+{
+for (long __curius_block_index = 0; __curius_block_index < __curius_launch_block_count; __curius_block_index++)
+{
+(int __curius_bx, int __curius_by, int __curius_bz) = global::Kassyi.Curius.Runtime.LaunchLimits.GetBlockIndex(__curius_block_index, gridDimX, gridDimY);
+for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
+{
+__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__Shared__Core__PrivateFrameTypeCallers__PointerFrameKernel();
+}
+global::System.Array.Clear(__curius_thread_at_block_barrier);
+global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = true;
+try
+{
+global::Kassyi.Curius.Core.ManagedGpuContext.BlockIdxX = __curius_bx;
+global::Kassyi.Curius.Core.ManagedGpuContext.BlockIdxY = __curius_by;
+global::Kassyi.Curius.Core.ManagedGpuContext.BlockIdxZ = __curius_bz;
+global::Kassyi.Curius.Core.ManagedGpuContext.BlockDimX = (int)blockDimX;
+global::Kassyi.Curius.Core.ManagedGpuContext.BlockDimY = (int)blockDimY;
+global::Kassyi.Curius.Core.ManagedGpuContext.BlockDimZ = (int)blockDimZ;
+global::Kassyi.Curius.Core.ManagedGpuContext.GridDimX = (int)gridDimX;
+global::Kassyi.Curius.Core.ManagedGpuContext.GridDimY = (int)gridDimY;
+global::Kassyi.Curius.Core.ManagedGpuContext.GridDimZ = (int)gridDimZ;
+global::Kassyi.Curius.Core.ManagedGpuContext.ResetWarpExchange();
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_begin_block();
+bool __curius_any_block_active = true;
+while (__curius_any_block_active)
+{
+__curius_any_block_active = false;
+for (int __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
+{
+int __curius_tx = __curius_thread_index % (int)blockDimX;
+int __curius_ty = (__curius_thread_index / (int)blockDimX) % (int)blockDimY;
+int __curius_tz = __curius_thread_index / (int)(blockDimX * blockDimY);
+global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxX = __curius_tx;
+global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxY = __curius_ty;
+global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxZ = __curius_tz;
+if (__curius_contexts[__curius_thread_index].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_thread_index])
+{
+try
+{
+global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested = false;
+global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested = false;
+__curius_statemachine_Kassyi__Curius__Tests__Shared__Core__PrivateFrameTypeCallers__PointerFrameKernel(data, result, __curius_contexts[__curius_thread_index]);
+if (global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested)
+{
+throw global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncInKernelThatIsNotCooperative("PrivateFrameTypeCallers.PointerFrameKernel");
+}
+if (global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested)
+{
+__curius_thread_at_block_barrier[__curius_thread_index] = true;
+}
+}
+catch (global::System.Exception __curius_failure)
+{
+__curius_first_failure ??= global::System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(__curius_failure);
+global::Kassyi.Curius.Core.ManagedGpuContext.ResetTypeKeyScope();
+__curius_contexts[__curius_thread_index].__curius_state = -1;
+__curius_thread_at_block_barrier[__curius_thread_index] = false;
+}
+if (__curius_contexts[__curius_thread_index].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_thread_index])
+{
+__curius_any_block_active = true;
+}
+}
+}
+if (!__curius_any_block_active)
+{
+for (int __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
+{
+if (__curius_thread_at_block_barrier[__curius_thread_index])
+{
+__curius_thread_at_block_barrier[__curius_thread_index] = false;
+__curius_any_block_active = true;
+}
+}
+if (__curius_any_block_active)
+{
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_barrier();
+}
+}
+}
+}
+finally
+{
+global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = false;
+}
+}
+}
+catch (global::System.Exception) when (__curius_first_failure is not null)
+{
+__curius_first_failure.Throw();
+}
+finally
+{
+global::Kassyi.Curius.Core.ManagedGpuContext.EndGrid();
+}
+__curius_first_failure?.Throw();
 }
 return;
 }
