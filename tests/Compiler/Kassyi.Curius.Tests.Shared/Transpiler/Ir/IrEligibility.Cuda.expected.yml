@@ -1709,6 +1709,26 @@
 - {file: "Differential/SplitOperandOrderDifferentialKernels.cu.cs", method: "SplitOperandOrderDifferentialKernels.SyncThenLong", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "Differential/SplitOperandOrderDifferentialKernels.cu.cs", method: "SplitOperandOrderDifferentialKernels.SyncThenLong", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "Differential/SplitOperandOrderDifferentialKernels.cu.cs", method: "SplitOperandOrderDifferentialKernels.Triple", reason: "None", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.Combine", reason: "None", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.SetAfterBarrier", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.SetAfterBarrier", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.SetAfterBarrier", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.Store", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.Store", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.WriteAndReturn", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.WriteAndReturn", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.WriteAndWait", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.WriteAndWait", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.WriteAndWait", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.WriteAndWaitOut", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.WriteAndWaitOut", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.WriteAndWaitOut", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.WriteAndWaitUnsafe", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.WriteAndWaitUnsafe", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.WriteAndWaitUnsafe", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.WriteReferenceAndWait", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.WriteReferenceAndWait", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.WriteReferenceAndWait", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "Differential/SplitOperandOrderReceiverDifferentialKernels.cu.cs", method: "ReceiverOrderCounter.AddGet", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/SplitOperandOrderReceiverDifferentialKernels.cu.cs", method: "ReceiverOrderCounter.AddGet", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/SplitOperandOrderReceiverDifferentialKernels.cu.cs", method: "ReceiverOrderCounter.ReadGet", reason: "None", count: 1}
@@ -7764,6 +7784,7 @@
 - {file: "TestCases/Transpiler/ConstantLiteralCultureSource.cu.cs", method: "CultureKernels.Lower", reason: "None", count: 1}
 - {file: "TestCases/Transpiler/ConstantLiteralCultureSource.cu.cs", method: "CultureKernels.Offset", reason: "None", count: 1}
 - {file: "TestCases/Transpiler/ConstantLiteralCultureSource.cu.cs", method: "CultureKernels.Shift", reason: "None", count: 1}
+- {file: "TestCases/Transpiler/Emission/ActiveMaskDirectLambdaKernels.cu.cs", method: "ActiveMaskDirectLambdaKernels.Call", reason: "OpaqueNode", detail: "UnsupportedShape/InvocationExpression", count: 1}
 - {file: "TestCases/Transpiler/Emission/ActiveMaskNestedCallableKernels.cu.cs", method: "ActiveMaskNestedCallableKernels.SyncGridBodyLoop", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
 - {file: "TestCases/Transpiler/Emission/ActiveMaskNestedCallableKernels.cu.cs", method: "ActiveMaskNestedCallableKernels.SyncGridBodyRead", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
 - {file: "TestCases/Transpiler/Emission/ArrayNullCheckShapeKernels.cu.cs", method: "ArrayNullCheckShapeKernels.ReadFirst", reason: "None", count: 1}

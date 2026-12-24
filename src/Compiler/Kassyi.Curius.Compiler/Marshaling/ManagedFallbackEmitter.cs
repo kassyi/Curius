@@ -8,8 +8,15 @@ using static CuriusInternalNames.Launcher;
 /// </summary>
 /// <remarks>
 /// The managed launcher has the shape of the native one (HostLauncherTranspiler), one method per generated loop:
-/// WriteManagedGridLoop (grid phases) &gt; WriteManagedGridPhase (blocks) &gt; WriteManagedBlock &gt;
-/// WriteManagedBarrierRounds (rounds between barriers) &gt; WriteManagedThreadStep (one thread).
+/// WriteManagedGridLoop (the launch; a cooperative kernel repeats WriteManagedGridPhase) &gt; WriteManagedBlockLoop
+/// (blocks) &gt; WriteManagedBlock &gt; WriteManagedBarrierRounds (rounds between barriers) &gt;
+/// WriteManagedThreadStep (one thread).
+/// <para>
+/// A block runs to its end before the next one starts, so the launch keeps the contexts of one block, which every block
+/// takes as if they were new (WriteManagedContextReset), and the memory of the contexts does not depend on the grid
+/// (#1443). The blocks of a cooperative kernel all wait for each other at a grid sync, so that launch keeps the
+/// contexts of the whole grid and runs it in phases.
+/// </para>
 /// <para>
 /// An exception ends the step of its thread only: the thread has finished, the other threads of the launch run on, as
 /// on the GPU, where the failing thread exits, and the launch throws the first exception at its end. A cooperative
@@ -18,18 +25,32 @@ using static CuriusInternalNames.Launcher;
 /// </remarks>
 internal static class ManagedFallbackEmitter
 {
-    // The pointer to the context array that an unsafe context's launch pins once for the whole grid
+    // The pointer to the context array that an unsafe context's launch pins once for the whole launch
     private const string PinnedContexts = "__curius_pinned_contexts";
 
     private const string ExceptionDispatchInfo = "global::System.Runtime.ExceptionServices.ExceptionDispatchInfo";
 
-    // The managed launcher's context slot for the thread currently being stepped.
-    private const string LinearContext =
-        $"{CuriusInternalNames.Launcher.Contexts}[{CuriusInternalNames.Launcher.LinearThreadIndex}]";
+    // The context of the thread being stepped, in the contexts of its block, and through the pinned pointer (unsafe
+    // contexts)
+    private const string BlockContext = $"{Contexts}[{ThreadLoopIndex}]";
+    private const string PinnedBlockContext = $"{PinnedContexts}[{ThreadLoopIndex}]";
 
-    // The same slot through the pinned pointer (unsafe contexts)
-    private const string PinnedLinearContext =
-        $"{PinnedContexts}[{CuriusInternalNames.Launcher.LinearThreadIndex}]";
+    // The same in the contexts of the grid (cooperative kernels)
+    private const string GridContext = $"{Contexts}[{LinearThreadIndex}]";
+    private const string PinnedGridContext = $"{PinnedContexts}[{LinearThreadIndex}]";
+
+    private static string GetContextSlot(in KernelHostModel kernel) =>
+        (kernel.IsCooperative, kernel.IsUnsafeContext) switch
+        {
+            (true, true) => PinnedGridContext,
+            (true, false) => GridContext,
+            (false, true) => PinnedBlockContext,
+            (false, false) => BlockContext
+        };
+
+    // The index of the thread being stepped in the context array and in the arrays of the waits
+    private static string GetSlotIndex(in KernelHostModel kernel) =>
+        kernel.IsCooperative ? LinearThreadIndex : ThreadLoopIndex;
 
     /// <summary>
     /// Emits <c>if (CpuKernelLoader.ShouldUseManagedExecution(&lt;module path&gt;))
@@ -94,13 +115,48 @@ internal static class ManagedFallbackEmitter
 
     private static string Literal(string? value) => SymbolDisplay.FormatLiteral(value ?? string.Empty, quote: true);
 
-    // The contexts of every thread of the grid, the shared memory of the grid and the barrier waits
+    // The arrays of the contexts and of the barrier waits: of one block, or of the grid for a cooperative kernel
     private static void WriteManagedContextAllocation(SourceWriter writer, in KernelHostModel kernel)
     {
-        // The contexts of the grid live in one array, which bounds the threads of a launch on this path only (#1443)
-        LaunchLimitEmitter.WriteManagedCounts(writer, kernel);
+        if (kernel.IsCooperative)
+        {
+            // The contexts of the grid live in one array, which bounds the threads of a cooperative launch on this path
+            LaunchLimitEmitter.WriteCooperativeCounts(writer, kernel);
+        }
+
         writer.AppendLine($"int {ThreadsPerBlock} = (int)(blockDimX * blockDimY * blockDimZ);");
-        writer.AppendLine($"{kernel.ContextName}[] {Contexts} = new {kernel.ContextName}[{ContextCount}];");
+        var count = kernel.IsCooperative ? ContextCount : ThreadsPerBlock;
+        writer.AppendLine($"{kernel.ContextName}[] {Contexts} = new {kernel.ContextName}[{count}];");
+        if (kernel.IsCooperative)
+        {
+            WriteManagedContextCreation(writer, kernel);
+        }
+
+        // A thread that stopped at a block barrier waits there until every thread of its block that has not finished
+        // waits too; in a cooperative kernel, a thread that reached the grid sync waits until the next grid phase (#664)
+        writer.AppendLine($"bool[] {ThreadAtBlockBarrier} = new bool[{Contexts}.Length];");
+        if (kernel.IsCooperative)
+        {
+            writer.AppendLine($"bool[] {ThreadAtGridSync} = new bool[{Contexts}.Length];");
+        }
+    }
+
+    // Array.Clear(__curius_contexts);  (an unsafe context)  or  <the creation of every context>
+    // Array.Clear(__curius_thread_at_block_barrier);
+    // [WHY] The block starts on contexts that the block before it left finished, some of them inside a device function that
+    // threw or with fewer visits of a warp collective than others. Each block gets contexts as new ones are, so that
+    // nothing of an earlier block can be seen; a list of the fields to reset would miss the next one added. A context
+    // is a new object for every thread of the grid, as when the launch kept them all, but only a block of them is live
+    private static void WriteManagedContextReset(SourceWriter writer, in KernelHostModel kernel)
+    {
+        writer.AppendLineIf(kernel.IsUnsafeContext, $"global::System.Array.Clear({Contexts});");
+        WriteManagedContextCreation(writer, kernel);
+        writer.AppendLine($"global::System.Array.Clear({ThreadAtBlockBarrier});");
+    }
+
+    // A new context for every element of the array, and the numbers of its frames
+    private static void WriteManagedContextCreation(SourceWriter writer, in KernelHostModel kernel)
+    {
         // An unsafe context is a struct, so the array already holds one per thread
         if (!kernel.IsUnsafeContext)
         {
@@ -121,14 +177,6 @@ internal static class ManagedFallbackEmitter
                 writer.AppendLine(
                     $"{Contexts}[{ContextIndex}].{CuriusInternalNames.StateMachine.NumberWarpPaths}(0u);");
             }
-        }
-
-        // A thread that stopped at a block barrier waits there until every thread of its block that has not finished
-        // waits too; in a cooperative kernel, a thread that reached the grid sync waits until the next grid phase (#664)
-        writer.AppendLine($"bool[] {ThreadAtBlockBarrier} = new bool[{Contexts}.Length];");
-        if (kernel.IsCooperative)
-        {
-            writer.AppendLine($"bool[] {ThreadAtGridSync} = new bool[{Contexts}.Length];");
         }
     }
 
@@ -151,11 +199,15 @@ internal static class ManagedFallbackEmitter
             var cooperativeLiteral = kernel.IsCooperative ? "true" : "false";
             var rangesArgument = ranges.IsEmpty ? string.Empty : $", {CuriusInternalNames.RaceAccess.Ranges}";
             writer.AppendLine(
-                $"{ManagedNames.Context}.InitializeGrid({TotalBlocks}, sharedMemBytes, {cooperativeLiteral}" +
+                $"{ManagedNames.Context}.InitializeGrid({GetBlockCount(kernel)}, sharedMemBytes, {cooperativeLiteral}" +
                 $"{rangesArgument});");
             WriteManagedGridLoop(writer, kernel, sharing);
         }
     }
+
+    // The number of blocks: an int for a cooperative kernel, whose contexts fit in one array, else counted in 64 bits
+    private static string GetBlockCount(in KernelHostModel kernel) =>
+        kernel.IsCooperative ? TotalBlocks : GridBlockCount;
 
     // [fixed (<context>* __curius_pinned_contexts = __curius_contexts)] { <grid loop> }
     private static void WriteManagedGridLoop(SourceWriter writer, in KernelHostModel kernel, in ArraySharingPlan sharing)
@@ -174,23 +226,32 @@ internal static class ManagedFallbackEmitter
         }
     }
 
-    // ExceptionDispatchInfo? __curius_first_failure = null; bool __curius_any_grid_active = true; try { while
-    // (__curius_any_grid_active) { <grid phase> } } catch (Exception) when (<a thread failed>) { <throw the first> }
-    // finally { EndGrid(); } __curius_first_failure?.Throw();
+    // ExceptionDispatchInfo? __curius_first_failure = null; try { <every block> } catch (Exception) when (<a thread
+    // failed>) { <throw the first> } finally { EndGrid(); } __curius_first_failure?.Throw();
+    // Cooperative: bool __curius_any_grid_active = true; try { while (__curius_any_grid_active) { <grid phase> } } ...
     private static void WriteManagedGridLoopBody(SourceWriter writer, in KernelHostModel kernel,
         in ArraySharingPlan sharing)
     {
         writer.AppendLine($"{ExceptionDispatchInfo}? {FirstFailure} = null;");
-        writer.AppendLine($"bool {AnyGridActive} = true;");
+        writer.AppendLineIf(kernel.IsCooperative, $"bool {AnyGridActive} = true;");
         // The dynamic shared memory of the blocks lives for one grid (#544), also when a step throws
         writer.AppendLine("try");
         using (writer.Scope())
         {
-            // Each pass runs every block until its threads reach Gpu.SyncGrid or finish: one grid phase (#664)
-            writer.AppendLine($"while ({AnyGridActive})");
-            using (writer.Scope())
+            if (kernel.IsCooperative)
             {
-                WriteManagedGridPhase(writer, kernel, sharing);
+                // Each pass runs every block until its threads reach Gpu.SyncGrid or finish: one grid phase (#664)
+                writer.AppendLine($"while ({AnyGridActive})");
+                using (writer.Scope())
+                {
+                    WriteManagedGridPhase(writer, kernel, sharing);
+                }
+            }
+            else
+            {
+                // [WHY] A block runs until every thread has finished, so one pass is the whole launch; a second one would
+                // run the blocks again, as their contexts are new
+                WriteManagedBlockLoop(writer, kernel, sharing);
             }
         }
 
@@ -211,48 +272,59 @@ internal static class ManagedFallbackEmitter
         writer.AppendLine($"{FirstFailure}?.Throw();");
     }
 
-    // One grid phase: every block in turn, then (cooperative) the check that no block finished while others wait
+    // One grid phase of a cooperative kernel: every block in turn, then the check that no block finished while others
+    // wait
     private static void WriteManagedGridPhase(SourceWriter writer, in KernelHostModel kernel, in ArraySharingPlan sharing)
     {
         writer.AppendLine($"{AnyGridActive} = false;");
-        if (kernel.IsCooperative)
+        writer.AppendLine($"int {FirstFinishedBlock} = -1;");
+        writer.AppendLine($"bool {AnyBlockAtGridSync} = false;");
+        WriteManagedBlockLoop(writer, kernel, sharing);
+
+        // After a thread failed, the launch ends at the grid sync
+        writer.AppendLine($"if ({FirstFailure} is not null)");
+        using (writer.Scope())
         {
-            writer.AppendLine($"int {FirstFinishedBlock} = -1;");
-            writer.AppendLine($"bool {AnyBlockAtGridSync} = false;");
+            writer.AppendLine("break;");
         }
 
-        writer.AppendLine($"for (int {BlockLoopIndex} = 0; {BlockLoopIndex} < {TotalBlocks}; {BlockLoopIndex}++)");
+        // A block that finished while others wait never arrives at the grid sync of the GPU
+        writer.AppendLine($"if ({AnyBlockAtGridSync} && {FirstFinishedBlock} >= 0)");
+        using (writer.Scope())
+        {
+            var messageName = SymbolDisplay.FormatLiteral(kernel.MessageName, quote: true);
+            writer.Append($"throw {ManagedNames.Context}.BlockFinishedAtGridSync(");
+            writer.AppendLine($"{messageName}, {FirstFinishedBlock}, gridDimX, gridDimY);");
+        }
+    }
+
+    // for (<int or long> __curius_block_index = 0; ...) { <one block> }
+    private static void WriteManagedBlockLoop(SourceWriter writer, in KernelHostModel kernel, in ArraySharingPlan sharing)
+    {
+        var indexType = kernel.IsCooperative ? "int" : "long";
+        var blockCount = GetBlockCount(kernel);
+        writer.AppendLine(
+            $"for ({indexType} {BlockLoopIndex} = 0; {BlockLoopIndex} < {blockCount}; {BlockLoopIndex}++)");
         using (writer.Scope())
         {
             WriteManagedBlock(writer, kernel, sharing);
-        }
-
-        if (kernel.IsCooperative)
-        {
-            // After a thread failed, the launch ends at the grid sync
-            writer.AppendLine($"if ({FirstFailure} is not null)");
-            using (writer.Scope())
-            {
-                writer.AppendLine("break;");
-            }
-
-            // A block that finished while others wait never arrives at the grid sync of the GPU
-            writer.AppendLine($"if ({AnyBlockAtGridSync} && {FirstFinishedBlock} >= 0)");
-            using (writer.Scope())
-            {
-                var messageName = SymbolDisplay.FormatLiteral(kernel.MessageName, quote: true);
-                writer.Append($"throw {ManagedNames.Context}.BlockFinishedAtGridSync(");
-                writer.AppendLine($"{messageName}, {FirstFinishedBlock}, gridDimX, gridDimY);");
-            }
         }
     }
 
     // One block of the managed launcher, stepped until its threads reach Gpu.SyncGrid or finish
     private static void WriteManagedBlock(SourceWriter writer, in KernelHostModel kernel, in ArraySharingPlan sharing)
     {
-        writer.AppendLine($"int {BlockX} = {BlockLoopIndex} % (int)gridDimX;");
-        writer.AppendLine($"int {BlockY} = ({BlockLoopIndex} / (int)gridDimX) % (int)gridDimY;");
-        writer.AppendLine($"int {BlockZ} = {BlockLoopIndex} / (int)(gridDimX * gridDimY);");
+        if (kernel.IsCooperative)
+        {
+            writer.AppendLine($"int {BlockX} = {BlockLoopIndex} % (int)gridDimX;");
+            writer.AppendLine($"int {BlockY} = ({BlockLoopIndex} / (int)gridDimX) % (int)gridDimY;");
+            writer.AppendLine($"int {BlockZ} = {BlockLoopIndex} / (int)(gridDimX * gridDimY);");
+        }
+        else
+        {
+            LaunchLimitEmitter.WriteBlockCoordinates(writer);
+            WriteManagedContextReset(writer, kernel);
+        }
 
         writer.AppendLine($"{ManagedNames.Context}.IsActive = true;");
         writer.AppendLine("try");
@@ -378,14 +450,17 @@ internal static class ManagedFallbackEmitter
                 WriteManagedSplitBlockCheck(writer, kernel);
             }
 
-            writer.AppendLine(
-                $"for (int {LinearThreadIndex} = {BlockLoopIndex} * {ThreadsPerBlock}; {LinearThreadIndex} < ({BlockLoopIndex} + 1) * {ThreadsPerBlock}; {LinearThreadIndex}++)");
+            writer.AppendLine(kernel.IsCooperative
+                ? $"for (int {LinearThreadIndex} = {BlockLoopIndex} * {ThreadsPerBlock}; " +
+                  $"{LinearThreadIndex} < ({BlockLoopIndex} + 1) * {ThreadsPerBlock}; {LinearThreadIndex}++)"
+                : $"for (int {ThreadLoopIndex} = 0; {ThreadLoopIndex} < {ThreadsPerBlock}; {ThreadLoopIndex}++)");
             using (writer.Scope())
             {
-                writer.AppendLine($"if ({ThreadAtBlockBarrier}[{LinearThreadIndex}])");
+                var slot = GetSlotIndex(kernel);
+                writer.AppendLine($"if ({ThreadAtBlockBarrier}[{slot}])");
                 using (writer.Scope())
                 {
-                    writer.AppendLine($"{ThreadAtBlockBarrier}[{LinearThreadIndex}] = false;");
+                    writer.AppendLine($"{ThreadAtBlockBarrier}[{slot}] = false;");
                     writer.AppendLine($"{AnyBlockActive} = true;");
                 }
             }
@@ -452,13 +527,14 @@ internal static class ManagedFallbackEmitter
         writer.AppendLine($"{ManagedNames.Context}.{ManagedNames.ThreadIdxYName} = {ThreadY};");
         writer.AppendLine($"{ManagedNames.Context}.{ManagedNames.ThreadIdxZName} = {ThreadZ};");
 
-        writer.AppendLine($"int {LinearThreadIndex} = {BlockLoopIndex} * {ThreadsPerBlock} + {ThreadLoopIndex};");
+        writer.AppendLineIf(kernel.IsCooperative,
+            $"int {LinearThreadIndex} = {BlockLoopIndex} * {ThreadsPerBlock} + {ThreadLoopIndex};");
         // A thread that waits at a block barrier or at the grid sync does not run
         var runnable = GetRunnableCondition(kernel);
         writer.AppendLine($"if ({runnable})");
         using (writer.Scope())
         {
-            writer.AppendLine($"{AnyGridActive} = true;");
+            writer.AppendLineIf(kernel.IsCooperative, $"{AnyGridActive} = true;");
             // A thread that waits at a warp collective runs once the lanes of its mask have met there (#1468)
             if (kernel.ReachesWarpShuffle)
             {
@@ -509,9 +585,8 @@ internal static class ManagedFallbackEmitter
         {
             writer.AppendLine($"{FirstFailure} ??= {ExceptionDispatchInfo}.Capture({Failure});");
             writer.AppendLine($"{ManagedNames.Context}.ResetTypeKeyScope();");
-            var contextSlot = kernel.IsUnsafeContext ? PinnedLinearContext : LinearContext;
-            writer.AppendLine($"{contextSlot}.{CuriusInternalNames.StateMachine.State} = -1;");
-            writer.AppendLine($"{ThreadAtBlockBarrier}[{LinearThreadIndex}] = false;");
+            writer.AppendLine($"{GetContextSlot(kernel)}.{CuriusInternalNames.StateMachine.State} = -1;");
+            writer.AppendLine($"{ThreadAtBlockBarrier}[{GetSlotIndex(kernel)}] = false;");
             if (kernel.IsCooperative)
             {
                 writer.AppendLine($"{ThreadAtGridSync}[{LinearThreadIndex}] = false;");
@@ -521,17 +596,23 @@ internal static class ManagedFallbackEmitter
 
     // <context>.__curius_state != -1 && !__curius_thread_at_block_barrier[<thread>]
     private const string RunnableCondition =
-        $"{LinearContext}.{CuriusInternalNames.StateMachine.State} != -1 && !{ThreadAtBlockBarrier}[{LinearThreadIndex}]";
+        $"{BlockContext}.{CuriusInternalNames.StateMachine.State} != -1 && " +
+        $"!{ThreadAtBlockBarrier}[{ThreadLoopIndex}]";
 
     // The same through the pinned pointer (unsafe contexts)
     private const string PinnedRunnableCondition =
-        $"{PinnedLinearContext}.{CuriusInternalNames.StateMachine.State} != -1 && !{ThreadAtBlockBarrier}[{LinearThreadIndex}]";
+        $"{PinnedBlockContext}.{CuriusInternalNames.StateMachine.State} != -1 && " +
+        $"!{ThreadAtBlockBarrier}[{ThreadLoopIndex}]";
 
-    // ... && !__curius_thread_at_grid_sync[<thread>]
-    private const string CooperativeRunnableCondition = $"{RunnableCondition} && !{ThreadAtGridSync}[{LinearThreadIndex}]";
+    // <context>.__curius_state != -1 && !__curius_thread_at_block_barrier[<thread>] &&
+    // !__curius_thread_at_grid_sync[<thread>]
+    private const string CooperativeRunnableCondition =
+        $"{GridContext}.{CuriusInternalNames.StateMachine.State} != -1 && " +
+        $"!{ThreadAtBlockBarrier}[{LinearThreadIndex}] && !{ThreadAtGridSync}[{LinearThreadIndex}]";
 
     private const string PinnedCooperativeRunnableCondition =
-        $"{PinnedRunnableCondition} && !{ThreadAtGridSync}[{LinearThreadIndex}]";
+        $"{PinnedGridContext}.{CuriusInternalNames.StateMachine.State} != -1 && " +
+        $"!{ThreadAtBlockBarrier}[{LinearThreadIndex}] && !{ThreadAtGridSync}[{LinearThreadIndex}]";
 
     // Whether the thread being stepped can run: it has not finished and does not wait
     private static string GetRunnableCondition(in KernelHostModel kernel) =>
@@ -547,15 +628,14 @@ internal static class ManagedFallbackEmitter
     // if (<context>.__curius_state == -1) { ManagedGpuContext.MarkWarpLaneExited(<thread>); }
     private static void WriteManagedExitCheck(SourceWriter writer, in KernelHostModel kernel)
     {
-        var contextSlot = kernel.IsUnsafeContext ? PinnedLinearContext : LinearContext;
-        writer.AppendLine($"if ({contextSlot}.{CuriusInternalNames.StateMachine.State} == -1)");
+        writer.AppendLine($"if ({GetContextSlot(kernel)}.{CuriusInternalNames.StateMachine.State} == -1)");
         using (writer.Scope())
         {
             writer.AppendLine($"{ManagedNames.Context}.MarkWarpLaneExited({ThreadLoopIndex});");
         }
     }
 
-    // <state machine>(<arguments>, __curius_contexts[<thread>][, ref __curius_auto_result[<thread>]]);
+    // <state machine>(<arguments>, __curius_contexts[<thread>][, ref __curius_auto_result[<thread of the grid>]]);
     private static void WriteStateMachineCall(SourceWriter writer, in KernelHostModel kernel,
         in ArraySharingPlan sharing)
     {
@@ -576,18 +656,15 @@ internal static class ManagedFallbackEmitter
             writer.Append(", ");
         }
 
-        if (kernel.IsUnsafeContext)
-        {
-            writer.Append($"&{PinnedLinearContext}");
-        }
-        else
-        {
-            writer.Append(LinearContext);
-        }
-
+        writer.AppendIf(kernel.IsUnsafeContext, "&");
+        writer.Append(GetContextSlot(kernel));
         if (kernel.ReturnsValue)
         {
-            writer.Append($", ref {CuriusInternalNames.ReturnValue.Buffer}[{LinearThreadIndex}]");
+            // The results are those of the grid, whose index is a long where the block index is
+            writer.Append($", ref {CuriusInternalNames.ReturnValue.Buffer}");
+            writer.Append(kernel.IsCooperative
+                ? $"[{LinearThreadIndex}]"
+                : $"[{BlockLoopIndex} * {ThreadsPerBlock} + {ThreadLoopIndex}]");
         }
 
         writer.AppendLine(");");
@@ -616,7 +693,7 @@ internal static class ManagedFallbackEmitter
         writer.AppendLine($"if ({ManagedNames.Context}.{ManagedNames.BlockBarrierRequestedName})");
         using (writer.Scope())
         {
-            writer.AppendLine($"{ThreadAtBlockBarrier}[{LinearThreadIndex}] = true;");
+            writer.AppendLine($"{ThreadAtBlockBarrier}[{GetSlotIndex(kernel)}] = true;");
         }
     }
 }

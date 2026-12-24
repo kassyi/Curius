@@ -21,7 +21,7 @@ internal static class ActiveMaskIterationEmitter
     {
         if (!context.Emitter.Dialect.IsCuda ||
             body.Parent is not { } callable ||
-            !ActiveMaskIterationPlanner.IsNestedCallable(callable))
+            !CallableSyntax.IsNestedCallable(callable))
         {
             context.Visitor.VisitStatementOrBlock(body);
             return;
@@ -62,7 +62,7 @@ internal static class ActiveMaskIterationEmitter
     {
         if (!context.Emitter.Dialect.IsCuda ||
             body.Parent is not { } callable ||
-            !ActiveMaskIterationPlanner.IsNestedCallable(callable))
+            !CallableSyntax.IsNestedCallable(callable))
         {
             context.Visitor.Visit(body);
             return;

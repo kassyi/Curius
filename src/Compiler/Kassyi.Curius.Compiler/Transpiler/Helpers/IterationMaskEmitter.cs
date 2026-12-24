@@ -1,9 +1,9 @@
 namespace Kassyi.Curius.Compiler.Transpiler.Helpers;
 
 /// <summary>
-/// Writes the CUDA text of the hidden iteration mask: the last parameter of a device function or local function that
-/// reaches <c>Warp.ActiveMask()</c>, the argument of a call to one, and <c>Warp.ActiveMask()</c> narrowed to the lanes
-/// of the iteration (<see cref="IterationMaskExpression"/>).
+/// Writes the CUDA text of the hidden iteration mask: the last parameter of a device function, local function or direct
+/// lambda that reaches <c>Warp.ActiveMask()</c>, the argument of a call to one, and <c>Warp.ActiveMask()</c> narrowed to
+/// the lanes of the iteration (<see cref="IterationMaskExpression"/>).
 /// </summary>
 /// <remarks>
 /// The decisions are made in <see cref="IterationMaskParameters"/> and <see cref="ActiveMaskIterationPlanner"/>; this
@@ -21,6 +21,12 @@ internal static class IterationMaskEmitter
     /// </summary>
     public static bool Takes(IMethodSymbol method, ref TranspileContext context) =>
         IterationMaskParameters.Takes(method, context.Emitter.Dialect, context.Query.SemanticModel.Compilation);
+
+    /// <summary>
+    /// Whether <paramref name="lambda"/> takes the hidden iteration mask for the dialect of <paramref name="context"/>.
+    /// </summary>
+    public static bool Takes(AnonymousFunctionExpressionSyntax lambda, ref TranspileContext context) =>
+        IterationMaskParameters.TakesLambda(lambda, context.Query.SemanticModel, context.Emitter.Dialect);
 
     /// <summary>
     /// Appends <c>unsigned int __curius_iteration_mask</c>, the hidden last parameter, after a comma when
@@ -51,13 +57,13 @@ internal static class IterationMaskEmitter
     }
 
     /// <summary>
-    /// Appends the last argument of a call to <paramref name="callee"/> when the callee takes the iteration mask, after a
-    /// comma when <paramref name="hasPrecedingOperands"/>.
+    /// Appends the last argument of <paramref name="call"/>, a call to <paramref name="callee"/>, when what it calls takes
+    /// the iteration mask, after a comma when <paramref name="hasPrecedingOperands"/>.
     /// </summary>
     public static void AppendArgument(InvocationExpressionSyntax call, IMethodSymbol callee,
         bool hasPrecedingOperands, ref TranspileContext context)
     {
-        if (!Takes(callee, ref context))
+        if (!IterationMaskParameters.TakesAtCall(call, callee, context.Query.SemanticModel, context.Emitter.Dialect))
         {
             return;
         }
