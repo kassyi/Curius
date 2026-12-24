@@ -556,6 +556,91 @@ public class ContextLifetimeTests
         });
     }
 
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Scope_OnAThreadWhoseContextIsBeingDestroyed_DoesNotWait()
+    {
+        // cuCtxDestroy waits for the work of the context, and only the thread that still has the context current ends
+        // that work, after it used the shared context. A scope that waited for the destruction would never return.
+        // mutant: CudaContextLifetime.cs:OfPrevious `Find(handle) is { } known` ->
+        // `Find(handle) is { IsClosed: false } known`, with `waitsForDestroy: true`
+        CudaCapability.EnsureGpuAvailable();
+        const string Name = nameof(Scope_OnAThreadWhoseContextIsBeingDestroyed_DoesNotWait);
+        if (!IsolatedTestProcess.IsChild(Name))
+        {
+            IsolatedTestProcess.Run(typeof(ContextLifetimeTests), Name);
+            return;
+        }
+
+        CudaContextLifetime? lifetime = null;
+        using var blocked = new ManualResetEventSlim();
+        using var closed = new ManualResetEventSlim();
+        var owner = StartThread(() =>
+        {
+            CudaException.ThrowIfError(CudaDriverApi.cuDeviceGet(out var device, 0));
+            CudaException.ThrowIfError(CudaDriverApi.cuCtxCreate_v2(out var context, 0, device));
+            lifetime = CudaContextLifetime.Of(context);
+            BlockNewStream();
+            blocked.Set();
+            closed.Wait();
+            AssertSharedContextWorks();
+            s_unblock.Set();
+        });
+        SpinWait.SpinUntil(() => blocked.IsSet || !owner.Thread.IsAlive);
+        if (!blocked.IsSet)
+        {
+            Join(owner);
+        }
+
+        Assert.NotNull(lifetime);
+        var destroying = StartThread(() => GpuKernelLoader.DestroyContext(lifetime.Handle));
+        SpinWait.SpinUntil(() => lifetime.IsClosed);
+        closed.Set();
+
+        // The bound is reached only when the test fails: the stream is then released from here
+        var finished = owner.Thread.Join(TimeSpan.FromSeconds(20));
+        s_unblock.Set();
+        Join(owner);
+        Join(destroying);
+
+        Assert.True(finished, "The scope on the shared context waited for the destruction.");
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Copy_FirstMadeInCpuFallbackMode_LeavesNoSharedMemoryInTheContext()
+    {
+        // The first copy of the process allocates the staging buffer that all later copies share. It must not be memory
+        // of the context of that copy, which is destroyed here, when the thread is in CPU fallback mode.
+        // mutant: PinnedStagingBuffer.cs:Allocate `GlobalLifetime` -> `GlobalContext`
+        CudaCapability.EnsureGpuAvailable();
+        const string Name = nameof(Copy_FirstMadeInCpuFallbackMode_LeavesNoSharedMemoryInTheContext);
+        if (!IsolatedTestProcess.IsChild(Name))
+        {
+            IsolatedTestProcess.Run(typeof(ContextLifetimeTests), Name);
+            return;
+        }
+
+        var handle = CreateContext();
+        using (new GpuKernelLoader.CudaContextScope(handle))
+        {
+            using var buffer = new GpuBuffer<int>(4);
+            GpuKernelLoader.ForceCpuFallback = true;
+            try
+            {
+                buffer.CopyToDevice([1, 2, 3, 4]);
+            }
+            finally
+            {
+                GpuKernelLoader.ForceCpuFallback = false;
+            }
+        }
+
+        GpuKernelLoader.DestroyContext(handle);
+
+        AssertSharedContextWorks();
+    }
+
     // Each test that uses it runs in a child process of its own
     private static readonly ManualResetEventSlim s_unblock = new();
 

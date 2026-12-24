@@ -286,22 +286,29 @@ public static unsafe class GpuKernelLoader
                 return;
             }
 
-            if (previous.FindOpen() is not { } saved || !saved.TryEnterToUse())
+            while (previous.FindOpen() is { } saved)
             {
-                // The saved context was destroyed. The shared context takes its place, so that the depth of the
-                // context stack stays what the scopes around this one expect.
-                CudaDriverApi.cuCtxSetCurrent(s_globalContext);
+                if (!saved.TryEnterToUse())
+                {
+                    // It closed after it was found: another context may have taken its address
+                    continue;
+                }
+
+                try
+                {
+                    CudaDriverApi.cuCtxSetCurrent(_prevContext);
+                }
+                finally
+                {
+                    saved.Exit();
+                }
+
                 return;
             }
 
-            try
-            {
-                CudaDriverApi.cuCtxSetCurrent(_prevContext);
-            }
-            finally
-            {
-                saved.Exit();
-            }
+            // The saved context was destroyed. The shared context takes its place, so that the depth of the context
+            // stack stays what the scopes around this one expect.
+            CudaDriverApi.cuCtxSetCurrent(s_globalContext);
         }
 
         /// <summary>

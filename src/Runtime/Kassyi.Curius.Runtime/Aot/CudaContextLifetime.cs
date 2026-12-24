@@ -15,15 +15,18 @@ namespace Kassyi.Curius.Runtime.Aot;
 /// <b>[NOTE]:</b> the check of the closed mark and the one driver call that passes the handle (<c>cuCtxSetCurrent</c>,
 /// or the push, the release and the pop of a release) run under one lock, which <see cref="Close"/> takes too. The
 /// context is destroyed after the lock is left, so a thread that is inside the lock never uses a handle that another
-/// thread is about to destroy. Nothing is counted, and no user code or wait runs inside the lock: a thread holds one
-/// <c>_sync</c> at a time, so the locks cannot wait for each other in a cycle.
+/// thread is about to destroy. Nothing is counted, and no user code runs inside the lock. A release inside it may wait
+/// in the driver for the work of the context. A thread holds one <c>_sync</c> at a time, so the locks cannot wait for
+/// each other in a cycle.
 /// </para>
 /// <para>
 /// <b>[NOTE]:</b> two more locks keep the table of the known contexts true. Neither is taken inside <c>_sync</c>.
 /// <c>s_registration</c> joins the question for the ID of a context with its entry in the table, so that a context
 /// that another thread destroys in between never gets an open instance. <c>_destroying</c> is held from the closed
 /// mark until <c>cuCtxDestroy</c> has returned and the entry is gone, so that a thread that finds the closed instance
-/// can wait and then ask the driver what is at the address.
+/// can wait and then ask the driver what is at the address. The destruction waits for the work of the context, which
+/// may need the thread that would wait here: a thread that only restores the context later does not wait
+/// (<see cref="OfPrevious"/>).
 /// </para>
 /// </remarks>
 internal sealed class CudaContextLifetime
@@ -56,7 +59,11 @@ internal sealed class CudaContextLifetime
         Id = Interlocked.Increment(ref s_lastId);
     }
 
-    /// <summary>The handle of the context. It is passed to the driver only under <see cref="TryEnter"/>.</summary>
+    /// <summary>
+    /// The handle of the context. It is made current or destroyed only under the lock that <see cref="TryEnter"/> and
+    /// <see cref="TryEnterToUse"/> enter, or by the thread that closed the instance. The global context, which never
+    /// closes, needs no lock.
+    /// </summary>
     public IntPtr Handle { get; }
 
     /// <summary>The number of this context, which no other context gets, unlike <see cref="Handle"/>.</summary>
@@ -74,7 +81,8 @@ internal sealed class CudaContextLifetime
     /// </summary>
     /// <remarks>
     /// A scope on a handle does not ask the driver, so it can hold the instance of an earlier context at the address
-    /// until an object that is created in it asks. The scope is on the new context all the time.
+    /// until an object that is created in it asks. The scope is on the new context all the time, unless it was opened
+    /// before the user destroyed the earlier one with <c>cuCtxDestroy</c>.
     /// </remarks>
     public CudaContextLifetime? FindOpen()
     {
@@ -106,7 +114,11 @@ internal sealed class CudaContextLifetime
     /// Waits while <see cref="GpuKernelLoader.DestroyContext"/> destroys the context at the address: the driver may
     /// give the address to a new context before that call has returned.
     /// </remarks>
-    public static CUresult TryOf(IntPtr handle, out CudaContextLifetime? lifetime)
+    public static CUresult TryOf(IntPtr handle, out CudaContextLifetime? lifetime) =>
+        TryOf(handle, waitsForDestroy: true, out lifetime);
+
+    // Without the wait, the closed instance of a context that is being destroyed is returned as it is
+    private static CUresult TryOf(IntPtr handle, bool waitsForDestroy, out CudaContextLifetime? lifetime)
     {
         while (true)
         {
@@ -128,6 +140,12 @@ internal sealed class CudaContextLifetime
 
                 if (known.IsClosed)
                 {
+                    if (!waitsForDestroy)
+                    {
+                        lifetime = known;
+                        return CUresult.CudaSuccess;
+                    }
+
                     known.WaitForDestroy();
                     continue;
                 }
@@ -146,6 +164,12 @@ internal sealed class CudaContextLifetime
                 {
                     lifetime = null;
                     return result;
+                }
+
+                if (known is not null && known._driverId == id)
+                {
+                    // The driver refused to destroy the context, and its instance opened again in the meantime
+                    continue;
                 }
 
                 lifetime = new CudaContextLifetime(handle, id, isGlobal: false);
@@ -189,16 +213,19 @@ internal sealed class CudaContextLifetime
     /// </summary>
     /// <remarks>
     /// A context that <c>cuCtxCreate</c> left current gets its instance here, so that the scope learns when
-    /// <see cref="GpuKernelLoader.DestroyContext"/> destroys it.
+    /// <see cref="GpuKernelLoader.DestroyContext"/> destroys it. The instance of a context that is being destroyed is
+    /// returned at once, closed: the destruction waits for the work of the context, which this thread may have to
+    /// release (a stream that waits at a <see cref="CudaStreamGate"/>). When the driver has given the address to a new
+    /// context before that destruction returned, the scope therefore restores the shared context and not the new one.
     /// </remarks>
     public static CudaContextLifetime OfPrevious(IntPtr handle)
     {
-        if (Find(handle) is { IsClosed: false } known)
+        if (Find(handle) is { } known)
         {
             return known;
         }
 
-        _ = TryOf(handle, out var lifetime);
+        _ = TryOf(handle, waitsForDestroy: false, out var lifetime);
         return lifetime ?? s_gone;
     }
 
