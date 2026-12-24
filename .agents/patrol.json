@@ -1,0 +1,26 @@
+{
+    "sources": ["src"],
+    "extensions": ["cs", "cu", "cuh", "hpp", "cpp"],
+    "exclude": [],
+    "maxLines": 14000,
+    "defaults": {
+        "agents": 3,
+        "methods": ["fall-through", "stale-state", "over-rejection"],
+        "model": "opus",
+        "effort": "medium",
+        "tokensPerAgent": 300000
+    },
+    "readFirst": [
+        ".agents/rules/semantics-charter.md",
+        ".agents/skills/form-coverage-matrix/SKILL.md",
+        ".agents/skills/cross-path-parity/SKILL.md"
+    ],
+    "definition": "C# as .NET runs it, with the exceptions in .agents/rules/semantics-charter.md section 2",
+    "coveredElsewhere": "Differences in value between CUDA, the native CPU build and the managed path for code that a kernel can contain: the differential tests and the differential fuzzer compare them. Widen those instead.",
+    "openIssues": "gh issue list --state open --limit 2000 --json number,title,labels,milestone",
+    "workspace": "tmp/agent-workspace/patrol",
+    "runPrefix": "node scripts/human/job-queue.js run -- ",
+    "issueRules": [".agents/rules/issue-milestones.md"],
+    "issueLabels": ["found-by:audit"],
+    "logIssue": null
+}
