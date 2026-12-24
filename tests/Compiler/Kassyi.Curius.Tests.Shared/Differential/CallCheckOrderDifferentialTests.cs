@@ -40,6 +40,14 @@ public sealed class CallCheckOrderDifferentialTests
         Create(CallCheckOrderDifferentialKernels.LaunchIndexerKernel),
         Create(CallCheckOrderDifferentialKernels.LaunchIndexerOfElementKernel),
         Create(CallCheckOrderDifferentialKernels.LaunchIndexerOfOutsideElementKernel, leavesArray: true),
+        Create(CallCheckOrderDifferentialKernels.LaunchIndexerOfElementOneCheckKernel),
+        Create(CallCheckOrderDifferentialKernels.LaunchIndexerReceiverWrittenKernel),
+        Create(CallCheckOrderDifferentialKernels.LaunchIndexerReceiverWrittenLastKernel),
+        Create(CallCheckOrderDifferentialKernels.LaunchIndexerReceiverWrittenAndCheckedKernel),
+        Create(CallCheckOrderDifferentialKernels.LaunchIndexerReceiverWrittenByOneKernel),
+        Create(CallCheckOrderDifferentialKernels.LaunchIndexerAllWriteKernel),
+        Create(CallCheckOrderDifferentialKernels.LaunchIndexerOfValueWrittenKernel),
+        Create(CallCheckOrderDifferentialKernels.LaunchInstanceReceiverWrittenKernel),
         Create(CallCheckOrderDifferentialKernels.LaunchIndexerStoreKernel),
         Create(CallCheckOrderDifferentialKernels.LaunchIndexerStoreValueKernel),
         Create(CallCheckOrderDifferentialKernels.LaunchMacroNullThenDivisionKernel, MacroNullThenDivisionModel),
@@ -47,6 +55,8 @@ public sealed class CallCheckOrderDifferentialTests
         Create(CallCheckOrderDifferentialKernels.LaunchMacroNestedKernel, MacroNestedModel),
         Create(CallCheckOrderDifferentialKernels.LaunchMacroTargetIndexKernel, MacroTargetIndexModel),
         Create(CallCheckOrderDifferentialKernels.LaunchMacroOutsideTargetKernel, MacroOutsideTargetModel,
+            leavesArray: true),
+        Create(CallCheckOrderDifferentialKernels.LaunchMacroOutsideTargetWriteKernel, MacroOutsideTargetWriteModel,
             leavesArray: true),
         Create(CallCheckOrderDifferentialKernels.LaunchMathMaxKernel),
         Create(CallCheckOrderDifferentialKernels.LaunchDelegateKernel),
@@ -129,6 +139,13 @@ public sealed class CallCheckOrderDifferentialTests
     {
         var sums = new int[2];
         sums[y + 2] = a[0] * 100 + 100 / y;
+        o[0] = sums[0];
+    }
+
+    private static void MacroOutsideTargetWriteModel(int[] o, int[]? a, int y)
+    {
+        var sums = new int[2];
+        sums[y >> 1] = 100 + (o[0] = 5);
         o[0] = sums[0];
     }
 #pragma warning restore CS8602

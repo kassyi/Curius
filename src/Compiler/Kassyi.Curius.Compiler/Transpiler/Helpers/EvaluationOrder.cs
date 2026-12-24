@@ -261,53 +261,6 @@ internal static class EvaluationOrder
         BeginCallCore(ref context, call, default, arguments, callee, spillAll, isCall, instanceReceiver: receiver);
 
     /// <summary>
-    /// Whether <see cref="BeginCall"/> would leave the arguments of an instance call on <paramref name="receiver"/> in the
-    /// order C++ picks: two arguments interfere, and an argument, moved into a temporary or not, interferes with the
-    /// receiver, which the call evaluates after the temporaries and nvcc not always before the rest. A call on a copy of
-    /// its receiver has no such limit: the copy is the first temporary (<see cref="BeginReceiverCall"/> with
-    /// <see cref="ReceiverForm.Copy"/>).
-    /// </summary>
-    public static bool LeavesArgumentsUnsequenced(ExpressionSyntax receiver,
-        SeparatedSyntaxList<ArgumentSyntax> arguments, IMethodSymbol? callee, SemanticModel model) =>
-        AskArguments(receiver, arguments, callee, model, static (effects, location) =>
-            LastSpilledOperand(effects) >= 0 &&
-            OperandEvaluationOrder.InterferesWithAny(location, effects, withChecks: false));
-
-    /// <summary>
-    /// Whether <see cref="BeginCall"/> would run a check of an argument before a check of
-    /// <paramref name="receiver"/>, or leave the arguments in the order C++ picks because of it: the receiver has to be
-    /// the first operand of the sequence (<see cref="BeginReceiverCall"/> with <see cref="ReceiverForm.Address"/>).
-    /// </summary>
-    public static bool MustSequenceReceiverCheck(ExpressionSyntax receiver,
-        SeparatedSyntaxList<ArgumentSyntax> arguments, IMethodSymbol? callee, SemanticModel model) =>
-        AskArguments(receiver, arguments, callee, model, static (effects, location) =>
-            OperandEvaluationOrder.MustSequenceReceiverCheck(effects, in location));
-
-    private delegate bool ArgumentQuestion(ReadOnlySpan<ExpressionEffects> arguments, ExpressionEffects receiver);
-
-    // The answer of <question> for the effects of two or more arguments and of the location of the receiver
-    private static bool AskArguments(ExpressionSyntax receiver, SeparatedSyntaxList<ArgumentSyntax> arguments,
-        IMethodSymbol? callee, SemanticModel model, ArgumentQuestion question)
-    {
-        if (arguments.Count < 2)
-        {
-            return false;
-        }
-
-        var effects = ArrayPool<ExpressionEffects>.Shared.Rent(arguments.Count);
-        try
-        {
-            var effectsSpan = effects.AsSpan(0, arguments.Count);
-            CollectCallEffects(default, arguments, callee, model, effectsSpan);
-            return question(effectsSpan, ExpressionEffects.OfLocation(receiver, model));
-        }
-        finally
-        {
-            ArrayPool<ExpressionEffects>.Shared.Return(effects, clearArray: true);
-        }
-    }
-
-    /// <summary>
     /// Starts a call in reduced extension form (<c>receiver.M(arguments)</c>) that C++ emits as a static call
     /// (<c>M(receiver, arguments)</c>): when the receiver and arguments (or two arguments) interfere, writes them
     /// in the C# evaluation order (receiver first, then arguments left-to-right) and the start of the lambda that passes them.

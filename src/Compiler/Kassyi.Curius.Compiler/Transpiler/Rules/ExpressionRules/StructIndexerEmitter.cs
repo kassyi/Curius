@@ -33,28 +33,16 @@ internal static class StructIndexerEmitter
             return true;
         }
 
-        // [WHY] The arguments would be evaluated into temporaries before the receiver, which C# evaluates first, so
-        // BeginCall leaves them in the order C++ picks. A copy of the receiver is a temporary in front of them instead:
-        // an argument may write the variable it is taken from, and nvcc takes it after the arguments
+        // [WHY] C# finds the receiver before the arguments, and nvcc not always does: boxes[i][i++] would read another
+        // element. So the receiver is the first operand of the sequence, as of a method call (ReceiverPlanner): the copy
+        // of a readonly receiver, or the address of the variable. This is an address already, which no argument changes
         var arguments = node.ArgumentList.Arguments;
-        // A receiver that an argument binds to another variable (r[(r = ref p).X]) is found first, by its address.
         var copyType = PlanCopyType(node, indexer, ref context);
-        var isRebound = copyType is null && RefBindings.IsReceiverRebound(node, context.Query.SemanticModel);
-        if (copyType is null && !isRebound &&
-            EvaluationOrder.LeavesArgumentsUnsequenced(node.Expression, arguments, getter, context.Query.SemanticModel))
-        {
-            DeconstructionAssignment.Fail(node, GpuCodeConstraints.StructIndexerReceiverInterference, ref context);
-            return true;
-        }
-
-        // Two arguments that check behind a receiver that checks (w[x][100 / y, a[0]]): the receiver is found first
-        var findsReceiverFirst = isRebound || (copyType is null &&
-            EvaluationOrder.MustSequenceReceiverCheck(node.Expression, arguments, getter, context.Query.SemanticModel));
-        var receiver = new ReceiverPlan(findsReceiverFirst ? ReceiverForm.Address : ReceiverForm.Copy, node.Expression,
-            default, copyType, ReadOnlyCallee: false);
-        using var sequence = copyType is null && !findsReceiverFirst
-            ? EvaluationOrder.BeginCall(ref context, node, arguments, getter, node.Expression, spillAll: false)
-            : EvaluationOrder.BeginReceiverCall(ref context, node, in receiver, arguments, getter);
+        var form = copyType is not null ? ReceiverForm.Copy
+            : node.Expression.UnwrapParentheses() is ThisExpressionSyntax ? ReceiverForm.Self
+            : ReceiverForm.Address;
+        var receiver = new ReceiverPlan(form, node.Expression, default, copyType, ReadOnlyCallee: false);
+        using var sequence = EvaluationOrder.BeginReceiverCall(ref context, node, in receiver, arguments, getter);
         if (!sequence.TryAppendReceiverObject(ref context))
         {
             AppendReceiver(node, copyType, ref context);

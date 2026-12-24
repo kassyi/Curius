@@ -15,6 +15,8 @@ public partial struct CallCheckOrderBox
     public readonly int Plus(int x, int y) => V * 100 + x * 10 + y;
 
     public readonly int this[int x, int y] => V * 100 + x * 10 + y;
+
+    public readonly int this[int x] => V * 10 + x;
 }
 
 /// <summary>A struct whose indexer has a setter that takes arguments that check.</summary>
@@ -41,6 +43,13 @@ public partial struct CallCheckOrderNumber
     [GpuDeviceFunction]
     public static void Join(ref CallCheckOrderNumber result, CallCheckOrderNumber x, CallCheckOrderNumber y) =>
         result.V = x.V * 100 + y.V;
+
+    [GpuOperatorMacro(typeof(CallCheckOrderNumber), nameof(JoinValue))]
+    public static CallCheckOrderNumber operator +(CallCheckOrderNumber x, int y) => new() { V = x.V * 100 + y };
+
+    [GpuDeviceFunction]
+    public static void JoinValue(ref CallCheckOrderNumber result, CallCheckOrderNumber x, int y) =>
+        result.V = x.V * 100 + y;
 }
 
 /// <summary>
@@ -139,6 +148,89 @@ public static partial class CallCheckOrderDifferentialKernels
         o[0] = boxes[y][100 / y, a[0]];
     }
 
+    // One argument checks, after the element that receives the call
+    [GpuKernel]
+    public static void IndexerOfElementOneCheckKernel(int[] o, int[]? a, int y)
+    {
+        var boxes = new CallCheckOrderBox[3];
+        boxes[2].V = 3;
+        o[0] = boxes[a[0] - 5][100 / y, 1];
+    }
+
+    // An argument writes the index of the element that receives the call, which C# has read before
+    [GpuKernel]
+    public static void IndexerReceiverWrittenKernel(int[] o, int[]? a, int y)
+    {
+        var boxes = new CallCheckOrderBox[2];
+        boxes[0].V = 3;
+        boxes[1].V = 4;
+        var i = 0;
+        o[0] = boxes[i][100 / y + i++, a[0]];
+    }
+
+    [GpuKernel]
+    public static void IndexerReceiverWrittenLastKernel(int[] o, int[]? a, int y)
+    {
+        var boxes = new CallCheckOrderBox[2];
+        boxes[0].V = 3;
+        boxes[1].V = 4;
+        var i = 0;
+        o[0] = boxes[i][a[0], 100 / y + i++];
+    }
+
+    // The receiver checks as well, and is a value in the second kernel
+    [GpuKernel]
+    public static void IndexerReceiverWrittenAndCheckedKernel(int[] o, int[]? a, int y)
+    {
+        var boxes = new CallCheckOrderBox[2];
+        boxes[0].V = 3;
+        boxes[1].V = 4;
+        var i = 0;
+        o[0] = boxes[a[1] - 1 + i][100 / y + i++, a[0]];
+    }
+
+    // One argument, without a check
+    [GpuKernel]
+    public static void IndexerReceiverWrittenByOneKernel(int[] o, int[]? a, int y)
+    {
+        var boxes = new CallCheckOrderBox[2];
+        boxes[0].V = 3;
+        boxes[1].V = 4;
+        var i = 0;
+        o[0] = boxes[i][i++ + y];
+    }
+
+    // The receiver and both arguments interfere with each other
+    [GpuKernel]
+    public static void IndexerAllWriteKernel(int[] o, int[]? a, int y)
+    {
+        var boxes = new CallCheckOrderBox[4];
+        for (var k = 0; k < boxes.Length; k++)
+        {
+            boxes[k].V = k + 3;
+        }
+
+        var i = 0;
+        o[0] = boxes[i++][i++ + y, i];
+    }
+
+    [GpuKernel]
+    public static void IndexerOfValueWrittenKernel(int[] o, int[]? a, int y)
+    {
+        var i = 3;
+        o[0] = BoxOf(i)[100 / y + i++, a[0]];
+    }
+
+    [GpuKernel]
+    public static void InstanceReceiverWrittenKernel(int[] o, int[]? a, int y)
+    {
+        var boxes = new CallCheckOrderBox[2];
+        boxes[0].V = 3;
+        boxes[1].V = 4;
+        var i = 0;
+        o[0] = boxes[i].Plus(100 / y + i++, a[0]);
+    }
+
     [GpuKernel]
     public static void IndexerStoreKernel(int[] o, int[]? a, int y)
     {
@@ -198,6 +290,18 @@ public static partial class CallCheckOrderDifferentialKernels
     {
         var sums = new CallCheckOrderNumber[2];
         sums[y + 2] = NumberOf(a) + NumberOf(y);
+        o[0] = sums[0].V;
+    }
+
+    // The operand writes o[0] through a reference, without a check of its own, before the element is checked
+    [GpuKernel]
+    public static void MacroOutsideTargetWriteKernel(int[] o, int[]? a, int y)
+    {
+        CallCheckOrderNumber one = default;
+        one.V = 1;
+        var sums = new CallCheckOrderNumber[2];
+        ref var first = ref o[0];
+        sums[y >> 1] = one + (first = 5);
         o[0] = sums[0].V;
     }
 
@@ -261,6 +365,9 @@ public static partial class CallCheckOrderDifferentialKernels
 
     [GpuDeviceFunction]
     private static CallCheckOrderNumber NumberOf(int y) => new() { V = 100 / y };
+
+    [GpuDeviceFunction]
+    private static CallCheckOrderBox BoxOf(int v) => new() { V = v };
 
     [GpuDeviceFunction]
     private static int First(int[]? a) => a[0];
