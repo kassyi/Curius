@@ -50,6 +50,9 @@ function readInput(text) {
     }
     names.add(mutant.name.toLowerCase());
     const edits = mutant.edits ?? [{ file: mutant.file, from: mutant.from, to: mutant.to }];
+    if (!Array.isArray(edits) || edits.length === 0) {
+      throw new Error(`${mutant.name}: "edits" must be a list of at least one edit`);
+    }
     for (const { file, from, to } of edits) {
       if (typeof file !== 'string' || path.isAbsolute(file) || file.split(/[\\/]/).includes('..')) {
         throw new Error(`${mutant.name}: "file" must be a path inside the repository`);
@@ -121,7 +124,7 @@ function git(cwd, args, input) {
 /** A new worktree of HEAD at `copy` with the changes of `source` that are not committed. */
 function copyCheckout(source, copy) {
   git(source, ['worktree', 'add', '--detach', copy, 'HEAD']);
-  const changes = git(source, ['diff', 'HEAD', '--binary']);
+  const changes = git(source, ['diff', 'HEAD', '--binary', '--no-ext-diff', '--src-prefix=a/', '--dst-prefix=b/']);
   if (changes.length > 0) {
     git(copy, ['apply', '--whitespace=nowarn', '-'], changes);
   }
@@ -132,26 +135,37 @@ function copyCheckout(source, copy) {
   }
 }
 
-/** Queues one build and test in the copy; its output also goes to the log. */
-function queued(copy, command, log) {
+/** Whether the queue's messages say that the job ran on a remote worker to its end. */
+function ranOnWorker(messages) {
+  // A job that falls back to this machine is granted a second time
+  const grants = [...messages.matchAll(/^\[job-queue\] granted j\d+( on remote )?/gm)];
+  return grants.at(-1)?.[1] !== undefined;
+}
+
+/** Queues one build and test in the copy, at `place` when given; its output also goes to the log. */
+function queued(copy, command, log, place) {
   const env = { ...process.env, DiffEngine_Disabled: 'true', DOTNET_CLI_UI_LANGUAGE: 'en', VSLANG: '1033' };
-  const args = [path.join(copy, 'scripts', 'human', 'job-queue.js'), 'run', '--', command];
+  const args = [path.join(copy, 'scripts', 'human', 'job-queue.js'), 'run', ...place, '--', command];
   return new Promise((resolve) => {
     const child = spawn(process.execPath, args, { cwd: copy, env, stdio: ['ignore', 'pipe', 'pipe'] });
     const chunks = [];
+    let messages = '';
     const file = fs.createWriteStream(log);
     for (const stream of [child.stdout, child.stderr]) {
       stream.on('data', (chunk) => {
         file.write(chunk);
         if (stream === child.stdout) {
           chunks.push(chunk);
+        } else {
+          messages += chunk;
         }
       });
     }
     child.on('error', (error) => file.write(`${error.message}\n`));
     child.on('close', (code) => {
       file.end();
-      resolve({ code: code ?? 1, output: Buffer.concat(chunks).toString('utf8') });
+      const ranOn = ranOnWorker(messages) ? '--remote' : '--local';
+      resolve({ code: code ?? 1, output: Buffer.concat(chunks).toString('utf8'), ranOn });
     });
   });
 }
@@ -181,14 +195,17 @@ async function main(inputFile, only, checkOnly) {
     fs.mkdirSync(folder, { recursive: true });
     const hang = '--blame-hang --blame-hang-timeout 10m --blame-hang-dump-type none';
     const command = `dotnet build ${input.project} && dotnet test ${input.project} --no-build --filter "${input.filter}" ${hang}`;
+    // A mutant killed by a difference between two machines would say nothing: all run where the first one ran
+    let place = [];
     for (const mutant of [{ name: unchanged, edits: [] }, ...mutants]) {
       const started = Date.now();
       const restore = applyEdits(copy, mutant);
       const log = path.join(folder, `${mutant.name}.log`);
       let result;
       try {
-        const { code, output } = await queued(copy, command, log);
+        const { code, output, ranOn } = await queued(copy, command, log, place);
         result = verdict(code, output);
+        place = [ranOn];
       } finally {
         restore();
       }
@@ -212,7 +229,12 @@ async function main(inputFile, only, checkOnly) {
     return bad === 0 ? 0 : 1;
   } finally {
     if (fs.existsSync(copy)) {
-      git(repoRoot, ['worktree', 'remove', '--force', copy]);
+      try {
+        git(repoRoot, ['worktree', 'remove', '--force', copy]);
+      } catch (error) {
+        // The verdicts above stay valid
+        console.error(`The worktree ${copy} is left: ${error.message}`);
+      }
     }
   }
 }
@@ -237,9 +259,16 @@ function selfTest() {
     { mutants: [{ ...one, file: '../x.cs' }] },
     { mutants: [{ ...one, from: '' }] },
     { mutants: [{ ...one, to: 'p' }] },
+    { mutants: [{ name: 'a', edits: [] }] },
+    { mutants: [{ name: 'a', edits: {} }] },
   ]) {
     assert.throws(() => read(change), Error, JSON.stringify(change));
   }
+
+  const grant = (where) => `[job-queue] granted j12${where} after 3s (x)\n`;
+  assert.strictEqual(ranOnWorker(grant('')), false);
+  assert.strictEqual(ranOnWorker(`[job-queue] waiting j12: on remote \n${grant(' on remote u (a@b)')}`), true);
+  assert.strictEqual(ranOnWorker(grant(' on remote u (a@b)') + grant('')), false);
 
   const passed = 'Passed!  - Failed:     0, Passed:    12, Skipped:     0, Total:    12';
   const failed = '  Failed N.C.T(x: 1) [1 s]\nFailed!  - Failed:     1, Passed:    11, Skipped:     0, Total:    12';
