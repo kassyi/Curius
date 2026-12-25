@@ -63,9 +63,9 @@ internal static class KernelLaunchEmitter
     // [WHY] The launcher of the release build waits for every launch with managed arrays (DecidePostLaunchRead), and any
     // launcher waits to read a slot or a returned value back, which is never empty (LaunchLimitEmitter). The checked
     // build does not wait after a captured launch (SynchronizeAndThrowIfLaunchError), so there a launch with managed
-    // arrays waits only for what it copies: a ref or out value in every launch, an array when it is not empty. The copies of
-    // the arrays that a struct holds do not wait. An in argument goes by address, and arguments share one copy, only when
-    // they overlap, which the launcher finds later (RefusesOverlapDuringCapture)
+    // arrays waits only for what it copies: a ref or out value in every launch, an array when it is not empty. The
+    // copies of the arrays that a struct holds do not wait. An in argument goes by address, and arguments share one
+    // copy, only when they overlap, which the launcher finds later (RefusesOverlapDuringCapture)
     private static bool AlwaysWaitsDuringCapture(bool isDevicePtr, bool isCheckedBuild, in KernelHostModel kernel) =>
         kernel.ReturnsValue || ArrayReferenceWriteBack.HasSlots(kernel) ||
         (!isDevicePtr && (!isCheckedBuild || kernel.Parameters
@@ -144,13 +144,39 @@ internal static class KernelLaunchEmitter
         // graph gets an abort word that a node of the graph clears before every replay. A kernel with a ref / out array
         // slot passes it as well: a launch that finds no free record gets a cleared abort word, which tells its
         // launcher that it failed when another synchronization took its record (UsesAbortWord)
-        writer.Append($"uint {LaunchEpoch} = {LaunchErrorRecordsType}.NextLaunchEpoch");
+        if (TakesEpochAfterGroups(isDevicePtr, isCheckedBuild, kernel, plan))
+        {
+            writer.AppendLine($"uint {LaunchEpoch} = 0u;");
+            return;
+        }
+
+        writer.Append("uint ");
+        WriteTakeEpoch(writer, kernel, isDevicePtr, isCheckedBuild, readsOwnRecord);
+    }
+
+    // Whether the launcher takes its epoch only after it looked for arguments that overlap, which it refuses on a
+    // captured stream. [WHY] Taking the epoch on a captured stream adds a node that clears the abort word, so a launch
+    // that is refused after it would leave that node in the graph. Only the region of a group is allocated before the
+    // epoch then, and the finally block frees it when taking the epoch throws
+    private static bool TakesEpochAfterGroups(bool isDevicePtr, bool isCheckedBuild, in KernelHostModel kernel,
+        in ArraySharingPlan plan) =>
+        plan.Aliases.IsActive && PassesFunctionForEpoch(kernel) &&
+        RefusesOverlapDuringCapture(isDevicePtr, isCheckedBuild, kernel);
+
+    private static bool PassesFunctionForEpoch(in KernelHostModel kernel) =>
+        kernel.WaitsForArrivals || UsesAbortWord(kernel);
+
+    // __curius_epoch = LaunchErrorRecords.NextLaunchEpoch(hStream, <bool>, <waits>, "<kernel>"[, <function>]);
+    private static void WriteTakeEpoch(SourceWriter writer, in KernelHostModel kernel, bool isDevicePtr,
+        bool isCheckedBuild, bool readsOwnRecord)
+    {
+        writer.Append($"{LaunchEpoch} = {LaunchErrorRecordsType}.NextLaunchEpoch");
         using (writer.Parentheses())
         {
             writer.Append($"hStream, {(readsOwnRecord ? "true" : "false")}, ");
             WriteWaitsDuringCapture(writer, isDevicePtr, isCheckedBuild, kernel);
             writer.Append($", {SymbolDisplay.FormatLiteral(kernel.MessageName, quote: true)}");
-            writer.AppendIf(kernel.WaitsForArrivals || UsesAbortWord(kernel), $", {FunctionHandle}");
+            writer.AppendIf(PassesFunctionForEpoch(kernel), $", {FunctionHandle}");
         }
 
         writer.AppendLine(";");
@@ -163,6 +189,12 @@ internal static class KernelLaunchEmitter
         var kernelParamCount = WriteKernelParamsDeclaration(writer, kernel.Host);
         AliasGroupEmitter.WriteCudaGroups(writer, plan,
             RefusesOverlapDuringCapture(isDevicePtr, isCheckedBuild, kernel.Host) ? kernel.Host.MessageName : null);
+        if (TakesEpochAfterGroups(isDevicePtr, isCheckedBuild, kernel.Host, plan))
+        {
+            WriteTakeEpoch(writer, kernel.Host, isDevicePtr, isCheckedBuild,
+                ReadsOwnRecord(isDevicePtr, isCheckedBuild, kernel.Host));
+        }
+
         if (!isDevicePtr && CudaTwoFormsLaunchEmitter.HasTwoForms(kernel.Host))
         {
             CudaTwoFormsLaunchEmitter.WriteDynamicSelection(writer, kernel, plan);

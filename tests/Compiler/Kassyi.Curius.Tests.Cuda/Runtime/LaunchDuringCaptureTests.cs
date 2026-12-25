@@ -307,9 +307,11 @@ public class LaunchDuringCaptureTests
         Assert.Null(Record.Exception(static () => DeviceErrorSlot.ThrowIfDeviceError()));
     }
 
-    // An in argument inside an array that a struct holds shares its copy, which waits: the launcher finds that after it
-    // took its epoch, in a checked build
+    // An in argument inside an array that a struct holds shares its copy, which waits: the launcher finds that when it
+    // compares the arguments, in a checked build. The epoch of a kernel that waits at a grid barrier adds a node to the
+    // graph, which a refused launch must not leave there
     // mutant: KernelLaunchEmitter.cs:RefusesOverlapDuringCapture returns false (checked build)
+    // mutant: KernelLaunchEmitter.cs:TakesEpochAfterGroups returns false (checked build)
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
     public void LaunchWithOverlappingArguments_OnTheCapturedStream_ThrowsAndKeepsTheCapture()
@@ -317,6 +319,22 @@ public class LaunchDuringCaptureTests
         Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
         AssertOwnStreamRefused(LaunchOverlappingStruct, "LaunchDuringCaptureKernels.AddToHeldKernel", Primary(),
             NonBlockingStream, CUstreamCaptureMode.ThreadLocal);
+        AssertOwnStreamRefused(LaunchOverlappingStructWithBarrier,
+            "LaunchDuringCaptureKernels.AddToHeldAndSyncKernel", Primary(), NonBlockingStream,
+            CUstreamCaptureMode.ThreadLocal);
+    }
+
+    // The same launches on a stream that is not captured
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void LaunchWithOverlappingArguments_OnAStreamThatIsNotCaptured_AddsTheValueOnce()
+    {
+        Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+        using var scope = new GpuKernelLoader.CudaContextScope();
+        using var stream = new CudaStream();
+
+        LaunchOverlappingStruct(stream.Handle);
+        LaunchOverlappingStructWithBarrier(stream.Handle);
     }
 
     // The Span of a Memory<T> argument runs code of the caller, which keeps the capture mode of the thread
@@ -390,6 +408,14 @@ public class LaunchDuringCaptureTests
     {
         var holder = new LaunchDuringCaptureHolder { Items = [6] };
         LaunchDuringCaptureKernels.LaunchAddToHeldKernel(holder, in holder.Items[0], blockDimX: 1, hStream: stream);
+        Assert.Equal([12], holder.Items);
+    }
+
+    private static void LaunchOverlappingStructWithBarrier(IntPtr stream)
+    {
+        var holder = new LaunchDuringCaptureHolder { Items = [6] };
+        LaunchDuringCaptureKernels.LaunchAddToHeldAndSyncKernel(holder, in holder.Items[0], blockDimX: 1,
+            hStream: stream);
         Assert.Equal([12], holder.Items);
     }
 

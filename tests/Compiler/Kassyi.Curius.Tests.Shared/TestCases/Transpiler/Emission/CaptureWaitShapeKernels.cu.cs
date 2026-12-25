@@ -62,6 +62,14 @@ public static partial class CaptureWaitShapeKernels
         holder.Items[0] = value;
     }
 
+    // Its epoch on a captured stream adds a node to the graph
+    [GpuKernel(Cooperative = true)]
+    public static void HeldInBarrierKernel(CaptureWaitHolder holder, in int value)
+    {
+        holder.Items[0] = value;
+        Gpu.SyncGrid();
+    }
+
     [GpuKernel]
     public static int ResultKernel(int value)
     {

@@ -65,7 +65,7 @@ A launch that conflicts with the capture throws `InvalidOperationException` befo
 | On the default stream (`hStream` is zero), while a blocking stream of the same context captures | The default stream waits for the blocking streams of its context. |
 | By a method of `[CudaImport]` or a YAML binding that copies a value back, while a blocking stream of the same context captures | The copy uses the default stream. |
 
-In a checked build, a launch method without the `Ptr` suffix waits only when it copies something: a non-empty array, a `ref` / `out` value, or arguments that overlap in memory. Otherwise it is recorded.
+In a checked build, a launch method without the `Ptr` suffix waits only when it copies something: a non-empty array, a `ref` / `out` value, or arguments that overlap in memory. Otherwise it is recorded. An array that a struct argument holds is copied without a wait, so such a launch is recorded too; do not replay it, because the graph keeps the address of the array, which the launch pins only until it returns.
 
 One conflict is not detected beforehand. A method of `[CudaImport]` or a YAML binding without a stream parameter waits for its whole context. While a non-blocking stream of that context captures, it throws `CudaException` (`CudaErrorStreamCaptureUnsupported`), and the capture is invalidated. Give the method a stream parameter to avoid it.
 

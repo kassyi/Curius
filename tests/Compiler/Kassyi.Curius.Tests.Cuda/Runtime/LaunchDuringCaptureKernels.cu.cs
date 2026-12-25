@@ -49,6 +49,14 @@ public static partial class LaunchDuringCaptureKernels
         holder.Items[ThreadIndex.X] += value;
     }
 
+    // Its epoch on a captured stream adds a node to the graph
+    [GpuKernel(Cooperative = true)]
+    public static void AddToHeldAndSyncKernel(LaunchDuringCaptureHolder holder, in int value)
+    {
+        holder.Items[ThreadIndex.X] += value;
+        Gpu.SyncGrid();
+    }
+
     // An in argument that overlaps nothing goes by value
     [GpuKernel]
     public static void AddInToArrayKernel(int[] data, in int value)

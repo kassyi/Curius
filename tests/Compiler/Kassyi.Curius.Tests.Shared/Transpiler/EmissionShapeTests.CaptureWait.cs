@@ -20,6 +20,8 @@ public partial class EmissionShapeTests
     [InlineData("LaunchRefKernel", "true, true", "true, true")]
     [InlineData("LaunchInKernel", "true, true", "true, (a?.Length ?? 0) > 0")]
     [InlineData("LaunchInStructKernel", "true, true", "true, (a?.Length ?? 0) > 0")]
+    [InlineData("LaunchHeldInKernel", "true, true", "true, false")]
+    [InlineData("LaunchHeldInBarrierKernel", "true, true", "true, false")]
     [InlineData("LaunchResultKernel", "true, true", "true, true")]
     [InlineData("LaunchSlotKernel", "true, true", "true, true")]
     [InlineData("LaunchScalarKernelPtr", "false, false", "true, false")]
@@ -41,6 +43,7 @@ public partial class EmissionShapeTests
     [Scenario(TestScenario.SadPath)]
     [InlineData("LaunchInKernel", true)]
     [InlineData("LaunchHeldInKernel", true)]
+    [InlineData("LaunchHeldInBarrierKernel", true)]
     [InlineData("LaunchRefKernel", false)]
     public void CudaLauncher_RefusesOverlappingArgumentsDuringACaptureBeforeItCopiesThem(string name, bool asksInCheckedBuild)
     {
@@ -55,6 +58,27 @@ public partial class EmissionShapeTests
         var refusal = checkedBuild.IndexOf(Refusal, StringComparison.Ordinal);
         Assert.Equal(asksInCheckedBuild, refusal >= 0);
         Assert.True(checkedBuild.IndexOf(Copy, StringComparison.Ordinal) > refusal, checkedBuild);
+    }
+
+    // On a captured stream the epoch of a kernel that waits at a grid barrier adds a node to the graph, so a launch that
+    // is refused for its arguments takes none before. The other launchers take it before they allocate anything
+    // mutant: KernelLaunchEmitter.cs:TakesEpochAfterGroups returns false (the barrier row)
+    // mutant: KernelLaunchEmitter.cs:TakesEpochAfterGroups `PassesFunctionForEpoch(kernel) && ` removed (the other row)
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("LaunchHeldInKernel", false)]
+    [InlineData("LaunchHeldInBarrierKernel", true)]
+    public void CudaLauncher_TakesTheEpochOfABarrierKernelAfterItRefusedOverlappingArguments(string name,
+        bool afterTheGroups)
+    {
+        var checkedBuild = PointerLauncher(
+            Generate("CaptureWaitShapeKernels", "Cuda", isCheckedBuild: true), name).ToString();
+        var epoch = checkedBuild.IndexOf("NextLaunchEpoch(", StringComparison.Ordinal);
+        var groups = checkedBuild.IndexOf("__curius_aliases.CopyToDevice(", StringComparison.Ordinal);
+        var use = checkedBuild.IndexOf("] = &__curius_epoch;", StringComparison.Ordinal);
+
+        Assert.True(epoch >= 0 && groups >= 0 && use > epoch, checkedBuild);
+        Assert.Equal(afterTheGroups, epoch > groups);
     }
 
     // The allocation joins the copy only where nothing but a fixed statement comes between them. The conversion of the
