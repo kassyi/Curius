@@ -1,4 +1,6 @@
 using System.ComponentModel;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 
 namespace Kassyi.Curius.Runtime.Interop;
 
@@ -42,15 +44,19 @@ public static class HeldArrayResolution
     }
 
     /// <summary>
-    /// Records, before the launch, the address the kernel sees for the first element of a writable view that a struct
-    /// field holds (<c>Memory&lt;T&gt;</c>, or <c>ArraySegment&lt;T&gt;</c> as a memory). Nothing is recorded for a
+    /// Records, before the launch, the address the kernel sees for the first element of a view that a struct field holds
+    /// (<c>Memory&lt;T&gt;</c>, or <c>ArraySegment&lt;T&gt;</c> as a memory). Nothing is recorded for a
     /// view over no memory, or when the launch keeps no arrays.
     /// </summary>
     /// <param name="regions">The arrays of the launch, or <see langword="null"/>.</param>
     /// <param name="view">The view the field holds.</param>
     /// <param name="data">The address of the view's first element, or of the first element of its shadow.</param>
     /// <typeparam name="T">The element type of the view.</typeparam>
-    public static void RecordView<T>(ILaunchArrayRegions? regions, Memory<T> view, IntPtr data)
+    public static void RecordView<T>(ILaunchArrayRegions? regions, Memory<T> view, IntPtr data) =>
+        RecordView(regions, (ReadOnlyMemory<T>)view, data);
+
+    /// <inheritdoc cref="RecordView{T}(ILaunchArrayRegions?, Memory{T}, IntPtr)"/>
+    public static void RecordView<T>(ILaunchArrayRegions? regions, ReadOnlyMemory<T> view, IntPtr data)
     {
         if (regions is not null && TryGetOwner(view, out var owner, out var start, out var length))
         {
@@ -60,7 +66,7 @@ public static class HeldArrayResolution
 
     /// <summary>
     /// Gets the address the launch gave the first element of the view <paramref name="view"/>, which a struct field held
-    /// before the launch (<see cref="RecordView{T}"/>): <paramref name="fallback"/> when the launch recorded none.
+    /// before the launch (<see cref="RecordView{T}(ILaunchArrayRegions?, Memory{T}, IntPtr)"/>): <paramref name="fallback"/> when the launch recorded none.
     /// </summary>
     /// <param name="regions">The arrays of the launch, or <see langword="null"/>.</param>
     /// <param name="view">The view the field held before the launch.</param>
@@ -68,6 +74,10 @@ public static class HeldArrayResolution
     /// <typeparam name="T">The element type of the view.</typeparam>
     /// <returns>The address.</returns>
     public static IntPtr ViewDataBefore<T>(ILaunchArrayRegions? regions, Memory<T> view, IntPtr fallback) =>
+        ViewDataBefore(regions, (ReadOnlyMemory<T>)view, fallback);
+
+    /// <inheritdoc cref="ViewDataBefore{T}(ILaunchArrayRegions?, Memory{T}, IntPtr)"/>
+    public static IntPtr ViewDataBefore<T>(ILaunchArrayRegions? regions, ReadOnlyMemory<T> view, IntPtr fallback) =>
         regions is not null && TryGetOwner(view, out var owner, out var start, out var length) &&
         regions.TryGetViewData(owner, start, length, fallback, out var data)
             ? data
@@ -93,10 +103,10 @@ public static class HeldArrayResolution
         regions.MarkViewReassigned(field);
     }
 
-    // The array or memory manager behind the view, with the view's start and length in it
-    private static bool TryGetOwner<T>(Memory<T> view, [NotNullWhen(true)] out object? owner, out int start, out int length)
+    // The array, string or memory manager behind the view, with the view's start and length in it
+    private static bool TryGetOwner<T>(ReadOnlyMemory<T> memory, [NotNullWhen(true)] out object? owner, out int start,
+        out int length)
     {
-        ReadOnlyMemory<T> memory = view;
         if (MemoryMarshal.TryGetArray(memory, out var segment) && segment.Array is not null)
         {
             owner = segment.Array;
@@ -109,6 +119,14 @@ public static class HeldArrayResolution
             manager is not null)
         {
             owner = manager;
+            return true;
+        }
+
+        if (typeof(T) == typeof(char) &&
+            MemoryMarshal.TryGetString(Unsafe.As<ReadOnlyMemory<T>, ReadOnlyMemory<char>>(ref memory), out var text,
+                out start, out length))
+        {
+            owner = text;
             return true;
         }
 

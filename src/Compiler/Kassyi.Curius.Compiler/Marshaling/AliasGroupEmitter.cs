@@ -164,7 +164,8 @@ internal static class AliasGroupEmitter
     }
 
     // held.CopiesBack = <bool>; [held.ViewsMayBeWritten = <bool>;] <the AliasHeldArrays_ call of the argument, or of each of its elements>
-    // [WHY] A read-only container is copied in only, so the arrays that its elements hold are not copied back; each
+    // [WHY] The elements of a read-only container are copied in only, but the arrays that they hold are the caller's
+    // (ReturnsElementArrays): on the CPU an [In] argument that overlaps one gets the caller's memory, not a copy. Each
     // element is passed through Unsafe.AsRef, as the method takes a ref and the element is a ref readonly
     private static void WriteHeldArraysOf(SourceWriter writer, in ArraySharingPlan sharing, int index, bool isCuda,
         bool writesIfAnyEscapes)
@@ -174,7 +175,7 @@ internal static class AliasGroupEmitter
             $"Parameter '{shape.Identifier}' holds no arrays.");
         var copiesBack = isCuda
             ? !shape.IsArray || sharing.CopiesBack(index)
-            : !(shape.IsArray && (sharing.NeedsKernelCopy(index) || shape.IsReadOnlyContainer));
+            : !shape.IsArray || shape.ReturnsElementArrays || sharing.CopiesBack(index);
         writer.AppendLine($"{Held}.CopiesBack = {(copiesBack ? "true" : "false")};");
         writer.AppendLineIf(writesIfAnyEscapes,
             $"{Held}.ViewsMayBeWritten = {(shape.PointerEscapes ? "true" : "false")};");
@@ -309,7 +310,7 @@ internal static class AliasGroupEmitter
             // [WHY] A CPU launch without the table of its arrays has no held view in a converted group
             // (SharesStagedHeldArrays) and unpinned the views before the kernel ran
             var tail = UnmarshalTail(conversion, isCuda, resolves, cpuArrays);
-            WriteInStructArrays(writer, plan, conversion, ranges, tail);
+            WriteReadOnlyArgumentArrays(writer, plan, conversion, ranges, tail);
             WriteHeldElementArrays(writer, plan, conversion, ranges, tail, isCuda || resolves);
         }
     }
@@ -353,16 +354,17 @@ internal static class AliasGroupEmitter
 
     // if (__curius_aliases.KeepsHostElements(<k>))
     // { <spans of member k>; UnmarshalArrays_<E>(in host[0], ref native[0], ...); }   for each in struct of the type
+    // { <spans of member k>; for (...) UnmarshalArrays_<E>(in host[i], ref native[i], ...); }   for each read-only container
     // [WHY] The arrays that an in struct holds are the caller's, and the kernel's writes to them go back, though the
     // group of the struct does not. The arrays of the other elements belong to [In] arguments, whose writes stay in the
-    // kernel, so only the element that the in argument refers to is unmarshaled
-    private static void WriteInStructArrays(SourceWriter writer, in LaunchAliasPlan plan, in AliasConversion conversion,
+    // kernel, so only the elements that the in argument or the read-only container refers to are unmarshaled
+    private static void WriteReadOnlyArgumentArrays(SourceWriter writer, in LaunchAliasPlan plan, in AliasConversion conversion,
         string ranges, string unmarshalTail)
     {
         for (var k = 0; k < plan.Ranges.Length; k++)
         {
             var range = plan.Ranges[k];
-            if (!IsInStructWithArrays(range, conversion.Key))
+            if (!ReturnsHeldArrays(range, conversion.Key))
             {
                 continue;
             }
@@ -371,7 +373,15 @@ internal static class AliasGroupEmitter
             using (writer.Scope())
             {
                 WriteMemberSpans(writer, conversion, $"{k}", ranges);
-                writer.AppendLine($"{range.UnmarshalArraysMethod}(in {Host}[0], ref {Native}[0], {unmarshalTail});");
+                var index = "0";
+                if (range.IsArray)
+                {
+                    writer.AppendLine($"for (int {Index} = 0; {Index} < {Host}.Length; {Index}++)");
+                    index = Index;
+                }
+
+                writer.AppendLine(
+                    $"{range.UnmarshalArraysMethod}(in {Host}[{index}], ref {Native}[{index}], {unmarshalTail});");
             }
         }
     }
@@ -410,7 +420,7 @@ internal static class AliasGroupEmitter
             $"GetMemberElements<{conversion.HostType}>({Aliases}, {member}, {ranges})",
             $"GetMemberBuffer<{conversion.HostType}, {conversion.ShadowType}>({Aliases}, {member}, {ranges})");
 
-    private static bool IsInStructWithArrays(in AliasRange range, int conversionKey) =>
+    private static bool ReturnsHeldArrays(in AliasRange range, int conversionKey) =>
         range.ConversionKey == conversionKey && range.UnmarshalArraysMethod is not null;
 
     private static string UnmarshalTail(in AliasConversion conversion, bool isCuda, bool resolves, string? cpuArrays) =>

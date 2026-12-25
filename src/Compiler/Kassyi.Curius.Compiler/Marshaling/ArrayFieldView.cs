@@ -17,6 +17,10 @@ namespace Kassyi.Curius.Compiler.Marshaling;
 /// </param>
 /// <param name="ElementMarshalMethodName">The element's <c>Marshal_</c> when it is converted.</param>
 /// <param name="ElementUnmarshalMethodName">The element's <c>Unmarshal_</c> when it is converted.</param>
+/// <param name="ElementUnmarshalArraysMethodName">
+/// The element's <c>UnmarshalArrays_</c> when it is converted and holds arrays or views, otherwise <see langword="null"/>:
+/// a read-only view gives no element back, but the arrays that its elements hold are the caller's.
+/// </param>
 /// <param name="ElementCopy">
 /// The element's CPU <c>CopyArrays_</c> step when the element holds arrays or views, otherwise <see langword="null"/>.
 /// </param>
@@ -26,6 +30,7 @@ internal sealed record ArrayFieldView(
     string? ElementShadowPath,
     string? ElementMarshalMethodName,
     string? ElementUnmarshalMethodName,
+    string? ElementUnmarshalArraysMethodName,
     CopyArraysStep? ElementCopy)
 {
     /// <summary>
@@ -84,6 +89,9 @@ internal sealed record ArrayFieldView(
             converted ? AotHostNames.GetAotStructPath(element, names) : null,
             converted ? AotHostNames.GetMarshalMethodName(element, names) : null,
             converted ? AotHostNames.GetUnmarshalMethodName(element, names) : null,
+            converted && (HostShadowStructs.HoldsArrayFields(element) || element.IsNullableArrayLike())
+                ? AotHostNames.GetUnmarshalArraysMethodName(element, names)
+                : null,
             !dialect.IsCuda && StructArrayHelperEmitter.HoldsArrays(element)
                 ? PlanCopyArraysStep(element, names)
                 : null);

@@ -175,21 +175,20 @@ internal readonly struct ArraySharingPlan
 
     /// <summary>
     /// CPU: whether the kernel gets a copy of parameter <paramref name="index"/> instead of the caller's array: an
-    /// <c>[In]</c> array, and a read-only container whose elements hold arrays, which the device never sends back (#798).
+    /// <c>[In]</c> array, whose writes the device never sends back (#798). The elements of an <c>[In]</c> read-only
+    /// container cannot be written, so it is copied only when they hold arrays.
     /// </summary>
     public bool NeedsKernelCopy(int index)
     {
         var shape = _parameters[index];
-        return shape.IsArray &&
-            (shape.IsReadOnlyContainer
-                ? shape.Cpu.ConvertedElementCopyArraysMethodName is not null
-                : !shape.IsCopiedOut);
+        return shape.IsArray && !shape.IsCopiedOut &&
+            (!shape.IsReadOnlyContainer || shape.Cpu.ConvertedElementCopyArraysMethodName is not null);
     }
 
     /// <summary>
-    /// CPU: whether the launcher copies through a <c>HostArrayCopies</c> table: some argument that the kernel gets a
-    /// copy of has elements that hold arrays, which every holder of one array must share (#985), or a struct passed by
-    /// value takes the copy of a group (<see cref="TakesGroupCopiesInViews"/>).
+    /// CPU: whether the launcher copies through a <c>HostArrayCopies</c> table: some argument that the kernel may get a
+    /// copy of (its own, or that of its group) has elements that hold arrays, which every holder of one array must share
+    /// (#985), or a struct passed by value takes the copy of a group (<see cref="TakesGroupCopiesInViews"/>).
     /// </summary>
     public bool UsesCopyTable
     {
@@ -197,7 +196,9 @@ internal readonly struct ArraySharingPlan
         {
             for (var i = 0; i < _parameters.Length; i++)
             {
-                if ((NeedsKernelCopy(i) && _parameters[i].Cpu.ConvertedElementCopyArraysMethodName is not null) ||
+                var shape = _parameters[i];
+                if ((shape.IsArray && (shape.IsReadOnlyContainer || !shape.IsCopiedOut) &&
+                     shape.Cpu.ConvertedElementCopyArraysMethodName is not null) ||
                     TakesGroupCopiesInViews(i))
                 {
                     return true;

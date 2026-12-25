@@ -1061,6 +1061,12 @@ internal static class KernelLaunchEmitter
     private static void WriteArrayUnmarshal(SourceWriter writer, in ArraySharingPlan plan, int paramIndex)
     {
         var shape = plan.Parameters[paramIndex];
+        if (shape.ReturnsElementArrays)
+        {
+            WriteElementArraysUnmarshal(writer, plan, paramIndex);
+            return;
+        }
+
         if (!plan.CopiesBack(paramIndex))
         {
             writer.AppendLine($"// Skip DtoH copy for [In] array: {shape.Identifier}");
@@ -1093,6 +1099,22 @@ internal static class KernelLaunchEmitter
             {
                 WriteSynchronizedCopy(writer, CopyDirection.DeviceToHost, $"({IntPtrType}){pinned}", device, size);
             }
+        }
+    }
+
+    // if (__curius_shadow_<ord> != null) { <spans>; for (...) UnmarshalArrays_<E>(in host[i], ref native[i], ...); }
+    // [WHY] The kernel cannot write the elements, so the shadow still holds what the device has: only the arrays that the
+    // elements hold are copied back. A member of a group rented no shadow; its group returns the arrays
+    private static void WriteElementArraysUnmarshal(SourceWriter writer, in ArraySharingPlan plan, int paramIndex)
+    {
+        var shape = plan.Parameters[paramIndex];
+        writer.AppendLine($"// Copy back the arrays that the elements hold: {shape.Identifier}");
+        writer.AppendLine($"if ({KernelHostNames.GetLocal(LauncherLocal.Shadow, shape)} != null)");
+        using (writer.Scope())
+        {
+            ConvertedArrayEmitter.WriteShadowAndHostSpans(writer, shape, shape.Cuda);
+            ConvertedArrayEmitter.WriteElementUnmarshalLoop(writer, shape, shape.Cuda,
+                plan.ResolvesHeldArrays ? DeviceArraysFor(shape) : null);
         }
     }
 

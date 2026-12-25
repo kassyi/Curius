@@ -292,6 +292,13 @@ internal readonly record struct KernelParameterShape
             or ArrayContainerKind.ReadOnlyMemory
             or ArrayContainerKind.ImmutableArray;
 
+    /// <summary>
+    /// Whether the kernel's writes to the arrays that the elements hold go back though the elements do not: a read-only
+    /// container of elements with array fields that is not <c>[In]</c>. As with an <c>in</c> struct, the arrays are the
+    /// caller's. Not when the kernel provably writes nothing through the parameter.
+    /// </summary>
+    public bool ReturnsElementArrays { get; init; }
+
     /// <summary>The parameter type as a launch wrapper declares it: <see cref="TypeName"/> with <c>?</c> for a nullable reference.</summary>
     public string DeclaredTypeName => IsNullableReference ? TypeName + "?" : TypeName;
 
@@ -465,6 +472,8 @@ internal readonly record struct KernelParameterShape
         {
             return ClassifyArray(shape with
             {
+                ReturnsElementArrays = copyOut && InParameterAliasing.IsReadOnlyContainer(marshaledType) &&
+                    HostShadowStructs.HoldsArrayFields(elementType) && MayWriteElementArrays(parameter, model),
                 Kind = ArrayReferenceParameters.IsWritten(parameter)
                     ? KernelParameterKind.ArrayReference
                     : KernelParameterKind.Array,
@@ -475,6 +484,29 @@ internal readonly record struct KernelParameterShape
         }
 
         return shape.IsByRef ? ClassifyReference(parameter, shape, kernelClass) : shape;
+    }
+
+    // Whether an array that an element of the read-only container holds may be written as the caller's
+    // [WHY] An [In] array that is one of these arrays shares its memory, which goes back because of this holder: beside an
+    // [In] array the kernel's writes through the other parameter count as well
+    private static bool MayWriteElementArrays(IParameterSymbol parameter, SemanticModel? model)
+    {
+        if (ParameterPointerEscape.MayWriteThrough(parameter, model) ||
+            parameter.ContainingSymbol is not IMethodSymbol kernel)
+        {
+            return true;
+        }
+
+        foreach (var other in kernel.Parameters)
+        {
+            var type = other.Type.UnwrapNullableArrayLike() ?? other.Type;
+            if (other.Ordinal != parameter.Ordinal && type.IsArrayLikeType() && !ArrayCopyDirection.Get(other).IsCopiedOut)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static EquatableArray<StructFieldAlias> GetStructFieldAliases(IParameterSymbol parameter,
