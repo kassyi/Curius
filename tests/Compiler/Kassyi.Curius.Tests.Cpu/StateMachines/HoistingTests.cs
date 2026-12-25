@@ -63,6 +63,25 @@ public class HoistingTests : StateMachineTestBase
         Assert.True(rewritten.IsEquivalentTo(block));
     }
 
+    // Read is called before the using declaration and captures its resource, with a barrier in the scope. The analyzer
+    // reports that barrier, so the pass writes the statement instead of a second, internal error
+    [Fact]
+    [Category(TestCategory.Compiler)]
+    [Scenario(TestScenario.Boundary)]
+    public void Rewrite_EarlierCallSharesResourceOfSplitScope_WritesTheStatement()
+    {
+        var block = TestSyncAnnotator.Annotate((BlockSyntax)SyntaxFactory.ParseStatement(
+            "{ while (More()) { Read(); using var a = Open(); Gpu.SyncThreads(); void Read() { Use(a); } } }"));
+
+        var rewritten = new UsingDeclarationScopes(null, movesFunctions: true).Rewrite(block);
+
+        var scope = Assert.Single(rewritten.DescendantNodes().OfType<UsingStatementSyntax>());
+        Assert.True(BarrierHelper.ContainsPhaseBarrier(scope.Statement));
+        Assert.DoesNotContain(
+            rewritten.DescendantNodes().OfType<LocalDeclarationStatementSyntax>(),
+            static declaration => declaration.UsingKeyword.RawKind != 0);
+    }
+
     private static BlockSyntax ParseSharedPattern(string barrier) =>
         TestSyncAnnotator.Annotate((BlockSyntax)SyntaxFactory.ParseStatement(
             "{ while (More()) { " + barrier + "Read(7); using var a = Open(); if (Next() is int p) { Use(p); } " +
