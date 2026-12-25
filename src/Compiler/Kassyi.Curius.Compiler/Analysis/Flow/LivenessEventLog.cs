@@ -32,7 +32,7 @@ internal sealed class LivenessEventLog(LivenessFrames frames)
         _statements[_statements.Count - 1];
 
     /// <summary>The events of each node, by node index.</summary>
-    public ImmutableArray<LivenessEvent>.Builder EventsOf(int node) => _events[node];
+    public IReadOnlyList<ImmutableArray<LivenessEvent>.Builder> Events => _events;
 
     /// <summary>The index of <paramref name="local"/>, or -1 when nothing reads or writes it.</summary>
     public int IndexOf(ISymbol local) => _indices.TryGetValue(local, out var index) ? index : -1;

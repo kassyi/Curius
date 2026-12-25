@@ -61,6 +61,180 @@ public static partial class StackLiftedLocalsDifferentialKernels
         return s[0];
     }
 
+    // A by-reference parameter that the device function binds to another variable before the barrier and writes after it
+    [GpuDeviceFunction]
+    public static int BindAcrossBarrier(ref int x, ref int y)
+    {
+        x = ref y;
+        Gpu.SyncThreads();
+        x += 2;
+        return x;
+    }
+
+    [GpuKernel]
+    public static void RefParameterAcrossBarrierKernel(int[] output)
+    {
+        int t = ThreadIndex.X;
+        int a = 1;
+        int b = t;
+        int bound = BindAcrossBarrier(ref a, ref b);
+        output[t] = (bound * 10000) + (a * 100) + b;
+    }
+
+    // The by-reference parameter x is bound in the same statement as a call that suspends, in an operand that C# evaluates
+    // before the call, and used after it
+    [GpuDeviceFunction]
+    private static int Suspend(int value)
+    {
+        Gpu.SyncThreads();
+        return value;
+    }
+
+    [GpuDeviceFunction]
+    private static int Join(int first, int second) => (first * 100) + second;
+
+    // Bound in the index of the element that receives the value
+    [GpuDeviceFunction]
+    private static int BindInElementTarget(ref RefParameterPair x, ref RefParameterPair y, int[] values)
+    {
+        values[(x = ref y).X] = Suspend(5);
+        return x.Y;
+    }
+
+    [GpuKernel]
+    public static void BindInElementTargetKernel(int[] data, int[] output)
+    {
+        int t = ThreadIndex.X;
+        var a = new RefParameterPair { X = 64, Y = 65 };
+        var b = new RefParameterPair { X = t, Y = t + Threads };
+        output[t] = BindInElementTarget(ref a, ref b, data);
+    }
+
+    // Bound in the first target of a deconstruction
+    [GpuDeviceFunction]
+    private static int BindInDeconstructedTarget(ref RefParameterPair x, ref RefParameterPair y, int[] values)
+    {
+        (values[(x = ref y).X], values[y.Y]) = (Suspend(5), 2);
+        return x.Y;
+    }
+
+    [GpuKernel]
+    public static void BindInDeconstructedTargetKernel(int[] data, int[] output)
+    {
+        int t = ThreadIndex.X;
+        var a = new RefParameterPair { X = 64, Y = 65 };
+        var b = new RefParameterPair { X = t, Y = t + Threads };
+        output[t] = BindInDeconstructedTarget(ref a, ref b, data);
+    }
+
+    // Bound in the index of the element that a compound assignment changes
+    [GpuDeviceFunction]
+    private static int BindInCompoundTarget(ref RefParameterPair x, ref RefParameterPair y, int[] values)
+    {
+        values[(x = ref y).X] += Suspend(5);
+        return x.Y;
+    }
+
+    [GpuKernel]
+    public static void BindInCompoundTargetKernel(int[] data, int[] output)
+    {
+        int t = ThreadIndex.X;
+        var a = new RefParameterPair { X = 64, Y = 65 };
+        var b = new RefParameterPair { X = t, Y = t + Threads };
+        output[t] = BindInCompoundTarget(ref a, ref b, data);
+    }
+
+    // Bound in the argument in front of the one that suspends
+    [GpuDeviceFunction]
+    private static int BindInEarlierArgument(ref RefParameterPair x, ref RefParameterPair y, int[] values)
+    {
+        int joined = Join((x = ref y).X, Suspend(2));
+        return joined + x.Y;
+    }
+
+    [GpuKernel]
+    public static void BindInEarlierArgumentKernel(int[] data, int[] output)
+    {
+        int t = ThreadIndex.X;
+        var a = new RefParameterPair { X = 64, Y = 65 };
+        var b = new RefParameterPair { X = t, Y = t + Threads };
+        output[t] = BindInEarlierArgument(ref a, ref b, data);
+    }
+
+    // Bound in the target, used by the operand after the call
+    [GpuDeviceFunction]
+    private static int BindInOperandAfterCall(ref RefParameterPair x, ref RefParameterPair y, int[] values)
+    {
+        values[(x = ref y).X] = Suspend(5) + x.Y;
+        return 0;
+    }
+
+    [GpuKernel]
+    public static void BindInOperandAfterCallKernel(int[] data, int[] output)
+    {
+        int t = ThreadIndex.X;
+        var a = new RefParameterPair { X = 64, Y = 65 };
+        var b = new RefParameterPair { X = t, Y = t + Threads };
+        output[t] = BindInOperandAfterCall(ref a, ref b, data);
+    }
+
+    // Bound in the target, used by the argument after the call
+    [GpuDeviceFunction]
+    private static int BindInArgumentAfterCall(ref RefParameterPair x, ref RefParameterPair y, int[] values)
+    {
+        values[(x = ref y).X] = Join(Suspend(5), x.Y);
+        return 0;
+    }
+
+    [GpuKernel]
+    public static void BindInArgumentAfterCallKernel(int[] data, int[] output)
+    {
+        int t = ThreadIndex.X;
+        var a = new RefParameterPair { X = 64, Y = 65 };
+        var b = new RefParameterPair { X = t, Y = t + Threads };
+        output[t] = BindInArgumentAfterCall(ref a, ref b, data);
+    }
+
+    // The same for a span parameter that is sliced in the index of the target
+    [GpuDeviceFunction]
+    private static int SliceInElementTarget(Span<int> s, int[] values)
+    {
+        values[(s = s.Slice(1))[0]] = Suspend(5);
+        return s[0];
+    }
+
+    [GpuKernel]
+    public static void SliceInElementTargetKernel(int[] data, int[] output)
+    {
+        int t = ThreadIndex.X;
+        data[t * 2] = 1;
+        data[(t * 2) + 1] = (Threads * 2) + t;
+        output[t] = SliceInElementTarget(data.AsSpan(t * 2, 2), data);
+    }
+
+    // The state machine splits where the lanes meet again after the if, for Warp.ActiveMask()
+    [GpuDeviceFunction]
+    private static int BindAfterActiveMask(ref int x, ref int y, bool bind)
+    {
+        uint seen = 1u;
+        if (bind)
+        {
+            seen = Warp.ActiveMask();
+            x = ref y;
+        }
+
+        return seen == 0u ? -1 : x;
+    }
+
+    [GpuKernel]
+    public static void BindAfterActiveMaskKernel(int[] output)
+    {
+        int t = ThreadIndex.X;
+        int a = 100;
+        int b = t;
+        output[t] = BindAfterActiveMask(ref a, ref b, t % 2 == 0);
+    }
+
     [GpuKernel]
     public static void SpanParameterAcrossBarrierKernel(int[] data, int[] output)
     {

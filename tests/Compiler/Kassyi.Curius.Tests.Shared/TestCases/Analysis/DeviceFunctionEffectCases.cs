@@ -255,6 +255,14 @@ public static class Effects
         return 0;
     }
 
+    // The write goes to the element that the parameter names, not to the argument of the caller
+    [GpuDeviceFunction]
+    public static void WriteBoundElement(ref int x, int[] data)
+    {
+        x = ref data[0];
+        x = 1;
+    }
+
     [GpuDeviceFunction]
     public static int WriteStatic(int x)
     {

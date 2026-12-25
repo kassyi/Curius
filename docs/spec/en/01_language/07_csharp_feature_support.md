@@ -338,6 +338,7 @@ Rows about a barrier (`Gpu.SyncThreads()`) say what happens when the variable of
 | Conditional `ref` expression (`ref (c ? ref a : ref b)`) | 7.2 | Supported |
 | `ref` extension methods (`this ref int`, `this ref Struct`, `this in Struct`) | 7.2 | Supported |
 | `ref` local reassigned (`x = ref y`), also from a conditional `ref` | 7.3 | Supported |
+| `ref`, `in`, `out` or `ref readonly` parameter reassigned (`x = ref y`) | 7.3 | Supported; used after a barrier without a new reassignment: not supported yet, [CURI0039](../03_bcl_api/diagnostics/CURI0039.md) (#921) |
 | `ref` local reassigned across a barrier | 7.3 | Not supported yet: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) on the CPU dialect (#921) |
 | `ref` local reassigned to elements of a stack array | 7.3 | Not supported yet: [CURI0091](../03_bcl_api/diagnostics/CURI0091.md) (#914) |
 | `for (ref int x = ref p; ...; x = ref q)` | 7.3 | Supported |

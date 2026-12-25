@@ -345,8 +345,9 @@ internal static class DeviceFunctionBodyWrites
             IParameterSymbol { RefKind: RefKind.None } parameter => IsOwnParameter(parameter, method, body)
                 ? DeviceFunctionEffect.None
                 : DeviceFunctionEffect.Memory,
+            // A parameter that the function binds to another variable may name any memory that it can reach
             IParameterSymbol { RefKind: RefKind.Ref or RefKind.Out } parameter =>
-                parameter.ContainingSymbol.IsEqualTo(method)
+                parameter.ContainingSymbol.IsEqualTo(method) && !RefBindings.IsRebound(parameter)
                     ? DeviceFunctionEffect.RefParameters
                     : DeviceFunctionEffect.Memory,
             IFieldSymbol { IsStatic: false } => ClassifyReceiverOfThis(method),

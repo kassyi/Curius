@@ -46,6 +46,14 @@ public sealed record LoweredStateMachine(
         ImmutableArray<VariableDeclaratorSyntax>.Empty;
 
     /// <summary>
+    /// The parameters that a state changes and that a state after a split reads, although the resume passes the argument
+    /// again (<see cref="ParameterAcrossStates"/>), without the ones that the analyzer reports. Each one is CURI0039 from
+    /// the generator.
+    /// </summary>
+    public ImmutableArray<ParameterSyntax> ParametersAcrossStates { get; init; } =
+        ImmutableArray<ParameterSyntax>.Empty;
+
+    /// <summary>
     /// The gotos to an inner label of chained labels from another state (<see cref="StatePlan"/>), which
     /// <see cref="StateMachineLowerer"/> leaves as gotos into another case block. The generator reports
     /// each one that does not cross a barrier, as CURI0121 (<see cref="ChainedLabelJumpChecks.FindReported"/>; CURI0040 is
