@@ -1298,11 +1298,12 @@ global::Kassyi.Curius.Tests.Shared.Syntax.SpillValue a = new global::Kassyi.Curi
 global::Kassyi.Curius.Tests.Shared.Syntax.SpillValue b = new global::Kassyi.Curius.Tests.Shared.Syntax.SpillValue(2);
 global::Kassyi.Curius.Tests.Shared.Syntax.SpillValue c = new global::Kassyi.Curius.Tests.Shared.Syntax.SpillValue(3);
 {
-ref global::Kassyi.Curius.Tests.Shared.Syntax.SpillValue __curius_macro_tmp_0 = ref values[ctx.Calls];
-global::Kassyi.Curius.Tests.Shared.Syntax.SpillValue __curius_macro_tmp_1 = a;
-global::Kassyi.Curius.Tests.Shared.Syntax.SpillValue __curius_macro_tmp_2 = default;
-global::Kassyi.Curius.Tests.Shared.Syntax.ArgumentOps.__curius_managed_Kassyi__Curius__Tests__Shared__Syntax__ArgumentOps__Combine(ref ctx, ref __curius_macro_tmp_2, b, c);
-global::Kassyi.Curius.Tests.Shared.Syntax.ArgumentOps.__curius_managed_Kassyi__Curius__Tests__Shared__Syntax__ArgumentOps__Combine(ref ctx, ref __curius_macro_tmp_0, __curius_macro_tmp_1, __curius_macro_tmp_2);
+global::Kassyi.Curius.Tests.Shared.Syntax.SpillValue[] __curius_macro_tmp_0 = values;
+int __curius_macro_tmp_1 = ctx.Calls;
+global::Kassyi.Curius.Tests.Shared.Syntax.SpillValue __curius_macro_tmp_2 = a;
+global::Kassyi.Curius.Tests.Shared.Syntax.SpillValue __curius_macro_tmp_3 = default;
+global::Kassyi.Curius.Tests.Shared.Syntax.ArgumentOps.__curius_managed_Kassyi__Curius__Tests__Shared__Syntax__ArgumentOps__Combine(ref ctx, ref __curius_macro_tmp_3, b, c);
+global::Kassyi.Curius.Tests.Shared.Syntax.ArgumentOps.__curius_managed_Kassyi__Curius__Tests__Shared__Syntax__ArgumentOps__Combine(ref ctx, ref __curius_macro_tmp_0[__curius_macro_tmp_1], __curius_macro_tmp_2, __curius_macro_tmp_3);
 }
 
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref calls[0], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroArgumentKernels__RefSpillKernel) = ctx.Calls;

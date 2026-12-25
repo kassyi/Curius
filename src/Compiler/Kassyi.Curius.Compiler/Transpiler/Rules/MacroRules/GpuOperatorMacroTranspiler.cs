@@ -146,6 +146,15 @@ internal static class GpuOperatorMacroTranspiler
         writer.AppendLine("else");
         using (writer.Scope())
         {
+            // A result passed by value or as in is an argument of T.&(x, y): C# evaluates it before the right operand,
+            // which may change the target. A value parameter gets the value read here, an in parameter the location
+            if (temps.Result.IsDeclared && call.Result.Parameter is { } resultParameter &&
+                !StoresResult(resultParameter))
+            {
+                temps.Result = new TargetTemp(DeclareTargetArgument(temps.Result,
+                    IsPassedByReference(resultParameter), ref context));
+            }
+
             if (call.Right.Expression is { } right &&
                 !TryDeclareNestedTemp(right, macro, site, ref context, out temps.Right))
             {
@@ -244,6 +253,20 @@ internal static class GpuOperatorMacroTranspiler
         EvaluationOrder.AppendTempName(writer, temp);
         writer.Append(" = ");
         context.Visitor.Visit(operand);
+        writer.AppendLine(";");
+        return temp;
+    }
+
+    // auto[&&] __curius_seq_<n> = <target temporary>; the value at the location of the target, read now, or that
+    // location (<byReference>)
+    private static int DeclareTargetArgument(in TargetTemp target, bool byReference, ref TranspileContext context)
+    {
+        var writer = context.Emitter.Writer;
+        var temp = context.Emitter.SequenceTempCounter++;
+        writer.Append(byReference ? "auto&& " : "auto ");
+        EvaluationOrder.AppendTempName(writer, temp);
+        writer.Append(" = ");
+        target.Append(writer);
         writer.AppendLine(";");
         return temp;
     }
@@ -351,8 +374,12 @@ internal static class GpuOperatorMacroTranspiler
                     }
 
                     break;
+                // A result passed by value or as in is read as an operand is, in the C# order of the arguments
                 case { Role: MacroOperandRole.Result, Spills: true, Operand: { } target }:
-                    temps.Result = DeclareTarget(target, ref context);
+                    temps.Result = StoresResult(argument.Parameter)
+                        ? DeclareTarget(target, ref context)
+                        : new TargetTemp(EvaluationOrder.DeclareTemp(ref context, target,
+                            argument.IsPassedByReference));
                     break;
                 case { Kind: MacroArgumentKind.Operand, Spills: true, Operand: { } operand }:
                     temps[argument.Role] = EvaluationOrder.DeclareTemp(ref context, operand,

@@ -1184,6 +1184,12 @@
 - {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.ArrayAndValue", reason: "None", count: 1}
 - {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.ArrayFillKernel", kind: "Kernel", count: 1}
 - {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.ArrayThenDivisionKernel", kind: "Kernel", count: 1}
+- {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.BoxOf", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.BoxOf", reason: "UnsupportedForm", detail: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.BoxOf", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.BoxOf", unsupported: "NativePlain:IrFieldReference/InitializerTarget", count: 1}
+- {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.BoxOf", unsupported: "NativePlain:IrInitializedObject/-", count: 1}
+- {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.BoxOf", unsupported: "NativePlain:IrStructCreation/-", count: 1}
 - {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.CallThenCallKernel", kind: "Kernel", count: 1}
 - {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.ConstructorKernel", kind: "Kernel", count: 1}
 - {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.DelegateKernel", kind: "Kernel", count: 1}
@@ -1192,16 +1198,25 @@
 - {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.First", kind: "DeviceFunction", count: 1}
 - {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.First", reason: "None", count: 1}
 - {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.InElementKernel", kind: "Kernel", count: 1}
+- {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.IndexerAllWriteKernel", kind: "Kernel", count: 1}
 - {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.IndexerKernel", kind: "Kernel", count: 1}
 - {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.IndexerOfElementKernel", kind: "Kernel", count: 1}
+- {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.IndexerOfElementOneCheckKernel", kind: "Kernel", count: 1}
 - {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.IndexerOfOutsideElementKernel", kind: "Kernel", count: 1}
+- {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.IndexerOfValueWrittenKernel", kind: "Kernel", count: 1}
+- {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.IndexerReceiverWrittenAndCheckedKernel", kind: "Kernel", count: 1}
+- {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.IndexerReceiverWrittenByOneKernel", kind: "Kernel", count: 1}
+- {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.IndexerReceiverWrittenKernel", kind: "Kernel", count: 1}
+- {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.IndexerReceiverWrittenLastKernel", kind: "Kernel", count: 1}
 - {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.IndexerStoreKernel", kind: "Kernel", count: 1}
 - {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.IndexerStoreValueKernel", kind: "Kernel", count: 1}
 - {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.InstanceKernel", kind: "Kernel", count: 1}
+- {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.InstanceReceiverWrittenKernel", kind: "Kernel", count: 1}
 - {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.MacroDivisionThenNullKernel", kind: "Kernel", count: 1}
 - {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.MacroNestedKernel", kind: "Kernel", count: 1}
 - {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.MacroNullThenDivisionKernel", kind: "Kernel", count: 1}
 - {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.MacroOutsideTargetKernel", kind: "Kernel", count: 1}
+- {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.MacroOutsideTargetWriteKernel", kind: "Kernel", count: 1}
 - {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.MacroTargetIndexKernel", kind: "Kernel", count: 1}
 - {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.MathMaxKernel", kind: "Kernel", count: 1}
 - {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderDifferentialKernels.NamedOutOfOrderKernel", kind: "Kernel", count: 1}
@@ -1234,6 +1249,9 @@
 - {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderNumber.Join", kind: "DeviceFunction", count: 1}
 - {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderNumber.Join", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
 - {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderNumber.Join", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderNumber.JoinValue", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderNumber.JoinValue", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/CallCheckOrderDifferentialKernels.cu.cs", method: "CallCheckOrderNumber.JoinValue", unsupported: "NativePlain:IrAssignment/-", count: 1}
 - {file: "Differential/CallerInfoDifferentialKernels.cu.cs", method: "CallerInfoDifferentialKernels.CallerLineIteratorKernel", kind: "Kernel", count: 1}
 - {file: "Differential/CallerInfoDifferentialKernels.cu.cs", method: "CallerInfoDifferentialKernels.CallerLineKernel", kind: "Kernel", count: 1}
 - {file: "Differential/CallerInfoDifferentialKernels.cu.cs", method: "CallerInfoDifferentialKernels.CallerLineManagedVersionKernel", kind: "Kernel", count: 1}
@@ -1887,15 +1905,31 @@
 - {file: "Differential/EvaluationOrderFormsDifferentialKernels.cu.cs", method: "EvaluationOrderFormsDifferentialKernels.UnalignedTupleCompoundKernel", kind: "Kernel", count: 1}
 - {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.AddTwo", kind: "DeviceFunction", count: 1}
 - {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.AddTwo", reason: "None", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.AndByValueElementResultNestedKernel", kind: "Kernel", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.AndByValueElementResultRedirectedKernel", kind: "Kernel", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.AndByValueFieldResultRedirectedKernel", kind: "Kernel", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.AndByValueResultNestedKernel", kind: "Kernel", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.AndByValueResultRedirectedKernel", kind: "Kernel", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.AndInElementOutsideKernel", kind: "Kernel", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.AndInElementResultNestedKernel", kind: "Kernel", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.AndInElementResultRedirectedKernel", kind: "Kernel", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.AndLeftThrowsByValueElementOutsideKernel", kind: "Kernel", count: 1}
 - {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.AndLeftWrites", kind: "DeviceFunction", count: 1}
 - {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.AndLeftWrites", reason: "OpaqueNode", detail: "UnsupportedShape/LogicalAndExpression", count: 1}
 - {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.AndLeftWritesKernel", kind: "Kernel", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.AndNestedByValueElementOutsideKernel", kind: "Kernel", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.AndNestedInElementOutsideKernel", kind: "Kernel", count: 1}
 - {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.AndRightThrows", kind: "DeviceFunction", count: 1}
 - {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.AndRightThrows", reason: "OpaqueNode", detail: "UnsupportedShape/LogicalAndExpression", count: 1}
 - {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.AndRightThrowsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.AndRightWrites", kind: "DeviceFunction", count: 1}
 - {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.AndRightWrites", reason: "OpaqueNode", detail: "UnsupportedShape/LogicalAndExpression", count: 1}
 - {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.AndRightWritesKernel", kind: "Kernel", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.ByValueElementBothOperandsRedirectKernel", kind: "Kernel", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.ByValueElementOutsideKernel", kind: "Kernel", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.ByValueElementResultRedirectedKernel", kind: "Kernel", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.ByValueFieldResultRedirectedKernel", kind: "Kernel", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.ByValueResultRedirectedKernel", kind: "Kernel", count: 1}
 - {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.CallDivideNull", kind: "DeviceFunction", count: 1}
 - {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.CallDivideNull", reason: "UnsupportedForm", detail: "NativePlain:IrSequence/Call", count: 1}
 - {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.CallDivideNull", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
@@ -1917,7 +1951,12 @@
 - {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.CallNullDivide", unsupported: "NativePlain:IrSequence/Call", count: 1}
 - {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.CallNullDivideKernel", kind: "Kernel", count: 1}
 - {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.CheckedArrayTargetKernel", kind: "Kernel", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.ElementIndexWrittenAndKernel", kind: "Kernel", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.ElementIndexWrittenKernel", kind: "Kernel", count: 1}
 - {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.ElementTargetKernel", kind: "Kernel", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.ElementTargetOneCheckKernel", kind: "Kernel", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.FillCells", kind: "DeviceFunction", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.FillCells", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
 - {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.ForgivenArrayTargetKernel", kind: "Kernel", count: 1}
 - {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.GetValueOrDefaultAliasesFallback", kind: "DeviceFunction", count: 1}
 - {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.GetValueOrDefaultAliasesFallback", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
@@ -1932,6 +1971,19 @@
 - {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.GetValueOrDefaultAliasesValue", unsupported: "NativePlain:IrCall/TargetNull", count: 1}
 - {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.GetValueOrDefaultAliasesValue", unsupported: "NativePlain:IrConversion/Unsupported", count: 1}
 - {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.GetValueOrDefaultAliasesValueKernel", kind: "Kernel", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.InElementOutsideKernel", kind: "Kernel", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.InElementResultRedirectedKernel", kind: "Kernel", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.JoinCells", kind: "DeviceFunction", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.JoinCells", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.JoinInCells", kind: "DeviceFunction", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.JoinInCells", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.LeftThrowsByValueElementOutsideKernel", kind: "Kernel", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.OrByValueElementResultNestedKernel", kind: "Kernel", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.OrByValueElementResultRedirectedKernel", kind: "Kernel", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.OrByValueFieldResultRedirectedKernel", kind: "Kernel", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.OrByValueResultRedirectedKernel", kind: "Kernel", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.OrInElementResultRedirectedKernel", kind: "Kernel", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.OrLeftThrowsByValueElementOutsideKernel", kind: "Kernel", count: 1}
 - {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.OrLeftWrites", kind: "DeviceFunction", count: 1}
 - {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.OrLeftWrites", reason: "OpaqueNode", detail: "UnsupportedShape/LogicalOrExpression", count: 1}
 - {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.OrLeftWritesKernel", kind: "Kernel", count: 1}
@@ -1949,6 +2001,27 @@
 - {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.ReadAfterSetNullable", unsupported: "NativePlain:IrAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.ReadAfterSetNullable", unsupported: "NativePlain:IrCall/TargetNull", count: 1}
 - {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.ReadAfterSetNullable", unsupported: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.Redirect", kind: "DeviceFunction", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.Redirect", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.Redirect", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.Redirect", unsupported: "NativePlain:IrStructCreation/-", count: 2}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.Redirect", unsupported: "NativePlain:IrVariableReference/Type:Pointer", count: 2}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.RedirectElement", kind: "DeviceFunction", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.RedirectElement", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.RedirectElement", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.RedirectElement", unsupported: "NativePlain:IrStructCreation/-", count: 2}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.RedirectElement", unsupported: "NativePlain:IrVariableReference/Type:Pointer", count: 2}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.RedirectInElement", kind: "DeviceFunction", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.RedirectInElement", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.RedirectInElement", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.RedirectInElement", unsupported: "NativePlain:IrStructCreation/-", count: 2}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.RedirectInElement", unsupported: "NativePlain:IrVariableReference/Type:Pointer", count: 2}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.SecondCell", kind: "DeviceFunction", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.SecondCell", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.SecondCell", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.SecondInCell", kind: "DeviceFunction", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.SecondInCell", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/EvaluationOrderPendingBugsDifferentialKernels.cu.cs", method: "EvaluationOrderPendingBugsDifferentialKernels.SecondInCell", unsupported: "NativePlain:IrAssignment/-", count: 1}
 - {file: "Differential/ExpressionEmissionDifferentialKernels.cu.cs", method: "ExpressionEmissionDifferentialKernels.ApplyWideBlock", kind: "DeviceFunction", count: 1}
 - {file: "Differential/ExpressionEmissionDifferentialKernels.cu.cs", method: "ExpressionEmissionDifferentialKernels.ApplyWideBlock", reason: "OpaqueNode", detail: "UnsupportedShape/InvocationExpression", count: 1}
 - {file: "Differential/ExpressionEmissionDifferentialKernels.cu.cs", method: "ExpressionEmissionDifferentialKernels.BlockLambdaReturnsMixedTypesKernel", kind: "Kernel", count: 1}

@@ -2163,16 +2163,17 @@ case 0:
 {
 int i = global::Kassyi.Curius.Core.ThreadIndex.X;
 {
-ref global::Kassyi.Curius.Tests.Shared.Syntax.TruthValue __curius_macro_tmp_0 = ref values[2 * i + global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in index[i], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroConditionalKernels__TargetOrderKernel)];
-global::Kassyi.Curius.Tests.Shared.Syntax.TruthValue __curius_macro_tmp_1 = global::Kassyi.Curius.Tests.Shared.Syntax.OperatorMacroConditionalKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroConditionalKernels__Advance(index, i, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in input[2 * i], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroConditionalKernels__TargetOrderKernel + 1));
-if (global::Kassyi.Curius.Tests.Shared.Syntax.OperatorMacroConditionalKernels.__curius_accessor_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroConditionalKernels__TargetOrderKernel_0.Invoke(__curius_macro_tmp_1))
+global::Kassyi.Curius.Tests.Shared.Syntax.TruthValue[] __curius_macro_tmp_0 = values;
+int __curius_macro_tmp_1 = 2 * i + global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in index[i], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroConditionalKernels__TargetOrderKernel);
+global::Kassyi.Curius.Tests.Shared.Syntax.TruthValue __curius_macro_tmp_2 = global::Kassyi.Curius.Tests.Shared.Syntax.OperatorMacroConditionalKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroConditionalKernels__Advance(index, i, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in input[2 * i], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroConditionalKernels__TargetOrderKernel + 1));
+if (global::Kassyi.Curius.Tests.Shared.Syntax.OperatorMacroConditionalKernels.__curius_accessor_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroConditionalKernels__TargetOrderKernel_0.Invoke(__curius_macro_tmp_2))
 {
-__curius_macro_tmp_0 = __curius_macro_tmp_1;
+__curius_macro_tmp_0[__curius_macro_tmp_1] = __curius_macro_tmp_2;
 }
 else
 {
-global::Kassyi.Curius.Tests.Shared.Syntax.TruthValue __curius_macro_tmp_2 = new global::Kassyi.Curius.Tests.Shared.Syntax.TruthValue(global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in input[2 * i + 1], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroConditionalKernels__TargetOrderKernel + 2));
-global::Kassyi.Curius.Tests.Shared.Syntax.OperatorMacroConditionalKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroConditionalKernels__And(ref __curius_macro_tmp_0, __curius_macro_tmp_1, __curius_macro_tmp_2);
+global::Kassyi.Curius.Tests.Shared.Syntax.TruthValue __curius_macro_tmp_3 = new global::Kassyi.Curius.Tests.Shared.Syntax.TruthValue(global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in input[2 * i + 1], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroConditionalKernels__TargetOrderKernel + 2));
+global::Kassyi.Curius.Tests.Shared.Syntax.OperatorMacroConditionalKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroConditionalKernels__And(ref __curius_macro_tmp_0[__curius_macro_tmp_1], __curius_macro_tmp_2, __curius_macro_tmp_3);
 }
 }
 

@@ -123,7 +123,8 @@ internal static class OperatorMacroCallPlanner
     internal static int LastOperandBeforeStoreCheck(in MacroCall call, ReadOnlySpan<ExpressionEffects> effects,
         SemanticModel model)
     {
-        if (call.Result.Expression is not { } result || !ExpressionEffects.OfLocation(result, model).EmitsCheck)
+        if (call.Result is not { Expression: { } result, Parameter: { } parameter } || !StoresResult(parameter) ||
+            !ExpressionEffects.OfLocation(result, model).EmitsCheck)
         {
             return -1;
         }
@@ -161,8 +162,9 @@ internal static class OperatorMacroCallPlanner
 
     /// <summary>
     /// What evaluating each operand of <paramref name="call"/> reads and writes, indexed by its
-    /// <see cref="MacroOperandRole"/> (the C# order: result, left, right, extra): the result as the target of an
-    /// assignment, an operator macro among them as its operands and calls, an operand passed by reference as its
+    /// <see cref="MacroOperandRole"/> (the C# order: result, left, right, extra): a result stored through
+    /// <see langword="ref"/> or <see langword="out"/> (<see cref="StoresResult"/>) as the target of an assignment,
+    /// an operator macro among them as its operands and calls, an operand passed by reference as its
     /// location, any other as its value.
     /// </summary>
     internal static ExpressionEffects[] GetOperandEffects(in MacroCall call, OperatorMacro macro,
@@ -176,7 +178,8 @@ internal static class OperatorMacroCallPlanner
                 continue;
             }
 
-            effects[(int)role] = role == MacroOperandRole.Result ? ExpressionEffects.OfAssignmentTarget(operand, model)
+            effects[(int)role] = role == MacroOperandRole.Result && StoresResult(parameter)
+                ? ExpressionEffects.OfAssignmentTarget(operand, model)
                 : macro.TryGetNested(operand, out var inner) ? GetNestedEffects(inner, site, model)
                 : IsPassedByReference(parameter) ? ExpressionEffects.OfLocation(operand, model)
                 : ExpressionEffects.Of(operand, model);
@@ -246,6 +249,15 @@ internal static class OperatorMacroCallPlanner
 
         return effects;
     }
+
+    /// <summary>
+    /// Whether the target stores the result into the assignment target through <paramref name="parameter"/>, a
+    /// <see langword="ref"/> or <see langword="out"/> result parameter. A result passed by value (a handle that the
+    /// target writes through) or as <see langword="in"/> is an argument the call reads, in the C# order of the
+    /// arguments, and nothing is stored into the assignment target.
+    /// </summary>
+    internal static bool StoresResult(IParameterSymbol parameter) =>
+        parameter.RefKind is RefKind.Ref or RefKind.Out;
 
     internal static bool IsPassedByReference(IParameterSymbol parameter) =>
         parameter.RefKind is RefKind.Ref or RefKind.Out or RefKind.In or RefKind.RefReadOnlyParameter;

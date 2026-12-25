@@ -126,15 +126,16 @@ internal static class ManagedOperatorMacroExpander
             var plan = PlanConditional(call, macro, effects, semanticModel);
             var last = plan.SpillsRight ? (int)MacroOperandRole.Right : -1;
             var arguments = PlanArguments(call, macro, effects, last, semanticModel);
-            var resultArgument = PrepareTarget(result, resultTemp, resultParameter, plan, FindResult(arguments),
-                out var target);
+            var resultPlan = FindResult(arguments);
+            var resultArgument = PrepareTarget(result, resultTemp, resultParameter, plan, resultPlan, out var target);
 
             // The left operand: an operator macro computed into its temporary, or its value as the operand type
             var leftTemp = macro.TryGetNested(left, out var innerLeft)
                 ? ComputeNested(innerLeft)
                 : DeclareValue(left, macro.ResultType);
+            var readFirst = plan.SpillsTarget && !StoresResult(resultParameter) ? target : null;
             if (resultArgument is null || leftTemp is null ||
-                CreateTargetCall(call, arguments, resultArgument, leftTemp) is not { } otherwise)
+                CreateTargetCall(call, arguments, resultArgument, leftTemp, readFirst, resultPlan) is not { } otherwise)
             {
                 return false;
             }
@@ -169,6 +170,12 @@ internal static class ManagedOperatorMacroExpander
                 return CreateArgument(target, parameter, isVariable: true, conversion: null);
             }
 
+            if (plan.SpillsTarget && TryDeclareElementTarget(result) is { } element)
+            {
+                target = element;
+                return CreateArgument(target, parameter, isVariable: true, conversion: null);
+            }
+
             if (plan.SpillsTarget && TryCreateReference(result) is { } reference)
             {
                 // ref <target type> <temp> = ref <target>;
@@ -189,16 +196,24 @@ internal static class ManagedOperatorMacroExpander
                 .AsStackEnumerable()
                 .First(static argument => argument.Role == MacroOperandRole.Result);
 
-        // { <right temporaries> <target method>(<context>, <result>, <left temporary>, <right>); }: the call of the
-        // target when the test of a && or || fails, after the statements that compute an operator macro among the right
-        // operands; null when an operand cannot be expanded
+        // { [<result>] <right temporaries> <target method>(<context>, <result>, <left temporary>, <right>); }: the call
+        // of the target when the test of a && or || fails, after the statements that compute an operator macro among the
+        // right operands; null when an operand cannot be expanded. <readFirst>, a result passed by value or as in, is an
+        // argument that C# evaluates before the right operand, so its value or its location goes into a temporary before
+        // those statements, as GpuOperatorMacroTranspiler.DeclareTargetArgument writes it
         private BlockSyntax? CreateTargetCall(in MacroCall call, ImmutableArray<MacroArgument> plan,
-            ArgumentSyntax resultArgument, string leftTemp)
+            ArgumentSyntax resultArgument, string leftTemp, ExpressionSyntax? readFirst, in MacroArgument resultPlan)
         {
             var outer = Statements;
             Statements = ImmutableArray.CreateBuilder<StatementSyntax>();
             try
             {
+                if (readFirst is not null)
+                {
+                    resultArgument = Spill(readFirst, resultPlan,
+                        isVariable: !resultArgument.RefKindKeyword.IsKind(SyntaxKind.None));
+                }
+
                 if (CreateTargetArguments(call, plan, resultArgument, leftTemp) is not { } arguments)
                 {
                     return null;
@@ -342,6 +357,9 @@ internal static class ManagedOperatorMacroExpander
                     return ComputeNested(inner) is { } temp
                         ? CreateArgument(Temp(temp), parameter, isVariable: true, conversion: null)
                         : null;
+                case { Role: MacroOperandRole.Result, Spills: true, Operand: { } target }
+                    when StoresResult(parameter) && TryDeclareElementTarget(target) is { } element:
+                    return CreateArgument(element, parameter, isVariable: true, conversion: null);
                 case { Operand: { } operand }:
                     var reference = IsPassedByReference(parameter) &&
                                     (parameter.RefKind is RefKind.Ref or RefKind.Out ||
@@ -358,6 +376,35 @@ internal static class ManagedOperatorMacroExpander
                     // result
                     return CreateArgument(Temp(resultTemp), parameter, isVariable: true, conversion: null);
             }
+        }
+
+        // The element of an array that receives the result through ref or out (StoresResult), when the result is
+        // evaluated first: C# checks the element when it stores the value, after the operands, so its array and its
+        // index are evaluated now and the element is named only in the call, as GpuOperatorMacroTranspiler.DeclareTarget
+        // writes it:
+        // <array type> <t0> = <array>; int <t1> = <index>;   and the argument   ref <t0>[<t1>]
+        // null for any other target, and for an index of another type, whose conversion C# makes when it evaluates it
+        private ExpressionSyntax? TryDeclareElementTarget(ExpressionSyntax result)
+        {
+            if (result.UnwrapValueWrappers() is not ElementAccessExpressionSyntax element ||
+                !ArrayNullCheck.IsArrayElement(element, semanticModel) ||
+                element.ArgumentList.Arguments[0].Expression is not { } index ||
+                semanticModel.GetTypeSymbol(index) is not { SpecialType: SpecialType.System_Int32 } indexType)
+            {
+                return null;
+            }
+
+            var arrayTemp = NextTemp();
+            Statements.Add(DeclareLocal(semanticModel.GetTypeSymbol(element.Expression), arrayTemp,
+                Visit(element.Expression)));
+            var indexTemp = NextTemp();
+            Statements.Add(DeclareLocal(indexType, indexTemp, Visit(index)));
+            return SyntaxFactory.ElementAccessExpression(
+                Temp(arrayTemp),
+                SyntaxFactory.BracketedArgumentList(SyntaxFactory.SingletonSeparatedList(
+                    SyntaxFactory.Argument(Temp(indexTemp))
+                ))
+            );
         }
 
         // The operand evaluated into a temporary now, in the C# order, as the C++ emitter does (EvaluationOrder.DeclareTemp:
