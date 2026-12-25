@@ -281,7 +281,7 @@ __curius_id_4_r=__curius_add_i32(__curius_id_4_r,((__curius_id_3_a.data != nullp
 int __curius_id_5_m;
 __curius_id_4_r=__curius_add_i32(__curius_id_4_r,(([&]() {
 auto __curius_seq_0 = __curius_id_2_n;
-__curius_id_5_m = __curius_seq_0.Value;
+if (__curius_seq_0.HasValue) __curius_id_5_m = __curius_seq_0.Value;
 return __curius_seq_0.HasValue;
 }())?__curius_mul_i32(__curius_id_5_m,128):0));
 return __curius_id_4_r;
@@ -736,7 +736,7 @@ __curius_id_6_r=__curius_add_i32(__curius_id_6_r,((__curius_id_5_a.data != nullp
 int __curius_id_7_m;
 __curius_id_6_r=__curius_add_i32(__curius_id_6_r,(([&]() {
 auto __curius_seq_0 = __curius_id_4_n;
-__curius_id_7_m = __curius_seq_0.Value;
+if (__curius_seq_0.HasValue) __curius_id_7_m = __curius_seq_0.Value;
 return __curius_seq_0.HasValue;
 }())?__curius_mul_i32(__curius_id_7_m,128):0));
 __curius_array_at(__curius_id_1_o, __curius_id_2_t, 1211779980u)=__curius_id_6_r;
