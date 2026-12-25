@@ -1739,6 +1739,12 @@
 - {file: "Differential/UniformityWriteFormsDifferentialKernels.cu.cs", method: "UniformityWriteFormsDifferentialKernels.SetOut", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "Differential/UniformityWriteFormsDifferentialKernels.cu.cs", method: "UniformityWriteFormsDifferentialKernels.SetOut", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
 - {file: "Differential/UniformityWriteFormsDifferentialKernels.cu.cs", method: "UniformityWriteFormsDifferentialKernels.SetThroughPointer", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "Differential/UsingScopeDifferentialKernels.cu.cs", method: "UsingScopeDifferentialKernels.Meet", reason: "UnsupportedForm", detail: "Managed:IrBinary/-", count: 1}
+- {file: "Differential/UsingScopeDifferentialKernels.cu.cs", method: "UsingScopeDifferentialKernels.Meet", unsupported: "Managed:IrBinary/-", count: 5}
+- {file: "Differential/UsingScopeDifferentialKernels.cu.cs", method: "UsingScopeDifferentialKernels.Meet", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/UsingScopeDifferentialKernels.cu.cs", method: "UsingScopeDifferentialKernels.Meet", unsupported: "Managed:IrConstant/Named", count: 1}
+- {file: "Differential/UsingScopeDifferentialKernels.cu.cs", method: "UsingScopeDifferentialKernels.Meet", unsupported: "Managed:IrElementReference/None", count: 2}
+- {file: "Differential/UsingScopeDifferentialKernels.cu.cs", method: "UsingScopeDifferentialKernels.Meet", unsupported: "Managed:IrIncrement/-", count: 1}
 - {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverCounter.Add", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverCounter.Add", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverCounter.Add", unsupported: "Managed:IrFieldReference/-", count: 2}
@@ -3892,6 +3898,15 @@
 - {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Peek", reason: "UnsupportedForm", detail: "Managed:IrFieldReference/-", count: 1}
 - {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Peek", unsupported: "Managed:IrFieldReference/-", count: 1}
 - {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Peek", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "TestCases/Diagnostics/CapturedOutVariableAhead.cu.cs", method: "CapturedOutVariableAheadDiagnosticKernels.Pick", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CapturedOutVariableAhead.cu.cs", method: "CapturedOutVariableAheadDiagnosticKernels.Pick", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CapturedOutVariableAhead.cu.cs", method: "CapturedOutVariableAheadDiagnosticKernels.Pick", unsupported: "Managed:IrVariableReference/ByReference", count: 2}
+- {file: "TestCases/Diagnostics/CapturedOutVariableAhead.cu.cs", method: "CapturedOutVariableAheadDiagnosticKernels.View", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CapturedOutVariableAhead.cu.cs", method: "CapturedOutVariableAheadDiagnosticKernels.View", unsupported: "Managed:IrAssignment/-", count: 2}
+- {file: "TestCases/Diagnostics/CapturedOutVariableAhead.cu.cs", method: "CapturedOutVariableAheadDiagnosticKernels.View", unsupported: "Managed:IrFieldReference/-", count: 2}
+- {file: "TestCases/Diagnostics/CapturedOutVariableAhead.cu.cs", method: "CapturedOutVariableAheadDiagnosticKernels.View", unsupported: "Managed:IrInitializedObject/-", count: 1}
+- {file: "TestCases/Diagnostics/CapturedOutVariableAhead.cu.cs", method: "CapturedOutVariableAheadDiagnosticKernels.View", unsupported: "Managed:IrStructCreation/-", count: 1}
+- {file: "TestCases/Diagnostics/CapturedOutVariableAhead.cu.cs", method: "CapturedOutVariableAheadDiagnosticKernels.View", unsupported: "Managed:IrVariableReference/ByReference", count: 2}
 - {file: "TestCases/Diagnostics/CheckedPointerOperand.cu.cs", method: "CheckedPointerOperandKernels.Advance", reason: "UnsupportedForm", detail: "Managed:IrIncrement/-", count: 1}
 - {file: "TestCases/Diagnostics/CheckedPointerOperand.cu.cs", method: "CheckedPointerOperandKernels.Advance", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
 - {file: "TestCases/Diagnostics/CheckedPointerOperand.cu.cs", method: "CheckedPointerOperandKernels.Advance", unsupported: "Managed:IrIncrement/-", count: 1}

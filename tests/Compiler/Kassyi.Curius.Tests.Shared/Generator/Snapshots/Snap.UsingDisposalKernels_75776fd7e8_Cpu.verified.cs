@@ -1722,7 +1722,6 @@ case 0:
 __curius_switch_1_state_0:
 {
 {
-{
 auto __curius_id_2_first = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__UsingRecorder __curius_tmp{}; __curius_tmp.__curius_mb_Log = __curius_id_0_log; __curius_tmp.__curius_mb_Id = 1; return __curius_tmp; }
 ());
@@ -1783,7 +1782,6 @@ __curius_id_2_first.__curius_dispose();
 __curius_state = -1;return;
 __curius_using_done_0:
 __curius_id_2_first.__curius_dispose();
-}
 }
 __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__UsingDisposalKernels__Note(__curius_id_0_log,20);
 __curius_state=-1;
@@ -1897,16 +1895,22 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 {
-using var first = new global::Kassyi.Curius.Tests.Shared.Syntax.UsingRecorder
+using (var first = new global::Kassyi.Curius.Tests.Shared.Syntax.UsingRecorder
 {
 Log = log,
 Id = 1
-};
-using var second = new global::Kassyi.Curius.Tests.Shared.Syntax.UsingRecorder
+}
+
+)
+{
+using (var second = new global::Kassyi.Curius.Tests.Shared.Syntax.UsingRecorder
 {
 Log = log,
 Id = 2
-};
+}
+
+)
+{
 global::Kassyi.Curius.Tests.Shared.Syntax.UsingDisposalKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Syntax__UsingDisposalKernels__Note(log, 10);
 if (stop == 1)
 {
@@ -1917,6 +1921,8 @@ return;
 }
 
 global::Kassyi.Curius.Tests.Shared.Syntax.UsingDisposalKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Syntax__UsingDisposalKernels__Note(log, 11);
+}
+}
 }
 
 global::Kassyi.Curius.Tests.Shared.Syntax.UsingDisposalKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Syntax__UsingDisposalKernels__Note(log, 20);
@@ -2262,17 +2268,21 @@ case 0:
 {
 for (int i = 0; i < 3; i++)
 {
-using var resource = new global::Kassyi.Curius.Tests.Shared.Syntax.UsingRecorder
+using (var resource = new global::Kassyi.Curius.Tests.Shared.Syntax.UsingRecorder
 {
 Log = log,
 Id = 100 + i
-};
+}
+
+)
+{
 if (i == 1)
 {
 continue;
 }
 
 global::Kassyi.Curius.Tests.Shared.Syntax.UsingDisposalKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Syntax__UsingDisposalKernels__Note(log, i);
+}
 }
 
 __curius_ctx.__curius_state = -1;
@@ -2503,9 +2513,6 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__UsingPatternRecorder __curius
 try
 {
 __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__UsingDisposalKernels__Note(__curius_id_0_log,11);
-__curius_state=-1;
-goto __curius_using_exit_1_0;
-goto __curius_using_done_1;
 }
 catch (...)
 {
@@ -2521,12 +2528,10 @@ __curius_using_dispose_failed();
 __curius_using_leave(__curius_using_outer);
 throw;
 }
-__curius_using_exit_1_0:
-__curius_id_2_declared.__curius_dispose();
-return;
-__curius_using_done_1:
 __curius_id_2_declared.__curius_dispose();
 }
+__curius_state=-1;
+return;
 }
 }
 #undef __curius_state
@@ -2646,12 +2651,17 @@ Id = 7
 global::Kassyi.Curius.Tests.Shared.Syntax.UsingDisposalKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Syntax__UsingDisposalKernels__Note(log, 10);
 }
 
-using var declared = new global::Kassyi.Curius.Tests.Shared.Syntax.UsingPatternRecorder
+using (var declared = new global::Kassyi.Curius.Tests.Shared.Syntax.UsingPatternRecorder
 {
 Log = log,
 Id = 8
-};
+}
+
+)
+{
 global::Kassyi.Curius.Tests.Shared.Syntax.UsingDisposalKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Syntax__UsingDisposalKernels__Note(log, 11);
+}
+
 __curius_ctx.__curius_state = -1;
 return;
 }

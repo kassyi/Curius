@@ -1627,15 +1627,20 @@ switch (__curius_ctx.__curius_state)
 {
 case 0:
 {
-using var resource = new global::Kassyi.Curius.Tests.Shared.Core.FailingResource
+int Next(int x) => x + 500;
+using (var resource = new global::Kassyi.Curius.Tests.Shared.Core.FailingResource
 {
 Log = log,
 Source = source,
 Id = 1,
 Fail = 0
-};
+}
+
+)
+{
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(outs, 0, Next(global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in outs[0], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionOrderKernels__UsingBodyCallBeforeDeclarationKernel + 1)), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionOrderKernels__UsingBodyCallBeforeDeclarationKernel);
-int Next(int x) => x + 500;
+}
+
 __curius_ctx.__curius_state = -1;
 return;
 }

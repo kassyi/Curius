@@ -825,7 +825,6 @@ int __curius_id_5_slot = __curius_mul_i32(__curius_id_2_tid,2);
 __curius_array_at(__curius_id_1_r, __curius_id_5_slot, 574622765u)=0;
 __curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_slot,1), 1830907089u)=0;
 {
-{
 auto __curius_id_6_recorder = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__UsingIteratorLifoRecorder __curius_tmp{}; __curius_tmp.__curius_mb_Log = __curius_id_1_r; __curius_tmp.__curius_mb_Slot = __curius_id_5_slot; __curius_tmp.__curius_mb_Id = 1; return __curius_tmp; }
 ());
@@ -895,7 +894,6 @@ __curius_id_6_recorder.__curius_dispose();
 __curius_state = -1;return;
 __curius_using_done_0:
 __curius_id_6_recorder.__curius_dispose();
-}
 }
 __curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_slot,1), 547785913u)=__curius_add_i32(__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_slot,1), 547785913u),1000);
 __curius_state=-1;
@@ -1021,12 +1019,15 @@ int slot = tid * 2;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref r[slot], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__UsingIteratorExitDifferentialKernels__UsingDeclarationReturnFromIterator + 1) = 0;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref r[slot + 1], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__UsingIteratorExitDifferentialKernels__UsingDeclarationReturnFromIterator + 2) = 0;
 {
-using var recorder = new global::Kassyi.Curius.Tests.Shared.Differential.UsingIteratorLifoRecorder
+using (var recorder = new global::Kassyi.Curius.Tests.Shared.Differential.UsingIteratorLifoRecorder
 {
 Log = r,
 Slot = slot,
 Id = 1
-};
+}
+
+)
+{
 int step = 0;
 foreach (var item in global::Kassyi.Curius.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.YieldThree(x))
 {
@@ -1043,6 +1044,7 @@ step++;
 }
 
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_update_ref(ref r[slot + 1], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__UsingIteratorExitDifferentialKernels__UsingDeclarationReturnFromIterator + 4) += 200;
+}
 }
 
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_update_ref(ref r[slot + 1], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__UsingIteratorExitDifferentialKernels__UsingDeclarationReturnFromIterator + 5) += 1000;
@@ -2461,18 +2463,24 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_update_ref(ref r[slot
 }
 else
 {
-using var first = new global::Kassyi.Curius.Tests.Shared.Differential.UsingIteratorLifoRecorder
+using (var first = new global::Kassyi.Curius.Tests.Shared.Differential.UsingIteratorLifoRecorder
 {
 Log = r,
 Slot = slot,
 Id = 3
-};
-using var second = new global::Kassyi.Curius.Tests.Shared.Differential.UsingIteratorLifoRecorder
+}
+
+)
+{
+using (var second = new global::Kassyi.Curius.Tests.Shared.Differential.UsingIteratorLifoRecorder
 {
 Log = r,
 Slot = slot,
 Id = 4
-};
+}
+
+)
+{
 int step = 0;
 foreach (var item in global::Kassyi.Curius.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.YieldThree(x))
 {
@@ -2489,6 +2497,8 @@ step++;
 }
 
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_update_ref(ref r[slot + 1], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__UsingIteratorExitDifferentialKernels__NestedUsingsReturnFromIterator + 6) += 400;
+}
+}
 }
 
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_update_ref(ref r[slot + 1], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__UsingIteratorExitDifferentialKernels__NestedUsingsReturnFromIterator + 7) += 1000;
@@ -2800,7 +2810,6 @@ throw;
 __curius_id_6_first.__curius_dispose();
 }
 {
-{
 auto __curius_id_9_second = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__UsingIteratorLifoRecorder __curius_tmp{}; __curius_tmp.__curius_mb_Log = __curius_id_1_r; __curius_tmp.__curius_mb_Slot = __curius_id_4_slot; __curius_tmp.__curius_mb_Id = 2; return __curius_tmp; }
 ());
@@ -2849,7 +2858,6 @@ __curius_using_leave(__curius_using_outer);
 throw;
 }
 __curius_id_9_second.__curius_dispose();
-}
 }
 __curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_4_slot,1), 1763473549u)=__curius_id_5_acc;
 __curius_state=-1;
@@ -3006,18 +3014,22 @@ acc += 100;
 }
 
 {
-using var second = new global::Kassyi.Curius.Tests.Shared.Differential.UsingIteratorLifoRecorder
+using (var second = new global::Kassyi.Curius.Tests.Shared.Differential.UsingIteratorLifoRecorder
 {
 Log = r,
 Slot = slot,
 Id = 2
-};
+}
+
+)
+{
 foreach (var item in global::Kassyi.Curius.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.YieldThree(x + 3))
 {
 acc += item * 2;
 }
 
 acc += 300;
+}
 }
 
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref r[slot + 1], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__UsingIteratorExitDifferentialKernels__NormalCompletionWithoutReturnFromIterator + 2) = acc;

@@ -10176,15 +10176,19 @@ case 0:
 {
 for (int i = 0; i < 4; i++)
 {
-using var r = new global::Kassyi.Curius.Tests.Shared.Core.ThrowResource
+using (var r = new global::Kassyi.Curius.Tests.Shared.Core.ThrowResource
 {
 Log = log,
 Id = i + 1
-};
+}
+
+)
+{
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_update_ref(ref outs[0], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__ThrowKernels__UsingLoopKernel) += 1;
 if (i == fail - 1)
 {
 throw new global::System.InvalidOperationException("in using in a loop");
+}
 }
 }
 
