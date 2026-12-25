@@ -43,6 +43,12 @@ internal sealed partial class ManagedExecutionRewriter(
     /// </summary>
     internal FailureNode? FailureNode { get; init; }
 
+    /// <summary>
+    /// The ref struct locals that the frame keeps as raw memory, by the name of their member, with their types
+    /// (<see cref="ManagedStateMachineEmitter.GetRefStructStorage"/>): every access reads them through a pointer.
+    /// </summary>
+    internal Dictionary<string, TypeSyntax> RefStructStorage { get; init; } = [];
+
     private readonly ImmutableArray<ManagedCallFrame> _callFrames =
         callFrames.IsDefault ? ImmutableArray<ManagedCallFrame>.Empty : callFrames;
 
@@ -388,7 +394,14 @@ internal sealed partial class ManagedExecutionRewriter(
 
         if (_isUnsafe)
         {
-            return visited;
+            // (*(<ref struct>*)&__curius_ctx-><local>): a variable in the frame, of which & and ref may be taken
+            return RefStructStorage.TryGetValue(memberAccess.Name.Identifier.ValueText, out var refStruct)
+                ? SyntaxFactory.ParenthesizedExpression(
+                    SyntaxFactory.PrefixUnaryExpression(SyntaxKind.PointerIndirectionExpression,
+                        SyntaxFactory.CastExpression(SyntaxFactory.PointerType(refStruct),
+                            SyntaxFactory.PrefixUnaryExpression(SyntaxKind.AddressOfExpression,
+                                memberAccess.WithoutTrivia())))).WithTriviaFrom(memberAccess)
+                : visited;
         }
 
         return SyntaxFactory.MemberAccessExpression(

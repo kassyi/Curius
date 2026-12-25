@@ -51,7 +51,11 @@ internal static class ManagedCSharpTranspiler
             isUnsafe, compilation, out var unavailable) ?? ImmutableArray<ManagedCallFrame>.Empty;
         var raceNames = ManagedRaceSiteNames.Create(ManagedRaceSiteNames.StateMachineTag, methodSymbol);
         var rewriter = new ManagedExecutionRewriter(semanticModel, ManagedBodyKind.Kernel, accessors, isUnsafe,
-            callFrames) { RaceFirstSiteName = raceNames.FirstSite, FailureNode = plan.FailureNode };
+            callFrames)
+        {
+            RaceFirstSiteName = raceNames.FirstSite, FailureNode = plan.FailureNode,
+            RefStructStorage = ManagedStateMachineEmitter.GetRefStructStorage(frame)
+        };
         var bodySource = unavailable is null
             ? CreateBody(lowered, unhoistedLocals, renamedLocals, semanticModel, kernelName,
                 methodSymbol.AreLocalsZeroed(), rewriter)
@@ -83,8 +87,14 @@ internal static class ManagedCSharpTranspiler
             .AddTo(types);
         frame.Slots
             .AsStackEnumerable()
-            .Where(static s => s.Kind is FrameSlotKind.Field or FrameSlotKind.StackStorage)
+            .Where(static s => s.Kind is FrameSlotKind.Field or FrameSlotKind.StackStorage or FrameSlotKind.HeapStorage)
             .Select(static s => s.ElementType ?? s.Type)
+            .AddTo(types);
+        // The frame holds only the bytes of a ref struct, but the casts that read it name the type
+        frame.Slots
+            .AsStackEnumerable()
+            .Where(static s => s.Kind == FrameSlotKind.RefStructStorage)
+            .Select(static s => s.Type)
             .AddTo(types);
         return types.ToImmutable();
     }
@@ -183,7 +193,11 @@ internal static class ManagedCSharpTranspiler
                              $"The managed state machine of '{functionName}' calls a function without a frame.");
         var raceNames = ManagedRaceSiteNames.Create(ManagedRaceSiteNames.StateMachineTag, methodSymbol);
         var rewriter = new ManagedExecutionRewriter(semanticModel, ManagedBodyKind.SuspendingDeviceFunction, accessors,
-            isUnsafe, callFrames) { RaceFirstSiteName = raceNames.FirstSite, FailureNode = plan.FailureNode };
+            isUnsafe, callFrames)
+        {
+            RaceFirstSiteName = raceNames.FirstSite, FailureNode = plan.FailureNode,
+            RefStructStorage = ManagedStateMachineEmitter.GetRefStructStorage(frame)
+        };
         var bodySource = CreateBody(lowered, unhoistedLocals, renamedLocals, semanticModel, functionName,
             methodSymbol.AreLocalsZeroed(), rewriter);
 

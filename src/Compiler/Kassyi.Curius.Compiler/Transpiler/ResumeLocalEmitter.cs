@@ -13,7 +13,8 @@ internal static class ResumeLocalEmitter
     internal static bool StaysInFrame(VariableDeclaratorSyntax field, ITypeSymbol type, DeclarationKey key,
         StackBlockPlan stackBlocks) =>
         key.Symbol == null || !ResumeLocals.IsRedeclared(field, type, sharedMemoryInFrame: true,
-            blockInState: stackBlocks.InState.Contains(key.Symbol));
+            blockInState: stackBlocks.InState.Contains(key.Symbol),
+            refStructInFrame: stackBlocks.RefStructs.Contains(key.Symbol));
 
     /// <summary>
     /// Takes the hoisted locals that are declared again on every resume out of the frame, turns their context accesses in

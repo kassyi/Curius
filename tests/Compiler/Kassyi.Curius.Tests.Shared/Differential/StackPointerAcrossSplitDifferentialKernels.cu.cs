@@ -9,6 +9,20 @@ public unsafe struct StackPointerHolder
     public int* P;
 }
 
+// A ref struct of values only, which the frame can keep as raw memory
+public unsafe ref struct StackPointerValues
+{
+    public int X;
+    public fixed int B[2];
+}
+
+// A ref struct that holds a span, which the frame cannot keep: the stack forms keep it
+public ref struct StackPointerSpanHolder
+{
+    public Span<int> S;
+    public int X;
+}
+
 // Pointers to stackalloc blocks and locals that a thread keeps across a barrier, carried in every way that an address
 // can be copied: C# keeps the memory until the method returns, so each thread reads what it wrote. Every kernel writes
 // t + 5 through the block and reads it back after the barrier
@@ -335,6 +349,134 @@ public static unsafe partial class StackPointerAcrossSplitDifferentialKernels
         int value = span[1];
         Gpu.SyncThreads();
         o[t] = value;
+    }
+
+    // The frame keeps the block of s beside a local named s_block: the names the compiler gives to the block must not
+    // be ones that a local can have
+    [GpuKernel]
+    public static void NameOfAnotherBlockKernel(int[] o)
+    {
+        int t = ThreadIndex.X;
+        int* s = stackalloc int[1];
+#pragma warning disable IDE1006 // The name of the other block is the point of the test
+        int* s_block = stackalloc int[1];
+        s[0] = 5;
+        s_block[0] = t;
+        int* p = Same(s);
+        int* q = Same(s_block);
+#pragma warning restore IDE1006
+        Gpu.SyncThreads();
+        o[t] = *p + *q;
+    }
+
+    // A block larger than the CLR lets a frame in an array be (64 KB)
+    [GpuKernel]
+    public static void LargeBlockKernel(int[] o)
+    {
+        int t = ThreadIndex.X;
+        int* s = stackalloc int[20000];
+        s[19999] = t + 5;
+        int* p = Same(s + 19999);
+        Gpu.SyncThreads();
+        o[t] = *p;
+    }
+
+    // Two blocks that do not both fit in the bytes that a frame keeps in place: one is in the frame, one outside it
+    [GpuKernel]
+    public static void TwoMediumBlocksKernel(int[] o)
+    {
+        int t = ThreadIndex.X;
+        int* a = stackalloc int[800];
+        int* b = stackalloc int[800];
+        a[799] = t;
+        b[799] = 5;
+        int* p = Same(a + 799);
+        int* q = Same(b + 799);
+        Gpu.SyncThreads();
+        o[t] = *p + *q;
+    }
+
+    [GpuKernel]
+    public static void RefStructFieldKernel(int[] o)
+    {
+        int t = ThreadIndex.X;
+        StackPointerValues r = default;
+        r.X = t + 5;
+        int* p = &r.X;
+        Gpu.SyncThreads();
+        o[t] = *p;
+    }
+
+    [GpuKernel]
+    public static void RefStructBufferElementKernel(int[] o)
+    {
+        int t = ThreadIndex.X;
+        StackPointerValues r = default;
+        r.B[1] = t + 5;
+        int* p = &r.B[1];
+        Gpu.SyncThreads();
+        o[t] = *p;
+    }
+
+    [GpuKernel]
+    public static void RefStructWholeKernel(int[] o)
+    {
+        int t = ThreadIndex.X;
+        StackPointerValues r = default;
+        StackPointerValues* q = &r;
+        q->X = t + 5;
+        Gpu.SyncThreads();
+        o[t] = q->X;
+    }
+
+    [GpuKernel]
+    public static void RefStructInLoopKernel(int[] o)
+    {
+        int t = ThreadIndex.X;
+        int value = 0;
+        for (int i = 0; i < 2; i++)
+        {
+            StackPointerValues r = default;
+            r.X = t + 4 + i;
+            int* p = &r.X;
+            Gpu.SyncThreads();
+            value = *p;
+        }
+
+        o[t] = value;
+    }
+
+    [GpuKernel]
+    public static void RefStructThroughCallKernel(int[] o)
+    {
+        int t = ThreadIndex.X;
+        StackPointerValues r = default;
+        r.X = t + 5;
+        int* p = Same(&r.X);
+        Gpu.SyncThreads();
+        o[t] = *p;
+    }
+
+    [GpuKernel]
+    public static void RefStructBufferPointerKernel(int[] o)
+    {
+        int t = ThreadIndex.X;
+        StackPointerValues r = default;
+        int* p = r.B;
+        p[1] = t + 5;
+        Gpu.SyncThreads();
+        o[t] = p[1];
+    }
+
+    [GpuKernel]
+    public static void RefStructWithSpanKernel(int[] o)
+    {
+        int t = ThreadIndex.X;
+        StackPointerSpanHolder r = default;
+        r.X = t + 5;
+        int* p = &r.X;
+        Gpu.SyncThreads();
+        o[t] = *p;
     }
 
     [GpuKernel]

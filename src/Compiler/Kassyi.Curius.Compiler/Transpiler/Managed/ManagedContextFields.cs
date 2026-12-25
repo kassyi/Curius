@@ -53,6 +53,8 @@ internal static class ManagedContextFields
                 ImmutableArray<FrameSlot>.Empty);
         }
 
+        // The bytes of the blocks and ref structs that the frame holds in place, in the order of the source
+        var inlineBytes = 0;
         var sharedNames = FindSharedNames(contextFields);
         var bodyNames = FindDeclaredNames(loweredBody);
         foreach (var field in contextFields)
@@ -80,8 +82,18 @@ internal static class ManagedContextFields
             var writtenType = GetWrittenType(contextField.DeclaredType);
             var namesPointer = NamesPointer(contextField.DeclaredType);
 
+            var refStructInFrame = key.Symbol is { } held && stackBlocks.RefStructs.Contains(held);
+            if (refStructInFrame)
+            {
+                var storage = CreateRefStructStorage(contextField, semanticModel.Compilation, kernelName);
+                inlineBytes += storage.Length * GetElementSize(storage.ElementType);
+                slots.Add(storage);
+                continue;
+            }
+
             if (!ResumeLocals.IsRedeclared(field, contextField.ResolvedType, sharedMemoryInFrame: false,
-                    blockInState: key.Symbol is { } symbol && stackBlocks.InState.Contains(symbol)))
+                    blockInState: key.Symbol is { } symbol && stackBlocks.InState.Contains(symbol),
+                    refStructInFrame: false))
             {
                 regularFields.Add(contextField);
                 slots.Add(new FrameSlot(FrameSlotKind.Field, contextField.ResolvedType, contextField.Name, null, 0,
@@ -90,7 +102,7 @@ internal static class ManagedContextFields
                 {
                     var pointer = CreateResumeLocal(contextField, semanticModel) with { IsFrameField = true };
                     unhoistedLocals[key] = pointer;
-                    AddFrameBlock(pointer, slots);
+                    AddFrameBlock(pointer, slots, ref inlineBytes);
                 }
 
                 continue;
@@ -122,7 +134,7 @@ internal static class ManagedContextFields
                         break;
                     case ResumeLocalKind.StackAlloc when key.Symbol is { } span && stackBlocks.Escaping.Contains(span):
                         slotKind = FrameSlotKind.Redeclared;
-                        AddFrameBlock(resumeLocal, slots);
+                        AddFrameBlock(resumeLocal, slots, ref inlineBytes);
                         break;
                     case ResumeLocalKind.StackAlloc:
                         slotKind = FrameSlotKind.RedeclaredStack;
@@ -152,17 +164,58 @@ internal static class ManagedContextFields
             slots.ToImmutable());
     }
 
-    // The block of a stackalloc local that a later state may read, bound to its storage name before the state switch
-    private static void AddFrameBlock(ManagedContextField local, ImmutableArray<FrameSlot>.Builder slots)
+    // The memory of a ref struct local whose address may be held: unsigned elements of its alignment
+    private static FrameSlot CreateRefStructStorage(ManagedContextField local, Compilation compilation,
+        string kernelName)
+    {
+        if (!FrameRefStructs.TryGetStorage(local.ResolvedType, out var elementSize, out var length))
+        {
+            throw new InvalidOperationException(
+                $"The ref struct local '{local.Name}' of '{kernelName}' is in the frame, but has no storage.");
+        }
+
+        var elementType = compilation.GetSpecialType(elementSize switch
+        {
+            1 => SpecialType.System_Byte,
+            2 => SpecialType.System_UInt16,
+            4 => SpecialType.System_UInt32,
+            _ => SpecialType.System_UInt64
+        });
+        return new FrameSlot(FrameSlotKind.RefStructStorage, local.ResolvedType, local.Name, elementType, length, null,
+            new ManagedSlotSpelling(null, true, null));
+    }
+
+    // The block of a stackalloc local that a later state may read, bound to its storage name before the state switch:
+    // in the frame while the blocks of the frame stay within InlineBlockBytes, otherwise in an array of its own
+    private static void AddFrameBlock(ManagedContextField local, ImmutableArray<FrameSlot>.Builder slots,
+        ref int inlineBytes)
     {
         if (local.Resume is not { Kind: ResumeLocalKind.StackAlloc, ElementType: { } elementType } resume)
         {
             return;
         }
 
-        slots.Add(new FrameSlot(FrameSlotKind.StackStorage, local.ResolvedType, local.StorageName, elementType,
-            resume.Length, null, new ManagedSlotSpelling(null, true, null)));
+        var bytes = (long)Math.Max(resume.Length, 1) * GetElementSize(elementType);
+        var kind = FrameSlotKind.HeapStorage;
+        if (bytes > 0 && inlineBytes + bytes <= InlineBlockBytes)
+        {
+            inlineBytes += (int)bytes;
+            kind = FrameSlotKind.StackStorage;
+        }
+
+        slots.Add(new FrameSlot(kind, local.ResolvedType, local.StorageName, elementType, resume.Length, null,
+            new ManagedSlotSpelling(null, true, null)));
     }
+
+    // [WHY] The CLR cannot create an array of a struct of 64 KB or more (TypeLoadException), and the managed launcher
+    // keeps one frame per thread in an array, which holds the frames of the device functions it calls as fields. A frame
+    // keeps at most this many bytes of blocks in place, so that a chain of calls stays far below the limit; a larger
+    // block pays for an array of its own, which costs less than zeroing it as a stackalloc must
+    private const int InlineBlockBytes = 4096;
+
+    // The size of an element in host memory; 0 when it is not known, which keeps the block out of the frame
+    private static int GetElementSize(ITypeSymbol? elementType) =>
+        elementType != null && HostLayoutCalculator.TryGetHostLayout(elementType, out var layout) ? layout.Size : 0;
 
     // The type as written, for the managed writer; null for var, which it spells from the resolved type. Without
     // trivia: a comment above the original declaration would otherwise land inside the emitted one

@@ -12,8 +12,9 @@ internal static class AddressExposure
 {
     /// <summary>
     /// The locals of <paramref name="body"/> whose address a pointer, a reference or a delegate may hold. A
-    /// <c>ref</c> local and a <c>ref struct</c> are left out: they cannot be fields of every frame, and their own
-    /// analyses (<see cref="RefLocalLiveness"/>) place them.
+    /// <c>ref</c> local is left out, and so is a <c>ref struct</c> that the frame cannot keep
+    /// (<see cref="FrameRefStructs.TryGetStorage"/>): they cannot be fields of every frame, and their own analyses
+    /// (<see cref="RefLocalLiveness"/>, <see cref="FindRefStructsOutsideFrame"/>) place or report them.
     /// </summary>
     /// <param name="body">The body as the user wrote it.</param>
     /// <param name="semanticModel">The semantic model of the tree that declares the method.</param>
@@ -28,10 +29,8 @@ internal static class AddressExposure
         foreach (var node in body.DescendantNodes())
         {
             if (node is IdentifierNameSyntax reference &&
-                semanticModel.GetSymbol(reference) is ILocalSymbol
-                {
-                    IsConst: false, RefKind: RefKind.None, Type.IsRefLikeType: false
-                } local &&
+                semanticModel.GetSymbol(reference) is ILocalSymbol { IsConst: false, RefKind: RefKind.None } local &&
+                (!local.Type.IsRefLikeType || FrameRefStructs.TryGetStorage(local.Type, out _, out _)) &&
                 (!IsValueUse(reference, semanticModel) || IsCaptured(reference, local, body)))
             {
                 exposed.Add(local);
@@ -39,6 +38,81 @@ internal static class AddressExposure
         }
 
         return exposed;
+    }
+
+    /// <summary>
+    /// The <c>ref struct</c> locals of <paramref name="body"/> that the frame cannot keep
+    /// (<see cref="FrameRefStructs.TryGetStorage"/>) and whose address the code takes as a pointer: <c>&amp;r</c>,
+    /// <c>&amp;r.X</c>, <c>&amp;r.B[i]</c>, or a fixed-size buffer <c>r.B</c> that becomes a pointer to its first element.
+    /// </summary>
+    /// <remarks>
+    /// [WHY] Only the explicit forms count. A method of such a struct may also let a pointer to it out, but counting
+    /// every call would reject the correct code that calls a method of a struct that wraps a span.
+    /// </remarks>
+    /// <param name="body">The body as the user wrote it.</param>
+    /// <param name="semanticModel">The semantic model of the tree that declares the method.</param>
+    public static HashSet<ISymbol> FindRefStructsOutsideFrame(SyntaxNode body, SemanticModel semanticModel)
+    {
+        var found = new HashSet<ISymbol>(SymbolEqualityComparer.Default);
+        if (semanticModel.SyntaxTree != body.SyntaxTree)
+        {
+            return found;
+        }
+
+        foreach (var node in body.DescendantNodes())
+        {
+            if (node is IdentifierNameSyntax reference &&
+                semanticModel.GetSymbol(reference) is ILocalSymbol
+                {
+                    IsConst: false, RefKind: RefKind.None, Type.IsRefLikeType: true
+                } local &&
+                !found.Contains(local) &&
+                IsPointerToVariable(reference, semanticModel) &&
+                !FrameRefStructs.TryGetStorage(local.Type, out _, out _))
+            {
+                found.Add(local);
+            }
+        }
+
+        return found;
+    }
+
+    // Whether variable, a local, stands under & through fields and elements of its memory (&r, &r.X, &r.B[1]), or is
+    // the struct of a fixed-size buffer read as a pointer (r.B)
+    private static bool IsPointerToVariable(ExpressionSyntax variable, SemanticModel model)
+    {
+        while (true)
+        {
+            switch (variable.Parent)
+            {
+                case ParenthesizedExpressionSyntax parenthesized:
+                    variable = parenthesized;
+                    continue;
+                case MemberAccessExpressionSyntax member when member.Expression == variable &&
+                                                              model.GetSymbol(member) is IFieldSymbol
+                                                              {
+                                                                  IsStatic: false
+                                                              } field:
+                    if (field.IsFixedSizeBuffer && member.Parent is not ElementAccessExpressionSyntax)
+                    {
+                        return true;
+                    }
+
+                    variable = member;
+                    continue;
+                case ElementAccessExpressionSyntax access when access.Expression == variable &&
+                                                              model.GetSymbol(variable) is IFieldSymbol
+                                                              {
+                                                                  IsFixedSizeBuffer: true
+                                                              }:
+                    variable = access;
+                    continue;
+                case PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.AddressOfExpression }:
+                    return true;
+                default:
+                    return false;
+            }
+        }
     }
 
     /// <summary>

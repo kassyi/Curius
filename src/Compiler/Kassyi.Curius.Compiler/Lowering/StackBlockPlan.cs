@@ -25,10 +25,17 @@ internal sealed record StackBlockPlan(HashSet<ISymbol> InState, HashSet<ISymbol>
     /// frame.</summary>
     public static StackBlockPlan Empty { get; } = new([], []);
 
+    /// <summary>
+    /// The <c>ref struct</c> locals whose address may be held (<see cref="AddressExposure.FindLocals"/>) and whose memory
+    /// the frame keeps (<see cref="FrameRefStructs.TryGetStorage"/>), instead of declaring them again on every resume.
+    /// </summary>
+    public HashSet<ISymbol> RefStructs { get; private init; } = [];
+
     /// <summary>The plan of <paramref name="body"/>, the block or expression body of a method declaration.</summary>
     /// <param name="body">The body as the user wrote it.</param>
     /// <param name="semanticModel">The semantic model of the tree that declares the method.</param>
-    public static StackBlockPlan Create(SyntaxNode body, SemanticModel? semanticModel)
+    /// <param name="exposed">The locals of the body whose address may be held (<see cref="AddressExposure.FindLocals"/>).</param>
+    public static StackBlockPlan Create(SyntaxNode body, SemanticModel? semanticModel, HashSet<ISymbol> exposed)
     {
         // Without a pointer in the method nothing can hold an address across a split
         if (semanticModel == null || semanticModel.SyntaxTree != body.SyntaxTree ||
@@ -39,14 +46,24 @@ internal sealed record StackBlockPlan(HashSet<ISymbol> InState, HashSet<ISymbol>
             return Empty;
         }
 
+        // [WHY] Only a method that needs unsafe code can hold a pointer, and only its frame is an unsafe struct that can
+        // keep the bytes of a ref struct (the launcher decides that by the same question)
+        var refStructs = new HashSet<ISymbol>(SymbolEqualityComparer.Default);
+        exposed
+            .AsStackEnumerable()
+            .Where(static local => local is ILocalSymbol { Type.IsRefLikeType: true })
+            .AddTo(refStructs);
         var blocks = CollectBlocks(body, semanticModel);
         if (blocks.Count == 0)
         {
-            return Empty;
+            return refStructs.Count == 0 ? Empty : new StackBlockPlan([], []) { RefStructs = refStructs };
         }
 
         var escaping = FindEscaping(body, semanticModel, blocks);
-        return new StackBlockPlan(FindInState(method, semanticModel, blocks, escaping), escaping);
+        return new StackBlockPlan(FindInState(method, semanticModel, blocks, escaping), escaping)
+        {
+            RefStructs = refStructs
+        };
     }
 
     // T* p = stackalloc T[n];  Span<T> s = stackalloc T[n];  Span<T> s = [a, b];

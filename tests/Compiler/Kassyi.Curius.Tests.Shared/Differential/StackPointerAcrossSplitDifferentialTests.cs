@@ -9,8 +9,8 @@ namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// A pointer to a <c>stackalloc</c> block or a local stays valid across a barrier however the address is carried,
-/// as in C# where the memory lives until the method returns (#3106 (CURI0041 misses a stackalloc pointer that reaches
-/// a local through a call or a cast)). Every path (managed, native, CUDA) gives t + 5 for thread t. A block of 1 thread
+/// as in C# where the memory lives until the method returns (#3106 (a stackalloc pointer returned by a device function
+/// or kept in a struct field crosses a barrier)). Every path (managed, native, CUDA) gives t + 5 for thread t. A block of 1 thread
 /// has no neighbour to overwrite the memory, and a block of 40 threads ends in a second warp of 8.
 /// </summary>
 [Category(TestCategory.Differential)]
@@ -43,6 +43,18 @@ public sealed class StackPointerAcrossSplitDifferentialTests
         ["OutVariableOfSuspendingCall"] =
             static (o, n) => K.LaunchOutVariableOfSuspendingCallKernel(o, gridDimX: 1, blockDimX: n),
         ["OutSpan"] = static (o, n) => K.LaunchOutSpanKernel(o, gridDimX: 1, blockDimX: n),
+        ["NameOfAnotherBlock"] = static (o, n) => K.LaunchNameOfAnotherBlockKernel(o, gridDimX: 1, blockDimX: n),
+        ["LargeBlock"] = static (o, n) => K.LaunchLargeBlockKernel(o, gridDimX: 1, blockDimX: n),
+        ["TwoMediumBlocks"] = static (o, n) => K.LaunchTwoMediumBlocksKernel(o, gridDimX: 1, blockDimX: n),
+        ["RefStructField"] = static (o, n) => K.LaunchRefStructFieldKernel(o, gridDimX: 1, blockDimX: n),
+        ["RefStructBufferElement"] =
+            static (o, n) => K.LaunchRefStructBufferElementKernel(o, gridDimX: 1, blockDimX: n),
+        ["RefStructWhole"] = static (o, n) => K.LaunchRefStructWholeKernel(o, gridDimX: 1, blockDimX: n),
+        ["RefStructInLoop"] = static (o, n) => K.LaunchRefStructInLoopKernel(o, gridDimX: 1, blockDimX: n),
+        ["RefStructThroughCall"] = static (o, n) => K.LaunchRefStructThroughCallKernel(o, gridDimX: 1, blockDimX: n),
+        ["RefStructBufferPointer"] =
+            static (o, n) => K.LaunchRefStructBufferPointerKernel(o, gridDimX: 1, blockDimX: n),
+        ["RefStructWithSpan"] = static (o, n) => K.LaunchRefStructWithSpanKernel(o, gridDimX: 1, blockDimX: n),
         ["DeconstructedVariables"] =
             static (o, n) => K.LaunchDeconstructedVariablesKernel(o, gridDimX: 1, blockDimX: n),
         ["PatternVariable"] = static (o, n) => K.LaunchPatternVariableKernel(o, gridDimX: 1, blockDimX: n),

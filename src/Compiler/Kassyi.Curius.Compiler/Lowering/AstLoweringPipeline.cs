@@ -152,13 +152,14 @@ public static class AstLoweringPipeline
         // [WHY] One decision of which local functions move in front of the switch, for the hoister (the locals they
         // capture) and the lowerer (the functions); a body without a split point moves nothing
         var movedFunctions = StateMachineLocalFunctions.Plan(hoistedBody, bodyModel);
-        var stackBlocks = StackBlockPlan.Create(body, bodyModel);
+        var exposed = AddressExposure.FindLocals(body, bodyModel);
+        var stackBlocks = StackBlockPlan.Create(body, bodyModel, exposed);
         inFrame.UnionWith(stackBlocks.Escaping);
         var hoister = new ContextHoister(copiedParameters, bodyModel, owner, statePlan, refLocals?.StaysLocal)
         {
             CapturedByMovedFunctions = movedFunctions.Captured,
             AlwaysInFrame = inFrame,
-            Exposed = AddressExposure.FindLocals(body, bodyModel)
+            Exposed = exposed
         };
         var (contextHoistedBody, contextFields) = hoister.Hoist(hoistedBody);
         if (!hoister.HasSplitPoint)

@@ -39,5 +39,20 @@ internal enum FrameSlotKind
     /// <see cref="FrameSlot.Length"/>), which follows the hoisted locals. Also the <c>stackalloc</c> block of a declared
     /// local that a later state may read (<see cref="StackBlockPlan"/>), on both paths; it follows its local.
     /// </summary>
-    StackStorage
+    StackStorage,
+
+    /// <summary>
+    /// A ref struct local whose address may be held (<see cref="StackBlockPlan.RefStructs"/>), in the managed frame:
+    /// an array of unsigned elements of its size and alignment (<see cref="FrameSlot.ElementType"/>,
+    /// <see cref="FrameSlot.Length"/>), which every access reads through a pointer to the ref struct
+    /// (<see cref="FrameSlot.Type"/>). The native frame holds such a local as a <see cref="Field"/>.
+    /// </summary>
+    RefStructStorage,
+
+    /// <summary>
+    /// The <c>stackalloc</c> block of a declared local that a later state may read, too large to keep in place in the
+    /// managed frame: a pinned array in a field of the frame, created when the block is first bound
+    /// (<see cref="FrameSlot.ElementType"/>, <see cref="FrameSlot.Length"/>). Only the managed frame has it.
+    /// </summary>
+    HeapStorage
 }

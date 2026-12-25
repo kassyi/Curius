@@ -40,7 +40,7 @@ public class StackBlockPlanTests
     private static string PlaceOf(MethodDeclarationSyntax method, SemanticModel model)
     {
         var body = Assert.IsType<BlockSyntax>(method.Body);
-        var plan = StackBlockPlan.Create(body, model);
+        var plan = StackBlockPlan.Create(body, model, AddressExposure.FindLocals(body, model));
         var declarator = body.DescendantNodes()
             .OfType<VariableDeclaratorSyntax>()
             .Single(static variable => variable.Identifier.ValueText == "s");

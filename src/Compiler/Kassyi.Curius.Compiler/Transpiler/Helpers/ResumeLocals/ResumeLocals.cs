@@ -42,9 +42,13 @@ internal static class ResumeLocals
     /// Whether the block of a stackalloc pointer is read only in the state that fills it
     /// (<see cref="StackBlockPlan.InState"/>).
     /// </param>
+    /// <param name="refStructInFrame">
+    /// Whether the frame keeps the memory of a ref struct local whose address may be held
+    /// (<see cref="StackBlockPlan.RefStructs"/>).
+    /// </param>
     public static bool IsRedeclared(VariableDeclaratorSyntax field, ITypeSymbol type, bool sharedMemoryInFrame,
-        bool blockInState) =>
-        (type.IsRefLikeType && !(sharedMemoryInFrame && type.IsSharedMemoryType())) ||
+        bool blockInState, bool refStructInFrame) =>
+        (type.IsRefLikeType && !refStructInFrame && !(sharedMemoryInFrame && type.IsSharedMemoryType())) ||
         (blockInState && IsStackAllocPointer(field, type));
 
     /// <summary>How the resume local <paramref name="field"/> of type <paramref name="type"/> is declared and initialized.</summary>
