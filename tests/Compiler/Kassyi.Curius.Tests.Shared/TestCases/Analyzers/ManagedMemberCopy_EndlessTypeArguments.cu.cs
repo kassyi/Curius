@@ -25,6 +25,33 @@ public partial struct Leaf : IMark
     public int K => V;
 }
 
+// Two types that name each other and themselves: 2^n constructions after n steps
+public interface IBranches<T0, T1> : IMark where T0 : struct, IMark where T1 : struct, IMark
+{
+    int IMark.K => 3;
+}
+
+public partial struct Left<T> : IBranches<Left<Left<T>>, Right<Left<T>>> where T : struct
+{
+    public int V;
+}
+
+public partial struct Right<T> : IBranches<Left<Right<T>>, Right<Right<T>>> where T : struct
+{
+    public int V;
+}
+
+// Swapping two type arguments grows nothing
+public interface ISwaps<T> : IMark where T : struct, IMark
+{
+    int IMark.K => 5;
+}
+
+public partial struct Swap<T0, T1> : ISwaps<Swap<T1, T0>> where T0 : struct where T1 : struct
+{
+    public int V;
+}
+
 // Grows once and ends
 public partial struct Wrap<T> : IMark where T : struct, IMark
 {
@@ -59,6 +86,17 @@ public static partial class Kernels
 {
     [GpuKernel, SkipSnapshotConsistency("Sad Path")]
     public static void Endless(int[] result) => result[0] = default(Holder<Grow<int>>).Next;
+
+    [GpuKernel, SkipSnapshotConsistency("Sad Path")]
+    public static void EndlessBranches(int[] result) => result[0] = default(Holder<Left<int>>).Next;
+
+    [GpuKernel, SkipSnapshotConsistency("Sad Path")]
+    public static void Swaps(int[] result) => result[0] = default(Holder<Swap<int, byte>>).Next;
+
+    // More than 32 constructions, each smaller than the one before
+    [GpuKernel, SkipSnapshotConsistency("Sad Path")]
+    public static void Deep(int[] result) =>
+        result[0] = default(Holder<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Leaf>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>).Next;
 
     [GpuKernel, SkipSnapshotConsistency("Sad Path")]
     public static void Finite(int[] result) => result[0] = default(Holder<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Leaf>>>>>>>).Next;

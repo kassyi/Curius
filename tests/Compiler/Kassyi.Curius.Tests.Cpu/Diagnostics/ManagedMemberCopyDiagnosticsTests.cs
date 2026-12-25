@@ -169,9 +169,10 @@ public class ManagedMemberCopyDiagnosticsTests
     }
 
     // .NET cannot load a type whose interface names larger and larger constructions of it: only the managed path stops
-    // Types that grow a few times and end are not reported.
-    // mutant: ManagedMemberCopies.cs:IsEndless `=> false` does not end; run it with a memory limit
-    // mutant: ManagedMemberCopies.cs:MaxGrowths `= 1` reports GrowsOnce as well
+    // Types that grow once, swap their type arguments or are only nested deeply are not reported.
+    // mutant: StructTypeExpansion.cs:NamesEndlessThroughInterfaces `return false` does not end; run it with a memory limit
+    // mutant: StructTypeExpansion.cs:AddEdges makes each edge expansive (Swaps)
+    // mutant: StructTypeExpansion.cs:Find without the cycle, each expansive edge counts (GrowsOnce)
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public async Task HiddenCall_OfTypeArgumentsWithoutEnd_WarnsAndCompiles()
@@ -180,9 +181,12 @@ public class ManagedMemberCopyDiagnosticsTests
         var diagnostics = await KernelDiagnostics.RunAsync(source, "Cpu");
         var (_, output, _) = GeneratorTestRunner.RunGenerator(source, "Cpu");
 
-        var diagnostic = Assert.Single(diagnostics);
-        Assert.Equal(s_id, diagnostic.Id);
-        Assert.Contains("grow without end", diagnostic.Message, StringComparison.Ordinal);
+        Assert.Equal(2, diagnostics.Length);
+        Assert.All(diagnostics, static diagnostic =>
+        {
+            Assert.Equal(s_id, diagnostic.Id);
+            Assert.Contains("grow without end", diagnostic.Message, StringComparison.Ordinal);
+        });
         Assert.DoesNotContain(output.GetDiagnostics(), static d => d.Severity == DiagnosticSeverity.Error);
     }
 
@@ -246,6 +250,7 @@ public class ManagedMemberCopyDiagnosticsTests
     [InlineData("HostMembers", "MemberCopyHost.Constrained", "ReadDefault")]
     [InlineData("HostMembers", "MemberCopyHost.Constrained", "ShowPrice")]
     [InlineData("EndlessTypeArguments", "MemberCopyEndless.Kernels", "Endless")]
+    [InlineData("EndlessTypeArguments", "MemberCopyEndless.Kernels", "EndlessBranches")]
     public void RunsWrong_OfMemberNotNamedByTheBody_IsTrue(string testCase, string typeName, string methodName)
     {
         var source = RoslynTestUtility.ReadTestCase($"Analyzers/ManagedMemberCopy_{testCase}.cu.cs");

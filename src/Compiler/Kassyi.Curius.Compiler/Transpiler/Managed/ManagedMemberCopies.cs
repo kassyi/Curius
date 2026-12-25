@@ -52,11 +52,6 @@ internal static class ManagedMemberCopies
 
     private static readonly PerCompilationSymbolCache<IMethodSymbol, bool> s_runsWrong = new();
 
-    // How often a type may grow, and how many members may lead to each other, before the chain counts as endless
-    // (AddMembersOfTypeArguments)
-    private const int MaxGrowths = 4;
-    private const int MaxChainLength = 32;
-
     // The functions known to reach no launch block and no wrong member (FindReached)
     private static readonly PerCompilationSymbolCache<IMethodSymbol, bool> s_withoutLaunchBlock = new();
     private static readonly PerCompilationSymbolCache<IMethodSymbol, bool> s_withoutWrongMember = new();
@@ -618,17 +613,10 @@ internal static class ManagedMemberCopies
         ImmutableArray<CalleeSite>.Builder calls, Compilation compilation)
     {
         // [WHY] A Sort has the interface of its key or comparer as a constraint, and its comparison is a use already
-        var known = new HashSet<(SyntaxNode, IMethodSymbol)>();
+        var known = new Dictionary<SyntaxNode, HashSet<ISymbol>>();
         foreach (var use in uses)
         {
-            known.Add((use.Site, use.Member));
-        }
-
-        // The use whose member led to each use, or -1 for a use of the body itself
-        var parents = new List<int>();
-        for (var i = 0; i < uses.Count; i++)
-        {
-            parents.Add(-1);
+            IsNew(use.Site, use.Member);
         }
 
         // A local function is no use of its own, but it can be generic
@@ -636,61 +624,54 @@ internal static class ManagedMemberCopies
         {
             if (call.Callee.MethodKind == MethodKind.LocalFunction)
             {
-                AddOf(call.Callee, call.Site, parent: -1);
+                AddOf(call.Callee, call.Site);
             }
         }
 
         // The list grows while it is read: a member of a type argument can belong to a generic struct or interface of
-        // its own. An Endless use is not followed, and every chain of constructions without end reaches one
+        // its own. An Endless use is not followed, and every walk without an end reaches one
         for (var i = 0; i < uses.Count; i++)
         {
             if (uses[i].Kind != ManagedMemberUseKind.Endless)
             {
-                AddOf(uses[i].Member, uses[i].Site, i);
+                AddOf(uses[i].Member, uses[i].Site);
             }
         }
 
         return;
 
-        void AddOf(IMethodSymbol callee, SyntaxNode site, int parent)
+        bool IsNew(SyntaxNode site, IMethodSymbol member)
         {
-            AddOfGeneric(callee, site, parent);
+            if (!known.TryGetValue(site, out var members))
+            {
+                members = new HashSet<ISymbol>(ConstructedSymbolComparer.Instance);
+                known.Add(site, members);
+            }
+
+            return members.Add(member);
+        }
+
+        void AddOf(IMethodSymbol callee, SyntaxNode site)
+        {
+            AddOfGeneric(callee, site);
             for (var type = callee.ContainingType; type is not null; type = type.ContainingType)
             {
-                AddOfGeneric(type, site, parent);
+                AddOfGeneric(type, site);
             }
         }
 
-        void AddOfGeneric(ISymbol generic, SyntaxNode site, int parent)
+        void AddOfGeneric(ISymbol generic, SyntaxNode site)
         {
             foreach (var member in HiddenMemberCalls.OfTypeArguments(generic, site, compilation))
             {
-                if (known.Add((site, member)))
+                if (IsNew(site, member))
                 {
-                    uses.Add(new ManagedMemberUse(member,
-                        IsEndless(member, parent) ? ManagedMemberUseKind.Endless : ManagedMemberUseKind.Other, site));
-                    parents.Add(parent);
+                    var kind = StructTypeExpansion.NamesEndlessThroughInterfaces(member.ContainingType)
+                        ? ManagedMemberUseKind.Endless
+                        : ManagedMemberUseKind.Other;
+                    uses.Add(new ManagedMemberUse(member, kind, site));
                 }
             }
-        }
-
-        // Whether the members that led to this one belong to smaller and smaller constructions of its type
-        // [WHY] One growth can be finite (I<A> and then I<W<A>>, each written once), and each member asked about stays
-        // cheap to compare only while the types are small. The length limit covers chains that grow in no single type
-        bool IsEndless(IMethodSymbol member, int parent)
-        {
-            var growths = 0;
-            var length = 0;
-            for (var i = parent; i >= 0; i = parents[i])
-            {
-                length++;
-                if (GrowingGenericStructs.GrowsOutOf(member.ContainingType, uses[i].Member.ContainingType))
-                {
-                    growths++;
-                }
-            }
-
-            return growths >= MaxGrowths || length >= MaxChainLength;
         }
     }
 

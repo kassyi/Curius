@@ -27,7 +27,8 @@ internal readonly record struct HiddenMemberCall(IMethodSymbol Member, SyntaxNod
 /// </remarks>
 internal static class HiddenMemberCalls
 {
-    private static readonly PerCompilationSymbolCache<ISymbol, ImmutableArray<IMethodSymbol>> s_ofTypeArguments = new();
+    private static readonly PerCompilationSymbolCache<ISymbol, ImmutableArray<IMethodSymbol>> s_ofTypeArguments =
+        new(ConstructedSymbolComparer.Instance);
 
     /// <summary>The hidden calls of <paramref name="bodies"/>, in no particular order and with repeats.</summary>
     public static ImmutableArray<HiddenMemberCall> Of(ImmutableArray<SyntaxNode> bodies, Compilation compilation)
