@@ -8,8 +8,8 @@
 # the snapshot tests compare them in CI. A change to the emitted code touches hundreds of them, which pushes a pull
 # request past CodeRabbit's file limit (300) and makes it skip the review of the code as well.
 #
-# A review is started by hand with `@coderabbitai review`, once, just before a merge. The setting in the CodeRabbit
-# web app does not stop the automatic review while this file exists, so it is turned off here.
+# CodeRabbit is not used (its reviews are paid). The setting in the CodeRabbit web app does not stop the automatic review
+# while this file exists, so it is turned off here.
 language: en-US
 reviews:
   auto_review:

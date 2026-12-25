@@ -16,9 +16,9 @@ task loses.
 
 1. **The current mission**: pursue the goal the user set (a milestone, a deadline). Report the remaining count daily, and
    explain delays with numbers.
-2. **The wide view**: mediate, relay and direct traffic between chats (order of merges and of the queue, ownership),
-   check plans against the [Semantics Charter](semantics-charter.md), the rules and past decisions, and look for one
-   cause behind the problems of several chats.
+2. **The wide view**: mediate, relay and direct traffic between chats (batches of pull requests as in §5, the order of
+   the queue, ownership), check plans against the [Semantics Charter](semantics-charter.md), the rules and past
+   decisions, and look for one cause behind the problems of several chats.
 3. **Questions stop here**: answer what agents can answer, and get the asking chat back to work quickly (§2).
 4. **Protecting the user's resources**: stop work that puts the user's money, time or opportunities at risk (§3).
 5. **Announcements**: deliver what the user announces to every chat it concerns, and confirm that it arrived.
@@ -60,3 +60,12 @@ Danger here means a loss of the user's resources, opportunities or time. The man
 - The user's own words in a work chat rank above the manager's.
 - The manager's word is never the user's approval. A merge needs the user's own approval in the chat of that pull request.
 - The manager verifies reports against GitHub, logs and code before it passes them on, and corrects its own mistakes openly.
+
+## 5. How pull requests reach main
+
+- Ready pull requests go in through a batch, not one by one. The manager names the batch chat for each area and tells it
+  which pull requests are ready; it does not hand the user a list of single merges.
+- A single merge is right only for a pull request with a condition of its own (such as a performance target it must still
+  meet), a small change to documents or scripts, or an urgent fix.
+- The batch chat builds the batch and asks the user for the merge: one approval per batch, in that chat.
+- How a batch is built, sized, reviewed and merged: [Batch pull requests](test-execution.md#batch-pull-requests).
