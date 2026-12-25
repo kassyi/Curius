@@ -52,6 +52,45 @@ internal static class DeviceFunctionBodies
         return false;
     }
 
+    /// <summary>
+    /// The operations of the syntax that runs when <paramref name="method"/> is called; <see langword="false"/> when the
+    /// compilation does not have it.
+    /// </summary>
+    internal static bool TryGetOperations(IMethodSymbol method, Compilation compilation,
+        out ImmutableArray<IOperation> roots)
+    {
+        roots = ImmutableArray<IOperation>.Empty;
+        if (!TryGet(method, compilation, out var bodies))
+        {
+            return false;
+        }
+
+        var builder = ImmutableArray.CreateBuilder<IOperation>(bodies.Length);
+        foreach (var body in bodies)
+        {
+            var syntax = body is ArrowExpressionClauseSyntax arrow ? arrow.Expression : body;
+            if (compilation.GetCachedSemanticModel(syntax.SyntaxTree).GetOperation(syntax) is not { } root)
+            {
+                return false;
+            }
+
+            builder.Add(root);
+        }
+
+        roots = builder.ToImmutable();
+        return true;
+    }
+
+    /// <summary>The definition of <paramref name="method"/> whose parameters its body names.</summary>
+    /// <remarks>
+    /// [WHY] The parts of a partial method have parameters of their own, and the body names those of its part.
+    /// </remarks>
+    internal static IMethodSymbol GetMethodWithBody(IMethodSymbol method)
+    {
+        var definition = (method.ReducedFrom ?? method).OriginalDefinition;
+        return definition.PartialImplementationPart ?? definition;
+    }
+
     // A [GpuDeviceFunction], a member of a struct that Curius defines on the device, or a local function
     private static bool IsFunctionWithBody(IMethodSymbol method, SyntaxNode syntax) =>
         (syntax is LocalFunctionStatementSyntax && method.MethodKind == MethodKind.LocalFunction) ||

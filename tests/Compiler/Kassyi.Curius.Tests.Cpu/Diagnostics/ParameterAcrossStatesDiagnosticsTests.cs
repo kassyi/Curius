@@ -14,11 +14,10 @@ public class ParameterAcrossStatesDiagnosticsTests
     private static string Curi0039 => CuriusDiagnostics.CrossBarrierRefStructProhibited.Id;
 
     // The eight functions marked "Reported" in the test case and none of the others
-    // mutant: ParameterAcrossStates.IsLive without the resumes and jumps -> ReadBehindABranch is lost
-    // mutant: ParameterAcrossStates.IsLive keeping a replacement when its branch ends -> BoundAgainOnOnePath is lost
-    // mutant: ParameterAcrossStates.EventWalker.RunsAlways always true -> BoundAgainInAnArm is lost
-    // mutant: ParameterAcrossStates.EventWalker.RunsAlways always false -> BoundAgain and ReplacedWhole are reported
-    // mutant: ParameterAcrossStates.LosesChange without the check of changed -> OnlyRead is reported
+    // mutant: LoweredStateFlow.AddSplit without the edge to the next state -> ReadBehindABranch is lost
+    // mutant: LoweredStateFlow.VisitBinaryExpression without VisitCondition -> BoundAgainInAnArm is lost
+    // mutant: ParameterStateFlow.AddReplacement without the write -> BoundAgain and ReplacedWhole are reported
+    // mutant: ParameterStateFlow.VisitIdentifierName always adding a change -> OnlyRead is reported
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public async Task Parameter_ChangedBeforeASplitAndReadAfterIt_ReportsCuri0039FromTheGeneratorAtTheParameter()
@@ -35,6 +34,55 @@ public class ParameterAcrossStatesDiagnosticsTests
                 (DiagnosticOrigin.Generator, 72, 53, 72, 54),
                 (DiagnosticOrigin.Generator, 85, 51, 85, 52),
                 (DiagnosticOrigin.Generator, 94, 51, 94, 52)
+            ],
+            diagnostics.Ranges(Curi0039));
+    }
+
+    // The six functions marked "Reported" in the test case and neither of the others
+    // mutant: LoweredStateFlow.VisitSwitchLabels without the edge to the end -> NoDefaultSection is lost
+    // mutant: ParameterStateFlow.VisitArgumentList adding the out argument before the call -> ReadBesideOut is lost
+    // mutant: LoweredStateFlow.VisitReturnStatement going on after it -> ChangeThatReturns is reported
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task Parameter_ReplacedOnSomeOfThePathsToARead_ReportsCuri0039FromTheGeneratorAtTheParameter()
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(
+            "Diagnostics/ParameterReplacedOnSomePaths.cu.cs", "Cpu");
+
+        Assert.Equal(
+            [
+                (DiagnosticOrigin.Generator, 20, 48, 20, 49),
+                (DiagnosticOrigin.Generator, 35, 51, 35, 52),
+                (DiagnosticOrigin.Generator, 53, 43, 53, 44),
+                (DiagnosticOrigin.Generator, 67, 52, 67, 53),
+                (DiagnosticOrigin.Generator, 87, 44, 87, 45),
+                (DiagnosticOrigin.Generator, 100, 48, 100, 49)
+            ],
+            diagnostics.Ranges(Curi0039));
+    }
+
+    // The eight functions marked "Reported" in the test case and none of the others
+    // mutant: ParameterParts.Find without the loop over the members -> OtherField and others are reported
+    // mutant: StructParts.HasSeparateFields without the layout -> OverlappingField is lost
+    // mutant: ParameterStateFlow.VisitIdentifierName reading only the first key -> OuterField is lost
+    // mutant: ReceiverParts.Walk.Enqueue without the push -> ChangedByMethod is lost
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task ParameterField_ChangedBeforeASplitAndReadAfterIt_ReportsCuri0039OnlyForTheSameField()
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(
+            "Diagnostics/ParameterFieldAcrossStates.cu.cs", "Cpu");
+
+        Assert.Equal(
+            [
+                (DiagnosticOrigin.Generator, 81, 40, 81, 41),
+                (DiagnosticOrigin.Generator, 85, 46, 85, 47),
+                (DiagnosticOrigin.Generator, 89, 41, 89, 42),
+                (DiagnosticOrigin.Generator, 93, 43, 93, 44),
+                (DiagnosticOrigin.Generator, 97, 46, 97, 47),
+                (DiagnosticOrigin.Generator, 101, 51, 101, 52),
+                (DiagnosticOrigin.Generator, 105, 47, 105, 48),
+                (DiagnosticOrigin.Generator, 109, 53, 109, 54)
             ],
             diagnostics.Ranges(Curi0039));
     }

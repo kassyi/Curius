@@ -74,7 +74,8 @@ internal static class PropertyAccessorCall
     private static bool IsUnscopedRef(IPropertySymbol property, IMethodSymbol getter) =>
         HasUnscopedRef(property) || HasUnscopedRef(getter);
 
-    private static bool HasUnscopedRef(ISymbol symbol) =>
+    /// <summary>Whether <paramref name="symbol"/> is marked <c>[UnscopedRef]</c>.</summary>
+    internal static bool HasUnscopedRef(ISymbol symbol) =>
         symbol.GetAttributes()
             .AsStackEnumerable()
             .Any(static a => a.AttributeClass is
