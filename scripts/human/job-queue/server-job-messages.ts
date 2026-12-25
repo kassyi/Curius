@@ -14,6 +14,7 @@ import {
   shareReasonField,
   type Incoming,
   type ServerMessage,
+  syncWorktreeField,
 } from "./protocol.ts";
 import { exclusiveField } from "./exclusive.ts";
 import type { Connection, MessageHandler } from "./server-connection.ts";
@@ -115,6 +116,7 @@ function rebind(
     job.spawnedAt = numberField(message, "spawnedAt");
   }
   job.mark = markField(message) ?? job.mark; // the mark an adopt reports is what the command carries
+  job.syncWorktree = syncWorktreeField(message) ?? job.syncWorktree; // the state of an older scheduler holds none
   if (plan.to === "running" && job.phase !== "running") {
     // Its command runs: the grant was not saved before a crash, or a provisional end is taken back
     scheduler.detach(job);
@@ -143,10 +145,11 @@ function rebind(
     leaveWorker(server, job);
   }
   server.log(`re-bind ${formatJobId(job.id)} (${job.phase}) pid ${job.pid}: ${job.command}`);
-  if (job.phase === "waiting" && job.offload === "force" && scheduler.remoteWorktreeProblem(job) !== undefined) {
+  const refusal = job.phase === "waiting" ? scheduler.remoteRefusalReason(job) : null;
+  if (refusal !== null) {
     // It would wait for ever: refused like a new one (request)
-    connection.reply({ type: "error", code: "remote-ineligible", message: scheduler.remoteRefusalReason(job) ?? "" });
-    server.finish(job, "failed", "its worktree may not go to a remote worker");
+    connection.reply({ type: "error", code: "remote-ineligible", message: refusal });
+    server.finish(job, "failed", refusal);
     return;
   }
   if (job.phase === "running" && job.exclusive === undefined && exclusiveField(message).kind !== "none") {
@@ -340,7 +343,8 @@ function fallbackLocal(connection: Connection, message: Incoming): void {
     });
     return;
   }
-  if (job.phase === "waiting" && job.remote === undefined && (job.offload === undefined || job.offload === "never")) {
+  if (job.phase === "waiting" && job.remote === undefined) {
+    // Its grant was taken back when it registered again (rebind), before this message was read
     job.offload = "never";
     send(socket, server.queuedMessage(job));
     return;

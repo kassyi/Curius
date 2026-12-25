@@ -687,8 +687,14 @@ export function loadConfig(options: LoadConfigOptions): LoadedConfig {
     return config;
   };
   // The scheduler gives no worker a job without the file: it may hold remoteRequires
-  const withoutFile = (): QueueConfig =>
-    options.mode === "serve" ? defaultConfig() : attachLocalRemotes(defaultConfig());
+  const withoutFile = (): QueueConfig => {
+    const config = attachLocalRemotes(defaultConfig());
+    if (options.mode === "serve" && config.remotes !== undefined) {
+      warn(`no worker is used without a valid config: ${Object.keys(config.remotes).join(", ")}`);
+      delete config.remotes;
+    }
+    return config;
+  };
   if (loaded.status === "missing") {
     return {
       config: withoutFile(),

@@ -10,6 +10,7 @@ import { loadConfig, LocalRemotesFileName, validateConfig } from "../config.ts";
 import { PluginApiVersion, type QueuePlugin } from "../plugin-api.ts";
 import { PluginHost } from "../plugin-host.ts";
 import { Scheduler, type SchedulerJob } from "../scheduler.ts";
+import { describeJob } from "../server-job.ts";
 import { quietly, until } from "../self-test-client.ts";
 import { connectRaw, registration } from "../self-test-support.ts";
 import {
@@ -252,6 +253,73 @@ export const RemoteRequirementChecks: Record<string, (assert: AssertModule) => v
     });
   },
 
+  async remoteRequiresHoldsWhenAClientComesBack(assert: AssertModule): Promise<void> {
+    await quietly(async () => {
+      await withRemoteWorkspaceServer(async ({ server, port, wt }) => {
+        const file = path.join(wt, Fix.file);
+        fs.writeFileSync(file, "with the fix");
+        server.scheduler.remoteStates().forEach((state) => (state.worktreeProblem = problemNow));
+        const base = { ...registration("node scripts/a.js", 1, process.pid), cwd: wt, worktree: wt, syncWorktree: wt };
+        const ended = { type: "done", completed: true, exitCode: 0 };
+        const holder = await connectRaw(port);
+        holder.send({ ...base, offload: "never" });
+        await holder.until("granted");
+        // Its transfer failed while it was away: its fallback comes right behind the request that takes the grant back
+        const lost = await connectRaw(port);
+        lost.send({ ...base, offload: "auto" });
+        const id = Number((await lost.until("granted"))?.id);
+        lost.close();
+        await until("the client is away", () => server.find(id)?.detached === true);
+        fs.writeFileSync(file, "without it");
+        const back = await connectRaw(port);
+        back.send({ ...base, offload: "auto", id });
+        back.send({ type: "fallback-local", id });
+        await until("the job stays local", () => server.find(id)?.offload === "never");
+        holder.send(ended);
+        assert.strictEqual((await back.until("granted"))?.remote, undefined);
+        back.send(ended);
+        await back.until("done-ok");
+        [holder, back].forEach((client) => client.close());
+
+        // A --remote job that waits for the busy worker
+        fs.writeFileSync(file, "with the fix");
+        const busy = await connectRaw(port);
+        busy.send({ ...base, offload: "force" });
+        await busy.until("granted");
+        let waiting = await connectRaw(port);
+        waiting.send({ ...base, offload: "force" });
+        const waitingId = Number((await waiting.until("queued"))?.id);
+        const comeBack = async (): Promise<void> => {
+          waiting.close();
+          await until("the client is away", () => server.find(waitingId)?.detached === true);
+          waiting = await connectRaw(port);
+          waiting.send({ ...base, offload: "force", id: waitingId });
+        };
+        fs.writeFileSync(file, "without it");
+        const control = await connectRaw(port);
+        control.send({ type: "start", id: waitingId });
+        assert.match(String((await control.until("error"))?.message), /has no "the fix"/);
+        control.close();
+        fs.writeFileSync(file, "with the fix");
+        const record = server.find(waitingId);
+        assert.ok(record);
+        assert.strictEqual(describeJob(record).syncWorktree, wt, "the state file keeps it");
+        record.syncWorktree = undefined; // as in the state of an older scheduler
+        await comeBack();
+        await waiting.until("queued");
+        assert.strictEqual(record.syncWorktree, wt);
+        // The next scheduler has no worker: the job is told, instead of waiting for ever
+        server.scheduler.remoteStates().forEach((state) => (state.spec = { ...state.spec, mode: "off" }));
+        await comeBack();
+        assert.match(String((await waiting.until("error"))?.message), /no enabled remote worker/);
+        assert.strictEqual(server.find(waitingId), undefined);
+        busy.send(ended);
+        await busy.until("done-ok");
+        [busy, waiting].forEach((client) => client.close());
+      }, configWith(Fix));
+    });
+  },
+
   remoteRequiresOfAnInvalidFileTurnsTheWorkersOff(assert: AssertModule): void {
     withTemporaryFolder((folder) => {
       const worker = { host: "jobrunner@ubuntu-server.lan", workspace: "~/curius", cpus: 4, memoryMb: 6144 };
@@ -267,8 +335,10 @@ export const RemoteRequirementChecks: Record<string, (assert: AssertModule) => v
       assert.deepStrictEqual(load(JSON.stringify({ ...base, remoteRequires: [{ file: "a" }] })), []);
       assert.deepStrictEqual(load("{"), []);
       fs.rmSync(configPath);
-      const missing = loadConfig({ mode: "serve", configPath, stateDir: folder, warn: () => {} });
+      const told: string[] = [];
+      const missing = loadConfig({ mode: "serve", configPath, stateDir: folder, warn: (text) => told.push(text) });
       assert.deepStrictEqual([missing.status, missing.config.remotes], ["missing", undefined]);
+      assert.match(told.join(), /no worker is used .*ubuntu/);
       // Only the scheduler gives jobs to a worker: a command such as remote-reset still finds it
       const reset = loadConfig({ mode: "remote-reset", configPath, stateDir: folder, warn: () => {} });
       assert.deepStrictEqual(Object.keys(reset.config.remotes ?? {}), ["ubuntu"]);
