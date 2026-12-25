@@ -14,6 +14,7 @@ import {
   shareReasonField,
   type Incoming,
   type ServerMessage,
+  offloadField,
   syncWorktreeField,
 } from "./protocol.ts";
 import { exclusiveField } from "./exclusive.ts";
@@ -116,7 +117,11 @@ function rebind(
     job.spawnedAt = numberField(message, "spawnedAt");
   }
   job.mark = markField(message) ?? job.mark; // the mark an adopt reports is what the command carries
+  // Where it may run is what its client says now, and it is read before anything is decided about the job
   job.syncWorktree = syncWorktreeField(message) ?? job.syncWorktree; // the state of an older scheduler holds none
+  if (message.type === "request" && job.offload === "auto" && offloadField(message) === undefined) {
+    job.offload = "never"; // its transfer failed while it was away (fallbackLocal follows): a client leaves "never" out
+  }
   if (plan.to === "running" && job.phase !== "running") {
     // Its command runs: the grant was not saved before a crash, or a provisional end is taken back
     scheduler.detach(job);
@@ -164,6 +169,9 @@ function rebind(
     job.lastPosition = -1;
     send(socket, server.queuedMessage(job));
   } else if (plan.resendGrant) {
+    if (job.offload === "never" && job.remote === undefined && job.exclusive === undefined) {
+      send(socket, server.queuedMessage(job)); // a client that fell back takes no grant before this answer
+    }
     send(socket, server.grantMessage(job));
   } else {
     send(socket, adoptedMessage(job));
@@ -343,11 +351,13 @@ function fallbackLocal(connection: Connection, message: Incoming): void {
     });
     return;
   }
-  if (job.phase === "waiting" && job.remote === undefined) {
-    // Its grant was taken back when it registered again (rebind), before this message was read
+  if (job.phase === "waiting" && job.remote === undefined && (job.offload === undefined || job.offload === "never")) {
     job.offload = "never";
     send(socket, server.queuedMessage(job));
     return;
+  }
+  if (job.phase === "running" && job.remote === undefined && job.offload === "never") {
+    return; // its request came first (rebind): it left the worker then, and was granted here at once
   }
   if (job.phase !== "running" || job.remote === undefined) {
     send(socket, {

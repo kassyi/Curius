@@ -253,6 +253,71 @@ export const RemoteRequirementChecks: Record<string, (assert: AssertModule) => v
     });
   },
 
+  // The transfer fails while the client is away, and its worktree may not use a worker any more when it is back
+  async remoteRequiresLetsAFailedTransferRunHere(assert: AssertModule): Promise<void> {
+    await quietly(async () => {
+      await withRemoteWorkspaceServer(async ({ server, port, wt }) => {
+        const file = path.join(wt, Fix.file);
+        server.scheduler.remoteStates().forEach((state) => (state.worktreeProblem = problemNow));
+        const plugin: QueuePlugin = {
+          name: "offload-test",
+          apiVersion: PluginApiVersion,
+          classify: () => ({ offloadable: true }),
+        };
+        const plugins = new PluginHost([plugin], [undefined], wt, () => {});
+        const base = { ...registration("node scripts/a.js", 1, process.pid), cwd: wt, worktree: wt };
+        const ended = { type: "done", completed: true, exitCode: 0 };
+        for (const [slot, text] of [
+          ["free", "without it"],
+          ["busy", "without it"],
+          ["free", "with the fix"],
+        ] as const) {
+          const holder = await connectRaw(port);
+          if (slot === "busy") {
+            holder.send(base);
+            await holder.until("granted");
+          }
+          fs.writeFileSync(file, "with the fix");
+          const host = new ServerTestHost(() => port);
+          const options = baseRunOpts("node scripts/a.js", { port, shell: "bash", remotes: [makeRemote()] });
+          const placement = { weight: 1, pin: null, before: null };
+          void new QueuedRun(options, placement, false, false, host, plugins).run();
+          await until("it runs on the worker", () => host.remoteCalls.length === 1);
+          fs.writeFileSync(file, text);
+          const job = [...server.records.values()].find((record) => record.remote !== undefined);
+          job?.connection?.socket.destroy();
+          host.remoteCalls[0]?.end({ code: 255, signaled: false, transportFailed: true });
+          if (slot === "busy") {
+            await until("it waits for the slot", () => job?.phase === "waiting" && job.offload === "never");
+            holder.send(ended);
+          }
+          await until("it runs here, or gives up", () => host.commands.length + host.exits.length > 0);
+          const answer = [host.commands.length, host.exits, host.remoteCalls.length];
+          assert.deepStrictEqual(answer, [1, [], 1], `${slot} slot, worktree ${text}`);
+          host.commands[0]?.end({ code: 0, signaled: false });
+          await until("the end", () => server.records.size === 0);
+          holder.close();
+        }
+        // The answer to its fallback is lost as well: the grant comes again behind a "queued", which the client waits for
+        const first = await connectRaw(port);
+        first.send({ ...base, offload: "auto", syncWorktree: wt });
+        const id = Number((await first.until("granted"))?.id);
+        first.send({ type: "fallback-local", id });
+        await until("the local grant", () => server.find(id)?.phase === "running" && !server.find(id)?.remote);
+        first.close();
+        await until("the client is away", () => server.find(id)?.detached === true);
+        const second = await connectRaw(port);
+        second.send({ ...base, id });
+        second.send({ type: "fallback-local", id });
+        assert.strictEqual((await second.untilAny(["queued", "granted"]))?.type, "queued");
+        assert.strictEqual((await second.until("granted"))?.remote, undefined);
+        second.send(ended);
+        assert.strictEqual((await second.untilAny(["error", "done-ok"]))?.type, "done-ok");
+        second.close();
+      }, configWith(Fix));
+    });
+  },
+
   async remoteRequiresHoldsWhenAClientComesBack(assert: AssertModule): Promise<void> {
     await quietly(async () => {
       await withRemoteWorkspaceServer(async ({ server, port, wt }) => {
@@ -261,26 +326,6 @@ export const RemoteRequirementChecks: Record<string, (assert: AssertModule) => v
         server.scheduler.remoteStates().forEach((state) => (state.worktreeProblem = problemNow));
         const base = { ...registration("node scripts/a.js", 1, process.pid), cwd: wt, worktree: wt, syncWorktree: wt };
         const ended = { type: "done", completed: true, exitCode: 0 };
-        const holder = await connectRaw(port);
-        holder.send({ ...base, offload: "never" });
-        await holder.until("granted");
-        // Its transfer failed while it was away: its fallback comes right behind the request that takes the grant back
-        const lost = await connectRaw(port);
-        lost.send({ ...base, offload: "auto" });
-        const id = Number((await lost.until("granted"))?.id);
-        lost.close();
-        await until("the client is away", () => server.find(id)?.detached === true);
-        fs.writeFileSync(file, "without it");
-        const back = await connectRaw(port);
-        back.send({ ...base, offload: "auto", id });
-        back.send({ type: "fallback-local", id });
-        await until("the job stays local", () => server.find(id)?.offload === "never");
-        holder.send(ended);
-        assert.strictEqual((await back.until("granted"))?.remote, undefined);
-        back.send(ended);
-        await back.until("done-ok");
-        [holder, back].forEach((client) => client.close());
-
         // A --remote job that waits for the busy worker
         fs.writeFileSync(file, "with the fix");
         const busy = await connectRaw(port);
