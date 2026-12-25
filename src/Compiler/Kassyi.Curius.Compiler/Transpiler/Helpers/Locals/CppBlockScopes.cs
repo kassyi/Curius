@@ -11,15 +11,18 @@ internal static class CppBlockScopes
 {
     /// <summary>
     /// Whether <paramref name="block"/> is written without braces, in the C++ scope of the statement list around it: a
-    /// nested block of a block or a switch section that declares no <c>using</c> local (in a block) and is no
-    /// synthesized iterator scope, or the statement of a label.
+    /// nested block of a block or a switch section, also under a label, that declares no <c>using</c> local and is no
+    /// synthesized iterator scope.
     /// </summary>
+    /// <remarks>
+    /// [WHY] The guard of a <c>using</c> local disposes it at the closing brace, so without braces the resource would
+    /// live on until the end of the list around the block.
+    /// </remarks>
     public static bool IsWrittenWithoutBraces(BlockSyntax block) => block.Parent switch
     {
-        LabeledStatementSyntax => true,
-        BlockSyntax => !UsingTranspiler.DeclaresUsing(block) &&
-                       !block.HasAnnotations(LoweringAnnotations.ScopedBlockAnnotationKind),
-        SwitchSectionSyntax => !block.HasAnnotations(LoweringAnnotations.ScopedBlockAnnotationKind),
+        LabeledStatementSyntax or BlockSyntax or SwitchSectionSyntax =>
+            !UsingTranspiler.DeclaresUsing(block) &&
+            !block.HasAnnotations(LoweringAnnotations.ScopedBlockAnnotationKind),
         _ => false
     };
 

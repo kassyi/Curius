@@ -124,7 +124,14 @@ internal static class JumpStatementTranspilers
         WriteLabel(node, ref context);
         ActiveMaskIterationEmitter.EmitLabelIncrement(node, ref context);
         ActiveMaskIterationEmitter.EmitPostLabelResets(node, ref context);
-        context.Visitor.Visit(node.Statement);
+        if (node.Statement is BlockSyntax block && !CppBlockScopes.IsWrittenWithoutBraces(block))
+        {
+            context.Visitor.VisitStatementOrBlock(block);
+        }
+        else
+        {
+            context.Visitor.Visit(node.Statement);
+        }
 
         if (targetPlan.NeedsBreakLabel)
         {

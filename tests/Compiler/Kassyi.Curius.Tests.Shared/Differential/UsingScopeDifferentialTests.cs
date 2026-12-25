@@ -7,7 +7,8 @@ namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// A <c>using</c> scope ends where C# ends it, also when a split point follows its block or a jump leaves it: each
-/// resource is disposed once, in the order of C#, and the lanes that a jump separated meet again afterwards.
+/// resource is disposed once, in the order of C#, and on the CPU paths the lanes that a jump separated meet again
+/// afterwards.
 /// </summary>
 [Category(TestCategory.Differential)]
 [TestTarget(ExecutionTarget.GpuExecution)]
@@ -90,6 +91,22 @@ public class UsingScopeDifferentialTests
             static (log, meet, ones) =>
                 UsingScopeDifferentialKernels.LaunchSwitchSectionKernel(log, meet, ones, blockDimX: Lanes),
             UsingScopeDifferentialOracle.SwitchSection);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_SwitchSectionNestedBlock_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, meet, ones) =>
+                UsingScopeDifferentialKernels.LaunchSwitchSectionNestedBlockKernel(log, meet, ones, blockDimX: Lanes),
+            UsingScopeDifferentialOracle.SwitchSectionNestedBlock);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_SwitchSectionLabeledBlock_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, meet, ones) =>
+                UsingScopeDifferentialKernels.LaunchSwitchSectionLabeledBlockKernel(log, meet, ones, blockDimX: Lanes),
+            UsingScopeDifferentialOracle.SwitchSectionLabeledBlock);
 
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
@@ -314,9 +331,11 @@ public class UsingScopeDifferentialTests
                     failures.Add($"{path.Name}: lane {t} wrote {log[t]}, C# writes {expected[t]}");
                 }
 
-                if (meet[t] != 0)
+                // The GPU may leave any other lane out of Warp.ActiveMask(), but never the lane that reads it
+                var allowed = path.Path == DiffPath.Cuda ? UsingScopeDifferentialKernels.OwnLaneMissing - 1 : 0;
+                if (meet[t] > allowed)
                 {
-                    failures.Add($"{path.Name}: lane {t} read {meet[t]} masks without every lane");
+                    failures.Add($"{path.Name}: lane {t} read masks without a lane that they must hold ({meet[t]})");
                 }
             }
         }

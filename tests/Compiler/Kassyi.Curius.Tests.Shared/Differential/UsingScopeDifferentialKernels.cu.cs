@@ -60,15 +60,24 @@ public static class UsingScopeCalls
 /// <c>Dispose</c> changes the number. <see cref="UsingScopeDifferentialOracle"/> holds the same bodies as plain C#.
 /// </summary>
 /// <remarks><c>ones</c> holds two ones that the compiler does not know. <c>meet</c> counts the reads of a mask that is
-/// not full, at places where every lane of the warp arrives.</remarks>
+/// not full, at places where every lane of the warp arrives, and adds <see cref="OwnLaneMissing"/> for a mask without
+/// the lane that reads it.</remarks>
+[SkipSnapshotConsistency("Verified by UsingScopeDifferentialTests on every path, against the same bodies in plain C#")]
 public static partial class UsingScopeDifferentialKernels
 {
+    public const int OwnLaneMissing = 1000;
+
     [GpuDeviceFunction]
     private static void Meet(int[] meet, int t, uint mask)
     {
         if (mask != 0xFFFFFFFFu)
         {
             meet[t]++;
+        }
+
+        if ((mask & (1u << (t % 32))) == 0u)
+        {
+            meet[t] += OwnLaneMissing;
         }
     }
 
@@ -233,6 +242,58 @@ public static partial class UsingScopeDifferentialKernels
             }
             default:
                 log[t] = (log[t] * 10) + 7;
+                break;
+        }
+
+        Gpu.SyncThreads();
+        log[t] = (log[t] * 10) + 9;
+    }
+
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void SwitchSectionNestedBlockKernel(long[] log, int[] meet, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        switch (ones[0])
+        {
+            case 1:
+                {
+                    using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 };
+                    log[t] = (log[t] * 10) + 5;
+                }
+
+                log[t] = (log[t] * 10) + 7;
+                break;
+            default:
+                break;
+        }
+
+        Gpu.SyncThreads();
+        log[t] = (log[t] * 10) + 9;
+    }
+
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void SwitchSectionLabeledBlockKernel(long[] log, int[] meet, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        int i = 0;
+        switch (ones[0])
+        {
+            case 1:
+                Again:
+                {
+                    using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 };
+                    i++;
+                    log[t] = (log[t] * 10) + 5;
+                }
+
+                if (i < 2)
+                {
+                    goto Again;
+                }
+
+                log[t] = (log[t] * 10) + 7;
+                break;
+            default:
                 break;
         }
 

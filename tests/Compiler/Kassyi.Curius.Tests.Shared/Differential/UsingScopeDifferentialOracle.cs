@@ -131,6 +131,52 @@ internal static class UsingScopeDifferentialOracle
         log[t] = (log[t] * 10) + 9;
     }
 
+    public static void SwitchSectionNestedBlock(int t, long[] log, int[] ones)
+    {
+        switch (ones[0])
+        {
+            case 1:
+                {
+                    using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 };
+                    log[t] = (log[t] * 10) + 5;
+                }
+
+                log[t] = (log[t] * 10) + 7;
+                break;
+            default:
+                break;
+        }
+
+        log[t] = (log[t] * 10) + 9;
+    }
+
+    public static void SwitchSectionLabeledBlock(int t, long[] log, int[] ones)
+    {
+        int i = 0;
+        switch (ones[0])
+        {
+            case 1:
+                Again:
+                {
+                    using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 };
+                    i++;
+                    log[t] = (log[t] * 10) + 5;
+                }
+
+                if (i < 2)
+                {
+                    goto Again;
+                }
+
+                log[t] = (log[t] * 10) + 7;
+                break;
+            default:
+                break;
+        }
+
+        log[t] = (log[t] * 10) + 9;
+    }
+
     public static void TwoDeclarations(int t, long[] log, int[] ones)
     {
         for (int i = 0; i < 2; i++)

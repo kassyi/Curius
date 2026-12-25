@@ -81,6 +81,26 @@ internal static class JumpedOverDeclarations
                !SwitchSectionSharedNames.IsDeclaredBeforeSwitch(designation, semanticModel);
     }
 
+    /// <summary>
+    /// Whether <paramref name="resource"/>, a variable of the <c>using</c> declaration <paramref name="statement"/>, or
+    /// an expression variable of its initializer must be declared before a local function that captures it and cannot
+    /// be. C++ cannot declare the resource first; an expression variable that it can is declared at the start of the
+    /// scope.
+    /// </summary>
+    public static bool HasUndeclarableCapture(LocalDeclarationStatementSyntax statement, VariableDeclaratorSyntax resource,
+        SemanticModel semanticModel) =>
+        LocalFunctionPlan.IsCapturedAhead(statement, resource, resource.Identifier.ValueText, semanticModel) ||
+        resource
+            .DescendantNodes(static n => n is not (BlockSyntax or AnonymousFunctionExpressionSyntax))
+            .AsStackEnumerable()
+            .OfType<SingleVariableDesignationSyntax>()
+            .Any((statement, semanticModel), static (designation, state) =>
+                LocalFunctionPlan.IsCapturedAhead(
+                    state.statement, designation, designation.Identifier.ValueText, state.semanticModel) &&
+                !IsDeclaredAtScopeStart(designation, state.semanticModel) &&
+                !SwitchSectionSharedNames.IsDeclaredBeforeSwitch(designation, state.semanticModel)
+            );
+
     private static void WriteExpressionVariables(StatementSyntax statement, ref TranspileContext context)
     {
         var model = context.Query.SemanticModel;
