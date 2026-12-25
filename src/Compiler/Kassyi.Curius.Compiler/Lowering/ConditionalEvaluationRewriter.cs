@@ -169,8 +169,8 @@ public class ConditionalEvaluationRewriter(LoweringTempNames? names = null, Sema
         var compilation = _semanticModel?.Compilation;
         var leftName = _names.NextCondition();
         var resultName = declared ?? _names.NextCondition();
-        var left = SyntaxFactory.IdentifierName(leftName).WithSpilledTypeSpanFrom(binary, compilation);
-        var result = SyntaxFactory.IdentifierName(resultName).WithSpilledTypeSpanFrom(binary, compilation);
+        var left = LoweringSyntax.TemporaryNamed(leftName, binary, compilation);
+        var result = LoweringSyntax.TemporaryNamed(resultName, binary, compilation);
         var testArguments = SyntaxFactory.ArgumentList(
             SyntaxFactory.SingletonSeparatedList(SyntaxFactory.Argument(left))
         );
@@ -204,7 +204,7 @@ public class ConditionalEvaluationRewriter(LoweringTempNames? names = null, Sema
     {
         var name = declared ?? _names.NextCondition();
         // The type of the conditional, which a later rule asks of the temporary (fixed over an array, #2902)
-        var temp = SyntaxFactory.IdentifierName(name).WithSpilledTypeSpanFrom(conditional, _semanticModel?.Compilation);
+        var temp = LoweringSyntax.TemporaryNamed(name, conditional, _semanticModel?.Compilation);
 
         switch (conditional)
         {

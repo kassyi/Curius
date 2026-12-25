@@ -60,7 +60,7 @@ internal sealed class SplitAssignmentBinder(LoweringTempNames names, SemanticMod
                 continue;
             }
 
-            var isFirst = IsEvaluatedFirst(expression, model);
+            var isFirst = IsEvaluatedFirst(expression);
             if (!isFirst && !Rebinds(expression))
             {
                 continue;
@@ -192,9 +192,10 @@ internal sealed class SplitAssignmentBinder(LoweringTempNames names, SemanticMod
     /// <summary>
     /// Whether nothing that C# evaluates before <paramref name="expression"/>, which holds a split, in its statement
     /// could see what it does or change what it reads: its parts may then be evaluated in front of the statement,
-    /// before a split on one branch of an operator is moved there.
+    /// before a split on one branch of an operator is moved there. An expression in <c>checked(...)</c> or
+    /// <c>unchecked(...)</c> is not: its parts would leave the overflow context.
     /// </summary>
-    public static bool IsEvaluatedFirst(ExpressionSyntax expression, SemanticModel model)
+    private bool IsEvaluatedFirst(ExpressionSyntax expression)
     {
         var own = ExpressionEffects.Of(expression, model);
         var writes = own.Writes;
@@ -214,11 +215,18 @@ internal sealed class SplitAssignmentBinder(LoweringTempNames names, SemanticMod
                 case AssignmentExpressionSyntax whenNull when
                     whenNull.IsKind(SyntaxKind.CoalesceAssignmentExpression) && child == whenNull.Right:
                 case SwitchExpressionArmSyntax:
+                case CheckedExpressionSyntax:
                 case ConditionalAccessExpressionSyntax access when child == access.WhenNotNull:
                     return false;
-                // The targets of an outer assignment of the binder are bound already: it comes first in the walk
+                // The targets of an outer assignment of the binder are bound already: it comes first in the walk. The
+                // state machine leaves one that is selected by reference in the statement
                 case AssignmentExpressionSyntax outer when
                     child == outer.Right && DeconstructionTargets.BindsBeforeValue(outer, model):
+                    if (MustPrecede(outer, effects))
+                    {
+                        return false;
+                    }
+
                     continue;
             }
 
@@ -230,7 +238,7 @@ internal sealed class SplitAssignmentBinder(LoweringTempNames names, SemanticMod
                 }
 
                 // The initializer of an earlier declarator declares a variable, which stays in the statement
-                if (earlier is VariableDeclaratorSyntax || InterferesWith(earlier, effects, model))
+                if (earlier is VariableDeclaratorSyntax || MustPrecede(earlier, effects, model))
                 {
                     return false;
                 }
@@ -240,11 +248,18 @@ internal sealed class SplitAssignmentBinder(LoweringTempNames names, SemanticMod
         return true;
     }
 
-    private static bool InterferesWith(SyntaxNode earlier, in ExpressionEffects effects, SemanticModel model)
+    // Whether a target that the state machine leaves in the statement has to be selected before what has the effects
+    private bool MustPrecede(AssignmentExpressionSyntax assignment, in ExpressionEffects effects)
     {
-        foreach (var node in earlier.DescendantNodesAndSelf(static n => n is not ExpressionSyntax))
+        if (form == IrSpillForm.Stack)
         {
-            if (node is ExpressionSyntax operand && ExpressionEffects.Of(operand, model).InterferesWith(effects))
+            return false;
+        }
+
+        foreach (var leaf in DeconstructionTargets.Leaves(assignment))
+        {
+            if (IsSelectedByReference(leaf, model) &&
+                ExpressionEffects.OfAssignmentTarget(leaf, model).MustPrecede(effects))
             {
                 return true;
             }
@@ -252,6 +267,38 @@ internal sealed class SplitAssignmentBinder(LoweringTempNames names, SemanticMod
 
         return false;
     }
+
+    private static bool MustPrecede(SyntaxNode earlier, in ExpressionEffects effects, SemanticModel model)
+    {
+        foreach (var node in earlier.DescendantNodesAndSelf(static n => n is not ExpressionSyntax))
+        {
+            if (node is ExpressionSyntax written && EvaluatedPart(written, model) is { } operand &&
+                ExpressionEffects.Of(operand, model).MustPrecede(effects))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// What <paramref name="written"/>, a node of an expression, evaluates itself: the receiver of the name of an
+    /// instance method, nothing for a type, a namespace or the name of another method, and any other expression whole.
+    /// </summary>
+    public static ExpressionSyntax? EvaluatedPart(ExpressionSyntax written, SemanticModel model) => written switch
+    {
+        SimpleNameSyntax =>
+            model.GetSymbol(written) is ITypeSymbol or INamespaceSymbol or IMethodSymbol ? null : written,
+        TypeSyntax => null,
+        MemberAccessExpressionSyntax access => model.GetSymbol(access) switch
+        {
+            ITypeSymbol or INamespaceSymbol or IMethodSymbol { IsStatic: true, ReducedFrom: null } => null,
+            IMethodSymbol => EvaluatedPart(access.Expression, model),
+            _ => written
+        },
+        _ => written
+    };
 
     private static bool Replace(StatementSyntax statement, ExpressionSyntax expression, ExpressionSyntax replacement,
         ImmutableArray<StatementSyntax>.Builder bound, out ImmutableArray<StatementSyntax> statements)
@@ -403,7 +450,7 @@ internal sealed class SplitAssignmentBinder(LoweringTempNames names, SemanticMod
                 var location = BarrierHelper.ContainsWarpPrimitive(leaf)
                     ? SpillParts(BindSelected(leaf, prefix))
                     : leaf;
-                return RefLocals.IsCompilerMade(location) ? location : BindReference(location, leaf, prefix);
+                return BindReference(location, leaf, prefix);
             default:
                 throw new InvalidOperationException(
                     $"An assignment target of kind {kind} has no lowering: {leaf.Kind()}.");
@@ -446,10 +493,16 @@ internal sealed class SplitAssignmentBinder(LoweringTempNames names, SemanticMod
     private bool ReturnsReference(ExpressionSyntax access) =>
         model.GetSymbol(access) is IPropertySymbol { RefKind: not RefKind.None };
 
-    // ref var __curius_ref_temp_<n> = ref <location>;  and the name in its place
-    private IdentifierNameSyntax BindReference(ExpressionSyntax location, ExpressionSyntax origin,
+    // ref var __curius_ref_temp_<n> = ref <location>;  and the name in its place. A reference that a pass bound is
+    // never bound to another variable
+    private ExpressionSyntax BindReference(ExpressionSyntax location, ExpressionSyntax origin,
         ImmutableArray<StatementSyntax>.Builder prefix)
     {
+        if (RefLocals.IsCompilerMade(location))
+        {
+            return location;
+        }
+
         var name = names.NextReference();
         prefix.Add(LoweringSyntax.DeclareReference(name, location.WithoutTrivia(), origin, model.Compilation,
             RefBindings.IsReadOnlyReference(origin, model)));
@@ -457,7 +510,9 @@ internal sealed class SplitAssignmentBinder(LoweringTempNames names, SemanticMod
     }
 
     // The value with every element of a tuple literal that an element with a split follows evaluated into a temporary,
-    // unless it can be read after the split (SpilledArguments), up to the number of elements
+    // unless it can be read after the split (SpilledArguments), up to the number of elements. [WHY] A temporary runs
+    // in front of every element that stays, so an element that C# evaluates after one that stays moves only when their
+    // order cannot be seen
     private ExpressionSyntax BindElements(ExpressionSyntax value, ImmutableArray<StatementSyntax>.Builder prefix,
         int count)
     {
@@ -471,16 +526,55 @@ internal sealed class SplitAssignmentBinder(LoweringTempNames names, SemanticMod
             static element => SyntaxFactory.Argument(element.WithoutTrivia())));
         var lastSplit = FindLastSplit(elements);
         var bound = new Dictionary<SyntaxNode, SyntaxNode>();
+        var kept = default(ExpressionEffects);
         for (var i = 0; i < Math.Min(lastSplit, count); i++)
         {
-            if (!SpilledArguments.CanStayInPlace(elements[i], arguments, i, model, laterOnly: true))
+            var element = elements[i];
+            var effects = EffectsOfElement(element);
+            if (!SpilledArguments.CanStayInPlace(element, arguments, i, model, laterOnly: true) &&
+                KeepsTypeInTemporary(element) && KeepsDeclarations(element) && !kept.MustPrecede(effects))
             {
-                bound[elements[i]] = Spill(elements[i], prefix);
+                bound[element] = Spill(element, prefix);
+            }
+            else
+            {
+                kept = kept.Union(effects);
             }
         }
 
         return value.ReplaceNodes(bound.Keys, (element, _) => bound[element]);
     }
+
+    // [WHY] The other threads run before a split ends, so memory may change whatever the element writes itself
+    private ExpressionEffects EffectsOfElement(ExpressionSyntax element)
+    {
+        var effects = ExpressionEffects.Of(element, model);
+        if (!BarrierHelper.ContainsWarpPrimitive(element))
+        {
+            return effects;
+        }
+
+        var writes = effects.Writes;
+        writes.Memory = true;
+        return new ExpressionEffects(effects.Reads, writes, mayThrow: true);
+    }
+
+    // [WHY] The state machine declares an out variable of an element where the element stands: a temporary would leave the
+    // statement, which may read the variable, without it
+    private bool KeepsDeclarations(ExpressionSyntax element) =>
+        form == IrSpillForm.Stack ||
+        !element.DescendantNodes()
+            .AsStackEnumerable()
+            .Any(static node => node is SingleVariableDesignationSyntax);
+
+    // Whether a variable holds the value as the literal does: the element has a type of its own (default, null and
+    // new() take the one of the target), and C# converts it implicitly. [WHY] The type that a temporary takes is the
+    // converted one, and a cast of the whole literal, ((byte, int))(x, S()), converts x explicitly
+    private bool KeepsTypeInTemporary(ExpressionSyntax element) =>
+        model.GetTypeSymbol(element) is { } type &&
+        model.GetConvertedTypeSymbol(element) is var converted &&
+        (converted == null || SymbolEqualityComparer.Default.Equals(type, converted) ||
+         model.Compilation.ClassifyCommonConversion(type, converted).IsImplicit);
 
     // The index of the last expression that holds a split, or -1
     private static int FindLastSplit(ImmutableArray<ExpressionSyntax> expressions)
@@ -498,15 +592,16 @@ internal sealed class SplitAssignmentBinder(LoweringTempNames names, SemanticMod
 
     // var __curius_<kind>_temp_<n> = <expression>;  and the name in its place. [WHY] A call that is a split itself
     // takes the name that WarpInstructionRewriter gives it, so that pass leaves the call at the top of the statement.
-    // [WHY] A conditional operator with a split on a branch has one temporary, the one its if assigns: nothing writes it
-    // after the if, so it is never copied into another. One not written out yet is declared under that name
-    private IdentifierNameSyntax Spill(ExpressionSyntax expression, ImmutableArray<StatementSyntax>.Builder prefix)
+    // [WHY] A conditional operator with a split on a branch has one temporary, the one its if assigns, and is declared
+    // under that name when it is not written out yet. Nothing writes a temporary after its declaration (or that if), so
+    // it is never copied into another one: a statement that comes back to the binder would get a new copy every time
+    private ExpressionSyntax Spill(ExpressionSyntax expression, ImmutableArray<StatementSyntax>.Builder prefix)
     {
         var compilation = model.Compilation;
         var operand = expression.UnwrapParentheses();
-        if (operand is IdentifierNameSyntax written && LoweringTempNames.IsConditionTemp(written.Identifier.ValueText))
+        if (LoweringSyntax.IsTemporary(operand))
         {
-            return written.WithTriviaFrom(expression);
+            return operand.WithTriviaFrom(expression);
         }
 
         var split = operand is InvocationExpressionSyntax invocation && BarrierHelper.IsWarpPrimitive(invocation)
@@ -524,8 +619,6 @@ internal sealed class SplitAssignmentBinder(LoweringTempNames names, SemanticMod
             split == null && !isConditional
                 ? [new SyntaxAnnotation(LoweringAnnotations.ArgumentTempAnnotationKind)]
                 : []));
-        return SyntaxFactory.IdentifierName(name)
-            .WithSpilledTypeSpanFrom(expression, compilation)
-            .WithTriviaFrom(expression);
+        return LoweringSyntax.TemporaryNamed(name, expression, compilation).WithTriviaFrom(expression);
     }
 }

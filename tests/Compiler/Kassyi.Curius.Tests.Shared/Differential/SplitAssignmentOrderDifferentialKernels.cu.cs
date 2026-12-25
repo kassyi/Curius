@@ -21,6 +21,17 @@ public struct SplitAssignmentTupleHolder
     public (int, int) Values;
 }
 
+/// <summary>A number that <c>new(...)</c> makes where the tuple around it names the type.</summary>
+public struct SplitAssignmentNumber
+{
+    public int Value;
+
+    public SplitAssignmentNumber(int value)
+    {
+        Value = value;
+    }
+}
+
 /// <summary>Two values that an object initializer assigns.</summary>
 public struct SplitAssignmentFields
 {
@@ -175,6 +186,23 @@ public static partial class SplitAssignmentOrderDifferentialKernels
 
     [GpuDeviceFunction]
     public static int Combine((int First, int Second) pair) => pair.First * 10 + pair.Second;
+
+    [GpuDeviceFunction]
+    public static int First((int First, int Second) pair) => pair.First;
+
+    [GpuDeviceFunction]
+    public static int CombineNarrow((byte First, int Second) pair) => pair.First * 10 + pair.Second;
+
+    [GpuDeviceFunction]
+    public static int CombineTargetTyped((SplitAssignmentNumber First, int Second, int Third) values) =>
+        values.First.Value * 100 + values.Second * 10 + values.Third;
+
+    [GpuDeviceFunction]
+    public static int Twice(int value, out int doubled)
+    {
+        doubled = value * 2;
+        return value;
+    }
 
     [GpuDeviceFunction]
     public static int Join(int first, int second) => first * 1000 + second;
@@ -3170,4 +3198,351 @@ public static partial class SplitAssignmentOrderDifferentialKernels
         };
         result[t] = value * 10 + k;
     }
+
+    // A local function writes the local that the element after the call reads
+    [GpuKernel]
+    public static void ElementAfterACallThatWritesItsLocalKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int i = 1;
+        result[t] = Join(Bump(), Combine((i * 1, Warp.ShuffleSync(Full, 5, t))));
+
+        int Bump()
+        {
+            i += 1;
+            return i;
+        }
+    }
+
+    [GpuKernel]
+    public static void ElementAfterACallThatWritesItsLocalWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = 1;
+        result[t] = Join(Bump(), Combine((i * 1, Warp.ShuffleSync(Full, 5, t))));
+
+        int Bump()
+        {
+            i += 1;
+            return i;
+        }
+    }
+
+    // The shuffle of the second literal writes what the first one reads
+    [GpuKernel]
+    public static void OperandsOfTwoLiteralsBeforeALaterWriteKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int p = 1;
+        result[t] = Join(Combine((p * 1, Warp.ShuffleSync(Full, 5, t))),
+            Combine((p, Warp.ShuffleSync(Full, p = 4, t))));
+    }
+
+    [GpuKernel]
+    public static void OperandsOfTwoLiteralsBeforeALaterWriteWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int p = 1;
+        result[t] = Join(Combine((p * 1, Warp.ShuffleSync(Full, 5, t))),
+            Combine((p, Warp.ShuffleSync(Full, p = 4, t))));
+    }
+
+    // The shuffle of a later operand writes what the literal before it reads
+    [GpuKernel]
+    public static void ElementBeforeASplitOfALaterOperandKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int p = 1;
+        result[t] = Join(Combine((p * 1, Warp.ShuffleSync(Full, 5, t))), Warp.ShuffleSync(Full, p = 3, t));
+    }
+
+    [GpuKernel]
+    public static void ElementBeforeASplitOfALaterOperandWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int p = 1;
+        result[t] = Join(Combine((p * 1, Warp.ShuffleSync(Full, 5, t))), Warp.ShuffleSync(Full, p = 3, t));
+    }
+
+    // The first element takes its type from the tuple, so it has no temporary
+    [GpuKernel]
+    public static void TargetTypedElementBeforeAReadOfItsLocalKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int i = 0;
+        result[t] = CombineTargetTyped((new(i++), i * 1, Warp.ShuffleSync(Full, 5, t)));
+    }
+
+    [GpuKernel]
+    public static void TargetTypedElementBeforeAReadOfItsLocalWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = 0;
+        result[t] = CombineTargetTyped((new(i++), i * 1, Warp.ShuffleSync(Full, 5, t)));
+    }
+
+    // The statement reads the variable that an element declares
+    [GpuKernel]
+    public static void OutVariableOfAnElementReadLaterKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int p = 1;
+        result[t] = Combine((Twice(p, out var doubled), Warp.ShuffleSync(Full, 5, t))) + doubled;
+    }
+
+    [GpuKernel]
+    public static void OutVariableOfAnElementReadLaterWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int p = 1;
+        result[t] = Combine((Twice(p, out var doubled), Warp.ShuffleSync(Full, 5, t))) + doubled;
+    }
+
+    // The cast of the literal converts its first element explicitly
+    [GpuKernel]
+    public static void LiteralConvertedAsAWholeKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        values[t] = 300;
+        result[t] = CombineNarrow(((byte, int))(values[t], Warp.ShuffleSync(Full, 5, t)));
+    }
+
+    [GpuKernel]
+    public static void LiteralConvertedAsAWholeWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        values[t] = 300;
+        result[t] = CombineNarrow(((byte, int))(values[t], Warp.ShuffleSync(Full, 5, t)));
+    }
+
+    // The element overflows in the context of the checked operator around the literal
+    [GpuKernel]
+    public static void CheckedLiteralOverflowsKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int most = int.MaxValue;
+        int one = values[t] + 1;
+        result[t] = checked(Combine((most + one, Warp.ShuffleSync(Full, 5, t))));
+    }
+
+    [GpuKernel]
+    public static void CheckedLiteralOverflowsWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int most = int.MaxValue;
+        int one = values[t] + 1;
+        result[t] = checked(Combine((most + one, Warp.ShuffleSync(Full, 5, t))));
+    }
+
+    [GpuKernel]
+    public static void CheckedOperandWithALiteralOverflowsKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int most = int.MaxValue;
+        int one = values[t] + 1;
+        result[t] = checked(Join(1, Combine((most + one, Warp.ShuffleSync(Full, 5, t)))));
+    }
+
+    [GpuKernel]
+    public static void CheckedOperandWithALiteralOverflowsWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int most = int.MaxValue;
+        int one = values[t] + 1;
+        result[t] = checked(Join(1, Combine((most + one, Warp.ShuffleSync(Full, 5, t)))));
+    }
+
+    // Two operands throw: C# reports the one that it evaluates first
+    [GpuKernel]
+    public static void EarlierDivisionThrowsBeforeAnElementKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int most = int.MaxValue;
+        int zero = values[t];
+        result[t] = Join(Rows / zero, Combine((checked(most + zero + 1), Warp.ShuffleSync(Full, 5, t))));
+    }
+
+    [GpuKernel]
+    public static void EarlierDivisionThrowsBeforeAnElementWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int most = int.MaxValue;
+        int zero = values[t];
+        result[t] = Join(Rows / zero, Combine((checked(most + zero + 1), Warp.ShuffleSync(Full, 5, t))));
+    }
+
+    [GpuKernel]
+    public static void EarlierOverflowThrowsBeforeAnElementKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int most = int.MaxValue;
+        int zero = values[t];
+        result[t] = Join(checked(most + zero + 1), Combine((Rows / zero, Warp.ShuffleSync(Full, 5, t))));
+    }
+
+    [GpuKernel]
+    public static void EarlierOverflowThrowsBeforeAnElementWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int most = int.MaxValue;
+        int zero = values[t];
+        result[t] = Join(checked(most + zero + 1), Combine((Rows / zero, Warp.ShuffleSync(Full, 5, t))));
+    }
+
+#if CURIUS_BOTH_STACKS || CURIUS_AUTO_STACKS
+    // The element wraps in the context of the unchecked operator around the literal
+    [GpuKernel]
+    public static void UncheckedLiteralInACheckedBlockKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int most = int.MaxValue;
+        int one = values[t] + 1;
+        checked
+        {
+            result[t] = unchecked(Combine((most + one, Warp.ShuffleSync(Full, 5,
+            t)))) == unchecked(int.MinValue * 10 + 5) ? 1 : 2;
+        }
+    }
+
+    [GpuKernel]
+    public static void UncheckedLiteralInACheckedBlockWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int most = int.MaxValue;
+        int one = values[t] + 1;
+        checked
+        {
+            result[t] = unchecked(Combine((most + one, Warp.ShuffleSync(Full, 5,
+            t)))) == unchecked(int.MinValue * 10 + 5) ? 1 : 2;
+        }
+    }
+#endif
+
+#if CURIUS_BOTH_STACKS || CURIUS_AUTO_STACKS
+    [GpuKernel]
+    public static void UncheckedElementInACheckedBlockKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int most = int.MaxValue;
+        int one = values[t] + 1;
+        checked
+        {
+            result[t] = First((unchecked(most + one), Warp.ShuffleSync(Full, 5, t))) == int.MinValue ? 1 : 2;
+        }
+    }
+
+    [GpuKernel]
+    public static void UncheckedElementInACheckedBlockWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int most = int.MaxValue;
+        int one = values[t] + 1;
+        checked
+        {
+            result[t] = First((unchecked(most + one), Warp.ShuffleSync(Full, 5, t))) == int.MinValue ? 1 : 2;
+        }
+    }
+#endif
+
+#if CURIUS_BOTH_STACKS || CURIUS_AUTO_STACKS
+    // The cast is checked, and what it converts runs once
+    [GpuKernel]
+    public static void CastElementInACheckedBlockKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int i = 1;
+        checked
+        {
+            result[t] = Combine(((byte)Bump(), Warp.ShuffleSync(Full, 5, t)));
+        }
+
+        int Bump()
+        {
+            i += 1;
+            return i;
+        }
+    }
+
+    [GpuKernel]
+    public static void CastElementInACheckedBlockWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = 1;
+        checked
+        {
+            result[t] = Combine(((byte)Bump(), Warp.ShuffleSync(Full, 5, t)));
+        }
+
+        int Bump()
+        {
+            i += 1;
+            return i;
+        }
+    }
+#endif
 }

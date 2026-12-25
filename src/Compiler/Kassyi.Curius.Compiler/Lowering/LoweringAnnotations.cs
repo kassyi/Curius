@@ -170,6 +170,14 @@ public static class LoweringAnnotations
     public const string RefTempAnnotationKind = "CuriusRefTemp";
 
     /// <summary>
+    /// Annotation kind that marks each use of a temporary that a lowering pass declared for a value
+    /// (<see cref="LoweringSyntax.TemporaryNamed"/>). No code of the user names it, so nothing but the passes writes it:
+    /// a call that may touch every local cannot change it (<see cref="Analysis.LoweringTemporary"/>). A name without a
+    /// symbol and without this mark may be a variable of the user, such as the index of an unrolled loop.
+    /// </summary>
+    public const string TemporaryAnnotationKind = "CuriusTemporary";
+
+    /// <summary>
     /// Annotation kind that records the span of the original expression that a lowering temporary
     /// (<c>__curius_arg_temp_&lt;n&gt;</c>, <c>__curius_warp_temp_&lt;n&gt;</c>, <c>__curius_call_temp_&lt;n&gt;</c>) was
     /// spilled from, so that <see cref="SemanticModelExtensions.GetTypeSymbol"/> and

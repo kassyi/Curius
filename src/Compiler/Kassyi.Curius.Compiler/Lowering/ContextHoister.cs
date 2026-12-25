@@ -374,14 +374,17 @@ public class ContextHoister(
     {
         var spanAnnotations = original.GetAnnotations(LoweringAnnotations.OriginalSpanAnnotationKind);
         var spilledTypeAnnotations = original.GetAnnotations(LoweringAnnotations.SpilledTypeSpanAnnotationKind);
+        var temporaryAnnotations = original.GetAnnotations(LoweringAnnotations.TemporaryAnnotationKind);
         return SyntaxFactory.MemberAccessExpression(
             SyntaxKind.PointerMemberAccessExpression,
             SyntaxFactory.IdentifierName(CuriusInternalNames.StateMachine.Context),
             SyntaxFactory.IdentifierName(identifier.WithoutTrivia())
                 .WithAdditionalAnnotations(spanAnnotations)
                 .WithAdditionalAnnotations(spilledTypeAnnotations)
+                .WithAdditionalAnnotations(temporaryAnnotations)
         ).WithAdditionalAnnotations(spanAnnotations)
          .WithAdditionalAnnotations(spilledTypeAnnotations)
+         .WithAdditionalAnnotations(temporaryAnnotations)
          .WithAdditionalAnnotations(original.GetAnnotations(LoweringAnnotations.ForEachArraySourceAnnotationKind))
          .WithAdditionalAnnotations(original.GetAnnotations(LoweringAnnotations.ArrayNullCheckAnnotationKind))
          .WithAdditionalAnnotations(original.GetAnnotations(LoweringAnnotations.SegmentCheckAnnotationKind));

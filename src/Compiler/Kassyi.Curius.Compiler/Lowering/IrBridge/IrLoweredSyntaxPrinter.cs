@@ -511,15 +511,11 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
     // A temporary carries the spilled type span of what it holds (an operand, a warp operation, a call or a
     // conditional), so that the transpiler spells an element access, a length or a null test through it as it does
     // for the value
-    private ExpressionSyntax Reference(Temporary temporary)
+    private ExpressionSyntax Reference(Temporary temporary) => temporary.Kind switch
     {
-        var name = SyntaxFactory.IdentifierName(temporary.Name);
-        return temporary.Kind switch
-        {
-            IrTemporaryKind.Reference => LoweringSyntax.ReferenceTo(temporary.Name, temporary.Origin, compilation),
-            _ => name.WithSpilledTypeSpanFrom(temporary.Origin, compilation)
-        };
-    }
+        IrTemporaryKind.Reference => LoweringSyntax.ReferenceTo(temporary.Name, temporary.Origin, compilation),
+        _ => LoweringSyntax.TemporaryNamed(temporary.Name, temporary.Origin, compilation)
+    };
 
     private string Name(IrVariable variable, IrTemporaryKind kind, SyntaxNode origin)
     {

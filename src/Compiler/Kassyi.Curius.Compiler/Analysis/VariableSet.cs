@@ -1,8 +1,12 @@
 namespace Kassyi.Curius.Compiler.Analysis;
 
+/// <summary>A temporary that a lowering pass declared, by name (<see cref="LoweringAnnotations.TemporaryAnnotationKind"/>).</summary>
+/// <param name="Name">The name of the temporary.</param>
+internal sealed record LoweringTemporary(string Name);
+
 /// <summary>
-/// A set of variables that an expression reads or writes: locals and by-value parameters by symbol (or by name, for an
-/// identifier that lowering synthesized and the semantic model does not know), and two coarse members:
+/// A set of variables that an expression reads or writes: locals and by-value parameters by symbol, a temporary of the
+/// lowering (<see cref="LoweringTemporary"/>), or a name that the semantic model does not know; and two coarse members:
 /// <see cref="Memory"/> (array elements, pointers, shared memory, <c>ref</c> parameters, static fields) and
 /// <see cref="AllLocals"/> (a call that may touch any local: a local function or a delegate).
 /// </summary>
@@ -13,20 +17,32 @@ internal struct VariableSet
     /// <summary>Memory that is not a local: two sets with <see cref="Memory"/> overlap.</summary>
     public bool Memory;
 
-    /// <summary>Every local: overlaps any set that names a local.</summary>
+    /// <summary>
+    /// Every local: overlaps any set that names a local, or a name that may be one. A
+    /// <see cref="LoweringTemporary"/> is none: no code of the user can name it.
+    /// </summary>
     public bool AllLocals;
 
     public readonly bool IsEmpty => !Memory && !AllLocals && _variables is not { Count: > 0 };
 
-    private readonly bool HasVariables => AllLocals || _variables is { Count: > 0 };
+    private readonly bool HasLocals =>
+        AllLocals ||
+        (_variables != null &&
+         _variables
+             .AsStackEnumerable()
+             .Any(static variable => variable is not LoweringTemporary));
 
     /// <summary>
-    /// Adds a local or by-value parameter (<see cref="ISymbol"/>) or the name of an unresolved identifier.
+    /// Adds a local or by-value parameter (<see cref="ISymbol"/>), a <see cref="LoweringTemporary"/> or the name of an
+    /// unresolved identifier.
     /// </summary>
     public void Add(object variable)
     {
         _variables ??= ImmutableArray.CreateBuilder<object>();
-        if (!Contains(variable))
+        if (!_variables
+                .AsStackEnumerable()
+                .Any(variable, static (existing, v) => existing is LoweringTemporary == v is LoweringTemporary &&
+                                                       IsSame(existing, v)))
         {
             _variables.Add(variable);
         }
@@ -71,7 +87,7 @@ internal struct VariableSet
     /// <summary>Whether a variable of this set may be the same as a variable of <paramref name="other"/>.</summary>
     public readonly bool Overlaps(in VariableSet other)
     {
-        if ((Memory && other.Memory) || (AllLocals && other.HasVariables) || (other.AllLocals && HasVariables))
+        if ((Memory && other.Memory) || (AllLocals && other.HasLocals) || (other.AllLocals && HasLocals))
         {
             return true;
         }
@@ -99,11 +115,11 @@ internal struct VariableSet
             return false;
         }
 
-        return other.AllLocals ||
-               _variables == null ||
+        return _variables == null ||
                _variables
                    .AsStackEnumerable()
-                   .All(other, static (variable, set) => set.Contains(variable));
+                   .All(other, static (variable, set) =>
+                       (set.AllLocals && variable is not LoweringTemporary) || set.Contains(variable));
     }
 
     /// <summary>The members of the set, for test messages: <c>{memory, all-locals, x, y}</c>.</summary>
@@ -126,7 +142,7 @@ internal struct VariableSet
 
         foreach (var variable in _variables ?? (IEnumerable<object>)[])
         {
-            writer.Append($"{separator}{(variable as ISymbol)?.Name ?? variable.ToString()}");
+            writer.Append($"{separator}{(variable as ISymbol)?.Name ?? NameOf(variable)}");
             separator = ", ";
         }
 
@@ -134,12 +150,21 @@ internal struct VariableSet
         return writer.ToString();
     }
 
-    /// <summary>Whether the set names <paramref name="variable"/> (a symbol or a name).</summary>
+    /// <summary>
+    /// Whether the set names <paramref name="variable"/> (a symbol, a temporary or a name). A temporary and a name
+    /// without a symbol are the same variable when they are spelled the same: a use of a temporary may lack its mark.
+    /// </summary>
     public readonly bool Contains(object variable) =>
         _variables != null &&
         _variables
             .AsStackEnumerable()
-            .Any(variable, static (existing, v) => existing is ISymbol symbol
-                ? v is ISymbol other && symbol.IsEqualTo(other)
-                : existing.Equals(v));
+            .Any(variable, static (existing, v) => IsSame(existing, v));
+
+    private static bool IsSame(object left, object right) =>
+        left is ISymbol symbol
+            ? right is ISymbol other && symbol.IsEqualTo(other)
+            : right is not ISymbol && NameOf(left) == NameOf(right);
+
+    private static string? NameOf(object variable) =>
+        variable is LoweringTemporary temporary ? temporary.Name : variable.ToString();
 }

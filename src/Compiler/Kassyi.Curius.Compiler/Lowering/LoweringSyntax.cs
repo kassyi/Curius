@@ -66,6 +66,18 @@ internal static class LoweringSyntax
         return DeclareLocal(declarator).NormalizeWhitespace();
     }
 
+    // <name>, the use of a temporary that a pass declared for the value of origin
+    public static IdentifierNameSyntax TemporaryNamed(string name, SyntaxNode origin, Compilation? compilation) =>
+        SyntaxFactory.IdentifierName(name)
+            .WithSpilledTypeSpanFrom(origin, compilation)
+            .WithAdditionalAnnotations(new SyntaxAnnotation(LoweringAnnotations.TemporaryAnnotationKind));
+
+    // Whether expression is the use of a temporary that holds a value (in the frame as well: __curius_ctx-><name>). A
+    // reference (ReferenceTo) is none: what it names can change
+    public static bool IsTemporary(ExpressionSyntax expression) =>
+        expression is IdentifierNameSyntax or MemberAccessExpressionSyntax &&
+        expression.HasAnnotations(LoweringAnnotations.TemporaryAnnotationKind);
+
     // ref var <name> = ref <location>;  (ref readonly var for a read-only reference). The declarator carries the
     // spilled type span of origin, as the declarator of a value does, and the annotation that marks a reference
     public static LocalDeclarationStatementSyntax DeclareReference(

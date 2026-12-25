@@ -179,6 +179,13 @@ internal readonly struct ExpressionEffects(VariableSet reads, VariableSet writes
         (Writes.Memory && later.MayThrow) || (MayThrow && later.Writes.Memory);
 
     /// <summary>
+    /// Whether the order of this operand and <paramref name="later"/>, evaluated after it, can be seen at all:
+    /// <see cref="InterferesWith"/>, or both may throw and the first one decides which exception it is. A lowering that
+    /// moves <paramref name="later"/> in front of this operand asks it.
+    /// </summary>
+    public bool MustPrecede(in ExpressionEffects later) => InterferesWith(later) || (MayThrow && later.MayThrow);
+
+    /// <summary>
     /// Whether this operand and <paramref name="later"/> each run a check that the emitted C++ writes
     /// (<see cref="EmitsCheck"/>): evaluated in the other order, the exception of the later operand would be thrown
     /// where C# throws that of this one.

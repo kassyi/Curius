@@ -91,8 +91,8 @@ internal static class HeldTargets
     /// [WHY] An element in a temporary runs in front of the statement, so before what the targets still evaluate there:
     /// a held target and those after it, or the element of a span variable that is selected again
     /// (<see cref="SpanTargetRewrites.KeepsWriteOf"/>). C# runs the element after them, so it moves only when neither
-    /// sees what the other writes. The order of a write and an exception is not kept: leaving a write in place for it
-    /// would run the write after a later split.
+    /// sees what the other writes and not both may throw. The order of a write and an exception is not kept: leaving a
+    /// write in place for it would run the write after a later split.
     /// </remarks>
     /// <param name="assignment">An assignment of the source, or one of a lowered tree that maps to it.</param>
     /// <param name="model">A semantic model of the compilation.</param>
@@ -117,7 +117,7 @@ internal static class HeldTargets
                 var index = elements
                     .AsStackEnumerable()
                     .IndexOf((effects, sourceModel),
-                        static (value, s) => s.effects.DataInterferesWith(ExpressionEffects.Of(value, s.sourceModel)));
+                        static (value, s) => MustPrecede(s.effects, ExpressionEffects.Of(value, s.sourceModel)));
                 first = index < 0 ? first : Math.Min(first, index);
             }
 
@@ -134,6 +134,9 @@ internal static class HeldTargets
         return first;
     }
 
+    private static bool MustPrecede(in ExpressionEffects target, in ExpressionEffects element) =>
+        target.DataInterferesWith(element) || (target.MayThrow && element.MayThrow);
+
     // What a target that stays in the statement evaluates there: all of it, or the call that selects it and the indices
     // around the call when the arguments are in temporaries
     private static ExpressionEffects EffectsInPlace(IOperation target, bool bindsArguments, SemanticModel model)
@@ -143,7 +146,7 @@ internal static class HeldTargets
             var unknown = default(VariableSet);
             unknown.AddUnknown();
             return target.Syntax is ExpressionSyntax location
-                ? ExpressionEffects.OfLocation(location, model)
+                ? ExpressionEffects.OfAssignmentTarget(location, model)
                 : new ExpressionEffects(unknown, unknown);
         }
 

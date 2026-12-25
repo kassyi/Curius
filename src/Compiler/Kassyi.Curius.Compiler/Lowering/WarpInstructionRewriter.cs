@@ -148,7 +148,8 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
         }
 
         // Whether C# evaluates each operand of node exactly once, in the order they are visited. A kind that is not
-        // listed is taken as one that does not: an arm of a switch expression, the member after ?., an initializer
+        // listed is taken as one that does not: an arm of a switch expression, the member after ?., an initializer. So
+        // is checked(...) and unchecked(...), whose operands would leave the overflow context
         private static bool EvaluatesOperandsInOrder(SyntaxNode node) => node switch
         {
             StatementSyntax or VariableDeclaratorSyntax or EqualsValueClauseSyntax or ArgumentSyntax or
@@ -158,9 +159,9 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
             AssignmentExpressionSyntax assignment => !assignment.IsKind(SyntaxKind.CoalesceAssignmentExpression),
             BinaryExpressionSyntax binary => !binary.IsKind(SyntaxKind.CoalesceExpression,
                 SyntaxKind.LogicalAndExpression, SyntaxKind.LogicalOrExpression),
-            ParenthesizedExpressionSyntax or CastExpressionSyntax or CheckedExpressionSyntax or
-                PrefixUnaryExpressionSyntax or PostfixUnaryExpressionSyntax or TupleExpressionSyntax or
-                InvocationExpressionSyntax or MemberAccessExpressionSyntax or ElementAccessExpressionSyntax or
+            ParenthesizedExpressionSyntax or CastExpressionSyntax or PrefixUnaryExpressionSyntax or
+                PostfixUnaryExpressionSyntax or TupleExpressionSyntax or InvocationExpressionSyntax or
+                MemberAccessExpressionSyntax or ElementAccessExpressionSyntax or
                 BaseObjectCreationExpressionSyntax or RefExpressionSyntax => true,
             _ => false
         };
@@ -169,7 +170,11 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
         private void KeepInStatement(int start, ExpressionSyntax operand, bool isTarget = false)
         {
             _earlier.RemoveRange(start, _earlier.Count - start);
-            _earlier.Add((operand, isTarget));
+            if ((parent._semanticModel is { } model ? SplitAssignmentBinder.EvaluatedPart(operand, model) : operand)
+                is { } evaluated)
+            {
+                _earlier.Add((evaluated, isTarget));
+            }
         }
 
         private ExpressionSyntax VisitOperand(ExpressionSyntax operand) =>
@@ -244,9 +249,7 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
                 node,
                 compilation));
 
-            return SyntaxFactory.IdentifierName(tempName)
-                .WithSpilledTypeSpanFrom(node, compilation)
-                .WithTriviaFrom(visitedNode);
+            return LoweringSyntax.TemporaryNamed(tempName, node, compilation).WithTriviaFrom(visitedNode);
         }
 
         // [WHY] ConditionalEvaluationRewriter binds an assignment or a tuple literal that nothing in its statement runs
@@ -295,7 +298,8 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
         }
 
         // Whether the declared temporaries evaluate the same in front of the operands that stay in the statement and run
-        // before them. A temporary of a split alone is left out: the split is hoisted in any case
+        // before them (ExpressionEffects.MustPrecede). A temporary of a split alone is left out: the split is hoisted in
+        // any case
         private bool IsIndependentOfEarlier(ImmutableArray<StatementSyntax>.Builder prefix)
         {
             if (prefix.Count == 0 || _earlier.Count == 0)
@@ -327,8 +331,8 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
                 foreach (var (operand, isTarget) in _earlier)
                 {
                     if (isTarget
-                            ? IsTargetInterfering(operand, moved, model)
-                            : ExpressionEffects.Of(operand, model).InterferesWith(moved))
+                            ? MustTargetPrecede(operand, moved, model)
+                            : ExpressionEffects.Of(operand, model).MustPrecede(moved))
                     {
                         return false;
                     }
@@ -338,12 +342,12 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
             return true;
         }
 
-        private static bool IsTargetInterfering(ExpressionSyntax target, in ExpressionEffects moved,
+        private static bool MustTargetPrecede(ExpressionSyntax target, in ExpressionEffects moved,
             SemanticModel model)
         {
             foreach (var leaf in DeconstructionTargets.LeavesOfTarget(target))
             {
-                if (ExpressionEffects.OfAssignmentTarget(leaf, model).InterferesWith(moved))
+                if (ExpressionEffects.OfAssignmentTarget(leaf, model).MustPrecede(moved))
                 {
                     return true;
                 }
@@ -614,9 +618,7 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
                 expression,
                 compilation,
                 new SyntaxAnnotation(LoweringAnnotations.ArgumentTempAnnotationKind)));
-            return SyntaxFactory.IdentifierName(tempName)
-                .WithSpilledTypeSpanFrom(expression, compilation)
-                .WithTriviaFrom(expression);
+            return LoweringSyntax.TemporaryNamed(tempName, expression, compilation).WithTriviaFrom(expression);
         }
     }
 }

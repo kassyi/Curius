@@ -961,14 +961,122 @@ public class SplitAssignmentOrderDifferentialTests
                 blockDimX: s.BlockX)),
 
         // An argument that C# evaluates, and that throws, before the split of the next target
-        ["RefCallArgumentThrowsBeforeTheSplit"] = ThrownDivideByZero(
+        ["RefCallArgumentThrowsBeforeTheSplit"] = Thrown<DivideByZeroException>(
             nameof(K.RefCallArgumentThrowsBeforeTheSplitKernel),
             static (v, r, s) => K.LaunchRefCallArgumentThrowsBeforeTheSplitKernel(v, r, gridDimX: s.GridX,
                 blockDimX: s.BlockX)),
-        ["RefCallArgumentThrowsBeforeTheSplitWithMask"] = ThrownDivideByZero(
+        ["RefCallArgumentThrowsBeforeTheSplitWithMask"] = Thrown<DivideByZeroException>(
             nameof(K.RefCallArgumentThrowsBeforeTheSplitWithMaskKernel),
             static (v, r, s) => K.LaunchRefCallArgumentThrowsBeforeTheSplitWithMaskKernel(v, r, gridDimX: s.GridX,
                 blockDimX: s.BlockX)),
+
+        // What stays in the statement keeps its overflow context, its type and its place
+        ["ElementAfterACallThatWritesItsLocal"] = ValueResult(
+            nameof(K.ElementAfterACallThatWritesItsLocalKernel), 2025,
+            static (v, r, s) => K.LaunchElementAfterACallThatWritesItsLocalKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["ElementAfterACallThatWritesItsLocalWithMask"] = ValueResult(
+            nameof(K.ElementAfterACallThatWritesItsLocalWithMaskKernel), 2025,
+            static (v, r, s) => K.LaunchElementAfterACallThatWritesItsLocalWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["OperandsOfTwoLiteralsBeforeALaterWrite"] = ValueResult(
+            nameof(K.OperandsOfTwoLiteralsBeforeALaterWriteKernel), 15014,
+            static (v, r, s) => K.LaunchOperandsOfTwoLiteralsBeforeALaterWriteKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["OperandsOfTwoLiteralsBeforeALaterWriteWithMask"] = ValueResult(
+            nameof(K.OperandsOfTwoLiteralsBeforeALaterWriteWithMaskKernel), 15014,
+            static (v, r, s) => K.LaunchOperandsOfTwoLiteralsBeforeALaterWriteWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["ElementBeforeASplitOfALaterOperand"] = ValueResult(
+            nameof(K.ElementBeforeASplitOfALaterOperandKernel), 15003,
+            static (v, r, s) => K.LaunchElementBeforeASplitOfALaterOperandKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["ElementBeforeASplitOfALaterOperandWithMask"] = ValueResult(
+            nameof(K.ElementBeforeASplitOfALaterOperandWithMaskKernel), 15003,
+            static (v, r, s) => K.LaunchElementBeforeASplitOfALaterOperandWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["TargetTypedElementBeforeAReadOfItsLocal"] = ValueResult(
+            nameof(K.TargetTypedElementBeforeAReadOfItsLocalKernel), 15,
+            static (v, r, s) => K.LaunchTargetTypedElementBeforeAReadOfItsLocalKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["TargetTypedElementBeforeAReadOfItsLocalWithMask"] = ValueResult(
+            nameof(K.TargetTypedElementBeforeAReadOfItsLocalWithMaskKernel), 15,
+            static (v, r, s) => K.LaunchTargetTypedElementBeforeAReadOfItsLocalWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["OutVariableOfAnElementReadLater"] = ValueResult(
+            nameof(K.OutVariableOfAnElementReadLaterKernel), 17,
+            static (v, r, s) => K.LaunchOutVariableOfAnElementReadLaterKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["OutVariableOfAnElementReadLaterWithMask"] = ValueResult(
+            nameof(K.OutVariableOfAnElementReadLaterWithMaskKernel), 17,
+            static (v, r, s) => K.LaunchOutVariableOfAnElementReadLaterWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["LiteralConvertedAsAWhole"] = ValueResult(
+            nameof(K.LiteralConvertedAsAWholeKernel), 445,
+            static (v, r, s) => K.LaunchLiteralConvertedAsAWholeKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["LiteralConvertedAsAWholeWithMask"] = ValueResult(
+            nameof(K.LiteralConvertedAsAWholeWithMaskKernel), 445,
+            static (v, r, s) => K.LaunchLiteralConvertedAsAWholeWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["CheckedLiteralOverflows"] = Thrown<OverflowException>(
+            nameof(K.CheckedLiteralOverflowsKernel),
+            static (v, r, s) => K.LaunchCheckedLiteralOverflowsKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["CheckedLiteralOverflowsWithMask"] = Thrown<OverflowException>(
+            nameof(K.CheckedLiteralOverflowsWithMaskKernel),
+            static (v, r, s) => K.LaunchCheckedLiteralOverflowsWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["CheckedOperandWithALiteralOverflows"] = Thrown<OverflowException>(
+            nameof(K.CheckedOperandWithALiteralOverflowsKernel),
+            static (v, r, s) => K.LaunchCheckedOperandWithALiteralOverflowsKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["CheckedOperandWithALiteralOverflowsWithMask"] = Thrown<OverflowException>(
+            nameof(K.CheckedOperandWithALiteralOverflowsWithMaskKernel),
+            static (v, r, s) => K.LaunchCheckedOperandWithALiteralOverflowsWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["EarlierDivisionThrowsBeforeAnElement"] = Thrown<DivideByZeroException>(
+            nameof(K.EarlierDivisionThrowsBeforeAnElementKernel),
+            static (v, r, s) => K.LaunchEarlierDivisionThrowsBeforeAnElementKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["EarlierDivisionThrowsBeforeAnElementWithMask"] = Thrown<DivideByZeroException>(
+            nameof(K.EarlierDivisionThrowsBeforeAnElementWithMaskKernel),
+            static (v, r, s) => K.LaunchEarlierDivisionThrowsBeforeAnElementWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["EarlierOverflowThrowsBeforeAnElement"] = Thrown<OverflowException>(
+            nameof(K.EarlierOverflowThrowsBeforeAnElementKernel),
+            static (v, r, s) => K.LaunchEarlierOverflowThrowsBeforeAnElementKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["EarlierOverflowThrowsBeforeAnElementWithMask"] = Thrown<OverflowException>(
+            nameof(K.EarlierOverflowThrowsBeforeAnElementWithMaskKernel),
+            static (v, r, s) => K.LaunchEarlierOverflowThrowsBeforeAnElementWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+#if CURIUS_BOTH_STACKS || CURIUS_AUTO_STACKS
+        ["UncheckedLiteralInACheckedBlock"] = ValueResult(
+            nameof(K.UncheckedLiteralInACheckedBlockKernel), 1,
+            static (v, r, s) => K.LaunchUncheckedLiteralInACheckedBlockKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["UncheckedLiteralInACheckedBlockWithMask"] = ValueResult(
+            nameof(K.UncheckedLiteralInACheckedBlockWithMaskKernel), 1,
+            static (v, r, s) => K.LaunchUncheckedLiteralInACheckedBlockWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["UncheckedElementInACheckedBlock"] = ValueResult(
+            nameof(K.UncheckedElementInACheckedBlockKernel), 1,
+            static (v, r, s) => K.LaunchUncheckedElementInACheckedBlockKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["UncheckedElementInACheckedBlockWithMask"] = ValueResult(
+            nameof(K.UncheckedElementInACheckedBlockWithMaskKernel), 1,
+            static (v, r, s) => K.LaunchUncheckedElementInACheckedBlockWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["CastElementInACheckedBlock"] = ValueResult(
+            nameof(K.CastElementInACheckedBlockKernel), 25,
+            static (v, r, s) => K.LaunchCastElementInACheckedBlockKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["CastElementInACheckedBlockWithMask"] = ValueResult(
+            nameof(K.CastElementInACheckedBlockWithMaskKernel), 25,
+            static (v, r, s) => K.LaunchCastElementInACheckedBlockWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+#endif
 
         // An inline array element as a target, a split before a conditional element, and a tuple in the value of a ??=
         ["SplitElementBeforeAConditional"] = ValueResult(
@@ -1095,12 +1203,13 @@ public class SplitAssignmentOrderDifferentialTests
         Action<int[], int[], LaunchShape> launch) =>
         SpanResult(kernel, expected, launch) with { Shape = LaunchShape.ForRows(1, blockX: 1) };
 
-    // A kernel that stops at a division by zero on the CPU paths, where the exception reaches the caller
-    private static DifferentialCase ThrownDivideByZero(string kernel, Action<int[], int[], LaunchShape> launch) =>
+    // A kernel that throws on the CPU paths, where the exception reaches the caller
+    private static DifferentialCase Thrown<TException>(string kernel, Action<int[], int[], LaunchShape> launch)
+        where TException : Exception =>
         ValueResult(kernel, 0, launch) with
         {
             Reference = null,
-            ExpectedException = static (_, _) => ExceptionPolicy.Expect<DivideByZeroException>(),
+            ExpectedException = static (_, _) => ExceptionPolicy.Expect<TException>(),
         };
 
     private static DifferentialCase CellResult(string kernel, int expected,
