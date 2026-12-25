@@ -244,7 +244,7 @@ The CPU dialects follow the PTX ISA here: a `.sync` instruction waits until all 
 
 A lane of the `mask` that has already exited is ignored. The CPU dialects still throw `InvalidOperationException`, naming both masks, when that lane passed a different `mask` to the same call in the same iteration of every enclosing loop, because CUDA leaves that undefined.
 
-This check compares only the last call of the exited lane, and it does not report every wrong `mask`. It is left out inside more than 16 loops, counted along the device-function calls. Lanes that jumped back by `goto` or `goto case` a different number of times are not compared.
+This check compares only the last call of the exited lane, and it does not report every wrong `mask`. It is left out inside more than 16 loops, counted along the device-function calls, and for a call in a lambda or a local function. Lanes that jumped back by `goto` or `goto case` a different number of times are not compared.
 
 ### Dangerous Antipattern:
 
