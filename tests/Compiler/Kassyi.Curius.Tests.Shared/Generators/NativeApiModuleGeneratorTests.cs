@@ -14,7 +14,7 @@ namespace Kassyi.Curius.Tests.Shared.Generators;
 [Category(TestCategory.Compiler)]
 public class NativeApiModuleGeneratorTests
 {
-    private const string DriverApi = "global::Kassyi.Curius.Runtime.Interop.CudaDriverApi";
+    private const string DriverCalls = "global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls";
     private const string KernelLoader = "global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader";
     private const string GpuBuffer = "global::Kassyi.Curius.Runtime.GpuBuffer";
 
@@ -243,7 +243,7 @@ public class NativeApiModuleGeneratorTests
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]
-    public void ModuleDefinition_WithStreamParameter_EmitsCuStreamSynchronize()
+    public void ModuleDefinition_WithStreamParameter_WaitsForTheStream()
     {
         const string Yaml = """
             namespace: MyApp.Native
@@ -260,14 +260,18 @@ public class NativeApiModuleGeneratorTests
 
         Assert.Empty(result.Diagnostics);
         var source = FindSource(result, "StreamKernels");
-        Assert.Contains($"{DriverApi}.cuStreamSynchronize(stream)", source);
-        Assert.DoesNotContain("cuCtxSynchronize", source);
+        Assert.Contains($"{DriverCalls}.ThrowIfCapturing(stream, \"StreamKernels.LaunchWithStream\");", source);
+        Assert.Contains(
+            $"if (__curius_d_0.Length > 0) {DriverCalls}.ThrowIfCopyBackConflicts(\"StreamKernels.LaunchWithStream\");",
+            source);
+        Assert.Contains($"{DriverCalls}.Wait(stream);", source);
+        Assert.DoesNotContain("WaitForContext", source);
         Assert.Contains(", stream, __curius_kernel_params,", source);
     }
 
     [Fact]
     [Scenario(TestScenario.Boundary)]
-    public void ModuleDefinition_WithoutStreamParameter_EmitsCuCtxSynchronize()
+    public void ModuleDefinition_WithoutStreamParameter_WaitsForTheContext()
     {
         const string Yaml = """
             namespace: MyApp.Native
@@ -283,13 +287,17 @@ public class NativeApiModuleGeneratorTests
 
         Assert.Empty(result.Diagnostics);
         var source = FindSource(result, "NoStreamKernels");
-        Assert.Contains($"{DriverApi}.cuCtxSynchronize()", source);
-        Assert.DoesNotContain("cuStreamSynchronize", source);
+        Assert.Contains(
+            $"{DriverCalls}.ThrowIfCapturing(global::System.IntPtr.Zero, \"NoStreamKernels.LaunchWithoutStream\");",
+            source);
+        Assert.DoesNotContain("ThrowIfCopyBackConflicts", source);
+        Assert.Contains($"{DriverCalls}.WaitForContext();", source);
+        Assert.DoesNotContain($"{DriverCalls}.Wait(", source);
     }
 
     [Fact]
     [Scenario(TestScenario.Boundary)]
-    public void ModuleDefinition_WithStreamParameterAndArray_StreamSynchronizePrecedesCopyToHost()
+    public void ModuleDefinition_WithStreamParameterAndArray_WaitPrecedesCopyToHost()
     {
         const string Yaml = """
             namespace: MyApp.Native
@@ -306,12 +314,12 @@ public class NativeApiModuleGeneratorTests
 
         Assert.Empty(result.Diagnostics);
         var source = FindSource(result, "CopyOutKernels");
-        var syncIndex = source.IndexOf($"{DriverApi}.cuStreamSynchronize(stream)");
+        var syncIndex = source.IndexOf($"{DriverCalls}.Wait(stream);");
         var copyIndex = source.IndexOf(".CopyToHost(");
 
         Assert.NotEqual(-1, syncIndex);
         Assert.NotEqual(-1, copyIndex);
-        Assert.True(syncIndex < copyIndex, "cuStreamSynchronize(stream) must appear before CopyToHost");
+        Assert.True(syncIndex < copyIndex, "The wait for the stream must appear before CopyToHost");
     }
 
     [Fact]
