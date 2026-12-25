@@ -104,5 +104,28 @@ public static unsafe partial class WarpIterationOrderStackKernels
 
         output[t] = v;
     }
+
+    // Lane 1 passes 2 in the first pass and exits after the loop; lane 0 passes 3 in the second pass. The passes of a call in a
+    // local function are not known, so the CPU paths leave out the check of the lanes that have exited, and lane 0 goes on
+    // without lane 1. Lanes in different passes have no value on the GPU yet, so only the CPU paths run it
+    [GpuKernel]
+    public static void LanesPassMasksInLocalFunctionInDifferentPassesKernel(int[] output)
+    {
+        int t = ThreadIndex.X;
+        int v = 0;
+        int Reduce(uint mask, int value) => Warp.ReduceAddSync(mask, value);
+        if (t < 2)
+        {
+            for (int k = 0; k < 2; k++)
+            {
+                if (k == 1 - t)
+                {
+                    v = Reduce(t == 0 ? 3u : 2u, t + 1);
+                }
+            }
+        }
+
+        output[t] = v;
+    }
 #endif
 }

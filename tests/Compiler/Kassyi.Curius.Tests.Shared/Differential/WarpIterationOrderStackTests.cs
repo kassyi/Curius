@@ -75,5 +75,23 @@ public class WarpIterationOrderStackTests
     public void WarpIterationOrder_SwitchArm_RunsAfterTheGoverningExpression() =>
         RunOnEveryPath(output => K.LaunchSwitchArmKernel(output, blockDimX: 32),
             Folded(static (t, k) => (k & 1) == 0 ? Shuffled(t, k) : k + 1));
+
+    // The lanes of a call in a local function meet without the check of the lanes that have exited: lane 0 reduces alone
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void WarpIterationOrder_LanesPassMasksInLocalFunctionInDifferentPasses_GoesOnWithoutTheLane()
+    {
+        var cpuPaths = DiffPaths.Available.Where(static p => p.Path != DiffPath.Cuda).ToArray();
+        Skip.If(cpuPaths.Length == 0, "The value of lanes in different passes is checked on the CPU paths");
+        int[] expected = ForEachLane(static t => t < 2 ? t + 1 : 0);
+        foreach (var path in cpuPaths)
+        {
+            path.Preflight?.Invoke();
+            var output = new int[expected.Length];
+            path.Run(() => K.LaunchLanesPassMasksInLocalFunctionInDifferentPassesKernel(output, blockDimX: 32));
+            Assert.True(expected.SequenceEqual(output),
+                $"{path.Name}: expected [{string.Join(", ", expected)}], got [{string.Join(", ", output)}]");
+        }
+    }
 }
 #endif

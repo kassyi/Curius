@@ -4991,6 +4991,8 @@
 - {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.ExitedLanePassedAnotherMaskAtOtherCollectivesKernel", kind: "Kernel", count: 1}
 - {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.ExitedLanePassedAnotherMaskBeforeGridSyncKernel", kind: "Kernel", count: 1}
 - {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.ExitedLanePassedAnotherMaskBetweenActiveMasksKernel", kind: "Kernel", count: 1}
+- {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.ExitedLanePassedAnotherMaskInALaterBlockKernel", kind: "Kernel", count: 1}
+- {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.ExitedLanePassedAnotherMaskInSixteenLoopsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.ExitedLanePassedAnotherMaskKernel", kind: "Kernel", count: 1}
 - {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.ExitedLanePassedNoLanesKernel", kind: "Kernel", count: 1}
 - {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.GotoInnerLoopUnevenKernel", kind: "Kernel", count: 1}
@@ -5016,6 +5018,7 @@
 - {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.LaneOfTheMaskExitsWithoutTheCallKernel", kind: "Kernel", count: 1}
 - {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.LaneOfTheMaskLeavesInAnEarlierPassKernel", kind: "Kernel", count: 1}
 - {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.LanesEnterLoopAtDifferentPointsKernel", kind: "Kernel", count: 1}
+- {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.LanesPassMasksInSeventeenLoopsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.LanesReturnBeforeTheEntryKernel", kind: "Kernel", count: 1}
 - {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.LanesReturnByLabelOfDoKernel", kind: "Kernel", count: 1}
 - {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.LanesReturnByLabelOfWhileKernel", kind: "Kernel", count: 1}

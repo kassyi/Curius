@@ -20434,6 +20434,23 @@
     "IrElementReference/NullChecked": {matched: 1}
     "IrVariableReference/Local": {matched: 11}
     "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.ExitedLanePassedAnotherMaskInALaterBlockKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrBinary/Plain": {matched: 2, unobservable: 1}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 6}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrLogical/Logical": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 6}
+    "IrVariableReference/Parameter": {matched: 2}
+  "WarpIterationRendezvousKernels.ExitedLanePassedAnotherMaskInSixteenLoopsKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrBinary/Plain": {matched: 18}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 38}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 38}
+    "IrVariableReference/Parameter": {matched: 1}
   "WarpIterationRendezvousKernels.ExitedLanePassedAnotherMaskKernel":
     "IrBinary/Helper": {matched: 1}
     "IrBinary/Plain": {matched: 3}
@@ -20624,6 +20641,14 @@
     "IrConstant/Literal": {matched: 8}
     "IrElementReference/NullChecked": {matched: 1}
     "IrVariableReference/Local": {matched: 10}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.LanesPassMasksInSeventeenLoopsKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrBinary/Plain": {matched: 19}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 40}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 40}
     "IrVariableReference/Parameter": {matched: 1}
   "WarpIterationRendezvousKernels.LanesReturnBeforeTheEntryKernel":
     "IrBinary/Helper": {matched: 3}

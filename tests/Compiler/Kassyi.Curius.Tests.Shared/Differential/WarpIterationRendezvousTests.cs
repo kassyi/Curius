@@ -667,6 +667,31 @@ public class WarpIterationRendezvousTests
             static output => WarpIterationRendezvousKernels.LaunchExitedLanePassedAnotherMaskBetweenActiveMasksKernel(output, blockDimX: 32),
             "Warp.ReduceAddSync", 0, 3u, 1, 2u);
 
+    // The first block passes the same mask at the call, so the second block starts where the calls of the first one ended
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void WarpIterationRendezvous_ExitedLanePassedAnotherMaskInALaterBlock_ThrowsErrorOnCpuPaths() =>
+        AssertMaskErrorOnCpuPaths(
+            static output => WarpIterationRendezvousKernels.LaunchExitedLanePassedAnotherMaskInALaterBlockKernel(output, 1,
+                gridDimX: 2, blockDimX: 32),
+            "Warp.ReduceAddSync", 0, 3u, 1, 2u);
+
+    // 16 loops are the most whose passes the CPU paths number
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void WarpIterationRendezvous_ExitedLanePassedAnotherMaskInSixteenLoops_ThrowsErrorOnCpuPaths() =>
+        AssertMaskErrorOnCpuPaths(
+            static output => WarpIterationRendezvousKernels.LaunchExitedLanePassedAnotherMaskInSixteenLoopsKernel(output,
+                blockDimX: 32),
+            "Warp.ReduceAddSync", 0, 3u, 1, 2u);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void WarpIterationRendezvous_LanesPassMasksInSeventeenLoops_GoesOnWithoutTheLane() =>
+        RunOnCpuPaths(
+            static output => WarpIterationRendezvousKernels.LaunchLanesPassMasksInSeventeenLoopsKernel(output, blockDimX: 32),
+            [.. Enumerable.Range(0, 32).Select(static t => t < 2 ? t + 1 : 0)]);
+
     // The mask 0 of a shuffle is a mask to check, unlike the one that Warp.ActiveMask() publishes with
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]

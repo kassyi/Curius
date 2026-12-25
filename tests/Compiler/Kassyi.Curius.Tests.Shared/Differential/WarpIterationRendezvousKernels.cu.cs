@@ -1330,6 +1330,88 @@ public static partial class WarpIterationRendezvousKernels
         output[t] = v;
     }
 
+    // Undefined: lanes 0 and 1 of the block errorBlock pass different masks and lane 1 exits; the other blocks pass the same
+    // mask. The calls of a block are not mistaken for those of the block before it
+    [GpuKernel]
+    public static void ExitedLanePassedAnotherMaskInALaterBlockKernel(int[] output, int errorBlock)
+    {
+        int t = ThreadIndex.X;
+        int v = 0;
+        if (t < 2)
+        {
+            v = Warp.ReduceAddSync(t == 0 || BlockIndex.X != errorBlock ? 3u : 2u, t + 1);
+        }
+
+        output[t] = v;
+    }
+
+    // Undefined: lanes 0 and 1 pass different masks inside 16 loops that run once each, and lane 1 exits. The CPU paths
+    // number the passes of all 16 loops
+    [GpuKernel]
+    public static void ExitedLanePassedAnotherMaskInSixteenLoopsKernel(int[] output)
+    {
+        int t = ThreadIndex.X;
+        int v = 0;
+        if (t < 2)
+        {
+            for (int a0 = 0; a0 < 1; a0++)
+            for (int a1 = 0; a1 < 1; a1++)
+            for (int a2 = 0; a2 < 1; a2++)
+            for (int a3 = 0; a3 < 1; a3++)
+            for (int a4 = 0; a4 < 1; a4++)
+            for (int a5 = 0; a5 < 1; a5++)
+            for (int a6 = 0; a6 < 1; a6++)
+            for (int a7 = 0; a7 < 1; a7++)
+            for (int a8 = 0; a8 < 1; a8++)
+            for (int a9 = 0; a9 < 1; a9++)
+            for (int a10 = 0; a10 < 1; a10++)
+            for (int a11 = 0; a11 < 1; a11++)
+            for (int a12 = 0; a12 < 1; a12++)
+            for (int a13 = 0; a13 < 1; a13++)
+            for (int a14 = 0; a14 < 1; a14++)
+            for (int a15 = 0; a15 < 1; a15++)
+            {
+                v = Warp.ReduceAddSync(t == 0 ? 3u : 2u, t + 1);
+            }
+        }
+
+        output[t] = v;
+    }
+
+    // The same inside 17 loops, whose passes the CPU paths do not number: they leave out the check, and lane 0 goes on
+    // without lane 1
+    [GpuKernel]
+    public static void LanesPassMasksInSeventeenLoopsKernel(int[] output)
+    {
+        int t = ThreadIndex.X;
+        int v = 0;
+        if (t < 2)
+        {
+            for (int a0 = 0; a0 < 1; a0++)
+            for (int a1 = 0; a1 < 1; a1++)
+            for (int a2 = 0; a2 < 1; a2++)
+            for (int a3 = 0; a3 < 1; a3++)
+            for (int a4 = 0; a4 < 1; a4++)
+            for (int a5 = 0; a5 < 1; a5++)
+            for (int a6 = 0; a6 < 1; a6++)
+            for (int a7 = 0; a7 < 1; a7++)
+            for (int a8 = 0; a8 < 1; a8++)
+            for (int a9 = 0; a9 < 1; a9++)
+            for (int a10 = 0; a10 < 1; a10++)
+            for (int a11 = 0; a11 < 1; a11++)
+            for (int a12 = 0; a12 < 1; a12++)
+            for (int a13 = 0; a13 < 1; a13++)
+            for (int a14 = 0; a14 < 1; a14++)
+            for (int a15 = 0; a15 < 1; a15++)
+            for (int a16 = 0; a16 < 1; a16++)
+            {
+                v = Warp.ReduceAddSync(t == 0 ? 3u : 2u, t + 1);
+            }
+        }
+
+        output[t] = v;
+    }
+
     // Correct: lane 1 exits after the first pass, and the others go on with the mask of the lanes that are left
     [GpuKernel]
     public static void LaneExitsBetweenActiveMasksKernel(int[] output)
