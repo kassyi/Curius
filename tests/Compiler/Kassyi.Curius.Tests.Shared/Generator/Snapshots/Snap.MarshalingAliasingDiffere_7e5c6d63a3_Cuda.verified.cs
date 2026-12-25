@@ -2332,6 +2332,13 @@ global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKe
 }
 }
 global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.CopyBytesBack(__curius_aliases, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 42)));
+if (__curius_aliases.KeepsHostElements(5))
+{
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.DiffDeepBag> __curius_alias_host = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetMemberElements<global::Kassyi.Curius.Tests.Shared.Differential.DiffDeepBag>(__curius_aliases, 5, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 42)));
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.DiffDeepBag> __curius_alias_native = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetMemberBuffer<global::Kassyi.Curius.Tests.Shared.Differential.DiffDeepBag, global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.DiffDeepBag>(__curius_aliases, 5, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 42)));
+for (int __curius_alias_index = 0; __curius_alias_index < __curius_alias_host.Length; __curius_alias_index++)
+global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.UnmarshalArrays_DiffDeepBag(in __curius_alias_host[__curius_alias_index], ref __curius_alias_native[__curius_alias_index], __curius_device_arrays, hStream);
+}
 }
 }
 // Copy back array element by element: arrBags
@@ -2395,7 +2402,16 @@ for (int __curius_index_4 = 0; __curius_index_4 < __curius_native_4.Length; __cu
 global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.Unmarshal_DiffDeepBag(ref __curius_host_4[__curius_index_4], ref __curius_native_4[__curius_index_4], __curius_device_arrays, hStream);
 }
 }
-// Skip DtoH copy for [In] array: immBags
+// Copy back the arrays that the elements hold: immBags
+if (__curius_shadow_5 != null)
+{
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.DiffDeepBag> __curius_native_5 = global::System.Runtime.InteropServices.MemoryMarshal.Cast<byte, global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.DiffDeepBag>(__curius_shadow_5.AsSpan(0, __curius_size_5));
+global::System.ReadOnlySpan<global::Kassyi.Curius.Tests.Shared.Differential.DiffDeepBag> __curius_host_5 = immBags.AsSpan();
+for (int __curius_index_5 = 0; __curius_index_5 < __curius_native_5.Length; __curius_index_5++)
+{
+global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.UnmarshalArrays_DiffDeepBag(in __curius_host_5[__curius_index_5], ref __curius_native_5[__curius_index_5], __curius_device_arrays, hStream);
+}
+}
 // Copy back array: outTotals
 if (__curius_size_6 > 0 && __curius_d_6 != global::System.IntPtr.Zero && !(__curius_aliases?.IsMember(6) == true) && __curius_device_arrays.TryClaimCopyBack(outTotals))
 {

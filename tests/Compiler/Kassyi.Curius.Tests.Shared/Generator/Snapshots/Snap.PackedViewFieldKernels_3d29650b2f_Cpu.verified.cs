@@ -1495,6 +1495,7 @@ native.B = host.B;
 global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = allocatedPtrs ?? throw new global::System.ArgumentNullException("allocatedPtrs");
 native.A.Data = global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Pin<global::System.Int32>(host.A.AsMemory(), pinnedHandles);
 native.A.Length = host.A.AsMemory().Length;
+global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.RecordView(allocatedPtrs as global::Kassyi.Curius.Runtime.Interop.HostArrayRegions, host.A.AsMemory(), native.A.Data);
 }
 }
 public static unsafe void Unmarshal_PackedViewImmutable(ref global::Kassyi.Curius.Tests.Shared.Layout.PackedViewImmutable host, ref AotContexts.PackedViewImmutable native, global::System.IntPtr hStream = default)
@@ -1507,6 +1508,21 @@ public static unsafe void UnmarshalArrays_PackedViewImmutable(in global::Kassyi.
 public static unsafe void Unmarshal_PackedViewImmutable(ref global::Kassyi.Curius.Tests.Shared.Layout.PackedViewImmutable host, ref AotContexts.PackedViewImmutable native, global::Kassyi.Curius.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host.B = native.B;
+{
+global::System.ReadOnlySpan<global::System.Int32> view = host.A.AsSpan();
+global::System.IntPtr viewBefore = global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.ViewDataBefore(launchArrays, host.A.AsMemory(), native.A.Data);
+if (native.A.Length != view.Length || native.A.Data != viewBefore || (global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(view) && native.A.Data != global::System.IntPtr.Zero))
+{
+if (native.A.Data == global::System.IntPtr.Zero && native.A.Length == 0)
+{
+host.A = default;
+}
+else
+{
+global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.MarkViewReassigned(launchArrays, "PackedViewImmutable.A");
+}
+}
+}
 }
 public static unsafe void UnmarshalArrays_PackedViewImmutable(in global::Kassyi.Curius.Tests.Shared.Layout.PackedViewImmutable host, ref AotContexts.PackedViewImmutable native, global::Kassyi.Curius.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
