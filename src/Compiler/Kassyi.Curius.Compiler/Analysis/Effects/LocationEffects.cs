@@ -37,8 +37,8 @@ internal static class LocationEffects
     // user, which may be anything (the IR says the same, IrEffectWalker), while nothing else names a temporary that
     // holds a value. A name without a mark may be a variable of the user as well: the index of an unrolled loop
     public static EffectRoot RootOfUnresolved(SimpleNameSyntax name) =>
-        RefLocals.IsCompilerMade(name) ? new EffectRoot(null)
-        : name.HasAnnotations(LoweringAnnotations.TemporaryAnnotationKind)
+        LoweringTemporary.IsReference(name) ? new EffectRoot(null)
+        : LoweringTemporary.IsValue(name)
             ? new EffectRoot(new LoweringTemporary(name.Identifier.ValueText))
             : new EffectRoot(name.Identifier.ValueText);
 

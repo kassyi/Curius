@@ -253,7 +253,7 @@ internal static class RefLocals
     /// (<see cref="LoweringAnnotations.SpilledTypeSpanAnnotationKind"/>).
     /// </summary>
     internal static bool IsCompilerMade(SyntaxNode node) =>
-        node.HasAnnotations(LoweringAnnotations.RefTempAnnotationKind);
+        LoweringTemporary.IsReference(node);
 
     // [const ]<type>* , the type of the pointer that a compiler-made reference holds: the type of what it selects, which
     // its declarator records, or auto* (the address of the initializer) when that is not known

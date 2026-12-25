@@ -76,7 +76,7 @@ internal static class LoweringSyntax
     // reference (ReferenceTo) is none: what it names can change
     public static bool IsTemporary(ExpressionSyntax expression) =>
         expression is IdentifierNameSyntax or MemberAccessExpressionSyntax &&
-        expression.HasAnnotations(LoweringAnnotations.TemporaryAnnotationKind);
+        LoweringTemporary.IsValue(expression);
 
     // ref var <name> = ref <location>;  (ref readonly var for a read-only reference). The declarator carries the
     // spilled type span of origin, as the declarator of a value does, and the annotation that marks a reference

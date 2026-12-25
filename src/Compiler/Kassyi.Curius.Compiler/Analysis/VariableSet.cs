@@ -1,9 +1,5 @@
 namespace Kassyi.Curius.Compiler.Analysis;
 
-/// <summary>A temporary that a lowering pass declared, by name (<see cref="LoweringAnnotations.TemporaryAnnotationKind"/>).</summary>
-/// <param name="Name">The name of the temporary.</param>
-internal sealed record LoweringTemporary(string Name);
-
 /// <summary>
 /// A set of variables that an expression reads or writes: locals and by-value parameters by symbol, a temporary of the
 /// lowering (<see cref="LoweringTemporary"/>), or a name that the semantic model does not know; and two coarse members:

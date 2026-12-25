@@ -600,7 +600,7 @@ public class EvaluationOrderAnalysisTests
     }
 
     // A reference that the lowering bound names a variable of the user
-    // mutant: LocationEffects.cs:RootOfUnresolved the `IsCompilerMade` branch removed
+    // mutant: LocationEffects.cs:RootOfUnresolved the `IsReference` branch removed
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void EffectsOf_BoundReference_ReadAndWriteMemory()
