@@ -12,38 +12,36 @@ namespace Kassyi.Curius.Compiler.Lowering;
 /// bytes and each access reads them through a pointer, as long as no byte of it is a reference that the GC must see.
 /// </para>
 /// <para>
-/// The answer is "no" unless every field is known to hold only values: a field that is a reference, a <c>ref</c> field,
-/// a span or a struct of another assembly (whose private fields Roslyn may not show, so that its size is not known) is
-/// "no". The analyzer reports a pointer into such a local that is live across a split (CURI0041), which keeps the kernel
-/// on the stack forms; the generator places every "yes" in the frame. Both ask <see cref="TryGetStorage"/>.
+/// That is exactly an unmanaged type of C#, for which <c>sizeof</c> gives the size: neither the size nor the layout has
+/// to be known here. The analyzer reports a pointer into any other ref struct local that is live across a split
+/// (CURI0041), which keeps the kernel on the stack forms. Both ask <see cref="CanKeep"/>.
 /// </para>
 /// </remarks>
 internal static class FrameRefStructs
 {
-    // A struct nested deeper than this is "no": the walk has to end on a struct that holds itself through a pointer
+    // The walk has to end on a struct that holds itself, which does not compile (CS0523)
     private const int MaxDepth = 32;
 
-    // A larger struct stays on the stack forms: the managed launcher keeps the frames in an array, and the CLR cannot
-    // create an array of a struct of 64 KB or more
-    private const int MaxBytes = 4096;
+    /// <summary>Whether <paramref name="type"/> is a ref struct whose bytes the frame can keep.</summary>
+    public static bool CanKeep(ITypeSymbol type) =>
+        type is INamedTypeSymbol { TypeKind: TypeKind.Struct, IsRefLikeType: true, IsUnmanagedType: true } named &&
+        !HoldsSharedMemory(named, 0);
 
     /// <summary>
-    /// Whether the frame can keep a local of <paramref name="type"/>, a ref struct, as raw memory: one array of
-    /// <paramref name="length"/> unsigned elements of <paramref name="elementSize"/> bytes each, which has the size and
-    /// the alignment of the type.
+    /// The array that has the size and the alignment of <paramref name="type"/>, a ref struct that the frame keeps:
+    /// <paramref name="length"/> unsigned elements of <paramref name="elementSize"/> bytes. False when the layout is not
+    /// known here (a field of a type of another assembly, <c>LayoutKind.Auto</c>).
     /// </summary>
     /// <param name="type">The type of the local.</param>
     /// <param name="elementSize">1, 2, 4 or 8: the alignment of the type.</param>
     /// <param name="length">The number of elements, at least 1.</param>
-    public static bool TryGetStorage(ITypeSymbol type, out int elementSize, out int length)
+    public static bool TryGetInlineStorage(ITypeSymbol type, out int elementSize, out int length)
     {
         elementSize = 0;
         length = 0;
-        if (type is not INamedTypeSymbol { TypeKind: TypeKind.Struct, IsRefLikeType: true } named ||
-            !HoldsOnlyValues(named, 0) ||
-            !HostLayoutCalculator.TryGetHostLayout(named, out var layout) ||
+        if (!HostLayoutCalculator.TryGetHostLayout(type, out var layout) ||
             layout.Alignment is not (1 or 2 or 4 or 8) ||
-            layout.Size is <= 0 or > MaxBytes)
+            layout.Size <= 0)
         {
             return false;
         }
@@ -53,45 +51,23 @@ internal static class FrameRefStructs
         return true;
     }
 
-    // Every instance field of a struct declared in this compilation holds a value (no reference, no ref field)
-    private static bool HoldsOnlyValues(INamedTypeSymbol type, int depth)
+    // A SharedMemory<T> is declared again in every state (ResumeLocalKind.Initialized), so a copy of it is not kept
+    private static bool HoldsSharedMemory(INamedTypeSymbol type, int depth)
     {
-        if (depth > MaxDepth || !IsInSource(type) || type.IsSpanOrReadOnlySpan() || type.IsSharedMemoryType())
+        if (depth > MaxDepth || type.IsSharedMemoryType())
         {
-            return false;
+            return true;
         }
 
         foreach (var member in type.GetMembers())
         {
-            if (member is not IFieldSymbol { IsStatic: false } field || field.IsConst)
+            if (member is IFieldSymbol { IsStatic: false, Type: INamedTypeSymbol { IsRefLikeType: true } field } &&
+                HoldsSharedMemory(field, depth + 1))
             {
-                continue;
-            }
-
-            // A fixed-size buffer holds elements of a primitive type (CS1663)
-            if (field.RefKind != RefKind.None || (!field.IsFixedSizeBuffer && !IsValue(field.Type, depth + 1)))
-            {
-                return false;
+                return true;
             }
         }
 
-        return true;
+        return false;
     }
-
-    private static bool IsValue(ITypeSymbol type, int depth) =>
-        type switch
-        {
-            IPointerTypeSymbol or IFunctionPointerTypeSymbol => true,
-            INamedTypeSymbol { TypeKind: TypeKind.Enum } => true,
-            // The range holds decimal, whose fields a reference assembly hides, and string, a reference
-            { SpecialType: >= SpecialType.System_Boolean and <= SpecialType.System_UIntPtr } and
-                not { SpecialType: SpecialType.System_Decimal or SpecialType.System_String } => true,
-            INamedTypeSymbol { TypeKind: TypeKind.Struct } named => HoldsOnlyValues(named, depth),
-            _ => false
-        };
-
-    private static bool IsInSource(INamedTypeSymbol type) =>
-        type.OriginalDefinition.Locations
-            .AsStackEnumerable()
-            .Any(static location => location.IsInSource);
 }

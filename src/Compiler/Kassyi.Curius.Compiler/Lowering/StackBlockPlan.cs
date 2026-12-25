@@ -27,7 +27,7 @@ internal sealed record StackBlockPlan(HashSet<ISymbol> InState, HashSet<ISymbol>
 
     /// <summary>
     /// The <c>ref struct</c> locals whose address may be held (<see cref="AddressExposure.FindLocals"/>) and whose memory
-    /// the frame keeps (<see cref="FrameRefStructs.TryGetStorage"/>), instead of declaring them again on every resume.
+    /// the frame keeps (<see cref="FrameRefStructs.CanKeep"/>), instead of declaring them again on every resume.
     /// </summary>
     public HashSet<ISymbol> RefStructs { get; private init; } = [];
 

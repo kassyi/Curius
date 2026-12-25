@@ -35,7 +35,7 @@ internal static class ManagedCSharpTranspiler
 
         var (localInits, regularFields, unhoistedLocals, renamedLocals, slots) =
             ManagedContextFields.ProcessContextFields(contextFields, semanticModel, kernelName, loweredBody,
-                lowered.StackBlocks);
+                lowered.StackBlocks, ManagedContextFields.KernelInlineBytes);
         var copiedParameters = plan.GetCopiedParameters(lowered);
         var callees = GetCallees(lowered.CallSites, semanticModel);
         var frame = new StateMachineFrame(copiedParameters, slots, callees, lowered.WarpSiteCount);
@@ -177,7 +177,8 @@ internal static class ManagedCSharpTranspiler
 
         var (localInits, regularFields, unhoistedLocals, renamedLocals, slots) =
             ManagedContextFields.ProcessContextFields(
-                lowered.ContextFields, semanticModel, functionName, lowered.LoweredBody, lowered.StackBlocks);
+                lowered.ContextFields, semanticModel, functionName, lowered.LoweredBody, lowered.StackBlocks,
+                ManagedContextFields.CalleeInlineBytes);
         var copiedParameters = plan.GetCopiedParameters(lowered);
         var callees = GetCallees(lowered.CallSites, semanticModel);
         var frame = new StateMachineFrame(copiedParameters, slots, callees, lowered.WarpSiteCount);

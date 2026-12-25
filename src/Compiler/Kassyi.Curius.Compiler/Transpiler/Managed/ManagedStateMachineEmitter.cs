@@ -154,10 +154,7 @@ internal static class ManagedStateMachineEmitter
                 }
                 else if (slot.Kind == FrameSlotKind.HeapStorage)
                 {
-                    // <members> <element>[]? <name>;
-                    writer.Append($"{members} ");
-                    writer.AppendCsharpTypeName(GetElementType(slot));
-                    writer.AppendLine($"[]? {slot.Name};");
+                    writer.AppendLine($"{members} byte[]? {slot.Name};");
                 }
             }
 
@@ -194,7 +191,10 @@ internal static class ManagedStateMachineEmitter
 
     // E* <storage> = (E*)&__curius_ctx-><storage>;                                    (a pointer)
     // Span<E> <storage> = new Span<E>(&__curius_ctx-><storage>, <length>);             (a span)
-    // A block of its own: Unsafe.AsPointer(ref (__curius_ctx-><storage> ??= GC.AllocateArray<E>(<length>, true))[0])
+    // RS* <storage> = (RS*)<block>;                                                    (a ref struct RS of its own)
+    // <block> of its own:
+    // Unsafe.AsPointer(ref (__curius_ctx-><storage> ??= GC.AllocateArray<byte>(sizeof(E) * <length>, true))[0])
+    // [WHY] Bytes, because the element of a pinned array cannot be a pointer (CS0306) or a ref struct (CS9244)
     private static void AppendFrameBlockBinding(SourceWriter writer, FrameSlot slot)
     {
         var field = $"{CuriusInternalNames.StateMachine.Context}->{slot.Name}";
@@ -204,15 +204,20 @@ internal static class ManagedStateMachineEmitter
             using var element = new SourceWriter();
             element.AppendCsharpTypeName(GetElementType(slot));
             block = "global::System.Runtime.CompilerServices.Unsafe.AsPointer(ref (" + field +
-                    $" ??= global::System.GC.AllocateArray<{element}>({Math.Max(slot.Length, 1)}, pinned: true))[0])";
+                    $" ??= global::System.GC.AllocateArray<byte>(sizeof({element}) * {Math.Max(slot.Length, 1)}, " +
+                    "pinned: true))[0])";
         }
 
         using var type = new SourceWriter();
         type.AppendCsharpTypeName(GetElementType(slot));
-        writer.AppendLine(slot.Type is IPointerTypeSymbol
+        writer.AppendLine(slot.Type is IPointerTypeSymbol || IsRefStructLocal(slot)
             ? $"{type}* {slot.Name} = ({type}*){block};"
             : $"global::System.Span<{type}> {slot.Name} = new global::System.Span<{type}>({block}, {slot.Length});");
     }
+
+    // Whether the bytes of a block of its own are a ref struct local, not the block that a pointer or a span is bound to
+    private static bool IsRefStructLocal(FrameSlot slot) =>
+        slot is { Kind: FrameSlotKind.HeapStorage, ElementType: { } element } && element.IsEqualTo(slot.Type);
 
     // Each call that may suspend keeps the callee's frame, which is declared in the callee's class:
     // internal <frame type> __curius_call_frame_<i>[ = new()];  or  internal object? __curius_call_frame_<i>;
@@ -559,23 +564,31 @@ internal static class ManagedStateMachineEmitter
                               (s.Type is IPointerTypeSymbol or IFunctionPointerTypeSymbol || GetSpelling(s).NamesPointer)));
 
     /// <summary>
-    /// The type of each ref struct local of <paramref name="frame"/> that the frame keeps as raw memory
-    /// (<see cref="FrameSlotKind.RefStructStorage"/>), by the name of its member, for the casts that read it.
+    /// The variable that stands for each ref struct local of <paramref name="frame"/> that the frame keeps as raw memory,
+    /// by the storage name of the local (<see cref="ManagedContextField.GetStorageName"/>), which is the same for
+    /// <c>@event</c> and <c>event</c>.
     /// </summary>
-    internal static Dictionary<string, TypeSyntax> GetRefStructStorage(StateMachineFrame frame)
+    internal static Dictionary<string, ExpressionSyntax> GetRefStructStorage(StateMachineFrame frame)
     {
-        var types = new Dictionary<string, TypeSyntax>(StringComparer.Ordinal);
+        var variables = new Dictionary<string, ExpressionSyntax>(StringComparer.Ordinal);
         foreach (var slot in frame.Slots)
         {
             if (slot.Kind == FrameSlotKind.RefStructStorage)
             {
+                // (*(<ref struct>*)&__curius_ctx-><local>): of which & and ref may be taken
                 using var type = new SourceWriter();
                 type.AppendCsharpTypeName(slot.Type);
-                types[slot.Name] = SyntaxFactory.ParseTypeName(type.ToString());
+                variables[ManagedContextField.GetStorageName(slot.Name)] = SyntaxFactory.ParseExpression(
+                    $"(*({type}*)&{CuriusInternalNames.StateMachine.Context}->{slot.Name})");
+            }
+            else if (IsRefStructLocal(slot))
+            {
+                // (*<storage>)
+                variables[slot.Name] = SyntaxFactory.ParseExpression($"(*{slot.Name})");
             }
         }
 
-        return types;
+        return variables;
     }
 
     // The slots declared again before the state switch: every slot that is neither a field nor a held ref

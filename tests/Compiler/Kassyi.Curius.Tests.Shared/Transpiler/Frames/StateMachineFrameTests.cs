@@ -181,7 +181,7 @@ public class StateMachineFrameTests
         var lowered = plan.Lowered ?? throw new InvalidOperationException("Lowered is null");
         var (_, _, _, _, slots) =
             ManagedContextFields.ProcessContextFields(lowered.ContextFields, model, "SharedKernel",
-                lowered.LoweredBody, lowered.StackBlocks);
+                lowered.LoweredBody, lowered.StackBlocks, ManagedContextFields.KernelInlineBytes);
 
         var sharedSlot = slots.FirstOrDefault(static s => s.Kind == FrameSlotKind.SharedMemory);
         Assert.NotNull(sharedSlot);
@@ -196,7 +196,7 @@ public class StateMachineFrameTests
         var lowered = plan.Lowered ?? throw new InvalidOperationException("Lowered is null");
         var (_, _, _, _, managedSlots) =
             ManagedContextFields.ProcessContextFields(lowered.ContextFields, model, "SlotsKernel", lowered.LoweredBody,
-                lowered.StackBlocks);
+                lowered.StackBlocks, ManagedContextFields.KernelInlineBytes);
         var nativeFrame = LoweredFrameBuilder.BuildNative(lowered, in plan, new StandardCppDialect());
 
         var expectedNames = lowered.ContextFields.Select(static f => f.Identifier.ValueText).ToList();

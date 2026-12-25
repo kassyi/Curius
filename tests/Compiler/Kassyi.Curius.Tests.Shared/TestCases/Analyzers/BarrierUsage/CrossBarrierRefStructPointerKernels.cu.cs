@@ -68,4 +68,62 @@ public static unsafe partial class CrossBarrierRefStructPointerKernels
         int* p = &r.X;
         o[0] = *p + *&r.X;
     }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void BufferReplacedBeforeBarrierKernel(int[] o)
+    {
+        // The pointer no longer holds the buffer at the barrier
+        PointedSpanHolder r = default;
+        int* p = r.B;
+        p[1] = 5;
+        int a = p[1];
+        p = null;
+        Gpu.SyncThreads();
+        o[0] = p == null ? a : 0;
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Sad Path")]
+    public static void BufferOnOnePathKernel(int[] o, int n)
+    {
+        // CURI0041: one path to the barrier keeps the buffer
+        PointedSpanHolder r = default;
+        int* p = r.B;
+        if (n > 0)
+        {
+            p = null;
+        }
+
+        Gpu.SyncThreads();
+        o[0] = p == null ? 0 : *p;
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Sad Path")]
+    public static void BufferThroughPointerKernel(int[] o)
+    {
+        // CURI0041: the buffer of the struct that q points to; q itself is not read after the barrier
+        PointedSpanHolder r = default;
+        PointedSpanHolder* q = &r;
+        int* p = q->B + 1;
+        int* c = p;
+        Gpu.SyncThreads();
+        o[0] = *c;
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Sad Path")]
+    public static void BufferSetInLoopKernel(int[] o, int n)
+    {
+        // CURI0041: the buffer of one iteration is read after the barrier of the next
+        PointedSpanHolder r = default;
+        int* p = null;
+        for (int i = 0; i < n; i++)
+        {
+            Gpu.SyncThreads();
+            o[i] = p == null ? 0 : *p;
+            p = r.B;
+        }
+    }
 }

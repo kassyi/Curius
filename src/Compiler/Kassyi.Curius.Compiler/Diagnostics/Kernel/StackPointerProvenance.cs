@@ -139,37 +139,6 @@ internal static class StackPointerProvenance
             ConditionalExpressionSyntax conditional =>
                 IsStackPointerSource(conditional.WhenTrue, model, stackPointers) ||
                 IsStackPointerSource(conditional.WhenFalse, model, stackPointers),
-            MemberAccessExpressionSyntax buffer => IsBufferOutsideFrame(buffer, model),
             _ => false
         };
-
-    /// <summary>
-    /// Whether member is a fixed-size buffer, which becomes a pointer to its first element, of a <c>ref struct</c> that
-    /// the state machine declares again on every resume. The frame keeps every other struct whose buffer is used this way
-    /// (<see cref="AddressExposure.FindLocals"/>).
-    /// </summary>
-    private static bool IsBufferOutsideFrame(MemberAccessExpressionSyntax member, SemanticModel model)
-    {
-        if (model.GetSymbol(member) is not IFieldSymbol { IsFixedSizeBuffer: true })
-        {
-            return false;
-        }
-
-        ExpressionSyntax owner = member.Expression;
-        while (owner is ParenthesizedExpressionSyntax ||
-               (owner is MemberAccessExpressionSyntax field && AddressExposure.IsPlainField(field, model)))
-        {
-            owner = owner is ParenthesizedExpressionSyntax parenthesized
-                ? parenthesized.Expression
-                : ((MemberAccessExpressionSyntax)owner).Expression;
-        }
-
-        return model.GetSymbol(owner) switch
-        {
-            ILocalSymbol { RefKind: RefKind.None, Type.IsRefLikeType: true } local =>
-                !FrameRefStructs.TryGetStorage(local.Type, out _, out _),
-            IParameterSymbol { RefKind: RefKind.None, Type.IsRefLikeType: true } => true,
-            _ => false
-        };
-    }
 }

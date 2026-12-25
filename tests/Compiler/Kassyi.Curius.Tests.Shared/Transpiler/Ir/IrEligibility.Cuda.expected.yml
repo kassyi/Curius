@@ -1826,6 +1826,7 @@
 - {file: "Differential/StackLinqSumDifferentialKernels.cu.cs", method: "StackLinqSumDifferentialKernels.DeviceFloatSum", unsupported: "Cuda:IrCall/TargetNull", count: 2}
 - {file: "Differential/StackLinqSumDifferentialKernels.cu.cs", method: "StackLinqSumDifferentialKernels.DeviceFloatSumTransitive", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.KeepInCallee", reason: "OpaqueNode", detail: "UnsupportedOperation/StackAllocArrayCreationExpression", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.KeepLargeBlock", reason: "OpaqueNode", detail: "UnsupportedOperation/StackAllocArrayCreationExpression", count: 1}
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.MakeSpan", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.MakeSpan", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.MakeSpan", unsupported: "Cuda:IrConversion/Unsupported", count: 1}

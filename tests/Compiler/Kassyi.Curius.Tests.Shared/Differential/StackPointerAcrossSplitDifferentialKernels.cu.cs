@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.InteropServices;
 using Kassyi.Curius.Core;
 using Kassyi.Curius.Tests.DeviceLibrary;
 
@@ -14,6 +15,22 @@ public unsafe ref struct StackPointerValues
 {
     public int X;
     public fixed int B[2];
+}
+
+// Values only, whose layout Curius does not compute: a field of a type of another assembly, and an automatic layout
+[StructLayout(LayoutKind.Auto)]
+public unsafe ref struct StackPointerAutoValues
+{
+    public byte First;
+    public Float4 V;
+    public int X;
+}
+
+// Values only, too large to keep in place in the frame
+public unsafe ref struct StackPointerLargeValues
+{
+    public fixed int B[2000];
+    public int X;
 }
 
 // Pointers to stackalloc blocks and locals that a thread keeps across a barrier, carried in ways that CURI0041 does not
@@ -77,6 +94,17 @@ public static unsafe partial class StackPointerAcrossSplitDifferentialKernels
         p[1] = v;
         Gpu.SyncThreads();
         return p[1] + p[0];
+    }
+
+    // The frame of the caller holds the frame of this function once for every call
+    [GpuDeviceFunction]
+    public static int KeepLargeBlock(int v)
+    {
+        int* s = stackalloc int[1000];
+        int* p = Same(s + 999);
+        *p = v;
+        Gpu.SyncThreads();
+        return *p;
     }
 
     [GpuKernel]
@@ -532,6 +560,92 @@ public static unsafe partial class StackPointerAcrossSplitDifferentialKernels
         int a = StackPointerSafeCallerDifferentialKernels.WaitTwice(1);
         int b = LibPointerFrame.Wait(1);
         o[t] = *p + a + b;
+    }
+
+    [GpuKernel]
+    public static void LargeBlockOfManyCallsKernel(int[] o)
+    {
+        int t = ThreadIndex.X;
+        int sum = 0;
+        sum += KeepLargeBlock(1);
+        sum += KeepLargeBlock(1);
+        sum += KeepLargeBlock(1);
+        sum += KeepLargeBlock(1);
+        sum += KeepLargeBlock(1);
+        sum += KeepLargeBlock(1);
+        sum += KeepLargeBlock(1);
+        sum += KeepLargeBlock(1);
+        sum += KeepLargeBlock(1);
+        sum += KeepLargeBlock(1);
+        sum += KeepLargeBlock(1);
+        sum += KeepLargeBlock(1);
+        sum += KeepLargeBlock(1);
+        sum += KeepLargeBlock(1);
+        sum += KeepLargeBlock(1);
+        sum += KeepLargeBlock(1);
+        sum += KeepLargeBlock(1);
+        o[t] = sum - 12 + t;
+    }
+
+    [GpuKernel]
+    public static void KeywordRefStructKernel(int[] o)
+    {
+        int t = ThreadIndex.X;
+        StackPointerValues @event = default;
+        @event.X = t + 4;
+        int* p = Same(&@event.X);
+        Gpu.SyncThreads();
+        *p += 1;
+        o[t] = *p;
+    }
+
+    [GpuKernel]
+    public static void LargeBlockOfPointersKernel(int[] o)
+    {
+        int t = ThreadIndex.X;
+        int v = t + 5;
+        int** s = stackalloc int*[600];
+        s[599] = &v;
+        int** p = SameRows(s + 599);
+        Gpu.SyncThreads();
+        o[t] = **p;
+    }
+
+    [GpuKernel]
+    public static void BlockOfRefStructsKernel(int[] o)
+    {
+        int t = ThreadIndex.X;
+        StackPointerValues* s = stackalloc StackPointerValues[2];
+        s[1].X = t + 5;
+        int* p = Same(&s[1].X);
+        Gpu.SyncThreads();
+        o[t] = *p;
+    }
+
+    [GpuKernel]
+    public static void RefStructOfUnknownLayoutKernel(int[] o)
+    {
+        int t = ThreadIndex.X;
+        StackPointerAutoValues r = default;
+        r.V.W = 1;
+        r.X = t + 4;
+        int* p = Same(&r.X);
+        int* w = Same((int*)&r.V.W);
+        Gpu.SyncThreads();
+        o[t] = *p + (int)*(float*)w;
+    }
+
+    [GpuKernel]
+    public static void LargeRefStructKernel(int[] o)
+    {
+        int t = ThreadIndex.X;
+        StackPointerLargeValues r = default;
+        r.X = t + 4;
+        r.B[1999] = 1;
+        int* p = Same(&r.X);
+        int* q = Same(r.B);
+        Gpu.SyncThreads();
+        o[t] = *p + q[1999];
     }
 }
 

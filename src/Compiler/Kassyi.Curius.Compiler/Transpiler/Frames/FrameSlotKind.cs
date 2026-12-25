@@ -50,9 +50,11 @@ internal enum FrameSlotKind
     RefStructStorage,
 
     /// <summary>
-    /// The <c>stackalloc</c> block of a declared local that a later state may read, too large to keep in place in the
-    /// managed frame: a pinned array in a field of the frame, created when the block is first bound
-    /// (<see cref="FrameSlot.ElementType"/>, <see cref="FrameSlot.Length"/>). Only the managed frame has it.
+    /// A <see cref="StackStorage"/> block or a <see cref="RefStructStorage"/> local that the managed frame does not keep in
+    /// place, because it is large or C# has no field for it: a pinned array of bytes in a field of the frame, created
+    /// when it is first bound (<see cref="FrameSlot.Length"/> elements of <see cref="FrameSlot.ElementType"/>, whose
+    /// size <c>sizeof</c> gives). For a ref struct local, <see cref="FrameSlot.Type"/> is the ref struct, which every
+    /// access reads through a pointer that has the name of the slot. Only the managed frame has it.
     /// </summary>
     HeapStorage
 }

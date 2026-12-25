@@ -18,11 +18,13 @@ internal static class LivenessAssignments
         {
             case ISimpleAssignmentOperation { Target: ILocalReferenceOperation target } simple:
                 log.AddAssigned(target.Local, target.Syntax, node,
-                    replaces: target.IsDeclaration || simple.IsRef || !target.Local.IsRef);
+                    replaces: target.IsDeclaration || simple.IsRef || !target.Local.IsRef,
+                    simple.Value.Syntax as ExpressionSyntax);
                 break;
             case ISimpleAssignmentOperation { Target: var target } simple
                 when flowCaptures.TryGetWholeLocal(target) is { } local:
-                log.AddAssigned(local, target.Syntax, node, replaces: simple.IsRef || !local.IsRef);
+                log.AddAssigned(local, target.Syntax, node, replaces: simple.IsRef || !local.IsRef,
+                    simple.Value.Syntax as ExpressionSyntax);
                 break;
             case ISimpleAssignmentOperation { Target: var target }
                 when flowCaptures.IndexOfWholeParameter(target, log.Index) is var index and >= 0:

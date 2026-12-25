@@ -4273,11 +4273,17 @@
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.AlignedPointerKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.ArgumentOfSuspendingCallKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.BlockOfCalleeKernel", kind: "Kernel", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.BlockOfRefStructsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.DeclaredInLoopKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.DeconstructedVariablesKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.KeepInCallee", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.KeepLargeBlock", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.KeywordRefStructKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.LambdaCaptureKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.LargeBlockKernel", kind: "Kernel", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.LargeBlockOfManyCallsKernel", kind: "Kernel", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.LargeBlockOfPointersKernel", kind: "Kernel", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.LargeRefStructKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.LocalAddressKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.MakeSpan", kind: "DeviceFunction", count: 1}
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.MakeSpan", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
@@ -4304,6 +4310,7 @@
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.RefStructBufferPointerKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.RefStructFieldKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.RefStructInLoopKernel", kind: "Kernel", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.RefStructOfUnknownLayoutKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.RefStructWholeKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.ReturnedPointerKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.Same", kind: "DeviceFunction", count: 1}
@@ -10193,7 +10200,11 @@
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructParameterKernels.cu.cs", method: "SuspendingCursor.AdvanceAndSync", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructParameterKernels.cu.cs", method: "SuspendingCursor.ReadAndSync", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructPointerKernels.cu.cs", method: "CrossBarrierRefStructPointerKernels.AddressTakenAfterBarrierKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructPointerKernels.cu.cs", method: "CrossBarrierRefStructPointerKernels.BufferOnOnePathKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructPointerKernels.cu.cs", method: "CrossBarrierRefStructPointerKernels.BufferReadAfterBarrierKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructPointerKernels.cu.cs", method: "CrossBarrierRefStructPointerKernels.BufferReplacedBeforeBarrierKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructPointerKernels.cu.cs", method: "CrossBarrierRefStructPointerKernels.BufferSetInLoopKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructPointerKernels.cu.cs", method: "CrossBarrierRefStructPointerKernels.BufferThroughPointerKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructPointerKernels.cu.cs", method: "CrossBarrierRefStructPointerKernels.CopyReadAfterBarrierKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructPointerKernels.cu.cs", method: "CrossBarrierRefStructPointerKernels.ReadAfterBarrierKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructPointerKernels.cu.cs", method: "CrossBarrierRefStructPointerKernels.ReadBeforeBarrierKernel", kind: "Kernel", count: 1}

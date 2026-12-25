@@ -59,6 +59,18 @@ public sealed class StackPointerAcrossSplitDifferentialTests
         ["PatternVariable"] = static (o, n) => K.LaunchPatternVariableKernel(o, gridDimX: 1, blockDimX: n),
         ["UnsafeCallerOfSafeCallee"] =
             static (o, n) => K.LaunchUnsafeCallerOfSafeCalleeKernel(o, gridDimX: 1, blockDimX: n),
+        ["LargeBlockOfManyCalls"] =
+            static (o, n) => K.LaunchLargeBlockOfManyCallsKernel(o, gridDimX: 1, blockDimX: n),
+        ["KeywordRefStruct"] =
+            static (o, n) => K.LaunchKeywordRefStructKernel(o, gridDimX: 1, blockDimX: n),
+        ["LargeBlockOfPointers"] =
+            static (o, n) => K.LaunchLargeBlockOfPointersKernel(o, gridDimX: 1, blockDimX: n),
+        ["BlockOfRefStructs"] =
+            static (o, n) => K.LaunchBlockOfRefStructsKernel(o, gridDimX: 1, blockDimX: n),
+        ["RefStructOfUnknownLayout"] =
+            static (o, n) => K.LaunchRefStructOfUnknownLayoutKernel(o, gridDimX: 1, blockDimX: n),
+        ["LargeRefStruct"] =
+            static (o, n) => K.LaunchLargeRefStructKernel(o, gridDimX: 1, blockDimX: n),
         ["SafeCallerOfUnsafeCallee"] = static (o, n) =>
             StackPointerSafeCallerDifferentialKernels.LaunchSafeCallerOfUnsafeCalleeKernel(o, gridDimX: 1, blockDimX: n)
     };

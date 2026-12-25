@@ -13,7 +13,7 @@ internal static class AddressExposure
     /// <summary>
     /// The locals of <paramref name="body"/> whose address a pointer, a reference or a delegate may hold. A
     /// <c>ref</c> local is left out, and so is a <c>ref struct</c> that the frame cannot keep
-    /// (<see cref="FrameRefStructs.TryGetStorage"/>): they cannot be fields of every frame, and their own analyses
+    /// (<see cref="FrameRefStructs.CanKeep"/>): they cannot be fields of every frame, and their own analyses
     /// (<see cref="RefLocalLiveness"/>, <see cref="StackPointerProvenance"/>) place or report them.
     /// </summary>
     /// <param name="body">The body as the user wrote it.</param>
@@ -30,7 +30,7 @@ internal static class AddressExposure
         {
             if (node is IdentifierNameSyntax reference &&
                 semanticModel.GetSymbol(reference) is ILocalSymbol { IsConst: false, RefKind: RefKind.None } local &&
-                (!local.Type.IsRefLikeType || FrameRefStructs.TryGetStorage(local.Type, out _, out _)) &&
+                (!local.Type.IsRefLikeType || FrameRefStructs.CanKeep(local.Type)) &&
                 (!IsValueUse(reference, semanticModel) || IsCaptured(reference, local, body)))
             {
                 exposed.Add(local);

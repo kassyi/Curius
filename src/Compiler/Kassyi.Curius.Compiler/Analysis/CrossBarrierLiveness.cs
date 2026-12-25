@@ -49,13 +49,15 @@ internal static class CrossBarrierLiveness
     {
         var liveIn = SolveLiveIn(graph, recorder);
         var crossing = FindCrossing(graph, recorder, liveIn);
-        AddCarriedCaptures(recorder, crossing);
+        AddCarriedCaptures(recorder, crossing, crossing);
         if (recorder.HasPins)
         {
             AddPinnedAcrossSplit(graph, recorder, crossing);
         }
 
-        var changedCrossing = recorder.HasChanges ? FindChangedLiveAcrossSplit(graph, recorder, liveIn) : null;
+        var changedCrossing = recorder.HasChanges
+            ? FindReachedLiveAcrossSplit(graph, recorder, liveIn, ApplyChange, out _)
+            : null;
         var result = new bool[tracked.Count];
         for (var i = 0; i < result.Length; i++)
         {
@@ -66,6 +68,62 @@ internal static class CrossBarrierLiveness
         }
 
         return result;
+    }
+
+    /// <summary>
+    /// For each local of <paramref name="tracked"/>, whether it is live right after a split point that a value of interest
+    /// reaches in it (a forward fixed point over the writes).
+    /// </summary>
+    /// <param name="graph">The flow graph of the method.</param>
+    /// <param name="recorder">The events of <paramref name="graph"/>.</param>
+    /// <param name="tracked">The locals to answer for.</param>
+    /// <param name="holds">
+    /// Whether a written value is of interest; its second argument tells whether a local holds one where it is written.
+    /// </param>
+    /// <remarks>
+    /// A write of any other value ends the interest. A local that is live only because a delegate captured it counts
+    /// when it holds such a value anywhere.
+    /// </remarks>
+    public static bool[] FindValueLiveAcrossSplit(SplicedFlowGraph graph, LivenessRecorder recorder,
+        IReadOnlyList<ISymbol> tracked, Func<ExpressionSyntax, Func<ISymbol, bool>, bool> holds)
+    {
+        var liveIn = SolveLiveIn(graph, recorder);
+        var crossing = FindReachedLiveAcrossSplit(graph, recorder, liveIn, ApplyWrite, out var held);
+        var captured = new ulong[crossing.Length];
+        if (recorder.HasPins)
+        {
+            AddPinnedAcrossSplit(graph, recorder, captured);
+        }
+
+        var carried = FindCrossing(graph, recorder, liveIn);
+        AddCarriedCaptures(recorder, carried, captured);
+        var result = new bool[tracked.Count];
+        for (var i = 0; i < result.Length; i++)
+        {
+            result[i] = recorder.IndexOf(tracked[i]) is var index and >= 0 &&
+                        (IsSet(crossing, index) || (IsSet(captured, index) && IsSet(held, index)));
+        }
+
+        return result;
+
+        void ApplyWrite(LivenessEvent flowEvent, ulong[] holding)
+        {
+            if (flowEvent.Kind != LivenessEventKind.Write)
+            {
+                return;
+            }
+
+            var bit = 1UL << (flowEvent.Local % 64);
+            if (flowEvent.Value is { } value &&
+                holds(value, local => recorder.IndexOf(local) is var index and >= 0 && IsSet(holding, index)))
+            {
+                holding[flowEvent.Local / 64] |= bit;
+            }
+            else
+            {
+                holding[flowEvent.Local / 64] &= ~bit;
+            }
+        }
     }
 
     // The locals live after each split, from the live-in sets
@@ -114,10 +172,19 @@ internal static class CrossBarrierLiveness
         return liveIn;
     }
 
-    // The variables live right after a split that a change of them reaches: the live set after each split (backward
-    // from the solved live-in sets), then the forward fixed point of the changed variables
-    private static ulong[] FindChangedLiveAcrossSplit(SplicedFlowGraph graph, LivenessRecorder recorder,
-        ulong[][] liveIn)
+    private static void ApplyChange(LivenessEvent flowEvent, ulong[] changed)
+    {
+        if (flowEvent.Kind == LivenessEventKind.Change)
+        {
+            changed[flowEvent.Local / 64] |= 1UL << (flowEvent.Local % 64);
+        }
+    }
+
+    // The variables live right after a split that a mark of them reaches: the live set after each split (backward from
+    // the solved live-in sets), then the forward fixed point of the marks that apply sets and clears. Also the variables
+    // marked anywhere
+    private static ulong[] FindReachedLiveAcrossSplit(SplicedFlowGraph graph, LivenessRecorder recorder,
+        ulong[][] liveIn, Action<LivenessEvent, ulong[]> apply, out ulong[] anywhere)
     {
         var words = (recorder.LocalCount + 63) / 64;
         var liveAfterSplit = new ulong[graph.Nodes.Length][][];
@@ -139,6 +206,7 @@ internal static class CrossBarrierLiveness
         }
 
         var crossing = new ulong[words];
+        anywhere = new ulong[words];
         var changedIn = new ulong[graph.Nodes.Length][];
         for (var i = 0; i < changedIn.Length; i++)
         {
@@ -157,11 +225,9 @@ internal static class CrossBarrierLiveness
                 for (var i = 0; i < events.Count; i++)
                 {
                     var flowEvent = events[i];
-                    if (flowEvent.Kind == LivenessEventKind.Change)
-                    {
-                        changed[flowEvent.Local / 64] |= 1UL << (flowEvent.Local % 64);
-                    }
-                    else if (flowEvent.Kind == LivenessEventKind.Split)
+                    apply(flowEvent, changed);
+                    Or(anywhere, changed);
+                    if (flowEvent.Kind == LivenessEventKind.Split)
                     {
                         var liveAfter = liveAfterSplit[node.Index][i];
                         for (var word = 0; word < words; word++)
@@ -181,8 +247,8 @@ internal static class CrossBarrierLiveness
         return crossing;
     }
 
-    // A carrier live after a split keeps the captures of its delegates live there
-    private static void AddCarriedCaptures(LivenessRecorder recorder, ulong[] crossing)
+    // A carrier live after a split (in crossing) keeps the captures of its delegates live there: added to captures
+    private static void AddCarriedCaptures(LivenessRecorder recorder, ulong[] crossing, ulong[] captures)
     {
         foreach (var pair in recorder.CarrierCaptures)
         {
@@ -193,7 +259,7 @@ internal static class CrossBarrierLiveness
 
             foreach (var captured in pair.Value)
             {
-                crossing[captured / 64] |= 1UL << (captured % 64);
+                captures[captured / 64] |= 1UL << (captured % 64);
             }
         }
     }

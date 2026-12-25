@@ -85,7 +85,12 @@ public class CrossBarrierFlowAnalyzerTests : TranspilerTestBase
             [
                 (CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id, 21, 14, 21, 15),
                 (CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id, 33, 14, 33, 15),
-                (CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id, 45, 14, 45, 15)
+                (CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id, 45, 14, 45, 15),
+                (CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id, 92, 14, 92, 15),
+                (CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id, 110, 14, 110, 15),
+                // The struct itself is used again in the next iteration
+                (CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, 120, 27, 120, 28),
+                (CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id, 121, 14, 121, 15)
             ],
             actual);
     }
