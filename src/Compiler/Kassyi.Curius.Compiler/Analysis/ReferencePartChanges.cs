@@ -66,7 +66,7 @@ internal sealed class ReferencePartChanges
                 // A member names a field of its struct also by the parameter of the primary constructor: the hidden
                 // field that Roslyn declares for it
                 var start = operation is IParameterReferenceOperation { Parameter: var captured } && parameter is null
-                    ? CapturedFieldPath(definition.ContainingType, captured, path)
+                    ? path.AddCaptured(definition.ContainingType, captured)
                     : path;
                 if (MayChange(writes, operation, start, definition.ReturnsByRef || definition.ReturnsByRefReadonly))
                 {
@@ -76,23 +76,6 @@ internal sealed class ReferencePartChanges
         }
 
         return false;
-    }
-
-    // <path> and the field that stores <captured>, a parameter of the primary constructor of <type>; unknown when no
-    // field of <type> stores it
-    private static FieldPath CapturedFieldPath(INamedTypeSymbol type, IParameterSymbol captured, FieldPath path)
-    {
-        foreach (var member in type.GetMembers())
-        {
-            if (member is IFieldSymbol field &&
-                StructAbiMembers.TryGetCapturedParameterName(field, out var name) &&
-                name == captured.Name)
-            {
-                return path.Add(field);
-            }
-        }
-
-        return FieldPath.Unknown;
     }
 
     private bool Visit(ISymbol variable, FieldPath path)
@@ -218,34 +201,5 @@ internal sealed class ReferencePartChanges
         }
 
         return false;
-    }
-
-    // The fields from the variable down to a use; unknown when the use names a field by another symbol
-    private readonly record struct FieldPath(ImmutableArray<IFieldSymbol> Fields, bool IsKnown)
-    {
-        public static FieldPath Root => new(ImmutableArray<IFieldSymbol>.Empty, IsKnown: true);
-
-        public static FieldPath Unknown => new(ImmutableArray<IFieldSymbol>.Empty, IsKnown: false);
-
-        public string Key
-        {
-            get
-            {
-                if (!IsKnown)
-                {
-                    return "?";
-                }
-
-                var key = "";
-                foreach (var member in Fields)
-                {
-                    key += "/" + member.ToDisplayString();
-                }
-
-                return key;
-            }
-        }
-
-        public FieldPath Add(IFieldSymbol field) => IsKnown ? this with { Fields = Fields.Add(field) } : this;
     }
 }

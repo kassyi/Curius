@@ -56,6 +56,22 @@ public ref partial struct HiddenTypeCursor
 
     [GpuDeviceFunction]
     public readonly int Hidden() => _hidden.V;
+
+    [GpuDeviceFunction]
+    private static void Change(ref HiddenTypeCursor c) => c._hidden.V++;
+
+    [GpuDeviceFunction]
+    private static int Twice(ref int v) => v * 2;
+
+    // The changes of the hidden part end before the call: 8 * 100 + 8 + 16
+    [GpuDeviceFunction]
+    public static int ChangedBeforeTheCall(HiddenTypeCursor c)
+    {
+        Change(ref c);
+        ref readonly int v = ref c._hidden.V;
+        int twice = Twice(ref c._hidden.V);
+        return PassedAgainParameterKernels.ReadHidden(c, v + twice);
+    }
 }
 
 /// <summary>A ref struct of a type that only the struct names, which holds a span and a value.</summary>
@@ -115,7 +131,7 @@ public ref struct VolatileCursor
 /// </summary>
 public static unsafe partial class PassedAgainParameterKernels
 {
-    public const int FormCount = 6;
+    public const int FormCount = 8;
 
     [GpuKernel]
     public static void PassedAgainKernel(int[] data, int[] o)
@@ -127,6 +143,8 @@ public static unsafe partial class PassedAgainParameterKernels
         o[t * FormCount + 3] = VolatileBesideChanged(data, t);
         o[t * FormCount + 4] = SiblingChangesAKeptPart(data);
         o[t * FormCount + 5] = TwoBarriers(data);
+        o[t * FormCount + 6] = HiddenTypeCursor.ChangedBeforeTheCall(data);
+        o[t * FormCount + 7] = KeptPartBesideAReference(data);
     }
 
     // 3 * 100 + 9 * 10 + 56
@@ -180,6 +198,20 @@ public static unsafe partial class PassedAgainParameterKernels
 
     [GpuDeviceFunction]
     private static int SiblingChangesAKeptPart(HiddenBufferCursor c) => ReadLate(c, ref c.N);
+
+    [GpuDeviceFunction]
+    public static int ReadHidden(HiddenTypeCursor c, int value)
+    {
+        Gpu.SyncThreads();
+        return c.Hidden() * 100 + value;
+    }
+
+    // n is a second name of the N of c, which the copy of the callee does not share: 4 * 100 + 40
+    [GpuDeviceFunction]
+    private static int PassOnBeside(ref HiddenBufferCursor c, ref int n) => ReadLate(c, ref n);
+
+    [GpuDeviceFunction]
+    private static int KeptPartBesideAReference(HiddenBufferCursor c) => PassOnBeside(ref c, ref c.N);
 
     // 56 + 9 + 3
     [GpuDeviceFunction]

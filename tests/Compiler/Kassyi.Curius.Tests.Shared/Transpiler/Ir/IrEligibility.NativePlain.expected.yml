@@ -3315,12 +3315,21 @@
 - {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "HiddenSpanCursor.Hidden", kind: "DeviceFunction", count: 1}
 - {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "HiddenSpanCursor.Hidden", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/Other", count: 1}
 - {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "HiddenSpanCursor.Hidden", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "HiddenTypeCursor.Change", kind: "DeviceFunction", count: 1}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "HiddenTypeCursor.Change", reason: "UnsupportedForm", detail: "NativePlain:IrIncrement/-", count: 1}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "HiddenTypeCursor.Change", unsupported: "NativePlain:IrIncrement/-", count: 1}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "HiddenTypeCursor.ChangedBeforeTheCall", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "HiddenTypeCursor.Hidden", kind: "DeviceFunction", count: 1}
 - {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "HiddenTypeCursor.Hidden", reason: "None", count: 1}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "HiddenTypeCursor.Twice", kind: "DeviceFunction", count: 1}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "HiddenTypeCursor.Twice", reason: "None", count: 1}
 - {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "PassedAgainParameterKernels.HiddenBufferChanged", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "PassedAgainParameterKernels.HiddenSpanChanged", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "PassedAgainParameterKernels.HiddenTypeChanged", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "PassedAgainParameterKernels.KeptPartBesideAReference", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "PassedAgainParameterKernels.PassOnBeside", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "PassedAgainParameterKernels.PassedAgainKernel", kind: "Kernel", count: 1}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "PassedAgainParameterKernels.ReadHidden", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "PassedAgainParameterKernels.ReadLate", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "PassedAgainParameterKernels.SiblingChangesAKeptPart", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "PassedAgainParameterKernels.TwoBarriers", kind: "SuspendingDeviceFunction", count: 1}
@@ -11355,24 +11364,49 @@
 - {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "CapturedArrayCursor.Move", reason: "OpaqueNode", detail: "UnsupportedShape/IdentifierName", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "CapturedArrayCursor.Replace", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "CapturedArrayCursor.Replace", reason: "OpaqueNode", detail: "UnsupportedShape/IdentifierName", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.AddTo", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.AddTo", reason: "None", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.AddressOfAKeptPart", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.CalleeWithoutABarrier", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.Change", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.Change", reason: "UnsupportedForm", detail: "NativePlain:IrIncrement/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.Change", unsupported: "NativePlain:IrIncrement/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.ChangedBeforeTheCall", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.KeptByTheCallee", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.LostBehindAReference", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.LostBesideAReference", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.LostInACallee", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.LostThroughARefField", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.LostToALaterWrite", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.LostToALaterWriteOfAnAlias", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.LostToASavedAddress", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.LostToAnEarlierNumber", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.LostToAnEarlierPointer", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.PassOn", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.PassOnBeside", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.PassOnPosition", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.PositionBesideAReference", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.PositionKeptBehindAReference", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.PositionKeptByACallee", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.ReadByALaterArgument", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.ReadInside", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.Save", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.Save", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.SavePosition", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.SavePosition", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.SpansAlone", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "UnkeptArgumentFunctions.KeptCapturedValue", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "UnkeptArgumentFunctions.LostCapturedArray", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "UnkeptArgumentFunctions.Read", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "UnkeptArgumentFunctions.ReadAddress", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "UnkeptArgumentFunctions.ReadAtOnce", kind: "DeviceFunction", count: 1}
-- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "UnkeptArgumentFunctions.ReadAtOnce", reason: "None", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "UnkeptArgumentFunctions.ReadAtOnce", reason: "UnsupportedForm", detail: "NativePlain:IrIncrement/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "UnkeptArgumentFunctions.ReadAtOnce", unsupported: "NativePlain:IrIncrement/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "UnkeptArgumentFunctions.ReadCell", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "UnkeptArgumentFunctions.ReadNumber", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "UnkeptArgumentFunctions.ReadPair", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "UnkeptArgumentFunctions.ReadThrough", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "UnkeptArgumentFunctions.ReadValue", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/UserRefLocalTargetKernels.cu.cs", method: "UserRefLocalTargetKernels.GetSlot", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/UserRefLocalTargetKernels.cu.cs", method: "UserRefLocalTargetKernels.GetSlot", reason: "None", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/UserRefLocalTargetKernels.cu.cs", method: "UserRefLocalTargetKernels.Right", kind: "SuspendingDeviceFunction", count: 1}

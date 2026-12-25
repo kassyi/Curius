@@ -111,6 +111,8 @@ public sealed class KeptParameterDifferentialTests
                     3 * 100 + 9 * 10 + 8 + t * 10,
                     4 * 100 + 40,
                     56 + 9 + 3,
+                    8 * 100 + 8 + 16,
+                    4 * 100 + 40,
                 })
                 .ToArray(),
             static o => PassedAgainParameterKernels.LaunchPassedAgainKernel(

@@ -1179,9 +1179,16 @@
 - {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "HiddenSpanCursor.Hidden", unsupported: "Managed:IrFieldReference/-", count: 4}
 - {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "HiddenSpanCursor.Hidden", unsupported: "Managed:IrPropertyReference/Other", count: 1}
 - {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "HiddenSpanCursor.Hidden", unsupported: "Managed:IrVariableReference/This", count: 2}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "HiddenTypeCursor.Change", reason: "UnsupportedForm", detail: "Managed:IrIncrement/-", count: 1}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "HiddenTypeCursor.Change", unsupported: "Managed:IrFieldReference/-", count: 2}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "HiddenTypeCursor.Change", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "HiddenTypeCursor.Change", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
 - {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "HiddenTypeCursor.Hidden", reason: "UnsupportedForm", detail: "Managed:IrFieldReference/-", count: 1}
 - {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "HiddenTypeCursor.Hidden", unsupported: "Managed:IrFieldReference/-", count: 2}
 - {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "HiddenTypeCursor.Hidden", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "HiddenTypeCursor.Twice", reason: "UnsupportedForm", detail: "Managed:IrBinary/-", count: 1}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "HiddenTypeCursor.Twice", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "HiddenTypeCursor.Twice", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
 - {file: "Differential/PendingBugsDifferentialKernels.cu.cs", method: "PendingBugsDifferentialKernels.AllocateDynamicInNonSuspendingHelper", reason: "SharedMemoryLocal", count: 1}
 - {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.DigitsIn", reason: "UnsupportedForm", detail: "Managed:IrBinary/-", count: 1}
 - {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.DigitsIn", unsupported: "Managed:IrBinary/-", count: 2}
@@ -3827,6 +3834,18 @@
 - {file: "TestCases/Analyzers/BarrierUsage/SuspendingCallInCollectionInitializerKernels.cu.cs", method: "SplitBagExtensions.Add", unsupported: "Managed:IrFieldReference/-", count: 5}
 - {file: "TestCases/Analyzers/BarrierUsage/SuspendingCallInCollectionInitializerKernels.cu.cs", method: "SplitBagExtensions.Add", unsupported: "Managed:IrVariableReference/ByReference", count: 3}
 - {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "CapturedArrayCursor.Current", reason: "OpaqueNode", detail: "UnsupportedShape/IdentifierName", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.AddTo", reason: "UnsupportedForm", detail: "Managed:IrBinary/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.AddTo", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.AddTo", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.Change", reason: "UnsupportedForm", detail: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.Change", unsupported: "Managed:IrFieldReference/-", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.Change", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.Change", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "UnkeptArgumentFunctions.ReadAtOnce", reason: "UnsupportedForm", detail: "Managed:IrBinary/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "UnkeptArgumentFunctions.ReadAtOnce", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "UnkeptArgumentFunctions.ReadAtOnce", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "UnkeptArgumentFunctions.ReadAtOnce", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "UnkeptArgumentFunctions.ReadAtOnce", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
 - {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "CURI_58_CppKeywordIdentifier_HappyPath.GetValue", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "CURI_58_CppKeywordIdentifier_HappyPath.GetValue", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "CURI_58_CppKeywordIdentifier_HappyPath.GetValue", unsupported: "Managed:IrVariableReference/ByReference", count: 1}

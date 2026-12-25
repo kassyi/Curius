@@ -17,11 +17,17 @@ public ref struct CellReference
     public CellReference(ref int target) => Target = ref target;
 }
 
+/// <summary>A value that carries an address.</summary>
+public unsafe struct CellAddress
+{
+    public int* Target;
+}
+
 /// <summary>
 /// Only the functions of this type reach the type of its private field, so that their frames keep a parameter of it and
 /// the frame of a function of another class does not.
 /// </summary>
-public ref partial struct HiddenPartCursor
+public unsafe ref partial struct HiddenPartCursor
 {
     public Span<int> Data;
     public PairOfSpans Pair;
@@ -61,6 +67,96 @@ public ref partial struct HiddenPartCursor
     public static int LostThroughARefField(HiddenPartCursor c) =>
         UnkeptArgumentFunctions.ReadThrough(c, new CellReference(ref c._hidden.Value));
 
+    [GpuDeviceFunction]
+    private static int PassOnBeside(ref HiddenPartCursor x, ref int p) => UnkeptArgumentFunctions.Read(x, ref p);
+
+    [GpuDeviceFunction]
+    private static void Save(ref HiddenPartCursor x, ref CellAddress cell)
+    {
+        fixed (int* p = &x._hidden.Value)
+        {
+            cell.Target = p;
+        }
+    }
+
+    [GpuDeviceFunction]
+    private static void SavePosition(ref HiddenPartCursor x, ref CellAddress cell)
+    {
+        fixed (int* p = &x.Position)
+        {
+            cell.Target = p;
+        }
+    }
+
+    [GpuDeviceFunction]
+    private static int AddTo(ref int value) => value + 2;
+
+    [GpuDeviceFunction]
+    private static void Change(ref HiddenPartCursor x) => x._hidden.Value++;
+
+    // Reported: the address of _hidden goes to the callee before the parameter, as a pointer, in a struct or as a number,
+    // or a function that gets the parameter by reference stores it
+    [GpuDeviceFunction]
+    public static int LostToAnEarlierPointer(HiddenPartCursor c) =>
+        UnkeptArgumentFunctions.ReadAddress(&c._hidden.Value, c);
+
+    [GpuDeviceFunction]
+    public static int LostToAnEarlierNumber(HiddenPartCursor c) =>
+        UnkeptArgumentFunctions.ReadNumber((long)&c._hidden.Value, c);
+
+    [GpuDeviceFunction]
+    public static int LostToASavedAddress(HiddenPartCursor c)
+    {
+        CellAddress cell = default;
+        Save(ref c, ref cell);
+        return UnkeptArgumentFunctions.ReadCell(cell, c);
+    }
+
+    // Reported: the function between gets _hidden also by another name, which it passes on
+    [GpuDeviceFunction]
+    public static int LostBesideAReference(HiddenPartCursor c) => PassOnBeside(ref c, ref c._hidden.Value);
+
+    // Reported: the write of the later argument runs after the callee's copy was made
+    [GpuDeviceFunction]
+    public static int LostToALaterWrite(HiddenPartCursor c) =>
+        UnkeptArgumentFunctions.ReadValue(c, c._hidden.Value = 9) + c.Position;
+
+    [GpuDeviceFunction]
+    public static int LostToALaterWriteOfAnAlias(HiddenPartCursor c)
+    {
+        ref int value = ref c._hidden.Value;
+        return UnkeptArgumentFunctions.ReadValue(c, value = 9) + c.Position;
+    }
+
+    // Not reported: only the address of the part that the callee keeps is out of sight
+    [GpuDeviceFunction]
+    public static int AddressOfAKeptPart(HiddenPartCursor c)
+    {
+        CellAddress cell = default;
+        SavePosition(ref c, ref cell);
+        return UnkeptArgumentFunctions.ReadCell(cell, c);
+    }
+
+    [GpuDeviceFunction]
+    public static int PositionBesideAReference(HiddenPartCursor c) => PassOnBeside(ref c, ref c.Position);
+
+    // Not reported: a function that changes _hidden ends before the call, and nothing keeps a reference to it
+    [GpuDeviceFunction]
+    public static int ChangedBeforeTheCall(HiddenPartCursor c)
+    {
+        Change(ref c);
+        int sum = AddTo(ref c._hidden.Value);
+        return UnkeptArgumentFunctions.ReadValue(c, sum);
+    }
+
+    // Not reported: the later argument only reads
+    [GpuDeviceFunction]
+    public static int ReadByALaterArgument(HiddenPartCursor c)
+    {
+        ref readonly int value = ref c._hidden.Value;
+        return UnkeptArgumentFunctions.ReadValue(c, value + c._hidden.Value);
+    }
+
     // Not reported: the callee keeps the value of Position and passes _hidden again, which nothing changes; or the
     // callee keeps the whole value, has no value to keep, or does not wait
     [GpuDeviceFunction]
@@ -96,7 +192,7 @@ public ref partial struct HiddenPartCursor
     {
         c.Position = 4;
         Gpu.SyncThreads();
-        return UnkeptArgumentFunctions.ReadAtOnce(c) + c.Position;
+        return UnkeptArgumentFunctions.ReadAtOnce(c, ref c._hidden.Value) + c.Position;
     }
 }
 
@@ -114,8 +210,39 @@ public ref partial struct CapturedArrayCursor(int[] data, int position)
 }
 
 [SkipSnapshotConsistency("Analyzer-only case")]
-public static partial class UnkeptArgumentFunctions
+public static unsafe partial class UnkeptArgumentFunctions
 {
+    [GpuDeviceFunction]
+    public static int ReadAddress(int* p, HiddenPartCursor x)
+    {
+        *p = 9;
+        Gpu.SyncThreads();
+        return x.Position;
+    }
+
+    [GpuDeviceFunction]
+    public static int ReadNumber(long p, HiddenPartCursor x)
+    {
+        *(int*)p = 9;
+        Gpu.SyncThreads();
+        return x.Position;
+    }
+
+    [GpuDeviceFunction]
+    public static int ReadCell(CellAddress cell, HiddenPartCursor x)
+    {
+        *cell.Target = 9;
+        Gpu.SyncThreads();
+        return x.Position;
+    }
+
+    [GpuDeviceFunction]
+    public static int ReadValue(HiddenPartCursor x, int value)
+    {
+        Gpu.SyncThreads();
+        return x.Position + value;
+    }
+
     [GpuDeviceFunction]
     public static int Read(HiddenPartCursor x, ref int p)
     {
@@ -133,7 +260,7 @@ public static partial class UnkeptArgumentFunctions
     }
 
     [GpuDeviceFunction]
-    public static int ReadAtOnce(HiddenPartCursor x) => x.Position;
+    public static int ReadAtOnce(HiddenPartCursor x, ref int p) => x.Position + p++;
 
     [GpuDeviceFunction]
     public static int ReadThrough(HiddenPartCursor x, CellReference cell)
