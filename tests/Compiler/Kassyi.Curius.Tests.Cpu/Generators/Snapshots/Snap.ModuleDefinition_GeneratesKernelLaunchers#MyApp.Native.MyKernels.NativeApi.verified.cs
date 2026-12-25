@@ -29,6 +29,7 @@ throw new global::System.ArgumentNullException("c");
 }
 global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, 1, 1, blockDimX, 1, 1, "MyKernels.SgemmCustom");
 using global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new();
+global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.ThrowIfCapturing(global::System.IntPtr.Zero, "MyKernels.SgemmCustom");
 global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.LoadAotKernel(global::MyApp.Native.MyKernels.__curius_host.__curius_modules.__curius_module__x00002e_x00002fnative_x00002fmy_x00002dcustom_x00002ekernels_x00002efatbin.Value, "sgemm_kernel_v1");
 global::Kassyi.Curius.Runtime.Interop.HostAliasGroups? __curius_aliases = null;
 try
@@ -73,7 +74,7 @@ gridDimX, 1, 1,
 blockDimX, 1, 1,
 0, global::System.IntPtr.Zero, __curius_kernel_params, global::System.IntPtr.Zero));
 }
-global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuCtxSynchronize());
+global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.WaitForContext();
 if (__curius_aliases != null)
 {
 unsafe
@@ -117,6 +118,7 @@ if (data is null){
 throw new global::System.ArgumentNullException("data");
 }
 using global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new();
+global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.ThrowIfCapturing(global::System.IntPtr.Zero, "MyKernels.Fill");
 global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.LoadAotKernel(global::MyApp.Native.MyKernels.__curius_host.__curius_modules.__curius_module__x00002e_x00002fnative_x00002fmy_x00002dcustom_x00002ekernels_x00002efatbin.Value, "Fill");
 using global::Kassyi.Curius.Runtime.GpuBuffer<int> __curius_d_0 = new(data.Length);
 __curius_d_0.CopyToDevice(data);
@@ -133,7 +135,7 @@ __curius_hfunc,
 1, 1, 1,
 0, global::System.IntPtr.Zero, __curius_kernel_params, global::System.IntPtr.Zero));
 }
-global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuCtxSynchronize());
+global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.WaitForContext();
 __curius_d_0.CopyToHost(data);
 }
 }

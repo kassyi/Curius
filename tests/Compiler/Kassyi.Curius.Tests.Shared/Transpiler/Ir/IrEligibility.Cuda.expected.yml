@@ -7876,6 +7876,8 @@
 - {file: "TestCases/Transpiler/Emission/RecursiveIteratorKernels.cu.cs", method: "RecursiveIteratorKernels.MutualA", reason: "OpaqueNode", detail: "UnsupportedShape/ForEachStatement", count: 1}
 - {file: "TestCases/Transpiler/Emission/RecursiveIteratorKernels.cu.cs", method: "RecursiveIteratorKernels.MutualB", reason: "OpaqueNode", detail: "UnsupportedShape/ForEachStatement", count: 1}
 - {file: "TestCases/Transpiler/Emission/RecursiveIteratorKernels.cu.cs", method: "RecursiveIteratorKernels.Rec", reason: "OpaqueNode", detail: "UnsupportedShape/ForEachStatement", count: 1}
+- {file: "TestCases/Transpiler/Emission/ScratchLaunchShapeKernels.cu.cs", method: "ScratchLaunchShapeKernels.Depth", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Transpiler/Emission/ScratchLaunchShapeKernels.cu.cs", method: "ScratchLaunchShapeKernels.Depth", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Transpiler/Emission/SharedMemoryStorageShapeKernels.cu.cs", method: "SharedMemoryStorageShapeKernels.PickShared", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Transpiler/Emission/SharedMemoryStorageShapeKernels.cu.cs", method: "SharedMemoryStorageShapeKernels.PickShared", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Transpiler/Emission/SignatureShapeKernels.cu.cs", method: "SignatureShapeKernels.DefaultImpl", reason: "None", count: 1}

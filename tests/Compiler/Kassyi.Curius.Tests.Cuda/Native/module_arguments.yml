@@ -23,6 +23,14 @@ methods:
       - { name: factor, type: float }
       - { name: gridDimX, type: uint }
       - { name: blockDimX, type: uint }
+  - name: ScaleOnStream
+    entryPoint: Scale
+    parameters:
+      - { name: data, type: "float[ ]" }
+      - { name: n, type: int }
+      - { name: factor, type: float }
+      - { name: blockDimX, type: uint }
+      - { name: stream, type: IntPtr }
   - name: RecordAddress
     parameters:
       - { name: data, type: "float[]" }

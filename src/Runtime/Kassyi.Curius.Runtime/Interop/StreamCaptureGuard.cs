@@ -13,8 +13,8 @@ namespace Kassyi.Curius.Runtime.Interop;
 /// Only the stream that is passed can be checked. The driver offers no query for a capture of another stream, thread or
 /// context, so a wait of the user for a stream that is not capturing is the driver call itself: while another stream
 /// captures in global mode (or this thread captures another stream in thread-local mode) the driver refuses it, and
-/// for a context made by <c>cuCtxCreate</c> it can end the process (NVIDIA bug 7081224). The waits that Curius makes
-/// for itself are made in relaxed capture mode (<see cref="RelaxedDriverCalls"/>) and do not have this limit.
+/// while a context made by <c>cuCtxCreate</c> is alive in the process it ends the process, whatever the context of the
+/// wait (NVIDIA bug 7081224). The waits that Curius makes for itself are made in relaxed capture mode (<see cref="RelaxedDriverCalls"/>) and do not have this limit.
 /// </para>
 /// </remarks>
 internal static class StreamCaptureGuard
