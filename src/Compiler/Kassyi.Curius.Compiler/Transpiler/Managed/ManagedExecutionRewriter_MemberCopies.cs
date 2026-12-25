@@ -264,8 +264,9 @@ internal sealed partial class ManagedExecutionRewriter
     // is read through a field or an inline array element of it
     private ExpressionSyntax? TryReadOnlyResource(IdentifierNameSyntax node)
     {
-        if (semanticModel.GetSymbol(node) is not ILocalSymbol { IsUsing: true } local ||
-            !ReadsFieldByValue(node) ||
+        // [WHY] The syntax around it rules out most names without the semantic model
+        if (!ReadsFieldByValue(node) ||
+            semanticModel.GetSymbol(node) is not ILocalSymbol { IsUsing: true } local ||
             !TryGetDisposer(local.Type, out _, out var disposer))
         {
             return null;
