@@ -90,26 +90,13 @@ public class SharedMemoryTypeKeyScopeAnalyzer : DiagnosticAnalyzer
             {
                 if (node is TypeDeclarationSyntax typeDecl &&
                     typeDecl.Kind() is SyntaxKind.StructDeclaration or SyntaxKind.RecordStructDeclaration &&
-                    IsGenericOrInGeneric(typeDecl) &&
+                    SourceStructs.IsGenericOrInGeneric(typeDecl) &&
                     compilation.GetCachedSemanticModel(tree).GetDeclaredSymbol(typeDecl, cancellationToken) is
                         { } symbol &&
                     ManagedTypeKeyedMembers.DeclaresSharedMemoryInStruct(symbol, compilation))
                 {
                     return true;
                 }
-            }
-        }
-
-        return false;
-    }
-
-    private static bool IsGenericOrInGeneric(TypeDeclarationSyntax typeDecl)
-    {
-        for (SyntaxNode? node = typeDecl; node is not null; node = node.Parent)
-        {
-            if (node is TypeDeclarationSyntax { TypeParameterList: not null })
-            {
-                return true;
             }
         }
 

@@ -76,7 +76,7 @@ internal static class SourceStructs
             {
                 names.Add(property.Identifier.ValueText);
             }
-            else if (node is TypeDeclarationSyntax type && IsStruct(type) && IsGeneric(type) && CreatesObject(type))
+            else if (node is TypeDeclarationSyntax type && IsStruct(type) && IsGenericOrInGeneric(type) && CreatesObject(type))
             {
                 creators.Add(type);
             }
@@ -88,8 +88,8 @@ internal static class SourceStructs
     private static bool IsStruct(TypeDeclarationSyntax type) =>
         type.Kind() is SyntaxKind.StructDeclaration or SyntaxKind.RecordStructDeclaration;
 
-    // A type inside a generic type is generic too
-    private static bool IsGeneric(TypeDeclarationSyntax type)
+    /// <summary>Whether <paramref name="type"/> or a type that contains it declares type parameters.</summary>
+    public static bool IsGenericOrInGeneric(TypeDeclarationSyntax type)
     {
         for (SyntaxNode? current = type; current is not null; current = current.Parent)
         {
