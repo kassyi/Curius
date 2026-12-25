@@ -66,7 +66,7 @@ internal sealed class LivenessRecorder : IFlowRecorder
     public bool HasPins => _log.HasPins;
 
     /// <summary>The events of each node, by node index.</summary>
-    public ImmutableArray<LivenessEvent>.Builder EventsOf(int node) => _log.EventsOf(node);
+    public IReadOnlyList<ImmutableArray<LivenessEvent>.Builder> Events => _log.Events;
 
     /// <summary>
     /// For each carrier that receives a delegate with captures, by index, the indices of the captured locals.
@@ -202,7 +202,7 @@ internal sealed class LivenessRecorder : IFlowRecorder
             return;
         }
 
-        _log.EventsOf(node).Add(LivenessEvent.Split);
+        _log.Events[node].Add(LivenessEvent.Split);
     }
 
     /// <summary>
