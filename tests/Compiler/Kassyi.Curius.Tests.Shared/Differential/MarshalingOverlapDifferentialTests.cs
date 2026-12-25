@@ -310,16 +310,21 @@ public sealed class MarshalingOverlapDifferentialTests
         },
     };
 
-    // The issue's read-only container form: a ReadOnlySpan of structs whose field holds the [In] array
+    // A ReadOnlySpan of structs whose field holds the [In] array: the field holds the caller's array, so the memory that both
+    // share goes back, as with a struct argument that holds it
     internal static readonly DifferentialCase s_inArrayAndReadOnlySpanField = new(
         KernelName(nameof(MarshalingOverlapDifferentialKernels.InArrayAndReadOnlySpanFieldKernel)))
     {
         Shape = LaunchShapes.SingleThread(),
         Seeds = [0],
         Inputs = static (_, _) => new DiffBuffers()
-            .In("array", [1, 2], OutputPolicy.Exact, readOnly: true)
+            .In("array", [1, 2], OutputPolicy.Exact)
             .Out<int>("observed", 1, OutputPolicy.Exact),
-        Reference = static (b, _) => b.Get<int>("observed")[0] = 7,
+        Reference = static (b, _) =>
+        {
+            b.Get<int>("array")[0] = 7;
+            b.Get<int>("observed")[0] = 7;
+        },
         Launch = static (b, s) =>
         {
             int[] array = b.Get<int>("array");
