@@ -100,6 +100,7 @@ export function describeJob(job: ServerJob): JobView {
     ...(job.company !== undefined ? { company: job.company } : {}),
     ...(job.remote !== undefined ? { remote: job.remote } : {}),
     ...(job.offload !== undefined ? { offload: job.offload } : {}),
+    ...(job.syncWorktree !== undefined ? { syncWorktree: job.syncWorktree } : {}),
   };
 }
 

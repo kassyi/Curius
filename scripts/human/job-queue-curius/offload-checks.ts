@@ -481,7 +481,11 @@ export function checkOffloadClassification(assert: AssertModule, host: PluginHos
       places: {},
       remoteRules: rules,
     });
-    assert.deepStrictEqual(autoPref, { ok: true, offload: "auto" }, `${cmd} must qualify for 6144 MB remote worker`);
+    assert.deepStrictEqual(
+      autoPref,
+      { ok: true, offload: "auto", syncWorktree: repoRoot },
+      `${cmd} must qualify for 6144 MB remote worker`,
+    );
     const forcePref = resolveOffloadPreference({
       options: { ...baseRunOptions(cmd), remote: true, remotes: [remote6g] },
       inGpuLock: false,
@@ -493,7 +497,11 @@ export function checkOffloadClassification(assert: AssertModule, host: PluginHos
       places: {},
       remoteRules: rules,
     });
-    assert.deepStrictEqual(forcePref, { ok: true, offload: "force" }, `${cmd} with --remote must qualify`);
+    assert.deepStrictEqual(
+      forcePref,
+      { ok: true, offload: "force", syncWorktree: repoRoot },
+      `${cmd} with --remote must qualify`,
+    );
   }
 
   // Regression: compound commands must never under-estimate an implicit heavy step or over-estimate a build step.
@@ -691,7 +699,7 @@ export function checkCuriusEnvAllowlist(assert: AssertModule, host: PluginHost, 
       CI: "true",
     },
   });
-  assert.deepStrictEqual(hostSafePref, { ok: true, offload: "auto" });
+  assert.deepStrictEqual(hostSafePref, { ok: true, offload: "auto", syncWorktree: repoRoot });
 
   // Local-only vars and path-valued allowlisted vars fall back locally (and refuse --remote)
   for (const [envObj, expectedVar] of [

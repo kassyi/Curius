@@ -47,6 +47,7 @@ import {
   placesField,
   quarantineField,
   remoteField,
+  syncWorktreeField,
   resourceField,
   send,
   shareField,
@@ -61,6 +62,7 @@ import { exclusiveField, type ExclusiveStatus } from "./exclusive.ts";
 import { MachineProfile } from "./machine.ts";
 import { LargeBuildWatch } from "./large-build.ts";
 import { MemoryWatch } from "./memory-watch.ts";
+import { WorktreeRequirements } from "./remote/requirements.ts";
 import { remoteSpecsFromConfig } from "./remote/spec.ts";
 import { resourceOf, specsFromConfig, usageOf } from "./resources.ts";
 import { Scheduler, type Estimate, type Expected, type MemoryHeadroom } from "./scheduler.ts";
@@ -227,6 +229,10 @@ export class JobServer {
       remotes,
       this.memoryHeadroom(),
     );
+    const requirements = new WorktreeRequirements(this.config.remoteRequires ?? []);
+    for (const state of this.scheduler.remoteStates()) {
+      state.worktreeProblem = (worktree) => requirements.problemOf(worktree);
+    }
     this.grantModePath = path.join(stateDirectory, "grant-mode.json");
     const { mode, fixedJobs, tuned } = readGrantMode(this.grantModePath, this.log);
     this.tuned = tuned === true;
@@ -775,6 +781,7 @@ export class JobServer {
     const shareReason = gpuTurn ? shareReasonField(message, share) : undefined;
     const offload = exclusive !== undefined ? "never" : offloadField(message);
     const remote = remoteField(message);
+    const syncWorktree = syncWorktreeField(message);
     const quarantine = quarantineField(message);
     const remoteEstimates = new Map<string, Estimate | null>();
     for (const state of this.scheduler.remoteStates()) {
@@ -815,6 +822,7 @@ export class JobServer {
       ...(exclusive !== undefined ? { exclusive } : {}),
       ...(company !== null ? { company } : {}),
       ...(offload !== undefined ? { offload } : {}),
+      ...(syncWorktree !== undefined ? { syncWorktree } : {}),
       ...(remote !== undefined ? { remote } : {}),
       ...(remoteEstimates.size > 0 ? { remoteEstimates } : {}),
       session: typeof message.session === "string" && message.session !== "" ? message.session : undefined,

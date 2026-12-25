@@ -13,6 +13,7 @@ import {
   validateRemote,
   type RemoteWorkerConfig,
 } from "./remote/config.ts";
+import { validateRemoteRequires, type RemoteRequirement } from "./remote/requirements.ts";
 
 export { findDangerousSshOption, LocalRemotesFileName, type RemoteWorkerConfig };
 
@@ -130,6 +131,8 @@ export interface QueueConfig {
   pools?: PoolsConfig;
   resources?: Record<string, ResourceConfig>;
   remotes?: Record<string, RemoteWorkerConfig>;
+  /** What a worktree must hold before its jobs may run on a remote worker. Default: nothing. */
+  remoteRequires?: RemoteRequirement[];
   legacyClients?: LegacyClientsConfig;
   compilerMemory?: CompilerMemoryConfig;
   priorities?: PrioritiesConfig;
@@ -166,6 +169,7 @@ const TopLevelKeys = new Set([
   "pools",
   "resources",
   "remotes",
+  "remoteRequires",
   "legacyClients",
   "compilerMemory",
   "priorities",
@@ -619,6 +623,9 @@ export function validateConfig(raw: unknown, warn: (message: string) => void = (
     }
     config.remotes = remotes;
   }
+  if (raw.remoteRequires !== undefined) {
+    config.remoteRequires = validateRemoteRequires(raw.remoteRequires);
+  }
   if (raw.legacyClients !== undefined) {
     config.legacyClients = validateLegacyClients(raw.legacyClients, warn);
   }
@@ -679,9 +686,18 @@ export function loadConfig(options: LoadConfigOptions): LoadedConfig {
     }
     return config;
   };
+  // The scheduler gives no worker a job without the file: it may hold remoteRequires
+  const withoutFile = (): QueueConfig => {
+    const config = attachLocalRemotes(defaultConfig());
+    if (options.mode === "serve" && config.remotes !== undefined) {
+      warn(`no worker is used without a valid config: ${Object.keys(config.remotes).join(", ")}`);
+      delete config.remotes;
+    }
+    return config;
+  };
   if (loaded.status === "missing") {
     return {
-      config: attachLocalRemotes(defaultConfig()),
+      config: withoutFile(),
       path: null,
       configRoot: fromDirectory,
       warnings,
@@ -697,7 +713,7 @@ export function loadConfig(options: LoadConfigOptions): LoadedConfig {
     }
     warn(`invalid config${location}: ${detail}; using defaults`);
     return {
-      config: attachLocalRemotes(defaultConfig()),
+      config: withoutFile(),
       path: null,
       configRoot: fromDirectory,
       warnings,
@@ -723,7 +739,7 @@ export function loadConfig(options: LoadConfigOptions): LoadedConfig {
     }
     warn(`invalid config${location}: ${detail}; using defaults`);
     return {
-      config: attachLocalRemotes(defaultConfig()),
+      config: withoutFile(),
       path: null,
       configRoot: fromDirectory,
       warnings,

@@ -207,10 +207,11 @@ function startNow(server: JobServer, message: Incoming): ServerMessage {
     };
   }
   if (job.offload === "force" && server.scheduler.pickFreeRemoteForStart(job, Date.now()) === undefined) {
+    const why = server.scheduler.remoteWorktreeProblem(job) ?? "none is healthy and free";
     return {
       type: "error",
       code: "not-started",
-      message: `${formatJobId(id)} requires a remote worker (--remote), and none is healthy and free`,
+      message: `${formatJobId(id)} requires a remote worker (--remote), and ${why}`,
     };
   }
   job.startNow = true;
