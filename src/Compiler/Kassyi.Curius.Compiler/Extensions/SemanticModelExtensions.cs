@@ -393,8 +393,12 @@ internal static class SemanticModelExtensions
                 out targetModel,
                 out var spilledOriginal))
         {
+            // A variable of a deconstruction (var (a, b) = e) has no type syntax of its own: its symbol gives the type
             var typeInfo = targetModel.GetTypeInfo(spilledOriginal, cancellationToken);
-            return typeInfo.Type ?? typeInfo.ConvertedType;
+            return typeInfo.Type ?? typeInfo.ConvertedType ??
+                   (spilledOriginal is SingleVariableDesignationSyntax
+                       ? (targetModel.GetDeclaredSymbol(spilledOriginal, cancellationToken) as ILocalSymbol)?.Type
+                       : null);
         }
 
         return null;

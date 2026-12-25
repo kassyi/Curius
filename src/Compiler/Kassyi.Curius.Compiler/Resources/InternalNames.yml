@@ -186,6 +186,8 @@ Lowering:
     # The operands of a call after the first seven, which go into a nested __curius_args (SequencedOperands)
     SequenceRest: __curius_seq_rest
     ConditionTempPrefix: __curius_cond_temp_
+    # The variable of x is T v when v is declared elsewhere and takes the value after a match (LocalDeclarationMover)
+    PatternTempPrefix: __curius_pattern_temp_
     # Marks the operator false or true test of a lowered user-defined && or ||: __curius_truth_test(<left temporary>).
     TruthTest: __curius_truth_test
     # The receiver of a null-conditional access that the managed copy writes as a pattern variable, so that an extension

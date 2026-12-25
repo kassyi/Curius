@@ -14,19 +14,22 @@ namespace Kassyi.Curius.Compiler.Lowering;
 /// </para>
 /// <para>
 /// [WHY] The state machine moves the statements of a branch or loop that holds a split point into the list around it.
-/// The scope of a declaration would grow to the end of that list, so its variable would cross the split points after the
-/// branch or loop and move into the frame, where nothing disposes it (#3205). The statement keeps the scope.
+/// The scope of a declaration would grow to the end of that list, so its variable would cross the split points after
+/// the branch or loop and move into the frame, where nothing disposes it (#3205). The statement keeps the scope.
 /// </para>
 /// <para>
-/// [WHY] C# lets the statements before the declaration call a local function declared after it. Inside the <c>using</c>
-/// statement those calls would not see it, so on the state machine the local functions go in front of the statement, with
-/// the constants they may read and the locals of the scope that a call before the declaration assigns.
+/// [WHY] The scope of a local function and of a local is the whole block in C#, on both sides of the declaration. On
+/// the state machine a function that a statement up to the declaration calls goes in front of the <c>using</c>
+/// statement, with the constants it may read, and the locals of the scope that it assigns are declared at the start of
+/// the block. A function that nothing calls so early but that reads a variable of the scope goes into the statement,
+/// wherever the source declares it.
 /// </para>
 /// </remarks>
-/// <param name="semanticModel">The semantic model of the tree of the method, or none for a body built by a test.</param>
+/// <param name="semanticModel">The semantic model of the tree of the method, or none for a body built by a
+/// test.</param>
 /// <param name="movesFunctions">
-/// Whether the local functions go in front of the statement: for the state machine only. The stack form moves the ones it
-/// needs to itself (<see cref="StackBodyLocals"/>) and refuses the others.
+/// Whether the local functions go in front of the statement: for the state machine only. The stack form moves the ones
+/// it needs to itself (<see cref="StackBodyLocals"/>) and refuses the others.
 /// </param>
 internal sealed class UsingDeclarationScopes(SemanticModel? semanticModel, bool movesFunctions)
     : CSharpSyntaxRewriter, IBlockLoweringPass
@@ -61,7 +64,7 @@ internal sealed class UsingDeclarationScopes(SemanticModel? semanticModel, bool 
                 continue;
             }
 
-            var functions = movesFunctions ? FindFunctionsAfter(statements, i) : [];
+            var functions = movesFunctions ? FindFunctions(statements) : [];
             var called = FindCalled(functions, statements, i);
             switch (MoveSharedLocalsOut(block, i, functions, called, out var moved))
             {
@@ -71,14 +74,9 @@ internal sealed class UsingDeclarationScopes(SemanticModel? semanticModel, bool 
                     return KeepDeclaration(block, isBody);
             }
 
-            var outside = ImmutableArray.CreateBuilder<StatementSyntax>(i + 1);
-            var inside = ImmutableArray.CreateBuilder<StatementSyntax>(statements.Count - i - 1);
-            for (var k = 0; k < i; k++)
-            {
-                outside.Add(statements[k]);
-            }
-
-            AddRest(statements, i, declaration, functions, called, outside, inside);
+            var outside = ImmutableArray.CreateBuilder<StatementSyntax>(statements.Count);
+            var inside = ImmutableArray.CreateBuilder<StatementSyntax>(statements.Count);
+            Distribute(statements, i, declaration, functions, called, outside, inside);
             var scope = Wrap(SyntaxFactory.Block(inside), isBody: false);
             outside.Add(ToUsingStatement(statements[i], declaration, scope));
             return block.WithStatements(SyntaxFactory.List(outside));
@@ -95,9 +93,9 @@ internal sealed class UsingDeclarationScopes(SemanticModel? semanticModel, bool 
         Unmovable
     }
 
-    // [WHY] A statement up to the using declaration statements[index] may call a function declared after it that assigns
-    // a local of the scope: C# declares both in the block around them. The function goes in front of the using statement,
-    // so its locals must too, and in front of the first call, because C# keeps the value a call assigned:
+    // [WHY] A statement up to the using declaration statements[index] may call a function that assigns a local of the
+    // scope: C# declares both in the block around them. The function is outside the using statement, so its locals must
+    // be too, and at the start of the block, in front of every call, because C# keeps the value that a call assigned:
     // F(7); using var x = e; G(out var z); void F(int v) { z = v; }
     // -> T z = default(T); F(7); void F(int v) { z = v; } using (var x = e) { G(out z); }
     private SharedLocals MoveSharedLocalsOut(BlockSyntax block, int index,
@@ -118,9 +116,8 @@ internal sealed class UsingDeclarationScopes(SemanticModel? semanticModel, bool 
             return SharedLocals.None;
         }
 
-        var anchor = FindFirstCall(block.Statements, index, functions);
+        var anchor = block.Statements[0];
         var plan = new LocalMovePlan();
-        var isReported = HoldsSplit(block.Statements, index + 1);
         for (var k = index; k < block.Statements.Count; k++)
         {
             foreach (var node in block.Statements[k].DescendantNodes(static n => !IsNestedFunction(n)))
@@ -128,7 +125,7 @@ internal sealed class UsingDeclarationScopes(SemanticModel? semanticModel, bool 
                 if (node is not (VariableDeclaratorSyntax or SingleVariableDesignationSyntax) ||
                     IsConstant(node) ||
                     plan.ByDeclaration.ContainsKey(node) ||
-                    (isReported && IsResource(node)) ||
+                    IsReportedElsewhere(node) ||
                     !shared.Contains(LoweringIdentity.ForDeclaration(node, semanticModel)))
                 {
                     continue;
@@ -150,89 +147,99 @@ internal sealed class UsingDeclarationScopes(SemanticModel? semanticModel, bool 
         return SharedLocals.Moved;
     }
 
-    // [WHY] The analyzer reports a split point in the scope of a using declaration (CURI0062, CURI0003), so nothing runs
-    // that body. Its resource goes into the statement even when an earlier call shares it, so that the user reads that
-    // report alone and not an internal error for the declaration that would cross the split point
-    private static bool HoldsSplit(SyntaxList<StatementSyntax> statements, int start)
-    {
-        for (var k = start; k < statements.Count; k++)
-        {
-            if (BarrierHelper.ContainsPhaseBarrier(statements[k]))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static bool IsResource(SyntaxNode node) =>
+    // [WHY] A declaration that cannot move but whose kernel another diagnostic refuses stays where it is, so that the
+    // user reads that report alone and not an internal error too:
+    // - The resource. C# assigns it at its declaration, so only a call that never runs can come before it (CURI0003,
+    //   JumpedOverDeclarations.HasUndeclarableCapture).
+    // - A stack array. An earlier call can share it only by assigning the variable (CURI0091).
+    // - A ref local or a ref struct. C# lets no local function capture one (CS8175).
+    private bool IsReportedElsewhere(SyntaxNode node) =>
         node is VariableDeclaratorSyntax
         {
             Parent.Parent: LocalDeclarationStatementSyntax { UsingKeyword.RawKind: not 0 }
-        };
-
-    // The first statement up to statements[index] that names one of the functions
-    private static StatementSyntax FindFirstCall(SyntaxList<StatementSyntax> statements, int index,
-        Dictionary<string, LocalFunctionStatementSyntax> functions)
-    {
-        for (var k = 0; k < index; k++)
+        } or VariableDeclaratorSyntax
         {
-            foreach (var name in FindReadNames(statements[k]))
-            {
-                if (functions.ContainsKey(name))
-                {
-                    return statements[k];
-                }
-            }
-        }
+            Initializer.Value: InitializerExpressionSyntax or StackAllocArrayCreationExpressionSyntax or
+                ImplicitStackAllocArrayCreationExpressionSyntax
+        } ||
+        semanticModel?.GetSymbol(node) is ILocalSymbol { IsRef: true } or ILocalSymbol { Type.IsRefLikeType: true };
 
-        return statements[index];
-    }
-
-    // Plans the move of a local in front of anchor, with the other locals of its statement: they are assigned in the
-    // order of the source. False for a local that cannot be declared first and assigned later: the resource, a pattern
-    // variable, a ref local or ref struct, a value that only a declaration can take, a declaration behind a label
+    // Plans the move of a local in front of anchor. False for a form of declaration that is not listed: a pattern that
+    // no rule writes, or a body without a semantic model
     private bool TryAddMoves(SyntaxNode node, StatementSyntax anchor, LocalMovePlan plan)
     {
         switch (node)
         {
+            // out T v, and an element of (T v, var w) = e
             case SingleVariableDesignationSyntax
             {
                 Parent: DeclarationExpressionSyntax { Parent: ArgumentSyntax, Type: var type }
             }:
                 return TryAddMove(node, type, anchor, plan);
+            // x is T v and x is not T v, the patterns with a variable that device code has (TypeTests.PlanDeclaration)
+            case SingleVariableDesignationSyntax { Parent: DeclarationPatternSyntax pattern }
+                when LocalDeclarationMover.OwnerOf(pattern) is not null:
+                return TryAddMove(node, pattern.Type, anchor, plan);
+            case SingleVariableDesignationSyntax { Parent: ParenthesizedVariableDesignationSyntax }:
+                return TryAddDeconstruction(node, anchor, plan);
             case VariableDeclaratorSyntax
             {
                 Parent: VariableDeclarationSyntax
                 {
                     Parent: LocalDeclarationStatementSyntax
                     {
-                        UsingKeyword.RawKind: 0, Parent: BlockSyntax or SwitchSectionSyntax
+                        UsingKeyword.RawKind: 0,
+                        Parent: BlockSyntax or SwitchSectionSyntax or LabeledStatementSyntax
                     }
                 } declaration
             }:
-                foreach (var variable in declaration.Variables)
-                {
-                    if (variable.Initializer?.Value is InitializerExpressionSyntax or
-                            StackAllocArrayCreationExpressionSyntax or
-                            ImplicitStackAllocArrayCreationExpressionSyntax ||
-                        !TryAddMove(variable, declaration.Type, anchor, plan))
-                    {
-                        return false;
-                    }
-                }
-
-                return true;
+                return TryAddMove(node, declaration.Type, anchor, plan);
             default:
                 return false;
         }
     }
 
+    // var (a, (b, c)) = e: all the variables move, as the declaration becomes one assignment. No syntax names the type
+    // of one of them, so the written type takes it from the variable
+    private bool TryAddDeconstruction(SyntaxNode node, StatementSyntax anchor, LocalMovePlan plan)
+    {
+        var declared = node;
+        while (declared.Parent is ParenthesizedVariableDesignationSyntax outer)
+        {
+            declared = outer;
+        }
+
+        if (declared.Parent is not DeclarationExpressionSyntax { Parent: AssignmentExpressionSyntax })
+        {
+            return false;
+        }
+
+        foreach (var descendant in declared.DescendantNodes())
+        {
+            if (descendant is not SingleVariableDesignationSyntax variable)
+            {
+                continue;
+            }
+
+            if (semanticModel?.GetSymbol(variable) is not ILocalSymbol local)
+            {
+                return false;
+            }
+
+            var type = SyntaxFactory.ParseTypeName(local.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat))
+                .WithSpilledTypeSpanFrom(variable);
+            if (!TryAddMove(variable, type, anchor, plan))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     private bool TryAddMove(SyntaxNode node, TypeSyntax type, StatementSyntax anchor, LocalMovePlan plan)
     {
-        if (type is RefTypeSyntax or ScopedTypeSyntax ||
-            semanticModel?.GetSymbol(node) is not ILocalSymbol { Type.IsRefLikeType: false } local)
+        if (semanticModel?.GetSymbol(node) is not ILocalSymbol local)
         {
             return false;
         }
@@ -241,21 +248,23 @@ internal sealed class UsingDeclarationScopes(SemanticModel? semanticModel, bool 
         return true;
     }
 
-    // [WHY] A using declaration that stays keeps its scope only where the state machine leaves its block as it is, or in
-    // the body itself, where the scope ends with the kernel. In a branch or loop that is flattened the resource would be
-    // disposed too late (#3205)
+    // [WHY] A using declaration that stays keeps its scope only where the state machine leaves its block as it is, or
+    // in the body itself, where the scope ends with the kernel. In a branch or loop that is flattened the resource
+    // would be disposed too late (#3205)
     private static BlockSyntax KeepDeclaration(BlockSyntax block, bool isBody) =>
         isBody || !BarrierHelper.ContainsPhaseBarrier(block)
             ? block
             : throw new InvalidOperationException(
-                "Curius: a local function that is called before a using declaration captures the resource, a pattern " +
-                "variable, a ref local or a ref struct declared at or after it, in a block that waits for other " +
-                "threads. Declare the variable before the first call of the function.");
+                "Curius: a local function that is called before a using declaration assigns a variable declared " +
+                "after it, in a form that cannot be declared first, in a block that waits for other threads. Declare " +
+                "the variable before the first call of the function.");
 
-    // Adds the statements after the using declaration statements[index] to inside, but its local functions and constants
-    // to outside. A function that reads the resource or another variable of the scope stays with it, unless a statement
-    // up to the declaration calls it: MoveSharedLocalsOut has moved the variables of that one.
-    private static void AddRest(
+    // Puts every statement but the using declaration statements[index] in front of the using statement (outside) or
+    // into it (inside). The statements before the declaration are outside and the ones after it inside, except the
+    // constants, which are outside, and the functions: one that a statement up to the declaration calls is outside
+    // (MoveSharedLocalsOut has moved the variables it uses), one that reads the resource or another variable of the
+    // scope, or calls such a function, is inside, and any other is outside.
+    private static void Distribute(
         SyntaxList<StatementSyntax> statements,
         int index,
         LocalDeclarationStatementSyntax declaration,
@@ -268,45 +277,66 @@ internal sealed class UsingDeclarationScopes(SemanticModel? semanticModel, bool 
         AddDeclaredNames(declaration, variables);
         for (var k = index + 1; k < statements.Count; k++)
         {
-            if (StateMachineLocalFunctions.GetMoved(statements[k]) is null && !IsConstant(statements[k]))
+            if (StateMachineLocalFunctions.GetMoved(statements[k]) is null && !IsConstant(Unlabel(statements[k])))
             {
                 AddDeclaredNames(statements[k], variables);
             }
         }
 
-        var stays = FindFunctionsThatStay(functions, variables, called);
-        for (var k = index + 1; k < statements.Count; k++)
+        var scoped = FindScopedFunctions(functions, variables, called);
+        for (var k = 0; k < statements.Count; k++)
         {
-            var statement = statements[k];
-            if (functions.Count > 0 && IsConstant(statement))
+            if (k == index)
             {
-                outside.Add(statement);
+                continue;
             }
-            else if (StateMachineLocalFunctions.GetMoved(statement) is { } function &&
-                     functions.ContainsKey(function.Identifier.ValueText) &&
-                     !stays.Contains(function.Identifier.ValueText))
+
+            var statement = statements[k];
+            var isBefore = k < index;
+            var inPlace = isBefore ? outside : inside;
+            var declared = Unlabel(statement);
+            ImmutableArray<StatementSyntax>.Builder target;
+            if (declared is LocalFunctionStatementSyntax function && functions.Count > 0)
             {
-                // A label stays where the jumps to it are: L: ;
-                outside.Add(function);
-                if (StateMachineLocalFunctions.WithoutFunction(statement) is { } label)
-                {
-                    inside.Add(label);
-                }
+                target = scoped.Contains(function.Identifier.ValueText) ? inside : outside;
             }
             else
             {
-                inside.Add(statement);
+                target = functions.Count > 0 && IsConstant(declared) ? outside : inPlace;
+            }
+
+            if (target == inPlace)
+            {
+                inPlace.Add(statement);
+                continue;
+            }
+
+            // A label stays where the jumps to it are: L: ;
+            target.Add(declared);
+            if (statement is LabeledStatementSyntax labeled)
+            {
+                inPlace.Add(LocalDeclarationMover.WithoutLabeledStatement(labeled));
             }
         }
     }
 
-    private static Dictionary<string, LocalFunctionStatementSyntax> FindFunctionsAfter(
-        SyntaxList<StatementSyntax> statements, int index)
+    private static StatementSyntax Unlabel(StatementSyntax statement)
+    {
+        while (statement is LabeledStatementSyntax labeled)
+        {
+            statement = labeled.Statement;
+        }
+
+        return statement;
+    }
+
+    private static Dictionary<string, LocalFunctionStatementSyntax> FindFunctions(
+        SyntaxList<StatementSyntax> statements)
     {
         var functions = new Dictionary<string, LocalFunctionStatementSyntax>(StringComparer.Ordinal);
-        for (var k = index + 1; k < statements.Count; k++)
+        foreach (var statement in statements)
         {
-            if (StateMachineLocalFunctions.GetMoved(statements[k]) is { } function)
+            if (Unlabel(statement) is LocalFunctionStatementSyntax function)
             {
                 functions[function.Identifier.ValueText] = function;
             }
@@ -315,7 +345,8 @@ internal sealed class UsingDeclarationScopes(SemanticModel? semanticModel, bool 
         return functions;
     }
 
-    // The names that the statements up to statements[index] read, with those of the functions they call
+    // The names that the statements up to statements[index] read, with those of the functions they call. The body of a
+    // function runs only where it is called, so its declaration reads nothing
     private static HashSet<string> FindCalled(Dictionary<string, LocalFunctionStatementSyntax> functions,
         SyntaxList<StatementSyntax> statements, int index)
     {
@@ -327,7 +358,10 @@ internal sealed class UsingDeclarationScopes(SemanticModel? semanticModel, bool 
 
         for (var k = 0; k <= index; k++)
         {
-            called.UnionWith(FindReadNames(statements[k]));
+            if (Unlabel(statements[k]) is not LocalFunctionStatementSyntax)
+            {
+                called.UnionWith(FindReadNames(statements[k]));
+            }
         }
 
         AddCallees(functions, called);
@@ -352,32 +386,32 @@ internal sealed class UsingDeclarationScopes(SemanticModel? semanticModel, bool 
         while (called.Count != count);
     }
 
-    // The functions that read a name of variables or call a function that stays, without those of called
-    private static HashSet<string> FindFunctionsThatStay(Dictionary<string, LocalFunctionStatementSyntax> functions,
+    // The functions that read a name of variables or call such a function, without those of called
+    private static HashSet<string> FindScopedFunctions(Dictionary<string, LocalFunctionStatementSyntax> functions,
         HashSet<string> variables, HashSet<string> called)
     {
-        var stays = new HashSet<string>(StringComparer.Ordinal);
+        var scoped = new HashSet<string>(StringComparer.Ordinal);
         int count;
         do
         {
-            count = stays.Count;
+            count = scoped.Count;
             foreach (var function in functions)
             {
-                if (called.Contains(function.Key) || stays.Contains(function.Key))
+                if (called.Contains(function.Key) || scoped.Contains(function.Key))
                 {
                     continue;
                 }
 
                 var names = FindReadNames(function.Value);
-                if (names.Overlaps(variables) || names.Overlaps(stays))
+                if (names.Overlaps(variables) || names.Overlaps(scoped))
                 {
-                    stays.Add(function.Key);
+                    scoped.Add(function.Key);
                 }
             }
         }
-        while (stays.Count != count);
+        while (scoped.Count != count);
 
-        return stays;
+        return scoped;
     }
 
     // Whether the node is the declaration of a constant or a declarator of one

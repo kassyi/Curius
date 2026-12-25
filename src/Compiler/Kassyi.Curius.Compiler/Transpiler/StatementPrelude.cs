@@ -72,7 +72,7 @@ internal static class StatementPrelude
             // x is T v: the variable is declared before the statement, and the test assigns it
             if (desc is SingleVariableDesignationSyntax { Parent: DeclarationPatternSyntax pattern } patternVariable &&
                 TypeTests.PlanDeclaration(pattern, context.Query.SemanticModel) is not null &&
-                context.Query.SemanticModel.GetDeclaredSymbol<ILocalSymbol>(patternVariable) is { } patternLocal)
+                context.Query.SemanticModel.GetTypeSymbol(pattern.Type) is { } patternType)
             {
                 if (SwitchSectionSharedNames.IsDeclaredBeforeSwitch(patternVariable, context.Query.SemanticModel) ||
                     JumpedOverDeclarations.IsDeclaredAtScopeStart(patternVariable, context.Query.SemanticModel))
@@ -80,7 +80,7 @@ internal static class StatementPrelude
                     continue;
                 }
 
-                context.Emitter.Dialect.AppendType(ref context, patternLocal.Type);
+                context.Emitter.Dialect.AppendType(ref context, patternType);
                 context.Emitter.Writer.Append(' ');
                 CppNameResolver.AppendDeclaredName(patternVariable, patternVariable.Identifier, ref context);
                 context.Emitter.Writer.AppendLine(";");

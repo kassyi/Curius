@@ -2,8 +2,8 @@ namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// Moves declarations of locals and local functions to an earlier statement of a block around them: each moved local is
-/// declared there with its type written out and <c>default(T)</c>, its old declarator becomes an assignment of its value
-/// (or goes away without one), and its <c>out</c> argument names it.
+/// declared there with its type written out and <c>default(T)</c>, its old declarator becomes an assignment of its
+/// value (or goes away without one), and its <c>out</c> argument, deconstruction or <c>is</c> pattern assigns it.
 /// </summary>
 /// <remarks>
 /// The callers decide what moves and where: <see cref="StackBodyLocals"/> for a body that a CPU stack runs, and
@@ -38,13 +38,29 @@ internal static class LocalDeclarationMover
     };
 
     /// <summary><c>default(&lt;type&gt;)</c>, typed for the outputs through the source of the type.</summary>
-    // [WHY] scoped belongs to the local, not to its type: default(scoped Span<T>) does not parse (CS1026), so the default
-    // names the type alone
+    // [WHY] scoped belongs to the local, not to its type: default(scoped Span<T>) does not parse (CS1026), so the
+    // default names the type alone
     public static DefaultExpressionSyntax DefaultOf(TypeSyntax type)
     {
         var valueType = type is ScopedTypeSyntax { Type: var scopedType } ? scopedType : type;
         return SyntaxFactory.DefaultExpression(valueType).WithSpilledTypeSpanFrom(valueType);
     }
+
+    /// <summary>
+    /// The <c>is</c> expression of <paramref name="pattern"/> in <c>x is T v</c> or <c>x is not T v</c>, or
+    /// <see langword="null"/> for a declaration pattern anywhere else (a <c>switch</c> case, a nested pattern).
+    /// </summary>
+    public static IsPatternExpressionSyntax? OwnerOf(DeclarationPatternSyntax pattern) =>
+        (IsNegated(pattern) ? pattern.Parent?.Parent : pattern.Parent) as IsPatternExpressionSyntax;
+
+    private static bool IsNegated(DeclarationPatternSyntax pattern) =>
+        pattern.Parent is UnaryPatternSyntax { RawKind: (int)SyntaxKind.NotPattern };
+
+    /// <summary>The labels of <paramref name="labeled"/> on an empty statement: <c>L: ;</c>.</summary>
+    public static LabeledStatementSyntax WithoutLabeledStatement(LabeledStatementSyntax labeled) =>
+        labeled.WithStatement(labeled.Statement is LabeledStatementSyntax inner
+            ? WithoutLabeledStatement(inner)
+            : SyntaxFactory.EmptyStatement());
 
     // <type> <name> = default(<type>);
     private static LocalDeclarationStatementSyntax DeclareWithDefault(LocalMove move)
@@ -63,8 +79,8 @@ internal static class LocalDeclarationMover
         ).NormalizeWhitespace();
     }
 
-    // Writes the moves: each moved local is declared with its default in front of its anchor; its old declarator becomes
-    // an assignment of its value (or goes away without one), and its out argument names it
+    // Writes the moves: each moved local is declared with its default in front of its anchor; its old declarator
+    // becomes an assignment of its value (or goes away without one), and its out argument names it
     private sealed class MoveRewriter(LocalMovePlan plan) : CSharpSyntaxRewriter
     {
         public override SyntaxNode? VisitBlock(BlockSyntax node) =>
@@ -73,14 +89,87 @@ internal static class LocalDeclarationMover
         public override SyntaxNode? VisitSwitchSection(SwitchSectionSyntax node) =>
             node.WithLabels(VisitList(node.Labels)).WithStatements(RewriteStatements(node.Statements));
 
-        // out <type> <name> becomes out <name> when the local moves
+        // out <type> <name> becomes out <name> when the local moves, and var (a, (b, _)) = e becomes (a, (b, _)) = e
         public override SyntaxNode? VisitDeclarationExpression(DeclarationExpressionSyntax node) =>
-            node.Designation is SingleVariableDesignationSyntax designation &&
-            plan.ByDeclaration.ContainsKey(designation)
-                ? SyntaxFactory.IdentifierName(designation.Identifier.WithoutTrivia())
-                    .WithOriginalSpanFrom(designation)
-                    .WithTriviaFrom(node)
+            node.Designation
+                .DescendantNodesAndSelf()
+                .AsStackEnumerable()
+                .Any(plan, static (designation, p) => p.ByDeclaration.ContainsKey(designation))
+                ? AssignTo(node.Designation).WithTriviaFrom(node)
                 : base.VisitDeclarationExpression(node);
+
+        private static ExpressionSyntax AssignTo(VariableDesignationSyntax designation)
+        {
+            switch (designation)
+            {
+                case SingleVariableDesignationSyntax single:
+                    return SyntaxFactory.IdentifierName(single.Identifier.WithoutTrivia()).WithOriginalSpanFrom(single);
+                case DiscardDesignationSyntax:
+                    // var _, as a plain _ has no symbol in the new tree that says it is a discard
+                    return SyntaxFactory.DeclarationExpression(
+                        SyntaxFactory.IdentifierName("var").WithTrailingTrivia(SyntaxFactory.Space),
+                        SyntaxFactory.DiscardDesignation());
+                case ParenthesizedVariableDesignationSyntax parenthesized:
+                    var targets = SyntaxFactory.SeparatedList<ArgumentSyntax>();
+                    foreach (var variable in parenthesized.Variables)
+                    {
+                        targets = targets.Add(SyntaxFactory.Argument(AssignTo(variable)));
+                    }
+
+                    return SyntaxFactory.TupleExpression(targets).WithOriginalSpanFrom(parenthesized);
+                default:
+                    throw new InvalidOperationException(
+                        $"Cannot assign to a designation of kind '{designation.Kind()}'.");
+            }
+        }
+
+        // [WHY] A pattern always declares its variable, and C# leaves a variable that was assigned before as it is when
+        // the test fails. The pattern keeps a temporary, which the moved local takes only after a match:
+        // x is T v      ->  (x is T temp && (v = temp) is T)
+        // x is not T v  ->  !(x is T temp && (v = temp) is T)
+        // The second test holds, as temp has a value: it makes the assignment a condition
+        public override SyntaxNode? VisitIsPatternExpression(IsPatternExpressionSyntax node)
+        {
+            var isNegated = node.Pattern is UnaryPatternSyntax { RawKind: (int)SyntaxKind.NotPattern };
+            var pattern = node.Pattern is UnaryPatternSyntax not && isNegated ? not.Pattern : node.Pattern;
+            if (pattern is not DeclarationPatternSyntax
+                {
+                    Designation: SingleVariableDesignationSyntax designation
+                } declaration ||
+                !plan.ByDeclaration.ContainsKey(designation))
+            {
+                return base.VisitIsPatternExpression(node);
+            }
+
+            var temporary = SyntaxFactory.Identifier(
+                CuriusInternalNames.Lowering.PatternTempPrefix + designation.Identifier.ValueText);
+            var operand = Visit(node.Expression) as ExpressionSyntax ?? node.Expression;
+            var test = node.WithExpression(operand)
+                .WithPattern(declaration.WithDesignation(SyntaxFactory.SingleVariableDesignation(temporary)));
+            var assignment = SyntaxFactory.ParenthesizedExpression(
+                    SyntaxFactory.AssignmentExpression(
+                            SyntaxKind.SimpleAssignmentExpression,
+                            SyntaxFactory.IdentifierName(designation.Identifier.WithoutTrivia())
+                                .WithOriginalSpanFrom(designation),
+                            SyntaxFactory.IdentifierName(temporary).WithSpilledTypeSpanFrom(declaration.Type)
+                        )
+                        .WithSpilledTypeSpanFrom(declaration.Type)
+                )
+                .WithSpilledTypeSpanFrom(declaration.Type);
+            var both = SyntaxFactory.ParenthesizedExpression(
+                SyntaxFactory.BinaryExpression(
+                    SyntaxKind.LogicalAndExpression,
+                    test.WithoutTrivia(),
+                    SyntaxFactory.BinaryExpression(
+                        SyntaxKind.IsExpression, assignment, declaration.Type.WithoutTrivia())
+                )
+            );
+            return (isNegated
+                    ? (ExpressionSyntax)SyntaxFactory.PrefixUnaryExpression(SyntaxKind.LogicalNotExpression, both)
+                    : both)
+                .NormalizeWhitespace()
+                .WithTriviaFrom(node);
+        }
 
         private SyntaxList<StatementSyntax> RewriteStatements(SyntaxList<StatementSyntax> statements)
         {
@@ -108,11 +197,23 @@ internal static class LocalDeclarationMover
                     continue;
                 }
 
-                if (statement is LocalDeclarationStatementSyntax declaration &&
+                var unlabeled = statement;
+                while (unlabeled is LabeledStatementSyntax { Statement: var inner })
+                {
+                    unlabeled = inner;
+                }
+
+                if (unlabeled is LocalDeclarationStatementSyntax declaration &&
                     declaration.Declaration.Variables
                         .AsStackEnumerable()
                         .Any(plan, static (v, p) => p.ByDeclaration.ContainsKey(v)))
                 {
+                    // The label stays in front of the assignments: L: ;
+                    if (statement is LabeledStatementSyntax labeled)
+                    {
+                        result.Add(WithoutLabeledStatement(labeled));
+                    }
+
                     AddWithoutMovedLocals(declaration, result);
                     continue;
                 }
@@ -123,27 +224,27 @@ internal static class LocalDeclarationMover
             return SyntaxFactory.List(result);
         }
 
-        // The declaration without its moved declarators; a moved one with a value becomes <name> = <value>;
+        // The declaration without its moved declarators; a moved one with a value becomes <name> = <value>; in its
+        // place, which splits the declaration, as C# evaluates the declarators from left to right
         private void AddWithoutMovedLocals(LocalDeclarationStatementSyntax declaration,
             ImmutableArray<StatementSyntax>.Builder result)
         {
-            // Each declarator is kept, becomes an assignment, or goes away, so the declarators are an upper bound
-            var kept = ImmutableArray.CreateBuilder<VariableDeclaratorSyntax>(declaration.Declaration.Variables.Count);
-            var assignments = ImmutableArray.CreateBuilder<StatementSyntax>(declaration.Declaration.Variables.Count);
+            var kept = SyntaxFactory.SeparatedList<VariableDeclaratorSyntax>();
             foreach (var variable in declaration.Declaration.Variables)
             {
                 if (!plan.ByDeclaration.ContainsKey(variable))
                 {
-                    kept.Add(Visit(variable) as VariableDeclaratorSyntax ?? variable);
+                    kept = kept.Add(Visit(variable) as VariableDeclaratorSyntax ?? variable);
                     continue;
                 }
 
                 if (variable.Initializer is { Value: var value })
                 {
-                    // <name> = <value>;
+                    AddDeclaration(declaration, kept, result);
+                    kept = [];
                     var target = SyntaxFactory.IdentifierName(variable.Identifier.WithoutTrivia())
                         .WithOriginalSpanFrom(variable);
-                    assignments.Add(SyntaxFactory.ExpressionStatement(
+                    result.Add(SyntaxFactory.ExpressionStatement(
                         SyntaxFactory.AssignmentExpression(
                             SyntaxKind.SimpleAssignmentExpression,
                             target,
@@ -153,25 +254,15 @@ internal static class LocalDeclarationMover
                 }
             }
 
-            // [WHY] The declarators that stay are declared before the values of the moved ones, as C# evaluates a
-            // declaration with several declarators from left to right; one that stays after a moved one with a value
-            // would change that order
-            if (kept.Count > 0 && assignments.Count > 0)
-            {
-                throw new InvalidOperationException(
-                    "Curius: internal error: a declaration keeps some of its locals and moves others " +
-                    "with a value (please report this Curius bug).");
-            }
+            AddDeclaration(declaration, kept, result);
+        }
 
-            if (kept.Count > 0)
+        private static void AddDeclaration(LocalDeclarationStatementSyntax declaration,
+            SeparatedSyntaxList<VariableDeclaratorSyntax> variables, ImmutableArray<StatementSyntax>.Builder result)
+        {
+            if (variables.Count > 0)
             {
-                result.Add(declaration.WithDeclaration(
-                    declaration.Declaration.WithVariables(SyntaxFactory.SeparatedList(kept))));
-            }
-
-            for (var i = 0; i < assignments.Count; i++)
-            {
-                result.Add(assignments[i]);
+                result.Add(declaration.WithDeclaration(declaration.Declaration.WithVariables(variables)));
             }
         }
     }
@@ -179,7 +270,8 @@ internal static class LocalDeclarationMover
 
 /// <summary>One local or local function to move.</summary>
 /// <param name="Declaration">
-/// A declarator of a local declaration statement, the designation of an <c>out</c> argument, or a local function statement.
+/// A declarator of a local declaration statement, the designation of an <c>out</c> argument, a deconstruction or an
+/// <c>is</c> pattern, or a local function statement.
 /// </param>
 /// <param name="Symbol">The symbol that <paramref name="Declaration"/> declares.</param>
 /// <param name="Type">The declared type, or <see langword="null"/> for a local function.</param>

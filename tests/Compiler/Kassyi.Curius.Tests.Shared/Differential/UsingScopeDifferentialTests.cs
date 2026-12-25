@@ -25,7 +25,8 @@ public class UsingScopeDifferentialTests
     public void Using_SuspendingInitializer_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, meet, ones) =>
-                UsingScopeDifferentialKernels.LaunchSuspendingInitializerKernel(log, meet, ones, blockDimX: Lanes),
+                UsingScopeDifferentialKernels.LaunchSuspendingInitializerKernel(
+                    log, meet, ones, blockDimX: Lanes),
             UsingScopeDifferentialOracle.SuspendingInitializer);
 
     [SkippableFact]
@@ -33,7 +34,8 @@ public class UsingScopeDifferentialTests
     public void Using_LoopThenBarrier_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, meet, ones) =>
-                UsingScopeDifferentialKernels.LaunchLoopThenBarrierKernel(log, meet, ones, blockDimX: Lanes),
+                UsingScopeDifferentialKernels.LaunchLoopThenBarrierKernel(
+                    log, meet, ones, blockDimX: Lanes),
             UsingScopeDifferentialOracle.LoopThenBarrier);
 
     [SkippableFact]
@@ -41,7 +43,8 @@ public class UsingScopeDifferentialTests
     public void Using_LoopWithIncrementor_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, meet, ones) =>
-                UsingScopeDifferentialKernels.LaunchLoopWithIncrementorKernel(log, meet, ones, blockDimX: Lanes),
+                UsingScopeDifferentialKernels.LaunchLoopWithIncrementorKernel(
+                    log, meet, ones, blockDimX: Lanes),
             UsingScopeDifferentialOracle.LoopWithIncrementor);
 
     [SkippableFact]
@@ -49,7 +52,8 @@ public class UsingScopeDifferentialTests
     public void Using_NestedLoops_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, meet, ones) =>
-                UsingScopeDifferentialKernels.LaunchNestedLoopsKernel(log, meet, ones, blockDimX: Lanes),
+                UsingScopeDifferentialKernels.LaunchNestedLoopsKernel(
+                    log, meet, ones, blockDimX: Lanes),
             UsingScopeDifferentialOracle.NestedLoops);
 
     [SkippableFact]
@@ -57,7 +61,8 @@ public class UsingScopeDifferentialTests
     public void Using_WhileLoop_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, meet, ones) =>
-                UsingScopeDifferentialKernels.LaunchWhileLoopKernel(log, meet, ones, blockDimX: Lanes),
+                UsingScopeDifferentialKernels.LaunchWhileLoopKernel(
+                    log, meet, ones, blockDimX: Lanes),
             UsingScopeDifferentialOracle.WhileLoop);
 
     [SkippableFact]
@@ -65,7 +70,8 @@ public class UsingScopeDifferentialTests
     public void Using_DoLoop_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, meet, ones) =>
-                UsingScopeDifferentialKernels.LaunchDoLoopKernel(log, meet, ones, blockDimX: Lanes),
+                UsingScopeDifferentialKernels.LaunchDoLoopKernel(
+                    log, meet, ones, blockDimX: Lanes),
             UsingScopeDifferentialOracle.DoLoop);
 
     [SkippableFact]
@@ -73,7 +79,8 @@ public class UsingScopeDifferentialTests
     public void Using_ForEachLoop_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, meet, ones) =>
-                UsingScopeDifferentialKernels.LaunchForEachLoopKernel(log, meet, ones, blockDimX: Lanes),
+                UsingScopeDifferentialKernels.LaunchForEachLoopKernel(
+                    log, meet, ones, blockDimX: Lanes),
             UsingScopeDifferentialOracle.ForEachLoop);
 
     [SkippableFact]
@@ -81,7 +88,8 @@ public class UsingScopeDifferentialTests
     public void Using_IfElseBranches_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, meet, ones) =>
-                UsingScopeDifferentialKernels.LaunchIfElseBranchesKernel(log, meet, ones, blockDimX: Lanes),
+                UsingScopeDifferentialKernels.LaunchIfElseBranchesKernel(
+                    log, meet, ones, blockDimX: Lanes),
             UsingScopeDifferentialOracle.IfElseBranches);
 
     [SkippableFact]
@@ -89,7 +97,8 @@ public class UsingScopeDifferentialTests
     public void Using_SwitchSection_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, meet, ones) =>
-                UsingScopeDifferentialKernels.LaunchSwitchSectionKernel(log, meet, ones, blockDimX: Lanes),
+                UsingScopeDifferentialKernels.LaunchSwitchSectionKernel(
+                    log, meet, ones, blockDimX: Lanes),
             UsingScopeDifferentialOracle.SwitchSection);
 
     [SkippableFact]
@@ -97,7 +106,8 @@ public class UsingScopeDifferentialTests
     public void Using_SwitchSectionNestedBlock_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, meet, ones) =>
-                UsingScopeDifferentialKernels.LaunchSwitchSectionNestedBlockKernel(log, meet, ones, blockDimX: Lanes),
+                UsingScopeDifferentialKernels.LaunchSwitchSectionNestedBlockKernel(
+                    log, meet, ones, blockDimX: Lanes),
             UsingScopeDifferentialOracle.SwitchSectionNestedBlock);
 
     [SkippableFact]
@@ -105,7 +115,8 @@ public class UsingScopeDifferentialTests
     public void Using_SwitchSectionLabeledBlock_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, meet, ones) =>
-                UsingScopeDifferentialKernels.LaunchSwitchSectionLabeledBlockKernel(log, meet, ones, blockDimX: Lanes),
+                UsingScopeDifferentialKernels.LaunchSwitchSectionLabeledBlockKernel(
+                    log, meet, ones, blockDimX: Lanes),
             UsingScopeDifferentialOracle.SwitchSectionLabeledBlock);
 
     [SkippableFact]
@@ -113,7 +124,8 @@ public class UsingScopeDifferentialTests
     public void Using_TwoDeclarations_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, meet, ones) =>
-                UsingScopeDifferentialKernels.LaunchTwoDeclarationsKernel(log, meet, ones, blockDimX: Lanes),
+                UsingScopeDifferentialKernels.LaunchTwoDeclarationsKernel(
+                    log, meet, ones, blockDimX: Lanes),
             UsingScopeDifferentialOracle.TwoDeclarations);
 
     [SkippableFact]
@@ -121,7 +133,8 @@ public class UsingScopeDifferentialTests
     public void Using_TwoDeclarators_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, meet, ones) =>
-                UsingScopeDifferentialKernels.LaunchTwoDeclaratorsKernel(log, meet, ones, blockDimX: Lanes),
+                UsingScopeDifferentialKernels.LaunchTwoDeclaratorsKernel(
+                    log, meet, ones, blockDimX: Lanes),
             UsingScopeDifferentialOracle.TwoDeclarators);
 
     [SkippableFact]
@@ -129,7 +142,8 @@ public class UsingScopeDifferentialTests
     public void Using_LabeledDeclaration_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, meet, ones) =>
-                UsingScopeDifferentialKernels.LaunchLabeledDeclarationKernel(log, meet, ones, blockDimX: Lanes),
+                UsingScopeDifferentialKernels.LaunchLabeledDeclarationKernel(
+                    log, meet, ones, blockDimX: Lanes),
             UsingScopeDifferentialOracle.LabeledDeclaration);
 
     [SkippableFact]
@@ -137,7 +151,8 @@ public class UsingScopeDifferentialTests
     public void Using_LocalFunctionsAfterDeclaration_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, meet, ones) =>
-                UsingScopeDifferentialKernels.LaunchLocalFunctionsAfterDeclarationKernel(log, meet, ones, blockDimX: Lanes),
+                UsingScopeDifferentialKernels.LaunchLocalFunctionsAfterDeclarationKernel(
+                    log, meet, ones, blockDimX: Lanes),
             UsingScopeDifferentialOracle.LocalFunctionsAfterDeclaration);
 
     [SkippableFact]
@@ -145,7 +160,8 @@ public class UsingScopeDifferentialTests
     public void Using_SharedLocalsOfEarlierCall_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, meet, ones) =>
-                UsingScopeDifferentialKernels.LaunchSharedLocalsOfEarlierCallKernel(log, meet, ones, blockDimX: Lanes),
+                UsingScopeDifferentialKernels.LaunchSharedLocalsOfEarlierCallKernel(
+                    log, meet, ones, blockDimX: Lanes),
             UsingScopeDifferentialOracle.SharedLocalsOfEarlierCall);
 
     [SkippableFact]
@@ -153,7 +169,8 @@ public class UsingScopeDifferentialTests
     public void Using_SharedLocalsWithoutBarrierInBlock_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, meet, ones) =>
-                UsingScopeDifferentialKernels.LaunchSharedLocalsWithoutBarrierInBlockKernel(log, meet, ones, blockDimX: Lanes),
+                UsingScopeDifferentialKernels.LaunchSharedLocalsWithoutBarrierInBlockKernel(
+                    log, meet, ones, blockDimX: Lanes),
             UsingScopeDifferentialOracle.SharedLocalsWithoutBarrierInBlock);
 
     [SkippableFact]
@@ -161,7 +178,8 @@ public class UsingScopeDifferentialTests
     public void Using_SharedConditionalOutVarOfEarlierCall_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, meet, ones) =>
-                UsingScopeDifferentialKernels.LaunchSharedConditionalOutVarOfEarlierCallKernel(log, meet, ones, blockDimX: Lanes),
+                UsingScopeDifferentialKernels.LaunchSharedConditionalOutVarOfEarlierCallKernel(
+                    log, meet, ones, blockDimX: Lanes),
             UsingScopeDifferentialOracle.SharedConditionalOutVarOfEarlierCall);
 
     [SkippableFact]
@@ -169,15 +187,116 @@ public class UsingScopeDifferentialTests
     public void Using_SharedLocalsAcrossTwoDeclarations_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, meet, ones) =>
-                UsingScopeDifferentialKernels.LaunchSharedLocalsAcrossTwoDeclarationsKernel(log, meet, ones, blockDimX: Lanes),
+                UsingScopeDifferentialKernels.LaunchSharedLocalsAcrossTwoDeclarationsKernel(
+                    log, meet, ones, blockDimX: Lanes),
             UsingScopeDifferentialOracle.SharedLocalsAcrossTwoDeclarations);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_SharedLocalOfIndirectCall_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, meet, ones) =>
+                UsingScopeDifferentialKernels.LaunchSharedLocalOfIndirectCallKernel(
+                    log, meet, ones, blockDimX: Lanes),
+            UsingScopeDifferentialOracle.SharedLocalOfIndirectCall);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_SharedLocalOfIndirectCallInLoop_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, meet, ones) =>
+                UsingScopeDifferentialKernels.LaunchSharedLocalOfIndirectCallInLoopKernel(
+                    log, meet, ones, blockDimX: Lanes),
+            UsingScopeDifferentialOracle.SharedLocalOfIndirectCallInLoop);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_SharedPatternVariable_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, meet, ones) =>
+                UsingScopeDifferentialKernels.LaunchSharedPatternVariableKernel(
+                    log, meet, ones, blockDimX: Lanes),
+            UsingScopeDifferentialOracle.SharedPatternVariable);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_SharedPatternVariableWithoutSplitAfter_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, meet, ones) =>
+                UsingScopeDifferentialKernels.LaunchSharedPatternVariableWithoutSplitAfterKernel(
+                    log, meet, ones, blockDimX: Lanes),
+            UsingScopeDifferentialOracle.SharedPatternVariableWithoutSplitAfter);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_SharedNullablePatternVariable_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, meet, ones) =>
+                UsingScopeDifferentialKernels.LaunchSharedNullablePatternVariableKernel(
+                    log, meet, ones, blockDimX: Lanes),
+            UsingScopeDifferentialOracle.SharedNullablePatternVariable);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_SharedNotPatternVariable_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, meet, ones) =>
+                UsingScopeDifferentialKernels.LaunchSharedNotPatternVariableKernel(
+                    log, meet, ones, blockDimX: Lanes),
+            UsingScopeDifferentialOracle.SharedNotPatternVariable);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_SharedDeconstructionVariable_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, meet, ones) =>
+                UsingScopeDifferentialKernels.LaunchSharedDeconstructionVariableKernel(
+                    log, meet, ones, blockDimX: Lanes),
+            UsingScopeDifferentialOracle.SharedDeconstructionVariable);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_SharedLabeledLocal_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, meet, ones) =>
+                UsingScopeDifferentialKernels.LaunchSharedLabeledLocalKernel(
+                    log, meet, ones, blockDimX: Lanes),
+            UsingScopeDifferentialOracle.SharedLabeledLocal);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_SharedLocalBetweenDeclarators_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, meet, ones) =>
+                UsingScopeDifferentialKernels.LaunchSharedLocalBetweenDeclaratorsKernel(
+                    log, meet, ones, blockDimX: Lanes),
+            UsingScopeDifferentialOracle.SharedLocalBetweenDeclarators);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_LabeledConstantOfEarlierCall_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, meet, ones) =>
+                UsingScopeDifferentialKernels.LaunchLabeledConstantOfEarlierCallKernel(
+                    log, meet, ones, blockDimX: Lanes),
+            UsingScopeDifferentialOracle.LabeledConstantOfEarlierCall);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_FunctionBeforeDeclarationCalledAfter_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, meet, ones) =>
+                UsingScopeDifferentialKernels.LaunchFunctionBeforeDeclarationCalledAfterKernel(
+                    log, meet, ones, blockDimX: Lanes),
+            UsingScopeDifferentialOracle.FunctionBeforeDeclarationCalledAfter);
 
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
     public void Using_RefStructResource_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, meet, ones) =>
-                UsingScopeDifferentialKernels.LaunchRefStructResourceKernel(log, meet, ones, blockDimX: Lanes),
+                UsingScopeDifferentialKernels.LaunchRefStructResourceKernel(
+                    log, meet, ones, blockDimX: Lanes),
             UsingScopeDifferentialOracle.RefStructResource);
 
     [SkippableFact]
@@ -185,7 +304,8 @@ public class UsingScopeDifferentialTests
     public void Using_ContinueBeforeDeclaration_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, meet, ones) =>
-                UsingScopeDifferentialKernels.LaunchContinueBeforeDeclarationKernel(log, meet, ones, blockDimX: Lanes),
+                UsingScopeDifferentialKernels.LaunchContinueBeforeDeclarationKernel(
+                    log, meet, ones, blockDimX: Lanes),
             UsingScopeDifferentialOracle.ContinueBeforeDeclaration);
 
     [SkippableFact]
@@ -193,7 +313,8 @@ public class UsingScopeDifferentialTests
     public void Using_ContinueInScope_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, meet, ones) =>
-                UsingScopeDifferentialKernels.LaunchContinueInScopeKernel(log, meet, ones, blockDimX: Lanes),
+                UsingScopeDifferentialKernels.LaunchContinueInScopeKernel(
+                    log, meet, ones, blockDimX: Lanes),
             UsingScopeDifferentialOracle.ContinueInScope);
 
     [SkippableFact]
@@ -201,7 +322,8 @@ public class UsingScopeDifferentialTests
     public void Using_ContinueInTwoScopes_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, meet, ones) =>
-                UsingScopeDifferentialKernels.LaunchContinueInTwoScopesKernel(log, meet, ones, blockDimX: Lanes),
+                UsingScopeDifferentialKernels.LaunchContinueInTwoScopesKernel(
+                    log, meet, ones, blockDimX: Lanes),
             UsingScopeDifferentialOracle.ContinueInTwoScopes);
 
     [SkippableFact]
@@ -209,7 +331,8 @@ public class UsingScopeDifferentialTests
     public void Using_ContinueInFixed_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, meet, ones) =>
-                UsingScopeDifferentialKernels.LaunchContinueInFixedKernel(log, meet, ones, blockDimX: Lanes),
+                UsingScopeDifferentialKernels.LaunchContinueInFixedKernel(
+                    log, meet, ones, blockDimX: Lanes),
             UsingScopeDifferentialOracle.ContinueInFixed);
 
     [SkippableFact]
@@ -217,7 +340,8 @@ public class UsingScopeDifferentialTests
     public void Using_ContinueInSwitchInScope_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, meet, ones) =>
-                UsingScopeDifferentialKernels.LaunchContinueInSwitchInScopeKernel(log, meet, ones, blockDimX: Lanes),
+                UsingScopeDifferentialKernels.LaunchContinueInSwitchInScopeKernel(
+                    log, meet, ones, blockDimX: Lanes),
             UsingScopeDifferentialOracle.ContinueInSwitchInScope);
 
     [SkippableFact]
@@ -225,7 +349,8 @@ public class UsingScopeDifferentialTests
     public void Using_BreakInScope_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, meet, ones) =>
-                UsingScopeDifferentialKernels.LaunchBreakInScopeKernel(log, meet, ones, blockDimX: Lanes),
+                UsingScopeDifferentialKernels.LaunchBreakInScopeKernel(
+                    log, meet, ones, blockDimX: Lanes),
             UsingScopeDifferentialOracle.BreakInScope);
 
     [SkippableFact]
@@ -233,7 +358,8 @@ public class UsingScopeDifferentialTests
     public void Using_ReturnInScope_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, meet, ones) =>
-                UsingScopeDifferentialKernels.LaunchReturnInScopeKernel(log, meet, ones, blockDimX: Lanes),
+                UsingScopeDifferentialKernels.LaunchReturnInScopeKernel(
+                    log, meet, ones, blockDimX: Lanes),
             UsingScopeDifferentialOracle.ReturnInScope);
 
     [SkippableFact]
@@ -241,7 +367,8 @@ public class UsingScopeDifferentialTests
     public void Using_ForwardGotoInScope_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, meet, ones) =>
-                UsingScopeDifferentialKernels.LaunchForwardGotoInScopeKernel(log, meet, ones, blockDimX: Lanes),
+                UsingScopeDifferentialKernels.LaunchForwardGotoInScopeKernel(
+                    log, meet, ones, blockDimX: Lanes),
             UsingScopeDifferentialOracle.ForwardGotoInScope);
 
     [SkippableFact]
@@ -249,7 +376,8 @@ public class UsingScopeDifferentialTests
     public void Using_BackwardGotoInScope_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, meet, ones) =>
-                UsingScopeDifferentialKernels.LaunchBackwardGotoInScopeKernel(log, meet, ones, blockDimX: Lanes),
+                UsingScopeDifferentialKernels.LaunchBackwardGotoInScopeKernel(
+                    log, meet, ones, blockDimX: Lanes),
             UsingScopeDifferentialOracle.BackwardGotoInScope);
 
     [SkippableFact]
@@ -257,7 +385,8 @@ public class UsingScopeDifferentialTests
     public void Using_ForwardGotoWithinScope_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, meet, ones) =>
-                UsingScopeDifferentialKernels.LaunchForwardGotoWithinScopeKernel(log, meet, ones, blockDimX: Lanes),
+                UsingScopeDifferentialKernels.LaunchForwardGotoWithinScopeKernel(
+                    log, meet, ones, blockDimX: Lanes),
             UsingScopeDifferentialOracle.ForwardGotoWithinScope);
 
     [SkippableFact]
@@ -265,7 +394,8 @@ public class UsingScopeDifferentialTests
     public void Using_ScopeThatAlwaysJumps_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, meet, ones) =>
-                UsingScopeDifferentialKernels.LaunchScopeThatAlwaysJumpsKernel(log, meet, ones, blockDimX: Lanes),
+                UsingScopeDifferentialKernels.LaunchScopeThatAlwaysJumpsKernel(
+                    log, meet, ones, blockDimX: Lanes),
             UsingScopeDifferentialOracle.ScopeThatAlwaysJumps);
 
     [SkippableFact]
@@ -273,7 +403,8 @@ public class UsingScopeDifferentialTests
     public void Using_BreakOutOfSwitchInScope_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, meet, ones) =>
-                UsingScopeDifferentialKernels.LaunchBreakOutOfSwitchInScopeKernel(log, meet, ones, blockDimX: Lanes),
+                UsingScopeDifferentialKernels.LaunchBreakOutOfSwitchInScopeKernel(
+                    log, meet, ones, blockDimX: Lanes),
             UsingScopeDifferentialOracle.BreakOutOfSwitchInScope);
 
     [SkippableFact]
@@ -281,7 +412,8 @@ public class UsingScopeDifferentialTests
     public void Using_BackwardGotoInTwoScopes_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, meet, ones) =>
-                UsingScopeDifferentialKernels.LaunchBackwardGotoInTwoScopesKernel(log, meet, ones, blockDimX: Lanes),
+                UsingScopeDifferentialKernels.LaunchBackwardGotoInTwoScopesKernel(
+                    log, meet, ones, blockDimX: Lanes),
             UsingScopeDifferentialOracle.BackwardGotoInTwoScopes);
 
     [SkippableFact]
@@ -289,7 +421,8 @@ public class UsingScopeDifferentialTests
     public void Using_BreakAtScopeEnd_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, meet, ones) =>
-                UsingScopeDifferentialKernels.LaunchBreakAtScopeEndKernel(log, meet, ones, blockDimX: Lanes),
+                UsingScopeDifferentialKernels.LaunchBreakAtScopeEndKernel(
+                    log, meet, ones, blockDimX: Lanes),
             UsingScopeDifferentialOracle.BreakAtScopeEnd);
 
     [SkippableFact]
@@ -297,7 +430,8 @@ public class UsingScopeDifferentialTests
     public void Using_ForwardGotoWithinLastScope_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, meet, ones) =>
-                UsingScopeDifferentialKernels.LaunchForwardGotoWithinLastScopeKernel(log, meet, ones, blockDimX: Lanes),
+                UsingScopeDifferentialKernels.LaunchForwardGotoWithinLastScopeKernel(
+                    log, meet, ones, blockDimX: Lanes),
             UsingScopeDifferentialOracle.ForwardGotoWithinLastScope);
 
     [SkippableFact]
@@ -305,7 +439,8 @@ public class UsingScopeDifferentialTests
     public void Using_ForwardGotoWithinScopeOutOfGotoLoop_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, meet, ones) =>
-                UsingScopeDifferentialKernels.LaunchForwardGotoWithinScopeOutOfGotoLoopKernel(log, meet, ones, blockDimX: Lanes),
+                UsingScopeDifferentialKernels.LaunchForwardGotoWithinScopeOutOfGotoLoopKernel(
+                    log, meet, ones, blockDimX: Lanes),
             UsingScopeDifferentialOracle.ForwardGotoWithinScopeOutOfGotoLoop);
 
     private static void AssertRunsLikeCSharp(Kernel kernel, Lane oracle)

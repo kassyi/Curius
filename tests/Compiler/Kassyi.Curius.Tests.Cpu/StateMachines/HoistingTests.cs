@@ -20,8 +20,8 @@ public class HoistingTests : StateMachineTestBase
         int c = a + 3; // 'a' is hoisted (accessed via ctx->a), 'c' is kept local.
     });
 
-    // UsingDeclarationScopes leaves no using declaration for the hoister. One that crosses a split point would become an
-    // assignment to the frame, which disposes nothing, so the hoister refuses it
+    // UsingDeclarationScopes leaves no using declaration for the hoister. One that crosses a split point would become
+    // an assignment to the frame, which disposes nothing, so the hoister refuses it
     [Fact]
     [Category(TestCategory.Compiler)]
     [Scenario(TestScenario.SadPath)]
@@ -35,14 +35,15 @@ public class HoistingTests : StateMachineTestBase
         Assert.Contains("lose its Dispose", failure.Message, StringComparison.Ordinal);
     }
 
-    // Read is called before the using declaration and assigns a pattern variable of its scope, which cannot be declared
-    // in front of the call. The declaration would dispose too late once the loop is flattened, so the pass refuses it
+    // Read is called before the using declaration and assigns a local of its scope, which the pass cannot declare in
+    // front of the call: a body without a semantic model gives it no type. The declaration would dispose too late once
+    // the loop is flattened, so the pass refuses it
     [Fact]
     [Category(TestCategory.Compiler)]
     [Scenario(TestScenario.SadPath)]
-    public void Rewrite_EarlierCallSharesPatternVariableInSplitLoop_Throws()
+    public void Rewrite_EarlierCallSharesUnmovableLocalInSplitLoop_Throws()
     {
-        var block = ParseSharedPattern("Gpu.SyncThreads(); ");
+        var block = ParseSharedLocal("Gpu.SyncThreads(); ");
 
         var failure = Assert.Throws<InvalidOperationException>(
             () => new UsingDeclarationScopes(null, movesFunctions: true).Rewrite(block));
@@ -54,36 +55,50 @@ public class HoistingTests : StateMachineTestBase
     [Fact]
     [Category(TestCategory.Compiler)]
     [Scenario(TestScenario.Boundary)]
-    public void Rewrite_EarlierCallSharesPatternVariableWithoutSplit_KeepsTheDeclaration()
+    public void Rewrite_EarlierCallSharesUnmovableLocalWithoutSplit_KeepsTheDeclaration()
     {
-        var block = ParseSharedPattern("");
+        var block = ParseSharedLocal("");
 
         var rewritten = new UsingDeclarationScopes(null, movesFunctions: true).Rewrite(block);
 
         Assert.True(rewritten.IsEquivalentTo(block));
     }
 
-    // Read is called before the using declaration and captures its resource, with a barrier in the scope. The analyzer
-    // reports that barrier, so the pass writes the statement instead of a second, internal error
+    // Read is called before the using declaration and captures its resource, which C# allows only for a call that never
+    // runs. The analyzer reports it, so the pass writes the statement instead of a second, internal error
     [Fact]
     [Category(TestCategory.Compiler)]
     [Scenario(TestScenario.Boundary)]
-    public void Rewrite_EarlierCallSharesResourceOfSplitScope_WritesTheStatement()
+    public void Rewrite_EarlierCallSharesResource_WritesTheStatement()
     {
         var block = TestSyncAnnotator.Annotate((BlockSyntax)SyntaxFactory.ParseStatement(
-            "{ while (More()) { Read(); using var a = Open(); Gpu.SyncThreads(); void Read() { Use(a); } } }"));
+            "{ while (More()) { Gpu.SyncThreads(); Read(); using var a = Open(); Work(); void Read() { Use(a); } } }"));
 
         var rewritten = new UsingDeclarationScopes(null, movesFunctions: true).Rewrite(block);
 
-        var scope = Assert.Single(rewritten.DescendantNodes().OfType<UsingStatementSyntax>());
-        Assert.True(BarrierHelper.ContainsPhaseBarrier(scope.Statement));
+        Assert.Single(rewritten.DescendantNodes().OfType<UsingStatementSyntax>());
         Assert.DoesNotContain(
             rewritten.DescendantNodes().OfType<LocalDeclarationStatementSyntax>(),
             static declaration => declaration.UsingKeyword.RawKind != 0);
     }
 
-    private static BlockSyntax ParseSharedPattern(string barrier) =>
+    // Read assigns a stack array of the scope, which CURI0091 reports, so the pass writes the statement here as well
+    [Fact]
+    [Category(TestCategory.Compiler)]
+    [Scenario(TestScenario.Boundary)]
+    public void Rewrite_EarlierCallAssignsStackArray_WritesTheStatement()
+    {
+        var block = TestSyncAnnotator.Annotate((BlockSyntax)SyntaxFactory.ParseStatement(
+            "{ while (More()) { Gpu.SyncThreads(); Read(Next()); using var a = Open(); int[] p = { 1, 2 }; Use(p); " +
+            "void Read(int[] v) { p = v; } } }"));
+
+        var rewritten = new UsingDeclarationScopes(null, movesFunctions: true).Rewrite(block);
+
+        Assert.Single(rewritten.DescendantNodes().OfType<UsingStatementSyntax>());
+    }
+
+    private static BlockSyntax ParseSharedLocal(string barrier) =>
         TestSyncAnnotator.Annotate((BlockSyntax)SyntaxFactory.ParseStatement(
-            "{ while (More()) { " + barrier + "Read(7); using var a = Open(); if (Next() is int p) { Use(p); } " +
+            "{ while (More()) { " + barrier + "Read(Next()); using var a = Open(); int p = Next(); Use(p); " +
             "void Read(int v) { p = v; } } }"));
 }

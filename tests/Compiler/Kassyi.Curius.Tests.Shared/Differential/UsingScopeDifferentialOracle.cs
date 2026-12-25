@@ -3,8 +3,8 @@
 namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
-/// The bodies of <see cref="UsingScopeDifferentialKernels"/> as plain C#, without the barriers and the mask reads, which
-/// change no value of a single lane.
+/// The bodies of <see cref="UsingScopeDifferentialKernels"/> as plain C#, without the barriers and the mask reads,
+/// which change no value of a single lane.
 /// </summary>
 internal static class UsingScopeDifferentialOracle
 {
@@ -341,6 +341,206 @@ internal static class UsingScopeDifferentialOracle
             log[t] = (log[t] * 10) + kept;
             log[t] = (log[t] * 10) + digit;
             log[t] = (log[t] * 10) + other;
+        }
+
+        log[t] = (log[t] * 10) + 9;
+    }
+
+    public static void SharedLocalOfIndirectCall(int t, long[] log, int[] ones)
+    {
+        First();
+        Show();
+        void First() => Keep();
+        using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 };
+        int kept;
+        void Keep() => kept = 7;
+        void Show() => log[t] = (log[t] * 10) + kept;
+        kept = 3;
+        log[t] = (log[t] * 10) + kept;
+    }
+
+    public static void SharedLocalOfIndirectCallInLoop(int t, long[] log, int[] ones)
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            First();
+            Show();
+            void First() => Keep();
+            using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 };
+            int kept;
+            void Keep() => kept = 7;
+            void Show() => log[t] = (log[t] * 10) + kept;
+            kept = 3;
+            log[t] = (log[t] * 10) + kept;
+        }
+
+        log[t] = (log[t] * 10) + 9;
+    }
+
+    public static void SharedPatternVariable(int t, long[] log, int[] ones)
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            Keep(7);
+            using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 };
+            if (i is int picked && picked == 1)
+            {
+                log[t] = (log[t] * 10) + 4;
+            }
+
+            void Keep(int value) => picked = value;
+            log[t] = (log[t] * 10) + picked;
+        }
+
+        log[t] = (log[t] * 10) + 9;
+    }
+
+    public static void SharedPatternVariableWithoutSplitAfter(int t, long[] log, int[] ones)
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            Keep(7);
+            using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 };
+            if (i is int picked && picked == 1)
+            {
+                log[t] = (log[t] * 10) + 4;
+            }
+
+            void Keep(int value) => picked = value;
+            log[t] = (log[t] * 10) + picked;
+        }
+    }
+
+    public static void SharedNullablePatternVariable(int t, long[] log, int[] ones)
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            int? maybe = i == 0 ? null : 5;
+            Keep(7);
+            using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 };
+            if (maybe is int picked)
+            {
+                log[t] = (log[t] * 10) + 4;
+            }
+
+            void Keep(int value) => picked = value;
+            log[t] = (log[t] * 10) + picked;
+        }
+
+        log[t] = (log[t] * 10) + 9;
+    }
+
+    public static void SharedNotPatternVariable(int t, long[] log, int[] ones)
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            int? maybe = i == 0 ? null : 5;
+            Keep(7);
+            using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 };
+            if (maybe is not int picked)
+            {
+                log[t] = (log[t] * 10) + 4;
+            }
+
+            void Keep(int value) => picked = value;
+            log[t] = (log[t] * 10) + picked;
+        }
+
+        log[t] = (log[t] * 10) + 9;
+    }
+
+    public static void SharedDeconstructionVariable(int t, long[] log, int[] ones)
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            Keep(7);
+            using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 };
+            log[t] = (log[t] * 10) + 4;
+            var (picked, (other, _)) = (3, (6, 5));
+            void Keep(int value) => picked = value;
+            log[t] = (log[t] * 10) + picked;
+            log[t] = (log[t] * 10) + other;
+        }
+
+        log[t] = (log[t] * 10) + 9;
+    }
+
+    public static void SharedLabeledLocal(int t, long[] log, int[] ones)
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            int kept = Keep(7);
+            using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 };
+            if (ones[0] == 0)
+            {
+                goto Declare;
+            }
+
+            log[t] = (log[t] * 10) + 4;
+            Declare:
+            int picked = 3, next = picked + 1;
+            int Keep(int value)
+            {
+                picked = value;
+                return picked - 1;
+            }
+
+            log[t] = (log[t] * 10) + kept;
+            log[t] = (log[t] * 10) + next;
+        }
+
+        log[t] = (log[t] * 10) + 9;
+    }
+
+    public static void SharedLocalBetweenDeclarators(int t, long[] log, int[] ones)
+    {
+        int calls = 0;
+        for (int i = 0; i < 2; i++)
+        {
+            Keep(7);
+            using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 };
+            int first = Next(), picked = Next(), last = Next(), copy = picked;
+            void Keep(int value) => picked = value;
+            int Next()
+            {
+                calls++;
+                return calls;
+            }
+
+            log[t] = (log[t] * 10) + first;
+            log[t] = (log[t] * 10) + picked;
+            log[t] = (log[t] * 10) + last;
+            log[t] = (log[t] * 10) + copy;
+        }
+
+        log[t] = (log[t] * 10) + 9;
+    }
+
+    public static void LabeledConstantOfEarlierCall(int t, long[] log, int[] ones)
+    {
+        log[t] = AddDigit(log[t]);
+        using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 };
+        if (ones[0] == 0)
+        {
+            goto Declare;
+        }
+
+        log[t] = (log[t] * 10) + 4;
+        Declare:
+        const int Digit = 6;
+        long AddDigit(long value) => (value * 10) + Digit;
+        log[t] = (log[t] * 10) + Digit;
+    }
+
+    public static void FunctionBeforeDeclarationCalledAfter(int t, long[] log, int[] ones)
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            void First() => Show();
+            using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 };
+            int five = 5;
+            First();
+            void Show() => log[t] = (log[t] * 10) + five;
         }
 
         log[t] = (log[t] * 10) + 9;
