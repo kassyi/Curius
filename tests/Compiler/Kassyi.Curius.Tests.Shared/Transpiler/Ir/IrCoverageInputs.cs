@@ -28,7 +28,7 @@ internal static class IrCoverageInputs
 
     /// <summary>
     /// Calls <paramref name="visit"/> with each compilation and the trees of it to cover; the test case files run in
-    /// parallel.
+    /// parallel, on threads of their own rather than the thread pool.
     /// </summary>
     /// <param name="visit">Called with a compilation and the trees to cover in it.</param>
     /// <param name="everyKernelFile">
@@ -44,7 +44,7 @@ internal static class IrCoverageInputs
             .Where(static path => !path.EndsWith(".verified.cs", StringComparison.OrdinalIgnoreCase))
             .OrderBy(static path => path, StringComparer.Ordinal)
             .ToArray();
-        Parallel.ForEach(testCases, path =>
+        RunOnOwnThreads(testCases, path =>
         {
 #pragma warning disable RS0030 // One compilation per file, as the snapshot generator compiles them
             var tree = CSharpSyntaxTree.ParseText(File.ReadAllText(path),
@@ -63,6 +63,50 @@ internal static class IrCoverageInputs
         Assert.NotEmpty(differential);
         visit(shared, differential);
         return (testCases.Length, differential.Length);
+    }
+
+    // Runs body on each item, on one thread per processor instead of the thread pool. The walk keeps its threads busy
+    // for a minute and more; on pool threads it starves the timers and continuations of every other test of the host,
+    // which then miss their own time limits. Like Parallel.ForEach, it starts no new item after a failure and throws
+    // the failures as one AggregateException.
+    private static void RunOnOwnThreads(string[] items, Action<string> body)
+    {
+        var next = -1;
+        var failures = new ConcurrentQueue<Exception>();
+        var threads = new Thread[Math.Max(1, Math.Min(Environment.ProcessorCount, items.Length))];
+        for (var t = 0; t < threads.Length; t++)
+        {
+            threads[t] = new Thread(() =>
+            {
+                int i;
+                while (failures.IsEmpty && (i = Interlocked.Increment(ref next)) < items.Length)
+                {
+                    try
+                    {
+                        body(items[i]);
+                    }
+                    catch (Exception exception)
+                    {
+                        failures.Enqueue(exception);
+                    }
+                }
+            })
+            {
+                IsBackground = true,
+                Name = nameof(IrCoverageInputs) + " " + t
+            };
+            threads[t].Start();
+        }
+
+        foreach (var thread in threads)
+        {
+            thread.Join();
+        }
+
+        if (!failures.IsEmpty)
+        {
+            throw new AggregateException(failures);
+        }
     }
 
     /// <summary>
