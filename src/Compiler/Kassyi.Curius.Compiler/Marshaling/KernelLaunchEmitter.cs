@@ -156,8 +156,8 @@ internal static class KernelLaunchEmitter
 
     // Whether the launcher takes its epoch only after it looked for arguments that overlap, which it refuses on a
     // captured stream. [WHY] Taking the epoch on a captured stream adds a node that clears the abort word, so a launch
-    // that is refused after it would leave that node in the graph. Only the region of a group is allocated before the
-    // epoch then, and the finally block frees it when taking the epoch throws
+    // that is refused after it would leave that node in the graph. Only the groups are allocated and filled before
+    // the epoch then, and the finally block frees them when taking the epoch throws
     private static bool TakesEpochAfterGroups(bool isDevicePtr, bool isCheckedBuild, in KernelHostModel kernel,
         in ArraySharingPlan plan) =>
         plan.Aliases.IsActive && PassesFunctionForEpoch(kernel) &&
