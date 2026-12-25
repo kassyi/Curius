@@ -222,9 +222,7 @@ int original = value;
 for (int d = 1; d < 32; d <<= 1)
 {
 ++__curius_iteration_0;
-uint __curius_arg_temp_0 = (uint)d;
-int __curius_warp_temp_1 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_up_sync<int>(__curius_warp_frame, 0, "SameNameHoistedLocalKernels.cs(78,28)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame, "SameNameHoistedLocalKernels.cs(78,28)", __curius_iteration_0), global::Kassyi.Curius.Tests.Shared.Syntax.SameNameHoistedLocalKernels.FullMask, value, __curius_arg_temp_0);
-int neighbor = __curius_warp_temp_1;
+int neighbor = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_up_sync<int>(__curius_warp_frame, 0, "SameNameHoistedLocalKernels.cs(78,28)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame, __curius_iteration_0), global::Kassyi.Curius.Tests.Shared.Syntax.SameNameHoistedLocalKernels.FullMask, value, (uint)d);
 if (lane >= d)
 {
 value += neighbor;
@@ -235,9 +233,7 @@ int total = original;
 for (uint d = 16u; d >= 1u; d >>= 1)
 {
 ++__curius_iteration_1;
-int __curius_arg_temp_2 = (int)d;
-int __curius_warp_temp_3 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_xor_sync<int>(__curius_warp_frame, 1, "SameNameHoistedLocalKernels.cs(88,28)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame, "SameNameHoistedLocalKernels.cs(88,28)", __curius_iteration_1), global::Kassyi.Curius.Tests.Shared.Syntax.SameNameHoistedLocalKernels.FullMask, total, __curius_arg_temp_2);
-int neighbor = __curius_warp_temp_3;
+int neighbor = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_xor_sync<int>(__curius_warp_frame, 1, "SameNameHoistedLocalKernels.cs(88,28)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame, __curius_iteration_1), global::Kassyi.Curius.Tests.Shared.Syntax.SameNameHoistedLocalKernels.FullMask, total, (int)d);
 total += neighbor;
 }
 

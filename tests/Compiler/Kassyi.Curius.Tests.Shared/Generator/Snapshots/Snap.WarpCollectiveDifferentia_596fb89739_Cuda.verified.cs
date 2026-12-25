@@ -248,7 +248,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("WarpCollectiveDifferentialKernel
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__WarpCollectiveDifferentialKernels__ShuffleRounds = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__WarpCollectiveDifferentialKernels__ShuffleRounds);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-private static int __curius_stackmodel_Kassyi__Curius__Tests__Shared__Differential__WarpCollectiveDifferentialKernels__CountOddLanes(int __curius_warp_frame, uint mask, int v) => global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_reduce_add_sync<int>(__curius_warp_frame, 0, "WarpCollectiveDifferentialKernels.cs(118,59)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame, "WarpCollectiveDifferentialKernels.cs(118,59)"), val: v & 1, mask: mask);
+private static int __curius_stackmodel_Kassyi__Curius__Tests__Shared__Differential__WarpCollectiveDifferentialKernels__CountOddLanes(int __curius_warp_frame, uint mask, int v) => global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_reduce_add_sync<int>(__curius_warp_frame, 0, "WarpCollectiveDifferentialKernels.cs(118,59)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame), val: v & 1, mask: mask);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 private static void __curius_stackmodel_Kassyi__Curius__Tests__Shared__Differential__WarpCollectiveDifferentialKernels__ShuffleRounds(int __curius_warp_frame, int[] input, int[] output, int totalThreads)
@@ -261,9 +261,7 @@ for (uint __curius_lgsl_0 = __curius_grid_stride_start(); __curius_lgsl_0 < __cu
 {
 ++__curius_iteration_0;
 int __curius_unroll_0 = __curius_grid_stride_index(__curius_lgsl_0);
-int __curius_arg_temp_0 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in input[__curius_unroll_0], __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Differential__WarpCollectiveDifferentialKernels__ShuffleRounds);
-int __curius_warp_temp_1 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_down_sync<int>(__curius_warp_frame, 0, "WarpCollectiveDifferentialKernels.cs(167,28)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame, "WarpCollectiveDifferentialKernels.cs(167,28)", __curius_iteration_0), 0xFFFFFFFFu, __curius_arg_temp_0, 1);
-int shuffled = __curius_warp_temp_1;
+int shuffled = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_down_sync<int>(__curius_warp_frame, 0, "WarpCollectiveDifferentialKernels.cs(167,28)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame, __curius_iteration_0), 0xFFFFFFFFu, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in input[__curius_unroll_0], __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Differential__WarpCollectiveDifferentialKernels__ShuffleRounds), 1);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref output[(global::Kassyi.Curius.Core.ManagedGpuContext.__curius_rem_i32(__curius_unroll_0, totalThreads)) * 2 + global::Kassyi.Curius.Core.ManagedGpuContext.__curius_div_i32(__curius_unroll_0, totalThreads)], __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Differential__WarpCollectiveDifferentialKernels__ShuffleRounds + 1) = shuffled;
 }
 }

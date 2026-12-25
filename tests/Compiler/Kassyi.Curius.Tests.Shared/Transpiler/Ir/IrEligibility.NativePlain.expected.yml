@@ -4990,7 +4990,9 @@
 - {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.DifferentMasksKernel", kind: "Kernel", count: 1}
 - {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.ExitedLanePassedAnotherMaskAtOtherCollectivesKernel", kind: "Kernel", count: 1}
 - {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.ExitedLanePassedAnotherMaskBeforeGridSyncKernel", kind: "Kernel", count: 1}
+- {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.ExitedLanePassedAnotherMaskBetweenActiveMasksKernel", kind: "Kernel", count: 1}
 - {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.ExitedLanePassedAnotherMaskKernel", kind: "Kernel", count: 1}
+- {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.ExitedLanePassedNoLanesKernel", kind: "Kernel", count: 1}
 - {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.GotoInnerLoopUnevenKernel", kind: "Kernel", count: 1}
 - {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.GotoLoopEnteredInTheMiddleKernel", kind: "Kernel", count: 1}
 - {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.GotoOutOfLoopAndBackKernel", kind: "Kernel", count: 1}
@@ -5005,6 +5007,7 @@
 - {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.LabelsAroundEmptyBlockKernel", kind: "Kernel", count: 1}
 - {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.LaneBringsTheMaskInALaterPassKernel", kind: "Kernel", count: 1}
 - {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.LaneExitsBeforeGridSyncKernel", kind: "Kernel", count: 1}
+- {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.LaneExitsBetweenActiveMasksKernel", kind: "Kernel", count: 1}
 - {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.LaneExitsBetweenTwoVotesKernel", kind: "Kernel", count: 1}
 - {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.LaneLeavesInAnEarlierGotoCasePassKernel", kind: "Kernel", count: 1}
 - {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.LaneLeavesInAnEarlierGotoPassKernel", kind: "Kernel", count: 1}

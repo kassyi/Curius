@@ -610,8 +610,7 @@ uint lane = (uint)global::Kassyi.Curius.Core.ThreadIndex.X & 31u;
 for (uint offset = 1u; offset < 32u; offset <<= 1)
 {
 ++__curius_iteration_0;
-int __curius_warp_temp_0 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_up_sync<int>(__curius_warp_frame, 0, "DeviceFunctionBarrierKernels.cs(44,28)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame, "DeviceFunctionBarrierKernels.cs(44,28)", __curius_iteration_0), global::Kassyi.Curius.Tests.Shared.Syntax.DeviceFunctionBarrierKernels.FullMask, value, offset);
-int neighbor = __curius_warp_temp_0;
+int neighbor = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_up_sync<int>(__curius_warp_frame, 0, "DeviceFunctionBarrierKernels.cs(44,28)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame, __curius_iteration_0), global::Kassyi.Curius.Tests.Shared.Syntax.DeviceFunctionBarrierKernels.FullMask, value, offset);
 if (lane >= offset)
 {
 value += neighbor;
@@ -662,7 +661,7 @@ public static void __curius_stackmodel_Kassyi__Curius__Tests__Shared__Syntax__De
 {
 int lane = global::Kassyi.Curius.Core.ThreadIndex.X & 31;
 int value = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in data[lane], __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Syntax__DeviceFunctionBarrierKernels__ReverseSpanWarp);
-int mirrored = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_sync<int>(__curius_warp_frame, 0, "DeviceFunctionBarrierKernels.cs(85,24)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame, "DeviceFunctionBarrierKernels.cs(85,24)"), global::Kassyi.Curius.Tests.Shared.Syntax.DeviceFunctionBarrierKernels.FullMask, value, 31 - lane);
+int mirrored = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_sync<int>(__curius_warp_frame, 0, "DeviceFunctionBarrierKernels.cs(85,24)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame), global::Kassyi.Curius.Tests.Shared.Syntax.DeviceFunctionBarrierKernels.FullMask, value, 31 - lane);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref data[lane], __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Syntax__DeviceFunctionBarrierKernels__ReverseSpanWarp + 1) = mirrored;
 }
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_stack_Kassyi__Curius__Tests__Shared__Syntax__DeviceFunctionBarrierKernels__ReverseSpanWarp = new global::Kassyi.Curius.Core.ManagedRaceSite[]

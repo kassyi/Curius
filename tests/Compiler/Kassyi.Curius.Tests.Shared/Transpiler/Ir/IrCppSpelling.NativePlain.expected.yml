@@ -20429,6 +20429,15 @@
     "IrElementReference/NullChecked": {unobservable: 1}
     "IrVariableReference/Local": {matched: 10}
     "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.ExitedLanePassedAnotherMaskBetweenActiveMasksKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrBinary/Plain": {matched: 4}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 9}
+    "IrConversion/Cast": {unobservable: 2}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 11}
+    "IrVariableReference/Parameter": {matched: 1}
   "WarpIterationRendezvousKernels.ExitedLanePassedAnotherMaskKernel":
     "IrBinary/Helper": {matched: 1}
     "IrBinary/Plain": {matched: 3}
@@ -20438,6 +20447,15 @@
     "IrElementReference/NullChecked": {matched: 1}
     "IrVariableReference/Local": {matched: 10}
     "IrVariableReference/Parameter": {matched: 3}
+  "WarpIterationRendezvousKernels.ExitedLanePassedNoLanesKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrBinary/Plain": {matched: 4}
+    "IrConditional/Plain": {matched: 2}
+    "IrConstant/Literal": {matched: 10}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrLogical/Logical": {matched: 1}
+    "IrVariableReference/Local": {matched: 8}
+    "IrVariableReference/Parameter": {matched: 1}
   "WarpIterationRendezvousKernels.GotoInnerLoopUnevenKernel":
     "IrBinary/Helper": {matched: 5}
     "IrBinary/Plain": {matched: 5}
@@ -20544,6 +20562,13 @@
     "IrConstant/Literal": {matched: 7}
     "IrElementReference/NullChecked": {unobservable: 1}
     "IrVariableReference/Local": {matched: 6}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.LaneExitsBetweenActiveMasksKernel":
+    "IrBinary/Helper": {matched: 1, unobservable: 1}
+    "IrBinary/Plain": {matched: 2}
+    "IrConstant/Literal": {matched: 6}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 7}
     "IrVariableReference/Parameter": {matched: 1}
   "WarpIterationRendezvousKernels.LaneExitsBetweenTwoVotesKernel":
     "IrBinary/Helper": {unobservable: 1}

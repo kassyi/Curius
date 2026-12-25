@@ -134,7 +134,7 @@ throw new global::System.InvalidOperationException("The device function state ma
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_stackmodel_Kassyi__Curius__Tests__Shared__Syntax__SuspendingCallArgumentKernels__PairSum(int __curius_warp_frame, int value, uint scale = 3u, bool negate = false, global::Kassyi.Curius.Tests.Shared.Syntax.PacketColor color = global::Kassyi.Curius.Tests.Shared.Syntax.PacketColor.Blue)
 {
-int neighbor = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_xor_sync<int>(__curius_warp_frame, 0, "SuspendingCallArgumentKernels.cs(17,24)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame, "SuspendingCallArgumentKernels.cs(17,24)"), global::Kassyi.Curius.Tests.Shared.Syntax.SuspendingCallArgumentKernels.FullMask, value, 1);
+int neighbor = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_xor_sync<int>(__curius_warp_frame, 0, "SuspendingCallArgumentKernels.cs(17,24)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame), global::Kassyi.Curius.Tests.Shared.Syntax.SuspendingCallArgumentKernels.FullMask, value, 1);
 int result = (value + neighbor) * (int)scale + (int)color;
 return negate ? -result : result;
 }

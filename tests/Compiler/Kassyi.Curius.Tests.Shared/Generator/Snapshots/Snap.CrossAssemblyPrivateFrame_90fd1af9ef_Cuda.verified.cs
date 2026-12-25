@@ -140,7 +140,7 @@ goto case 1;
 
 case 1:
 {
-__curius_warp_call_keys(0, __curius_key_base, "CrossAssemblyPrivateFrameKernels.cs(25,60)");
+__curius_warp_call_keys(0, __curius_key_base);
 if (!global::Kassyi.Curius.Tests.DeviceLibrary.LibPrivateFrame.__curius_enter_Kassyi__Curius__Tests__DeviceLibrary__LibPrivateFrame__KeepAcrossBarrier(__curius_ctx.buffer, __curius_ctx.tid, ref __curius_ctx.__curius_call_frame_0, ref __curius_ctx.__curius_call_temp_0))
 {
 __curius_ctx.__curius_state = 1;

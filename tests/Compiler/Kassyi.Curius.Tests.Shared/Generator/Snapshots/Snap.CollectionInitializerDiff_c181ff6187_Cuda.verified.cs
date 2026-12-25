@@ -349,7 +349,7 @@ goto case 1;
 
 case 1:
 {
-__curius_warp_call_keys(0, __curius_key_base, "CollectionInitializerDifferentialKernels.cs(126,25)");
+__curius_warp_call_keys(0, __curius_key_base);
 if (!global::Kassyi.Curius.Tests.Shared.Differential.CollectionInitializerDifferentialKernels.__curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__CollectionInitializerDifferentialKernels__ShuffleElement(__curius_ctx.value, __curius_ctx.__curius_call_frame_0, ref __curius_ctx.__curius_call_temp_0))
 {
 __curius_ctx.__curius_state = 1;
@@ -372,12 +372,12 @@ throw new global::System.InvalidOperationException("The device function state ma
 }
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-public static int __curius_stackmodel_Kassyi__Curius__Tests__Shared__Differential__CollectionInitializerDifferentialKernels__ShuffleElement(int __curius_warp_frame, int value) => global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_xor_sync<int>(__curius_warp_frame, 0, "CollectionInitializerDifferentialKernels.cs(118,52)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame, "CollectionInitializerDifferentialKernels.cs(118,52)"), 0xFFFFFFFFu, value, 1);
+public static int __curius_stackmodel_Kassyi__Curius__Tests__Shared__Differential__CollectionInitializerDifferentialKernels__ShuffleElement(int __curius_warp_frame, int value) => global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_xor_sync<int>(__curius_warp_frame, 0, "CollectionInitializerDifferentialKernels.cs(118,52)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame), 0xFFFFFFFFu, value, 1);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static global::Kassyi.Curius.Tests.Shared.Differential.CollectionInitializerMeters __curius_stackmodel_Kassyi__Curius__Tests__Shared__Differential__CollectionInitializerDifferentialKernels__ShuffleMeters(int __curius_warp_frame, int value)
 {
-int exchanged = global::Kassyi.Curius.Tests.Shared.Differential.CollectionInitializerDifferentialKernels.__curius_stackmodel_Kassyi__Curius__Tests__Shared__Differential__CollectionInitializerDifferentialKernels__ShuffleElement(global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_enter(__curius_warp_frame, 1, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame, "CollectionInitializerDifferentialKernels.cs(126,25)")), value);
+int exchanged = global::Kassyi.Curius.Tests.Shared.Differential.CollectionInitializerDifferentialKernels.__curius_stackmodel_Kassyi__Curius__Tests__Shared__Differential__CollectionInitializerDifferentialKernels__ShuffleElement(global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_enter(__curius_warp_frame, 1, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame)), value);
 return new global::Kassyi.Curius.Tests.Shared.Differential.CollectionInitializerMeters
 {
 Value = exchanged

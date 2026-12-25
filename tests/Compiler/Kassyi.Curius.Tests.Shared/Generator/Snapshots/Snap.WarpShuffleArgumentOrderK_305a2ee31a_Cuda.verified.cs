@@ -273,13 +273,13 @@ private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__S
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 private static int __curius_stackmodel_Kassyi__Curius__Tests__Shared__Core__WarpShuffleArgumentOrderKernels__ShuffleDownByHalfOfHalf(int __curius_warp_frame, int v)
 {
-return global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_down_sync<int>(__curius_warp_frame, 0, "WarpShuffleArgumentOrderKernels.cs(64,16)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame, "WarpShuffleArgumentOrderKernels.cs(64,16)"), 0xFFFFFFFFu, v, global::Kassyi.Curius.Tests.Shared.Core.WarpShuffleArgumentOrderKernels.Half / 2);
+return global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_down_sync<int>(__curius_warp_frame, 0, "WarpShuffleArgumentOrderKernels.cs(64,16)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame), 0xFFFFFFFFu, v, global::Kassyi.Curius.Tests.Shared.Core.WarpShuffleArgumentOrderKernels.Half / 2);
 }
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 private static int __curius_stackmodel_Kassyi__Curius__Tests__Shared__Core__WarpShuffleArgumentOrderKernels__ShuffleDownBy(int __curius_warp_frame, int v, uint delta)
 {
-return global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_down_sync<int>(__curius_warp_frame, 0, "WarpShuffleArgumentOrderKernels.cs(77,16)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame, "WarpShuffleArgumentOrderKernels.cs(77,16)"), 0xFFFFFFFFu, v, delta);
+return global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_down_sync<int>(__curius_warp_frame, 0, "WarpShuffleArgumentOrderKernels.cs(77,16)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame), 0xFFFFFFFFu, v, delta);
 }
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]

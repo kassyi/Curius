@@ -2497,7 +2497,7 @@ var state = new global::Kassyi.Curius.Tests.Shared.Core.PrivateFrameTypeKernels.
 X = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in data[global::Kassyi.Curius.Core.ThreadIndex.X], __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Core__PrivateFrameTypeKernels__Exchange) * factor
 };
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_block_barrier("PrivateFrameTypeKernels.cs(116,9)");
-return global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_xor_sync<int>(__curius_warp_frame, 0, "PrivateFrameTypeKernels.cs(117,16)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame, "PrivateFrameTypeKernels.cs(117,16)"), 0xFu, state.X, 1);
+return global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_xor_sync<int>(__curius_warp_frame, 0, "PrivateFrameTypeKernels.cs(117,16)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame), 0xFu, state.X, 1);
 }
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_stack_Kassyi__Curius__Tests__Shared__Core__PrivateFrameTypeKernels__Exchange = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {

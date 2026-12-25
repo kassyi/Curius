@@ -217,7 +217,7 @@ private static readonly int __curius_race_first_site_stack_Kassyi__Curius__Tests
 public static int __curius_stackmodel_Kassyi__Curius__Tests__Shared__Syntax__OutSpanParameterKernels__ReassignedAfterShuffle(int __curius_warp_frame, int[] buffer, global::System.Span<int> s)
 {
 s = s.Slice(1);
-int a = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_sync<int>(__curius_warp_frame, 0, "OutSpanParameterKernels.cs(44,17)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame, "OutSpanParameterKernels.cs(44,17)"), global::Kassyi.Curius.Tests.Shared.Syntax.OutSpanParameterKernels.FullMask, 0, 0) + global::Kassyi.Curius.Tests.Shared.Syntax.OutSpanParameterKernels.FillAndReturn(buffer, out s);
+int a = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_sync<int>(__curius_warp_frame, 0, "OutSpanParameterKernels.cs(44,17)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame), global::Kassyi.Curius.Tests.Shared.Syntax.OutSpanParameterKernels.FullMask, 0, 0) + global::Kassyi.Curius.Tests.Shared.Syntax.OutSpanParameterKernels.FillAndReturn(buffer, out s);
 return a + global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in s[0], __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Syntax__OutSpanParameterKernels__ReassignedAfterShuffle);
 }
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_stack_Kassyi__Curius__Tests__Shared__Syntax__OutSpanParameterKernels__ReassignedAfterShuffle = new global::Kassyi.Curius.Core.ManagedRaceSite[]
