@@ -117,6 +117,8 @@ export class QueuedRun {
   private largeBuild = false;
   /** Precomputed remote CPU offload preference; resolved once at the first registration. */
   private offload: OffloadPreference | null = null;
+  /** The worktree whose files a worker would get, resolved with `offload`. */
+  private syncWorktree: string | undefined = undefined;
   /** Remote worker name granted by the scheduler (sent back in adopt after a scheduler restart). */
   private grantedRemote: string | null = null;
   /**
@@ -921,6 +923,7 @@ export class QueuedRun {
       this.host.exit(UsageExitCode);
       return { done: true, ok: false };
     }
+    this.syncWorktree = decision.syncWorktree;
     return {
       done: false,
       ok: true,
@@ -1067,7 +1070,7 @@ export class QueuedRun {
       ...(this.gpuTurn ? { resource: "gpu" } : {}),
       ...(share !== undefined ? { share } : {}),
       ...(shareReason !== undefined ? { shareReason } : {}),
-      ...(offload !== undefined && offload !== "never" ? { offload } : {}),
+      ...(offload !== undefined && offload !== "never" ? { offload, syncWorktree: this.syncWorktree } : {}),
       ...(this.state === "running" && this.grantedRemote !== null ? { remote: this.grantedRemote } : {}),
       envHash: environment.hash,
       envKeys: environment.keys,

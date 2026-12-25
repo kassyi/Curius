@@ -73,7 +73,7 @@ export function resolveOffloadPreference(params: {
   remoteRules: ResolvedRemoteRules;
   env?: Readonly<NodeJS.ProcessEnv>;
   platform?: NodeJS.Platform;
-}): { ok: true; offload: OffloadPreference; reason?: string } | { ok: false; error: string } {
+}): { ok: true; offload: OffloadPreference; syncWorktree?: string; reason?: string } | { ok: false; error: string } {
   const {
     options,
     inGpuLock,
@@ -162,7 +162,9 @@ export function resolveOffloadPreference(params: {
       error: "--remote requested, but this command cannot be safely translated for remote Linux execution",
     };
   }
-  return { ok: true, offload: plan !== null ? (options.remote === true ? "force" : "auto") : "never" };
+  return plan !== null
+    ? { ok: true, offload: options.remote === true ? "force" : "auto", syncWorktree: plan.worktree }
+    : { ok: true, offload: "never" };
 }
 
 /** Local shell execution strategy. */

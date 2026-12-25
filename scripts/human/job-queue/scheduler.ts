@@ -111,6 +111,8 @@ export interface SchedulerJob {
   detached?: boolean;
   /** Remote CPU offload preference: auto (eligible), force (--remote), never (--local / ineligible). */
   offload?: OffloadPreference;
+  /** The worktree whose files a worker would get (JobRequest.syncWorktree). */
+  syncWorktree?: string;
   /** The remote worker name when running on a remote worker (undefined for local CPU slots). */
   remote?: string;
   /** Per-remote run-time estimates from history-remote-<name>.json, strictly separated from local `estimate`. */
@@ -403,7 +405,7 @@ export class Scheduler<J extends SchedulerJob> {
       if (alone && remoteUsageOf(this.running, name).jobs.length >= state.spec.slots) {
         continue;
       }
-      const hasCandidate = this.waiting.some((job) => !this.isUnready(job) && remoteAcceptsJob(job, state.spec));
+      const hasCandidate = this.waiting.some((job) => !this.isUnready(job) && remoteAcceptsJob(job, state));
       if (hasCandidate) {
         wanted.push(name);
       }
@@ -425,7 +427,7 @@ export class Scheduler<J extends SchedulerJob> {
     for (const state of this.remotes.values()) {
       if (
         state.spec.mode === "remote-only" &&
-        remoteAcceptsJob(job, state.spec) &&
+        remoteAcceptsJob(job, state) &&
         (remoteHealthy(state, now) || remoteAwaitingProbe(state, now))
       ) {
         return true;
@@ -449,11 +451,32 @@ export class Scheduler<J extends SchedulerJob> {
     if (enabled.length === 0) {
       return "--remote requested, but no enabled remote worker is configured";
     }
-    if (!enabled.some((state) => remoteAcceptsJob(job, state.spec))) {
+    if (!enabled.some((state) => remoteAcceptsJob(job, state))) {
+      const problem = this.remoteWorktreeProblem(job);
+      if (problem !== undefined) {
+        return `--remote requested, but ${problem}`;
+      }
       const memory = this.memoryOf(job);
       return `--remote requested, but job memory (${memory} MB) exceeds every enabled remote worker`;
     }
     return null;
+  }
+
+  /** What the worktree of `job` lacks for a worker (config remoteRequires), or undefined. */
+  remoteWorktreeProblem(job: SchedulerJob): string | undefined {
+    for (const state of this.remotes.values()) {
+      const problem = state.spec.mode === "off" ? undefined : state.worktreeProblem?.(job.syncWorktree);
+      if (problem !== undefined) {
+        return problem;
+      }
+    }
+    return undefined;
+  }
+
+  /** True when the worker that `job` was granted on may still take it: its grant may be told again. */
+  mayStayRemote(job: SchedulerJob): boolean {
+    const state = this.remotes.get(job.remote ?? "");
+    return state !== undefined && remoteAcceptsJob(job, state);
   }
 
   /** First healthy enabled remote worker with a free slot that accepts `job`, for `start <id>`. */
@@ -477,7 +500,7 @@ export class Scheduler<J extends SchedulerJob> {
     for (const state of this.remotes.values()) {
       if (
         (state.spec.mode === "prefer-remote" || state.spec.mode === "remote-only") &&
-        remoteAcceptsJob(job, state.spec) &&
+        remoteAcceptsJob(job, state) &&
         remoteAwaitingProbe(state, now) &&
         remoteUsageOf(this.running, state.spec.name).jobs.length < state.spec.slots
       ) {
@@ -1668,6 +1691,7 @@ export class Scheduler<J extends SchedulerJob> {
     simulation.remotes.forEach((state) => {
       // Keep an explicitly failed remote offline in the forecast; assume healthy/unprobed ones pass
       const current = this.remotes.get(state.spec.name);
+      state.worktreeProblem = current?.worktreeProblem;
       if (current !== undefined && current.probe !== null && !current.probe.ok) {
         state.probe = current.probe;
       } else {
