@@ -38147,6 +38147,12 @@
     "IrElementReference/NullChecked": {unobservable: 1}
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 2}
+  "DelegateCallUniformityKernels.NestedContextKernel":
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 2}
   "DelegateCallUniformityKernels.OtherDelegateCalledKernel":
     "IrBinary/Helper": {matched: 1}
     "IrBinary/Plain": {matched: 1}
@@ -38159,6 +38165,12 @@
     "IrConstant/Literal": {matched: 4}
     "IrElementReference/NullChecked": {unobservable: 1}
     "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 2}
+  "DelegateCallUniformityKernels.PointerContextWriteKernel":
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 3}
     "IrVariableReference/Parameter": {matched: 2}
   "DelegateCallUniformityKernels.ReadsValueAtCallKernel":
     "IrBinary/Plain": {matched: 2}

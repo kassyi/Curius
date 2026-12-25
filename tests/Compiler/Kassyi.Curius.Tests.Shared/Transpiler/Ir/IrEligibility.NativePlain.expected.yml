@@ -10305,8 +10305,10 @@
 - {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.Lane", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.MethodGroupResultKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.MethodGroupSelectorKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.NestedContextKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.OtherDelegateCalledKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.PointerContextKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.PointerContextWriteKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.ReadsValueAtCallKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.RecursiveReadKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.RecursiveWriteKernel", kind: "Kernel", count: 1}

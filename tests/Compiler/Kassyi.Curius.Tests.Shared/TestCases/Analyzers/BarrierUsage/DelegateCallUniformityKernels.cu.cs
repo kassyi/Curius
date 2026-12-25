@@ -745,6 +745,40 @@ public static partial class DelegateCallUniformityKernels
         buffer[ThreadIndex.X] = k;
     }
 
+    // A write through a context bound to memory that the analysis cannot follow may reach v, whose address is taken
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static unsafe void PointerContextWriteKernel(int[] buffer, int n)
+    {
+        int v = n;
+        int* p = &v;
+        Gpu.ForUnroll(ref *p, 0, 1, static (ref int context, int i) => { context = ThreadIndex.X; });
+        if (v > 4) // reported
+        {
+            Gpu.SyncThreads();
+        }
+
+        buffer[ThreadIndex.X] = v;
+    }
+
+    // The inner context names k through the outer one, and every thread adds the same
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void NestedContextKernel(int[] buffer, int n)
+    {
+        int k = n;
+        Gpu.ForUnroll(ref k, 0, 1, static (ref int outer, int i) =>
+        {
+            Gpu.ForUnroll(ref outer, 0, 4, static (ref int inner, int j) => { inner += j; });
+        });
+        if (k > 4)
+        {
+            Gpu.SyncThreads(); // not reported
+        }
+
+        buffer[ThreadIndex.X] = k;
+    }
+
     // Holds no delegate either, and can be read, which a compound assignment needs
     public partial struct ReadableRunner
     {
