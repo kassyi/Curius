@@ -57,7 +57,7 @@ internal readonly record struct StateMachineOnlySourceContext(
 
 /// <summary>
 /// Finds the forms that only the CPU state machine cannot keep and that a stack form keeps, in one method, as data: the
-/// nine rows of <see cref="StateMachineOnlyForms"/> whose <see cref="StateMachineOnlyFormInfo.LiftedOnStacks"/> is
+/// eleven rows of <see cref="StateMachineOnlyForms"/> whose <see cref="StateMachineOnlyFormInfo.LiftedOnStacks"/> is
 /// true. The report of each form reads what is found here; whether it is reported (the model of the method,
 /// <see cref="CpuModelChoice"/>) is decided where it was.
 /// </summary>
@@ -65,7 +65,7 @@ internal readonly record struct StateMachineOnlySourceContext(
 /// <para>
 /// Two stages, because the lowering decides which locals move into the frame and the analyzer cannot run it:
 /// <see cref="FindInSource"/> finds the forms that the source shows, <see cref="FindAfterLowering"/> those that the
-/// lowered state machine shows. The other 26 rows of the table are reported on every model, so no model choice
+/// lowered state machine shows. The other 25 rows of the table are reported on every model, so no model choice
 /// depends on them; they are not found here.
 /// </para>
 /// <para>
@@ -92,6 +92,8 @@ internal static class StateMachineOnlyFormFinder
         StateMachineOnlyForm.HeldStackPointer,
         StateMachineOnlyForm.CapturedVariableOutlivesScope,
         StateMachineOnlyForm.StackOnlyImport,
+        StateMachineOnlyForm.SuspendingCallWithByReferenceArgument,
+        StateMachineOnlyForm.SuspendingCallWithRefStructValue,
         StateMachineOnlyForm.SuspendingCallInRefReturnTargetValue,
         StateMachineOnlyForm.SuspendingCallAfterRefStructValue,
         StateMachineOnlyForm.SuspendingCallAfterReferenceArgument,
@@ -159,8 +161,10 @@ internal static class StateMachineOnlyFormFinder
                     break;
                 case InvocationExpressionSyntax invocation when
                     !BarrierUsageAnalyzer.IsSyncThreadsInvocation(invocation, model) &&
-                    FindAfterHeldOperand(invocation, model, context.BuildsCpuPaths) is { } afterValue:
-                    found.Add(afterValue);
+                    (FindReselectedArgument(invocation, model) ??
+                     FindRefStructArgument(invocation, model, context.BuildsCpuPaths) ??
+                     FindAfterHeldOperand(invocation, model, context.BuildsCpuPaths)) is { } inCall:
+                    found.Add(inCall);
                     break;
             }
         }
@@ -297,6 +301,33 @@ internal static class StateMachineOnlyFormFinder
         SemanticModel model,
         bool buildsCpuPaths) =>
         FrameUnholdableSplitContexts.FindHeldOperand(invocation, model, buildsCpuPaths) is { } report
+            ? OfReport(report)
+            : null;
+
+    /// <summary>
+    /// The finding for <paramref name="invocation"/> when it calls a device function that suspends with a by-reference
+    /// argument that every resume would select again
+    /// (<see cref="StateMachineOnlyForm.SuspendingCallWithByReferenceArgument"/>, CURI0062), or
+    /// <see langword="null"/>. The location is the argument.
+    /// </summary>
+    internal static StateMachineOnlyFinding? FindReselectedArgument(
+        InvocationExpressionSyntax invocation,
+        SemanticModel model) =>
+        FrameUnholdableSplitContexts.FindReselectedArgument(invocation, model) is { } report
+            ? OfReport(report)
+            : null;
+
+    /// <summary>
+    /// The finding for <paramref name="invocation"/> when it calls a device function that suspends with a ref struct value
+    /// that the frame cannot keep for the resumes
+    /// (<see cref="StateMachineOnlyForm.SuspendingCallWithRefStructValue"/>, CURI0062), or <see langword="null"/>. The
+    /// location is the argument.
+    /// </summary>
+    internal static StateMachineOnlyFinding? FindRefStructArgument(
+        InvocationExpressionSyntax invocation,
+        SemanticModel model,
+        bool buildsCpuPaths) =>
+        FrameUnholdableSplitContexts.FindRefStructArgument(invocation, model, buildsCpuPaths) is { } report
             ? OfReport(report)
             : null;
 

@@ -64,6 +64,7 @@ internal enum StateMachineOnlyForm
     SuspendingCallInFixedStatement,
     SuspendingCallInUsingDeclarationScope,
     SuspendingCallWithByReferenceArgument,
+    SuspendingCallWithRefStructValue,
     SuspendingCallInReselectedReceiverArgument,
     SuspendingCallInCollectionInitializer,
     SuspendingCallInRefReturnTargetValue,
@@ -236,15 +237,20 @@ internal static class StateMachineOnlyForms
         StateMachineOnlyForm.SuspendingCallInUsingDeclarationScope => Suspending(
             "in the scope of a using declaration"),
 
-        // Reported on every model, also on stacks. The differential test runs the same forms on the stacks, but the
-        // analyzer is off in tests, so it does not show that the diagnostic is lifted: the cells say what
-        // runs. Tests: SplitOperandOrderStackDifferentialTests.Kernel_ReferenceOrSpanBeforeASplit_IsEvaluatedBeforeTheOperandsAfterIt
+        // Dropped when every CPU path runs the kernel on stacks (BarrierUsageAnalyzer.IsStackOnly), where the call is not
+        // resumed. Tests: SplitOperandOrderStackDifferentialTests.Kernel_ReferenceOrSpanBeforeASplit_IsEvaluatedBeforeTheOperandsAfterIt
         // (RefCallFieldArgument, RefReadOnlyCallArgument, RefCallInArgument)
         StateMachineOnlyForm.SuspendingCallWithByReferenceArgument => new(SuspendingCallId,
-            "with a by-reference argument that a call, a property or a ref conditional selects", false,
+            "with a by-reference argument that a call, a property or a ref conditional selects", true,
             FormSupport.Runs, FormSupport.Runs, FormSupport.Unknown),
 
-        // Same test (RefCallReceiver)
+        // Dropped like the row above. Test: AutoCpuModelTests (RefStructValueArgumentKernel)
+        StateMachineOnlyForm.SuspendingCallWithRefStructValue => new(SuspendingCallId,
+            "with a ref struct value, not a variable, as an argument", true,
+            FormSupport.Runs, FormSupport.Runs, FormSupport.Unknown),
+
+        // Reported on every model, also on stacks. The analyzer is off in the test that runs the form on them, so the
+        // cells say what runs, not that the diagnostic is lifted. Same test (RefCallReceiver)
         StateMachineOnlyForm.SuspendingCallInReselectedReceiverArgument => new(SuspendingCallId,
             "in an argument of a struct call whose receiver is selected by a call, a property or a ref conditional",
             false,
@@ -271,8 +277,10 @@ internal static class StateMachineOnlyForms
             "after an earlier argument that a call, a property or a ref conditional selects by reference", true,
             FormSupport.Runs, FormSupport.Runs, FormSupport.Unknown),
 
-        // Dropped when every CPU path runs the kernel on stacks and the kernel does not reach Warp.ActiveMask(), whose
-        // structured passes split the statement as the state machine does. Tests: the same test
+        // Only a value that a temporary cannot hold, or whose members cannot be assigned later (ConstructorOrder): the
+        // lowering keeps the order of the others on every model. Dropped when every CPU path runs the kernel on stacks
+        // and the kernel does not reach Warp.ActiveMask(), whose structured passes split the statement as the state
+        // machine does. Tests: the same test
         // (ConstructorBeforeASplit, WithOperandBeforeASplit)
         StateMachineOnlyForm.SuspendingCallInInitializerAfterOperand => new(SuspendingCallId,
             "in an initializer, where C# runs the constructor or the operand of 'with' before it", true,

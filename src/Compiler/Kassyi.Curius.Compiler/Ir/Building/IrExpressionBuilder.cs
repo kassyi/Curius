@@ -97,6 +97,7 @@ internal static class IrExpressionBuilder
         IIncrementOrDecrementOperation step => BuildIncrement(step, type, category, source, context),
         IObjectCreationOperation creation => IrCreationBuilder.BuildStruct(creation, type, category, source,
             context),
+        IWithOperation with => IrCreationBuilder.BuildWith(with, type, category, source, context),
         IArrayCreationOperation array => IrCreationBuilder.BuildArray(array, type, category, source, context),
         // The address of a method is a function pointer, not a pointer to a variable (invariant I4)
         IAddressOfOperation address => type is IPointerTypeSymbol
@@ -118,7 +119,7 @@ internal static class IrExpressionBuilder
         or IArrayElementReferenceOperation or IPropertyReferenceOperation or IInvocationOperation or IUnaryOperation
         or IBinaryOperation or IIsPatternOperation or IConditionalOperation or ICoalesceOperation
         or IConversionOperation or ISimpleAssignmentOperation or ICompoundAssignmentOperation
-        or IIncrementOrDecrementOperation or IObjectCreationOperation or IArrayCreationOperation
+        or IIncrementOrDecrementOperation or IObjectCreationOperation or IWithOperation or IArrayCreationOperation
         or IAddressOfOperation or IDefaultValueOperation or ISizeOfOperation or INameOfOperation or IDiscardOperation
         or IDeclarationExpressionOperation;
 

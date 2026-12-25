@@ -58,6 +58,77 @@ public class StableReferenceArgumentDifferentialTests
                 gridDimX: shape.GridX, blockDimX: shape.BlockX),
             static i => 55_000 + (2 * i)));
 
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void ReferenceArgument_FunctionWithStatements_SelectsTheElement() =>
+        DifferentialRunner.Run(Case(nameof(K.BodyOfStatementsKernel),
+            static (b, shape) => K.LaunchBodyOfStatementsKernel(b.Get<int>("scratch"), b.Get<int>("cells"), b.Get<int>("result"),
+                gridDimX: shape.GridX, blockDimX: shape.BlockX),
+            static i => (Next(i) * 101) + 20_000));
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void ReferenceArgument_MemberOfAStruct_SelectsTheElement() =>
+        DifferentialRunner.Run(Case(nameof(K.MemberOfAStructKernel),
+            static (b, shape) => K.LaunchMemberOfAStructKernel(b.Get<int>("scratch"), b.Get<int>("result"),
+                gridDimX: shape.GridX, blockDimX: shape.BlockX),
+            static i => (Next(i) * 101) + 20_000));
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void ReferenceArgument_ConditionalBetweenCalls_SelectsTheElement() =>
+        DifferentialRunner.Run(Case(nameof(K.ConditionalBetweenCallsKernel),
+            static (b, shape) => K.LaunchConditionalBetweenCallsKernel(b.Get<int>("scratch"), b.Get<int>("result"),
+                gridDimX: shape.GridX, blockDimX: shape.BlockX),
+            static i => Next(i) + 20_000));
+
+    // Each form reads the index from an array that the call that waits clears
+    [SkippableTheory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    [InlineData(5)]
+    [Scenario(TestScenario.Boundary)]
+    public void ReferenceArgument_IndexReadFromMemory_SelectsTheElementReadBeforeTheCall(int form) =>
+        DifferentialRunner.Run(Case(nameof(K.IndexFromMemoryKernel),
+            (b, shape) => K.LaunchIndexFromMemoryKernel(b.Get<int>("scratch"), b.Get<int>("cells"), b.Get<int>("result"),
+                form, gridDimX: shape.GridX, blockDimX: shape.BlockX),
+            static i => Next(i)));
+
+    [SkippableTheory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [Scenario(TestScenario.Boundary)]
+    public void ReferenceArgument_IndexWrittenByALaterArgument_SelectsTheFirstElement(int form) =>
+        DifferentialRunner.Run(Case(nameof(K.IndexWrittenLaterKernel),
+            (b, shape) => K.LaunchIndexWrittenLaterKernel(b.Get<int>("scratch"), b.Get<int>("result"), form,
+                gridDimX: shape.GridX, blockDimX: shape.BlockX),
+            static i => Next(i)));
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ReferenceArgument_ValueArgumentBesideIt_IsReadBeforeTheCall() =>
+        DifferentialRunner.Run(Case(nameof(K.ArgumentBesideAReferenceKernel),
+            static (b, shape) => K.LaunchArgumentBesideAReferenceKernel(b.Get<int>("scratch"), b.Get<int>("cells"),
+                b.Get<int>("result"), gridDimX: shape.GridX, blockDimX: shape.BlockX),
+            static i => (i * 10_000) + Next(i)));
+
+    // mutant: the check of the location before the split is reported as a read -> GpuDataRaceException on the managed path
+    [SkippableTheory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [Scenario(TestScenario.Boundary)]
+    public void ReferenceArgument_ElementWrittenByAnotherThread_IsNoDataRace(int form) =>
+        DifferentialRunner.Run(Case(nameof(K.LocationWrittenByAnotherThreadKernel),
+            (b, shape) => K.LaunchLocationWrittenByAnotherThreadKernel(b.Get<int>("scratch"), b.Get<int>("result"), form,
+                gridDimX: shape.GridX, blockDimX: shape.BlockX),
+            static i => 100 + Next(i)));
+
     // What Exchange returns to thread i
     private static int Next(int i) => ((i + 1) % Rows) + 1;
 

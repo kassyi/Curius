@@ -78,6 +78,9 @@ internal sealed class IrEffectWalker(Compilation compilation)
             case IrStructCreation creation:
                 IrMemberEffects.AddStructCreation(this, creation);
                 return;
+            case IrWith with:
+                IrMemberEffects.AddWith(this, with);
+                return;
             case IrConversion conversion:
                 AddConversion(conversion);
                 return;

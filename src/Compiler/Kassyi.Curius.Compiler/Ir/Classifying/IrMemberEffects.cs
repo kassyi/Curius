@@ -140,9 +140,21 @@ internal static class IrMemberEffects
             AddArgumentValues(walker, creation.Arguments);
         }
 
-        // The members that the initializer assigns belong to the new value: their values are evaluated, and the setter of
-        // a computed property is called
-        foreach (var initializer in creation.Initializers)
+        AddInitializers(walker, creation.Initializers);
+    }
+
+    /// <summary>The effects of <c>v with { F = w }</c>: its operand and the values of its members.</summary>
+    public static void AddWith(IrEffectWalker walker, IrWith with)
+    {
+        walker.AddValue(with.Operand);
+        AddInitializers(walker, with.Initializers);
+    }
+
+    // The members that an initializer assigns belong to the new value: their values are evaluated, and the setter of a
+    // computed property is called
+    private static void AddInitializers(IrEffectWalker walker, ImmutableArray<IrAssignment> initializers)
+    {
+        foreach (var initializer in initializers)
         {
             walker.AddValue(initializer.Value);
             walker.AddSetterCall(initializer.Target);

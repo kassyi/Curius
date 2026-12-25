@@ -182,6 +182,7 @@ public class IrElementBindingPlanTests
             IrSpillReference reference => $"ref[{reference.Role}]({Source(step.Node)})",
             IrSpillSplit => $"split({Source(step.Node)})",
             IrSpillCheck => $"check({Source(step.Node)})",
+            IrSpillConstruction => $"construct({Source(step.Node)})",
             IrSpillCompoundStore => $"store({Source(step.Node)})",
             IrSpillConditional conditional =>
                 "cond{" + string.Join("|", conditional.Branches.Select(static branch => Print(branch))) + "}",

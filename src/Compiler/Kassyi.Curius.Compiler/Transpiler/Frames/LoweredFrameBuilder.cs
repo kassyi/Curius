@@ -41,7 +41,11 @@ internal static class LoweredFrameBuilder
             var length = 0;
             Location? unsupportedLocation = null;
 
-            if (inFrame && field.Parent is VariableDeclarationSyntax d && RefLocalLiveness.IsRefType(d.Type))
+            if (RefLocals.IsCompilerMade(field))
+            {
+                kind = FrameSlotKind.HeldAddress;
+            }
+            else if (inFrame && field.Parent is VariableDeclarationSyntax d && RefLocalLiveness.IsRefType(d.Type))
             {
                 kind = FrameSlotKind.HeldRef;
             }
@@ -80,7 +84,8 @@ internal static class LoweredFrameBuilder
                 }
             }
 
-            slots.Add(new FrameSlot(kind, type, name, elementType, length, unsupportedLocation, Managed: null));
+            slots.Add(new FrameSlot(kind, type, name, elementType, length, unsupportedLocation, Managed: null,
+                IsReadOnly: kind == FrameSlotKind.HeldAddress && RefLocals.IsReadOnlyDeclarator(field)));
         }
 
         slots.AddRange(StackStorageSlots.Create(lowered.LoweredBody, semanticModel, resumeLocalKinds));

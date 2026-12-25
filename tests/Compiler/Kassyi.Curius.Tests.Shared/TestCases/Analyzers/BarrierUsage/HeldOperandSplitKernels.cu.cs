@@ -4,7 +4,8 @@ using Kassyi.Curius.Core;
 namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage;
 
 /// <summary>
-/// Splits that stand after an argument that is selected by reference, or in an object initializer after a constructor.
+/// Splits that stand after an argument that is selected by reference, or in an object initializer after a constructor. The
+/// function that selects reads memory, and the variable is one of the kernel, so no frame can keep its address.
 /// </summary>
 public static partial class HeldOperandSplitKernels
 {
@@ -12,6 +13,12 @@ public static partial class HeldOperandSplitKernels
     {
         public int A;
         public int B;
+    }
+
+    public struct PairOfPairs
+    {
+        public Pair First;
+        public Pair Last;
     }
 
     public struct Sum
@@ -90,10 +97,10 @@ public static partial class HeldOperandSplitKernels
     }
 
     [GpuDeviceFunction]
-    public static ref int Slot(int[] cells, int i) => ref cells[cells[i]];
+    public static ref int Slot(ref Pair cells, int i) => ref (cells.A > i ? ref cells.A : ref cells.B);
 
     [GpuDeviceFunction]
-    public static ref Pair PairSlot(Pair[] cells, int i) => ref cells[cells[i].A];
+    public static ref Pair PairSlot(ref PairOfPairs o, int i) => ref (o.First.A > i ? ref o.First : ref o.Last);
 
     [GpuDeviceFunction]
     public static void Add(ref int target, int value) => target += value;
@@ -117,72 +124,72 @@ public static partial class HeldOperandSplitKernels
     [SkipSnapshotConsistency("Sad Path")]
     public static void RefArgumentKernel(int[] r, int[] z, Pair[] p)
     {
-        int i = ThreadIndex.X;
-        Add(ref Slot(r, i), Reduce(r));
+        int i = ThreadIndex.X; Pair h = default;
+        Add(ref Slot(ref h, i), Reduce(r));
     }
 
     [GpuKernel]
     [SkipSnapshotConsistency("Sad Path")]
     public static void AtomicArgumentKernel(int[] r, int[] z, Pair[] p)
     {
-        int i = ThreadIndex.X;
-        Gpu.AtomicAdd(ref Slot(r, i), Reduce(r));
+        int i = ThreadIndex.X; Pair h = default;
+        Gpu.AtomicAdd(ref Slot(ref h, i), Reduce(r));
     }
 
     [GpuKernel]
     [SkipSnapshotConsistency("Sad Path")]
     public static void OutArgumentKernel(int[] r, int[] z, Pair[] p)
     {
-        int i = ThreadIndex.X;
-        Put(out Slot(r, i), Reduce(r));
+        int i = ThreadIndex.X; Pair h = default;
+        Put(out Slot(ref h, i), Reduce(r));
     }
 
     [GpuKernel]
     [SkipSnapshotConsistency("Sad Path")]
     public static void InArgumentKernel(int[] r, int[] z, Pair[] p)
     {
-        int i = ThreadIndex.X;
-        z[i] = Read(in Slot(r, i), Reduce(r));
+        int i = ThreadIndex.X; Pair h = default;
+        z[i] = Read(in Slot(ref h, i), Reduce(r));
     }
 
     [GpuKernel]
     [SkipSnapshotConsistency("Sad Path")]
     public static void InArgumentWithoutKeywordKernel(int[] r, int[] z, Pair[] p)
     {
-        int i = ThreadIndex.X;
-        z[i] = Read(Slot(r, i), Reduce(r));
+        int i = ThreadIndex.X; Pair h = default;
+        z[i] = Read(Slot(ref h, i), Reduce(r));
     }
 
     [GpuKernel]
     [SkipSnapshotConsistency("Sad Path")]
     public static void FieldOfRefArgumentKernel(int[] r, int[] z, Pair[] p)
     {
-        int i = ThreadIndex.X;
-        Add(ref PairSlot(p, i).B, Reduce(r));
+        int i = ThreadIndex.X; PairOfPairs o = default;
+        Add(ref PairSlot(ref o, i).B, Reduce(r));
     }
 
     [GpuKernel]
     [SkipSnapshotConsistency("Sad Path")]
     public static void ReorderedNamedArgumentsKernel(int[] r, int[] z, Pair[] p)
     {
-        int i = ThreadIndex.X;
-        Add(target: ref Slot(r, i), value: Reduce(r));
+        int i = ThreadIndex.X; Pair h = default;
+        Add(target: ref Slot(ref h, i), value: Reduce(r));
     }
 
     [GpuKernel]
     [SkipSnapshotConsistency("Sad Path")]
     public static void SplitInsideAnOperandKernel(int[] r, int[] z, Pair[] p)
     {
-        int i = ThreadIndex.X;
-        Add(ref Slot(r, i), 1 + (Reduce(r) * 2));
+        int i = ThreadIndex.X; Pair h = default;
+        Add(ref Slot(ref h, i), 1 + (Reduce(r) * 2));
     }
 
     [GpuKernel]
     [SkipSnapshotConsistency("Sad Path")]
     public static void TwoSplitsKernel(int[] r, int[] z, Pair[] p)
     {
-        int i = ThreadIndex.X;
-        AddTwo(ref Slot(r, i), Reduce(r), Reduce(r));
+        int i = ThreadIndex.X; Pair h = default;
+        AddTwo(ref Slot(ref h, i), Reduce(r), Reduce(r));
     }
 
     [GpuKernel]
@@ -205,16 +212,16 @@ public static partial class HeldOperandSplitKernels
     [SkipSnapshotConsistency("Sad Path")]
     public static void ConstructorArgumentKernel(int[] r, int[] z, Pair[] p)
     {
-        int i = ThreadIndex.X;
-        z[i] = new Sum(ref Slot(r, i), Reduce(r)).Value;
+        int i = ThreadIndex.X; Pair h = default;
+        z[i] = new Sum(ref Slot(ref h, i), Reduce(r)).Value;
     }
 
     [GpuKernel]
     [SkipSnapshotConsistency("Sad Path")]
     public static void ShuffleAfterRefArgumentKernel(int[] r, int[] z, Pair[] p)
     {
-        int i = ThreadIndex.X;
-        Add(ref Slot(r, i), Warp.ShuffleXorSync(0xFFFFFFFFu, i, 1));
+        int i = ThreadIndex.X; Pair h = default;
+        Add(ref Slot(ref h, i), Warp.ShuffleXorSync(0xFFFFFFFFu, i, 1));
     }
 
     [GpuKernel]
@@ -261,16 +268,16 @@ public static partial class HeldOperandSplitKernels
     [SkipSnapshotConsistency("Sad Path")]
     public static void SplitBeforeTheRefArgumentKernel(int[] r, int[] z, Pair[] p)
     {
-        int i = ThreadIndex.X;
-        AddLast(Reduce(r), ref Slot(r, i));
+        int i = ThreadIndex.X; Pair h = default;
+        AddLast(Reduce(r), ref Slot(ref h, i));
     }
 
     [GpuKernel]
     [SkipSnapshotConsistency("Sad Path")]
     public static void NamedArgumentsWithTheSplitFirstKernel(int[] r, int[] z, Pair[] p)
     {
-        int i = ThreadIndex.X;
-        Add(value: Reduce(r), target: ref Slot(r, i));
+        int i = ThreadIndex.X; Pair h = default;
+        Add(value: Reduce(r), target: ref Slot(ref h, i));
     }
 
     [GpuKernel]
@@ -295,8 +302,8 @@ public static partial class HeldOperandSplitKernels
     [SkipSnapshotConsistency("Sad Path")]
     public static void ValueOfARefCallKernel(int[] r, int[] z, Pair[] p)
     {
-        int i = ThreadIndex.X;
-        z[i] = AddValues(Slot(r, i), Reduce(r));
+        int i = ThreadIndex.X; Pair h = default;
+        z[i] = AddValues(Slot(ref h, i), Reduce(r));
     }
 
     [GpuKernel]

@@ -40,6 +40,7 @@ internal static class IrNodeChildren
         IrIncrement increment => [increment.Target],
         IrAddressOf address => [address.Operand],
         IrStructCreation creation => [.. WithArguments(null, creation.Arguments), .. creation.Initializers],
+        IrWith with => [with.Operand, .. with.Initializers],
         IrArrayCreation array => [array.Length, .. array.Elements],
         IrSequence sequence => [.. sequence.SideEffects, sequence.Value],
         IrRuntimeCall runtime => WithRuntimeArguments(runtime.Arguments),

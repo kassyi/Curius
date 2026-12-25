@@ -3269,7 +3269,7 @@ case 0:
 __curius_ctx.i = global::Kassyi.Curius.Core.ThreadIndex.X * 2;
 __curius_ctx.__curius_arg_temp_0 = __curius_ctx.i;
 {
-int __curius_arg_temp_1 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in __curius_ctx.data[__curius_ctx.__curius_arg_temp_0], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__WarpShuffleArgumentOrderKernels__RefElementIndexWrittenLaterKernel);
+int __curius_arg_temp_1 = __curius_ctx.data[__curius_ctx.__curius_arg_temp_0];
 }
 
 __curius_ctx.__curius_arg_temp_2 = __curius_ctx.i++;
@@ -3284,7 +3284,7 @@ __curius_ctx.__curius_state = 1;
 return;
 }
 
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref __curius_ctx.afterI[global::Kassyi.Curius.Core.ThreadIndex.X], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__WarpShuffleArgumentOrderKernels__RefElementIndexWrittenLaterKernel + 1) = __curius_ctx.i;
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref __curius_ctx.afterI[global::Kassyi.Curius.Core.ThreadIndex.X], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__WarpShuffleArgumentOrderKernels__RefElementIndexWrittenLaterKernel) = __curius_ctx.i;
 __curius_ctx.__curius_state = -1;
 return;
 }
@@ -3293,7 +3293,6 @@ return;
 }
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Core__WarpShuffleArgumentOrderKernels__RefElementIndexWrittenLaterKernel = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
-new global::Kassyi.Curius.Core.ManagedRaceSite("WarpShuffleArgumentOrderKernels.cs", 120, 29, "RefElementIndexWrittenLaterKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 new global::Kassyi.Curius.Core.ManagedRaceSite("WarpShuffleArgumentOrderKernels.cs", 121, 9, "RefElementIndexWrittenLaterKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__WarpShuffleArgumentOrderKernels__RefElementIndexWrittenLaterKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Core__WarpShuffleArgumentOrderKernels__RefElementIndexWrittenLaterKernel);

@@ -6,6 +6,11 @@ public sealed class MemberAccessExpressionTranspilerRule : SyntaxNodeTranspilerR
 {
     public override void Transpile(MemberAccessExpressionSyntax node, ref TranspileContext context)
     {
+        if (RefLocals.TryWriteHeldVariable(node, ref context))
+        {
+            return;
+        }
+
         var symbol = context.Query.SemanticModel.GetSymbol(node);
 
         if (symbol == null && node.Parent is InvocationExpressionSyntax invocation && invocation.Expression == node)

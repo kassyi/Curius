@@ -279,6 +279,7 @@ public static partial class ManagedGpuContext
     {
         var state = BlockState;
         state.PerBlockDynamic = null;
+        state.PinnedRanges.Clear();
         try
         {
             EndRaceLaunch(state);
@@ -407,6 +408,7 @@ public static partial class ManagedGpuContext
         // the launch, and a launch that fails to initialize the grid leaves both as they were for the next one. The
         // thread context changes after them for the same reason: EndGrid does not run for such a launch
         t_blockState = state;
+        KeepPinnedRanges(state, ranges);
         BeginRaceLaunch(state, ranges);
         state.OuterThread = outerThread;
         s_currentTypeKeySalt = 0;

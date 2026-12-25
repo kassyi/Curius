@@ -33,6 +33,13 @@ internal enum FrameSlotKind
     HeldRef,
 
     /// <summary>
+    /// A reference that the lowering made to a variable in memory that the launch passed in
+    /// (<c>LaunchMemoryReferences</c>): its address, a pointer in the native frame and a
+    /// <c>ManagedHeldReference&lt;T&gt;</c> in the managed one. <see cref="FrameSlot.Type"/> is the type of the variable.
+    /// </summary>
+    HeldAddress,
+
+    /// <summary>
     /// The elements of an array value that the native state machine creates (a collection expression, a
     /// <c>stackalloc</c>, an array creation outside a declaration): an array member of the native frame, which outlives
     /// the state that fills it (<see cref="FrameSlot.StorageKey"/>, <see cref="FrameSlot.ElementType"/>,

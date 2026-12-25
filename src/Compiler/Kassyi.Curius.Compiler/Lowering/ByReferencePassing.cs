@@ -16,6 +16,12 @@ internal enum ByReferencePassing
     Location,
 
     /// <summary>
+    /// By reference, through a call, a property or a ref conditional that is evaluated once before the call: the variable
+    /// lies in memory that the launch passed in (<see cref="LaunchMemoryReferences"/>), so the frame keeps its address.
+    /// </summary>
+    HeldAddress,
+
+    /// <summary>
     /// By reference, through a call, a property or a ref conditional that every resume would evaluate again (CURI0062).
     /// </summary>
     ReselectedLocation

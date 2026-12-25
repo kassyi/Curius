@@ -104,7 +104,8 @@ internal static class KernelModelReports
         : ManagedStackEligibility.FindKernelReason(kernel.Method, kernel.Model.Compilation)?.Name !=
           nameof(NativeStackObstacle.NoBlockBarrier);
 
-    private static string Describe(in StateMachineOnlyFinding finding) => finding.Form switch
+    /// <summary>What the state machine cannot keep, as CURI0136 names it; one text per form that the finder finds.</summary>
+    internal static string Describe(in StateMachineOnlyFinding finding) => finding.Form switch
     {
         StateMachineOnlyForm.HeldRefStruct => $"the ref or ref struct variable '{finding.Name}' across a barrier",
         StateMachineOnlyForm.HeldRefLocal => "a ref local from one state to another",
@@ -117,6 +118,14 @@ internal static class KernelModelReports
             $"the reference that an assignment selects before the call of '{finding.Name}'",
         StateMachineOnlyForm.SuspendingCallAfterRefStructValue =>
             $"a ref struct value across the call of '{finding.Name}'",
+        StateMachineOnlyForm.SuspendingCallAfterReferenceArgument =>
+            $"the reference that an argument selects before the call of '{finding.Name}'",
+        StateMachineOnlyForm.SuspendingCallWithByReferenceArgument =>
+            $"the reference that an argument of the call of '{finding.Name}' selects",
+        StateMachineOnlyForm.SuspendingCallWithRefStructValue =>
+            $"the ref struct value that an argument of the call of '{finding.Name}' passes",
+        StateMachineOnlyForm.SuspendingCallInInitializerAfterOperand =>
+            $"the value that an initializer completes after the call of '{finding.Name}'",
         _ => throw new ArgumentOutOfRangeException(nameof(finding), finding.Form, null)
     };
 }

@@ -18,6 +18,11 @@ internal static class IrCreationPrinter
             case IrStructCreation creation:
                 WriteStructCreation(printer, writer, creation);
                 break;
+            case IrWith with:
+                printer.WriteOperand(with.Operand);
+                writer.Append(" with");
+                WriteList(printer, writer, with.Initializers);
+                break;
             case IrInitializedObject:
                 writer.Append("<init>");
                 break;

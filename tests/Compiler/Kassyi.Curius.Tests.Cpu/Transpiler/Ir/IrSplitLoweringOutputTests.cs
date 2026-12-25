@@ -86,6 +86,7 @@ public class IrSplitLoweringOutputTests(ITestOutputHelper output)
     }
 
     // The failures of the CPU C++ of a method, each as its ID and span ("none" without an original span), sorted
+    // and once, as FailureCollector keeps them: a reference that is taken and then read fails at one place
     private static string[] Failures(MethodDeclarationSyntax declaration, SemanticModel model, IMethodSymbol symbol)
     {
         var failures = new List<TranspileFailure>();
@@ -94,6 +95,7 @@ public class IrSplitLoweringOutputTests(ITestOutputHelper output)
         return failures
             .Select(static failure => failure.Descriptor.Id + " " +
                                       (failure.Location.IsInSource ? failure.Location.SourceSpan.ToString() : "none"))
+            .Distinct(StringComparer.Ordinal)
             .OrderBy(static failure => failure, StringComparer.Ordinal)
             .ToArray();
     }

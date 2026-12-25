@@ -28,7 +28,7 @@ internal enum IrSpillFallback
     /// call that returns a reference, a <see langword="ref"/> conditional, a <see langword="ref"/> local or
     /// assignment, an address. The frame form only for a property, a call or an inline array element that returns a
     /// reference: the stack form keeps a reference (<see cref="IrSpillReference"/>), unless the location holds a split
-    /// itself.
+    /// itself. The frame rebuilds one that its operands determine (<see cref="Analysis.StableSelection"/>).
     /// </summary>
     LocationNotRebuildable,
 
@@ -52,5 +52,12 @@ internal enum IrSpillFallback
     /// planned with the copy as a value, unless the receiver is a ref struct or holds a split itself; an accessor
     /// (a property or an indexer) is left to the syntax passes.
     /// </summary>
-    ReadOnlyVariableReceiver
+    ReadOnlyVariableReceiver,
+
+    /// <summary>
+    /// The initializer of a creation holds a split after its constructor and assigns a <see langword="required"/>
+    /// member or an element (<c>[i] = v</c>), which <c>with</c> cannot assign once the constructor ran. Reported as
+    /// CURI0062.
+    /// </summary>
+    CreationOnlyMember
 }

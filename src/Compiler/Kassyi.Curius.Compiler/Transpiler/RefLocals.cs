@@ -168,6 +168,15 @@ internal static class RefLocals
     /// </summary>
     public static bool TryWriteRebinding(AssignmentExpressionSyntax node, ref TranspileContext context)
     {
+        // __curius_ctx-><name> = <pointer>, always a statement (ContextHoister)
+        if (IsHeldAddressAssignment(node) && node.Left is MemberAccessExpressionSyntax held)
+        {
+            AppendHeldAddress(held, ref context);
+            context.Emitter.Writer.Append('=');
+            context.Visitor.Visit(node.Right);
+            return true;
+        }
+
         if (!node.IsKind(SyntaxKind.SimpleAssignmentExpression) ||
             node.Right is not RefExpressionSyntax ||
             node.Left is not IdentifierNameSyntax left ||
@@ -254,6 +263,51 @@ internal static class RefLocals
     /// </summary>
     internal static bool IsCompilerMade(SyntaxNode node) =>
         node.HasAnnotations(LoweringAnnotations.RefTempAnnotationKind);
+
+    /// <summary>Whether <paramref name="declarator"/> declares a <c>ref readonly</c> variable.</summary>
+    internal static bool IsReadOnlyDeclarator(VariableDeclaratorSyntax declarator) =>
+        declarator.Parent is VariableDeclarationSyntax declaration &&
+        RefTypeOf(declaration) is { ReadOnlyKeyword.RawKind: (int)SyntaxKind.ReadOnlyKeyword };
+
+    /// <summary>
+    /// Matches <c>__curius_ctx-&gt;&lt;name&gt;</c>, a compiler-made reference that the frame of a state machine keeps
+    /// (<see cref="Frames.FrameSlotKind.HeldAddress"/>).
+    /// </summary>
+    internal static bool IsHeldAddress(SyntaxNode node) =>
+        ContextLocalRewriter.IsContextPointerAccess(node) && IsCompilerMade(node);
+
+    /// <summary>
+    /// Matches <c>__curius_ctx-&gt;&lt;name&gt; = ref &lt;location&gt;</c>, where the frame takes the address
+    /// (<see cref="IsHeldAddress"/>).
+    /// </summary>
+    internal static bool IsHeldAddressAssignment(AssignmentExpressionSyntax node) =>
+        node.Right is RefExpressionSyntax && IsHeldAddress(node.Left);
+
+    // __curius_ctx-><name>, the address itself
+    private static void AppendHeldAddress(MemberAccessExpressionSyntax access, ref TranspileContext context) =>
+        context.Emitter.Writer
+            .Append(CuriusInternalNames.StateMachine.Context)
+            .Append("->")
+            .Append(access.Name.Identifier.ValueText);
+
+    /// <summary>
+    /// Writes <c>(*__curius_ctx-&gt;&lt;name&gt;)</c>, the variable whose address the frame keeps, or returns
+    /// <see langword="false"/> when <paramref name="node"/> is not such an access.
+    /// </summary>
+    public static bool TryWriteHeldVariable(MemberAccessExpressionSyntax node, ref TranspileContext context)
+    {
+        if (!IsHeldAddress(node))
+        {
+            return false;
+        }
+
+        using (context.Emitter.Writer.InlineScope("(*", ")"))
+        {
+            AppendHeldAddress(node, ref context);
+        }
+
+        return true;
+    }
 
     // [const ]<type>* , the type of the pointer that a compiler-made reference holds: the type of what it selects, which
     // its declarator records, or auto* (the address of the initializer) when that is not known

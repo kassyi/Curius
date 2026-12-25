@@ -29,6 +29,10 @@ internal sealed class ManagedBlockState
 
     internal uint SharedMemBytes;
 
+    // The memory of the arguments that the launch pinned until the grid ends, first and past-the-end address of each: what
+    // a frame may keep the address of (ManagedHeldReference). Kept whether or not the race detector is on
+    internal readonly List<(nint Start, nint End)> PinnedRanges = [];
+
     // The state of the launch that was running on this thread when a launch began on it (a wait of the scheduler that
     // runs another launch): EndGrid gives it back as the thread's state. Null for a launch that began on a thread
     // with none running

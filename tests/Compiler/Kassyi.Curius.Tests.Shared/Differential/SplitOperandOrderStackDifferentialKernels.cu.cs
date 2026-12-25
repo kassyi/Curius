@@ -625,8 +625,7 @@ public static partial class SplitOperandOrderStackDifferentialKernels
         result[i] = slot;
     }
 
-    // The constructor runs before the split in the initializer. There is no twin with the mask: the structured passes
-    // run the constructor after the split, so that kernel is reported (CURI0062)
+    // The constructor runs before the split in the initializer
     [GpuKernel]
     public static void ConstructorBeforeASplitKernel(int[] log, int[] result)
     {
@@ -634,13 +633,37 @@ public static partial class SplitOperandOrderStackDifferentialKernels
         result[i] = new StackOrderLogged(log, i) { Value = ReduceLog(log, i) }.Value;
     }
 
+    [GpuKernel]
+    public static void ConstructorBeforeASplitWithMaskKernel(int[] log, int[] result)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = ThreadIndex.X;
+        result[i] = new StackOrderLogged(log, i) { Value = ReduceLog(log, i) }.Value;
+    }
+
     [GpuDeviceFunction]
     public static StackOrderLogged MakeLogged(int[] log, int i) => new StackOrderLogged(log, i);
 
-    // The operand of with runs before the split in the initializer; no twin with the mask, as above
+    // The operand of with runs before the split in the initializer
     [GpuKernel]
     public static void WithOperandBeforeASplitKernel(int[] log, int[] result)
     {
+        int i = ThreadIndex.X;
+        result[i] = (MakeLogged(log, i) with { Value = ReduceLog(log, i) }).Value;
+    }
+
+    [GpuKernel]
+    public static void WithOperandBeforeASplitWithMaskKernel(int[] log, int[] result)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
         int i = ThreadIndex.X;
         result[i] = (MakeLogged(log, i) with { Value = ReduceLog(log, i) }).Value;
     }

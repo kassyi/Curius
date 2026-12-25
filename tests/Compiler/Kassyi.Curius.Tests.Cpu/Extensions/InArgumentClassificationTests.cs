@@ -38,6 +38,9 @@ public class InArgumentClassificationTests
     [InlineData("KeywordPointerIndirection")]
     [InlineData("KeywordSpanElement")]
     [InlineData("SpanElement")]
+    [InlineData("RefConditional")]
+    [InlineData("ParenthesizedRefConditional")]
+    [InlineData("RefProperty")]
     public void ClassifyByReference_VariableWithAKeptRoot_IsALocation(string name)
     {
         var (argument, model) = GetArgument(name);
@@ -48,19 +51,30 @@ public class InArgumentClassificationTests
 
     [Theory]
     [Scenario(TestScenario.SadPath)]
-    [InlineData("RefConditional")]
-    [InlineData("ParenthesizedRefConditional")]
-    [InlineData("RefReturn")]
-    [InlineData("ElementOfARefReturn")]
-    [InlineData("RefProperty")]
-    [InlineData("KeywordExternalSpanElement")]
-    [InlineData("ExternalSpanElement")]
+    [InlineData("VariableSelectedByMemory")]
+    [InlineData("KeywordVariableSelectedByMemory")]
+    [InlineData("ConditionalWithASelectedBranch")]
     public void ClassifyByReference_VariableThatACallSelects_IsReselected(string name)
     {
         var (argument, model) = GetArgument(name);
 
         Assert.True(IsVariable(argument, model));
         Assert.Equal(ByReferencePassing.ReselectedLocation, SpilledArguments.ClassifyByReference(argument, model));
+    }
+
+    // The variable lies in memory that the launch passed in, so the frame keeps its address
+    [Theory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData("RefReturn")]
+    [InlineData("ElementOfARefReturn")]
+    [InlineData("KeywordExternalSpanElement")]
+    [InlineData("ExternalSpanElement")]
+    public void ClassifyByReference_VariableInLaunchMemory_IsAHeldAddress(string name)
+    {
+        var (argument, model) = GetArgument(name);
+
+        Assert.True(IsVariable(argument, model));
+        Assert.Equal(ByReferencePassing.HeldAddress, SpilledArguments.ClassifyByReference(argument, model));
     }
 
     [Theory]

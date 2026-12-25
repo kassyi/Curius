@@ -223,7 +223,7 @@ public static partial class RefReturnTargetSplitKernels
     public static void ArgumentAndTargetKernel(int[] values, RefTargetHolder[] holders, int[] log)
     {
         int i = ThreadIndex.X;
-        // CURI0062 once, at the by-reference argument; the target is not reported on top of it
+        // CURI0062 once, at the target: the frame keeps the by-reference argument
         GetSlotInt(values, log, i) = ReduceRef(ref GetHolder(holders, log, i).X, 1);
     }
 

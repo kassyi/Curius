@@ -61,6 +61,9 @@ internal sealed class IrSpillPlanner
     /// <summary>Where the temporaries of the plan live: what the plan can keep across a split.</summary>
     public IrSpillForm Form { get; }
 
+    /// <summary>The tree of the statement being planned.</summary>
+    public SyntaxTree Tree => _marks.Tree;
+
     /// <summary>Plans every statement of <paramref name="method"/> that holds a split.</summary>
     /// <param name="method">A method whose calls and opaque nodes are classified.</param>
     /// <param name="compilation">The compilation of the method.</param>
@@ -274,6 +277,9 @@ internal sealed class IrSpillPlanner
                 property.Property.GetMethod, enclosing: null) && HoldsAny(property.Arguments):
                 Fail(IrSpillFallback.ReadOnlyVariableReceiver);
                 return;
+            case IrStructCreation creation when RunsConstructorBeforeSplit(creation):
+                PlanConstruction(creation, steps);
+                return;
         }
 
         var (operands, role) = IrOperandLists.Of(expression) ?? throw new InvalidOperationException(
@@ -281,6 +287,36 @@ internal sealed class IrSpillPlanner
         PlanOperands(operands, role, steps, expression is IrAssignment { IsRef: false } assignment
             ? assignment.Target
             : null, inPlaceReceiver: VariableReceiverInPlace((expression as IrPropertyReference)?.Receiver));
+    }
+
+    // Whether a value of the initializer holds a split and the constructor, which C# runs before the values, gives
+    // something else after it (ConstructorOrder)
+    private bool RunsConstructorBeforeSplit(IrStructCreation creation) =>
+        creation.Constructor is { IsImplicitlyDeclared: false } constructor &&
+        Array.Exists(IrOperandLists.ValuesOf(creation.Initializers), _marks.Holds) &&
+        !ConstructorOrder.IsIndependent(constructor, Compilation.GetCachedSemanticModel(_marks.Tree));
+
+    // C# evaluates the arguments, runs the constructor, then evaluates the values of the initializer
+    private void PlanConstruction(IrStructCreation creation, ImmutableArray<IrSpillStep>.Builder steps)
+    {
+        if (!CanHold(creation.Type))
+        {
+            Fail(IrSpillFallback.RefLikeOperand);
+            return;
+        }
+
+        // C# wants a required member assigned where the value is created, and 'with' assigns no element
+        if (Array.Exists([.. creation.Initializers], static member => member.Target is
+                IrFieldReference { Field.IsRequired: true } or IrPropertyReference { Property.IsRequired: true } or
+                IrPropertyReference { Property.IsIndexer: true }))
+        {
+            Fail(IrSpillFallback.CreationOnlyMember);
+            return;
+        }
+
+        PlanOperands(IrOperandLists.Of(null, creation.Arguments), IrSpillRole.EarlierOperand, steps);
+        steps.Add(new IrSpillConstruction(creation));
+        PlanOperands(IrOperandLists.ValuesOf(creation.Initializers), IrSpillRole.EarlierOperand, steps);
     }
 
     // A call that splits evaluates each argument once before it (it runs again on every resume); any other call
@@ -445,10 +481,14 @@ internal sealed class IrSpillPlanner
         }
     }
 
+    // [WHY] The frame of the state machine cannot hold a ref struct that refers to other memory; a stack holds any in a
+    // local of the body
+    private bool CanHold(ITypeSymbol type) =>
+        !type.IsRefLikeType || Form == IrSpillForm.Stack || FrameHeldRefStructs.CanHold(type);
+
     private void Spill(IrExpression operand, in IrSpillContext context, ImmutableArray<IrSpillStep>.Builder steps)
     {
-        // [WHY] The frame of the state machine cannot hold a ref struct; a stack holds it in a local of the body
-        if (operand.Type.IsRefLikeType && Form == IrSpillForm.Frame)
+        if (!CanHold(operand.Type))
         {
             Fail(IrSpillFallback.RefLikeOperand);
             return;

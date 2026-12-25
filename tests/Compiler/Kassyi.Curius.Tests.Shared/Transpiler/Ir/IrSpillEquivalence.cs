@@ -5,6 +5,7 @@ using Kassyi.Curius.Compiler.Ir.Expressions;
 using Kassyi.Curius.Compiler.Ir.Splitting;
 using Kassyi.Curius.Compiler.Ir.Statements;
 using Kassyi.Curius.Compiler.Lowering;
+using Microsoft.CodeAnalysis.Operations;
 using Microsoft.CodeAnalysis.Text;
 
 namespace Kassyi.Curius.Tests.Shared.Transpiler.Ir;
@@ -89,7 +90,7 @@ internal sealed class IrSpillEquivalence
         }
 
         var method = new MethodContext(IrCoverageInputs.Where(body.SyntaxTree, symbol), body.SyntaxTree.GetText(),
-            body.SyntaxTree.GetRoot());
+            body.SyntaxTree.GetRoot(), compilation.GetSemanticModel(body.SyntaxTree));
         var hoisted = AstLoweringPipeline.HoistSplitPoints(body, !symbol.ReturnsVoid,
             compilation.GetSemanticModel(body.SyntaxTree));
         var syntax = Group(IrSpillTrace.Of(hoisted.Statements, method.Text), method.Root);
@@ -180,6 +181,7 @@ internal sealed class IrSpillEquivalence
             }
 
             var receivers = IrSpillTrace.CollectStructDeviceReceivers(statementPlan.Statement);
+            IrSpillTrace.AddInitializerOperands(statementPlan.Statement, statementPlan.Steps, receivers);
             entry.Full.AddRange(IrSpillTrace.Of(statementPlan.Steps, method.Text));
             var irOnly = IrSpillTrace.CollectIrOnlySpills(statementPlan.Statement, compilation, receivers, enclosing,
                 statementPlan.Steps);
@@ -207,6 +209,14 @@ internal sealed class IrSpillEquivalence
                    $"    ir:     {full}\n    syntax: {syntax}";
         if (IrSpillTrace.Print(statement.Reduced) != syntax)
         {
+            var arguments = method.ByReferenceArguments(key);
+            if (IrSpillTrace.Print(IrSpillTrace.WithoutKeptLocations(statement.Reduced, arguments)) ==
+                IrSpillTrace.Print(IrSpillTrace.WithoutKeptLocations(syntaxTokens, arguments)))
+            {
+                _known.Add("#991 a location kept by its address or by the values that select it\n  " + line);
+                return;
+            }
+
             _unexplained.Add(line + $"\n    reduced: {IrSpillTrace.Print(statement.Reduced)}");
         }
         else if (full != syntax)
@@ -290,8 +300,14 @@ internal sealed class IrSpillEquivalence
                 case IrSpillValue spill when !IrSpillTrace.IsMadeBySyntaxPasses(spill, receivers):
                     reasons.Add(ReasonOf(spill));
                     break;
+                case IrSpillReference:
+                    reasons.Add("#991 a reference that C# selects before the split");
+                    break;
                 case IrSpillCheck:
                     reasons.Add("#991 a location C# checks before the split");
+                    break;
+                case IrSpillConstruction when !receivers.Contains(step.Node):
+                    reasons.Add("#991 a constructor C# runs before the values of the initializer");
                     break;
             }
         }
@@ -342,7 +358,21 @@ internal sealed class IrSpillEquivalence
             node is IrStatement statement and not (IrBlock or IrOpaqueStatement) &&
             StatementOf(root, statement.Source.Span).Span == key);
 
-    private sealed record MethodContext(string Where, SourceText Text, SyntaxNode Root);
+    private sealed record MethodContext(string Where, SourceText Text, SyntaxNode Root, SemanticModel Model)
+    {
+        // The spans of the arguments in statement that the callee takes by reference, 'in' without the keyword included
+        public TextSpan[] ByReferenceArguments(TextSpan statement) =>
+            Root.DescendantNodes(statement)
+                .OfType<ArgumentSyntax>()
+                .Where(argument => statement.Contains(argument.Span) &&
+                                   (!argument.RefKindKeyword.IsKind(SyntaxKind.None) ||
+                                    Model.GetOperation(argument) is IArgumentOperation
+                                    {
+                                        Parameter.RefKind: not RefKind.None
+                                    }))
+                .Select(static argument => argument.Span)
+                .ToArray();
+    }
 
     // The plans of the IR statements of one source statement
     private sealed class StatementPlan

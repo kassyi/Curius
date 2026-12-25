@@ -76,6 +76,7 @@ internal abstract class IrRewriter
         IrAddressOf address => address.Update(VisitExpression(address.Operand)),
         IrStructCreation creation => creation.Update(VisitArguments(creation.Arguments),
             VisitList(creation.Initializers, VisitAssignment)),
+        IrWith with => with.Update(VisitExpression(with.Operand), VisitList(with.Initializers, VisitAssignment)),
         IrArrayCreation array => array.Update(VisitExpression(array.Length),
             VisitList(array.Elements, VisitExpression)),
         IrSequence sequence => sequence.Update(VisitList(sequence.SideEffects, VisitStatement),
@@ -145,7 +146,7 @@ internal abstract class IrRewriter
         expression is null ? null : VisitExpression(expression);
 
     // The nodes of a list, rewritten; the same array when none changed
-    private static ImmutableArray<T> VisitList<T>(ImmutableArray<T> nodes, Func<T, T> visit) where T : IrNode
+    protected static ImmutableArray<T> VisitList<T>(ImmutableArray<T> nodes, Func<T, T> visit) where T : IrNode
     {
         ImmutableArray<T>.Builder? rewritten = null;
         for (var index = 0; index < nodes.Length; index++)

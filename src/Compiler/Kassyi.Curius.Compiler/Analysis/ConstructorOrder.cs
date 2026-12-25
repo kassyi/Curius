@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.Curius.Compiler.Diagnostics.Kernel;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// Whether a constructor gives the same value before and after another part of the expression, so that the CPU state
@@ -8,6 +8,48 @@ namespace Kassyi.Curius.Compiler.Diagnostics.Kernel;
 /// </summary>
 internal static class ConstructorOrder
 {
+    /// <summary>
+    /// Whether the lowering runs the constructor of <paramref name="creation"/> into a temporary before a split in its
+    /// object initializer, and assigns the members to a copy of it: the constructor is not independent
+    /// (<see cref="IsIndependent"/>) and the initializer can be written after it (<see cref="CanAssignMembersLater"/>).
+    /// </summary>
+    public static bool RunsApartFromInitializer(BaseObjectCreationExpressionSyntax creation, SemanticModel model) =>
+        model.GetSafeOperation(creation) is IObjectCreationOperation
+        {
+            Constructor: { IsImplicitlyDeclared: false } constructor, Initializer: { } initializer
+        } && CanAssignMembersLater(initializer) && !IsIndependent(constructor, model);
+
+    /// <summary>
+    /// Whether the members of <paramref name="initializer"/>, of a creation, can be assigned after the constructor ran
+    /// into a temporary: as <see cref="CanAssignToCopy"/>, and none is <see langword="required"/>, which C# wants
+    /// assigned where the value is created.
+    /// </summary>
+    public static bool CanAssignMembersLater(IObjectOrCollectionInitializerOperation initializer) =>
+        CanAssignToCopy(initializer) &&
+        !initializer.Initializers
+            .AsStackEnumerable()
+            .Any(static member => member is ISimpleAssignmentOperation
+            {
+                Target: IFieldReferenceOperation { Field.IsRequired: true } or
+                    IPropertyReferenceOperation { Property.IsRequired: true }
+            });
+
+    /// <summary>
+    /// Whether <paramref name="initializer"/>, of a creation or a <c>with</c>, assigns members of a value that a
+    /// temporary of the frame holds: a struct, and of the ref structs one that the frame can keep
+    /// (<see cref="FrameHeldRefStructs"/>), without a nested member initializer, a collection initializer or an element
+    /// (<c>[i] = v</c>).
+    /// </summary>
+    public static bool CanAssignToCopy(IObjectOrCollectionInitializerOperation initializer) =>
+        initializer.Type is { IsValueType: true } type &&
+        (!type.IsRefLikeType || FrameHeldRefStructs.CanHold(type)) &&
+        initializer.Initializers
+            .AsStackEnumerable()
+            .All(static member => member is ISimpleAssignmentOperation
+            {
+                Target: IFieldReferenceOperation or IPropertyReferenceOperation { Property.IsIndexer: false }
+            });
+
     /// <summary>
     /// Whether <paramref name="constructor"/> only copies what its by-value parameters give into the fields and the
     /// auto-implemented properties of the new value: it reads and writes no memory, calls nothing and cannot throw.

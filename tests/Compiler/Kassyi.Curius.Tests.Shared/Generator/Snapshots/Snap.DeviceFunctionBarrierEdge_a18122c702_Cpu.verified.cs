@@ -6164,7 +6164,7 @@ __curius_ctx.tid = global::Kassyi.Curius.Core.ThreadIndex.X;
 __curius_ctx.cursor = __curius_ctx.tid * 2;
 __curius_ctx.__curius_arg_temp_0 = __curius_ctx.cursor++;
 {
-int __curius_arg_temp_1 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in __curius_ctx.data[__curius_ctx.__curius_arg_temp_0], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__DeviceFunctionBarrierEdgeCaseKernels__RefElementArgumentKernel);
+int __curius_arg_temp_1 = __curius_ctx.data[__curius_ctx.__curius_arg_temp_0];
 }
 
 goto case 1;
@@ -6178,7 +6178,7 @@ __curius_ctx.__curius_state = 1;
 return;
 }
 
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref __curius_ctx.cursors[__curius_ctx.tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__DeviceFunctionBarrierEdgeCaseKernels__RefElementArgumentKernel + 1) = __curius_ctx.cursor;
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref __curius_ctx.cursors[__curius_ctx.tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__DeviceFunctionBarrierEdgeCaseKernels__RefElementArgumentKernel) = __curius_ctx.cursor;
 __curius_ctx.__curius_state = -1;
 return;
 }
@@ -6187,7 +6187,6 @@ return;
 }
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Syntax__DeviceFunctionBarrierEdgeCaseKernels__RefElementArgumentKernel = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
-new global::Kassyi.Curius.Core.ManagedRaceSite("DeviceFunctionBarrierEdgeCaseKernels.cs", 244, 36, "RefElementArgumentKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 new global::Kassyi.Curius.Core.ManagedRaceSite("DeviceFunctionBarrierEdgeCaseKernels.cs", 245, 9, "RefElementArgumentKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__DeviceFunctionBarrierEdgeCaseKernels__RefElementArgumentKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Syntax__DeviceFunctionBarrierEdgeCaseKernels__RefElementArgumentKernel);

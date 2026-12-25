@@ -61,6 +61,15 @@ internal static class ManagedContextFields
                 continue;
             }
 
+            // A reference that the lowering made is the address it holds: ManagedHeldReference<T>
+            if (RefLocals.IsCompilerMade(field))
+            {
+                slots.Add(new FrameSlot(FrameSlotKind.HeldAddress,
+                    HoistedFieldTypeResolver.Resolve(field, semanticModel, kernelName),
+                    field.Identifier.ValueText, null, 0, null, new ManagedSlotSpelling(null, false, null)));
+                continue;
+            }
+
             // A held ref local gets no field: the state machine only throws (LoweredStateMachine.HeldRefLocals).
             // Its type comes from the local, not HoistedFieldTypeResolver, which throws for some ref locals.
             if (RefLocalLiveness.IsRefType(declaration.Type))

@@ -26,22 +26,9 @@ internal static class IrCreationBuilder
         }
 
         var initializers = ImmutableArray<IrAssignment>.Empty;
-        if (operation.Initializer is { } initializer)
+        if (operation.Initializer is { } initializer && !TryBuildMembers(initializer, context, out initializers))
         {
-            var builder = ImmutableArray.CreateBuilder<IrAssignment>(initializer.Initializers.Length);
-            foreach (var member in initializer.Initializers)
-            {
-                if (member is not ISimpleAssignmentOperation { Type: { } memberType } assignment ||
-                    IrExpressionBuilder.Build(assignment, IrCategories.ForRead(memberType), context) is not
-                        IrAssignment built)
-                {
-                    return IrExpressionBuilder.Opaque(operation, IrOpaqueReason.UnsupportedShape, category, context);
-                }
-
-                builder.Add(built);
-            }
-
-            initializers = builder.MoveToImmutable();
+            return IrExpressionBuilder.Opaque(operation, IrOpaqueReason.UnsupportedShape, category, context);
         }
 
         var arguments = ImmutableArray<IrArgument>.Empty;
@@ -53,6 +40,39 @@ internal static class IrCreationBuilder
         }
 
         return new IrStructCreation(operation.Constructor, arguments, initializers, type, category, source);
+    }
+
+    /// <summary>
+    /// Builds <c>v with { F = w }</c> of a struct. A record class, or an operand of another type, keeps the expression
+    /// opaque.
+    /// </summary>
+    public static IrExpression BuildWith(IWithOperation operation, ITypeSymbol type, IrCategory category,
+        IrSource source, IrBuildContext context) =>
+        type.IsValueType && operation.CloneMethod is null &&
+        TryBuildMembers(operation.Initializer, context, out var initializers)
+            ? new IrWith(IrExpressionBuilder.BuildRead(operation.Operand, context), initializers, type, category, source)
+            : IrExpressionBuilder.Opaque(operation, IrOpaqueReason.UnsupportedShape, category, context);
+
+    // The member assignments of an initializer; false for a nested member initializer or a collection initializer
+    private static bool TryBuildMembers(IObjectOrCollectionInitializerOperation initializer, IrBuildContext context,
+        out ImmutableArray<IrAssignment> members)
+    {
+        members = ImmutableArray<IrAssignment>.Empty;
+        var builder = ImmutableArray.CreateBuilder<IrAssignment>(initializer.Initializers.Length);
+        foreach (var member in initializer.Initializers)
+        {
+            if (member is not ISimpleAssignmentOperation { Type: { } memberType } assignment ||
+                IrExpressionBuilder.Build(assignment, IrCategories.ForRead(memberType), context) is not
+                    IrAssignment built)
+            {
+                return false;
+            }
+
+            builder.Add(built);
+        }
+
+        members = builder.MoveToImmutable();
+        return true;
     }
 
     /// <summary>Builds <c>new T[n]</c> or <c>new T[] { ... }</c> of one dimension.</summary>

@@ -31,7 +31,7 @@ internal static class IrDecisionKinds
         IrPropertyReference => typeof(IrMemberDecision),
         IrCall => typeof(IrCallDecision),
         IrFieldReference => null,
-        IrAddressOf or IrArrayCreation or IrStructCreation => null,
+        IrAddressOf or IrArrayCreation or IrStructCreation or IrWith => null,
         IrLogical => null,
         IrDefaultValue or IrDiscard or IrInitializedObject or IrVariableReference => null,
         IrSequence => null,

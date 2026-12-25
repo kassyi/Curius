@@ -161,6 +161,7 @@ public class IrReceiverOrderPlanTests
             IrSpillValue spill => $"spill[{spill.Role}]({Source(step.Node)})",
             IrSpillSplit => $"split({Source(step.Node)})",
             IrSpillCheck => $"check({Source(step.Node)})",
+            IrSpillConstruction => $"construct({Source(step.Node)})",
             IrSpillCompoundStore => $"store({Source(step.Node)})",
             IrSpillConditional conditional =>
                 "cond{" + string.Join("|", conditional.Branches.Select(static branch => Print(branch))) + "}",

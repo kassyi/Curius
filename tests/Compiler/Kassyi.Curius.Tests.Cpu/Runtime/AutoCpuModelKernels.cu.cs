@@ -1,5 +1,6 @@
 using Kassyi.Curius.Core;
 #if CURIUS_BOTH_STACKS || CURIUS_AUTO_STACKS
+using System;
 using Kassyi.Curius.Tests.DeviceLibrary;
 #endif
 
@@ -32,6 +33,46 @@ public static partial class AutoCpuModelKernels
     {
         int t = ThreadIndex.X;
         output[t] = LibStackOnly.ReadBackAfterBarrier(output, t);
+    }
+
+    public ref struct OutputView
+    {
+        public Span<int> Cells;
+    }
+
+    [GpuDeviceFunction]
+    private static int ReadNextAfterBarrier(OutputView view, int t)
+    {
+        view.Cells[t] = t + 1;
+        Gpu.SyncThreads();
+        return view.Cells[(t + 1) % BlockDimension.X];
+    }
+
+    [GpuDeviceFunction]
+    private static int ReadNextAfterBarrier(Span<int> cells, int t)
+    {
+        Gpu.SyncThreads();
+        return cells[(t + 1) % BlockDimension.X];
+    }
+
+    // The function reads the ref struct value of its argument after the barrier, and nothing else needs a stack
+    [GpuKernel]
+    public static void RefStructValueArgumentKernel(int[] output)
+    {
+        int t = ThreadIndex.X;
+        int next = ReadNextAfterBarrier(new OutputView { Cells = output }, t);
+        Gpu.SyncThreads();
+        output[t] = next;
+    }
+
+    [GpuKernel]
+    public static void SpanValueArgumentKernel(int[] output)
+    {
+        int t = ThreadIndex.X;
+        output[t] = t + 1;
+        int next = ReadNextAfterBarrier(output.AsSpan(), t);
+        Gpu.SyncThreads();
+        output[t] = next;
     }
 #endif
 }

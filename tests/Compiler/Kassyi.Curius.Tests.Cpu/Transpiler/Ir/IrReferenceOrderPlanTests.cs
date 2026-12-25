@@ -179,21 +179,38 @@ public class IrReferenceOrderPlanTests
         Assert.Empty(violations);
     }
 
+    // The frame keeps the address of a location in memory that the launch passed in, as a stack keeps the reference
+    // mutant: LaunchMemoryReferences.Contains answers false -> every row falls back
+    [Theory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData("RefCallTarget")]
+    [InlineData("RefCallFieldTarget")]
+    [InlineData("RefCallFieldArgument")]
+    [InlineData("RefCallCompoundTarget")]
+    [InlineData("InlineArrayElementArgument")]
+    [InlineData("RefReadOnlyCallArgument")]
+    [InlineData("RefCallTargetInABranch")]
+    [InlineData("RefCallReceiver")]
+    [InlineData("RefCallInArgument")]
+    public void Plan_ReferenceInLaunchMemoryOnTheFrame_IsThatOfTheStack(string kernel) =>
+        Assert.Equal(PrintLast(kernel, IrSpillForm.Stack), PrintLast(kernel, IrSpillForm.Frame));
+
+    // The fields of the struct select the variable, so the frame keeps their values and selects it again
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("RefPropertyArgument",
+        "spill[SplitArgument](holder) spill[SplitArgument](holder.Index++) " +
+        "split(AddAfterBarrier(ref holder.Current, holder.Index++))")]
+    [InlineData("RefIndexerArgument",
+        "spill[SplitArgument](holder.Index) spill[SplitArgument](holder) spill[SplitArgument](holder.Index++) " +
+        "split(AddAfterBarrier(ref holder[holder.Index], holder.Index++))")]
+    public void Plan_ReferenceThatValuesSelectOnTheFrame_KeepsTheValues(string kernel, string expected) =>
+        Assert.Equal(expected, PrintLast(kernel, IrSpillForm.Frame));
+
     [Theory]
     [Scenario(TestScenario.SadPath)]
-    [InlineData("RefCallTarget", "LocationNotRebuildable")]
-    [InlineData("RefCallFieldTarget", "LocationNotRebuildable")]
-    [InlineData("RefCallFieldArgument", "LocationNotRebuildable")]
-    [InlineData("RefCallCompoundTarget", "LocationNotRebuildable")]
-    [InlineData("InlineArrayElementArgument", "LocationNotRebuildable")]
-    [InlineData("RefPropertyArgument", "LocationNotRebuildable")]
-    [InlineData("RefIndexerArgument", "LocationNotRebuildable")]
-    [InlineData("RefReadOnlyCallArgument", "LocationNotRebuildable")]
-    [InlineData("RefCallTargetInABranch", "LocationNotRebuildable")]
-    [InlineData("RefCallReceiver", "LocationNotRebuildable")]
-    [InlineData("RefCallInArgument", "LocationNotRebuildable")]
     [InlineData("SpanReceiverOfASplitArgument", "RefLikeOperand")]
-    public void Plan_ReferenceOrSpanOnTheFrame_LeavesTheStatementToTheSyntaxPasses(string kernel, string expected)
+    public void Plan_SpanOnTheFrame_LeavesTheStatementToTheSyntaxPasses(string kernel, string expected)
     {
         var last = Plan(kernel, IrSpillForm.Frame).Statements[^1];
 
@@ -249,6 +266,7 @@ public class IrReferenceOrderPlanTests
             IrSpillReference reference => $"ref[{reference.Role}]({Source(step.Node)})",
             IrSpillSplit => $"split({Source(step.Node)})",
             IrSpillCheck => $"check({Source(step.Node)})",
+            IrSpillConstruction => $"construct({Source(step.Node)})",
             IrSpillCompoundStore => $"store({Source(step.Node)})",
             IrSpillConditional conditional =>
                 "cond{" + string.Join("|", conditional.Branches.Select(static branch => Print(branch))) + "}",

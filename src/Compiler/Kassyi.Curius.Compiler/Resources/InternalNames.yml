@@ -85,6 +85,9 @@ ManagedVersion:
     # Binds the receiver of a reduced extension method group to its managed version at the time the delegate is created
     # (__curius_bind(receiver, global::Type.__curius_managed_F), #940).
     Bind: { Value: __curius_bind, Managed: ManagedGpuContext.Bind.cs }
+    # Takes the address of an element that a managed state machine keeps in its frame across a split
+    # (ManagedHeldReference<T>): __curius_ctx.<name> = __curius_hold_reference(in <location>)
+    HoldReference: { Value: __curius_hold_reference, Managed: ManagedGpuContext.HeldReference.cs }
 
 StackModel:
   Summary: >-

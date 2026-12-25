@@ -24,6 +24,8 @@ public class StateMachineOnlyFormsTests
             "LambdaCaptureTests",
             "ForeachVariableCapture_BarrierInLoop_ReadsItsOwnIteration"),
         [StateMachineOnlyForm.SuspendingCallWithByReferenceArgument] = SplitOrder(),
+        [StateMachineOnlyForm.SuspendingCallWithRefStructValue] =
+            AutoModel("RefStructValueArgumentKernel_EveryPath_GivesTheValuesOfTheCSharp"),
         [StateMachineOnlyForm.SuspendingCallInReselectedReceiverArgument] = SplitOrder(),
         [StateMachineOnlyForm.SuspendingCallInRefReturnTargetValue] = SplitOrder(),
         [StateMachineOnlyForm.SuspendingCallAfterRefStructValue] = SplitOrder(),

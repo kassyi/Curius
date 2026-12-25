@@ -374,6 +374,8 @@ public class ContextHoister(
     {
         var spanAnnotations = original.GetAnnotations(LoweringAnnotations.OriginalSpanAnnotationKind);
         var spilledTypeAnnotations = original.GetAnnotations(LoweringAnnotations.SpilledTypeSpanAnnotationKind);
+        // The mark of a reference that a lowering pass made (RefLocals.IsCompilerMade), on the access and not on its name:
+        // the variable is *(__curius_ctx-><name>)
         return SyntaxFactory.MemberAccessExpression(
             SyntaxKind.PointerMemberAccessExpression,
             SyntaxFactory.IdentifierName(CuriusInternalNames.StateMachine.Context),
@@ -384,6 +386,8 @@ public class ContextHoister(
          .WithAdditionalAnnotations(spilledTypeAnnotations)
          .WithAdditionalAnnotations(original.GetAnnotations(LoweringAnnotations.ForEachArraySourceAnnotationKind))
          .WithAdditionalAnnotations(original.GetAnnotations(LoweringAnnotations.ArrayNullCheckAnnotationKind))
-         .WithAdditionalAnnotations(original.GetAnnotations(LoweringAnnotations.SegmentCheckAnnotationKind));
+         .WithAdditionalAnnotations(original.GetAnnotations(LoweringAnnotations.SegmentCheckAnnotationKind))
+         .WithAdditionalAnnotations(original.GetAnnotations(LoweringAnnotations.RefTempAnnotationKind))
+         .WithAdditionalAnnotations(original.GetAnnotations(LoweringAnnotations.HeldRefStructAnnotationKind));
     }
 }

@@ -34,6 +34,10 @@
   SplitOperandOrderDifferentialKernels.cu.cs SplitOperandOrderDifferentialKernels.OperandOrderKernel: output[o + 6] = SyncSum(Bump(e, l), flag ? SyncThen(e[l]) : -1);
     ir:     spill(Bump(e, l)) cond{spill(e[l]) split(SyncThen(e[l]))|} split(SyncSum(Bump(e, l), flag ? SyncThen(e[l]) : -1))
     syntax: cond{spill(e[l]) split(SyncThen(e[l]))|} spill(Bump(e, l)) split(SyncSum(Bump(e, l), flag ? SyncThen(e[l]) : -1))
+#991 a constructor C# runs before the values of the initializer
+  SplitOperandOrderInitializerDifferentialKernels.cu.cs SplitOperandOrderInitializerDifferentialKernels.ConstructorConditionalWaitKernel: result[i] = Total(new InitializerOrderLogged(log, i) { Value = i >= 0 ? Wait(log, i) : 3 });
+    ir:     spill(new InitializerOrderLogged(log, i) { Value = i >= 0 ? Wait(log, i) : 3 }) cond{split(Wait(log, i))|}
+    syntax: cond{split(Wait(log, i))|}
 #991 a location C# checks before the split
   CrossBarrierFlowKernels.cu.cs CrossBarrierFlowKernels.ShuffleInValueKernel: span[0] = Warp.ShuffleDownSync(0xFFFFFFFFu, span[1], 1u);
     ir:     check(span[0]) spill(span[1]) split(Warp.ShuffleDownSync(0xFFFFFFFFu, span[1], 1u))
@@ -49,6 +53,10 @@
 #991 a location C# checks before the split
   HeldOperandSplitKernels.cu.cs HeldOperandSplitKernels.ElementArgumentKernel: Add(ref r[i], Reduce(r));
     ir:     check(r[i]) split(Reduce(r))
+    syntax: split(Reduce(r))
+#991 a location C# checks before the split
+  HeldOperandSplitKernels.cu.cs HeldOperandSplitKernels.RefConditionalOfLocalsKernel: Add(ref (i > 3 ? ref x : ref y), Reduce(r));
+    ir:     check(i > 3 ? ref x : ref y) split(Reduce(r))
     syntax: split(Reduce(r))
 #991 a location C# checks before the split
   HeldOperandSplitKernels.cu.cs HeldOperandSplitKernels.SpanElementArgumentKernel: WriteThenRead(s[i], s, z);
@@ -171,9 +179,21 @@
     ir:     check(cells[j]) split(AddAfterBarrier(ref cells[j].F, 1))
     syntax: split(AddAfterBarrier(ref cells[j].F, 1))
 #991 a location C# checks before the split
+  RefReturnMemberArgumentKernels.cu.cs RefReturnMemberArgumentKernels.RefReturnMemberArgumentKernel: AddAfterBarrier(ref first ? ref v : ref w, 1);
+    ir:     check(first ? ref v : ref w) split(AddAfterBarrier(ref first ? ref v : ref w, 1))
+    syntax: split(AddAfterBarrier(ref first ? ref v : ref w, 1))
+#991 a location C# checks before the split
+  RefReturnMemberArgumentKernels.cu.cs RefReturnMemberArgumentKernels.RefReturnMemberArgumentKernel: ReadInAfterBarrier((first ? ref v : ref w), result);
+    ir:     check(first ? ref v : ref w) split(ReadInAfterBarrier((first ? ref v : ref w), result))
+    syntax: split(ReadInAfterBarrier((first ? ref v : ref w), result))
+#991 a location C# checks before the split
   RefReturnMemberArgumentKernels.cu.cs RefReturnMemberArgumentKernels.RefReturnMemberArgumentKernel: ReadInAfterBarrier(buffer[j], result);
     ir:     check(buffer[j]) split(ReadInAfterBarrier(buffer[j], result))
     syntax: split(ReadInAfterBarrier(buffer[j], result))
+#991 a location C# checks before the split
+  RefReturnMemberArgumentKernels.cu.cs RefReturnMemberArgumentKernels.RefReturnMemberArgumentKernel: ReadInAfterBarrier(first ? ref v : ref w, result);
+    ir:     check(first ? ref v : ref w) split(ReadInAfterBarrier(first ? ref v : ref w, result))
+    syntax: split(ReadInAfterBarrier(first ? ref v : ref w, result))
 #991 a location C# checks before the split
   RefReturnTargetSplitKernels.cu.cs RefReturnTargetSplitKernels.AllowedTargetsKernel: holders[i].X = ReduceLog(log, i);
     ir:     check(holders[i]) split(ReduceLog(log, i))
@@ -202,6 +222,10 @@
   SplitOperandOrderDifferentialKernels.cu.cs SplitOperandOrderDifferentialKernels.SpanElementTargetChecksFirstKernel: s[i] = SyncThenCount(counts);
     ir:     check(s[i]) split(SyncThenCount(counts))
     syntax: split(SyncThenCount(counts))
+#991 a location C# checks before the split
+  SplitOperandOrderInitializerDifferentialKernels.cu.cs SplitOperandOrderInitializerDifferentialKernels.ConditionalReferenceArgumentKernel: AddTo(ref (i >= 0 ? ref result[i] : ref log[i]), Wait(log, i));
+    ir:     check(i >= 0 ? ref result[i] : ref log[i]) split(Wait(log, i))
+    syntax: split(Wait(log, i))
 #991 a location C# checks before the split
   SplitOperandOrderNestedDifferentialKernels.cu.cs SplitOperandOrderNestedDifferentialKernels.ReceiverInForKernel: SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5 + k);
     ir:     spill(d) spill((d = other).Length - other.Length + t) check(d[(d = other).Length - other.Length + t]) spill(5 + k) split(SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5 + k))
@@ -247,6 +271,50 @@
     ir:     spill(i++) check(a[i++]) split(StoreAfterBarrier(ref a[i++]!, 3))
     syntax: spill(i++) split(StoreAfterBarrier(ref a[i++]!, 3))
 #991 a location C# checks before the split
+  StableReferenceArgumentDifferentialKernels.cu.cs StableReferenceArgumentDifferentialKernels.ArgumentOfAWaitingCallKernel: int read = WriteThenRead(cells.AsSpan()[i], cells, i);
+    ir:     check(cells.AsSpan()[i]) split(WriteThenRead(cells.AsSpan()[i], cells, i))
+    syntax: split(WriteThenRead(cells.AsSpan()[i], cells, i))
+#991 a location C# checks before the split
+  StableReferenceArgumentDifferentialKernels.cu.cs StableReferenceArgumentDifferentialKernels.LocationWrittenByAnotherThreadKernel: AddTo(ref (i >= 0 ? ref result[i] : ref scratch[i]), Exchange(scratch, i));
+    ir:     check(i >= 0 ? ref result[i] : ref scratch[i]) split(Exchange(scratch, i))
+    syntax: split(Exchange(scratch, i))
+#991 a location C# checks before the split
+  StableReferenceArgumentDifferentialKernels.cu.cs StableReferenceArgumentDifferentialKernels.LocationWrittenByAnotherThreadKernel: AddTo(ref result.AsSpan()[i], Exchange(scratch, i));
+    ir:     check(result.AsSpan()[i]) split(Exchange(scratch, i))
+    syntax: split(Exchange(scratch, i))
+#991 a location C# checks before the split
+  StableReferenceArgumentDifferentialKernels.cu.cs StableReferenceArgumentDifferentialKernels.LocationWrittenByAnotherThreadKernel: AddTo(ref result[i], Exchange(scratch, i));
+    ir:     check(result[i]) split(Exchange(scratch, i))
+    syntax: split(Exchange(scratch, i))
+#991 a location C# checks before the split
+  StableReferenceArgumentDifferentialKernels.cu.cs StableReferenceArgumentDifferentialKernels.LocationWrittenByAnotherThreadKernel: int read = ReadAfterBarrier(in result.AsSpan()[i]);
+    ir:     check(result.AsSpan()[i]) split(ReadAfterBarrier(in result.AsSpan()[i]))
+    syntax: split(ReadAfterBarrier(in result.AsSpan()[i]))
+#991 a location C# checks before the split
+  StableReferenceArgumentDifferentialKernels.cu.cs StableReferenceArgumentDifferentialKernels.SpanOfAnArrayBeforeASplitKernel: AddTo(ref result.AsSpan()[i], Exchange(scratch, i));
+    ir:     check(result.AsSpan()[i]) split(Exchange(scratch, i))
+    syntax: split(Exchange(scratch, i))
+#991 a location C# checks before the split
+  StableReferenceArgumentDifferentialKernels.cu.cs StableReferenceArgumentDifferentialKernels.SpanOfAnArrayBeforeASplitKernel: Gpu.AtomicAdd(ref result.AsSpan(i)[0], Exchange(scratch, i) * 100);
+    ir:     check(result.AsSpan(i)[0]) split(Exchange(scratch, i))
+    syntax: split(Exchange(scratch, i))
+#991 a location C# checks before the split
+  StableSelectionKernels.cu.cs StableSelectionKernels.DeterminedByArgumentsKernel: Add(ref Same(ref r[i]), Reduce(z));
+    ir:     check(r[i]) split(Reduce(z))
+    syntax: split(Reduce(z))
+#991 a location C# checks before the split
+  StableSelectionKernels.cu.cs StableSelectionKernels.StableKernel: Add(ref r.AsSpan(i)[0], Reduce(z));
+    ir:     check(r.AsSpan(i)[0]) split(Reduce(z))
+    syntax: split(Reduce(z))
+#991 a location C# checks before the split
+  StableSelectionKernels.cu.cs StableSelectionKernels.StableKernel: Gpu.AtomicAdd(ref r.AsSpan(i, 1)[0], Reduce(z));
+    ir:     check(r.AsSpan(i, 1)[0]) split(Reduce(z))
+    syntax: split(Reduce(z))
+#991 a location C# checks before the split
+  StableSelectionKernels.cu.cs StableSelectionKernels.StableKernel: WriteThenRead(r.AsSpan()[i], r, z);
+    ir:     check(r.AsSpan()[i]) split(WriteThenRead(r.AsSpan()[i], r, z))
+    syntax: split(WriteThenRead(r.AsSpan()[i], r, z))
+#991 a location C# checks before the split
   StackBodyScopedCases.cs ScopedKernels.ScopedSpanKernel: s[0] = Warp.ActiveMask();
     ir:     check(s[0]) split(Warp.ActiveMask())
     syntax: split(Warp.ActiveMask())
@@ -254,6 +322,18 @@
   WarpShuffleArgumentOrderKernels.cu.cs WarpShuffleArgumentOrderKernels.RefElementIndexWrittenLaterKernel: AddAfterBarrier(ref data[i], i++);
     ir:     spill(i) check(data[i]) spill(i++) split(AddAfterBarrier(ref data[i], i++))
     syntax: spill(i) spill(i++) split(AddAfterBarrier(ref data[i], i++))
+#991 a location C# checks before the split + #991 a part of a target location that the split may change
+  HeldOperandSplitKernels.cu.cs HeldOperandSplitKernels.RefConditionalThatReadsMemoryKernel: Add(ref (z[i] == 0 ? ref r[i] : ref z[i]), Reduce(r));
+    ir:     spill(z[i] == 0) check(z[i] == 0 ? ref r[i] : ref z[i]) split(Reduce(r))
+    syntax: split(Reduce(r))
+#991 a location C# checks before the split + #991 a part of a target location that the split may change
+  HeldOperandSplitKernels.cu.cs HeldOperandSplitKernels.SpanElementOfACallKernel: Add(ref r.AsSpan(r[i])[0], Reduce(r));
+    ir:     spill(r[i]) check(r.AsSpan(r[i])[0]) split(Reduce(r))
+    syntax: split(Reduce(r))
+#991 a location C# checks before the split + #991 a part of a target location that the split may change
+  HeldReferenceArgumentDifferentialKernels.cu.cs HeldReferenceArgumentDifferentialKernels.BeforeASplitKernel: AddTo(ref (index[i] == i ? ref result[i] : ref scratch[i]), MoveThenExchange(index, scratch, i));
+    ir:     spill(index[i] == i) check(index[i] == i ? ref result[i] : ref scratch[i]) split(MoveThenExchange(index, scratch, i))
+    syntax: split(MoveThenExchange(index, scratch, i))
 #991 a location C# checks before the split + #991 a part of a target location that the split may change
   IrElementBindingCases.cs Cases.IndexVariableWritten: v[i] = (i = 0) + Warp.ShuffleSync(Full, 5, 0);
     ir:     spill(i) check(v[i]) spill(i = 0) split(Warp.ShuffleSync(Full, 5, 0))
@@ -270,6 +350,10 @@
   IrReferenceOrderCases.cs Cases.SpanIndexReassignsSpan: s[(s = log.AsSpan(t, 1)).Length - 1] = Warp.ShuffleSync(0xFFFFFFFFu, 5, 0);
     ir:     spill((s = log.AsSpan(t, 1)).Length - 1) check(s[(s = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))
     syntax: split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))
+#991 a location C# checks before the split + #991 a part of a target location that the split may change
+  IrReferenceOrderCases.cs Cases.SpanIndexWritesReceiver: result.AsSpan(t - log)[Bump(ref log) - 1] = Warp.ShuffleSync(0xFFFFFFFFu, log, 0);
+    ir:     spill(t - log) spill(Bump(ref log) - 1) check(result.AsSpan(t - log)[Bump(ref log) - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, log, 0))
+    syntax: split(Warp.ShuffleSync(0xFFFFFFFFu, log, 0))
 #991 a location C# checks before the split + #991 a part of a target location that the split may change
   IrSpillPlannerCases.cs Cases.CheckReadsTheIndexOnce: cells[b[0]].F = Suspend();
     ir:     spill(b[0]) check(cells[b[0]]) split(Suspend())
@@ -298,6 +382,14 @@
   SplitOperandOrderTargetDifferentialKernels.cu.cs SplitOperandOrderTargetDifferentialKernels.NullForgivingRefArgumentBeforeSplitWithMaskKernel: Store(ref a[i++]!, Warp.ShuffleSync(Full, 3, t) + i - t - 1);
     ir:     spill(i++) check(a[i++]) split(Warp.ShuffleSync(Full, 3, t))
     syntax: split(Warp.ShuffleSync(Full, 3, t))
+#991 a location C# checks before the split + #991 a part of a target location that the split may change
+  StableReferenceArgumentDifferentialKernels.cu.cs StableReferenceArgumentDifferentialKernels.IndexFromMemoryKernel: AddTo(ref result.AsSpan().Slice(index[i])[0], ClearThenExchange(index, scratch, i));
+    ir:     spill(index[i]) check(result.AsSpan().Slice(index[i])[0]) split(ClearThenExchange(index, scratch, i))
+    syntax: split(ClearThenExchange(index, scratch, i))
+#991 a location C# checks before the split + #991 a reference that C# selects before the split + #991 the read of a compound assignment target
+  RefConditionalTargetSplitKernels.cu.cs RefConditionalTargetSplitKernels.ReportedOperationsKernel: (c ? ref a[i] : ref b[i]) += (int)Gpu.MatchAllSync(Full, i, ref a[i]);
+    ir:     ref(c ? ref a[i] : ref b[i]) spill(c ? ref a[i] : ref b[i]) check(a[i]) split(Gpu.MatchAllSync(Full, i, ref a[i]))
+    syntax: split(Gpu.MatchAllSync(Full, i, ref a[i]))
 #991 a location C# checks before the split + #991 the array of an element, which the index of the element writes
   IrReceiverOrderCases.cs Cases.IndexCallReplacesArray: AddAfterBarrier(ref d[ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X], 1);
     ir:     spill(d) split(ReplaceArrayAndReturnZero(ref d, other)) spill(ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X) check(d[ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X]) split(AddAfterBarrier(ref d[ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X], 1))
@@ -310,6 +402,82 @@
   SplitOperandOrderReceiverDifferentialKernels.cu.cs SplitOperandOrderReceiverDifferentialKernels.IndexCallReplacesArrayWithMaskKernel: AddAfterBarrier(ref d[ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X], 1);
     ir:     spill(d) split(ReplaceArrayAndReturnZero(ref d, other)) spill(ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X) check(d[ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X]) split(AddAfterBarrier(ref d[ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X], 1))
     syntax: split(ReplaceArrayAndReturnZero(ref d, other)) spill(ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X) split(AddAfterBarrier(ref d[ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X], 1))
+#991 a location kept by its address or by the values that select it
+  HeldOperandSplitKernels.cu.cs HeldOperandSplitKernels.SpanElementArgumentKernel: WriteThenRead(in r.AsSpan()[r[i]], r, z);
+    ir:     spill(r[i]) check(r.AsSpan()[r[i]]) split(WriteThenRead(in r.AsSpan()[r[i]], r, z))
+    syntax: ref(r.AsSpan()[r[i]]) split(WriteThenRead(in r.AsSpan()[r[i]], r, z))
+#991 a location kept by its address or by the values that select it
+  HeldOperandSplitKernels.cu.cs HeldOperandSplitKernels.SpanElementArgumentKernel: WriteThenRead(r.AsSpan()[r[i]], r, z);
+    ir:     spill(r[i]) check(r.AsSpan()[r[i]]) split(WriteThenRead(r.AsSpan()[r[i]], r, z))
+    syntax: ref(r.AsSpan()[r[i]]) split(WriteThenRead(r.AsSpan()[r[i]], r, z))
+#991 a location kept by its address or by the values that select it
+  HeldReferenceArgumentDifferentialKernels.cu.cs HeldReferenceArgumentDifferentialKernels.OfAWaitingCallKernel: AddWhileMoving(ref IndirectPair(pairs, index, i).Second, index, 1);
+    ir:     ref(IndirectPair(pairs, index, i)) split(AddWhileMoving(ref IndirectPair(pairs, index, i).Second, index, 1))
+    syntax: ref(IndirectPair(pairs, index, i).Second) split(AddWhileMoving(ref IndirectPair(pairs, index, i).Second, index, 1))
+#991 a location kept by its address or by the values that select it
+  HeldReferenceArgumentDifferentialKernels.cu.cs HeldReferenceArgumentDifferentialKernels.ReadOnlyOfAWaitingCallKernel: result[i] = ReadWhileMoving(in IndirectReadOnly(cells, index, i), index);
+    ir:     ref(IndirectReadOnly(cells, index, i)) split(ReadWhileMoving(in IndirectReadOnly(cells, index, i), index))
+    syntax: ref(IndirectReadOnly(cells, index, i)) split(ReadWhileMoving(in IndirectReadOnly(cells, index, i), index))
+#991 a location kept by its address or by the values that select it
+  HeldReferenceArgumentDifferentialKernels.cu.cs HeldReferenceArgumentDifferentialKernels.RefStructKernel: AddWhileMoving(ref holder.Cells[index[i]], index, 1);
+    ir:     ref(holder.Cells[index[i]]) split(AddWhileMoving(ref holder.Cells[index[i]], index, 1))
+    syntax: ref(holder.Cells[index[i]]) split(AddWhileMoving(ref holder.Cells[index[i]], index, 1))
+#991 a location kept by its address or by the values that select it
+  IrReferenceOrderCases.cs Cases.InlineArrayElementArgument: AddAfterBarrier(ref SelectInlineHolder(holders, j).Buffer[0], j++);
+    ir:     ref(SelectInlineHolder(holders, j).Buffer[0]) spill(j++) split(AddAfterBarrier(ref SelectInlineHolder(holders, j).Buffer[0], j++))
+    syntax: ref(SelectInlineHolder(holders, j).Buffer[0]) spill(j++) split(AddAfterBarrier(ref SelectInlineHolder(holders, j).Buffer[0], j++))
+#991 a location kept by its address or by the values that select it
+  IrReferenceOrderCases.cs Cases.RefArgumentAfterACompoundStore: AddMiddle(GetSlotInt(values, log, i) += ReduceLog(log, i), ref GetSlotInt(values, log, i + 1), SuspendValue(i));
+    ir:     ref(GetSlotInt(values, log, i)) spill(GetSlotInt(values, log, i)) split(ReduceLog(log, i)) spill(GetSlotInt(values, log, i) += ReduceLog(log, i)) ref(GetSlotInt(values, log, i + 1)) split(SuspendValue(i)) split(AddMiddle(GetSlotInt(values, log, i) += ReduceLog(log, i), ref GetSlotInt(values, log, i + 1), SuspendValue(i)))
+    syntax: split(ReduceLog(log, i)) spill(GetSlotInt(values, log, i) += ReduceLog(log, i)) ref(GetSlotInt(values, log, i + 1)) split(SuspendValue(i)) split(AddMiddle(GetSlotInt(values, log, i) += ReduceLog(log, i), ref GetSlotInt(values, log, i + 1), SuspendValue(i)))
+#991 a location kept by its address or by the values that select it
+  IrReferenceOrderCases.cs Cases.RefCallFieldArgument: AddAfterBarrier(ref GetHolder(holders, log, t).X, LogValue(log, t));
+    ir:     ref(GetHolder(holders, log, t)) spill(LogValue(log, t)) split(AddAfterBarrier(ref GetHolder(holders, log, t).X, LogValue(log, t)))
+    syntax: ref(GetHolder(holders, log, t).X) spill(LogValue(log, t)) split(AddAfterBarrier(ref GetHolder(holders, log, t).X, LogValue(log, t)))
+#991 a location kept by its address or by the values that select it
+  IrReferenceOrderCases.cs Cases.RefCallInArgument: ReadInAfterBarrier(GetSlotInt(values, log, i), LogValue(log, i), result);
+    ir:     ref(GetSlotInt(values, log, i)) spill(LogValue(log, i)) split(ReadInAfterBarrier(GetSlotInt(values, log, i), LogValue(log, i), result))
+    syntax: ref(GetSlotInt(values, log, i)) spill(LogValue(log, i)) split(ReadInAfterBarrier(GetSlotInt(values, log, i), LogValue(log, i), result))
+#991 a location kept by its address or by the values that select it
+  IrReferenceOrderCases.cs Cases.RefIndexerArgument: AddAfterBarrier(ref holder[holder.Index], holder.Index++);
+    ir:     spill(holder.Index) spill(holder) spill(holder.Index++) split(AddAfterBarrier(ref holder[holder.Index], holder.Index++))
+    syntax: spill(holder.Index) spill(holder.Index++) split(AddAfterBarrier(ref holder[holder.Index], holder.Index++))
+#991 a location kept by its address or by the values that select it
+  IrReferenceOrderCases.cs Cases.RefPropertyArgument: AddAfterBarrier(ref holder.Current, holder.Index++);
+    ir:     spill(holder) spill(holder.Index++) split(AddAfterBarrier(ref holder.Current, holder.Index++))
+    syntax: spill(holder.Index++) split(AddAfterBarrier(ref holder.Current, holder.Index++))
+#991 a location kept by its address or by the values that select it
+  IrReferenceOrderCases.cs Cases.RefReadOnlyCallArgument: ReadInAfterBarrier(in GetReadOnlySlot(values, log, i), LogValue(log, i), result);
+    ir:     ref(GetReadOnlySlot(values, log, i)) spill(LogValue(log, i)) split(ReadInAfterBarrier(in GetReadOnlySlot(values, log, i), LogValue(log, i), result))
+    syntax: ref(GetReadOnlySlot(values, log, i)) spill(LogValue(log, i)) split(ReadInAfterBarrier(in GetReadOnlySlot(values, log, i), LogValue(log, i), result))
+#991 a location kept by its address or by the values that select it
+  RefReturnMemberArgumentKernels.cu.cs RefReturnMemberArgumentKernels.RefReturnMemberArgumentKernel: AddAfterBarrier(ref SelectCell(cells, j).F, j++);
+    ir:     spill(j) spill(j++) split(AddAfterBarrier(ref SelectCell(cells, j).F, j++))
+    syntax: ref(SelectCell(cells, j).F) spill(j++) split(AddAfterBarrier(ref SelectCell(cells, j).F, j++))
+#991 a location kept by its address or by the values that select it
+  RefReturnTargetSplitKernels.cu.cs RefReturnTargetSplitKernels.ArgumentAndTargetKernel: GetSlotInt(values, log, i) = ReduceRef(ref GetHolder(holders, log, i).X, 1);
+    ir:     ref(GetSlotInt(values, log, i)) ref(GetHolder(holders, log, i)) split(ReduceRef(ref GetHolder(holders, log, i).X, 1))
+    syntax: ref(GetHolder(holders, log, i).X) split(ReduceRef(ref GetHolder(holders, log, i).X, 1))
+#991 a location kept by its address or by the values that select it
+  StableReferenceArgumentDifferentialKernels.cu.cs StableReferenceArgumentDifferentialKernels.ConditionalBetweenCallsKernel: AddAfterBarrier(ref (i > 3 ? ref Slot(result, i) : ref result[i]), 10_000);
+    ir:     spill(i > 3) split(AddAfterBarrier(ref (i > 3 ? ref Slot(result, i) : ref result[i]), 10_000))
+    syntax: split(AddAfterBarrier(ref (i > 3 ? ref Slot(result, i) : ref result[i]), 10_000))
+#991 a location kept by its address or by the values that select it
+  StableSelectionKernels.cu.cs StableSelectionKernels.DeterminedByArgumentsKernel: WriteThenRead(in GuardedSlot(r, Half(i)), r, z);
+    ir:     spill(Half(i)) split(WriteThenRead(in GuardedSlot(r, Half(i)), r, z))
+    syntax: split(WriteThenRead(in GuardedSlot(r, Half(i)), r, z))
+#991 a location kept by its address or by the values that select it
+  StableSelectionKernels.cu.cs StableSelectionKernels.MayChangeKernel: AddThenStep(ref Slot(r, i), ref i, z);
+    ir:     spill(i) split(AddThenStep(ref Slot(r, i), ref i, z))
+    syntax: ref(Slot(r, i)) split(AddThenStep(ref Slot(r, i), ref i, z))
+#991 a location kept by its address or by the values that select it
+  StableSelectionKernels.cu.cs StableSelectionKernels.MayChangeKernel: WriteThenRead(in IndirectSlot(r, i), r, z);
+    ir:     ref(IndirectSlot(r, i)) split(WriteThenRead(in IndirectSlot(r, i), r, z))
+    syntax: ref(IndirectSlot(r, i)) split(WriteThenRead(in IndirectSlot(r, i), r, z))
+#991 a location kept by its address or by the values that select it
+  StableSelectionKernels.cu.cs StableSelectionKernels.VariableOfTheKernelKernel: AddThenStep(ref Pick(ref pair, i), ref i, z);
+    ir:     spill(i) split(AddThenStep(ref Pick(ref pair, i), ref i, z))
+    syntax: split(AddThenStep(ref Pick(ref pair, i), ref i, z))
 #991 a part of a target location that the split may change
   ActiveMaskNestedCallableKernels.cu.cs ActiveMaskNestedCallableKernels.AnyIterationKernel: result[t + 32 * i] = Warp.ActiveMask(ActiveMaskScope.AnyIteration);
     ir:     spill(result) spill(t + 32 * i) split(Warp.ActiveMask(ActiveMaskScope.AnyIteration))
@@ -379,6 +547,90 @@
     ir:     spill(result) spill(tid) spill(LocalSplit() ^ lambdaSplit()) split(Warp.ActiveMask())
     syntax: spill(LocalSplit() ^ lambdaSplit()) split(Warp.ActiveMask())
 #991 a part of a target location that the split may change
+  SplitOperandOrderInitializerDifferentialKernels.cu.cs SplitOperandOrderInitializerDifferentialKernels.ConstructorAfterTargetKernel: result[(Log(log, i) - 1) + i] = Total(new InitializerOrderLogged(log, i) { Value = Wait(log, i) });
+    ir:     spill((Log(log, i) - 1) + i) spill(new InitializerOrderLogged(log, i) { Value = Wait(log, i) }) split(Wait(log, i))
+    syntax: spill(new InitializerOrderLogged(log, i) { Value = Wait(log, i) }) split(Wait(log, i))
+#991 a part of a target location that the split may change
+  StableReferenceArgumentDifferentialKernels.cu.cs StableReferenceArgumentDifferentialKernels.CallBeforeASplitKernel: Gpu.AtomicAdd(ref Slot(result, (i + 1) % BlockDimension.X), Exchange(scratch, i) * 100);
+    ir:     spill((i + 1) % BlockDimension.X) split(Exchange(scratch, i))
+    syntax: split(Exchange(scratch, i))
+#991 a part of a target location that the split may change
+  StableReferenceArgumentDifferentialKernels.cu.cs StableReferenceArgumentDifferentialKernels.IndexFromMemoryKernel: AddTo(ref (index[i] == i ? ref Slot(result, i) : ref scratch[i]), ClearThenExchange(index, scratch, i));
+    ir:     spill(index[i] == i) split(ClearThenExchange(index, scratch, i))
+    syntax: split(ClearThenExchange(index, scratch, i))
+#991 a part of a target location that the split may change
+  StableReferenceArgumentDifferentialKernels.cu.cs StableReferenceArgumentDifferentialKernels.IndexFromMemoryKernel: AddTo(ref Same(ref Slot(result, index[i])), ClearThenExchange(index, scratch, i));
+    ir:     spill(index[i]) split(ClearThenExchange(index, scratch, i))
+    syntax: split(ClearThenExchange(index, scratch, i))
+#991 a part of a target location that the split may change
+  StableReferenceArgumentDifferentialKernels.cu.cs StableReferenceArgumentDifferentialKernels.IndexFromMemoryKernel: AddTo(ref Slot(result, index[i]), ClearThenExchange(index, scratch, i));
+    ir:     spill(index[i]) split(ClearThenExchange(index, scratch, i))
+    syntax: split(ClearThenExchange(index, scratch, i))
+#991 a part of a target location that the split may change
+  StableReferenceArgumentDifferentialKernels.cu.cs StableReferenceArgumentDifferentialKernels.IndexFromMemoryKernel: AddTo(ref SpanSlot(result.AsSpan(index[i]), 0), ClearThenExchange(index, scratch, i));
+    ir:     spill(index[i]) split(ClearThenExchange(index, scratch, i))
+    syntax: split(ClearThenExchange(index, scratch, i))
+#991 a part of a target location that the split may change
+  StableReferenceArgumentDifferentialKernels.cu.cs StableReferenceArgumentDifferentialKernels.IndexFromMemoryKernel: AddTo(ref windows.At(index[i]), ClearThenExchange(index, scratch, i));
+    ir:     spill(index[i]) split(ClearThenExchange(index, scratch, i))
+    syntax: split(ClearThenExchange(index, scratch, i))
+#991 a part of a target location that the split may change
+  StableReferenceArgumentDifferentialKernels.cu.cs StableReferenceArgumentDifferentialKernels.IndexWrittenLaterKernel: AddTo(ref Slot(result, k), (k = 0) + Exchange(scratch, i));
+    ir:     spill(k) spill(k = 0) split(Exchange(scratch, i))
+    syntax: spill(k = 0) split(Exchange(scratch, i))
+#991 a part of a target location that the split may change
+  StableReferenceArgumentDifferentialKernels.cu.cs StableReferenceArgumentDifferentialKernels.IndexWrittenLaterKernel: AddTo(ref Slot(result, k++), Exchange(scratch, k - 1));
+    ir:     spill(k++) spill(k - 1) split(Exchange(scratch, k - 1))
+    syntax: spill(k - 1) split(Exchange(scratch, k - 1))
+#991 a part of a target location that the split may change
+  StableReferenceArgumentDifferentialKernels.cu.cs StableReferenceArgumentDifferentialKernels.IndexWrittenLaterKernel: AddTo(ref window.First, (window.Start = 0) + Exchange(scratch, i));
+    ir:     spill(window) spill(window.Start = 0) split(Exchange(scratch, i))
+    syntax: spill(window.Start = 0) split(Exchange(scratch, i))
+#991 a part of a target location that the split may change
+  StableSelectionKernels.cu.cs StableSelectionKernels.ArgumentsMayChangeKernel: Add(ref GuardedSlot(r, i), Reduce(z) + i++);
+    ir:     spill(i) split(Reduce(z))
+    syntax: split(Reduce(z))
+#991 a part of a target location that the split may change
+  StableSelectionKernels.cu.cs StableSelectionKernels.ArgumentsMayChangeKernel: Add(ref Slot(r, (z[i], 1).Item1), Reduce(z));
+    ir:     spill(r) spill((z[i], 1).Item1) split(Reduce(z))
+    syntax: split(Reduce(z))
+#991 a part of a target location that the split may change
+  StableSelectionKernels.cu.cs StableSelectionKernels.ArgumentsMayChangeKernel: Add(ref window.First, Reduce(z) + (window.Start = 0));
+    ir:     spill(window) split(Reduce(z))
+    syntax: split(Reduce(z))
+#991 a part of a target location that the split may change
+  StableSelectionKernels.cu.cs StableSelectionKernels.ArgumentsMayChangeKernel: Add(ref windows[i].First, Reduce(z));
+    ir:     spill(windows[i]) split(Reduce(z))
+    syntax: split(Reduce(z))
+#991 a part of a target location that the split may change
+  StableSelectionKernels.cu.cs StableSelectionKernels.MayChangeKernel: Add(ref Slot(r, i), Next(ref i) + Reduce(z));
+    ir:     spill(i) spill(Next(ref i)) split(Reduce(z))
+    syntax: spill(Next(ref i)) split(Reduce(z))
+#991 a part of a target location that the split may change
+  StableSelectionKernels.cu.cs StableSelectionKernels.MayChangeKernel: Add(ref Slot(r, i), Reduce(z) + i++);
+    ir:     spill(i) split(Reduce(z))
+    syntax: split(Reduce(z))
+#991 a part of a target location that the split may change
+  StableSelectionKernels.cu.cs StableSelectionKernels.MayChangeKernel: Add(ref Slot(r, z[i]), Reduce(z));
+    ir:     spill(z[i]) split(Reduce(z))
+    syntax: split(Reduce(z))
+#991 a part of a target location that the split may change
+  StableSelectionKernels.cu.cs StableSelectionKernels.StableKernel: Add(ref FieldSlot(p, ThreadIndex.X), Reduce(z));
+    ir:     spill(ThreadIndex.X) split(Reduce(z))
+    syntax: split(Reduce(z))
+#991 a part of a target location that the split may change
+  StableSelectionKernels.cu.cs StableSelectionKernels.StableKernel: Gpu.AtomicAdd(ref Slot(r, i + 1), Reduce(z));
+    ir:     spill(i + 1) split(Reduce(z))
+    syntax: split(Reduce(z))
+#991 a part of a target location that the split may change
+  StableSelectionKernels.cu.cs StableSelectionKernels.VariableOfTheKernelKernel: Add(ref Pick(ref pair, (z[i], 1).Item1), Reduce(z));
+    ir:     spill((z[i], 1).Item1) split(Reduce(z))
+    syntax: split(Reduce(z))
+#991 a part of a target location that the split may change
+  StableSelectionKernels.cu.cs StableSelectionKernels.VariableOfTheKernelKernel: Add(ref Pick(ref pair, z[i]), Reduce(z));
+    ir:     spill(z[i]) split(Reduce(z))
+    syntax: split(Reduce(z))
+#991 a part of a target location that the split may change
   WarpActiveMaskDifferentialKernels.cu.cs WarpActiveMaskDifferentialKernels.GotoLoopThroughConstantEightForLoopKernel: result[t + 32 * (3 + (i == 0 ? 0 : i == 7 ? 2 : 1))] = Warp.ActiveMask();
     ir:     spill(t + 32 * (3 + (i == 0 ? 0 : i == 7 ? 2 : 1))) split(Warp.ActiveMask())
     syntax: split(Warp.ActiveMask())
@@ -426,18 +678,370 @@
   IrElementBindingCases.cs Cases.ArrayCompound: a[t] += (a = log).Length * Warp.ShuffleSync(Full, 5, 0);
     ir:     spill(a) spill(a[t]) spill((a = log).Length) split(Warp.ShuffleSync(Full, 5, 0))
     syntax: spill((a = log).Length) split(Warp.ShuffleSync(Full, 5, 0))
+#991 a reference that C# selects before the split
+  CrossBarrierRefStructParameterKernels.cu.cs CrossBarrierRefStructParameterKernels.ConditionalRefAssignSpanAcrossBroadcast: (c ? ref s[0] : ref other[0]) = Broadcast(99);
+    ir:     ref(c ? ref s[0] : ref other[0]) split(Broadcast(99))
+    syntax: split(Broadcast(99))
+#991 a reference that C# selects before the split
+  HeldReferenceArgumentDifferentialKernels.cu.cs HeldReferenceArgumentDifferentialKernels.AddInSpan: => AddTo(ref IndirectSpan(cells, index, i), MoveThenExchange(index, scratch, i))
+    ir:     ref(IndirectSpan(cells, index, i)) split(MoveThenExchange(index, scratch, i))
+    syntax: split(MoveThenExchange(index, scratch, i))
+#991 a reference that C# selects before the split
+  HeldReferenceArgumentDifferentialKernels.cu.cs HeldReferenceArgumentDifferentialKernels.BeforeASplitKernel: AddTo(ref Indirect(result, index, i), MoveThenExchange(index, scratch, i));
+    ir:     ref(Indirect(result, index, i)) split(MoveThenExchange(index, scratch, i))
+    syntax: split(MoveThenExchange(index, scratch, i))
+#991 a reference that C# selects before the split
+  HeldReferenceArgumentDifferentialKernels.cu.cs HeldReferenceArgumentDifferentialKernels.BeforeASplitKernel: AddTo(ref IndirectField(cells, index, i), MoveThenExchange(index, scratch, i));
+    ir:     ref(IndirectField(cells, index, i)) split(MoveThenExchange(index, scratch, i))
+    syntax: split(MoveThenExchange(index, scratch, i))
+#991 a reference that C# selects before the split
+  HeldReferenceArgumentDifferentialKernels.cu.cs HeldReferenceArgumentDifferentialKernels.BeforeASplitKernel: AddTo(ref IndirectSpan(result, index, i), MoveThenExchange(index, scratch, i));
+    ir:     ref(IndirectSpan(result, index, i)) split(MoveThenExchange(index, scratch, i))
+    syntax: split(MoveThenExchange(index, scratch, i))
+#991 a reference that C# selects before the split
+  HeldReferenceArgumentDifferentialKernels.cu.cs HeldReferenceArgumentDifferentialKernels.BeforeASplitKernel: Gpu.AtomicAdd(ref Indirect(result, index, i), MoveThenExchange(index, scratch, i));
+    ir:     ref(Indirect(result, index, i)) split(MoveThenExchange(index, scratch, i))
+    syntax: split(MoveThenExchange(index, scratch, i))
+#991 a reference that C# selects before the split
+  HeldReferenceArgumentDifferentialKernels.cu.cs HeldReferenceArgumentDifferentialKernels.SharedMemoryKernel: result[i] = Sum(in IndirectShared(cells, index, i), MoveThenExchange(index, scratch, i));
+    ir:     ref(IndirectShared(cells, index, i)) split(MoveThenExchange(index, scratch, i))
+    syntax: split(MoveThenExchange(index, scratch, i))
+#991 a reference that C# selects before the split
+  HeldReferenceArgumentDifferentialKernels.cu.cs HeldReferenceArgumentDifferentialKernels.TwoReferencesInALoopKernel: AddBoth(ref Indirect(result, index, i), ref Indirect(cells, index, i), MoveThenExchange(index, scratch, i));
+    ir:     ref(Indirect(result, index, i)) ref(Indirect(cells, index, i)) split(MoveThenExchange(index, scratch, i))
+    syntax: split(MoveThenExchange(index, scratch, i))
+#991 a reference that C# selects before the split
+  IrElementBindingCases.cs Cases.NestedField: o.Inner.S[0] = (o = default).Inner.S.Length + (o.Inner.S = log.AsSpan(t, 1)).Length * Warp.ShuffleSync(Full, 5, 0);
+    ir:     ref(o.Inner.S[0]) spill((o = default).Inner.S.Length) spill((o.Inner.S = log.AsSpan(t, 1)).Length) split(Warp.ShuffleSync(Full, 5, 0))
+    syntax: spill((o = default).Inner.S.Length) spill((o.Inner.S = log.AsSpan(t, 1)).Length) split(Warp.ShuffleSync(Full, 5, 0))
+#991 a reference that C# selects before the split
+  IrElementBindingCases.cs Cases.RefStructField: h.S[0] = (h.S = log.AsSpan(t, 1)).Length * Warp.ShuffleSync(Full, 5, 0);
+    ir:     ref(h.S[0]) spill((h.S = log.AsSpan(t, 1)).Length) split(Warp.ShuffleSync(Full, 5, 0))
+    syntax: spill((h.S = log.AsSpan(t, 1)).Length) split(Warp.ShuffleSync(Full, 5, 0))
+#991 a reference that C# selects before the split
+  IrElementBindingCases.cs Cases.Slice: v.Slice(0, 1)[0] = (v = log.AsSpan(t, 1)).Length * Warp.ShuffleSync(Full, 5, 0);
+    ir:     ref(v.Slice(0, 1)[0]) spill((v = log.AsSpan(t, 1)).Length) split(Warp.ShuffleSync(Full, 5, 0))
+    syntax: spill((v = log.AsSpan(t, 1)).Length) split(Warp.ShuffleSync(Full, 5, 0))
+#991 a reference that C# selects before the split
+  IrReceiverMatrixCases.cs Cases.InParamFieldIndexValueReferent: p.S[(q.S = log.AsSpan(t, 1)).Length - 1] = Warp.ShuffleSync(0xFFFFFFFFu, 5, 0);
+    ir:     ref(p.S[(q.S = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))
+    syntax: split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))
+#991 a reference that C# selects before the split
+  IrReceiverMatrixCases.cs Cases.InParamNestedIndexValueReferent: p.H.S[(q.H.S = log.AsSpan(t, 1)).Length - 1] = Warp.ShuffleSync(0xFFFFFFFFu, 5, 0);
+    ir:     ref(p.H.S[(q.H.S = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))
+    syntax: split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))
+#991 a reference that C# selects before the split
+  IrReceiverMatrixCases.cs Cases.LocalFieldIndexValueThrough: v.S[(v.S = log.AsSpan(t, 1)).Length - 1] = Warp.ShuffleSync(0xFFFFFFFFu, 5, 0);
+    ir:     ref(v.S[(v.S = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))
+    syntax: split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))
+#991 a reference that C# selects before the split
+  IrReceiverMatrixCases.cs Cases.LocalNestedIndexValueThrough: v.H.S[(v.H.S = log.AsSpan(t, 1)).Length - 1] = Warp.ShuffleSync(0xFFFFFFFFu, 5, 0);
+    ir:     ref(v.H.S[(v.H.S = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))
+    syntax: split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))
+#991 a reference that C# selects before the split
+  IrReceiverMatrixCases.cs Cases.RefParamFieldIndexValueReferent: p.S[(q.S = log.AsSpan(t, 1)).Length - 1] = Warp.ShuffleSync(0xFFFFFFFFu, 5, 0);
+    ir:     ref(p.S[(q.S = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))
+    syntax: split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))
+#991 a reference that C# selects before the split
+  IrReceiverMatrixCases.cs Cases.RefParamFieldIndexValueThrough: p.S[(p.S = log.AsSpan(t, 1)).Length - 1] = Warp.ShuffleSync(0xFFFFFFFFu, 5, 0);
+    ir:     ref(p.S[(p.S = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))
+    syntax: split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))
+#991 a reference that C# selects before the split
+  IrReceiverMatrixCases.cs Cases.RefParamNestedIndexValueReferent: p.H.S[(q.H.S = log.AsSpan(t, 1)).Length - 1] = Warp.ShuffleSync(0xFFFFFFFFu, 5, 0);
+    ir:     ref(p.H.S[(q.H.S = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))
+    syntax: split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))
+#991 a reference that C# selects before the split
+  IrReceiverMatrixCases.cs Cases.RefParamNestedIndexValueThrough: p.H.S[(p.H.S = log.AsSpan(t, 1)).Length - 1] = Warp.ShuffleSync(0xFFFFFFFFu, 5, 0);
+    ir:     ref(p.H.S[(p.H.S = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))
+    syntax: split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))
+#991 a reference that C# selects before the split
+  IrReceiverMatrixCases.cs Cases.ValueParamFieldIndexValueThrough: p.S[(p.S = log.AsSpan(t, 1)).Length - 1] = Warp.ShuffleSync(0xFFFFFFFFu, 5, 0);
+    ir:     ref(p.S[(p.S = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))
+    syntax: split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))
+#991 a reference that C# selects before the split
+  IrReceiverMatrixCases.cs Cases.ValueParamNestedIndexValueThrough: p.H.S[(p.H.S = log.AsSpan(t, 1)).Length - 1] = Warp.ShuffleSync(0xFFFFFFFFu, 5, 0);
+    ir:     ref(p.H.S[(p.H.S = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))
+    syntax: split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))
+#991 a reference that C# selects before the split
+  IrReferenceOrderCases.cs Cases.RefCallFieldTarget: GetHolder(holders, log, t).X = ReduceLog(log, t);
+    ir:     ref(GetHolder(holders, log, t)) split(ReduceLog(log, t))
+    syntax: split(ReduceLog(log, t))
+#991 a reference that C# selects before the split
+  IrReferenceOrderCases.cs Cases.RefCallReceiver: GetCounter(counters, log, t).Add(ReduceLog(log, t));
+    ir:     ref(GetCounter(counters, log, t)) split(ReduceLog(log, t))
+    syntax: split(ReduceLog(log, t))
+#991 a reference that C# selects before the split
+  IrReferenceOrderCases.cs Cases.RefCallTarget: GetSlot(values, log, i) = Left(log, i) && Right(log, i);
+    ir:     ref(GetSlot(values, log, i)) cond{split(Right(log, i))}
+    syntax: cond{split(Right(log, i))}
+#991 a reference that C# selects before the split
+  IrReferenceOrderCases.cs Cases.RefCallTargetInABranch: GetSlot(values, log, i) = Left(log, i) && Right(log, i);
+    ir:     ref(GetSlot(values, log, i)) cond{split(Right(log, i))}
+    syntax: cond{split(Right(log, i))}
+#991 a reference that C# selects before the split
+  RefConditionalTargetSplitDifferentialKernels.cu.cs RefConditionalTargetSplitDifferentialKernels.TargetsKernel: (i >= 0 ? ref a[i] : ref c[i + 32]) = Warp.ShuffleXorSync(Full, i + 40, 1) + 1;
+    ir:     ref(i >= 0 ? ref a[i] : ref c[i + 32]) spill(i + 40) split(Warp.ShuffleXorSync(Full, i + 40, 1))
+    syntax: spill(i + 40) split(Warp.ShuffleXorSync(Full, i + 40, 1))
+#991 a reference that C# selects before the split
+  RefConditionalTargetSplitDifferentialKernels.cu.cs RefConditionalTargetSplitDifferentialKernels.TargetsKernel: (odd ? ref a[i] : ref b[i]) = (Warp.ShuffleXorSync(Full, i * 19, 1));
+    ir:     ref(odd ? ref a[i] : ref b[i]) spill(i * 19) split(Warp.ShuffleXorSync(Full, i * 19, 1))
+    syntax: spill(i * 19) split(Warp.ShuffleXorSync(Full, i * 19, 1))
+#991 a reference that C# selects before the split
+  RefConditionalTargetSplitDifferentialKernels.cu.cs RefConditionalTargetSplitDifferentialKernels.TargetsKernel: (odd ? ref a[i] : ref b[i]) = Warp.ShuffleXorSync(Full, i * 3, 1);
+    ir:     ref(odd ? ref a[i] : ref b[i]) spill(i * 3) split(Warp.ShuffleXorSync(Full, i * 3, 1))
+    syntax: spill(i * 3) split(Warp.ShuffleXorSync(Full, i * 3, 1))
+#991 a reference that C# selects before the split
+  RefConditionalTargetSplitDifferentialKernels.cu.cs RefConditionalTargetSplitDifferentialKernels.TargetsKernel: (odd ? ref c[i] : ref d[i]) = Warp.ShuffleXorSync(Full, log[i], 1)!;
+    ir:     ref(odd ? ref c[i] : ref d[i]) spill(log[i]) split(Warp.ShuffleXorSync(Full, log[i], 1))
+    syntax: spill(log[i]) split(Warp.ShuffleXorSync(Full, log[i], 1))
+#991 a reference that C# selects before the split
+  RefConditionalTargetSplitKernels.cu.cs RefConditionalTargetSplitKernels.PlainOperationsKernel: (ThreadIndex.X > 1 && !c ? ref a[-k + i] : ref b[(int)(uint)i]) = Warp.ShuffleXorSync(Full, i, 0);
+    ir:     ref(ThreadIndex.X > 1 && !c ? ref a[-k + i] : ref b[(int)(uint)i]) split(Warp.ShuffleXorSync(Full, i, 0))
+    syntax: split(Warp.ShuffleXorSync(Full, i, 0))
+#991 a reference that C# selects before the split
+  RefConditionalTargetSplitKernels.cu.cs RefConditionalTargetSplitKernels.ReportedKernel: (c ? ref a[i] : ref b[i]) = SyncStore(log, i);
+    ir:     ref(c ? ref a[i] : ref b[i]) split(SyncStore(log, i))
+    syntax: split(SyncStore(log, i))
+#991 a reference that C# selects before the split
+  RefConditionalTargetSplitKernels.cu.cs RefConditionalTargetSplitKernels.ReportedKernel: (c ? ref a[i] : ref b[i]) = Warp.ShuffleXorSync(Full, i, 0) + SyncStore(log, i);
+    ir:     ref(c ? ref a[i] : ref b[i]) split(Warp.ShuffleXorSync(Full, i, 0)) split(SyncStore(log, i))
+    syntax: split(Warp.ShuffleXorSync(Full, i, 0)) split(SyncStore(log, i))
+#991 a reference that C# selects before the split
+  RefConditionalTargetSplitKernels.cu.cs RefConditionalTargetSplitKernels.ReportedKernel: (c ? ref a[i] : ref b[i]) = Warp.ShuffleXorSync(Full, log[i] = 1, 0);
+    ir:     ref(c ? ref a[i] : ref b[i]) spill(log[i] = 1) split(Warp.ShuffleXorSync(Full, log[i] = 1, 0))
+    syntax: spill(log[i] = 1) split(Warp.ShuffleXorSync(Full, log[i] = 1, 0))
+#991 a reference that C# selects before the split
+  RefConditionalTargetSplitKernels.cu.cs RefConditionalTargetSplitKernels.ReportedKernel: (c ? ref a[i] : ref b[log[i]]) = Warp.ShuffleXorSync(Full, i, 0);
+    ir:     ref(c ? ref a[i] : ref b[log[i]]) split(Warp.ShuffleXorSync(Full, i, 0))
+    syntax: split(Warp.ShuffleXorSync(Full, i, 0))
+#991 a reference that C# selects before the split
+  RefConditionalTargetSplitKernels.cu.cs RefConditionalTargetSplitKernels.ReportedKernel: (c ? ref a[log[i]] : ref b[i]) = Warp.ShuffleXorSync(Full, i, 0);
+    ir:     ref(c ? ref a[log[i]] : ref b[i]) split(Warp.ShuffleXorSync(Full, i, 0))
+    syntax: split(Warp.ShuffleXorSync(Full, i, 0))
+#991 a reference that C# selects before the split
+  RefConditionalTargetSplitKernels.cu.cs RefConditionalTargetSplitKernels.ReportedKernel: (c ? ref holders[i].Data[0] : ref b[i]) = Warp.ShuffleXorSync(Full, i, 0);
+    ir:     ref(c ? ref holders[i].Data[0] : ref b[i]) split(Warp.ShuffleXorSync(Full, i, 0))
+    syntax: split(Warp.ShuffleXorSync(Full, i, 0))
+#991 a reference that C# selects before the split
+  RefConditionalTargetSplitKernels.cu.cs RefConditionalTargetSplitKernels.ReportedKernel: (log[i] > 0 ? ref a[i] : ref b[i]) = Warp.ShuffleXorSync(Full, i, 0);
+    ir:     ref(log[i] > 0 ? ref a[i] : ref b[i]) split(Warp.ShuffleXorSync(Full, i, 0))
+    syntax: split(Warp.ShuffleXorSync(Full, i, 0))
+#991 a reference that C# selects before the split
+  RefConditionalTargetSplitKernels.cu.cs RefConditionalTargetSplitKernels.ReportedOperationsKernel: (Math.Max(i, 3) > 2 ? ref a[i] : ref b[i]) = Warp.ShuffleXorSync(Full, i, 0);
+    ir:     ref(Math.Max(i, 3) > 2 ? ref a[i] : ref b[i]) split(Warp.ShuffleXorSync(Full, i, 0))
+    syntax: split(Warp.ShuffleXorSync(Full, i, 0))
+#991 a reference that C# selects before the split
+  RefConditionalTargetSplitKernels.cu.cs RefConditionalTargetSplitKernels.ReportedOperationsKernel: (c ? ref a[h.Step] : ref b[i]) = Warp.ShuffleXorSync(Full, i, 0);
+    ir:     ref(c ? ref a[h.Step] : ref b[i]) split(Warp.ShuffleXorSync(Full, i, 0))
+    syntax: split(Warp.ShuffleXorSync(Full, i, 0))
+#991 a reference that C# selects before the split
+  RefConditionalTargetSplitKernels.cu.cs RefConditionalTargetSplitKernels.ReportedOperationsKernel: (h ? ref a[i] : ref b[i]) = Warp.ShuffleXorSync(Full, i, 0);
+    ir:     ref(h ? ref a[i] : ref b[i]) split(Warp.ShuffleXorSync(Full, i, 0))
+    syntax: split(Warp.ShuffleXorSync(Full, i, 0))
+#991 a reference that C# selects before the split
+  RefConditionalTargetSplitKernels.cu.cs RefConditionalTargetSplitKernels.ReportedOperationsKernel: (i is 5 ? ref a[i] : ref b[i]) = Warp.ShuffleXorSync(Full, i, 0);
+    ir:     ref(i is 5 ? ref a[i] : ref b[i]) split(Warp.ShuffleXorSync(Full, i, 0))
+    syntax: split(Warp.ShuffleXorSync(Full, i, 0))
+#991 a reference that C# selects before the split
+  RefConditionalTargetSplitKernels.cu.cs RefConditionalTargetSplitKernels.ReportedOrderKernel: (c ? ref a[100 / divisor] : ref b[i]) = Warp.ShuffleXorSync(Full, log[i], 0);
+    ir:     ref(c ? ref a[100 / divisor] : ref b[i]) spill(log[i]) split(Warp.ShuffleXorSync(Full, log[i], 0))
+    syntax: spill(log[i]) split(Warp.ShuffleXorSync(Full, log[i], 0))
+#991 a reference that C# selects before the split
+  RefConditionalTargetSplitKernels.cu.cs RefConditionalTargetSplitKernels.ReportedOrderKernel: (c ? ref a[i] : ref b[i]) = Warp.ShuffleXorSync(Full, 1 / divisor, 0);
+    ir:     ref(c ? ref a[i] : ref b[i]) spill(1 / divisor) split(Warp.ShuffleXorSync(Full, 1 / divisor, 0))
+    syntax: spill(1 / divisor) split(Warp.ShuffleXorSync(Full, 1 / divisor, 0))
+#991 a reference that C# selects before the split
+  RefConditionalTargetSplitKernels.cu.cs RefConditionalTargetSplitKernels.ReportedOrderKernel: (c ? ref a[i] : ref b[i]) = Warp.ShuffleXorSync(Full, log[wide], 0);
+    ir:     ref(c ? ref a[i] : ref b[i]) spill(log[wide]) split(Warp.ShuffleXorSync(Full, log[wide], 0))
+    syntax: spill(log[wide]) split(Warp.ShuffleXorSync(Full, log[wide], 0))
+#991 a reference that C# selects before the split
+  RefConditionalTargetSplitKernels.cu.cs RefConditionalTargetSplitKernels.ReportedWrappedValueKernel: (c ? ref a[i] : ref b[i]) = (SyncStore(log, i));
+    ir:     ref(c ? ref a[i] : ref b[i]) split(SyncStore(log, i))
+    syntax: split(SyncStore(log, i))
+#991 a reference that C# selects before the split
+  RefConditionalTargetSplitKernels.cu.cs RefConditionalTargetSplitKernels.ReportedWrappedValueKernel: (c ? ref a[i] : ref b[i]) = (Warp.ShuffleXorSync(Full, i, 0) / divisor);
+    ir:     ref(c ? ref a[i] : ref b[i]) split(Warp.ShuffleXorSync(Full, i, 0))
+    syntax: split(Warp.ShuffleXorSync(Full, i, 0))
+#991 a reference that C# selects before the split
+  RefConditionalTargetSplitKernels.cu.cs RefConditionalTargetSplitKernels.ReportedWrappedValueKernel: (c ? ref a[i] : ref b[i]) = SyncStore(log, i)!;
+    ir:     ref(c ? ref a[i] : ref b[i]) split(SyncStore(log, i))
+    syntax: split(SyncStore(log, i))
+#991 a reference that C# selects before the split
+  RefConditionalTargetSplitKernels.cu.cs RefConditionalTargetSplitKernels.ReportedWrappedValueKernel: (c ? ref s[i] : ref t[i]) = (Warp.ShuffleXorSync(Full, i, 0));
+    ir:     ref(c ? ref s[i] : ref t[i]) split(Warp.ShuffleXorSync(Full, i, 0))
+    syntax: split(Warp.ShuffleXorSync(Full, i, 0))
+#991 a reference that C# selects before the split
+  RefConditionalTargetSplitKernels.cu.cs RefConditionalTargetSplitKernels.ReportedWrappedValueKernel: (c ? ref s[i] : ref t[i]) = Warp.ShuffleXorSync(Full, i, 0);
+    ir:     ref(c ? ref s[i] : ref t[i]) split(Warp.ShuffleXorSync(Full, i, 0))
+    syntax: split(Warp.ShuffleXorSync(Full, i, 0))
+#991 a reference that C# selects before the split
+  RefConditionalTargetSplitKernels.cu.cs RefConditionalTargetSplitKernels.StaysInPlaceKernel: (c ? ref a[i] : ref b[i]) = Warp.ShuffleXorSync(Full, i, 0);
+    ir:     ref(c ? ref a[i] : ref b[i]) split(Warp.ShuffleXorSync(Full, i, 0))
+    syntax: split(Warp.ShuffleXorSync(Full, i, 0))
+#991 a reference that C# selects before the split
+  RefConditionalTargetSplitKernels.cu.cs RefConditionalTargetSplitKernels.StaysInPlaceKernel: (i > 1 && c ? ref a[i + 1] : ref b[i]) = Warp.ReduceAddSync(Full, a[i]) + 1;
+    ir:     ref(i > 1 && c ? ref a[i + 1] : ref b[i]) spill(a[i]) split(Warp.ReduceAddSync(Full, a[i]))
+    syntax: spill(a[i]) split(Warp.ReduceAddSync(Full, a[i]))
+#991 a reference that C# selects before the split
+  RefConditionalTargetSplitKernels.cu.cs RefConditionalTargetSplitKernels.WrappedValueKernel: (c ? ref a[i] : ref b[i]) = (Warp.ShuffleXorSync(Full, i, 0) + 1);
+    ir:     ref(c ? ref a[i] : ref b[i]) split(Warp.ShuffleXorSync(Full, i, 0))
+    syntax: split(Warp.ShuffleXorSync(Full, i, 0))
+#991 a reference that C# selects before the split
+  RefConditionalTargetSplitKernels.cu.cs RefConditionalTargetSplitKernels.WrappedValueKernel: (c ? ref a[i] : ref b[i]) = (Warp.ShuffleXorSync(Full, log[i], 0));
+    ir:     ref(c ? ref a[i] : ref b[i]) spill(log[i]) split(Warp.ShuffleXorSync(Full, log[i], 0))
+    syntax: spill(log[i]) split(Warp.ShuffleXorSync(Full, log[i], 0))
+#991 a reference that C# selects before the split
+  RefConditionalTargetSplitKernels.cu.cs RefConditionalTargetSplitKernels.WrappedValueKernel: (c ? ref a[i] : ref b[i]) = Warp.ShuffleXorSync(Full, i, 0)!;
+    ir:     ref(c ? ref a[i] : ref b[i]) split(Warp.ShuffleXorSync(Full, i, 0))
+    syntax: split(Warp.ShuffleXorSync(Full, i, 0))
+#991 a reference that C# selects before the split
+  RefReturnTargetSplitKernels.cu.cs RefReturnTargetSplitKernels.CallTargetKernel: GetSlot(values, log, i) = Left(log, i) && Right(log, i);
+    ir:     ref(GetSlot(values, log, i)) cond{split(Right(log, i))}
+    syntax: cond{split(Right(log, i))}
+#991 a reference that C# selects before the split
+  RefReturnTargetSplitKernels.cu.cs RefReturnTargetSplitKernels.FieldOfCallTargetKernel: GetHolder(holders, log, t).X = ReduceLog(log, t);
+    ir:     ref(GetHolder(holders, log, t)) split(ReduceLog(log, t))
+    syntax: split(ReduceLog(log, t))
+#991 a reference that C# selects before the split
+  RefReturnTargetSplitKernels.cu.cs RefReturnTargetSplitKernels.InlineArrayTargetKernel: SelectInlineHolder(holders, log, j).Buffer[0] = ReduceLog(log, j);
+    ir:     ref(SelectInlineHolder(holders, log, j).Buffer[0]) split(ReduceLog(log, j))
+    syntax: split(ReduceLog(log, j))
+#991 a reference that C# selects before the split
+  RefReturnTargetSplitKernels.cu.cs RefReturnTargetSplitKernels.ParenthesizedTargetKernel: (GetSlotInt(values, log, i)) = ReduceLog(log, i);
+    ir:     ref(GetSlotInt(values, log, i)) split(ReduceLog(log, i))
+    syntax: split(ReduceLog(log, i))
+#991 a reference that C# selects before the split
+  RefReturnTargetSplitKernels.cu.cs RefReturnTargetSplitKernels.RefConditionalBothCallsKernel: (c ? ref GetSlotInt(values, log, i) : ref GetSlotInt(values, log, i)) = ReduceLog(log, i);
+    ir:     ref(c ? ref GetSlotInt(values, log, i) : ref GetSlotInt(values, log, i)) split(ReduceLog(log, i))
+    syntax: split(ReduceLog(log, i))
+#991 a reference that C# selects before the split
+  RefReturnTargetSplitKernels.cu.cs RefReturnTargetSplitKernels.RefConditionalBranchCallKernel: (c ? ref GetSlotInt(values, log, i) : ref other[i]) = ReduceLog(log, i);
+    ir:     ref(c ? ref GetSlotInt(values, log, i) : ref other[i]) split(ReduceLog(log, i))
+    syntax: split(ReduceLog(log, i))
+#991 a reference that C# selects before the split
+  RefReturnTargetSplitKernels.cu.cs RefReturnTargetSplitKernels.RefConditionalBranchIndexMemoryKernel: (c ? ref values[log[i]] : ref other[0]) = ReduceLog(log, i);
+    ir:     ref(c ? ref values[log[i]] : ref other[0]) split(ReduceLog(log, i))
+    syntax: split(ReduceLog(log, i))
+#991 a reference that C# selects before the split
+  RefReturnTargetSplitKernels.cu.cs RefReturnTargetSplitKernels.RefConditionalFalseBranchCallKernel: (c ? ref other[i] : ref GetSlotInt(values, log, i)) = ReduceLog(log, i);
+    ir:     ref(c ? ref other[i] : ref GetSlotInt(values, log, i)) split(ReduceLog(log, i))
+    syntax: split(ReduceLog(log, i))
+#991 a reference that C# selects before the split
+  RefReturnTargetSplitKernels.cu.cs RefReturnTargetSplitKernels.RefConditionalFalseBranchIndexMemoryKernel: (c ? ref values[i] : ref other[log[i]]) = ReduceLog(log, i);
+    ir:     ref(c ? ref values[i] : ref other[log[i]]) split(ReduceLog(log, i))
+    syntax: split(ReduceLog(log, i))
+#991 a reference that C# selects before the split
+  RefReturnTargetSplitKernels.cu.cs RefReturnTargetSplitKernels.RefConditionalInPlaceKernel: (flag ? ref values[i] : ref other[i]) = ReduceLog(log, i);
+    ir:     ref(flag ? ref values[i] : ref other[i]) split(ReduceLog(log, i))
+    syntax: split(ReduceLog(log, i))
+#991 a reference that C# selects before the split
+  RefReturnTargetSplitKernels.cu.cs RefReturnTargetSplitKernels.RefConditionalInPlaceKernel: (i > 1 && flag ? ref values[i + 1] : ref other[i]) = ReduceLog(log, i);
+    ir:     ref(i > 1 && flag ? ref values[i + 1] : ref other[i]) split(ReduceLog(log, i))
+    syntax: split(ReduceLog(log, i))
+#991 a reference that C# selects before the split
+  RefReturnTargetSplitKernels.cu.cs RefReturnTargetSplitKernels.RefConditionalInPlaceKernel: (useValues ? ref values[i] : ref other[i]) = ReduceLog(log, i);
+    ir:     ref(useValues ? ref values[i] : ref other[i]) split(ReduceLog(log, i))
+    syntax: split(ReduceLog(log, i))
+#991 a reference that C# selects before the split
+  RefReturnTargetSplitKernels.cu.cs RefReturnTargetSplitKernels.RefConditionalIndexCallKernel: (c ? ref values[Pick(log, i) ? 0 : 1] : ref other[0]) = ReduceLog(log, i);
+    ir:     ref(c ? ref values[Pick(log, i) ? 0 : 1] : ref other[0]) split(ReduceLog(log, i))
+    syntax: split(ReduceLog(log, i))
+#991 a reference that C# selects before the split
+  RefReturnTargetSplitKernels.cu.cs RefReturnTargetSplitKernels.RefConditionalMemoryConditionKernel: (log[i] > 0 ? ref values[i] : ref other[i]) = ReduceLog(log, i);
+    ir:     ref(log[i] > 0 ? ref values[i] : ref other[i]) split(ReduceLog(log, i))
+    syntax: split(ReduceLog(log, i))
+#991 a reference that C# selects before the split
+  RefReturnTargetSplitKernels.cu.cs RefReturnTargetSplitKernels.RefConditionalPlainBranchesKernel: (c ? ref values[i] : ref other[i]) = ReduceLog(log, i);
+    ir:     ref(c ? ref values[i] : ref other[i]) split(ReduceLog(log, i))
+    syntax: split(ReduceLog(log, i))
+#991 a reference that C# selects before the split
+  RefReturnTargetSplitKernels.cu.cs RefReturnTargetSplitKernels.RefConditionalTargetKernel: (Pick(log, i) ? ref values[i] : ref other[i]) = ReduceLog(log, i);
+    ir:     ref(Pick(log, i) ? ref values[i] : ref other[i]) split(ReduceLog(log, i))
+    syntax: split(ReduceLog(log, i))
+#991 a reference that C# selects before the split
+  RefReturnTargetSplitKernels.cu.cs RefReturnTargetSplitKernels.RefConditionalTrappingConditionKernel: (1 / divisor == 0 ? ref values[i] : ref other[i]) = ReduceLog(log, i);
+    ir:     ref(1 / divisor == 0 ? ref values[i] : ref other[i]) split(ReduceLog(log, i))
+    syntax: split(ReduceLog(log, i))
+#991 a reference that C# selects before the split
+  RefReturnTargetSplitKernels.cu.cs RefReturnTargetSplitKernels.RefConditionalWrittenLocalKernel: (c ? ref values[i] : ref other[i]) = (c = false) ? 0 : ReduceLog(log, i);
+    ir:     ref(c ? ref values[i] : ref other[i]) cond{|split(ReduceLog(log, i))}
+    syntax: cond{|split(ReduceLog(log, i))}
+#991 a reference that C# selects before the split
+  RefReturnTargetSplitKernels.cu.cs RefReturnTargetSplitKernels.ShuffleValueKernel: GetSlotInt(values, log, i) = Warp.ShuffleSync(0xFFFFFFFFu, i, 0);
+    ir:     ref(GetSlotInt(values, log, i)) split(Warp.ShuffleSync(0xFFFFFFFFu, i, 0))
+    syntax: split(Warp.ShuffleSync(0xFFFFFFFFu, i, 0))
+#991 a reference that C# selects before the split
+  StableSelectionKernels.cu.cs StableSelectionKernels.ArgumentsMayChangeKernel: Add(ref (i > 3 ? ref Slot(r, i) : ref IndirectSlot(r, i)), Reduce(z));
+    ir:     ref(i > 3 ? ref Slot(r, i) : ref IndirectSlot(r, i)) split(Reduce(z))
+    syntax: split(Reduce(z))
+#991 a reference that C# selects before the split
+  StableSelectionKernels.cu.cs StableSelectionKernels.ArgumentsMayChangeKernel: Add(ref (i > 3 ? ref Slot(r, z[i]) : ref z[i]), Reduce(z));
+    ir:     ref(i > 3 ? ref Slot(r, z[i]) : ref z[i]) split(Reduce(z))
+    syntax: split(Reduce(z))
+#991 a reference that C# selects before the split
+  StableSelectionKernels.cu.cs StableSelectionKernels.ArgumentsMayChangeKernel: Add(ref LastPositive(r, i), Reduce(z));
+    ir:     ref(LastPositive(r, i)) split(Reduce(z))
+    syntax: split(Reduce(z))
+#991 a reference that C# selects before the split
+  StableSelectionKernels.cu.cs StableSelectionKernels.ArgumentsMayChangeKernel: Add(ref Same(ref IndirectSlot(r, i)), Reduce(z));
+    ir:     ref(IndirectSlot(r, i)) split(Reduce(z))
+    syntax: split(Reduce(z))
+#991 a reference that C# selects before the split
+  StableSelectionKernels.cu.cs StableSelectionKernels.MayChangeKernel: Add(ref IndirectSlot(r, i), Reduce(z));
+    ir:     ref(IndirectSlot(r, i)) split(Reduce(z))
+    syntax: split(Reduce(z))
+#991 a reference that C# selects before the split
+  StableSelectionKernels.cu.cs StableSelectionKernels.MayChangeKernel: Add(ref LoggedSlot(r, i), Reduce(z));
+    ir:     ref(LoggedSlot(r, i)) split(Reduce(z))
+    syntax: split(Reduce(z))
+#991 a reference that C# selects before the split + #991 the read of a compound assignment target
+  IrElementBindingCases.cs Cases.FieldCompound: h.S[0] += (h.S = log.AsSpan(t, 1)).Length * Warp.ShuffleSync(Full, 5, 0);
+    ir:     ref(h.S[0]) spill(h.S[0]) spill((h.S = log.AsSpan(t, 1)).Length) split(Warp.ShuffleSync(Full, 5, 0))
+    syntax: spill((h.S = log.AsSpan(t, 1)).Length) split(Warp.ShuffleSync(Full, 5, 0))
+#991 a reference that C# selects before the split + #991 the read of a compound assignment target
+  IrElementBindingCases.cs Cases.SliceCompound: v.Slice(0, 1)[0] += (v = log.AsSpan(t, 1)).Length * Warp.ShuffleSync(Full, 5, 0);
+    ir:     ref(v.Slice(0, 1)[0]) spill(v.Slice(0, 1)[0]) spill((v = log.AsSpan(t, 1)).Length) split(Warp.ShuffleSync(Full, 5, 0))
+    syntax: spill((v = log.AsSpan(t, 1)).Length) split(Warp.ShuffleSync(Full, 5, 0))
+#991 a reference that C# selects before the split + #991 the read of a compound assignment target
+  IrReferenceOrderCases.cs Cases.RefCallCompoundTarget: GetSlotInt(values, log, i) += ReduceLog(log, i);
+    ir:     ref(GetSlotInt(values, log, i)) spill(GetSlotInt(values, log, i)) split(ReduceLog(log, i))
+    syntax: split(ReduceLog(log, i))
+#991 a reference that C# selects before the split + #991 the read of a compound assignment target
+  RefConditionalTargetSplitDifferentialKernels.cu.cs RefConditionalTargetSplitDifferentialKernels.TargetsKernel: (odd ? ref c[i] : ref d[i]) += Warp.ShuffleXorSync(Full, c[i], 1);
+    ir:     ref(odd ? ref c[i] : ref d[i]) spill(odd ? ref c[i] : ref d[i]) spill(c[i]) split(Warp.ShuffleXorSync(Full, c[i], 1))
+    syntax: spill(c[i]) split(Warp.ShuffleXorSync(Full, c[i], 1))
+#991 a reference that C# selects before the split + #991 the read of a compound assignment target
+  RefConditionalTargetSplitKernels.cu.cs RefConditionalTargetSplitKernels.PlainOrderKernel: (c ? ref a[i] : ref b[i]) += Warp.ShuffleXorSync(Full, log[i], 0);
+    ir:     ref(c ? ref a[i] : ref b[i]) spill(c ? ref a[i] : ref b[i]) spill(log[i]) split(Warp.ShuffleXorSync(Full, log[i], 0))
+    syntax: spill(log[i]) split(Warp.ShuffleXorSync(Full, log[i], 0))
+#991 a reference that C# selects before the split + #991 the read of a compound assignment target
+  RefConditionalTargetSplitKernels.cu.cs RefConditionalTargetSplitKernels.ReportedOrderKernel: (c ? ref a[i] : ref b[i]) += SyncOnly(i);
+    ir:     ref(c ? ref a[i] : ref b[i]) spill(c ? ref a[i] : ref b[i]) split(SyncOnly(i))
+    syntax: split(SyncOnly(i))
+#991 a reference that C# selects before the split + #991 the read of a compound assignment target
+  RefConditionalTargetSplitKernels.cu.cs RefConditionalTargetSplitKernels.StaysInPlaceKernel: (c ? ref a[i] : ref b[i]) += (int)Warp.BallotSync(Full, c);
+    ir:     ref(c ? ref a[i] : ref b[i]) spill(c ? ref a[i] : ref b[i]) split(Warp.BallotSync(Full, c))
+    syntax: split(Warp.BallotSync(Full, c))
+#991 a reference that C# selects before the split + #991 the read of a compound assignment target
+  RefConditionalTargetSplitKernels.cu.cs RefConditionalTargetSplitKernels.WrappedValueKernel: (c ? ref a[i] : ref b[i]) += (Warp.ShuffleXorSync(Full, log[i], 0));
+    ir:     ref(c ? ref a[i] : ref b[i]) spill(c ? ref a[i] : ref b[i]) spill(log[i]) split(Warp.ShuffleXorSync(Full, log[i], 0))
+    syntax: spill(log[i]) split(Warp.ShuffleXorSync(Full, log[i], 0))
+#991 a reference that C# selects before the split + #991 the read of a compound assignment target
+  RefReturnTargetSplitKernels.cu.cs RefReturnTargetSplitKernels.CompoundCallTargetKernel: GetSlotInt(values, log, i) += ReduceLog(log, i);
+    ir:     ref(GetSlotInt(values, log, i)) spill(GetSlotInt(values, log, i)) split(ReduceLog(log, i))
+    syntax: split(ReduceLog(log, i))
 #991 an earlier operand of an operation that does not split
   GenericDeviceFunction.cu.cs GenericDeviceFunctionCases.K: xs[tid] = Pick(xs[tid], AfterSync(tid), true) + GenericDeviceFunctionHolder<long>.Twice(tid);
     ir:     spill(xs[tid]) split(AfterSync(tid))
     syntax: split(AfterSync(tid))
 #991 an earlier operand of an operation that does not split
-  HeldOperandSplitKernels.cu.cs HeldOperandSplitKernels.ConstructorThatThrowsKernel: z[i] = new Divided(z[i]) { Value = Reduce(r) }.Value;
-    ir:     spill(z[i]) split(Reduce(r))
+  HeldOperandSplitKernels.cu.cs HeldOperandSplitKernels.ValueOfARefCallKernel: z[i] = AddValues(Slot(ref h, i), Reduce(r));
+    ir:     spill(Slot(ref h, i)) split(Reduce(r))
     syntax: split(Reduce(r))
 #991 an earlier operand of an operation that does not split
-  HeldOperandSplitKernels.cu.cs HeldOperandSplitKernels.ValueOfARefCallKernel: z[i] = AddValues(Slot(r, i), Reduce(r));
-    ir:     spill(Slot(r, i)) split(Reduce(r))
-    syntax: split(Reduce(r))
+  HeldReferenceArgumentDifferentialKernels.cu.cs HeldReferenceArgumentDifferentialKernels.RefStructKernel: result[i] = AddSeen(new HeldReferenceView(index, i), MoveThenExchange(index, scratch, i)) - i;
+    ir:     spill(new HeldReferenceView(index, i)) split(MoveThenExchange(index, scratch, i))
+    syntax: split(MoveThenExchange(index, scratch, i))
 #991 an earlier operand of an operation that does not split
   IrDecisionSiteOracleCases.cu.cs SiteOracleKernels.ParenthesizedSpillKernel: r[0] = (PickH(h).Data)[Bar()];
     ir:     spill(PickH(h).Data) split(Bar())
@@ -506,6 +1110,10 @@
   IrReceiverOrderCases.cs Cases.OutDeclarationNameShadowedByALambdaLocal: data[l] = Pair(data[l], SuspendWithOut(out int y) + y);
     ir:     spill(data[l]) split(SuspendWithOut(out int y))
     syntax: split(SuspendWithOut(out int y))
+#991 an earlier operand of an operation that does not split
+  IrSpillPlannerCases.cs Cases.ConstructorThatOnlyCopies: result[0] = new Logged(a[1]) { Right = Suspend() }.Left;
+    ir:     spill(a[1]) split(Suspend())
+    syntax: split(Suspend())
 #991 an earlier operand of an operation that does not split
   IrSpillPlannerCases.cs Cases.EarlierArgumentOfACallThatDoesNotSplit: result[0] = Pair(a[0], Suspend());
     ir:     spill(a[0]) split(Suspend())
@@ -671,6 +1279,10 @@
     ir:     spill(result[t]) split(WriteTargetAndWaitWithOut(out int y, result))
     syntax: split(WriteTargetAndWaitWithOut(out int y, result))
 #991 an earlier operand of an operation that does not split
+  StableReferenceArgumentDifferentialKernels.cu.cs StableReferenceArgumentDifferentialKernels.ArgumentBesideAReferenceKernel: AddBoth(ref Slot(result, i), index[i], ClearThenExchange(index, scratch, i));
+    ir:     spill(index[i]) split(ClearThenExchange(index, scratch, i))
+    syntax: split(ClearThenExchange(index, scratch, i))
+#991 an earlier operand of an operation that does not split
   StateMachineVisibility.cs LibSm.WaitSpilled: => UseSecret(MakeSecret(tid), WaitInner(buffer, tid))
     ir:     spill(MakeSecret(tid)) split(WaitInner(buffer, tid))
     syntax: split(WaitInner(buffer, tid))
@@ -739,6 +1351,10 @@
     ir:     spill(c) split(Suspend())
     syntax: split(Suspend())
 #991 the read of a compound assignment target
+  HeldReferenceArgumentDifferentialKernels.cu.cs HeldReferenceArgumentDifferentialKernels.RefStructKernel: result[i] += Exchange(scratch, i) - 10_101;
+    ir:     spill(result[i]) split(Exchange(scratch, i))
+    syntax: split(Exchange(scratch, i))
+#991 the read of a compound assignment target
   IrElementBindingCases.cs Cases.RefLocalReboundCompound: r += (r = ref log[t]) + Warp.ShuffleSync(Full, 5, 0);
     ir:     spill(r) spill(r = ref log[t]) split(Warp.ShuffleSync(Full, 5, 0))
     syntax: spill(r = ref log[t]) split(Warp.ShuffleSync(Full, 5, 0))
@@ -790,6 +1406,10 @@
   RefForEachAroundSplit.cu.cs RefForEachAroundSplitKernels.ShuffleInLoop: e += Warp.ShuffleDownSync(FullMask, e, 1);
     ir:     spill(e) spill(e) split(Warp.ShuffleDownSync(FullMask, e, 1))
     syntax: spill(e) split(Warp.ShuffleDownSync(FullMask, e, 1))
+#991 the read of a compound assignment target
+  RefReturnTargetSplitKernels.cu.cs RefReturnTargetSplitKernels.PropertyTargetKernel: cursor[1] += ReduceLog(log, i);
+    ir:     spill(cursor[1]) split(ReduceLog(log, i))
+    syntax: split(ReduceLog(log, i))
 #991 the read of a compound assignment target
   SplitOperandOrderDifferentialKernels.cu.cs SplitOperandOrderDifferentialKernels.CompoundOrderKernel: a[l] += Warp.ShuffleSync(Full, Bump(a, l), l);
     ir:     spill(a[l]) spill(Bump(a, l)) split(Warp.ShuffleSync(Full, Bump(a, l), l))

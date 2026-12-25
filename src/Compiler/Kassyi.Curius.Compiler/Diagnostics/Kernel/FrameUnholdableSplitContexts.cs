@@ -7,7 +7,8 @@ namespace Kassyi.Curius.Compiler.Diagnostics.Kernel;
 /// evaluates first and that the frame of the state machine cannot carry across the split (CURI0062).
 /// </summary>
 /// <remarks>
-/// [WHY] The frame holds values only (a ref local or a ref struct variable across a split is CURI0039). The lowering
+/// [WHY] The frame holds values, and the addresses of variables that no resume moves
+/// (<see cref="LaunchMemoryReferences"/>); a ref local or a ref struct variable across a split is CURI0039. The lowering
 /// hoists a split out of its statement and runs everything that C# evaluates before it afterwards, unless it spills
 /// that into a frame temporary. A variable that a call, a property or an indexer selects by reference, and a ref
 /// struct value, cannot be spilled, so the statement is split in the syntax passes, which evaluate the split first: the
@@ -38,8 +39,8 @@ internal static class FrameUnholdableSplitContexts
     // What C# evaluates before a split of the same expression, and the form that the split makes with it
     private readonly record struct HeldOperand(IOperation Operation, StateMachineOnlyForm Form);
 
-    // The expression that selects a variable by reference and the values that C# evaluates after it, up to the end of
-    // the one that holds the split. ReadsBefore: the target of a compound assignment, which C# reads before the value.
+    // The expression that selects a variable by reference and the values that C# evaluates after it, up to the last split
+    // of the same call or assignment. ReadsBefore: the target of a compound assignment, which C# reads before the value.
     // RunsOnlyWhenNull: the value of ??=. IsArgument: a ref, out or in argument, not the target of an assignment
     private readonly record struct Selection(ExpressionSyntax? Place, ImmutableArray<IOperation> LaterValues,
         bool ReadsBefore, bool RunsOnlyWhenNull, bool IsArgument)
@@ -138,7 +139,8 @@ internal static class FrameUnholdableSplitContexts
     /// The report for <paramref name="invocation"/> when it is a split that another operand of its expression
     /// follows, or <see langword="null"/>: one that evaluates a ref struct value (a span that a call returns, the
     /// receiver of a method of it), an argument that a call or a property selects by reference, or the constructor or
-    /// the operand of <c>with</c> of the value whose initializer holds the split.
+    /// the operand of <c>with</c> of a ref struct, or of a struct with a nested initializer, whose initializer holds the
+    /// split.
     /// </summary>
     /// <remarks>
     /// [WHY] <c>data.AsSpan(a).Slice(Shuffle(x), 1)</c> makes the span first. The frame cannot hold a ref struct, so
@@ -146,7 +148,8 @@ internal static class FrameUnholdableSplitContexts
     /// struct variable that the user declares is CURI0039's. Only the first split after the value reports, so that a
     /// value followed by two splits is reported once. <c>Combine(ref Slot(i), Reduce())</c> selects the variable first
     /// in the same way, and <c>new Box(log) { Value = Reduce() }</c> runs the constructor first, as
-    /// <c>Make(log) with { Value = Reduce() }</c> runs <c>Make</c>.
+    /// <c>Make(log) with { Value = Reduce() }</c> runs <c>Make</c>. The lowering keeps a struct in a temporary and
+    /// assigns its members after the split, so those two are findings only where it cannot (<see cref="ConstructorOrder"/>).
     /// </remarks>
     public static Report? FindHeldOperand(InvocationExpressionSyntax invocation, SemanticModel model,
         bool buildsCpuPaths)
@@ -191,6 +194,66 @@ internal static class FrameUnholdableSplitContexts
         return null;
     }
 
+    /// <summary>
+    /// The report for <paramref name="invocation"/> when it calls a device function that suspends and one of its
+    /// by-reference arguments is a variable that a call, a property or a ref conditional selects, or
+    /// <see langword="null"/>.
+    /// </summary>
+    /// <remarks>
+    /// [WHY] The state machine calls the function again on every resume, which would select the variable again. A warp
+    /// shuffle and a grid barrier are not resumed that way.
+    /// </remarks>
+    public static Report? FindReselectedArgument(InvocationExpressionSyntax invocation, SemanticModel model) =>
+        BarrierUsageAnalyzer.FindNonVariableByReferenceArgument(invocation, model) is { } argument &&
+        FindResumedCallee(invocation, model) is { } callee
+            ? new Report(argument, callee.Name, SplitPointPlacement.SuspendingDeviceFunctionCallee,
+                StateMachineOnlyForm.SuspendingCallWithByReferenceArgument)
+            : null;
+
+    /// <summary>
+    /// The report for <paramref name="invocation"/> when it calls a device function that suspends and one of its
+    /// arguments is a ref struct value that the lowering evaluates into a temporary
+    /// (<see cref="SpilledArguments.IsSpilledArgument"/>) and the frame cannot keep
+    /// (<see cref="FrameHeldRefStructs"/>), or <see langword="null"/>.
+    /// </summary>
+    /// <remarks>
+    /// [WHY] The managed frame has no field for such a temporary, and declaring it again would pass the function its
+    /// default value on every resume. The native frame could keep it, but a kernel has one answer for both.
+    /// </remarks>
+    public static Report? FindRefStructArgument(InvocationExpressionSyntax invocation, SemanticModel model,
+        bool buildsCpuPaths)
+    {
+        if (!buildsCpuPaths)
+        {
+            return null;
+        }
+
+        var arguments = invocation.ArgumentList.Arguments;
+        for (var i = 0; i < arguments.Count; i++)
+        {
+            var type = model.GetTypeSymbol(arguments[i].Expression);
+            if (type is { IsRefLikeType: true } && !FrameHeldRefStructs.CanHold(type) &&
+                SpilledArguments.IsSpilledArgument(arguments, i, model) &&
+                FindResumedCallee(invocation, model) is { } callee)
+            {
+                return new Report(arguments[i], callee.Name, SplitPointPlacement.SuspendingDeviceFunctionCallee,
+                    StateMachineOnlyForm.SuspendingCallWithRefStructValue);
+            }
+        }
+
+        return null;
+    }
+
+    // The device function that invocation calls again on every resume, or null when it calls none
+    private static IMethodSymbol? FindResumedCallee(InvocationExpressionSyntax invocation, SemanticModel model) =>
+        model.GetSymbol(invocation) is IMethodSymbol callee &&
+        SyncIntrinsicClassifier.Classify(callee).Kind is not
+            (SyncIntrinsicKind.WarpShuffle or SyncIntrinsicKind.GridBarrier) &&
+        SuspensionAnalysis.IsSuspendingFunction(callee, model.Compilation) &&
+        !RemovedCalls.IsInRemovedCall(invocation, model)
+            ? callee
+            : null;
+
     // [WHY] One split gets one report: where it is the first split of the value of an enclosing assignment whose target
     // is selected by reference, FindRefReturnTargetSplit reports it at the target, which C# selects before the span
     private static bool IsReportedAtAssignmentTarget(IOperation? parent, IOperation child, IInvocationOperation call,
@@ -214,8 +277,8 @@ internal static class FrameUnholdableSplitContexts
         creation is ObjectCreationExpressionSyntax named ? named.Type : creation;
 
     // The first child of parent before child that the frame cannot keep: a ref struct value that is not a variable, an
-    // argument that is selected by reference, or, when child is an initializer, the creation itself, whose constructor
-    // runs first, or the operand of with
+    // argument that is selected by reference, or, when child is an initializer whose members cannot be assigned to a
+    // temporary, the creation itself, whose constructor runs first, or the operand of with
     private static HeldOperand? FindHeldOperand(IOperation parent, IOperation child, SemanticModel model,
         bool buildsCpuPaths)
     {
@@ -244,7 +307,8 @@ internal static class FrameUnholdableSplitContexts
             if (!reportsReferences &&
                 earlier is IArgumentOperation { Parameter.RefKind: not RefKind.None } argument &&
                 SelectsVariableByReference(argument.Value,
-                    Selection.OfArgument(argument, ValuesAfter(parent, earlier, child)), model))
+                    Selection.OfArgument(argument, ValuesUpToLastSplit(parent, earlier, model, buildsCpuPaths)),
+                    model))
             {
                 return new HeldOperand(argument, StateMachineOnlyForm.SuspendingCallAfterReferenceArgument);
             }
@@ -253,9 +317,12 @@ internal static class FrameUnholdableSplitContexts
         return parent switch
         {
             IObjectCreationOperation { Constructor: { IsImplicitlyDeclared: false } constructor } creation
-                when child == creation.Initializer && !ConstructorOrder.IsIndependent(constructor, model) =>
+                when child == creation.Initializer && !ConstructorOrder.CanAssignMembersLater(creation.Initializer) &&
+                     !ConstructorOrder.IsIndependent(constructor, model) =>
                 new HeldOperand(creation, StateMachineOnlyForm.SuspendingCallInInitializerAfterOperand),
-            IWithOperation with when child == with.Initializer && DependsOnInitializer(with, model) =>
+            IWithOperation with when child == with.Initializer &&
+                                     !ConstructorOrder.CanAssignToCopy(with.Initializer) &&
+                                     DependsOnInitializer(with, model) =>
                 new HeldOperand(with.Operand, StateMachineOnlyForm.SuspendingCallInInitializerAfterOperand),
             _ => null
         };
@@ -327,26 +394,87 @@ internal static class FrameUnholdableSplitContexts
         return effects;
     }
 
-    // The children of parent after held, up to last, in the order C# evaluates them
-    private static ImmutableArray<IOperation> ValuesAfter(IOperation parent, IOperation held, IOperation last)
+    // What C# evaluates after held, a child of parent, up to the last split of parent, in its order
+    // [WHY] The statement that remains after the last split evaluates the rest in the C# order, so only what runs up to
+    // the split can change what the selection names. The last split, not the first: only the first one reports the
+    // operand, for every split after it
+    private static ImmutableArray<IOperation> ValuesUpToLastSplit(IOperation parent, IOperation held,
+        SemanticModel model, bool buildsCpuPaths)
     {
-        var values = ImmutableArray.CreateBuilder<IOperation>();
+        var after = ImmutableArray.CreateBuilder<IOperation>();
         var isAfter = false;
         foreach (var operand in parent.ChildOperations)
         {
-            if (isAfter)
+            if (isAfter && operand is not IArgumentOperation)
             {
-                values.Add(operand is IArgumentOperation argument ? argument.Value : operand);
+                after.Add(operand);
+            }
+            else if (isAfter && operand is IArgumentOperation argument && !RunsAfterSplit(argument, model))
+            {
+                after.Add(argument.Value);
             }
 
             isAfter |= operand == held;
-            if (operand == last)
+        }
+
+        var values = ImmutableArray.CreateBuilder<IOperation>();
+        AddUpToLastSplit(after.ToImmutable(), model, buildsCpuPaths, values);
+        return values.ToImmutable();
+    }
+
+    // The operands of a plain operator or of a call that does not split are taken apart; anything else that holds the
+    // split counts as a whole
+    private static void AddUpToLastSplit(ImmutableArray<IOperation> operands, SemanticModel model, bool buildsCpuPaths,
+        ImmutableArray<IOperation>.Builder values)
+    {
+        var last = operands.Length - 1;
+        while (last >= 0 && !HoldsSplit(operands[last], model, buildsCpuPaths))
+        {
+            last--;
+        }
+
+        for (var i = 0; i < last; i++)
+        {
+            values.Add(operands[i]);
+        }
+
+        if (last < 0)
+        {
+            return;
+        }
+
+        var holder = operands[last];
+        if (holder is IParenthesizedOperation or IConversionOperation or IUnaryOperation or IArgumentOperation or
+                IBinaryOperation
+                {
+                    OperatorKind: not (BinaryOperatorKind.ConditionalAnd or BinaryOperatorKind.ConditionalOr)
+                } ||
+            (holder is IInvocationOperation call && !Splits(call.TargetMethod, model.Compilation, buildsCpuPaths)))
+        {
+            AddUpToLastSplit(holder.ChildOperations.ToImmutableArray(), model, buildsCpuPaths, values);
+        }
+        else
+        {
+            values.Add(holder);
+        }
+    }
+
+    private static bool HoldsSplit(IOperation operation, SemanticModel model, bool buildsCpuPaths)
+    {
+        if (operation is IInvocationOperation call && Splits(call.TargetMethod, model.Compilation, buildsCpuPaths))
+        {
+            return true;
+        }
+
+        foreach (var child in operation.ChildOperations)
+        {
+            if (HoldsSplit(child, model, buildsCpuPaths))
             {
-                break;
+                return true;
             }
         }
 
-        return values.ToImmutable();
+        return false;
     }
 
     // A call result, a creation or a conversion of such a value. A variable (a local span, a ref returned span) is kept
@@ -354,7 +482,7 @@ internal static class FrameUnholdableSplitContexts
     private static bool IsRefStructValue(IOperation operation)
     {
         var value = operation is IArgumentOperation argument ? argument.Value : operation;
-        if (value.Type is not { IsRefLikeType: true })
+        if (value.Type is not { IsRefLikeType: true } || FrameHeldRefStructs.CanHold(value.Type))
         {
             return false;
         }
@@ -423,29 +551,65 @@ internal static class FrameUnholdableSplitContexts
                 SelectsVariableByReference(instance, selection, model),
             IInlineArrayAccessOperation inlineArray =>
                 SelectsVariableByReference(inlineArray.Instance, selection, model),
-            IConditionalOperation { IsRef: true } conditional => !StaysInPlace(conditional, selection, model),
+            IConditionalOperation { IsRef: true } conditional => !StaysInPlace(conditional, selection, model) &&
+                                                                 !IsStableArgument(conditional, selection, model),
             _ => false
         };
 
-    // An argument that names the same variable after the split: nothing that C# evaluates later writes what selects it.
+    // An argument whose address the frame keeps, or that names the same variable after the split: nothing that runs between its place and the end of the
+    // split writes what selects it, or touches what selecting it writes (k++).
     // [WHY] Not for the target of an assignment: a compound assignment reads the target before the value
     private static bool IsStableArgument(IOperation place, Selection selection, SemanticModel model)
     {
-        if (!selection.IsArgument || !StableSelection.TryGetEffects(place, model, out var effects))
+        if (!selection.IsArgument)
+        {
+            return false;
+        }
+
+        // The frame keeps the address of the variable, which is selected before the split
+        if (LaunchMemoryReferences.Contains(place, model))
+        {
+            return true;
+        }
+
+        if (!StableSelection.TryGetEffects(place, model, isBranch: false, out var effects))
         {
             return false;
         }
 
         foreach (var later in selection.LaterValues)
         {
-            if (later.Syntax is not ExpressionSyntax value ||
-                effects.Reads.Overlaps(ExpressionEffects.Of(value, model).Writes))
+            if (later.Syntax is not ExpressionSyntax value)
+            {
+                return false;
+            }
+
+            if (effects.DataInterferesWith(ExpressionEffects.Of(value, model)))
             {
                 return false;
             }
         }
 
         return true;
+    }
+
+    // Whether a by-reference argument is evaluated whole after the split, in its order among the others: the lowering
+    // takes no part of a call or a ref conditional out, and one that the split could change is reported itself
+    private static bool RunsAfterSplit(IArgumentOperation argument, SemanticModel model)
+    {
+        if (argument.Parameter is not { RefKind: not RefKind.None })
+        {
+            return false;
+        }
+
+        var place = argument.Value;
+        while (place is IFieldReferenceOperation { Field.IsStatic: false, Instance: { } instance })
+        {
+            place = instance;
+        }
+
+        return place is IInvocationOperation or IConditionalOperation &&
+               StableSelection.TryGetEffects(argument.Value, model, isBranch: false, out _);
     }
 
     // The whole selection is evaluated after the split, so it stays in place only when that gives what C# gets before
@@ -495,6 +659,12 @@ internal static class FrameUnholdableSplitContexts
         if (selection.DataInterferesWith(new ExpressionEffects(effects.Reads, writes)))
         {
             return false;
+        }
+
+        // An argument is selected once more before the split, for its checks (IrLocationSpills), so they come first
+        if (order.IsArgument)
+        {
+            return true;
         }
 
         // A check that C# makes before the value (a divisor of the condition, the bounds of an element that a branch

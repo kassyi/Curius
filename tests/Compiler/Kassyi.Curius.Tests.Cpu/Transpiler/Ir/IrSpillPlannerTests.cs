@@ -183,6 +183,8 @@ public class IrSpillPlannerTests
     [InlineData("SpanValueBeforeSplit", "RefLikeOperand")]
     [InlineData("SpanLocalWrittenByALaterArgument", "RefLikeOperand")]
     [InlineData("SplitInLoop", "OpaqueHoldsSplit")]
+    [InlineData("ConstructorOfARefStructWithASpan", "RefLikeOperand")]
+    [InlineData("ConstructorOfARequiredMember", "CreationOnlyMember")]
     public void Plan_SplitTheIrCannotPlan_LeavesTheStatementToTheSyntaxPasses(string kernel,
         string expected)
     {
@@ -191,6 +193,21 @@ public class IrSpillPlannerTests
         Assert.Equal(Enum.Parse<IrSpillFallback>(expected), last.Fallback);
         Assert.Empty(last.Steps);
     }
+
+    // C# evaluates the arguments, runs the constructor, then evaluates the values of the initializer in their order; a
+    // constructor that only copies its parameters gives the same after the split, so its argument is held instead
+    // mutant: dropping the case of IrStructCreation in the planner plans no construct(...) in the first row
+    [Theory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData("ConstructorBeforeASplitInItsInitializer",
+        "construct(new Logged(a, a[1]) { Left = a[2], Right = Suspend() }) spill[EarlierOperand](a[2]) split(Suspend())")]
+    [InlineData("ConstructorOfARefStruct", "construct(new LoggedRef(a) { Left = Suspend() }) split(Suspend())")]
+    [InlineData("ConstructorThatOnlyCopies", "spill[EarlierOperand](a[1]) split(Suspend())")]
+    [InlineData("ConstructorWhoseArgumentSplits", "split(Suspend())")]
+    [InlineData("WithOperandBeforeASplit",
+        "spill[EarlierOperand](MakeLogged(a)) spill[EarlierOperand](a[2]) split(Suspend())")]
+    public void Plan_SplitInAnInitializer_EvaluatesTheConstructedValueFirst(string kernel, string expected) =>
+        Assert.Equal(expected, PrintLast(kernel));
 
     private static IrSpillPlan Plan(string kernel)
     {
@@ -213,6 +230,7 @@ public class IrSpillPlannerTests
             IrSpillValue spill => $"spill[{spill.Role}]({Source(step.Node)})",
             IrSpillSplit => $"split({Source(step.Node)})",
             IrSpillCheck => $"check({Source(step.Node)})",
+            IrSpillConstruction => $"construct({Source(step.Node)})",
             IrSpillCompoundStore => $"store({Source(step.Node)})",
             IrSpillConditional conditional =>
                 "cond{" + string.Join("|", conditional.Branches.Select(static branch => Print(branch))) + "}",

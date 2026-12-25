@@ -238,10 +238,10 @@ case 0:
 {
 __curius_ctx.lane = global::Kassyi.Curius.Core.ThreadIndex.X & 31;
 {
-int __curius_arg_temp_0 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in data[__curius_ctx.lane], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__TestCases__Analyzers__BarrierUsage__NonRecursiveDeviceFunctionBarrierKernels__ReverseWarp);
+int __curius_arg_temp_0 = data[__curius_ctx.lane];
 }
 
-__curius_ctx.__curius_arg_temp_1 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in data[__curius_ctx.lane], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__TestCases__Analyzers__BarrierUsage__NonRecursiveDeviceFunctionBarrierKernels__ReverseWarp + 1);
+__curius_ctx.__curius_arg_temp_1 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in data[__curius_ctx.lane], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__TestCases__Analyzers__BarrierUsage__NonRecursiveDeviceFunctionBarrierKernels__ReverseWarp);
 __curius_ctx.__curius_arg_temp_2 = 31 - __curius_ctx.lane;
 __curius_warp_publish(0, ref __curius_ctx, 0, 0xFFFFFFFFu, __curius_ctx.__curius_arg_temp_1, "Warp.ShuffleSync", "NonRecursiveDeviceFunctionBarrierKernels.cs(30,22)");
 __curius_ctx.__curius_state = 1;
@@ -251,7 +251,7 @@ return false;
 case 1:
 {
 int __curius_warp_temp_3 = __curius_warp_shuffle_read_sync(0, ref __curius_ctx, 0, 0xFFFFFFFFu, __curius_ctx.__curius_arg_temp_1, __curius_ctx.__curius_arg_temp_2, 32, "NonRecursiveDeviceFunctionBarrierKernels.cs(30,22)");
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref data[__curius_ctx.lane], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__TestCases__Analyzers__BarrierUsage__NonRecursiveDeviceFunctionBarrierKernels__ReverseWarp + 2) = __curius_warp_temp_3;
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref data[__curius_ctx.lane], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__TestCases__Analyzers__BarrierUsage__NonRecursiveDeviceFunctionBarrierKernels__ReverseWarp + 1) = __curius_warp_temp_3;
 {
 __curius_ctx.__curius_state = 0;
 return true;
@@ -263,7 +263,6 @@ throw new global::System.InvalidOperationException("The device function state ma
 }
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_sm_Kassyi__Curius__Tests__Shared__TestCases__Analyzers__BarrierUsage__NonRecursiveDeviceFunctionBarrierKernels__ReverseWarp = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
-new global::Kassyi.Curius.Core.ManagedRaceSite("NonRecursiveDeviceFunctionBarrierKernels.cs", 30, 9, "ReverseWarp", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 new global::Kassyi.Curius.Core.ManagedRaceSite("NonRecursiveDeviceFunctionBarrierKernels.cs", 30, 52, "ReverseWarp", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 new global::Kassyi.Curius.Core.ManagedRaceSite("NonRecursiveDeviceFunctionBarrierKernels.cs", 30, 9, "ReverseWarp", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };

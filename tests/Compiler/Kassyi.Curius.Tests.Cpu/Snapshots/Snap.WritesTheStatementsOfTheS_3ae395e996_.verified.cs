@@ -228,6 +228,90 @@
     result[0] = __curius_call_temp_2;
 }
 
+    // result[0] = new Logged(a, a[1]) { Left = a[2], Right = Suspend() }.Left; -> written by the IR
+    public void ConstructorBeforeASplitInItsInitializer()
+{
+    var __curius_arg_temp_0 = new Logged(a, a[1]);
+    var __curius_arg_temp_1 = a[2];
+    var __curius_call_temp_2 = Suspend();
+    result[0] = (__curius_arg_temp_0 with
+    {
+        Left = __curius_arg_temp_1,
+        Right = __curius_call_temp_2
+    }
+
+    ).Left;
+}
+
+    // result[0] = new Logged(a[1]) { Right = Suspend() }.Left; -> written by the IR
+    public void ConstructorThatOnlyCopies()
+{
+    var __curius_arg_temp_0 = a[1];
+    var __curius_call_temp_1 = Suspend();
+    result[0] = new Logged(__curius_arg_temp_0)
+    {
+        Right = __curius_call_temp_1
+    }.Left;
+}
+
+    // result[0] = new Logged(a, Suspend()) { Left = a[2] }.Left; -> written by the IR
+    public void ConstructorWhoseArgumentSplits()
+{
+    var __curius_call_temp_0 = Suspend();
+    result[0] = new Logged(a, __curius_call_temp_0)
+    {
+        Left = a[2]
+    }.Left;
+}
+
+    // result[0] = new Demanding(a) { Left = Suspend() }.Left; -> fallback CreationOnlyMember
+    public void ConstructorOfARequiredMember()
+{
+    var __curius_call_temp_0 = Suspend();
+    result[0] = new Demanding(a)
+    {
+        Left = __curius_call_temp_0
+    }.Left;
+}
+
+    // result[0] = new LoggedRef(a) { Left = Suspend() }.Left; -> written by the IR
+    public void ConstructorOfARefStruct()
+{
+    var __curius_arg_temp_0 = new LoggedRef(a);
+    var __curius_call_temp_1 = Suspend();
+    result[0] = (__curius_arg_temp_0 with
+    {
+        Left = __curius_call_temp_1
+    }
+
+    ).Left;
+}
+
+    // result[0] = new LoggedSpan(a) { Left = Suspend() }.Left; -> fallback RefLikeOperand
+    public void ConstructorOfARefStructWithASpan()
+{
+    var __curius_call_temp_0 = Suspend();
+    result[0] = new LoggedSpan(a)
+    {
+        Left = __curius_call_temp_0
+    }.Left;
+}
+
+    // result[0] = (MakeLogged(a) with { Left = a[2], Right = Suspend() }).Left; -> written by the IR
+    public void WithOperandBeforeASplit()
+{
+    var __curius_arg_temp_0 = MakeLogged(a);
+    var __curius_arg_temp_1 = a[2];
+    var __curius_call_temp_2 = Suspend();
+    result[0] = (__curius_arg_temp_0 with
+    {
+        Left = __curius_arg_temp_1,
+        Right = __curius_call_temp_2
+    }
+
+    ).Left;
+}
+
     // bool p = tid > 0, q = p && Suspend() > 0; -> written by the IR
     public void LaterDeclarator()
 {

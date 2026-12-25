@@ -107,8 +107,9 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
         }
     }
 
-    // CURI0062: what the expression evaluates before this split and the frame cannot keep: a span that a call returns,
-    // an argument that is selected by reference, a constructor whose initializer holds the split
+    // CURI0062: a by-reference argument that every resume of this call would select again, a ref struct value that the
+    // resumes would need, or what the expression evaluates before this split and the frame cannot keep: a span that a call returns, an argument that is selected
+    // by reference, a constructor of a ref struct whose initializer holds the split
     private static void AnalyzeHeldOperand(SyntaxNodeAnalysisContext context,
         InvocationExpressionSyntax invocation)
     {
@@ -118,8 +119,11 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
         }
 
         var models = CpuBarrierModels.Read(context.Options.AnalyzerConfigOptionsProvider.GlobalOptions);
-        if (StateMachineOnlyFormFinder.FindAfterHeldOperand(invocation, context.SemanticModel,
-                models.BuildsCpuPaths) is { } finding &&
+        if ((StateMachineOnlyFormFinder.FindReselectedArgument(invocation, context.SemanticModel) ??
+             StateMachineOnlyFormFinder.FindRefStructArgument(invocation, context.SemanticModel,
+                 models.BuildsCpuPaths) ??
+             StateMachineOnlyFormFinder.FindAfterHeldOperand(invocation, context.SemanticModel,
+                 models.BuildsCpuPaths)) is { } finding &&
             !IsStackOnly(context, models, finding.Form))
         {
             ReportFrameUnholdable(context, finding);
@@ -160,8 +164,8 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
     // passes of the state machine (AstLoweringPipeline.LowerForStack). The split pass of the IR keeps a reference or a
     // span in a local there, but a statement it leaves to the syntax passes (a ref conditional target, a statement in an
     // opaque node) gets its split hoisted, and what C# evaluates before the split runs after it, as on the state machine.
-    // The IR runs a constructor after the values of its initializer and does not read a with expression, so that form
-    // stays reported in such a kernel.
+    // A constructor or an operand of with that is still a finding is one that no pass can hold in a temporary (a ref
+    // struct, a nested initializer, a required member), so that form stays reported in such a kernel.
     // The pass records an expression body by the span of its arrow clause, the source of the statement it becomes
     // The syntax passes bind the targets of a deconstruction before its value on the stack form, so such an assignment
     // keeps the order too (DeconstructionTargets, WarpInstructionRewriter). A split on one branch of ?:, && or || is moved
@@ -240,8 +244,7 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
         var gridContext = IsSyncGridName(invocation)
             ? SplitPointPlacement.FindUnsupportedContext(invocation, context.SemanticModel, SplitPointKind.GridBarrier)
             : null;
-        var byReferenceArgument = FindNonVariableByReferenceArgument(invocation, context.SemanticModel);
-        if (unsupportedContext == null && shuffleContext == null && gridContext == null && byReferenceArgument == null)
+        if (unsupportedContext == null && shuffleContext == null && gridContext == null)
         {
             return;
         }
@@ -264,15 +267,6 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
         {
             context.ReportDiagnostic(CuriusDiagnostics.SuspendingCallInUnsupportedContext, invocation.GetLocation(),
                 callee.Name, unsupportedContext, SplitPointPlacement.SuspendingDeviceFunctionCallee);
-        }
-
-        if (byReferenceArgument != null)
-        {
-            // [WHY] The callee is called again on every resume, which would compute the reference again
-            context.ReportDiagnostic(CuriusDiagnostics.SuspendingCallInUnsupportedContext,
-                byReferenceArgument.GetLocation(),
-                callee.Name, StateMachineOnlyForms.ContextOf(StateMachineOnlyForm.SuspendingCallWithByReferenceArgument),
-                SplitPointPlacement.SuspendingDeviceFunctionCallee);
         }
     }
 

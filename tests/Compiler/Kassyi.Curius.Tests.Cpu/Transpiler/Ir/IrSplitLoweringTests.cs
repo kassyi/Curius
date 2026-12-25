@@ -182,16 +182,17 @@ public class IrSplitLoweringTests
             .UseFastHashSnapshotName(
                 nameof(HoistSplitPointsWithIr_ReferenceOnTheStack_WritesTheReferenceBeforeTheOperandsAfterIt));
 
-    // The frame of the state machine holds no reference: the same statements stay as the syntax passes write them
+    // The frame of the state machine holds the address of a location in memory that the launch passed in, and no other
+    // reference: the statements with one of those stay as the syntax passes write them
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public Task HoistSplitPointsWithIr_ReferenceOnTheFrame_LeavesTheStatementsToTheSyntaxPasses() =>
+    public Task HoistSplitPointsWithIr_ReferenceOnTheFrame_WritesTheReferenceIntoLaunchMemory() =>
         Verifier.Verify(Snapshot(IrSpillForm.Frame, ReferenceOrderCases), "cs")
             .UseFastHashSnapshotName(
-                nameof(HoistSplitPointsWithIr_ReferenceOnTheFrame_LeavesTheStatementsToTheSyntaxPasses));
+                nameof(HoistSplitPointsWithIr_ReferenceOnTheFrame_WritesTheReferenceIntoLaunchMemory));
 
-    // The state machine keeps the temporaries of a plan in its frame, which holds no reference: no kernel of the cases
-    // gets a reference temporary there
+    // The state machine keeps the temporaries of a plan in its frame, which holds an address and no reference: no kernel of
+    // the cases gets a reference temporary there
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public void Lower_ReferenceCasesOnTheStateMachine_WriteNoReferenceTemporary()

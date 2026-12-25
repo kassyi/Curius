@@ -77,6 +77,23 @@ public static unsafe class Shapes
 
     public static int RefReturn(int[] a) => In(Select(a));
 
+    public static ref int PickByMemory(ref int first, ref int second, int[] values)
+    {
+        if (values[0] > 0)
+        {
+            return ref first;
+        }
+
+        return ref second;
+    }
+
+    public static int VariableSelectedByMemory(int[] a, int v, int w) => In(PickByMemory(ref v, ref w, a));
+
+    public static void KeywordVariableSelectedByMemory(int[] a, int v, int w) => Add(ref PickByMemory(ref v, ref w, a));
+
+    public static int ConditionalWithASelectedBranch(bool c, int[] a, int v, int w) =>
+        In(c ? ref v : ref PickByMemory(ref v, ref w, a));
+
     public static int ElementOfARefReturn() => In(PickInline()[0]);
 
     public static int RefProperty(Cell c) => In(c.Ref);

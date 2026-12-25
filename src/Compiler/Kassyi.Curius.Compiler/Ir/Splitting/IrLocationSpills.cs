@@ -1,3 +1,4 @@
+using Kassyi.Curius.Compiler.Analysis;
 using Kassyi.Curius.Compiler.Ir.Expressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Operations;
@@ -17,8 +18,10 @@ namespace Kassyi.Curius.Compiler.Ir.Splitting;
 /// <para>
 /// A location that cannot be rebuilt from parts (a reference returned by a call, a property or an indexer, an inline
 /// array element) is selected once into a reference on a stack (<see cref="IrSpillReference"/>), as Roslyn's
-/// <c>SpillSequenceSpiller</c> spills such a location by reference; the frame of the state machine holds no reference,
-/// so it leaves the statement to the syntax passes (<see cref="IrSpillFallback.LocationNotRebuildable"/>).
+/// <c>SpillSequenceSpiller</c> spills such a location by reference. The frame of the state machine keeps the operands and
+/// selects the variable again after the split when they alone determine it (<see cref="StableSelection"/>), and the
+/// address of a variable in memory that the launch passed in (<see cref="LaunchMemoryReferences"/>); any other location
+/// leaves the statement to the syntax passes (<see cref="IrSpillFallback.LocationNotRebuildable"/>).
 /// </para>
 /// <para>
 /// On a stack, a span element selected before a split is bound into a reference where C# calls the span indexer, after
@@ -63,6 +66,13 @@ internal static class IrLocationSpills
             case IrFieldReference { Receiver: { } receiver }:
                 PlanFieldReceiver(planner, receiver, context, receiverCheck, steps);
                 return;
+            case IrPropertyReference { Property.IsIndexer: true, Receiver: { Type.IsRefLikeType: true } receiver } element
+                when planner.Form == IrSpillForm.Frame && IsSelectedSpan(receiver) &&
+                     StaysInLaunchMemory(planner, element):
+                // [WHY] The frame cannot keep a span that a call returns or a field of a variable holds, only the address
+                // of its element
+                KeepReference(element, context, steps);
+                return;
             case IrPropertyReference { Property.IsIndexer: true, Receiver: { Type.IsRefLikeType: true } receiver }
                 property:
                 PlanSpanElement(planner, property, receiver, context, check, receiverCheck, steps);
@@ -72,6 +82,31 @@ internal static class IrLocationSpills
                 // [WHY] A stack keeps a reference across the split (Roslyn's SpillSequenceSpiller spills such a
                 // location by reference): the location is selected once, where C# selects it, and read or written
                 // after the split
+                KeepReference(reference, context, steps);
+                return;
+            case IrConditional { IsRef: true } conditional
+                when planner.Form == IrSpillForm.Frame && check == IrLocationCheck.WhereSelected &&
+                     !planner.Holds(conditional.WhenTrue) && !planner.Holds(conditional.WhenFalse) &&
+                     StaysSelected(planner, conditional.WhenTrue, context) &&
+                     StaysSelected(planner, conditional.WhenFalse, context):
+                // [WHY] The condition is evaluated once and the branches name the same variables after the split, so
+                // the selection runs again after it; C# checks an element that a branch names where it selects it,
+                // before the operands after it
+                PlanIndex(planner, conditional.Condition, context, steps);
+                AddCheck(conditional, SelectsTheSamePlace(planner, conditional.WhenTrue, context) &&
+                                      SelectsTheSamePlace(planner, conditional.WhenFalse, context), steps);
+                return;
+            case IrCall { Receiver: var receiver, Method: var function } call
+                when IsDeterminedByOperands(planner, call, function):
+                PlanDeterminedSelection(planner, receiver, call.Arguments, context, steps);
+                return;
+            case IrPropertyReference { Receiver: var receiver, Property.GetMethod: { } getter } property
+                when IsDeterminedByOperands(planner, property, getter):
+                PlanDeterminedSelection(planner, receiver, property.Arguments, context, steps);
+                return;
+            case var reference when planner.Form == IrSpillForm.Frame && StaysInLaunchMemory(planner, reference):
+                // [WHY] The variable lies in memory that no resume moves, so the frame keeps its address: the location
+                // is selected once, where C# selects it, as on a stack
                 KeepReference(reference, context, steps);
                 return;
             default:
@@ -94,6 +129,114 @@ internal static class IrLocationSpills
         PlanIndex(planner, element.Index, context, steps);
         AddCheck(element, check == IrLocationCheck.WhereSelected, steps);
     }
+
+    // Whether receiver is neither a span variable, which the indexer names again after the split, nor a span over an array,
+    // which is made again from the array (PlanSpan)
+    private static bool IsSelectedSpan(IrExpression receiver)
+    {
+        var place = IrStayInPlace.WithoutBuiltInImplicitConversions(receiver);
+        return place is not IrVariableReference && !SpansArray(place);
+    }
+
+    // Whether the frame can keep the address of what location selects (LaunchMemoryReferences, the rule of CURI0062)
+    private static bool StaysInLaunchMemory(IrSpillPlanner planner, IrExpression location)
+    {
+        if ((!IsReferenceToKeep(location) && location is not IrConditional { IsRef: true }) || planner.Holds(location))
+        {
+            return false;
+        }
+
+        var model = planner.Compilation.GetCachedSemanticModel(planner.Tree);
+        return planner.Tree.GetRoot().FindNode(location.Source.Span, getInnermostNodeForTie: true) is
+                   ExpressionSyntax syntax &&
+               LaunchMemoryReferences.Contains(
+                   model.GetSafeOperation(syntax.UnwrapParenthesesAndNullForgiving()), model);
+    }
+
+    // [WHY] A function whose arguments and receiver alone determine its result names the same variable when it is called
+    // again with their values, so those are what is kept
+    private static bool IsDeterminedByOperands(IrSpillPlanner planner, IrExpression selection, IMethodSymbol function) =>
+        planner.Form == IrSpillForm.Frame && IsReferenceToKeep(selection) &&
+        ArgumentDeterminedFunctions.Contains(function, planner.Compilation);
+
+    // [WHY] No check of the selected element before the split: C# reads nothing there, and the read of a check would race
+    // with a write of another thread. An element that does not exist throws after the split
+    private static void PlanDeterminedSelection(IrSpillPlanner planner, IrExpression? receiver,
+        ImmutableArray<IrArgument> arguments, in IrSpillContext context, ImmutableArray<IrSpillStep>.Builder steps)
+    {
+        var operands = IrOperandLists.Of(null, arguments);
+        var effects = IrOperandLists.EffectsOf(operands, planner.Compilation);
+        if (receiver is not null)
+        {
+            planner.PlanBefore(receiver, context.BeforeLaterParts(IrOperandLists.Union(effects, 0, effects.Length)),
+                steps, IrLocationCheck.AtStore);
+        }
+
+        for (var index = 0; index < operands.Length; index++)
+        {
+            var part = context.BeforeLaterParts(IrOperandLists.Union(effects, index + 1, effects.Length));
+            if (operands[index].Type.IsSpanOrReadOnlySpan())
+            {
+                PlanSpan(planner, operands[index], part, steps);
+            }
+            else
+            {
+                planner.PlanBefore(operands[index], part, steps);
+            }
+        }
+
+        // [WHY] A struct variable is passed by address, so the member reads its fields after the arguments. The member
+        // writes nothing, so a copy gives the same
+        if (receiver is { Category: not IrCategory.Value } &&
+            !IrStayInPlace.Stays(receiver, context.Others, context.Later, planner.Compilation))
+        {
+            steps.Add(new IrSpillValue(receiver, context.Role, context.ForcedByConditional));
+        }
+    }
+
+    // A span over an array, or a part of one, is made again after the split from the array and the positions, which are
+    // evaluated once. Any other span cannot be kept (PlanValueBefore)
+    private static void PlanSpan(IrSpillPlanner planner, IrExpression span, in IrSpillContext context,
+        ImmutableArray<IrSpillStep>.Builder steps)
+    {
+        switch (span)
+        {
+            case IrConversion { Operand: { Type: IArrayTypeSymbol } array } when planner.Form == IrSpillForm.Frame:
+                planner.PlanValueBefore(array, context, steps);
+                return;
+            case IrConversion { Operand: { } operand }
+                when planner.Form == IrSpillForm.Frame && operand.Type.IsSpanOrReadOnlySpan():
+                PlanSpan(planner, operand, context, steps);
+                return;
+            case IrCall call when planner.Form == IrSpillForm.Frame && SpansArray(call):
+                var operands = IrOperandLists.Of(call.Receiver, call.Arguments);
+                var effects = IrOperandLists.EffectsOf(operands, planner.Compilation);
+                for (var index = 0; index < operands.Length; index++)
+                {
+                    var part = context.BeforeLaterParts(IrOperandLists.Union(effects, index + 1, effects.Length));
+                    PlanSpan(planner, operands[index], part, steps);
+                }
+
+                return;
+            default:
+                planner.PlanValueBefore(span, context, steps);
+                return;
+        }
+    }
+
+    // <array>.AsSpan(...), and <such a span>.Slice(...)
+    private static bool SpansArray(IrExpression span) => span switch
+    {
+        IrConversion { Operand: { } operand } => operand.Type is IArrayTypeSymbol || SpansArray(operand),
+        IrCall call => SpanWriteClassifier.ClassifyMethod(call.Method) switch
+        {
+            SpanMemberKind.AsSpan0 or SpanMemberKind.AsSpan1 or SpanMemberKind.AsSpan2 =>
+                call is { Receiver: null, Arguments: [{ Value.Type: IArrayTypeSymbol }, ..] },
+            SpanMemberKind.Slice1 or SpanMemberKind.Slice2 => call.Receiver is { } whole && SpansArray(whole),
+            _ => false
+        },
+        _ => false
+    };
 
     private static void PlanFieldReceiver(IrSpillPlanner planner, IrExpression receiver, in IrSpillContext context,
         IrLocationCheck receiverCheck, ImmutableArray<IrSpillStep>.Builder steps)
@@ -149,6 +292,10 @@ internal static class IrLocationSpills
                 planner.PlanOperands(IrOperandLists.Of(property.Receiver, property.Arguments), IrSpillRole.TargetPart,
                     steps, inPlaceReceiver: planner.VariableReceiverInPlace(property.Receiver));
                 return;
+            case IrCall { Receiver: null } call when planner.Form == IrSpillForm.Frame:
+                // The function is called after the split, as C# calls it after its arguments
+                planner.PlanOperands(IrOperandLists.Of(null, call.Arguments), IrSpillRole.TargetPart, steps);
+                return;
             default:
                 planner.Fail(IrSpillFallback.LocationNotRebuildable);
                 return;
@@ -200,6 +347,12 @@ internal static class IrLocationSpills
             return;
         }
 
+        if (SpansArray(place))
+        {
+            PlanSpan(planner, place, context, steps);
+            return;
+        }
+
         planner.PlanBefore(receiver, context, steps, receiverCheck);
     }
 
@@ -245,6 +398,42 @@ internal static class IrLocationSpills
             steps.Add(new IrSpillCheck(element));
         }
     }
+
+    // Whether a branch of a ref conditional names the same variable after the split. Its parts cannot be evaluated before
+    // the split, since C# evaluates them only on that branch; the rule is that of CURI0062
+    private static bool StaysSelected(IrSpillPlanner planner, IrExpression branch, in IrSpillContext context)
+    {
+        if (SelectsTheSamePlace(planner, branch, context))
+        {
+            return true;
+        }
+
+        var model = planner.Compilation.GetCachedSemanticModel(planner.Tree);
+        return planner.Tree.GetRoot().FindNode(branch.Source.Span, getInnermostNodeForTie: true) is
+                   ExpressionSyntax syntax &&
+               StableSelection.TryGetEffects(model.GetSafeOperation(syntax), model, isBranch: true, out var effects) &&
+               !effects.DataInterferesWith(context.Later);
+    }
+
+    // Whether location names the same variable after the split as before it: a variable, an element of an array that
+    // stays in place at an index that does, a field of such a variable, or a ref conditional of them whose condition
+    // stays. A ref local or ref parameter is left out: the frame does not hold one
+    private static bool SelectsTheSamePlace(IrSpillPlanner planner, IrExpression location, in IrSpillContext context) =>
+        location switch
+        {
+            IrVariableReference { Variable.RefKind: RefKind.None } => true,
+            IrElementReference element =>
+                IrStayInPlace.Stays(element.Receiver, context.Others, context.Later, planner.Compilation) &&
+                IrStayInPlace.StaysAsIndex(element.Index, context.Others, context.Later, planner.Compilation),
+            IrFieldReference { Receiver: { Type.IsValueType: true } receiver } =>
+                SelectsTheSamePlace(planner, receiver, context),
+            IrConditional { IsRef: true } conditional =>
+                IrStayInPlace.StaysAsIndex(conditional.Condition, context.Others, context.Later,
+                    planner.Compilation) &&
+                SelectsTheSamePlace(planner, conditional.WhenTrue, context) &&
+                SelectsTheSamePlace(planner, conditional.WhenFalse, context),
+            _ => false
+        };
 
     // [WHY] A field of a struct value is not a variable in C#: the IR never makes it a location (the builder's
     // invariants), and spilling its receiver would write a copy, so such a node is not planned

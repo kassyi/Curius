@@ -170,6 +170,19 @@ public static class LoweringAnnotations
     public const string RefTempAnnotationKind = "CuriusRefTemp";
 
     /// <summary>
+    /// Annotation kind that marks the declarator, and each use, of a temporary whose ref struct value the frame of a state
+    /// machine keeps (<see cref="FrameHeldRefStructs"/>).
+    /// </summary>
+    public const string HeldRefStructAnnotationKind = "CuriusHeldRefStruct";
+
+    /// <summary>
+    /// Marks a location that <see cref="IrLoweredSyntaxPrinter"/> evaluates for its checks only
+    /// (<see cref="Kassyi.Curius.Compiler.Ir.Splitting.IrSpillCheck"/>): C# selects it there and reads nothing, so the
+    /// managed path does not report the read to the race detector.
+    /// </summary>
+    public const string LocationCheckAnnotationKind = "CuriusLocationCheck";
+
+    /// <summary>
     /// Marks an assignment target that <see cref="ConditionalEvaluationRewriter"/> bound before it moved a conditional of
     /// the value in front of the statement.
     /// </summary>
