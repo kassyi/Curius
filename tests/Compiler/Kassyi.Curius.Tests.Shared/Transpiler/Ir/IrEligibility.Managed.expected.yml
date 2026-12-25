@@ -1621,6 +1621,10 @@
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.Increment", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.Increment", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.Increment", unsupported: "Managed:IrVariableReference/ByReference", count: 2}
+- {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.LogStep", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.LogStep", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.LogStep", unsupported: "Managed:IrBinary/-", count: 2}
+- {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.LogStep", unsupported: "Managed:IrElementReference/None", count: 2}
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.LoggedSlot", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.LoggedSlot", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.LoggedSlot", unsupported: "Managed:IrBinary/-", count: 2}
@@ -1645,6 +1649,10 @@
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.TruthOr", unsupported: "Managed:IrBinary/-", count: 2}
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.TruthOr", unsupported: "Managed:IrFieldReference/-", count: 3}
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.TruthOr", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.Twice", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.Twice", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.Twice", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.Twice", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
 - {file: "Differential/SplitOperandOrderDifferentialKernels.cu.cs", method: "SplitOperandOrderDifferentialKernels.Add3", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/SplitOperandOrderDifferentialKernels.cu.cs", method: "SplitOperandOrderDifferentialKernels.Add3", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/SplitOperandOrderDifferentialKernels.cu.cs", method: "SplitOperandOrderDifferentialKernels.Add3", unsupported: "Managed:IrElementReference/NullChecked", count: 2}
