@@ -33,7 +33,7 @@
         case 1:
         {
             __curius_warp_region_enter(__curius_root, __curius_ctx, 1);
-            __curius_warp_publish(__curius_root, __curius_ctx, 2, 0, 0, "Warp.ActiveMask", "ReconvergenceSwitchJoin.cs(17,22)");
+            __curius_warp_publish(__curius_root, __curius_ctx, 2, 0, 0, "Warp.ActiveMask", "ReconvergenceSwitchJoin.cs(17,22)", 0U);
             __curius_state = 2;
             return;
         }
@@ -42,7 +42,7 @@
         {
             __curius_ctx->__curius_warp_temp_0 = __curius_warp_active_mask_read(__curius_root, __curius_ctx, 2, "ReconvergenceSwitchJoin.cs(17,22)");
             __curius_ctx->m1 = __curius_ctx->__curius_warp_temp_0;
-            __curius_warp_publish(__curius_root, __curius_ctx, 3, 0, 0, "Warp.ActiveMask", "ReconvergenceSwitchJoin.cs(18,22)");
+            __curius_warp_publish(__curius_root, __curius_ctx, 3, 0, 0, "Warp.ActiveMask", "ReconvergenceSwitchJoin.cs(18,22)", 0U);
             __curius_state = 3;
             return;
         }
@@ -71,7 +71,7 @@
         case 6:
         {
             __curius_warp_reconverge_pass(__curius_root, __curius_ctx, 1);
-            __curius_warp_publish(__curius_root, __curius_ctx, 4, 0, 0, "Warp.ActiveMask", "ReconvergenceSwitchJoin.cs(21,22)");
+            __curius_warp_publish(__curius_root, __curius_ctx, 4, 0, 0, "Warp.ActiveMask", "ReconvergenceSwitchJoin.cs(21,22)", 0U);
             __curius_state = 7;
             return;
         }
@@ -97,7 +97,7 @@
             __curius_ctx->r[__curius_ctx->t] = __curius_ctx->m1;
             __curius_ctx->r[__curius_ctx->t + 32] = __curius_ctx->m2;
             __curius_ctx->r[__curius_ctx->t + 64] = __curius_ctx->m3;
-            __curius_warp_publish(__curius_root, __curius_ctx, 5, 0, 0, "Warp.ActiveMask", "ReconvergenceSwitchJoin.cs(28,21)");
+            __curius_warp_publish(__curius_root, __curius_ctx, 5, 0, 0, "Warp.ActiveMask", "ReconvergenceSwitchJoin.cs(28,21)", 0U);
             __curius_state = 10;
             return;
         }

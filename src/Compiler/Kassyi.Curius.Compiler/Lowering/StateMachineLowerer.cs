@@ -41,6 +41,19 @@ public class StateMachineLowerer(bool isDeviceFunction = false, SemanticModel? s
     /// </summary>
     internal ImmutableArray<LocalDeclarationStatementSyntax> LiftedConstants { get; init; } = [];
 
+    /// <summary>
+    /// The loops around the warp collectives and the calls that reach one, which the iteration keys of the CPU paths
+    /// name (<see cref="WarpIterationKeyInserter"/>); the counters are read where the collective publishes.
+    /// </summary>
+    internal WarpRendezvousCalls Rendezvous { get; init; } = WarpRendezvousCalls.None;
+
+    /// <summary>The names of the locals that live in the frame (the counters among them read it, the others do not).</summary>
+    internal HashSet<string> HoistedLocals { get; init; } = [];
+
+    // Whether a collective or a call wrote the number of keys of the callers of a device function: the state machine
+    // function then reads it at its start (WarpShuffleSyntax.CreateKeyBaseDeclaration)
+    private bool _readsKeyBase;
+
     private readonly ImmutableArray<InvocationExpressionSyntax>.Builder _callSites =
         ImmutableArray.CreateBuilder<InvocationExpressionSyntax>();
 
@@ -112,6 +125,13 @@ public class StateMachineLowerer(bool isDeviceFunction = false, SemanticModel? s
 
         // switch (__curius_state) { case 0: { ... } case 1: { ... } ... }
         functions.Add(sections.ToSwitch());
+        if (_readsKeyBase)
+        {
+            // [WHY] The caller wrote the number of keys of its own callers and loops just before it resumed this function,
+            // on every resume, so it is read again each time: the function runs once per state
+            functions.Insert(0, WarpShuffleSyntax.CreateKeyBaseDeclaration());
+        }
+
         return SyntaxFactory.Block(functions);
     }
 
@@ -198,11 +218,67 @@ public class StateMachineLowerer(bool isDeviceFunction = false, SemanticModel? s
     private void LowerSuspendingCall(StatementSyntax stmt, InvocationExpressionSyntax call, SectionBuilder sections)
     {
         sections.CommitState(sections.State + 1, isBarrier: false);
+        // [WHY] A callee that reaches a warp collective starts its keys after the keys of the loops around the call, which
+        // it reads at its start: the call writes them in front of every resume
+        if (TryGetIterationKeys(call, out var counters))
+        {
+            sections.Add(WarpShuffleSyntax.CreateCallKeys(GetKeyBase(), GetKeys(counters)));
+        }
+
         sections.Add(CreateResumeStatement(stmt, call, sections.State));
     }
 
+    // The pass counters of the loops around call; false for a call that the plan does not hold: one that reaches no
+    // collective, or one written in a local function or a lambda
+    private bool TryGetIterationKeys(InvocationExpressionSyntax call, out ImmutableArray<int> counters)
+    {
+        if (WarpIterationKeys.TryGet(call, out counters))
+        {
+            return true;
+        }
+
+        // [WHY] Written without its keys, a call in a loop would compare a lane that has exited in another pass, and report a
+        // correct kernel
+        if (Rendezvous.Contains(call))
+        {
+            throw new InvalidOperationException(
+                $"Curius: internal error: the warp collective reached at {SourcePlace.Format(semanticModel, call)} has no " +
+                "iteration keys (please report this Curius bug)");
+        }
+
+        return false;
+    }
+
+    // The number of keys of the callers of the function that is lowered: 0u in a kernel, which nothing called
+    private ExpressionSyntax GetKeyBase()
+    {
+        if (!isDeviceFunction)
+        {
+            return WarpShuffleSyntax.NoKeyBase();
+        }
+
+        _readsKeyBase = true;
+        return SyntaxFactory.IdentifierName(CuriusInternalNames.Lowering.WarpKeyBase);
+    }
+
+    // The pass counters of the loops around a call, outermost first: a local of the frame (__curius_ctx-><counter>) once
+    // the context hoisting moved it there
+    private ImmutableArray<ExpressionSyntax> GetKeys(ImmutableArray<int> counters)
+    {
+        var keys = ImmutableArray.CreateBuilder<ExpressionSyntax>(counters.Length);
+        foreach (var counter in counters)
+        {
+            var name = WarpIterationKeys.GetName(counter);
+            keys.Add(HoistedLocals.Contains(name)
+                ? ContextHoister.CreateContextAccess(SyntaxFactory.Identifier(name), SyntaxFactory.IdentifierName(name))
+                : SyntaxFactory.IdentifierName(name));
+        }
+
+        return keys.ToImmutable();
+    }
+
     // [WHY] The lanes of the mask meet at the same instance of the call (#1468): each lane publishes its value with the
-    // site, its path through the device function frames and how often it reached the site, then stops; the launcher runs
+    // site, its path through the device function frames and the pass numbers of the loops around it, then stops; the launcher runs
     // it again once every lane of the mask that has not exited has published the same instance, and the read takes the
     // values of that instance only
     private void LowerWarpShuffle(StatementSyntax stmt, InvocationExpressionSyntax shuffle, WarpShuffleKind shuffleKind,
@@ -213,7 +289,11 @@ public class StateMachineLowerer(bool isDeviceFunction = false, SemanticModel? s
         var place = SourcePlace.Format(semanticModel, shuffle);
 
         // 1. Publish the value of the lane for this instance of the call
-        sections.Add(WarpShuffleSyntax.CreatePublish(shuffle, shape, site, place));
+        // The keys are those of the loops around the call and, in a device function, of the calls that led to it
+        var keys = TryGetIterationKeys(shuffle, out var counters)
+            ? GetKeys(counters)
+            : ImmutableArray<ExpressionSyntax>.Empty;
+        sections.Add(WarpShuffleSyntax.CreatePublish(shuffle, shape, site, place, GetKeyBase(), keys));
 
         // 2. State Split & Return
         sections.CommitState(sections.State + 1, isBarrier: true);

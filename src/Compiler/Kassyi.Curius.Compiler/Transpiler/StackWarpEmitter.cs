@@ -9,9 +9,10 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// </summary>
 /// <remarks>
 /// [WHY] The lanes of a warp meet at the same instance of a collective as they do in the state machine: the static call
-/// path of its frame, its site, and how often the frame reached the site. The frames are laid out at compile time
-/// (<see cref="WarpFrameLayout"/>), so the path is a constant offset that each call passes down, and the counts are one
-/// array of the kernel. <see cref="NativeStackEligibility"/> keeps a method whose collectives have no place on the state
+/// path of its frame, its site, and the pass numbers of the loops around it and around the calls that led to it (the keys,
+/// <see cref="WarpIterationKeys"/>). The frames are laid out at compile time (<see cref="WarpFrameLayout"/>), so the path
+/// is a constant offset that each call passes down, and the counts are one array of the kernel, in which a frame keeps
+/// the number of keys of its callers at its own offset. <see cref="NativeStackEligibility"/> keeps a method whose collectives have no place on the state
 /// machine; a place that is missing here is a compiler bug, reported as an internal error rather than written as 0.
 /// </remarks>
 internal static class StackWarpEmitter
@@ -74,7 +75,7 @@ internal static class StackWarpEmitter
     public static BlockSyntax? GetActiveMaskBody(in MethodEmissionPlan plan, ITranspilerDialect dialect)
     {
         if (plan.Symbol is not { } method || !dialect.RunsThreadsOnOwnStacks() ||
-            !SuspensionAnalysis.ReachesActiveMaskOnStack(method, plan.SemanticModel.Compilation))
+            !StackBodyRouting.NeedsStackBody(method, plan.Declaration, plan.SemanticModel.Compilation))
         {
             return null;
         }
@@ -111,7 +112,7 @@ internal static class StackWarpEmitter
             }
 
             return StackWarpCall.Collective(WarpShuffleShape.ForKind(intrinsic.Shuffle).StackFunction, site,
-                SourcePlace.Format(context.Query.SemanticModel, call));
+                SourcePlace.Format(context.Query.SemanticModel, call), GetCounters(call));
         }
 
         if (!CppNameResolver.IsEmittedDeviceFunction(callee, dialect) ||
@@ -128,8 +129,14 @@ internal static class StackWarpEmitter
                 $"{SourcePlace.Format(context.Query.SemanticModel, call)} has no frame");
         }
 
-        return StackWarpCall.FrameCall(offset);
+        return StackWarpCall.FrameCall(offset, GetCounters(call));
     }
+
+    // The pass counters of the loops around a call of a lowered body (WarpIterationKeyInserter); none in a body written
+    // as it is, whose calls are keyed by their callers alone; default for a call whose loops are not counted
+    private static ImmutableArray<int> GetCounters(InvocationExpressionSyntax call) =>
+        WarpIterationKeys.IsUnknown(call) ? default :
+        WarpIterationKeys.TryGet(call, out var counters) ? counters : ImmutableArray<int>.Empty;
 
     /// <summary>Appends <c>uint32_t __curius_warp_frame</c>, the hidden last parameter of the stack form.</summary>
     public static void AppendFrameParameter(bool hasParameters, ref TranspileContext context)
@@ -139,24 +146,49 @@ internal static class StackWarpEmitter
     }
 
     /// <summary>
-    /// Appends <c>__curius_warp_frame, &lt;site&gt;u, "&lt;place&gt;"</c> and a comma when arguments follow: the first
-    /// arguments of a collective.
+    /// Appends <c>__curius_warp_frame, &lt;site&gt;u, "&lt;place&gt;", &lt;keys&gt;</c> and a comma when arguments follow:
+    /// the first arguments of a collective. The keys are <c>__curius_stack_warp_keys(__curius_warp_frame,
+    /// &lt;counters&gt;)</c>: the pass counters of the loops around the call, which the call writes after the keys of its
+    /// callers and which give the number of keys of its instance.
     /// </summary>
     public static void AppendCollectivePrefix(in StackWarpCall plan, bool argumentsFollow, ref TranspileContext context)
     {
         context.Emitter.Writer.Append($"{CuriusInternalNames.StackWarp.Frame},{plan.Site}u,");
         CppStringLiteral.Append(context.Emitter.Writer, plan.Place);
+        context.Emitter.Writer.Append(",");
+        AppendKeys(in plan, ref context);
         context.Emitter.Writer.AppendIf(argumentsFollow, ",");
     }
 
     /// <summary>
-    /// Appends <c>__curius_warp_frame+&lt;offset&gt;u</c>, the hidden last argument of a call of a device function that
-    /// reaches a collective, after a comma when arguments precede it.
+    /// Appends <c>__curius_stack_warp_enter(__curius_warp_frame, &lt;offset&gt;u, &lt;keys&gt;)</c>, the hidden last
+    /// argument of a call of a device function that reaches a collective, after a comma when arguments precede it. The
+    /// frame of the callee starts after the keys of the call, which it reads at its own offset.
     /// </summary>
     public static void AppendFrameArgument(in StackWarpCall plan, bool argumentsPrecede, ref TranspileContext context)
     {
         context.Emitter.Writer.AppendIf(argumentsPrecede, ",");
-        context.Emitter.Writer.Append($"{CuriusInternalNames.StackWarp.Frame}+{plan.Offset}u");
+        context.Emitter.Writer.Append($"{CuriusInternalNames.StackWarp.Enter}({CuriusInternalNames.StackWarp.Frame},{plan.Offset}u,");
+        AppendKeys(in plan, ref context);
+        context.Emitter.Writer.Append(")");
+    }
+
+    // __curius_stack_warp_keys(__curius_warp_frame, __curius_iteration_<n>...)
+    private static void AppendKeys(in StackWarpCall plan, ref TranspileContext context)
+    {
+        if (plan.Counters.IsDefault)
+        {
+            context.Emitter.Writer.Append($"{WarpIterationKeys.UnknownDepth}u");
+            return;
+        }
+
+        context.Emitter.Writer.Append($"{CuriusInternalNames.StackWarp.Keys}({CuriusInternalNames.StackWarp.Frame}");
+        foreach (var counter in plan.Counters)
+        {
+            context.Emitter.Writer.Append($",{WarpIterationKeys.GetName(counter)}");
+        }
+
+        context.Emitter.Writer.Append(")");
     }
 
     /// <summary>

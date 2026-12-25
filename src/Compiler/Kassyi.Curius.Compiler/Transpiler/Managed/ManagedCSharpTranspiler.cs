@@ -275,7 +275,7 @@ internal static class ManagedCSharpTranspiler
             FailureNode = plan.FailureNode
         };
         var stackBody = bodyKind == ManagedBodyKind.StackBody &&
-                        SuspensionAnalysis.ReachesActiveMaskOnStack(methodSymbol, semanticModel.Compilation)
+                        StackBodyRouting.NeedsStackBody(methodSymbol, declaration, semanticModel.Compilation)
             ? GetStackBody(in plan, methodSymbol)
             : null;
 

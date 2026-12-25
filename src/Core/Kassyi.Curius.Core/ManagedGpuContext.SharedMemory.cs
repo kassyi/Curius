@@ -314,6 +314,7 @@ public static partial class ManagedGpuContext
     {
         var state = BlockState;
         state.PerBlockDynamic = null;
+        state.PerBlockWarpCalls = null;
         try
         {
             EndRaceLaunch(state);
@@ -407,6 +408,7 @@ public static partial class ManagedGpuContext
         state.SharedMemBytes = sharedMemBytes;
         state.BlocksRunInPhases = blocksRunInPhases;
         state.BlockOwner = -1;
+        state.PerBlockWarpCalls = blocksRunInPhases ? new Dictionary<long, ManagedWarpCalls>() : null;
         if (state.PerBlockDynamic == null || state.PerBlockDynamic.Length < slots)
         {
             Array.Resize(ref state.PerBlockDynamic, slots);

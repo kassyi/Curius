@@ -6,7 +6,7 @@
     {
         case 0:
         {
-            __curius_warp_publish(__curius_root, __curius_ctx, 0, FullMask, value, "Warp.ShuffleSync", "an unknown place");
+            __curius_warp_publish(__curius_root, __curius_ctx, 0, FullMask, value, "Warp.ShuffleSync", "an unknown place", 0U);
             __curius_state = 1;
             return;
         }

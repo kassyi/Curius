@@ -159,6 +159,10 @@ public class HoistedFieldTypeResolverTests
                 [GpuDeviceFunction]
                 public readonly int ReadonlyWithSplit(int v) =>
                     AddGet(Warp.ShuffleSync(0xFu, v, 0));
+
+                [GpuDeviceFunction]
+                public readonly int ReadonlyWithActiveMask(int v) =>
+                    AddGet(Warp.ShuffleSync(Warp.ActiveMask(), v, 0));
             }
             """;
 
@@ -178,7 +182,12 @@ public class HoistedFieldTypeResolverTests
         var resolved = HoistedFieldTypeResolver.Resolve(declarator, model, "ReadonlyWithSplit");
         Assert.Equal("Counter", resolved.Name);
 
-        var stackLowered = AstLoweringPipeline.LowerForStack(method, model, owner, isDeviceFunction: true);
+        // The stack model evaluates a call operand in place, except in a method that reaches Warp.ActiveMask()
+        var stackMethod = tree.GetRoot().DescendantNodes()
+            .OfType<MethodDeclarationSyntax>()
+            .Single(static m => m.Identifier.ValueText == "ReadonlyWithActiveMask");
+        var stackOwner = Assert.IsAssignableFrom<IMethodSymbol>(model.GetDeclaredSymbol(stackMethod));
+        var stackLowered = AstLoweringPipeline.LowerForStack(stackMethod, model, stackOwner, isDeviceFunction: true);
         var stackDeclarator = stackLowered.Body.DescendantNodes()
             .OfType<VariableDeclaratorSyntax>()
             .First(static v => v.Initializer?.Value is ThisExpressionSyntax);

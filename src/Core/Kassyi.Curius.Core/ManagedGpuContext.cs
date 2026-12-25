@@ -392,7 +392,7 @@ public static partial class ManagedGpuContext
     // Mocks for Warp Shuffle operations in Managed Execution. The lanes meet at the same instance of a shuffle
     // before they read each other's values (ManagedGpuContext.WarpRendezvous.cs)
 
-    private const int MaxThreadsPerBlock = 1024;
+    internal const int MaxThreadsPerBlock = 1024;
 
     // The shuffles that CUDA leaves undefined throw InvalidOperationException with the place of the shuffle (#666): a
     // width that is not 1, 2, 4, 8, 16 or 32, and a source lane that does not exist in the block (the last warp of a

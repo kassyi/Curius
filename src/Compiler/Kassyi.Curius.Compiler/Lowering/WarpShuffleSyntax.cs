@@ -6,10 +6,12 @@ namespace Kassyi.Curius.Compiler.Lowering;
 /// </summary>
 internal static class WarpShuffleSyntax
 {
-    // __curius_warp_publish(__curius_root, __curius_ctx, <site>, <mask or 0>, <val or 0>, "<name>", "<place>");
+    // __curius_warp_publish(__curius_root, __curius_ctx, <site>, <mask or 0>, <val or 0>, "<name>", "<place>",
+    //     <number of keys of the callers>, <pass counters of the loops around the call>...);
     // Warp.ActiveMask() publishes the mask 0: it waits for no lane, and goes on in the next round
     internal static ExpressionStatementSyntax CreatePublish(InvocationExpressionSyntax shuffle,
-        WarpShuffleShape shape, int site, string place)
+        WarpShuffleShape shape, int site, string place, ExpressionSyntax keyBase,
+        ImmutableArray<ExpressionSyntax> keys)
     {
         var value = shape.HasValue
             ? GetShuffleArgument(shuffle, WarpShuffleShape.ShuffleValuePosition)
@@ -24,7 +26,13 @@ internal static class WarpShuffleSyntax
             .Add(mask)
             .Add(value)
             .Add(SyntaxFactory.Argument(StringLiteral(shape.DisplayName)))
-            .Add(SyntaxFactory.Argument(StringLiteral(place)));
+            .Add(SyntaxFactory.Argument(StringLiteral(place)))
+            .Add(SyntaxFactory.Argument(keyBase));
+        foreach (var key in keys)
+        {
+            arguments = arguments.Add(SyntaxFactory.Argument(key));
+        }
+
         return SyntaxFactory.ExpressionStatement(
             SyntaxFactory.InvocationExpression(
                 SyntaxFactory.IdentifierName(CuriusInternalNames.Prelude.WarpPublish),
@@ -32,6 +40,46 @@ internal static class WarpShuffleSyntax
             )
         );
     }
+
+    // __curius_warp_call_keys(__curius_root, <number of keys of the callers>, <pass counters>...);
+    internal static ExpressionStatementSyntax CreateCallKeys(ExpressionSyntax keyBase,
+        ImmutableArray<ExpressionSyntax> keys)
+    {
+        var arguments = SyntaxFactory.SeparatedList<ArgumentSyntax>()
+            .Add(SyntaxFactory.Argument(SyntaxFactory.IdentifierName(CuriusInternalNames.SuspendingCall.Root)))
+            .Add(SyntaxFactory.Argument(keyBase));
+        foreach (var key in keys)
+        {
+            arguments = arguments.Add(SyntaxFactory.Argument(key));
+        }
+
+        return SyntaxFactory.ExpressionStatement(
+            SyntaxFactory.InvocationExpression(
+                SyntaxFactory.IdentifierName(CuriusInternalNames.Prelude.WarpCallKeys),
+                SyntaxFactory.ArgumentList(arguments)
+            )
+        );
+    }
+
+    // uint __curius_key_base = __curius_warp_call_base(__curius_root);
+    internal static StatementSyntax CreateKeyBaseDeclaration() =>
+        SyntaxFactory.LocalDeclarationStatement(
+            SyntaxFactory.VariableDeclaration(
+                SyntaxFactory.PredefinedType(SyntaxFactory.Token(SyntaxKind.UIntKeyword)),
+                SyntaxFactory.SingletonSeparatedList(
+                    SyntaxFactory.VariableDeclarator(SyntaxFactory.Identifier(CuriusInternalNames.Lowering.WarpKeyBase))
+                        .WithInitializer(SyntaxFactory.EqualsValueClause(
+                            SyntaxFactory.InvocationExpression(
+                                SyntaxFactory.IdentifierName(CuriusInternalNames.Prelude.WarpCallBase),
+                                SyntaxFactory.ArgumentList(SyntaxFactory.SingletonSeparatedList(
+                                    SyntaxFactory.Argument(
+                                        SyntaxFactory.IdentifierName(CuriusInternalNames.SuspendingCall.Root))))))))
+            )
+        ).NormalizeWhitespace();
+
+    // 0u, the number of keys of the callers of a kernel
+    internal static ExpressionSyntax NoKeyBase() =>
+        SyntaxFactory.LiteralExpression(SyntaxKind.NumericLiteralExpression, SyntaxFactory.Literal(0u));
 
     private static LiteralExpressionSyntax IntegerLiteral(int value) =>
         SyntaxFactory.LiteralExpression(SyntaxKind.NumericLiteralExpression, SyntaxFactory.Literal(value));
@@ -53,7 +101,7 @@ internal static class WarpShuffleSyntax
         WarpShuffleShape shape, int site, string place)
     {
         // The root context owns the published values of the lane, also when the call is in a device function; the frame
-        // gives the path and the visit count of this instance
+        // gives the path of this instance, and the lane's own last record the rest of it
         var newArgs = SyntaxFactory.SeparatedList<ArgumentSyntax>()
             .Add(SyntaxFactory.Argument(SyntaxFactory.IdentifierName(CuriusInternalNames.SuspendingCall.Root)))
             .Add(SyntaxFactory.Argument(SyntaxFactory.IdentifierName(CuriusInternalNames.StateMachine.Context)))

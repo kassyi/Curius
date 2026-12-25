@@ -178,6 +178,8 @@ int __curius_state = 0;
 __curius_context_FrameUnholdableDeconstruction__Kernels__Pick* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 __curius_warp_instance __curius_warp_regions[16] = {};
@@ -189,7 +191,7 @@ uint32_t __curius_warp_decided_round = 0;
 bool __curius_warp_may_pass = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[2] = {};
+__curius_warp_call __curius_warp_calls[2] = {};
 CuriusArray<int> __curius_id_0_a;
 CuriusArray<int> __curius_id_1_b;
 unsigned int __curius_warp_temp_0;
@@ -211,7 +213,7 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-__curius_warp_publish(__curius_root,__curius_ctx,1,0,0,""Warp.ActiveMask"",""StackDeconstructionValueKernels.cs(22,13)"");
+__curius_warp_publish(__curius_root,__curius_ctx,1,0,0,""Warp.ActiveMask"",""StackDeconstructionValueKernels.cs(22,13)"",0U);
 __curius_state=1;
 return;
 }
@@ -359,7 +361,7 @@ public static void __curius_stackmodel_FrameUnholdableDeconstruction__Kernels__P
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_begin(2);
 const int __curius_warp_frame = 0;
-uint __curius_warp_temp_0 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 0, "StackDeconstructionValueKernels.cs(22,13)");
+uint __curius_warp_temp_0 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 0, "StackDeconstructionValueKernels.cs(22,13)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame));
 if (__curius_warp_temp_0 == 0u)
 {
 return;

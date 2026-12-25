@@ -162,7 +162,7 @@ return __curius_array_at(__curius_id_0_scratch, ((int)threadIdx.x+2)%(int)blockD
 
 struct __curius_frame_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__ShuffleDeviceHelper {
 int __curius_state = 0;
-uint32_t __curius_warp_visits[1] = {};
+__curius_warp_call __curius_warp_calls[1] = {};
 int __curius_id_0_x;
 };
 template <typename TRoot> inline bool __curius_fn_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__ShuffleDeviceHelper(int __curius_in___curius_id_0_x, __curius_frame_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__ShuffleDeviceHelper* __curius_ctx, TRoot* __curius_root, int* __curius_result){
@@ -172,12 +172,13 @@ template <typename TRoot> inline bool __curius_fn_Kassyi__Curius__Tests__Cpu__Co
 if(__curius_state==0){
 __curius_ctx->__curius_id_0_x=__curius_in___curius_id_0_x;
 }
+unsigned int __curius_key_base = __curius_warp_call_base(__curius_root);
 switch(__curius_state)
 {
 case 0:
 __curius_switch_1_state_0:
 {
-__curius_warp_publish(__curius_root,__curius_ctx,0,0xFFFFFFFFu,__curius_ctx->__curius_id_0_x,""Warp.ShuffleXorSync"",""NativeStackKernels.cu.cs(55,16)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,0xFFFFFFFFu,__curius_ctx->__curius_id_0_x,""Warp.ShuffleXorSync"",""NativeStackKernels.cu.cs(55,16)"",__curius_key_base);
 __curius_state=1;
 return false;
 }
@@ -196,7 +197,7 @@ return false;
 #undef __curius_yielded_for_block_barrier
 }
 inline int __curius_fn_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__ShuffleDeviceHelper(int __curius_id_0_x, uint32_t __curius_warp_frame){
-return __curius_stack_warp_shuffle_xor_sync(__curius_warp_frame,0u,""NativeStackKernels.cu.cs(55,16)"",0xFFFFFFFFu,__curius_id_0_x,1,32);
+return __curius_stack_warp_shuffle_xor_sync(__curius_warp_frame,0u,""NativeStackKernels.cu.cs(55,16)"",__curius_stack_warp_keys(__curius_warp_frame),0xFFFFFFFFu,__curius_id_0_x,1,32);
 }
 
 #ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Cpu__Core__NativeStackRecorder__
@@ -505,7 +506,7 @@ return __shfl_xor_sync(0xFFFFFFFFu,__curius_id_0_x,1,32);
 template <typename TRoot> inline bool __curius_fn_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__ShuffleDeviceHelper(int __curius_id_0_x, __curius_frame_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__ShuffleDeviceHelper* __curius_ctx, TRoot* __curius_root, int* __curius_result);
 ", CppBody = @"struct __curius_frame_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__ShuffleDeviceHelper {
 int __curius_state = 0;
-uint32_t __curius_warp_visits[1] = {};
+__curius_warp_call __curius_warp_calls[1] = {};
 int __curius_id_0_x;
 };
 template <typename TRoot> inline bool __curius_fn_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__ShuffleDeviceHelper(int __curius_in___curius_id_0_x, __curius_frame_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__ShuffleDeviceHelper* __curius_ctx, TRoot* __curius_root, int* __curius_result){
@@ -515,12 +516,13 @@ template <typename TRoot> inline bool __curius_fn_Kassyi__Curius__Tests__Cpu__Co
 if(__curius_state==0){
 __curius_ctx->__curius_id_0_x=__curius_in___curius_id_0_x;
 }
+unsigned int __curius_key_base = __curius_warp_call_base(__curius_root);
 switch(__curius_state)
 {
 case 0:
 __curius_switch_1_state_0:
 {
-__curius_warp_publish(__curius_root,__curius_ctx,0,0xFFFFFFFFu,__curius_ctx->__curius_id_0_x,""Warp.ShuffleXorSync"",""NativeStackKernels.cu.cs(55,16)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,0xFFFFFFFFu,__curius_ctx->__curius_id_0_x,""Warp.ShuffleXorSync"",""NativeStackKernels.cu.cs(55,16)"",__curius_key_base);
 __curius_state=1;
 return false;
 }
@@ -540,7 +542,7 @@ return false;
 }
 ", CppStackSignature = @"inline int __curius_fn_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__ShuffleDeviceHelper(int __curius_id_0_x, uint32_t __curius_warp_frame);
 ", CppStackBody = @"inline int __curius_fn_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__ShuffleDeviceHelper(int __curius_id_0_x, uint32_t __curius_warp_frame){
-return __curius_stack_warp_shuffle_xor_sync(__curius_warp_frame,0u,""NativeStackKernels.cu.cs(55,16)"",0xFFFFFFFFu,__curius_id_0_x,1,32);
+return __curius_stack_warp_shuffle_xor_sync(__curius_warp_frame,0u,""NativeStackKernels.cu.cs(55,16)"",__curius_stack_warp_keys(__curius_warp_frame),0xFFFFFFFFu,__curius_id_0_x,1,32);
 }
 ", ManagedStateMachine = true, ReachesWarpShuffle = true, ManagedStackForm = true, MayThrow = false)]
 [assembly: global::Kassyi.Curius.Core.GpuDeviceExportAttribute({FormatVersion}, @"{PreludeHash}", @"Function", @"M:Kassyi.Curius.Tests.Cpu.Core.NativeStackKernels.SuspendingWithUsingAfterBarrier(System.Int32[],System.Int32)", CppName = @"__curius_fn_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__SuspendingWithUsingAfterBarrier", CudaReferences = new string[] {@"__curius_ty_Kassyi__Curius__Tests__Cpu__Core__NativeStackRecorder"}, CppReferences = new string[] {@"__curius_ty_Kassyi__Curius__Tests__Cpu__Core__NativeStackRecorder"}, CppStackReferences = new string[] {@"__curius_ty_Kassyi__Curius__Tests__Cpu__Core__NativeStackRecorder"}, FrameName = @"__curius_frame_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__SuspendingWithUsingAfterBarrier", Suspends = true, ReachesBlockBarrier = true, IsParallelDependent = true, Effect = @"Memory", CudaSignature = @"inline __device__ void __curius_fn_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__SuspendingWithUsingAfterBarrier(CuriusArray<int> __curius_id_0_log, int __curius_id_1_marker);
@@ -885,10 +887,7 @@ public class __curius_frame_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels
 internal int __curius_state;
 internal uint __curius_warp_path;
 internal int x;
-internal uint[] __curius_warp_visits = new uint[1];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -900,11 +899,12 @@ if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.x = __curius_in_x;
 }
 {
+uint __curius_key_base = __curius_warp_call_base(0);
 switch (__curius_ctx.__curius_state)
 {
 case 0:
 {
-__curius_warp_publish(0, ref __curius_ctx, 0, 0xFFFFFFFFu, __curius_ctx.x, "Warp.ShuffleXorSync", "NativeStackKernels.cu.cs(55,16)");
+__curius_warp_publish(0, ref __curius_ctx, 0, 0xFFFFFFFFu, __curius_ctx.x, "Warp.ShuffleXorSync", "NativeStackKernels.cu.cs(55,16)", __curius_key_base);
 __curius_ctx.__curius_state = 1;
 return false;
 }
@@ -1020,7 +1020,7 @@ private static readonly int __curius_race_first_site_stack_Kassyi__Curius__Tests
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_stackmodel_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__ShuffleDeviceHelper(int __curius_warp_frame, int x)
 {
-return global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_xor_sync<int>(__curius_warp_frame, 0, "NativeStackKernels.cu.cs(55,16)", 0xFFFFFFFFu, x, 1);
+return global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_xor_sync<int>(__curius_warp_frame, 0, "NativeStackKernels.cu.cs(55,16)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame), 0xFFFFFFFFu, x, 1);
 }
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
@@ -4811,7 +4811,7 @@ uint32_t __curius_stack_warp_visits[3] = {};
 __curius_stack_warp_begin(__curius_stack_warp_visits, 3u);
 constexpr uint32_t __curius_warp_frame = 0u;
 int __curius_id_1_tid = (int)threadIdx.x;
-__curius_array_at(__curius_id_0_output, __curius_id_1_tid, 1802228102u)=__curius_fn_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__ShuffleDeviceHelper(__curius_add_i32(__curius_id_1_tid,10),__curius_warp_frame+1u);
+__curius_array_at(__curius_id_0_output, __curius_id_1_tid, 1802228102u)=__curius_fn_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__ShuffleDeviceHelper(__curius_add_i32(__curius_id_1_tid,10),__curius_stack_warp_enter(__curius_warp_frame,1u,__curius_stack_warp_keys(__curius_warp_frame)));
 }
 extern ""C"" __declspec(dllexport) void __curius_launch_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__ShuffleDeviceFallbackKernel(uint32_t __curius_grid_dim_x, uint32_t __curius_grid_dim_y, uint32_t __curius_grid_dim_z, uint32_t __curius_block_dim_x, uint32_t __curius_block_dim_y, uint32_t __curius_block_dim_z, uint32_t __curius_shared_mem_bytes, int64_t __curius_total_blocks, CuriusArray<int> __curius_id_0_output)
 {
@@ -4938,6 +4938,7 @@ goto case 1;
 
 case 1:
 {
+__curius_warp_call_keys(0, 0U);
 if (!global::Kassyi.Curius.Tests.Cpu.Core.NativeStackKernels.__curius_statemachine_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__ShuffleDeviceHelper(__curius_ctx.__curius_arg_temp_0, __curius_ctx.__curius_call_frame_0, ref __curius_ctx.__curius_call_temp_1))
 {
 __curius_ctx.__curius_state = 1;
@@ -5125,7 +5126,7 @@ uint32_t __curius_stack_warp_visits[2] = {};
 __curius_stack_warp_begin(__curius_stack_warp_visits, 2u);
 constexpr uint32_t __curius_warp_frame = 0u;
 int __curius_id_1_tid = (int)threadIdx.x;
-int __curius_id_2_shuffled = __curius_stack_warp_shuffle_xor_sync(__curius_warp_frame,0u,""NativeStackKernels.cu.cs(219,24)"",0xFFFFFFFFu,__curius_id_1_tid,1,32);
+int __curius_id_2_shuffled = __curius_stack_warp_shuffle_xor_sync(__curius_warp_frame,0u,""NativeStackKernels.cu.cs(219,24)"",__curius_stack_warp_keys(__curius_warp_frame),0xFFFFFFFFu,__curius_id_1_tid,1,32);
 __curius_stack_barrier();
 __curius_array_at(__curius_id_0_output, __curius_id_1_tid, 989044562u)=__curius_id_2_shuffled;
 }
@@ -5230,10 +5231,7 @@ public int[] output;
 public int tid;
 public int __curius_warp_temp_0;
 public int shuffled;
-public uint[] __curius_warp_visits = new uint[1];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -5250,7 +5248,7 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 __curius_ctx.tid = global::Kassyi.Curius.Core.ThreadIndex.X;
-__curius_warp_publish(0, ref __curius_ctx, 0, 0xFFFFFFFFu, __curius_ctx.tid, "Warp.ShuffleXorSync", "NativeStackKernels.cu.cs(219,24)");
+__curius_warp_publish(0, ref __curius_ctx, 0, 0xFFFFFFFFu, __curius_ctx.tid, "Warp.ShuffleXorSync", "NativeStackKernels.cu.cs(219,24)", 0U);
 __curius_ctx.__curius_state = 1;
 return;
 }

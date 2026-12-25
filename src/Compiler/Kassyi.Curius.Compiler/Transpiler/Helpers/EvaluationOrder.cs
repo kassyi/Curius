@@ -751,8 +751,17 @@ internal static class EvaluationOrder
             current = checkedExpression.Expression.UnwrapParentheses();
         }
 
-        return current is MemberAccessExpressionSyntax or ElementAccessExpressionSyntax;
+        return current is MemberAccessExpressionSyntax or ElementAccessExpressionSyntax ||
+               IsLoweringTemporary(current);
     }
+
+    // A receiver that the lowering spilled into a local (an argument, call or warp temporary of the stack body) is an
+    // lvalue, which T&& of __curius_temp_mutable_address does not take; the copy is the prvalue it needs
+    private static bool IsLoweringTemporary(ExpressionSyntax expression) =>
+        expression is IdentifierNameSyntax name &&
+        (name.Identifier.ValueText.StartsWith(CuriusInternalNames.Lowering.ArgumentTempPrefix, StringComparison.Ordinal) ||
+         name.Identifier.ValueText.StartsWith(CuriusInternalNames.Lowering.CallTempPrefix, StringComparison.Ordinal) ||
+         name.Identifier.ValueText.StartsWith(CuriusInternalNames.Lowering.WarpTempPrefix, StringComparison.Ordinal));
 
     // Whether an argument up to last interferes with the location of the receiver, which the lambda would evaluate
     // after it

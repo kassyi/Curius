@@ -455,7 +455,7 @@ public sealed class NestedManagedLaunchTests
             ManagedStackRunner.Run(1, 1, 1, 2, 1, 1, 0, "Test.NestedWarp", reachesWarpCollective: true, _ =>
             {
                 ManagedGpuContext.__curius_stack_warp_begin(2);
-                ManagedGpuContext.__curius_stack_warp_syncwarp(0, 0, "Test(1,1)", 0x3u);
+                ManagedGpuContext.__curius_stack_warp_syncwarp(0, 0, "Test(1,1)", 0, 0x3u);
             });
 
             Assert.Equal((true, s_caller, true, true), ReadContext());
@@ -476,7 +476,7 @@ public sealed class NestedManagedLaunchTests
             ManagedStackRunner.Run(1, 1, 1, 2, 1, 1, 0, "Test.NestedWarpClean", reachesWarpCollective: true, _ =>
             {
                 ManagedGpuContext.__curius_stack_warp_begin(2);
-                ManagedGpuContext.__curius_stack_warp_syncwarp(0, 0, "Test(1,1)", 0x3u);
+                ManagedGpuContext.__curius_stack_warp_syncwarp(0, 0, "Test(1,1)", 0, 0x3u);
             });
 
             Assert.Equal((false, default(GpuThreadContext), false, false), ReadContext());

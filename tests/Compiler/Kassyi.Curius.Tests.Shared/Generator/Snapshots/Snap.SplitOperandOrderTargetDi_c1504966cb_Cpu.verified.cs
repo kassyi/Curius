@@ -518,11 +518,13 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__ArrayDeconstructionTargetKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[1] = {};
+__curius_warp_call __curius_warp_calls[1] = {};
 CuriusArray<int> __curius_id_0_log;
 CuriusArray<int> __curius_id_1_result;
 int __curius_id_2_t;
@@ -549,7 +551,7 @@ __curius_ctx->__curius_id_2_t=(int)threadIdx.x;
 __curius_ctx->__curius_id_3_arr=__curius_ctx->__curius_id_1_result;
 __curius_ctx->__curius_arg_temp_0=__curius_ctx->__curius_id_3_arr;
 __curius_ctx->__curius_arg_temp_1=__curius_array_at((__curius_ctx->__curius_id_3_arr=__curius_ctx->__curius_id_0_log), __curius_ctx->__curius_id_2_t, 957139223u);
-__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,5,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(23,41)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,5,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(23,41)"",0U);
 __curius_state=1;
 return;
 }
@@ -680,10 +682,7 @@ public int[] arr;
 public int x;
 public int[] __curius_arg_temp_0;
 public int __curius_arg_temp_1;
-public uint[] __curius_warp_visits = new uint[1];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -704,7 +703,7 @@ __curius_ctx.t = global::Kassyi.Curius.Core.ThreadIndex.X;
 __curius_ctx.arr = __curius_ctx.result;
 __curius_ctx.__curius_arg_temp_0 = __curius_ctx.arr;
 __curius_ctx.__curius_arg_temp_1 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in (__curius_ctx.arr = __curius_ctx.log)[__curius_ctx.t], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__ArrayDeconstructionTargetKernel);
-__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 5, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(23,41)");
+__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 5, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(23,41)", 0U);
 __curius_ctx.__curius_state = 1;
 return;
 }
@@ -900,6 +899,8 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__ArrayDeconstructionTargetWithMaskKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 __curius_warp_instance __curius_warp_regions[16] = {};
@@ -911,7 +912,7 @@ uint32_t __curius_warp_decided_round = 0;
 bool __curius_warp_may_pass = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[2] = {};
+__curius_warp_call __curius_warp_calls[2] = {};
 CuriusArray<int> __curius_id_0_log;
 CuriusArray<int> __curius_id_1_result;
 int __curius_id_2_t;
@@ -936,7 +937,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_2_t=(int)threadIdx.x;
-__curius_warp_publish(__curius_root,__curius_ctx,0,0,0,""Warp.ActiveMask"",""SplitOperandOrderTargetDifferentialKernels.cs(31,13)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,0,0,""Warp.ActiveMask"",""SplitOperandOrderTargetDifferentialKernels.cs(31,13)"",0U);
 __curius_state=1;
 return;
 }
@@ -951,7 +952,7 @@ __curius_state = -1;return;
 __curius_ctx->__curius_id_3_arr=__curius_ctx->__curius_id_1_result;
 __curius_ctx->__curius_arg_temp_1=__curius_ctx->__curius_id_3_arr;
 __curius_ctx->__curius_arg_temp_2=__curius_array_at((__curius_ctx->__curius_id_3_arr=__curius_ctx->__curius_id_0_log), __curius_ctx->__curius_id_2_t, 862625163u);
-__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,5,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(38,41)"");
+__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,5,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(38,41)"",0U);
 __curius_state=2;
 return;
 }
@@ -1083,10 +1084,7 @@ public int[] arr;
 public int x;
 public int[] __curius_arg_temp_1;
 public int __curius_arg_temp_2;
-public uint[] __curius_warp_visits = new uint[2];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -1104,7 +1102,7 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 __curius_ctx.t = global::Kassyi.Curius.Core.ThreadIndex.X;
-__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "SplitOperandOrderTargetDifferentialKernels.cs(31,13)");
+__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "SplitOperandOrderTargetDifferentialKernels.cs(31,13)", 0U);
 __curius_ctx.__curius_state = 1;
 return;
 }
@@ -1123,7 +1121,7 @@ return;
 __curius_ctx.arr = __curius_ctx.result;
 __curius_ctx.__curius_arg_temp_1 = __curius_ctx.arr;
 __curius_ctx.__curius_arg_temp_2 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in (__curius_ctx.arr = __curius_ctx.log)[__curius_ctx.t], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__ArrayDeconstructionTargetWithMaskKernel);
-__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 5, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(38,41)");
+__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 5, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(38,41)", 0U);
 __curius_ctx.__curius_state = 2;
 return;
 }
@@ -1319,11 +1317,13 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__IndexDeconstructionTargetKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[1] = {};
+__curius_warp_call __curius_warp_calls[1] = {};
 CuriusArray<int> __curius_id_0_result;
 int __curius_id_1_t;
 int __curius_id_2_i;
@@ -1348,7 +1348,7 @@ __curius_ctx->__curius_id_1_t=(int)threadIdx.x;
 __curius_ctx->__curius_id_2_i=__curius_ctx->__curius_id_1_t;
 __curius_ctx->__curius_arg_temp_0=__curius_ctx->__curius_id_2_i;
 __curius_ctx->__curius_arg_temp_1=((__curius_ctx->__curius_id_2_i=__curius_add_i32(__curius_ctx->__curius_id_2_i,32)))*0;
-__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,5,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(49,43)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,5,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(49,43)"",0U);
 __curius_state=1;
 return;
 }
@@ -1478,10 +1478,7 @@ public int i;
 public int x;
 public int __curius_arg_temp_0;
 public int __curius_arg_temp_1;
-public uint[] __curius_warp_visits = new uint[1];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -1501,7 +1498,7 @@ __curius_ctx.t = global::Kassyi.Curius.Core.ThreadIndex.X;
 __curius_ctx.i = __curius_ctx.t;
 __curius_ctx.__curius_arg_temp_0 = __curius_ctx.i;
 __curius_ctx.__curius_arg_temp_1 = (__curius_ctx.i += 32) * 0;
-__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 5, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(49,43)");
+__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 5, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(49,43)", 0U);
 __curius_ctx.__curius_state = 1;
 return;
 }
@@ -1692,6 +1689,8 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__IndexDeconstructionTargetWithMaskKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 __curius_warp_instance __curius_warp_regions[16] = {};
@@ -1703,7 +1702,7 @@ uint32_t __curius_warp_decided_round = 0;
 bool __curius_warp_may_pass = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[2] = {};
+__curius_warp_call __curius_warp_calls[2] = {};
 CuriusArray<int> __curius_id_0_result;
 int __curius_id_1_t;
 unsigned int __curius_warp_temp_0;
@@ -1726,7 +1725,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_1_t=(int)threadIdx.x;
-__curius_warp_publish(__curius_root,__curius_ctx,0,0,0,""Warp.ActiveMask"",""SplitOperandOrderTargetDifferentialKernels.cs(57,13)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,0,0,""Warp.ActiveMask"",""SplitOperandOrderTargetDifferentialKernels.cs(57,13)"",0U);
 __curius_state=1;
 return;
 }
@@ -1741,7 +1740,7 @@ __curius_state = -1;return;
 __curius_ctx->__curius_id_2_i=__curius_ctx->__curius_id_1_t;
 __curius_ctx->__curius_arg_temp_1=__curius_ctx->__curius_id_2_i;
 __curius_ctx->__curius_arg_temp_2=((__curius_ctx->__curius_id_2_i=__curius_add_i32(__curius_ctx->__curius_id_2_i,32)))*0;
-__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,5,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(64,43)"");
+__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,5,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(64,43)"",0U);
 __curius_state=2;
 return;
 }
@@ -1872,10 +1871,7 @@ public int i;
 public int x;
 public int __curius_arg_temp_1;
 public int __curius_arg_temp_2;
-public uint[] __curius_warp_visits = new uint[2];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -1892,7 +1888,7 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 __curius_ctx.t = global::Kassyi.Curius.Core.ThreadIndex.X;
-__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "SplitOperandOrderTargetDifferentialKernels.cs(57,13)");
+__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "SplitOperandOrderTargetDifferentialKernels.cs(57,13)", 0U);
 __curius_ctx.__curius_state = 1;
 return;
 }
@@ -1911,7 +1907,7 @@ return;
 __curius_ctx.i = __curius_ctx.t;
 __curius_ctx.__curius_arg_temp_1 = __curius_ctx.i;
 __curius_ctx.__curius_arg_temp_2 = (__curius_ctx.i += 32) * 0;
-__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 5, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(64,43)");
+__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 5, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(64,43)", 0U);
 __curius_ctx.__curius_state = 2;
 return;
 }
@@ -2102,11 +2098,13 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__LaterTargetSplitKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[1] = {};
+__curius_warp_call __curius_warp_calls[1] = {};
 CuriusArray<int> __curius_id_0_a;
 CuriusArray<int> __curius_id_1_b;
 CuriusArray<int> __curius_id_2_result;
@@ -2134,7 +2132,7 @@ __curius_ctx->__curius_id_3_t=(int)threadIdx.x;
 __curius_ctx->__curius_id_4_i=__curius_ctx->__curius_id_3_t;
 __curius_ctx->__curius_arg_temp_0=__curius_ctx->__curius_id_4_i;
 __curius_ctx->__curius_arg_temp_1=__curius_sub_i32((__curius_ctx->__curius_id_4_i=__curius_add_i32(__curius_ctx->__curius_id_4_i,1)),1);
-__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,__curius_ctx->__curius_arg_temp_1,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(75,18)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,__curius_ctx->__curius_arg_temp_1,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(75,18)"",0U);
 __curius_state=1;
 return;
 }
@@ -2265,10 +2263,7 @@ public int t;
 public int i;
 public int __curius_arg_temp_0;
 public int __curius_arg_temp_1;
-public uint[] __curius_warp_visits = new uint[1];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -2290,7 +2285,7 @@ __curius_ctx.t = global::Kassyi.Curius.Core.ThreadIndex.X;
 __curius_ctx.i = __curius_ctx.t;
 __curius_ctx.__curius_arg_temp_0 = __curius_ctx.i;
 __curius_ctx.__curius_arg_temp_1 = __curius_ctx.i++;
-__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, __curius_ctx.__curius_arg_temp_1, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(75,18)");
+__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, __curius_ctx.__curius_arg_temp_1, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(75,18)", 0U);
 __curius_ctx.__curius_state = 1;
 return;
 }
@@ -2490,6 +2485,8 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__LaterTargetSplitWithMaskKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 __curius_warp_instance __curius_warp_regions[16] = {};
@@ -2501,7 +2498,7 @@ uint32_t __curius_warp_decided_round = 0;
 bool __curius_warp_may_pass = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[2] = {};
+__curius_warp_call __curius_warp_calls[2] = {};
 CuriusArray<int> __curius_id_0_a;
 CuriusArray<int> __curius_id_1_b;
 CuriusArray<int> __curius_id_2_result;
@@ -2527,7 +2524,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_3_t=(int)threadIdx.x;
-__curius_warp_publish(__curius_root,__curius_ctx,0,0,0,""Warp.ActiveMask"",""SplitOperandOrderTargetDifferentialKernels.cs(83,13)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,0,0,""Warp.ActiveMask"",""SplitOperandOrderTargetDifferentialKernels.cs(83,13)"",0U);
 __curius_state=1;
 return;
 }
@@ -2542,7 +2539,7 @@ __curius_state = -1;return;
 __curius_ctx->__curius_id_4_i=__curius_ctx->__curius_id_3_t;
 __curius_ctx->__curius_arg_temp_1=__curius_ctx->__curius_id_4_i;
 __curius_ctx->__curius_arg_temp_2=__curius_sub_i32((__curius_ctx->__curius_id_4_i=__curius_add_i32(__curius_ctx->__curius_id_4_i,1)),1);
-__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,__curius_ctx->__curius_arg_temp_2,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(89,18)"");
+__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,__curius_ctx->__curius_arg_temp_2,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(89,18)"",0U);
 __curius_state=2;
 return;
 }
@@ -2674,10 +2671,7 @@ public uint __curius_warp_temp_0;
 public int i;
 public int __curius_arg_temp_1;
 public int __curius_arg_temp_2;
-public uint[] __curius_warp_visits = new uint[2];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -2696,7 +2690,7 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 __curius_ctx.t = global::Kassyi.Curius.Core.ThreadIndex.X;
-__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "SplitOperandOrderTargetDifferentialKernels.cs(83,13)");
+__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "SplitOperandOrderTargetDifferentialKernels.cs(83,13)", 0U);
 __curius_ctx.__curius_state = 1;
 return;
 }
@@ -2715,7 +2709,7 @@ return;
 __curius_ctx.i = __curius_ctx.t;
 __curius_ctx.__curius_arg_temp_1 = __curius_ctx.i;
 __curius_ctx.__curius_arg_temp_2 = __curius_ctx.i++;
-__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, __curius_ctx.__curius_arg_temp_2, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(89,18)");
+__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, __curius_ctx.__curius_arg_temp_2, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(89,18)", 0U);
 __curius_ctx.__curius_state = 2;
 return;
 }
@@ -2915,11 +2909,13 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__OwnIndexWritesArrayTargetKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[1] = {};
+__curius_warp_call __curius_warp_calls[1] = {};
 CuriusArray<int> __curius_id_0_log;
 CuriusArray<int> __curius_id_1_result;
 int __curius_id_2_t;
@@ -2946,7 +2942,7 @@ __curius_ctx->__curius_id_2_t=(int)threadIdx.x;
 __curius_ctx->__curius_id_3_arr=__curius_ctx->__curius_id_1_result;
 __curius_ctx->__curius_arg_temp_0=__curius_ctx->__curius_id_3_arr;
 __curius_ctx->__curius_arg_temp_1=__curius_add_i32(__curius_array_at((__curius_ctx->__curius_id_3_arr=__curius_ctx->__curius_id_0_log), __curius_ctx->__curius_id_2_t, 2114551831u),__curius_ctx->__curius_id_2_t);
-__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,5,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(100,41)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,5,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(100,41)"",0U);
 __curius_state=1;
 return;
 }
@@ -3077,10 +3073,7 @@ public int[] arr;
 public int x;
 public int[] __curius_arg_temp_0;
 public int __curius_arg_temp_1;
-public uint[] __curius_warp_visits = new uint[1];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -3101,7 +3094,7 @@ __curius_ctx.t = global::Kassyi.Curius.Core.ThreadIndex.X;
 __curius_ctx.arr = __curius_ctx.result;
 __curius_ctx.__curius_arg_temp_0 = __curius_ctx.arr;
 __curius_ctx.__curius_arg_temp_1 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in (__curius_ctx.arr = __curius_ctx.log)[__curius_ctx.t], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__OwnIndexWritesArrayTargetKernel) + __curius_ctx.t;
-__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 5, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(100,41)");
+__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 5, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(100,41)", 0U);
 __curius_ctx.__curius_state = 1;
 return;
 }
@@ -3297,6 +3290,8 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__OwnIndexWritesArrayTargetWithMaskKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 __curius_warp_instance __curius_warp_regions[16] = {};
@@ -3308,7 +3303,7 @@ uint32_t __curius_warp_decided_round = 0;
 bool __curius_warp_may_pass = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[2] = {};
+__curius_warp_call __curius_warp_calls[2] = {};
 CuriusArray<int> __curius_id_0_log;
 CuriusArray<int> __curius_id_1_result;
 int __curius_id_2_t;
@@ -3333,7 +3328,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_2_t=(int)threadIdx.x;
-__curius_warp_publish(__curius_root,__curius_ctx,0,0,0,""Warp.ActiveMask"",""SplitOperandOrderTargetDifferentialKernels.cs(108,13)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,0,0,""Warp.ActiveMask"",""SplitOperandOrderTargetDifferentialKernels.cs(108,13)"",0U);
 __curius_state=1;
 return;
 }
@@ -3348,7 +3343,7 @@ __curius_state = -1;return;
 __curius_ctx->__curius_id_3_arr=__curius_ctx->__curius_id_1_result;
 __curius_ctx->__curius_arg_temp_1=__curius_ctx->__curius_id_3_arr;
 __curius_ctx->__curius_arg_temp_2=__curius_add_i32(__curius_array_at((__curius_ctx->__curius_id_3_arr=__curius_ctx->__curius_id_0_log), __curius_ctx->__curius_id_2_t, 19809739u),__curius_ctx->__curius_id_2_t);
-__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,5,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(115,41)"");
+__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,5,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(115,41)"",0U);
 __curius_state=2;
 return;
 }
@@ -3480,10 +3475,7 @@ public int[] arr;
 public int x;
 public int[] __curius_arg_temp_1;
 public int __curius_arg_temp_2;
-public uint[] __curius_warp_visits = new uint[2];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -3501,7 +3493,7 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 __curius_ctx.t = global::Kassyi.Curius.Core.ThreadIndex.X;
-__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "SplitOperandOrderTargetDifferentialKernels.cs(108,13)");
+__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "SplitOperandOrderTargetDifferentialKernels.cs(108,13)", 0U);
 __curius_ctx.__curius_state = 1;
 return;
 }
@@ -3520,7 +3512,7 @@ return;
 __curius_ctx.arr = __curius_ctx.result;
 __curius_ctx.__curius_arg_temp_1 = __curius_ctx.arr;
 __curius_ctx.__curius_arg_temp_2 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in (__curius_ctx.arr = __curius_ctx.log)[__curius_ctx.t], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__OwnIndexWritesArrayTargetWithMaskKernel) + __curius_ctx.t;
-__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 5, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(115,41)");
+__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 5, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(115,41)", 0U);
 __curius_ctx.__curius_state = 2;
 return;
 }
@@ -3716,11 +3708,13 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__OwnIndexSplitsTargetKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[1] = {};
+__curius_warp_call __curius_warp_calls[1] = {};
 CuriusArray<int> __curius_id_0_log;
 CuriusArray<int> __curius_id_1_result;
 int __curius_id_2_t;
@@ -3747,7 +3741,7 @@ __curius_ctx->__curius_id_2_t=(int)threadIdx.x;
 __curius_ctx->__curius_id_3_arr=__curius_ctx->__curius_id_1_result;
 __curius_ctx->__curius_arg_temp_0=__curius_ctx->__curius_id_3_arr;
 __curius_ctx->__curius_arg_temp_1=__curius_array_at((__curius_ctx->__curius_id_3_arr=__curius_ctx->__curius_id_0_log), __curius_ctx->__curius_id_2_t, 1144874235u);
-__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,__curius_ctx->__curius_arg_temp_1,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(126,14)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,__curius_ctx->__curius_arg_temp_1,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(126,14)"",0U);
 __curius_state=1;
 return;
 }
@@ -3879,10 +3873,7 @@ public int[] arr;
 public int x;
 public int[] __curius_arg_temp_0;
 public int __curius_arg_temp_1;
-public uint[] __curius_warp_visits = new uint[1];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -3903,7 +3894,7 @@ __curius_ctx.t = global::Kassyi.Curius.Core.ThreadIndex.X;
 __curius_ctx.arr = __curius_ctx.result;
 __curius_ctx.__curius_arg_temp_0 = __curius_ctx.arr;
 __curius_ctx.__curius_arg_temp_1 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in (__curius_ctx.arr = __curius_ctx.log)[__curius_ctx.t], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__OwnIndexSplitsTargetKernel);
-__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, __curius_ctx.__curius_arg_temp_1, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(126,14)");
+__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, __curius_ctx.__curius_arg_temp_1, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(126,14)", 0U);
 __curius_ctx.__curius_state = 1;
 return;
 }
@@ -4100,6 +4091,8 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__OwnIndexSplitsTargetWithMaskKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 __curius_warp_instance __curius_warp_regions[16] = {};
@@ -4111,7 +4104,7 @@ uint32_t __curius_warp_decided_round = 0;
 bool __curius_warp_may_pass = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[2] = {};
+__curius_warp_call __curius_warp_calls[2] = {};
 CuriusArray<int> __curius_id_0_log;
 CuriusArray<int> __curius_id_1_result;
 int __curius_id_2_t;
@@ -4136,7 +4129,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_2_t=(int)threadIdx.x;
-__curius_warp_publish(__curius_root,__curius_ctx,0,0,0,""Warp.ActiveMask"",""SplitOperandOrderTargetDifferentialKernels.cs(134,13)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,0,0,""Warp.ActiveMask"",""SplitOperandOrderTargetDifferentialKernels.cs(134,13)"",0U);
 __curius_state=1;
 return;
 }
@@ -4151,7 +4144,7 @@ __curius_state = -1;return;
 __curius_ctx->__curius_id_3_arr=__curius_ctx->__curius_id_1_result;
 __curius_ctx->__curius_arg_temp_1=__curius_ctx->__curius_id_3_arr;
 __curius_ctx->__curius_arg_temp_2=__curius_array_at((__curius_ctx->__curius_id_3_arr=__curius_ctx->__curius_id_0_log), __curius_ctx->__curius_id_2_t, 1897030945u);
-__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,__curius_ctx->__curius_arg_temp_2,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(141,14)"");
+__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,__curius_ctx->__curius_arg_temp_2,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(141,14)"",0U);
 __curius_state=2;
 return;
 }
@@ -4284,10 +4277,7 @@ public int[] arr;
 public int x;
 public int[] __curius_arg_temp_1;
 public int __curius_arg_temp_2;
-public uint[] __curius_warp_visits = new uint[2];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -4305,7 +4295,7 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 __curius_ctx.t = global::Kassyi.Curius.Core.ThreadIndex.X;
-__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "SplitOperandOrderTargetDifferentialKernels.cs(134,13)");
+__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "SplitOperandOrderTargetDifferentialKernels.cs(134,13)", 0U);
 __curius_ctx.__curius_state = 1;
 return;
 }
@@ -4324,7 +4314,7 @@ return;
 __curius_ctx.arr = __curius_ctx.result;
 __curius_ctx.__curius_arg_temp_1 = __curius_ctx.arr;
 __curius_ctx.__curius_arg_temp_2 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in (__curius_ctx.arr = __curius_ctx.log)[__curius_ctx.t], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__OwnIndexSplitsTargetWithMaskKernel);
-__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, __curius_ctx.__curius_arg_temp_2, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(141,14)");
+__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, __curius_ctx.__curius_arg_temp_2, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(141,14)", 0U);
 __curius_ctx.__curius_state = 2;
 return;
 }
@@ -4565,11 +4555,13 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__InnerIndexWritesOuterTargetKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[1] = {};
+__curius_warp_call __curius_warp_calls[1] = {};
 CuriusArray<int> __curius_id_0_log;
 CuriusArray<int> __curius_id_1_result;
 int __curius_id_2_t;
@@ -4598,7 +4590,7 @@ __curius_ctx->__curius_id_3_matrix={};
 __curius_ctx->__curius_id_4_i=0;
 __curius_ctx->__curius_arg_temp_0=__curius_ctx->__curius_id_4_i;
 __curius_ctx->__curius_arg_temp_1=__curius_add_i32((__curius_ctx->__curius_id_4_i=1)*0,1);
-__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,5,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(153,44)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,5,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(153,44)"",0U);
 __curius_state=1;
 return;
 }
@@ -4731,10 +4723,7 @@ public int i;
 public int x;
 public int __curius_arg_temp_0;
 public int __curius_arg_temp_1;
-public uint[] __curius_warp_visits = new uint[1];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -4756,7 +4745,7 @@ __curius_ctx.matrix = default;
 __curius_ctx.i = 0;
 __curius_ctx.__curius_arg_temp_0 = __curius_ctx.i;
 __curius_ctx.__curius_arg_temp_1 = (__curius_ctx.i = 1) * 0 + 1;
-__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 5, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(153,44)");
+__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 5, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(153,44)", 0U);
 __curius_ctx.__curius_state = 1;
 return;
 }
@@ -4996,6 +4985,8 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__InnerIndexWritesOuterTargetWithMaskKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 __curius_warp_instance __curius_warp_regions[16] = {};
@@ -5007,7 +4998,7 @@ uint32_t __curius_warp_decided_round = 0;
 bool __curius_warp_may_pass = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[2] = {};
+__curius_warp_call __curius_warp_calls[2] = {};
 CuriusArray<int> __curius_id_0_log;
 CuriusArray<int> __curius_id_1_result;
 int __curius_id_2_t;
@@ -5033,7 +5024,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_2_t=(int)threadIdx.x;
-__curius_warp_publish(__curius_root,__curius_ctx,0,0,0,""Warp.ActiveMask"",""SplitOperandOrderTargetDifferentialKernels.cs(162,13)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,0,0,""Warp.ActiveMask"",""SplitOperandOrderTargetDifferentialKernels.cs(162,13)"",0U);
 __curius_state=1;
 return;
 }
@@ -5049,7 +5040,7 @@ __curius_ctx->__curius_id_3_matrix={};
 __curius_ctx->__curius_id_4_i=0;
 __curius_ctx->__curius_arg_temp_1=__curius_ctx->__curius_id_4_i;
 __curius_ctx->__curius_arg_temp_2=__curius_add_i32((__curius_ctx->__curius_id_4_i=1)*0,1);
-__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,5,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(170,44)"");
+__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,5,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(170,44)"",0U);
 __curius_state=2;
 return;
 }
@@ -5183,10 +5174,7 @@ public int i;
 public int x;
 public int __curius_arg_temp_1;
 public int __curius_arg_temp_2;
-public uint[] __curius_warp_visits = new uint[2];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -5204,7 +5192,7 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 __curius_ctx.t = global::Kassyi.Curius.Core.ThreadIndex.X;
-__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "SplitOperandOrderTargetDifferentialKernels.cs(162,13)");
+__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "SplitOperandOrderTargetDifferentialKernels.cs(162,13)", 0U);
 __curius_ctx.__curius_state = 1;
 return;
 }
@@ -5224,7 +5212,7 @@ __curius_ctx.matrix = default;
 __curius_ctx.i = 0;
 __curius_ctx.__curius_arg_temp_1 = __curius_ctx.i;
 __curius_ctx.__curius_arg_temp_2 = (__curius_ctx.i = 1) * 0 + 1;
-__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 5, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(170,44)");
+__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 5, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(170,44)", 0U);
 __curius_ctx.__curius_state = 2;
 return;
 }
@@ -5442,11 +5430,13 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__OuterIndexWritesInnerArrayTargetKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[1] = {};
+__curius_warp_call __curius_warp_calls[1] = {};
 CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__AliasInline4> __curius_id_0_log;
 CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__AliasInline4> __curius_id_1_result;
 int __curius_id_2_t;
@@ -5473,7 +5463,7 @@ __curius_ctx->__curius_id_2_t=(int)threadIdx.x;
 __curius_ctx->__curius_id_3_arr=__curius_ctx->__curius_id_1_result;
 __curius_ctx->__curius_arg_temp_0=__curius_ctx->__curius_id_3_arr;
 __curius_ctx->__curius_arg_temp_1=__curius_add_i32(__curius_array_at((__curius_ctx->__curius_id_3_arr=__curius_ctx->__curius_id_0_log), __curius_ctx->__curius_id_2_t, 762907203u)[0],1);
-__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,5,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(184,47)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,5,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(184,47)"",0U);
 __curius_state=1;
 return;
 }
@@ -5604,10 +5594,7 @@ public global::Kassyi.Curius.Tests.Shared.Differential.AliasInline4[] arr;
 public int x;
 public global::Kassyi.Curius.Tests.Shared.Differential.AliasInline4[] __curius_arg_temp_0;
 public int __curius_arg_temp_1;
-public uint[] __curius_warp_visits = new uint[1];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -5628,7 +5615,7 @@ __curius_ctx.t = global::Kassyi.Curius.Core.ThreadIndex.X;
 __curius_ctx.arr = __curius_ctx.result;
 __curius_ctx.__curius_arg_temp_0 = __curius_ctx.arr;
 __curius_ctx.__curius_arg_temp_1 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in (__curius_ctx.arr = __curius_ctx.log)[__curius_ctx.t][0], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__OuterIndexWritesInnerArrayTargetKernel) + 1;
-__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 5, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(184,47)");
+__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 5, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(184,47)", 0U);
 __curius_ctx.__curius_state = 1;
 return;
 }
@@ -5852,6 +5839,8 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__OuterIndexWritesInnerArrayTargetWithMaskKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 __curius_warp_instance __curius_warp_regions[16] = {};
@@ -5863,7 +5852,7 @@ uint32_t __curius_warp_decided_round = 0;
 bool __curius_warp_may_pass = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[2] = {};
+__curius_warp_call __curius_warp_calls[2] = {};
 CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__AliasInline4> __curius_id_0_log;
 CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__AliasInline4> __curius_id_1_result;
 int __curius_id_2_t;
@@ -5888,7 +5877,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_2_t=(int)threadIdx.x;
-__curius_warp_publish(__curius_root,__curius_ctx,0,0,0,""Warp.ActiveMask"",""SplitOperandOrderTargetDifferentialKernels.cs(192,13)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,0,0,""Warp.ActiveMask"",""SplitOperandOrderTargetDifferentialKernels.cs(192,13)"",0U);
 __curius_state=1;
 return;
 }
@@ -5903,7 +5892,7 @@ __curius_state = -1;return;
 __curius_ctx->__curius_id_3_arr=__curius_ctx->__curius_id_1_result;
 __curius_ctx->__curius_arg_temp_1=__curius_ctx->__curius_id_3_arr;
 __curius_ctx->__curius_arg_temp_2=__curius_add_i32(__curius_array_at((__curius_ctx->__curius_id_3_arr=__curius_ctx->__curius_id_0_log), __curius_ctx->__curius_id_2_t, 1968983951u)[0],1);
-__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,5,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(199,47)"");
+__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,5,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(199,47)"",0U);
 __curius_state=2;
 return;
 }
@@ -6035,10 +6024,7 @@ public global::Kassyi.Curius.Tests.Shared.Differential.AliasInline4[] arr;
 public int x;
 public global::Kassyi.Curius.Tests.Shared.Differential.AliasInline4[] __curius_arg_temp_1;
 public int __curius_arg_temp_2;
-public uint[] __curius_warp_visits = new uint[2];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -6056,7 +6042,7 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 __curius_ctx.t = global::Kassyi.Curius.Core.ThreadIndex.X;
-__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "SplitOperandOrderTargetDifferentialKernels.cs(192,13)");
+__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "SplitOperandOrderTargetDifferentialKernels.cs(192,13)", 0U);
 __curius_ctx.__curius_state = 1;
 return;
 }
@@ -6075,7 +6061,7 @@ return;
 __curius_ctx.arr = __curius_ctx.result;
 __curius_ctx.__curius_arg_temp_1 = __curius_ctx.arr;
 __curius_ctx.__curius_arg_temp_2 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in (__curius_ctx.arr = __curius_ctx.log)[__curius_ctx.t][0], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__OuterIndexWritesInnerArrayTargetWithMaskKernel) + 1;
-__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 5, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(199,47)");
+__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 5, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(199,47)", 0U);
 __curius_ctx.__curius_state = 2;
 return;
 }
@@ -6277,6 +6263,8 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__LocalTargetsKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 __curius_warp_instance __curius_warp_regions[16] = {};
@@ -6288,7 +6276,7 @@ uint32_t __curius_warp_decided_round = 0;
 bool __curius_warp_may_pass = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[2] = {};
+__curius_warp_call __curius_warp_calls[2] = {};
 CuriusArray<int> __curius_id_0_result;
 int __curius_id_1_t;
 unsigned int __curius_warp_temp_0;
@@ -6309,7 +6297,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_1_t=(int)threadIdx.x;
-__curius_warp_publish(__curius_root,__curius_ctx,0,0,0,""Warp.ActiveMask"",""SplitOperandOrderTargetDifferentialKernels.cs(208,13)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,0,0,""Warp.ActiveMask"",""SplitOperandOrderTargetDifferentialKernels.cs(208,13)"",0U);
 __curius_state=1;
 return;
 }
@@ -6321,7 +6309,7 @@ if(__curius_ctx->__curius_warp_temp_0==0u)
 {
 __curius_state = -1;return;
 }
-__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,__curius_ctx->__curius_id_1_t,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(215,19)"");
+__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,__curius_ctx->__curius_id_1_t,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(215,19)"",0U);
 __curius_state=2;
 return;
 }
@@ -6450,10 +6438,7 @@ public int t;
 public uint __curius_warp_temp_0;
 public int x;
 public int y;
-public uint[] __curius_warp_visits = new uint[2];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -6470,7 +6455,7 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 __curius_ctx.t = global::Kassyi.Curius.Core.ThreadIndex.X;
-__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "SplitOperandOrderTargetDifferentialKernels.cs(208,13)");
+__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "SplitOperandOrderTargetDifferentialKernels.cs(208,13)", 0U);
 __curius_ctx.__curius_state = 1;
 return;
 }
@@ -6486,7 +6471,7 @@ return;
 }
 }
 
-__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, __curius_ctx.t, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(215,19)");
+__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, __curius_ctx.t, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(215,19)", 0U);
 __curius_ctx.__curius_state = 2;
 return;
 }
@@ -6676,11 +6661,13 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__RefCallBeforeLaterSplitKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[1] = {};
+__curius_warp_call __curius_warp_calls[1] = {};
 CuriusArray<int> __curius_id_0_a;
 CuriusArray<int> __curius_id_1_b;
 CuriusArray<int> __curius_id_2_result;
@@ -6704,7 +6691,7 @@ __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_3_t=(int)threadIdx.x;
 __curius_ctx->__curius_id_4_i=__curius_ctx->__curius_id_3_t;
-__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,0,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(227,33)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,0,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(227,33)"",0U);
 __curius_state=1;
 return;
 }
@@ -6835,10 +6822,7 @@ public int[] b;
 public int[] result;
 public int t;
 public int i;
-public uint[] __curius_warp_visits = new uint[1];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -6858,7 +6842,7 @@ case 0:
 {
 __curius_ctx.t = global::Kassyi.Curius.Core.ThreadIndex.X;
 __curius_ctx.i = __curius_ctx.t;
-__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 0, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(227,33)");
+__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 0, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(227,33)", 0U);
 __curius_ctx.__curius_state = 1;
 return;
 }
@@ -7058,6 +7042,8 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__RefCallBeforeLaterSplitWithMaskKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 __curius_warp_instance __curius_warp_regions[16] = {};
@@ -7069,7 +7055,7 @@ uint32_t __curius_warp_decided_round = 0;
 bool __curius_warp_may_pass = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[2] = {};
+__curius_warp_call __curius_warp_calls[2] = {};
 CuriusArray<int> __curius_id_0_a;
 CuriusArray<int> __curius_id_1_b;
 CuriusArray<int> __curius_id_2_result;
@@ -7093,7 +7079,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_3_t=(int)threadIdx.x;
-__curius_warp_publish(__curius_root,__curius_ctx,0,0,0,""Warp.ActiveMask"",""SplitOperandOrderTargetDifferentialKernels.cs(235,13)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,0,0,""Warp.ActiveMask"",""SplitOperandOrderTargetDifferentialKernels.cs(235,13)"",0U);
 __curius_state=1;
 return;
 }
@@ -7106,7 +7092,7 @@ if(__curius_ctx->__curius_warp_temp_0==0u)
 __curius_state = -1;return;
 }
 __curius_ctx->__curius_id_4_i=__curius_ctx->__curius_id_3_t;
-__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,0,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(241,33)"");
+__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,0,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(241,33)"",0U);
 __curius_state=2;
 return;
 }
@@ -7238,10 +7224,7 @@ public int[] result;
 public int t;
 public uint __curius_warp_temp_0;
 public int i;
-public uint[] __curius_warp_visits = new uint[2];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -7260,7 +7243,7 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 __curius_ctx.t = global::Kassyi.Curius.Core.ThreadIndex.X;
-__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "SplitOperandOrderTargetDifferentialKernels.cs(235,13)");
+__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "SplitOperandOrderTargetDifferentialKernels.cs(235,13)", 0U);
 __curius_ctx.__curius_state = 1;
 return;
 }
@@ -7277,7 +7260,7 @@ return;
 }
 
 __curius_ctx.i = __curius_ctx.t;
-__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 0, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(241,33)");
+__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 0, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(241,33)", 0U);
 __curius_ctx.__curius_state = 2;
 return;
 }
@@ -7477,11 +7460,13 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__RefCallBeforePlainAndSplitTargetsKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[1] = {};
+__curius_warp_call __curius_warp_calls[1] = {};
 CuriusArray<int> __curius_id_0_a;
 CuriusArray<int> __curius_id_1_b;
 CuriusArray<int> __curius_id_2_result;
@@ -7507,7 +7492,7 @@ __curius_switch_1_state_0:
 __curius_ctx->__curius_id_3_t=(int)threadIdx.x;
 __curius_ctx->__curius_id_4_i=__curius_ctx->__curius_id_3_t;
 __curius_ctx->__curius_arg_temp_0=__curius_add_i32(__curius_ctx->__curius_id_3_t,32);
-__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,0,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(251,48)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,0,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(251,48)"",0U);
 __curius_state=1;
 return;
 }
@@ -7641,10 +7626,7 @@ public int[] result;
 public int t;
 public int i;
 public int __curius_arg_temp_0;
-public uint[] __curius_warp_visits = new uint[1];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -7665,7 +7647,7 @@ case 0:
 __curius_ctx.t = global::Kassyi.Curius.Core.ThreadIndex.X;
 __curius_ctx.i = __curius_ctx.t;
 __curius_ctx.__curius_arg_temp_0 = __curius_ctx.t + 32;
-__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 0, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(251,48)");
+__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 0, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(251,48)", 0U);
 __curius_ctx.__curius_state = 1;
 return;
 }
@@ -7866,6 +7848,8 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__RefCallBeforePlainAndSplitTargetsWithMaskKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 __curius_warp_instance __curius_warp_regions[16] = {};
@@ -7877,7 +7861,7 @@ uint32_t __curius_warp_decided_round = 0;
 bool __curius_warp_may_pass = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[2] = {};
+__curius_warp_call __curius_warp_calls[2] = {};
 CuriusArray<int> __curius_id_0_a;
 CuriusArray<int> __curius_id_1_b;
 CuriusArray<int> __curius_id_2_result;
@@ -7902,7 +7886,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_3_t=(int)threadIdx.x;
-__curius_warp_publish(__curius_root,__curius_ctx,0,0,0,""Warp.ActiveMask"",""SplitOperandOrderTargetDifferentialKernels.cs(259,13)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,0,0,""Warp.ActiveMask"",""SplitOperandOrderTargetDifferentialKernels.cs(259,13)"",0U);
 __curius_state=1;
 return;
 }
@@ -7916,7 +7900,7 @@ __curius_state = -1;return;
 }
 __curius_ctx->__curius_id_4_i=__curius_ctx->__curius_id_3_t;
 __curius_ctx->__curius_arg_temp_1=__curius_add_i32(__curius_ctx->__curius_id_3_t,32);
-__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,0,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(265,48)"");
+__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,0,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(265,48)"",0U);
 __curius_state=2;
 return;
 }
@@ -8051,10 +8035,7 @@ public int t;
 public uint __curius_warp_temp_0;
 public int i;
 public int __curius_arg_temp_1;
-public uint[] __curius_warp_visits = new uint[2];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -8073,7 +8054,7 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 __curius_ctx.t = global::Kassyi.Curius.Core.ThreadIndex.X;
-__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "SplitOperandOrderTargetDifferentialKernels.cs(259,13)");
+__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "SplitOperandOrderTargetDifferentialKernels.cs(259,13)", 0U);
 __curius_ctx.__curius_state = 1;
 return;
 }
@@ -8091,7 +8072,7 @@ return;
 
 __curius_ctx.i = __curius_ctx.t;
 __curius_ctx.__curius_arg_temp_1 = __curius_ctx.t + 32;
-__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 0, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(265,48)");
+__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 0, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(265,48)", 0U);
 __curius_ctx.__curius_state = 2;
 return;
 }
@@ -8303,11 +8284,13 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__RefCallFieldBeforeLaterSplitKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[1] = {};
+__curius_warp_call __curius_warp_calls[1] = {};
 CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__RefTargetCell> __curius_id_0_cells;
 CuriusArray<int> __curius_id_1_b;
 CuriusArray<int> __curius_id_2_result;
@@ -8331,7 +8314,7 @@ __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_3_t=(int)threadIdx.x;
 __curius_ctx->__curius_id_4_i=__curius_ctx->__curius_id_3_t;
-__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,0,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(275,38)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,0,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(275,38)"",0U);
 __curius_state=1;
 return;
 }
@@ -8462,10 +8445,7 @@ public int[] b;
 public int[] result;
 public int t;
 public int i;
-public uint[] __curius_warp_visits = new uint[1];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -8485,7 +8465,7 @@ case 0:
 {
 __curius_ctx.t = global::Kassyi.Curius.Core.ThreadIndex.X;
 __curius_ctx.i = __curius_ctx.t;
-__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 0, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(275,38)");
+__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 0, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(275,38)", 0U);
 __curius_ctx.__curius_state = 1;
 return;
 }
@@ -8706,6 +8686,8 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__RefCallFieldBeforeLaterSplitWithMaskKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 __curius_warp_instance __curius_warp_regions[16] = {};
@@ -8717,7 +8699,7 @@ uint32_t __curius_warp_decided_round = 0;
 bool __curius_warp_may_pass = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[2] = {};
+__curius_warp_call __curius_warp_calls[2] = {};
 CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__RefTargetCell> __curius_id_0_cells;
 CuriusArray<int> __curius_id_1_b;
 CuriusArray<int> __curius_id_2_result;
@@ -8741,7 +8723,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_3_t=(int)threadIdx.x;
-__curius_warp_publish(__curius_root,__curius_ctx,0,0,0,""Warp.ActiveMask"",""SplitOperandOrderTargetDifferentialKernels.cs(283,13)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,0,0,""Warp.ActiveMask"",""SplitOperandOrderTargetDifferentialKernels.cs(283,13)"",0U);
 __curius_state=1;
 return;
 }
@@ -8754,7 +8736,7 @@ if(__curius_ctx->__curius_warp_temp_0==0u)
 __curius_state = -1;return;
 }
 __curius_ctx->__curius_id_4_i=__curius_ctx->__curius_id_3_t;
-__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,0,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(289,38)"");
+__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,0,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(289,38)"",0U);
 __curius_state=2;
 return;
 }
@@ -8886,10 +8868,7 @@ public int[] result;
 public int t;
 public uint __curius_warp_temp_0;
 public int i;
-public uint[] __curius_warp_visits = new uint[2];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -8908,7 +8887,7 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 __curius_ctx.t = global::Kassyi.Curius.Core.ThreadIndex.X;
-__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "SplitOperandOrderTargetDifferentialKernels.cs(283,13)");
+__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "SplitOperandOrderTargetDifferentialKernels.cs(283,13)", 0U);
 __curius_ctx.__curius_state = 1;
 return;
 }
@@ -8925,7 +8904,7 @@ return;
 }
 
 __curius_ctx.i = __curius_ctx.t;
-__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 0, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(289,38)");
+__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 0, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(289,38)", 0U);
 __curius_ctx.__curius_state = 2;
 return;
 }
@@ -9135,11 +9114,13 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__RefConditionalBeforeLaterSplitKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[1] = {};
+__curius_warp_call __curius_warp_calls[1] = {};
 CuriusArray<int> __curius_id_0_a;
 CuriusArray<int> __curius_id_1_b;
 CuriusArray<int> __curius_id_2_result;
@@ -9163,7 +9144,7 @@ __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_3_t=(int)threadIdx.x;
 __curius_ctx->__curius_id_4_i=__curius_ctx->__curius_id_3_t;
-__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,0,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(299,50)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,0,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(299,50)"",0U);
 __curius_state=1;
 return;
 }
@@ -9294,10 +9275,7 @@ public int[] b;
 public int[] result;
 public int t;
 public int i;
-public uint[] __curius_warp_visits = new uint[1];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -9317,7 +9295,7 @@ case 0:
 {
 __curius_ctx.t = global::Kassyi.Curius.Core.ThreadIndex.X;
 __curius_ctx.i = __curius_ctx.t;
-__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 0, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(299,50)");
+__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 0, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(299,50)", 0U);
 __curius_ctx.__curius_state = 1;
 return;
 }
@@ -9517,6 +9495,8 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__RefConditionalBeforeLaterSplitWithMaskKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 __curius_warp_instance __curius_warp_regions[16] = {};
@@ -9528,7 +9508,7 @@ uint32_t __curius_warp_decided_round = 0;
 bool __curius_warp_may_pass = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[2] = {};
+__curius_warp_call __curius_warp_calls[2] = {};
 CuriusArray<int> __curius_id_0_a;
 CuriusArray<int> __curius_id_1_b;
 CuriusArray<int> __curius_id_2_result;
@@ -9552,7 +9532,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_3_t=(int)threadIdx.x;
-__curius_warp_publish(__curius_root,__curius_ctx,0,0,0,""Warp.ActiveMask"",""SplitOperandOrderTargetDifferentialKernels.cs(307,13)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,0,0,""Warp.ActiveMask"",""SplitOperandOrderTargetDifferentialKernels.cs(307,13)"",0U);
 __curius_state=1;
 return;
 }
@@ -9565,7 +9545,7 @@ if(__curius_ctx->__curius_warp_temp_0==0u)
 __curius_state = -1;return;
 }
 __curius_ctx->__curius_id_4_i=__curius_ctx->__curius_id_3_t;
-__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,0,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(313,50)"");
+__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,0,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(313,50)"",0U);
 __curius_state=2;
 return;
 }
@@ -9697,10 +9677,7 @@ public int[] result;
 public int t;
 public uint __curius_warp_temp_0;
 public int i;
-public uint[] __curius_warp_visits = new uint[2];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -9719,7 +9696,7 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 __curius_ctx.t = global::Kassyi.Curius.Core.ThreadIndex.X;
-__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "SplitOperandOrderTargetDifferentialKernels.cs(307,13)");
+__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "SplitOperandOrderTargetDifferentialKernels.cs(307,13)", 0U);
 __curius_ctx.__curius_state = 1;
 return;
 }
@@ -9736,7 +9713,7 @@ return;
 }
 
 __curius_ctx.i = __curius_ctx.t;
-__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 0, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(313,50)");
+__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 0, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(313,50)", 0U);
 __curius_ctx.__curius_state = 2;
 return;
 }
@@ -10289,6 +10266,8 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__RefCallBeforeLaterBarrierWithMaskKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 __curius_warp_instance __curius_warp_regions[16] = {};
@@ -10300,7 +10279,7 @@ uint32_t __curius_warp_decided_round = 0;
 bool __curius_warp_may_pass = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[2] = {};
+__curius_warp_call __curius_warp_calls[2] = {};
 CuriusArray<int> __curius_id_0_a;
 CuriusArray<int> __curius_id_1_b;
 CuriusArray<int> __curius_id_2_result;
@@ -10326,7 +10305,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_3_t=(int)threadIdx.x;
-__curius_warp_publish(__curius_root,__curius_ctx,1,0,0,""Warp.ActiveMask"",""SplitOperandOrderTargetDifferentialKernels.cs(331,13)"");
+__curius_warp_publish(__curius_root,__curius_ctx,1,0,0,""Warp.ActiveMask"",""SplitOperandOrderTargetDifferentialKernels.cs(331,13)"",0U);
 __curius_state=1;
 return;
 }
@@ -10484,10 +10463,7 @@ public uint __curius_warp_temp_0;
 public int i;
 public int __curius_call_temp_1;
 internal global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.__curius_frame_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__BarrierThenReturn __curius_call_frame_0 = new();
-public uint[] __curius_warp_visits = new uint[2];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 next = __curius_call_frame_0.__curius_number_warp_paths(next);
@@ -10507,7 +10483,7 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 __curius_ctx.t = global::Kassyi.Curius.Core.ThreadIndex.X;
-__curius_warp_publish(0, ref __curius_ctx, 1, 0, 0, "Warp.ActiveMask", "SplitOperandOrderTargetDifferentialKernels.cs(331,13)");
+__curius_warp_publish(0, ref __curius_ctx, 1, 0, 0, "Warp.ActiveMask", "SplitOperandOrderTargetDifferentialKernels.cs(331,13)", 0U);
 __curius_ctx.__curius_state = 1;
 return;
 }
@@ -10736,11 +10712,13 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__RefCallAfterElementBeforeLaterSplitKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[1] = {};
+__curius_warp_call __curius_warp_calls[1] = {};
 CuriusArray<int> __curius_id_0_a;
 CuriusArray<int> __curius_id_1_b;
 CuriusArray<int> __curius_id_2_result;
@@ -10766,7 +10744,7 @@ __curius_switch_1_state_0:
 __curius_ctx->__curius_id_3_t=(int)threadIdx.x;
 __curius_ctx->__curius_id_4_i=__curius_ctx->__curius_id_3_t;
 __curius_ctx->__curius_arg_temp_0=__curius_ctx->__curius_id_4_i;
-__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,0,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(347,44)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,0,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(347,44)"",0U);
 __curius_state=1;
 return;
 }
@@ -10900,10 +10878,7 @@ public int[] result;
 public int t;
 public int i;
 public int __curius_arg_temp_0;
-public uint[] __curius_warp_visits = new uint[1];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -10924,7 +10899,7 @@ case 0:
 __curius_ctx.t = global::Kassyi.Curius.Core.ThreadIndex.X;
 __curius_ctx.i = __curius_ctx.t;
 __curius_ctx.__curius_arg_temp_0 = __curius_ctx.i;
-__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 0, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(347,44)");
+__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 0, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(347,44)", 0U);
 __curius_ctx.__curius_state = 1;
 return;
 }
@@ -11125,6 +11100,8 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__RefCallAfterElementBeforeLaterSplitWithMaskKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 __curius_warp_instance __curius_warp_regions[16] = {};
@@ -11136,7 +11113,7 @@ uint32_t __curius_warp_decided_round = 0;
 bool __curius_warp_may_pass = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[2] = {};
+__curius_warp_call __curius_warp_calls[2] = {};
 CuriusArray<int> __curius_id_0_a;
 CuriusArray<int> __curius_id_1_b;
 CuriusArray<int> __curius_id_2_result;
@@ -11161,7 +11138,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_3_t=(int)threadIdx.x;
-__curius_warp_publish(__curius_root,__curius_ctx,0,0,0,""Warp.ActiveMask"",""SplitOperandOrderTargetDifferentialKernels.cs(355,13)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,0,0,""Warp.ActiveMask"",""SplitOperandOrderTargetDifferentialKernels.cs(355,13)"",0U);
 __curius_state=1;
 return;
 }
@@ -11175,7 +11152,7 @@ __curius_state = -1;return;
 }
 __curius_ctx->__curius_id_4_i=__curius_ctx->__curius_id_3_t;
 __curius_ctx->__curius_arg_temp_1=__curius_ctx->__curius_id_4_i;
-__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,0,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(361,44)"");
+__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,0,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(361,44)"",0U);
 __curius_state=2;
 return;
 }
@@ -11310,10 +11287,7 @@ public int t;
 public uint __curius_warp_temp_0;
 public int i;
 public int __curius_arg_temp_1;
-public uint[] __curius_warp_visits = new uint[2];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -11332,7 +11306,7 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 __curius_ctx.t = global::Kassyi.Curius.Core.ThreadIndex.X;
-__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "SplitOperandOrderTargetDifferentialKernels.cs(355,13)");
+__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "SplitOperandOrderTargetDifferentialKernels.cs(355,13)", 0U);
 __curius_ctx.__curius_state = 1;
 return;
 }
@@ -11350,7 +11324,7 @@ return;
 
 __curius_ctx.i = __curius_ctx.t;
 __curius_ctx.__curius_arg_temp_1 = __curius_ctx.i;
-__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 0, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(361,44)");
+__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 0, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(361,44)", 0U);
 __curius_ctx.__curius_state = 2;
 return;
 }
@@ -11551,11 +11525,13 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__NullForgivingElementBeforeLaterTargetKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[1] = {};
+__curius_warp_call __curius_warp_calls[1] = {};
 CuriusArray<int> __curius_id_0_a;
 CuriusArray<int> __curius_id_1_b;
 CuriusArray<int> __curius_id_2_result;
@@ -11581,7 +11557,7 @@ __curius_switch_1_state_0:
 __curius_ctx->__curius_id_3_t=(int)threadIdx.x;
 __curius_ctx->__curius_id_4_i=__curius_ctx->__curius_id_3_t;
 __curius_ctx->__curius_arg_temp_0=__curius_sub_i32((__curius_ctx->__curius_id_4_i=__curius_add_i32(__curius_ctx->__curius_id_4_i,1)),1);
-__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,3,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(372,28)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,3,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(372,28)"",0U);
 __curius_state=1;
 return;
 }
@@ -11711,10 +11687,7 @@ public int[] result;
 public int t;
 public int i;
 public int __curius_arg_temp_0;
-public uint[] __curius_warp_visits = new uint[1];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -11735,7 +11708,7 @@ case 0:
 __curius_ctx.t = global::Kassyi.Curius.Core.ThreadIndex.X;
 __curius_ctx.i = __curius_ctx.t;
 __curius_ctx.__curius_arg_temp_0 = __curius_ctx.i++;
-__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 3, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(372,28)");
+__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 3, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(372,28)", 0U);
 __curius_ctx.__curius_state = 1;
 return;
 }
@@ -11935,6 +11908,8 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__NullForgivingElementBeforeLaterTargetWithMaskKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 __curius_warp_instance __curius_warp_regions[16] = {};
@@ -11946,7 +11921,7 @@ uint32_t __curius_warp_decided_round = 0;
 bool __curius_warp_may_pass = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[2] = {};
+__curius_warp_call __curius_warp_calls[2] = {};
 CuriusArray<int> __curius_id_0_a;
 CuriusArray<int> __curius_id_1_b;
 CuriusArray<int> __curius_id_2_result;
@@ -11971,7 +11946,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_3_t=(int)threadIdx.x;
-__curius_warp_publish(__curius_root,__curius_ctx,0,0,0,""Warp.ActiveMask"",""SplitOperandOrderTargetDifferentialKernels.cs(380,13)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,0,0,""Warp.ActiveMask"",""SplitOperandOrderTargetDifferentialKernels.cs(380,13)"",0U);
 __curius_state=1;
 return;
 }
@@ -11985,7 +11960,7 @@ __curius_state = -1;return;
 }
 __curius_ctx->__curius_id_4_i=__curius_ctx->__curius_id_3_t;
 __curius_ctx->__curius_arg_temp_1=__curius_sub_i32((__curius_ctx->__curius_id_4_i=__curius_add_i32(__curius_ctx->__curius_id_4_i,1)),1);
-__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,3,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(386,28)"");
+__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,3,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(386,28)"",0U);
 __curius_state=2;
 return;
 }
@@ -12116,10 +12091,7 @@ public int t;
 public uint __curius_warp_temp_0;
 public int i;
 public int __curius_arg_temp_1;
-public uint[] __curius_warp_visits = new uint[2];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -12138,7 +12110,7 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 __curius_ctx.t = global::Kassyi.Curius.Core.ThreadIndex.X;
-__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "SplitOperandOrderTargetDifferentialKernels.cs(380,13)");
+__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "SplitOperandOrderTargetDifferentialKernels.cs(380,13)", 0U);
 __curius_ctx.__curius_state = 1;
 return;
 }
@@ -12156,7 +12128,7 @@ return;
 
 __curius_ctx.i = __curius_ctx.t;
 __curius_ctx.__curius_arg_temp_1 = __curius_ctx.i++;
-__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 3, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(386,28)");
+__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 3, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(386,28)", 0U);
 __curius_ctx.__curius_state = 2;
 return;
 }
@@ -12356,11 +12328,13 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__ParenthesizedNullForgivingElementBeforeLaterTargetKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[1] = {};
+__curius_warp_call __curius_warp_calls[1] = {};
 CuriusArray<int> __curius_id_0_a;
 CuriusArray<int> __curius_id_1_b;
 CuriusArray<int> __curius_id_2_result;
@@ -12386,7 +12360,7 @@ __curius_switch_1_state_0:
 __curius_ctx->__curius_id_3_t=(int)threadIdx.x;
 __curius_ctx->__curius_id_4_i=__curius_ctx->__curius_id_3_t;
 __curius_ctx->__curius_arg_temp_0=__curius_sub_i32((__curius_ctx->__curius_id_4_i=__curius_add_i32(__curius_ctx->__curius_id_4_i,1)),1);
-__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,3,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(396,30)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,3,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(396,30)"",0U);
 __curius_state=1;
 return;
 }
@@ -12516,10 +12490,7 @@ public int[] result;
 public int t;
 public int i;
 public int __curius_arg_temp_0;
-public uint[] __curius_warp_visits = new uint[1];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -12540,7 +12511,7 @@ case 0:
 __curius_ctx.t = global::Kassyi.Curius.Core.ThreadIndex.X;
 __curius_ctx.i = __curius_ctx.t;
 __curius_ctx.__curius_arg_temp_0 = __curius_ctx.i++;
-__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 3, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(396,30)");
+__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 3, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(396,30)", 0U);
 __curius_ctx.__curius_state = 1;
 return;
 }
@@ -12739,6 +12710,8 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__ParenthesizedNullForgivingElementBeforeLaterTargetWithMaskKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 __curius_warp_instance __curius_warp_regions[16] = {};
@@ -12750,7 +12723,7 @@ uint32_t __curius_warp_decided_round = 0;
 bool __curius_warp_may_pass = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[2] = {};
+__curius_warp_call __curius_warp_calls[2] = {};
 CuriusArray<int> __curius_id_0_a;
 CuriusArray<int> __curius_id_1_b;
 CuriusArray<int> __curius_id_2_result;
@@ -12775,7 +12748,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_3_t=(int)threadIdx.x;
-__curius_warp_publish(__curius_root,__curius_ctx,0,0,0,""Warp.ActiveMask"",""SplitOperandOrderTargetDifferentialKernels.cs(404,13)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,0,0,""Warp.ActiveMask"",""SplitOperandOrderTargetDifferentialKernels.cs(404,13)"",0U);
 __curius_state=1;
 return;
 }
@@ -12789,7 +12762,7 @@ __curius_state = -1;return;
 }
 __curius_ctx->__curius_id_4_i=__curius_ctx->__curius_id_3_t;
 __curius_ctx->__curius_arg_temp_1=__curius_sub_i32((__curius_ctx->__curius_id_4_i=__curius_add_i32(__curius_ctx->__curius_id_4_i,1)),1);
-__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,3,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(410,30)"");
+__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,3,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(410,30)"",0U);
 __curius_state=2;
 return;
 }
@@ -12920,10 +12893,7 @@ public int t;
 public uint __curius_warp_temp_0;
 public int i;
 public int __curius_arg_temp_1;
-public uint[] __curius_warp_visits = new uint[2];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -12942,7 +12912,7 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 __curius_ctx.t = global::Kassyi.Curius.Core.ThreadIndex.X;
-__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "SplitOperandOrderTargetDifferentialKernels.cs(404,13)");
+__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "SplitOperandOrderTargetDifferentialKernels.cs(404,13)", 0U);
 __curius_ctx.__curius_state = 1;
 return;
 }
@@ -12960,7 +12930,7 @@ return;
 
 __curius_ctx.i = __curius_ctx.t;
 __curius_ctx.__curius_arg_temp_1 = __curius_ctx.i++;
-__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 3, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(410,30)");
+__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 3, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(410,30)", 0U);
 __curius_ctx.__curius_state = 2;
 return;
 }
@@ -13159,11 +13129,13 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__NullForgivingElementBeforeValueWriteKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[1] = {};
+__curius_warp_call __curius_warp_calls[1] = {};
 CuriusArray<int> __curius_id_0_a;
 CuriusArray<int> __curius_id_1_b;
 CuriusArray<int> __curius_id_2_result;
@@ -13193,7 +13165,7 @@ __curius_ctx->__curius_id_4_i=__curius_ctx->__curius_id_3_t;
 __curius_ctx->__curius_arg_temp_0=__curius_ctx->__curius_id_4_i;
 __curius_ctx->__curius_arg_temp_1=__curius_add_i32(__curius_ctx->__curius_id_3_t,1);
 __curius_ctx->__curius_arg_temp_2=((__curius_ctx->__curius_id_4_i=__curius_add_i32(__curius_ctx->__curius_id_4_i,1)))*0;
-__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,3,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(420,45)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,3,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(420,45)"",0U);
 __curius_state=1;
 return;
 }
@@ -13325,10 +13297,7 @@ public int i;
 public int __curius_arg_temp_0;
 public int __curius_arg_temp_1;
 public int __curius_arg_temp_2;
-public uint[] __curius_warp_visits = new uint[1];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -13351,7 +13320,7 @@ __curius_ctx.i = __curius_ctx.t;
 __curius_ctx.__curius_arg_temp_0 = __curius_ctx.i;
 __curius_ctx.__curius_arg_temp_1 = __curius_ctx.t + 1;
 __curius_ctx.__curius_arg_temp_2 = (__curius_ctx.i += 1) * 0;
-__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 3, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(420,45)");
+__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 3, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(420,45)", 0U);
 __curius_ctx.__curius_state = 1;
 return;
 }
@@ -13551,6 +13520,8 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__NullForgivingElementBeforeValueWriteWithMaskKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 __curius_warp_instance __curius_warp_regions[16] = {};
@@ -13562,7 +13533,7 @@ uint32_t __curius_warp_decided_round = 0;
 bool __curius_warp_may_pass = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[2] = {};
+__curius_warp_call __curius_warp_calls[2] = {};
 CuriusArray<int> __curius_id_0_a;
 CuriusArray<int> __curius_id_1_b;
 CuriusArray<int> __curius_id_2_result;
@@ -13589,7 +13560,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_3_t=(int)threadIdx.x;
-__curius_warp_publish(__curius_root,__curius_ctx,0,0,0,""Warp.ActiveMask"",""SplitOperandOrderTargetDifferentialKernels.cs(428,13)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,0,0,""Warp.ActiveMask"",""SplitOperandOrderTargetDifferentialKernels.cs(428,13)"",0U);
 __curius_state=1;
 return;
 }
@@ -13605,7 +13576,7 @@ __curius_ctx->__curius_id_4_i=__curius_ctx->__curius_id_3_t;
 __curius_ctx->__curius_arg_temp_1=__curius_ctx->__curius_id_4_i;
 __curius_ctx->__curius_arg_temp_2=__curius_add_i32(__curius_ctx->__curius_id_3_t,1);
 __curius_ctx->__curius_arg_temp_3=((__curius_ctx->__curius_id_4_i=__curius_add_i32(__curius_ctx->__curius_id_4_i,1)))*0;
-__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,3,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(434,45)"");
+__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,3,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(434,45)"",0U);
 __curius_state=2;
 return;
 }
@@ -13738,10 +13709,7 @@ public int i;
 public int __curius_arg_temp_1;
 public int __curius_arg_temp_2;
 public int __curius_arg_temp_3;
-public uint[] __curius_warp_visits = new uint[2];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -13760,7 +13728,7 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 __curius_ctx.t = global::Kassyi.Curius.Core.ThreadIndex.X;
-__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "SplitOperandOrderTargetDifferentialKernels.cs(428,13)");
+__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "SplitOperandOrderTargetDifferentialKernels.cs(428,13)", 0U);
 __curius_ctx.__curius_state = 1;
 return;
 }
@@ -13780,7 +13748,7 @@ __curius_ctx.i = __curius_ctx.t;
 __curius_ctx.__curius_arg_temp_1 = __curius_ctx.i;
 __curius_ctx.__curius_arg_temp_2 = __curius_ctx.t + 1;
 __curius_ctx.__curius_arg_temp_3 = (__curius_ctx.i += 1) * 0;
-__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 3, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(434,45)");
+__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 3, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(434,45)", 0U);
 __curius_ctx.__curius_state = 2;
 return;
 }
@@ -13980,11 +13948,13 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__NullForgivingElementBeforeLaterSplitKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[1] = {};
+__curius_warp_call __curius_warp_calls[1] = {};
 CuriusArray<int> __curius_id_0_a;
 CuriusArray<int> __curius_id_1_b;
 CuriusArray<int> __curius_id_2_result;
@@ -14010,7 +13980,7 @@ __curius_switch_1_state_0:
 __curius_ctx->__curius_id_3_t=(int)threadIdx.x;
 __curius_ctx->__curius_id_4_i=__curius_ctx->__curius_id_3_t;
 __curius_ctx->__curius_arg_temp_0=__curius_sub_i32((__curius_ctx->__curius_id_4_i=__curius_add_i32(__curius_ctx->__curius_id_4_i,1)),1);
-__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,0,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(444,25)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,0,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(444,25)"",0U);
 __curius_state=1;
 return;
 }
@@ -14141,10 +14111,7 @@ public int[] result;
 public int t;
 public int i;
 public int __curius_arg_temp_0;
-public uint[] __curius_warp_visits = new uint[1];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -14165,7 +14132,7 @@ case 0:
 __curius_ctx.t = global::Kassyi.Curius.Core.ThreadIndex.X;
 __curius_ctx.i = __curius_ctx.t;
 __curius_ctx.__curius_arg_temp_0 = __curius_ctx.i++;
-__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 0, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(444,25)");
+__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 0, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(444,25)", 0U);
 __curius_ctx.__curius_state = 1;
 return;
 }
@@ -14366,6 +14333,8 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__NullForgivingElementBeforeLaterSplitWithMaskKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 __curius_warp_instance __curius_warp_regions[16] = {};
@@ -14377,7 +14346,7 @@ uint32_t __curius_warp_decided_round = 0;
 bool __curius_warp_may_pass = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[2] = {};
+__curius_warp_call __curius_warp_calls[2] = {};
 CuriusArray<int> __curius_id_0_a;
 CuriusArray<int> __curius_id_1_b;
 CuriusArray<int> __curius_id_2_result;
@@ -14402,7 +14371,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_3_t=(int)threadIdx.x;
-__curius_warp_publish(__curius_root,__curius_ctx,0,0,0,""Warp.ActiveMask"",""SplitOperandOrderTargetDifferentialKernels.cs(452,13)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,0,0,""Warp.ActiveMask"",""SplitOperandOrderTargetDifferentialKernels.cs(452,13)"",0U);
 __curius_state=1;
 return;
 }
@@ -14416,7 +14385,7 @@ __curius_state = -1;return;
 }
 __curius_ctx->__curius_id_4_i=__curius_ctx->__curius_id_3_t;
 __curius_ctx->__curius_arg_temp_1=__curius_sub_i32((__curius_ctx->__curius_id_4_i=__curius_add_i32(__curius_ctx->__curius_id_4_i,1)),1);
-__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,0,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(458,25)"");
+__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,0,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(458,25)"",0U);
 __curius_state=2;
 return;
 }
@@ -14548,10 +14517,7 @@ public int t;
 public uint __curius_warp_temp_0;
 public int i;
 public int __curius_arg_temp_1;
-public uint[] __curius_warp_visits = new uint[2];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -14570,7 +14536,7 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 __curius_ctx.t = global::Kassyi.Curius.Core.ThreadIndex.X;
-__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "SplitOperandOrderTargetDifferentialKernels.cs(452,13)");
+__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "SplitOperandOrderTargetDifferentialKernels.cs(452,13)", 0U);
 __curius_ctx.__curius_state = 1;
 return;
 }
@@ -14588,7 +14554,7 @@ return;
 
 __curius_ctx.i = __curius_ctx.t;
 __curius_ctx.__curius_arg_temp_1 = __curius_ctx.i++;
-__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 0, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(458,25)");
+__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 0, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(458,25)", 0U);
 __curius_ctx.__curius_state = 2;
 return;
 }
@@ -14789,11 +14755,13 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__NullForgivingRefArgumentBeforeSplitKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[1] = {};
+__curius_warp_call __curius_warp_calls[1] = {};
 CuriusArray<int> __curius_id_0_a;
 CuriusArray<int> __curius_id_1_b;
 CuriusArray<int> __curius_id_2_result;
@@ -14820,7 +14788,7 @@ __curius_ctx->__curius_id_3_t=(int)threadIdx.x;
 __curius_ctx->__curius_id_4_i=__curius_ctx->__curius_id_3_t;
 __curius_ctx->__curius_arg_temp_0=__curius_sub_i32((__curius_ctx->__curius_id_4_i=__curius_add_i32(__curius_ctx->__curius_id_4_i,1)),1);
 auto __curius_arg_temp_1 = __curius_array_at(__curius_ctx->__curius_id_0_a, __curius_ctx->__curius_arg_temp_0, 122127593u);
-__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,3,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(469,28)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,3,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(469,28)"",0U);
 __curius_state=1;
 return;
 }
@@ -14946,10 +14914,7 @@ public int[] result;
 public int t;
 public int i;
 public int __curius_arg_temp_0;
-public uint[] __curius_warp_visits = new uint[1];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -14974,7 +14939,7 @@ __curius_ctx.__curius_arg_temp_0 = __curius_ctx.i++;
 int __curius_arg_temp_1 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in __curius_ctx.a[__curius_ctx.__curius_arg_temp_0], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__NullForgivingRefArgumentBeforeSplitKernel);
 }
 
-__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 3, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(469,28)");
+__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 3, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(469,28)", 0U);
 __curius_ctx.__curius_state = 1;
 return;
 }
@@ -15175,6 +15140,8 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__NullForgivingRefArgumentBeforeSplitWithMaskKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 __curius_warp_instance __curius_warp_regions[16] = {};
@@ -15186,7 +15153,7 @@ uint32_t __curius_warp_decided_round = 0;
 bool __curius_warp_may_pass = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[2] = {};
+__curius_warp_call __curius_warp_calls[2] = {};
 CuriusArray<int> __curius_id_0_a;
 CuriusArray<int> __curius_id_1_b;
 CuriusArray<int> __curius_id_2_result;
@@ -15211,7 +15178,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_3_t=(int)threadIdx.x;
-__curius_warp_publish(__curius_root,__curius_ctx,0,0,0,""Warp.ActiveMask"",""SplitOperandOrderTargetDifferentialKernels.cs(478,13)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,0,0,""Warp.ActiveMask"",""SplitOperandOrderTargetDifferentialKernels.cs(478,13)"",0U);
 __curius_state=1;
 return;
 }
@@ -15226,7 +15193,7 @@ __curius_state = -1;return;
 __curius_ctx->__curius_id_4_i=__curius_ctx->__curius_id_3_t;
 __curius_ctx->__curius_arg_temp_1=__curius_sub_i32((__curius_ctx->__curius_id_4_i=__curius_add_i32(__curius_ctx->__curius_id_4_i,1)),1);
 auto __curius_arg_temp_2 = __curius_array_at(__curius_ctx->__curius_id_0_a, __curius_ctx->__curius_arg_temp_1, 743045115u);
-__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,3,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(484,28)"");
+__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,3,""Warp.ShuffleSync"",""SplitOperandOrderTargetDifferentialKernels.cs(484,28)"",0U);
 __curius_state=2;
 return;
 }
@@ -15353,10 +15320,7 @@ public int t;
 public uint __curius_warp_temp_0;
 public int i;
 public int __curius_arg_temp_1;
-public uint[] __curius_warp_visits = new uint[2];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -15375,7 +15339,7 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 __curius_ctx.t = global::Kassyi.Curius.Core.ThreadIndex.X;
-__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "SplitOperandOrderTargetDifferentialKernels.cs(478,13)");
+__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "SplitOperandOrderTargetDifferentialKernels.cs(478,13)", 0U);
 __curius_ctx.__curius_state = 1;
 return;
 }
@@ -15397,7 +15361,7 @@ __curius_ctx.__curius_arg_temp_1 = __curius_ctx.i++;
 int __curius_arg_temp_2 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in __curius_ctx.a[__curius_ctx.__curius_arg_temp_1], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__NullForgivingRefArgumentBeforeSplitWithMaskKernel);
 }
 
-__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 3, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(484,28)");
+__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.Full, 3, "Warp.ShuffleSync", "SplitOperandOrderTargetDifferentialKernels.cs(484,28)", 0U);
 __curius_ctx.__curius_state = 2;
 return;
 }
@@ -15951,6 +15915,8 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__NullForgivingRefArgumentOfSuspendingCallWithMaskKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 __curius_warp_instance __curius_warp_regions[16] = {};
@@ -15962,7 +15928,7 @@ uint32_t __curius_warp_decided_round = 0;
 bool __curius_warp_may_pass = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[2] = {};
+__curius_warp_call __curius_warp_calls[2] = {};
 CuriusArray<int> __curius_id_0_a;
 CuriusArray<int> __curius_id_1_b;
 CuriusArray<int> __curius_id_2_result;
@@ -15988,7 +15954,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_3_t=(int)threadIdx.x;
-__curius_warp_publish(__curius_root,__curius_ctx,1,0,0,""Warp.ActiveMask"",""SplitOperandOrderTargetDifferentialKernels.cs(504,13)"");
+__curius_warp_publish(__curius_root,__curius_ctx,1,0,0,""Warp.ActiveMask"",""SplitOperandOrderTargetDifferentialKernels.cs(504,13)"",0U);
 __curius_state=1;
 return;
 }
@@ -16141,10 +16107,7 @@ public uint __curius_warp_temp_0;
 public int i;
 public int __curius_arg_temp_1;
 internal global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.__curius_frame_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__StoreAfterBarrier __curius_call_frame_0 = new();
-public uint[] __curius_warp_visits = new uint[2];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 next = __curius_call_frame_0.__curius_number_warp_paths(next);
@@ -16164,7 +16127,7 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 __curius_ctx.t = global::Kassyi.Curius.Core.ThreadIndex.X;
-__curius_warp_publish(0, ref __curius_ctx, 1, 0, 0, "Warp.ActiveMask", "SplitOperandOrderTargetDifferentialKernels.cs(504,13)");
+__curius_warp_publish(0, ref __curius_ctx, 1, 0, 0, "Warp.ActiveMask", "SplitOperandOrderTargetDifferentialKernels.cs(504,13)", 0U);
 __curius_ctx.__curius_state = 1;
 return;
 }
@@ -16753,6 +16716,8 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__NullForgivingInArgumentOfSuspendingCallWithMaskKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 __curius_warp_instance __curius_warp_regions[16] = {};
@@ -16764,7 +16729,7 @@ uint32_t __curius_warp_decided_round = 0;
 bool __curius_warp_may_pass = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[2] = {};
+__curius_warp_call __curius_warp_calls[2] = {};
 CuriusArray<int> __curius_id_0_a;
 CuriusArray<int> __curius_id_1_b;
 CuriusArray<int> __curius_id_2_result;
@@ -16791,7 +16756,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_3_t=(int)threadIdx.x;
-__curius_warp_publish(__curius_root,__curius_ctx,1,0,0,""Warp.ActiveMask"",""SplitOperandOrderTargetDifferentialKernels.cs(529,13)"");
+__curius_warp_publish(__curius_root,__curius_ctx,1,0,0,""Warp.ActiveMask"",""SplitOperandOrderTargetDifferentialKernels.cs(529,13)"",0U);
 __curius_state=1;
 return;
 }
@@ -16945,10 +16910,7 @@ public int i;
 public int __curius_arg_temp_1;
 public int __curius_call_temp_3;
 internal global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderTargetDifferentialKernels.__curius_frame_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderTargetDifferentialKernels__StoreAndRead __curius_call_frame_0 = new();
-public uint[] __curius_warp_visits = new uint[2];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 next = __curius_call_frame_0.__curius_number_warp_paths(next);
@@ -16968,7 +16930,7 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 __curius_ctx.t = global::Kassyi.Curius.Core.ThreadIndex.X;
-__curius_warp_publish(0, ref __curius_ctx, 1, 0, 0, "Warp.ActiveMask", "SplitOperandOrderTargetDifferentialKernels.cs(529,13)");
+__curius_warp_publish(0, ref __curius_ctx, 1, 0, 0, "Warp.ActiveMask", "SplitOperandOrderTargetDifferentialKernels.cs(529,13)", 0U);
 __curius_ctx.__curius_state = 1;
 return;
 }

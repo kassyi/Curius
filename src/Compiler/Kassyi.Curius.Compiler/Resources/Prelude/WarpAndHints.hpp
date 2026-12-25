@@ -11,25 +11,53 @@ template <typename T> inline T __shfl_up_sync(unsigned mask, T var, unsigned int
 template <typename T> inline T __shfl_down_sync(unsigned mask, T var, unsigned int delta, int width=32) { return var; }
 template <typename T> inline T __shfl_xor_sync(unsigned mask, T var, int laneMask, int width=32) { return var; }
 
+// The most loops that the instance of a warp collective can name: the pass numbers of the loops around the call, along
+// the calls that led to it, are kept per thread (__curius_warp_keys). The passes of a collective inside more loops are not known.
+constexpr uint32_t __curius_warp_key_capacity = 16u;
+
+// The number of keys of a call whose passes are not known: it is inside more loops than the keys name, or in a local function
+// or a lambda, whose loops the compiler does not count. The lanes meet there as at any other call; only the check of the lanes
+// that have exited leaves it out (__curius_warp_check_exited_lanes)
+constexpr uint32_t __curius_warp_unknown_depth = __curius_warp_key_capacity + 1u;
+
 // A warp collective of a thread (#1468): the instance of the call it reached and the value it published there. The
 // instance is the frame's offset in the kernel context (the path through the device function frames, 0 in the kernel
-// body), the number of the call in the body of its function, and how often the frame reached that call. The round is the
-// launcher's round in which the thread published it; the name and the place of the call are for the error messages.
+// body), the number of the call in the body of its function, and the pass numbers of the loops around the call, from the
+// outermost loop of the kernel in (the keys, which only the check of the lanes that have exited reads).
+// The round is the launcher's round in which the thread published it; the name and the place of the call are for the
+// error messages. A record that has not been published has used 0. The lanes that wait at one call with one mask get one
+// decision per round (__curius_warp_decide): the round it holds for (0 for none), the lanes it found and the ones it misses.
 struct __curius_warp_record {
     uint64_t value;
     uint32_t path;
     uint32_t site;
-    uint32_t visit;
+    uint32_t depth;
+    uint32_t used;
     uint32_t round;
+    uint32_t read_round;
     uint32_t mask;
+    uint32_t decided_round;
+    uint32_t lanes;
+    uint32_t missing;
     const char* name;
     const char* location;
 };
 
+// How a thread called one warp collective of a frame, for the check of the lanes that have exited
+// (__curius_warp_check_exited_lanes); the lanes meet without it: the mask it passed last and the passes of the loops around
+// that call (the first depth keys). The frame keeps one per call of its body for the whole run of the thread, also when a
+// device function returns and over the grid phases of a cooperative kernel. ManagedWarpCalls keeps the same
+struct __curius_warp_call {
+    uint32_t used;
+    uint32_t mask;
+    uint32_t depth;
+    uint64_t keys[__curius_warp_key_capacity];
+};
+
+// A call in a frame: the call a lane reads, or a branch it is inside
 struct __curius_warp_instance {
     uint32_t path;
     uint32_t site;
-    uint32_t visit;
 };
 
 template<typename TRoot, typename TFrame>
@@ -37,13 +65,36 @@ inline uint32_t __curius_warp_path_of(TRoot* __curius_root, TFrame* __curius_ctx
     return (uint32_t)(reinterpret_cast<char*>(__curius_ctx) - reinterpret_cast<char*>(__curius_root));
 }
 
-// Publishes the value of the calling lane for this instance of the call, then the lane waits until the lanes of the
-// mask have met there (__curius_warp_can_run). The kernel context keeps the last two values a lane published: a lane
-// publishes at most once per round, and every lane of a group reads in the same round, so the value a slower lane of
-// the group still has to read is never overwritten.
+// Writes the pass numbers of the loops around a call after the keys of the calls that led to its frame (keyBase of them),
+// and returns the number of keys of the instance, or __curius_warp_unknown_depth for more loops than the keys can name
+template<typename TRoot, typename... TKeys>
+inline uint32_t __curius_warp_write_keys(TRoot* __curius_root, uint32_t keyBase, TKeys... keys) {
+    constexpr uint32_t count = (uint32_t)sizeof...(TKeys);
+    if (keyBase + count > __curius_warp_key_capacity) {
+        return __curius_warp_unknown_depth;
+    }
+    uint32_t at = keyBase;
+    ((__curius_root->__curius_warp_keys[at++] = (uint64_t)keys), ...);
+    return keyBase + count;
+}
+
+// The calling lane calls a device function that reaches a warp collective: the pass numbers of the loops around the call
+// follow the keys of its callers, and the callee starts after them (__curius_warp_call_base)
+template<typename TRoot, typename... TKeys>
+inline void __curius_warp_call_keys(TRoot* __curius_root, uint32_t keyBase, TKeys... keys) {
+    __curius_root->__curius_warp_call_keybase = __curius_warp_write_keys(__curius_root, keyBase, keys...);
+}
+
+// The number of keys of the callers of the device function that starts: what its caller left
+template<typename TRoot>
+inline uint32_t __curius_warp_call_base(TRoot* __curius_root) {
+    return __curius_root->__curius_warp_call_keybase;
+}
+
+// The publication of a lane for the instance of the first depth keys of its thread, which the callers and the call wrote
 template<typename TRoot, typename TFrame, typename T>
-inline void __curius_warp_publish(TRoot* __curius_root, TFrame* __curius_ctx, uint32_t site, uint32_t mask, T val,
-                                  const char* name, const char* location) {
+inline void __curius_warp_publish_at(TRoot* __curius_root, TFrame* __curius_ctx, uint32_t site, uint32_t mask, T val,
+                                     const char* name, const char* location, uint32_t depth) {
     static_assert(sizeof(T) <= sizeof(uint64_t), "a warp collective exchanges at most 8 bytes");
     __curius_warp_record& record = __curius_root->__curius_warp_records[__curius_root->__curius_warp_record_next];
     __curius_root->__curius_warp_record_next ^= 1u;
@@ -51,26 +102,68 @@ inline void __curius_warp_publish(TRoot* __curius_root, TFrame* __curius_ctx, ui
     std::memcpy(&record.value, &val, sizeof(T));
     record.path = __curius_warp_path_of(__curius_root, __curius_ctx);
     record.site = site;
-    record.visit = ++__curius_ctx->__curius_warp_visits[site];
+    record.depth = depth;
+    record.used = 1u;
+    record.read_round = 0u;
+    record.decided_round = 0u;
     record.round = __curius_root->__curius_warp_round;
     record.mask = mask;
     record.name = name;
     record.location = location;
+    __curius_warp_call& call = __curius_ctx->__curius_warp_calls[site];
+    call.used = 1u;
+    call.mask = mask;
+    call.depth = depth;
+    for (uint32_t key = 0u; key < depth && key < __curius_warp_key_capacity; key++) {
+        call.keys[key] = __curius_root->__curius_warp_keys[key];
+    }
     __curius_root->__curius_warp_waiting = true;
 }
 
-// The record of a lane for an instance, or null when the lane has not reached it (a visit count starts at 1, so an empty
-// slot never matches)
+// Publishes the value of the calling lane for this instance of the call, then the lane waits until the lanes of the
+// mask have met there (__curius_warp_can_run). The kernel context keeps the last two values a lane published: a lane
+// publishes at most once per round, and every lane of a group reads in the same round, so the value a slower lane of
+// the group still has to read is never overwritten. The keys are the loops of the frame after the keyBase keys of the
+// calls that led to it; the call of the frame keeps a copy of the first depth keys of the thread.
+template<typename TRoot, typename TFrame, typename T, typename... TKeys>
+inline void __curius_warp_publish(TRoot* __curius_root, TFrame* __curius_ctx, uint32_t site, uint32_t mask, T val,
+                                  const char* name, const char* location, uint32_t keyBase, TKeys... keys) {
+    static_assert(sizeof(T) <= sizeof(uint64_t), "a warp collective exchanges at most 8 bytes");
+    uint32_t depth = __curius_warp_write_keys(__curius_root, keyBase, keys...);
+    __curius_warp_publish_at(__curius_root, __curius_ctx, site, mask, val, name, location, depth);
+}
+
+// How another lane of the block called the warp collective site of the frame at path, whose type is TFrame in every lane
+template<typename TContext, typename TFrame>
+inline __curius_warp_call __curius_warp_call_of(const TContext& lane, TFrame*, uint32_t path, uint32_t site) {
+    return reinterpret_cast<const TFrame*>(reinterpret_cast<const char*>(&lane) + path)->__curius_warp_calls[site];
+}
+
+// The record with which a lane takes part in a call in the given round, or null: the last one it published before the round,
+// and only while the lane waits with it or went on in this same round. The lanes that meet all go on in one round and one
+// after another, so an earlier one may already have published its next value. An older value was read with the lanes it
+// met, which no other lane can join
 template<typename TContext>
-inline const __curius_warp_record* __curius_warp_find(const TContext& lane, uint32_t path, uint32_t site,
-                                                      uint32_t visit) {
-    for (uint32_t slot = 0u; slot < 2u; slot++) {
-        const __curius_warp_record& record = lane.__curius_warp_records[slot];
-        if (record.visit == visit && record.site == site && record.path == path) {
-            return &record;
-        }
+inline const __curius_warp_record* __curius_warp_find(const TContext& lane, uint32_t path, uint32_t site, uint32_t round) {
+    const __curius_warp_record* record = &lane.__curius_warp_records[lane.__curius_warp_record_next ^ 1u];
+    if (record->used != 0u && record->round >= round) {
+        record = &lane.__curius_warp_records[lane.__curius_warp_record_next];
     }
-    return nullptr;
+    bool takesPart = record->used != 0u && record->round < round && record->site == site && record->path == path &&
+                     (record->read_round == 0u || record->read_round == round);
+    return takesPart ? record : nullptr;
+}
+
+// The start of a grid phase of a cooperative kernel for one thread. The rounds count from 1 again, so what the thread published
+// in an earlier phase is forgotten: the same round would come again. How it called each collective stays
+// (__curius_warp_call): a lane that exited in an earlier phase is compared with the lanes that go on, which are in another
+// pass of the loop around the grid sync
+template<typename TContext>
+inline void __curius_warp_begin_phase(TContext& lane) {
+    lane.__curius_warp_round = 0u;
+    for (__curius_warp_record& record : lane.__curius_warp_records) {
+        record.used = 0u;
+    }
 }
 
 // Whether a lane exited in a round before the given one. An exit is visible from the next round, as every other arrival
@@ -83,10 +176,11 @@ inline bool __curius_warp_exited_before(const TContext& lane, uint32_t round) {
     return lane.__curius_state == -1 && lane.__curius_warp_round < round;
 }
 
-// The lanes of the mask of wait that have not exited and have not published the same instance before the given round
+// The lanes of the mask of wait that have not exited and do not wait at the same call with the same mask since before the
+// given round. The ones that do are added to lanes
 template<typename TContext>
 inline uint32_t __curius_warp_missing_lanes(const TContext* contexts, uint32_t tid, uint32_t threads, uint32_t round,
-                                            const __curius_warp_record& wait) {
+                                            const __curius_warp_record& wait, uint32_t& lanes) {
     uint32_t warpBase = tid & ~31u;
     uint32_t missing = 0u;
     for (uint32_t lane = 0u; lane < 32u; lane++) {
@@ -95,10 +189,42 @@ inline uint32_t __curius_warp_missing_lanes(const TContext* contexts, uint32_t t
             __curius_warp_exited_before(contexts[laneTid], round)) {
             continue;
         }
-        const __curius_warp_record* record = __curius_warp_find(contexts[laneTid], wait.path, wait.site, wait.visit);
-        if (record == nullptr || record->round >= round) {
+        const __curius_warp_record* record = __curius_warp_find(contexts[laneTid], wait.path, wait.site, round);
+        if (record == nullptr || record->mask != wait.mask) {
             missing |= 1u << lane;
+        } else {
+            lanes |= 1u << lane;
         }
+    }
+    return missing;
+}
+
+// Decides once per round, for all lanes that wait at one call with one mask, which lanes take part and which are missing
+// (__curius_warp_missing_lanes), and returns the missing ones for thread tid. [WHY] The answer is the same for each of them
+// and does not change within the round: a lane that goes on is still found by the value it reads in the round
+// (__curius_warp_find), and a publication or an exit counts from the next round. Each lane keeps the decision in the record
+// it waits with, so another group of the warp does not replace it, and a new publication or a new grid phase starts without one
+template<typename TContext>
+inline uint32_t __curius_warp_decide(TContext* contexts, uint32_t tid, uint32_t threads, uint32_t round) {
+    __curius_warp_record& wait = contexts[tid].__curius_warp_records[contexts[tid].__curius_warp_record_next ^ 1u];
+    if (wait.decided_round == round) {
+        return wait.missing;
+    }
+    uint32_t lanes = 0u;
+    uint32_t missing = __curius_warp_missing_lanes(contexts, tid, threads, round, wait, lanes);
+    wait.decided_round = round;
+    wait.lanes = lanes;
+    wait.missing = missing;
+    for (uint32_t lane = 0u; lane < 32u; lane++) {
+        if ((lanes & (1u << lane)) == 0u) {
+            continue;
+        }
+        // The record is a member of contexts, which are not const here
+        auto* record = const_cast<__curius_warp_record*>(
+            __curius_warp_find(contexts[(tid & ~31u) + lane], wait.path, wait.site, round));
+        record->decided_round = round;
+        record->lanes = lanes;
+        record->missing = missing;
     }
     return missing;
 }
@@ -118,7 +244,7 @@ inline void __curius_warp_region_enter(TRoot* __curius_root, TFrame* __curius_ct
         return;
     }
     __curius_root->__curius_warp_regions[__curius_root->__curius_warp_region_depth++] = {
-        __curius_warp_path_of(__curius_root, __curius_ctx), site, 0u};
+        __curius_warp_path_of(__curius_root, __curius_ctx), site};
 }
 
 template<typename TRoot, typename TFrame>
@@ -217,8 +343,8 @@ inline int __curius_warp_reconverge_state(TContext*, uint32_t, uint32_t, uint32_
 }
 
 // Whether thread tid of the block takes its next step in this round: it does not wait at a warp collective, or every
-// lane of the mask that has not exited published the same instance in an earlier round (CUDA evaluates a collective
-// for the lanes of the mask that have not exited). The lanes of a group all go on in the same round. A lane that waits
+// lane of the mask that has not exited waits at the same call with the same mask since an earlier round (CUDA evaluates a
+// collective for the lanes of the mask that have not exited). The lanes of a group all go on in the same round. A lane that waits
 // where a branch ends goes on once the lanes that entered it with it have arrived (#844)
 template<typename TContext>
 inline bool __curius_warp_can_run(TContext* contexts, uint32_t tid, uint32_t threads, uint32_t round) {
@@ -228,9 +354,7 @@ inline bool __curius_warp_can_run(TContext* contexts, uint32_t tid, uint32_t thr
     if (reconverge >= 0) {
         return reconverge == 1;
     }
-    return !self.__curius_warp_waiting ||
-           __curius_warp_missing_lanes(contexts, tid, threads, round,
-                                       self.__curius_warp_records[self.__curius_warp_record_next ^ 1u]) == 0u;
+    return !self.__curius_warp_waiting || __curius_warp_decide(contexts, tid, threads, round) == 0u;
 }
 
 // Where a lane that waits where a branch ends waits, for the error of a stall; null for a lane that does not
@@ -255,7 +379,8 @@ inline void __curius_warp_report_stall(const TContext* contexts, uint32_t thread
             continue;
         }
         const __curius_warp_record& wait = self.__curius_warp_records[self.__curius_warp_record_next ^ 1u];
-        uint32_t missing = __curius_warp_missing_lanes(contexts, tid, threads, UINT32_MAX, wait);
+        uint32_t lanes = 0u;
+        uint32_t missing = __curius_warp_missing_lanes(contexts, tid, threads, UINT32_MAX, wait, lanes);
         if (missing == 0u) {
             continue;
         }
@@ -265,10 +390,19 @@ inline void __curius_warp_report_stall(const TContext* contexts, uint32_t thread
         }
         const TContext& other = contexts[(tid & ~31u) + first];
         char where[320];
+        char text[1024];
         if (const char* branch = __curius_warp_reconverge_location_of(other, 0)) {
             std::snprintf(where, sizeof(where), "waits for the other lanes where the branch or call at %s ends", branch);
         } else if (other.__curius_warp_waiting) {
             const __curius_warp_record& otherWait = other.__curius_warp_records[other.__curius_warp_record_next ^ 1u];
+            if (otherWait.path == wait.path && otherWait.site == wait.site && otherWait.mask != wait.mask) {
+                std::snprintf(text, sizeof(text),
+                              "Curius: %s at %s has mask 0x%08X in lane %u and mask 0x%08X in lane %u of warp %u (CUDA "
+                              "leaves the result undefined unless the lanes call it with the same mask)",
+                              wait.name, wait.location, wait.mask, tid & 31u, otherWait.mask, first, tid / 32u);
+                __curius_trap(CuriusErrorCode::InvalidOperation, text);
+                return;
+            }
             std::snprintf(where, sizeof(where), "waits at %s at %s", otherWait.name, otherWait.location);
         } else if (other.__curius_yielded_for_block_barrier) {
             std::snprintf(where, sizeof(where), "waits at Gpu.SyncThreads()");
@@ -277,7 +411,6 @@ inline void __curius_warp_report_stall(const TContext* contexts, uint32_t thread
         } else {
             std::snprintf(where, sizeof(where), "has not reached it");
         }
-        char text[1024];
         std::snprintf(text, sizeof(text),
                       "Curius: %s at %s in lane %u of warp %u waits for lanes 0x%08X of its mask 0x%08X, which never reach "
                       "the same call: lane %u %s (CUDA leaves the result undefined unless every lane of the mask that "
@@ -290,11 +423,62 @@ inline void __curius_warp_report_stall(const TContext* contexts, uint32_t thread
                   "Curius: the threads of a block wait for each other at warp collectives that never complete");
 }
 
-// The start of a read: the lane no longer waits, and the instance it reads is the one it published
+inline uint32_t __curius_warp_linear_tid() {
+    return threadIdx.z * blockDim.y * blockDim.x + threadIdx.y * blockDim.x + threadIdx.x;
+}
+
+// Reports a lane of the mask that has exited and passed another mask in the same pass of the loops around the
+// call, which CUDA leaves undefined (every lane of the mask that has not exited must pass the same mask, and that lane had
+// not when it called). A lane whose last call was in another pass is ignored, as CUDA ignores exited lanes; an earlier call
+// of it is not kept, so another mask there is not found. Warp.ActiveMask() has the mask 0 and so no lane to check.
+// [WHY] The report does not depend on the order in which the lanes run. A lane goes on only when every other lane of its mask
+// waits with it or exited in an earlier round (__curius_warp_missing_lanes), so a lane that is checked here makes no more
+// calls, and one that exits in this very round took part with the same mask. ManagedGpuContext does the same.
+// [WHY] The lanes that the decision of the round found have not exited before it, so only the others of the mask are looked
+// at: none in a warp whose lanes all take part. The keys of the thread are still the ones of the call it reads: it has run
+// nothing since it published them
+template<typename TRoot, typename TFrame>
+inline void __curius_warp_check_exited_lanes(TRoot* __curius_root, TFrame* __curius_ctx,
+                                             const __curius_warp_record& own) {
+    uint32_t others = own.decided_round == own.read_round ? own.mask & ~own.lanes : own.mask;
+    if (others == 0u || own.depth > __curius_warp_key_capacity) {
+        return;
+    }
+    uint32_t threads = blockDim.x * blockDim.y * blockDim.z;
+    uint32_t tid = __curius_warp_linear_tid();
+    uint32_t warpBase = tid & ~31u;
+    for (uint32_t lane = 0u; lane < 32u && warpBase + lane < threads; lane++) {
+        const auto& other = __curius_root->__curius_all_contexts[warpBase + lane];
+        if ((others & (1u << lane)) == 0u || !__curius_warp_exited_before(other, own.read_round)) {
+            continue;
+        }
+        __curius_warp_call call = __curius_warp_call_of(other, __curius_ctx, own.path, own.site);
+        if (call.used == 0u || call.mask == own.mask || call.depth != own.depth ||
+            std::memcmp(call.keys, __curius_root->__curius_warp_keys, own.depth * sizeof(uint64_t)) != 0) {
+            continue;
+        }
+        char text[640];
+        std::snprintf(text, sizeof(text),
+                      "Curius: %s at %s has mask 0x%08X in lane %u and mask 0x%08X in lane %u of warp %u (CUDA leaves "
+                      "the result undefined unless the lanes call it with the same mask)",
+                      own.name, own.location, own.mask, tid & 31u, call.mask, lane, tid / 32u);
+        __curius_trap(CuriusErrorCode::InvalidOperation, text);
+    }
+}
+
+// The start of a read: the lane no longer waits, and the call it reads is the one it published last
 template<typename TRoot, typename TFrame>
 inline __curius_warp_instance __curius_warp_begin_read(TRoot* __curius_root, TFrame* __curius_ctx, uint32_t site) {
     __curius_root->__curius_warp_waiting = false;
-    return {__curius_warp_path_of(__curius_root, __curius_ctx), site, __curius_ctx->__curius_warp_visits[site]};
+    __curius_warp_record& own = __curius_root->__curius_warp_records[__curius_root->__curius_warp_record_next ^ 1u];
+    if (own.used == 0u || own.site != site || own.path != __curius_warp_path_of(__curius_root, __curius_ctx)) {
+        __curius_trap(CuriusErrorCode::InvalidOperation,
+                      "Curius: internal error: a warp collective reads a call that its thread did not publish last "
+                      "(please report this Curius bug)");
+    }
+    own.read_round = __curius_root->__curius_warp_round;
+    __curius_warp_check_exited_lanes(__curius_root, __curius_ctx, own);
+    return {own.path, own.site};
 }
 
 // The shuffles that CUDA leaves undefined report an InvalidOperationException with the place of the shuffle in the C#
@@ -315,10 +499,6 @@ inline bool __curius_warp_shuffle_check_width(int width, const char* name, const
     return false;
 }
 
-inline uint32_t __curius_warp_linear_tid() {
-    return threadIdx.z * blockDim.y * blockDim.x + threadIdx.y * blockDim.x + threadIdx.x;
-}
-
 // Gpu.LaneId() and Gpu.WarpId(): a warp holds 32 consecutive linear thread indices of the block, as on the GPU (#845)
 inline int __curius_lane_id() { return (int)(__curius_warp_linear_tid() & 31u); }
 inline int __curius_warp_id() { return (int)(__curius_warp_linear_tid() >> 5); }
@@ -333,17 +513,8 @@ template<typename TRoot, typename TFrame>
 inline uint32_t __curius_warp_active_mask_read(TRoot* __curius_root, TFrame* __curius_ctx, uint32_t site,
                                                const char* location) {
     __curius_warp_instance instance = __curius_warp_begin_read(__curius_root, __curius_ctx, site);
-    const __curius_warp_record* own = __curius_warp_find(*__curius_root, instance.path, instance.site, instance.visit);
-    if (own == nullptr) {
-        char text[320];
-        std::snprintf(text, sizeof(text),
-                      "Curius: internal error: Warp.ActiveMask() at %s finds no record of its own call (please report this "
-                      "Curius bug)",
-                      location);
-        __curius_trap(CuriusErrorCode::InvalidOperation, text);
-        return 0u;
-    }
-    uint32_t round = own->round;
+    (void)location;
+    uint32_t round = __curius_root->__curius_warp_records[__curius_root->__curius_warp_record_next ^ 1u].round;
     uint32_t threads = blockDim.x * blockDim.y * blockDim.z;
     uint32_t warpBase = __curius_warp_linear_tid() & ~31u;
     uint32_t lanes = 0u;
@@ -351,7 +522,7 @@ inline uint32_t __curius_warp_active_mask_read(TRoot* __curius_root, TFrame* __c
         const auto& other = __curius_root->__curius_all_contexts[warpBase + lane];
         for (uint32_t slot = 0u; slot < 2u; slot++) {
             const __curius_warp_record& record = other.__curius_warp_records[slot];
-            if (record.visit != 0u && record.round == round && record.site == instance.site &&
+            if (record.used != 0u && record.round == round && record.site == instance.site &&
                 record.path == instance.path) {
                 lanes |= 1u << lane;
                 break;
@@ -381,7 +552,8 @@ inline T __curius_warp_shuffle_read_lane(TRoot* __curius_root, const __curius_wa
         return val;
     }
     const auto& source = __curius_root->__curius_all_contexts[srcTid];
-    const __curius_warp_record* record = __curius_warp_find(source, instance.path, instance.site, instance.visit);
+    const __curius_warp_record* record =
+        __curius_warp_find(source, instance.path, instance.site, __curius_root->__curius_warp_round);
     if (record == nullptr) {
         if (source.__curius_state == -1) {
             std::snprintf(text, sizeof(text),
@@ -521,6 +693,11 @@ inline uint32_t __curius_warp_vote_lanes(TRoot* __curius_root, const __curius_wa
         __curius_trap(CuriusErrorCode::InvalidOperation, text);
         return 0u;
     }
+    // The decision that let the lane go on already names them
+    const __curius_warp_record& own = __curius_root->__curius_warp_records[__curius_root->__curius_warp_record_next ^ 1u];
+    if (own.decided_round == __curius_root->__curius_warp_round && own.missing == 0u && own.mask == mask) {
+        return own.lanes;
+    }
     uint32_t threads = blockDim.x * blockDim.y * blockDim.z;
     uint32_t warpBase = tid & ~31u;
     uint32_t lanes = 0u;
@@ -529,7 +706,8 @@ inline uint32_t __curius_warp_vote_lanes(TRoot* __curius_root, const __curius_wa
             continue;
         }
         const __curius_warp_record* record = __curius_warp_find(__curius_root->__curius_all_contexts[warpBase + lane],
-                                                                instance.path, instance.site, instance.visit);
+                                                                instance.path, instance.site,
+                                                                __curius_root->__curius_warp_round);
         if (record == nullptr) {
             continue;
         }

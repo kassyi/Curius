@@ -4,25 +4,45 @@ using System.Runtime.CompilerServices;
 
 namespace Kassyi.Curius.Core;
 
-// The lanes of a warp meet at the same instance of a warp collective (#1468). Each lane publishes its value with the
-// instance (the frame, the call and how often the frame reached it) and waits; the launcher runs it again when every
-// lane of the mask that has not exited (in an earlier round) published the same instance in an earlier round, and
-// reports lanes that never meet. The native CPU prelude (WarpAndHints.hpp) implements the same.
+// The lanes of a warp meet at a warp collective (#1468) by the rule CUDA gives: each lane publishes its value and waits;
+// the launcher runs it again when every lane of the mask that has not exited (in an earlier round) waits at the same call
+// of the same frame with the same mask since an earlier round, and reports lanes that never meet. How often a lane reached
+// the call does not matter (#2131), nor in which pass of the loops around it. The pass (the iteration key, which the call
+// path adds up) only keeps the check of the lanes that have exited to one pass (CheckExitedLanes). The native CPU prelude (WarpAndHints.hpp)
+// implements the same.
 public static partial class ManagedGpuContext
 {
+    // The pass numbers of the loops around a call, outermost first, along the whole call path (the iteration key)
+    [InlineArray(WarpKeyCapacity)]
+    internal struct WarpKeyBuffer
+    {
+        private ulong _first;
+    }
+
     internal struct WarpRecord
     {
         public ulong Value;
         public uint Path;
         public int Site;
-        public uint Visit;
+        public int KeyDepth;
+        public bool Used;
         public int Round;
+
+        // The round in which its thread went on and read the call, 0 while it waits
+        public int ReadRound;
         public uint Mask;
+
+        // The decision of a round for the lanes that wait at one call with one mask (DecideWarpLanes): the round it
+        // holds for (0 for none), the lanes it found and the ones it misses
+        public int DecidedRound;
+        public uint Lanes;
+        public uint Missing;
         public string? Name;
         public string? Location;
     }
 
-    internal readonly record struct WarpInstance(uint Path, int Site, uint Visit);
+    // The call a lane reads: the frame and the call in its body
+    internal readonly record struct WarpInstance(uint Path, int Site);
 
     internal readonly record struct WarpRegion(uint Path, int Site);
 
@@ -31,16 +51,31 @@ public static partial class ManagedGpuContext
     // The branches a thread can be inside at once (the native kernel context keeps as many)
     private const int WarpRegionCapacity = 16;
 
+    // The loops around a call, along the whole call path, that the iteration key can name (the native kernel context
+    // keeps as many); the passes of a call inside more are not known (WarpUnknownDepth)
+    private const int WarpKeyCapacity = 16;
+
+    // The number of keys of a call whose passes are not known
+    private const int WarpUnknownDepth = WarpKeyCapacity + 1;
+
     private static WarpRecord[] WarpRecords =>
         BlockState.WarpRecords ??= new WarpRecord[WarpRecordSlots * MaxThreadsPerBlock];
 
     private static int[] WarpRecordNext => BlockState.WarpRecordNext ??= new int[MaxThreadsPerBlock];
+
+    // The keys of the loops around the calls of the callers of the running frame of each thread: WarpKeyCapacity per thread
+    private static ulong[] WarpKeys => BlockState.WarpKeys ??= new ulong[WarpKeyCapacity * MaxThreadsPerBlock];
+
+    // The number of keys a thread's next callee frame starts after (set at the call, read by the callee as it starts)
+    private static int[] WarpCallBase => BlockState.WarpCallBase ??= new int[MaxThreadsPerBlock];
 
     private static bool[] WarpWaiting => BlockState.WarpWaiting ??= new bool[MaxThreadsPerBlock];
 
     private static bool[] WarpExited => BlockState.WarpExited ??= new bool[MaxThreadsPerBlock];
 
     private static int[] WarpExitRound => BlockState.WarpExitRound ??= new int[MaxThreadsPerBlock];
+
+    private static ManagedWarpCalls WarpCalls => BlockState.WarpCalls ??= new ManagedWarpCalls();
 
     // [WHY] An exit is visible from the round after it, as every other arrival is (a publish, a lane that reached the end
     // of a branch): the lanes run one after another in a round, so a lane that exited earlier in the round than the
@@ -55,11 +90,16 @@ public static partial class ManagedGpuContext
     /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
     // ReSharper disable once UnusedMember.Global -- Public API for code generators
-    public static void ResetWarpExchange()
+    public static void ResetWarpExchange() => ResetWarpExchange(LinearBlockId);
+
+    // The same for the block with that linear index, whatever block the coordinates of the calling thread name
+    internal static void ResetWarpExchange(long block)
     {
         var state = BlockState;
+        BeginWarpCalls(state, block);
         Array.Clear(WarpRecords);
         Array.Clear(WarpRecordNext);
+        Array.Clear(WarpCallBase);
         Array.Clear(WarpWaiting);
         Array.Clear(WarpExited);
         Array.Clear(WarpExitRound);
@@ -69,6 +109,28 @@ public static partial class ManagedGpuContext
             Array.Clear(state.WarpRegionDepth);
             Array.Clear(WarpReconverging);
             Array.Clear(WarpDecidedRound);
+        }
+    }
+
+    // [WHY] How the threads called each collective is kept over the grid phases of a cooperative kernel, unlike the values
+    // they published: the frames of the native kernel context keep them too, and an exited lane of an earlier phase is
+    // compared with the lanes that go on. Every other block
+    // starts without any
+    private static void BeginWarpCalls(ManagedBlockState state, long block)
+    {
+        if (state.PerBlockWarpCalls is not { } blocks)
+        {
+            WarpCalls.Clear(BlockDimX * BlockDimY * BlockDimZ);
+        }
+        else if (blocks.TryGetValue(block, out var calls))
+        {
+            state.WarpCalls = calls;
+        }
+        else
+        {
+            state.WarpCalls = new ManagedWarpCalls();
+            state.WarpCalls.Clear(BlockDimX * BlockDimY * BlockDimZ);
+            blocks.Add(block, state.WarpCalls);
         }
     }
 
@@ -117,7 +179,7 @@ public static partial class ManagedGpuContext
             }
         }
 
-        return !WarpWaiting[threadIndex] || GetMissingLanes(threadIndex, round) == 0u;
+        return !WarpWaiting[threadIndex] || DecideWarpLanes(threadIndex, round) == 0u;
     }
 
     /// <summary>
@@ -139,16 +201,27 @@ public static partial class ManagedGpuContext
                 continue;
             }
 
-            var missing = GetMissingLanes(tid, int.MaxValue);
+            var missing = GetMissingLanes(tid, int.MaxValue, out _);
             if (missing == 0u)
             {
                 continue;
             }
 
-            var wait = WarpRecords[GetWaitSlot(tid)];
+            ref readonly var wait = ref WarpRecords[GetWaitSlot(tid)];
             var first = BitOperations.TrailingZeroCount(missing);
             var other = (tid & ~31) + first;
-            var where = state.WarpReconverging != null && state.WarpReconverging[other]
+            var isReconverging = state.WarpReconverging != null && state.WarpReconverging[other];
+            if (!isReconverging && WarpWaiting[other])
+            {
+                ref readonly var otherWait = ref WarpRecords[GetWaitSlot(other)];
+                if (otherWait.Path == wait.Path && otherWait.Site == wait.Site && otherWait.Mask != wait.Mask)
+                {
+                    return MaskMismatch(wait.Name ?? "", wait.Location ?? "", wait.Mask, tid & 31, otherWait.Mask, first,
+                        tid / 32);
+                }
+            }
+
+            var where = isReconverging
                 ? $"waits for the other lanes where the branch or call at {WarpReconvergeLocation[other]} ends"
                 : WarpWaiting[other]
                     ? $"waits at {WarpRecords[GetWaitSlot(other)].Name} at {WarpRecords[GetWaitSlot(other)].Location}"
@@ -175,11 +248,24 @@ public static partial class ManagedGpuContext
     /// <param name="value">The value of the lane (0 for <c>Gpu.SyncWarp</c>).</param>
     /// <param name="name">The C# name of the call, for the error messages.</param>
     /// <param name="location">The place of the call in the C# source, for the error messages.</param>
+    /// <param name="keyBase">The number of keys of the loops around the calls that led to the frame.</param>
+    /// <param name="keys">The pass numbers of the loops around the call in the frame, outermost first.</param>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public static void __curius_warp_publish<TFrame, T>(int root, ref TFrame frame, int site, uint mask, T value,
-        string name, string location) where TFrame : IManagedWarpFrame where T : unmanaged
+        string name, string location, uint keyBase, params ReadOnlySpan<ulong> keys)
+        where TFrame : IManagedWarpFrame where T : unmanaged
     {
         var tid = LinearThreadId;
+        var depth = WriteWarpKeys(tid, keyBase, keys);
+        PublishWarp(tid, ref frame, site, mask, value, name, location, depth);
+    }
+
+    // The publication of a lane: its record names the instance by the frame, the site and the first depth keys of the
+    // thread (WarpKeys), which the callers and the call wrote before. WarpCalls keeps a copy of them for the lanes that
+    // read the call after this one has exited
+    private static void PublishWarp<TFrame, T>(int tid, ref TFrame frame, int site, uint mask, T value, string name,
+        string location, int depth) where TFrame : IManagedWarpFrame where T : unmanaged
+    {
         var slot = WarpRecordSlots * tid + WarpRecordNext[tid];
         WarpRecordNext[tid] ^= 1;
         ulong raw = 0;
@@ -189,14 +275,56 @@ public static partial class ManagedGpuContext
             Value = raw,
             Path = frame.WarpPath,
             Site = site,
-            Visit = frame.AdvanceWarpVisit(site),
+            KeyDepth = depth,
+            Used = true,
             Round = BlockState.WarpRound,
             Mask = mask,
             Name = name,
             Location = location
         };
+        WarpCalls.Record(tid, new WarpInstance(frame.WarpPath, site), mask, depth,
+            WarpKeys.AsSpan(WarpKeyCapacity * tid, Math.Min(depth, WarpKeyCapacity)));
         WarpWaiting[tid] = true;
         RaceWarpArrive(tid, slot);
+    }
+
+    /// <summary>
+    /// Internal: the calling lane calls a device function that reaches a warp collective: its keys are the keys of its
+    /// callers, then the keys of the loops around the call, which the callee starts from. Do not use directly.
+    /// </summary>
+    /// <param name="root">Unused.</param>
+    /// <param name="keyBase">The number of keys of the loops around the calls that led to the frame that calls.</param>
+    /// <param name="keys">The pass numbers of the loops around the call, outermost first.</param>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    // ReSharper disable once UnusedMember.Global -- Public API for code generators
+    public static void __curius_warp_call_keys(int root, uint keyBase, params ReadOnlySpan<ulong> keys)
+    {
+        var tid = LinearThreadId;
+        WarpCallBase[tid] = WriteWarpKeys(tid, keyBase, keys);
+    }
+
+    /// <summary>
+    /// Internal: the number of keys of the loops around the calls that led to the device function that starts, which its
+    /// caller left (<see cref="__curius_warp_call_keys"/>). Do not use directly.
+    /// </summary>
+    /// <param name="root">Unused.</param>
+    /// <returns>The number of keys of its callers.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    // ReSharper disable once UnusedMember.Global -- Public API for code generators
+    public static uint __curius_warp_call_base(int root) => (uint)WarpCallBase[LinearThreadId];
+
+    // Writes the keys of the loops around a call after the keys of its callers, and returns the number of keys of the call.
+    // More loops than the keys can name give WarpUnknownDepth: the lanes meet there as at any other call, and only the
+    // check of the lanes that have exited leaves it out
+    private static int WriteWarpKeys(int tid, uint keyBase, ReadOnlySpan<ulong> keys)
+    {
+        if (keyBase + (long)keys.Length > WarpKeyCapacity)
+        {
+            return WarpUnknownDepth;
+        }
+
+        keys.CopyTo(WarpKeys.AsSpan(WarpKeyCapacity * tid + (int)keyBase, keys.Length));
+        return (int)keyBase + keys.Length;
     }
 
     /// <summary>Internal mock for <c>Gpu.SyncWarp</c>: the lanes of the mask meet. Do not use directly.</summary>
@@ -240,15 +368,7 @@ public static partial class ManagedGpuContext
     {
         var tid = LinearThreadId;
         var instance = BeginWarpRead(ref frame, site);
-        var own = FindWarpRecord(tid, instance);
-        if (own < 0)
-        {
-            throw new InvalidOperationException(
-                $"Curius: internal error: Warp.ActiveMask() at {location} finds no record of its own call " +
-                "(please report this Curius bug)");
-        }
-
-        var round = WarpRecords[own].Round;
+        var round = WarpRecords[GetWaitSlot(tid)].Round;
         var threads = BlockDimX * BlockDimY * BlockDimZ;
         var warpBase = tid & ~31;
         var lanes = 0u;
@@ -257,7 +377,7 @@ public static partial class ManagedGpuContext
             for (var i = 0; i < WarpRecordSlots; i++)
             {
                 ref readonly var record = ref WarpRecords[WarpRecordSlots * (warpBase + lane) + i];
-                if (record.Visit != 0u && record.Round == round && record.Site == instance.Site &&
+                if (record.Used && record.Round == round && record.Site == instance.Site &&
                     record.Path == instance.Path)
                 {
                     lanes |= 1u << lane;
@@ -433,15 +553,16 @@ public static partial class ManagedGpuContext
     // The slot of the value that thread tid waits with: the one it published last
     private static int GetWaitSlot(int tid) => WarpRecordSlots * tid + (WarpRecordNext[tid] ^ 1);
 
-    // The lanes of the mask that tid waits with that have not exited and have not published the same instance before
-    // round
-    private static uint GetMissingLanes(int tid, int round)
+    // The lanes of the mask that tid waits with that have not exited and do not wait at the same call with the same mask
+    // since before round; lanes are the ones that do
+    private static uint GetMissingLanes(int tid, int round, out uint lanes)
     {
-        var wait = WarpRecords[GetWaitSlot(tid)];
-        var instance = new WarpInstance(wait.Path, wait.Site, wait.Visit);
+        ref readonly var wait = ref WarpRecords[GetWaitSlot(tid)];
+        var instance = new WarpInstance(wait.Path, wait.Site);
         var threads = BlockDimX * BlockDimY * BlockDimZ;
         var warpBase = tid & ~31;
         var missing = 0u;
+        lanes = 0u;
         for (var lane = 0; lane < 32; lane++)
         {
             var laneTid = warpBase + lane;
@@ -450,38 +571,128 @@ public static partial class ManagedGpuContext
                 continue;
             }
 
-            var slot = FindWarpRecord(laneTid, instance);
-            if (slot < 0 || WarpRecords[slot].Round >= round)
+            var slot = FindWarpRecord(laneTid, instance, round);
+            if (slot < 0 || WarpRecords[slot].Mask != wait.Mask)
             {
                 missing |= 1u << lane;
+            }
+            else
+            {
+                lanes |= 1u << lane;
             }
         }
 
         return missing;
     }
 
-    // The slot in which thread tid published the instance, or -1 (a visit count starts at 1, so an empty slot never
-    // matches)
-    private static int FindWarpRecord(int tid, in WarpInstance instance)
+    // Decides once per round, for all lanes that wait at one call with one mask, which lanes take part and which are
+    // missing (GetMissingLanes), and returns the missing ones for tid. [WHY] The answer is the same for each of them and
+    // does not change within the round: a lane that goes on is still found by the value it reads in the round
+    // (FindWarpRecord), and a publication or an exit counts from the next round. Each lane keeps the decision in the record
+    // it waits with, so another group of the warp does not replace it, and a new publication or a new block starts without
+    // one. The native prelude does the same
+    private static uint DecideWarpLanes(int tid, int round)
     {
-        for (var i = 0; i < WarpRecordSlots; i++)
+        ref var wait = ref WarpRecords[GetWaitSlot(tid)];
+        if (wait.DecidedRound == round)
         {
-            var slot = WarpRecordSlots * tid + i;
-            ref readonly var record = ref WarpRecords[slot];
-            if (record.Visit == instance.Visit && record.Site == instance.Site && record.Path == instance.Path)
-            {
-                return slot;
-            }
+            return wait.Missing;
         }
 
-        return -1;
+        var missing = GetMissingLanes(tid, round, out var lanes);
+        wait.DecidedRound = round;
+        wait.Lanes = lanes;
+        wait.Missing = missing;
+        var instance = new WarpInstance(wait.Path, wait.Site);
+        for (var rest = lanes; rest != 0u; rest &= rest - 1u)
+        {
+            ref var record = ref WarpRecords[
+                FindWarpRecord((tid & ~31) + BitOperations.TrailingZeroCount(rest), instance, round)];
+            record.DecidedRound = round;
+            record.Lanes = lanes;
+            record.Missing = missing;
+        }
+
+        return missing;
     }
 
-    // The start of a read: the lane no longer waits, and the instance it reads is the one it published
+    // The slot of the value with which thread tid takes part in the call in round, or -1. [WHY] It is the last one the thread
+    // published before round, and only while the thread waits with it or went on in this same round: the lanes that meet all
+    // go on in one round and one after another, so an earlier one may already have published its next value. An older
+    // value was read with the lanes it met, which no other lane can join
+    private static int FindWarpRecord(int tid, in WarpInstance instance, int round)
+    {
+        var slot = GetWaitSlot(tid);
+        if (WarpRecords[slot].Round >= round)
+        {
+            slot ^= 1;
+        }
+
+        ref readonly var record = ref WarpRecords[slot];
+        return record.Used && record.Round < round && record.Site == instance.Site && record.Path == instance.Path &&
+            (record.ReadRound == 0 || record.ReadRound == round)
+                ? slot
+                : -1;
+    }
+
+    // The start of a read: the lane no longer waits, and the call it reads is the one it published last; one that is not the
+    // call being read is a Curius bug, never another call
     private static WarpInstance BeginWarpRead<TFrame>(ref TFrame frame, int site) where TFrame : IManagedWarpFrame
     {
-        WarpWaiting[LinearThreadId] = false;
-        return new WarpInstance(frame.WarpPath, site, frame.GetWarpVisit(site));
+        var tid = LinearThreadId;
+        WarpWaiting[tid] = false;
+        ref var own = ref WarpRecords[GetWaitSlot(tid)];
+        if (!own.Used || own.Site != site || own.Path != frame.WarpPath)
+        {
+            throw new InvalidOperationException(
+                $"Curius: internal error: a warp collective reads call {site} of frame {frame.WarpPath} but the lane " +
+                $"published call {own.Site} of frame {own.Path} last (please report this Curius bug)");
+        }
+
+        own.ReadRound = BlockState.WarpRound;
+        var instance = new WarpInstance(own.Path, own.Site);
+        CheckExitedLanes(tid, instance, own);
+        return instance;
+    }
+
+    // Reports a lane of the mask that has exited and passed another mask in the same pass of the loops around the
+    // call, which CUDA leaves undefined (every lane of the mask that has not exited must pass the same mask, and that lane
+    // had not when it called). A lane whose last call was in another pass is ignored, as CUDA ignores exited lanes; an
+    // earlier call of it is not kept, so another mask there is not found. Warp.ActiveMask() has the mask 0 and so no lane
+    // to check.
+    // [WHY] The report does not depend on the order in which the lanes run. A lane goes on only when every other lane of its
+    // mask waits with it or exited in an earlier round (GetMissingLanes), so a lane that is checked here makes no more
+    // calls, and one that exits in this very round took part with the same mask. The native prelude does the same.
+    // [WHY] The lanes that the decision of the round found have not exited before it, so only the others of the mask are
+    // looked at: none in a warp whose lanes all take part. The keys of the thread (WarpKeys) are still the ones of the call
+    // it reads: it has run nothing since it published them
+    private static void CheckExitedLanes(int tid, in WarpInstance instance, in WarpRecord own)
+    {
+        var others = own.DecidedRound == own.ReadRound ? own.Mask & ~own.Lanes : own.Mask;
+        if (others == 0u || own.KeyDepth > WarpKeyCapacity)
+        {
+            return;
+        }
+
+        var calls = WarpCalls;
+        var keys = WarpKeys.AsSpan(WarpKeyCapacity * tid, own.KeyDepth);
+        var threads = BlockDimX * BlockDimY * BlockDimZ;
+        var warpBase = tid & ~31;
+        for (var lane = 0; lane < 32 && warpBase + lane < threads; lane++)
+        {
+            if ((others & (1u << lane)) == 0u || !HasWarpExitedBefore(warpBase + lane, own.ReadRound))
+            {
+                continue;
+            }
+
+            var call = calls.Find(warpBase + lane, instance);
+            if (!call.Used || call.Mask == own.Mask || !call.IsInPass(keys))
+            {
+                continue;
+            }
+
+            throw MaskMismatch(own.Name ?? "", own.Location ?? "", own.Mask, tid & 31, call.Mask, lane, tid / 32);
+        }
     }
 
     // Reads the value that lane srcLane of the caller's warp published for the same instance of the call. Reading a
@@ -501,7 +712,7 @@ public static partial class ManagedGpuContext
                 MissingLaneHint);
         }
 
-        var slot = FindWarpRecord(srcTid, instance);
+        var slot = FindWarpRecord(srcTid, instance, BlockState.WarpRound);
         if (slot < 0)
         {
             throw new InvalidOperationException(WarpExited[srcTid]
@@ -512,7 +723,7 @@ public static partial class ManagedGpuContext
                   "(CUDA leaves the value of a lane that does not take part undefined)");
         }
 
-        var record = WarpRecords[slot];
+        ref readonly var record = ref WarpRecords[slot];
         if (record.Mask != mask)
         {
             throw MaskMismatch(name, location, mask, linearTid & 31, record.Mask, srcLane, warpBase / 32);
@@ -541,6 +752,13 @@ public static partial class ManagedGpuContext
                 "(CUDA leaves the result undefined)");
         }
 
+        // The decision that let the lane go on already names them
+        ref readonly var own = ref WarpRecords[GetWaitSlot(linearTid)];
+        if (own.DecidedRound == BlockState.WarpRound && own.Missing == 0u && own.Mask == mask)
+        {
+            return own.Lanes;
+        }
+
         var threads = BlockDimX * BlockDimY * BlockDimZ;
         var warpBase = linearTid & ~31;
         var lanes = 0u;
@@ -551,7 +769,7 @@ public static partial class ManagedGpuContext
                 continue;
             }
 
-            var slot = FindWarpRecord(warpBase + lane, instance);
+            var slot = FindWarpRecord(warpBase + lane, instance, BlockState.WarpRound);
             if (slot < 0)
             {
                 continue;

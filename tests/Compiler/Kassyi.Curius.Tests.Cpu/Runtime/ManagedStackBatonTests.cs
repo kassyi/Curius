@@ -378,16 +378,16 @@ public class ManagedStackBatonTests
                     int v = local * 3 + 1;
                     if ((local & 1) == 0)
                     {
-                        masks[tid] = ManagedGpuContext.__curius_stack_warp_active_mask(0, 0, "Test(1,1)");
+                        masks[tid] = ManagedGpuContext.__curius_stack_warp_active_mask(0, 0, "Test(1,1)", 0);
                         recordedSteps.Add((2, local));
-                        v += ManagedGpuContext.__curius_stack_warp_shuffle_xor_sync(0, 1, "Test(2,1)", 0x55555555u, v, 2);
+                        v += ManagedGpuContext.__curius_stack_warp_shuffle_xor_sync(0, 1, "Test(2,1)", 0, 0x55555555u, v, 2);
                     }
 
                     ManagedGpuContext.__curius_stack_warp_reconverge(0, 0, "Test(3,1)");
                     recordedSteps.Add((3, local));
                     ManagedGpuContext.__curius_stack_block_barrier(BarrierPlace);
                     recordedSteps.Add((4, local));
-                    values[tid] = v + ManagedGpuContext.__curius_stack_warp_reduce_add_sync(0, 2, "Test(4,1)", 0xFFFFFFFFu, v);
+                    values[tid] = v + ManagedGpuContext.__curius_stack_warp_reduce_add_sync(0, 2, "Test(4,1)", 0, 0xFFFFFFFFu, v);
                 });
 
             wakeAheadSignals = ManagedStackRunner.LastLaunchWakeAheadCountOnThisThread;

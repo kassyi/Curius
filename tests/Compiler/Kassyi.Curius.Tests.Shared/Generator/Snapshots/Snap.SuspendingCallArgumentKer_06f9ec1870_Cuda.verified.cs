@@ -90,10 +90,7 @@ internal int value;
 internal uint scale;
 internal bool negate;
 internal global::Kassyi.Curius.Tests.Shared.Syntax.PacketColor color;
-internal uint[] __curius_warp_visits = new uint[1];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -108,11 +105,12 @@ __curius_ctx.negate = __curius_in_negate;
 __curius_ctx.color = __curius_in_color;
 }
 {
+uint __curius_key_base = __curius_warp_call_base(0);
 switch (__curius_ctx.__curius_state)
 {
 case 0:
 {
-__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Syntax.SuspendingCallArgumentKernels.FullMask, __curius_ctx.value, "Warp.ShuffleXorSync", "SuspendingCallArgumentKernels.cs(17,24)");
+__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Syntax.SuspendingCallArgumentKernels.FullMask, __curius_ctx.value, "Warp.ShuffleXorSync", "SuspendingCallArgumentKernels.cs(17,24)", __curius_key_base);
 __curius_ctx.__curius_state = 1;
 return false;
 }
@@ -136,7 +134,7 @@ throw new global::System.InvalidOperationException("The device function state ma
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_stackmodel_Kassyi__Curius__Tests__Shared__Syntax__SuspendingCallArgumentKernels__PairSum(int __curius_warp_frame, int value, uint scale = 3u, bool negate = false, global::Kassyi.Curius.Tests.Shared.Syntax.PacketColor color = global::Kassyi.Curius.Tests.Shared.Syntax.PacketColor.Blue)
 {
-int neighbor = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_xor_sync<int>(__curius_warp_frame, 0, "SuspendingCallArgumentKernels.cs(17,24)", global::Kassyi.Curius.Tests.Shared.Syntax.SuspendingCallArgumentKernels.FullMask, value, 1);
+int neighbor = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_xor_sync<int>(__curius_warp_frame, 0, "SuspendingCallArgumentKernels.cs(17,24)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame, "SuspendingCallArgumentKernels.cs(17,24)"), global::Kassyi.Curius.Tests.Shared.Syntax.SuspendingCallArgumentKernels.FullMask, value, 1);
 int result = (value + neighbor) * (int)scale + (int)color;
 return negate ? -result : result;
 }

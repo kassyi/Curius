@@ -21,7 +21,7 @@
         case 2:
         {
             __curius_ctx->__curius_arg_temp_0 = __curius_ctx->i + 1;
-            __curius_warp_publish(__curius_root, __curius_ctx, 0, FullMask, __curius_ctx->__curius_arg_temp_0, "Warp.ShuffleSync", "an unknown place");
+            __curius_warp_publish(__curius_root, __curius_ctx, 0, FullMask, __curius_ctx->__curius_arg_temp_0, "Warp.ShuffleSync", "an unknown place", 0U);
             __curius_state = 3;
             return;
         }

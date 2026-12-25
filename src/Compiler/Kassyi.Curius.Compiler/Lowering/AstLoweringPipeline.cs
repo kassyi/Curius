@@ -27,9 +27,10 @@ public static class AstLoweringPipeline
     }
 
     /// <summary>
-    /// The body of a method that reaches Warp.ActiveMask() for the CPU stack models: the same passes as the state
-    /// machine up to the reconvergence regions and its labeled jumps, so that the regions fall where the state machine
-    /// puts them, and none of the passes that flatten the body into states.
+    /// The body of a method for the CPU stack models (<see cref="StackBodyRouting"/>). One that reaches Warp.ActiveMask()
+    /// runs the same passes as the state machine up to the reconvergence regions and its labeled jumps, so that the
+    /// regions fall where the state machine puts them, and none of the passes that flatten the body into states. Any
+    /// other only gets the pass counters of its loops.
     /// </summary>
     /// <param name="method">
     /// A method that has a body (see <see cref="MethodDeclarationSyntaxExtensions.HasBody"/>).
@@ -45,11 +46,28 @@ public static class AstLoweringPipeline
         var body = method.GetBodyNode()
                    ?? throw new InvalidOperationException("A method without a body cannot be lowered for a stack.");
         var bodyModel = ResolveBodyModel(body, semanticModel) ?? semanticModel;
-        var reconvergence = ReconvergenceInserter.TryCreate(bodyModel, owner, isDeviceFunction, stackForm: true);
-        var names = new LoweringTempNames();
-        var irPass = CreateIrPass(bodyModel, owner, body, names, IrSpillForm.Stack);
-        var structuredBody = RunStructuredPasses(body, ReturnsValue(method), bodyModel, names, irPass, reconvergence,
-            new UsingDeclarationScopes(), IrSpillForm.Stack);
+        var iterationKeys = new WarpIterationKeyInserter(
+            WarpRendezvousCalls.Find(body, bodyModel, onStack: true), bodyModel);
+        ReconvergenceInserter? reconvergence = null;
+        IrSplitLoweringPass? irPass = null;
+        BlockSyntax structuredBody;
+        if (StackBodyRouting.NeedsRegions(owner, bodyModel.Compilation))
+        {
+            reconvergence = ReconvergenceInserter.TryCreate(bodyModel, owner, isDeviceFunction, stackForm: true);
+            var names = new LoweringTempNames();
+            irPass = CreateIrPass(bodyModel, owner, body, names, IrSpillForm.Stack);
+            structuredBody = RunStructuredPasses(body, ReturnsValue(method), bodyModel, names, irPass, reconvergence,
+                new UsingDeclarationScopes(), IrSpillForm.Stack, iterationKeys);
+        }
+        else
+        {
+            // [WHY] A stack keeps an expression across a wait. Moving its split points in front of the statement, as the
+            // state machine must, would run them before what C# evaluates first (p[k++] ^= Warp.ShuffleXorSync(m, k, 1))
+            structuredBody = iterationKeys.Rewrite(PrepareBody(body, ReturnsValue(method), bodyModel));
+        }
+
+        structuredBody = WarpRendezvousCalls.MarkUnkeyedCalls(structuredBody, bodyModel);
+
         // [WHY] PrepareBody detached the labels of the targets that hold a split point (LabeledStatementSplitter), so a
         // labeled break or continue to them finds its target only by the mark; the state machine turns those into plain
         // jumps and gotos right after the regions, and so does the stack body
@@ -84,11 +102,13 @@ public static class AstLoweringPipeline
     // The prepared body after the passes that keep the structure of the source (CreateStructuredPasses)
     private static BlockSyntax RunStructuredPasses(CSharpSyntaxNode body, bool returnsValue, SemanticModel bodyModel,
         LoweringTempNames names, IrSplitLoweringPass? irPass, ReconvergenceInserter? reconvergence,
-        IBlockLoweringPass? beforeRegions = null, IrSpillForm form = IrSpillForm.Frame)
+        IBlockLoweringPass? beforeRegions = null, IrSpillForm form = IrSpillForm.Frame,
+        IBlockLoweringPass? iterationKeys = null)
     {
         var structuredBody = PrepareBody(body, returnsValue, bodyModel);
         var passes = CreateStructuredPasses(new ConditionalEvaluationRewriter(names, bodyModel) { Form = form },
-            new WarpInstructionRewriter(bodyModel, names) { Form = form }, reconvergence, irPass, beforeRegions);
+            new WarpInstructionRewriter(bodyModel, names) { Form = form }, reconvergence, irPass, beforeRegions,
+            iterationKeys);
         foreach (var pass in passes)
         {
             structuredBody = pass.Rewrite(structuredBody);
@@ -137,8 +157,12 @@ public static class AstLoweringPipeline
         var reconvergence = ReconvergenceInserter.TryCreate(bodyModel, owner, isDeviceFunction);
         var names = new LoweringTempNames();
         var irPass = CreateIrPass(bodyModel, owner, body, names, IrSpillForm.Frame);
+        var rendezvous = bodyModel != null && owner != null
+            ? WarpRendezvousCalls.Find(body, bodyModel, onStack: false)
+            : WarpRendezvousCalls.None;
         var hoistedBody = annotatedBody;
-        foreach (var pass in CreatePasses(bodyModel, reconvergence, names, irPass))
+        foreach (var pass in CreatePasses(bodyModel, reconvergence, names, irPass,
+                     new WarpIterationKeyInserter(rendezvous, bodyModel)))
         {
             hoistedBody = pass.Rewrite(hoistedBody);
         }
@@ -162,6 +186,8 @@ public static class AstLoweringPipeline
 
         var lowerer = new StateMachineLowerer(isDeviceFunction, bodyModel, statePlan)
         {
+            Rendezvous = rendezvous,
+            HoistedLocals = HoistedNames(contextFields),
             MovedLocalFunctions = hoister.HasSplitPoint ? movedFunctions.Functions : [],
             LiftedConstants = hoister.LiftedConstants
         };
@@ -184,6 +210,18 @@ public static class AstLoweringPipeline
         };
     }
 
+    // The names of the locals that live in the frame
+    private static HashSet<string> HoistedNames(IReadOnlyList<VariableDeclaratorSyntax> contextFields)
+    {
+        var names = new HashSet<string>();
+        foreach (var field in contextFields)
+        {
+            names.Add(field.Identifier.ValueText);
+        }
+
+        return names;
+    }
+
     // [WHY] A loop header is evaluated at its own place in every iteration. The first round leaves headers alone; once
     // LoopRewriter has turned them into statements of the flat list, the second round lowers them there. Each pass
     // keeps one instance across both rounds so that temporaries and labels stay unique, and the passes that declare
@@ -192,13 +230,15 @@ public static class AstLoweringPipeline
     // and loops are flattened. The split pass of the IR writes out the statements it plans first; the syntax passes
     // leave those alone and hoist the split points of the rest.
     private static ImmutableArray<IBlockLoweringPass> CreatePasses(SemanticModel? bodyModel,
-        ReconvergenceInserter? reconvergence, LoweringTempNames names, IrSplitLoweringPass? irPass)
+        ReconvergenceInserter? reconvergence, LoweringTempNames names, IrSplitLoweringPass? irPass,
+        IBlockLoweringPass? iterationKeys = null)
     {
         var conditionalRewriter = new ConditionalEvaluationRewriter(names, bodyModel);
         var warpRewriter = new WarpInstructionRewriter(bodyModel, names);
         var branchRewriter = new BranchRewriter(bodyModel);
         var passes = ImmutableArray.CreateBuilder<IBlockLoweringPass>(12);
-        passes.AddRange(CreateStructuredPasses(conditionalRewriter, warpRewriter, reconvergence, irPass));
+        passes.AddRange(CreateStructuredPasses(conditionalRewriter, warpRewriter, reconvergence, irPass,
+            iterationKeys: iterationKeys));
 
         // [WHY] After the reconvergence regions, which follow the structure of the source (a break to a loop leaves
         // the regions up to its end, and the lanes meet where the break label is, after the loop), and before the
@@ -216,9 +256,9 @@ public static class AstLoweringPipeline
     private static ImmutableArray<IBlockLoweringPass> CreateStructuredPasses(
         ConditionalEvaluationRewriter conditionalRewriter, WarpInstructionRewriter warpRewriter,
         ReconvergenceInserter? reconvergence, IrSplitLoweringPass? irPass,
-        IBlockLoweringPass? beforeRegions = null)
+        IBlockLoweringPass? beforeRegions = null, IBlockLoweringPass? iterationKeys = null)
     {
-        var passes = ImmutableArray.CreateBuilder<IBlockLoweringPass>(5);
+        var passes = ImmutableArray.CreateBuilder<IBlockLoweringPass>(6);
         if (irPass != null)
         {
             passes.Add(irPass);
@@ -226,6 +266,13 @@ public static class AstLoweringPipeline
 
         passes.Add(conditionalRewriter);
         passes.Add(warpRewriter);
+        if (iterationKeys != null)
+        {
+            // [WHY] After the macros were expanded into loops and before a pass flattens the loops: each loop still has one
+            // place that starts a pass
+            passes.Add(iterationKeys);
+        }
+
         if (beforeRegions != null)
         {
             passes.Add(beforeRegions);

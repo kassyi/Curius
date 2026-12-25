@@ -57,10 +57,10 @@ internal sealed partial class ManagedExecutionRewriter
     }
 
     // In a stack form, a warp collective becomes the one call of the managed stack model that publishes, waits for the
-    // lanes of the mask and reads, with the frame, the site and the place first and the user's arguments after them
-    // (named ones keep their names: the parameters have the names of the API):
+    // lanes of the mask and reads, with the frame, the site, the place and the keys of its instance first and the user's
+    // arguments after them (named ones keep their names: the parameters have the names of the API):
     // global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_<kind>[<T>](__curius_warp_frame, <site>,
-    //     "<place>", <arguments>); null for any other call
+    //     "<place>", <keys>, <arguments>); null for any other call
     private InvocationExpressionSyntax? TryRewriteStackWarp(InvocationExpressionSyntax node)
     {
         if (bodyKind != ManagedBodyKind.StackBody ||
@@ -86,7 +86,8 @@ internal sealed partial class ManagedExecutionRewriter
             .Insert(1, SyntaxFactory.Argument(
                 SyntaxFactory.LiteralExpression(SyntaxKind.NumericLiteralExpression, SyntaxFactory.Literal(site))))
             .Insert(2, SyntaxFactory.Argument(
-                SyntaxFactory.LiteralExpression(SyntaxKind.StringLiteralExpression, SyntaxFactory.Literal(place))));
+                SyntaxFactory.LiteralExpression(SyntaxKind.StringLiteralExpression, SyntaxFactory.Literal(place))))
+            .Insert(3, SyntaxFactory.Argument(CreateStackWarpKeys(node)));
         return SyntaxFactory.InvocationExpression(
             ManagedNames.CreateMemberAccess(CreateStackWarpName(shape.StackFunction, method)),
             visited.WithArguments(arguments)
@@ -113,8 +114,36 @@ internal sealed partial class ManagedExecutionRewriter
         );
     }
 
+    // __curius_stack_warp_keys(__curius_warp_frame, __curius_iteration_<n>...): the pass counters of the loops
+    // around the call of a lowered body (WarpIterationKeyInserter), which the call writes after the keys of its callers; the
+    // number of keys of its instance
+    private static ExpressionSyntax CreateStackWarpKeys(InvocationExpressionSyntax node)
+    {
+        if (WarpIterationKeys.IsUnknown(node))
+        {
+            return SyntaxFactory.LiteralExpression(SyntaxKind.NumericLiteralExpression,
+                SyntaxFactory.Literal(WarpIterationKeys.UnknownDepth));
+        }
+
+        var arguments = SyntaxFactory.SeparatedList<ArgumentSyntax>()
+            .Add(SyntaxFactory.Argument(SyntaxFactory.IdentifierName(CuriusInternalNames.StackWarp.Frame)));
+        if (WarpIterationKeys.TryGet(node, out var counters))
+        {
+            foreach (var counter in counters)
+            {
+                arguments = arguments.Add(
+                    SyntaxFactory.Argument(SyntaxFactory.IdentifierName(WarpIterationKeys.GetName(counter))));
+            }
+        }
+
+        return SyntaxFactory.InvocationExpression(
+            ManagedNames.CreateMemberAccess(CuriusInternalNames.StackWarp.Keys),
+            SyntaxFactory.ArgumentList(arguments));
+    }
+
     // In a stack form, the call of a device function that reaches a warp collective passes the offset of its frame
-    // first (WarpFrameLayout): <call>(__curius_warp_frame + <offset>, <arguments>)
+    // first (WarpFrameLayout), after saving the number of keys of its callers and of the loops around the call at it:
+    // <call>(__curius_stack_warp_enter(__curius_warp_frame, <offset>, <keys>), <arguments>)
     private SyntaxNode? AddWarpFrameArgument(InvocationExpressionSyntax node, SyntaxNode? visited)
     {
         if (WarpLayout is not { } layout ||
@@ -126,13 +155,16 @@ internal sealed partial class ManagedExecutionRewriter
             return visited;
         }
 
-        // __curius_warp_frame + <offset>
-        var frame = SyntaxFactory.BinaryExpression(
-            SyntaxKind.AddExpression,
-            SyntaxFactory.IdentifierName(CuriusInternalNames.StackWarp.Frame),
-            SyntaxFactory.LiteralExpression(SyntaxKind.NumericLiteralExpression,
-                SyntaxFactory.Literal(layout.GetCallOffset(node)))
-        );
+        // __curius_stack_warp_enter(__curius_warp_frame, <offset>, <keys>)
+        var frame = SyntaxFactory.InvocationExpression(
+            ManagedNames.CreateMemberAccess(CuriusInternalNames.StackWarp.Enter),
+            SyntaxFactory.ArgumentList(SyntaxFactory.SeparatedList(
+            [
+                SyntaxFactory.Argument(SyntaxFactory.IdentifierName(CuriusInternalNames.StackWarp.Frame)),
+                SyntaxFactory.Argument(SyntaxFactory.LiteralExpression(SyntaxKind.NumericLiteralExpression,
+                    SyntaxFactory.Literal(layout.GetCallOffset(node)))),
+                SyntaxFactory.Argument(CreateStackWarpKeys(node))
+            ])));
         return call.WithArgumentList(
             call.ArgumentList.WithArguments(call.ArgumentList.Arguments.Insert(0, SyntaxFactory.Argument(frame))));
     }

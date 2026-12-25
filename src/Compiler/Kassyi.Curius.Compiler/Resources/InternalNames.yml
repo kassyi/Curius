@@ -32,9 +32,14 @@ StateMachine:
     WarpRecords: { Value: __curius_warp_records, Prelude: WarpAndHints.hpp }
     WarpRecordNext: { Value: __curius_warp_record_next, Prelude: WarpAndHints.hpp }
     WarpRound: { Value: __curius_warp_round, Prelude: WarpAndHints.hpp }
+    WarpBeginPhase: { Value: __curius_warp_begin_phase, Prelude: WarpAndHints.hpp }
     WarpWaiting: { Value: __curius_warp_waiting, Prelude: WarpAndHints.hpp }
-    # How often a frame reached each warp collective of its body
-    WarpVisits: { Value: __curius_warp_visits, Prelude: WarpAndHints.hpp }
+    # The pass numbers of the loops around the call that a thread is in, and the number of them that the next callee starts after
+    WarpKeys: { Value: __curius_warp_keys, Prelude: WarpAndHints.hpp }
+    WarpCallBaseField: { Value: __curius_warp_call_keybase, Prelude: WarpAndHints.hpp }
+    # How a thread called each warp collective of the body of a frame, for the check of the lanes that have exited (#2131)
+    WarpCallType: { Value: __curius_warp_call, Prelude: WarpAndHints.hpp }
+    WarpCalls: { Value: __curius_warp_calls, Prelude: WarpAndHints.hpp }
     # The branches and loops a thread is inside in a kernel that reaches Warp.ActiveMask() (#844), innermost last, and
     # whether it waits where one of them ends for the other lanes that entered it, since which round and where
     WarpRegions: { Value: __curius_warp_regions, Prelude: WarpAndHints.hpp }
@@ -208,9 +213,12 @@ Lowering:
     ReceiverParameter: __curius_this
     ForEachSourcePrefix: __curius_foreach_src_
     ForEachIndexPrefix: __curius_foreach_i_
-    # Per-iteration 64-bit counter of a keyed loop on CUDA, reset in front of the loop and incremented in its body or after its label:
-    # unsigned long long __curius_iteration_<n> = 0ull;
+    # Per-iteration 64-bit counter of a keyed loop, reset in front of the loop and incremented in its body or after its label:
+    # unsigned long long __curius_iteration_<n> = 0ull; on CUDA, and the pass counter that the CPU paths publish with a warp collective
     IterationCounterPrefix: __curius_iteration_
+    # The number of keys of the loops around the calls that led to a device function of the CPU state machine that reaches
+    # a warp collective, read at its start (Prelude.WarpCallBase)
+    WarpKeyBase: __curius_key_base
     # The hidden last parameter of a CUDA device function, local function or direct lambda that reaches Warp.ActiveMask(), and the argument that fills it: the lanes of the
     # caller that are in the same iteration of its loops (0u where no loop of the caller tells iterations apart, as from a kernel).
     # Warp.ActiveMask() in the function keeps the lanes that were passed the same set (Prelude.SameIteration):
@@ -612,6 +620,10 @@ Prelude:
     # A warp collective publishes the value of the lane before its state boundary; the launcher runs the lane again when
     # the lanes of the mask have met, and reports lanes that never meet (#1468)
     WarpPublish: { Value: __curius_warp_publish, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.WarpRendezvous.cs }
+    # The pass numbers of the loops around a call of a device function that reaches a collective, which the callee starts
+    # its own keys after: written before the call, read at the start of the callee
+    WarpCallKeys: { Value: __curius_warp_call_keys, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.WarpRendezvous.cs }
+    WarpCallBase: { Value: __curius_warp_call_base, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.WarpRendezvous.cs }
     WarpSyncRead: { Value: __curius_warp_sync_read, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.WarpRendezvous.cs }
     WarpCanRun: { Value: __curius_warp_can_run, Prelude: WarpAndHints.hpp }
     WarpReportStall: { Value: __curius_warp_report_stall, Prelude: WarpAndHints.hpp }
@@ -899,6 +911,10 @@ StackWarp:
     # The counts of a kernel, a local array of its stack form
     Visits: __curius_stack_warp_visits
     Begin: { Value: __curius_stack_warp_begin, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }
+    # The pass numbers of the loops around a collective or a call (the depth of its instance), and the frame of a callee
+    # that starts after them
+    Keys: { Value: __curius_stack_warp_keys, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }
+    Enter: { Value: __curius_stack_warp_enter, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }
     # Publish, leave the stack for the scheduler, read: one collective
     Meet: { Value: __curius_stack_warp_meet, Prelude: StackThreads.hpp }
     Yield: { Value: __curius_stack_yield, Prelude: StackThreads.hpp }

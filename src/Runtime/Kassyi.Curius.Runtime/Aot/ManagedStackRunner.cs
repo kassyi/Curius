@@ -531,7 +531,7 @@ public static class ManagedStackRunner
             {
                 ManagedGpuContext.RaceEnsureWarpArrays();
                 BindWarpScheduler();
-                ManagedGpuContext.ResetWarpExchange();
+                ManagedGpuContext.ResetWarpExchange(block);
                 if (phase > 0)
                 {
                     for (var t = 0; t < threadsPerBlock; t++)

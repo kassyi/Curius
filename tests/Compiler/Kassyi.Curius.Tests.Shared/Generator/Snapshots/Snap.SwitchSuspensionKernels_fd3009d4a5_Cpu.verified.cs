@@ -475,11 +475,13 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Syntax__SwitchSuspensionKernels__ShuffleInSeveralSectionsKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[4] = {};
+__curius_warp_call __curius_warp_calls[4] = {};
 CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_flag;
 int __curius_id_2_tid;
@@ -525,7 +527,7 @@ goto __curius_switch_1_state_1;
 case 1:
 __curius_switch_1_state_1:
 {
-__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,__curius_ctx->__curius_id_3_value,""Warp.ShuffleXorSync"",""SwitchSuspensionKernels.cs(44,25)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,__curius_ctx->__curius_id_3_value,""Warp.ShuffleXorSync"",""SwitchSuspensionKernels.cs(44,25)"",0U);
 __curius_state=2;
 return;
 }
@@ -541,7 +543,7 @@ case 3:
 __curius_switch_1_state_3:
 {
 __curius_ctx->__curius_arg_temp_1=(unsigned int)__curius_ctx->__curius_id_1_flag;
-__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,__curius_ctx->__curius_id_3_value,""Warp.ShuffleDownSync"",""SwitchSuspensionKernels.cs(48,31)"");
+__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,__curius_ctx->__curius_id_3_value,""Warp.ShuffleDownSync"",""SwitchSuspensionKernels.cs(48,31)"",0U);
 __curius_state=4;
 return;
 }
@@ -557,7 +559,7 @@ goto __curius_switch_1_state_5;
 case 5:
 __curius_switch_1_state_5:
 {
-__curius_warp_publish(__curius_root,__curius_ctx,2,4294967295U,__curius_ctx->__curius_id_3_value,""Warp.ShuffleXorSync"",""SwitchSuspensionKernels.cs(52,25)"");
+__curius_warp_publish(__curius_root,__curius_ctx,2,4294967295U,__curius_ctx->__curius_id_3_value,""Warp.ShuffleXorSync"",""SwitchSuspensionKernels.cs(52,25)"",0U);
 __curius_state=6;
 return;
 }
@@ -565,7 +567,7 @@ case 6:
 __curius_switch_1_state_6:
 {
 __curius_ctx->__curius_warp_temp_3=__curius_warp_shuffle_read_xor_sync(__curius_root,__curius_ctx,2,4294967295U,__curius_ctx->__curius_id_3_value,2,32,""SwitchSuspensionKernels.cs(52,25)"");
-__curius_warp_publish(__curius_root,__curius_ctx,3,4294967295U,__curius_ctx->__curius_id_3_value,""Warp.ShuffleXorSync"",""SwitchSuspensionKernels.cs(52,67)"");
+__curius_warp_publish(__curius_root,__curius_ctx,3,4294967295U,__curius_ctx->__curius_id_3_value,""Warp.ShuffleXorSync"",""SwitchSuspensionKernels.cs(52,67)"",0U);
 __curius_state=7;
 return;
 }
@@ -699,10 +701,7 @@ public uint __curius_arg_temp_1;
 public int __curius_warp_temp_2;
 public int shifted;
 public int __curius_warp_temp_3;
-public uint[] __curius_warp_visits = new uint[4];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -737,7 +736,7 @@ goto case 1;
 
 case 1:
 {
-__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Syntax.SwitchSuspensionKernels.FullMask, __curius_ctx.value, "Warp.ShuffleXorSync", "SwitchSuspensionKernels.cs(44,25)");
+__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Syntax.SwitchSuspensionKernels.FullMask, __curius_ctx.value, "Warp.ShuffleXorSync", "SwitchSuspensionKernels.cs(44,25)", 0U);
 __curius_ctx.__curius_state = 2;
 return;
 }
@@ -753,7 +752,7 @@ goto case 3;
 case 3:
 {
 __curius_ctx.__curius_arg_temp_1 = (uint)__curius_ctx.flag;
-__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Syntax.SwitchSuspensionKernels.FullMask, __curius_ctx.value, "Warp.ShuffleDownSync", "SwitchSuspensionKernels.cs(48,31)");
+__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Syntax.SwitchSuspensionKernels.FullMask, __curius_ctx.value, "Warp.ShuffleDownSync", "SwitchSuspensionKernels.cs(48,31)", 0U);
 __curius_ctx.__curius_state = 4;
 return;
 }
@@ -769,7 +768,7 @@ goto case 5;
 
 case 5:
 {
-__curius_warp_publish(0, ref __curius_ctx, 2, global::Kassyi.Curius.Tests.Shared.Syntax.SwitchSuspensionKernels.FullMask, __curius_ctx.value, "Warp.ShuffleXorSync", "SwitchSuspensionKernels.cs(52,25)");
+__curius_warp_publish(0, ref __curius_ctx, 2, global::Kassyi.Curius.Tests.Shared.Syntax.SwitchSuspensionKernels.FullMask, __curius_ctx.value, "Warp.ShuffleXorSync", "SwitchSuspensionKernels.cs(52,25)", 0U);
 __curius_ctx.__curius_state = 6;
 return;
 }
@@ -777,7 +776,7 @@ return;
 case 6:
 {
 __curius_ctx.__curius_warp_temp_3 = __curius_warp_shuffle_read_xor_sync(0, ref __curius_ctx, 2, global::Kassyi.Curius.Tests.Shared.Syntax.SwitchSuspensionKernels.FullMask, __curius_ctx.value, 2, 32, "SwitchSuspensionKernels.cs(52,25)");
-__curius_warp_publish(0, ref __curius_ctx, 3, global::Kassyi.Curius.Tests.Shared.Syntax.SwitchSuspensionKernels.FullMask, __curius_ctx.value, "Warp.ShuffleXorSync", "SwitchSuspensionKernels.cs(52,67)");
+__curius_warp_publish(0, ref __curius_ctx, 3, global::Kassyi.Curius.Tests.Shared.Syntax.SwitchSuspensionKernels.FullMask, __curius_ctx.value, "Warp.ShuffleXorSync", "SwitchSuspensionKernels.cs(52,67)", 0U);
 __curius_ctx.__curius_state = 7;
 return;
 }
@@ -973,11 +972,13 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Syntax__SwitchSuspensionKernels__NestedSwitchKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[2] = {};
+__curius_warp_call __curius_warp_calls[2] = {};
 CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_outer;
 int __curius_id_2_inner;
@@ -1024,7 +1025,7 @@ goto __curius_switch_1_state_2;
 case 2:
 __curius_switch_1_state_2:
 {
-__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,__curius_ctx->__curius_id_4_value,""Warp.ShuffleXorSync"",""SwitchSuspensionKernels.cs(72,33)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,__curius_ctx->__curius_id_4_value,""Warp.ShuffleXorSync"",""SwitchSuspensionKernels.cs(72,33)"",0U);
 __curius_state=3;
 return;
 }
@@ -1068,7 +1069,7 @@ __curius_ctx->__curius_id_4_value=__curius_add_i32(__curius_ctx->__curius_id_4_v
 break;
 }
 }
-__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,__curius_ctx->__curius_id_4_value,""Warp.ShuffleXorSync"",""SwitchSuspensionKernels.cs(92,25)"");
+__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,__curius_ctx->__curius_id_4_value,""Warp.ShuffleXorSync"",""SwitchSuspensionKernels.cs(92,25)"",0U);
 __curius_state=7;
 return;
 }
@@ -1199,10 +1200,7 @@ public int inner;
 public int tid;
 public int value;
 public int __curius_warp_temp_0;
-public uint[] __curius_warp_visits = new uint[2];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -1246,7 +1244,7 @@ goto case 2;
 
 case 2:
 {
-__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Syntax.SwitchSuspensionKernels.FullMask, __curius_ctx.value, "Warp.ShuffleXorSync", "SwitchSuspensionKernels.cs(72,33)");
+__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Syntax.SwitchSuspensionKernels.FullMask, __curius_ctx.value, "Warp.ShuffleXorSync", "SwitchSuspensionKernels.cs(72,33)", 0U);
 __curius_ctx.__curius_state = 3;
 return;
 }
@@ -1285,7 +1283,7 @@ __curius_ctx.value += 7;
 break;
 }
 
-__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Syntax.SwitchSuspensionKernels.FullMask, __curius_ctx.value, "Warp.ShuffleXorSync", "SwitchSuspensionKernels.cs(92,25)");
+__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Syntax.SwitchSuspensionKernels.FullMask, __curius_ctx.value, "Warp.ShuffleXorSync", "SwitchSuspensionKernels.cs(92,25)", 0U);
 __curius_ctx.__curius_state = 7;
 return;
 }
@@ -1481,13 +1479,16 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Syntax__SwitchSuspensionKernels__GotoCaseKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[3] = {};
+__curius_warp_call __curius_warp_calls[3] = {};
 CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_flag;
+unsigned long long __curius_iteration_0;
 int __curius_id_2_tid;
 int __curius_id_3_value;
 int __curius_warp_temp_0;
@@ -1508,6 +1509,7 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
+__curius_ctx->__curius_iteration_0=0;
 __curius_ctx->__curius_id_2_tid=(int)threadIdx.x;
 __curius_ctx->__curius_id_3_value=__curius_ctx->__curius_id_2_tid;
 auto __curius_switch_temp_0 = __curius_ctx->__curius_id_1_flag;
@@ -1529,7 +1531,7 @@ goto __curius_switch_1_state_1;
 case 1:
 __curius_switch_1_state_1:
 {
-__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,__curius_ctx->__curius_id_3_value,""Warp.ShuffleXorSync"",""SwitchSuspensionKernels.cs(109,25)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,__curius_ctx->__curius_id_3_value,""Warp.ShuffleXorSync"",""SwitchSuspensionKernels.cs(109,25)"",0U,__curius_ctx->__curius_iteration_0);
 __curius_state=2;
 return;
 }
@@ -1538,6 +1540,7 @@ __curius_switch_1_state_2:
 {
 __curius_ctx->__curius_warp_temp_0=__curius_warp_shuffle_read_xor_sync(__curius_root,__curius_ctx,0,4294967295U,__curius_ctx->__curius_id_3_value,1,32,""SwitchSuspensionKernels.cs(109,25)"");
 __curius_ctx->__curius_id_3_value=__curius_ctx->__curius_warp_temp_0;
+++__curius_ctx->__curius_iteration_0;
 goto __curius_switch_1_state_4;
 goto __curius_switch_1_state_3;
 }
@@ -1545,13 +1548,14 @@ case 3:
 __curius_switch_1_state_3:
 {
 __curius_ctx->__curius_id_3_value=__curius_add_i32(__curius_ctx->__curius_id_3_value,50);
+++__curius_ctx->__curius_iteration_0;
 goto __curius_switch_1_state_6;
 goto __curius_switch_1_state_4;
 }
 case 4:
 __curius_switch_1_state_4:
 {
-__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,__curius_ctx->__curius_id_3_value,""Warp.ShuffleXorSync"",""SwitchSuspensionKernels.cs(115,31)"");
+__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,__curius_ctx->__curius_id_3_value,""Warp.ShuffleXorSync"",""SwitchSuspensionKernels.cs(115,31)"",0U,__curius_ctx->__curius_iteration_0);
 __curius_state=5;
 return;
 }
@@ -1567,7 +1571,7 @@ goto __curius_switch_1_state_6;
 case 6:
 __curius_switch_1_state_6:
 {
-__curius_warp_publish(__curius_root,__curius_ctx,2,4294967295U,__curius_ctx->__curius_id_3_value,""Warp.ShuffleXorSync"",""SwitchSuspensionKernels.cs(119,25)"");
+__curius_warp_publish(__curius_root,__curius_ctx,2,4294967295U,__curius_ctx->__curius_id_3_value,""Warp.ShuffleXorSync"",""SwitchSuspensionKernels.cs(119,25)"",0U,__curius_ctx->__curius_iteration_0);
 __curius_state=7;
 return;
 }
@@ -1694,15 +1698,13 @@ public int __curius_state;
 public uint __curius_warp_path;
 public int[] output;
 public int flag;
+public ulong __curius_iteration_0;
 public int tid;
 public int value;
 public int __curius_warp_temp_0;
 public int __curius_warp_temp_1;
 public int doubled;
-public uint[] __curius_warp_visits = new uint[3];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -1719,6 +1721,7 @@ switch (__curius_ctx.__curius_state)
 {
 case 0:
 {
+__curius_ctx.__curius_iteration_0 = 0;
 __curius_ctx.tid = global::Kassyi.Curius.Core.ThreadIndex.X;
 __curius_ctx.value = __curius_ctx.tid;
 {
@@ -1737,7 +1740,7 @@ goto case 1;
 
 case 1:
 {
-__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Syntax.SwitchSuspensionKernels.FullMask, __curius_ctx.value, "Warp.ShuffleXorSync", "SwitchSuspensionKernels.cs(109,25)");
+__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Syntax.SwitchSuspensionKernels.FullMask, __curius_ctx.value, "Warp.ShuffleXorSync", "SwitchSuspensionKernels.cs(109,25)", 0U, __curius_ctx.__curius_iteration_0);
 __curius_ctx.__curius_state = 2;
 return;
 }
@@ -1746,20 +1749,28 @@ case 2:
 {
 __curius_ctx.__curius_warp_temp_0 = __curius_warp_shuffle_read_xor_sync(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Syntax.SwitchSuspensionKernels.FullMask, __curius_ctx.value, 1, 32, "SwitchSuspensionKernels.cs(109,25)");
 __curius_ctx.value = __curius_ctx.__curius_warp_temp_0;
+{
+++__curius_ctx.__curius_iteration_0;
 goto case 4;
+}
+
 goto case 3;
 }
 
 case 3:
 {
 __curius_ctx.value += 50;
+{
+++__curius_ctx.__curius_iteration_0;
 goto case 6;
+}
+
 goto case 4;
 }
 
 case 4:
 {
-__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Syntax.SwitchSuspensionKernels.FullMask, __curius_ctx.value, "Warp.ShuffleXorSync", "SwitchSuspensionKernels.cs(115,31)");
+__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Syntax.SwitchSuspensionKernels.FullMask, __curius_ctx.value, "Warp.ShuffleXorSync", "SwitchSuspensionKernels.cs(115,31)", 0U, __curius_ctx.__curius_iteration_0);
 __curius_ctx.__curius_state = 5;
 return;
 }
@@ -1775,7 +1786,7 @@ goto case 6;
 
 case 6:
 {
-__curius_warp_publish(0, ref __curius_ctx, 2, global::Kassyi.Curius.Tests.Shared.Syntax.SwitchSuspensionKernels.FullMask, __curius_ctx.value, "Warp.ShuffleXorSync", "SwitchSuspensionKernels.cs(119,25)");
+__curius_warp_publish(0, ref __curius_ctx, 2, global::Kassyi.Curius.Tests.Shared.Syntax.SwitchSuspensionKernels.FullMask, __curius_ctx.value, "Warp.ShuffleXorSync", "SwitchSuspensionKernels.cs(119,25)", 0U, __curius_ctx.__curius_iteration_0);
 __curius_ctx.__curius_state = 7;
 return;
 }
@@ -1971,13 +1982,16 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Syntax__SwitchSuspensionKernels__SwitchInLoopKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[2] = {};
+__curius_warp_call __curius_warp_calls[2] = {};
 CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_rounds;
+unsigned long long __curius_iteration_0;
 int __curius_id_2_tid;
 int __curius_id_3_value;
 int __curius_id_4_i;
@@ -1997,6 +2011,7 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
+__curius_ctx->__curius_iteration_0=0;
 __curius_ctx->__curius_id_2_tid=(int)threadIdx.x;
 __curius_ctx->__curius_id_3_value=__curius_ctx->__curius_id_2_tid;
 __curius_ctx->__curius_id_4_i=0;
@@ -2009,6 +2024,7 @@ if(!(__curius_ctx->__curius_id_4_i<__curius_ctx->__curius_id_1_rounds))
 {
 goto __curius_switch_1_state_9;
 }
+++__curius_ctx->__curius_iteration_0;
 auto __curius_switch_temp_0 = __curius_ctx->__curius_id_4_i%3;
 if(__curius_switch_temp_0==0)
 {
@@ -2024,7 +2040,7 @@ goto __curius_switch_1_state_2;
 case 2:
 __curius_switch_1_state_2:
 {
-__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,__curius_ctx->__curius_id_3_value,""Warp.ShuffleXorSync"",""SwitchSuspensionKernels.cs(137,29)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,__curius_ctx->__curius_id_3_value,""Warp.ShuffleXorSync"",""SwitchSuspensionKernels.cs(137,29)"",0U,__curius_ctx->__curius_iteration_0);
 __curius_state=3;
 return;
 }
@@ -2046,7 +2062,7 @@ goto __curius_switch_1_state_5;
 case 5:
 __curius_switch_1_state_5:
 {
-__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,__curius_ctx->__curius_id_3_value,""Warp.ShuffleXorSync"",""SwitchSuspensionKernels.cs(143,29)"");
+__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,__curius_ctx->__curius_id_3_value,""Warp.ShuffleXorSync"",""SwitchSuspensionKernels.cs(143,29)"",0U,__curius_ctx->__curius_iteration_0);
 __curius_state=6;
 return;
 }
@@ -2186,14 +2202,12 @@ public int __curius_state;
 public uint __curius_warp_path;
 public int[] output;
 public int rounds;
+public ulong __curius_iteration_0;
 public int tid;
 public int value;
 public int i;
 public int __curius_warp_temp_0;
-public uint[] __curius_warp_visits = new uint[2];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -2210,6 +2224,7 @@ switch (__curius_ctx.__curius_state)
 {
 case 0:
 {
+__curius_ctx.__curius_iteration_0 = 0;
 __curius_ctx.tid = global::Kassyi.Curius.Core.ThreadIndex.X;
 __curius_ctx.value = __curius_ctx.tid;
 __curius_ctx.i = 0;
@@ -2220,6 +2235,7 @@ case 1:
 {
 if (!(__curius_ctx.i < __curius_ctx.rounds))
 goto case 9;
+++__curius_ctx.__curius_iteration_0;
 {
 int __curius_switch_temp_0 = __curius_ctx.i % 3;
 if (__curius_switch_temp_0 == 0)
@@ -2234,7 +2250,7 @@ goto case 2;
 
 case 2:
 {
-__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Syntax.SwitchSuspensionKernels.FullMask, __curius_ctx.value, "Warp.ShuffleXorSync", "SwitchSuspensionKernels.cs(137,29)");
+__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Syntax.SwitchSuspensionKernels.FullMask, __curius_ctx.value, "Warp.ShuffleXorSync", "SwitchSuspensionKernels.cs(137,29)", 0U, __curius_ctx.__curius_iteration_0);
 __curius_ctx.__curius_state = 3;
 return;
 }
@@ -2256,7 +2272,7 @@ goto case 5;
 
 case 5:
 {
-__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Syntax.SwitchSuspensionKernels.FullMask, __curius_ctx.value, "Warp.ShuffleXorSync", "SwitchSuspensionKernels.cs(143,29)");
+__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Syntax.SwitchSuspensionKernels.FullMask, __curius_ctx.value, "Warp.ShuffleXorSync", "SwitchSuspensionKernels.cs(143,29)", 0U, __curius_ctx.__curius_iteration_0);
 __curius_ctx.__curius_state = 6;
 return;
 }
@@ -2465,11 +2481,13 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Syntax__SwitchSuspensionKernels__GoverningEvaluatedOnceKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[2] = {};
+__curius_warp_call __curius_warp_calls[2] = {};
 CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_flag;
 int __curius_id_2_tid;
@@ -2509,7 +2527,7 @@ goto __curius_switch_1_state_1;
 case 1:
 __curius_switch_1_state_1:
 {
-__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,__curius_ctx->__curius_id_4_value,""Warp.ShuffleXorSync"",""SwitchSuspensionKernels.cs(163,25)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,__curius_ctx->__curius_id_4_value,""Warp.ShuffleXorSync"",""SwitchSuspensionKernels.cs(163,25)"",0U);
 __curius_state=2;
 return;
 }
@@ -2524,7 +2542,7 @@ goto __curius_switch_1_state_3;
 case 3:
 __curius_switch_1_state_3:
 {
-__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,__curius_ctx->__curius_id_4_value,""Warp.ShuffleXorSync"",""SwitchSuspensionKernels.cs(166,25)"");
+__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,__curius_ctx->__curius_id_4_value,""Warp.ShuffleXorSync"",""SwitchSuspensionKernels.cs(166,25)"",0U);
 __curius_state=4;
 return;
 }
@@ -2655,10 +2673,7 @@ public int tid;
 public int k;
 public int value;
 public int __curius_warp_temp_0;
-public uint[] __curius_warp_visits = new uint[2];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -2692,7 +2707,7 @@ goto case 1;
 
 case 1:
 {
-__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Syntax.SwitchSuspensionKernels.FullMask, __curius_ctx.value, "Warp.ShuffleXorSync", "SwitchSuspensionKernels.cs(163,25)");
+__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Syntax.SwitchSuspensionKernels.FullMask, __curius_ctx.value, "Warp.ShuffleXorSync", "SwitchSuspensionKernels.cs(163,25)", 0U);
 __curius_ctx.__curius_state = 2;
 return;
 }
@@ -2707,7 +2722,7 @@ goto case 3;
 
 case 3:
 {
-__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Syntax.SwitchSuspensionKernels.FullMask, __curius_ctx.value, "Warp.ShuffleXorSync", "SwitchSuspensionKernels.cs(166,25)");
+__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Syntax.SwitchSuspensionKernels.FullMask, __curius_ctx.value, "Warp.ShuffleXorSync", "SwitchSuspensionKernels.cs(166,25)", 0U);
 __curius_ctx.__curius_state = 4;
 return;
 }
@@ -3276,11 +3291,13 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Syntax__SwitchSuspensionKernels__SectionConstantCaseLabelKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[2] = {};
+__curius_warp_call __curius_warp_calls[2] = {};
 CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_flag;
 int __curius_id_2_tid;
@@ -3318,7 +3335,7 @@ goto __curius_switch_1_state_1;
 case 1:
 __curius_switch_1_state_1:
 {
-__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,__curius_ctx->__curius_id_3_value,""Warp.ShuffleXorSync"",""SwitchSuspensionKernels.cs(208,25)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,__curius_ctx->__curius_id_3_value,""Warp.ShuffleXorSync"",""SwitchSuspensionKernels.cs(208,25)"",0U);
 __curius_state=2;
 return;
 }
@@ -3333,7 +3350,7 @@ goto __curius_switch_1_state_3;
 case 3:
 __curius_switch_1_state_3:
 {
-__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,__curius_ctx->__curius_id_3_value,""Warp.ShuffleXorSync"",""SwitchSuspensionKernels.cs(211,25)"");
+__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,__curius_ctx->__curius_id_3_value,""Warp.ShuffleXorSync"",""SwitchSuspensionKernels.cs(211,25)"",0U);
 __curius_state=4;
 return;
 }
@@ -3470,10 +3487,7 @@ public int flag;
 public int tid;
 public int value;
 public int __curius_warp_temp_0;
-public uint[] __curius_warp_visits = new uint[2];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -3507,7 +3521,7 @@ goto case 1;
 
 case 1:
 {
-__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Syntax.SwitchSuspensionKernels.FullMask, __curius_ctx.value, "Warp.ShuffleXorSync", "SwitchSuspensionKernels.cs(208,25)");
+__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Syntax.SwitchSuspensionKernels.FullMask, __curius_ctx.value, "Warp.ShuffleXorSync", "SwitchSuspensionKernels.cs(208,25)", 0U);
 __curius_ctx.__curius_state = 2;
 return;
 }
@@ -3522,7 +3536,7 @@ goto case 3;
 
 case 3:
 {
-__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Syntax.SwitchSuspensionKernels.FullMask, __curius_ctx.value, "Warp.ShuffleXorSync", "SwitchSuspensionKernels.cs(211,25)");
+__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Syntax.SwitchSuspensionKernels.FullMask, __curius_ctx.value, "Warp.ShuffleXorSync", "SwitchSuspensionKernels.cs(211,25)", 0U);
 __curius_ctx.__curius_state = 4;
 return;
 }
@@ -4126,13 +4140,16 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Syntax__SwitchSuspensionKernels__GotoCaseCharKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[2] = {};
+__curius_warp_call __curius_warp_calls[2] = {};
 CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_flag;
+unsigned long long __curius_iteration_0;
 int __curius_id_2_tid;
 int __curius_id_3_value;
 char16_t __curius_id_4_letter;
@@ -4152,6 +4169,7 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
+__curius_ctx->__curius_iteration_0=0;
 __curius_ctx->__curius_id_2_tid=(int)threadIdx.x;
 __curius_ctx->__curius_id_3_value=__curius_ctx->__curius_id_2_tid;
 __curius_ctx->__curius_id_4_letter=(__curius_ctx->__curius_id_1_flag==0?(char16_t)65:(char16_t)67);
@@ -4170,7 +4188,7 @@ goto __curius_switch_1_state_1;
 case 1:
 __curius_switch_1_state_1:
 {
-__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,__curius_ctx->__curius_id_3_value,""Warp.ShuffleXorSync"",""SwitchSuspensionKernels.cs(256,25)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,__curius_ctx->__curius_id_3_value,""Warp.ShuffleXorSync"",""SwitchSuspensionKernels.cs(256,25)"",0U,__curius_ctx->__curius_iteration_0);
 __curius_state=2;
 return;
 }
@@ -4179,13 +4197,14 @@ __curius_switch_1_state_2:
 {
 __curius_ctx->__curius_warp_temp_0=__curius_warp_shuffle_read_xor_sync(__curius_root,__curius_ctx,0,4294967295U,__curius_ctx->__curius_id_3_value,1,32,""SwitchSuspensionKernels.cs(256,25)"");
 __curius_ctx->__curius_id_3_value=__curius_ctx->__curius_warp_temp_0;
+++__curius_ctx->__curius_iteration_0;
 goto __curius_switch_1_state_3;
 goto __curius_switch_1_state_3;
 }
 case 3:
 __curius_switch_1_state_3:
 {
-__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,__curius_ctx->__curius_id_3_value,""Warp.ShuffleXorSync"",""SwitchSuspensionKernels.cs(261,25)"");
+__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,__curius_ctx->__curius_id_3_value,""Warp.ShuffleXorSync"",""SwitchSuspensionKernels.cs(261,25)"",0U,__curius_ctx->__curius_iteration_0);
 __curius_state=4;
 return;
 }
@@ -4319,14 +4338,12 @@ public int __curius_state;
 public uint __curius_warp_path;
 public int[] output;
 public int flag;
+public ulong __curius_iteration_0;
 public int tid;
 public int value;
 public char letter;
 public int __curius_warp_temp_0;
-public uint[] __curius_warp_visits = new uint[2];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -4343,6 +4360,7 @@ switch (__curius_ctx.__curius_state)
 {
 case 0:
 {
+__curius_ctx.__curius_iteration_0 = 0;
 __curius_ctx.tid = global::Kassyi.Curius.Core.ThreadIndex.X;
 __curius_ctx.value = __curius_ctx.tid;
 __curius_ctx.letter = __curius_ctx.flag == 0 ? 'A' : 'C';
@@ -4360,7 +4378,7 @@ goto case 1;
 
 case 1:
 {
-__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Syntax.SwitchSuspensionKernels.FullMask, __curius_ctx.value, "Warp.ShuffleXorSync", "SwitchSuspensionKernels.cs(256,25)");
+__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Syntax.SwitchSuspensionKernels.FullMask, __curius_ctx.value, "Warp.ShuffleXorSync", "SwitchSuspensionKernels.cs(256,25)", 0U, __curius_ctx.__curius_iteration_0);
 __curius_ctx.__curius_state = 2;
 return;
 }
@@ -4369,14 +4387,18 @@ case 2:
 {
 __curius_ctx.__curius_warp_temp_0 = __curius_warp_shuffle_read_xor_sync(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Syntax.SwitchSuspensionKernels.FullMask, __curius_ctx.value, 1, 32, "SwitchSuspensionKernels.cs(256,25)");
 __curius_ctx.value = __curius_ctx.__curius_warp_temp_0;
+{
+++__curius_ctx.__curius_iteration_0;
 #pragma warning disable CS0469
 goto case 3;
+}
+
 goto case 3;
 }
 
 case 3:
 {
-__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Syntax.SwitchSuspensionKernels.FullMask, __curius_ctx.value, "Warp.ShuffleXorSync", "SwitchSuspensionKernels.cs(261,25)");
+__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Syntax.SwitchSuspensionKernels.FullMask, __curius_ctx.value, "Warp.ShuffleXorSync", "SwitchSuspensionKernels.cs(261,25)", 0U, __curius_ctx.__curius_iteration_0);
 __curius_ctx.__curius_state = 4;
 return;
 }
@@ -4580,13 +4602,16 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Syntax__SwitchSuspensionKernels__GotoCaseEnumKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[2] = {};
+__curius_warp_call __curius_warp_calls[2] = {};
 CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_flag;
+unsigned long long __curius_iteration_0;
 int __curius_id_2_tid;
 int __curius_id_3_value;
 int __curius_id_4_mode;
@@ -4606,6 +4631,7 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
+__curius_ctx->__curius_iteration_0=0;
 __curius_ctx->__curius_id_2_tid=(int)threadIdx.x;
 __curius_ctx->__curius_id_3_value=__curius_ctx->__curius_id_2_tid;
 __curius_ctx->__curius_id_4_mode=(__curius_ctx->__curius_id_1_flag==0?0:1);
@@ -4628,7 +4654,7 @@ goto __curius_switch_1_state_1;
 case 1:
 __curius_switch_1_state_1:
 {
-__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,__curius_ctx->__curius_id_3_value,""Warp.ShuffleXorSync"",""SwitchSuspensionKernels.cs(282,25)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,__curius_ctx->__curius_id_3_value,""Warp.ShuffleXorSync"",""SwitchSuspensionKernels.cs(282,25)"",0U,__curius_ctx->__curius_iteration_0);
 __curius_state=2;
 return;
 }
@@ -4637,6 +4663,7 @@ __curius_switch_1_state_2:
 {
 __curius_ctx->__curius_warp_temp_0=__curius_warp_shuffle_read_xor_sync(__curius_root,__curius_ctx,0,4294967295U,__curius_ctx->__curius_id_3_value,1,32,""SwitchSuspensionKernels.cs(282,25)"");
 __curius_ctx->__curius_id_3_value=__curius_ctx->__curius_warp_temp_0;
+++__curius_ctx->__curius_iteration_0;
 goto __curius_switch_1_state_4;
 goto __curius_switch_1_state_3;
 }
@@ -4650,7 +4677,7 @@ goto __curius_switch_1_state_4;
 case 4:
 __curius_switch_1_state_4:
 {
-__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,__curius_ctx->__curius_id_3_value,""Warp.ShuffleXorSync"",""SwitchSuspensionKernels.cs(288,25)"");
+__curius_warp_publish(__curius_root,__curius_ctx,1,4294967295U,__curius_ctx->__curius_id_3_value,""Warp.ShuffleXorSync"",""SwitchSuspensionKernels.cs(288,25)"",0U,__curius_ctx->__curius_iteration_0);
 __curius_state=5;
 return;
 }
@@ -4777,14 +4804,12 @@ public int __curius_state;
 public uint __curius_warp_path;
 public int[] output;
 public int flag;
+public ulong __curius_iteration_0;
 public int tid;
 public int value;
 public global::Kassyi.Curius.Tests.Shared.Syntax.SwitchGotoCaseMode mode;
 public int __curius_warp_temp_0;
-public uint[] __curius_warp_visits = new uint[2];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -4801,6 +4826,7 @@ switch (__curius_ctx.__curius_state)
 {
 case 0:
 {
+__curius_ctx.__curius_iteration_0 = 0;
 __curius_ctx.tid = global::Kassyi.Curius.Core.ThreadIndex.X;
 __curius_ctx.value = __curius_ctx.tid;
 __curius_ctx.mode = __curius_ctx.flag == 0 ? global::Kassyi.Curius.Tests.Shared.Syntax.SwitchGotoCaseMode.First : global::Kassyi.Curius.Tests.Shared.Syntax.SwitchGotoCaseMode.Second;
@@ -4820,7 +4846,7 @@ goto case 1;
 
 case 1:
 {
-__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Syntax.SwitchSuspensionKernels.FullMask, __curius_ctx.value, "Warp.ShuffleXorSync", "SwitchSuspensionKernels.cs(282,25)");
+__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Syntax.SwitchSuspensionKernels.FullMask, __curius_ctx.value, "Warp.ShuffleXorSync", "SwitchSuspensionKernels.cs(282,25)", 0U, __curius_ctx.__curius_iteration_0);
 __curius_ctx.__curius_state = 2;
 return;
 }
@@ -4829,7 +4855,11 @@ case 2:
 {
 __curius_ctx.__curius_warp_temp_0 = __curius_warp_shuffle_read_xor_sync(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Syntax.SwitchSuspensionKernels.FullMask, __curius_ctx.value, 1, 32, "SwitchSuspensionKernels.cs(282,25)");
 __curius_ctx.value = __curius_ctx.__curius_warp_temp_0;
+{
+++__curius_ctx.__curius_iteration_0;
 goto case 4;
+}
+
 goto case 3;
 }
 
@@ -4842,7 +4872,7 @@ goto case 4;
 
 case 4:
 {
-__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Syntax.SwitchSuspensionKernels.FullMask, __curius_ctx.value, "Warp.ShuffleXorSync", "SwitchSuspensionKernels.cs(288,25)");
+__curius_warp_publish(0, ref __curius_ctx, 1, global::Kassyi.Curius.Tests.Shared.Syntax.SwitchSuspensionKernels.FullMask, __curius_ctx.value, "Warp.ShuffleXorSync", "SwitchSuspensionKernels.cs(288,25)", 0U, __curius_ctx.__curius_iteration_0);
 __curius_ctx.__curius_state = 5;
 return;
 }

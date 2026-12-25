@@ -17,9 +17,9 @@ namespace Kassyi.Curius.Compiler.Lowering;
 /// a disjoint counter.
 /// </param>
 /// <param name="WarpSiteCount">
-/// The warp collectives of the body (shuffles, votes, reductions, matches, <c>Gpu.SyncWarp</c>), numbered from 0. The
-/// frame counts how often the thread reached each one, so that the lanes of a warp meet at the same instance of a call
-/// that a loop repeats.
+/// The warp collectives of the body (shuffles, votes, reductions, matches, <c>Gpu.SyncWarp</c>), numbered from 0. A
+/// collective is told apart by the pass numbers of the loops around it (<see cref="WarpIterationKeys"/>), so that the lanes
+/// of a warp meet at the same instance of a call that a loop repeats.
 /// </param>
 public sealed record LoweredStateMachine(
     BlockSyntax LoweredBody,

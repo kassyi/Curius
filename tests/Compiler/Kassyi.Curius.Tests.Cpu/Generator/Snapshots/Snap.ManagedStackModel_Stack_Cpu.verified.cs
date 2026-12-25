@@ -17,10 +17,7 @@ internal uint __curius_warp_path;
 internal int v;
 internal int lane;
 internal int __curius_warp_temp_0;
-internal uint[] __curius_warp_visits = new uint[2];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -33,13 +30,14 @@ __curius_ctx.v = __curius_in_v;
 __curius_ctx.lane = __curius_in_lane;
 }
 {
+uint __curius_key_base = __curius_warp_call_base(0);
 switch (__curius_ctx.__curius_state)
 {
 case 0:
 {
 if (!(__curius_ctx.lane >= 16))
 goto case 2;
-__curius_warp_publish(0, ref __curius_ctx, 0, 0xFFFF0000u, __curius_ctx.v, "Warp.ShuffleXorSync", "ManagedStackModelCases.cs(40,18)");
+__curius_warp_publish(0, ref __curius_ctx, 0, 0xFFFF0000u, __curius_ctx.v, "Warp.ShuffleXorSync", "ManagedStackModelCases.cs(40,18)", __curius_key_base);
 __curius_ctx.__curius_state = 1;
 return false;
 }
@@ -53,7 +51,7 @@ goto case 2;
 
 case 2:
 {
-__curius_warp_publish(0, ref __curius_ctx, 1, 0xFFFFFFFFu, __curius_ctx.v, "Warp.ShuffleXorSync", "ManagedStackModelCases.cs(43,20)");
+__curius_warp_publish(0, ref __curius_ctx, 1, 0xFFFFFFFFu, __curius_ctx.v, "Warp.ShuffleXorSync", "ManagedStackModelCases.cs(43,20)", __curius_key_base);
 __curius_ctx.__curius_state = 3;
 return false;
 }
@@ -80,10 +78,7 @@ internal int value;
 internal uint mask;
 internal int i;
 internal uint __curius_warp_temp_0;
-internal uint[] __curius_warp_visits = new uint[3];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -95,6 +90,7 @@ if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.value = __curius_in_value;
 }
 {
+uint __curius_key_base = __curius_warp_call_base(0);
 switch (__curius_ctx.__curius_state)
 {
 case 0:
@@ -115,7 +111,7 @@ if (__curius_ctx.i % 3 == 0)
 goto case 3;
 }
 
-__curius_warp_publish(0, ref __curius_ctx, 2, 0, 0, "Warp.ActiveMask", "ManagedStackModelCases.cs(72,21)");
+__curius_warp_publish(0, ref __curius_ctx, 2, 0, 0, "Warp.ActiveMask", "ManagedStackModelCases.cs(72,21)", __curius_key_base);
 __curius_ctx.__curius_state = 2;
 return false;
 }
@@ -212,10 +208,10 @@ private static int __curius_stackmodel_ManagedStackModelGeneratorCases__StackMod
 {
 if (lane >= 16)
 {
-v += global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_xor_sync<int>(__curius_warp_frame, 0, "ManagedStackModelCases.cs(40,18)", 0xFFFF0000u, v, 1);
+v += global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_xor_sync<int>(__curius_warp_frame, 0, "ManagedStackModelCases.cs(40,18)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame), 0xFFFF0000u, v, 1);
 }
 
-return v + global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_xor_sync<int>(__curius_warp_frame, 1, "ManagedStackModelCases.cs(43,20)", mask: 0xFFFFFFFFu, laneMask: 16, var: v);
+return v + global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_xor_sync<int>(__curius_warp_frame, 1, "ManagedStackModelCases.cs(43,20)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame), mask: 0xFFFFFFFFu, laneMask: 16, var: v);
 }
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
@@ -231,7 +227,7 @@ if (i % 3 == 0)
 goto __curius_ReconvergeContinue_1;
 }
 
-uint __curius_warp_temp_0 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 0, "ManagedStackModelCases.cs(72,21)");
+uint __curius_warp_temp_0 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 0, "ManagedStackModelCases.cs(72,21)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame));
 mask ^= __curius_warp_temp_0;
 __curius_ReconvergeContinue_1:
 ;
@@ -511,11 +507,13 @@ int __curius_state = 0;
 __curius_context_ManagedStackModelGeneratorCases__StackModelKernels__ShuffleKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[1] = {};
+__curius_warp_call __curius_warp_calls[1] = {};
 CuriusArray<int> __curius_id_0_input;
 CuriusArray<int> __curius_id_1_output;
 int __curius_id_2_tid;
@@ -544,7 +542,7 @@ case 1:
 __curius_switch_1_state_1:
 {
 __curius_ctx->__curius_arg_temp_0=__curius_array_at(__curius_ctx->__curius_id_0_input, __curius_ctx->__curius_id_2_tid, 1857692089u);
-__curius_warp_publish(__curius_root,__curius_ctx,0,0xFFFFFFFFu,__curius_ctx->__curius_arg_temp_0,""Warp.ShuffleXorSync"",""ManagedStackModelCases.cs(23,23)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,0xFFFFFFFFu,__curius_ctx->__curius_arg_temp_0,""Warp.ShuffleXorSync"",""ManagedStackModelCases.cs(23,23)"",0U);
 __curius_state=2;
 return;
 }
@@ -665,7 +663,7 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_begin(2);
 const int __curius_warp_frame = 0;
 int tid = global::Kassyi.Curius.Core.ThreadIndex.X;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_block_barrier("ManagedStackModelCases.cs(22,9)");
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(output, tid, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_xor_sync<int>(__curius_warp_frame, 0, "ManagedStackModelCases.cs(23,23)", 0xFFFFFFFFu, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in input[tid], __curius_race_first_site_stack_ManagedStackModelGeneratorCases__StackModelKernels__ShuffleKernel + 1), 1), __curius_race_first_site_stack_ManagedStackModelGeneratorCases__StackModelKernels__ShuffleKernel);
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(output, tid, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_xor_sync<int>(__curius_warp_frame, 0, "ManagedStackModelCases.cs(23,23)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame), 0xFFFFFFFFu, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in input[tid], __curius_race_first_site_stack_ManagedStackModelGeneratorCases__StackModelKernels__ShuffleKernel + 1), 1), __curius_race_first_site_stack_ManagedStackModelGeneratorCases__StackModelKernels__ShuffleKernel);
 }
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_stack_ManagedStackModelGeneratorCases__StackModelKernels__ShuffleKernel = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
@@ -728,11 +726,13 @@ int __curius_state = 0;
 __curius_context_ManagedStackModelGeneratorCases__StackModelKernels__WarpCallKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[1] = {};
+__curius_warp_call __curius_warp_calls[1] = {};
 CuriusArray<int> __curius_id_0_input;
 CuriusArray<int> __curius_id_1_output;
 int __curius_id_2_tid;
@@ -767,6 +767,7 @@ goto __curius_switch_1_state_1;
 case 1:
 __curius_switch_1_state_1:
 {
+__curius_warp_call_keys(__curius_root,0U);
 if(!__curius_fn_ManagedStackModelGeneratorCases__StackModelKernels__HalfThenFull(__curius_ctx->__curius_arg_temp_0,__curius_ctx->__curius_arg_temp_1,&__curius_ctx->__curius_call_frame_0,__curius_root,&(__curius_ctx->__curius_call_temp_2)))
 {
 __curius_state=1;
@@ -779,12 +780,13 @@ goto __curius_switch_1_state_2;
 case 2:
 __curius_switch_1_state_2:
 {
+__curius_warp_call_keys(__curius_root,0U);
 if(!__curius_fn_ManagedStackModelGeneratorCases__StackModelKernels__HalfThenFull(__curius_ctx->__curius_id_3_v,__curius_ctx->__curius_arg_temp_3,&__curius_ctx->__curius_call_frame_1,__curius_root,&(__curius_ctx->__curius_call_temp_4)))
 {
 __curius_state=2;
 return;
 }
-__curius_warp_publish(__curius_root,__curius_ctx,0,0xFFFFFFFFu,__curius_ctx->__curius_id_2_tid,""Warp.ReduceAddSync"",""ManagedStackModelCases.cs(32,51)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,0xFFFFFFFFu,__curius_ctx->__curius_id_2_tid,""Warp.ReduceAddSync"",""ManagedStackModelCases.cs(32,51)"",0U);
 __curius_state=3;
 return;
 }
@@ -904,8 +906,8 @@ public static void __curius_stackmodel_ManagedStackModelGeneratorCases__StackMod
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_begin(8);
 const int __curius_warp_frame = 0;
 int tid = global::Kassyi.Curius.Core.ThreadIndex.X;
-int v = global::ManagedStackModelGeneratorCases.StackModelKernels.__curius_stackmodel_ManagedStackModelGeneratorCases__StackModelKernels__HalfThenFull(__curius_warp_frame + 2, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in input[tid], __curius_race_first_site_stack_ManagedStackModelGeneratorCases__StackModelKernels__WarpCallKernel), tid & 31);
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(output, tid, global::ManagedStackModelGeneratorCases.StackModelKernels.__curius_stackmodel_ManagedStackModelGeneratorCases__StackModelKernels__HalfThenFull(__curius_warp_frame + 5, v, tid & 31) + global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_reduce_add_sync<int>(__curius_warp_frame, 0, "ManagedStackModelCases.cs(32,51)", 0xFFFFFFFFu, tid), __curius_race_first_site_stack_ManagedStackModelGeneratorCases__StackModelKernels__WarpCallKernel + 1);
+int v = global::ManagedStackModelGeneratorCases.StackModelKernels.__curius_stackmodel_ManagedStackModelGeneratorCases__StackModelKernels__HalfThenFull(global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_enter(__curius_warp_frame, 2, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame)), global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in input[tid], __curius_race_first_site_stack_ManagedStackModelGeneratorCases__StackModelKernels__WarpCallKernel), tid & 31);
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(output, tid, global::ManagedStackModelGeneratorCases.StackModelKernels.__curius_stackmodel_ManagedStackModelGeneratorCases__StackModelKernels__HalfThenFull(global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_enter(__curius_warp_frame, 5, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame)), v, tid & 31) + global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_reduce_add_sync<int>(__curius_warp_frame, 0, "ManagedStackModelCases.cs(32,51)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame), 0xFFFFFFFFu, tid), __curius_race_first_site_stack_ManagedStackModelGeneratorCases__StackModelKernels__WarpCallKernel + 1);
 }
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_stack_ManagedStackModelGeneratorCases__StackModelKernels__WarpCallKernel = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
@@ -968,6 +970,8 @@ int __curius_state = 0;
 __curius_context_ManagedStackModelGeneratorCases__StackModelKernels__ActiveMaskKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 __curius_warp_instance __curius_warp_regions[16] = {};
@@ -979,7 +983,7 @@ uint32_t __curius_warp_decided_round = 0;
 bool __curius_warp_may_pass = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[5] = {};
+__curius_warp_call __curius_warp_calls[5] = {};
 CuriusArray<unsigned int> __curius_id_0_output;
 int __curius_id_1_tid;
 unsigned int __curius_id_2_mask;
@@ -1009,7 +1013,7 @@ if(!(__curius_ctx->__curius_cond_temp_0))
 {
 goto __curius_switch_1_state_2;
 }
-__curius_warp_publish(__curius_root,__curius_ctx,3,0,0,""Warp.ActiveMask"",""ManagedStackModelCases.cs(53,29)"");
+__curius_warp_publish(__curius_root,__curius_ctx,3,0,0,""Warp.ActiveMask"",""ManagedStackModelCases.cs(53,29)"",0U);
 __curius_state=1;
 return;
 }
@@ -1042,6 +1046,7 @@ goto __curius_switch_1_state_4;
 case 4:
 __curius_switch_1_state_4:
 {
+__curius_warp_call_keys(__curius_root,0U);
 if(!__curius_fn_ManagedStackModelGeneratorCases__StackModelKernels__MaskOfOddValues(__curius_ctx->__curius_id_1_tid,&__curius_ctx->__curius_call_frame_0,__curius_root,&(__curius_ctx->__curius_call_temp_1)))
 {
 __curius_state=4;
@@ -1069,7 +1074,7 @@ case 7:
 __curius_switch_1_state_7:
 {
 __curius_warp_reconverge_pass(__curius_root,__curius_ctx,1);
-__curius_warp_publish(__curius_root,__curius_ctx,4,0,0,""Warp.ActiveMask"",""ManagedStackModelCases.cs(58,30)"");
+__curius_warp_publish(__curius_root,__curius_ctx,4,0,0,""Warp.ActiveMask"",""ManagedStackModelCases.cs(58,30)"",0U);
 __curius_state=8;
 return;
 }
@@ -1194,7 +1199,7 @@ bool __curius_cond_temp_0 = tid % 2 == 0;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_region_enter(__curius_warp_frame, 0);
 if (__curius_cond_temp_0)
 {
-uint __curius_warp_temp_0 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 0, "ManagedStackModelCases.cs(53,29)");
+uint __curius_warp_temp_0 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 0, "ManagedStackModelCases.cs(53,29)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame));
 __curius_cond_temp_0 = __curius_warp_temp_0 != 0u;
 }
 
@@ -1203,13 +1208,13 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_region_enter(__
 if (__curius_cond_temp_0)
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_region_enter(__curius_warp_frame, 2);
-uint __curius_call_temp_1 = global::ManagedStackModelGeneratorCases.StackModelKernels.__curius_stackmodel_ManagedStackModelGeneratorCases__StackModelKernels__MaskOfOddValues(__curius_warp_frame + 3, tid);
+uint __curius_call_temp_1 = global::ManagedStackModelGeneratorCases.StackModelKernels.__curius_stackmodel_ManagedStackModelGeneratorCases__StackModelKernels__MaskOfOddValues(global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_enter(__curius_warp_frame, 3, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame)), tid);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_reconverge(__curius_warp_frame, 2, "ManagedStackModelCases.cs(55,20)");
 mask = __curius_call_temp_1;
 }
 
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_reconverge(__curius_warp_frame, 1, "ManagedStackModelCases.cs(53,9)");
-uint __curius_warp_temp_2 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 1, "ManagedStackModelCases.cs(58,30)");
+uint __curius_warp_temp_2 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 1, "ManagedStackModelCases.cs(58,30)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame));
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<uint>(output, tid, mask | __curius_warp_temp_2, __curius_race_first_site_stack_ManagedStackModelGeneratorCases__StackModelKernels__ActiveMaskKernel);
 }
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_stack_ManagedStackModelGeneratorCases__StackModelKernels__ActiveMaskKernel = new global::Kassyi.Curius.Core.ManagedRaceSite[]

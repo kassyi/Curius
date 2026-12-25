@@ -63,13 +63,14 @@ public class WarpActiveMaskAnyIterationTests
         Assert.Contains(CuriusInternalNames.StackWarp.ActiveMask + "(", generated, StringComparison.Ordinal);
     }
 
-    // The native stack form calls the prelude entry with its three arguments: the frame, the site and the place. The
+    // The native stack form calls the prelude entry with its four arguments: the frame, the site, the place and the number of
+    // iteration keys, which the call of the key writer inside the call gives. The
     // kernel reads it twice in its loop (the scoped overload and the default one) and the device function once, and
     // each of those places is called; the device function may be written more than once, so the calls are matched by
     // place, not counted. The definition of the entry in the shared prelude is left out
     [Fact]
     [Scenario(TestScenario.Boundary)]
-    public void ActiveMask_AnyIterationInNativeStackModel_CallsThePreludeEntryWithThreeArguments()
+    public void ActiveMask_AnyIterationInNativeStackModel_CallsThePreludeEntryWithFourArguments()
     {
         var generated = Generate("build_property.CuriusNativeBarrierModel");
 
@@ -108,7 +109,7 @@ public class WarpActiveMaskAnyIterationTests
         }
 
         var described = string.Join("\n", calls.Select(static c => $"{c.Commas + 1} arguments: {c.Text}"));
-        Assert.All(calls, call => Assert.True(call.Commas == 2, $"a call without three arguments: {call.Text}"));
+        Assert.All(calls, call => Assert.True(call.Commas == 3, $"a call without four arguments: {call.Text}"));
 
         string[] expected = [$"{KernelFile}(17,34)", $"{KernelFile}(18,40)", $"{KernelFile}(28,46)"];
         var places = expected.Where(place => calls.Any(call => call.Text.Contains(place, StringComparison.Ordinal)));

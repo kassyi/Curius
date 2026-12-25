@@ -5293,11 +5293,13 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Core__ThreadStopKernels__BallotAfterLaneFailsKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[1] = {};
+__curius_warp_call __curius_warp_calls[1] = {};
 CuriusArray<int> __curius_id_0_source;
 CuriusArray<int> __curius_id_1_dst;
 int __curius_id_2_count;
@@ -5323,7 +5325,7 @@ if(__curius_ctx->__curius_id_3_t==0)
 {
 __curius_array_at(__curius_ctx->__curius_id_1_dst, 0, 969242819u)=__curius_fn_Kassyi__Curius__Tests__Shared__Core__ThreadStopKernels__FirstOf(__curius_ctx->__curius_id_0_source,__curius_ctx->__curius_id_2_count);
 }
-__curius_warp_publish(__curius_root,__curius_ctx,0,0xFFFFFFFFu,true,""Warp.BallotSync"",""ThreadStopKernels.cs(248,22)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,0xFFFFFFFFu,true,""Warp.BallotSync"",""ThreadStopKernels.cs(248,22)"",0U);
 __curius_state=1;
 return;
 }
@@ -5446,10 +5448,7 @@ public int[] source;
 public int[] dst;
 public int count;
 public int t;
-public uint[] __curius_warp_visits = new uint[1];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -5473,7 +5472,7 @@ if (__curius_ctx.t == 0)
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(__curius_ctx.dst, 0, global::Kassyi.Curius.Tests.Shared.Core.ThreadStopKernels.FirstOf(__curius_ctx.source, __curius_ctx.count), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__ThreadStopKernels__BallotAfterLaneFailsKernel);
 }
 
-__curius_warp_publish(0, ref __curius_ctx, 0, 0xFFFFFFFFu, true, "Warp.BallotSync", "ThreadStopKernels.cs(248,22)");
+__curius_warp_publish(0, ref __curius_ctx, 0, 0xFFFFFFFFu, true, "Warp.BallotSync", "ThreadStopKernels.cs(248,22)", 0U);
 __curius_ctx.__curius_state = 1;
 return;
 }

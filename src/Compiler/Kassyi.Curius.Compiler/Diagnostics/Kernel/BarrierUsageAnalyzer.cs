@@ -163,7 +163,7 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
     // in front of the statement by an earlier pass, before the targets are bound, so it stays reported
     private static bool KeepsOrderOnStacks(SyntaxNode node, IMethodSymbol method, MethodDeclarationSyntax declaration,
         SemanticModel model, bool buildsCpuPaths, bool isDeviceFunction) =>
-        !SuspensionAnalysis.ReachesActiveMaskOnStack(method, model.Compilation) ||
+        !StackBodyRouting.NeedsRegions(method, model.Compilation) ||
         (node is AssignmentExpressionSyntax assignment && DeconstructionTargets.BindsBeforeValue(assignment, model) &&
          !FrameUnholdableSplitContexts.HoldsConditionalSplit(assignment, model, buildsCpuPaths)) ||
         (node.FirstAncestorOrSelf<SyntaxNode>(static n => n is StatementSyntax or ArrowExpressionClauseSyntax) is

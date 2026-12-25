@@ -221,7 +221,30 @@ Think of the `mask` as an attendance roster presented to the hardware at the exa
 | **GPU (Release CUDA)** | Unchecked; waiting threads hang indefinitely (deadlock / TDR). | Ignored by vote, reduction, match, and `Gpu.SyncWarp`; reading an exited lane in a shuffle produces an undefined value (unchecked). |
 | **CPU Dialects (Native C++ / Managed)** | Fails immediately with `InvalidOperationException` naming the call, source location, and the lanes that never arrived. | Ignored by vote, reduction, match, and `Gpu.SyncWarp` (matching GPU); a shuffle that reads an exited lane fails with `InvalidOperationException`. |
 
-The CPU dialects match the roster strictly. A lane proceeds from a shuffle, vote, reduction, match, or `Gpu.SyncWarp` only after every non-exited lane in `mask` reaches the exact same source call, via the same device-function call stack, on the same loop iteration. Taking a different branch, waiting at another call or barrier, or calling the same device function from a different call site all throw `InvalidOperationException` on the CPU instead of hanging.
+The CPU dialects match the roster strictly. A lane proceeds from a shuffle, vote, reduction, match, or `Gpu.SyncWarp` only after every non-exited lane in `mask` waits at the exact same source call, via the same device-function call stack, with the same `mask`. Taking a different branch, waiting at another call or barrier, or calling the same device function from a different call site all throw `InvalidOperationException` on the CPU instead of hanging.
+
+#### Lanes in Different Loop Iterations
+
+Neither the iteration of a loop nor how often a lane reached the call before decides which lanes meet. Lanes may skip the call in some iterations:
+
+```csharp
+for (int i = 0; i < 2; i++)
+{
+    if (((lane >> i) & 1) == 1)
+    {
+        uint mask = i == 0 ? 0xAAAAAAAAu : 0xCCCCCCCCu;
+        v += Warp.ShuffleXorSync(mask, v, 2 >> i); // lane 3 calls twice, lane 2 only in the second iteration
+    }
+}
+```
+
+The CPU dialects follow the PTX ISA here: a `.sync` instruction waits until all non-exited lanes of the `mask` have executed it with the same qualifiers and the same `mask` value. Neither the PTX ISA nor the CUDA Programming Guide mentions loop iterations, and the conditions in the Guide can be read more strictly. The loop above was measured on compute capability 8.6 only; 9.0 and later are not confirmed.
+
+#### Exited Lanes With Another Mask
+
+A lane of the `mask` that has already exited is ignored. The CPU dialects still throw `InvalidOperationException`, naming both masks, when that lane passed a different `mask` to the same call in the same iteration of every enclosing loop, because CUDA leaves that undefined.
+
+This check compares only the last call of the exited lane, and it does not report every wrong `mask`. It is left out inside more than 16 loops, counted along the device-function calls. Lanes that jumped back by `goto` or `goto case` a different number of times are not compared.
 
 ### Dangerous Antipattern:
 

@@ -132,6 +132,8 @@ struct __curius_stack_warp_thread : __curius_stack_thread {
     uint32_t __curius_warp_record_next = 0;
     uint32_t __curius_warp_round = 0;
     bool __curius_warp_waiting = false;
+    uint64_t __curius_warp_keys[__curius_warp_key_capacity] = {};
+    uint32_t __curius_warp_call_keybase = 0;
     __curius_warp_instance __curius_warp_regions[16] = {};
     uint32_t __curius_warp_region_depth = 0;
     bool __curius_warp_reconverging = false;
@@ -142,6 +144,9 @@ struct __curius_stack_warp_thread : __curius_stack_thread {
     // The visit counts of the collectives of the kernel, a local array on this thread's stack, and their number
     uint32_t* __curius_warp_visit_root = nullptr;
     uint32_t __curius_warp_visit_size = 0;
+    // How the thread called each collective, in the slots of the frames of the kernel (WarpFrameLayout); empty until the
+    // kernel sets their number. [WHY] Not on the stack of the thread: the other lanes read it after the thread has exited
+    std::vector<__curius_warp_call> __curius_warp_calls;
 };
 
 // Floating-point control registers captured on the calling thread before entering OpenMP
@@ -984,18 +989,25 @@ __noinline__ inline void __curius_stack_barrier() {
     __curius_stack_yield(self);
 }
 
-// A frame of the stack model: the visit counts of its collectives, a view into the counts of the kernel, and its offset
-// there, which is its static call path and the same in every lane (WarpFrameLayout). The overload of
+// A frame of the stack model: its offset in the counts of the kernel, which is its static call path and the same in every
+// lane (WarpFrameLayout). The overload of
 // __curius_warp_path_of below is more specialized than the one of WarpAndHints.hpp, which finds it by argument-dependent
 // lookup when it is instantiated, so the warp functions there take the path of a frame from it.
 struct __curius_stack_warp_frame {
-    uint32_t* __curius_warp_visits;  // the kernel's counts + the frame's offset + 1, indexed by site
     uint32_t path;
+    __curius_warp_call* __curius_warp_calls;
 };
 
 template<typename TRoot>
 inline uint32_t __curius_warp_path_of(TRoot*, __curius_stack_warp_frame* __curius_ctx) {
     return __curius_ctx->path;
+}
+
+// A thread that failed before its kernel set up its slots has called nothing
+inline __curius_warp_call __curius_warp_call_of(const __curius_stack_warp_thread& lane, __curius_stack_warp_frame*,
+                                                uint32_t path, uint32_t site) {
+    size_t slot = (size_t)path + 1u + site;
+    return slot < lane.__curius_warp_calls.size() ? lane.__curius_warp_calls[slot] : __curius_warp_call{};
 }
 
 // The calling GPU thread, which runs a kernel that reaches a warp collective. Any other thread is a Curius bug: the compiler
@@ -1015,6 +1027,7 @@ inline void __curius_stack_warp_begin(uint32_t* visits, uint32_t size) {
     __curius_stack_warp_thread* self = __curius_stack_warp_self();
     self->__curius_warp_visit_root = visits;
     self->__curius_warp_visit_size = size;
+    self->__curius_warp_calls.assign(size, __curius_warp_call{});
 }
 
 // Traps unless slot lies in the visit counts the kernel set up. The compiler fixes every offset and site
@@ -1039,18 +1052,42 @@ inline void __curius_stack_warp_check_slot(const __curius_stack_warp_thread* sel
     }
 }
 
-// The counts of the frame at offset frame, whose collective site is about to count a visit
+// The frame at offset frame for its collective site
 inline __curius_stack_warp_frame __curius_stack_warp_frame_at(__curius_stack_warp_thread* self, uint32_t frame,
                                                               uint32_t site) {
     __curius_stack_warp_check_slot(self, (uint64_t)frame + 1u + site, "a warp collective");
-    return {self->__curius_warp_visit_root + frame + 1u, frame};
+    return {frame, self->__curius_warp_calls.data() + frame + 1u};
 }
 
-// The frame at offset frame for one of its reconvergence regions. A region number counts no visit, so only the frame's
+// The frame at offset frame for one of its reconvergence regions. A region number has no slot, so only the frame's
 // own slot is checked: a region is matched by the frame's path and its number, as in the state machine
 inline __curius_stack_warp_frame __curius_stack_warp_region_frame(__curius_stack_warp_thread* self, uint32_t frame) {
     __curius_stack_warp_check_slot(self, frame, "a reconvergence region");
-    return {self->__curius_warp_visit_root + frame + 1u, frame};
+    return {frame, nullptr};
+}
+
+// The number of keys of the callers of the frame at offset frame: the count at the frame's own offset, which the call of
+// the frame left (__curius_stack_warp_enter; the kernel's frame has none)
+inline uint32_t __curius_stack_warp_key_base(__curius_stack_warp_thread* self, uint32_t frame) {
+    __curius_stack_warp_check_slot(self, frame, "a warp collective");
+    return self->__curius_warp_visit_root[frame];
+}
+
+// The pass numbers of the loops around a collective or a call in the frame at offset frame, after the keys of its callers;
+// the number of keys of the instance
+template<typename... TKeys>
+inline uint32_t __curius_stack_warp_keys(uint32_t frame, TKeys... keys) {
+    __curius_stack_warp_thread* self = __curius_stack_warp_self();
+    return __curius_warp_write_keys(self, __curius_stack_warp_key_base(self, frame), keys...);
+}
+
+// The frame of a callee that reaches a collective: the offset of its frame, after saving the number of keys of its
+// callers at its own count. The call passes it as the hidden frame argument, so no other call can intervene
+inline uint32_t __curius_stack_warp_enter(uint32_t frame, uint32_t offset, uint32_t depth) {
+    __curius_stack_warp_thread* self = __curius_stack_warp_self();
+    __curius_stack_warp_check_slot(self, (uint64_t)frame + offset, "a call");
+    self->__curius_warp_visit_root[frame + offset] = depth;
+    return frame + offset;
 }
 
 // The lane publishes its value for this instance of the call and leaves its stack: the launcher resumes it in a later
@@ -1059,10 +1096,10 @@ inline __curius_stack_warp_frame __curius_stack_warp_region_frame(__curius_stack
 // lanes that published in the same round
 template<typename T>
 inline __curius_stack_warp_frame __curius_stack_warp_meet(__curius_stack_warp_thread* self, uint32_t frame,
-                                                         uint32_t site, uint32_t mask, T value, const char* name,
-                                                         const char* location) {
+                                                         uint32_t site, uint32_t depth, uint32_t mask, T value,
+                                                         const char* name, const char* location) {
     __curius_stack_warp_frame at = __curius_stack_warp_frame_at(self, frame, site);
-    __curius_warp_publish(self, &at, site, mask, value, name, location);
+    __curius_warp_publish_at(self, &at, site, mask, value, name, location, depth);
     __curius_stack_yield(self);
     return at;
 }
@@ -1070,149 +1107,150 @@ inline __curius_stack_warp_frame __curius_stack_warp_meet(__curius_stack_warp_th
 // One function per warp collective: the frame, the site and the place of the call, then the arguments of the C# call
 // in the order of its parameters. Each publishes and reads as the state machine does (WarpShuffleSyntax)
 template<typename T>
-inline T __curius_stack_warp_shuffle_sync(uint32_t frame, uint32_t site, const char* location, uint32_t mask, T var,
+inline T __curius_stack_warp_shuffle_sync(uint32_t frame, uint32_t site, const char* location, uint32_t depth, uint32_t mask, T var,
                                           int srcLane, int width = 32) {
     __curius_stack_warp_thread* self = __curius_stack_warp_self();
-    __curius_stack_warp_frame at = __curius_stack_warp_meet(self, frame, site, mask, var, "Warp.ShuffleSync", location);
+    __curius_stack_warp_frame at = __curius_stack_warp_meet(self, frame, site, depth, mask, var, "Warp.ShuffleSync", location);
     return __curius_warp_shuffle_read_sync(self, &at, site, mask, var, (int32_t)srcLane, width, location);
 }
 
 template<typename T>
-inline T __curius_stack_warp_shuffle_up_sync(uint32_t frame, uint32_t site, const char* location, uint32_t mask, T var,
+inline T __curius_stack_warp_shuffle_up_sync(uint32_t frame, uint32_t site, const char* location, uint32_t depth, uint32_t mask, T var,
                                              unsigned int delta, int width = 32) {
     __curius_stack_warp_thread* self = __curius_stack_warp_self();
     __curius_stack_warp_frame at =
-        __curius_stack_warp_meet(self, frame, site, mask, var, "Warp.ShuffleUpSync", location);
+        __curius_stack_warp_meet(self, frame, site, depth, mask, var, "Warp.ShuffleUpSync", location);
     return __curius_warp_shuffle_read_up_sync(self, &at, site, mask, var, (uint32_t)delta, width, location);
 }
 
 template<typename T>
-inline T __curius_stack_warp_shuffle_down_sync(uint32_t frame, uint32_t site, const char* location, uint32_t mask,
+inline T __curius_stack_warp_shuffle_down_sync(uint32_t frame, uint32_t site, const char* location, uint32_t depth, uint32_t mask,
                                                T var, unsigned int delta, int width = 32) {
     __curius_stack_warp_thread* self = __curius_stack_warp_self();
     __curius_stack_warp_frame at =
-        __curius_stack_warp_meet(self, frame, site, mask, var, "Warp.ShuffleDownSync", location);
+        __curius_stack_warp_meet(self, frame, site, depth, mask, var, "Warp.ShuffleDownSync", location);
     return __curius_warp_shuffle_read_down_sync(self, &at, site, mask, var, (uint32_t)delta, width, location);
 }
 
 template<typename T>
-inline T __curius_stack_warp_shuffle_xor_sync(uint32_t frame, uint32_t site, const char* location, uint32_t mask, T var,
+inline T __curius_stack_warp_shuffle_xor_sync(uint32_t frame, uint32_t site, const char* location, uint32_t depth, uint32_t mask, T var,
                                               int laneMask, int width = 32) {
     __curius_stack_warp_thread* self = __curius_stack_warp_self();
     __curius_stack_warp_frame at =
-        __curius_stack_warp_meet(self, frame, site, mask, var, "Warp.ShuffleXorSync", location);
+        __curius_stack_warp_meet(self, frame, site, depth, mask, var, "Warp.ShuffleXorSync", location);
     return __curius_warp_shuffle_read_xor_sync(self, &at, site, mask, var, (uint32_t)laneMask, width, location);
 }
 
-inline uint32_t __curius_stack_warp_ballot_sync(uint32_t frame, uint32_t site, const char* location, uint32_t mask,
+inline uint32_t __curius_stack_warp_ballot_sync(uint32_t frame, uint32_t site, const char* location, uint32_t depth, uint32_t mask,
                                                 bool predicate) {
     __curius_stack_warp_thread* self = __curius_stack_warp_self();
     __curius_stack_warp_frame at =
-        __curius_stack_warp_meet(self, frame, site, mask, predicate, "Warp.BallotSync", location);
+        __curius_stack_warp_meet(self, frame, site, depth, mask, predicate, "Warp.BallotSync", location);
     return __curius_warp_ballot_read_sync(self, &at, site, mask, predicate, location);
 }
 
-inline bool __curius_stack_warp_all_sync(uint32_t frame, uint32_t site, const char* location, uint32_t mask,
+inline bool __curius_stack_warp_all_sync(uint32_t frame, uint32_t site, const char* location, uint32_t depth, uint32_t mask,
                                          bool predicate) {
     __curius_stack_warp_thread* self = __curius_stack_warp_self();
     __curius_stack_warp_frame at =
-        __curius_stack_warp_meet(self, frame, site, mask, predicate, "Warp.AllSync", location);
+        __curius_stack_warp_meet(self, frame, site, depth, mask, predicate, "Warp.AllSync", location);
     return __curius_warp_all_read_sync(self, &at, site, mask, predicate, location);
 }
 
-inline bool __curius_stack_warp_any_sync(uint32_t frame, uint32_t site, const char* location, uint32_t mask,
+inline bool __curius_stack_warp_any_sync(uint32_t frame, uint32_t site, const char* location, uint32_t depth, uint32_t mask,
                                          bool predicate) {
     __curius_stack_warp_thread* self = __curius_stack_warp_self();
     __curius_stack_warp_frame at =
-        __curius_stack_warp_meet(self, frame, site, mask, predicate, "Warp.AnySync", location);
+        __curius_stack_warp_meet(self, frame, site, depth, mask, predicate, "Warp.AnySync", location);
     return __curius_warp_any_read_sync(self, &at, site, mask, predicate, location);
 }
 
 template<typename T>
-inline T __curius_stack_warp_reduce_add_sync(uint32_t frame, uint32_t site, const char* location, uint32_t mask,
+inline T __curius_stack_warp_reduce_add_sync(uint32_t frame, uint32_t site, const char* location, uint32_t depth, uint32_t mask,
                                              T val) {
     __curius_stack_warp_thread* self = __curius_stack_warp_self();
     __curius_stack_warp_frame at =
-        __curius_stack_warp_meet(self, frame, site, mask, val, "Warp.ReduceAddSync", location);
+        __curius_stack_warp_meet(self, frame, site, depth, mask, val, "Warp.ReduceAddSync", location);
     return __curius_warp_reduce_add_read_sync(self, &at, site, mask, val, location);
 }
 
 template<typename T>
-inline T __curius_stack_warp_reduce_min_sync(uint32_t frame, uint32_t site, const char* location, uint32_t mask,
+inline T __curius_stack_warp_reduce_min_sync(uint32_t frame, uint32_t site, const char* location, uint32_t depth, uint32_t mask,
                                              T val) {
     __curius_stack_warp_thread* self = __curius_stack_warp_self();
     __curius_stack_warp_frame at =
-        __curius_stack_warp_meet(self, frame, site, mask, val, "Warp.ReduceMinSync", location);
+        __curius_stack_warp_meet(self, frame, site, depth, mask, val, "Warp.ReduceMinSync", location);
     return __curius_warp_reduce_min_read_sync(self, &at, site, mask, val, location);
 }
 
 template<typename T>
-inline T __curius_stack_warp_reduce_max_sync(uint32_t frame, uint32_t site, const char* location, uint32_t mask,
+inline T __curius_stack_warp_reduce_max_sync(uint32_t frame, uint32_t site, const char* location, uint32_t depth, uint32_t mask,
                                              T val) {
     __curius_stack_warp_thread* self = __curius_stack_warp_self();
     __curius_stack_warp_frame at =
-        __curius_stack_warp_meet(self, frame, site, mask, val, "Warp.ReduceMaxSync", location);
+        __curius_stack_warp_meet(self, frame, site, depth, mask, val, "Warp.ReduceMaxSync", location);
     return __curius_warp_reduce_max_read_sync(self, &at, site, mask, val, location);
 }
 
 template<typename T>
-inline T __curius_stack_warp_reduce_and_sync(uint32_t frame, uint32_t site, const char* location, uint32_t mask,
+inline T __curius_stack_warp_reduce_and_sync(uint32_t frame, uint32_t site, const char* location, uint32_t depth, uint32_t mask,
                                              T val) {
     __curius_stack_warp_thread* self = __curius_stack_warp_self();
     __curius_stack_warp_frame at =
-        __curius_stack_warp_meet(self, frame, site, mask, val, "Warp.ReduceAndSync", location);
+        __curius_stack_warp_meet(self, frame, site, depth, mask, val, "Warp.ReduceAndSync", location);
     return __curius_warp_reduce_and_read_sync(self, &at, site, mask, val, location);
 }
 
 template<typename T>
-inline T __curius_stack_warp_reduce_or_sync(uint32_t frame, uint32_t site, const char* location, uint32_t mask,
+inline T __curius_stack_warp_reduce_or_sync(uint32_t frame, uint32_t site, const char* location, uint32_t depth, uint32_t mask,
                                             T val) {
     __curius_stack_warp_thread* self = __curius_stack_warp_self();
     __curius_stack_warp_frame at =
-        __curius_stack_warp_meet(self, frame, site, mask, val, "Warp.ReduceOrSync", location);
+        __curius_stack_warp_meet(self, frame, site, depth, mask, val, "Warp.ReduceOrSync", location);
     return __curius_warp_reduce_or_read_sync(self, &at, site, mask, val, location);
 }
 
 template<typename T>
-inline T __curius_stack_warp_reduce_xor_sync(uint32_t frame, uint32_t site, const char* location, uint32_t mask,
+inline T __curius_stack_warp_reduce_xor_sync(uint32_t frame, uint32_t site, const char* location, uint32_t depth, uint32_t mask,
                                              T val) {
     __curius_stack_warp_thread* self = __curius_stack_warp_self();
     __curius_stack_warp_frame at =
-        __curius_stack_warp_meet(self, frame, site, mask, val, "Warp.ReduceXorSync", location);
+        __curius_stack_warp_meet(self, frame, site, depth, mask, val, "Warp.ReduceXorSync", location);
     return __curius_warp_reduce_xor_read_sync(self, &at, site, mask, val, location);
 }
 
 template<typename T>
-inline uint32_t __curius_stack_warp_match_any_sync(uint32_t frame, uint32_t site, const char* location, uint32_t mask,
+inline uint32_t __curius_stack_warp_match_any_sync(uint32_t frame, uint32_t site, const char* location, uint32_t depth, uint32_t mask,
                                                    T value) {
     __curius_stack_warp_thread* self = __curius_stack_warp_self();
     __curius_stack_warp_frame at =
-        __curius_stack_warp_meet(self, frame, site, mask, value, "Gpu.MatchAnySync", location);
+        __curius_stack_warp_meet(self, frame, site, depth, mask, value, "Gpu.MatchAnySync", location);
     return __curius_warp_match_any_read_sync(self, &at, site, mask, value, location);
 }
 
 template<typename T>
-inline uint32_t __curius_stack_warp_match_all_sync(uint32_t frame, uint32_t site, const char* location, uint32_t mask,
+inline uint32_t __curius_stack_warp_match_all_sync(uint32_t frame, uint32_t site, const char* location, uint32_t depth, uint32_t mask,
                                                    T value, int* pred) {
     __curius_stack_warp_thread* self = __curius_stack_warp_self();
     __curius_stack_warp_frame at =
-        __curius_stack_warp_meet(self, frame, site, mask, value, "Gpu.MatchAllSync", location);
+        __curius_stack_warp_meet(self, frame, site, depth, mask, value, "Gpu.MatchAllSync", location);
     return __curius_warp_match_all_read_sync(self, &at, site, mask, value, pred, location);
 }
 
 // Gpu.SyncWarp(mask): the lanes of the mask meet without a value
-inline void __curius_stack_warp_syncwarp(uint32_t frame, uint32_t site, const char* location,
+inline void __curius_stack_warp_syncwarp(uint32_t frame, uint32_t site, const char* location, uint32_t depth,
                                          uint32_t mask = 0xFFFFFFFFu) {
     __curius_stack_warp_thread* self = __curius_stack_warp_self();
-    __curius_stack_warp_frame at = __curius_stack_warp_meet(self, frame, site, mask, 0, "Gpu.SyncWarp", location);
+    __curius_stack_warp_frame at = __curius_stack_warp_meet(self, frame, site, depth, mask, 0, "Gpu.SyncWarp", location);
     __curius_warp_sync_read(self, &at, site, mask, location);
 }
 
 // Warp.ActiveMask(): the lane publishes the mask 0, which waits for no lane, and leaves its stack; in the next round it
 // reads the lanes that stopped at the same call in the same round (#844)
-inline uint32_t __curius_stack_warp_active_mask(uint32_t frame, uint32_t site, const char* location) {
+inline uint32_t __curius_stack_warp_active_mask(uint32_t frame, uint32_t site, const char* location,
+                                                  uint32_t depth) {
     __curius_stack_warp_thread* self = __curius_stack_warp_self();
-    __curius_stack_warp_frame at = __curius_stack_warp_meet(self, frame, site, 0u, 0, "Warp.ActiveMask", location);
+    __curius_stack_warp_frame at = __curius_stack_warp_meet(self, frame, site, depth, 0u, 0, "Warp.ActiveMask", location);
     return __curius_warp_active_mask_read(self, &at, site, location);
 }
 

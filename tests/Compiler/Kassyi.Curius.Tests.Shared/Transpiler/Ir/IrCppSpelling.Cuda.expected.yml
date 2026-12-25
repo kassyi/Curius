@@ -20371,6 +20371,478 @@
     "IrLogical/Logical": {matched: 2}
     "IrVariableReference/Local": {matched: 52}
     "IrVariableReference/Parameter": {matched: 21}
+"Differential/WarpIterationRendezvousKernels.cu.cs":
+  "WarpIterationRendezvousKernels.AnotherMaskInTheSameGotoPassKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrBinary/Plain": {matched: 4}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 9}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrLogical/Logical": {matched: 1}
+    "IrVariableReference/Local": {matched: 9}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.CollectiveInLoopConditionKernel":
+    "IrBinary/Plain": {matched: 2}
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.CountedShuffles":
+    "IrBinary/Plain": {matched: 4}
+    "IrBinary/Shift": {matched: 2}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 8}
+    "IrVariableReference/Local": {matched: 6}
+    "IrVariableReference/Parameter": {matched: 4}
+  "WarpIterationRendezvousKernels.DeviceFunctionLoopInLoopKernel":
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 8}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.DifferentMasksKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrBinary/Plain": {matched: 3}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 8}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 8}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.ExitedLanePassedAnotherMaskAtOtherCollectivesKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrBinary/Plain": {matched: 6}
+    "IrConditional/Plain": {matched: 1, unobservable: 1}
+    "IrConstant/Literal": {matched: 14}
+    "IrConversion/Cast": {unobservable: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 13}
+    "IrVariableReference/Parameter": {matched: 4}
+  "WarpIterationRendezvousKernels.ExitedLanePassedAnotherMaskBeforeGridSyncKernel":
+    "IrBinary/Helper": {matched: 2, unobservable: 2}
+    "IrBinary/Plain": {matched: 4}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 10}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 10}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.ExitedLanePassedAnotherMaskKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrBinary/Plain": {matched: 3}
+    "IrBinary/Shift": {matched: 3}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 7}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 10}
+    "IrVariableReference/Parameter": {matched: 3}
+  "WarpIterationRendezvousKernels.GotoInnerLoopUnevenKernel":
+    "IrBinary/Helper": {matched: 5}
+    "IrBinary/Plain": {matched: 5}
+    "IrConditional/Plain": {matched: 2}
+    "IrConstant/Literal": {matched: 15}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 17}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.GotoLoopEnteredInTheMiddleKernel":
+    "IrBinary/Helper": {matched: 2}
+    "IrBinary/Plain": {matched: 2}
+    "IrConstant/Literal": {matched: 8}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrVariableReference/Local": {matched: 9}
+    "IrVariableReference/Parameter": {matched: 2}
+  "WarpIterationRendezvousKernels.GotoOutOfLoopAndBackKernel":
+    "IrBinary/Helper": {matched: 2}
+    "IrBinary/Plain": {matched: 2}
+    "IrConstant/Literal": {matched: 6}
+    "IrConstant/Value": {matched: 2}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrLogical/Logical": {matched: 1}
+    "IrUnary/Plain": {matched: 1}
+    "IrVariableReference/Local": {matched: 11}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.GotoOuterDifferentPassesKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrBinary/Plain": {matched: 4}
+    "IrBinary/Shift": {matched: 1}
+    "IrConstant/Literal": {matched: 9}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 16}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.GotoRetryUntilVoteKernel":
+    "IrBinary/Plain": {matched: 3}
+    "IrBinary/Shift": {matched: 1}
+    "IrConstant/Literal": {matched: 6}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 10}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.GotoSiblingsInGotoCaseKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.GotoThreeLevelsUnevenKernel":
+    "IrBinary/Helper": {matched: 7}
+    "IrBinary/Plain": {matched: 4}
+    "IrBinary/Shift": {matched: 1}
+    "IrConstant/Literal": {matched: 16}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 22}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.HalfExitsAfterDisjointMasksKernel":
+    "IrBinary/Plain": {matched: 4}
+    "IrConditional/Plain": {matched: 2}
+    "IrConstant/Literal": {matched: 10}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 9}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.InnerLoopRestartsKernel":
+    "IrBinary/Helper": {matched: 3, unobservable: 2}
+    "IrBinary/Plain": {matched: 5, unobservable: 1}
+    "IrConditional/Plain": {matched: 2}
+    "IrConstant/Literal": {matched: 15}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 19}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.InnerPassesDifferBeforeAnotherMaskKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrBinary/Plain": {matched: 7}
+    "IrConditional/Plain": {matched: 2}
+    "IrConstant/Literal": {matched: 13}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrLogical/Logical": {matched: 1}
+    "IrVariableReference/Local": {matched: 13}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.LabelInBlockKernel":
+    "IrBinary/Helper": {matched: 3}
+    "IrBinary/Plain": {matched: 3}
+    "IrConstant/Literal": {matched: 7}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 10}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.LabelsAroundEmptyBlockKernel":
+    "IrBinary/Helper": {matched: 3}
+    "IrBinary/Plain": {matched: 3}
+    "IrConstant/Literal": {matched: 7}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 10}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.LaneBringsTheMaskInALaterPassKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrBinary/Plain": {matched: 6}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 11}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrLogical/Logical": {matched: 3}
+    "IrVariableReference/Local": {matched: 11}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.LaneExitsBeforeGridSyncKernel":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrBinary/Plain": {matched: 2}
+    "IrConstant/Literal": {matched: 7}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 6}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.LaneExitsBetweenTwoVotesKernel":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrBinary/Plain": {matched: 4}
+    "IrConditional/Plain": {unobservable: 2}
+    "IrConstant/Literal": {matched: 11}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrVariableReference/Local": {matched: 9}
+    "IrVariableReference/Parameter": {matched: 2}
+  "WarpIterationRendezvousKernels.LaneLeavesInAnEarlierGotoCasePassKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.LaneLeavesInAnEarlierGotoPassKernel":
+    "IrBinary/Helper": {matched: 2}
+    "IrBinary/Plain": {matched: 4}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 9}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 10}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.LaneLeavesInAnEarlierOuterPassKernel":
+    "IrBinary/Helper": {matched: 2}
+    "IrBinary/Plain": {matched: 6}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 12}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrLogical/Logical": {matched: 1}
+    "IrVariableReference/Local": {matched: 13}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.LaneLeavesInAnEarlierPassOfTheCallerKernel":
+    "IrBinary/Helper": {matched: 2}
+    "IrBinary/Plain": {matched: 4}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 9}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 10}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.LaneOfTheMaskExitsWithoutTheCallKernel":
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.LaneOfTheMaskLeavesInAnEarlierPassKernel":
+    "IrBinary/Helper": {matched: 2}
+    "IrBinary/Plain": {matched: 4}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 9}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 10}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.LanesEnterLoopAtDifferentPointsKernel":
+    "IrBinary/Helper": {matched: 2}
+    "IrBinary/Plain": {matched: 3}
+    "IrConstant/Literal": {matched: 8}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 10}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.LanesReturnBeforeTheEntryKernel":
+    "IrBinary/Helper": {matched: 3}
+    "IrBinary/Plain": {matched: 3}
+    "IrConstant/Literal": {matched: 7}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 11}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.LanesReturnByLabelOfDoKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.LanesReturnByLabelOfWhileKernel":
+    "IrBinary/Helper": {matched: 3}
+    "IrBinary/Plain": {matched: 3}
+    "IrConstant/Literal": {matched: 7}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 11}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.LanesReturnToDifferentLoopsInLoopKernel":
+    "IrBinary/Helper": {matched: 2}
+    "IrBinary/Plain": {matched: 8}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 14}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrLogical/Logical": {matched: 1}
+    "IrVariableReference/Local": {matched: 16}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.LanesReturnToDifferentLoopsKernel":
+    "IrBinary/Helper": {matched: 2}
+    "IrBinary/Plain": {matched: 3}
+    "IrConstant/Literal": {matched: 7}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 10}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.LeavingBranchInOuterLoopKernel":
+    "IrBinary/Helper": {matched: 4}
+    "IrBinary/Plain": {matched: 3}
+    "IrConstant/Literal": {matched: 8}
+    "IrConstant/Value": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 12}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.LoopInLeavingBranchKernel":
+    "IrBinary/Helper": {matched: 3}
+    "IrBinary/Plain": {matched: 3}
+    "IrConstant/Literal": {matched: 8}
+    "IrConstant/Value": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 11}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.OneWarpPassesAnotherMaskKernel":
+    "IrBinary/Helper": {matched: 1, unobservable: 4}
+    "IrBinary/Plain": {matched: 6}
+    "IrBinary/Shift": {matched: 1}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 11}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrLogical/Logical": {matched: 1}
+    "IrVariableReference/Local": {matched: 10}
+    "IrVariableReference/Parameter": {matched: 2}
+  "WarpIterationRendezvousKernels.ReduceOnce":
+    "IrVariableReference/Parameter": {matched: 2}
+  "WarpIterationRendezvousKernels.RestartGotoKernel":
+    "IrBinary/Helper": {matched: 4}
+    "IrBinary/Plain": {matched: 3}
+    "IrConstant/Literal": {matched: 9}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 11}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.RestartGotoSkipKernel":
+    "IrBinary/Helper": {matched: 4}
+    "IrBinary/Plain": {matched: 8}
+    "IrConditional/Plain": {matched: 2}
+    "IrConstant/Literal": {matched: 16}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrLogical/Logical": {matched: 1}
+    "IrVariableReference/Local": {matched: 15}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.ShuffleAfterContinueKernel":
+    "IrBinary/Helper": {matched: 2}
+    "IrBinary/Plain": {matched: 3}
+    "IrConstant/Literal": {matched: 7}
+    "IrConstant/Value": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrLogical/Logical": {matched: 1}
+    "IrVariableReference/Local": {matched: 8}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.ShuffleAndReturn":
+    "IrBinary/Plain": {matched: 2}
+    "IrConstant/Literal": {matched: 5}
+    "IrUnary/Folded": {matched: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 2}
+  "WarpIterationRendezvousKernels.ShuffleCountActiveMaskKernel":
+    "IrBinary/Plain": {matched: 3}
+    "IrBinary/Shift": {matched: 2}
+    "IrConstant/Literal": {matched: 5}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 11}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.ShuffleCountInDeviceFunctionKernel":
+    "IrBinary/Plain": {matched: 4}
+    "IrBinary/Shift": {matched: 2}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 8}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 12}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.ShuffleCountInDoKernel":
+    "IrBinary/Plain": {matched: 4}
+    "IrBinary/Shift": {matched: 2}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 8}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 12}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.ShuffleCountInLoopKernel":
+    "IrBinary/Plain": {matched: 4}
+    "IrBinary/Shift": {matched: 2}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 8}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 12}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.ShuffleCountInUnrolledLoopKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.ShuffleCountInWhileKernel":
+    "IrBinary/Plain": {matched: 4}
+    "IrBinary/Shift": {matched: 2}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 8}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 12}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.ShuffleInForEachKernel":
+    "IrBinary/Helper": {matched: 2}
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 6}
+    "IrVariableReference/Parameter": {matched: 2}
+  "WarpIterationRendezvousKernels.ShuffleInGotoLoopKernel":
+    "IrBinary/Helper": {matched: 2}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 8}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.ShuffleInLeavingBranchKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrBinary/Plain": {matched: 2}
+    "IrConstant/Literal": {matched: 5}
+    "IrConstant/Value": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 8}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.ShuffleInLeavingBranchOfDoKernel":
+    "IrBinary/Plain": {matched: 3}
+    "IrConstant/Literal": {matched: 5}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 9}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.ShuffleInLeavingBranchOfForKernel":
+    "IrBinary/Plain": {matched: 3}
+    "IrConstant/Literal": {matched: 5}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 9}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.ShuffleInLeavingBranchOfGotoCaseKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.ShuffleInLeavingBranchOfGotoKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrBinary/Plain": {matched: 2}
+    "IrConstant/Literal": {matched: 5}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 8}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.ShuffleInReturnFromLoopKernel":
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.ShuffleInSeventeenLoopsKernel":
+    "IrBinary/Plain": {matched: 17}
+    "IrConstant/Literal": {matched: 36}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 39}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.ShuffleInSixteenLoopsKernel":
+    "IrBinary/Plain": {matched: 16}
+    "IrConstant/Literal": {matched: 34}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 37}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.SwitchMidLabelDifferentPassesKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.SwitchMidLabelKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.SwitchMidLabelSkipKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.SwitchSectionStartsWithLoopKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.SwitchTwoLabelsKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.UniformLoopShuffleKernel":
+    "IrBinary/Helper": {matched: 2}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 8}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.UnrolledLoopInLoopKernel":
+    "IrBinary/Plain": {matched: 4}
+    "IrBinary/Shift": {matched: 1}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 9}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 8}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WarpIterationRendezvousKernels.XorStep":
+    "IrVariableReference/Parameter": {matched: 3}
 "Differential/WarpRendezvousDifferentialKernels.cu.cs":
   "WarpRendezvousDifferentialKernels.AlternatingDivergenceInLoopKernel":
     "IrBinary/Helper": {matched: 2, unobservable: 2}
@@ -20393,6 +20865,14 @@
     "IrElementReference/NullChecked": {matched: 2}
     "IrVariableReference/Local": {matched: 9}
     "IrVariableReference/Parameter": {matched: 2}
+  "WarpRendezvousDifferentialKernels.DifferentMasksWaitForEachOtherKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrBinary/Plain": {matched: 2}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 6}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 6}
+    "IrVariableReference/Parameter": {matched: 1}
   "WarpRendezvousDifferentialKernels.FullMaskAtTwoSitesKernel":
     "IrBinary/Plain": {matched: 2}
     "IrConstant/Literal": {matched: 6}
@@ -55380,6 +55860,28 @@
     "IrElementReference/NullChecked": {matched: 3}
     "IrVariableReference/Local": {matched: 3}
     "IrVariableReference/Parameter": {matched: 3}
+"TestCases/StateMachines/StackUnkeyedCollectiveCases.cs":
+  "StackUnkeyedCollectiveCases.CallInGridStrideLoopKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "StackUnkeyedCollectiveCases.Exchange":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "StackUnkeyedCollectiveCases.ForEachOverIteratorKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "StackUnkeyedCollectiveCases.LocalFunctionInLoopKernel":
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 1}
+  "StackUnkeyedCollectiveCases.LocalFunctionWithoutLoopKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
 "TestCases/StateMachines/SuspendingArgumentOrder.cs":
   "SuspendingArgumentOrder.CombineAcrossBarrier":
     "IrBinary/Helper": {matched: 2}
