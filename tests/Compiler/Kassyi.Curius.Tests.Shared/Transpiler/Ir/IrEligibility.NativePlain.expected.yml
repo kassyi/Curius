@@ -1235,6 +1235,10 @@
 - {file: "Differential/ChainedLabelGotoDifferentialKernels.cu.cs", method: "ChainedLabelGotoDifferentialKernels.ChainedSameStateInnerKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ChainedLabelGotoDifferentialKernels.cu.cs", method: "ChainedLabelGotoDifferentialKernels.ChainedShuffleBackOuterKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ChainedLabelGotoDifferentialKernels.cu.cs", method: "ChainedLabelGotoDifferentialKernels.SplitShuffleBackInnerKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ClearedNullableDifferentialKernels.cu.cs", method: "ClearedNullableDifferentialKernels.ClearKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ClearedNullableDifferentialKernels.cu.cs", method: "ClearedNullableDifferentialKernels.WriteArrayThenClearKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ClearedNullableDifferentialKernels.cu.cs", method: "ClearedNullableDifferentialKernels.WriteConvertedViewThenClearKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ClearedNullableDifferentialKernels.cu.cs", method: "ClearedNullableDifferentialKernels.WriteViewThenClearKernel", kind: "Kernel", count: 1}
 - {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddAcc.Add", kind: "DeviceFunction", count: 1}
 - {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddAcc.Add", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddAcc.Add", unsupported: "NativePlain:IrAssignment/-", count: 1}
@@ -2058,6 +2062,78 @@
 - {file: "Differential/HarnessProbeKernels.cu.cs", method: "HarnessProbeKernels.RacingWriteThenThrowKernel", kind: "Kernel", count: 1}
 - {file: "Differential/HarnessProbeKernels.cu.cs", method: "HarnessProbeKernels.TwoExceptionTypesKernel", kind: "Kernel", count: 1}
 - {file: "Differential/HarnessProbeKernels.cu.cs", method: "HarnessProbeKernels.UInt32AddMatrixKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasDifferentialInStructKernels.cu.cs", method: "HeldAliasDifferentialInStructKernels.InElementAndRefFieldKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasDifferentialInStructKernels.cu.cs", method: "HeldAliasDifferentialInStructKernels.ReadOnlyMemoryInSliceAndInElementKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasDifferentialInStructKernels.cu.cs", method: "HeldAliasDifferentialInStructKernels.RefReadonlyElementAndInSliceKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasDifferentialInStructKernels.cu.cs", method: "HeldAliasDifferentialInStructKernels.ThreeInElementsAndRefFieldKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasDifferentialInStructKernels.cu.cs", method: "HeldAliasDifferentialInStructKernels.TwoInElementsAndInArrayKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasDifferentialInStructKernels.cu.cs", method: "HeldAliasDifferentialInStructKernels.TwoInElementsAndRefFieldKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.AutoArrayFieldAndArrayKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.AutoArrayFieldAndSliceKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.AutoMemoryFieldAndSliceKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.InAutoArrayFieldAndInElementKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.InAutoArrayFieldAndInSliceKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.InAutoSliceAndInArrayFieldKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.InRefArrayAndInElementKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.InRefArrayFieldAndInElementKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.InRefArrayFieldAndInSliceKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.InRefArrayFieldAndWrittenInElementKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.InRefMemoryFieldAndInSliceKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.InRefOptMemoryFieldAndInSliceKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.RefArrayFieldAndAssignedElementArrayKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.RefArrayFieldAndRefElementKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.RefArrayFieldAndSliceKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.RefMemoryFieldAndSliceKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.RefReadOnlyMemoryFieldAndSliceKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.RefSegmentFieldAndSliceKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.TwoAutoArrayFieldsKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.TwoRefArrayFieldsKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.TwoRefMemoryFieldsKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasHeldElementKernels.cu.cs", method: "HeldAliasHeldElementKernels.HolderPairKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasHeldElementKernels.cu.cs", method: "HeldAliasHeldElementKernels.HoldersKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasHeldElementKernels.cu.cs", method: "HeldAliasHeldElementKernels.InHoldersAndInHolderKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasHeldElementKernels.cu.cs", method: "HeldAliasHeldElementKernels.OuterHolderAndInnerKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasHeldElementKernels.cu.cs", method: "HeldAliasHeldElementKernels.ReadOnlyHolderAndInHoldersKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasHeldElementKernels.cu.cs", method: "HeldAliasHeldElementKernels.RefHolderAndHoldersKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasHeldElementKernels.cu.cs", method: "HeldAliasHeldElementKernels.RowsAndSliceKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasHeldElementKernels.cu.cs", method: "HeldAliasHeldElementKernels.RowsKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasHeldElementKernels.cu.cs", method: "HeldAliasHeldElementKernels.TwoInHoldersKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasHeldElementKernels.cu.cs", method: "HeldAliasHeldElementKernels.TwoTwinsKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasPartKernels.cu.cs", method: "HeldAliasPartKernels.HeldValuesAndPairsKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasPartKernels.cu.cs", method: "HeldAliasPartKernels.HeldWriteInTagKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasPartKernels.cu.cs", method: "HeldAliasPartKernels.HeldWriteRefTagKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasPartKernels.cu.cs", method: "HeldAliasPartKernels.HolderPairOfArraysKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasPartKernels.cu.cs", method: "HeldAliasPartKernels.InBagAndRefTagKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasPartKernels.cu.cs", method: "HeldAliasPartKernels.InBagsAndInTagKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasPartKernels.cu.cs", method: "HeldAliasPartKernels.InInnerKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasPartKernels.cu.cs", method: "HeldAliasPartKernels.InOutersAndInInnerKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasPartKernels.cu.cs", method: "HeldAliasPartKernels.InTagReadKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasPartKernels.cu.cs", method: "HeldAliasPartKernels.InnerValueViewsKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasPartKernels.cu.cs", method: "HeldAliasPartKernels.OptionalValueViewsKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasPartKernels.cu.cs", method: "HeldAliasPartKernels.OuterInnerAndTagKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasPartKernels.cu.cs", method: "HeldAliasPartKernels.PairReadKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasPartKernels.cu.cs", method: "HeldAliasPartKernels.PairWriteInnerKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasPartKernels.cu.cs", method: "HeldAliasPartKernels.PairWriteOtherKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasPartKernels.cu.cs", method: "HeldAliasPartKernels.PairWriteSameKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasPartKernels.cu.cs", method: "HeldAliasPartKernels.RefBagAndInTagKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasPartKernels.cu.cs", method: "HeldAliasPartKernels.RefInnerKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasPartKernels.cu.cs", method: "HeldAliasPartKernels.RefTagAndHeldDataKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasPartKernels.cu.cs", method: "HeldAliasPartKernels.RefTagWriteKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasPartKernels.cu.cs", method: "HeldAliasPartKernels.SpanAndRefTagKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasPartKernels.cu.cs", method: "HeldAliasPartKernels.SpanRefTagAndHolderKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasPartKernels.cu.cs", method: "HeldAliasPartKernels.TwoRefTagsKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasPartKernels.cu.cs", method: "HeldAliasPartKernels.TwoViewHoldersKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasPartKernels.cu.cs", method: "HeldAliasPartKernels.ValueViewArgumentsKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasPartKernels.cu.cs", method: "HeldAliasPartKernels.ValueViewRowsKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasPartKernels.cu.cs", method: "HeldAliasPartKernels.ValueViewsKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasValueHolderKernels.cu.cs", method: "HeldAliasValueHolderKernels.BagHolderAndInHoldersKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasValueHolderKernels.cu.cs", method: "HeldAliasValueHolderKernels.IntHolderAndInHoldersKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasValueHolderKernels.cu.cs", method: "HeldAliasValueHolderKernels.PinnedFieldAndReadOnlySliceKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasValueHolderKernels.cu.cs", method: "HeldAliasValueHolderKernels.ReadOnlyBagsAndInSliceKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasValueHolderKernels.cu.cs", method: "HeldAliasValueHolderKernels.ReadOnlyBagsInSliceAndInElementKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasValueHolderKernels.cu.cs", method: "HeldAliasValueHolderKernels.ReadOnlyIntsAndInSliceKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasValueHolderKernels.cu.cs", method: "HeldAliasValueHolderKernels.ReadOnlyLeavesAndInSliceKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasValueHolderKernels.cu.cs", method: "HeldAliasValueHolderKernels.TupleTwinKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ImplicitCallDifferentialKernels.cu.cs", method: "ImplicitCallDifferentialKernels.CollectionBuilderKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ImplicitCallDifferentialKernels.cu.cs", method: "ImplicitCallDifferentialKernels.CreateWeightedBag", kind: "DeviceFunction", count: 1}
 - {file: "Differential/ImplicitCallDifferentialKernels.cu.cs", method: "ImplicitCallDifferentialKernels.CreateWeightedBag", reason: "UnsupportedForm", detail: "NativePlain:IrStructCreation/-", count: 1}
@@ -6533,6 +6609,40 @@
 - {file: "LanguageFeatures/ForeachVariableKernels.cu.cs", method: "UsingCounter.Add", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
 - {file: "LanguageFeatures/ForeachVariableKernels.cu.cs", method: "UsingCounter.Dispose", kind: "DeviceFunction", count: 1}
 - {file: "LanguageFeatures/ForeachVariableKernels.cu.cs", method: "UsingCounter.Dispose", reason: "None", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "ForeachBlock.AddToEach", kind: "DeviceFunction", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "ForeachBlock.AddToEach", reason: "OpaqueNode", detail: "UnsupportedShape/ForEachStatement", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "ForeachBlock.AddToEachOfThis", kind: "DeviceFunction", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "ForeachBlock.AddToEachOfThis", reason: "OpaqueNode", detail: "UnsupportedShape/ForEachStatement", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.AddToEach", kind: "DeviceFunction", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.AddToEach", reason: "UnsupportedForm", detail: "NativePlain:IrForEach/-", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.AddToEach", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.AddToEach", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.AddToEach", unsupported: "NativePlain:IrForEach/-", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.AddToEach", unsupported: "NativePlain:IrVariableReference/RefLocal", count: 2}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.ArrayElementKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.ArrayElementReadOnlyKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.BarrierBetweenLoopsKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.CountedIndex", kind: "DeviceFunction", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.CountedIndex", reason: "UnsupportedForm", detail: "NativePlain:IrIncrement/-", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.CountedIndex", unsupported: "NativePlain:IrIncrement/-", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.FieldOfThisKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.InParameterKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.LocalFunctionKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.OwnFieldKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.PointerElementKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.PointerIndirectionKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.PointerKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.ReadOnlyRefLocalKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.ReadOnlySpanElementKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.RefLocalKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.RefLocalOfCellsKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.RefParameterKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.SpanElementKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.SumDigits", kind: "DeviceFunction", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.SumDigits", reason: "UnsupportedForm", detail: "NativePlain:IrForEach/-", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.SumDigits", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.SumDigits", unsupported: "NativePlain:IrForEach/-", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.SumDigits", unsupported: "NativePlain:IrVariableReference/RefLocal", count: 1}
 - {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.ForeachVariableCalledInIteration", kind: "DeviceFunction", count: 1}
 - {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.ForeachVariableCalledInIteration", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
 - {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.ForeachVariableCalledInIterationKernel", kind: "Kernel", count: 1}
@@ -8281,6 +8391,9 @@
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "ArgumentOps.AddIn", kind: "DeviceFunction", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "ArgumentOps.AddIn", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "ArgumentOps.AddIn", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "ArgumentOps.AddLongAlias", kind: "DeviceFunction", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "ArgumentOps.AddLongAlias", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "ArgumentOps.AddLongAlias", unsupported: "NativePlain:IrAssignment/-", count: 2}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "ArgumentOps.AddOut", kind: "DeviceFunction", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "ArgumentOps.AddOut", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "ArgumentOps.AddOut", unsupported: "NativePlain:IrAssignment/-", count: 1}
@@ -8305,17 +8418,43 @@
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.AddThroughProperty", unsupported: "NativePlain:IrBinary/UserDefined", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.AddThroughProperty", unsupported: "NativePlain:IrDefaultValue/Default", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.AddThroughProperty", unsupported: "NativePlain:IrPropertyReference/Other", count: 2}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.CheckedOperandKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.InArgumentKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.InSpillKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.OutResultKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.PropertyTargetKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.RefCallSpillKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.RefSpillKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.Replace", kind: "DeviceFunction", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.Replace", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.Replace", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.Replace", unsupported: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceConvertible", kind: "DeviceFunction", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceConvertible", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceConvertible", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceConvertible", unsupported: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceInt", kind: "DeviceFunction", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceInt", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceInt", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceInt", unsupported: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceItems", kind: "DeviceFunction", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceItems", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceNative", kind: "DeviceFunction", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceNative", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceNative", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceNative", unsupported: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceNullable", kind: "DeviceFunction", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceNullable", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceNullable", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceNullable", unsupported: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceNullable", unsupported: "NativePlain:IrStructCreation/-", count: 2}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.SharedRefSpillKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.SumInto", kind: "DeviceFunction", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.SumInto", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.SumInto", unsupported: "NativePlain:IrAssignment/-", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.SumInto", unsupported: "NativePlain:IrBinary/UserDefined", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ValueOperandKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ValueOperandSpillKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/OperatorMacroConditionalKernels.cu.cs", method: "OperatorMacroConditionalKernels.Advance", kind: "DeviceFunction", count: 1}
 - {file: "Syntax/OperatorMacroConditionalKernels.cu.cs", method: "OperatorMacroConditionalKernels.Advance", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
 - {file: "Syntax/OperatorMacroConditionalKernels.cu.cs", method: "OperatorMacroConditionalKernels.Advance", unsupported: "NativePlain:IrAssignment/-", count: 1}
@@ -13559,12 +13698,22 @@
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "CastOps.Sub", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "OperatorMacroPositionKernels.ConvertedNestedKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "OperatorMacroPositionKernels.NestedBufferKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "OperatorMacroPositionKernels.NullableCastKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "OperatorMacroPositionKernels.NumericCastKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "OperatorMacroPositionKernels.OutsideAssignmentKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "OperatorMacroPositionKernels.UserDefinedCastKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "OptionalProductOps.Join", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "OptionalProductOps.Join", reason: "None", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "OptionalProductOps.Remainder", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "OptionalProductOps.Remainder", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "PositionOps.Add", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "PositionOps.Add", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "PositionOps.Next", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "PositionOps.Next", reason: "None", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "ProductOps.Dot", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "ProductOps.Dot", reason: "None", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "ProductOps.Scale", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "ProductOps.Scale", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "WidthOps.SubNarrow", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "WidthOps.SubNarrow", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "WidthOps.SubWide", kind: "DeviceFunction", count: 1}
@@ -13783,6 +13932,7 @@
 - {file: "TestCases/Diagnostics/ReadOnlyArrayWrites.cu.cs", method: "ReadOnlyArrayWriteKernels.WriteSecond", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
 - {file: "TestCases/Diagnostics/ReadOnlyArrayWrites.cu.cs", method: "ReadOnlyArrayWriteKernels.WriteSecond", unsupported: "NativePlain:IrAssignment/-", count: 1}
 - {file: "TestCases/Diagnostics/RefForEachAroundSplit.cu.cs", method: "RefForEachAroundSplitKernels.BarrierInALocalFunctionOfTheLoop", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/RefForEachAroundSplit.cu.cs", method: "RefForEachAroundSplitKernels.BarrierInALoopOverAnInlineArrayField", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/RefForEachAroundSplit.cu.cs", method: "RefForEachAroundSplitKernels.BarrierInANestedLoop", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/RefForEachAroundSplit.cu.cs", method: "RefForEachAroundSplitKernels.BarrierInTheSecondLoopOnly", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/RefForEachAroundSplit.cu.cs", method: "RefForEachAroundSplitKernels.OuterLoopWithAnInnerRefLoop", kind: "Kernel", count: 1}
@@ -14156,6 +14306,7 @@
 - {file: "TestCases/Generator/DialectDiagnostics.cu.cs", method: "Kernels.PtxInDevice", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Generator/DialectDiagnostics.cu.cs", method: "Kernels.PtxInDevice", reason: "Macro", count: 1}
 - {file: "TestCases/Generator/DialectDiagnostics.cu.cs", method: "Kernels.PtxKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Generator/HeldArrayGate_Shapes.cu.cs", method: "ArrayBesideConvertedSlice.Run", kind: "Kernel", count: 1}
 - {file: "TestCases/Generator/HeldArrayGate_Shapes.cu.cs", method: "ArrayOfHolders.Run", kind: "Kernel", count: 1}
 - {file: "TestCases/Generator/HeldArrayGate_Shapes.cu.cs", method: "ByValue.Run", kind: "Kernel", count: 1}
 - {file: "TestCases/Generator/HeldArrayGate_Shapes.cu.cs", method: "ByValueBag.Run", kind: "Kernel", count: 1}
@@ -14167,11 +14318,14 @@
 - {file: "TestCases/Generator/HeldArrayGate_Shapes.cu.cs", method: "Mixed.RunByRef", kind: "Kernel", count: 1}
 - {file: "TestCases/Generator/HeldArrayGate_Shapes.cu.cs", method: "Mixed.RunByValue", kind: "Kernel", count: 1}
 - {file: "TestCases/Generator/HeldArrayGate_Shapes.cu.cs", method: "NullableConverted.Run", kind: "Kernel", count: 1}
+- {file: "TestCases/Generator/HeldArrayGate_Shapes.cu.cs", method: "OneConvertedArray.Run", kind: "Kernel", count: 1}
 - {file: "TestCases/Generator/HeldArrayGate_Shapes.cu.cs", method: "ReadOnlyHolders.Run", kind: "Kernel", count: 1}
 - {file: "TestCases/Generator/HeldArrayGate_Shapes.cu.cs", method: "RefArrayHeld.Run", kind: "Kernel", count: 1}
 - {file: "TestCases/Generator/HeldArrayGate_Shapes.cu.cs", method: "RefArrayOfOtherType.Run", kind: "Kernel", count: 1}
 - {file: "TestCases/Generator/HeldArrayGate_Shapes.cu.cs", method: "RefStruct.Run", kind: "Kernel", count: 1}
+- {file: "TestCases/Generator/HeldArrayGate_Shapes.cu.cs", method: "TwoConvertedFields.Run", kind: "Kernel", count: 1}
 - {file: "TestCases/Generator/HeldArrayGate_Shapes.cu.cs", method: "TwoLeafArrays.Run", kind: "Kernel", count: 1}
+- {file: "TestCases/Generator/HeldArrayGate_Shapes.cu.cs", method: "ViewBesideHolder.Run", kind: "Kernel", count: 1}
 - {file: "TestCases/Generator/HintName_CaseOnlyDeviceFunctionClasses.cu.cs", method: "Ops.Exchange", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Generator/HintName_CaseOnlyDeviceFunctionClasses.cu.cs", method: "Ops.RunUpper", kind: "Kernel", count: 1}
 - {file: "TestCases/Generator/HintName_CaseOnlyDeviceFunctionClasses.cu.cs", method: "ops.Exchange", kind: "SuspendingDeviceFunction", count: 1}

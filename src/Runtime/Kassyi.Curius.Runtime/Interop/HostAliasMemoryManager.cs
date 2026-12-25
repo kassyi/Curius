@@ -10,12 +10,19 @@ namespace Kassyi.Curius.Runtime.Interop;
 /// <c>[In]</c> arguments (<see cref="HostAliasCopies.TryGetHostMemory{T}"/>) that a <c>Memory&lt;T&gt;</c> member views
 /// with its own element type, as C# lets a <c>MemoryManager&lt;T&gt;</c> view any memory.
 /// </summary>
-/// <typeparam name="T">The element type of the view, without references.</typeparam>
+/// <typeparam name="T">
+/// The element type of the view. When it holds references, <paramref name="array"/> has fields of the same types at the
+/// same places (<see cref="HostAliasPlacement"/>).
+/// </typeparam>
 /// <param name="array">The array whose bytes the view covers.</param>
 /// <param name="byteOffset">The byte at which the view starts in <paramref name="array"/>.</param>
 /// <param name="length">The number of <typeparamref name="T"/> elements.</param>
+/// <param name="isPinned">
+/// Whether <paramref name="array"/> was allocated pinned, as one whose elements hold references must be: no handle pins it.
+/// </param>
 [EditorBrowsable(EditorBrowsableState.Never)]
-public sealed class HostAliasMemoryManager<T>(Array array, int byteOffset, int length) : MemoryManager<T>
+public sealed class HostAliasMemoryManager<T>(Array array, int byteOffset, int length, bool isPinned = false)
+    : MemoryManager<T>
 {
     /// <inheritdoc/>
     public override Span<T> GetSpan() =>
@@ -24,7 +31,7 @@ public sealed class HostAliasMemoryManager<T>(Array array, int byteOffset, int l
     /// <inheritdoc/>
     public override unsafe MemoryHandle Pin(int elementIndex = 0)
     {
-        var handle = GCHandle.Alloc(array, GCHandleType.Pinned);
+        var handle = isPinned ? default : GCHandle.Alloc(array, GCHandleType.Pinned);
         var pointer = Unsafe.Add<T>(Unsafe.AsPointer(ref First()), elementIndex);
         return new MemoryHandle(pointer, handle, this);
     }

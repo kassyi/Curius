@@ -17,6 +17,7 @@ import { MemoryChecks } from "./memory-checks.ts";
 import { QueueHintChecks } from "./queue-hint-checks.ts";
 import { SchedulerChecks } from "./scheduler-checks.ts";
 import { FairnessChecks } from "./scheduler-fairness-checks.ts";
+import { LargeBuildChecks } from "./large-build-checks.ts";
 import { HeadroomChecks } from "./scheduler-headroom-checks.ts";
 import { ExclusiveChecks } from "./exclusive-checks.ts";
 import { PriorityChecks } from "./priority-checks.ts";
@@ -274,6 +275,7 @@ async function selfTestChecks(options?: { languageFuzz?: number }): Promise<void
         ...ExclusiveChecks,
         ...SchedulerChecks,
         ...HeadroomChecks,
+        ...LargeBuildChecks,
         ...RealizedRatioChecks,
         ...TuneChecks,
         ...StartTurnChecks,

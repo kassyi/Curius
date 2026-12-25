@@ -133,6 +133,7 @@ dist-ssr/
 /.claude/skills/grill-you.ja/
 /.claude/skills/kickoff/
 /.claude/skills/make-pr/
+/.claude/skills/patrol/
 /.claude/skills/phased-session-manager/
 /.claude/skills/pr-review-pairing/
 /.claude/skills/pr-sampling/

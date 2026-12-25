@@ -94,7 +94,7 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Data, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Data.Data = handle.AddrOfPinnedObject();
-(allocatedPtrs as global::Kassyi.Curius.Runtime.Interop.HostArrayRegions)?.Record(host.Data, native.Data.Data);
+if (allocatedPtrs is global::Kassyi.Curius.Runtime.Interop.HostArrayRegions held) native.Data.Data = held.RecordHeld(host.Data, native.Data.Data);
 native.Data.Length = host.Data.Length;
 }
 native.A = host.A;
@@ -149,6 +149,12 @@ return true;
 }
 return false;
 }
+public static unsafe void AliasLayout___curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Job(global::Kassyi.Curius.Runtime.Interop.HostAliasLayout layout, nint hostStart, nint deviceStart)
+{
+global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesFirst.Job host = default;
+layout.AddArray<global::System.Int32[]>(hostStart + global::Kassyi.Curius.Runtime.Interop.HostAliasLayout.OffsetOf(in host, in host.Data), deviceStart + 0);
+layout.Add(hostStart + global::Kassyi.Curius.Runtime.Interop.HostAliasLayout.OffsetOf(in host, in host.A), deviceStart + 16, sizeof(global::System.Int32));
+}
 [global::System.Runtime.InteropServices.StructLayout(global::System.Runtime.InteropServices.LayoutKind.Explicit, Size = 32)]
 public unsafe partial struct __curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Job
 {
@@ -172,7 +178,7 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Data, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Data.Data = handle.AddrOfPinnedObject();
-(allocatedPtrs as global::Kassyi.Curius.Runtime.Interop.HostArrayRegions)?.Record(host.Data, native.Data.Data);
+if (allocatedPtrs is global::Kassyi.Curius.Runtime.Interop.HostArrayRegions held) native.Data.Data = held.RecordHeld(host.Data, native.Data.Data);
 native.Data.Length = host.Data.Length;
 }
 native.C = host.C;
@@ -229,6 +235,13 @@ return true;
 }
 return false;
 }
+public static unsafe void AliasLayout___curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Job(global::Kassyi.Curius.Runtime.Interop.HostAliasLayout layout, nint hostStart, nint deviceStart)
+{
+global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Job host = default;
+layout.Add(hostStart + global::Kassyi.Curius.Runtime.Interop.HostAliasLayout.OffsetOf(in host, in host.B), deviceStart + 0, sizeof(global::System.Int64));
+layout.AddArray<global::System.Int32[]>(hostStart + global::Kassyi.Curius.Runtime.Interop.HostAliasLayout.OffsetOf(in host, in host.Data), deviceStart + 8);
+layout.Add(hostStart + global::Kassyi.Curius.Runtime.Interop.HostAliasLayout.OffsetOf(in host, in host.C), deviceStart + 24, sizeof(global::System.Byte));
+}
 [global::System.Runtime.InteropServices.StructLayout(global::System.Runtime.InteropServices.LayoutKind.Explicit, Size = 24)]
 public unsafe partial struct __curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Outer
 {
@@ -283,6 +296,11 @@ return true;
 }
 }
 return false;
+}
+public static unsafe void AliasLayout___curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Outer(global::Kassyi.Curius.Runtime.Interop.HostAliasLayout layout, nint hostStart, nint deviceStart)
+{
+global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesFirst.Outer host = default;
+AliasLayout___curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Job(layout, hostStart + global::Kassyi.Curius.Runtime.Interop.HostAliasLayout.OffsetOf(in host, in host.Held), deviceStart + 0);
 }
 [global::System.Runtime.InteropServices.StructLayout(global::System.Runtime.InteropServices.LayoutKind.Explicit, Size = 40)]
 public unsafe partial struct __curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Outer
@@ -344,6 +362,12 @@ return true;
 }
 }
 return false;
+}
+public static unsafe void AliasLayout___curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Outer(global::Kassyi.Curius.Runtime.Interop.HostAliasLayout layout, nint hostStart, nint deviceStart)
+{
+global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Outer host = default;
+layout.Add(hostStart + global::Kassyi.Curius.Runtime.Interop.HostAliasLayout.OffsetOf(in host, in host.Before), deviceStart + 0, sizeof(global::System.Int64));
+AliasLayout___curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Job(layout, hostStart + global::Kassyi.Curius.Runtime.Interop.HostAliasLayout.OffsetOf(in host, in host.Held), deviceStart + 8);
 }
 public unsafe partial struct __curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Outer
 {
@@ -1082,6 +1106,8 @@ try
 {
 // Find the arguments that overlap: the [In] members of a group share one copy
 __curius_alias_held = new();
+__curius_alias_held.MapConversion(typeof(global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesFirst.Job), 1, sizeof(global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Job));
+__curius_alias_held.MapConversion(typeof(global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Job), 2, sizeof(global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Job));
 __curius_alias_held.CopiesBack = true;
 global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.AliasHeldArrays___curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Job(ref first, __curius_alias_held);
 __curius_alias_held.CopiesBack = true;
@@ -1102,12 +1128,21 @@ __curius_alias_ranges[8] = sizeof(global::Kassyi.Curius.Tests.Shared.Marshaling.
 __curius_alias_ranges[9] = sizeof(global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Job);
 __curius_alias_ranges[10] = 8;
 __curius_alias_ranges[11] = 2;
-__curius_aliases = global::Kassyi.Curius.Runtime.Interop.HostAliasGroups.Find(__curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12)), __curius_alias_held.Combine(new byte[] {3, 3}), __curius_alias_held.Combine("first,second"), __curius_alias_held.CombineDeviceAlignments(stackalloc int[] {-1, -1}));
-}
-}
-finally
+__curius_aliases = global::Kassyi.Curius.Runtime.Interop.HostAliasGroups.Find(__curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12)), __curius_alias_held.Combine(new byte[] {3, 3}), __curius_alias_held.Combine("first,second"), __curius_alias_held.CombineDeviceAlignments(stackalloc int[] {-1, -1}), static (key, layout) =>
 {
-__curius_alias_held?.Free();
+switch (key)
+{
+case 1:
+layout.Of<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesFirst.Job, global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Job>();
+global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.AliasLayout___curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Job(layout, 0, 0);
+break;
+case 2:
+layout.Of<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Job, global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Job>();
+global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.AliasLayout___curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Job(layout, 0, 0);
+break;
+}
+}
+);
 }
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
@@ -1227,6 +1262,7 @@ try
 if (__curius_aliases != null)
 {
 __curius_alias_handles = __curius_host_arrays;
+__curius_alias_held.AddStagedRegions(__curius_aliases, 2, __curius_host_arrays);
 fixed (byte* __curius_alias_pin_0 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref first), __curius_alias_pin_1 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref second))
 {
 global::System.IntPtr* __curius_alias_ranges = stackalloc global::System.IntPtr[12];
@@ -1242,32 +1278,27 @@ __curius_alias_ranges[8] = sizeof(global::Kassyi.Curius.Tests.Shared.Marshaling.
 __curius_alias_ranges[9] = sizeof(global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Job);
 __curius_alias_ranges[10] = 8;
 __curius_alias_ranges[11] = 2;
-for (int __curius_alias_group = 0; __curius_alias_group < __curius_aliases.GroupCount; __curius_alias_group++)
+for (int __curius_alias_run = 0; __curius_alias_run < __curius_aliases.ConversionCount; __curius_alias_run++)
 {
-if (__curius_aliases.GetGroupLayout(__curius_alias_group).ConversionKey != 1) continue;
-global::System.Span<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesFirst.Job> __curius_alias_host = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetHostElements<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesFirst.Job>(__curius_aliases, __curius_alias_group, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12)));
-global::System.Span<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Job> __curius_alias_native = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetBuffer<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Job>(__curius_aliases, __curius_alias_group);
-if (__curius_aliases.GetGroupLayout(__curius_alias_group).CopiesIn)
-{
+if (__curius_aliases.GetConversion(__curius_alias_run).Key != 1 || !__curius_aliases.GetConversion(__curius_alias_run).CopiesIn) continue;
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesFirst.Job> __curius_alias_host = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetHostElements<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesFirst.Job>(__curius_aliases, __curius_alias_run, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12)));
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Job> __curius_alias_native = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetBuffer<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Job>(__curius_aliases, __curius_alias_run);
 for (int __curius_alias_index = 0; __curius_alias_index < __curius_alias_host.Length; __curius_alias_index++)
 {
 global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.Marshal___curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Job(ref __curius_alias_host[__curius_alias_index], ref __curius_alias_native[__curius_alias_index], __curius_alias_handles, hStream);
 }
 }
-}
-for (int __curius_alias_group = 0; __curius_alias_group < __curius_aliases.GroupCount; __curius_alias_group++)
+for (int __curius_alias_run = 0; __curius_alias_run < __curius_aliases.ConversionCount; __curius_alias_run++)
 {
-if (__curius_aliases.GetGroupLayout(__curius_alias_group).ConversionKey != 2) continue;
-global::System.Span<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Job> __curius_alias_host = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetHostElements<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Job>(__curius_aliases, __curius_alias_group, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12)));
-global::System.Span<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Job> __curius_alias_native = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetBuffer<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Job>(__curius_aliases, __curius_alias_group);
-if (__curius_aliases.GetGroupLayout(__curius_alias_group).CopiesIn)
-{
+if (__curius_aliases.GetConversion(__curius_alias_run).Key != 2 || !__curius_aliases.GetConversion(__curius_alias_run).CopiesIn) continue;
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Job> __curius_alias_host = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetHostElements<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Job>(__curius_aliases, __curius_alias_run, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12)));
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Job> __curius_alias_native = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetBuffer<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Job>(__curius_aliases, __curius_alias_run);
 for (int __curius_alias_index = 0; __curius_alias_index < __curius_alias_host.Length; __curius_alias_index++)
 {
 global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.Marshal___curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Job(ref __curius_alias_host[__curius_alias_index], ref __curius_alias_native[__curius_alias_index], __curius_alias_handles, hStream);
 }
 }
-}
+global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.CopyBytesIn(__curius_aliases, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12)));
 }
 }
 if (!(__curius_aliases?.IsMember(0) == true))
@@ -1306,32 +1337,27 @@ __curius_alias_ranges[8] = sizeof(global::Kassyi.Curius.Tests.Shared.Marshaling.
 __curius_alias_ranges[9] = sizeof(global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Job);
 __curius_alias_ranges[10] = 8;
 __curius_alias_ranges[11] = 2;
-for (int __curius_alias_group = 0; __curius_alias_group < __curius_aliases.GroupCount; __curius_alias_group++)
+for (int __curius_alias_run = 0; __curius_alias_run < __curius_aliases.ConversionCount; __curius_alias_run++)
 {
-if (__curius_aliases.GetGroupLayout(__curius_alias_group).ConversionKey != 1) continue;
-global::System.Span<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesFirst.Job> __curius_alias_host = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetHostElements<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesFirst.Job>(__curius_aliases, __curius_alias_group, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12)));
-global::System.Span<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Job> __curius_alias_native = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetBuffer<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Job>(__curius_aliases, __curius_alias_group);
-if (__curius_aliases.GetGroupLayout(__curius_alias_group).CopiesBack)
-{
+if (__curius_aliases.GetConversion(__curius_alias_run).Key != 1 || !__curius_aliases.GetConversion(__curius_alias_run).CopiesBack) continue;
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesFirst.Job> __curius_alias_host = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetHostElements<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesFirst.Job>(__curius_aliases, __curius_alias_run, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12)));
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Job> __curius_alias_native = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetBuffer<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Job>(__curius_aliases, __curius_alias_run);
 for (int __curius_alias_index = 0; __curius_alias_index < __curius_alias_host.Length; __curius_alias_index++)
 {
 global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.Unmarshal___curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Job(ref __curius_alias_host[__curius_alias_index], ref __curius_alias_native[__curius_alias_index], __curius_host_arrays, hStream);
 }
 }
-}
-for (int __curius_alias_group = 0; __curius_alias_group < __curius_aliases.GroupCount; __curius_alias_group++)
+for (int __curius_alias_run = 0; __curius_alias_run < __curius_aliases.ConversionCount; __curius_alias_run++)
 {
-if (__curius_aliases.GetGroupLayout(__curius_alias_group).ConversionKey != 2) continue;
-global::System.Span<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Job> __curius_alias_host = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetHostElements<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Job>(__curius_aliases, __curius_alias_group, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12)));
-global::System.Span<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Job> __curius_alias_native = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetBuffer<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Job>(__curius_aliases, __curius_alias_group);
-if (__curius_aliases.GetGroupLayout(__curius_alias_group).CopiesBack)
-{
+if (__curius_aliases.GetConversion(__curius_alias_run).Key != 2 || !__curius_aliases.GetConversion(__curius_alias_run).CopiesBack) continue;
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Job> __curius_alias_host = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetHostElements<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Job>(__curius_aliases, __curius_alias_run, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12)));
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Job> __curius_alias_native = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetBuffer<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Job>(__curius_aliases, __curius_alias_run);
 for (int __curius_alias_index = 0; __curius_alias_index < __curius_alias_host.Length; __curius_alias_index++)
 {
 global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.Unmarshal___curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Job(ref __curius_alias_host[__curius_alias_index], ref __curius_alias_native[__curius_alias_index], __curius_host_arrays, hStream);
 }
 }
-}
+global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.CopyBytesBack(__curius_aliases, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12)));
 }
 }
 }
@@ -1345,7 +1371,12 @@ __curius_host_arrays.ThrowIfUnresolved("ShadowNameCollisionKernels.NamespacesKer
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_host_arrays);
+}
+}
+finally
+{
+__curius_alias_held?.Free();
 }
 }
 #pragma warning restore CS8500
@@ -1601,6 +1632,8 @@ try
 {
 // Find the arguments that overlap: the [In] members of a group share one copy
 __curius_alias_held = new();
+__curius_alias_held.MapConversion(typeof(global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesFirst.Outer), 1, sizeof(global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Outer));
+__curius_alias_held.MapConversion(typeof(global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Outer), 2, sizeof(global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Outer));
 __curius_alias_held.CopiesBack = true;
 global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.AliasHeldArrays___curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Outer(ref first, __curius_alias_held);
 __curius_alias_held.CopiesBack = true;
@@ -1621,12 +1654,21 @@ __curius_alias_ranges[8] = sizeof(global::Kassyi.Curius.Tests.Shared.Marshaling.
 __curius_alias_ranges[9] = sizeof(global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Outer);
 __curius_alias_ranges[10] = 8;
 __curius_alias_ranges[11] = 2;
-__curius_aliases = global::Kassyi.Curius.Runtime.Interop.HostAliasGroups.Find(__curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12)), __curius_alias_held.Combine(new byte[] {3, 3}), __curius_alias_held.Combine("first,second"), __curius_alias_held.CombineDeviceAlignments(stackalloc int[] {-1, -1}));
-}
-}
-finally
+__curius_aliases = global::Kassyi.Curius.Runtime.Interop.HostAliasGroups.Find(__curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12)), __curius_alias_held.Combine(new byte[] {3, 3}), __curius_alias_held.Combine("first,second"), __curius_alias_held.CombineDeviceAlignments(stackalloc int[] {-1, -1}), static (key, layout) =>
 {
-__curius_alias_held?.Free();
+switch (key)
+{
+case 1:
+layout.Of<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesFirst.Outer, global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Outer>();
+global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.AliasLayout___curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Outer(layout, 0, 0);
+break;
+case 2:
+layout.Of<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Outer, global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Outer>();
+global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.AliasLayout___curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Outer(layout, 0, 0);
+break;
+}
+}
+);
 }
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
@@ -1746,6 +1788,7 @@ try
 if (__curius_aliases != null)
 {
 __curius_alias_handles = __curius_host_arrays;
+__curius_alias_held.AddStagedRegions(__curius_aliases, 2, __curius_host_arrays);
 fixed (byte* __curius_alias_pin_0 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref first), __curius_alias_pin_1 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref second))
 {
 global::System.IntPtr* __curius_alias_ranges = stackalloc global::System.IntPtr[12];
@@ -1761,32 +1804,27 @@ __curius_alias_ranges[8] = sizeof(global::Kassyi.Curius.Tests.Shared.Marshaling.
 __curius_alias_ranges[9] = sizeof(global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Outer);
 __curius_alias_ranges[10] = 8;
 __curius_alias_ranges[11] = 2;
-for (int __curius_alias_group = 0; __curius_alias_group < __curius_aliases.GroupCount; __curius_alias_group++)
+for (int __curius_alias_run = 0; __curius_alias_run < __curius_aliases.ConversionCount; __curius_alias_run++)
 {
-if (__curius_aliases.GetGroupLayout(__curius_alias_group).ConversionKey != 1) continue;
-global::System.Span<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesFirst.Outer> __curius_alias_host = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetHostElements<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesFirst.Outer>(__curius_aliases, __curius_alias_group, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12)));
-global::System.Span<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Outer> __curius_alias_native = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetBuffer<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Outer>(__curius_aliases, __curius_alias_group);
-if (__curius_aliases.GetGroupLayout(__curius_alias_group).CopiesIn)
-{
+if (__curius_aliases.GetConversion(__curius_alias_run).Key != 1 || !__curius_aliases.GetConversion(__curius_alias_run).CopiesIn) continue;
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesFirst.Outer> __curius_alias_host = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetHostElements<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesFirst.Outer>(__curius_aliases, __curius_alias_run, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12)));
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Outer> __curius_alias_native = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetBuffer<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Outer>(__curius_aliases, __curius_alias_run);
 for (int __curius_alias_index = 0; __curius_alias_index < __curius_alias_host.Length; __curius_alias_index++)
 {
 global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.Marshal___curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Outer(ref __curius_alias_host[__curius_alias_index], ref __curius_alias_native[__curius_alias_index], __curius_alias_handles, hStream);
 }
 }
-}
-for (int __curius_alias_group = 0; __curius_alias_group < __curius_aliases.GroupCount; __curius_alias_group++)
+for (int __curius_alias_run = 0; __curius_alias_run < __curius_aliases.ConversionCount; __curius_alias_run++)
 {
-if (__curius_aliases.GetGroupLayout(__curius_alias_group).ConversionKey != 2) continue;
-global::System.Span<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Outer> __curius_alias_host = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetHostElements<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Outer>(__curius_aliases, __curius_alias_group, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12)));
-global::System.Span<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Outer> __curius_alias_native = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetBuffer<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Outer>(__curius_aliases, __curius_alias_group);
-if (__curius_aliases.GetGroupLayout(__curius_alias_group).CopiesIn)
-{
+if (__curius_aliases.GetConversion(__curius_alias_run).Key != 2 || !__curius_aliases.GetConversion(__curius_alias_run).CopiesIn) continue;
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Outer> __curius_alias_host = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetHostElements<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Outer>(__curius_aliases, __curius_alias_run, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12)));
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Outer> __curius_alias_native = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetBuffer<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Outer>(__curius_aliases, __curius_alias_run);
 for (int __curius_alias_index = 0; __curius_alias_index < __curius_alias_host.Length; __curius_alias_index++)
 {
 global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.Marshal___curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Outer(ref __curius_alias_host[__curius_alias_index], ref __curius_alias_native[__curius_alias_index], __curius_alias_handles, hStream);
 }
 }
-}
+global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.CopyBytesIn(__curius_aliases, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12)));
 }
 }
 if (!(__curius_aliases?.IsMember(0) == true))
@@ -1825,32 +1863,27 @@ __curius_alias_ranges[8] = sizeof(global::Kassyi.Curius.Tests.Shared.Marshaling.
 __curius_alias_ranges[9] = sizeof(global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Outer);
 __curius_alias_ranges[10] = 8;
 __curius_alias_ranges[11] = 2;
-for (int __curius_alias_group = 0; __curius_alias_group < __curius_aliases.GroupCount; __curius_alias_group++)
+for (int __curius_alias_run = 0; __curius_alias_run < __curius_aliases.ConversionCount; __curius_alias_run++)
 {
-if (__curius_aliases.GetGroupLayout(__curius_alias_group).ConversionKey != 1) continue;
-global::System.Span<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesFirst.Outer> __curius_alias_host = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetHostElements<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesFirst.Outer>(__curius_aliases, __curius_alias_group, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12)));
-global::System.Span<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Outer> __curius_alias_native = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetBuffer<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Outer>(__curius_aliases, __curius_alias_group);
-if (__curius_aliases.GetGroupLayout(__curius_alias_group).CopiesBack)
-{
+if (__curius_aliases.GetConversion(__curius_alias_run).Key != 1 || !__curius_aliases.GetConversion(__curius_alias_run).CopiesBack) continue;
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesFirst.Outer> __curius_alias_host = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetHostElements<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesFirst.Outer>(__curius_aliases, __curius_alias_run, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12)));
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Outer> __curius_alias_native = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetBuffer<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Outer>(__curius_aliases, __curius_alias_run);
 for (int __curius_alias_index = 0; __curius_alias_index < __curius_alias_host.Length; __curius_alias_index++)
 {
 global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.Unmarshal___curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Outer(ref __curius_alias_host[__curius_alias_index], ref __curius_alias_native[__curius_alias_index], __curius_host_arrays, hStream);
 }
 }
-}
-for (int __curius_alias_group = 0; __curius_alias_group < __curius_aliases.GroupCount; __curius_alias_group++)
+for (int __curius_alias_run = 0; __curius_alias_run < __curius_aliases.ConversionCount; __curius_alias_run++)
 {
-if (__curius_aliases.GetGroupLayout(__curius_alias_group).ConversionKey != 2) continue;
-global::System.Span<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Outer> __curius_alias_host = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetHostElements<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Outer>(__curius_aliases, __curius_alias_group, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12)));
-global::System.Span<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Outer> __curius_alias_native = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetBuffer<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Outer>(__curius_aliases, __curius_alias_group);
-if (__curius_aliases.GetGroupLayout(__curius_alias_group).CopiesBack)
-{
+if (__curius_aliases.GetConversion(__curius_alias_run).Key != 2 || !__curius_aliases.GetConversion(__curius_alias_run).CopiesBack) continue;
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Outer> __curius_alias_host = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetHostElements<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Outer>(__curius_aliases, __curius_alias_run, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12)));
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Outer> __curius_alias_native = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetBuffer<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Outer>(__curius_aliases, __curius_alias_run);
 for (int __curius_alias_index = 0; __curius_alias_index < __curius_alias_host.Length; __curius_alias_index++)
 {
 global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.Unmarshal___curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Outer(ref __curius_alias_host[__curius_alias_index], ref __curius_alias_native[__curius_alias_index], __curius_host_arrays, hStream);
 }
 }
-}
+global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.CopyBytesBack(__curius_aliases, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12)));
 }
 }
 }
@@ -1864,7 +1897,12 @@ __curius_host_arrays.ThrowIfUnresolved("ShadowNameCollisionKernels.NestedKernel"
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_host_arrays);
+}
+}
+finally
+{
+__curius_alias_held?.Free();
 }
 }
 #pragma warning restore CS8500
@@ -2193,7 +2231,7 @@ __curius_delegate_PartsKernel __curius_hfunc = global::Kassyi.Curius.Runtime.Aot
 global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Outer.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Outer__Part __curius_native_0 = default;
 global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_0 = new();
 global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Outer.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Outer__Part __curius_native_1 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = __curius_allocated_ptrs_0;
 try
 {
 global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.Marshal___curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Outer__Part(ref first, ref __curius_native_0, __curius_allocated_ptrs_0, hStream);
@@ -2205,8 +2243,7 @@ global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotCont
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
 }
 }
 #pragma warning restore CS8500
@@ -2950,11 +2987,11 @@ __curius_delegate_GenericNamesKernel __curius_hfunc = global::Kassyi.Curius.Runt
 global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowBox_g1_bSystem__Int32_e __curius_native_0 = default;
 global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_0 = new();
 global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowBox_uInt32 __curius_native_1 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = __curius_allocated_ptrs_0;
 global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.ShadowBox_Int64 __curius_native_2 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_2 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_2 = __curius_allocated_ptrs_0;
 global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__Marshal_uShadowBox_g1_bSystem__Int64_e __curius_native_3 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_3 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_3 = __curius_allocated_ptrs_0;
 try
 {
 global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.Marshal___curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowBox_g1_bSystem__Int32_e(ref box, ref __curius_native_0, __curius_allocated_ptrs_0, hStream);
@@ -2970,10 +3007,7 @@ global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotCont
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_2) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_3) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
 }
 }
 #pragma warning restore CS8500
@@ -3302,7 +3336,7 @@ __curius_delegate_ContextSuffixKernel __curius_hfunc = global::Kassyi.Curius.Run
 global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowStateContext __curius_native_0 = default;
 global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_0 = new();
 global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowState __curius_native_1 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = __curius_allocated_ptrs_0;
 try
 {
 global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.Marshal___curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowStateContext(ref context, ref __curius_native_0, __curius_allocated_ptrs_0, hStream);
@@ -3314,8 +3348,7 @@ global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotCont
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
 }
 }
 #pragma warning restore CS8500

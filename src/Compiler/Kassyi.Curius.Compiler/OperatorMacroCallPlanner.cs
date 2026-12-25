@@ -103,7 +103,8 @@ internal static class OperatorMacroCallPlanner
     /// <summary>
     /// What evaluating each operand of <paramref name="call"/> reads and writes, indexed by its
     /// <see cref="MacroOperandRole"/> (the C# order: result, left, right, extra): an operator macro among them as its
-    /// operands and calls, an operand passed by reference as its location, any other as its value.
+    /// operands and calls, the result and an operand passed as its storage
+    /// (<see cref="RefSyntaxHelper.IsOperatorOperandLocation"/>) as its location, any other as its value.
     /// </summary>
     internal static ExpressionEffects[] GetOperandEffects(in MacroCall call, OperatorMacro macro,
         SyntaxNode site, SemanticModel model)
@@ -117,7 +118,7 @@ internal static class OperatorMacroCallPlanner
             }
 
             effects[(int)role] = macro.TryGetNested(operand, out var inner) ? GetNestedEffects(inner, site, model)
-                : IsPassedByReference(parameter) ? ExpressionEffects.OfLocation(operand, model)
+                : IsPassedAsLocation(operand, parameter, role, model) ? ExpressionEffects.OfLocation(operand, model)
                 : ExpressionEffects.Of(operand, model);
         }
 
@@ -184,6 +185,15 @@ internal static class OperatorMacroCallPlanner
 
         return effects;
     }
+
+    /// <summary>
+    /// Whether the target receives the storage that <paramref name="operand"/> names, and not a copy of its value: the
+    /// target of the assignment, or an operand that is storage, passed to a parameter by reference.
+    /// </summary>
+    internal static bool IsPassedAsLocation(ExpressionSyntax operand, IParameterSymbol parameter,
+        MacroOperandRole role, SemanticModel model) =>
+        IsPassedByReference(parameter) &&
+        (role == MacroOperandRole.Result || RefSyntaxHelper.IsOperatorOperandLocation(operand, model));
 
     internal static bool IsPassedByReference(IParameterSymbol parameter) =>
         parameter.RefKind is RefKind.Ref or RefKind.Out or RefKind.In or RefKind.RefReadOnlyParameter;

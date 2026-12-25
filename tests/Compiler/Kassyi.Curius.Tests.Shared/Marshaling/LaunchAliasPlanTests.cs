@@ -225,7 +225,7 @@ public class LaunchAliasPlanTests
                 return [sliceItems[0].First, sliceItems[0].Tag];
             }
 
-            public static void RunMemoryFieldAndSlice(int sliceStart, int sliceLength)
+            public static int[] RunMemoryFieldAndSlice(int sliceStart, int sliceLength)
             {
                 var items = BuildItems(4);
                 var holder = new AutoElemMemoryHolder { Items = items.AsMemory(0, items.Length) };
@@ -233,9 +233,10 @@ public class LaunchAliasPlanTests
                     holder,
                     items.AsSpan(sliceStart, sliceLength),
                     blockDimX: 1);
+                return [items[sliceStart].First, items[sliceStart].Tag];
             }
 
-            public static void RunInArrayFieldAndInSlice(int sliceStart, int sliceLength)
+            public static int[] RunInArrayFieldAndInSlice(int sliceStart, int sliceLength)
             {
                 var items = BuildItems(4);
                 AutoElemArrayHolder[] holders = [new AutoElemArrayHolder { Items = items }];
@@ -245,9 +246,10 @@ public class LaunchAliasPlanTests
                     items.AsSpan(sliceStart, sliceLength),
                     observed,
                     blockDimX: 1);
+                return observed;
             }
 
-            public static void RunInSliceFirstAndInArrayField(int sliceStart, int sliceLength)
+            public static int[] RunInSliceFirstAndInArrayField(int sliceStart, int sliceLength)
             {
                 var items = BuildItems(4);
                 AutoElemArrayHolder[] holders = [new AutoElemArrayHolder { Items = items }];
@@ -257,6 +259,7 @@ public class LaunchAliasPlanTests
                     holders,
                     observed,
                     blockDimX: 1);
+                return observed;
             }
 
             private static AutoElem[] BuildItems(int count)
@@ -432,21 +435,21 @@ public class LaunchAliasPlanTests
             "AliasPlanNullableNestedMemoryBag",
             "Views",
             (Memory<Memory<int>>?)new Memory<int>[] { first.AsMemory(), second.AsMemory() }.AsMemory(),
-            expectedCount: 2);
+            expectedCount: 3);
         AssertCollectedCount(
             assembly, aotContexts,
             "Kassyi.Curius.Tests.Shared.TestCases.Marshaling.AliasPlanNullableNestedArrayBag",
             "AliasPlanNullableNestedArrayBag",
             "Arrays",
             (Memory<int[]>?)new[] { first, second }.AsMemory(),
-            expectedCount: 2);
+            expectedCount: 3);
         AssertCollectedCount(
             assembly, aotContexts,
             "Kassyi.Curius.Tests.Shared.TestCases.Marshaling.AliasPlanNullableNestedOptionalMemoryBag",
             "AliasPlanNullableNestedOptionalMemoryBag",
             "OptionalViews",
             (Memory<Memory<int>?>?)new Memory<int>?[] { first.AsMemory(), null, second.AsMemory() }.AsMemory(),
-            expectedCount: 2);
+            expectedCount: 3);
     }
 
     [Fact]
@@ -564,7 +567,7 @@ public class LaunchAliasPlanTests
             "Kassyi.Curius.Tests.Shared.TestCases.Marshaling.AliasPlanTwoDeepNestedViewFields",
             "AliasPlanTwoDeepNestedViewFields",
             [("First", CreateDeepLeafMemory(pin1.Memory)), ("Second", CreateDeepLeafMemory(pin2.Memory))],
-            expectedCount: 2,
+            expectedCount: 6,
             onCollected: () =>
             {
                 Assert.Equal(1, pin1.ActivePins);
@@ -586,7 +589,7 @@ public class LaunchAliasPlanTests
             "Kassyi.Curius.Tests.Shared.TestCases.Marshaling.AliasPlanNullableDeepNestedViewBag",
             "AliasPlanNullableDeepNestedViewBag",
             [("Views", CreateDeepLeafMemory(pinNull.Memory))],
-            expectedCount: 1,
+            expectedCount: 3,
             onCollected: () => Assert.Equal(1, pinNull.ActivePins));
         Assert.Equal(0, pinNull.ActivePins);
 
@@ -601,7 +604,7 @@ public class LaunchAliasPlanTests
             "Kassyi.Curius.Tests.Shared.TestCases.Marshaling.AliasPlanThreeLevelOptionalViewBag",
             "AliasPlanThreeLevelOptionalViewBag",
             [("OptionalViews", threeLevelOptValue)],
-            expectedCount: 2,
+            expectedCount: 4,
             onCollected: () =>
             {
                 Assert.Equal(1, longPin1.ActivePins);
@@ -622,7 +625,7 @@ public class LaunchAliasPlanTests
             "Kassyi.Curius.Tests.Shared.TestCases.Marshaling.AliasPlanNullableThreeLevelOptionalViewBag",
             "AliasPlanNullableThreeLevelOptionalViewBag",
             [("OptionalViews", (Memory<Memory<Memory<long>?>>?)threeLevelOptValue)],
-            expectedCount: 2,
+            expectedCount: 4,
             onCollected: () =>
             {
                 Assert.Equal(1, longPin1.ActivePins);
@@ -890,8 +893,8 @@ public class LaunchAliasPlanTests
     }
 
     [Fact]
-    [Scenario(TestScenario.SadPath)]
-    public void ForCpu_ConvertedHeldElementOverlappingSlice_ThrowsNotSupported()
+    [Scenario(TestScenario.Boundary)]
+    public void ForCpu_ConvertedHeldElementOverlappingSlice_RunsOnOneMemory()
     {
         var compilation = RoslynTestUtility.CreateCompilation(CpuConvertedHeldGuardSource);
         var (_, outputCompilation, generatorDiagnostics) = GeneratorTestRunner.RunGenerator(compilation, "Cpu");
@@ -918,30 +921,32 @@ public class LaunchAliasPlanTests
                 "Kassyi.Curius.Tests.Shared.TestCases.Marshaling.CpuConvertedHeldGuard.CpuConvertedHeldGuardDriver");
             Assert.NotNull(driverType);
 
-            void AssertThrowsNotSupported(string methodName, int sliceStart, int sliceLength)
+            // The check of the overlaps runs before the launcher picks native or managed code
+            void AssertRuns(string methodName, int sliceStart, int sliceLength, int[] expected)
             {
 #pragma warning disable RS0030 // Reflection to inspect generated test driver method compiled at run time
                 var method = driverType.GetMethod(methodName);
 #pragma warning restore RS0030
                 Assert.NotNull(method);
-                var tie = Assert.Throws<System.Reflection.TargetInvocationException>(() =>
+                using (Kassyi.Curius.Runtime.GpuExecution.Use(Kassyi.Curius.Runtime.KernelExecution.Managed))
                 {
 #pragma warning disable RS0030 // Reflection to invoke launcher wrapper compiled at run time
-                    method.Invoke(null, [sliceStart, sliceLength]);
+                    var result = Assert.IsType<int[]>(method.Invoke(null, [sliceStart, sliceLength]));
 #pragma warning restore RS0030
-                });
-                var notSupported = Assert.IsType<NotSupportedException>(tie.InnerException);
-                Assert.Contains("overlap one memory", notSupported.Message, StringComparison.Ordinal);
+                    Assert.Equal(expected, result);
+                }
             }
 
-            AssertThrowsNotSupported("RunArrayFieldAndSlice", sliceStart: 1, sliceLength: 2);
-            AssertThrowsNotSupported("RunArrayFieldAndSlice", sliceStart: 0, sliceLength: 3);
-            AssertThrowsNotSupported("RunMemoryFieldAndSlice", sliceStart: 1, sliceLength: 2);
-            AssertThrowsNotSupported("RunMemoryFieldAndSlice", sliceStart: 0, sliceLength: 3);
-            AssertThrowsNotSupported("RunInArrayFieldAndInSlice", sliceStart: 1, sliceLength: 2);
-            AssertThrowsNotSupported("RunInArrayFieldAndInSlice", sliceStart: 0, sliceLength: 3);
-            AssertThrowsNotSupported("RunInSliceFirstAndInArrayField", sliceStart: 0, sliceLength: 3);
-            AssertThrowsNotSupported("RunInSliceFirstAndInArrayField", sliceStart: 1, sliceLength: 2);
+            AssertRuns("RunArrayFieldAndSlice", sliceStart: 1, sliceLength: 2, [11, 99]);
+            AssertRuns("RunArrayFieldAndSlice", sliceStart: 0, sliceLength: 3, [11, 99]);
+            AssertRuns("RunMemoryFieldAndSlice", sliceStart: 1, sliceLength: 2, [11, 99]);
+            AssertRuns("RunMemoryFieldAndSlice", sliceStart: 0, sliceLength: 3, [11, 99]);
+
+            // From index 1 on, element 0 of the slice is the element that the kernel writes through the field
+            AssertRuns("RunInArrayFieldAndInSlice", sliceStart: 1, sliceLength: 2, [112, 112]);
+            AssertRuns("RunInArrayFieldAndInSlice", sliceStart: 0, sliceLength: 3, [12, 101]);
+            AssertRuns("RunInSliceFirstAndInArrayField", sliceStart: 1, sliceLength: 2, [112, 112]);
+            AssertRuns("RunInSliceFirstAndInArrayField", sliceStart: 0, sliceLength: 3, [12, 101]);
 
             // Disjoint arguments of the same CPU-converted element type still run cleanly without aliasing
             using (Kassyi.Curius.Runtime.GpuExecution.Use(Kassyi.Curius.Runtime.KernelExecution.Managed))

@@ -22,6 +22,10 @@ namespace Kassyi.Curius.Compiler.Marshaling;
 /// </param>
 /// <param name="Traits">The <c>HostAliasGroups</c> traits (<see cref="LaunchAliasPlan.CopiesIn"/>, ...).</param>
 /// <param name="Name">The parameter name as metadata spells it.</param>
+/// <param name="UnmarshalArraysMethod">
+/// The <c>UnmarshalArrays_</c> method of an <c>in</c> struct that holds arrays, otherwise <see langword="null"/>: the
+/// struct is not copied back, but its arrays are the caller's and get the kernel's writes.
+/// </param>
 internal readonly record struct AliasRange(
     string Pinned,
     string PinCall,
@@ -32,7 +36,8 @@ internal readonly record struct AliasRange(
     int DeviceAlignment,
     int ConversionKey,
     byte Traits,
-    string Name)
+    string Name,
+    string? UnmarshalArraysMethod = null)
 {
     /// <summary>The range of an array-like argument: <c>Start(&lt;span&gt;)</c>, length times element size.</summary>
     public static AliasRange ForArray(string pinned, string span, string count, in AliasElement element,
@@ -42,9 +47,10 @@ internal readonly record struct AliasRange(
 
     /// <summary>The range of a value passed by reference: <c>StartOf(ref &lt;value&gt;)</c>, one element.</summary>
     public static AliasRange ForReference(string pinned, string reference, in AliasElement element, byte traits,
-        string name) =>
+        string name, string? unmarshalArraysMethod = null) =>
         new(pinned, $"StartOf(ref {reference})", $"sizeof({element.HostType})", element.HostType,
-            element.DeviceType, element.Alignment, element.DeviceAlignment, element.ConversionKey, traits, name);
+            element.DeviceType, element.Alignment, element.DeviceAlignment, element.ConversionKey, traits, name,
+            unmarshalArraysMethod);
 }
 
 /// <summary>The element of an <see cref="AliasRange"/>: host and device types, device alignment, conversion.</summary>

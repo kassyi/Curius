@@ -145,9 +145,16 @@ No applicable overload, an ambiguity (such as identical signatures with and with
 
 #### Expansion and Nesting Rules
 
-An operator macro may appear only on the right-hand side of an assignment statement (inside parentheses or casts are fine), or as an operand of another operator macro there. Standalone expressions (`++x;`), declaration initializers, and call arguments report [CURI0003](../diagnostics/CURI0003.md). So do compound assignments whose operator or right side is a macro (`c += a + b`), increment/decrement macros (`r = ++x`), and lifted nullable operators.
+An operator macro may appear only on the right-hand side of an assignment statement (inside parentheses or a cast to its own type is fine), or as an operand of another operator macro there. Standalone expressions (`++x;`), declaration initializers, and call arguments report [CURI0003](../diagnostics/CURI0003.md). So do compound assignments whose operator or right side is a macro (`c += a + b`), increment/decrement macros (`r = ++x`), and lifted nullable operators.
 
 A nested macro (`c = c - (a - b)`) needs a temporary. It gets one, in C# evaluation order, when its target takes the result as a `ref` or `out` parameter of an unmanaged type (`Combine(ref Value result, Value left, Value right)`). Earlier operands that the call could mutate are saved to temporaries first. Targets that write into existing storage (`Add(uint[] result, ...)`) have no temporary, so nesting them reports [CURI0003](../diagnostics/CURI0003.md).
+
+A cast that converts the result, such as `d = (byte)(u * v)`, reports [CURI0003](../diagnostics/CURI0003.md), because the expansion would drop the conversion. Assign the result first, then convert the variable:
+
+```csharp
+t = u * v;
+d = (byte)t;
+```
 
 When `&` or `|` is an operator macro, `&&` and `||` short-circuit as in C# §12.14.3. `c = a && b` follows `T.false(a) ? a : T.&(a, b)`, and `c = a || b` follows `T.true(a) ? a : T.|(a, b)`. The left operand evaluates once into a temporary, and Curius emits `operator true` / `operator false` as device functions. Nested operator macros in the right operand run only when the test fails.
 

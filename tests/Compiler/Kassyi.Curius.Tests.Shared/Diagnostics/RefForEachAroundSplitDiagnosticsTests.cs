@@ -21,8 +21,8 @@ public class RefForEachAroundSplitDiagnosticsTests
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         // Shuffle, SyncWarp, SyncGrid, ref readonly, a barrier in a nested loop, a suspending call through a second
-        // function, the second of two loops, and the outer of two nested loops. Not reported: the plain foreach and
-        // the loop whose only barrier is in a local function (CURI0037 reports that barrier)
+        // function, the second of two loops, the outer of two nested loops, and a loop over an inline array. Not
+        // reported: the plain foreach and the loop whose only barrier is in a local function (CURI0037 reports that barrier)
         Assert.Equal(
             [
                 (Analyzer, 29, 26, 29, 27),
@@ -32,7 +32,8 @@ public class RefForEachAroundSplitDiagnosticsTests
                 (Analyzer, 72, 26, 72, 27),
                 (Analyzer, 87, 26, 87, 27),
                 (Analyzer, 104, 26, 104, 32),
-                (Analyzer, 116, 26, 116, 31)
+                (Analyzer, 116, 26, 116, 31),
+                (Analyzer, 161, 26, 161, 27)
             ],
             diagnostics.Ranges(CuriusDiagnostics.CrossBarrierRefStructProhibited.Id));
     }
