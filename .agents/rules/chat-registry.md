@@ -25,9 +25,10 @@ It keeps no session name: a person can rename a session (`/rename`), so the name
   A priority that the old chat has in the job queue goes to the new one, and the waiting jobs of the old chat get the last
   priority. A new chat that has a priority keeps it. When the queue cannot do it, `set` still registers the chat and prints
   the reason with the command to try again.
-- The manager registers with `--role manager`, and a chat that builds batches of pull requests with `--role batch`. The hook
-  then tells it, at every start, resume and compaction, which rules to read. Every other chat is a work chat, whatever its
-  name says. `set` without `--role` keeps the role, a takeover hands it over, and `--role work` removes it.
+- The manager registers with `--role manager`, and a chat that builds batches of pull requests with `--role batch`.
+  `set` then prints which rules to read, and the hook repeats it at every start, resume and compaction. Every other chat
+  is a work chat, whatever its name says. `set` without `--role` keeps the role, a takeover hands it over, and
+  `--role work` removes it.
 - `set` changes nothing and exits 1 when another chat has the call name. Use `--replace` for a takeover, or another name.
 - A chat that hands its work over writes its own ref and this `--replace` command into the handoff.
   When it is resumed later, it does not register again.

@@ -65,7 +65,7 @@ Danger here means a loss of the user's resources, opportunities or time. The man
 
 - Ready pull requests go in through a batch, not one by one. The manager names the batch chat for each area and tells it
   which pull requests are ready; it does not hand the user a list of single merges.
-- A single merge is right only for a pull request with a condition of its own (such as a performance target it must still
-  meet), a small change to documents or scripts, or an urgent fix.
+- A single merge is right only for a pull request with a condition of its own (such as a performance target it must
+  still meet), a small change to documents or scripts, or an urgent fix.
 - The batch chat builds the batch and asks the user for the merge: one approval per batch, in that chat.
 - How a batch is built, sized, reviewed and merged: [Batch pull requests](test-execution.md#batch-pull-requests).
