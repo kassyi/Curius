@@ -1,0 +1,127 @@
+// [WHY] Not a .cs file: CodeQL reads every .cs file of the repository and follows the interfaces of each constructed type,
+// so its analysis would not end here
+using Kassyi.Curius.Core;
+
+namespace MemberCopyMany;
+
+public interface IMark
+{
+    int K { get; }
+}
+
+public partial struct Money
+{
+    public int Cents;
+
+    [GpuOperatorMacro(typeof(Money), nameof(Add))]
+    public static Money operator +(Money left, Money right) => throw new GpuOnlyException();
+
+    [GpuDeviceFunction]
+    public static void Add(ref Money result, Money left, Money right) => result.Cents = left.Cents + right.Cents;
+
+    [GpuDeviceFunction]
+    public static int Twice(int value)
+    {
+        Money c = default;
+        c = new Money { Cents = value } + new Money { Cents = value };
+        return c.Cents;
+    }
+}
+
+public partial struct Quiet : IMark
+{
+    public int V;
+    public int K => V;
+}
+
+public partial struct Loud<T> : IMark where T : struct
+{
+    public int V;
+    public int K => Money.Twice(V);
+}
+
+public partial struct Holder<T> where T : struct, IMark
+{
+    public T Inner;
+    public int V;
+    public int Next => V + 5;
+}
+
+public partial struct Pair<T0, T1> where T0 : struct where T1 : struct
+{
+    public int V;
+}
+
+public interface INames<T> : IMark where T : struct, IMark
+{
+    int IMark.K => 3;
+}
+
+public interface INames<T0, T1, T2> : IMark where T0 : struct, IMark where T1 : struct, IMark where T2 : struct, IMark
+{
+    int IMark.K => 3;
+}
+
+// Each type doubles the length of its type argument: 28 types, and names of up to 2^28 parts
+public partial struct Level0<T, TEnd> : INames<Level1<Pair<T, T>, TEnd>> where T : struct where TEnd : struct, IMark { public int V; }
+public partial struct Level1<T, TEnd> : INames<Level2<Pair<T, T>, TEnd>> where T : struct where TEnd : struct, IMark { public int V; }
+public partial struct Level2<T, TEnd> : INames<Level3<Pair<T, T>, TEnd>> where T : struct where TEnd : struct, IMark { public int V; }
+public partial struct Level3<T, TEnd> : INames<Level4<Pair<T, T>, TEnd>> where T : struct where TEnd : struct, IMark { public int V; }
+public partial struct Level4<T, TEnd> : INames<Level5<Pair<T, T>, TEnd>> where T : struct where TEnd : struct, IMark { public int V; }
+public partial struct Level5<T, TEnd> : INames<Level6<Pair<T, T>, TEnd>> where T : struct where TEnd : struct, IMark { public int V; }
+public partial struct Level6<T, TEnd> : INames<Level7<Pair<T, T>, TEnd>> where T : struct where TEnd : struct, IMark { public int V; }
+public partial struct Level7<T, TEnd> : INames<Level8<Pair<T, T>, TEnd>> where T : struct where TEnd : struct, IMark { public int V; }
+public partial struct Level8<T, TEnd> : INames<Level9<Pair<T, T>, TEnd>> where T : struct where TEnd : struct, IMark { public int V; }
+public partial struct Level9<T, TEnd> : INames<Level10<Pair<T, T>, TEnd>> where T : struct where TEnd : struct, IMark { public int V; }
+public partial struct Level10<T, TEnd> : INames<Level11<Pair<T, T>, TEnd>> where T : struct where TEnd : struct, IMark { public int V; }
+public partial struct Level11<T, TEnd> : INames<Level12<Pair<T, T>, TEnd>> where T : struct where TEnd : struct, IMark { public int V; }
+public partial struct Level12<T, TEnd> : INames<Level13<Pair<T, T>, TEnd>> where T : struct where TEnd : struct, IMark { public int V; }
+public partial struct Level13<T, TEnd> : INames<Level14<Pair<T, T>, TEnd>> where T : struct where TEnd : struct, IMark { public int V; }
+public partial struct Level14<T, TEnd> : INames<Level15<Pair<T, T>, TEnd>> where T : struct where TEnd : struct, IMark { public int V; }
+public partial struct Level15<T, TEnd> : INames<Level16<Pair<T, T>, TEnd>> where T : struct where TEnd : struct, IMark { public int V; }
+public partial struct Level16<T, TEnd> : INames<Level17<Pair<T, T>, TEnd>> where T : struct where TEnd : struct, IMark { public int V; }
+public partial struct Level17<T, TEnd> : INames<Level18<Pair<T, T>, TEnd>> where T : struct where TEnd : struct, IMark { public int V; }
+public partial struct Level18<T, TEnd> : INames<Level19<Pair<T, T>, TEnd>> where T : struct where TEnd : struct, IMark { public int V; }
+public partial struct Level19<T, TEnd> : INames<Level20<Pair<T, T>, TEnd>> where T : struct where TEnd : struct, IMark { public int V; }
+public partial struct Level20<T, TEnd> : INames<Level21<Pair<T, T>, TEnd>> where T : struct where TEnd : struct, IMark { public int V; }
+public partial struct Level21<T, TEnd> : INames<Level22<Pair<T, T>, TEnd>> where T : struct where TEnd : struct, IMark { public int V; }
+public partial struct Level22<T, TEnd> : INames<Level23<Pair<T, T>, TEnd>> where T : struct where TEnd : struct, IMark { public int V; }
+public partial struct Level23<T, TEnd> : INames<Level24<Pair<T, T>, TEnd>> where T : struct where TEnd : struct, IMark { public int V; }
+public partial struct Level24<T, TEnd> : INames<Level25<Pair<T, T>, TEnd>> where T : struct where TEnd : struct, IMark { public int V; }
+public partial struct Level25<T, TEnd> : INames<Level26<Pair<T, T>, TEnd>> where T : struct where TEnd : struct, IMark { public int V; }
+public partial struct Level26<T, TEnd> : INames<Level27<Pair<T, T>, TEnd>> where T : struct where TEnd : struct, IMark { public int V; }
+public partial struct Level27<T, TEnd> : INames<TEnd> where T : struct where TEnd : struct, IMark { public int V; }
+
+// One type with 9! = 362880 constructions: every order of its type arguments
+public partial struct Orders<T0, T1, T2, T3, T4, T5, T6, T7, T8, TEnd>
+    : INames<Orders<T1, T2, T3, T4, T5, T6, T7, T8, T0, TEnd>, Orders<T1, T0, T2, T3, T4, T5, T6, T7, T8, TEnd>, TEnd>
+    where T0 : struct
+    where T1 : struct
+    where T2 : struct
+    where T3 : struct
+    where T4 : struct
+    where T5 : struct
+    where T6 : struct
+    where T7 : struct
+    where T8 : struct
+    where TEnd : struct, IMark
+{
+    public int V;
+}
+
+public static partial class Kernels
+{
+    [GpuKernel]
+    public static void LongNames(int[] result) => result[0] = default(Holder<Level0<int, Quiet>>).Next;
+
+    [GpuKernel]
+    public static void LongNamesToMacro(int[] result) => result[0] = default(Holder<Level0<int, Loud<int>>>).Next;
+
+    [GpuKernel]
+    public static void ManyOrders(int[] result) =>
+        result[0] = default(Holder<Orders<int, byte, short, long, uint, ushort, sbyte, ulong, float, Quiet>>).Next;
+
+    [GpuKernel]
+    public static void ManyOrdersToMacro(int[] result) =>
+        result[0] = default(Holder<Orders<int, byte, short, long, uint, ushort, sbyte, ulong, float, Loud<int>>>).Next;
+}

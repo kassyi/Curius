@@ -1,3 +1,5 @@
+// [WHY] Not a .cs file: CodeQL reads every .cs file of the repository and follows the interfaces of each constructed type,
+// so its analysis would not end here
 using System;
 using Kassyi.Curius.Core;
 
@@ -84,23 +86,23 @@ public partial struct Holder<T> where T : struct, IMark
 
 public static partial class Kernels
 {
-    [GpuKernel, SkipSnapshotConsistency("Sad Path")]
+    [GpuKernel]
     public static void Endless(int[] result) => result[0] = default(Holder<Grow<int>>).Next;
 
-    [GpuKernel, SkipSnapshotConsistency("Sad Path")]
+    [GpuKernel]
     public static void EndlessBranches(int[] result) => result[0] = default(Holder<Left<int>>).Next;
 
-    [GpuKernel, SkipSnapshotConsistency("Sad Path")]
+    [GpuKernel]
     public static void Swaps(int[] result) => result[0] = default(Holder<Swap<int, byte>>).Next;
 
     // More than 32 constructions, each smaller than the one before
-    [GpuKernel, SkipSnapshotConsistency("Sad Path")]
+    [GpuKernel]
     public static void Deep(int[] result) =>
         result[0] = default(Holder<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Leaf>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>).Next;
 
-    [GpuKernel, SkipSnapshotConsistency("Sad Path")]
+    [GpuKernel]
     public static void Finite(int[] result) => result[0] = default(Holder<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Leaf>>>>>>>).Next;
 
-    [GpuKernel, SkipSnapshotConsistency("Sad Path")]
+    [GpuKernel]
     public static void GrowsOnce(int[] result) => result[0] = default(Holder<Start>).Next;
 }

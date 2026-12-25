@@ -177,7 +177,7 @@ public class ManagedMemberCopyDiagnosticsTests
     [Scenario(TestScenario.Boundary)]
     public async Task HiddenCall_OfTypeArgumentsWithoutEnd_WarnsAndCompiles()
     {
-        var source = RoslynTestUtility.ReadTestCase("Analyzers/ManagedMemberCopy_EndlessTypeArguments.cu.cs");
+        var source = RoslynTestUtility.ReadTestCase("Analyzers/ManagedMemberCopy_EndlessTypeArguments.cu.txt");
         var diagnostics = await KernelDiagnostics.RunAsync(source, "Cpu");
         var (_, output, _) = GeneratorTestRunner.RunGenerator(source, "Cpu");
 
@@ -188,6 +188,87 @@ public class ManagedMemberCopyDiagnosticsTests
             Assert.Contains("grow without end", diagnostic.Message, StringComparison.Ordinal);
         });
         Assert.DoesNotContain(output.GetDiagnostics(), static d => d.Severity == DiagnosticSeverity.Error);
+    }
+
+    // A few definitions can name more constructions, or longer names, than a build can look at. The managed path runs
+    // such a kernel, unless one of the definitions holds a member without a copy
+    // mutant: TypeArgumentMembers.cs:AddTo without the DefinitionWalks (no diagnostic)
+    // mutant: TypeArgumentMembers.cs:TryAddOfGeneric without the limit does not end; run it with a memory limit
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public async Task HiddenCall_OfTypeArgumentsWithManyConstructions_IsFoundFromTheDefinitions()
+    {
+        var source = RoslynTestUtility.ReadTestCase("Analyzers/ManagedMemberCopy_ManyTypeArguments.cu.txt");
+        var diagnostics = await KernelDiagnostics.RunAsync(source, "Cpu");
+        var (_, output, _) = GeneratorTestRunner.RunGenerator(source, "Cpu");
+
+        var lines = source.Split('\n');
+        Assert.Equal(["LongNamesToMacro", "ManyOrdersToMacro"], diagnostics.Select(diagnostic =>
+        {
+            Assert.Equal(s_id, diagnostic.Id);
+            Assert.Contains("'MemberCopyMany.Loud<T>.K'", diagnostic.Message, StringComparison.Ordinal);
+            var kernel = Array.FindLastIndex(lines, diagnostic.StartLine - 1, static line =>
+                line.Contains("public static void", StringComparison.Ordinal));
+            return lines[kernel].Split("void ")[1].Split('(')[0];
+        }));
+        Assert.DoesNotContain(output.GetDiagnostics(), static d => d.Severity == DiagnosticSeverity.Error);
+    }
+
+    // The library records a generic struct by its constructions, and a walk over definitions asks about the definition
+    // mutant: ManagedMemberCopies.cs:RunsWrongOutside without the records of the constructions
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public async Task HiddenCall_OfLibraryStructBehindManyConstructions_IsReported()
+    {
+        const string library = """
+            using Kassyi.Curius.Core;
+            namespace MemberCopyLibrary;
+            public partial struct Sum
+            {
+                public int V;
+                [GpuOperatorMacro(typeof(Sum), nameof(Add))]
+                public static Sum operator +(Sum left, Sum right) => throw new GpuOnlyException();
+                [GpuDeviceFunction]
+                public static void Add(ref Sum result, Sum left, Sum right) => result.V = left.V + right.V;
+            }
+            public partial struct Counter<T> where T : struct
+            {
+                public int V;
+                public int K { get { Sum c = default; c = new Sum { V = V } + new Sum { V = V }; return c.V; } }
+            }
+            public static partial class Exports
+            {
+                [GpuDeviceFunction]
+                public static int Read(Counter<int> counter) => counter.V;
+            }
+            """;
+        const string consumer = """
+            using Kassyi.Curius.Core;
+            namespace MemberCopyMany;
+            public partial struct Counted<T> : IMark where T : struct
+            {
+                public MemberCopyLibrary.Counter<T> Inner;
+                public int K => Inner.K;
+            }
+            public static partial class LibraryKernels
+            {
+                [GpuKernel, SkipSnapshotConsistency("Sad Path")]
+                public static void Library(int[] result) => result[0] = default(Holder<Level0<int, Counted<int>>>).Next;
+            }
+            """;
+        var (_, exported, _) = GeneratorTestRunner.RunGenerator(
+            RoslynTestUtility.CreateCompilation(library).WithAssemblyName("MemberCopyLibrary"), "Cpu");
+        Assert.DoesNotContain(exported.GetDiagnostics(), static d => d.Severity == DiagnosticSeverity.Error);
+        var compilation = RoslynTestUtility.CreateCompilation(consumer)
+            .AddSyntaxTrees(CSharpSyntaxTree.ParseText(
+                RoslynTestUtility.ReadTestCase("Analyzers/ManagedMemberCopy_ManyTypeArguments.cu.txt"),
+                RoslynTestUtility.CreateCompilation(consumer).SyntaxTrees.First().Options as CSharpParseOptions))
+            .AddReferences(exported.ToMetadataReference());
+
+        var run = await KernelDiagnostics.RunCompilationAsync(compilation, "Cpu");
+
+        Assert.Contains(run.Analyzer, static d => d.Id == s_id &&
+            d.GetMessage(CultureInfo.InvariantCulture).Contains("Counted<T>.K", StringComparison.Ordinal));
     }
 
     // The GPU and the native path run these kernels correctly, so a launch that only the managed path stops is a warning
@@ -247,13 +328,13 @@ public class ManagedMemberCopyDiagnosticsTests
     // mutant: ManagedMemberCopies.cs:FindsRewrite skips an Endless use (Endless)
     [Theory]
     [Scenario(TestScenario.Boundary)]
-    [InlineData("HostMembers", "MemberCopyHost.Constrained", "ReadDefault")]
-    [InlineData("HostMembers", "MemberCopyHost.Constrained", "ShowPrice")]
-    [InlineData("EndlessTypeArguments", "MemberCopyEndless.Kernels", "Endless")]
-    [InlineData("EndlessTypeArguments", "MemberCopyEndless.Kernels", "EndlessBranches")]
+    [InlineData("HostMembers.cu.cs", "MemberCopyHost.Constrained", "ReadDefault")]
+    [InlineData("HostMembers.cu.cs", "MemberCopyHost.Constrained", "ShowPrice")]
+    [InlineData("EndlessTypeArguments.cu.txt", "MemberCopyEndless.Kernels", "Endless")]
+    [InlineData("EndlessTypeArguments.cu.txt", "MemberCopyEndless.Kernels", "EndlessBranches")]
     public void RunsWrong_OfMemberNotNamedByTheBody_IsTrue(string testCase, string typeName, string methodName)
     {
-        var source = RoslynTestUtility.ReadTestCase($"Analyzers/ManagedMemberCopy_{testCase}.cu.cs");
+        var source = RoslynTestUtility.ReadTestCase($"Analyzers/ManagedMemberCopy_{testCase}");
         var compilation = RoslynTestUtility.CreateCompilation(source);
         var type = compilation.GetTypeByMetadataName(typeName);
         Assert.NotNull(type);

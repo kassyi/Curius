@@ -11569,12 +11569,6 @@
 - {file: "TestCases/Analyzers/LoopUnrollStatements.cs", method: "SYN_156_LoopUnrollStatements.StatementUnrollVariableFactor", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/LoopUnrollStatements.cs", method: "SYN_156_LoopUnrollStatements.StatementUnrollWhile", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/MacroArgumentSadPath.cs", method: "GEN_36_MacroArgumentSadPath.MyKernel", kind: "Kernel", count: 1}
-- {file: "TestCases/Analyzers/ManagedMemberCopy_EndlessTypeArguments.cu.cs", method: "Kernels.Deep", kind: "Kernel", count: 1}
-- {file: "TestCases/Analyzers/ManagedMemberCopy_EndlessTypeArguments.cu.cs", method: "Kernels.Endless", kind: "Kernel", count: 1}
-- {file: "TestCases/Analyzers/ManagedMemberCopy_EndlessTypeArguments.cu.cs", method: "Kernels.EndlessBranches", kind: "Kernel", count: 1}
-- {file: "TestCases/Analyzers/ManagedMemberCopy_EndlessTypeArguments.cu.cs", method: "Kernels.Finite", kind: "Kernel", count: 1}
-- {file: "TestCases/Analyzers/ManagedMemberCopy_EndlessTypeArguments.cu.cs", method: "Kernels.GrowsOnce", kind: "Kernel", count: 1}
-- {file: "TestCases/Analyzers/ManagedMemberCopy_EndlessTypeArguments.cu.cs", method: "Kernels.Swaps", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs", method: "Kernels.NotReported", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs", method: "Kernels.Reported", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs", method: "Money.Add", kind: "DeviceFunction", count: 1}
@@ -11623,6 +11617,12 @@
 - {file: "TestCases/Analyzers/ManagedMemberCopy_OnStacks.cu.cs", method: "Money.Add", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/ManagedMemberCopy_OnStacks.cu.cs", method: "Money.Add", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/ManagedMemberCopy_OnStacks.cu.cs", method: "Money.Add", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_TypeArgumentFlow.cu.cs", method: "Kernels.HandedOn", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_TypeArgumentFlow.cu.cs", method: "Kernels.HandedOnLater", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_TypeArgumentFlow.cu.cs", method: "Kernels.ThroughInterface", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_TypeArgumentFlow.cu.cs", method: "Kernels.ThroughOuterType", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_TypeArgumentFlow.cu.cs", method: "Kernels.ThroughTwoTypes", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_TypeArgumentFlow.cu.cs", method: "Kernels.Unreached", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/ManagedMemberCopy_Uncopied.cu.cs", method: "AsynchronousKernels.Reported", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/ManagedMemberCopy_Uncopied.cu.cs", method: "ExtensionPropertyKernels.Reported", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/ManagedMemberCopy_Uncopied.cu.cs", method: "InitializedKernels.Reported", kind: "Kernel", count: 1}

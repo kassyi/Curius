@@ -76,6 +76,22 @@ internal static class HiddenMemberCalls
             return known;
         }
 
+        return cache.GetOrAdd(generic, FindOfTypeArguments(generic, parameters, arguments, site, compilation));
+    }
+
+    /// <summary>
+    /// As <see cref="OfTypeArguments"/>, for one type parameter of a type and the definition of a struct that it stands
+    /// for.
+    /// </summary>
+    public static ImmutableArray<IMethodSymbol> OfTypeArgument(ITypeParameterSymbol parameter, INamedTypeSymbol argument,
+        SyntaxNode site, Compilation compilation) =>
+        FindOfTypeArguments(parameter.ContainingSymbol, ImmutableArray.Create(parameter),
+            ImmutableArray.Create<ITypeSymbol>(argument), site, compilation);
+
+    private static ImmutableArray<IMethodSymbol> FindOfTypeArguments(ISymbol generic,
+        ImmutableArray<ITypeParameterSymbol> parameters, ImmutableArray<ITypeSymbol> arguments, SyntaxNode site,
+        Compilation compilation)
+    {
         var walker = new Walker(compilation);
         walker.AddConstraintMembers(parameters, arguments, site);
         // [WHY] By contract, no generic of .NET or Core that device code may use creates its type argument. Counting them
@@ -91,8 +107,14 @@ internal static class HiddenMemberCalls
             members.Add(call.Member);
         }
 
-        return cache.GetOrAdd(generic, members.ToImmutable());
+        return members.ToImmutable();
     }
+
+    /// <summary>The <c>T</c> of a <c>T?</c>, or <paramref name="type"/> itself.</summary>
+    public static ITypeSymbol WithoutNullable(ITypeSymbol type) =>
+        type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } nullable
+            ? nullable.TypeArguments[0]
+            : type;
 
     // The operations whose calls DirectCallees lists, or that call nothing: each part that can hold a conversion is an
     // operation of its own. An invalid operation is code that C# rejects
@@ -513,10 +535,5 @@ internal static class HiddenMemberCalls
         }
 
         private SemanticModel GetModel(SyntaxNode node) => compilation.GetCachedSemanticModel(node.SyntaxTree);
-
-        private static ITypeSymbol WithoutNullable(ITypeSymbol type) =>
-            type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } nullable
-                ? nullable.TypeArguments[0]
-                : type;
     }
 }

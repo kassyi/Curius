@@ -165,8 +165,9 @@ internal static class ManagedMemberCopies
 
     // A device function of another assembly says so in its record; a struct member by the helper that its assembly wrote
     // for the copy, or by the list of the members without one in the record of the struct
-    // [WHY] The record of a generic struct is that of its construction (Box<float>), so its list is found only with the
-    // member as constructed; the helper type is a member of the definition
+    // [WHY] The record of a generic struct is that of its construction (Box<float>). The definition has none, but the list
+    // names members of the definition, so that of any construction answers for it; the helper type is a member of the
+    // definition
     private static bool RunsWrongOutside(IMethodSymbol member, Compilation compilation)
     {
         var definition = ManagedVersionAnalysis.GetDefinition(member);
@@ -180,7 +181,12 @@ internal static class ManagedMemberCopies
                (DeviceExportTable.TryFind(type, out var record)
                    ? HasImportedHelper(definition) ||
                      IsListed(record.Record.Traits.MembersWithoutManagedCopy, definition)
-                   : type.IsGenericType && HasImportedHelper(definition));
+                   : type.IsGenericType &&
+                     (HasImportedHelper(definition) ||
+                      (type.IsDefinition && DeviceExportTable.ForAssembly(type.ContainingAssembly).Records
+                          .AsStackEnumerable()
+                          .Any(definition, static (imported, asked) =>
+                              IsListed(imported.Record.Traits.MembersWithoutManagedCopy, asked)))));
     }
 
     private static bool IsListed(EquatableArray<string> members, IMethodSymbol definition) =>
@@ -603,76 +609,10 @@ internal static class ManagedMemberCopies
             uses.Add(new ManagedMemberUse(hidden.Member, ManagedMemberUseKind.Other, hidden.Site));
         }
 
-        AddMembersOfTypeArguments(uses, calls, compilation);
+        // What a generic callee can run on its type arguments: its body names the members of its type parameters only, so
+        // the members of the arguments are found here, where the body constructs it
+        TypeArgumentMembers.AddTo(uses, calls, compilation);
         return uses.ToImmutable();
-    }
-
-    // What a generic callee can run on its type arguments: its body names the members of its type parameters only, so
-    // the members of the arguments are found here, where the body constructs it
-    private static void AddMembersOfTypeArguments(ImmutableArray<ManagedMemberUse>.Builder uses,
-        ImmutableArray<CalleeSite>.Builder calls, Compilation compilation)
-    {
-        // [WHY] A Sort has the interface of its key or comparer as a constraint, and its comparison is a use already
-        var known = new Dictionary<SyntaxNode, HashSet<ISymbol>>();
-        foreach (var use in uses)
-        {
-            IsNew(use.Site, use.Member);
-        }
-
-        // A local function is no use of its own, but it can be generic
-        foreach (var call in calls)
-        {
-            if (call.Callee.MethodKind == MethodKind.LocalFunction)
-            {
-                AddOf(call.Callee, call.Site);
-            }
-        }
-
-        // The list grows while it is read: a member of a type argument can belong to a generic struct or interface of
-        // its own. An Endless use is not followed, and every walk without an end reaches one
-        for (var i = 0; i < uses.Count; i++)
-        {
-            if (uses[i].Kind != ManagedMemberUseKind.Endless)
-            {
-                AddOf(uses[i].Member, uses[i].Site);
-            }
-        }
-
-        return;
-
-        bool IsNew(SyntaxNode site, IMethodSymbol member)
-        {
-            if (!known.TryGetValue(site, out var members))
-            {
-                members = new HashSet<ISymbol>(ConstructedSymbolComparer.Instance);
-                known.Add(site, members);
-            }
-
-            return members.Add(member);
-        }
-
-        void AddOf(IMethodSymbol callee, SyntaxNode site)
-        {
-            AddOfGeneric(callee, site);
-            for (var type = callee.ContainingType; type is not null; type = type.ContainingType)
-            {
-                AddOfGeneric(type, site);
-            }
-        }
-
-        void AddOfGeneric(ISymbol generic, SyntaxNode site)
-        {
-            foreach (var member in HiddenMemberCalls.OfTypeArguments(generic, site, compilation))
-            {
-                if (IsNew(site, member))
-                {
-                    var kind = StructTypeExpansion.NamesEndlessThroughInterfaces(member.ContainingType)
-                        ? ManagedMemberUseKind.Endless
-                        : ManagedMemberUseKind.Other;
-                    uses.Add(new ManagedMemberUse(member, kind, site));
-                }
-            }
-        }
     }
 
     private static ManagedMemberUseKind Classify(IMethodSymbol callee, SyntaxNode site, Compilation compilation)
