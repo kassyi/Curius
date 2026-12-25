@@ -137,6 +137,16 @@
 - {file: "Core/SharedMemoryFieldKernels.cu.cs", method: "SharedMemoryFieldKernels.WriteThroughRef", unsupported: "Managed:IrFieldReference/-", count: 1}
 - {file: "Core/SharedMemoryFieldKernels.cu.cs", method: "SharedMemoryFieldKernels.WriteThroughRef", unsupported: "Managed:IrPropertyReference/Other", count: 1}
 - {file: "Core/SharedMemoryFieldKernels.cu.cs", method: "SharedMemoryFieldKernels.WriteThroughRef", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Core/SharedMemoryGenericDisposeKernels.cu.cs", method: "SharedMemoryGenericDisposeKernels.Exchange", reason: "UnsupportedForm", detail: "Managed:IrBinary/-", count: 1}
+- {file: "Core/SharedMemoryGenericDisposeKernels.cu.cs", method: "SharedMemoryGenericDisposeKernels.Exchange", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Core/SharedMemoryGenericDisposeKernels.cu.cs", method: "SharedMemoryGenericDisposeKernels.Exchange", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "Core/SharedMemoryGenericDisposeKernels.cu.cs", method: "SharedMemoryGenericDisposeKernels.Exchange", unsupported: "Managed:IrPropertyReference/Other", count: 2}
+- {file: "Core/SharedMemoryGenericDisposeKernels.cu.cs", method: "SharedMemoryGenericDisposeKernels.Split", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Core/SharedMemoryGenericDisposeKernels.cu.cs", method: "SharedMemoryGenericDisposeKernels.Split", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Core/SharedMemoryGenericDisposeKernels.cu.cs", method: "SharedMemoryGenericDisposeKernels.Split", unsupported: "Managed:IrBinary/-", count: 2}
+- {file: "Core/SharedMemoryGenericDisposeKernels.cu.cs", method: "SharedMemoryGenericDisposeKernels.Split", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Core/SharedMemoryGenericDisposeKernels.cu.cs", method: "SharedMemoryGenericDisposeKernels.StoreByte", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalDeclarationStatement", count: 1}
+- {file: "Core/SharedMemoryGenericDisposeKernels.cu.cs", method: "SharedMemoryGenericDisposeKernels.StoreShort", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalDeclarationStatement", count: 1}
 - {file: "Core/SharedMemoryGenericOperatorKernels.cu.cs", method: "SharedMemoryGenericOperatorKernels.CastInDeviceFunction", reason: "UnsupportedForm", detail: "Managed:IrStructCreation/-", count: 1}
 - {file: "Core/SharedMemoryGenericOperatorKernels.cu.cs", method: "SharedMemoryGenericOperatorKernels.CastInDeviceFunction", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "Core/SharedMemoryGenericOperatorKernels.cu.cs", method: "SharedMemoryGenericOperatorKernels.CastInDeviceFunction", unsupported: "Managed:IrConversion/Unsupported", count: 1}
@@ -2192,6 +2202,24 @@
 - {file: "LanguageFeatures/ForeachVariableKernels.cu.cs", method: "UsingCounter.Add", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "LanguageFeatures/ForeachVariableKernels.cu.cs", method: "UsingCounter.Add", unsupported: "Managed:IrFieldReference/-", count: 1}
 - {file: "LanguageFeatures/ForeachVariableKernels.cu.cs", method: "UsingCounter.Add", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "ForeachBlock.AddToEach", reason: "OpaqueNode", detail: "UnsupportedShape/ForEachStatement", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "ForeachBlock.AddToEachOfThis", reason: "OpaqueNode", detail: "UnsupportedShape/ForEachStatement", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.AddToEach", reason: "UnsupportedForm", detail: "Managed:IrForEach/-", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.AddToEach", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.AddToEach", unsupported: "Managed:IrBinary/-", count: 2}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.AddToEach", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.AddToEach", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.AddToEach", unsupported: "Managed:IrForEach/-", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.AddToEach", unsupported: "Managed:IrVariableReference/ByReference", count: 3}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.CountedIndex", reason: "UnsupportedForm", detail: "Managed:IrIncrement/-", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.CountedIndex", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.CountedIndex", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.SumDigits", reason: "UnsupportedForm", detail: "Managed:IrForEach/-", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.SumDigits", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.SumDigits", unsupported: "Managed:IrBinary/-", count: 3}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.SumDigits", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.SumDigits", unsupported: "Managed:IrForEach/-", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.SumDigits", unsupported: "Managed:IrVariableReference/ByReference", count: 2}
 - {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.InArgumentHandedOn", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
 - {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.InArgumentInClosure", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
 - {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.NestedReturnedLambdaOfStackArray", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
@@ -2761,6 +2789,12 @@
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "ArgumentOps.AddIn", unsupported: "Managed:IrBinary/-", count: 2}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "ArgumentOps.AddIn", unsupported: "Managed:IrFieldReference/-", count: 3}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "ArgumentOps.AddIn", unsupported: "Managed:IrVariableReference/ByReference", count: 2}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "ArgumentOps.AddLongAlias", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "ArgumentOps.AddLongAlias", unsupported: "Managed:IrAssignment/-", count: 2}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "ArgumentOps.AddLongAlias", unsupported: "Managed:IrBinary/-", count: 3}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "ArgumentOps.AddLongAlias", unsupported: "Managed:IrConversion/Cast", count: 2}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "ArgumentOps.AddLongAlias", unsupported: "Managed:IrFieldReference/-", count: 4}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "ArgumentOps.AddLongAlias", unsupported: "Managed:IrVariableReference/ByReference", count: 6}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "ArgumentOps.AddOut", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "ArgumentOps.AddOut", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "ArgumentOps.AddOut", unsupported: "Managed:IrBinary/-", count: 1}
@@ -2793,6 +2827,31 @@
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.AddThroughProperty", unsupported: "Managed:IrDefaultValue/Default", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.AddThroughProperty", unsupported: "Managed:IrFieldReference/-", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.AddThroughProperty", unsupported: "Managed:IrPropertyReference/Other", count: 2}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.Replace", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.Replace", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.Replace", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.Replace", unsupported: "Managed:IrStructCreation/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.Replace", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceConvertible", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceConvertible", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceConvertible", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceConvertible", unsupported: "Managed:IrStructCreation/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceConvertible", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceInt", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceInt", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceInt", unsupported: "Managed:IrStructCreation/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceInt", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceItems", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceNative", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceNative", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceNative", unsupported: "Managed:IrConversion/Transparent", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceNative", unsupported: "Managed:IrStructCreation/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceNative", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceNullable", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceNullable", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceNullable", unsupported: "Managed:IrConversion/Unsupported", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceNullable", unsupported: "Managed:IrStructCreation/-", count: 2}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.ReplaceNullable", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.SumInto", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.SumInto", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.SumInto", unsupported: "Managed:IrBinary/-", count: 1}
@@ -3850,6 +3909,7 @@
 - {file: "TestCases/Analyzers/SharedMemoryDeclaration/SharedMemoryDistinctKeyKernels.cu.cs", method: "SharedMemoryDistinctKeyKernels.SumPair", reason: "SharedMemoryLocal", count: 1}
 - {file: "TestCases/Analyzers/SharedMemoryDeclaration/SharedMemorySameLineKernels.cu.cs", method: "SharedMemorySameLineKernels.SumPair", reason: "SharedMemoryLocal", count: 1}
 - {file: "TestCases/Analyzers/SharedMemoryDeclaration/SharedMemorySameLineOverloadKernels.cu.cs", method: "SharedMemorySameLineOverloadKernels.Scratch", reason: "SharedMemoryLocal", count: 2}
+- {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedDisposeKernels.cu.cs", method: "TypeKeyedDisposeKernels.DisposeByte", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalDeclarationStatement", count: 1}
 - {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedUseInScopeKernels.cu.cs", method: "InScopeCell.ReadOnDevice", reason: "UnsupportedForm", detail: "Managed:IrPropertyReference/Getter", count: 1}
 - {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedUseInScopeKernels.cu.cs", method: "InScopeCell.ReadOnDevice", unsupported: "Managed:IrPropertyReference/Getter", count: 1}
 - {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedUseInScopeKernels.cu.cs", method: "InScopeCell.ReadOnDevice", unsupported: "Managed:IrVariableReference/This", count: 1}
@@ -4668,6 +4728,10 @@
 - {file: "TestCases/Transpiler/Emission/RecursiveIteratorKernels.cu.cs", method: "RecursiveIteratorKernels.MutualA", reason: "OpaqueNode", detail: "UnsupportedShape/ForEachStatement", count: 1}
 - {file: "TestCases/Transpiler/Emission/RecursiveIteratorKernels.cu.cs", method: "RecursiveIteratorKernels.MutualB", reason: "OpaqueNode", detail: "UnsupportedShape/ForEachStatement", count: 1}
 - {file: "TestCases/Transpiler/Emission/RecursiveIteratorKernels.cu.cs", method: "RecursiveIteratorKernels.Rec", reason: "OpaqueNode", detail: "UnsupportedShape/ForEachStatement", count: 1}
+- {file: "TestCases/Transpiler/Emission/ScratchLaunchShapeKernels.cu.cs", method: "ScratchLaunchShapeKernels.Depth", reason: "UnsupportedForm", detail: "Managed:IrConditional/-", count: 1}
+- {file: "TestCases/Transpiler/Emission/ScratchLaunchShapeKernels.cu.cs", method: "ScratchLaunchShapeKernels.Depth", unsupported: "Managed:IrBinary/-", count: 3}
+- {file: "TestCases/Transpiler/Emission/ScratchLaunchShapeKernels.cu.cs", method: "ScratchLaunchShapeKernels.Depth", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Transpiler/Emission/ScratchLaunchShapeKernels.cu.cs", method: "ScratchLaunchShapeKernels.Depth", unsupported: "Managed:IrConditional/-", count: 1}
 - {file: "TestCases/Transpiler/Emission/SkipLocalsInitKernels.cu.cs", method: "SkipLocalsInitKernels.ReadFirst", reason: "UnsupportedForm", detail: "Managed:IrPropertyReference/Other", count: 1}
 - {file: "TestCases/Transpiler/Emission/SkipLocalsInitKernels.cu.cs", method: "SkipLocalsInitKernels.ReadFirst", unsupported: "Managed:IrPropertyReference/Other", count: 1}
 - {file: "TestCases/Transpiler/Emission/StatementShapeKernels.cu.cs", method: "StatementShapeKernels.ReturnWithOutVar", reason: "UnsupportedForm", detail: "Managed:IrConditional/-", count: 1}

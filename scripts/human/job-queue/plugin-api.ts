@@ -274,6 +274,11 @@ export interface RemoteOffloadContribution {
   readonly ignoredEnv?: readonly string[];
   /** Name prefixes (case-insensitive) of caller variables that neither forward nor force local. */
   readonly ignoredEnvPrefixes?: readonly string[];
+  /**
+   * Absolute folders outside the worktree where a remote command may write a `.log` or `.txt` by redirection, as it
+   * may below `tmp/` of the worktree.
+   */
+  readonly logFolders?: readonly string[];
   /** Additional worktree-relative POSIX directory prefixes excluded from remote source sync. */
   readonly syncExcludePrefixes?: readonly string[];
   /** Additional `find -name` glob patterns excluded from remote source sync (e.g. ["*.received.*", "*.user"]). */
@@ -405,6 +410,13 @@ export interface QueuePlugin {
    * headroom; for one no plugin answers, only a value learned for that command or a similar one is counted.
    */
   compiles?(command: string, shell: ShellName): boolean | undefined;
+
+  /**
+   * [any] True when the command is a script that is seen to build a large project (`compilerMemory.largeBuilds`). Asked
+   * only of a command for which no plugin answers `compiles`. It says when the job may start beside other large builds,
+   * and changes nothing in the memory headroom.
+   */
+  largeBuild?(command: string, context: ClientContext): boolean | undefined;
 
   /** [first] Returns the agent chat session id for the job. */
   session?(context: ClientContext): string | undefined;

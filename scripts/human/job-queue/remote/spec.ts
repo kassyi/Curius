@@ -223,6 +223,8 @@ export interface RemoteState {
   probe: ProbeResult | null;
   /** The forecast replay: every probe counts as healthy. */
   assumeProbeOk?: boolean;
+  /** Why the files of a worktree may not go here (remote/requirements.ts), or undefined. Absent: nothing is required. */
+  worktreeProblem?: (worktree: string | undefined) => string | undefined;
 }
 
 /** What remote scheduling decisions read from a job record. */
@@ -233,6 +235,8 @@ export interface RemoteJob {
   offload?: OffloadPreference;
   remote?: string;
   memoryMb?: number;
+  /** The worktree whose files the worker would get, not the one the job was queued from. */
+  syncWorktree?: string;
 }
 
 export interface RemoteUsage<J extends RemoteJob> {
@@ -316,9 +320,11 @@ export function remoteNeedsProbe(state: RemoteState, now: number): boolean {
 }
 
 /**
- * True when `job` can be placed on `state` given its offload preference and memory budget (ignoring current occupancy).
+ * True when `job` can be placed on `state` given its offload preference, its memory budget and what its worktree must
+ * hold (ignoring current occupancy).
  */
-export function remoteAcceptsJob(job: RemoteJob, spec: RemoteSpec): boolean {
+export function remoteAcceptsJob(job: RemoteJob, state: RemoteState): boolean {
+  const { spec } = state;
   if (spec.mode === "off" || job.gpu || job.gpuTurn === true) {
     return false;
   }
@@ -326,7 +332,7 @@ export function remoteAcceptsJob(job: RemoteJob, spec: RemoteSpec): boolean {
     return false;
   }
   const memory = Math.max(0, job.memoryMb ?? 0);
-  return memory <= spec.memoryMb;
+  return memory <= spec.memoryMb && state.worktreeProblem?.(job.syncWorktree) === undefined;
 }
 
 /** True when `job` can be granted on `state` right now. */
@@ -336,7 +342,7 @@ export function fitsRemote<J extends RemoteJob>(
   running: readonly J[],
   now: number,
 ): boolean {
-  if (!remoteAcceptsJob(job, state.spec) || !remoteHealthy(state, now)) {
+  if (!remoteAcceptsJob(job, state) || !remoteHealthy(state, now)) {
     return false;
   }
   const usage = remoteUsageOf(running, state.spec.name);

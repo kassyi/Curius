@@ -272,6 +272,162 @@ public class GpuBufferTests : TranspilerTestBase
         Assert.Null(exception);
     }
 
+    // ---- A buffer whose context was destroyed through GpuKernelLoader.DestroyContext ----
+    // Each test runs in a child process: without the fix the driver is given the handle of the destroyed context, which
+    // ends the process with an access violation.
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Runtime)]
+    [Scenario(TestScenario.Boundary)]
+    public void Dispose_AfterContextDestroyed_DoesNothing()
+    {
+        // The driver released the memory and the transfer stream of the buffer with its context, and pushing the
+        // destroyed handle to release them again ends the process.
+        // mutant: GpuBuffer.cs:ReleaseUnmanagedResources the `if (!release.IsOpen)` block removed
+        CudaCapability.EnsureGpuAvailable();
+        const string Name = nameof(Dispose_AfterContextDestroyed_DoesNothing);
+        if (!IsolatedTestProcess.IsChild(Name))
+        {
+            IsolatedTestProcess.Run(typeof(GpuBufferTests), Name);
+            return;
+        }
+
+        var buffer = BufferOfDestroyedContext();
+
+        Assert.Null(Record.Exception(buffer.Dispose));
+        Assert.Null(Record.Exception(buffer.Dispose));
+        AssertSharedContextWorks();
+    }
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Runtime)]
+    [Scenario(TestScenario.Boundary)]
+    public void Finalizer_AfterContextDestroyed_KeepsProcessAlive()
+    {
+        // The finalizer takes the same path as Dispose, on a thread that no test code guards
+        // mutant: GpuBuffer.cs:ReleaseUnmanagedResources the `if (!release.IsOpen)` block removed
+        CudaCapability.EnsureGpuAvailable();
+        const string Name = nameof(Finalizer_AfterContextDestroyed_KeepsProcessAlive);
+        if (!IsolatedTestProcess.IsChild(Name))
+        {
+            IsolatedTestProcess.Run(typeof(GpuBufferTests), Name);
+            return;
+        }
+
+        var dropped = DropBufferOfDestroyedContext();
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        GC.Collect();
+
+        Assert.False(dropped.IsAlive, "The buffer should have been finalized.");
+        AssertSharedContextWorks();
+    }
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Runtime)]
+    [Scenario(TestScenario.SadPath)]
+    public void CopyToHostAndCopyToDevice_AfterContextDestroyed_ThrowObjectDisposed()
+    {
+        // mutant: GpuKernelLoader.cs:CudaContextScope.MakeCurrent the `throw CudaContextLifetime.Gone();` removed
+        CudaCapability.EnsureGpuAvailable();
+        const string Name = nameof(CopyToHostAndCopyToDevice_AfterContextDestroyed_ThrowObjectDisposed);
+        if (!IsolatedTestProcess.IsChild(Name))
+        {
+            IsolatedTestProcess.Run(typeof(GpuBufferTests), Name);
+            return;
+        }
+
+        var buffer = BufferOfDestroyedContext();
+
+        Assert.Throws<ObjectDisposedException>(() => buffer.CopyToHost(new int[16]));
+        Assert.Throws<ObjectDisposedException>(() => buffer.CopyToDevice(new int[16]));
+        Assert.Null(Record.Exception(buffer.Dispose));
+        AssertSharedContextWorks();
+    }
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Runtime)]
+    [Scenario(TestScenario.Boundary)]
+    public void Dispose_WhenNewContextHasTheSameAddress_LeavesItsBufferIntact()
+    {
+        // The driver gives the address of a destroyed context to a later one (24 of 30 in the measurement). A buffer
+        // that kept the handle would release its stream in the new context. Skips when 50 contexts show no reuse.
+        // mutant: GpuBuffer.cs `_context = scope.Lifetime` -> `_context = CudaContextLifetime.Of(handle)` of the handle
+        // read at the release, so that the stale buffer enters the new context
+        CudaCapability.EnsureGpuAvailable();
+        const string Name = nameof(Dispose_WhenNewContextHasTheSameAddress_LeavesItsBufferIntact);
+        if (!IsolatedTestProcess.IsChild(Name))
+        {
+            IsolatedTestProcess.Run(typeof(GpuBufferTests), Name);
+            return;
+        }
+
+        const int Length = 1 << 16;
+        GpuBuffer<int>? stale = null;
+        var staleHandle = IntPtr.Zero;
+        for (var attempt = 0; attempt < 50; attempt++)
+        {
+            var context = IsolatedContext.Create();
+            if (stale is not null && context.Handle == staleHandle)
+            {
+                var live = context.Run(() => FilledBuffer(Length, 7));
+
+                Assert.Null(Record.Exception(stale.Dispose));
+
+                var read = new int[Length];
+                context.Run(() => live.CopyToHost(read));
+                Assert.All(read, static value => Assert.Equal(7, value));
+                context.Run(live.Dispose);
+                context.Dispose();
+                return;
+            }
+
+            stale?.Dispose();
+            stale = context.Run(() => FilledBuffer(Length, attempt));
+            staleHandle = context.Handle;
+            context.Dispose();
+        }
+
+        stale?.Dispose();
+        Skip.If(true, "The driver did not give the address of a destroyed context to a new one in 50 attempts.");
+    }
+
+    // A buffer with a transfer stream, in a context of its own that is destroyed before the method returns
+    private static GpuBuffer<int> BufferOfDestroyedContext()
+    {
+        var context = IsolatedContext.Create();
+        var buffer = context.Run(static () => FilledBuffer(16, 3));
+        context.Dispose();
+        return buffer;
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static WeakReference DropBufferOfDestroyedContext() => new(BufferOfDestroyedContext());
+
+    private static GpuBuffer<int> FilledBuffer(int length, int value)
+    {
+        var data = new int[length];
+        Array.Fill(data, value);
+        var buffer = new GpuBuffer<int>(length);
+        buffer.CopyToDevice(data);
+        return buffer;
+    }
+
+    private static void AssertSharedContextWorks() =>
+        CudaTestEnvironment.InContext(static () =>
+        {
+            int[] expected = [1, 2, 3, 4];
+            using var buffer = new GpuBuffer<int>(4);
+            buffer.CopyToDevice(expected);
+            var read = new int[4];
+            buffer.CopyToHost(read);
+            Assert.Equal(expected, read);
+        });
+
     [SkippableFact]
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Runtime)]

@@ -14,7 +14,7 @@ internal sealed class IrJumpInvariants
     private readonly Dictionary<IrLabel, IrStatement> _owners = [];
     private readonly Dictionary<IrLabeledStatement, IrBlock> _blocksOfLabels = [];
     private readonly HashSet<IrVariable> _declared = [];
-    private readonly List<IrForEach> _forEachLoops = [];
+    private readonly ImmutableArray<IrForEach>.Builder _forEachLoops = ImmutableArray.CreateBuilder<IrForEach>();
 
     private IrJumpInvariants(Action<IrSource, string> report) => _report = report;
 

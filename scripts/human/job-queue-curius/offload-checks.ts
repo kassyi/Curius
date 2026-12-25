@@ -221,8 +221,7 @@ export async function checkRepoBaselineConfig(assert: AssertModule): Promise<voi
         name: "./scripts/human/job-queue-remote-tests",
         options: {
           project: "tests/Compiler/Kassyi.Curius.Tests.Cpu",
-          names: ["Transpiler.Ir.", "Backends.Cpp."],
-          auto: false,
+          auto: true,
         },
       },
       {
@@ -233,7 +232,7 @@ export async function checkRepoBaselineConfig(assert: AssertModule): Promise<voi
           sharedRecipes: ["test", "test-differential-cuda"],
         },
       },
-      { name: "dotnet" },
+      { name: "dotnet", options: { largeProjects: ["Tests.Cpu", "Tests.Cuda", "Curius.slnx"] } },
       {
         name: "just",
         options: {
@@ -251,6 +250,7 @@ export async function checkRepoBaselineConfig(assert: AssertModule): Promise<voi
         },
       },
     ]);
+    assert.deepStrictEqual(repoConfig.config.compilerMemory, { largeBuilds: {} });
     assert.strictEqual(repoConfig.config.resources?.gpu?.slots, 2);
     assert.strictEqual(repoConfig.config.resources?.gpu?.lock?.seats.length, 2);
     assert.deepStrictEqual(repoConfig.config.resources?.gpu?.probe, {
@@ -298,9 +298,13 @@ export function checkOffloadClassification(assert: AssertModule, host: PluginHos
     ["just test-sanitized", true],
     ["just -f justfile test-sanitized", true],
     ["just --set blame_crash '' test-sanitized", true],
-    // Marked <CuriusRemoteOffload>local</CuriusRemoteOffload> projects stay local with 1-line reason
-    [`dotnet test ${cpuTests}/Kassyi.Curius.Tests.Cpu.csproj --filter 'FullyQualifiedName~WarpStackModelTests'`, false],
-    [`$env:DiffEngine_Disabled='true'; dotnet test ${cpuTests}/Kassyi.Curius.Tests.Cpu.csproj`, false],
+    // The remote-tests plugin answers for the plain runs of Tests.Cpu; its checkOffload keeps those with Windows-only tests
+    [`dotnet test ${cpuTests}/Kassyi.Curius.Tests.Cpu.csproj --filter 'FullyQualifiedName~WarpStackModelTests'`, true],
+    [`$env:DiffEngine_Disabled='true'; dotnet test ${cpuTests}/Kassyi.Curius.Tests.Cpu.csproj`, true],
+    [`dotnet build ${cpuTests} && dotnet test ${cpuTests} --no-build`, true],
+    // Marked <CuriusRemoteOffload>local</CuriusRemoteOffload> projects stay local with 1-line reason in every other form
+    [`dotnet test ${cpuTests}/Kassyi.Curius.Tests.Cpu.csproj -p:Foo=1`, false],
+    [`$env:DiffEngine_Disabled='true'; dotnet test ${cpuTests}/Kassyi.Curius.Tests.Cpu.csproj -p:Foo=1`, false],
     [`dotnet build ${cpuTests} && dotnet test --no-build ${cpuTests}`, false],
     [`dotnet test ${gpuMathTests} --filter 'Category!=GpuExecution'`, false],
     ["just test-differential-cpu", false],
@@ -332,7 +336,7 @@ export function checkOffloadClassification(assert: AssertModule, host: PluginHos
     [`dotnet test ${gpuMathTests} --filter 'Category!=GpuExecution|Category=GpuExecution'`, false],
     [`dotnet test ${benchTests}/Kassyi.Curius.Benchmarks.Tests.csproj`, false],
     [`dotnet test ${benchTests} --filter 'Category!=GpuExecution|Category=GpuExecution'`, false],
-    [`dotnet test ${cpuTests} --filter 'FullyQualifiedName~WindowsJobObjectTests'`, false],
+    [`dotnet test ${cpuTests} --no-build --filter 'FullyQualifiedName~WindowsJobObjectTests'`, false],
     ["dotnet test tests/Compiler/Kassyi.Curius.Tests.Integration/Kassyi.Curius.Tests.Integration.csproj", false],
     ["just test", false],
   ];
@@ -349,7 +353,7 @@ export function checkOffloadClassification(assert: AssertModule, host: PluginHos
 
   // Marked-local projects, CUDA builds, and whole-solution runs provide 1-line localReason
   for (const [cmd, expectedToken] of [
-    [`dotnet test ${cpuTests}`, "CuriusRemoteOffload=local"],
+    [`dotnet test ${cpuTests} -p:Foo=1`, "CuriusRemoteOffload=local"],
     [`dotnet test ${gpuMathTests} --filter 'Category!=GpuExecution'`, "Kassyi.Curius.Stdlib.GpuMath.Tests"],
     ["dotnet test tests/Compiler/Kassyi.Curius.Tests.Integration", "Kassyi.Curius.Tests.Integration"],
     ["just test-differential-cpu", "Kassyi.Curius.Tests.Cpu"],
@@ -416,7 +420,12 @@ export function checkOffloadClassification(assert: AssertModule, host: PluginHos
   };
 
   // Marked-local Tests.Cpu recipes route locally with 1-line reason and fail --remote
-  for (const cmd of ["just test-differential-cpu", "just test-native-stack", "just test-native-clang", "just test-managed-stack"]) {
+  for (const cmd of [
+    "just test-differential-cpu",
+    "just test-native-stack",
+    "just test-native-clang",
+    "just test-managed-stack",
+  ]) {
     const cls = host.classify(cmd, null, ctx);
     assert.strictEqual(cls.offloadable, false, `${cmd} must stay local`);
     assert.strictEqual(cls.memoryMb, 2880, `${cmd} must resolve to Tests.Cpu (2880 MB)`);
@@ -472,7 +481,11 @@ export function checkOffloadClassification(assert: AssertModule, host: PluginHos
       places: {},
       remoteRules: rules,
     });
-    assert.deepStrictEqual(autoPref, { ok: true, offload: "auto" }, `${cmd} must qualify for 6144 MB remote worker`);
+    assert.deepStrictEqual(
+      autoPref,
+      { ok: true, offload: "auto", syncWorktree: repoRoot },
+      `${cmd} must qualify for 6144 MB remote worker`,
+    );
     const forcePref = resolveOffloadPreference({
       options: { ...baseRunOptions(cmd), remote: true, remotes: [remote6g] },
       inGpuLock: false,
@@ -484,7 +497,11 @@ export function checkOffloadClassification(assert: AssertModule, host: PluginHos
       places: {},
       remoteRules: rules,
     });
-    assert.deepStrictEqual(forcePref, { ok: true, offload: "force" }, `${cmd} with --remote must qualify`);
+    assert.deepStrictEqual(
+      forcePref,
+      { ok: true, offload: "force", syncWorktree: repoRoot },
+      `${cmd} with --remote must qualify`,
+    );
   }
 
   // Regression: compound commands must never under-estimate an implicit heavy step or over-estimate a build step.
@@ -682,7 +699,7 @@ export function checkCuriusEnvAllowlist(assert: AssertModule, host: PluginHost, 
       CI: "true",
     },
   });
-  assert.deepStrictEqual(hostSafePref, { ok: true, offload: "auto" });
+  assert.deepStrictEqual(hostSafePref, { ok: true, offload: "auto", syncWorktree: repoRoot });
 
   // Local-only vars and path-valued allowlisted vars fall back locally (and refuse --remote)
   for (const [envObj, expectedVar] of [
@@ -963,15 +980,8 @@ export async function checkCuriusOffloadProbe(assert: AssertModule, repoRoot: st
 
   // Option A: just test-sanitized
   assert.strictEqual(
-    (
-      await checkCuriusOffload(
-        "just test-sanitized",
-        { remoteForced: false, places: {} },
-        ctx,
-        fakeRunner,
-        listSources,
-      )
-    ).offload,
+    (await checkCuriusOffload("just test-sanitized", { remoteForced: false, places: {} }, ctx, fakeRunner, listSources))
+      .offload,
     "local",
   );
   assert.deepStrictEqual(

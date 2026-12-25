@@ -1,6 +1,7 @@
 // The messages between the clients and the scheduler: one JSON object per line over a TCP connection to 127.0.0.1.
 
 import type { Socket } from "node:net";
+import * as path from "node:path";
 import { isMarker } from "./command-marker.ts";
 import { BaseProtocolVersion, ProtocolVersion, type RemoteMode } from "./constants.ts";
 import type { ExclusiveRun, ExclusiveStatus } from "./exclusive.ts";
@@ -82,6 +83,11 @@ export interface JobRequest {
    * older clients): the scheduler counts the compile memory of a job that does (memory headroom).
    */
   compiles?: boolean;
+  /**
+   * True when the plugins' `largeBuild` hook saw that the command, a script, builds a large project (absent otherwise, and
+   * from older clients). Read by the rule on large builds alone: the memory headroom counts what it did without it.
+   */
+  largeBuild?: true;
   /** Estimate fallback keys computed by the client (absent from older clients). */
   keys?: CommandKeys;
   /** The turn resource of a --gpu run or a holder (a name of resources.ts; absent from older clients: "gpu"). */
@@ -92,6 +98,11 @@ export interface JobRequest {
   shareReason?: string;
   /** Remote CPU offload preference: auto (eligible), force (--remote), never (--local / ineligible). */
   offload?: OffloadPreference;
+  /**
+   * The worktree whose files a worker would get, which the command may choose (`cd <other> && ...`). With `offload` auto
+   * or force; absent from older clients, whose jobs then meet no requirement (remote/requirements.ts).
+   */
+  syncWorktree?: string;
   /** The remote worker name a running job is adopting on after a scheduler restart. */
   remote?: string;
   /** The hash of the client's environment and the hash of each variable's value by name (environment-hash.ts). */
@@ -191,6 +202,8 @@ export interface JobView {
   memoryMb?: number;
   /** Whether its command compiles, as its client's plugins said; absent when they did not know (JobRequest.compiles). */
   compiles?: boolean;
+  /** Whether it is a script that builds a large project (JobRequest.largeBuild). */
+  largeBuild?: true;
   /**
    * The memory the compiler server of its worktree is learned to grow by for this command, in MB, and where the value
    * came from (exact, normalized, shape, kind, largest, default); absent for a job with nothing to say (older schedulers too).
@@ -213,6 +226,8 @@ export interface JobView {
   remote?: string;
   /** Remote offload preference (for state persistence across scheduler restarts). */
   offload?: OffloadPreference;
+  /** The worktree whose files a worker would get (JobRequest.syncWorktree), kept across restarts as well. */
+  syncWorktree?: string;
 }
 
 /** A job's place and expected times: ahead = waiting jobs before it (0 once it runs). */
@@ -587,6 +602,12 @@ export function offloadField(message: Incoming): OffloadPreference | undefined {
   return message.offload === "auto" || message.offload === "force" || message.offload === "never"
     ? message.offload
     : undefined;
+}
+
+/** The `syncWorktree` of a JobRequest or saved job; undefined when missing or not an absolute path. */
+export function syncWorktreeField(message: Incoming): string | undefined {
+  const { syncWorktree } = message;
+  return typeof syncWorktree === "string" && path.isAbsolute(syncWorktree) ? syncWorktree : undefined;
 }
 
 /** The `remote` worker name of a JobRequest or saved job; undefined when missing or invalid. */

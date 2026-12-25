@@ -85,5 +85,5 @@ internal static class IrJumpScopes
     // Through a chain of labels: A: B: using var x = ...;
     private static bool IsUsingDeclaration(IOperation operation) =>
         operation is IUsingDeclarationOperation ||
-        operation is ILabeledOperation { Operation: { } labeled } && IsUsingDeclaration(labeled);
+        (operation is ILabeledOperation { Operation: { } labeled } && IsUsingDeclaration(labeled));
 }
