@@ -13,7 +13,9 @@ namespace Kassyi.Curius.Compiler.Lowering;
 /// <see cref="LabeledJumpRewriter"/>, so that every labeled jump names a target in the tree. It has no state, no frame
 /// and no context: no state variable, state switch, hoisted local or resume point. The regions are those of the state
 /// machine: the same calls, region numbers and places. Its locals are declared where every use sees them, with their
-/// types written out and a value (<see cref="StackBodyLocals"/>), so that the body can be written as it is.
+/// types written out and a value (<see cref="StackBodyLocals"/>), so that the body can be written as it is. The body of a
+/// method that does not reach <c>Warp.ActiveMask()</c> has the preparation and the pass counters of its loops
+/// (<see cref="WarpIterationKeyInserter"/>) alone: no temporaries and no regions.
 /// </remarks>
 /// <param name="Body">The body, with the region calls of the stack form (<c>__curius_stack_warp_*</c>).</param>
 /// <param name="RegionCount">

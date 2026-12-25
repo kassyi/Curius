@@ -488,10 +488,7 @@ public class __curius_frame_Kassyi__Curius__Tests__Shared__Differential__Collect
 internal int __curius_state;
 internal uint __curius_warp_path;
 internal int value;
-internal uint[] __curius_warp_visits = new uint[1];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -503,11 +500,12 @@ if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.value = __curius_in_value;
 }
 {
+uint __curius_key_base = __curius_warp_call_base(0);
 switch (__curius_ctx.__curius_state)
 {
 case 0:
 {
-__curius_warp_publish(0, ref __curius_ctx, 0, 0xFFFFFFFFu, __curius_ctx.value, "Warp.ShuffleXorSync", "CollectionExpressionAddDifferentialKernels.cs(180,52)");
+__curius_warp_publish(0, ref __curius_ctx, 0, 0xFFFFFFFFu, __curius_ctx.value, "Warp.ShuffleXorSync", "CollectionExpressionAddDifferentialKernels.cs(180,52)", __curius_key_base);
 __curius_ctx.__curius_state = 1;
 return false;
 }
@@ -527,7 +525,7 @@ throw new global::System.InvalidOperationException("The device function state ma
 }
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-public static int __curius_stackmodel_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddDifferentialKernels__ShuffleElement(int __curius_warp_frame, int value) => global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_xor_sync<int>(__curius_warp_frame, 0, "CollectionExpressionAddDifferentialKernels.cs(180,52)", 0xFFFFFFFFu, value, 1);
+public static int __curius_stackmodel_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddDifferentialKernels__ShuffleElement(int __curius_warp_frame, int value) => global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_xor_sync<int>(__curius_warp_frame, 0, "CollectionExpressionAddDifferentialKernels.cs(180,52)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame), 0xFFFFFFFFu, value, 1);
 
 }
 }

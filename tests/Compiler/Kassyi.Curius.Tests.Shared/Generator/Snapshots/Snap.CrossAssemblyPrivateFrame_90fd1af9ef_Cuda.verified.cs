@@ -115,10 +115,7 @@ internal int[] buffer;
 internal int tid;
 internal int __curius_call_temp_0;
 internal object? __curius_call_frame_0;
-internal uint[] __curius_warp_visits = new uint[1];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 next = global::Kassyi.Curius.Tests.DeviceLibrary.LibPrivateFrame.__curius_number_frame_Kassyi__Curius__Tests__DeviceLibrary__LibPrivateFrame__KeepAcrossBarrier(ref __curius_call_frame_0, next);
@@ -132,6 +129,7 @@ __curius_ctx.buffer = __curius_in_buffer;
 __curius_ctx.tid = __curius_in_tid;
 }
 {
+uint __curius_key_base = __curius_warp_call_base(0);
 switch (__curius_ctx.__curius_state)
 {
 case 0:
@@ -142,6 +140,7 @@ goto case 1;
 
 case 1:
 {
+__curius_warp_call_keys(0, __curius_key_base);
 if (!global::Kassyi.Curius.Tests.DeviceLibrary.LibPrivateFrame.__curius_enter_Kassyi__Curius__Tests__DeviceLibrary__LibPrivateFrame__KeepAcrossBarrier(__curius_ctx.buffer, __curius_ctx.tid, ref __curius_ctx.__curius_call_frame_0, ref __curius_ctx.__curius_call_temp_0))
 {
 __curius_ctx.__curius_state = 1;

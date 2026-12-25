@@ -416,7 +416,7 @@ public static class MethodTranspiler
             if (frame.WarpSiteCount > 0)
             {
                 context.Emitter.Writer.AppendLine(
-                    $"uint32_t {CuriusInternalNames.StateMachine.WarpVisits}[{frame.WarpSiteCount}] = {{}};");
+                    $"{CuriusInternalNames.StateMachine.WarpCallType} {CuriusInternalNames.StateMachine.WarpCalls}[{frame.WarpSiteCount}] = {{}};");
             }
 
             foreach (var parameter in frame.CopiedParameters)
@@ -460,6 +460,11 @@ public static class MethodTranspiler
             context.Emitter.Writer.AppendLine(
                 $"{CuriusInternalNames.StateMachine.WarpRecordType} {CuriusInternalNames.StateMachine.WarpRecords}[2] = {{}};");
             context.Emitter.Writer.AppendLine($"uint32_t {CuriusInternalNames.StateMachine.WarpRecordNext} = 0;");
+            // The pass numbers of the loops around the call the thread is in (the iteration key of a collective), and the
+            // number of them that its next callee starts after
+            context.Emitter.Writer.AppendLine(
+                $"uint64_t {CuriusInternalNames.StateMachine.WarpKeys}[{WarpKeyCapacity}] = {{}};");
+            context.Emitter.Writer.AppendLine($"uint32_t {CuriusInternalNames.StateMachine.WarpCallBaseField} = 0;");
             context.Emitter.Writer.AppendLine($"uint32_t {CuriusInternalNames.StateMachine.WarpRound} = 0;");
             context.Emitter.Writer.AppendLine($"bool {CuriusInternalNames.StateMachine.WarpWaiting} = false;");
             if (SuspensionAnalysis.ReachesActiveMask(kernel, context.Query.SemanticModel.Compilation))
@@ -490,6 +495,9 @@ public static class MethodTranspiler
 
     // The branches a thread can be inside at once (ManagedGpuContext keeps as many)
     private const string WarpRegionCapacity = "16";
+
+    // The most loops that the key of a warp collective names (__curius_warp_key_capacity of WarpAndHints.hpp)
+    private const string WarpKeyCapacity = "16";
 
     // <parameter type> <name>; typed as the parameter is declared, so that the copy on the first entry compiles
     private static void WriteCopiedParameterMember(IParameterSymbol parameter, ref TranspileContext context)

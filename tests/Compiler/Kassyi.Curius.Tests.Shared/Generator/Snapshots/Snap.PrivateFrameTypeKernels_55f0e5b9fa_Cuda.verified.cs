@@ -2304,10 +2304,7 @@ internal int[] data;
 internal int factor;
 internal global::Kassyi.Curius.Tests.Shared.Core.PrivateFrameTypeKernels.State state;
 internal int __curius_arg_temp_0;
-internal uint[] __curius_warp_visits = new uint[1];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -2320,6 +2317,7 @@ __curius_ctx.data = __curius_in_data;
 __curius_ctx.factor = __curius_in_factor;
 }
 {
+uint __curius_key_base = __curius_warp_call_base(0);
 switch (__curius_ctx.__curius_state)
 {
 case 0:
@@ -2336,7 +2334,7 @@ return false;
 case 1:
 {
 __curius_ctx.__curius_arg_temp_0 = __curius_ctx.state.X;
-__curius_warp_publish(0, ref __curius_ctx, 0, 0xFu, __curius_ctx.__curius_arg_temp_0, "Warp.ShuffleXorSync", "PrivateFrameTypeKernels.cs(117,16)");
+__curius_warp_publish(0, ref __curius_ctx, 0, 0xFu, __curius_ctx.__curius_arg_temp_0, "Warp.ShuffleXorSync", "PrivateFrameTypeKernels.cs(117,16)", __curius_key_base);
 __curius_ctx.__curius_state = 2;
 return false;
 }
@@ -2457,7 +2455,7 @@ var state = new global::Kassyi.Curius.Tests.Shared.Core.PrivateFrameTypeKernels.
 X = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in data[global::Kassyi.Curius.Core.ThreadIndex.X], __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Core__PrivateFrameTypeKernels__Exchange) * factor
 };
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_block_barrier("PrivateFrameTypeKernels.cs(116,9)");
-return global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_xor_sync<int>(__curius_warp_frame, 0, "PrivateFrameTypeKernels.cs(117,16)", 0xFu, state.X, 1);
+return global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_xor_sync<int>(__curius_warp_frame, 0, "PrivateFrameTypeKernels.cs(117,16)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame), 0xFu, state.X, 1);
 }
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_stack_Kassyi__Curius__Tests__Shared__Core__PrivateFrameTypeKernels__Exchange = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {

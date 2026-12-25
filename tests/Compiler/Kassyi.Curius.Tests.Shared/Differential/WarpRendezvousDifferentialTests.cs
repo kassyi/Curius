@@ -33,7 +33,7 @@ public class WarpRendezvousDifferentialTests
 
     // Runs the launch on the CPU paths of this build and returns the error of each; the release CUDA build does not
     // check the forms that CUDA leaves undefined
-    private static void AssertErrorOnCpuPaths(Action<int[]> launch, int outputLength, params string[] fragments)
+    internal static void AssertErrorOnCpuPaths(Action<int[]> launch, int outputLength, params string[] fragments)
     {
         var cpuPaths = DiffPaths.Available.Where(static p => p.Path != DiffPath.Cuda).ToArray();
         Skip.If(cpuPaths.Length == 0, "The release CUDA build does not check warp collectives whose lanes never meet");
@@ -258,4 +258,15 @@ public class WarpRendezvousDifferentialTests
         AssertErrorOnCpuPaths(
             output => WarpRendezvousDifferentialKernels.LaunchShuffleReadsExitedLaneKernel(output, blockDimX: 32),
             32, "Warp.ShuffleDownSync", "in lane 15 reads lane 16 of warp 0, which has exited");
+
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void WarpRendezvous_LanesWaitForEachOtherWithDifferentMasks_ThrowsErrorOnCpuPaths()
+    {
+        AssertErrorOnCpuPaths(
+            output => WarpRendezvousDifferentialKernels.LaunchDifferentMasksWaitForEachOtherKernel(output, blockDimX: 32), 32,
+            "Warp.ReduceAddSync",
+            "has mask 0x00000003 in lane 0 and mask 0x00000007 in lane 1 of warp 0 " +
+            "(CUDA leaves the result undefined unless the lanes call it with the same mask)");
+    }
 }

@@ -24,7 +24,7 @@
 
         case 1:
         {
-            __curius_warp_publish(__curius_root, __curius_ctx, 0, 0xFFFFFFFFu, __curius_ctx->value, "Warp.ShuffleXorSync", "SwitchNaNCase.cs(17,25)");
+            __curius_warp_publish(__curius_root, __curius_ctx, 0, 0xFFFFFFFFu, __curius_ctx->value, "Warp.ShuffleXorSync", "SwitchNaNCase.cs(17,25)", 0U);
             __curius_state = 2;
             return;
         }

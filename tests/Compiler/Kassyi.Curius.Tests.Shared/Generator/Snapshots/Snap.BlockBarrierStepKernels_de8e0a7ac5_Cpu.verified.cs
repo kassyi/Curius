@@ -69,11 +69,13 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Core__BlockBarrierStepKernels__ShuffleInLaterWarpKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[1] = {};
+__curius_warp_call __curius_warp_calls[1] = {};
 CuriusArray<int> __curius_id_0_output;
 int* __curius_id_1_s;
 int __curius_id_2_tid;
@@ -100,7 +102,7 @@ if(!(__curius_ctx->__curius_id_2_tid>=32))
 {
 goto __curius_switch_1_state_2;
 }
-__curius_warp_publish(__curius_root,__curius_ctx,0,0xFFFFFFFFu,__curius_ctx->__curius_id_3_v,""Warp.ShuffleDownSync"",""BlockBarrierStepKernels.cs(23,17)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,0xFFFFFFFFu,__curius_ctx->__curius_id_3_v,""Warp.ShuffleDownSync"",""BlockBarrierStepKernels.cs(23,17)"",0U);
 __curius_state=1;
 return;
 }
@@ -236,10 +238,7 @@ public int[] output;
 public int tid;
 public int v;
 public int __curius_warp_temp_0;
-public uint[] __curius_warp_visits = new uint[1];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -260,7 +259,7 @@ __curius_ctx.tid = global::Kassyi.Curius.Core.ThreadIndex.X;
 __curius_ctx.v = __curius_ctx.tid;
 if (!(__curius_ctx.tid >= 32))
 goto case 2;
-__curius_warp_publish(0, ref __curius_ctx, 0, 0xFFFFFFFFu, __curius_ctx.v, "Warp.ShuffleDownSync", "BlockBarrierStepKernels.cs(23,17)");
+__curius_warp_publish(0, ref __curius_ctx, 0, 0xFFFFFFFFu, __curius_ctx.v, "Warp.ShuffleDownSync", "BlockBarrierStepKernels.cs(23,17)", 0U);
 __curius_ctx.__curius_state = 1;
 return;
 }
@@ -465,12 +464,16 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Core__BlockBarrierStepKernels__ShuffleCountsAcrossBarriersKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[2] = {};
+__curius_warp_call __curius_warp_calls[2] = {};
 CuriusArray<int> __curius_id_0_output;
+unsigned long long __curius_iteration_0;
+unsigned long long __curius_iteration_1;
 int* __curius_id_1_s;
 int __curius_id_2_tid;
 int __curius_id_3_warp;
@@ -494,6 +497,8 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
+__curius_ctx->__curius_iteration_0=0;
+__curius_ctx->__curius_iteration_1=0;
 __curius_ctx->__curius_id_1_s={ (int*)__curius_allocate_smem_static(0x34855392a791e666ull, (64) * sizeof(int), alignof(int)) };
 __curius_ctx->__curius_id_2_tid=(int)threadIdx.x;
 __curius_ctx->__curius_id_3_warp=__curius_ctx->__curius_id_2_tid/32;
@@ -508,7 +513,8 @@ if(!(__curius_ctx->__curius_id_5_i<=__curius_ctx->__curius_id_3_warp))
 {
 goto __curius_switch_1_state_4;
 }
-__curius_warp_publish(__curius_root,__curius_ctx,0,0xFFFFFFFFu,__curius_ctx->__curius_id_4_v,""Warp.ShuffleXorSync"",""BlockBarrierStepKernels.cs(42,17)"");
+++__curius_ctx->__curius_iteration_0;
+__curius_warp_publish(__curius_root,__curius_ctx,0,0xFFFFFFFFu,__curius_ctx->__curius_id_4_v,""Warp.ShuffleXorSync"",""BlockBarrierStepKernels.cs(42,17)"",0U,__curius_ctx->__curius_iteration_0);
 __curius_state=2;
 return;
 }
@@ -555,7 +561,8 @@ if(!(__curius_ctx->__curius_id_7_i<__curius_sub_i32(2,__curius_ctx->__curius_id_
 {
 goto __curius_switch_1_state_10;
 }
-__curius_warp_publish(__curius_root,__curius_ctx,1,0xFFFFFFFFu,__curius_ctx->__curius_id_6_other,""Warp.ShuffleXorSync"",""BlockBarrierStepKernels.cs(51,21)"");
+++__curius_ctx->__curius_iteration_1;
+__curius_warp_publish(__curius_root,__curius_ctx,1,0xFFFFFFFFu,__curius_ctx->__curius_id_6_other,""Warp.ShuffleXorSync"",""BlockBarrierStepKernels.cs(51,21)"",0U,__curius_ctx->__curius_iteration_1);
 __curius_state=8;
 return;
 }
@@ -695,6 +702,8 @@ public class __curius_context_Kassyi__Curius__Tests__Shared__Core__BlockBarrierS
 public int __curius_state;
 public uint __curius_warp_path;
 public int[] output;
+public ulong __curius_iteration_0;
+public ulong __curius_iteration_1;
 public int tid;
 public int warp;
 public int v;
@@ -703,10 +712,7 @@ public int __curius_warp_temp_0;
 public int other;
 public int __curius_id_7_i;
 public int __curius_warp_temp_1;
-public uint[] __curius_warp_visits = new uint[2];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -723,6 +729,8 @@ switch (__curius_ctx.__curius_state)
 {
 case 0:
 {
+__curius_ctx.__curius_iteration_0 = 0;
+__curius_ctx.__curius_iteration_1 = 0;
 __curius_ctx.tid = global::Kassyi.Curius.Core.ThreadIndex.X;
 __curius_ctx.warp = __curius_ctx.tid / 32;
 __curius_ctx.v = __curius_ctx.tid;
@@ -734,7 +742,8 @@ case 1:
 {
 if (!(__curius_ctx.__curius_id_5_i <= __curius_ctx.warp))
 goto case 4;
-__curius_warp_publish(0, ref __curius_ctx, 0, 0xFFFFFFFFu, __curius_ctx.v, "Warp.ShuffleXorSync", "BlockBarrierStepKernels.cs(42,17)");
+++__curius_ctx.__curius_iteration_0;
+__curius_warp_publish(0, ref __curius_ctx, 0, 0xFFFFFFFFu, __curius_ctx.v, "Warp.ShuffleXorSync", "BlockBarrierStepKernels.cs(42,17)", 0U, __curius_ctx.__curius_iteration_0);
 __curius_ctx.__curius_state = 2;
 return;
 }
@@ -779,7 +788,8 @@ case 7:
 {
 if (!(__curius_ctx.__curius_id_7_i < 2 - __curius_ctx.warp))
 goto case 10;
-__curius_warp_publish(0, ref __curius_ctx, 1, 0xFFFFFFFFu, __curius_ctx.other, "Warp.ShuffleXorSync", "BlockBarrierStepKernels.cs(51,21)");
+++__curius_ctx.__curius_iteration_1;
+__curius_warp_publish(0, ref __curius_ctx, 1, 0xFFFFFFFFu, __curius_ctx.other, "Warp.ShuffleXorSync", "BlockBarrierStepKernels.cs(51,21)", 0U, __curius_ctx.__curius_iteration_1);
 __curius_ctx.__curius_state = 8;
 return;
 }
@@ -993,11 +1003,13 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Core__BlockBarrierStepKernels__ShuffleBarrierAndGridSyncKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[2] = {};
+__curius_warp_call __curius_warp_calls[2] = {};
 CuriusArray<int> __curius_id_0_data;
 CuriusArray<int> __curius_id_1_output;
 int* __curius_id_2_s;
@@ -1032,7 +1044,7 @@ if(!(__curius_ctx->__curius_id_3_tid>=32))
 {
 goto __curius_switch_1_state_2;
 }
-__curius_warp_publish(__curius_root,__curius_ctx,0,0xFFFFFFFFu,__curius_ctx->__curius_id_6_v,""Warp.ShuffleDownSync"",""BlockBarrierStepKernels.cs(71,17)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,0xFFFFFFFFu,__curius_ctx->__curius_id_6_v,""Warp.ShuffleDownSync"",""BlockBarrierStepKernels.cs(71,17)"",0U);
 __curius_state=1;
 return;
 }
@@ -1059,7 +1071,7 @@ if(!(__curius_ctx->__curius_id_3_tid<32))
 {
 goto __curius_switch_1_state_5;
 }
-__curius_warp_publish(__curius_root,__curius_ctx,1,0xFFFFFFFFu,__curius_ctx->__curius_id_7_w,""Warp.ShuffleDownSync"",""BlockBarrierStepKernels.cs(79,17)"");
+__curius_warp_publish(__curius_root,__curius_ctx,1,0xFFFFFFFFu,__curius_ctx->__curius_id_7_w,""Warp.ShuffleDownSync"",""BlockBarrierStepKernels.cs(79,17)"",0U);
 __curius_state=4;
 return;
 }
@@ -1129,7 +1141,7 @@ __curius_context_Kassyi__Curius__Tests__Shared__Core__BlockBarrierStepKernels__S
 for (int32_t __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
 {
 __curius_contexts[__curius_thread_index].__curius_yielded_for_grid_sync = false;
-__curius_contexts[__curius_thread_index].__curius_warp_round = 0;
+__curius_warp_begin_phase(__curius_contexts[__curius_thread_index]);
 }
 bool __curius_any_active = true;
 bool __curius_grid_sync_reached = false;
@@ -1239,10 +1251,7 @@ public int v;
 public int __curius_warp_temp_0;
 public int w;
 public int __curius_warp_temp_1;
-public uint[] __curius_warp_visits = new uint[2];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -1266,7 +1275,7 @@ __curius_ctx.total = global::Kassyi.Curius.Core.GridDimension.X * 64;
 __curius_ctx.v = __curius_ctx.gid;
 if (!(__curius_ctx.tid >= 32))
 goto case 2;
-__curius_warp_publish(0, ref __curius_ctx, 0, 0xFFFFFFFFu, __curius_ctx.v, "Warp.ShuffleDownSync", "BlockBarrierStepKernels.cs(71,17)");
+__curius_warp_publish(0, ref __curius_ctx, 0, 0xFFFFFFFFu, __curius_ctx.v, "Warp.ShuffleDownSync", "BlockBarrierStepKernels.cs(71,17)", 0U);
 __curius_ctx.__curius_state = 1;
 return;
 }
@@ -1291,7 +1300,7 @@ case 3:
 __curius_ctx.w = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in s[(__curius_ctx.tid + 32) % 64], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__BlockBarrierStepKernels__ShuffleBarrierAndGridSyncKernel + 1);
 if (!(__curius_ctx.tid < 32))
 goto case 5;
-__curius_warp_publish(0, ref __curius_ctx, 1, 0xFFFFFFFFu, __curius_ctx.w, "Warp.ShuffleDownSync", "BlockBarrierStepKernels.cs(79,17)");
+__curius_warp_publish(0, ref __curius_ctx, 1, 0xFFFFFFFFu, __curius_ctx.w, "Warp.ShuffleDownSync", "BlockBarrierStepKernels.cs(79,17)", 0U);
 __curius_ctx.__curius_state = 4;
 return;
 }

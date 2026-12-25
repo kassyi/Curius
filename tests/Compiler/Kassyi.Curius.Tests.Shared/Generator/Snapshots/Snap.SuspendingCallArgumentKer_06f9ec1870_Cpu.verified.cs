@@ -25,7 +25,7 @@ template <typename TRoot> inline bool __curius_fn_Kassyi__Curius__Tests__Shared_
 
 struct __curius_frame_Kassyi__Curius__Tests__Shared__Syntax__SuspendingCallArgumentKernels__PairSum {
 int __curius_state = 0;
-uint32_t __curius_warp_visits[1] = {};
+__curius_warp_call __curius_warp_calls[1] = {};
 int __curius_id_0_value;
 unsigned int __curius_id_1_scale;
 bool __curius_id_2_negate;
@@ -41,12 +41,13 @@ __curius_ctx->__curius_id_1_scale=__curius_in___curius_id_1_scale;
 __curius_ctx->__curius_id_2_negate=__curius_in___curius_id_2_negate;
 __curius_ctx->__curius_id_3_color=__curius_in___curius_id_3_color;
 }
+unsigned int __curius_key_base = __curius_warp_call_base(__curius_root);
 switch(__curius_state)
 {
 case 0:
 __curius_switch_1_state_0:
 {
-__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,__curius_ctx->__curius_id_0_value,""Warp.ShuffleXorSync"",""SuspendingCallArgumentKernels.cs(17,24)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,4294967295U,__curius_ctx->__curius_id_0_value,""Warp.ShuffleXorSync"",""SuspendingCallArgumentKernels.cs(17,24)"",__curius_key_base);
 __curius_state=1;
 return false;
 }
@@ -92,10 +93,7 @@ internal int value;
 internal uint scale;
 internal bool negate;
 internal global::Kassyi.Curius.Tests.Shared.Syntax.PacketColor color;
-internal uint[] __curius_warp_visits = new uint[1];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -110,11 +108,12 @@ __curius_ctx.negate = __curius_in_negate;
 __curius_ctx.color = __curius_in_color;
 }
 {
+uint __curius_key_base = __curius_warp_call_base(0);
 switch (__curius_ctx.__curius_state)
 {
 case 0:
 {
-__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Syntax.SuspendingCallArgumentKernels.FullMask, __curius_ctx.value, "Warp.ShuffleXorSync", "SuspendingCallArgumentKernels.cs(17,24)");
+__curius_warp_publish(0, ref __curius_ctx, 0, global::Kassyi.Curius.Tests.Shared.Syntax.SuspendingCallArgumentKernels.FullMask, __curius_ctx.value, "Warp.ShuffleXorSync", "SuspendingCallArgumentKernels.cs(17,24)", __curius_key_base);
 __curius_ctx.__curius_state = 1;
 return false;
 }
@@ -138,7 +137,7 @@ throw new global::System.InvalidOperationException("The device function state ma
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_stackmodel_Kassyi__Curius__Tests__Shared__Syntax__SuspendingCallArgumentKernels__PairSum(int __curius_warp_frame, int value, uint scale = 3u, bool negate = false, global::Kassyi.Curius.Tests.Shared.Syntax.PacketColor color = global::Kassyi.Curius.Tests.Shared.Syntax.PacketColor.Blue)
 {
-int neighbor = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_xor_sync<int>(__curius_warp_frame, 0, "SuspendingCallArgumentKernels.cs(17,24)", global::Kassyi.Curius.Tests.Shared.Syntax.SuspendingCallArgumentKernels.FullMask, value, 1);
+int neighbor = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_xor_sync<int>(__curius_warp_frame, 0, "SuspendingCallArgumentKernels.cs(17,24)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame), global::Kassyi.Curius.Tests.Shared.Syntax.SuspendingCallArgumentKernels.FullMask, value, 1);
 int result = (value + neighbor) * (int)scale + (int)color;
 return negate ? -result : result;
 }
@@ -191,6 +190,8 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Syntax__SuspendingCallArgumentKernels__OmittedOptionalArgumentsKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 bool __curius_yielded_for_grid_sync = false;
@@ -223,6 +224,7 @@ goto __curius_switch_1_state_1;
 case 1:
 __curius_switch_1_state_1:
 {
+__curius_warp_call_keys(__curius_root,0U);
 if(!__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__SuspendingCallArgumentKernels__PairSum(__curius_ctx->__curius_arg_temp_0,3U,false,2,&__curius_ctx->__curius_call_frame_0,__curius_root,&(__curius_ctx->__curius_call_temp_1)))
 {
 __curius_state=1;
@@ -368,6 +370,7 @@ goto case 1;
 
 case 1:
 {
+__curius_warp_call_keys(0, 0U);
 if (!global::Kassyi.Curius.Tests.Shared.Syntax.SuspendingCallArgumentKernels.__curius_statemachine_Kassyi__Curius__Tests__Shared__Syntax__SuspendingCallArgumentKernels__PairSum(__curius_ctx.__curius_arg_temp_0, 3U, false, (global::Kassyi.Curius.Tests.Shared.Syntax.PacketColor)2, __curius_ctx.__curius_call_frame_0, ref __curius_ctx.__curius_call_temp_1))
 {
 __curius_ctx.__curius_state = 1;
@@ -560,6 +563,8 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Syntax__SuspendingCallArgumentKernels__NamedArgumentKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 bool __curius_yielded_for_grid_sync = false;
@@ -592,6 +597,7 @@ goto __curius_switch_1_state_1;
 case 1:
 __curius_switch_1_state_1:
 {
+__curius_warp_call_keys(__curius_root,0U);
 if(!__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__SuspendingCallArgumentKernels__PairSum(__curius_ctx->__curius_arg_temp_0,3U,true,2,&__curius_ctx->__curius_call_frame_0,__curius_root,&(__curius_ctx->__curius_call_temp_1)))
 {
 __curius_state=1;
@@ -737,6 +743,7 @@ goto case 1;
 
 case 1:
 {
+__curius_warp_call_keys(0, 0U);
 if (!global::Kassyi.Curius.Tests.Shared.Syntax.SuspendingCallArgumentKernels.__curius_statemachine_Kassyi__Curius__Tests__Shared__Syntax__SuspendingCallArgumentKernels__PairSum(__curius_ctx.__curius_arg_temp_0, 3U, true, (global::Kassyi.Curius.Tests.Shared.Syntax.PacketColor)2, __curius_ctx.__curius_call_frame_0, ref __curius_ctx.__curius_call_temp_1))
 {
 __curius_ctx.__curius_state = 1;
@@ -929,6 +936,8 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Syntax__SuspendingCallArgumentKernels__ReorderedNamedArgumentsKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 bool __curius_yielded_for_grid_sync = false;
@@ -961,6 +970,7 @@ goto __curius_switch_1_state_1;
 case 1:
 __curius_switch_1_state_1:
 {
+__curius_warp_call_keys(__curius_root,0U);
 if(!__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__SuspendingCallArgumentKernels__PairSum(__curius_ctx->__curius_arg_temp_0,2u,false,1,&__curius_ctx->__curius_call_frame_0,__curius_root,&(__curius_ctx->__curius_call_temp_1)))
 {
 __curius_state=1;
@@ -1106,6 +1116,7 @@ goto case 1;
 
 case 1:
 {
+__curius_warp_call_keys(0, 0U);
 if (!global::Kassyi.Curius.Tests.Shared.Syntax.SuspendingCallArgumentKernels.__curius_statemachine_Kassyi__Curius__Tests__Shared__Syntax__SuspendingCallArgumentKernels__PairSum(__curius_ctx.__curius_arg_temp_0, 2u, false, global::Kassyi.Curius.Tests.Shared.Syntax.PacketColor.Green, __curius_ctx.__curius_call_frame_0, ref __curius_ctx.__curius_call_temp_1))
 {
 __curius_ctx.__curius_state = 1;

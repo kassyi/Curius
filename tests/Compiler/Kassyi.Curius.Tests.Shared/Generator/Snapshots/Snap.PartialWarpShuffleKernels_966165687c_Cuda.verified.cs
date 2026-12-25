@@ -94,10 +94,7 @@ public partial class PartialWarpShuffleKernels
 public class __curius_frame_Kassyi__Curius__Tests__Shared__Transpiler__PartialWarpShuffleKernels__MaskViaDevice : global::Kassyi.Curius.Core.IManagedWarpFrame {
 internal int __curius_state;
 internal uint __curius_warp_path;
-internal uint[] __curius_warp_visits = new uint[1];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -106,11 +103,12 @@ return next;
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static bool __curius_statemachine_Kassyi__Curius__Tests__Shared__Transpiler__PartialWarpShuffleKernels__MaskViaDevice(__curius_frame_Kassyi__Curius__Tests__Shared__Transpiler__PartialWarpShuffleKernels__MaskViaDevice __curius_ctx, ref uint __curius_result) {
 {
+uint __curius_key_base = __curius_warp_call_base(0);
 switch (__curius_ctx.__curius_state)
 {
 case 0:
 {
-__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "PartialWarpShuffleKernels.cs(91,43)");
+__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "PartialWarpShuffleKernels.cs(91,43)", __curius_key_base);
 __curius_ctx.__curius_state = 1;
 return false;
 }
@@ -132,7 +130,7 @@ throw new global::System.InvalidOperationException("The device function state ma
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static uint __curius_stackmodel_Kassyi__Curius__Tests__Shared__Transpiler__PartialWarpShuffleKernels__MaskViaDevice(int __curius_warp_frame)
 {
-uint __curius_warp_temp_0 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 0, "PartialWarpShuffleKernels.cs(91,43)");
+uint __curius_warp_temp_0 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 0, "PartialWarpShuffleKernels.cs(91,43)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame));
 return __curius_warp_temp_0;
 }
 

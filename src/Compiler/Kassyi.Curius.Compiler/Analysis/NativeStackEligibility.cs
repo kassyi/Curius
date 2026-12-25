@@ -323,7 +323,7 @@ internal static class NativeStackEligibility
 
         var facts = ScanBody(declaration, TypeArgumentMap.Of(method), semanticModel) |
                     GetAsyncFact(method, declaration, semanticModel);
-        if (SuspensionAnalysis.ReachesActiveMaskOnStack(method, semanticModel.Compilation) &&
+        if (StackBodyRouting.NeedsStackBody(method, declaration, semanticModel.Compilation) &&
             !CanLowerForStack(method, declaration, semanticModel))
         {
             facts |= BodyFacts.StackBodyLowering;
@@ -374,7 +374,7 @@ internal static class NativeStackEligibility
         {
             var (method, methodDeclaration) = queue.Dequeue();
             var model = compilation.GetCachedSemanticModel(methodDeclaration.SyntaxTree);
-            if (methodDeclaration.HasBody() && SuspensionAnalysis.ReachesActiveMaskOnStack(method, compilation) &&
+            if (methodDeclaration.HasBody() && StackBodyRouting.NeedsStackBody(method, methodDeclaration, compilation) &&
                 GetStackBody(method, methodDeclaration, model).Reason is { } reason)
             {
                 return MessageText.Name(method) + ": " + reason;

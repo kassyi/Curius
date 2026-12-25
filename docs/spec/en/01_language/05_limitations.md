@@ -94,6 +94,7 @@ Because the CPU state machine cannot split every control-flow shape into resumab
 
 Other CPU path differences:
 
+- The CPU paths do not report every wrong `mask` of a lane that has already exited, for example inside more than 16 loops or in a lambda or a local function ([Warp guide](../04_guides/01_warp_programming_guide.md)).
 - `Gpu.InlinePtx`, mbarrier, WMMA, and `Gpu.ConvertToSharedMemory` have no CPU equivalent: [CURI0054](../03_bcl_api/diagnostics/CURI0054.md) warns and the call fails at run time.
 - `Gpu.SmId()` returns `0`, and `Gpu.Clock()` / `Gpu.Clock64()` report monotonic clock nanoseconds rather than SM cycles.
 - Two `SharedMemory<T>` declarations on one line share a buffer in managed execution ([CURI0063](../03_bcl_api/diagnostics/CURI0063.md)).

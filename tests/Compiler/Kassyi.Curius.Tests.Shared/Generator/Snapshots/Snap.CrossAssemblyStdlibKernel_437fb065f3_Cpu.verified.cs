@@ -63,9 +63,10 @@ return (__curius_id_0_state.__curius_mb_Propagate<<1)|__curius_id_0_state.__curi
 
 struct __curius_frame_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__WarpScanGp {
 int __curius_state = 0;
-uint32_t __curius_warp_visits[2] = {};
+__curius_warp_call __curius_warp_calls[2] = {};
 __curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__CarryState __curius_id_0_state;
 int __curius_id_1_laneId;
+unsigned long long __curius_iteration_0;
 unsigned int __curius_id_2_g;
 unsigned int __curius_id_3_p;
 int __curius_id_4_i;
@@ -82,11 +83,13 @@ if(__curius_state==0){
 __curius_ctx->__curius_id_0_state=__curius_in___curius_id_0_state;
 __curius_ctx->__curius_id_1_laneId=__curius_in___curius_id_1_laneId;
 }
+unsigned int __curius_key_base = __curius_warp_call_base(__curius_root);
 switch(__curius_state)
 {
 case 0:
 __curius_switch_1_state_0:
 {
+__curius_ctx->__curius_iteration_0=0;
 __curius_ctx->__curius_id_2_g=__curius_ctx->__curius_id_0_state.__curius_mb_Generate;
 __curius_ctx->__curius_id_3_p=__curius_ctx->__curius_id_0_state.__curius_mb_Propagate;
 __curius_ctx->__curius_id_4_i=1;
@@ -99,8 +102,9 @@ if(!(__curius_ctx->__curius_id_4_i<32))
 {
 goto __curius_switch_1_state_5;
 }
+++__curius_ctx->__curius_iteration_0;
 __curius_ctx->__curius_arg_temp_0=(unsigned int)__curius_ctx->__curius_id_4_i;
-__curius_warp_publish(__curius_root,__curius_ctx,0,0xFFFFFFFFu,__curius_ctx->__curius_id_2_g,""Warp.ShuffleUpSync"",""GpuBigIntKernels.cu.cs(42,25)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,0xFFFFFFFFu,__curius_ctx->__curius_id_2_g,""Warp.ShuffleUpSync"",""GpuBigIntKernels.cu.cs(42,25)"",__curius_key_base,__curius_ctx->__curius_iteration_0);
 __curius_state=2;
 return false;
 }
@@ -110,7 +114,7 @@ __curius_switch_1_state_2:
 __curius_ctx->__curius_warp_temp_1=__curius_warp_shuffle_read_up_sync(__curius_root,__curius_ctx,0,0xFFFFFFFFu,__curius_ctx->__curius_id_2_g,__curius_ctx->__curius_arg_temp_0,32,""GpuBigIntKernels.cu.cs(42,25)"");
 __curius_ctx->__curius_id_5_prevG=__curius_ctx->__curius_warp_temp_1;
 __curius_ctx->__curius_arg_temp_2=(unsigned int)__curius_ctx->__curius_id_4_i;
-__curius_warp_publish(__curius_root,__curius_ctx,1,0xFFFFFFFFu,__curius_ctx->__curius_id_3_p,""Warp.ShuffleUpSync"",""GpuBigIntKernels.cu.cs(43,25)"");
+__curius_warp_publish(__curius_root,__curius_ctx,1,0xFFFFFFFFu,__curius_ctx->__curius_id_3_p,""Warp.ShuffleUpSync"",""GpuBigIntKernels.cu.cs(43,25)"",__curius_key_base,__curius_ctx->__curius_iteration_0);
 __curius_state=3;
 return false;
 }
@@ -506,6 +510,8 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Stdlib__CrossAssemblyStdlibKernels__WarpScanKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 __curius_warp_instance __curius_warp_regions[16] = {};
@@ -517,7 +523,7 @@ uint32_t __curius_warp_decided_round = 0;
 bool __curius_warp_may_pass = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[1] = {};
+__curius_warp_call __curius_warp_calls[1] = {};
 CuriusArray<unsigned int> __curius_id_0_generate;
 CuriusArray<unsigned int> __curius_id_1_propagate;
 CuriusArray<unsigned int> __curius_id_2_result;
@@ -549,6 +555,7 @@ goto __curius_switch_1_state_1;
 case 1:
 __curius_switch_1_state_1:
 {
+__curius_warp_call_keys(__curius_root,0U);
 if(!__curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__WarpScanGp(__curius_ctx->__curius_arg_temp_0,__curius_ctx->__curius_id_3_lane,&__curius_ctx->__curius_call_frame_0,__curius_root,&(__curius_ctx->__curius_call_temp_1)))
 {
 __curius_state=1;
@@ -680,10 +687,7 @@ public int lane;
 public global::Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels.GpuBigIntKernels.CarryState __curius_arg_temp_0;
 public global::Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels.GpuBigIntKernels.CarryState __curius_call_temp_1;
 internal global::Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels.GpuBigIntKernels.__curius_frame_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__WarpScanGp __curius_call_frame_0 = new();
-public uint[] __curius_warp_visits = new uint[1];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 next = __curius_call_frame_0.__curius_number_warp_paths(next);
@@ -710,6 +714,7 @@ goto case 1;
 
 case 1:
 {
+__curius_warp_call_keys(0, 0U);
 if (!global::Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels.GpuBigIntKernels.__curius_statemachine_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__WarpScanGp(__curius_ctx.__curius_arg_temp_0, __curius_ctx.lane, __curius_ctx.__curius_call_frame_0, ref __curius_ctx.__curius_call_temp_1))
 {
 __curius_ctx.__curius_state = 1;

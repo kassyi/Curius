@@ -1,5 +1,6 @@
 #nullable enable
 using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Compiler.Analysis;
 using Kassyi.Curius.Compiler.Ir;
 using Kassyi.Curius.Compiler.Ir.Building;
 using Kassyi.Curius.Compiler.Ir.Classifying;
@@ -215,7 +216,8 @@ public class IrSplitLoweringTests
         Assert.NotEqual(0, lowered);
     }
 
-    // The stack keeps a reference in a local of the body: the kernels that select a location by a call get one
+    // The stack keeps a reference in a local of the body: the kernels that select a location by a call get one. Only a
+    // method that reaches Warp.ActiveMask() runs the split passes for a stack, so each case reads the mask first
     [Theory]
     [Scenario(TestScenario.HappyPath)]
     [InlineData("RefCallTarget")]
@@ -229,12 +231,7 @@ public class IrSplitLoweringTests
     [InlineData("RefCallTargetInABranch")]
     public void LowerForStack_ReferenceCases_DeclareAReferenceLocal(string name)
     {
-        var (declaration, model) = Declarations(ReferenceOrderCases)
-            .Single(found => found.Declaration.Identifier.ValueText == name);
-        var symbol = model.GetDeclaredSymbol(declaration) ??
-                     throw new InvalidOperationException("A method of the cases has no symbol.");
-
-        var body = AstLoweringPipeline.LowerForStack(declaration, model, symbol, isDeviceFunction: false).Body;
+        var body = LowerReferenceCaseForStack(name, readsMask: true);
 
         Assert.Contains(body.DescendantNodes(), static node => node is RefTypeSyntax);
     }
@@ -250,12 +247,7 @@ public class IrSplitLoweringTests
     [InlineData("RefCallTargetInABranch")]
     public void LowerForStack_ReferenceCases_MarkEveryNameOfTheReference(string name)
     {
-        var (declaration, model) = Declarations(ReferenceOrderCases)
-            .Single(found => found.Declaration.Identifier.ValueText == name);
-        var symbol = model.GetDeclaredSymbol(declaration) ??
-                     throw new InvalidOperationException("A method of the cases has no symbol.");
-
-        var body = AstLoweringPipeline.LowerForStack(declaration, model, symbol, isDeviceFunction: false).Body;
+        var body = LowerReferenceCaseForStack(name, readsMask: true);
 
         var names = body.DescendantNodes()
             .OfType<IdentifierNameSyntax>()
@@ -263,6 +255,28 @@ public class IrSplitLoweringTests
             .ToList();
         Assert.NotEmpty(names);
         Assert.All(names, static node => Assert.True(RefLocals.IsCompilerMade(node), node.Parent?.ToString()));
+    }
+
+    // A stack keeps an expression across a wait, so a method that does not reach Warp.ActiveMask() keeps the expressions of
+    // the source: no temporary of a pass moves an operand in front of what C# evaluates first
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("RefCallTarget")]
+    [InlineData("RefCallFieldTarget")]
+    [InlineData("RefCallFieldArgument")]
+    [InlineData("RefCallCompoundTarget")]
+    [InlineData("InlineArrayElementArgument")]
+    [InlineData("RefPropertyArgument")]
+    [InlineData("RefIndexerArgument")]
+    [InlineData("RefReadOnlyCallArgument")]
+    [InlineData("RefCallTargetInABranch")]
+    public void LowerForStack_ReferenceCasesWithoutAnActiveMask_DeclareNoTemporary(string name)
+    {
+        var body = LowerReferenceCaseForStack(name, readsMask: false);
+
+        Assert.DoesNotContain(body.DescendantTokens(), static token =>
+            token.IsKind(SyntaxKind.IdentifierToken) &&
+            token.ValueText.StartsWith("__curius_", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -436,6 +450,37 @@ public class IrSplitLoweringTests
             .OfType<MethodDeclarationSyntax>()
             .Select(declaration => (declaration, model));
     }
+
+    // The stack body of a reference case; with readsMask, of the case after a read of Warp.ActiveMask() at its start
+    private static BlockSyntax LowerReferenceCaseForStack(string name, bool readsMask)
+    {
+        var compilation = IrTestCases.Compile(ReferenceOrderCases);
+        var tree = CasesTree(compilation);
+        if (readsMask)
+        {
+            var root = tree.GetRoot();
+            var source = FindMethod(root, name);
+            var body = source.Body ?? throw new InvalidOperationException($"{name} has no block.");
+            var read = SyntaxFactory.ParseStatement("uint lanes = global::Kassyi.Curius.Core.Warp.ActiveMask();");
+            var changed = tree.WithRootAndOptions(
+                root.ReplaceNode(body, body.WithStatements(body.Statements.Insert(0, read))), tree.Options);
+            compilation = compilation.ReplaceSyntaxTree(tree, changed);
+            tree = changed;
+        }
+
+        var declaration = FindMethod(tree.GetRoot(), name);
+        var model = compilation.GetSemanticModel(tree);
+        var symbol = model.GetDeclaredSymbol(declaration) ??
+                     throw new InvalidOperationException($"{name} has no symbol.");
+        Assert.Equal(readsMask, StackBodyRouting.NeedsRegions(symbol, compilation));
+
+        return AstLoweringPipeline.LowerForStack(declaration, model, symbol, isDeviceFunction: false).Body;
+    }
+
+    private static MethodDeclarationSyntax FindMethod(SyntaxNode root, string name) =>
+        root.DescendantNodes()
+            .OfType<MethodDeclarationSyntax>()
+            .Single(method => method.Identifier.ValueText == name);
 
     // The tree of the cases file in its compilation, the one that declares the kernels
     private static SyntaxTree CasesTree(Compilation compilation) =>

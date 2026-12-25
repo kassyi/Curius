@@ -133,10 +133,7 @@ public class __curius_frame_Kassyi__Curius__Tests__Shared__TestCases__Analyzers_
 internal int __curius_state;
 internal uint __curius_warp_path;
 internal int value;
-internal uint[] __curius_warp_visits = new uint[1];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -148,11 +145,12 @@ if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.value = __curius_in_value;
 }
 {
+uint __curius_key_base = __curius_warp_call_base(0);
 switch (__curius_ctx.__curius_state)
 {
 case 0:
 {
-__curius_warp_publish(0, ref __curius_ctx, 0, 0xFFFFFFFFu, __curius_ctx.value, "Warp.ShuffleSync", "DeviceFunctionRefParameterBarrierKernels.cs(18,47)");
+__curius_warp_publish(0, ref __curius_ctx, 0, 0xFFFFFFFFu, __curius_ctx.value, "Warp.ShuffleSync", "DeviceFunctionRefParameterBarrierKernels.cs(18,47)", __curius_key_base);
 __curius_ctx.__curius_state = 1;
 return false;
 }
@@ -187,7 +185,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("DeviceFunctionRefParameterBarrie
 private static readonly int __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__TestCases__Analyzers__BarrierUsage__DeviceFunctionRefParameterBarrierKernels__IncrementAcrossBarrier = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_stack_Kassyi__Curius__Tests__Shared__TestCases__Analyzers__BarrierUsage__DeviceFunctionRefParameterBarrierKernels__IncrementAcrossBarrier);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-public static int __curius_stackmodel_Kassyi__Curius__Tests__Shared__TestCases__Analyzers__BarrierUsage__DeviceFunctionRefParameterBarrierKernels__Broadcast(int __curius_warp_frame, int value) => global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_sync<int>(__curius_warp_frame, 0, "DeviceFunctionRefParameterBarrierKernels.cs(18,47)", 0xFFFFFFFFu, value, 0);
+public static int __curius_stackmodel_Kassyi__Curius__Tests__Shared__TestCases__Analyzers__BarrierUsage__DeviceFunctionRefParameterBarrierKernels__Broadcast(int __curius_warp_frame, int value) => global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_sync<int>(__curius_warp_frame, 0, "DeviceFunctionRefParameterBarrierKernels.cs(18,47)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame), 0xFFFFFFFFu, value, 0);
 
 }
 }

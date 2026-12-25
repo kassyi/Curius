@@ -12,7 +12,7 @@
             __curius_ctx->__curius_cond_temp_1 = second;
             if (!(!__curius_ctx->__curius_cond_temp_1))
                 goto case 2;
-            __curius_warp_publish(__curius_root, __curius_ctx, 0, FullMask, value, "Warp.ShuffleSync", "an unknown place");
+            __curius_warp_publish(__curius_root, __curius_ctx, 0, FullMask, value, "Warp.ShuffleSync", "an unknown place", 0U);
             __curius_state = 1;
             return;
         }

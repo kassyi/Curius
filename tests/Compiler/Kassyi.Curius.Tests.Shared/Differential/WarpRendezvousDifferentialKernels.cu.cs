@@ -213,4 +213,18 @@ public static partial class WarpRendezvousDifferentialKernels
 
         output[t] = Warp.ShuffleDownSync(0xFFFFFFFFu, t + 100, 1);
     }
+
+    // Lanes 0 and 1 wait for each other at one call with different masks and neither exits (undefined)
+    [GpuKernel]
+    public static void DifferentMasksWaitForEachOtherKernel(int[] output)
+    {
+        int t = ThreadIndex.X;
+        int v = 0;
+        if (t < 2)
+        {
+            v = Warp.ReduceAddSync(t == 0 ? 3u : 7u, t + 1);
+        }
+
+        output[t] = v;
+    }
 }

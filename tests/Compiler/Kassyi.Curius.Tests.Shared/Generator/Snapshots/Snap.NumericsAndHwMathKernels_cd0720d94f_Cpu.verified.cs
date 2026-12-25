@@ -424,11 +424,13 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Syntax__NumericsAndHwMathKernels__PtxIntrinsicsExpansionKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[3] = {};
+__curius_warp_call __curius_warp_calls[3] = {};
 CuriusArray<unsigned int> __curius_id_0_u32Out;
 CuriusArray<unsigned long long> __curius_id_1_u64Out;
 CuriusArray<int> __curius_id_2_i32Out;
@@ -466,7 +468,7 @@ __curius_array_at(__curius_ctx->__curius_id_1_u64Out, 3, 993471015u)=__brevll(__
 __curius_array_at(__curius_ctx->__curius_id_2_i32Out, 0, 1465063285u)=__dp4a(0x01020304,0x05060708,10);
 __curius_array_at(__curius_ctx->__curius_id_0_u32Out, 4, 1210586107u)=__dp4a(0x01020304u,0x05060708u,10u);
 __curius_array_at(__curius_ctx->__curius_id_0_u32Out, 5, 1973996219u)=__curius_vabsdiff4(0x10203040u,0x01020304u,5u);
-__curius_warp_publish(__curius_root,__curius_ctx,0,0xFFFFFFFFu,__curius_ctx->__curius_id_3_u32Val,""Gpu.MatchAnySync"",""NumericsAndHwMathKernels.cs(56,21)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,0xFFFFFFFFu,__curius_ctx->__curius_id_3_u32Val,""Gpu.MatchAnySync"",""NumericsAndHwMathKernels.cs(56,21)"",0U);
 __curius_state=1;
 return;
 }
@@ -476,7 +478,7 @@ __curius_switch_1_state_1:
 __curius_ctx->__curius_warp_temp_0=__curius_warp_match_any_read_sync(__curius_root,__curius_ctx,0,0xFFFFFFFFu,__curius_ctx->__curius_id_3_u32Val,""NumericsAndHwMathKernels.cs(56,21)"");
 __curius_array_at(__curius_ctx->__curius_id_0_u32Out, 6, 1467878227u)=__curius_ctx->__curius_warp_temp_0;
 __curius_ctx->__curius_id_5_matchPred=0;
-__curius_warp_publish(__curius_root,__curius_ctx,1,0xFFFFFFFFu,__curius_ctx->__curius_id_3_u32Val,""Gpu.MatchAllSync"",""NumericsAndHwMathKernels.cs(59,21)"");
+__curius_warp_publish(__curius_root,__curius_ctx,1,0xFFFFFFFFu,__curius_ctx->__curius_id_3_u32Val,""Gpu.MatchAllSync"",""NumericsAndHwMathKernels.cs(59,21)"",0U);
 __curius_state=2;
 return;
 }
@@ -486,7 +488,7 @@ __curius_switch_1_state_2:
 __curius_ctx->__curius_warp_temp_1=__curius_warp_match_all_read_sync(__curius_root,__curius_ctx,1,0xFFFFFFFFu,__curius_ctx->__curius_id_3_u32Val,&__curius_ctx->__curius_id_5_matchPred,""NumericsAndHwMathKernels.cs(59,21)"");
 __curius_array_at(__curius_ctx->__curius_id_0_u32Out, 7, 489316309u)=__curius_ctx->__curius_warp_temp_1;
 __nanosleep(10);
-__curius_warp_publish(__curius_root,__curius_ctx,2,0xFFFFFFFFu,0,""Gpu.SyncWarp"",""NumericsAndHwMathKernels.cs(62,9)"");
+__curius_warp_publish(__curius_root,__curius_ctx,2,0xFFFFFFFFu,0,""Gpu.SyncWarp"",""NumericsAndHwMathKernels.cs(62,9)"",0U);
 __curius_state=3;
 return;
 }
@@ -612,10 +614,7 @@ public ulong u64Val;
 public uint __curius_warp_temp_0;
 public int matchPred;
 public uint __curius_warp_temp_1;
-public uint[] __curius_warp_visits = new uint[3];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -646,7 +645,7 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<ulong>(__curius
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(__curius_ctx.i32Out, 0, global::Kassyi.Curius.Core.Gpu.DotProduct4(0x01020304, 0x05060708, 10), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__NumericsAndHwMathKernels__PtxIntrinsicsExpansionKernel + 8);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<uint>(__curius_ctx.u32Out, 4, global::Kassyi.Curius.Core.Gpu.DotProduct4(0x01020304u, 0x05060708u, 10u), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__NumericsAndHwMathKernels__PtxIntrinsicsExpansionKernel + 9);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<uint>(__curius_ctx.u32Out, 5, global::Kassyi.Curius.Core.Gpu.Sad4(0x10203040u, 0x01020304u, 5u), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__NumericsAndHwMathKernels__PtxIntrinsicsExpansionKernel + 10);
-__curius_warp_publish(0, ref __curius_ctx, 0, 0xFFFFFFFFu, __curius_ctx.u32Val, "Gpu.MatchAnySync", "NumericsAndHwMathKernels.cs(56,21)");
+__curius_warp_publish(0, ref __curius_ctx, 0, 0xFFFFFFFFu, __curius_ctx.u32Val, "Gpu.MatchAnySync", "NumericsAndHwMathKernels.cs(56,21)", 0U);
 __curius_ctx.__curius_state = 1;
 return;
 }
@@ -656,7 +655,7 @@ case 1:
 __curius_ctx.__curius_warp_temp_0 = __curius_warp_match_any_read_sync(0, ref __curius_ctx, 0, 0xFFFFFFFFu, __curius_ctx.u32Val, "NumericsAndHwMathKernels.cs(56,21)");
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<uint>(__curius_ctx.u32Out, 6, __curius_ctx.__curius_warp_temp_0, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__NumericsAndHwMathKernels__PtxIntrinsicsExpansionKernel + 11);
 __curius_ctx.matchPred = 0;
-__curius_warp_publish(0, ref __curius_ctx, 1, 0xFFFFFFFFu, __curius_ctx.u32Val, "Gpu.MatchAllSync", "NumericsAndHwMathKernels.cs(59,21)");
+__curius_warp_publish(0, ref __curius_ctx, 1, 0xFFFFFFFFu, __curius_ctx.u32Val, "Gpu.MatchAllSync", "NumericsAndHwMathKernels.cs(59,21)", 0U);
 __curius_ctx.__curius_state = 2;
 return;
 }
@@ -666,7 +665,7 @@ case 2:
 __curius_ctx.__curius_warp_temp_1 = __curius_warp_match_all_read_sync(0, ref __curius_ctx, 1, 0xFFFFFFFFu, __curius_ctx.u32Val, ref __curius_ctx.matchPred, "NumericsAndHwMathKernels.cs(59,21)");
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<uint>(__curius_ctx.u32Out, 7, __curius_ctx.__curius_warp_temp_1, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__NumericsAndHwMathKernels__PtxIntrinsicsExpansionKernel + 12);
 global::Kassyi.Curius.Core.Gpu.NanoSleep(10);
-__curius_warp_publish(0, ref __curius_ctx, 2, 0xFFFFFFFFu, 0, "Gpu.SyncWarp", "NumericsAndHwMathKernels.cs(62,9)");
+__curius_warp_publish(0, ref __curius_ctx, 2, 0xFFFFFFFFu, 0, "Gpu.SyncWarp", "NumericsAndHwMathKernels.cs(62,9)", 0U);
 __curius_ctx.__curius_state = 3;
 return;
 }

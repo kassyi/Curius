@@ -146,7 +146,7 @@ internal static class ManagedStateMachineEmitter
             }
 
             EmitCallFrameFields(writer, callFrames, isUnsafe);
-            EmitWarpFrameMembers(writer, members, isUnsafe, frame.WarpSiteCount);
+            EmitWarpFrameMembers(writer, frame.WarpSiteCount);
             EmitWarpPathNumbering(writer, callFrames);
         }
 
@@ -176,23 +176,15 @@ internal static class ManagedStateMachineEmitter
 
     private const string ManagedWarpFrameInterface = "global::Kassyi.Curius.Core.IManagedWarpFrame";
 
-    // The visit counts of the warp collectives of the body and the frame's side of IManagedWarpFrame, which the managed
-    // warp collectives read (#1468)
-    private static void EmitWarpFrameMembers(SourceWriter writer, string memberAccessibility, bool isUnsafe,
-        int warpSiteCount)
+    // The frame's side of IManagedWarpFrame, which the managed warp collectives read (#1468): the path of the frame
+    private static void EmitWarpFrameMembers(SourceWriter writer, int warpSiteCount)
     {
         if (warpSiteCount == 0)
         {
             return;
         }
 
-        var visits = CuriusInternalNames.StateMachine.WarpVisits;
-        writer.AppendLine(isUnsafe
-            ? $"{memberAccessibility} fixed uint {visits}[{warpSiteCount}];"
-            : $"{memberAccessibility} uint[] {visits} = new uint[{warpSiteCount}];");
         writer.AppendLine($"uint {ManagedWarpFrameInterface}.WarpPath => {CuriusInternalNames.StateMachine.WarpPath};");
-        writer.AppendLine($"uint {ManagedWarpFrameInterface}.AdvanceWarpVisit(int site) => ++{visits}[site];");
-        writer.AppendLine($"uint {ManagedWarpFrameInterface}.GetWarpVisit(int site) => {visits}[site];");
     }
 
     // [WHY] The lanes of a warp meet at the same call only when they reach it through the same device function calls.

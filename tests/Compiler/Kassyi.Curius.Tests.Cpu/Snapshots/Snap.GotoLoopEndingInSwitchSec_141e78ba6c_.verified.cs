@@ -19,7 +19,7 @@
         case 1:
         {
             ;
-            __curius_warp_publish(__curius_root, __curius_ctx, 2, 0, 0, "Warp.ActiveMask", "ReconvergenceGotoLoopInSwitch.cs(15,30)");
+            __curius_warp_publish(__curius_root, __curius_ctx, 2, 0, 0, "Warp.ActiveMask", "ReconvergenceGotoLoopInSwitch.cs(15,30)", 0U);
             __curius_state = 2;
             return;
         }
@@ -57,7 +57,7 @@
         {
             __curius_warp_reconverge_pass(__curius_root, __curius_ctx, 0);
             __curius_warp_region_enter(__curius_root, __curius_ctx, 1);
-            __curius_warp_publish(__curius_root, __curius_ctx, 3, 0, 0, "Warp.ActiveMask", "ReconvergenceGotoLoopInSwitch.cs(24,34)");
+            __curius_warp_publish(__curius_root, __curius_ctx, 3, 0, 0, "Warp.ActiveMask", "ReconvergenceGotoLoopInSwitch.cs(24,34)", 0U);
             __curius_state = 5;
             return;
         }
@@ -101,7 +101,7 @@
         case 10:
         {
             __curius_warp_reconverge_pass(__curius_root, __curius_ctx, 1);
-            __curius_warp_publish(__curius_root, __curius_ctx, 4, 0, 0, "Warp.ActiveMask", "ReconvergenceGotoLoopInSwitch.cs(30,27)");
+            __curius_warp_publish(__curius_root, __curius_ctx, 4, 0, 0, "Warp.ActiveMask", "ReconvergenceGotoLoopInSwitch.cs(30,27)", 0U);
             __curius_state = 11;
             return;
         }

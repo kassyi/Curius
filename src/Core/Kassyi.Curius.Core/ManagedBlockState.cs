@@ -53,6 +53,12 @@ internal sealed class ManagedBlockState
 
     internal int[]? WarpRecordNext;
 
+    // The pass numbers of the loops around the calls that led to the running frame of each thread (the iteration key,
+    // WarpKeyCapacity per thread), and the number of them that the next callee frame of each thread starts after
+    internal ulong[]? WarpKeys;
+
+    internal int[]? WarpCallBase;
+
     internal bool[]? WarpWaiting;
 
     internal bool[]? WarpExited;
@@ -62,6 +68,13 @@ internal sealed class ManagedBlockState
 
     // The launcher's round of the block
     internal int WarpRound;
+
+    // How each thread of the running block called each warp collective
+    internal ManagedWarpCalls? WarpCalls;
+
+    // The same for every block of a launch whose blocks run in grid phases: a block takes up its own again in the next
+    // phase. Null for a launch whose blocks run to their end one after the other
+    internal Dictionary<long, ManagedWarpCalls>? PerBlockWarpCalls;
 
     // The thread-dependent branches and loops of methods that reach Warp.ActiveMask() that each thread of the block is
     // inside, innermost last (#844): WarpRegionCapacity entries per thread; and whether it waits where the innermost

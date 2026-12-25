@@ -127,7 +127,7 @@ return false;
 
 struct __curius_frame_Kassyi__Curius__Tests__Shared__TestCases__Analyzers__BarrierUsage__NonRecursiveDeviceFunctionBarrierKernels__ReverseWarp {
 int __curius_state = 0;
-uint32_t __curius_warp_visits[1] = {};
+__curius_warp_call __curius_warp_calls[1] = {};
 int __curius_id_1_lane;
 int __curius_arg_temp_1;
 int __curius_arg_temp_2;
@@ -136,6 +136,7 @@ template <typename TRoot> inline bool __curius_fn_Kassyi__Curius__Tests__Shared_
 #define __curius_state __curius_ctx->__curius_state
 #define __curius_yielded_for_grid_sync __curius_root->__curius_yielded_for_grid_sync
 #define __curius_yielded_for_block_barrier __curius_root->__curius_yielded_for_block_barrier
+unsigned int __curius_key_base = __curius_warp_call_base(__curius_root);
 switch(__curius_state)
 {
 case 0:
@@ -145,7 +146,7 @@ __curius_ctx->__curius_id_1_lane=(int)threadIdx.x&31;
 auto __curius_arg_temp_0 = __curius_id_0_data[__curius_ctx->__curius_id_1_lane];
 __curius_ctx->__curius_arg_temp_1=__curius_id_0_data[__curius_ctx->__curius_id_1_lane];
 __curius_ctx->__curius_arg_temp_2=__curius_sub_i32(31,__curius_ctx->__curius_id_1_lane);
-__curius_warp_publish(__curius_root,__curius_ctx,0,0xFFFFFFFFu,__curius_ctx->__curius_arg_temp_1,""Warp.ShuffleSync"",""NonRecursiveDeviceFunctionBarrierKernels.cs(30,22)"");
+__curius_warp_publish(__curius_root,__curius_ctx,0,0xFFFFFFFFu,__curius_ctx->__curius_arg_temp_1,""Warp.ShuffleSync"",""NonRecursiveDeviceFunctionBarrierKernels.cs(30,22)"",__curius_key_base);
 __curius_state=1;
 return false;
 }
@@ -300,10 +301,7 @@ internal uint __curius_warp_path;
 internal int lane;
 internal int __curius_arg_temp_1;
 internal int __curius_arg_temp_2;
-internal uint[] __curius_warp_visits = new uint[1];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -312,6 +310,7 @@ return next;
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static bool __curius_statemachine_Kassyi__Curius__Tests__Shared__TestCases__Analyzers__BarrierUsage__NonRecursiveDeviceFunctionBarrierKernels__ReverseWarp(global::System.Span<int> data, __curius_frame_Kassyi__Curius__Tests__Shared__TestCases__Analyzers__BarrierUsage__NonRecursiveDeviceFunctionBarrierKernels__ReverseWarp __curius_ctx) {
 {
+uint __curius_key_base = __curius_warp_call_base(0);
 switch (__curius_ctx.__curius_state)
 {
 case 0:
@@ -323,7 +322,7 @@ int __curius_arg_temp_0 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_
 
 __curius_ctx.__curius_arg_temp_1 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in data[__curius_ctx.lane], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__TestCases__Analyzers__BarrierUsage__NonRecursiveDeviceFunctionBarrierKernels__ReverseWarp + 1);
 __curius_ctx.__curius_arg_temp_2 = 31 - __curius_ctx.lane;
-__curius_warp_publish(0, ref __curius_ctx, 0, 0xFFFFFFFFu, __curius_ctx.__curius_arg_temp_1, "Warp.ShuffleSync", "NonRecursiveDeviceFunctionBarrierKernels.cs(30,22)");
+__curius_warp_publish(0, ref __curius_ctx, 0, 0xFFFFFFFFu, __curius_ctx.__curius_arg_temp_1, "Warp.ShuffleSync", "NonRecursiveDeviceFunctionBarrierKernels.cs(30,22)", __curius_key_base);
 __curius_ctx.__curius_state = 1;
 return false;
 }
@@ -376,7 +375,7 @@ return global::Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage.NonRe
 public static void __curius_stackmodel_Kassyi__Curius__Tests__Shared__TestCases__Analyzers__BarrierUsage__NonRecursiveDeviceFunctionBarrierKernels__ReverseWarp(int __curius_warp_frame, global::System.Span<int> data)
 {
 int lane = global::Kassyi.Curius.Core.ThreadIndex.X & 31;
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_assign<int>(ref data[lane], global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_sync<int>(__curius_warp_frame, 0, "NonRecursiveDeviceFunctionBarrierKernels.cs(30,22)", 0xFFFFFFFFu, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in data[lane], __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__TestCases__Analyzers__BarrierUsage__NonRecursiveDeviceFunctionBarrierKernels__ReverseWarp + 1), 31 - lane), __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__TestCases__Analyzers__BarrierUsage__NonRecursiveDeviceFunctionBarrierKernels__ReverseWarp);
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_assign<int>(ref data[lane], global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_sync<int>(__curius_warp_frame, 0, "NonRecursiveDeviceFunctionBarrierKernels.cs(30,22)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame), 0xFFFFFFFFu, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in data[lane], __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__TestCases__Analyzers__BarrierUsage__NonRecursiveDeviceFunctionBarrierKernels__ReverseWarp + 1), 31 - lane), __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__TestCases__Analyzers__BarrierUsage__NonRecursiveDeviceFunctionBarrierKernels__ReverseWarp);
 }
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_stack_Kassyi__Curius__Tests__Shared__TestCases__Analyzers__BarrierUsage__NonRecursiveDeviceFunctionBarrierKernels__ReverseWarp = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
@@ -429,6 +428,8 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__TestCases__Analyzers__BarrierUsage__NonRecursiveDeviceFunctionBarrierKernels__DeviceFunctionBarrierKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 bool __curius_yielded_for_grid_sync = false;
@@ -481,6 +482,7 @@ goto __curius_switch_1_state_2;
 case 2:
 __curius_switch_1_state_2:
 {
+__curius_warp_call_keys(__curius_root,0U);
 if(!__curius_fn_Kassyi__Curius__Tests__Shared__TestCases__Analyzers__BarrierUsage__NonRecursiveDeviceFunctionBarrierKernels__ReverseWarp(__curius_ctx->__curius_id_1_output,&__curius_ctx->__curius_call_frame_1,__curius_root))
 {
 __curius_state=2;
@@ -650,6 +652,7 @@ goto case 2;
 
 case 2:
 {
+__curius_warp_call_keys(0, 0U);
 if (!global::Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage.NonRecursiveDeviceFunctionBarrierKernels.__curius_statemachine_Kassyi__Curius__Tests__Shared__TestCases__Analyzers__BarrierUsage__NonRecursiveDeviceFunctionBarrierKernels__ReverseWarp(__curius_ctx.output, __curius_ctx.__curius_call_frame_1))
 {
 __curius_ctx.__curius_state = 2;

@@ -65,6 +65,8 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Differential__WarpActiveMaskContinueMergeDifferentialKernels__ContinueMergeKernel* __curius_all_contexts = nullptr;
 __curius_warp_record __curius_warp_records[2] = {};
 uint32_t __curius_warp_record_next = 0;
+uint64_t __curius_warp_keys[16] = {};
+uint32_t __curius_warp_call_keybase = 0;
 uint32_t __curius_warp_round = 0;
 bool __curius_warp_waiting = false;
 __curius_warp_instance __curius_warp_regions[16] = {};
@@ -76,7 +78,7 @@ uint32_t __curius_warp_decided_round = 0;
 bool __curius_warp_may_pass = false;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-uint32_t __curius_warp_visits[6] = {};
+__curius_warp_call __curius_warp_calls[6] = {};
 CuriusArray<unsigned int> __curius_id_0_r;
 int __curius_id_1_u;
 int __curius_id_2_t;
@@ -122,7 +124,7 @@ if(!((__curius_ctx->__curius_id_2_t&1)==1))
 {
 goto __curius_switch_1_state_3;
 }
-__curius_warp_publish(__curius_root,__curius_ctx,4,0,0,""Warp.ActiveMask"",""WarpActiveMaskContinueMergeDifferentialKernels.cs(27,21)"");
+__curius_warp_publish(__curius_root,__curius_ctx,4,0,0,""Warp.ActiveMask"",""WarpActiveMaskContinueMergeDifferentialKernels.cs(27,21)"",0U);
 __curius_state=2;
 return;
 }
@@ -158,7 +160,7 @@ case 5:
 __curius_switch_1_state_5:
 {
 __curius_warp_reconverge_pass(__curius_root,__curius_ctx,1);
-__curius_warp_publish(__curius_root,__curius_ctx,5,0,0,""Warp.ActiveMask"",""WarpActiveMaskContinueMergeDifferentialKernels.cs(34,17)"");
+__curius_warp_publish(__curius_root,__curius_ctx,5,0,0,""Warp.ActiveMask"",""WarpActiveMaskContinueMergeDifferentialKernels.cs(34,17)"",0U);
 __curius_state=6;
 return;
 }
@@ -324,10 +326,7 @@ public uint a;
 public uint b;
 public uint __curius_warp_temp_0;
 public uint __curius_warp_temp_1;
-public uint[] __curius_warp_visits = new uint[6];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -362,7 +361,7 @@ __curius_ctx.n++;
 __curius_warp_region_enter(0, ref __curius_ctx, 3);
 if (!((__curius_ctx.t & 1) == 1))
 goto case 3;
-__curius_warp_publish(0, ref __curius_ctx, 4, 0, 0, "Warp.ActiveMask", "WarpActiveMaskContinueMergeDifferentialKernels.cs(27,21)");
+__curius_warp_publish(0, ref __curius_ctx, 4, 0, 0, "Warp.ActiveMask", "WarpActiveMaskContinueMergeDifferentialKernels.cs(27,21)", 0U);
 __curius_ctx.__curius_state = 2;
 return;
 }
@@ -399,7 +398,7 @@ return;
 case 5:
 {
 __curius_warp_reconverge_pass(0, ref __curius_ctx, 1);
-__curius_warp_publish(0, ref __curius_ctx, 5, 0, 0, "Warp.ActiveMask", "WarpActiveMaskContinueMergeDifferentialKernels.cs(34,17)");
+__curius_warp_publish(0, ref __curius_ctx, 5, 0, 0, "Warp.ActiveMask", "WarpActiveMaskContinueMergeDifferentialKernels.cs(34,17)", 0U);
 __curius_ctx.__curius_state = 6;
 return;
 }

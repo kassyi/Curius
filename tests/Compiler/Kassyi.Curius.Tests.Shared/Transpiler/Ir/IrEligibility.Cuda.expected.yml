@@ -2054,6 +2054,22 @@
 - {file: "Differential/WarpCollectiveDifferentialKernels.cu.cs", method: "WarpCollectiveDifferentialKernels.LinearThreadInBlock", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/DialectIntrinsic", count: 1}
 - {file: "Differential/WarpCollectiveDifferentialKernels.cu.cs", method: "WarpCollectiveDifferentialKernels.LinearThreadInBlock", unsupported: "Cuda:IrPropertyReference/DialectIntrinsic", count: 5}
 - {file: "Differential/WarpCollectiveDifferentialKernels.cu.cs", method: "WarpCollectiveDifferentialKernels.ShuffleRounds", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.CountedShuffles", reason: "UnsupportedForm", detail: "Cuda:IrFor/-", count: 1}
+- {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.CountedShuffles", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.CountedShuffles", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.CountedShuffles", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
+- {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.CountedShuffles", unsupported: "Cuda:IrFor/-", count: 1}
+- {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.CountedShuffles", unsupported: "Cuda:IrIncrement/-", count: 1}
+- {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.ReduceOnce", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.ReduceOnce", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.ShuffleAndReturn", reason: "UnsupportedForm", detail: "Cuda:IrFor/-", count: 1}
+- {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.ShuffleAndReturn", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.ShuffleAndReturn", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
+- {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.ShuffleAndReturn", unsupported: "Cuda:IrFor/-", count: 1}
+- {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.ShuffleAndReturn", unsupported: "Cuda:IrIncrement/-", count: 1}
+- {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.XorStep", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.XorStep", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/WarpIterationRendezvousKernels.cu.cs", method: "WarpIterationRendezvousKernels.XorStep", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
 - {file: "Differential/WarpRendezvousDifferentialKernels.cu.cs", method: "WarpRendezvousDifferentialKernels.FullPairSum", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "Differential/WarpRendezvousDifferentialKernels.cu.cs", method: "WarpRendezvousDifferentialKernels.FullPairSum", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "Differential/WarpRendezvousDifferentialKernels.cu.cs", method: "WarpRendezvousDifferentialKernels.FullPairSum", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
@@ -7754,6 +7770,9 @@
 - {file: "TestCases/StateMachines/ReconvergenceCases.cs", method: "ReconvergenceCases.GotoInForWithEarlyReturn", unsupported: "Cuda:IrLabeledStatement/-", count: 1}
 - {file: "TestCases/StateMachines/ReconvergenceCases.cs", method: "ReconvergenceCases.Mark", reason: "None", count: 1}
 - {file: "TestCases/StateMachines/ReconvergenceCases.cs", method: "ReconvergenceCases.Next", reason: "None", count: 1}
+- {file: "TestCases/StateMachines/StackUnkeyedCollectiveCases.cs", method: "StackUnkeyedCollectiveCases.Exchange", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/StateMachines/StackUnkeyedCollectiveCases.cs", method: "StackUnkeyedCollectiveCases.Exchange", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/StateMachines/StackUnkeyedCollectiveCases.cs", method: "StackUnkeyedCollectiveCases.Exchange", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
 - {file: "TestCases/StateMachines/SuspendingArgumentOrder.cs", method: "SuspendingArgumentOrder.CombineAcrossBarrier", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/StateMachines/SuspendingArgumentOrder.cs", method: "SuspendingArgumentOrder.CombineAcrossBarrier", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/StateMachines/SuspendingArgumentOrder.cs", method: "SuspendingArgumentOrder.Next", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}

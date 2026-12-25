@@ -51,16 +51,17 @@ public static partial class ManagedGpuContext
     /// <param name="frame">The offset of the caller's frame in the visit counts.</param>
     /// <param name="site">The number of the call in the body of its function.</param>
     /// <param name="location">The place of the call in the C# source, for the error messages.</param>
+    /// <param name="depth">The number of keys of the instance, from <see cref="__curius_stack_warp_keys"/>.</param>
     /// <param name="mask">The lanes that take part.</param>
     /// <param name="var">The value of the lane.</param>
     /// <param name="srcLane">The source lane.</param>
     /// <param name="width">The logical warp width.</param>
     /// <returns>The value of the source lane.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static T __curius_stack_warp_shuffle_sync<T>(int frame, int site, string location, uint mask, T var,
+    public static T __curius_stack_warp_shuffle_sync<T>(int frame, int site, string location, int depth, uint mask, T var,
         int srcLane, int width = 32) where T : unmanaged
     {
-        var at = MeetStackWarp(frame, site, mask, var, "Warp.ShuffleSync", location);
+        var at = MeetStackWarp(frame, site, depth, mask, var, "Warp.ShuffleSync", location);
         return __curius_warp_shuffle_read_sync(0, ref at, site, mask, var, srcLane, width, location);
     }
 
@@ -69,16 +70,17 @@ public static partial class ManagedGpuContext
     /// <param name="frame">The offset of the caller's frame in the visit counts.</param>
     /// <param name="site">The number of the call in the body of its function.</param>
     /// <param name="location">The place of the call in the C# source, for the error messages.</param>
+    /// <param name="depth">The number of keys of the instance, from <see cref="__curius_stack_warp_keys"/>.</param>
     /// <param name="mask">The lanes that take part.</param>
     /// <param name="var">The value of the lane.</param>
     /// <param name="delta">The lane offset.</param>
     /// <param name="width">The logical warp width.</param>
     /// <returns>The value of the lane delta below the caller, or the caller's own value.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static T __curius_stack_warp_shuffle_up_sync<T>(int frame, int site, string location, uint mask, T var,
+    public static T __curius_stack_warp_shuffle_up_sync<T>(int frame, int site, string location, int depth, uint mask, T var,
         uint delta, int width = 32) where T : unmanaged
     {
-        var at = MeetStackWarp(frame, site, mask, var, "Warp.ShuffleUpSync", location);
+        var at = MeetStackWarp(frame, site, depth, mask, var, "Warp.ShuffleUpSync", location);
         return __curius_warp_shuffle_read_up_sync(0, ref at, site, mask, var, delta, width, location);
     }
 
@@ -87,16 +89,17 @@ public static partial class ManagedGpuContext
     /// <param name="frame">The offset of the caller's frame in the visit counts.</param>
     /// <param name="site">The number of the call in the body of its function.</param>
     /// <param name="location">The place of the call in the C# source, for the error messages.</param>
+    /// <param name="depth">The number of keys of the instance, from <see cref="__curius_stack_warp_keys"/>.</param>
     /// <param name="mask">The lanes that take part.</param>
     /// <param name="var">The value of the lane.</param>
     /// <param name="delta">The lane offset.</param>
     /// <param name="width">The logical warp width.</param>
     /// <returns>The value of the lane delta above the caller, or the caller's own value.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static T __curius_stack_warp_shuffle_down_sync<T>(int frame, int site, string location, uint mask, T var,
+    public static T __curius_stack_warp_shuffle_down_sync<T>(int frame, int site, string location, int depth, uint mask, T var,
         uint delta, int width = 32) where T : unmanaged
     {
-        var at = MeetStackWarp(frame, site, mask, var, "Warp.ShuffleDownSync", location);
+        var at = MeetStackWarp(frame, site, depth, mask, var, "Warp.ShuffleDownSync", location);
         return __curius_warp_shuffle_read_down_sync(0, ref at, site, mask, var, delta, width, location);
     }
 
@@ -105,16 +108,17 @@ public static partial class ManagedGpuContext
     /// <param name="frame">The offset of the caller's frame in the visit counts.</param>
     /// <param name="site">The number of the call in the body of its function.</param>
     /// <param name="location">The place of the call in the C# source, for the error messages.</param>
+    /// <param name="depth">The number of keys of the instance, from <see cref="__curius_stack_warp_keys"/>.</param>
     /// <param name="mask">The lanes that take part.</param>
     /// <param name="var">The value of the lane.</param>
     /// <param name="laneMask">The lane XOR mask.</param>
     /// <param name="width">The logical warp width.</param>
     /// <returns>The value of the lane laneMask XOR the caller, or the caller's own value.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static T __curius_stack_warp_shuffle_xor_sync<T>(int frame, int site, string location, uint mask, T var,
+    public static T __curius_stack_warp_shuffle_xor_sync<T>(int frame, int site, string location, int depth, uint mask, T var,
         int laneMask, int width = 32) where T : unmanaged
     {
-        var at = MeetStackWarp(frame, site, mask, var, "Warp.ShuffleXorSync", location);
+        var at = MeetStackWarp(frame, site, depth, mask, var, "Warp.ShuffleXorSync", location);
         return __curius_warp_shuffle_read_xor_sync(0, ref at, site, mask, var, laneMask, width, location);
     }
 
@@ -122,14 +126,15 @@ public static partial class ManagedGpuContext
     /// <param name="frame">The offset of the caller's frame in the visit counts.</param>
     /// <param name="site">The number of the call in the body of its function.</param>
     /// <param name="location">The place of the call in the C# source, for the error messages.</param>
+    /// <param name="depth">The number of keys of the instance, from <see cref="__curius_stack_warp_keys"/>.</param>
     /// <param name="mask">The lanes that take part.</param>
     /// <param name="predicate">The predicate of the lane.</param>
     /// <returns>The lanes of the mask whose predicate is true.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static uint __curius_stack_warp_ballot_sync(int frame, int site, string location, uint mask,
+    public static uint __curius_stack_warp_ballot_sync(int frame, int site, string location, int depth, uint mask,
         bool predicate)
     {
-        var at = MeetStackWarp(frame, site, mask, predicate, "Warp.BallotSync", location);
+        var at = MeetStackWarp(frame, site, depth, mask, predicate, "Warp.BallotSync", location);
         return __curius_warp_ballot_read_sync(0, ref at, site, mask, predicate, location);
     }
 
@@ -137,13 +142,14 @@ public static partial class ManagedGpuContext
     /// <param name="frame">The offset of the caller's frame in the visit counts.</param>
     /// <param name="site">The number of the call in the body of its function.</param>
     /// <param name="location">The place of the call in the C# source, for the error messages.</param>
+    /// <param name="depth">The number of keys of the instance, from <see cref="__curius_stack_warp_keys"/>.</param>
     /// <param name="mask">The lanes that take part.</param>
     /// <param name="predicate">The predicate of the lane.</param>
     /// <returns>Whether the predicate is true in every lane of the mask.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static bool __curius_stack_warp_all_sync(int frame, int site, string location, uint mask, bool predicate)
+    public static bool __curius_stack_warp_all_sync(int frame, int site, string location, int depth, uint mask, bool predicate)
     {
-        var at = MeetStackWarp(frame, site, mask, predicate, "Warp.AllSync", location);
+        var at = MeetStackWarp(frame, site, depth, mask, predicate, "Warp.AllSync", location);
         return __curius_warp_all_read_sync(0, ref at, site, mask, predicate, location);
     }
 
@@ -151,13 +157,14 @@ public static partial class ManagedGpuContext
     /// <param name="frame">The offset of the caller's frame in the visit counts.</param>
     /// <param name="site">The number of the call in the body of its function.</param>
     /// <param name="location">The place of the call in the C# source, for the error messages.</param>
+    /// <param name="depth">The number of keys of the instance, from <see cref="__curius_stack_warp_keys"/>.</param>
     /// <param name="mask">The lanes that take part.</param>
     /// <param name="predicate">The predicate of the lane.</param>
     /// <returns>Whether the predicate is true in a lane of the mask.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static bool __curius_stack_warp_any_sync(int frame, int site, string location, uint mask, bool predicate)
+    public static bool __curius_stack_warp_any_sync(int frame, int site, string location, int depth, uint mask, bool predicate)
     {
-        var at = MeetStackWarp(frame, site, mask, predicate, "Warp.AnySync", location);
+        var at = MeetStackWarp(frame, site, depth, mask, predicate, "Warp.AnySync", location);
         return __curius_warp_any_read_sync(0, ref at, site, mask, predicate, location);
     }
 
@@ -166,14 +173,15 @@ public static partial class ManagedGpuContext
     /// <param name="frame">The offset of the caller's frame in the visit counts.</param>
     /// <param name="site">The number of the call in the body of its function.</param>
     /// <param name="location">The place of the call in the C# source, for the error messages.</param>
+    /// <param name="depth">The number of keys of the instance, from <see cref="__curius_stack_warp_keys"/>.</param>
     /// <param name="mask">The lanes that take part.</param>
     /// <param name="val">The value of the lane.</param>
     /// <returns>The sum of the values of the lanes of the mask.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static T __curius_stack_warp_reduce_add_sync<T>(int frame, int site, string location, uint mask, T val)
+    public static T __curius_stack_warp_reduce_add_sync<T>(int frame, int site, string location, int depth, uint mask, T val)
         where T : unmanaged, IBinaryInteger<T>
     {
-        var at = MeetStackWarp(frame, site, mask, val, "Warp.ReduceAddSync", location);
+        var at = MeetStackWarp(frame, site, depth, mask, val, "Warp.ReduceAddSync", location);
         return __curius_warp_reduce_add_read_sync(0, ref at, site, mask, val, location);
     }
 
@@ -182,14 +190,15 @@ public static partial class ManagedGpuContext
     /// <param name="frame">The offset of the caller's frame in the visit counts.</param>
     /// <param name="site">The number of the call in the body of its function.</param>
     /// <param name="location">The place of the call in the C# source, for the error messages.</param>
+    /// <param name="depth">The number of keys of the instance, from <see cref="__curius_stack_warp_keys"/>.</param>
     /// <param name="mask">The lanes that take part.</param>
     /// <param name="val">The value of the lane.</param>
     /// <returns>The smallest value of the lanes of the mask.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static T __curius_stack_warp_reduce_min_sync<T>(int frame, int site, string location, uint mask, T val)
+    public static T __curius_stack_warp_reduce_min_sync<T>(int frame, int site, string location, int depth, uint mask, T val)
         where T : unmanaged, IBinaryInteger<T>
     {
-        var at = MeetStackWarp(frame, site, mask, val, "Warp.ReduceMinSync", location);
+        var at = MeetStackWarp(frame, site, depth, mask, val, "Warp.ReduceMinSync", location);
         return __curius_warp_reduce_min_read_sync(0, ref at, site, mask, val, location);
     }
 
@@ -198,14 +207,15 @@ public static partial class ManagedGpuContext
     /// <param name="frame">The offset of the caller's frame in the visit counts.</param>
     /// <param name="site">The number of the call in the body of its function.</param>
     /// <param name="location">The place of the call in the C# source, for the error messages.</param>
+    /// <param name="depth">The number of keys of the instance, from <see cref="__curius_stack_warp_keys"/>.</param>
     /// <param name="mask">The lanes that take part.</param>
     /// <param name="val">The value of the lane.</param>
     /// <returns>The largest value of the lanes of the mask.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static T __curius_stack_warp_reduce_max_sync<T>(int frame, int site, string location, uint mask, T val)
+    public static T __curius_stack_warp_reduce_max_sync<T>(int frame, int site, string location, int depth, uint mask, T val)
         where T : unmanaged, IBinaryInteger<T>
     {
-        var at = MeetStackWarp(frame, site, mask, val, "Warp.ReduceMaxSync", location);
+        var at = MeetStackWarp(frame, site, depth, mask, val, "Warp.ReduceMaxSync", location);
         return __curius_warp_reduce_max_read_sync(0, ref at, site, mask, val, location);
     }
 
@@ -214,14 +224,15 @@ public static partial class ManagedGpuContext
     /// <param name="frame">The offset of the caller's frame in the visit counts.</param>
     /// <param name="site">The number of the call in the body of its function.</param>
     /// <param name="location">The place of the call in the C# source, for the error messages.</param>
+    /// <param name="depth">The number of keys of the instance, from <see cref="__curius_stack_warp_keys"/>.</param>
     /// <param name="mask">The lanes that take part.</param>
     /// <param name="val">The value of the lane.</param>
     /// <returns>The bitwise AND of the values of the lanes of the mask.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static T __curius_stack_warp_reduce_and_sync<T>(int frame, int site, string location, uint mask, T val)
+    public static T __curius_stack_warp_reduce_and_sync<T>(int frame, int site, string location, int depth, uint mask, T val)
         where T : unmanaged, IBinaryInteger<T>
     {
-        var at = MeetStackWarp(frame, site, mask, val, "Warp.ReduceAndSync", location);
+        var at = MeetStackWarp(frame, site, depth, mask, val, "Warp.ReduceAndSync", location);
         return __curius_warp_reduce_and_read_sync(0, ref at, site, mask, val, location);
     }
 
@@ -230,14 +241,15 @@ public static partial class ManagedGpuContext
     /// <param name="frame">The offset of the caller's frame in the visit counts.</param>
     /// <param name="site">The number of the call in the body of its function.</param>
     /// <param name="location">The place of the call in the C# source, for the error messages.</param>
+    /// <param name="depth">The number of keys of the instance, from <see cref="__curius_stack_warp_keys"/>.</param>
     /// <param name="mask">The lanes that take part.</param>
     /// <param name="val">The value of the lane.</param>
     /// <returns>The bitwise OR of the values of the lanes of the mask.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static T __curius_stack_warp_reduce_or_sync<T>(int frame, int site, string location, uint mask, T val)
+    public static T __curius_stack_warp_reduce_or_sync<T>(int frame, int site, string location, int depth, uint mask, T val)
         where T : unmanaged, IBinaryInteger<T>
     {
-        var at = MeetStackWarp(frame, site, mask, val, "Warp.ReduceOrSync", location);
+        var at = MeetStackWarp(frame, site, depth, mask, val, "Warp.ReduceOrSync", location);
         return __curius_warp_reduce_or_read_sync(0, ref at, site, mask, val, location);
     }
 
@@ -246,14 +258,15 @@ public static partial class ManagedGpuContext
     /// <param name="frame">The offset of the caller's frame in the visit counts.</param>
     /// <param name="site">The number of the call in the body of its function.</param>
     /// <param name="location">The place of the call in the C# source, for the error messages.</param>
+    /// <param name="depth">The number of keys of the instance, from <see cref="__curius_stack_warp_keys"/>.</param>
     /// <param name="mask">The lanes that take part.</param>
     /// <param name="val">The value of the lane.</param>
     /// <returns>The bitwise XOR of the values of the lanes of the mask.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static T __curius_stack_warp_reduce_xor_sync<T>(int frame, int site, string location, uint mask, T val)
+    public static T __curius_stack_warp_reduce_xor_sync<T>(int frame, int site, string location, int depth, uint mask, T val)
         where T : unmanaged, IBinaryInteger<T>
     {
-        var at = MeetStackWarp(frame, site, mask, val, "Warp.ReduceXorSync", location);
+        var at = MeetStackWarp(frame, site, depth, mask, val, "Warp.ReduceXorSync", location);
         return __curius_warp_reduce_xor_read_sync(0, ref at, site, mask, val, location);
     }
 
@@ -262,14 +275,15 @@ public static partial class ManagedGpuContext
     /// <param name="frame">The offset of the caller's frame in the visit counts.</param>
     /// <param name="site">The number of the call in the body of its function.</param>
     /// <param name="location">The place of the call in the C# source, for the error messages.</param>
+    /// <param name="depth">The number of keys of the instance, from <see cref="__curius_stack_warp_keys"/>.</param>
     /// <param name="mask">The lanes that take part.</param>
     /// <param name="value">The value to compare.</param>
     /// <returns>The lanes of the mask whose value equals the caller's.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static uint __curius_stack_warp_match_any_sync<T>(int frame, int site, string location, uint mask, T value)
+    public static uint __curius_stack_warp_match_any_sync<T>(int frame, int site, string location, int depth, uint mask, T value)
         where T : unmanaged
     {
-        var at = MeetStackWarp(frame, site, mask, value, "Gpu.MatchAnySync", location);
+        var at = MeetStackWarp(frame, site, depth, mask, value, "Gpu.MatchAnySync", location);
         return __curius_warp_match_any_read_sync(0, ref at, site, mask, value, location);
     }
 
@@ -278,15 +292,16 @@ public static partial class ManagedGpuContext
     /// <param name="frame">The offset of the caller's frame in the visit counts.</param>
     /// <param name="site">The number of the call in the body of its function.</param>
     /// <param name="location">The place of the call in the C# source, for the error messages.</param>
+    /// <param name="depth">The number of keys of the instance, from <see cref="__curius_stack_warp_keys"/>.</param>
     /// <param name="mask">The lanes that take part.</param>
     /// <param name="value">The value to compare.</param>
     /// <param name="pred">Set to 1 when every lane that takes part holds the same value, or 0 otherwise.</param>
     /// <returns>The lanes that take part when all of them match, or 0 otherwise.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static uint __curius_stack_warp_match_all_sync<T>(int frame, int site, string location, uint mask, T value,
+    public static uint __curius_stack_warp_match_all_sync<T>(int frame, int site, string location, int depth, uint mask, T value,
         ref int pred) where T : unmanaged
     {
-        var at = MeetStackWarp(frame, site, mask, value, "Gpu.MatchAllSync", location);
+        var at = MeetStackWarp(frame, site, depth, mask, value, "Gpu.MatchAllSync", location);
         return __curius_warp_match_all_read_sync(0, ref at, site, mask, value, ref pred, location);
     }
 
@@ -294,11 +309,12 @@ public static partial class ManagedGpuContext
     /// <param name="frame">The offset of the caller's frame in the visit counts.</param>
     /// <param name="site">The number of the call in the body of its function.</param>
     /// <param name="location">The place of the call in the C# source, for the error messages.</param>
+    /// <param name="depth">The number of keys of the instance, from <see cref="__curius_stack_warp_keys"/>.</param>
     /// <param name="mask">The lanes that take part.</param>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static void __curius_stack_warp_syncwarp(int frame, int site, string location, uint mask = 0xFFFFFFFFu)
+    public static void __curius_stack_warp_syncwarp(int frame, int site, string location, int depth, uint mask = 0xFFFFFFFFu)
     {
-        var at = MeetStackWarp(frame, site, mask, 0, "Gpu.SyncWarp", location);
+        var at = MeetStackWarp(frame, site, depth, mask, 0, "Gpu.SyncWarp", location);
         __curius_warp_sync_read(0, ref at, site, mask, location);
     }
 
@@ -306,14 +322,68 @@ public static partial class ManagedGpuContext
     /// <param name="frame">The offset of the caller's frame in the visit counts.</param>
     /// <param name="site">The number of the call in the body of its function.</param>
     /// <param name="location">The place of the call in the C# source, for the error messages.</param>
+    /// <param name="depth">The number of keys of the instance, from <see cref="__curius_stack_warp_keys"/>.</param>
     /// <returns>The lanes of the caller's warp that stopped at the same call in the same round.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static uint __curius_stack_warp_active_mask(int frame, int site, string location)
+    public static uint __curius_stack_warp_active_mask(int frame, int site, string location, int depth)
     {
         // [WHY] The lanes that reach the call together are the ones that published it in the same round, so the lane
         // leaves its stack also when no other lane is on the way, as every collective does
-        var at = MeetStackWarp(frame, site, 0u, 0u, "Warp.ActiveMask", location);
+        var at = MeetStackWarp(frame, site, depth, 0u, 0u, ActiveMaskName, location);
         return __curius_warp_active_mask_read(0, ref at, site, location);
+    }
+
+    /// <summary>
+    /// Internal: writes the pass numbers of the loops around a collective or a call into the keys of the GPU thread,
+    /// after the keys of the callers of the frame, on the managed stack model. Do not use directly.
+    /// </summary>
+    /// <param name="frame">The offset of the caller's frame in the visit counts.</param>
+    /// <param name="keys">The pass numbers of the loops around it, outermost first.</param>
+    /// <returns>
+    /// The number of keys of the callers and of the loops, or one more than the key can name when there are more.
+    /// </returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static int __curius_stack_warp_keys(int frame, params ReadOnlySpan<ulong> keys)
+    {
+        var self = StackWarpSelf();
+        return WriteWarpKeys(LinearThreadId, (uint)StackWarpKeyBase(self, frame), keys);
+    }
+
+    /// <summary>
+    /// Internal: the frame of a callee that reaches a collective, which starts after <paramref name="depth"/> keys, on
+    /// the managed stack model. Do not use directly.
+    /// </summary>
+    /// <param name="frame">The offset of the caller's frame in the visit counts.</param>
+    /// <param name="offset">The offset of the callee's frame from the caller's.</param>
+    /// <param name="depth">The number of keys of the callers and of the loops around the call.</param>
+    /// <returns>The offset of the callee's frame in the visit counts.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static int __curius_stack_warp_enter(int frame, int offset, int depth)
+    {
+        var self = StackWarpSelf();
+        var callee = frame + offset;
+        if (frame < 0 || offset <= 0 || callee >= self.WarpVisitCount)
+        {
+            throw new InvalidOperationException(
+                $"Curius: internal error: a call enters frame {callee} of the stack model, outside the " +
+                $"{self.WarpVisitCount} visit counts of its kernel (please report this Curius bug)");
+        }
+
+        self.WarpVisits[callee] = (uint)depth;
+        return callee;
+    }
+
+    // The number of keys of the callers of a frame, kept at its own count by __curius_stack_warp_enter
+    private static int StackWarpKeyBase(ManagedStackThread self, int frame)
+    {
+        if (frame < 0 || frame >= self.WarpVisitCount)
+        {
+            throw new InvalidOperationException(
+                $"Curius: internal error: frame {frame} lies outside the {self.WarpVisitCount} visit counts of its " +
+                "kernel (please report this Curius bug)");
+        }
+
+        return (int)self.WarpVisits[frame];
     }
 
     /// <summary>
@@ -373,14 +443,14 @@ public static partial class ManagedGpuContext
                 $"{self.WarpVisitCount} visit counts of its kernel (please report this Curius bug)");
         }
 
-        return new ManagedStackWarpFrame(self.WarpVisits, frame);
+        return new ManagedStackWarpFrame(frame);
     }
 
     // [WHY] Publishes, then always gives the baton to the scheduler, also when no lane of the mask is missing: the lanes
     // of a group must go on in the same round (WarpCanRun), and a lane publishes at most once per round, which the two
     // record slots of a lane rely on. The scheduler runs the lane again once the lanes of its mask met there
-    private static ManagedStackWarpFrame MeetStackWarp<T>(int frame, int site, uint mask, T value, string name,
-        string location) where T : unmanaged
+    private static ManagedStackWarpFrame MeetStackWarp<T>(int frame, int site, int depth, uint mask, T value,
+        string name, string location) where T : unmanaged
     {
         var self = StackWarpSelf();
         // [WHY] The count of the collective must lie in the counts that begin cleared for this GPU thread: the pooled
@@ -393,8 +463,8 @@ public static partial class ManagedGpuContext
                 "(please report this Curius bug)");
         }
 
-        var at = new ManagedStackWarpFrame(self.WarpVisits, frame);
-        __curius_warp_publish(0, ref at, site, mask, value, name, location);
+        var at = new ManagedStackWarpFrame(frame);
+        PublishWarp(LinearThreadId, ref at, site, mask, value, name, location, depth);
         WaitForScheduler(self);
         return at;
     }
@@ -430,13 +500,10 @@ public static partial class ManagedGpuContext
     }
 
     // A frame of the managed stack model: its offset in the visit counts of the GPU thread is its path, the same in
-    // every lane, and the count of its collective site s is at offset + 1 + s
-    private readonly struct ManagedStackWarpFrame(uint[] visits, int frame) : IManagedWarpFrame
+    // every lane. The count at the offset itself is the number of keys of the loops around the calls that led to the
+    // frame (__curius_stack_warp_enter)
+    private readonly struct ManagedStackWarpFrame(int frame) : IManagedWarpFrame
     {
         public uint WarpPath => (uint)frame;
-
-        public uint AdvanceWarpVisit(int site) => ++visits[frame + 1 + site];
-
-        public uint GetWarpVisit(int site) => visits[frame + 1 + site];
     }
 }

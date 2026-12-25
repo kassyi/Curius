@@ -234,6 +234,51 @@ public class StackLoweringTests
     public Task LowerForStack_FixedInLoopWithContinue_LeavesRegionInsideFixed() =>
         VerifyStackLower(["Differential", "StackScopeKernels.cu.cs"], "ContinueInsideFixedInLoopKernel");
 
+    // Nothing counts the passes of a loop around a local function or a lambda: the call says so, and the lanes meet there
+    // without the check of the lanes that have exited
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("CallInGridStrideLoopKernel")]
+    [InlineData("LocalFunctionInLoopKernel")]
+    public void LowerForStack_CollectiveThatALoopRepeatsWithoutKeys_IsMarkedUnknown(string kernelName) =>
+        Assert.Contains(
+            LowerUnkeyedCase(kernelName).Body.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+            WarpIterationKeys.IsUnknown);
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void LowerForStack_CollectiveInLocalFunctionWithoutLoop_IsLowered() =>
+        Assert.NotEmpty(LowerUnkeyedCase("LocalFunctionWithoutLoopKernel").Body.Statements);
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void LowerForStack_ForEachOverIterator_KeysTheCollectiveByTheLoop()
+    {
+        var body = LowerUnkeyedCase("ForEachOverIteratorKernel").Body;
+
+        var shuffle = body.DescendantNodes().OfType<InvocationExpressionSyntax>().Single(BarrierHelper.IsWarpShuffle);
+        Assert.True(WarpIterationKeys.TryGet(shuffle, out var counters));
+        var counter = WarpIterationKeys.GetName(Assert.Single(counters));
+        var loop = body.DescendantNodes().OfType<ForEachStatementSyntax>().Single();
+        Assert.Contains(loop.Statement.DescendantNodes().OfType<PrefixUnaryExpressionSyntax>(),
+            advance => advance.Operand is IdentifierNameSyntax name && name.Identifier.ValueText == counter);
+    }
+
+    private static StackLoweredBody LowerUnkeyedCase(string kernelName)
+    {
+        var path = RepositoryPaths.Combine("tests", "Compiler", "Kassyi.Curius.Tests.Shared", "TestCases",
+            "StateMachines", "StackUnkeyedCollectiveCases.cs");
+        var (compilation, tree) = RoslynTestUtility.GetCallerSourceContext(path);
+        var model = compilation.GetSemanticModel(tree);
+        var method = tree.GetRoot()
+            .DescendantNodes()
+            .OfType<MethodDeclarationSyntax>()
+            .Single(declaration => declaration.Identifier.ValueText == kernelName);
+        var symbol = model.GetDeclaredSymbol(method) ??
+                     throw new InvalidOperationException($"{kernelName} has no symbol.");
+        return AstLoweringPipeline.LowerForStack(method, model, symbol, isDeviceFunction: false);
+    }
+
     // The targets of a deconstruction that a split follows are bound before the value, in the order C# evaluates them
     [Theory]
     [Scenario(TestScenario.Boundary)]

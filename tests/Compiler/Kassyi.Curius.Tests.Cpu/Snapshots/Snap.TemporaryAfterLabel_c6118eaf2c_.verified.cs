@@ -1,5 +1,6 @@
 ﻿public class Managed_LabeledShuffle_TemporaryAfterLabel_Snapshot
 {
+    // __curius_iteration_0 -> __curius_iteration_0
     // tid -> tid
     // v -> v
     // acc -> acc
@@ -10,6 +11,7 @@
     {
         case 0:
         {
+            __curius_ctx->__curius_iteration_0 = 0;
             __curius_ctx->tid = ThreadIndex.X;
             __curius_ctx->v = __curius_ctx->data[__curius_ctx->tid];
             __curius_ctx->acc = 0;
@@ -19,7 +21,7 @@
 
         case 1:
         {
-            __curius_warp_publish(__curius_root, __curius_ctx, 0, 0xFFFFFFFFu, __curius_ctx->v, "Warp.ShuffleDownSync", "LabeledShuffle.cs(17,16)");
+            __curius_warp_publish(__curius_root, __curius_ctx, 0, 0xFFFFFFFFu, __curius_ctx->v, "Warp.ShuffleDownSync", "LabeledShuffle.cs(17,16)", 0U, __curius_ctx->__curius_iteration_0);
             __curius_state = 2;
             return;
         }
@@ -31,7 +33,10 @@
             __curius_ctx->v += 1;
             if (++__curius_ctx->k < 3)
             {
-                goto case 1;
+                {
+                    ++__curius_ctx->__curius_iteration_0;
+                    goto case 1;
+                }
             }
 
             __curius_ctx->data[__curius_ctx->tid] = __curius_ctx->acc;

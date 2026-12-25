@@ -1,5 +1,6 @@
 ﻿public class Pipeline_SwitchGotoCaseIntFromDouble_ReachesConvertedCase_Snapshot
 {
+    // __curius_iteration_0 -> __curius_iteration_0
     // tid -> __curius_id_2_tid
     // value -> __curius_id_3_value
     // __curius_warp_temp_0 -> __curius_warp_temp_0
@@ -9,6 +10,7 @@
     {
         case 0:
         {
+            __curius_ctx->__curius_iteration_0 = 0;
             __curius_ctx->tid = ThreadIndex.X;
             __curius_ctx->value = __curius_ctx->tid;
             {
@@ -27,7 +29,7 @@
 
         case 1:
         {
-            __curius_warp_publish(__curius_root, __curius_ctx, 0, 0xFFFFFFFFu, __curius_ctx->value, "Warp.ShuffleXorSync", "SwitchGotoCaseIntFromDouble.cs(17,25)");
+            __curius_warp_publish(__curius_root, __curius_ctx, 0, 0xFFFFFFFFu, __curius_ctx->value, "Warp.ShuffleXorSync", "SwitchGotoCaseIntFromDouble.cs(17,25)", 0U, __curius_ctx->__curius_iteration_0);
             __curius_state = 2;
             return;
         }
@@ -36,7 +38,11 @@
         {
             __curius_ctx->__curius_warp_temp_0 = __curius_warp_shuffle_read_xor_sync(__curius_root, __curius_ctx, 0, 0xFFFFFFFFu, __curius_ctx->value, 1, 32, "SwitchGotoCaseIntFromDouble.cs(17,25)");
             __curius_ctx->value = __curius_ctx->__curius_warp_temp_0;
-            goto case 3;
+            {
+                ++__curius_ctx->__curius_iteration_0;
+                goto case 3;
+            }
+
             goto case 3;
         }
 
@@ -49,7 +55,7 @@
 
         case 4:
         {
-            __curius_warp_publish(__curius_root, __curius_ctx, 1, 0xFFFFFFFFu, __curius_ctx->value, "Warp.ShuffleXorSync", "SwitchGotoCaseIntFromDouble.cs(23,25)");
+            __curius_warp_publish(__curius_root, __curius_ctx, 1, 0xFFFFFFFFu, __curius_ctx->value, "Warp.ShuffleXorSync", "SwitchGotoCaseIntFromDouble.cs(23,25)", 0U, __curius_ctx->__curius_iteration_0);
             __curius_state = 5;
             return;
         }
@@ -58,7 +64,11 @@
         {
             var __curius_warp_temp_1 = __curius_warp_shuffle_read_xor_sync(__curius_root, __curius_ctx, 1, 0xFFFFFFFFu, __curius_ctx->value, 2, 32, "SwitchGotoCaseIntFromDouble.cs(23,25)");
             __curius_ctx->value = __curius_warp_temp_1;
-            goto case 3;
+            {
+                ++__curius_ctx->__curius_iteration_0;
+                goto case 3;
+            }
+
             goto case 6;
         }
 

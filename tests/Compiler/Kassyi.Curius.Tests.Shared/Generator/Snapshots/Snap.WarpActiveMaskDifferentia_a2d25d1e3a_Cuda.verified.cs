@@ -416,10 +416,7 @@ public partial struct ActiveMaskProbe
 public class __curius_frame_Kassyi__Curius__Tests__Shared__Differential__ActiveMaskProbe__MaskOfLanes : global::Kassyi.Curius.Core.IManagedWarpFrame {
 internal int __curius_state;
 internal uint __curius_warp_path;
-internal uint[] __curius_warp_visits = new uint[1];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -428,11 +425,12 @@ return next;
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static bool __curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__ActiveMaskProbe__MaskOfLanes(__curius_frame_Kassyi__Curius__Tests__Shared__Differential__ActiveMaskProbe__MaskOfLanes __curius_ctx, ref uint __curius_result) {
 {
+uint __curius_key_base = __curius_warp_call_base(0);
 switch (__curius_ctx.__curius_state)
 {
 case 0:
 {
-__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "WarpActiveMaskDifferentialKernels.cs(4311,41)");
+__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "WarpActiveMaskDifferentialKernels.cs(4311,41)", __curius_key_base);
 __curius_ctx.__curius_state = 1;
 return false;
 }
@@ -454,7 +452,7 @@ throw new global::System.InvalidOperationException("The device function state ma
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static uint __curius_stackmodel_Kassyi__Curius__Tests__Shared__Differential__ActiveMaskProbe__MaskOfLanes(int __curius_warp_frame)
 {
-uint __curius_warp_temp_0 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 0, "WarpActiveMaskDifferentialKernels.cs(4311,41)");
+uint __curius_warp_temp_0 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 0, "WarpActiveMaskDifferentialKernels.cs(4311,41)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame));
 return __curius_warp_temp_0;
 }
 
@@ -478,10 +476,7 @@ public partial class WarpActiveMaskDifferentialKernels
 public class __curius_frame_Kassyi__Curius__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__MaskOf : global::Kassyi.Curius.Core.IManagedWarpFrame {
 internal int __curius_state;
 internal uint __curius_warp_path;
-internal uint[] __curius_warp_visits = new uint[1];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -490,11 +485,12 @@ return next;
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static bool __curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__MaskOf(__curius_frame_Kassyi__Curius__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__MaskOf __curius_ctx, ref uint __curius_result) {
 {
+uint __curius_key_base = __curius_warp_call_base(0);
 switch (__curius_ctx.__curius_state)
 {
 case 0:
 {
-__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "WarpActiveMaskDifferentialKernels.cs(15,36)");
+__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "WarpActiveMaskDifferentialKernels.cs(15,36)", __curius_key_base);
 __curius_ctx.__curius_state = 1;
 return false;
 }
@@ -522,10 +518,7 @@ internal uint[] masks;
 internal int t;
 internal uint __curius_warp_temp_0;
 internal uint mask;
-internal uint[] __curius_warp_visits = new uint[2];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -539,11 +532,12 @@ __curius_ctx.masks = __curius_in_masks;
 __curius_ctx.t = __curius_in_t;
 }
 {
+uint __curius_key_base = __curius_warp_call_base(0);
 switch (__curius_ctx.__curius_state)
 {
 case 0:
 {
-__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "WarpActiveMaskDifferentialKernels.cs(21,21)");
+__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "WarpActiveMaskDifferentialKernels.cs(21,21)", __curius_key_base);
 __curius_ctx.__curius_state = 1;
 return false;
 }
@@ -553,7 +547,7 @@ case 1:
 __curius_ctx.__curius_warp_temp_0 = __curius_warp_active_mask_read(0, ref __curius_ctx, 0, "WarpActiveMaskDifferentialKernels.cs(21,21)");
 __curius_ctx.mask = __curius_ctx.__curius_warp_temp_0;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref __curius_ctx.masks[__curius_ctx.t], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__PairWithinMask) = __curius_ctx.mask;
-__curius_warp_publish(0, ref __curius_ctx, 1, __curius_ctx.mask, __curius_ctx.v, "Warp.ShuffleXorSync", "WarpActiveMaskDifferentialKernels.cs(23,20)");
+__curius_warp_publish(0, ref __curius_ctx, 1, __curius_ctx.mask, __curius_ctx.v, "Warp.ShuffleXorSync", "WarpActiveMaskDifferentialKernels.cs(23,20)", __curius_key_base);
 __curius_ctx.__curius_state = 2;
 return false;
 }
@@ -584,10 +578,7 @@ internal uint __curius_warp_path;
 internal int t;
 internal uint[] early;
 internal uint __curius_warp_temp_0;
-internal uint[] __curius_warp_visits = new uint[3];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -600,6 +591,7 @@ __curius_ctx.t = __curius_in_t;
 __curius_ctx.early = __curius_in_early;
 }
 {
+uint __curius_key_base = __curius_warp_call_base(0);
 switch (__curius_ctx.__curius_state)
 {
 case 0:
@@ -607,7 +599,7 @@ case 0:
 __curius_warp_region_enter(0, ref __curius_ctx, 0);
 if (!(__curius_ctx.t < 4))
 goto case 2;
-__curius_warp_publish(0, ref __curius_ctx, 1, 0, 0, "Warp.ActiveMask", "WarpActiveMaskDifferentialKernels.cs(32,24)");
+__curius_warp_publish(0, ref __curius_ctx, 1, 0, 0, "Warp.ActiveMask", "WarpActiveMaskDifferentialKernels.cs(32,24)", __curius_key_base);
 __curius_ctx.__curius_state = 1;
 return false;
 }
@@ -634,7 +626,7 @@ return false;
 case 3:
 {
 __curius_warp_reconverge_pass(0, ref __curius_ctx, 0);
-__curius_warp_publish(0, ref __curius_ctx, 2, 0, 0, "Warp.ActiveMask", "WarpActiveMaskDifferentialKernels.cs(36,16)");
+__curius_warp_publish(0, ref __curius_ctx, 2, 0, 0, "Warp.ActiveMask", "WarpActiveMaskDifferentialKernels.cs(36,16)", __curius_key_base);
 __curius_ctx.__curius_state = 4;
 return false;
 }
@@ -665,10 +657,7 @@ internal uint __curius_warp_path;
 internal int t;
 internal uint[] result;
 internal uint __curius_warp_temp_0;
-internal uint[] __curius_warp_visits = new uint[3];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -681,6 +670,7 @@ __curius_ctx.t = __curius_in_t;
 __curius_ctx.result = __curius_in_result;
 }
 {
+uint __curius_key_base = __curius_warp_call_base(0);
 switch (__curius_ctx.__curius_state)
 {
 case 0:
@@ -688,7 +678,7 @@ case 0:
 __curius_warp_region_enter(0, ref __curius_ctx, 0);
 if (!(__curius_ctx.t == 2))
 goto case 2;
-__curius_warp_publish(0, ref __curius_ctx, 1, 0, 0, "Warp.ActiveMask", "WarpActiveMaskDifferentialKernels.cs(1038,29)");
+__curius_warp_publish(0, ref __curius_ctx, 1, 0, 0, "Warp.ActiveMask", "WarpActiveMaskDifferentialKernels.cs(1038,29)", __curius_key_base);
 __curius_ctx.__curius_state = 1;
 return false;
 }
@@ -710,7 +700,7 @@ return false;
 case 3:
 {
 __curius_warp_reconverge_pass(0, ref __curius_ctx, 0);
-__curius_warp_publish(0, ref __curius_ctx, 2, 0, 0, "Warp.ActiveMask", "WarpActiveMaskDifferentialKernels.cs(1041,16)");
+__curius_warp_publish(0, ref __curius_ctx, 2, 0, 0, "Warp.ActiveMask", "WarpActiveMaskDifferentialKernels.cs(1041,16)", __curius_key_base);
 __curius_ctx.__curius_state = 4;
 return false;
 }
@@ -747,10 +737,7 @@ internal uint m2;
 internal uint __curius_warp_temp_0;
 internal uint __curius_warp_temp_1;
 internal uint __curius_warp_temp_2;
-internal uint[] __curius_warp_visits = new uint[7];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -764,6 +751,7 @@ __curius_ctx.t = __curius_in_t;
 __curius_ctx.u = __curius_in_u;
 }
 {
+uint __curius_key_base = __curius_warp_call_base(0);
 switch (__curius_ctx.__curius_state)
 {
 case 0:
@@ -800,7 +788,7 @@ case 3:
 {
 __curius_warp_reconverge_pass(0, ref __curius_ctx, 2);
 __curius_warp_region_leave(0, ref __curius_ctx, 1);
-__curius_warp_publish(0, ref __curius_ctx, 4, 0, 0, "Warp.ActiveMask", "WarpActiveMaskDifferentialKernels.cs(1607,22)");
+__curius_warp_publish(0, ref __curius_ctx, 4, 0, 0, "Warp.ActiveMask", "WarpActiveMaskDifferentialKernels.cs(1607,22)", __curius_key_base);
 __curius_ctx.__curius_state = 4;
 return false;
 }
@@ -828,7 +816,7 @@ __curius_warp_region_leave(0, ref __curius_ctx, 3);
 goto case 2;
 }
 
-__curius_warp_publish(0, ref __curius_ctx, 5, 0, 0, "Warp.ActiveMask", "WarpActiveMaskDifferentialKernels.cs(1620,22)");
+__curius_warp_publish(0, ref __curius_ctx, 5, 0, 0, "Warp.ActiveMask", "WarpActiveMaskDifferentialKernels.cs(1620,22)", __curius_key_base);
 __curius_ctx.__curius_state = 6;
 return false;
 }
@@ -866,7 +854,7 @@ case 10:
 __curius_warp_reconverge_pass(0, ref __curius_ctx, 1);
 shared:
 ;
-__curius_warp_publish(0, ref __curius_ctx, 6, 0, 0, "Warp.ActiveMask", "WarpActiveMaskDifferentialKernels.cs(1622,22)");
+__curius_warp_publish(0, ref __curius_ctx, 6, 0, 0, "Warp.ActiveMask", "WarpActiveMaskDifferentialKernels.cs(1622,22)", __curius_key_base);
 __curius_ctx.__curius_state = 11;
 return false;
 }
@@ -923,10 +911,7 @@ internal int t;
 internal int n;
 internal uint __curius_warp_temp_0;
 internal uint __curius_warp_temp_1;
-internal uint[] __curius_warp_visits = new uint[5];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -939,6 +924,7 @@ __curius_ctx.result = __curius_in_result;
 __curius_ctx.t = __curius_in_t;
 }
 {
+uint __curius_key_base = __curius_warp_call_base(0);
 switch (__curius_ctx.__curius_state)
 {
 case 0:
@@ -951,7 +937,7 @@ goto case 1;
 case 1:
 {
 ;
-__curius_warp_publish(0, ref __curius_ctx, 2, 0, 0, "Warp.ActiveMask", "WarpActiveMaskDifferentialKernels.cs(1898,30)");
+__curius_warp_publish(0, ref __curius_ctx, 2, 0, 0, "Warp.ActiveMask", "WarpActiveMaskDifferentialKernels.cs(1898,30)", __curius_key_base);
 __curius_ctx.__curius_state = 2;
 return false;
 }
@@ -979,7 +965,7 @@ case 3:
 {
 __curius_warp_reconverge_pass(0, ref __curius_ctx, 0);
 __curius_warp_region_enter(0, ref __curius_ctx, 1);
-__curius_warp_publish(0, ref __curius_ctx, 3, 0, 0, "Warp.ActiveMask", "WarpActiveMaskDifferentialKernels.cs(1906,30)");
+__curius_warp_publish(0, ref __curius_ctx, 3, 0, 0, "Warp.ActiveMask", "WarpActiveMaskDifferentialKernels.cs(1906,30)", __curius_key_base);
 __curius_ctx.__curius_state = 4;
 return false;
 }
@@ -1016,7 +1002,7 @@ return false;
 case 8:
 {
 __curius_warp_reconverge_pass(0, ref __curius_ctx, 1);
-__curius_warp_publish(0, ref __curius_ctx, 4, 0, 0, "Warp.ActiveMask", "WarpActiveMaskDifferentialKernels.cs(1909,27)");
+__curius_warp_publish(0, ref __curius_ctx, 4, 0, 0, "Warp.ActiveMask", "WarpActiveMaskDifferentialKernels.cs(1909,27)", __curius_key_base);
 __curius_ctx.__curius_state = 9;
 return false;
 }
@@ -1053,10 +1039,7 @@ internal int n;
 internal uint __curius_warp_temp_0;
 internal int j;
 internal uint __curius_warp_temp_1;
-internal uint[] __curius_warp_visits = new uint[7];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -1070,6 +1053,7 @@ __curius_ctx.t = __curius_in_t;
 __curius_ctx.u = __curius_in_u;
 }
 {
+uint __curius_key_base = __curius_warp_call_base(0);
 switch (__curius_ctx.__curius_state)
 {
 case 0:
@@ -1083,7 +1067,7 @@ case 1:
 {
 __curius_warp_region_enter(0, ref __curius_ctx, 1);
 ;
-__curius_warp_publish(0, ref __curius_ctx, 4, 0, 0, "Warp.ActiveMask", "WarpActiveMaskDifferentialKernels.cs(2673,30)");
+__curius_warp_publish(0, ref __curius_ctx, 4, 0, 0, "Warp.ActiveMask", "WarpActiveMaskDifferentialKernels.cs(2673,30)", __curius_key_base);
 __curius_ctx.__curius_state = 2;
 return false;
 }
@@ -1134,7 +1118,7 @@ case 6:
 __curius_warp_reconverge_pass(0, ref __curius_ctx, 0);
 __curius_warp_region_enter(0, ref __curius_ctx, 2);
 __curius_warp_region_enter(0, ref __curius_ctx, 3);
-__curius_warp_publish(0, ref __curius_ctx, 5, 0, 0, "Warp.ActiveMask", "WarpActiveMaskDifferentialKernels.cs(2683,34)");
+__curius_warp_publish(0, ref __curius_ctx, 5, 0, 0, "Warp.ActiveMask", "WarpActiveMaskDifferentialKernels.cs(2683,34)", __curius_key_base);
 __curius_ctx.__curius_state = 7;
 return false;
 }
@@ -1196,7 +1180,7 @@ return false;
 case 14:
 {
 __curius_warp_reconverge_pass(0, ref __curius_ctx, 2);
-__curius_warp_publish(0, ref __curius_ctx, 6, 0, 0, "Warp.ActiveMask", "WarpActiveMaskDifferentialKernels.cs(2688,27)");
+__curius_warp_publish(0, ref __curius_ctx, 6, 0, 0, "Warp.ActiveMask", "WarpActiveMaskDifferentialKernels.cs(2688,27)", __curius_key_base);
 __curius_ctx.__curius_state = 15;
 return false;
 }
@@ -1228,10 +1212,7 @@ internal int __curius_state;
 internal uint __curius_warp_path;
 internal uint __curius_call_temp_0;
 internal global::Kassyi.Curius.Tests.Shared.Differential.WarpActiveMaskDifferentialKernels.__curius_frame_Kassyi__Curius__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__MaskOf __curius_call_frame_0 = new();
-internal uint[] __curius_warp_visits = new uint[1];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 next = __curius_call_frame_0.__curius_number_warp_paths(next);
@@ -1241,6 +1222,7 @@ return next;
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static bool __curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__MaskOfThroughCall(__curius_frame_Kassyi__Curius__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__MaskOfThroughCall __curius_ctx, ref uint __curius_result) {
 {
+uint __curius_key_base = __curius_warp_call_base(0);
 switch (__curius_ctx.__curius_state)
 {
 case 0:
@@ -1251,6 +1233,7 @@ goto case 1;
 
 case 1:
 {
+__curius_warp_call_keys(0, __curius_key_base);
 if (!global::Kassyi.Curius.Tests.Shared.Differential.WarpActiveMaskDifferentialKernels.__curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__MaskOf(__curius_ctx.__curius_call_frame_0, ref __curius_ctx.__curius_call_temp_0))
 {
 __curius_ctx.__curius_state = 1;
@@ -1284,10 +1267,7 @@ internal int t;
 internal uint mask;
 internal int i;
 internal uint __curius_warp_temp_0;
-internal uint[] __curius_warp_visits = new uint[2];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -1299,6 +1279,7 @@ if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.t = __curius_in_t;
 }
 {
+uint __curius_key_base = __curius_warp_call_base(0);
 switch (__curius_ctx.__curius_state)
 {
 case 0:
@@ -1313,7 +1294,7 @@ case 1:
 {
 if (!(__curius_ctx.i < 1 + (__curius_ctx.t & 1)))
 goto case 4;
-__curius_warp_publish(0, ref __curius_ctx, 1, 0, 0, "Warp.ActiveMask", "WarpActiveMaskDifferentialKernels.cs(4060,20)");
+__curius_warp_publish(0, ref __curius_ctx, 1, 0, 0, "Warp.ActiveMask", "WarpActiveMaskDifferentialKernels.cs(4060,20)", __curius_key_base);
 __curius_ctx.__curius_state = 2;
 return false;
 }
@@ -1357,10 +1338,7 @@ public class __curius_frame_Kassyi__Curius__Tests__Shared__Differential__WarpAct
 internal int __curius_state;
 internal uint __curius_warp_path;
 internal uint __curius_warp_temp_0;
-internal uint[] __curius_warp_visits = new uint[2];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -1369,11 +1347,12 @@ return next;
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static bool __curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__BallotOfActiveMask(__curius_frame_Kassyi__Curius__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__BallotOfActiveMask __curius_ctx, ref uint __curius_result) {
 {
+uint __curius_key_base = __curius_warp_call_base(0);
 switch (__curius_ctx.__curius_state)
 {
 case 0:
 {
-__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "WarpActiveMaskDifferentialKernels.cs(4068,64)");
+__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "WarpActiveMaskDifferentialKernels.cs(4068,64)", __curius_key_base);
 __curius_ctx.__curius_state = 1;
 return false;
 }
@@ -1381,7 +1360,7 @@ return false;
 case 1:
 {
 __curius_ctx.__curius_warp_temp_0 = __curius_warp_active_mask_read(0, ref __curius_ctx, 0, "WarpActiveMaskDifferentialKernels.cs(4068,64)");
-__curius_warp_publish(0, ref __curius_ctx, 1, __curius_ctx.__curius_warp_temp_0, true, "Warp.BallotSync", "WarpActiveMaskDifferentialKernels.cs(4068,48)");
+__curius_warp_publish(0, ref __curius_ctx, 1, __curius_ctx.__curius_warp_temp_0, true, "Warp.BallotSync", "WarpActiveMaskDifferentialKernels.cs(4068,48)", __curius_key_base);
 __curius_ctx.__curius_state = 2;
 return false;
 }
@@ -1404,10 +1383,7 @@ throw new global::System.InvalidOperationException("The device function state ma
 public class __curius_frame_Kassyi__Curius__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__MaskThroughLambda : global::Kassyi.Curius.Core.IManagedWarpFrame {
 internal int __curius_state;
 internal uint __curius_warp_path;
-internal uint[] __curius_warp_visits = new uint[1];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
-uint global::Kassyi.Curius.Core.IManagedWarpFrame.GetWarpVisit(int site) => __curius_warp_visits[site];
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -1416,11 +1392,12 @@ return next;
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static bool __curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__MaskThroughLambda(__curius_frame_Kassyi__Curius__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__MaskThroughLambda __curius_ctx, ref uint __curius_result) {
 {
+uint __curius_key_base = __curius_warp_call_base(0);
 switch (__curius_ctx.__curius_state)
 {
 case 0:
 {
-__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "WarpActiveMaskDifferentialKernels.cs(4256,40)");
+__curius_warp_publish(0, ref __curius_ctx, 0, 0, 0, "Warp.ActiveMask", "WarpActiveMaskDifferentialKernels.cs(4256,40)", __curius_key_base);
 __curius_ctx.__curius_state = 1;
 return false;
 }
@@ -1443,17 +1420,17 @@ throw new global::System.InvalidOperationException("The device function state ma
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static uint __curius_stackmodel_Kassyi__Curius__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__MaskOf(int __curius_warp_frame)
 {
-uint __curius_warp_temp_0 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 0, "WarpActiveMaskDifferentialKernels.cs(15,36)");
+uint __curius_warp_temp_0 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 0, "WarpActiveMaskDifferentialKernels.cs(15,36)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame));
 return __curius_warp_temp_0;
 }
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_stackmodel_Kassyi__Curius__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__PairWithinMask(int __curius_warp_frame, int v, uint[] masks, int t)
 {
-uint __curius_warp_temp_0 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 0, "WarpActiveMaskDifferentialKernels.cs(21,21)");
+uint __curius_warp_temp_0 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 0, "WarpActiveMaskDifferentialKernels.cs(21,21)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame));
 uint mask = __curius_warp_temp_0;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref masks[t], __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__PairWithinMask) = mask;
-int __curius_warp_temp_1 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_xor_sync<int>(__curius_warp_frame, 1, "WarpActiveMaskDifferentialKernels.cs(23,20)", mask, v, 1);
+int __curius_warp_temp_1 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_xor_sync<int>(__curius_warp_frame, 1, "WarpActiveMaskDifferentialKernels.cs(23,20)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame), mask, v, 1);
 return v + __curius_warp_temp_1;
 }
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_stack_Kassyi__Curius__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__PairWithinMask = new global::Kassyi.Curius.Core.ManagedRaceSite[]
@@ -1468,14 +1445,14 @@ public static uint __curius_stackmodel_Kassyi__Curius__Tests__Shared__Differenti
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_region_enter(__curius_warp_frame, 0);
 if (t < 4)
 {
-uint __curius_warp_temp_0 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 0, "WarpActiveMaskDifferentialKernels.cs(32,24)");
+uint __curius_warp_temp_0 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 0, "WarpActiveMaskDifferentialKernels.cs(32,24)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame));
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref early[t], __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__MaskOrReturn) = __curius_warp_temp_0;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_region_leave(__curius_warp_frame, 0);
 return 1u;
 }
 
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_reconverge(__curius_warp_frame, 0, "WarpActiveMaskDifferentialKernels.cs(30,9)");
-uint __curius_warp_temp_1 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 1, "WarpActiveMaskDifferentialKernels.cs(36,16)");
+uint __curius_warp_temp_1 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 1, "WarpActiveMaskDifferentialKernels.cs(36,16)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame));
 return __curius_warp_temp_1;
 }
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_stack_Kassyi__Curius__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__MaskOrReturn = new global::Kassyi.Curius.Core.ManagedRaceSite[]
@@ -1490,12 +1467,12 @@ public static uint __curius_stackmodel_Kassyi__Curius__Tests__Shared__Differenti
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_region_enter(__curius_warp_frame, 0);
 if (t == 2)
 {
-uint __curius_warp_temp_0 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 0, "WarpActiveMaskDifferentialKernels.cs(1038,29)");
+uint __curius_warp_temp_0 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 0, "WarpActiveMaskDifferentialKernels.cs(1038,29)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame));
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref result[t * 2], __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__InnerMaskInBranch) = __curius_warp_temp_0;
 }
 
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_reconverge(__curius_warp_frame, 0, "WarpActiveMaskDifferentialKernels.cs(1036,9)");
-uint __curius_warp_temp_1 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 1, "WarpActiveMaskDifferentialKernels.cs(1041,16)");
+uint __curius_warp_temp_1 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 1, "WarpActiveMaskDifferentialKernels.cs(1041,16)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame));
 return __curius_warp_temp_1;
 }
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_stack_Kassyi__Curius__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__InnerMaskInBranch = new global::Kassyi.Curius.Core.ManagedRaceSite[]
@@ -1520,7 +1497,7 @@ __curius_ReconvergeJoin_2:
 ;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_reconverge(__curius_warp_frame, 2, "WarpActiveMaskDifferentialKernels.cs(1606,13)");
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_region_leave(__curius_warp_frame, 1);
-uint __curius_warp_temp_0 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 0, "WarpActiveMaskDifferentialKernels.cs(1607,22)");
+uint __curius_warp_temp_0 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 0, "WarpActiveMaskDifferentialKernels.cs(1607,22)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame));
 m0 = __curius_warp_temp_0;
 break;
 case 1:
@@ -1538,7 +1515,7 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_region_leave(__
 goto __curius_ReconvergeJoin_2;
 }
 
-uint __curius_warp_temp_1 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 1, "WarpActiveMaskDifferentialKernels.cs(1620,22)");
+uint __curius_warp_temp_1 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 1, "WarpActiveMaskDifferentialKernels.cs(1620,22)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame));
 m1 = __curius_warp_temp_1;
 __curius_ReconvergeJoin_3:
 ;
@@ -1549,7 +1526,7 @@ __curius_ReconvergeJoin_1:
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_reconverge(__curius_warp_frame, 1, "WarpActiveMaskDifferentialKernels.cs(1621,13)");
 shared:
 ;
-uint __curius_warp_temp_2 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 2, "WarpActiveMaskDifferentialKernels.cs(1622,22)");
+uint __curius_warp_temp_2 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 2, "WarpActiveMaskDifferentialKernels.cs(1622,22)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame));
 m2 = __curius_warp_temp_2;
 break;
 default:
@@ -1578,7 +1555,7 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_region_enter(__
 L1:
 ;
 ;
-uint __curius_warp_temp_0 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 0, "WarpActiveMaskDifferentialKernels.cs(1898,30)");
+uint __curius_warp_temp_0 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 0, "WarpActiveMaskDifferentialKernels.cs(1898,30)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame));
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref result[t + 32 * n], __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__GotoInIf) = __curius_warp_temp_0;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_region_enter(__curius_warp_frame, 1);
 if ((t & 4) == 0)
@@ -1592,7 +1569,7 @@ goto L1;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_region_leave(__curius_warp_frame, 1);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_reconverge(__curius_warp_frame, 0, "WarpActiveMaskDifferentialKernels.cs(1897,5)");
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_region_enter(__curius_warp_frame, 1);
-uint __curius_warp_temp_1 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 1, "WarpActiveMaskDifferentialKernels.cs(1906,30)");
+uint __curius_warp_temp_1 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 1, "WarpActiveMaskDifferentialKernels.cs(1906,30)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame));
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref result[t + 96], __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__GotoInIf + 1) = __curius_warp_temp_1;
 }
 else
@@ -1603,7 +1580,7 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_region_enter(__
 }
 
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_reconverge(__curius_warp_frame, 1, "WarpActiveMaskDifferentialKernels.cs(1899,9)");
-uint __curius_warp_temp_2 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 2, "WarpActiveMaskDifferentialKernels.cs(1909,27)");
+uint __curius_warp_temp_2 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 2, "WarpActiveMaskDifferentialKernels.cs(1909,27)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame));
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref result[t + 128], __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__GotoInIf + 2) = __curius_warp_temp_2;
 }
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_stack_Kassyi__Curius__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__GotoInIf = new global::Kassyi.Curius.Core.ManagedRaceSite[]
@@ -1623,7 +1600,7 @@ L1:
 ;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_region_enter(__curius_warp_frame, 1);
 ;
-uint __curius_warp_temp_0 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 0, "WarpActiveMaskDifferentialKernels.cs(2673,30)");
+uint __curius_warp_temp_0 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 0, "WarpActiveMaskDifferentialKernels.cs(2673,30)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame));
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref result[t + 32 * n], __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__GotoInForWithEarlyReturn) = __curius_warp_temp_0;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_region_enter(__curius_warp_frame, 2);
 for (int j = 0; j < u + 2; j++)
@@ -1645,7 +1622,7 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_region_leave(__
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_reconverge(__curius_warp_frame, 0, "WarpActiveMaskDifferentialKernels.cs(2672,5)");
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_region_enter(__curius_warp_frame, 2);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_region_enter(__curius_warp_frame, 3);
-uint __curius_warp_temp_1 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 1, "WarpActiveMaskDifferentialKernels.cs(2683,34)");
+uint __curius_warp_temp_1 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 1, "WarpActiveMaskDifferentialKernels.cs(2683,34)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame));
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref result[t + 96], __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__GotoInForWithEarlyReturn + 1) = __curius_warp_temp_1;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_region_leave(__curius_warp_frame, 3);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_region_leave(__curius_warp_frame, 2);
@@ -1662,7 +1639,7 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_region_enter(__
 __curius_ReconvergeJoin_2:
 ;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_reconverge(__curius_warp_frame, 2, "WarpActiveMaskDifferentialKernels.cs(2674,9)");
-uint __curius_warp_temp_2 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 2, "WarpActiveMaskDifferentialKernels.cs(2688,27)");
+uint __curius_warp_temp_2 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 2, "WarpActiveMaskDifferentialKernels.cs(2688,27)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame));
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref result[t + 128], __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__GotoInForWithEarlyReturn + 2) = __curius_warp_temp_2;
 }
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_stack_Kassyi__Curius__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__GotoInForWithEarlyReturn = new global::Kassyi.Curius.Core.ManagedRaceSite[]
@@ -1677,7 +1654,7 @@ private static readonly int __curius_race_first_site_stack_Kassyi__Curius__Tests
 public static uint __curius_stackmodel_Kassyi__Curius__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__MaskOfThroughCall(int __curius_warp_frame)
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_region_enter(__curius_warp_frame, 0);
-uint __curius_call_temp_0 = global::Kassyi.Curius.Tests.Shared.Differential.WarpActiveMaskDifferentialKernels.__curius_stackmodel_Kassyi__Curius__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__MaskOf(__curius_warp_frame + 1);
+uint __curius_call_temp_0 = global::Kassyi.Curius.Tests.Shared.Differential.WarpActiveMaskDifferentialKernels.__curius_stackmodel_Kassyi__Curius__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__MaskOf(global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_enter(__curius_warp_frame, 1, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame)));
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_reconverge(__curius_warp_frame, 0, "WarpActiveMaskDifferentialKernels.cs(4050,47)");
 return __curius_call_temp_0;
 }
@@ -1689,7 +1666,7 @@ uint mask = 0;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_region_enter(__curius_warp_frame, 0);
 for (int i = 0; i < 1 + (t & 1); i++)
 {
-uint __curius_warp_temp_0 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 0, "WarpActiveMaskDifferentialKernels.cs(4060,20)");
+uint __curius_warp_temp_0 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 0, "WarpActiveMaskDifferentialKernels.cs(4060,20)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame));
 mask = __curius_warp_temp_0;
 }
 
@@ -1700,15 +1677,15 @@ return mask;
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static uint __curius_stackmodel_Kassyi__Curius__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__BallotOfActiveMask(int __curius_warp_frame)
 {
-uint __curius_warp_temp_0 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 1, "WarpActiveMaskDifferentialKernels.cs(4068,64)");
-uint __curius_warp_temp_1 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_ballot_sync(__curius_warp_frame, 0, "WarpActiveMaskDifferentialKernels.cs(4068,48)", __curius_warp_temp_0, true);
+uint __curius_warp_temp_0 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 1, "WarpActiveMaskDifferentialKernels.cs(4068,64)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame));
+uint __curius_warp_temp_1 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_ballot_sync(__curius_warp_frame, 0, "WarpActiveMaskDifferentialKernels.cs(4068,48)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame), __curius_warp_temp_0, true);
 return __curius_warp_temp_1;
 }
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static uint __curius_stackmodel_Kassyi__Curius__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__MaskThroughLambda(int __curius_warp_frame)
 {
-uint __curius_warp_temp_0 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 0, "WarpActiveMaskDifferentialKernels.cs(4256,40)");
+uint __curius_warp_temp_0 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_active_mask(__curius_warp_frame, 0, "WarpActiveMaskDifferentialKernels.cs(4256,40)", global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_keys(__curius_warp_frame));
 global::System.Func<uint> read = () => __curius_warp_temp_0;
 return read();
 }

@@ -117,7 +117,7 @@ public class ManagedExecutionTests : TranspilerTestBase
             var frame = new DirectWarpFrame();
             ManagedGpuContext.ResetWarpExchange();
             Assert.True(ManagedGpuContext.WarpCanRun(0, 1));
-            ManagedGpuContext.__curius_warp_publish(0, ref frame, 0, 1u, 42, "Warp.ShuffleSync", "ManagedExecutionTests");
+            ManagedGpuContext.__curius_warp_publish(0, ref frame, 0, 1u, 42, "Warp.ShuffleSync", "ManagedExecutionTests", 0u);
             Assert.False(ManagedGpuContext.WarpCanRun(0, 1));
             Assert.True(ManagedGpuContext.WarpCanRun(0, 2));
             Assert.Equal(42, ManagedGpuContext.__curius_warp_shuffle_read_sync(0, ref frame, 0, 1u, 0, 0, 32, "ManagedExecutionTests"));
@@ -140,12 +140,6 @@ public class ManagedExecutionTests : TranspilerTestBase
     // A frame of one warp collective, for the direct calls
     private sealed class DirectWarpFrame : IManagedWarpFrame
     {
-        private uint _visits;
-
         public uint WarpPath => 0u;
-
-        public uint AdvanceWarpVisit(int site) => ++_visits;
-
-        public uint GetWarpVisit(int site) => _visits;
     }
 }

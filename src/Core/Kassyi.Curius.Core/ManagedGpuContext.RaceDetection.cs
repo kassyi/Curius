@@ -195,7 +195,7 @@ public static partial class ManagedGpuContext
         var warpBase = tid & ~31;
         for (var lane = 0; lane < 32; lane++)
         {
-            if ((lanes & (1u << lane)) != 0u && FindWarpRecord(warpBase + lane, instance) is var slot and >= 0)
+            if ((lanes & (1u << lane)) != 0u && FindWarpRecord(warpBase + lane, instance, BlockState.WarpRound) is var slot and >= 0)
             {
                 slots[count++] = slot;
             }
