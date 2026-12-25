@@ -47,6 +47,8 @@ node scripts/human/job-queue.js status [<id>]               # the jobs ahead and
   in `scripts/human/job-queue/remotes.local.example.json`): self-contained CPU test runs are delta-synced (SHA-256
   verified before each run) and executed over hardened SSH on a free healthy worker (0 local CPU/RAM), spilling over or
   falling back to local when busy or offline. Remote run times are tracked separately (`history-remote-<name>.json`).
+  A worktree without what `remoteRequires` of `job-queue.config.json` names (a fix every worker build needs) runs
+  locally, and its `--remote` is refused: merge `main` into the branch.
   Pass `--local` (or `CURIUS_JOB_QUEUE_OFFLOAD=0`) to stay local, `--remote` to require remote execution, or
   `remote-reset [<name>] [--clean]` to recover a stuck worker.
 - A wait can be long: run `run` or `wait <id>` in the background, and the tool calls you when it ends.

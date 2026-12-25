@@ -61,6 +61,7 @@ import { exclusiveField, type ExclusiveStatus } from "./exclusive.ts";
 import { MachineProfile } from "./machine.ts";
 import { LargeBuildWatch } from "./large-build.ts";
 import { MemoryWatch } from "./memory-watch.ts";
+import { WorktreeRequirements } from "./remote/requirements.ts";
 import { remoteSpecsFromConfig } from "./remote/spec.ts";
 import { resourceOf, specsFromConfig, usageOf } from "./resources.ts";
 import { Scheduler, type Estimate, type Expected, type MemoryHeadroom } from "./scheduler.ts";
@@ -227,6 +228,10 @@ export class JobServer {
       remotes,
       this.memoryHeadroom(),
     );
+    const requirements = new WorktreeRequirements(this.config.remoteRequires ?? []);
+    for (const state of this.scheduler.remoteStates()) {
+      state.worktreeProblem = (worktree) => requirements.problemOf(worktree);
+    }
     this.grantModePath = path.join(stateDirectory, "grant-mode.json");
     const { mode, fixedJobs, tuned } = readGrantMode(this.grantModePath, this.log);
     this.tuned = tuned === true;

@@ -403,7 +403,7 @@ export class Scheduler<J extends SchedulerJob> {
       if (alone && remoteUsageOf(this.running, name).jobs.length >= state.spec.slots) {
         continue;
       }
-      const hasCandidate = this.waiting.some((job) => !this.isUnready(job) && remoteAcceptsJob(job, state.spec));
+      const hasCandidate = this.waiting.some((job) => !this.isUnready(job) && remoteAcceptsJob(job, state));
       if (hasCandidate) {
         wanted.push(name);
       }
@@ -425,7 +425,7 @@ export class Scheduler<J extends SchedulerJob> {
     for (const state of this.remotes.values()) {
       if (
         state.spec.mode === "remote-only" &&
-        remoteAcceptsJob(job, state.spec) &&
+        remoteAcceptsJob(job, state) &&
         (remoteHealthy(state, now) || remoteAwaitingProbe(state, now))
       ) {
         return true;
@@ -449,7 +449,11 @@ export class Scheduler<J extends SchedulerJob> {
     if (enabled.length === 0) {
       return "--remote requested, but no enabled remote worker is configured";
     }
-    if (!enabled.some((state) => remoteAcceptsJob(job, state.spec))) {
+    if (!enabled.some((state) => remoteAcceptsJob(job, state))) {
+      const problem = enabled.map((state) => state.worktreeProblem?.(job.worktree)).find((why) => why !== undefined);
+      if (problem !== undefined) {
+        return `--remote requested, but ${problem}`;
+      }
       const memory = this.memoryOf(job);
       return `--remote requested, but job memory (${memory} MB) exceeds every enabled remote worker`;
     }
@@ -477,7 +481,7 @@ export class Scheduler<J extends SchedulerJob> {
     for (const state of this.remotes.values()) {
       if (
         (state.spec.mode === "prefer-remote" || state.spec.mode === "remote-only") &&
-        remoteAcceptsJob(job, state.spec) &&
+        remoteAcceptsJob(job, state) &&
         remoteAwaitingProbe(state, now) &&
         remoteUsageOf(this.running, state.spec.name).jobs.length < state.spec.slots
       ) {
@@ -1668,6 +1672,7 @@ export class Scheduler<J extends SchedulerJob> {
     simulation.remotes.forEach((state) => {
       // Keep an explicitly failed remote offline in the forecast; assume healthy/unprobed ones pass
       const current = this.remotes.get(state.spec.name);
+      state.worktreeProblem = current?.worktreeProblem;
       if (current !== undefined && current.probe !== null && !current.probe.ok) {
         state.probe = current.probe;
       } else {
