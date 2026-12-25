@@ -438,10 +438,11 @@ public static unsafe class GpuKernelLoader
         try
         {
             CudaException.ThrowIfError(CudaDriverApi.cuDeviceGet(out var device, 0));
-            // [WHY] The primary context, not a context of cuCtxCreate: on a created context the driver ends the process
-            // with an access violation instead of returning CUDA_ERROR_STREAM_CAPTURE_UNSUPPORTED for a potentially
-            // unsafe call (cuMemAlloc, cuMemFree, cuEventQuery) made during a global or thread-local stream capture
-            // (NVIDIA bug 7081224, driver 621.14). The retain is never released: the context lives until the process
+            // [WHY] The primary context, not a context of cuCtxCreate: while one created context is alive in the process,
+            // the driver ends the process with an access violation instead of returning
+            // CUDA_ERROR_STREAM_CAPTURE_UNSUPPORTED for a potentially unsafe call (cuMemAlloc, cuMemFree, cuEventQuery)
+            // made in any context, this one included, during a global or thread-local stream capture (NVIDIA bug
+            // 7081224, driver 621.14). The retain is never released: the context lives until the process
             // ends, as the device error slot and the staging buffers expect. Its ID tells a later reset apart
             // (ThrowIfGlobalContextReset).
             CudaException.ThrowIfError(CudaDriverApi.cuDevicePrimaryCtxRetain(out s_globalContext, device));

@@ -21,6 +21,7 @@ internal static class KernelLaunchEmitter
     private const string IntPtrType = HostTypeNames.IntPtr;
     private const string ArrayProxyType = HostTypeNames.ArrayProxy;
     private const string LaunchErrorRecordsType = HostTypeNames.LaunchErrorRecords;
+    private const string LaunchDriverCallsType = HostTypeNames.LaunchDriverCalls;
     private const string RecursiveLaunchNoteType = HostTypeNames.RecursiveLaunchNote;
 
     /// <summary>
@@ -40,21 +41,72 @@ internal static class KernelLaunchEmitter
         DeviceToHost,
     }
 
+    // LaunchDriverCalls.CopyToDevice(<destination>, <source>, (IntPtr)<size>, hStream);   or CopyToHost
+    // [WHY] A launcher waits, allocates and frees through LaunchDriverCalls only: while another stream is being captured
+    // into a CUDA graph, the driver refuses these calls unless they are made in relaxed mode
     internal static void WriteSynchronizedCopy(SourceWriter writer, CopyDirection direction, string destination,
-        string source, string size, string stream = "hStream")
+        string source, string size)
     {
-        var method = direction is CopyDirection.HostToDevice ? "cuMemcpyHtoDAsync_v2" : "cuMemcpyDtoHAsync_v2";
+        var method = direction is CopyDirection.HostToDevice ? "CopyToDevice" : "CopyToHost";
+        writer.AppendLine($"{LaunchDriverCallsType}.{method}({destination}, {source}, ({IntPtrType}){size}, hStream);");
+    }
+
+    // LaunchDriverCalls.AllocateAndCopy(out <device>, <source>, (IntPtr)<size>, hStream);
+    // One change of the capture mode for the allocation and the wait after the copy; only where nothing that can throw or
+    // run code of the user comes between them
+    internal static void WriteAllocationAndCopy(SourceWriter writer, string device, string source, string size) =>
         writer.AppendLine(
-            $"{HostTypeNames.CudaException}.ThrowIfError({HostTypeNames.CudaDriverApi}.{method}({destination}, {source}, ({HostTypeNames.IntPtr}){size}, {stream}));");
-        writer.AppendLine(
-            $"{HostTypeNames.CudaException}.ThrowIfError({HostTypeNames.CudaDriverApi}.cuStreamSynchronize({stream}));");
+            $"{LaunchDriverCallsType}.AllocateAndCopy(out {device}, {source}, ({IntPtrType}){size}, hStream);");
+
+    // Whether every launch waits for its stream, also while the stream is being captured into a CUDA graph, which the
+    // driver refuses.
+    // [WHY] The launcher of the release build waits for every launch with managed arrays (DecidePostLaunchRead), and any
+    // launcher waits to read a slot or a returned value back, which is never empty (LaunchLimitEmitter). The checked
+    // build does not wait after a captured launch (SynchronizeAndThrowIfLaunchError), so there a launch with managed
+    // arrays waits only for what it copies: a ref or out value in every launch, an array when it is not empty. The
+    // copies of the arrays that a struct holds do not wait. An in argument goes by address, and arguments share one
+    // copy, only when they overlap, which the launcher finds later (RefusesOverlapDuringCapture)
+    private static bool AlwaysWaitsDuringCapture(bool isDevicePtr, bool isCheckedBuild, in KernelHostModel kernel) =>
+        kernel.ReturnsValue || ArrayReferenceWriteBack.HasSlots(kernel) ||
+        (!isDevicePtr && (!isCheckedBuild || kernel.Parameters
+            .AsStackEnumerable()
+            .Any(static shape => shape is { IsByRef: true, IsInReference: false, IsArray: false })));
+
+    // Whether the launcher must refuse a launch on a captured stream once it finds arguments that overlap: their copy
+    // waits, which NextLaunchEpoch did not know
+    private static bool RefusesOverlapDuringCapture(bool isDevicePtr, bool isCheckedBuild, in KernelHostModel kernel) =>
+        !isDevicePtr && !AlwaysWaitsDuringCapture(isDevicePtr, isCheckedBuild, kernel);
+
+    // true, false, or <length of array 1> > 0 || <length of array 2> > 0 ...
+    // The argument with which LaunchErrorRecords.NextLaunchEpoch refuses a launch on a stream that is being captured,
+    // before the launcher allocates anything
+    private static void WriteWaitsDuringCapture(SourceWriter writer, bool isDevicePtr, bool isCheckedBuild,
+        in KernelHostModel kernel)
+    {
+        if (AlwaysWaitsDuringCapture(isDevicePtr, isCheckedBuild, kernel))
+        {
+            writer.Append("true");
+            return;
+        }
+
+        var hasCondition = false;
+        foreach (var shape in kernel.Parameters)
+        {
+            if (!isDevicePtr && shape.IsArray)
+            {
+                writer.Append($"{(hasCondition ? " || " : "")}{shape.LengthExpression} > 0");
+                hasCondition = true;
+            }
+        }
+
+        writer.AppendIf(!hasCondition, "false");
     }
 
     private const string ReferenceEqualsMethod = ArraySharingPlan.ReferenceEqualsMethod;
 
     /// <summary>Emits local variable declarations for device pointers and tracking lists.</summary>
     internal static void WriteVariablesInitialization(SourceWriter writer, in KernelHostModel kernel,
-        in ArraySharingPlan plan, bool isDevicePtr, bool readsOwnRecord)
+        in ArraySharingPlan plan, bool isDevicePtr, bool isCheckedBuild, bool readsOwnRecord)
     {
         // One table for the whole launch, so that every array argument, struct argument and converted element finds the
         // arrays the others already copied (#707, #721)
@@ -87,16 +139,44 @@ internal static class KernelLaunchEmitter
         writer.AppendLineIf(kernel.GridScratchSlotBytes > 0, $"{IntPtrType} {DeviceGridScratch} = {IntPtrType}.Zero;");
 
         // [WHY] Taken before anything is allocated: it throws the unconsumed error of an earlier launch whose record
-        // this launch reuses. A kernel that waits at a barrier counting a fixed number of arrivals passes its function,
-        // so that a launch captured into a CUDA graph gets an abort word that a node of the graph clears before every
-        // replay. A kernel with a ref / out array slot passes it as well: a launch that finds no free record gets a
-        // cleared abort word, which tells its launcher that it failed when another synchronization took its record
-        // (UsesAbortWord)
-        writer.Append($"uint {LaunchEpoch} = {LaunchErrorRecordsType}.NextLaunchEpoch");
+        // this launch reuses, and refuses a launch that conflicts with the capture of a stream. A kernel that waits at
+        // a barrier counting a fixed number of arrivals passes its function, so that a launch captured into a CUDA
+        // graph gets an abort word that a node of the graph clears before every replay. A kernel with a ref / out array
+        // slot passes it as well: a launch that finds no free record gets a cleared abort word, which tells its
+        // launcher that it failed when another synchronization took its record (UsesAbortWord)
+        if (TakesEpochAfterGroups(isDevicePtr, isCheckedBuild, kernel, plan))
+        {
+            writer.AppendLine($"uint {LaunchEpoch} = 0u;");
+            return;
+        }
+
+        writer.Append("uint ");
+        WriteTakeEpoch(writer, kernel, isDevicePtr, isCheckedBuild, readsOwnRecord);
+    }
+
+    // Whether the launcher takes its epoch only after it looked for arguments that overlap, which it refuses on a
+    // captured stream. [WHY] Taking the epoch on a captured stream adds a node that clears the abort word, so a launch
+    // that is refused after it would leave that node in the graph. Only the groups are allocated and filled before
+    // the epoch then, and the finally block frees them when taking the epoch throws
+    private static bool TakesEpochAfterGroups(bool isDevicePtr, bool isCheckedBuild, in KernelHostModel kernel,
+        in ArraySharingPlan plan) =>
+        plan.Aliases.IsActive && PassesFunctionForEpoch(kernel) &&
+        RefusesOverlapDuringCapture(isDevicePtr, isCheckedBuild, kernel);
+
+    private static bool PassesFunctionForEpoch(in KernelHostModel kernel) =>
+        kernel.WaitsForArrivals || UsesAbortWord(kernel);
+
+    // __curius_epoch = LaunchErrorRecords.NextLaunchEpoch(hStream, <bool>, <waits>, "<kernel>"[, <function>]);
+    private static void WriteTakeEpoch(SourceWriter writer, in KernelHostModel kernel, bool isDevicePtr,
+        bool isCheckedBuild, bool readsOwnRecord)
+    {
+        writer.Append($"{LaunchEpoch} = {LaunchErrorRecordsType}.NextLaunchEpoch");
         using (writer.Parentheses())
         {
-            writer.Append($"hStream, {(readsOwnRecord ? "true" : "false")}");
-            writer.AppendIf(kernel.WaitsForArrivals || UsesAbortWord(kernel), $", {FunctionHandle}");
+            writer.Append($"hStream, {(readsOwnRecord ? "true" : "false")}, ");
+            WriteWaitsDuringCapture(writer, isDevicePtr, isCheckedBuild, kernel);
+            writer.Append($", {SymbolDisplay.FormatLiteral(kernel.MessageName, quote: true)}");
+            writer.AppendIf(PassesFunctionForEpoch(kernel), $", {FunctionHandle}");
         }
 
         writer.AppendLine(";");
@@ -107,7 +187,14 @@ internal static class KernelLaunchEmitter
         in ArraySharingPlan plan, bool isDevicePtr, bool isCheckedBuild = false)
     {
         var kernelParamCount = WriteKernelParamsDeclaration(writer, kernel.Host);
-        AliasGroupEmitter.WriteCudaGroups(writer, plan);
+        AliasGroupEmitter.WriteCudaGroups(writer, plan,
+            RefusesOverlapDuringCapture(isDevicePtr, isCheckedBuild, kernel.Host) ? kernel.Host.MessageName : null);
+        if (TakesEpochAfterGroups(isDevicePtr, isCheckedBuild, kernel.Host, plan))
+        {
+            WriteTakeEpoch(writer, kernel.Host, isDevicePtr, isCheckedBuild,
+                ReadsOwnRecord(isDevicePtr, isCheckedBuild, kernel.Host));
+        }
+
         if (!isDevicePtr && CudaTwoFormsLaunchEmitter.HasTwoForms(kernel.Host))
         {
             CudaTwoFormsLaunchEmitter.WriteDynamicSelection(writer, kernel, plan);
@@ -117,11 +204,12 @@ internal static class KernelLaunchEmitter
         ArrayReferenceWriteBack.WriteCudaSlotSharing(writer, kernel.Host, isDevicePtr);
         AutoResultEmitter.WriteCudaMarshal(writer, kernel.Host, kernel.Host.Parameters.Length);
         // The epoch is the last slot, the grid scratch the one before it
-        WriteGridScratchAllocation(writer, kernel.Host, kernelParamCount - 2);
+        var joinsScratch = ScratchLaunchPlan.JoinsLaunch(kernel.Host, isDevicePtr, isCheckedBuild);
+        WriteGridScratchArgument(writer, kernel.Host, kernelParamCount - 2, allocates: !joinsScratch);
         writer.AppendLine($"{KernelParams}[{kernelParamCount - 1}] = &{LaunchEpoch};");
         writer.AppendLine();
 
-        WriteLaunchKernelCall(writer, kernel.Host);
+        WriteLaunchKernelCall(writer, kernel.Host, joinsScratch);
 
         // [WHY] A thread that recurses past its stack faults with an illegal address and no record; the note lets the
         // exception name the kernel. It is written after the driver accepted the launch, so that a rejected launch
@@ -213,8 +301,7 @@ internal static class KernelLaunchEmitter
     private static void WritePostLaunchRead(SourceWriter writer, PostLaunchRead read, in KernelHostModel kernel,
         bool declaresFailure)
     {
-        const string SynchronizeLine =
-            $"{CudaExceptionType}.ThrowIfError({CudaDriverApiType}.cuStreamSynchronize(hStream));";
+        const string SynchronizeLine = $"{LaunchDriverCallsType}.Wait(hStream);";
         const string ReadRecord = "ThrowIfLaunchError";
         const string Checked = "SynchronizeAndThrowIfLaunchError";
         switch (read)
@@ -314,24 +401,31 @@ internal static class KernelLaunchEmitter
         }
     }
 
-    // One slot per block for its partial result and one for the total, freed after the launch (WriteCleanup)
-    private static void WriteGridScratchAllocation(SourceWriter writer, in KernelHostModel kernel, int slot)
+    // The kernel argument of the grid scratch, and its allocation unless the launch call makes it (WriteLaunchKernelCall);
+    // a scratch allocated here is freed after the launch (WriteCleanup)
+    private static void WriteGridScratchArgument(SourceWriter writer, in KernelHostModel kernel, int slot, bool allocates)
     {
         if (kernel.GridScratchSlotBytes <= 0)
         {
             return;
         }
 
-        writer.AppendLine("// Allocate the scratch of the grid strategy of AsParallel() aggregates");
-        writer.AppendLine(
-            $"{CudaExceptionType}.ThrowIfError({CudaDriverApiType}.cuMemAllocAsync(" +
-            $"out {DeviceGridScratch}, ({IntPtrType})(((long)gridDimX * gridDimY * gridDimZ + 1) * {kernel.GridScratchSlotBytes}), hStream));");
+        if (allocates)
+        {
+            writer.AppendLine("// Allocate the scratch of the grid strategy of AsParallel() aggregates");
+            DeviceAllocationEmitter.Write(writer, DeviceGridScratch, GetGridScratchSize(kernel));
+        }
+
         writer.AppendLine($"{KernelParams}[{slot}] = &{DeviceGridScratch};");
     }
 
+    // One slot per block for its partial result and one for the total
+    private static string GetGridScratchSize(in KernelHostModel kernel) =>
+        $"(((long)gridDimX * gridDimY * gridDimZ + 1) * {kernel.GridScratchSlotBytes})";
+
     /// <summary>Emits cleanup code to asynchronously free allocated device memory buffers.</summary>
     internal static void WriteCleanup(SourceWriter writer, in KernelHostModel kernel, in ArraySharingPlan plan,
-        bool isDevicePtr, bool readsOwnRecord)
+        bool isDevicePtr, bool isCheckedBuild, bool readsOwnRecord)
     {
         // A launch that ends before its launcher read the record (an argument copy failed) leaves the record to the
         // next synchronization; after ThrowIfLaunchError this does nothing
@@ -345,11 +439,11 @@ internal static class KernelLaunchEmitter
         ArrayReferenceWriteBack.WriteCudaFree(writer, kernel);
         AliasGroupEmitter.WriteCudaFree(writer, plan.Aliases);
 
-        if (kernel.GridScratchSlotBytes > 0)
+        if (kernel.GridScratchSlotBytes > 0 && !ScratchLaunchPlan.JoinsLaunch(kernel, isDevicePtr, isCheckedBuild))
         {
             writer.AppendLine(
                 $"if ({DeviceGridScratch} != {IntPtrType}.Zero) " +
-                $"{CudaDriverApiType}.cuMemFreeAsync({DeviceGridScratch}, hStream);");
+                $"{LaunchDriverCallsType}.Free({DeviceGridScratch}, hStream);");
         }
 
         AutoResultEmitter.WriteCudaFree(writer, kernel);
@@ -542,12 +636,6 @@ internal static class KernelLaunchEmitter
         writer.AppendLine("else");
         return writer.Scope();
     }
-
-    // CudaException.ThrowIfError(CudaDriverApi.cuMemAllocAsync(out <device>, (IntPtr)<size>, hStream));
-    internal static void WriteDeviceAllocation(SourceWriter writer, string device, string size) =>
-        writer.AppendLine(
-            $"{CudaExceptionType}.ThrowIfError({CudaDriverApiType}.cuMemAllocAsync(" +
-            $"out {device}, ({IntPtrType}){size}, hStream));");
 
     // " && !(__curius_aliases?.IsMember(<k>) == true)": a member's group copies it back and frees its region
     private static string NotGroupMember(in ArraySharingPlan plan, int paramIndex) =>
@@ -769,8 +857,13 @@ internal static class KernelLaunchEmitter
         var device = KernelHostNames.GetLocal(LauncherLocal.DevicePointer, shape);
         var size = KernelHostNames.GetLocal(LauncherLocal.Size, shape);
         var pinned = KernelHostNames.GetLocal(LauncherLocal.Pinned, shape);
-        writer.AppendLine(
-            $"{CudaExceptionType}.ThrowIfError({CudaDriverApiType}.cuMemAllocAsync(out {device}, ({IntPtrType}){size}, hStream));");
+        // An allocation that the table frees is recorded before the copy, which may throw
+        var allocatesWithCopy = copiesIn && !recorded && PinsWithoutUserCode(shape.Container);
+        if (!allocatesWithCopy)
+        {
+            DeviceAllocationEmitter.Write(writer, device, size);
+        }
+
         writer.AppendLineIf(recorded, $"{DeviceArrays}.Add({shape.Identifier}, {device});");
 
         if (!copiesIn)
@@ -783,9 +876,27 @@ internal static class KernelLaunchEmitter
         writer.AppendLine($"fixed ({element}* {pinned} = {shape.SpanExpression})");
         using (writer.Scope())
         {
-            WriteSynchronizedCopy(writer, CopyDirection.HostToDevice, device, $"({IntPtrType}){pinned}", size);
+            var source = $"({IntPtrType}){pinned}";
+            if (allocatesWithCopy)
+            {
+                WriteAllocationAndCopy(writer, device, source, size);
+            }
+            else
+            {
+                WriteSynchronizedCopy(writer, CopyDirection.HostToDevice, device, source, size);
+            }
         }
     }
+
+    // Whether the fixed statement of an argument runs no code of the user, so that the allocation may move into it.
+    // [WHY] The Span of a Memory<T> calls MemoryManager<T>.GetSpan, which would then run before a failed allocation
+    // throws. A closed list: any other container allocates before the fixed statement
+    private static bool PinsWithoutUserCode(ArrayContainerKind container) =>
+        container is ArrayContainerKind.Array
+            or ArrayContainerKind.Span
+            or ArrayContainerKind.ReadOnlySpan
+            or ArrayContainerKind.ArraySegment
+            or ArrayContainerKind.ImmutableArray;
 
     // [WHY] The host and device layouts of the element differ (CURI0080), so the elements are converted into a shadow
     // array of the device layout, rented from ArrayPool, and the shadow is copied in one transfer.
@@ -830,9 +941,8 @@ internal static class KernelLaunchEmitter
         var shadow = KernelHostNames.GetLocal(LauncherLocal.Shadow, shape);
         var pinned = KernelHostNames.GetLocal(LauncherLocal.Pinned, shape);
         WriteShadowRent(writer, shape);
-        writer.AppendLine(
-            $"{CudaExceptionType}.ThrowIfError({CudaDriverApiType}.cuMemAllocAsync(" +
-            $"out {device}, ({IntPtrType}){size}, hStream));");
+        // Not joined with the copy: the conversion of the elements comes between them and may throw
+        DeviceAllocationEmitter.Write(writer, device, size);
         // Recorded before the elements are marshaled, so that an element that holds the same array finds it
         writer.AppendLineIf(recorded, $"{DeviceArrays}.Add({shape.Identifier}, {device});");
 
@@ -866,12 +976,14 @@ internal static class KernelLaunchEmitter
         writer.AppendLine($"int {size} = sizeof({shape.AotStructPath});");
         using (WriteGroupMemberBranch(writer, plan, paramIndex))
         {
-            WriteDeviceAllocation(writer, device, size);
-            if (shape.RefKind != RefKind.Out)
+            if (shape.RefKind == RefKind.Out)
+            {
+                DeviceAllocationEmitter.Write(writer, device, size);
+            }
+            else
             {
                 writer.AppendLine("// Fast zero-allocation copy to device");
-                var source = $"({IntPtrType})(&{native})";
-                WriteSynchronizedCopy(writer, CopyDirection.HostToDevice, device, source, size);
+                WriteAllocationAndCopy(writer, device, $"({IntPtrType})(&{native})", size);
             }
         }
 
@@ -888,16 +1000,17 @@ internal static class KernelLaunchEmitter
         writer.AppendLine($"int {size} = sizeof({shape.TypeName});");
         using (WriteGroupMemberBranch(writer, plan, paramIndex))
         {
-            WriteDeviceAllocation(writer, device, size);
-
-            if (shape.RefKind != RefKind.Out)
+            if (shape.RefKind == RefKind.Out)
+            {
+                DeviceAllocationEmitter.Write(writer, device, size);
+            }
+            else
             {
                 writer.AppendLine("// Fast zero-allocation copy to device");
                 writer.AppendLine($"fixed ({shape.TypeName}* {pinnedTemp} = &{shape.Identifier})");
                 using (writer.Scope())
                 {
-                    var source = $"({IntPtrType}){pinnedTemp}";
-                    WriteSynchronizedCopy(writer, CopyDirection.HostToDevice, device, source, size);
+                    WriteAllocationAndCopy(writer, device, $"({IntPtrType}){pinnedTemp}", size);
                 }
             }
         }
@@ -924,7 +1037,10 @@ internal static class KernelLaunchEmitter
     // [WHY] A cooperative launch that the GPU rejects as too large reports only
     // CUDA_ERROR_COOPERATIVE_LAUNCH_TOO_LARGE; CooperativeLaunchLimit turns it into the exception that names how many
     // blocks fit. It queries nothing on success.
-    private static void WriteLaunchKernelCall(SourceWriter writer, in KernelHostModel kernel)
+    // [WHY] joinsScratch (ScratchLaunchPlan): one call allocates the scratch, launches and frees it, and returns the first
+    // failure. CooperativeLaunchLimit gives a failed allocation the exception that LaunchDriverCalls.Allocate throws: it
+    // treats only CUDA_ERROR_COOPERATIVE_LAUNCH_TOO_LARGE in a special way, which an allocation never returns
+    private static void WriteLaunchKernelCall(SourceWriter writer, in KernelHostModel kernel, bool joinsScratch)
     {
         var isCooperative = kernel.IsCooperative;
         writer.Append(isCooperative
@@ -932,10 +1048,14 @@ internal static class KernelLaunchEmitter
             : $"{CudaExceptionType}.ThrowIfError");
         using (writer.Parentheses())
         {
-            writer.Append(isCooperative ? $"{CudaDriverApiType}.cuLaunchCooperativeKernel" : $"{CudaDriverApiType}.cuLaunchKernel");
+            writer.Append(joinsScratch ? $"{LaunchDriverCallsType}.LaunchCooperativeWithScratch"
+                : isCooperative ? $"{CudaDriverApiType}.cuLaunchCooperativeKernel"
+                : $"{CudaDriverApiType}.cuLaunchKernel");
             using (writer.Parentheses())
             {
                 writer.AppendLine();
+                writer.AppendLineIf(joinsScratch,
+                    $"&{DeviceGridScratch}, ({IntPtrType}){GetGridScratchSize(kernel)}, // Scratch");
                 writer.AppendLine($"{FunctionHandle},");
                 writer.AppendLine("gridDimX, gridDimY, gridDimZ, // Grid dim");
                 writer.AppendLine("blockDimX, blockDimY, blockDimZ, // Block dim");
@@ -1179,7 +1299,7 @@ internal static class KernelLaunchEmitter
         }
     }
 
-    // if (__curius_d_<ord> != IntPtr.Zero[ && __curius_d_<ord> != __curius_d_<earlier holder>...]) cuMemFreeAsync(__curius_d_<ord>, hStream);
+    // if (__curius_d_<ord> != IntPtr.Zero[ && __curius_d_<ord> != __curius_d_<earlier holder>...]) LaunchDriverCalls.Free(__curius_d_<ord>, hStream);
     // The launch's DeviceArrayRegions frees the region of an array that the table records (WriteCleanup); a pairwise
     // holder that took the region of a holder before it leaves the free to that holder
     private static void WriteParameterFree(SourceWriter writer, in ArraySharingPlan plan, int paramIndex,
@@ -1218,6 +1338,6 @@ internal static class KernelLaunchEmitter
             }
         }
 
-        writer.AppendLine($" {CudaDriverApiType}.cuMemFreeAsync({device}, hStream);");
+        writer.AppendLine($" {LaunchDriverCallsType}.Free({device}, hStream);");
     }
 }

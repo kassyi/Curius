@@ -16300,6 +16300,21 @@
 - {file: "TestCases/Transpiler/Emission/ArrayNullCheckShapeKernels.cu.cs", method: "ArrayNullCheckShapeKernels.Take", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
 - {file: "TestCases/Transpiler/Emission/ArrayNullCheckShapeKernels.cu.cs", method: "ArrayNullCheckShapeKernels.Take", unsupported: "NativePlain:IrAssignment/-", count: 1}
 - {file: "TestCases/Transpiler/Emission/BigIntRefShiftKernels.cu.cs", method: "BigIntRefShiftKernels.ShiftKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/CaptureWaitShapeKernels.cu.cs", method: "CaptureWaitShapeKernels.ArrayOrderKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/CaptureWaitShapeKernels.cu.cs", method: "CaptureWaitShapeKernels.ArraysKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/CaptureWaitShapeKernels.cu.cs", method: "CaptureWaitShapeKernels.ConvertedOrderKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/CaptureWaitShapeKernels.cu.cs", method: "CaptureWaitShapeKernels.HeldInBarrierKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/CaptureWaitShapeKernels.cu.cs", method: "CaptureWaitShapeKernels.HeldInKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/CaptureWaitShapeKernels.cu.cs", method: "CaptureWaitShapeKernels.HeldKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/CaptureWaitShapeKernels.cu.cs", method: "CaptureWaitShapeKernels.InKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/CaptureWaitShapeKernels.cu.cs", method: "CaptureWaitShapeKernels.InStructKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/CaptureWaitShapeKernels.cu.cs", method: "CaptureWaitShapeKernels.MemoryOrderKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/CaptureWaitShapeKernels.cu.cs", method: "CaptureWaitShapeKernels.RefKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/CaptureWaitShapeKernels.cu.cs", method: "CaptureWaitShapeKernels.ResultKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/CaptureWaitShapeKernels.cu.cs", method: "CaptureWaitShapeKernels.ScalarKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/CaptureWaitShapeKernels.cu.cs", method: "CaptureWaitShapeKernels.SegmentOrderKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/CaptureWaitShapeKernels.cu.cs", method: "CaptureWaitShapeKernels.SlotKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/CaptureWaitShapeKernels.cu.cs", method: "CaptureWaitShapeKernels.SpanOrderKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Transpiler/Emission/DynamicSharedMemoryCallKernels.cu.cs", method: "DynamicSharedMemoryCallKernels.HelperValues", kind: "Iterator", count: 1}
 - {file: "TestCases/Transpiler/Emission/DynamicSharedMemoryCallKernels.cu.cs", method: "DynamicSharedMemoryCallKernels.IteratorCallKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Transpiler/Emission/DynamicSharedMemoryCallKernels.cu.cs", method: "DynamicSharedMemoryCallKernels.PlainHelper", kind: "DeviceFunction", count: 1}
@@ -16409,6 +16424,15 @@
 - {file: "TestCases/Transpiler/Emission/RefArrayLaunchShapeKernels.cu.cs", method: "RefArrayLaunchShapeKernels.NullableOutKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Transpiler/Emission/RefArrayLaunchShapeKernels.cu.cs", method: "RefArrayLaunchShapeKernels.OutBesideRefKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Transpiler/Emission/RefArrayLaunchShapeKernels.cu.cs", method: "RefArrayLaunchShapeKernels.SlotKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/ScratchLaunchShapeKernels.cu.cs", method: "ScratchLaunchShapeKernels.Depth", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Transpiler/Emission/ScratchLaunchShapeKernels.cu.cs", method: "ScratchLaunchShapeKernels.Depth", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Transpiler/Emission/ScratchLaunchShapeKernels.cu.cs", method: "ScratchLaunchShapeKernels.Depth", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Transpiler/Emission/ScratchLaunchShapeKernels.cu.cs", method: "ScratchLaunchShapeKernels.KindsKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/ScratchLaunchShapeKernels.cu.cs", method: "ScratchLaunchShapeKernels.NoScratchKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/ScratchLaunchShapeKernels.cu.cs", method: "ScratchLaunchShapeKernels.PlainKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/ScratchLaunchShapeKernels.cu.cs", method: "ScratchLaunchShapeKernels.RecursiveKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/ScratchLaunchShapeKernels.cu.cs", method: "ScratchLaunchShapeKernels.ResultKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/ScratchLaunchShapeKernels.cu.cs", method: "ScratchLaunchShapeKernels.SlotKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Transpiler/Emission/SharedMemoryStorageShapeKernels.cu.cs", method: "SharedMemoryStorageShapeKernels.PickShared", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Transpiler/Emission/SharedMemoryStorageShapeKernels.cu.cs", method: "SharedMemoryStorageShapeKernels.PickShared", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
 - {file: "TestCases/Transpiler/Emission/SharedMemoryStorageShapeKernels.cu.cs", method: "SharedMemoryStorageShapeKernels.PickShared", unsupported: "NativePlain:IrAssignment/-", count: 1}

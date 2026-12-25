@@ -18,6 +18,7 @@ if (input is null){
 throw new global::System.ArgumentNullException("input");
 }
 using global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new();
+global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.ThrowIfCapturing(global::System.IntPtr.Zero, "MultiMethodInvoker.MethodOne");
 global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.LoadAotKernel(global::Kassyi.Curius.Tests.Shared.Generator.MultiMethodInvoker.__curius_host.__curius_modules.__curius_module_shared_umodule.Value, "Kernel1");
 using global::Kassyi.Curius.Runtime.GpuBuffer<float> __curius_d_0 = new(input.Length);
 __curius_d_0.CopyToDevice(input);
@@ -34,7 +35,7 @@ __curius_hfunc,
 1, 1, 1,
 0, global::System.IntPtr.Zero, __curius_kernel_params, global::System.IntPtr.Zero));
 }
-global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuCtxSynchronize());
+global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.WaitForContext();
 }
 [global::System.Runtime.InteropServices.StructLayout(global::System.Runtime.InteropServices.LayoutKind.Sequential)]
 private struct __curius_native_context_1
@@ -48,6 +49,7 @@ if (output is null){
 throw new global::System.ArgumentNullException("output");
 }
 using global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new();
+global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.ThrowIfCapturing(global::System.IntPtr.Zero, "MultiMethodInvoker.MethodTwo");
 global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.LoadAotKernel(global::Kassyi.Curius.Tests.Shared.Generator.MultiMethodInvoker.__curius_host.__curius_modules.__curius_module_shared_umodule.Value, "MethodTwo");
 using global::Kassyi.Curius.Runtime.GpuBuffer<int> __curius_d_0 = new(output.Length);
 __curius_native_context_1 __curius_native_context = new()
@@ -66,7 +68,7 @@ __curius_hfunc,
 1, 1, 1,
 0, global::System.IntPtr.Zero, __curius_kernel_params, global::System.IntPtr.Zero));
 }
-global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuCtxSynchronize());
+global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.WaitForContext();
 __curius_d_0.CopyToHost(output);
 }
 public static partial void MethodThree(float[] input, float[] output, int length)
@@ -78,6 +80,7 @@ if (output is null){
 throw new global::System.ArgumentNullException("output");
 }
 using global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new();
+global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.ThrowIfCapturing(global::System.IntPtr.Zero, "MultiMethodInvoker.MethodThree");
 global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.LoadAotKernel(global::Kassyi.Curius.Tests.Shared.Generator.MultiMethodInvoker.__curius_host.__curius_modules.__curius_module_other_umodule.Value, "MethodThree");
 global::Kassyi.Curius.Runtime.Interop.HostAliasGroups? __curius_aliases = null;
 try
@@ -121,7 +124,7 @@ __curius_hfunc,
 1, 1, 1,
 0, global::System.IntPtr.Zero, __curius_kernel_params, global::System.IntPtr.Zero));
 }
-global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuCtxSynchronize());
+global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.WaitForContext();
 if (__curius_aliases != null)
 {
 unsafe
@@ -162,6 +165,7 @@ throw new global::System.ArgumentNullException("output");
 }
 global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, 1, 1, blockDimX, 1, 1, "MultiMethodInvoker.MethodFour");
 using global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new();
+global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.ThrowIfCapturing(global::System.IntPtr.Zero, "MultiMethodInvoker.MethodFour");
 global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.LoadAotKernel(global::Kassyi.Curius.Tests.Shared.Generator.MultiMethodInvoker.__curius_host.__curius_modules.__curius_module_other_umodule.Value, "SharedKernel");
 global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "MultiMethodInvoker.MethodFour");
 using global::Kassyi.Curius.Runtime.GpuBuffer<uint> __curius_d_0 = new(output.Length);
@@ -178,7 +182,7 @@ gridDimX, 1, 1,
 blockDimX, 1, 1,
 sharedMemBytes, global::System.IntPtr.Zero, __curius_kernel_params, global::System.IntPtr.Zero));
 }
-global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuCtxSynchronize());
+global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.WaitForContext();
 __curius_d_0.CopyToHost(output);
 }
 }
@@ -203,6 +207,7 @@ if (data is null){
 throw new global::System.ArgumentNullException("data");
 }
 using global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new();
+global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.ThrowIfCapturing(global::System.IntPtr.Zero, "SecondaryInvoker.SecondaryMethod");
 global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.LoadAotKernel(global::Kassyi.Curius.Tests.Shared.Generator.SecondaryInvoker.__curius_host.__curius_modules.__curius_module_shared_umodule.Value, "SecondaryMethod");
 using global::Kassyi.Curius.Runtime.GpuBuffer<double> __curius_d_0 = new(data.Length);
 __curius_d_0.CopyToDevice(data);
@@ -219,6 +224,6 @@ __curius_hfunc,
 1, 1, 1,
 0, global::System.IntPtr.Zero, __curius_kernel_params, global::System.IntPtr.Zero));
 }
-global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuCtxSynchronize());
+global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.WaitForContext();
 }
 }
