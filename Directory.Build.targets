@@ -249,15 +249,21 @@
       <Analyzer Remove="@(_CuriusAnalyzerReady->'%(OriginalPath)')" />
       <Analyzer Include="@(_CuriusAnalyzerReady)" />
     </ItemGroup>
-    <!-- CoreCompile compares file times only. An analyzer whose content was built before comes from its old folder with its
-         old file time, older than the output another analyzer wrote since, so nothing would compile again (#2838). The list
-         of the folders is an input of its own: it is written only when it changes, and then it is newer than the output. A
-         design-time build compiles nothing, and its list can differ, so it leaves the file alone. -->
-    <PropertyGroup Condition="'@(_CuriusAnalyzerReady)' != '' and '$(DesignTimeBuild)' != 'true'">
+    <!-- CoreCompile compares file times only. An analyzer whose content was built before comes from its old folder with
+         its old file time, older than the output another analyzer wrote since, so nothing would compile again (#2838).
+         The list of the hashes is an input of its own: it is written only when it changes, and then it is newer than the
+         output. It keeps the order of the references, while the folders come in another order when one of them is new.
+         An analyzer that changed while it was copied adds the hash of the bytes this build uses, so the next build
+         compiles again. A design-time build compiles nothing, and its list can differ, so it leaves the file alone. -->
+    <ItemGroup Condition="'@(_CuriusRepoAnalyzerHashed)' != '' and '$(DesignTimeBuild)' != 'true'">
+      <_CuriusAnalyzerInputLine Include="@(_CuriusRepoAnalyzerHashed->'%(FileHash) %(Filename)%(Extension)')" />
+      <_CuriusAnalyzerInputLine Include="@(_CuriusAnalyzerMismatch->'%(FileHash) %(AnalyzerName) (used)')" />
+    </ItemGroup>
+    <PropertyGroup Condition="'@(_CuriusAnalyzerInputLine)' != ''">
       <_CuriusAnalyzerInputs>$(IntermediateOutputPath)$(MSBuildProjectFile).analyzers.cache</_CuriusAnalyzerInputs>
     </PropertyGroup>
-    <WriteLinesToFile File="$(_CuriusAnalyzerInputs)" Lines="@(_CuriusAnalyzerReady)" Overwrite="true" WriteOnlyWhenDifferent="true"
-      Condition="'$(_CuriusAnalyzerInputs)' != ''" />
+    <WriteLinesToFile File="$(_CuriusAnalyzerInputs)" Lines="@(_CuriusAnalyzerInputLine)" Overwrite="true"
+      WriteOnlyWhenDifferent="true" Condition="'$(_CuriusAnalyzerInputs)' != ''" />
     <ItemGroup Condition="'$(_CuriusAnalyzerInputs)' != ''">
       <CustomAdditionalCompileInputs Include="$(_CuriusAnalyzerInputs)" />
       <FileWrites Include="$(_CuriusAnalyzerInputs)" />
