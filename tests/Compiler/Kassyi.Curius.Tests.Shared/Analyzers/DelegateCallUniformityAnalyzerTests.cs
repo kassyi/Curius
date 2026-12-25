@@ -43,7 +43,11 @@ public class DelegateCallUniformityAnalyzerTests : TranspilerTestBase
                 (CuriusDiagnostics.BarrierAfterDivergentExit.Id, 613), // SetterRunsCombinedValueKernel
                 (CuriusDiagnostics.BarrierAfterDivergentExit.Id, 632), // SetterRunsDeconstructedValueKernel
                 (CuriusDiagnostics.BarrierAfterDivergentExit.Id, 651), // SetterRunsConditionalValueKernel
-                (CuriusDiagnostics.BarrierAfterDivergentExit.Id, 675) // SelectorCallCountKernel
+                (CuriusDiagnostics.BarrierAfterDivergentExit.Id, 675), // SelectorCallCountKernel
+                (CuriusDiagnostics.BarrierAfterDivergentExit.Id, 690), // GridStrideContextKernel
+                (CuriusDiagnostics.BarrierAfterDivergentExit.Id, 707), // RunsInBranchOfBodyKernel
+                (CuriusDiagnostics.BarrierAfterDivergentExit.Id, 726), // ElementContextKernel
+                (CuriusDiagnostics.BarrierAfterDivergentExit.Id, 740) // MethodGroupSelectorKernel
             ],
             diagnostics
                 .Select(static d => (d.Id, Line: d.Location.GetLineSpan().StartLinePosition.Line + 1))

@@ -680,6 +680,71 @@ public static partial class DelegateCallUniformityKernels
         buffer[ThreadIndex.X] = k + total;
     }
 
+    // The threads run the loop body a different number of times, and every run adds the same
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void GridStrideContextKernel(int[] buffer, int n)
+    {
+        int k = n;
+        Gpu.GridStrideLoop(ref k, n, static (ref int context, int i) => { context += 1; });
+        if (k > 4) // reported
+        {
+            Gpu.SyncThreads();
+        }
+
+        buffer[ThreadIndex.X] = k;
+    }
+
+    // The device function runs the delegate in a body whose branch varies only where that body is called
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void RunsInBranchOfBodyKernel(int[] buffer, int n)
+    {
+        int k = 0;
+        Action set = () => k = 5;
+        k = n;
+        RunInBranchOfBody(set, n);
+        if (k > 4) // reported
+        {
+            Gpu.SyncThreads();
+        }
+
+        buffer[ThreadIndex.X] = k;
+    }
+
+    // The outer context is an element, which the analysis does not follow; its value reaches k through the inner context
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void ElementContextKernel(int[] own, int[] buffer, int n)
+    {
+        int k = n;
+        Gpu.ForUnroll(ref own[ThreadIndex.X], 0, 1, (ref int cell, int i) =>
+        {
+            int read = cell;
+            Gpu.ForUnroll(ref k, 0, 1, (ref int context, int j) => { context += read; });
+        });
+        if (k > 4) // reported
+        {
+            Gpu.SyncThreads();
+        }
+
+        buffer[ThreadIndex.X] = k;
+    }
+
+    // The query calls the method group, whose result varies without any variant value at the call
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void MethodGroupSelectorKernel(int[] input, int[] buffer)
+    {
+        int k = input.AsStackEnumerable().Select(AddOwnIndex).Sum();
+        if (k > 0) // reported
+        {
+            Gpu.SyncThreads();
+        }
+
+        buffer[ThreadIndex.X] = k;
+    }
+
     // Holds no delegate either, and can be read, which a compound assignment needs
     public partial struct ReadableRunner
     {
@@ -696,6 +761,24 @@ public static partial class DelegateCallUniformityKernels
                 }
             }
         }
+    }
+
+    [GpuDeviceFunction]
+    private static int AddOwnIndex(int value) => value + ThreadIndex.X;
+
+    [GpuDeviceFunction]
+    public static void RunInBranchOfBody(Action body, int n)
+    {
+        int limit = n;
+        Action run = () =>
+        {
+            if (limit > 3)
+            {
+                body();
+            }
+        };
+        limit = ThreadIndex.X;
+        run();
     }
 
     [GpuDeviceFunction]
