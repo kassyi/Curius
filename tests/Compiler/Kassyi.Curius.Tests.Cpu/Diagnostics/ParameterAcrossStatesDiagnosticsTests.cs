@@ -38,8 +38,10 @@ public class ParameterAcrossStatesDiagnosticsTests
             diagnostics.Ranges(Curi0039));
     }
 
-    // The six functions marked "Reported" in the test case and neither of the others
+    // The seven functions marked "Reported" in the test case and none of the others
     // mutant: LoweredStateFlow.VisitSwitchLabels without the edge to the end -> NoDefaultSection is lost
+    // mutant: LoweredStateFlow.VisitBinaryExpression treating || in a value as a plain operator -> RightOfOrInAValue is lost
+    // mutant: ParameterStateFlow.VisitIdentifierName taking every read as a change -> ReadBeforeReplacedAfter is reported
     // mutant: ParameterStateFlow.VisitArgumentList adding the out argument before the call -> ReadBesideOut is lost
     // mutant: LoweredStateFlow.VisitReturnStatement going on after it -> ChangeThatReturns is reported
     [Fact]
@@ -56,7 +58,8 @@ public class ParameterAcrossStatesDiagnosticsTests
                 (DiagnosticOrigin.Generator, 53, 43, 53, 44),
                 (DiagnosticOrigin.Generator, 67, 52, 67, 53),
                 (DiagnosticOrigin.Generator, 87, 44, 87, 45),
-                (DiagnosticOrigin.Generator, 100, 48, 100, 49)
+                (DiagnosticOrigin.Generator, 100, 48, 100, 49),
+                (DiagnosticOrigin.Generator, 149, 52, 149, 53)
             ],
             diagnostics.Ranges(Curi0039));
     }

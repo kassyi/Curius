@@ -144,6 +144,29 @@ public static partial class ParameterReplacedOnSomePathsKernels
     [GpuDeviceFunction]
     private static void Take(out Span<int> s, int[] values, int start) => s = values.AsSpan(start);
 
+    // Reported: replaced only when c is false, by an operand of || that is a value and not a condition
+    [GpuDeviceFunction]
+    private static int RightOfOrInAValue(Span<int> s, int[] values, bool c)
+    {
+        values[(s = s.Slice(1))[0]] = Suspend(5);
+        bool any = c || (s = values)[0] > 0;
+        values[1] = any ? 1 : 0;
+        return s[0];
+    }
+
+    // Not reported: only passed by value before the split, and replaced after it
+    [GpuDeviceFunction]
+    private static int ReadBeforeReplacedAfter(Span<int> s, int[] values)
+    {
+        values[Second(s)] = Suspend(5);
+        int first = s[0];
+        s = values;
+        return first + s[0];
+    }
+
+    [GpuDeviceFunction]
+    private static int Second(Span<int> s) => s[1];
+
     [GpuKernel]
     public static void CallerKernel(int[] r)
     {
@@ -155,6 +178,8 @@ public static partial class ParameterReplacedOnSomePathsKernels
         sum += ReadBesideOut(r, r);
         sum += ChangeThatReturns(r, r, true);
         sum += EveryPath(r, r, 1);
+        sum += RightOfOrInAValue(r, r, true);
+        sum += ReadBeforeReplacedAfter(r, r);
         r[ThreadIndex.X] = sum;
     }
 }

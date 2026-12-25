@@ -194,7 +194,7 @@ public static partial class ParameterReplacedAfterBarrierDifferentialKernels
         return a + s[0];
     }
 
-    private ref struct Parts
+    private ref partial struct Parts
     {
         public Span<int> D;
         public int X;

@@ -130,6 +130,7 @@
 - {file: "Differential/NullableSwitchDifferentialKernels.cu.cs", method: "NullableSwitchDifferentialKernels.ConversionCallsAcrossABarrierKernel", reason: "known, an initializer writes the new value", count: 9}
 - {file: "Differential/NullableSwitchDifferentialKernels.cu.cs", method: "NullableSwitchDifferentialKernels.ConvertedSubjectAcrossABarrierKernel", reason: "known, an initializer writes the new value", count: 1}
 - {file: "Differential/NullableSwitchDifferentialKernels.cu.cs", method: "NullableSwitchDifferentialKernels.ConvertedSubjectKernel", reason: "known, an initializer writes the new value", count: 2}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "Parts.op_Implicit", reason: "known, an initializer writes the new value", count: 4}
 - {file: "Differential/ParenthesizedSuspendingCallKernels.cu.cs", method: "ParenthesizedSuspendingCallKernels.WaitAndMakePair", reason: "known, an initializer writes the new value", count: 2}
 - {file: "Differential/PendingBugsDifferentialKernels.cu.cs", method: "PendingBugsDifferentialKernels.SelectTakeZeroSideEffectKernel", reason: "known, a by-value extension receiver is not written", count: 3}
 - {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ElementOfValueKernel", reason: "known, an initializer writes the new value", count: 1}
@@ -612,6 +613,7 @@
 - {file: "TestCases/Diagnostics/ParallelDependentCallForms.cu.cs", method: "ParallelFormsKernels.UnaryOperatorKernel", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Diagnostics/ParallelDependentCallForms.cu.cs", method: "ParallelFormsKernels.UnaryOperatorKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "TestCases/Diagnostics/ParameterAcrossStates.cu.cs", method: "ParameterAcrossStatesKernels.CallerKernel", reason: "known, an initializer writes the new value", count: 4}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.Clear", reason: "known, the location of this reads nothing", count: 1}
 - {file: "TestCases/Diagnostics/ReadOnlyArrayWriteAliases.cu.cs", method: "ReadOnlyArrayWriteAliasKernels.ConditionalParamFieldInitKernel", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Diagnostics/ReadOnlyArrayWriteAliases.cu.cs", method: "ReadOnlyArrayWriteAliasKernels.CopiedLocalReadOnlyFieldStructKernel", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Diagnostics/ReadOnlyArrayWriteAliases.cu.cs", method: "ReadOnlyArrayWriteAliasKernels.CopiedWritableStructFieldKernel", reason: "known, an initializer writes the new value", count: 1}

@@ -1109,6 +1109,11 @@
 - {file: "Differential/NullableLiftedOperatorDifferentialKernels.cu.cs", method: "NullableLiftedOperatorDifferentialKernels.Step", unsupported: "Managed:IrConstant/Null", count: 1}
 - {file: "Differential/NullableLiftedOperatorDifferentialKernels.cu.cs", method: "NullableLiftedOperatorDifferentialKernels.Step", unsupported: "Managed:IrConversion/Unsupported", count: 1}
 - {file: "Differential/NullableLiftedOperatorDifferentialKernels.cu.cs", method: "NullableLiftedOperatorDifferentialKernels.Step", unsupported: "Managed:IrVariableReference/ByReference", count: 2}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "Parts.AddToX", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "Parts.AddToX", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "Parts.AddToX", unsupported: "Managed:IrFieldReference/-", count: 2}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "Parts.AddToX", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "Parts.AddToX", unsupported: "Managed:IrVariableReference/This", count: 3}
 - {file: "Differential/PendingBugsDifferentialKernels.cu.cs", method: "PendingBugsDifferentialKernels.AllocateDynamicInNonSuspendingHelper", reason: "SharedMemoryLocal", count: 1}
 - {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.DigitsIn", reason: "UnsupportedForm", detail: "Managed:IrBinary/-", count: 1}
 - {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.DigitsIn", unsupported: "Managed:IrBinary/-", count: 2}
@@ -4218,6 +4223,26 @@
 - {file: "TestCases/Diagnostics/OperatorMacroUnsupportedForms.cu.cs", method: "OperatorMacroUnsupportedFormKernels.AddInto", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroUnsupportedForms.cu.cs", method: "OperatorMacroUnsupportedFormKernels.AddInto", unsupported: "Managed:IrBinary/-", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroUnsupportedForms.cu.cs", method: "OperatorMacroUnsupportedFormKernels.AddInto", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.CountDown", reason: "UnsupportedForm", detail: "Managed:IrConditional/-", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.CountDown", unsupported: "Managed:IrBinary/-", count: 2}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.CountDown", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.CountDown", unsupported: "Managed:IrConditional/-", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.CountDown", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.CountDown", unsupported: "Managed:IrVariableReference/This", count: 2}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.Next", reason: "UnsupportedForm", detail: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.Next", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.Next", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.Next", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.NextByY", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.NextByY", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.NextByY", unsupported: "Managed:IrFieldReference/-", count: 3}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.NextByY", unsupported: "Managed:IrVariableReference/This", count: 3}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.NextTwice", reason: "UnsupportedForm", detail: "Managed:IrBinary/-", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.NextTwice", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.NextTwice", unsupported: "Managed:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.NextTwice", unsupported: "Managed:IrVariableReference/This", count: 2}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.Second", reason: "UnsupportedForm", detail: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.Second", unsupported: "Managed:IrPropertyReference/Other", count: 1}
 - {file: "TestCases/Diagnostics/ReadOnlyArrayWriteAliases.cu.cs", method: "ReadOnlyArrayWriteAliasKernels.GetArray", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Diagnostics/ReadOnlyArrayWriteAliases.cu.cs", method: "ReadOnlyArrayWriteAliasKernels.GetArray", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Diagnostics/ReadOnlyArrayWriteAliases.cu.cs", method: "ReadOnlyArrayWriteAliasKernels.GetArray", unsupported: "Managed:IrVariableReference/ByReference", count: 1}

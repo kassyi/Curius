@@ -9,7 +9,7 @@ namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 [SkipSnapshotConsistency("Diagnostics case")]
 public static partial class ParameterFieldAcrossStatesKernels
 {
-    private ref struct Parts
+    private ref partial struct Parts
     {
         public Span<int> D;
         public int X;

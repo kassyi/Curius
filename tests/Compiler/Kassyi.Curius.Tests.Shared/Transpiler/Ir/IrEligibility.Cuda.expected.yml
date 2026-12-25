@@ -1207,6 +1207,113 @@
 - {file: "Differential/NullableSwitchDifferentialKernels.cu.cs", method: "NullableSwitchDifferentialKernels.MakeCell", reason: "UnsupportedForm", detail: "Cuda:IrDefaultValue/Default", count: 1}
 - {file: "Differential/NullableSwitchDifferentialKernels.cu.cs", method: "NullableSwitchDifferentialKernels.MakeCell", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/NullableSwitchDifferentialKernels.cu.cs", method: "NullableSwitchDifferentialKernels.MakeCell", unsupported: "Cuda:IrDefaultValue/Default", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.Add", reason: "None", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.AllSections", reason: "OpaqueNode", detail: "UnsupportedOperation/SwitchStatement", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.BeforeAGotoLoop", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.BeforeAGotoLoop", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.BeforeAGotoLoop", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.BeforeAGotoLoop", unsupported: "Cuda:IrCall/TargetNull", count: 2}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.BeforeAGotoLoop", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.BeforeAGotoLoop", unsupported: "Cuda:IrIncrement/-", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.BeforeAGotoLoop", unsupported: "Cuda:IrJump/-", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.BeforeAGotoLoop", unsupported: "Cuda:IrLabeledStatement/-", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.BeforeAGotoLoop", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.BothArms", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.BothArms", unsupported: "Cuda:IrAssignment/-", count: 3}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.BothArms", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.BothArms", unsupported: "Cuda:IrCall/TargetNull", count: 3}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.BothArms", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.BothArms", unsupported: "Cuda:IrPropertyReference/Other", count: 4}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.BothBranches", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.BothBranches", unsupported: "Cuda:IrAssignment/-", count: 3}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.BothBranches", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.BothBranches", unsupported: "Cuda:IrCall/TargetNull", count: 3}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.BothBranches", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.BranchOrReturn", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.BranchOrReturn", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.BranchOrReturn", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.BranchOrReturn", unsupported: "Cuda:IrCall/TargetNull", count: 2}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.BranchOrReturn", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.ChangeThatReturns", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.ChangeThatReturns", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.ChangeThatReturns", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.ChangeThatReturns", unsupported: "Cuda:IrCall/TargetNull", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.ChangeThatReturns", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.CheckedBlock", reason: "OpaqueNode", detail: "UnsupportedShape/CheckedStatement", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.DoBody", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.DoBody", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.DoBody", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.DoBody", unsupported: "Cuda:IrCall/TargetNull", count: 2}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.DoBody", unsupported: "Cuda:IrDoWhile/-", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.DoBody", unsupported: "Cuda:IrIncrement/-", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.DoBody", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.EndlessLoop", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.EndlessLoop", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.EndlessLoop", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.EndlessLoop", unsupported: "Cuda:IrCall/TargetNull", count: 2}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.EndlessLoop", unsupported: "Cuda:IrIncrement/-", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.EndlessLoop", unsupported: "Cuda:IrJump/-", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.EndlessLoop", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.FieldReplacedAgain", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.FieldReplacedAgain", unsupported: "Cuda:IrAssignment/-", count: 3}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.FieldReplacedAgain", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.FieldReplacedAgain", unsupported: "Cuda:IrSequence/Store", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.ForInitializer", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.ForInitializer", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.ForInitializer", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.ForInitializer", unsupported: "Cuda:IrCall/TargetNull", count: 2}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.ForInitializer", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.ForInitializer", unsupported: "Cuda:IrFor/-", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.ForInitializer", unsupported: "Cuda:IrIncrement/-", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.ForInitializer", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.OtherAutoProperty", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.OtherAutoProperty", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.OtherAutoProperty", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.OtherAutoProperty", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.OtherField", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.OtherField", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.OtherField", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.OtherField", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.OtherField", unsupported: "Cuda:IrSequence/Store", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.OtherFieldInALaterStatement", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.OtherFieldInALaterStatement", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.OtherFieldInALaterStatement", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.OtherFieldInALaterStatement", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.OtherFieldThanTheArgument", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.OtherFieldThanTheArgument", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.OtherFieldThanTheArgument", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.OtherFieldThanTheArgument", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.OtherFieldThanTheGetterChanges", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Call", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.OtherFieldThanTheGetterChanges", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.OtherFieldThanTheGetterChanges", unsupported: "Cuda:IrPropertyReference/Getter", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.OtherFieldThanTheGetterChanges", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.OtherFieldThanTheGetterChanges", unsupported: "Cuda:IrSequence/Call", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.OtherFieldThanTheGetterReads", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.OtherFieldThanTheGetterReads", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.OtherFieldThanTheGetterReads", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.OtherFieldThanTheGetterReads", unsupported: "Cuda:IrPropertyReference/Getter", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.OtherFieldThanTheGetterReads", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.OtherFieldThanTheMethodChanges", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Call", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.OtherFieldThanTheMethodChanges", unsupported: "Cuda:IrCall/DeviceFunction", count: 3}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.OtherFieldThanTheMethodChanges", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.OtherFieldThanTheMethodChanges", unsupported: "Cuda:IrSequence/Call", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.OtherNestedField", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.OtherNestedField", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.OtherNestedField", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.OtherScalarField", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.OtherScalarField", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.OtherScalarField", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.RightOfAnd", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.RightOfAnd", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.RightOfAnd", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.RightOfAnd", unsupported: "Cuda:IrCall/TargetNull", count: 2}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.RightOfAnd", unsupported: "Cuda:IrPropertyReference/Other", count: 3}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.Wait", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "ParameterReplacedAfterBarrierDifferentialKernels.Wait", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "Parts.AddToX", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "Parts.AddToX", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "Parts.AddToX", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "Parts.AddToX", unsupported: "Cuda:IrVariableReference/ImplicitThisNotField", count: 1}
 - {file: "Differential/ParenthesizedSuspendingCallKernels.cu.cs", method: "ParenthesizedSuspendingCallKernels.Identity", reason: "None", count: 1}
 - {file: "Differential/ParenthesizedSuspendingCallKernels.cu.cs", method: "ParenthesizedSuspendingCallKernels.NeighborInExpressionBody", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "Differential/ParenthesizedSuspendingCallKernels.cu.cs", method: "ParenthesizedSuspendingCallKernels.NeighborInExpressionBody", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
@@ -6432,6 +6539,145 @@
 - {file: "TestCases/Diagnostics/ParameterAcrossStates.cu.cs", method: "ParameterAcrossStatesKernels.Take", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Diagnostics/ParameterAcrossStates.cu.cs", method: "ParameterAcrossStatesKernels.Take", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Diagnostics/ParameterAcrossStates.cu.cs", method: "ParameterAcrossStatesKernels.Take", unsupported: "Cuda:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.Add", reason: "None", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.ChangedByMethod", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Call", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.ChangedByMethod", unsupported: "Cuda:IrCall/DeviceFunction", count: 3}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.ChangedByMethod", unsupported: "Cuda:IrSequence/Call", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.FieldThatTheMethodReads", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Call", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.FieldThatTheMethodReads", unsupported: "Cuda:IrCall/DeviceFunction", count: 3}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.FieldThatTheMethodReads", unsupported: "Cuda:IrSequence/Call", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.OtherAutoProperty", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.OtherAutoProperty", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.OtherAutoProperty", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.OtherAutoProperty", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.OtherField", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.OtherField", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.OtherField", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.OtherField", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.OtherFieldThanTheGetterChanges", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Call", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.OtherFieldThanTheGetterChanges", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.OtherFieldThanTheGetterChanges", unsupported: "Cuda:IrPropertyReference/Getter", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.OtherFieldThanTheGetterChanges", unsupported: "Cuda:IrSequence/Call", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.OtherFieldThanTheMethodChanges", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Call", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.OtherFieldThanTheMethodChanges", unsupported: "Cuda:IrCall/DeviceFunction", count: 3}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.OtherFieldThanTheMethodChanges", unsupported: "Cuda:IrSequence/Call", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.OtherFieldThanTheRecursionReads", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.OtherFieldThanTheRecursionReads", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.OtherFieldThanTheRecursionReads", unsupported: "Cuda:IrCall/DeviceFunction", count: 3}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.OtherNestedField", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.OtherNestedField", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.OtherNestedField", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.OuterField", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.OuterField", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.OuterField", unsupported: "Cuda:IrCall/DeviceFunction", count: 3}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.OverlappingField", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.OverlappingField", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.OverlappingField", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.OverlappingField", unsupported: "Cuda:IrFieldReference/PackedLayout", count: 2}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.Read", reason: "None", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.ReadByGetter", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.ReadByGetter", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.ReadByGetter", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.ReadByGetter", unsupported: "Cuda:IrPropertyReference/Getter", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.ReplacedWithTheOuterField", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.ReplacedWithTheOuterField", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.ReplacedWithTheOuterField", unsupported: "Cuda:IrCall/DeviceFunction", count: 3}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.SameAutoProperty", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.SameAutoProperty", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.SameAutoProperty", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.SameAutoProperty", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.SameField", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.SameField", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.SameField", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.SameNestedField", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.SameNestedField", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.SameNestedField", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.Wait", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.Wait", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.WholeChangedByMethod", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Call", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.WholeChangedByMethod", unsupported: "Cuda:IrCall/DeviceFunction", count: 3}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.WholeChangedByMethod", unsupported: "Cuda:IrSequence/Call", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.Clear", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.Clear", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.Clear", unsupported: "Cuda:IrDefaultValue/Default", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.CountDown", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.CountDown", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.CountDown", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.CountDown", unsupported: "Cuda:IrVariableReference/ImplicitThisNotField", count: 2}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.Next", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.Next", unsupported: "Cuda:IrIncrement/-", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.NextByY", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.NextByY", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.NextTwice", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.NextTwice", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.NextTwice", unsupported: "Cuda:IrVariableReference/ImplicitThisNotField", count: 2}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.ChangeThatReturns", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.ChangeThatReturns", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.ChangeThatReturns", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.ChangeThatReturns", unsupported: "Cuda:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.ChangeThatReturns", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.EveryPath", reason: "OpaqueNode", detail: "UnsupportedOperation/SwitchStatement", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.LoopBody", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.LoopBody", unsupported: "Cuda:IrAssignment/-", count: 3}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.LoopBody", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.LoopBody", unsupported: "Cuda:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.LoopBody", unsupported: "Cuda:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.LoopBody", unsupported: "Cuda:IrIncrement/-", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.LoopBody", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.LoopBody", unsupported: "Cuda:IrSequence/Store", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.NoDefaultSection", reason: "OpaqueNode", detail: "UnsupportedOperation/SwitchStatement", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.ReadBeforeReplacedAfter", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.ReadBeforeReplacedAfter", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.ReadBeforeReplacedAfter", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.ReadBeforeReplacedAfter", unsupported: "Cuda:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.ReadBeforeReplacedAfter", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.ReadBeforeReplacedAfter", unsupported: "Cuda:IrSequence/Store", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.ReadBesideOut", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.ReadBesideOut", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.ReadBesideOut", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.ReadBesideOut", unsupported: "Cuda:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.ReadBesideOut", unsupported: "Cuda:IrPropertyReference/Other", count: 3}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.ReadBesideOut", unsupported: "Cuda:IrSequence/Store", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.RightOfOr", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.RightOfOr", unsupported: "Cuda:IrAssignment/-", count: 3}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.RightOfOr", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.RightOfOr", unsupported: "Cuda:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.RightOfOr", unsupported: "Cuda:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.RightOfOr", unsupported: "Cuda:IrPropertyReference/Other", count: 3}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.RightOfOr", unsupported: "Cuda:IrSequence/Store", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.RightOfOrInAValue", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.RightOfOrInAValue", unsupported: "Cuda:IrAssignment/-", count: 4}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.RightOfOrInAValue", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.RightOfOrInAValue", unsupported: "Cuda:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.RightOfOrInAValue", unsupported: "Cuda:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.RightOfOrInAValue", unsupported: "Cuda:IrPropertyReference/Other", count: 3}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.RightOfOrInAValue", unsupported: "Cuda:IrSequence/Store", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.Second", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.Second", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.SkippedByContinue", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.SkippedByContinue", unsupported: "Cuda:IrAssignment/-", count: 3}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.SkippedByContinue", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.SkippedByContinue", unsupported: "Cuda:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.SkippedByContinue", unsupported: "Cuda:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.SkippedByContinue", unsupported: "Cuda:IrDoWhile/-", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.SkippedByContinue", unsupported: "Cuda:IrIncrement/-", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.SkippedByContinue", unsupported: "Cuda:IrJump/-", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.SkippedByContinue", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.SkippedByContinue", unsupported: "Cuda:IrSequence/Store", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.SkippedByGoto", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.SkippedByGoto", unsupported: "Cuda:IrAssignment/-", count: 3}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.SkippedByGoto", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.SkippedByGoto", unsupported: "Cuda:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.SkippedByGoto", unsupported: "Cuda:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.SkippedByGoto", unsupported: "Cuda:IrJump/-", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.SkippedByGoto", unsupported: "Cuda:IrLabeledStatement/-", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.SkippedByGoto", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.SkippedByGoto", unsupported: "Cuda:IrSequence/Store", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.Suspend", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.Suspend", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.Take", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.Take", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.Take", unsupported: "Cuda:IrCall/TargetNull", count: 1}
 - {file: "TestCases/Diagnostics/ReadOnlyArrayWriteAliases.cu.cs", method: "ReadOnlyArrayWriteAliasKernels.GetArray", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Diagnostics/ReadOnlyArrayWriteAliases.cu.cs", method: "ReadOnlyArrayWriteAliasKernels.GetArray", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Diagnostics/ReadOnlyArrayWriteAliases.cu.cs", method: "ReadOnlyArrayWriteAliasKernels.GetOuter", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
