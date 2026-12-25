@@ -214,8 +214,8 @@ internal static class SpilledArguments
         model.GetSymbol(receiver) is IFieldSymbol { IsStatic: false };
 
     // Whether every resume selects the variable of the argument again: the selection writes nothing, as k++ would once
-    // for every resume, and no other argument writes what selects it, also
-    // not through a reference that the callee writes. An instance call may change its receiver, so it is refused
+    // for every resume, and no other argument writes what selects it, also not through a reference that the callee
+    // writes. An instance call may change its receiver, so it is refused
     private static bool IsStableArgument(ArgumentSyntax argument, SemanticModel model)
     {
         if (argument.Parent is not ArgumentListSyntax { Parent: InvocationExpressionSyntax invocation } list ||

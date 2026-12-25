@@ -613,42 +613,10 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
     [Scenario(TestScenario.SadPath)]
     public async Task RefStructValueArgument_StateMachine_IsReportedWhereTheFrameCannotKeepIt(string call, int expected)
     {
-        var source = $$"""
-            using System;
-            using Kassyi.Curius.Core;
-
-            namespace RefStructValueArgument;
-
-            public ref struct Holder { public Span<int> Cells; }
-
-            public ref struct Numbers { public int A; }
-
-            public static partial class Kernels
-            {
-                [GpuDeviceFunction]
-                private static int Read(Span<int> cells) { Gpu.SyncThreads(); return cells[0]; }
-
-                [GpuDeviceFunction]
-                private static int ReadHolder(Holder holder) { Gpu.SyncThreads(); return holder.Cells[0]; }
-
-                [GpuDeviceFunction]
-                private static int ReadHolderIn(in Holder holder) { Gpu.SyncThreads(); return holder.Cells[0]; }
-
-                [GpuDeviceFunction]
-                private static int ReadNumbers(Numbers numbers) { Gpu.SyncThreads(); return numbers.A; }
-
-                [GpuDeviceFunction]
-                private static int ReadAtOnce(Span<int> cells) => cells[0];
-
-                [GpuKernel]
-                public static void Pick(int[] cells, int[] result)
-                {
-                    Span<int> span = cells;
-                    result[ThreadIndex.X] = {{call}};
-                    Gpu.SyncThreads();
-                }
-            }
-            """;
+        const string Call = "= Read(cells.AsSpan());";
+        var kernels = RoslynTestUtility.ReadTestCase("Analyzers/BarrierUsage/RefStructValueArgumentKernels.cu.cs");
+        Assert.Contains(Call, kernels, StringComparison.Ordinal);
+        var source = kernels.Replace(Call, "= " + call + ";", StringComparison.Ordinal);
         var context = StateMachineOnlyForms.ContextOf(StateMachineOnlyForm.SuspendingCallWithRefStructValue);
 
         var reported = await GetCuri0062Async(source, new Dictionary<string, string>

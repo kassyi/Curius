@@ -556,8 +556,8 @@ internal static class FrameUnholdableSplitContexts
             _ => false
         };
 
-    // An argument whose address the frame keeps, or that names the same variable after the split: nothing that runs between its place and the end of the
-    // split writes what selects it, or touches what selecting it writes (k++).
+    // An argument whose address the frame keeps, or that names the same variable after the split: nothing that runs
+    // between its place and the end of the split writes what selects it, or touches what selecting it writes (k++).
     // [WHY] Not for the target of an assignment: a compound assignment reads the target before the value
     private static bool IsStableArgument(IOperation place, Selection selection, SemanticModel model)
     {

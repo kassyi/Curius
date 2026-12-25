@@ -108,8 +108,9 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
     }
 
     // CURI0062: a by-reference argument that every resume of this call would select again, a ref struct value that the
-    // resumes would need, or what the expression evaluates before this split and the frame cannot keep: a span that a call returns, an argument that is selected
-    // by reference, a constructor of a ref struct whose initializer holds the split
+    // resumes would need, or what the expression evaluates before this split and the frame cannot keep: a span that a
+    // call returns, an argument that is selected by reference, a constructor of a ref struct whose initializer holds
+    // the split
     private static void AnalyzeHeldOperand(SyntaxNodeAnalysisContext context,
         InvocationExpressionSyntax invocation)
     {

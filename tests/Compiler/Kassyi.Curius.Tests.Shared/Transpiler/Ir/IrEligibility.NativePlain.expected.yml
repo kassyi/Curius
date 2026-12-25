@@ -11062,6 +11062,14 @@
 - {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.SetterTargetKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.ShuffleValueKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.TupleTargetKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefStructValueArgumentKernels.cu.cs", method: "RefStructValueArgumentKernels.Pick", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefStructValueArgumentKernels.cu.cs", method: "RefStructValueArgumentKernels.Read", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefStructValueArgumentKernels.cu.cs", method: "RefStructValueArgumentKernels.ReadAtOnce", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefStructValueArgumentKernels.cu.cs", method: "RefStructValueArgumentKernels.ReadAtOnce", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefStructValueArgumentKernels.cu.cs", method: "RefStructValueArgumentKernels.ReadAtOnce", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefStructValueArgumentKernels.cu.cs", method: "RefStructValueArgumentKernels.ReadHolder", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefStructValueArgumentKernels.cu.cs", method: "RefStructValueArgumentKernels.ReadHolderIn", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefStructValueArgumentKernels.cu.cs", method: "RefStructValueArgumentKernels.ReadNumbers", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/RefStructValueSplitKernels.cu.cs", method: "RefStructValueSplitKernels.AllowedKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/RefStructValueSplitKernels.cu.cs", method: "RefStructValueSplitKernels.Apply", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/RefStructValueSplitKernels.cu.cs", method: "RefStructValueSplitKernels.Apply", reason: "OpaqueNode", detail: "UnsupportedShape/InvocationExpression", count: 1}
