@@ -17,6 +17,9 @@ public readonly struct Reporter(Action<TranspileFailure>? reportFailure, Semanti
     public void Fail(DiagnosticDescriptor descriptor, Location location, params object?[] messageArgs) =>
         reportFailure?.Invoke(new TranspileFailure(descriptor, location, messageArgs));
 
+    /// <summary>Receives the failures, for a method that is transpiled on its own into the text of this one.</summary>
+    internal Action<TranspileFailure>? Sink => reportFailure;
+
     /// <summary>
     /// The same sink with another semantic model, for a body bound in another tree (a struct's computed property getter);
     /// its failures reach the same transpilation.

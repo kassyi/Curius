@@ -15,46 +15,55 @@ internal static class StructTranspiler
     {
         var previousStructType = context.Emitter.CurrentStructType;
         context.Emitter.CurrentStructType = structSym;
+        var forms = UnalignedFormScope.Begin(ref context);
 
         try
         {
-            if (placement == StructBodyPlacement.Definition)
-            {
-                // The bodies of a struct of a cycle: functions, which no pack of the definition applies to. An inline
-                // array struct has none: its definition is written whole in the declaration stage
-                if (structSym.GetAttribute(KnownAttributes.InlineArray) == null)
-                {
-                    StructDefinitionEmitter.WriteStandardStructDefinition(structSym, ref context, placement);
-                }
+            WriteDefinition(structSym, ref context, placement);
+            forms.Complete(ref context);
+        }
+        finally
+        {
+            forms.Restore(ref context);
+            context.Emitter.CurrentStructType = previousStructType;
+        }
+    }
 
-                return;
-            }
-
-            ReportSharedName(structSym, ref context);
-            var hasPack = StructLayoutReader.TryGetPack(structSym, out var packValue);
-            if (hasPack)
-            {
-                context.Emitter.Writer.AppendLine($"#pragma pack(push, {packValue})");
-            }
-
-            var inlineArrayAttr = structSym.GetAttribute(KnownAttributes.InlineArray);
-            if (inlineArrayAttr != null)
-            {
-                StructDefinitionEmitter.WriteInlineArrayDefinition(structSym, inlineArrayAttr, ref context);
-            }
-            else
+    private static void WriteDefinition(INamedTypeSymbol structSym, ref TranspileContext context,
+        StructBodyPlacement placement)
+    {
+        if (placement == StructBodyPlacement.Definition)
+        {
+            // The bodies of a struct of a cycle: functions, which no pack of the definition applies to. An inline
+            // array struct has none: its definition is written whole in the declaration stage
+            if (structSym.GetAttribute(KnownAttributes.InlineArray) == null)
             {
                 StructDefinitionEmitter.WriteStandardStructDefinition(structSym, ref context, placement);
             }
 
-            if (hasPack)
-            {
-                context.Emitter.Writer.AppendLine("#pragma pack(pop)");
-            }
+            return;
         }
-        finally
+
+        ReportSharedName(structSym, ref context);
+        var hasPack = StructLayoutReader.TryGetPack(structSym, out var packValue);
+        if (hasPack)
         {
-            context.Emitter.CurrentStructType = previousStructType;
+            context.Emitter.Writer.AppendLine($"#pragma pack(push, {packValue})");
+        }
+
+        var inlineArrayAttr = structSym.GetAttribute(KnownAttributes.InlineArray);
+        if (inlineArrayAttr != null)
+        {
+            StructDefinitionEmitter.WriteInlineArrayDefinition(structSym, inlineArrayAttr, ref context);
+        }
+        else
+        {
+            StructDefinitionEmitter.WriteStandardStructDefinition(structSym, ref context, placement);
+        }
+
+        if (hasPack)
+        {
+            context.Emitter.Writer.AppendLine("#pragma pack(pop)");
         }
     }
 

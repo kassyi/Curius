@@ -43,6 +43,12 @@ internal static class IdentifierNameTranspiler
             return;
         }
 
+        if (context.Emitter.UnalignedReferences.Contains(symbol))
+        {
+            AppendUnalignedTarget(node, ref context);
+            return;
+        }
+
         if (IsDereferencedReference(node, symbol, ref context))
         {
             using (context.Emitter.Writer.Parentheses())
@@ -64,15 +70,33 @@ internal static class IdentifierNameTranspiler
         // A view or a struct field of this that lies at an unaligned offset: its copy (the bare name of a field in a
         // member of a packed struct)
         if (IsSelfMember(node, symbol, ref context) &&
-            UnalignedValueRead.TryPlan(node, context.Query.SemanticModel, context.Emitter.Dialect, out var valueRead) &&
+            UnalignedValueRead.TryPlan(node, context.Query.SemanticModel, context.Emitter.Dialect,
+                context.Emitter.UnalignedReferences, out var valueRead) &&
             valueRead.Base is null &&
             context.Query.SemanticModel.GetTypeSymbol(node) is { } valueType)
         {
-            UnalignedValueReadEmitter.Append(ref context, in valueRead, valueType);
+            UnalignedAddress.AppendCopy(node, valueType, ref context);
             return;
         }
 
         AppendName(node, symbol, ref context);
+    }
+
+    // (*<name>).__curius_target, the target of a reference that may be unaligned, or the copy of a view or a struct that
+    // is read from it
+    private static void AppendUnalignedTarget(IdentifierNameSyntax node, ref TranspileContext context)
+    {
+        var model = context.Query.SemanticModel;
+        if (UnalignedValueRead.TryPlan(node, model, context.Emitter.Dialect, context.Emitter.UnalignedReferences,
+                out _) &&
+            model.GetTypeSymbol(node) is { } type)
+        {
+            UnalignedAddress.AppendCopy(node, type, ref context);
+            return;
+        }
+
+        UnalignedForms.AppendReferenced(node, ref context);
+        UnalignedForms.AppendTarget(ref context);
     }
 
     // A Core intrinsic named without its type (using static Kassyi.Curius.Core.Gpu) maps as Gpu.<name> does (#565);
@@ -122,6 +146,14 @@ internal static class IdentifierNameTranspiler
         }
 
         var copyType = PropertyAccessorCallEmitter.PlanCopyType(node, symbol, ref context);
+        if (copyType == null && UnalignedAccessors.IsGetterNeeded(node, symbol, ref context) &&
+            symbol is IPropertySymbol { GetMethod: { } getter })
+        {
+            UnalignedAccessors.BeginCall(null, getter, ref context);
+            context.Emitter.Writer.Append(')');
+            return;
+        }
+
         if (copyType == null && IsSelfMember(node, symbol, ref context))
         {
             ThisExpressionTranspilerRule.AppendSelf(ref context);
@@ -147,12 +179,7 @@ internal static class IdentifierNameTranspiler
         if (copyType != null)
         {
             var named = ReceiverCopyStorage.Begin(node, symbol, ref context);
-            context.Emitter.Dialect.AppendType(ref context, copyType);
-            using (context.Emitter.Writer.Parentheses())
-            {
-                ThisExpressionTranspilerRule.AppendSelf(ref context);
-            }
-
+            ThisExpressionTranspilerRule.AppendSelfCopy(ref context, copyType);
             ReceiverCopyStorage.End(named, ref context);
             context.Emitter.Writer.Append('.');
         }

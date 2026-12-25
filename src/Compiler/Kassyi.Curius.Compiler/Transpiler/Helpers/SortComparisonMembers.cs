@@ -78,7 +78,16 @@ internal static class SortComparisonMembers
             var method = context.Emitter.SortComparisons[i];
             if (TryGetBody(method, compilation, out var declaration, out var block, out var expression))
             {
-                WriteDefinition(method, declaration, block, expression, ref context);
+                var forms = UnalignedFormScope.Begin(ref context);
+                try
+                {
+                    WriteDefinition(method, declaration, block, expression, ref context);
+                    forms.Complete(ref context);
+                }
+                finally
+                {
+                    forms.Restore(ref context);
+                }
             }
         }
     }
@@ -111,7 +120,7 @@ internal static class SortComparisonMembers
         AppendMemberName(method, writer);
 
         // [WHY] The struct may be declared in another file than the method, so its body is bound with a model of its own tree.
-        var saved = SemanticModelSwitch.Enter(ref context, declaration.SyntaxTree);
+        var saved = SemanticModelSwitch.Enter(ref context, declaration);
         var previousStructType = context.Emitter.CurrentStructType;
         context.Emitter.CurrentStructType = type;
         try

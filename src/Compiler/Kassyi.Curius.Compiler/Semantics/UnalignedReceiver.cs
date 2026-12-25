@@ -12,8 +12,9 @@ namespace Kassyi.Curius.Compiler.Semantics;
 /// <remarks>
 /// C# calls the member on the receiver itself, so the copy gives the same result only when the call writes nothing, or
 /// when nothing the callee can reach besides <c>this</c> is the receiver's memory: <see cref="UnalignedReceiverIsolation"/>
-/// proves that, and a call it cannot prove is left as it was (it still faults on CUDA, but gives no wrong value). A
-/// readonly receiver that C# copies itself (<see cref="CopiesFirst"/>) needs no proof.
+/// proves that. A call it cannot prove calls the unaligned form of the device function
+/// (<see cref="Transpiler.Helpers.UnalignedForms"/>) or accessor
+/// (<see cref="Transpiler.Helpers.UnalignedAccessors"/>). A readonly receiver that C# copies itself (<see cref="CopiesFirst"/>) needs no proof.
 /// </remarks>
 /// <param name="Receiver">The receiver as written.</param>
 /// <param name="Path">The aligned struct around the receiver and the fields from it to the receiver.</param>
@@ -43,6 +44,7 @@ internal readonly record struct UnalignedReceiver(
     /// <param name="readOnlyCallee">The callee does not write its receiver (a <c>readonly</c> member, an <c>in this</c>).</param>
     /// <param name="model">The model of the call.</param>
     /// <param name="dialect">The dialect, whose layouts decide what is unaligned.</param>
+    /// <param name="references">The references of the method being written that may be unaligned.</param>
     /// <param name="hasSelf">Whether <c>this</c> of a struct body can be bound.</param>
     /// <param name="plan">The plan.</param>
     /// <remarks>
@@ -51,11 +53,12 @@ internal readonly record struct UnalignedReceiver(
     /// </remarks>
     public static bool TryPlanCall(ExpressionSyntax receiver, IMethodSymbol callee,
         SeparatedSyntaxList<ArgumentSyntax> arguments, bool isDefensiveCopy, bool readOnlyCallee,
-        SemanticModel model, ITranspilerDialect dialect, bool hasSelf, out UnalignedReceiver plan)
+        SemanticModel model, ITranspilerDialect dialect, UnalignedReferences references, bool hasSelf,
+        out UnalignedReceiver plan)
     {
         plan = default;
         if (callee.RefKind != RefKind.None || EscapesTheCopy(callee.ReturnType) || HasEscapingParameter(callee) ||
-            !TryFindPath(receiver, model, dialect, hasSelf, out var path) || MayKeepAnAddress(callee, model))
+            !TryFindPath(receiver, model, dialect, references, hasSelf, out var path) || MayKeepAnAddress(callee, model))
         {
             return false;
         }
@@ -78,12 +81,13 @@ internal readonly record struct UnalignedReceiver(
     /// (<paramref name="isDefensiveCopy"/>).
     /// </summary>
     public static bool TryPlanGetter(ExpressionSyntax receiver, IPropertySymbol property, bool isDefensiveCopy,
-        SemanticModel model, ITranspilerDialect dialect, bool hasSelf, out UnalignedReceiver plan)
+        SemanticModel model, ITranspilerDialect dialect, UnalignedReferences references, bool hasSelf,
+        out UnalignedReceiver plan)
     {
         plan = default;
         if (property.GetMethod is not { } getter ||
             property.RefKind != RefKind.None || EscapesTheCopy(property.Type) ||
-            !TryFindPath(receiver, model, dialect, hasSelf, out var path) || MayKeepAnAddress(getter, model))
+            !TryFindPath(receiver, model, dialect, references, hasSelf, out var path) || MayKeepAnAddress(getter, model))
         {
             return false;
         }
@@ -115,11 +119,12 @@ internal readonly record struct UnalignedReceiver(
     /// <c>const</c> in C++, is only read.
     /// </remarks>
     public static bool TryPlanSetter(ExpressionSyntax receiver, IPropertySymbol property, bool readsFirst,
-        SemanticModel model, ITranspilerDialect dialect, bool hasSelf, out UnalignedReceiver plan)
+        SemanticModel model, ITranspilerDialect dialect, UnalignedReferences references, bool hasSelf,
+        out UnalignedReceiver plan)
     {
         plan = default;
         if (property.RefKind != RefKind.None || EscapesTheCopy(property.Type) ||
-            !TryFindPath(receiver, model, dialect, hasSelf, out var path) ||
+            !TryFindPath(receiver, model, dialect, references, hasSelf, out var path) ||
             MayKeepAnAddress(property.SetMethod, model) || (readsFirst && MayKeepAnAddress(property.GetMethod, model)) ||
             !UnalignedReceiverIsolation.IsAccessorIsolated(receiver, path, property, model))
         {
@@ -138,7 +143,7 @@ internal readonly record struct UnalignedReceiver(
 
     // A value that may point into the copy, which ends with the call: a ref-like value (a span over a field) or a
     // pointer (the address of a field)
-    private static bool EscapesTheCopy(ITypeSymbol type) => type.IsRefLikeType || type is IPointerTypeSymbol;
+    internal static bool EscapesTheCopy(ITypeSymbol type) => type.IsRefLikeType || type is IPointerTypeSymbol;
 
     // An out or ref parameter through which such a value may leave the call
     private static bool HasEscapingParameter(IMethodSymbol callee) =>
@@ -154,10 +159,16 @@ internal readonly record struct UnalignedReceiver(
     // The path to bind: an unaligned receiver whose aligned struct can be named (this only inside a struct body), of a
     // type without volatile fields
     private static bool TryFindPath(ExpressionSyntax receiver, SemanticModel model, ITranspilerDialect dialect,
-        bool hasSelf, out UnalignedMemberPath path) =>
-        UnalignedMemberPath.TryFind(receiver, model, dialect, out path) && (path.Base is not null || hasSelf) &&
+        UnalignedReferences references, bool hasSelf, out UnalignedMemberPath path) =>
+        UnalignedMemberPath.TryFind(receiver, model, dialect, references, out path) && (path.Base is not null || hasSelf) &&
         model.GetTypeSymbol(receiver) is { } type &&
-        !HasVolatileField(type, depth: 0, new HashSet<ITypeSymbol>(SymbolEqualityComparer.Default));
+        !HasVolatileField(type);
+
+    /// <summary>
+    /// Whether <paramref name="type"/> holds a <c>volatile</c> field, whose reads a copy would not renew.
+    /// </summary>
+    internal static bool HasVolatileField(ITypeSymbol type) =>
+        HasVolatileField(type, depth: 0, new HashSet<ITypeSymbol>(SymbolEqualityComparer.Default));
 
     // [WHY] A member that reads a volatile field waits for another thread's write (a flag polled in a loop): on a copy it
     // would never see it, even though it writes nothing. A struct type is searched once: one that several fields hold

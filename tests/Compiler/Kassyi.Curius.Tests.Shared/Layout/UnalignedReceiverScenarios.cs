@@ -50,6 +50,8 @@ internal static class UnalignedReceiverScenarios
         nameof(RefConditionalSequencedArgument),
         nameof(ConditionalReceiver),
         nameof(ConditionalPick),
+        nameof(MayAliasArgument),
+        nameof(SuppressedAliasArgument),
     ];
 
     /// <summary>Runs the scenario <paramref name="name"/>, launching its kernel with <paramref name="run"/>.</summary>
@@ -159,6 +161,12 @@ internal static class UnalignedReceiverScenarios
             case nameof(ConditionalPick):
                 ConditionalPick(run);
                 break;
+            case nameof(MayAliasArgument):
+                MayAliasArgument(run);
+                break;
+            case nameof(SuppressedAliasArgument):
+                SuppressedAliasArgument(run);
+                break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(name), name, "No such scenario.");
         }
@@ -209,6 +217,26 @@ internal static class UnalignedReceiverScenarios
         var r = new int[1];
         run(() => UnalignedReceiverKernels.LaunchMethodKernel(d, r, blockDimX: 1));
         Assert.Equal(25, r[0]);
+    }
+
+    // The callee bumps its receiver and reads it back through the array: C# sees 22
+    private static void MayAliasArgument(Action<Action> run)
+    {
+        var d = NewOuters();
+        var r = new int[1];
+        run(() => UnalignedReceiverKernels.LaunchMayAliasArgumentKernel(d, r, blockDimX: 1));
+        Assert.Equal(22, r[0]);
+        Assert.Equal((0xA0, 22, 7), (d[0].A, d[0].Inner.X, d[0].Inner.Y));
+    }
+
+    // Each call adds 1 to X, then 10 through the argument, which is X as well: C# sees 21 + 11 and 32 + 11
+    private static void SuppressedAliasArgument(Action<Action> run)
+    {
+        var d = NewOuters();
+        var r = new int[2];
+        run(() => UnalignedReceiverKernels.LaunchSuppressedAliasArgumentKernel(d, r, blockDimX: 1));
+        Assert.Equal([32, 43], r);
+        Assert.Equal((0xA0, 43, 7), (d[0].A, d[0].Inner.X, d[0].Inner.Y));
     }
 
     private static void Setter(Action<Action> run)

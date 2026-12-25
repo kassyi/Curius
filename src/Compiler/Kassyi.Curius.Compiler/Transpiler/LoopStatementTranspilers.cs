@@ -150,7 +150,11 @@ internal static class LoopStatementTranspilers
         var rawElement = isConverted || isRefElement ? context.Emitter.ForEachElementCounter++ : -1;
 
         // An inline array in a field at an odd offset of a packed struct is read element by element, from its address
-        if (!isRefElement && conversionHelper == null && UnalignedInlineArrayForEach.TryTranspile(node, ref context))
+        if (!isRefElement && UnalignedInlineArrayForEach.TryTranspile(node, rawElement, !isConverted
+                    ? null
+                    : (ref TranspileContext c) => TranspileConvertedElementBody(node, sourceElementType, targetType,
+                        isChecked, conversionHelper, needsCast, rawElement, ref c),
+                ref context))
         {
             return;
         }

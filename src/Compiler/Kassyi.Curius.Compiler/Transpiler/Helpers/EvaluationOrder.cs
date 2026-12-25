@@ -91,7 +91,18 @@ internal static class EvaluationOrder
     /// reference must not be bound to (<see cref="UnalignedMemberPath"/>), the members that
     /// <see cref="AppendLocation"/> selects from the temporary, which then refers to the aligned struct around them.
     /// </summary>
-    public readonly record struct LocationTemp(int Temp, UnalignedMemberPath? Path);
+    /// <param name="Temp">The number of the temporary.</param>
+    /// <param name="Path">The members selected from the temporary, or null.</param>
+    /// <param name="IsWrapped">Whether the temporary is the <c>__curius_unaligned&lt;T&gt;</c> of the location, whose
+    /// target is selected (an element of an unaligned inline array).</param>
+    /// <param name="IsCopiedByBytes">Whether the value is a struct or a view of memory, which <see cref="AppendValue"/>
+    /// copies out by its bytes.</param>
+    public readonly record struct LocationTemp(int Temp, UnalignedMemberPath? Path, bool IsWrapped = false,
+        bool IsCopiedByBytes = false)
+    {
+        /// <summary>Whether the location may lie at an address that the alignment of its type does not divide.</summary>
+        public bool IsUnaligned => Path is not null || IsWrapped;
+    }
 
     /// <summary>
     /// Binds the location <paramref name="target"/> (an assignment target) for the rest of a sequence:
@@ -102,15 +113,29 @@ internal static class EvaluationOrder
     /// C# finds the location once and checks an element or a null before the right side (C# spec §12.21); the fields
     /// selected afterwards are neither. <paramref name="bindsMemberFunctionSelf"/> binds <c>(*this)</c> for a field of
     /// <c>this</c> in a member function of a struct (a getter or a setter, which sets no
-    /// <see cref="Emitter.StructSelf"/>) as well.
+    /// <see cref="Emitter.StructSelf"/>) as well. An unaligned location that is not such a chain of fields (an element of
+    /// an inline array, a field behind a pointer) is bound as
+    /// <c>auto&amp;&amp; __curius_seq_&lt;n&gt; = __curius_unaligned_at&lt;T&gt;(&lt;address&gt;);</c>.
     /// </summary>
     public static LocationTemp DeclareLocation(ref TranspileContext context, ExpressionSyntax target,
         bool bindsMemberFunctionSelf = false)
     {
-        if (!UnalignedMemberPath.TryFind(target, context.Query.SemanticModel, context.Emitter.Dialect, out var path) ||
+        if (!UnalignedMemberPath.TryFind(target, context.Query.SemanticModel, context.Emitter.Dialect,
+                context.Emitter.UnalignedReferences, out var path) ||
+            // The struct around the field is unaligned itself: an element of an unaligned inline array
+            (path is { StartsAtReference: false, Base: { } around } && UnalignedForms.IsUnaligned(around, ref context) &&
+             UnalignedForms.IsUnaligned(target, ref context)) ||
             (path.Base is null && context.Emitter.StructSelf.Type is null && !bindsMemberFunctionSelf))
         {
-            return new LocationTemp(DeclareTemp(ref context, target, reference: true), null);
+            if (!UnalignedForms.IsUnaligned(target, ref context))
+            {
+                return new LocationTemp(DeclareTemp(ref context, target, reference: true), null);
+            }
+
+            var wrapped = BeginDeclaration(ref context, reference: true);
+            UnalignedAddress.AppendWrapper(target, ref context);
+            context.Emitter.Writer.AppendLine(";");
+            return new LocationTemp(wrapped, null, IsWrapped: true, IsCopied(target, ref context));
         }
 
         // [WHY] A holder that is a value in C# but a C++ lvalue (an element of an [InlineArray] that a call returns, a
@@ -121,7 +146,11 @@ internal static class EvaluationOrder
             ? "auto"
             : "auto&&");
         var temp = AppendDeclaredName(ref context);
-        if (path.Base is { } holder)
+        if (path.StartsAtReference)
+        {
+            UnalignedForms.AppendReferenced(path.Base, ref context);
+        }
+        else if (path.Base is { } holder)
         {
             context.Visitor.Visit(holder);
         }
@@ -132,8 +161,12 @@ internal static class EvaluationOrder
         }
 
         context.Emitter.Writer.AppendLine(";");
-        return new LocationTemp(temp, path);
+        return new LocationTemp(temp, path, IsWrapped: false, IsCopied(target, ref context));
     }
+
+    private static bool IsCopied(ExpressionSyntax target, ref TranspileContext context) =>
+        context.Emitter.CallsUnalignedForms &&
+        context.Query.SemanticModel.GetTypeSymbol(target) is { } type && UnalignedValueRead.IsCopiedType(type);
 
     /// <summary>Writes the location of <paramref name="location"/>: <c>__curius_seq_&lt;n&gt;</c>, and its members after it.</summary>
     public static void AppendLocation(ref TranspileContext context, in LocationTemp location)
@@ -143,17 +176,49 @@ internal static class EvaluationOrder
         {
             AppendMembers(ref context, path.Members);
         }
+        else if (location.IsWrapped)
+        {
+            context.Emitter.Writer.Append('.').Append(CuriusInternalNames.Prelude.UnalignedTarget);
+        }
+    }
+
+    /// <summary>
+    /// Writes a read of <paramref name="location"/>: the location, or a copy of its bytes for an unaligned struct, which
+    /// C++ would copy with the alignment of its type.
+    /// </summary>
+    public static void AppendValue(ref TranspileContext context, in LocationTemp location) =>
+        AppendValue(ref context, in location, member: "", location.IsCopiedByBytes);
+
+    /// <summary>
+    /// Writes a read of <paramref name="member"/> (<c>.Value</c>, or empty for all of it) of
+    /// <paramref name="location"/>, by its bytes when <paramref name="copiesByBytes"/> and the location is unaligned.
+    /// </summary>
+    public static void AppendValue(ref TranspileContext context, in LocationTemp location, string member,
+        bool copiesByBytes)
+    {
+        if (location.IsUnaligned && copiesByBytes && context.Emitter.CallsUnalignedForms)
+        {
+            context.Emitter.Writer.Append(CuriusInternalNames.Prelude.UnalignedCopy);
+            UnalignedReceiverEmitter.AppendTypeAndAddress(ref context, in location, member);
+            return;
+        }
+
+        AppendLocation(ref context, in location);
+        context.Emitter.Writer.Append(member);
     }
 
     /// <summary>
     /// Writes <c>.&lt;member&gt;</c> for each of <paramref name="members"/>, outermost first, under the name that an
-    /// ordinary member access writes (a vector component is <c>x</c>, not <c>X</c>).
+    /// ordinary member access writes (a vector component is <c>x</c>, not <c>X</c>). The first one has no <c>.</c> when
+    /// <paramref name="isFirstSelected"/> is false (the member of an <c>offsetof</c>).
     /// </summary>
-    internal static void AppendMembers(ref TranspileContext context, ImmutableArray<ISymbol> members)
+    internal static void AppendMembers(ref TranspileContext context, ImmutableArray<ISymbol> members,
+        bool isFirstSelected = true)
     {
-        foreach (var member in members)
+        for (var i = 0; i < members.Length; i++)
         {
-            context.Emitter.Writer.Append('.').Append(GetMemberName(member, ref context));
+            context.Emitter.Writer.AppendIf(i > 0 || isFirstSelected, ".");
+            context.Emitter.Writer.Append(GetMemberName(members[i], ref context));
         }
     }
 
@@ -161,6 +226,7 @@ internal static class EvaluationOrder
     // resolves it: the mapping takes any member named Length or Count for an array length, and a tuple element with such
     // a name is the field Item1
     private static string GetMemberName(ISymbol member, ref TranspileContext context) =>
+        UnalignedMemberPath.IsReferenceTarget(member) ? CuriusInternalNames.Prelude.UnalignedTarget :
         UnalignedMemberPath.IsNullableValue(member)
             ? member.Name
             : MemberNameSpelling.Of(member, member.ContainingType, context.Emitter.Dialect);
@@ -170,7 +236,7 @@ internal static class EvaluationOrder
     {
         context.Emitter.Writer.Append("auto");
         var temp = AppendDeclaredName(ref context);
-        AppendLocation(ref context, in source);
+        AppendValue(ref context, in source);
         context.Emitter.Writer.AppendLine(";");
         return temp;
     }
@@ -610,17 +676,18 @@ internal static class EvaluationOrder
                 context.Emitter.Writer.Append(CuriusInternalNames.Prelude.TempMutableAddress);
                 using (context.Emitter.Writer.Parentheses())
                 {
-                    if (receiver.CopyType is { } copyType)
+                    if (receiver.CopyType is not { } copyType)
+                    {
+                        AppendCopySource(in receiver, ref context);
+                    }
+                    else if (!UnalignedForms.TryAppendCopy(receiver.IsSelf ? null : receiver.Expression, copyType,
+                                 ref context))
                     {
                         context.Emitter.Dialect.AppendType(ref context, copyType);
                         using (context.Emitter.Writer.Parentheses())
                         {
                             AppendCopySource(in receiver, ref context);
                         }
-                    }
-                    else
-                    {
-                        AppendCopySource(in receiver, ref context);
                     }
                 }
 
@@ -664,6 +731,11 @@ internal static class EvaluationOrder
             case ReceiverForm.Self:
                 switch (receiver.SelfForm)
                 {
+                    // &(*__curius_this).__curius_target: the callee may be one that takes a T*
+                    case SelfForm.ReceiverParameter when context.Emitter.UnalignedReferences.IncludesReceiver:
+                        context.Emitter.Writer.Append('&');
+                        Rules.ExpressionRules.ThisExpressionTranspilerRule.AppendSelf(ref context);
+                        break;
                     case SelfForm.ReceiverParameter:
                         context.Emitter.Writer.Append(CuriusInternalNames.Lowering.ReceiverParameter);
                         break;
@@ -983,6 +1055,23 @@ internal static class EvaluationOrder
         /// </summary>
         public void AppendArgument(ArgumentSyntax argument, IParameterSymbol? parameter, ref TranspileContext context,
             bool convertToParameter = false)
+        {
+            if (parameter is not null && UnalignedForms.IsUnalignedPreludeOut(argument, parameter, ref context))
+            {
+                UnalignedForms.AppendReferenceType(parameter.Type, ref context);
+                using (context.Emitter.Writer.Parentheses())
+                {
+                    AppendPlainArgument(argument, parameter, ref context, convertToParameter);
+                }
+
+                return;
+            }
+
+            AppendPlainArgument(argument, parameter, ref context, convertToParameter);
+        }
+
+        private void AppendPlainArgument(ArgumentSyntax argument, IParameterSymbol? parameter,
+            ref TranspileContext context, bool convertToParameter)
         {
             var byReference = IsByReference(argument, parameter);
             if (TryGetTemp(argument, out var temp))

@@ -41,7 +41,8 @@ public class UnalignedReceiverPlanTests
     {
         var (model, statement) = Find(name);
         var access = statement.DescendantNodes().OfType<MemberAccessExpressionSyntax>().First();
-        var found = UnalignedMemberPath.TryFind(access.Expression, model, s_cudaDialect, out var path);
+        var found = UnalignedMemberPath.TryFind(access.Expression, model, s_cudaDialect,
+            UnalignedReferences.None, out var path);
 
         Assert.True(found && path.Base is not null, name);
     }
@@ -63,7 +64,7 @@ public class UnalignedReceiverPlanTests
         var (model, statement) = Find("RefFieldBump");
         var access = statement.DescendantNodes().OfType<MemberAccessExpressionSyntax>().First();
 
-        Assert.False(UnalignedMemberPath.TryFind(access.Expression, model, s_cudaDialect, out _));
+        Assert.False(UnalignedMemberPath.TryFind(access.Expression, model, s_cudaDialect, UnalignedReferences.None, out _));
         Assert.False(PlanCall("RefFieldBump").Planned);
     }
 
@@ -87,7 +88,7 @@ public class UnalignedReceiverPlanTests
         // A reduced extension call is planned with the static method, as the transpiler passes it
         var callee = symbol.ReducedFrom ?? symbol;
         var planned = UnalignedReceiver.TryPlanCall(receiver, callee, invocation.ArgumentList.Arguments,
-            isDefensiveCopy: false, readOnlyCallee: callee.IsReadOnly, model, s_cudaDialect, hasSelf: false,
+            isDefensiveCopy: false, readOnlyCallee: callee.IsReadOnly, model, s_cudaDialect, UnalignedReferences.None, hasSelf: false,
             out var plan);
         return (planned, plan);
     }
@@ -98,7 +99,7 @@ public class UnalignedReceiverPlanTests
         var access = statement.DescendantNodes().OfType<MemberAccessExpressionSyntax>().First();
         var property = (IPropertySymbol)(model.GetSymbolInfo(access).Symbol ?? throw new System.InvalidOperationException(name));
         var planned = UnalignedReceiver.TryPlanGetter(access.Expression, property, isDefensiveCopy: false, model,
-            s_cudaDialect, hasSelf: false, out var plan);
+            s_cudaDialect, UnalignedReferences.None, hasSelf: false, out var plan);
         return (planned, plan);
     }
 
@@ -115,7 +116,7 @@ public class UnalignedReceiverPlanTests
         };
         var access = (MemberAccessExpressionSyntax)target;
         var property = (IPropertySymbol)(model.GetSymbolInfo(access).Symbol ?? throw new System.InvalidOperationException(name));
-        var planned = UnalignedReceiver.TryPlanSetter(access.Expression, property, readsFirst, model, s_cudaDialect,
+        var planned = UnalignedReceiver.TryPlanSetter(access.Expression, property, readsFirst, model, s_cudaDialect, UnalignedReferences.None,
             hasSelf: false, out var plan);
         return (planned, plan);
     }
@@ -300,7 +301,7 @@ public class UnalignedReceiverPlanTests
         var callee = (IMethodSymbol)(model.GetSymbolInfo(invocation).Symbol ?? throw new System.InvalidOperationException());
 
         var planning = System.Threading.Tasks.Task.Run(() => UnalignedReceiver.TryPlanCall(receiver, callee,
-            invocation.ArgumentList.Arguments, isDefensiveCopy: false, readOnlyCallee: true, model, s_cudaDialect,
+            invocation.ArgumentList.Arguments, isDefensiveCopy: false, readOnlyCallee: true, model, s_cudaDialect, UnalignedReferences.None,
             hasSelf: false, out _));
 
         Assert.True(planning.Wait(System.TimeSpan.FromSeconds(30)), "the search did not end");
@@ -345,10 +346,10 @@ public class UnalignedReceiverPlanTests
         var invocation = tree.GetRoot().DescendantNodes().OfType<InvocationExpressionSyntax>().Single();
         var receiver = ((MemberAccessExpressionSyntax)invocation.Expression).Expression;
         var callee = (IMethodSymbol)(model.GetSymbolInfo(invocation).Symbol ?? throw new System.InvalidOperationException());
-        Assert.True(UnalignedMemberPath.LiesUnaligned(receiver, model, s_cudaDialect));
+        Assert.True(UnalignedMemberPath.LiesUnaligned(receiver, model, s_cudaDialect, UnalignedReferences.None));
 
         var planned = UnalignedReceiver.TryPlanCall(receiver, callee, invocation.ArgumentList.Arguments,
-            isDefensiveCopy: false, readOnlyCallee: true, model, s_cudaDialect, hasSelf: false, out _);
+            isDefensiveCopy: false, readOnlyCallee: true, model, s_cudaDialect, UnalignedReferences.None, hasSelf: false, out _);
 
         Assert.False(planned);
     }

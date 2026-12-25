@@ -1,4 +1,5 @@
 using Kassyi.Curius.Compiler.Analysis;
+using Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionRules;
 
 namespace Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionInterceptors;
 
@@ -17,6 +18,29 @@ internal sealed class FieldKeywordInterceptor : IExpressionInterceptor
             return false;
         }
 
+        if (context.Emitter.StructSelf.Form != SelfForm.ReceiverParameter)
+        {
+            CppNameResolver.AppendSymbolName(field, ref context);
+            return true;
+        }
+
+        // The unaligned form of the accessor is a free function (StructPropertyEmitter.WriteUnalignedForm); a struct is
+        // copied out of the field by its bytes, as one read out of any unaligned field is (UnalignedValueRead)
+        var writer = context.Emitter.Writer;
+        if (UnalignedValueRead.IsCopiedType(field.Type) &&
+                       UnalignedValueRead.IsReadAsValue(expression, context.Query.SemanticModel))
+        {
+            writer.Append(CuriusInternalNames.Prelude.UnalignedCopy).Append('<');
+            context.Emitter.Dialect.AppendType(ref context, field.Type);
+            writer.Append(">(");
+            UnalignedAddress.AppendBackingField(CppNameResolver.Resolve(field, field.Name, context.Emitter.Dialect),
+                ref context);
+            writer.Append(')');
+            return true;
+        }
+
+        ThisExpressionTranspilerRule.AppendSelf(ref context);
+        writer.Append('.');
         CppNameResolver.AppendSymbolName(field, ref context);
         return true;
     }

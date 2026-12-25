@@ -119,6 +119,13 @@ internal static class RefLocals
             return false;
         }
 
+        if (context.Emitter.UnalignedReferences.Contains(local))
+        {
+            // __curius_unaligned_ref<<type>> x = <pointer>, y = <pointer>
+            WriteUnalignedForDeclaration(declaration, local, ref context);
+            return true;
+        }
+
         var isReadOnly = local.RefKind == RefKind.RefReadOnly;
         var pointedAt = local.Type;
         var depth = 0;
@@ -147,6 +154,20 @@ internal static class RefLocals
         }
 
         return true;
+    }
+
+    private static void WriteUnalignedForDeclaration(VariableDeclarationSyntax declaration, ILocalSymbol local,
+        ref TranspileContext context)
+    {
+        UnalignedForms.AppendReferenceType(local.Type, ref context);
+        context.Emitter.Writer.Append(' ');
+        for (var i = 0; i < declaration.Variables.Count; i++)
+        {
+            var variable = declaration.Variables[i];
+            context.Emitter.Writer.AppendIf(i > 0, ",");
+            CppNameResolver.AppendDeclaredName(variable, variable.Identifier, ref context);
+            DeclarationTranspilerHelper.WriteDeclaratorInitializer(variable, ref context);
+        }
     }
 
     // A SharedMemory<T> is written as T*, so its star and its const belong to the declarator as well
@@ -280,6 +301,13 @@ internal static class RefLocals
     // [const ]<type>* , the type of the pointer that the ref local holds
     internal static void WriteType(ILocalSymbol local, ref TranspileContext context)
     {
+        if (context.Emitter.UnalignedReferences.Contains(local))
+        {
+            UnalignedForms.AppendReferenceType(local.Type, ref context);
+            context.Emitter.Writer.Append(' ');
+            return;
+        }
+
         // A SharedMemory<T> is the pointer to its memory: the ref local holds a T**, and a readonly one a T* const*
         // (the handle is readonly, the elements are not; #2406)
         var isReadOnly = local.RefKind == RefKind.RefReadOnly;

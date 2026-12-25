@@ -50,7 +50,7 @@ public class PackedFusionSourceTests
 
         // mutant: the fusion source keeps its own copy path for a packed field
         Assert.Matches(
-            @"auto&& __curius_fusion_src = .*__curius_unaligned_copy<CuriusArray<int>>\(static_cast<const void\*>\(&.*\.__curius_mb_Items\)\)",
+            @"auto&& __curius_fusion_src = .*__curius_unaligned_copy<CuriusArray<int>>\(__curius_unaligned_member\(.*, __builtin_offsetof\(.*, __curius_mb_Items\)\)\)",
             text);
         Assert.DoesNotContain("__curius_fusion_srcRaw", text, System.StringComparison.Ordinal);
     }

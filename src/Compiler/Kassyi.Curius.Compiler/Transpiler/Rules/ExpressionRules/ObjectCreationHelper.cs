@@ -223,7 +223,8 @@ internal static class ObjectCreationHelper
         ArgumentListSyntax? argumentList, ref TranspileContext context)
     {
         StructOrdering.RegisterUsedStructIfApplicable(typeSymbol, ref context);
-        TranspileCall(GlobalCppNames.GetConstructorName(constructor), constructor, argumentList, ref context);
+        TranspileCall(UnalignedForms.GetCalledConstructorName(constructor, argumentList, ref context), constructor,
+            argumentList, ref context);
     }
 
     // <function>(<the arguments matched to the parameters of constructor, defaults filled in>)

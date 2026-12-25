@@ -100,7 +100,7 @@ internal static class DeconstructionAssignment
         var targets = plan.Targets;
         var values = DeconstructionEffects.OfValues(plan.Value, context.Query.SemanticModel);
         var boundTargets = ArrayPool<int>.Shared.Rent(targets.Length);
-        var boundPaths = new UnalignedMemberPath?[targets.Length];
+        var boundLocations = new EvaluationOrder.LocationTemp[targets.Length];
         var spilled = context.Emitter.SpilledExpressions;
         try
         {
@@ -111,14 +111,14 @@ internal static class DeconstructionAssignment
                 {
                     boundTargets[i] = targets[i].Node is ExpressionSyntax target &&
                                       DeconstructionEffects.NeedsBinding(i, targets, values)
-                        ? BindTarget(target, ref context, out boundPaths[i])
+                        ? BindTarget(target, ref context, out boundLocations[i])
                         : -1;
                 }
 
                 EmitValue(plan.Value, plan, declared: false, ref context);
                 for (var i = 0; i < targets.Length; i++)
                 {
-                    EmitStore(targets[i].Node, boundTargets[i], boundPaths[i], i, ref context);
+                    EmitStore(targets[i].Node, boundTargets[i], in boundLocations[i], i, ref context);
                 }
             }
         }
@@ -145,13 +145,12 @@ internal static class DeconstructionAssignment
     // be, so its receiver is, and the setter is called on it. Returns the temporary, or ReceiverBound for a receiver
     // (the store visits the target, which writes the receiver's temporary)
     private static int BindTarget(ExpressionSyntax target, ref TranspileContext context,
-        out UnalignedMemberPath? path)
+        out EvaluationOrder.LocationTemp location)
     {
-        path = null;
+        location = default;
         if (!PropertyAccessorCallEmitter.CallsSetter(target, ref context))
         {
-            var location = EvaluationOrder.DeclareLocation(ref context, target);
-            path = location.Path;
+            location = EvaluationOrder.DeclareLocation(ref context, target);
             return location.Temp;
         }
 
@@ -159,8 +158,7 @@ internal static class DeconstructionAssignment
         // calls the setter on a copy
         if (UnalignedReceiverEmitter.TryPlanSetter(target, readsFirst: false, ref context, out var unaligned))
         {
-            var location = UnalignedReceiverEmitter.Bind(ref context, in unaligned);
-            path = location.Path;
+            location = UnalignedReceiverEmitter.Bind(ref context, in unaligned);
             return location.Temp;
         }
 
@@ -174,7 +172,7 @@ internal static class DeconstructionAssignment
     }
 
     // <target> = __curius_tuple_<i>; (<target>(__curius_tuple_<i>); for a setter call); nothing for a discard
-    private static void EmitStore(SyntaxNode? target, int bound, UnalignedMemberPath? path, int index,
+    private static void EmitStore(SyntaxNode? target, int bound, in EvaluationOrder.LocationTemp boundLocation, int index,
         ref TranspileContext context)
     {
         var writer = context.Emitter.Writer;
@@ -189,22 +187,32 @@ internal static class DeconstructionAssignment
             // On a copy of a receiver at an unaligned offset of a packed struct, bound here when the value could not
             // change where it is
             var isUnaligned = UnalignedReceiverEmitter.TryPlanSetter(expression, readsFirst: false, ref context, out var unaligned);
-            if (isUnaligned && bound >= 0 && path is null)
+            if (isUnaligned && bound >= 0 && !boundLocation.IsUnaligned)
             {
                 throw new InvalidOperationException(
                     "Curius: internal error: an unaligned setter receiver was bound without its path (please report this Curius bug).");
             }
 
             var location = !isUnaligned ? default
-                : bound >= 0 ? new EvaluationOrder.LocationTemp(bound, path)
+                : bound >= 0 ? boundLocation
                 : UnalignedReceiverEmitter.Bind(ref context, in unaligned);
             var copy = isUnaligned
                 ? UnalignedReceiverEmitter.BeginCall(ref context, in unaligned, in location)
                 : default;
-            context.Visitor.Visit(expression);
-            using (writer.Parentheses())
+            if (!isUnaligned &&
+                UnalignedAccessors.IsTargetNeeded(expression, ref context, out var property, out var receiver) &&
+                property.SetMethod is { } setter)
             {
-                writer.Append($"{CuriusInternalNames.Lowering.TupleTempPrefix}{index}");
+                UnalignedAccessors.BeginCall(receiver, setter, ref context);
+                writer.Append($",{CuriusInternalNames.Lowering.TupleTempPrefix}{index})");
+            }
+            else
+            {
+                context.Visitor.Visit(expression);
+                using (writer.Parentheses())
+                {
+                    writer.Append($"{CuriusInternalNames.Lowering.TupleTempPrefix}{index}");
+                }
             }
 
             writer.AppendLine(";");
@@ -218,7 +226,7 @@ internal static class DeconstructionAssignment
 
         if (bound >= 0)
         {
-            EvaluationOrder.AppendLocation(ref context, new EvaluationOrder.LocationTemp(bound, path));
+            EvaluationOrder.AppendLocation(ref context, in boundLocation);
         }
         else
         {

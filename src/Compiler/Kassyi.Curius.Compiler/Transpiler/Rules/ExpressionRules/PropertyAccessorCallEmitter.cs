@@ -67,7 +67,8 @@ internal static class PropertyAccessorCallEmitter
             // side binds to another variable is found first, which MSVC does not do for the object of a member call
             if (!IsStatementOrInitializerAssignment(assignment) ||
                 IsReceiverRebound(assignment, context.Query.SemanticModel) ||
-                UnalignedReceiverEmitter.TryPlanSetter(assignment.Left, readsFirst: false, ref context, out _))
+                UnalignedReceiverEmitter.TryPlanSetter(assignment.Left, readsFirst: false, ref context, out _) ||
+                UnalignedAccessors.IsTargetNeeded(assignment.Left, ref context, out _, out _))
             {
                 PropertyAccessorAssignment.TranspileAssignment(assignment, ref context);
                 return;

@@ -58,6 +58,25 @@ public sealed class ElementAccessExpressionTranspilerRule : SyntaxNodeTranspiler
             return;
         }
 
+        // The operator[] of an [InlineArray] returns a reference to its element, which reads and writes with the alignment
+        // of the element: only its address is used where the array may be unaligned
+        if (context.Query.SemanticModel.GetTypeSymbol(node.Expression)?.HasAttribute(KnownAttributes.InlineArray) == true &&
+            UnalignedForms.IsUnaligned(node, ref context))
+        {
+            if (!UnalignedForms.TryAppendValueCopy(node, ref context))
+            {
+                UnalignedAddress.AppendWrapper(node, ref context);
+                UnalignedForms.AppendTarget(ref context);
+            }
+
+            return;
+        }
+
+        AppendElement(node, ref context);
+    }
+
+    private static void AppendElement(ElementAccessExpressionSyntax node, ref TranspileContext context)
+    {
         // C++17 sequences E1[E2], but MSVC does not when operator[] is a member function (an [InlineArray], a span)
         if (RefBindings.IsReceiverRebound(node, context.Query.SemanticModel))
         {

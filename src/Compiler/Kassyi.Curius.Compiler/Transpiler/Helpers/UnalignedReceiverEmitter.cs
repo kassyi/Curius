@@ -7,13 +7,13 @@ namespace Kassyi.Curius.Compiler.Transpiler.Helpers;
 /// auto&amp;&amp; __curius_seq_0 = &lt;aligned struct&gt;;   // Bind
 /// &lt;the arguments or the value, into temporaries&gt;
 /// auto __curius_seq_2 = __curius_unaligned_store_back&lt;std::remove_reference_t&lt;decltype(__curius_seq_0.Inner)&gt;&gt;(
-///     static_cast&lt;void*&gt;(&amp;__curius_seq_0.Inner));                        // BeginCall
+///     __curius_unaligned_member(__curius_seq_0, __builtin_offsetof(&lt;struct&gt;, Inner)));  // BeginCall
 /// auto&amp;&amp; __curius_seq_3 = __curius_seq_2.__curius_value();             // the copy, which the receiver now writes
 /// &lt;the call on __curius_seq_3&gt;;
 /// __curius_seq_2.__curius_store();                                        // EndCall
 /// </code>
 /// A call that cannot change the copy is made on
-/// <c>auto __curius_seq_2 = __curius_unaligned_copy&lt;...&gt;(static_cast&lt;const void*&gt;(&amp;&lt;location&gt;));</c>
+/// <c>auto __curius_seq_2 = __curius_unaligned_copy&lt;...&gt;(&lt;address&gt;);</c> (<see cref="UnalignedAddress"/>)
 /// instead, without a guard. Nothing but the call runs between
 /// the copy and the store back, so the copy is taken after everything C# evaluates before the call and is seen by
 /// everything C# evaluates after it. The store writes only the bytes the call changed: C# writes only the fields a call
@@ -36,7 +36,8 @@ internal static class UnalignedReceiverEmitter
                receiver.Expression is { } expression &&
                UnalignedReceiver.TryPlanCall(expression, callee, node.ArgumentList.Arguments,
                    isDefensiveCopy: receiver.Form == ReceiverForm.Copy, readOnlyCallee: receiver.ReadOnlyCallee,
-                   context.Query.SemanticModel, context.Emitter.Dialect, HasSelf(ref context), out plan);
+                   context.Query.SemanticModel, context.Emitter.Dialect, context.Emitter.UnalignedReferences,
+                   HasSelf(ref context), out plan);
     }
 
     /// <summary>
@@ -44,9 +45,19 @@ internal static class UnalignedReceiverEmitter
     /// that C# copies when <paramref name="isDefensiveCopy"/>.
     /// </summary>
     public static bool TryPlanGetter(ExpressionSyntax receiver, IPropertySymbol property, bool isDefensiveCopy,
-        ref TranspileContext context, out UnalignedReceiver plan) =>
-        UnalignedReceiver.TryPlanGetter(receiver, property, isDefensiveCopy, context.Query.SemanticModel,
-            context.Emitter.Dialect, HasSelf(ref context), out plan);
+        ref TranspileContext context, out UnalignedReceiver plan)
+    {
+        plan = default;
+        return (isDefensiveCopy || !CallsForm(receiver, property.GetMethod, ref context)) &&
+               UnalignedReceiver.TryPlanGetter(receiver, property, isDefensiveCopy, context.Query.SemanticModel,
+                   context.Emitter.Dialect, context.Emitter.UnalignedReferences, HasSelf(ref context), out plan);
+    }
+
+    // [WHY] this.P and P are one operation in C# (IInstanceReferenceOperation, written or implicit): both call the
+    // unaligned form of the accessor, so that the spelling decides nothing
+    private static bool CallsForm(ExpressionSyntax receiver, IMethodSymbol? accessor, ref TranspileContext context) =>
+        UnalignedForms.StartsAtUnalignedReference(receiver, ref context) &&
+        UnalignedAccessors.IsNeeded(receiver, accessor, ref context);
 
     /// <summary>
     /// Plans a setter call (or, when <paramref name="readsFirst"/>, the getter and setter calls of a compound assignment
@@ -58,15 +69,16 @@ internal static class UnalignedReceiverEmitter
         plan = default;
         return target.UnwrapParentheses() is MemberAccessExpressionSyntax { Expression: var receiver } &&
                PropertyAccessorCall.GetTargetProperty(target, context.Query.SemanticModel) is { } property &&
+               !CallsForm(receiver, property.SetMethod, ref context) &&
                UnalignedReceiver.TryPlanSetter(receiver, property, readsFirst, context.Query.SemanticModel,
-                   context.Emitter.Dialect, HasSelf(ref context), out plan);
+                   context.Emitter.Dialect, context.Emitter.UnalignedReferences, HasSelf(ref context), out plan);
     }
 
     /// <summary>Binds the aligned struct around the receiver: <c>auto&amp;&amp; __curius_seq_&lt;n&gt; = &lt;struct&gt;;</c>.</summary>
     public static EvaluationOrder.LocationTemp Bind(ref TranspileContext context, in UnalignedReceiver plan)
     {
         var location = EvaluationOrder.DeclareLocation(ref context, plan.Receiver, bindsMemberFunctionSelf: true);
-        if (location.Path is null)
+        if (!location.IsUnaligned)
         {
             throw new InvalidOperationException(
                 "Curius: internal error: an unaligned receiver was bound itself (please report this Curius bug).");
@@ -77,7 +89,7 @@ internal static class UnalignedReceiverEmitter
 
     /// <summary>
     /// Copies the receiver out of <paramref name="location"/>
-    /// (<c>auto __curius_seq_&lt;n&gt; = __curius_unaligned_copy&lt;...&gt;(static_cast&lt;const void*&gt;(&amp;&lt;location&gt;));</c>) and
+    /// (<c>auto __curius_seq_&lt;n&gt; = __curius_unaligned_copy&lt;...&gt;(&lt;address&gt;);</c>) and
     /// makes the receiver write the copy until <see cref="EndCall"/>. When the call may change the copy, the copy is held by the guard of the store
     /// back, which also keeps the bytes as they were.
     /// </summary>
@@ -94,7 +106,7 @@ internal static class UnalignedReceiverEmitter
         {
             var copy = EvaluationOrder.BeginDeclaration(ref context);
             writer.Append(CuriusInternalNames.Prelude.UnalignedCopy);
-            AppendTypeAndAddress(ref context, in location, "const void*");
+            AppendTypeAndAddress(ref context, in location);
 
             writer.AppendLine(";");
             context.Emitter.SpilledExpressions[plan.Receiver] = copy;
@@ -105,7 +117,7 @@ internal static class UnalignedReceiverEmitter
         // padding bytes undetermined, and the store back compares every byte
         var guard = EvaluationOrder.BeginDeclaration(ref context);
         writer.Append(CuriusInternalNames.Prelude.UnalignedStoreBack);
-        AppendTypeAndAddress(ref context, in location, "void*");
+        AppendTypeAndAddress(ref context, in location);
 
         writer.AppendLine(";");
         var value = EvaluationOrder.BeginDeclaration(ref context, reference: true);
@@ -117,31 +129,24 @@ internal static class UnalignedReceiverEmitter
     }
 
     /// <summary>
-    /// Writes <c>&lt;std::remove_reference_t&lt;decltype(&lt;location&gt;)&gt;&gt;(static_cast&lt;&lt;addressType&gt;&gt;(&amp;&lt;location&gt;))</c>:
-    /// the struct type and the address of the location, passed on as a <c>void*</c> (a <c>const void*</c> for a read).
+    /// Writes <c>&lt;std::remove_reference_t&lt;decltype(&lt;location&gt;)&gt;&gt;(&lt;address&gt;)</c>: the struct type and
+    /// the address of the location (<see cref="UnalignedAddress"/>).
     /// </summary>
     /// <remarks>
-    /// [WHY] Not a <c>T*</c> or a <c>T&amp;</c> parameter: a pointer or reference to a <c>T</c> at an address that the
-    /// alignment of <c>T</c> does not divide is undefined behavior in C++, and a compiler may assume that alignment for
-    /// the <c>memcpy</c> that reads it.
-    /// [WHY] <c>static_cast</c>, not a C-style cast: it cannot remove <c>const</c>, so a store back planned on a
-    /// <c>const</c> location is a C++ compile error instead of a write into a <c>const</c> object.
     /// The location is always an unparenthesized member access (<see cref="Bind"/>), so the unevaluated
     /// <c>decltype</c> names the member's declared type without the cv-qualifiers of the object. Writing the location
     /// twice only writes text: <see cref="EvaluationOrder.AppendLocation"/> declares no temporary.
     /// </remarks>
-    private static void AppendTypeAndAddress(ref TranspileContext context, in EvaluationOrder.LocationTemp location,
-        string addressType)
+    internal static void AppendTypeAndAddress(ref TranspileContext context, in EvaluationOrder.LocationTemp location,
+        string member = "")
     {
         var writer = context.Emitter.Writer;
         writer.Append("<std::remove_reference_t<decltype(");
         EvaluationOrder.AppendLocation(ref context, in location);
-        writer.Append(")>>");
+        writer.Append(member).Append(")>>");
         using (writer.Parentheses())
         {
-            writer.Append("static_cast<").Append(addressType).Append(">(&");
-            EvaluationOrder.AppendLocation(ref context, in location);
-            writer.Append(')');
+            UnalignedAddress.Append(in location, member, ref context);
         }
     }
 

@@ -32,9 +32,20 @@ template <class T> __device__ __host__ inline T __curius_value_copy(T v) { retur
 // Only prvalues reach this helper (planned by ReceiverPlanner); the temporary lives until the end of the full
 // expression, unlike __curius_temp_address which binds a const reference that must not be written.
 template <class T> __device__ __host__ inline T* __curius_temp_mutable_address(T&& v) { return &v; }
+// The address of a field of base, offset bytes into it, when the alignment of the field may not divide it. No pointer or
+// reference to the type of the field may appear on the way (&base.N is an N*): C++ lets a compiler take an N* as aligned,
+// and nvcc 13.4 then replaces the aligned buffer of a memcpy by the source (an ld.global.u32 at an odd address, CUDA
+// error 716).
+template <class S> __device__ __host__ inline const void* __curius_unaligned_member(const S& base, size_t offset) {
+    static_assert(std::is_standard_layout<S>::value, "Curius: internal error: offsetof of a struct without a standard layout");
+    return reinterpret_cast<const unsigned char*>(&base) + offset;
+}
+template <class S> __device__ __host__ inline void* __curius_unaligned_member(S& base, size_t offset) {
+    static_assert(std::is_standard_layout<S>::value, "Curius: internal error: offsetof of a struct without a standard layout");
+    return reinterpret_cast<unsigned char*>(&base) + offset;
+}
 // A copy of a struct that may lie at an address its alignment does not divide (a struct member of a packed struct).
-// nvcc reads a copy-constructed one with the struct's alignment when the source is const (CUDA error 716); memcpy
-// assumes no alignment beyond what the compiler can prove for the address, which for a packed member is 1. T is given
+// nvcc reads a copy-constructed one with the struct's alignment when the source is const (CUDA error 716). T is given
 // explicitly and the source arrives as a const void*: a T* or T& to an address T's alignment does not divide is
 // undefined behavior, and would let the compiler assume that alignment for the memcpy.
 // The bytes go to an aligned buffer first: a struct with a const member ([GpuReadOnly]) has no default constructor, so
@@ -84,6 +95,25 @@ template <class T> struct __curius_unaligned_store_guard {
     }
     __device__ __host__ inline ~__curius_unaligned_store_guard() { __curius_store(); }
 };
+
+// A variable at an address its alignment does not divide, and a reference to it: a ref, out or in to a member of a packed
+// struct (UnalignedForms). The members of a packed struct are read and written with an alignment of 1, so
+// (*r).__curius_target is an lvalue of T that needs no alignment. A reference is made from the address of any T,
+// also a const or volatile one: C# has checked what is written through it.
+#pragma pack(push, 1)
+template <class T> struct __curius_unaligned { T __curius_target; };
+#pragma pack(pop)
+template <class T> struct __curius_unaligned_ref {
+    __curius_unaligned<T>* location;
+    __curius_unaligned_ref() = default;
+    __device__ __host__ inline __curius_unaligned_ref(const volatile T* address)
+        : location(reinterpret_cast<__curius_unaligned<T>*>(const_cast<T*>(address))) {}
+    __device__ __host__ inline __curius_unaligned<T>& operator*() const { return *location; }
+};
+// T is given explicitly, as for __curius_unaligned_copy: the address may be a void* from __curius_unaligned_member
+template <class T> __device__ __host__ inline __curius_unaligned<T>& __curius_unaligned_at(const volatile void* address) {
+    return *static_cast<__curius_unaligned<T>*>(const_cast<void*>(address));
+}
 
 // T is given explicitly and the location arrives as a void*, as for __curius_unaligned_copy. The caller converts the
 // address with static_cast, which cannot remove const: a const location stops the build here

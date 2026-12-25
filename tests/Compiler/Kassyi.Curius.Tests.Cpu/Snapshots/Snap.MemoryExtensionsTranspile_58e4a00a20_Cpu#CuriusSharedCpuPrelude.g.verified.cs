@@ -162,9 +162,20 @@ template <class T> __device__ __host__ inline T __curius_value_copy(T v) { retur
 // Only prvalues reach this helper (planned by ReceiverPlanner); the temporary lives until the end of the full
 // expression, unlike __curius_temp_address which binds a const reference that must not be written.
 template <class T> __device__ __host__ inline T* __curius_temp_mutable_address(T&& v) { return &v; }
+// The address of a field of base, offset bytes into it, when the alignment of the field may not divide it. No pointer or
+// reference to the type of the field may appear on the way (&base.N is an N*): C++ lets a compiler take an N* as aligned,
+// and nvcc 13.4 then replaces the aligned buffer of a memcpy by the source (an ld.global.u32 at an odd address, CUDA
+// error 716).
+template <class S> __device__ __host__ inline const void* __curius_unaligned_member(const S& base, size_t offset) {
+static_assert(std::is_standard_layout<S>::value, ""Curius: internal error: offsetof of a struct without a standard layout"");
+return reinterpret_cast<const unsigned char*>(&base) + offset;
+}
+template <class S> __device__ __host__ inline void* __curius_unaligned_member(S& base, size_t offset) {
+static_assert(std::is_standard_layout<S>::value, ""Curius: internal error: offsetof of a struct without a standard layout"");
+return reinterpret_cast<unsigned char*>(&base) + offset;
+}
 // A copy of a struct that may lie at an address its alignment does not divide (a struct member of a packed struct).
-// nvcc reads a copy-constructed one with the struct's alignment when the source is const (CUDA error 716); memcpy
-// assumes no alignment beyond what the compiler can prove for the address, which for a packed member is 1. T is given
+// nvcc reads a copy-constructed one with the struct's alignment when the source is const (CUDA error 716). T is given
 // explicitly and the source arrives as a const void*: a T* or T& to an address T's alignment does not divide is
 // undefined behavior, and would let the compiler assume that alignment for the memcpy.
 // The bytes go to an aligned buffer first: a struct with a const member ([GpuReadOnly]) has no default constructor, so
@@ -214,6 +225,25 @@ target = nullptr;
 }
 __device__ __host__ inline ~__curius_unaligned_store_guard() { __curius_store(); }
 };
+
+// A variable at an address its alignment does not divide, and a reference to it: a ref, out or in to a member of a packed
+// struct (UnalignedForms). The members of a packed struct are read and written with an alignment of 1, so
+// (*r).__curius_target is an lvalue of T that needs no alignment. A reference is made from the address of any T,
+// also a const or volatile one: C# has checked what is written through it.
+#pragma pack(push, 1)
+template <class T> struct __curius_unaligned { T __curius_target; };
+#pragma pack(pop)
+template <class T> struct __curius_unaligned_ref {
+__curius_unaligned<T>* location;
+__curius_unaligned_ref() = default;
+__device__ __host__ inline __curius_unaligned_ref(const volatile T* address)
+: location(reinterpret_cast<__curius_unaligned<T>*>(const_cast<T*>(address))) {}
+__device__ __host__ inline __curius_unaligned<T>& operator*() const { return *location; }
+};
+// T is given explicitly, as for __curius_unaligned_copy: the address may be a void* from __curius_unaligned_member
+template <class T> __device__ __host__ inline __curius_unaligned<T>& __curius_unaligned_at(const volatile void* address) {
+return *static_cast<__curius_unaligned<T>*>(const_cast<void*>(address));
+}
 
 // T is given explicitly and the location arrives as a void*, as for __curius_unaligned_copy. The caller converts the
 // address with static_cast, which cannot remove const: a const location stops the build here
@@ -921,6 +951,19 @@ __device__ __forceinline__ long long __curius_bigmul_i64(long long a, long long 
 *low = __curius_mul_i64(a, b);
 return __mul64hi(a, b);
 }
+#if defined(__CUDACC__)
+// The low half is a member of a packed struct at an address its alignment does not divide (UnalignedForms)
+__device__ __forceinline__ unsigned long long __curius_bigmul_u64(unsigned long long a, unsigned long long b,
+__curius_unaligned_ref<unsigned long long> low) {
+(*low).__curius_target = a * b;
+return __umul64hi(a, b);
+}
+__device__ __forceinline__ long long __curius_bigmul_i64(long long a, long long b,
+__curius_unaligned_ref<long long> low) {
+(*low).__curius_target = __curius_mul_i64(a, b);
+return __mul64hi(a, b);
+}
+#endif
 
 // A shift uses the low 5 (int, uint) or 6 (long, ulong) bits of its count (C# spec section 12.11). C++ leaves a count of the
 // width or more undefined (PTX shl gives 0), and C++17 a left shift of a negative value or into the sign bit. The
@@ -1714,6 +1757,31 @@ __device__ __forceinline__ T __curius_divrem_out_plain(T a, T b, T* remainder) {
 *remainder = a % b;
 return a / b;
 }
+#if defined(__CUDACC__)
+// The remainder is a member of a packed struct at an address its alignment does not divide (UnalignedForms)
+template <typename S>
+__device__ __forceinline__ int __curius_divrem_out_i32(int a, int b, __curius_unaligned_ref<int> remainder, S site) {
+int value;
+int quotient = __curius_divrem_out_i32(a, b, &value, site);
+(*remainder).__curius_target = value;
+return quotient;
+}
+template <typename S>
+__device__ __forceinline__ long long __curius_divrem_out_i64(long long a, long long b,
+__curius_unaligned_ref<long long> remainder, S site) {
+long long value;
+long long quotient = __curius_divrem_out_i64(a, b, &value, site);
+(*remainder).__curius_target = value;
+return quotient;
+}
+template <typename T>
+__device__ __forceinline__ T __curius_divrem_out_plain(T a, T b, __curius_unaligned_ref<T> remainder) {
+T value;
+T quotient = __curius_divrem_out_plain<T>(a, b, &value);
+(*remainder).__curius_target = value;
+return quotient;
+}
+#endif
 
 // Math.Sign of a float or double throws ArithmeticException for NaN in C# (Math.cs). The CPU paths (native and managed)
 // and the checked CUDA build (CURIUS_CHECKED, defined for CUDA only) throw it; the release CUDA build does not test

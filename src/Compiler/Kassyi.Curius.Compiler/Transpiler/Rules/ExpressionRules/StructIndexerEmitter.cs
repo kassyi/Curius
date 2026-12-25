@@ -52,6 +52,21 @@ internal static class StructIndexerEmitter
         using var sequence = copyType is null && !isRebound
             ? EvaluationOrder.BeginCall(ref context, node, arguments, getter, node.Expression, spillAll: false)
             : EvaluationOrder.BeginReceiverCall(ref context, node, in receiver, arguments, getter);
+        if (copyType is null && UnalignedAccessors.IsNeeded(node.Expression, getter, ref context))
+        {
+            UnalignedForms.AppendCalledName(getter, ref context);
+            context.Emitter.Writer.Append("(&");
+            if (!sequence.TryAppendReceiverObject(ref context))
+            {
+                UnalignedForms.AppendLocation(node.Expression, ref context);
+            }
+
+            context.Emitter.Writer.Append(',');
+            AppendArguments(node, indexer, getter, in sequence, ref context);
+            context.Emitter.Writer.Append(')');
+            return true;
+        }
+
         if (!sequence.TryAppendReceiverObject(ref context))
         {
             AppendReceiver(node, copyType, ref context);
@@ -105,16 +120,23 @@ internal static class StructIndexerEmitter
         }
 
         // C++17 evaluates the receiver of the call before its arguments, and the arguments do not interfere
-        AppendReceiver(access, copyType: null, ref context);
-        context.Emitter.Writer.Append('.').AppendCppName(CppName.Member(IndexerAccessorCall.GetAccessorName(setter)));
-        using (context.Emitter.Writer.Parentheses())
+        if (UnalignedAccessors.IsNeeded(access.Expression, setter, ref context))
         {
-            var written = default(EvaluationOrder.CallSequence);
-            AppendArguments(access, indexer, setter, in written, ref context);
-            context.Emitter.Writer.AppendIf(indexer.Parameters.Length > 0, ",");
-            context.Visitor.Visit(node.Right);
+            UnalignedAccessors.BeginCall(access.Expression, setter, ref context);
+            context.Emitter.Writer.Append(',');
+        }
+        else
+        {
+            AppendReceiver(access, copyType: null, ref context);
+            context.Emitter.Writer.Append('.')
+                .AppendCppName(CppName.Member(IndexerAccessorCall.GetAccessorName(setter))).Append('(');
         }
 
+        var written = default(EvaluationOrder.CallSequence);
+        AppendArguments(access, indexer, setter, in written, ref context);
+        context.Emitter.Writer.AppendIf(indexer.Parameters.Length > 0, ",");
+        context.Visitor.Visit(node.Right);
+        context.Emitter.Writer.Append(')');
         return true;
     }
 
@@ -127,14 +149,23 @@ internal static class StructIndexerEmitter
         using var sequence = EvaluationOrder.BeginSequence(writer);
         var receiver = EvaluationOrder.DeclareTemp(ref context, access.Expression, reference: true);
         using var arguments = EvaluationOrder.DeclareArguments(ref context, access.ArgumentList.Arguments, setter);
-        EvaluationOrder.AppendTempName(writer, receiver);
-        writer.Append('.').AppendCppName(CppName.Member(IndexerAccessorCall.GetAccessorName(setter)));
-        using (writer.Parentheses())
+        if (UnalignedAccessors.IsNeeded(access.Expression, setter, ref context))
         {
-            AppendArguments(access, indexer, setter, in arguments, ref context);
-            writer.AppendIf(indexer.Parameters.Length > 0, ",");
-            context.Visitor.Visit(node.Right);
+            UnalignedForms.AppendCalledName(setter, ref context);
+            writer.Append("(&");
+            EvaluationOrder.AppendTempName(writer, receiver);
+            writer.Append(',');
         }
+        else
+        {
+            EvaluationOrder.AppendTempName(writer, receiver);
+            writer.Append('.').AppendCppName(CppName.Member(IndexerAccessorCall.GetAccessorName(setter))).Append('(');
+        }
+
+        AppendArguments(access, indexer, setter, in arguments, ref context);
+        writer.AppendIf(indexer.Parameters.Length > 0, ",");
+        context.Visitor.Visit(node.Right);
+        writer.Append(')');
     }
 
     private static bool TryGetIndexer(ElementAccessExpressionSyntax access, ref TranspileContext context,
@@ -160,9 +191,12 @@ internal static class StructIndexerEmitter
         // [WHY] The accessor reads its receiver through this with the struct's own alignment (CUDA error 716 at an odd
         // offset of a packed struct). The aligned copy of UnalignedReceiver does not plan indexers: its isolation check
         // does not look at the index arguments, and the copy would be taken before they are evaluated. A field selected
-        // through a pointer (p->Inner) sits at the same offset of the struct that the pointer points to
+        // through a pointer (p->Inner) sits at the same offset of the struct that the pointer points to. A receiver that a
+        // reference leads to calls the unaligned form of the accessor
         if (reason == null &&
-            UnalignedMemberPath.LiesUnaligned(access.Expression, context.Query.SemanticModel, context.Emitter.Dialect))
+            !UnalignedForms.StartsAtUnalignedReference(access.Expression, ref context) &&
+            UnalignedMemberPath.LiesUnaligned(access.Expression, context.Query.SemanticModel, context.Emitter.Dialect,
+                context.Emitter.UnalignedReferences))
         {
             reason = GpuCodeConstraints.UnalignedStructIndexer;
         }
@@ -187,6 +221,11 @@ internal static class StructIndexerEmitter
         if (copyType is null)
         {
             context.Visitor.Visit(access.Expression);
+            return;
+        }
+
+        if (UnalignedForms.TryAppendCopy(access.Expression, copyType, ref context))
+        {
             return;
         }
 

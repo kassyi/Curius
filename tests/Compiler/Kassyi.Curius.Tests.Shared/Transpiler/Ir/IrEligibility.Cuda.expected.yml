@@ -3296,6 +3296,10 @@
 - {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.ValueOfOptionalPair", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/Other", count: 1}
 - {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.ValueOfOptionalPair", unsupported: "Cuda:IrFieldReference/PackedLayout", count: 1}
 - {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.ValueOfOptionalPair", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "Layout/UnalignedInArgumentKernels.cu.cs", method: "UnalignedInArgumentKernels.AddTo", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedInArgumentKernels.cu.cs", method: "UnalignedInArgumentKernels.AddTo", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedInArgumentKernels.cu.cs", method: "UnalignedInArgumentKernels.Sum", reason: "None", count: 1}
+- {file: "Layout/UnalignedInArgumentKernels.cu.cs", method: "UnalignedInArgumentKernels.Twice", reason: "None", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedConstInner.Bump", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedConstInner.Bump", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedFrozen.Plus", reason: "None", count: 1}
@@ -3346,6 +3350,111 @@
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.ReadThroughIn", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/Getter", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.ReadThroughIn", unsupported: "Cuda:IrFieldReference/PackedLayout", count: 2}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.ReadThroughIn", unsupported: "Cuda:IrPropertyReference/Getter", count: 2}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefAccess.UseCells", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefAccess.UseExplicitThis", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefAccess.UseFlag", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefAccess.UseFlag", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefAccess.UseFlag", unsupported: "Cuda:IrCompoundAssignment/-", count: 2}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefAccess.UseFlag", unsupported: "Cuda:IrVariableReference/ImplicitThisNotField", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefAccess.UseImplicitThis", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefAccess.UseReadOnlyThis", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefAccess.UseReadOnlyThis", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefAccess.UseReadOnlyThis", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefAccess.UseReadOnlyThis", unsupported: "Cuda:IrPropertyReference/Getter", count: 5}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefAccess.UseReadOnlyThis", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefAccess.UseReadOnlyThis", unsupported: "Cuda:IrSequence/Store", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefAccess.UseReadOnlyThis", unsupported: "Cuda:IrVariableReference/ImplicitThisNotField", count: 4}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefExtensions.Grow", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefExtensions.Grow", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.Add", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.Add", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.Add", unsupported: "Cuda:IrIncrement/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.AddToCopy", reason: "OpaqueNode", detail: "UnsupportedOperation/WithExpression", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.AddTwice", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.AddTwice", unsupported: "Cuda:IrCall/DeviceFunction", count: 3}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.AddTwice", unsupported: "Cuda:IrCompoundAssignment/-", count: 2}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.AddTwice", unsupported: "Cuda:IrVariableReference/ImplicitThisNotField", count: 2}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.BumpBoth", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.BumpBoth", unsupported: "Cuda:IrCompoundAssignment/-", count: 2}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.Ping", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.Ping", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.Ping", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.Ping", unsupported: "Cuda:IrVariableReference/ImplicitThisNotField", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.Pong", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.Pong", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.Pong", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.Pong", unsupported: "Cuda:IrVariableReference/ImplicitThisNotField", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.Snapshot", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.Snapshot", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.Snapshot", unsupported: "Cuda:IrCompoundAssignment/-", count: 2}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefInner.Snapshot", unsupported: "Cuda:IrVariableReference/ImplicitThisNotField", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "RefLarge.Bump", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.AddNumbers", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.AddNumbers", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.AddNumbers", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.AddTo", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.AddTo", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.AddWide", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.AddWide", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Bump", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Bump", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Bump", unsupported: "Cuda:IrFieldReference/PackedLayout", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.ChangeInner", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.ChangeInner", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.ChangeInner", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.ChangeInner", unsupported: "Cuda:IrCompoundAssignment/-", count: 2}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.ChangePacked", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.ChangePacked", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.ChangePacked", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.ChangePacked", unsupported: "Cuda:IrFieldReference/PackedLayout", count: 4}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Construct", reason: "UnsupportedForm", detail: "Cuda:IrFieldReference/PackedLayout", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Construct", unsupported: "Cuda:IrFieldReference/PackedLayout", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Construct", unsupported: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Countdown", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Countdown", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Countdown", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Depth", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Depth", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Divide", reason: "UnsupportedForm", detail: "Cuda:IrCall/TargetNull", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Divide", unsupported: "Cuda:IrCall/TargetNull", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Either", reason: "UnsupportedForm", detail: "Cuda:IrConditional/RefConditional", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Either", unsupported: "Cuda:IrConditional/RefConditional", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Even", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Even", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Even", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Forward", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Forward", unsupported: "Cuda:IrCall/DeviceFunction", count: 4}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Forward", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Forward", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Forward", unsupported: "Cuda:IrVariableReference/Declaration", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Forward", unsupported: "Cuda:IrVariableReference/RefLocal", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Odd", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Odd", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Odd", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Pass", reason: "None", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.PassReadOnly", reason: "None", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Poll", reason: "None", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.ReplaceInt", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.ReplaceInt", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.ReplaceShort", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.ReplaceShort", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.ReplaceWide", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.ReplaceWide", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Rotate", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Rotate", unsupported: "Cuda:IrAssignment/-", count: 3}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Run", reason: "OpaqueNode", detail: "UnsupportedOperation/SwitchStatement", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Select", reason: "UnsupportedForm", detail: "Cuda:IrFieldReference/PackedLayout", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Select", unsupported: "Cuda:IrFieldReference/PackedLayout", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Set", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Set", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.StoreAndRead", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.StoreAndRead", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Sum", reason: "None", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.SumCells", reason: "OpaqueNode", detail: "UnsupportedShape/ForEachStatement", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.Total", reason: "None", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.UseAccess", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.UseLarge", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Layout/UnalignedReferenceKernels.cu.cs", method: "UnalignedReferenceKernels.UseNullable", reason: "OpaqueNode", detail: "UnsupportedOperation/CoalesceAssignmentExpression", count: 1}
 - {file: "Marshaling/EnumFieldPrivateKernels.cu.cs", method: "EnumFieldPrivateBlock.ModeOf", reason: "None", count: 1}
 - {file: "Marshaling/EnumFieldPrivateKernels.cu.cs", method: "EnumFieldPrivateExplicit.ValueOf", reason: "UnsupportedForm", detail: "Cuda:IrFieldReference/PackedLayout", count: 1}
 - {file: "Marshaling/EnumFieldPrivateKernels.cu.cs", method: "EnumFieldPrivateExplicit.ValueOf", unsupported: "Cuda:IrFieldReference/PackedLayout", count: 2}

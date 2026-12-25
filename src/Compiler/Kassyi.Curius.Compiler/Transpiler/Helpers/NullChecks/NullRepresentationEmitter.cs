@@ -178,14 +178,17 @@ internal static class NullRepresentationEmitter
         var isArray = targetType.IsArrayLikeType();
         var valueIsUnderlying = NullRepresentation.CoalesceAssignmentReadsUnderlying(targetType, valueType);
         var valueSuffix = valueIsUnderlying ? ".Value" : "";
+        var copiesByBytes = UnalignedValueRead.IsCopiedType(valueIsUnderlying ? valueType : targetType);
 
         // [WHY] A target at an unaligned offset of a packed struct is not bound by a reference, which C++ reads and
         // writes with the alignment of its type (CUDA error 716): the struct around it is bound, and the target is
         // selected from it wherever it is read or written, as in a compound assignment. The value is a copy, for the
         // same reason
         var writer = context.Emitter.Writer;
-        var unaligned = UnalignedMemberPath.TryFind(node.Left, model, context.Emitter.Dialect, out var path) &&
-                        (path.Base is not null || context.Emitter.StructSelf.Type is not null);
+        var unaligned = (UnalignedMemberPath.TryFind(node.Left, model, context.Emitter.Dialect,
+                             context.Emitter.UnalignedReferences, out var path) &&
+                         (path.Base is not null || context.Emitter.StructSelf.Type is not null)) ||
+                        UnalignedForms.IsUnaligned(node.Left, ref context);
         using (writer.ImmediatelyInvokedLambda(isArray && !unaligned ? "decltype(auto)" : null))
         {
             var location = default(EvaluationOrder.LocationTemp);
@@ -214,16 +217,30 @@ internal static class NullRepresentationEmitter
                     // The assignment returns a reference that C++ takes to be aligned: the value is read from the
                     // target
                     writer.Append(", ");
-                    AppendCoalesceTarget(ref context, unaligned, in location);
-                    writer.Append(valueSuffix);
+                    AppendCoalesceValue(ref context, unaligned, in location, valueSuffix, copiesByBytes);
                 }
             }
 
             writer.AppendIf(!unaligned, valueSuffix);
             writer.Append(" : ");
-            AppendCoalesceTarget(ref context, unaligned, in location);
-            writer.AppendLine($"{valueSuffix};");
+            AppendCoalesceValue(ref context, unaligned, in location, valueSuffix, copiesByBytes);
+            writer.AppendLine(";");
         }
+    }
+
+    // The value of the target: its .Value member, or all of it
+    private static void AppendCoalesceValue(ref TranspileContext context, bool unaligned,
+        in EvaluationOrder.LocationTemp location, string valueSuffix, bool copiesByBytes)
+    {
+        if (unaligned)
+        {
+            // The .Value of an unaligned Nullable<struct> is a struct that lies unaligned itself
+            EvaluationOrder.AppendValue(ref context, in location, valueSuffix, copiesByBytes);
+            return;
+        }
+
+        AppendCoalesceTarget(ref context, unaligned, in location);
+        context.Emitter.Writer.Append(valueSuffix);
     }
 
     // The reference that holds the target, or the target selected from the struct around it

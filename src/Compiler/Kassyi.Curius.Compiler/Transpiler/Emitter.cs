@@ -408,6 +408,36 @@ public struct Emitter(
     /// </summary>
     public ImmutableArray<IMethodSymbol>.Builder TestedTruthOperators { get; } = ImmutableArray.CreateBuilder<IMethodSymbol>();
 
+    /// <summary>The references of the method that may be unaligned (<see cref="Helpers.UnalignedForms"/>).</summary>
+    internal UnalignedReferences UnalignedReferences = UnalignedReferences.None;
+
+    /// <summary>
+    /// Whether the unaligned form of the device function is written, not the ordinary one
+    /// (<see cref="Helpers.UnalignedForms"/>).
+    /// </summary>
+    internal bool IsUnalignedForm;
+
+    /// <summary>
+    /// Whether a call written now may name an unaligned form: in a CUDA body, whose text holds the
+    /// forms.
+    /// </summary>
+    internal bool CallsUnalignedForms;
+
+    /// <summary>
+    /// The unaligned location whose address is written now, without the parentheses around it: it is written as the
+    /// variable, also where C# reads its value (<see cref="Helpers.UnalignedForms.TryAppendValueCopy"/>).
+    /// </summary>
+    internal ExpressionSyntax? BoundUnalignedLocation;
+
+    /// <summary>The device functions whose unaligned form the text calls, in the order of the first call.</summary>
+    internal ImmutableArray<IMethodSymbol>.Builder CalledUnalignedForms { get; set; } =
+        ImmutableArray.CreateBuilder<IMethodSymbol>();
+
+    /// <summary>
+    /// Whether the text of the calling method holds the forms that this text calls: the text is itself an unaligned form.
+    /// </summary>
+    internal bool LeavesUnalignedFormsToCaller;
+
     /// <summary>How many times a condition called an operator of <see cref="TestedTruthOperators"/> (a use counts again).</summary>
     public int TruthOperatorUses;
 

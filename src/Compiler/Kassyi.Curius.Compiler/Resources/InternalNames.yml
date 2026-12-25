@@ -204,6 +204,8 @@ Lowering:
     CoalesceTemp: __curius_coalesce_tmp
     SwitchStatePrefix: __curius_switch_
     ConstructorPrefix: __curius_ctor_
+    # The unaligned form of a device function, followed by the name of the function (UnalignedForms)
+    UnalignedFormPrefix: __curius_unaligned_
     ConstructorSelf: __curius_self
     ReceiverParameter: __curius_this
     ForEachSourcePrefix: __curius_foreach_src_
@@ -656,12 +658,19 @@ Prelude:
     SequencedArguments: { Value: __curius_args, Prelude: StandardTypes.hpp }
     # A copy of a struct that may lie at an address its alignment does not divide (UnalignedReceiverEmitter)
     UnalignedCopy: { Value: __curius_unaligned_copy, Prelude: StandardTypes.hpp }
+    # The address that it copies from, as an offset in the struct around it (UnalignedAddress)
+    UnalignedMember: { Value: __curius_unaligned_member, Prelude: StandardTypes.hpp }
     # The store back of that copy, of the bytes the call changed, also when the call throws on a CPU path; Store does it
     # on the ordinary path, at the place where C# has finished the call
     UnalignedStoreBack: { Value: __curius_unaligned_store_back, Prelude: StandardTypes.hpp }
     UnalignedStore: { Value: __curius_store, Prelude: StandardTypes.hpp }
     # The copy that the guard holds and the call writes
     UnalignedValue: { Value: __curius_value, Prelude: StandardTypes.hpp }
+    # A reference that may be unaligned (UnalignedForms): it points at a packed wrapper, whose Target is the variable.
+    # At makes the wrapper of an address
+    UnalignedReference: { Value: __curius_unaligned_ref, Prelude: StandardTypes.hpp }
+    UnalignedTarget: { Value: __curius_target, Prelude: StandardTypes.hpp }
+    UnalignedAt: { Value: __curius_unaligned_at, Prelude: StandardTypes.hpp }
     # The type T as one name: __curius_type<long long>{} is the default value of a type that is written with several
     # words or as a pointer, where a plain long long{} or int*{} is not a functional cast (DefaultValue)
     TypedValue: { Value: __curius_type, Prelude: StandardTypes.hpp }

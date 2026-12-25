@@ -41,7 +41,7 @@ public class UnalignedValueReadSourceTests
         var text = Generate("OddKernel");
 
         Assert.Matches(
-            @"__curius_unaligned_copy<CuriusArray<int>>\(static_cast<const void\*>\(&__curius_array_at\(.*\)\.__curius_mb_A\)\)",
+            @"__curius_unaligned_copy<CuriusArray<int>>\(__curius_unaligned_member\(__curius_array_at\(.*\), __builtin_offsetof\(\w*OddHolder, __curius_mb_A\)\)\)",
             text);
     }
 
@@ -62,9 +62,10 @@ public class UnalignedValueReadSourceTests
         // mutant: the assignment target is read as a value (a write into the copy, which C++ lets through)
         var text = Generate("AssignKernel");
 
-        // The right side is copied into a temporary and the left side is assigned in place: seq_0.A = seq_1
+        // The right side is copied into a temporary, the left side is assigned in place and the value of the assignment is
+        // the temporary: seq_0.A = seq_1; return seq_1;
         Assert.Matches(@"CuriusArray<int> __curius_seq_\d+ = __curius_unaligned_copy<CuriusArray<int>>\(", text);
-        Assert.Matches(@"return __curius_seq_\d+\.__curius_mb_A = __curius_seq_\d+;", text);
+        Assert.Matches(@"__curius_seq_\d+\.__curius_mb_A = (__curius_seq_\d+);\s*return \1;", text);
         Assert.DoesNotMatch(@"__curius_unaligned_copy<CuriusArray<int>>\([^;]*\)\s*=[^=]", text);
     }
 
@@ -76,7 +77,7 @@ public class UnalignedValueReadSourceTests
         var text = Generate("ValueArgumentKernel");
 
         Assert.Matches(
-            @"\[\]\(const auto& s\) \{ return __curius_array_ref\(__curius_unaligned_copy<CuriusArray<int>>\(static_cast<const void\*>\(&s\.__curius_mb_A\)\)",
+            @"\[\]\(const auto& s\) \{ return __curius_array_ref\(__curius_unaligned_copy<CuriusArray<int>>\(__curius_unaligned_member\(s, __builtin_offsetof\(\w*OddHolder, __curius_mb_A\)\)\)",
             text);
     }
 
@@ -98,7 +99,7 @@ public class UnalignedValueReadSourceTests
         var text = Generate("NestedKernel");
 
         Assert.Matches(
-            @"__curius_unaligned_copy<CuriusArray<int>>\(static_cast<const void\*>\(&.*\.__curius_mb_In\.__curius_mb_A\)\)",
+            @"__curius_unaligned_copy<CuriusArray<int>>\(__curius_unaligned_member\(.*, __builtin_offsetof\(\w*OddNest, __curius_mb_In\.__curius_mb_A\)\)\)",
             text);
     }
 
@@ -110,7 +111,7 @@ public class UnalignedValueReadSourceTests
         var text = Generate("TemporaryKernel");
 
         Assert.Matches(
-            @"__curius_unaligned_copy<CuriusArray<int>>\(static_cast<const void\*>\(&\(\*__curius_temp_address\(",
+            @"__curius_unaligned_copy<CuriusArray<int>>\(__curius_unaligned_member\(\*__curius_temp_address\(",
             text);
     }
 
@@ -122,7 +123,7 @@ public class UnalignedValueReadSourceTests
         var text = Generate("First", isKernel: false);
 
         Assert.Matches(
-            @"__curius_unaligned_copy<CuriusArray<int>>\(static_cast<const void\*>\(&[^;]*__curius_mb_A\)\)",
+            @"__curius_unaligned_copy<CuriusArray<int>>\(__curius_unaligned_member\(\(\*__curius_this\), __builtin_offsetof\(\w*OddHolder, __curius_mb_A\)\)\)",
             text);
     }
 
@@ -134,7 +135,7 @@ public class UnalignedValueReadSourceTests
         var text = Generate("ValueOfPair", isKernel: false);
 
         Assert.Matches(
-            @"__curius_unaligned_copy<\w*OddPair>\(static_cast<const void\*>\(&.*\.__curius_mb_P\.Value\)\)",
+            @"__curius_unaligned_copy<\w*OddPair>\(__curius_unaligned_member\(.*, __builtin_offsetof\(\w*OddOptional, __curius_mb_P\.Value\)\)\)",
             text);
     }
 
@@ -146,7 +147,7 @@ public class UnalignedValueReadSourceTests
         var text = Generate("BagKernel");
 
         Assert.Matches(
-            @"__curius_unaligned_copy<CuriusArray<int>>\(static_cast<const void\*>\(&.*\.__curius_mb_Bag\.Value\.__curius_mb_Data\)\)",
+            @"__curius_unaligned_copy<CuriusArray<int>>\(__curius_unaligned_member\(.*, __builtin_offsetof\(\w*OddOptional, __curius_mb_Bag\.Value\.__curius_mb_Data\)\)\)",
             text);
     }
 

@@ -93,6 +93,51 @@ internal static class StructConstructorEmitter
         }
     }
 
+    /// <summary>
+    /// Writes the unaligned form of <paramref name="constructor"/> (<see cref="UnalignedForms"/>), whose <c>ref</c>,
+    /// <c>out</c> and <c>in</c> parameters may be unaligned: its prototype, after a declaration of each struct that it
+    /// names, or its definition.
+    /// </summary>
+    public static void WriteUnalignedForm(IMethodSymbol constructor, StructBodyPlacement placement,
+        ref TranspileContext context)
+    {
+        if (!TryGetConstructorDeclaration(constructor, out var declaration, out _))
+        {
+            throw new InvalidOperationException(
+                "Curius: internal error: an unaligned form without a declaration (please report this Curius bug).");
+        }
+
+        var structSym = constructor.ContainingType;
+        if (placement == StructBodyPlacement.Declaration)
+        {
+            WriteForwardDeclaration(structSym, ref context);
+            foreach (var parameter in constructor.Parameters)
+            {
+                WriteForwardDeclaration(parameter.Type, ref context);
+            }
+        }
+
+        var previousStructType = context.Emitter.CurrentStructType;
+        context.Emitter.CurrentStructType = structSym;
+        try
+        {
+            WriteStructConstructor(structSym, constructor, declaration, placement, ref context, isUnalignedForm: true);
+        }
+        finally
+        {
+            context.Emitter.CurrentStructType = previousStructType;
+        }
+    }
+
+    /// <summary>Declares <paramref name="type"/> when it is a struct that Curius writes: <c>struct &lt;name&gt;;</c>.</summary>
+    internal static void WriteForwardDeclaration(ITypeSymbol type, ref TranspileContext context)
+    {
+        if (type is INamedTypeSymbol named && EmittedUserTypes.IsEmittedUserType(named))
+        {
+            context.Emitter.Writer.Append("struct ").AppendFullyQualifiedCppName(named).AppendLine(";");
+        }
+    }
+
     private static IMethodSymbol? ResolveChainedConstructor(INamedTypeSymbol structSym, IMethodSymbol? target)
     {
         if (target == null)
@@ -143,25 +188,28 @@ internal static class StructConstructorEmitter
     // A primary constructor (declared by the type declaration) has no body and no initializer; its member
     // initializers also store the captured parameters and, in a record struct, the positional properties.
     private static void WriteStructConstructor(INamedTypeSymbol structSym, IMethodSymbol constructor,
-        SyntaxNode constructorDeclaration, StructBodyPlacement placement, ref TranspileContext context)
+        SyntaxNode constructorDeclaration, StructBodyPlacement placement, ref TranspileContext context,
+        bool isUnalignedForm = false)
     {
         if (constructorDeclaration is TypeDeclarationSyntax { ParameterList: { } primaryParameters } type)
         {
-            WriteStructConstructorCore(structSym, constructor, primaryParameters, null, type, type.Identifier, placement,
-                ref context);
+            WriteStructConstructorCore(structSym, constructor, primaryParameters, null, type, type.Identifier,
+                placement, isUnalignedForm, ref context);
         }
         else if (constructorDeclaration is ConstructorDeclarationSyntax declaration)
         {
             WriteStructConstructorCore(structSym, constructor, declaration.ParameterList, declaration, declaration,
-                declaration.Identifier, placement, ref context);
+                declaration.Identifier, placement, isUnalignedForm, ref context);
         }
     }
 
     private static void WriteStructConstructorCore(INamedTypeSymbol structSym, IMethodSymbol constructor,
         ParameterListSyntax parameterList, ConstructorDeclarationSyntax? declaration, SyntaxNode checkPlace,
-        SyntaxToken checkIdentifier, StructBodyPlacement placement, ref TranspileContext context)
+        SyntaxToken checkIdentifier, StructBodyPlacement placement, bool isUnalignedForm, ref TranspileContext context)
     {
-        var saved = SemanticModelSwitch.Enter(ref context, parameterList.SyntaxTree);
+        // The type declaration of a primary constructor holds the bodies of every other member
+        var unalignedForm = isUnalignedForm ? constructor : null;
+        var saved = SemanticModelSwitch.Enter(ref context, declaration ?? (SyntaxNode)parameterList, unalignedForm);
         var previousSelf = context.Emitter.StructSelf;
         var previousCallableDepth = context.Emitter.CallableDepth;
         context.Emitter.StructSelf = new StructSelfReference(structSym, SelfForm.ConstructorSelf);
@@ -171,7 +219,9 @@ internal static class StructConstructorEmitter
         {
             context.Emitter.Writer.Append("__device__ inline ");
             context.Emitter.Dialect.AppendType(ref context, structSym);
-            context.Emitter.Writer.Append(' ').Append(GlobalCppNames.GetConstructorName(constructor));
+            context.Emitter.Writer.Append(' ').Append(isUnalignedForm
+                ? UnalignedForms.GetName(constructor)
+                : GlobalCppNames.GetConstructorName(constructor));
             context.Visitor.Visit(parameterList);
             if (placement == StructBodyPlacement.Declaration)
             {
@@ -187,7 +237,7 @@ internal static class StructConstructorEmitter
                 // The type declaration places the failure of a primary constructor, whose initializers can recurse too
                 RecursionStackCheck.WriteForMember(constructor, checkPlace, checkIdentifier, ref context);
 
-                WriteSelfInitialization(structSym, constructor, declaration, saved.Model, ref context);
+                WriteSelfInitialization(structSym, constructor, declaration, saved.Model, unalignedForm, ref context);
                 WriteConstructorBody(declaration, ref context);
                 context.Emitter.Writer.AppendLine($"return {CuriusInternalNames.Lowering.ConstructorSelf};");
             }
@@ -204,13 +254,15 @@ internal static class StructConstructorEmitter
     // `<struct type> __curius_self{};` followed by the member initializers. The variables that the arguments of a
     // chained call declare (`out var`) are in scope in the whole constructor, so they are declared before the type.
     private static void WriteSelfInitialization(INamedTypeSymbol structSym, IMethodSymbol constructor,
-        ConstructorDeclarationSyntax? declaration, SemanticModel model, ref TranspileContext context)
+        ConstructorDeclarationSyntax? declaration, SemanticModel model, IMethodSymbol? unalignedForm,
+        ref TranspileContext context)
     {
         if (declaration?.Initializer is not { } initializer)
         {
             context.Emitter.Dialect.AppendType(ref context, structSym);
             context.Emitter.Writer.AppendLine($" {CuriusInternalNames.Lowering.ConstructorSelf}{{}};");
-            WriteStructMemberInitializers(structSym, declaration == null ? constructor : null, ref context);
+            WriteStructMemberInitializers(structSym, declaration == null ? constructor : null, unalignedForm,
+                ref context);
             return;
         }
 
@@ -255,9 +307,10 @@ internal static class StructConstructorEmitter
 
     // The member initializers in declaration order. The primary constructor first stores the parameters that members
     // capture (__curius_self.__curius_mb_a = a;), which Roslyn lists before the declared members, and initializes the
-    // positional properties of a record struct from their parameters at the position of the parameter list.
+    // positional properties of a record struct from their parameters at the position of the parameter list. An
+    // initializer reads the parameters too: unalignedForm tells which of them may be unaligned.
     private static void WriteStructMemberInitializers(INamedTypeSymbol structSym, IMethodSymbol? primaryConstructor,
-        ref TranspileContext context)
+        IMethodSymbol? unalignedForm, ref TranspileContext context)
     {
         var compilation = context.Query.SemanticModel.Compilation;
         foreach (var member in StructAbiMembers.Get(structSym))
@@ -274,7 +327,7 @@ internal static class StructConstructorEmitter
 
             if (TryGetMemberInitializer(member.Symbol, compilation, out var initializer))
             {
-                WriteMemberInitializer(member, initializer, ref context);
+                WriteMemberInitializer(member, initializer, unalignedForm, ref context);
             }
         }
     }
@@ -283,9 +336,9 @@ internal static class StructConstructorEmitter
     // initializer declares (`out var`) are in scope in that initializer only, so it is a block of its own where it
     // declares any: two initializers may name a variable alike, and so may a parameter of the constructor.
     private static void WriteMemberInitializer(StructAbiMember member, EqualsValueClauseSyntax initializer,
-        ref TranspileContext context)
+        IMethodSymbol? unalignedForm, ref TranspileContext context)
     {
-        var saved = SemanticModelSwitch.Enter(ref context, initializer.SyntaxTree);
+        var saved = SemanticModelSwitch.Enter(ref context, initializer, unalignedForm);
         try
         {
             if (!DeclaresVariables(initializer.Value))

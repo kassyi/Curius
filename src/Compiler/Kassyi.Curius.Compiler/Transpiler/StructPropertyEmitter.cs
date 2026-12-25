@@ -91,6 +91,113 @@ internal static class StructPropertyEmitter
         }
     }
 
+    /// <summary>
+    /// Writes the unaligned form of <paramref name="accessor"/> (<see cref="UnalignedForms"/>): a free function whose
+    /// first parameter is the receiver, which may be unaligned
+    /// (<c>&lt;type&gt; &lt;form&gt;(__curius_unaligned_ref&lt;S&gt; __curius_this, ...)</c>). Its prototype, after a
+    /// declaration of each struct that it names, or its definition.
+    /// </summary>
+    public static void WriteUnalignedForm(IMethodSymbol accessor, StructBodyPlacement placement,
+        ref TranspileContext context)
+    {
+        if (accessor.AssociatedSymbol is not IPropertySymbol property)
+        {
+            throw new InvalidOperationException(
+                "Curius: internal error: an accessor without a property (please report this Curius bug).");
+        }
+
+        var writer = context.Emitter.Writer;
+        var type = property.ContainingType;
+        var isGetter = accessor.MethodKind == MethodKind.PropertyGet;
+        if (placement == StructBodyPlacement.Declaration)
+        {
+            StructConstructorEmitter.WriteForwardDeclaration(type, ref context);
+            StructConstructorEmitter.WriteForwardDeclaration(property.Type, ref context);
+            foreach (var parameter in accessor.Parameters)
+            {
+                StructConstructorEmitter.WriteForwardDeclaration(parameter.Type, ref context);
+            }
+        }
+
+        writer.Append("__device__ inline ");
+        if (isGetter)
+        {
+            context.Emitter.Dialect.AppendType(ref context, property.Type);
+        }
+        else
+        {
+            writer.Append("void");
+        }
+
+        writer.Append(' ').Append(UnalignedForms.GetName(accessor)).Append('(');
+        UnalignedForms.AppendReferenceType(type, ref context);
+        writer.Append(' ').Append(CuriusInternalNames.Lowering.ReceiverParameter);
+        writer.AppendIf(accessor.Parameters.Length > 0, ", ");
+        AppendIndexerParameters(accessor, 0, ref context);
+        writer.Append(')');
+        if (placement == StructBodyPlacement.Declaration)
+        {
+            writer.AppendLine(";");
+            return;
+        }
+
+        writer.Append(' ');
+        var previousStructType = context.Emitter.CurrentStructType;
+        var previousSelf = context.Emitter.StructSelf;
+        var previousReferences = context.Emitter.UnalignedReferences;
+        context.Emitter.CurrentStructType = type;
+        context.Emitter.StructSelf = new StructSelfReference(type, SelfForm.ReceiverParameter);
+        try
+        {
+            var plan = StructPropertyPlanner.Plan(property, context.Query.SemanticModel.Compilation);
+            var body = isGetter ? plan.Getter : plan.Setter;
+            if (body.Body is PropertyAccessorBody.ReadsBackingField or PropertyAccessorBody.WritesBackingField)
+            {
+                // No syntax to find other references in: only the receiver is one
+                context.Emitter.UnalignedReferences = UnalignedReferences.Receiver;
+                WriteUnalignedBackingFieldAccess(property, accessor, isGetter, ref context);
+            }
+            else
+            {
+                TranspileWrittenBody(body, accessor, isVoidExpression: !isGetter, ref context, unalignedForm: accessor);
+            }
+        }
+        finally
+        {
+            context.Emitter.CurrentStructType = previousStructType;
+            context.Emitter.StructSelf = previousSelf;
+            context.Emitter.UnalignedReferences = previousReferences;
+        }
+    }
+
+    // { return __curius_unaligned_copy<T>(<address of the backing field>); }, or
+    // { <self>.<backing field> = <value parameter>; }
+    private static void WriteUnalignedBackingFieldAccess(IPropertySymbol property, IMethodSymbol accessor, bool isGetter,
+        ref TranspileContext context)
+    {
+        var writer = context.Emitter.Writer;
+        using (writer.Scope())
+        {
+            if (isGetter)
+            {
+                writer.Append($"return {CuriusInternalNames.Prelude.UnalignedCopy}<");
+                context.Emitter.Dialect.AppendType(ref context, property.Type);
+                writer.Append(">(");
+                UnalignedAddress.AppendBackingField(CppNameResolver.ResolveBackingField(property), ref context);
+                writer.Append(')');
+            }
+            else
+            {
+                ThisExpressionTranspilerRule.AppendSelf(ref context);
+                writer.Append('.').AppendCppName(CppNameResolver.ResolveBackingField(property));
+                writer.Append(" = ");
+                CppNameResolver.AppendSymbolName(accessor.Parameters[accessor.Parameters.Length - 1], ref context);
+            }
+
+            writer.AppendLine(";");
+        }
+    }
+
     // The name of an accessor member function: the name of the property, or for an indexer the numbered name of the
     // accessor (IndexerAccessorCall)
     private static CppName GetAccessorName(IPropertySymbol property, IMethodSymbol? accessor, ref TranspileContext context) =>
@@ -220,15 +327,14 @@ internal static class StructPropertyEmitter
     }
 
     private static void TranspileWrittenBody(in PropertyAccessorPlan accessor, IMethodSymbol? accessorSymbol,
-        bool isVoidExpression, ref TranspileContext context)
+        bool isVoidExpression, ref TranspileContext context, IMethodSymbol? unalignedForm = null)
     {
-        // A written body always carries its tree (PropertyAccessorPlan.Written)
-        var syntaxTree = accessor.SyntaxTree ??
-                         throw new InvalidOperationException("A written accessor body has no syntax tree.");
+        SyntaxNode body = accessor.Block ?? (SyntaxNode?)accessor.Expression ??
+                          throw new InvalidOperationException("A written accessor has no body.");
 
         // [WHY] The struct may be declared in another file than the kernel, so its body is bound with a model of its
         // own tree.
-        var saved = SemanticModelSwitch.Enter(ref context, syntaxTree);
+        var saved = SemanticModelSwitch.Enter(ref context, body, unalignedForm);
         try
         {
             LambdaTranspilerHelper.TranspileLambdaBody(

@@ -364,6 +364,21 @@ internal static class UsingTranspiler
     private static void WriteDisposeDefinition(INamedTypeSymbol type, MethodDeclarationSyntax declaration,
         BlockSyntax? block, ExpressionSyntax? expression, ref TranspileContext context)
     {
+        var forms = UnalignedFormScope.Begin(ref context);
+        try
+        {
+            WriteDispose(type, declaration, block, expression, ref context);
+            forms.Complete(ref context);
+        }
+        finally
+        {
+            forms.Restore(ref context);
+        }
+    }
+
+    private static void WriteDispose(INamedTypeSymbol type, MethodDeclarationSyntax declaration, BlockSyntax? block,
+        ExpressionSyntax? expression, ref TranspileContext context)
+    {
         var writer = context.Emitter.Writer;
         writer.Append("#ifndef __CURIUS_DISPOSE_").AppendFullyQualifiedCppName(type).AppendLine("__");
         writer.Append("#define __CURIUS_DISPOSE_").AppendFullyQualifiedCppName(type).AppendLine("__");
@@ -371,7 +386,7 @@ internal static class UsingTranspiler
         writer.Append($"::{CuriusInternalNames.Using.Dispose}() ");
 
         // [WHY] The struct may be declared in another file than the method, so its body is bound with a model of its own tree.
-        var saved = SemanticModelSwitch.Enter(ref context, declaration.SyntaxTree);
+        var saved = SemanticModelSwitch.Enter(ref context, declaration);
         var previousStructType = context.Emitter.CurrentStructType;
         context.Emitter.CurrentStructType = type;
 

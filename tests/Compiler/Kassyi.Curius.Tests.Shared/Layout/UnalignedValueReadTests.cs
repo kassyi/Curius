@@ -78,6 +78,7 @@ public class UnalignedValueReadTests
     [InlineData("UserStructArgument", "V", 0)]
     [InlineData("NullableMethodReceiver", "O", 0)]
     [InlineData("NullableCoalesce", "O", 0)]
+    [InlineData("NullableConditionalAccess", "O", 0)]
     [InlineData("AssignmentValue", "A", 1)]
     [InlineData("NullableStructValue", "Value", 0)]
     [InlineData("NullableBagData", "Data", 0)]
@@ -86,7 +87,7 @@ public class UnalignedValueReadTests
         // mutant: IsReadAsValue is always false
         var (model, node) = Find(name, field, occurrence);
 
-        Assert.True(UnalignedValueRead.TryPlan(node, model, s_cudaDialect, out _), name);
+        Assert.True(UnalignedValueRead.TryPlan(node, model, s_cudaDialect, UnalignedReferences.None, out _), name);
     }
 
     [Fact]
@@ -96,7 +97,7 @@ public class UnalignedValueReadTests
         // mutant: the path is cut to its last member
         var (model, node) = Find("NestedPath", "A");
 
-        Assert.True(UnalignedValueRead.TryPlan(node, model, s_cudaDialect, out var path));
+        Assert.True(UnalignedValueRead.TryPlan(node, model, s_cudaDialect, UnalignedReferences.None, out var path));
         Assert.Equal(["In", "A"], path.Members.Select(static member => member.Name));
         Assert.IsType<ElementAccessExpressionSyntax>(path.Base);
     }
@@ -110,7 +111,7 @@ public class UnalignedValueReadTests
         // mutant: Nullable.Value ends the chain of members
         var (model, node) = Find(name, field);
 
-        Assert.True(UnalignedValueRead.TryPlan(node, model, s_cudaDialect, out var path), name);
+        Assert.True(UnalignedValueRead.TryPlan(node, model, s_cudaDialect, UnalignedReferences.None, out var path), name);
         Assert.Equal(members, path.Members.Select(static member => member.Name));
     }
 
@@ -141,8 +142,8 @@ public class UnalignedValueReadTests
         var (model, node) = Find(name, field, occurrence);
 
         // A row that is not unaligned would pass without reaching the check it names
-        Assert.True(UnalignedMemberPath.TryFind(node, model, s_cudaDialect, out _), name);
-        Assert.False(UnalignedValueRead.TryPlan(node, model, s_cudaDialect, out _), name);
+        Assert.True(UnalignedMemberPath.TryFind(node, model, s_cudaDialect, UnalignedReferences.None, out _), name);
+        Assert.False(UnalignedValueRead.TryPlan(node, model, s_cudaDialect, UnalignedReferences.None, out _), name);
     }
 
     [Theory]
@@ -155,7 +156,7 @@ public class UnalignedValueReadTests
     {
         var (model, node) = Find(name, field);
 
-        Assert.False(UnalignedValueRead.TryPlan(node, model, s_cudaDialect, out _), name);
+        Assert.False(UnalignedValueRead.TryPlan(node, model, s_cudaDialect, UnalignedReferences.None, out _), name);
     }
 
     [Theory]
@@ -169,15 +170,14 @@ public class UnalignedValueReadTests
     [InlineData("InlineArrayElement", "Arr")]
     [InlineData("NullableHasValue", "O")]
     [InlineData("NullableValueField", "O")]
-    [InlineData("NullableConditionalAccess", "O")]
     [InlineData("InlineArrayForEach", "Arr")]
     public void TryPlan_StructSelectedOrCalled_IsNotPlanned(string name, string field)
     {
         // mutant: a struct is copied wherever it is read
         var (model, node) = Find(name, field);
 
-        Assert.True(UnalignedMemberPath.TryFind(node, model, s_cudaDialect, out _), name);
-        Assert.False(UnalignedValueRead.TryPlan(node, model, s_cudaDialect, out _), name);
+        Assert.True(UnalignedMemberPath.TryFind(node, model, s_cudaDialect, UnalignedReferences.None, out _), name);
+        Assert.False(UnalignedValueRead.TryPlan(node, model, s_cudaDialect, UnalignedReferences.None, out _), name);
     }
 
     [Theory]

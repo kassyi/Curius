@@ -82,16 +82,34 @@ public sealed class InvocationExpressionTranspilerRule : SyntaxNodeTranspilerRul
 
             // Before the custom rules, which write the warp intrinsics
             StructMemberSuspendingCall.FailIfInStructMember(node, symbol, ref context);
-            if (TryTranspileCustomInvocation(node, symbol, ref context))
+            if (symbol.RefKind != RefKind.None && UnalignedForms.SelectsUnaligned(node, ref context))
             {
+                // __curius_unaligned_at<T>(&<call>).__curius_target
+                UnalignedAddress.AppendWrapperName(node, ref context);
+                using (context.Emitter.Writer.Parentheses())
+                {
+                    context.Emitter.Writer.Append('&');
+                    TranspileInvocation(node, symbol, ref context);
+                }
+
+                UnalignedForms.AppendTarget(ref context);
                 return;
             }
 
-            TranspileStandardInvocation(node, symbol, ref context);
+            TranspileInvocation(node, symbol, ref context);
             return;
         }
 
         TranspileUntypedInvocation(node, ref context);
+    }
+
+    private static void TranspileInvocation(InvocationExpressionSyntax node, IMethodSymbol symbol,
+        ref TranspileContext context)
+    {
+        if (!TryTranspileCustomInvocation(node, symbol, ref context))
+        {
+            TranspileStandardInvocation(node, symbol, ref context);
+        }
     }
 
     private static bool TryTranspileCustomInvocation(
@@ -133,6 +151,8 @@ public sealed class InvocationExpressionTranspilerRule : SyntaxNodeTranspilerRul
             return;
         }
 
+        var callsUnalignedForm = UnalignedForms.IsNeeded(node, symbol, ref context);
+
         // The native stack form runs a warp collective through the prelude and passes the frame of a call that
         // reaches one (StackWarpEmitter)
         var stackWarp = StackWarpEmitter.Plan(node, symbol, ref context);
@@ -167,6 +187,10 @@ public sealed class InvocationExpressionTranspilerRule : SyntaxNodeTranspilerRul
         if (stackWarp.Kind == StackWarpCallKind.Collective)
         {
             context.Emitter.Writer.Append(stackWarp.Function);
+        }
+        else if (callsUnalignedForm)
+        {
+            UnalignedForms.AppendCalledName(symbol, ref context);
         }
         else
         {
@@ -294,15 +318,30 @@ public sealed class InvocationExpressionTranspilerRule : SyntaxNodeTranspilerRul
 
         var checks = PlanArgumentChecks(callee, node.ArgumentList.Arguments, ref context);
         StructOrdering.RegisterUsedStructIfApplicable(symbol.ReturnType, ref context);
-        if (UnalignedReceiverEmitter.TryPlanCall(node, callee, in receiver, ref context, out var unaligned))
+        // A receiver whose copy cannot be told from it is copied; any other one, one reached through a reference, and any
+        // unaligned argument take the unaligned form of the function. C# itself copies a readonly receiver
+        if (!UnalignedForms.IsNeededForArguments(node, symbol, ref context) &&
+            !(receiver is { Form: ReceiverForm.Address, Expression: { } location } &&
+              UnalignedForms.StartsAtUnalignedReference(location, ref context) &&
+              UnalignedForms.IsNeeded(node, symbol, ref context)) &&
+            UnalignedReceiverEmitter.TryPlanCall(node, callee, in receiver, ref context, out var unaligned))
         {
             TranspileUnalignedReceiverCall(node, symbol, callee, in unaligned, checks, ref context);
             return;
         }
 
+        var callsUnalignedForm = UnalignedForms.IsNeeded(node, symbol, ref context);
         using var sequence = EvaluationOrder.BeginReceiverCall(ref context, node, in receiver, node.ArgumentList.Arguments,
             symbol);
-        CppNameResolver.AppendSymbolName(callee, ref context);
+        if (callsUnalignedForm)
+        {
+            UnalignedForms.AppendCalledName(callee, ref context);
+        }
+        else
+        {
+            CppNameResolver.AppendSymbolName(callee, ref context);
+        }
+
         using (context.Emitter.Writer.Parentheses())
         {
             sequence.AppendReceiver(in receiver, ref context);

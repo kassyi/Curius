@@ -588,15 +588,15 @@ public static partial class UnalignedReceiverKernels
         }
     }
 
-    // The callee may reach the receiver through its argument: not copied, so it still faults on CUDA (the CPU paths
-    // read the receiver's own change through the array, as C# does)
+    // The callee may reach the receiver through its argument: not copied, as C# reads the receiver's own
+    // change through the array. CUDA calls the unaligned form of the function
     [GpuKernel]
     public static void MayAliasArgumentKernel(UnalignedOuter[] d, int[] r)
     {
         r[0] = d[0].Inner.BumpAndReadThrough(d);
     }
 
-    // X! is the variable X of the receiver, so neither call is made on a copy (both still fault on CUDA)
+    // X! is the variable X of the receiver, so neither call is made on a copy
     [GpuKernel]
     public static void SuppressedAliasArgumentKernel(UnalignedOuter[] d, int[] r)
     {
