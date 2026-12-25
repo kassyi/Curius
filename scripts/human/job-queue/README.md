@@ -764,15 +764,18 @@ can never be compiled or executed by a subsequent local build):
 
 ## Remote offload routing and Windows-only tests
 
--   **What a worktree must hold (`remoteRequires`)**: every worktree builds in the same workspace of a worker, so a build
-    that leaves wrong output behind harms the next job too. `remoteRequires` in `job-queue.config.json` lists files of
-    the worktree and a text each must contain (`{ "file": "Directory.Build.targets", "text": "..." }`). A job whose
-    worktree does not meet all of them stays local, and `--remote` is refused with the reason. The scheduler decides,
-    from the configuration of the main checkout and when it grants (an answer is kept for one second): the client is
-    the copy of the job's own worktree, which may not know the requirement. A file that cannot be read counts as not
-    met, and with an invalid configuration file no job goes to a worker. A `--remote` job whose worktree loses the text
-    while it waits goes on waiting. The self-test checks that this repository meets its own list, so a change that
-    renames the text must change the list too. Remove an entry when no branch without it is left.
+-   **What a worktree must hold (`remoteRequires`)**: every worktree builds in the same workspace of a worker, so a
+    build that leaves wrong output behind harms the next job too. `remoteRequires` in `job-queue.config.json` lists
+    files of the worktree and a text each must contain (`{ "file": "Directory.Build.targets", "text": "..." }`). What
+    counts is the worktree whose files the worker would get, which the command may choose (`cd <other> && ...`): the
+    client names it (`syncWorktree`). When it does not meet all of them the job stays local, and `--remote` is refused
+    with the reason. The scheduler decides, from the configuration of the main checkout and when it grants (an answer is
+    kept for one second): the client is the copy of the job's own worktree, which may not know the requirement. A client
+    that names no worktree (an older one) meets none, and so does a file that cannot be read. With a missing or invalid
+    configuration file the scheduler has no workers. A grant that its client did not receive is decided again. A
+    `--remote` job whose worktree loses the text while it waits goes on waiting; when its client registers again (after
+    a restart of the scheduler) it is refused. The self-test checks that this repository meets its own list, so a change
+    that renames the text must change the list too. Remove an entry when no branch without it is left.
 
 -   **Local-marked projects (`<CuriusRemoteOffload>local</CuriusRemoteOffload>`)**: Test `.csproj` files that compile
     native C++ (`Kassyi.Curius.Tests.Cpu`, `Kassyi.Curius.Stdlib.GpuMath.Tests`, `Kassyi.Curius.Tests.Integration`) are

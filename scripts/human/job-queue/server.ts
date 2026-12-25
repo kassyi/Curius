@@ -47,6 +47,7 @@ import {
   placesField,
   quarantineField,
   remoteField,
+  syncWorktreeField,
   resourceField,
   send,
   shareField,
@@ -780,6 +781,7 @@ export class JobServer {
     const shareReason = gpuTurn ? shareReasonField(message, share) : undefined;
     const offload = exclusive !== undefined ? "never" : offloadField(message);
     const remote = remoteField(message);
+    const syncWorktree = syncWorktreeField(message);
     const quarantine = quarantineField(message);
     const remoteEstimates = new Map<string, Estimate | null>();
     for (const state of this.scheduler.remoteStates()) {
@@ -820,6 +822,7 @@ export class JobServer {
       ...(exclusive !== undefined ? { exclusive } : {}),
       ...(company !== null ? { company } : {}),
       ...(offload !== undefined ? { offload } : {}),
+      ...(syncWorktree !== undefined ? { syncWorktree } : {}),
       ...(remote !== undefined ? { remote } : {}),
       ...(remoteEstimates.size > 0 ? { remoteEstimates } : {}),
       session: typeof message.session === "string" && message.session !== "" ? message.session : undefined,

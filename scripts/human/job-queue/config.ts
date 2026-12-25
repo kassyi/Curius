@@ -686,9 +686,12 @@ export function loadConfig(options: LoadConfigOptions): LoadedConfig {
     }
     return config;
   };
+  // The scheduler gives no worker a job without the file: it may hold remoteRequires
+  const withoutFile = (): QueueConfig =>
+    options.mode === "serve" ? defaultConfig() : attachLocalRemotes(defaultConfig());
   if (loaded.status === "missing") {
     return {
-      config: attachLocalRemotes(defaultConfig()),
+      config: withoutFile(),
       path: null,
       configRoot: fromDirectory,
       warnings,
@@ -704,7 +707,7 @@ export function loadConfig(options: LoadConfigOptions): LoadedConfig {
     }
     warn(`invalid config${location}: ${detail}; using defaults`);
     return {
-      config: defaultConfig(), // no workers: remoteRequires cannot be read
+      config: withoutFile(),
       path: null,
       configRoot: fromDirectory,
       warnings,
@@ -730,7 +733,7 @@ export function loadConfig(options: LoadConfigOptions): LoadedConfig {
     }
     warn(`invalid config${location}: ${detail}; using defaults`);
     return {
-      config: defaultConfig(), // no workers: remoteRequires cannot be read
+      config: withoutFile(),
       path: null,
       configRoot: fromDirectory,
       warnings,

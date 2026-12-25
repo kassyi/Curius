@@ -223,7 +223,7 @@ export interface RemoteState {
   probe: ProbeResult | null;
   /** The forecast replay: every probe counts as healthy. */
   assumeProbeOk?: boolean;
-  /** Why the jobs of a worktree may not run here (remote/requirements.ts), or undefined. Absent: nothing is required. */
+  /** Why the files of a worktree may not go here (remote/requirements.ts), or undefined. Absent: nothing is required. */
   worktreeProblem?: (worktree: string | undefined) => string | undefined;
 }
 
@@ -235,7 +235,8 @@ export interface RemoteJob {
   offload?: OffloadPreference;
   remote?: string;
   memoryMb?: number;
-  worktree?: string;
+  /** The worktree whose files the worker would get, not the one the job was queued from. */
+  syncWorktree?: string;
 }
 
 export interface RemoteUsage<J extends RemoteJob> {
@@ -331,7 +332,7 @@ export function remoteAcceptsJob(job: RemoteJob, state: RemoteState): boolean {
     return false;
   }
   const memory = Math.max(0, job.memoryMb ?? 0);
-  return memory <= spec.memoryMb && state.worktreeProblem?.(job.worktree) === undefined;
+  return memory <= spec.memoryMb && state.worktreeProblem?.(job.syncWorktree) === undefined;
 }
 
 /** True when `job` can be granted on `state` right now. */

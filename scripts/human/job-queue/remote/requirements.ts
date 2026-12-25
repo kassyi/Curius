@@ -44,7 +44,7 @@ export function validateRemoteRequires(raw: unknown): RemoteRequirement[] {
   });
 }
 
-/** Answers why the jobs of a worktree may not run on a remote worker. */
+/** Answers why the files of a worktree may not go to a remote worker. */
 export class WorktreeRequirements {
   private readonly requirements: readonly RemoteRequirement[];
   private readonly now: () => number;
@@ -61,7 +61,7 @@ export class WorktreeRequirements {
       return undefined;
     }
     if (worktree === undefined || worktree === "") {
-      return "its worktree is not known";
+      return "its client is too old to say which worktree it sends: merge main into the branch";
     }
     // The clock of the machine, not the scheduler's `now`: the forecast asks about times to come
     const at = this.now();
@@ -85,10 +85,10 @@ export class WorktreeRequirements {
       try {
         content = fs.readFileSync(path.join(worktree, file), "utf8");
       } catch (error) {
-        return `${file} of its worktree cannot be read (${errorMessage(error)})`;
+        return `${file} of ${worktree} cannot be read (${errorMessage(error)})`;
       }
       if (!content.includes(text)) {
-        return `${file} of its worktree has no "${text}": merge main into the branch`;
+        return `${file} of ${worktree} has no "${text}": merge main into the branch`;
       }
     }
     return undefined;

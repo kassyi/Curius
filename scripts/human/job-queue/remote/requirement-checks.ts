@@ -1,17 +1,37 @@
 // Checks of config remoteRequires: its validation, the answer about a worktree, the grants of the scheduler, and the
-// scheduler process with a client that knows nothing of it.
+// server with real and older clients.
 
+import { spawnSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
+import { QueuedRun } from "../client-queued-run.ts";
 import { loadConfig, LocalRemotesFileName, validateConfig } from "../config.ts";
+import { PluginApiVersion, type QueuePlugin } from "../plugin-api.ts";
+import { PluginHost } from "../plugin-host.ts";
 import { Scheduler, type SchedulerJob } from "../scheduler.ts";
-import { quietly } from "../self-test-client.ts";
+import { quietly, until } from "../self-test-client.ts";
 import { connectRaw, registration } from "../self-test-support.ts";
-import { makeJob, makeRemote, withRemoteWorkspaceServer, type AssertModule } from "./checks-support.ts";
-import { validateRemoteRequires, WorktreeRequirements } from "./requirements.ts";
+import {
+  baseRunOpts,
+  makeJob,
+  makeRemote,
+  ServerTestHost,
+  withRemoteWorkspaceServer,
+  type AssertModule,
+} from "./checks-support.ts";
+import { validateRemoteRequires, WorktreeRequirements, type RemoteRequirement } from "./requirements.ts";
 
 const Fix = { file: "build.targets", text: "the fix" };
+
+function configWith(...remoteRequires: RemoteRequirement[]): Record<string, unknown> {
+  return { version: 1, entry: "scripts/human/job-queue.js", plugins: [], remoteRequires };
+}
+
+/** The answer for Fix without the second an answer is kept. */
+function problemNow(worktree: string | undefined): string | undefined {
+  return new WorktreeRequirements([Fix]).problemOf(worktree);
+}
 
 function withTemporaryFolder(body: (folder: string) => void): void {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-requires-"));
@@ -22,7 +42,7 @@ function withTemporaryFolder(body: (folder: string) => void): void {
   }
 }
 
-/** A scheduler with one worker that takes the jobs of the worktree "new" only. */
+/** A scheduler with one worker that takes the files of the worktree "new" only. */
 function schedulerWith(mode: "prefer-remote" | "remote-only" | "spillover"): Scheduler<SchedulerJob> {
   const scheduler = new Scheduler<SchedulerJob>(1, 0, "fifo", Infinity, undefined, [makeRemote({ mode })]);
   for (const state of scheduler.remoteStates()) {
@@ -74,8 +94,12 @@ export const RemoteRequirementChecks: Record<string, (assert: AssertModule) => v
       fs.rmSync(file);
       now -= 5000; // the clock was set back
       assert.match(requirements.problemOf(folder) ?? "", /cannot be read/);
-      assert.match(requirements.problemOf(undefined) ?? "", /not known/);
-      assert.match(requirements.problemOf("") ?? "", /not known/);
+      assert.match(requirements.problemOf(undefined) ?? "", /too old/);
+      assert.match(requirements.problemOf("") ?? "", /too old/);
+      const second = { file: "other.txt", text: "x" };
+      fs.writeFileSync(file, "with the fix");
+      const both = new WorktreeRequirements([Fix, second], () => now);
+      assert.match(both.problemOf(folder) ?? "", /other\.txt/, "every requirement counts");
       assert.strictEqual(new WorktreeRequirements([]).problemOf(undefined), undefined, "nothing is required");
     });
   },
@@ -84,9 +108,9 @@ export const RemoteRequirementChecks: Record<string, (assert: AssertModule) => v
     for (const mode of ["prefer-remote", "remote-only", "spillover"] as const) {
       const scheduler = schedulerWith(mode);
       const [old, second, current] = [
-        makeJob(1, { worktree: "old" }),
-        makeJob(2, { worktree: "old" }),
-        makeJob(3, { worktree: "new" }),
+        makeJob(1, { worktree: "new", syncWorktree: "old" }),
+        makeJob(2, { worktree: "new", syncWorktree: "old" }),
+        makeJob(3, { worktree: "old", syncWorktree: "new" }),
       ];
       [old, second, current].forEach((job) => scheduler.add(job));
       const granted = scheduler.grant(5000);
@@ -104,8 +128,8 @@ export const RemoteRequirementChecks: Record<string, (assert: AssertModule) => v
 
   remoteRequiresIsPartOfTheForecast(assert: AssertModule): void {
     const scheduler = schedulerWith("prefer-remote");
-    const running = makeJob(1, { worktree: "old" });
-    const waiting = makeJob(2, { worktree: "old" });
+    const running = makeJob(1, { worktree: "new", syncWorktree: "old" });
+    const waiting = makeJob(2, { worktree: "new", syncWorktree: "old" });
     scheduler.add(running);
     scheduler.add(waiting);
     scheduler.grant(5000);
@@ -115,37 +139,116 @@ export const RemoteRequirementChecks: Record<string, (assert: AssertModule) => v
 
   remoteRequiresRefusesForcedJobs(assert: AssertModule): void {
     const scheduler = schedulerWith("prefer-remote");
-    assert.match(scheduler.remoteRefusalReason(makeJob(1, { worktree: "old", offload: "force" })) ?? "", /no fix/);
-    assert.strictEqual(scheduler.remoteRefusalReason(makeJob(2, { worktree: "new", offload: "force" })), null);
-    const tooLarge = makeJob(3, { worktree: "new", offload: "force", memoryMb: 99_999 });
+    assert.match(
+      scheduler.remoteRefusalReason(makeJob(1, { worktree: "new", syncWorktree: "old", offload: "force" })) ?? "",
+      /no fix/,
+    );
+    assert.strictEqual(scheduler.remoteRefusalReason(makeJob(2, { syncWorktree: "new", offload: "force" })), null);
+    const tooLarge = makeJob(3, { syncWorktree: "new", offload: "force", memoryMb: 99_999 });
     assert.match(scheduler.remoteRefusalReason(tooLarge) ?? "", /memory/);
   },
 
-  async remoteRequiresHoldsForAnyClient(assert: AssertModule): Promise<void> {
+  async remoteRequiresLooksAtTheWorktreeThatIsSent(assert: AssertModule): Promise<void> {
     await quietly(async () => {
-      const requires = { version: 1, entry: "scripts/human/job-queue.js", plugins: [], remoteRequires: [Fix] };
-      await withRemoteWorkspaceServer(async ({ port, wt }) => {
-        // The client sends what every client sends: it has no part in the check
-        for (const [content, remote] of [
-          ["without it", undefined],
-          ["with the fix", "ubuntu"],
+      await withRemoteWorkspaceServer(async ({ server, port, wt }) => {
+        const make = (name: string, content: string): string => {
+          const folder = path.join(wt, "..", name);
+          fs.mkdirSync(path.join(folder, "scripts"), { recursive: true });
+          fs.writeFileSync(path.join(folder, "scripts", "a.js"), "console.log('ok');\n");
+          fs.writeFileSync(path.join(folder, Fix.file), content);
+          assert.strictEqual(spawnSync("git", ["init", "-q"], { cwd: folder, windowsHide: true }).status, 0);
+          return fs.realpathSync.native(folder);
+        };
+        const folders = { old: make("old", "without it"), fixed: make("fixed", "with the fix") };
+        const plugin: QueuePlugin = {
+          name: "offload-test",
+          apiVersion: PluginApiVersion,
+          classify: () => ({ offloadable: true }),
+        };
+        const plugins = new PluginHost([plugin], [undefined], wt, () => {});
+        // Queued in one worktree, for the files of another or its own; the answer is the worktree that is sent
+        const run = async (from: keyof typeof folders, command: string, force = false): Promise<string> => {
+          process.chdir(folders[from]);
+          const host = new ServerTestHost(() => port);
+          const options = baseRunOpts(command, { port, shell: "bash", remotes: [makeRemote()], remote: force });
+          const placement = { weight: 1, pin: null, before: null };
+          void new QueuedRun(options, placement, false, false, host, plugins).run();
+          await until(
+            "a start or a refusal",
+            () => host.remoteCalls.length + host.commands.length + host.exits.length > 0,
+          );
+          const [call] = host.remoteCalls;
+          const answer =
+            call !== undefined
+              ? `sent ${path.basename(call.plan.worktree)}`
+              : host.commands.length > 0
+                ? "local"
+                : "refused";
+          call?.end({ code: 0, signaled: false });
+          host.commands[0]?.end({ code: 0, signaled: false });
+          await until("the end", () => server.records.size === 0);
+          return answer;
+        };
+        assert.strictEqual(await run("old", "node scripts/a.js"), "local");
+        assert.strictEqual(await run("old", "node scripts/a.js", true), "refused");
+        assert.strictEqual(await run("fixed", "node scripts/a.js"), "sent fixed");
+        assert.strictEqual(await run("fixed", "cd ../old && node scripts/a.js"), "local");
+        assert.strictEqual(await run("fixed", "cd ../old && node scripts/a.js", true), "refused");
+        assert.strictEqual(await run("old", "cd ../fixed && node scripts/a.js"), "sent fixed");
+        assert.strictEqual(await run("old", "cd ../fixed && node scripts/a.js", true), "sent fixed");
+        process.chdir(wt);
+      }, configWith(Fix));
+    });
+  },
+
+  async remoteRequiresIsAskedAgainForAGrantThatWasLost(assert: AssertModule): Promise<void> {
+    await quietly(async () => {
+      await withRemoteWorkspaceServer(async ({ server, port, wt }) => {
+        const file = path.join(wt, Fix.file);
+        const job = (offload: string) => ({
+          ...registration("node scripts/a.js", 1, process.pid),
+          cwd: wt,
+          worktree: wt,
+          offload,
+          syncWorktree: wt,
+        });
+        for (const [offload, answer] of [
+          ["auto", "granted"],
+          ["force", "error"],
         ] as const) {
-          const worktree = path.join(wt, remote ?? "old");
-          fs.mkdirSync(worktree);
-          fs.writeFileSync(path.join(worktree, Fix.file), content);
-          const client = await connectRaw(port);
-          client.send({
-            ...registration("node scripts/a.js", 1, process.pid),
-            cwd: worktree,
-            worktree,
-            offload: "auto",
-          });
-          assert.strictEqual((await client.until("granted"))?.remote, remote, content);
-          client.send({ type: "done", completed: true, exitCode: 0 });
-          await client.until("done-ok");
-          client.close();
+          fs.writeFileSync(file, "with the fix");
+          server.scheduler.remoteStates().forEach((state) => (state.worktreeProblem = problemNow));
+          const request = job(offload);
+          const first = await connectRaw(port);
+          first.send(request);
+          const granted = await first.until("granted");
+          assert.strictEqual(granted?.remote, "ubuntu");
+          first.close();
+          const id = Number(granted?.id);
+          await until("the client is away", () => server.find(id)?.detached === true);
+          fs.writeFileSync(file, "without it");
+          const second = await connectRaw(port);
+          second.send({ ...request, id });
+          const told = await second.until(answer);
+          assert.strictEqual(told?.remote, undefined, offload);
+          if (answer === "error") {
+            assert.strictEqual(told?.code, "remote-ineligible");
+            assert.strictEqual(server.records.size, 0, "nothing goes on waiting");
+          } else {
+            second.send({ type: "done", completed: true, exitCode: 0 });
+            await second.until("done-ok");
+          }
+          second.close();
         }
-      }, requires);
+        // An older client names no worktree, and a request cannot bring its own grant
+        fs.writeFileSync(file, "with the fix");
+        const old = await connectRaw(port);
+        old.send({ ...job("auto"), syncWorktree: undefined, remote: "ubuntu" });
+        assert.strictEqual((await old.until("granted"))?.remote, undefined);
+        old.send({ type: "done", completed: true, exitCode: 0 });
+        await old.until("done-ok");
+        old.close();
+      }, configWith(Fix));
     });
   },
 
@@ -163,12 +266,25 @@ export const RemoteRequirementChecks: Record<string, (assert: AssertModule) => v
       assert.deepStrictEqual(load(JSON.stringify({ ...base, remoteRequires: [Fix] })), ["ubuntu"]);
       assert.deepStrictEqual(load(JSON.stringify({ ...base, remoteRequires: [{ file: "a" }] })), []);
       assert.deepStrictEqual(load("{"), []);
+      fs.rmSync(configPath);
+      const missing = loadConfig({ mode: "serve", configPath, stateDir: folder, warn: () => {} });
+      assert.deepStrictEqual([missing.status, missing.config.remotes], ["missing", undefined]);
+      // Only the scheduler gives jobs to a worker: a command such as remote-reset still finds it
+      const reset = loadConfig({ mode: "remote-reset", configPath, stateDir: folder, warn: () => {} });
+      assert.deepStrictEqual(Object.keys(reset.config.remotes ?? {}), ["ubuntu"]);
     });
   },
 
   remoteRequiresOfThisRepositoryIsMet(assert: AssertModule): void {
     const root = path.resolve(import.meta.dirname, "../../../..");
-    const { config } = loadConfig({ mode: "serve", configPath: path.join(root, "job-queue.config.json") });
+    const warnings: string[] = [];
+    const configPath = path.join(root, "job-queue.config.json");
+    const { config, status } = loadConfig({ mode: "serve", configPath, warn: (text) => warnings.push(text) });
+    assert.deepStrictEqual([status, warnings], ["ok", []], "a misspelt key would drop the list");
+    assert.deepStrictEqual(
+      config.remoteRequires?.map(({ file }) => file),
+      ["Directory.Build.targets"],
+    );
     // When this fails, the file has changed and no worktree can use a worker: change remoteRequires with it
     assert.strictEqual(new WorktreeRequirements(config.remoteRequires ?? []).problemOf(root), undefined);
   },
