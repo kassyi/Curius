@@ -257,6 +257,8 @@ public unsafe class EvaluationOrderPendingBugsDifferentialTests
             K.LaunchOrByValueFieldResultRedirectedKernel, static m => ByValueFieldModel(MacroForm.ConditionalOr, m)),
         CreateByValueResult(nameof(K.AndByValueResultNestedKernel),
             K.LaunchAndByValueResultNestedKernel, static m => ByValueVariableModel(MacroForm.ConditionalAnd, m)),
+        CreateByValueResult(nameof(K.ByValueElementResultNestedKernel),
+            K.LaunchByValueElementResultNestedKernel, static m => ByValueElementModel(MacroForm.And, m)),
         CreateByValueResult(nameof(K.AndByValueElementResultNestedKernel),
             K.LaunchAndByValueElementResultNestedKernel, static m => ByValueElementModel(MacroForm.ConditionalAnd, m)),
         CreateByValueResult(nameof(K.OrByValueElementResultNestedKernel),
@@ -273,6 +275,8 @@ public unsafe class EvaluationOrderPendingBugsDifferentialTests
             K.LaunchAndInElementResultRedirectedKernel, InElementModel),
         CreateByValueResult(nameof(K.OrInElementResultRedirectedKernel),
             K.LaunchOrInElementResultRedirectedKernel, InElementModel),
+        CreateByValueResult(nameof(K.InElementResultNestedKernel),
+            K.LaunchInElementResultNestedKernel, InElementModel),
         CreateByValueResult(nameof(K.AndInElementResultNestedKernel),
             K.LaunchAndInElementResultNestedKernel, InElementModel),
     ];

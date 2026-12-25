@@ -481,6 +481,20 @@ public static partial class EvaluationOrderPendingBugsDifferentialKernels
         o[1] = m[1];
     }
 
+    // & with an operator macro on the right, which is computed before the call: h[0] is read before it
+    [GpuKernel]
+    public static unsafe void ByValueElementResultNestedKernel(int[] o)
+    {
+        int* m = stackalloc int[4];
+        FillCells(m);
+        var x = new CellHandle(m + 2);
+        var h = new CellHandle[1];
+        h[0] = new CellHandle(m);
+        h[0] = x & (x + RedirectElement(h, m + 1, m + 3));
+        o[0] = m[0];
+        o[1] = m[1];
+    }
+
     // && over an operator macro on the right: the result h[1] outside the array is read before 100 / y
     [GpuKernel]
     public static unsafe void AndNestedByValueElementOutsideKernel(int[] o, int y)
@@ -549,6 +563,20 @@ public static partial class EvaluationOrderPendingBugsDifferentialKernels
         var h = new InCellHandle[1];
         h[0] = new InCellHandle(m);
         h[0] = x || RedirectInElement(h, m + 1, m + 3);
+        o[0] = m[0];
+        o[1] = m[1];
+    }
+
+    // & whose right operand is an operator macro of its own, computed before the call that is given the location of h[0]
+    [GpuKernel]
+    public static unsafe void InElementResultNestedKernel(int[] o)
+    {
+        int* m = stackalloc int[4];
+        FillCells(m);
+        var x = new InCellHandle(m + 2);
+        var h = new InCellHandle[1];
+        h[0] = new InCellHandle(m);
+        h[0] = x & (x + RedirectInElement(h, m + 1, m + 3));
         o[0] = m[0];
         o[1] = m[1];
     }
