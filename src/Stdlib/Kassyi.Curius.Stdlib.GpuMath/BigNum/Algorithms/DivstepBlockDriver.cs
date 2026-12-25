@@ -147,7 +147,8 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
             }
             catch (Exception failure)
             {
-                // Nothing runs on the stream yet, so everything is freed; a failing free does not hide the cause
+                // No graph has been launched and no block runs, so nothing on the stream refers to what is freed; a
+                // failing free does not hide the cause
                 if (ReleaseResources() is { } cleanup)
                 {
                     throw new AggregateException("The block driver could not start, and freeing its buffers failed.",
@@ -220,8 +221,8 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
     /// after the abort bound, also when the work ahead of it was only slow, or could not ask the stream. Work on the
     /// stream may then write to the tree, the block node, the workspace's buffers and the buffers of background pieces:
     /// the caller must not dispose any of them and must keep them referenced (the finalizer of the workspace waits for
-    /// the stream), and the driver has leaked its pinned buffers. <see cref="Dispose"/> does not throw for it: check
-    /// this after a <see cref="Dispose"/> that ended a block.
+    /// the stream), and the driver has leaked its pinned buffers, its events and its graphs. <see cref="Dispose"/> does
+    /// not throw for it: check this after a <see cref="Dispose"/> that ended a block.
     /// </summary>
     public bool StreamAbandoned => Volatile.Read(ref _abandoned) != 0;
 
@@ -286,8 +287,24 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
             _request.Release();
         }
 
-        _done.Wait();
+        // The release of _done belongs to this block: leaving before it came would hand it to the next call, which would
+        // then return before its own block ran. An interrupt is kept and thrown once the block has ended
+        ExceptionDispatchInfo? interrupted = null;
+        while (true)
+        {
+            try
+            {
+                _done.Wait();
+                break;
+            }
+            catch (ThreadInterruptedException interrupt)
+            {
+                interrupted ??= ExceptionDispatchInfo.Capture(interrupt);
+            }
+        }
+
         Interlocked.Decrement(ref _waiting);
+        interrupted?.Throw();
         if (request.Error is { } error)
         {
             ExceptionDispatchInfo.Throw(error);
@@ -719,7 +736,18 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
         }
 
         Exception? first = null;
-        using var context = _workspace.ActivateContext();
+        IDisposable current;
+        try
+        {
+            current = _workspace.ActivateContext();
+        }
+        catch (Exception failure)
+        {
+            // Without the context nothing can be freed; the caller throws this failure
+            return failure;
+        }
+
+        using var context = current;
         Attempt(ref first, () => FreePinned(ref _upload, "upload"));
         Attempt(ref first, () => FreePinned(ref _download, "download"));
         _lastEvent = IntPtr.Zero;

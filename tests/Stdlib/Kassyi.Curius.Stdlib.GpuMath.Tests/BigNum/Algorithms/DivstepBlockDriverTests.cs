@@ -324,11 +324,11 @@ public class DivstepBlockDriverTests(ITestOutputHelper output)
         RunChecked(rig, 1, f, g, "after the refused capture");
     }
 
-    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DivstepBlockDriver.cs:DivstepBlockDriver `if (!ReferenceEquals(tree.Workspace, workspace))` -> `if (false)` (the graphs capture the other stream and stay empty)
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DivstepBlockDriver.cs:DivstepBlockDriver `if (!ReferenceEquals(tree.Workspace, workspace))` -> `if (tree.Workspace is null)` (the graphs capture the other stream and stay empty)
     // input: s_small; a driver over the rig's tree and subtree, given a second workspace
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
-    public void Constructor_TreeOfAnotherWorkspace_IsRefusedBeforeAnyWork()
+    public void Constructor_TreeOfAnotherWorkspace_IsRefusedAndTheRigStillRuns()
     {
         CudaCapability.EnsureGpuAvailable();
         var random = new Random(Seed + 23);
@@ -338,6 +338,7 @@ public class DivstepBlockDriverTests(ITestOutputHelper output)
         var refused = Assert.Throws<ArgumentException>(() => new DivstepBlockDriver(other, rig.Tree, rig.Subtree));
 
         Assert.Equal("tree", refused.ParamName);
+        Assert.Equal(0, rig.Tasks);
         var f = RandomTwosComplement(random, s_small.BlockSteps) | 1;
         var g = RandomTwosComplement(random, s_small.BlockSteps);
         rig.UploadStart(f, g);
@@ -374,6 +375,69 @@ public class DivstepBlockDriverTests(ITestOutputHelper output)
         release.Set();
         Assert.True(block.Wait(s_watchdog), "The first block did not end.");
         RunChecked(rig, -1, f, g, "after the refused call");
+    });
+
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DivstepBlockDriver.cs:RunBlock `catch (ThreadInterruptedException interrupt)` -> `finally` (the interrupt leaves the wait: the caller leaves before its block ended and the next call is refused)
+    // input: (256, 2^16, 2^9); Thread.Interrupt of the caller while it waits and the first product task of its block is held
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void RunBlock_CallerInterruptedDuringABlock_ThrowsAfterTheBlockAndTheNextRuns() => AssertEnds(() =>
+    {
+        CudaCapability.EnsureGpuAvailable();
+        var random = new Random(Seed + 24);
+        using var rig = new Rig(s_wide);
+        using var started = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        var once = 0;
+        rig.OnTask(() =>
+        {
+            if (Interlocked.Exchange(ref once, 1) == 0)
+            {
+                started.Set();
+
+                // Keep the block running until the caller was interrupted in its wait
+                release.Wait(s_watchdog);
+            }
+        });
+        var f = RandomTwosComplement(random, s_wide.BlockSteps) | 1;
+        var g = RandomTwosComplement(random, s_wide.BlockSteps);
+        rig.UploadStart(f, g);
+        Exception? thrown = null;
+        var endedAtThrow = -1;
+        var caller = new Thread(() =>
+        {
+            try
+            {
+                rig.Driver.RunBlock(1);
+            }
+            catch (ThreadInterruptedException interrupt)
+            {
+                thrown = interrupt;
+                endedAtThrow = rig.Ended;
+            }
+        });
+        caller.Start();
+        try
+        {
+            Assert.True(started.Wait(s_watchdog), "The first product task did not start.");
+
+            // The block was handed over, so the only wait left in RunBlock is the one for its end
+            Assert.True(
+                SpinWait.SpinUntil(() => (caller.ThreadState & ThreadState.WaitSleepJoin) != 0, s_watchdog),
+                "The caller did not wait for its block.");
+            caller.Interrupt();
+        }
+        finally
+        {
+            // Also after a failed assertion, so that the held task does not keep the block running
+            release.Set();
+        }
+
+        Assert.True(caller.Join(s_watchdog), "The interrupted caller did not end.");
+
+        Assert.IsType<ThreadInterruptedException>(thrown);
+        Assert.Equal(s_wide.BlockSteps / s_wide.SubtreeSteps, endedAtThrow);
+        RunChecked(rig, -1, f, g, "after the interrupted block");
     });
 
     // input: (64, 2^14, 2^7); the second window's low S bits differ from the first's
