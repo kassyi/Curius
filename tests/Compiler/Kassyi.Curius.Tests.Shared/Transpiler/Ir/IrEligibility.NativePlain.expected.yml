@@ -3964,6 +3964,8 @@
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.ArgumentOfRefCallTheSplitWritesWithMaskKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.ArgumentOfRefMethodTheSplitWritesKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.ArgumentOfRefMethodTheSplitWritesWithMaskKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.ArrayTargetBeforeAnElementThatTheSplitReadsKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.ArrayTargetBeforeAnElementThatTheSplitReadsWithMaskKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.AssignmentAfterAnOperandKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.AssignmentAfterAnOperandWithMaskKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.AssignmentOnABranchNotTakenKernel", kind: "Kernel", count: 1}
@@ -3999,6 +4001,9 @@
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.DeclaredTargetsBeforeACallThatSuspendsWithMaskKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.DeconstructedOperandStoresBeforeElementsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.DeconstructedOperandStoresBeforeElementsWithMaskKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.Digits", kind: "DeviceFunction", count: 1}
+- {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.Digits", reason: "UnsupportedForm", detail: "NativePlain:IrFieldReference/TupleElement", count: 1}
+- {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.Digits", unsupported: "NativePlain:IrFieldReference/TupleElement", count: 2}
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.EarlierDivisionThrowsBeforeAnElementKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.EarlierDivisionThrowsBeforeAnElementWithMaskKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.EarlierElementInMemoryKernel", kind: "Kernel", count: 1}
@@ -4052,6 +4057,8 @@
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.Increment", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.IndexWritesIndexAfterRefCallTargetKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.IndexWritesIndexAfterRefCallTargetWithMaskKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.InitializerAfterAConstructorThatWritesItsElementKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.InitializerAfterAConstructorThatWritesItsElementWithMaskKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.InitializerWritesBeforeElementsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.InitializerWritesBeforeElementsWithMaskKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.InlineArrayOfRefCallTheValueWritesKernel", kind: "Kernel", count: 1}
@@ -4114,6 +4121,8 @@
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.OperandWritesBeforeElementsWithMaskKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.OperandsOfTwoLiteralsBeforeALaterWriteKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.OperandsOfTwoLiteralsBeforeALaterWriteWithMaskKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.OutOfRangeTargetBeforeAnElementThatWritesKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.OutOfRangeTargetBeforeAnElementThatWritesWithMaskKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.OutVariableOfAnElementReadLaterKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.OutVariableOfAnElementReadLaterWithMaskKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.PairOf", kind: "SuspendingDeviceFunction", count: 1}
@@ -4261,6 +4270,14 @@
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.TruthOr", unsupported: "NativePlain:IrAssignment/-", count: 1}
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.TupleInACoalescedValueKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.TupleInACoalescedValueWithMaskKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.TupleInAnArrayInitializerKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.TupleInAnArrayInitializerWithMaskKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.TupleLeftOfACoalesceKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.TupleLeftOfACoalesceWithMaskKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.TupleLeftOfAnAndKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.TupleLeftOfAnAndWithMaskKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.TupleThatASwitchSelectsOnKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.TupleThatASwitchSelectsOnWithMaskKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.Twice", kind: "DeviceFunction", count: 1}
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.Twice", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.Twice", unsupported: "NativePlain:IrAssignment/-", count: 1}

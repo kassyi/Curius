@@ -193,7 +193,9 @@ internal sealed class SplitAssignmentBinder(LoweringTempNames names, SemanticMod
     /// Whether nothing that C# evaluates before <paramref name="expression"/>, which holds a split, in its statement
     /// could see what it does or change what it reads: its parts may then be evaluated in front of the statement,
     /// before a split on one branch of an operator is moved there. An expression in <c>checked(...)</c> or
-    /// <c>unchecked(...)</c> is not: its parts would leave the overflow context.
+    /// <c>unchecked(...)</c> is not: its parts would leave the overflow context. Neither is one under a node that
+    /// <see cref="WarpInstructionRewriter.EvaluatesOperandsInOrder"/> does not list, such as an object initializer,
+    /// unless it is the operand that the node always evaluates first (<see cref="IsFirstOperand"/>).
     /// </summary>
     private bool IsEvaluatedFirst(ExpressionSyntax expression)
     {
@@ -207,27 +209,30 @@ internal sealed class SplitAssignmentBinder(LoweringTempNames names, SemanticMod
                  or AnonymousFunctionExpressionSyntax);
              child = parent)
         {
-            switch (parent)
+            if (IsFirstOperand(child, parent))
             {
-                // A branch: evaluated only when the operator selects it
-                case BinaryExpressionSyntax coalesce when
-                    coalesce.IsKind(SyntaxKind.CoalesceExpression) && child == coalesce.Right:
-                case AssignmentExpressionSyntax whenNull when
-                    whenNull.IsKind(SyntaxKind.CoalesceAssignmentExpression) && child == whenNull.Right:
-                case SwitchExpressionArmSyntax:
-                case CheckedExpressionSyntax:
-                case ConditionalAccessExpressionSyntax access when child == access.WhenNotNull:
-                    return false;
-                // The targets of an outer assignment of the binder are bound already: it comes first in the walk. The
-                // state machine leaves one that is selected by reference in the statement
-                case AssignmentExpressionSyntax outer when
-                    child == outer.Right && DeconstructionTargets.BindsBeforeValue(outer, model):
-                    if (MustPrecede(outer, effects))
-                    {
-                        return false;
-                    }
+                continue;
+            }
 
-                    continue;
+            // [WHY] A kind of node that does not evaluate each operand once, in order, is one the walk cannot reason
+            // about: a branch (??, ??=, &&, ||, an arm of a switch expression, the member after ?.), checked(...), an
+            // initializer, which runs after the constructor, and every kind that is not listed
+            if (!WarpInstructionRewriter.EvaluatesOperandsInOrder(parent))
+            {
+                return false;
+            }
+
+            // The targets of an outer assignment of the binder are bound already: it comes first in the walk. The state
+            // machine leaves one that is selected by reference in the statement
+            if (parent is AssignmentExpressionSyntax outer && child == outer.Right &&
+                DeconstructionTargets.BindsBeforeValue(outer, model))
+            {
+                if (MustPrecede(outer, effects))
+                {
+                    return false;
+                }
+
+                continue;
             }
 
             foreach (var earlier in parent.ChildNodes())
@@ -247,6 +252,25 @@ internal sealed class SplitAssignmentBinder(LoweringTempNames names, SemanticMod
 
         return true;
     }
+
+    /// <summary>
+    /// Whether <paramref name="parent"/>, which does not evaluate each operand once, always evaluates
+    /// <paramref name="child"/>, exactly once and before its other operands: the condition of <c>?:</c>, the left
+    /// operand of <c>??</c>, <c>??=</c>, <c>&amp;&amp;</c> and <c>||</c>, the receiver of <c>?.</c>, and the operand of
+    /// <c>switch</c>, <c>is</c> and <c>with</c>.
+    /// </summary>
+    private static bool IsFirstOperand(SyntaxNode child, SyntaxNode parent) => parent switch
+    {
+        ConditionalExpressionSyntax conditional => child == conditional.Condition,
+        BinaryExpressionSyntax binary => child == binary.Left,
+        AssignmentExpressionSyntax assignment => assignment.IsKind(SyntaxKind.CoalesceAssignmentExpression) &&
+                                                 child == assignment.Left,
+        ConditionalAccessExpressionSyntax access => child == access.Expression,
+        SwitchExpressionSyntax selection => child == selection.GoverningExpression,
+        IsPatternExpressionSyntax pattern => child == pattern.Expression,
+        WithExpressionSyntax copy => child == copy.Expression,
+        _ => false
+    };
 
     // Whether a target that the state machine leaves in the statement has to be selected before what has the effects
     private bool MustPrecede(AssignmentExpressionSyntax assignment, in ExpressionEffects effects)
@@ -377,12 +401,27 @@ internal sealed class SplitAssignmentBinder(LoweringTempNames names, SemanticMod
         // The leaves and the value as the arguments of a call: what runs after a leaf may write what it reads
         var arguments = DeconstructionTargets.AsArguments(leaves, assignment.Right);
         var bound = new Dictionary<SyntaxNode, SyntaxNode>(count + 1);
+        var checksFirst = HasVisibleElementBeforeSplit(assignment);
         for (var i = 0; i < count; i++)
         {
-            if (IsSplitAfterSelection(i))
+            if (!IsSplitAfterSelection(i))
             {
-                bound[leaves[i]] = BindTarget(leaves[i], arguments, i, prefix).WithTriviaFrom(leaves[i]);
+                continue;
             }
+
+            var location = BindTarget(leaves[i], arguments, i, prefix);
+            // [WHY] A deconstruction checks the null and the bounds of an array element where it evaluates the target
+            // (C# spec: every target is evaluated before any element), but the bound location stays in the statement,
+            // after the elements. A reference that nothing reads makes the check without a read of the element; in a
+            // block of its own no split is in its scope, so the state machine does not hoist it
+            if (checksFirst && IsInArrayElement(leaves[i]))
+            {
+                var check = ImmutableArray.CreateBuilder<StatementSyntax>(1);
+                BindReference(location, leaves[i], check);
+                prefix.Add(SyntaxFactory.Block(check));
+            }
+
+            bound[leaves[i]] = location.WithTriviaFrom(leaves[i]);
         }
 
         // [WHY] Only the call of a held target has to wait: C# evaluates its arguments before the split too
@@ -405,6 +444,38 @@ internal sealed class SplitAssignmentBinder(LoweringTempNames names, SemanticMod
                                                        BarrierHelper.IsWarpPrimitive(split) &&
                                                        !selecting.ArgumentList.Contains(split));
     }
+
+    // Whether an element that runs in front of the last split of a tuple literal writes memory or may throw, so that an
+    // exception of a target after it would come too late
+    private bool HasVisibleElementBeforeSplit(AssignmentExpressionSyntax assignment)
+    {
+        if (assignment.Left.UnwrapParentheses() is not TupleExpressionSyntax)
+        {
+            return false;
+        }
+
+        var elements = DeconstructionTargets.Elements(assignment.Right);
+        var lastSplit = FindLastSplit(elements);
+        for (var i = 0; i < lastSplit; i++)
+        {
+            var effects = EffectsOfElement(elements[i]);
+            if (effects.Writes.Memory || effects.MayThrow)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // Whether target is an element of an array, or a field in one: a[i], a[i].F
+    private bool IsInArrayElement(ExpressionSyntax target) => target.UnwrapParentheses() switch
+    {
+        ElementAccessExpressionSyntax element => model.GetTypeSymbol(element.Expression) is IArrayTypeSymbol,
+        MemberAccessExpressionSyntax member => model.GetSymbol(member) is IFieldSymbol { IsStatic: false } &&
+                                               IsInArrayElement(member.Expression),
+        _ => false
+    };
 
     // An argument that reads nothing (ThreadIndex.X) is the same after the split: it needs no field in the frame
     private ExpressionSyntax SpillSelection(ExpressionSyntax target, SeparatedSyntaxList<ArgumentSyntax> arguments,

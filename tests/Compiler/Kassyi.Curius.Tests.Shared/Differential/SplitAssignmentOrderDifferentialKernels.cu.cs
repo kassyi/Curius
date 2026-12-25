@@ -21,6 +21,18 @@ public struct SplitAssignmentTupleHolder
     public (int, int) Values;
 }
 
+/// <summary>A struct whose constructor writes the element that its initializer reads.</summary>
+public struct SplitAssignmentBox
+{
+    public (int X, int Y) Pair;
+
+    public SplitAssignmentBox(int[] values, int i)
+    {
+        values[i] = 5;
+        Pair = default;
+    }
+}
+
 /// <summary>A number that <c>new(...)</c> makes where the tuple around it names the type.</summary>
 public struct SplitAssignmentNumber
 {
@@ -3410,6 +3422,168 @@ public static partial class SplitAssignmentOrderDifferentialKernels
         result[t] = values[t] * 100 + x * 10 + y;
     }
 
+    // The constructor runs before the initializer, so the element reads what the constructor wrote: 55
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void InitializerAfterAConstructorThatWritesItsElementKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        var box = new SplitAssignmentBox(values, t) { Pair = (values[t], Warp.ShuffleSync(Full, 5, t)) };
+        result[t] = box.Pair.X * 10 + box.Pair.Y;
+    }
+
+    [GpuKernel]
+    public static void InitializerAfterAConstructorThatWritesItsElementWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        var box = new SplitAssignmentBox(values, t) { Pair = (values[t], Warp.ShuffleSync(Full, 5, t)) };
+        result[t] = box.Pair.X * 10 + box.Pair.Y;
+    }
+
+    // The left operand of && is always evaluated, and first
+    [GpuKernel]
+    public static void TupleLeftOfAnAndKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int p = 1;
+        bool isEqual = (p, Warp.ShuffleSync(Full, p = 3, t)) == (1, 3) && t >= 0;
+        result[t] = isEqual ? 1 : 0;
+    }
+
+    [GpuKernel]
+    public static void TupleLeftOfAnAndWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int p = 1;
+        bool isEqual = (p, Warp.ShuffleSync(Full, p = 3, t)) == (1, 3) && t >= 0;
+        result[t] = isEqual ? 1 : 0;
+    }
+
+    // So is the left operand of ??
+    [GpuKernel]
+    public static void TupleLeftOfACoalesceKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int p = 1;
+        result[t] = (int?)Digits((p, Warp.ShuffleSync(Full, p = 3, t))) ?? 9;
+    }
+
+    [GpuKernel]
+    public static void TupleLeftOfACoalesceWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int p = 1;
+        result[t] = (int?)Digits((p, Warp.ShuffleSync(Full, p = 3, t))) ?? 9;
+    }
+
+    // So is the operand of a switch expression
+    [GpuKernel]
+    public static void TupleThatASwitchSelectsOnKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int p = 1;
+        result[t] = Digits((p, Warp.ShuffleSync(Full, p = 3, t))) switch { 13 => 1, 33 => 2, _ => 0 };
+    }
+
+    [GpuKernel]
+    public static void TupleThatASwitchSelectsOnWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int p = 1;
+        result[t] = Digits((p, Warp.ShuffleSync(Full, p = 3, t))) switch { 13 => 1, 33 => 2, _ => 0 };
+    }
+
+    // The elements of an array initializer are evaluated in order
+    [GpuKernel]
+    public static void TupleInAnArrayInitializerKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int p = 1;
+        Span<int> digits = stackalloc int[] { Digits((p, Warp.ShuffleSync(Full, p = 3, t))), p };
+        result[t] = digits[0] * 10 + digits[1];
+    }
+
+    [GpuKernel]
+    public static void TupleInAnArrayInitializerWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int p = 1;
+        Span<int> digits = stackalloc int[] { Digits((p, Warp.ShuffleSync(Full, p = 3, t))), p };
+        result[t] = digits[0] * 10 + digits[1];
+    }
+
+    // The element before the split writes what the split reads
+    [GpuKernel]
+    public static void ArrayTargetBeforeAnElementThatTheSplitReadsKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int x;
+        (values[t], x) = (values[t + 32] = 7, Warp.ShuffleSync(Full, values[t + 32], t));
+        result[t] = x * 1000 + values[t];
+    }
+
+    [GpuKernel]
+    public static void ArrayTargetBeforeAnElementThatTheSplitReadsWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int x;
+        (values[t], x) = (values[t + 32] = 7, Warp.ShuffleSync(Full, values[t + 32], t));
+        result[t] = x * 1000 + values[t];
+    }
+
+    // A deconstruction checks the bounds of its target before any element runs: the 7 is not written
+    [GpuKernel]
+    public static void OutOfRangeTargetBeforeAnElementThatWritesKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int x;
+        (values[t + 999], x) = (result[t] = 7, Warp.ShuffleSync(Full, 5, t));
+        result[t] = x;
+    }
+
+    [GpuKernel]
+    public static void OutOfRangeTargetBeforeAnElementThatWritesWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int x;
+        (values[t + 999], x) = (result[t] = 7, Warp.ShuffleSync(Full, 5, t));
+        result[t] = x;
+    }
+
     // The cast of the literal converts its first element explicitly
     [GpuKernel]
     public static void LiteralConvertedAsAWholeKernel(int[] values, int[] result)
@@ -3634,4 +3808,7 @@ public static partial class SplitAssignmentOrderDifferentialKernels
         }
     }
 #endif
+
+    [GpuDeviceFunction]
+    private static int Digits((int Tens, int Ones) pair) => pair.Tens * 10 + pair.Ones;
 }

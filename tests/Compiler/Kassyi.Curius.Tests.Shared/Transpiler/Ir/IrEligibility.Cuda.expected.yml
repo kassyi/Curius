@@ -1690,6 +1690,8 @@
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.CombineNarrow", unsupported: "Cuda:IrFieldReference/TupleElement", count: 2}
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.CombineTargetTyped", reason: "UnsupportedForm", detail: "Cuda:IrFieldReference/TupleElement", count: 1}
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.CombineTargetTyped", unsupported: "Cuda:IrFieldReference/TupleElement", count: 3}
+- {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.Digits", reason: "UnsupportedForm", detail: "Cuda:IrFieldReference/TupleElement", count: 1}
+- {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.Digits", unsupported: "Cuda:IrFieldReference/TupleElement", count: 2}
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.FillSpan", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.First", reason: "UnsupportedForm", detail: "Cuda:IrFieldReference/TupleElement", count: 1}
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.First", unsupported: "Cuda:IrFieldReference/TupleElement", count: 1}

@@ -112,8 +112,7 @@ internal static class HeldTargets
         for (var i = 0; i < targets.Length; i++)
         {
             // [WHY] A target that declares its variables, var (x, y) or the var x of (var x, y), evaluates nothing where
-            // it stands, and no element can read what it declares (DeconstructionTargets.LeavesOfTarget has no leaf for
-            // it either)
+            // it stands, and no element can read what it declares
             if (i >= held.Index && targets[i] is not IDeclarationExpressionOperation)
             {
                 var effects = EffectsInPlace(targets[i], held.BindsArguments && i == held.Index, sourceModel);

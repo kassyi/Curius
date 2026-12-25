@@ -1035,6 +1035,62 @@ public class SplitAssignmentOrderDifferentialTests
             nameof(K.OneDeclaredTargetBeforeACallThatSuspendsWithMaskKernel), 1212,
             static (v, r, s) => K.LaunchOneDeclaredTargetBeforeACallThatSuspendsWithMaskKernel(v, r,
                 gridDimX: s.GridX, blockDimX: s.BlockX)),
+        ["InitializerAfterAConstructorThatWritesItsElement"] = ValueResult(
+            nameof(K.InitializerAfterAConstructorThatWritesItsElementKernel), 55,
+            static (v, r, s) => K.LaunchInitializerAfterAConstructorThatWritesItsElementKernel(v, r,
+                gridDimX: s.GridX, blockDimX: s.BlockX)),
+        ["InitializerAfterAConstructorThatWritesItsElementWithMask"] = ValueResult(
+            nameof(K.InitializerAfterAConstructorThatWritesItsElementWithMaskKernel), 55,
+            static (v, r, s) => K.LaunchInitializerAfterAConstructorThatWritesItsElementWithMaskKernel(v, r,
+                gridDimX: s.GridX, blockDimX: s.BlockX)),
+        ["TupleLeftOfAnAnd"] = ValueResult(
+            nameof(K.TupleLeftOfAnAndKernel), 1,
+            static (v, r, s) => K.LaunchTupleLeftOfAnAndKernel(v, r,
+                gridDimX: s.GridX, blockDimX: s.BlockX)),
+        ["TupleLeftOfAnAndWithMask"] = ValueResult(
+            nameof(K.TupleLeftOfAnAndWithMaskKernel), 1,
+            static (v, r, s) => K.LaunchTupleLeftOfAnAndWithMaskKernel(v, r,
+                gridDimX: s.GridX, blockDimX: s.BlockX)),
+        ["TupleLeftOfACoalesce"] = ValueResult(
+            nameof(K.TupleLeftOfACoalesceKernel), 13,
+            static (v, r, s) => K.LaunchTupleLeftOfACoalesceKernel(v, r,
+                gridDimX: s.GridX, blockDimX: s.BlockX)),
+        ["TupleLeftOfACoalesceWithMask"] = ValueResult(
+            nameof(K.TupleLeftOfACoalesceWithMaskKernel), 13,
+            static (v, r, s) => K.LaunchTupleLeftOfACoalesceWithMaskKernel(v, r,
+                gridDimX: s.GridX, blockDimX: s.BlockX)),
+        ["TupleThatASwitchSelectsOn"] = ValueResult(
+            nameof(K.TupleThatASwitchSelectsOnKernel), 1,
+            static (v, r, s) => K.LaunchTupleThatASwitchSelectsOnKernel(v, r,
+                gridDimX: s.GridX, blockDimX: s.BlockX)),
+        ["TupleThatASwitchSelectsOnWithMask"] = ValueResult(
+            nameof(K.TupleThatASwitchSelectsOnWithMaskKernel), 1,
+            static (v, r, s) => K.LaunchTupleThatASwitchSelectsOnWithMaskKernel(v, r,
+                gridDimX: s.GridX, blockDimX: s.BlockX)),
+        ["TupleInAnArrayInitializer"] = ValueResult(
+            nameof(K.TupleInAnArrayInitializerKernel), 133,
+            static (v, r, s) => K.LaunchTupleInAnArrayInitializerKernel(v, r,
+                gridDimX: s.GridX, blockDimX: s.BlockX)),
+        ["TupleInAnArrayInitializerWithMask"] = ValueResult(
+            nameof(K.TupleInAnArrayInitializerWithMaskKernel), 133,
+            static (v, r, s) => K.LaunchTupleInAnArrayInitializerWithMaskKernel(v, r,
+                gridDimX: s.GridX, blockDimX: s.BlockX)),
+        ["ArrayTargetBeforeAnElementThatTheSplitReads"] = ValueResult(
+            nameof(K.ArrayTargetBeforeAnElementThatTheSplitReadsKernel), 7007,
+            static (v, r, s) => K.LaunchArrayTargetBeforeAnElementThatTheSplitReadsKernel(v, r,
+                gridDimX: s.GridX, blockDimX: s.BlockX)),
+        ["ArrayTargetBeforeAnElementThatTheSplitReadsWithMask"] = ValueResult(
+            nameof(K.ArrayTargetBeforeAnElementThatTheSplitReadsWithMaskKernel), 7007,
+            static (v, r, s) => K.LaunchArrayTargetBeforeAnElementThatTheSplitReadsWithMaskKernel(v, r,
+                gridDimX: s.GridX, blockDimX: s.BlockX)),
+        ["OutOfRangeTargetBeforeAnElementThatWrites"] = OutOfRangeResult(
+            nameof(K.OutOfRangeTargetBeforeAnElementThatWritesKernel),
+            static (v, r, s) => K.LaunchOutOfRangeTargetBeforeAnElementThatWritesKernel(v, r,
+                gridDimX: s.GridX, blockDimX: s.BlockX)),
+        ["OutOfRangeTargetBeforeAnElementThatWritesWithMask"] = OutOfRangeResult(
+            nameof(K.OutOfRangeTargetBeforeAnElementThatWritesWithMaskKernel),
+            static (v, r, s) => K.LaunchOutOfRangeTargetBeforeAnElementThatWritesWithMaskKernel(v, r,
+                gridDimX: s.GridX, blockDimX: s.BlockX)),
         ["LiteralConvertedAsAWhole"] = ValueResult(
             nameof(K.LiteralConvertedAsAWholeKernel), 445,
             static (v, r, s) => K.LaunchLiteralConvertedAsAWholeKernel(v, r, gridDimX: s.GridX,
@@ -1248,6 +1304,18 @@ public class SplitAssignmentOrderDifferentialTests
         {
             Reference = null,
             ExpectedException = static (_, _) => ExceptionPolicy.Expect<TException>(),
+        };
+
+    // A kernel that selects a target past its first array and leaves the result as it was: on the managed path only, as
+    // the native and CUDA code would write past the array
+    private static DifferentialCase OutOfRangeResult(string kernel, Action<int[], int[], LaunchShape> launch) =>
+        ValueResult(kernel, 0, (v, r, s) => Assert.Throws<IndexOutOfRangeException>(() => launch(v, r, s))) with
+        {
+            SkippedPaths = new Dictionary<DiffPath, string>
+            {
+                [DiffPath.Native] = "#718 (an array element out of range is written past the array on native)",
+                [DiffPath.Cuda] = "#718 (an array element out of range is written past the array on release CUDA)",
+            },
         };
 
     private static DifferentialCase CellResult(string kernel, int expected,

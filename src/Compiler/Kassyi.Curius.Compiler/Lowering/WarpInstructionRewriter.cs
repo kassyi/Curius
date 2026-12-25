@@ -89,6 +89,29 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
                 .WithTriviaFrom(statement)
             : statement;
 
+    // Whether C# evaluates each operand of node exactly once, in the order they are visited. A kind that is not listed
+    // is taken as one that does not: an arm of a switch expression, the member after ?., an object initializer. So is
+    // checked(...) and unchecked(...), whose operands would leave the overflow context
+    internal static bool EvaluatesOperandsInOrder(SyntaxNode node) => node switch
+    {
+        StatementSyntax or VariableDeclaratorSyntax or EqualsValueClauseSyntax or ArgumentSyntax or
+            BaseArgumentListSyntax => true,
+        // The variable of an earlier declarator is declared in the statement, so nothing after it may move in front
+        VariableDeclarationSyntax declaration => declaration.Variables.Count == 1,
+        AssignmentExpressionSyntax assignment => !assignment.IsKind(SyntaxKind.CoalesceAssignmentExpression),
+        BinaryExpressionSyntax binary => !binary.IsKind(SyntaxKind.CoalesceExpression,
+            SyntaxKind.LogicalAndExpression, SyntaxKind.LogicalOrExpression),
+        ParenthesizedExpressionSyntax or CastExpressionSyntax or PrefixUnaryExpressionSyntax or
+            PostfixUnaryExpressionSyntax or TupleExpressionSyntax or InvocationExpressionSyntax or
+            MemberAccessExpressionSyntax or ElementAccessExpressionSyntax or
+            BaseObjectCreationExpressionSyntax or RefExpressionSyntax => true,
+        // The elements of stackalloc T[] { ... }, in order; the size of an array is in its type, which is not listed
+        StackAllocArrayCreationExpressionSyntax or ImplicitStackAllocArrayCreationExpressionSyntax or
+            ArrayCreationExpressionSyntax or ImplicitArrayCreationExpressionSyntax => true,
+        InitializerExpressionSyntax initializer => initializer.IsKind(SyntaxKind.ArrayInitializerExpression),
+        _ => false
+    };
+
     private class StatementRewriter(
         WarpInstructionRewriter parent,
         StatementSyntax rootStatement,
@@ -146,25 +169,6 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
 
             return visited;
         }
-
-        // Whether C# evaluates each operand of node exactly once, in the order they are visited. A kind that is not
-        // listed is taken as one that does not: an arm of a switch expression, the member after ?., an initializer. So
-        // is checked(...) and unchecked(...), whose operands would leave the overflow context
-        private static bool EvaluatesOperandsInOrder(SyntaxNode node) => node switch
-        {
-            StatementSyntax or VariableDeclaratorSyntax or EqualsValueClauseSyntax or ArgumentSyntax or
-                BaseArgumentListSyntax => true,
-            // The variable of an earlier declarator is declared in the statement, so nothing after it may move in front
-            VariableDeclarationSyntax declaration => declaration.Variables.Count == 1,
-            AssignmentExpressionSyntax assignment => !assignment.IsKind(SyntaxKind.CoalesceAssignmentExpression),
-            BinaryExpressionSyntax binary => !binary.IsKind(SyntaxKind.CoalesceExpression,
-                SyntaxKind.LogicalAndExpression, SyntaxKind.LogicalOrExpression),
-            ParenthesizedExpressionSyntax or CastExpressionSyntax or PrefixUnaryExpressionSyntax or
-                PostfixUnaryExpressionSyntax or TupleExpressionSyntax or InvocationExpressionSyntax or
-                MemberAccessExpressionSyntax or ElementAccessExpressionSyntax or
-                BaseObjectCreationExpressionSyntax or RefExpressionSyntax => true,
-            _ => false
-        };
 
         // Replaces the operands from start on, which are parts of operand or its form before a spill, with operand
         private void KeepInStatement(int start, ExpressionSyntax operand, bool isTarget = false)
