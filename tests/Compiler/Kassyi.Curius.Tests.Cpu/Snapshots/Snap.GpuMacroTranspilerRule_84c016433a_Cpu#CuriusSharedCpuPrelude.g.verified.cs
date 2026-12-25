@@ -2719,7 +2719,8 @@ const char* location;
 // How a thread called one warp collective of a frame, for the check of the lanes that have exited
 // (__curius_warp_check_exited_lanes); the lanes meet without it: the mask it passed last and the passes of the loops around
 // that call (the first depth keys). The frame keeps one per call of its body for the whole run of the thread, also when a
-// device function returns and over the grid phases of a cooperative kernel. ManagedWarpCalls keeps the same
+// device function returns and over the grid phases of a cooperative kernel. ManagedWarpCalls keeps the same,
+// except for the calls of Warp.ActiveMask(), which no check reads
 struct __curius_warp_call {
 uint32_t used;
 uint32_t mask;
