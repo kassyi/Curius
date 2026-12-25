@@ -140,7 +140,7 @@ internal static class CudaHostLaunchEmitter
                     var sharing = ArraySharingPlan.ForCuda(kernel.Host, isDevicePtr);
                     var readsOwnRecord = KernelLaunchEmitter.ReadsOwnRecord(isDevicePtr, isCheckedBuild, kernel.Host);
                     KernelLaunchEmitter.WriteVariablesInitialization(writer, kernel.Host, sharing, isDevicePtr,
-                        readsOwnRecord);
+                        isCheckedBuild, readsOwnRecord);
 
                     writer.AppendLine("try");
                     using (writer.Scope())
@@ -152,7 +152,8 @@ internal static class CudaHostLaunchEmitter
                     writer.AppendLine("finally");
                     using (writer.Scope())
                     {
-                        KernelLaunchEmitter.WriteCleanup(writer, kernel.Host, sharing, isDevicePtr, readsOwnRecord);
+                        KernelLaunchEmitter.WriteCleanup(writer, kernel.Host, sharing, isDevicePtr, isCheckedBuild,
+                            readsOwnRecord);
                     }
 
                     if (resultAfterCaptureCheck)
