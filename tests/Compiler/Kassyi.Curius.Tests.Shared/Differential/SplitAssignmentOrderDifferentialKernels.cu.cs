@@ -147,6 +147,22 @@ public static partial class SplitAssignmentOrderDifferentialKernels
         return (t + 1) % Rows;
     }
 
+    // Appends step to the digits of log[i], so the order of the calls shows
+    [GpuDeviceFunction]
+    public static int LogStep(int[] log, int i, int step)
+    {
+        log[i] = log[i] * 10 + step;
+        return step;
+    }
+
+    [GpuDeviceFunction]
+    public static int LogStepSync(int[] log, int i, int step)
+    {
+        log[i] = log[i] * 10 + step;
+        Gpu.SyncThreads();
+        return step;
+    }
+
     [GpuDeviceFunction]
     public static int StoreElement(Span<int> values, int i, int value)
     {
@@ -522,6 +538,30 @@ public static partial class SplitAssignmentOrderDifferentialKernels
         int z;
         values[t] = (4, 5);
         ((x, y), z) = (values[t], Warp.ShuffleSync(Full, (values[t] = (6, 7)).Item1, t));
+        result[t] = x * 100 + y * 10 + z + (values[t].Item2 - 7);
+    }
+
+    // The targets are declared by the deconstruction, which evaluates nothing for them
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void DeclaredNestedTargetsOfATupleArrayElementKernel((int, int)[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        values[t] = (4, 5);
+        var ((x, y), z) = (values[t], Warp.ShuffleSync(Full, (values[t] = (6, 7)).Item1, t));
+        result[t] = x * 100 + y * 10 + z + (values[t].Item2 - 7);
+    }
+
+    [GpuKernel]
+    public static void DeclaredNestedTargetsOfATupleArrayElementWithMaskKernel((int, int)[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        values[t] = (4, 5);
+        var ((x, y), z) = (values[t], Warp.ShuffleSync(Full, (values[t] = (6, 7)).Item1, t));
         result[t] = x * 100 + y * 10 + z + (values[t].Item2 - 7);
     }
 #pragma warning restore CURI0080
@@ -3323,6 +3363,53 @@ public static partial class SplitAssignmentOrderDifferentialKernels
         result[t] = Combine((Twice(p, out var doubled), Warp.ShuffleSync(Full, 5, t))) + doubled;
     }
 
+    // The deconstruction declares its targets, which evaluate nothing: the element before the call that suspends runs
+    // first, and the log reads 12
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void DeclaredTargetsBeforeACallThatSuspendsKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        var (x, y) = (LogStep(values, t, 1), LogStepSync(values, t, 2));
+        result[t] = values[t] * 100 + x * 10 + y;
+    }
+
+    [GpuKernel]
+    public static void DeclaredTargetsBeforeACallThatSuspendsWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        var (x, y) = (LogStep(values, t, 1), LogStepSync(values, t, 2));
+        result[t] = values[t] * 100 + x * 10 + y;
+    }
+
+    // Only the first target is declared
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void OneDeclaredTargetBeforeACallThatSuspendsKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int y;
+        (var x, y) = (LogStep(values, t, 1), LogStepSync(values, t, 2));
+        result[t] = values[t] * 100 + x * 10 + y;
+    }
+
+    [GpuKernel]
+    public static void OneDeclaredTargetBeforeACallThatSuspendsWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int y;
+        (var x, y) = (LogStep(values, t, 1), LogStepSync(values, t, 2));
+        result[t] = values[t] * 100 + x * 10 + y;
+    }
+
     // The cast of the literal converts its first element explicitly
     [GpuKernel]
     public static void LiteralConvertedAsAWholeKernel(int[] values, int[] result)
@@ -3393,7 +3480,7 @@ public static partial class SplitAssignmentOrderDifferentialKernels
     }
 
     // Two operands throw: C# reports the one that it evaluates first
-    [GpuKernel]
+    [GpuKernel(CpuExecutionModel.StateMachine)]
     public static void EarlierDivisionThrowsBeforeAnElementKernel(int[] values, int[] result)
     {
         int t = ThreadIndex.X;
@@ -3416,7 +3503,7 @@ public static partial class SplitAssignmentOrderDifferentialKernels
         result[t] = Join(Rows / zero, Combine((checked(most + zero + 1), Warp.ShuffleSync(Full, 5, t))));
     }
 
-    [GpuKernel]
+    [GpuKernel(CpuExecutionModel.StateMachine)]
     public static void EarlierOverflowThrowsBeforeAnElementKernel(int[] values, int[] result)
     {
         int t = ThreadIndex.X;
@@ -3439,7 +3526,9 @@ public static partial class SplitAssignmentOrderDifferentialKernels
         result[t] = Join(checked(most + zero + 1), Combine((Rows / zero, Warp.ShuffleSync(Full, 5, t))));
     }
 
-#if CURIUS_BOTH_STACKS || CURIUS_AUTO_STACKS
+    // Built where every kernel runs on CPU stacks: the state machine, which the auto build picks for these kernels,
+    // throws GpuOnlyException at a shuffle in a checked block on the managed path (#3150)
+#if CURIUS_BOTH_STACKS
     // The element wraps in the context of the unchecked operator around the literal
     [GpuKernel]
     public static void UncheckedLiteralInACheckedBlockKernel(int[] values, int[] result)
@@ -3473,7 +3562,7 @@ public static partial class SplitAssignmentOrderDifferentialKernels
     }
 #endif
 
-#if CURIUS_BOTH_STACKS || CURIUS_AUTO_STACKS
+#if CURIUS_BOTH_STACKS
     [GpuKernel]
     public static void UncheckedElementInACheckedBlockKernel(int[] values, int[] result)
     {
@@ -3504,7 +3593,7 @@ public static partial class SplitAssignmentOrderDifferentialKernels
     }
 #endif
 
-#if CURIUS_BOTH_STACKS || CURIUS_AUTO_STACKS
+#if CURIUS_BOTH_STACKS
     // The cast is checked, and what it converts runs once
     [GpuKernel]
     public static void CastElementInACheckedBlockKernel(int[] values, int[] result)

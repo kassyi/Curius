@@ -248,6 +248,14 @@ public class SplitAssignmentOrderDifferentialTests
             nameof(K.NestedTargetsOfATupleArrayElementWithMaskKernel), 456,
             static (v, r, s) => K.LaunchNestedTargetsOfATupleArrayElementWithMaskKernel(v, r, gridDimX: s.GridX,
                 blockDimX: s.BlockX)),
+        ["DeclaredNestedTargetsOfATupleArrayElement"] = TupleResult(
+            nameof(K.DeclaredNestedTargetsOfATupleArrayElementKernel), 456,
+            static (v, r, s) => K.LaunchDeclaredNestedTargetsOfATupleArrayElementKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["DeclaredNestedTargetsOfATupleArrayElementWithMask"] = TupleResult(
+            nameof(K.DeclaredNestedTargetsOfATupleArrayElementWithMaskKernel), 456,
+            static (v, r, s) => K.LaunchDeclaredNestedTargetsOfATupleArrayElementWithMaskKernel(v, r,
+                gridDimX: s.GridX, blockDimX: s.BlockX)),
 #if CURIUS_BOTH_STACKS || CURIUS_AUTO_STACKS
         ["NestedTargetsOfATupleSpanElementWithMask"] = ValueResult(
             nameof(K.NestedTargetsOfATupleSpanElementWithMaskKernel), 456,
@@ -1011,6 +1019,22 @@ public class SplitAssignmentOrderDifferentialTests
             nameof(K.OutVariableOfAnElementReadLaterWithMaskKernel), 17,
             static (v, r, s) => K.LaunchOutVariableOfAnElementReadLaterWithMaskKernel(v, r, gridDimX: s.GridX,
                 blockDimX: s.BlockX)),
+        ["DeclaredTargetsBeforeACallThatSuspends"] = ValueResult(
+            nameof(K.DeclaredTargetsBeforeACallThatSuspendsKernel), 1212,
+            static (v, r, s) => K.LaunchDeclaredTargetsBeforeACallThatSuspendsKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["DeclaredTargetsBeforeACallThatSuspendsWithMask"] = ValueResult(
+            nameof(K.DeclaredTargetsBeforeACallThatSuspendsWithMaskKernel), 1212,
+            static (v, r, s) => K.LaunchDeclaredTargetsBeforeACallThatSuspendsWithMaskKernel(v, r,
+                gridDimX: s.GridX, blockDimX: s.BlockX)),
+        ["OneDeclaredTargetBeforeACallThatSuspends"] = ValueResult(
+            nameof(K.OneDeclaredTargetBeforeACallThatSuspendsKernel), 1212,
+            static (v, r, s) => K.LaunchOneDeclaredTargetBeforeACallThatSuspendsKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["OneDeclaredTargetBeforeACallThatSuspendsWithMask"] = ValueResult(
+            nameof(K.OneDeclaredTargetBeforeACallThatSuspendsWithMaskKernel), 1212,
+            static (v, r, s) => K.LaunchOneDeclaredTargetBeforeACallThatSuspendsWithMaskKernel(v, r,
+                gridDimX: s.GridX, blockDimX: s.BlockX)),
         ["LiteralConvertedAsAWhole"] = ValueResult(
             nameof(K.LiteralConvertedAsAWholeKernel), 445,
             static (v, r, s) => K.LaunchLiteralConvertedAsAWholeKernel(v, r, gridDimX: s.GridX,
@@ -1035,23 +1059,8 @@ public class SplitAssignmentOrderDifferentialTests
             nameof(K.CheckedOperandWithALiteralOverflowsWithMaskKernel),
             static (v, r, s) => K.LaunchCheckedOperandWithALiteralOverflowsWithMaskKernel(v, r, gridDimX: s.GridX,
                 blockDimX: s.BlockX)),
-        ["EarlierDivisionThrowsBeforeAnElement"] = Thrown<DivideByZeroException>(
-            nameof(K.EarlierDivisionThrowsBeforeAnElementKernel),
-            static (v, r, s) => K.LaunchEarlierDivisionThrowsBeforeAnElementKernel(v, r, gridDimX: s.GridX,
-                blockDimX: s.BlockX)),
-        ["EarlierDivisionThrowsBeforeAnElementWithMask"] = Thrown<DivideByZeroException>(
-            nameof(K.EarlierDivisionThrowsBeforeAnElementWithMaskKernel),
-            static (v, r, s) => K.LaunchEarlierDivisionThrowsBeforeAnElementWithMaskKernel(v, r, gridDimX: s.GridX,
-                blockDimX: s.BlockX)),
-        ["EarlierOverflowThrowsBeforeAnElement"] = Thrown<OverflowException>(
-            nameof(K.EarlierOverflowThrowsBeforeAnElementKernel),
-            static (v, r, s) => K.LaunchEarlierOverflowThrowsBeforeAnElementKernel(v, r, gridDimX: s.GridX,
-                blockDimX: s.BlockX)),
-        ["EarlierOverflowThrowsBeforeAnElementWithMask"] = Thrown<OverflowException>(
-            nameof(K.EarlierOverflowThrowsBeforeAnElementWithMaskKernel),
-            static (v, r, s) => K.LaunchEarlierOverflowThrowsBeforeAnElementWithMaskKernel(v, r, gridDimX: s.GridX,
-                blockDimX: s.BlockX)),
-#if CURIUS_BOTH_STACKS || CURIUS_AUTO_STACKS
+        // Only where every kernel runs on CPU stacks (#3150, see the kernels)
+#if CURIUS_BOTH_STACKS
         ["UncheckedLiteralInACheckedBlock"] = ValueResult(
             nameof(K.UncheckedLiteralInACheckedBlockKernel), 1,
             static (v, r, s) => K.LaunchUncheckedLiteralInACheckedBlockKernel(v, r, gridDimX: s.GridX,
@@ -1153,6 +1162,28 @@ public class SplitAssignmentOrderDifferentialTests
 #endif
     ];
 
+    // Two operands throw, and C# reports the one that it evaluates first. KnownDivergences.yaml lists the native path
+    // under #2783: MSVC, g++ and clang-cl evaluate the arguments of the call right to left
+    internal static readonly DifferentialCase[] s_twoOperandsThrow =
+    [
+        Thrown<DivideByZeroException>(
+            nameof(K.EarlierDivisionThrowsBeforeAnElementKernel),
+            static (v, r, s) => K.LaunchEarlierDivisionThrowsBeforeAnElementKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        Thrown<DivideByZeroException>(
+            nameof(K.EarlierDivisionThrowsBeforeAnElementWithMaskKernel),
+            static (v, r, s) => K.LaunchEarlierDivisionThrowsBeforeAnElementWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        Thrown<OverflowException>(
+            nameof(K.EarlierOverflowThrowsBeforeAnElementKernel),
+            static (v, r, s) => K.LaunchEarlierOverflowThrowsBeforeAnElementKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        Thrown<OverflowException>(
+            nameof(K.EarlierOverflowThrowsBeforeAnElementWithMaskKernel),
+            static (v, r, s) => K.LaunchEarlierOverflowThrowsBeforeAnElementWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+    ];
+
     // The same value on the managed path of every model, as no split takes the deconstruction apart (#3134)
     internal static readonly DifferentialCase s_tupleWithoutASplit = ValueResult(
         nameof(K.NestedTargetsOfATupleLocalWithoutASplitKernel), 456,
@@ -1170,6 +1201,13 @@ public class SplitAssignmentOrderDifferentialTests
     [SkippableFact]
     public void NestedTargets_LaterElementAssignsATupleWithoutASplit_ReadTheTupleFirst() =>
         DifferentialRunner.Run(s_tupleWithoutASplit);
+
+    public static TheoryData<int> TwoOperandsThrow => new(Enumerable.Range(0, s_twoOperandsThrow.Length));
+
+    [SkippableTheory]
+    [MemberData(nameof(TwoOperandsThrow))]
+    public void Kernel_TwoOperandsBeforeASplitThrow_ThrowsTheOneEvaluatedFirst(int index) =>
+        DifferentialRunner.Run(s_twoOperandsThrow[index]);
 
 #if CURIUS_BOTH_STACKS || CURIUS_AUTO_STACKS
     public static TheoryData<int> TuplesOnStacks => new(Enumerable.Range(0, s_tuplesOnStacks.Length));

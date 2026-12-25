@@ -215,6 +215,24 @@
       paths: [Native]
       compilers: [Msvc, Gcc, ClangCl]
       columns: [$exception]
+    # Two operands of a call throw where a later element of a tuple has a split; the state machine and the masked
+    # stacks leave both in the call
+    - case: SplitAssignmentOrderDifferentialKernels.EarlierDivisionThrowsBeforeAnElementKernel
+      paths: [Native]
+      compilers: [Msvc, Gcc, ClangCl]
+      columns: [$exception]
+    - case: SplitAssignmentOrderDifferentialKernels.EarlierDivisionThrowsBeforeAnElementWithMaskKernel
+      paths: [Native]
+      compilers: [Msvc, Gcc, ClangCl]
+      columns: [$exception]
+    - case: SplitAssignmentOrderDifferentialKernels.EarlierOverflowThrowsBeforeAnElementKernel
+      paths: [Native]
+      compilers: [Msvc, Gcc, ClangCl]
+      columns: [$exception]
+    - case: SplitAssignmentOrderDifferentialKernels.EarlierOverflowThrowsBeforeAnElementWithMaskKernel
+      paths: [Native]
+      compilers: [Msvc, Gcc, ClangCl]
+      columns: [$exception]
     - case: EvaluationOrderPendingBugsDifferentialKernels.CallDivideNullKernel
       paths: [Native]
       compilers: [Msvc, Gcc, ClangCl]
