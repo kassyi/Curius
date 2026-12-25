@@ -329,7 +329,7 @@ public static partial class ManagedGpuContext
     {
         // [WHY] The lanes that reach the call together are the ones that published it in the same round, so the lane
         // leaves its stack also when no other lane is on the way, as every collective does
-        var at = MeetStackWarp(frame, site, depth, 0u, 0u, "Warp.ActiveMask", location);
+        var at = MeetStackWarp(frame, site, depth, 0u, 0u, ActiveMaskName, location);
         return __curius_warp_active_mask_read(0, ref at, site, location);
     }
 

@@ -55,6 +55,9 @@ public static partial class ManagedGpuContext
     // keeps as many); the passes of a call inside more are not known (WarpUnknownDepth)
     private const int WarpKeyCapacity = 16;
 
+    // The name with which Warp.ActiveMask() publishes (WarpShuffleShape in the compiler)
+    private const string ActiveMaskName = "Warp.ActiveMask";
+
     // The number of keys of a call whose passes are not known
     private const int WarpUnknownDepth = WarpKeyCapacity + 1;
 
@@ -282,8 +285,14 @@ public static partial class ManagedGpuContext
             Name = name,
             Location = location
         };
-        WarpCalls.Record(tid, new WarpInstance(frame.WarpPath, site), mask, depth,
-            WarpKeys.AsSpan(WarpKeyCapacity * tid, Math.Min(depth, WarpKeyCapacity)));
+        // [WHY] Warp.ActiveMask() has no mask to check (CheckExitedLanes), so its calls are not kept. The mask 0 does not tell it
+        // apart: a shuffle may pass it too, and reads no lane when its source is outside the width
+        if (name != ActiveMaskName)
+        {
+            WarpCalls.Record(tid, new WarpInstance(frame.WarpPath, site), mask, depth,
+                WarpKeys.AsSpan(WarpKeyCapacity * tid, Math.Min(depth, WarpKeyCapacity)));
+        }
+
         WarpWaiting[tid] = true;
         RaceWarpArrive(tid, slot);
     }
