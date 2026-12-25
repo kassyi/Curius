@@ -1506,6 +1506,20 @@
 - {file: "Differential/ParenthesizedSuspendingCallKernels.cu.cs", method: "ParenthesizedSuspendingCallKernels.WaitAndMakePair", unsupported: "Cuda:IrStructCreation/-", count: 1}
 - {file: "Differential/ParenthesizedSuspendingCallKernels.cu.cs", method: "ParenthesizedSuspendingCallKernels.WaitAndReturn", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "Differential/ParenthesizedSuspendingCallKernels.cu.cs", method: "ParenthesizedSuspendingCallKernels.WaitAndReturn", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "HiddenBufferCursor.Hidden", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "HiddenSpanCursor.Hidden", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "HiddenSpanCursor.Hidden", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "HiddenTypeCursor.Hidden", reason: "None", count: 1}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "PassedAgainParameterKernels.HiddenBufferChanged", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "PassedAgainParameterKernels.HiddenSpanChanged", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "PassedAgainParameterKernels.HiddenTypeChanged", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "PassedAgainParameterKernels.ReadLate", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "PassedAgainParameterKernels.ReadLate", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "PassedAgainParameterKernels.ReadLate", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "PassedAgainParameterKernels.SiblingChangesAKeptPart", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "PassedAgainParameterKernels.SiblingChangesAKeptPart", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "PassedAgainParameterKernels.TwoBarriers", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "PassedAgainParameterKernels.VolatileBesideChanged", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
 - {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.DigitsIn", reason: "None", count: 1}
 - {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterClear", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterClear", unsupported: "Cuda:IrAssignment/-", count: 1}
@@ -5365,11 +5379,19 @@
 - {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "KeptParameterFunctions.ValueAssignedInAMethod", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "KeptParameterFunctions.ValueAssignedInAMethod", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "KeptParameterFunctions.ValueAssignedInAMethod", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "KeptParameterFunctions.ValueBesideARefField", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "KeptParameterFunctions.ValueBesideARefField", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "KeptParameterFunctions.ValueBesideARefField", unsupported: "Cuda:IrFieldReference/RefField", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "KeptParameterFunctions.ValueBesideARefField", unsupported: "Cuda:IrIncrement/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "LostParameterKernels.NestedSpanAssigned", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "LostParameterKernels.NestedSpanAssigned", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "LostParameterKernels.NestedSpanAssigned", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "LostParameterKernels.NestedSpanAssigned", unsupported: "Cuda:IrCall/TargetNull", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "LostParameterKernels.NestedSpanAssigned", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "LostParameterKernels.RefFieldReassigned", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "LostParameterKernels.RefFieldReassigned", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "LostParameterKernels.RefFieldReassigned", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "LostParameterKernels.RefFieldReassigned", unsupported: "Cuda:IrFieldReference/RefField", count: 2}
 - {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "LostParameterKernels.SpanAndValueAssigned", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "LostParameterKernels.SpanAndValueAssigned", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "LostParameterKernels.SpanAndValueAssigned", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
@@ -5403,9 +5425,6 @@
 - {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "LostParameterKernels.SpanFieldPassedByReference", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "LostParameterKernels.SpanFieldPassedByReference", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "LostParameterKernels.SpanFieldPassedByReference", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
-- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "LostParameterKernels.ValueBesideARefField", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
-- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "LostParameterKernels.ValueBesideARefField", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
-- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "LostParameterKernels.ValueBesideARefField", unsupported: "Cuda:IrIncrement/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "LostParameterKernels.WholeValueAssigned", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "LostParameterKernels.WholeValueAssigned", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "LostParameterKernels.WholeValueAssigned", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
@@ -5880,14 +5899,23 @@
 - {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.KeptByTheCallee", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.KeptByTheCallee", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.KeptByTheCallee", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
-- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.LostBehindAReference", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
-- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.LostBehindAReference", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.LostBehindAReference", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.LostBehindAReference", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
-- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.LostInACallee", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
-- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.LostInACallee", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.LostInACallee", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.LostInACallee", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.LostThroughARefField", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.LostThroughARefField", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.LostThroughARefField", unsupported: "Cuda:IrStructCreation/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.PassOn", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.PassOn", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.PassOnPosition", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.PassOnPosition", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.PositionKeptBehindAReference", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.PositionKeptBehindAReference", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.PositionKeptBehindAReference", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.PositionKeptByACallee", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.PositionKeptByACallee", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.PositionKeptByACallee", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.ReadInside", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.ReadInside", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.ReadInside", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
@@ -5908,6 +5936,10 @@
 - {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "UnkeptArgumentFunctions.ReadPair", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "UnkeptArgumentFunctions.ReadPair", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "UnkeptArgumentFunctions.ReadPair", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "UnkeptArgumentFunctions.ReadThrough", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "UnkeptArgumentFunctions.ReadThrough", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "UnkeptArgumentFunctions.ReadThrough", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "UnkeptArgumentFunctions.ReadThrough", unsupported: "Cuda:IrFieldReference/RefField", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/UserRefLocalTargetKernels.cu.cs", method: "UserRefLocalTargetKernels.GetSlot", reason: "None", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/UserRefLocalTargetKernels.cu.cs", method: "UserRefLocalTargetKernels.Right", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/UserRefLocalTargetKernels.cu.cs", method: "UserRefLocalTargetKernels.Right", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
@@ -6385,10 +6417,14 @@
 - {file: "TestCases/Diagnostics/CrossAssembly/Library.cs", method: "LibMath.Twice", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/MiddleLibrary.cs", method: "LibMiddle.IncTwice", reason: "OpaqueNode", detail: "Invalid/InvocationExpression", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/PartWriteConsumer.cs", method: "PartWriteKernels.ChangePart", reason: "OpaqueNode", detail: "Invalid/InvocationExpression", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/PartWriteConsumer.cs", method: "PartWriteKernels.ChangeValue", reason: "OpaqueNode", detail: "Invalid/InvocationExpression", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/PartWriteConsumer.cs", method: "PartWriteKernels.ReadPart", reason: "OpaqueNode", detail: "Invalid/InvocationExpression", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/PartWriteLibrary.cs", method: "LibParts.AddFirst", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/PartWriteLibrary.cs", method: "LibParts.AddFirst", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/PartWriteLibrary.cs", method: "LibParts.AddFirst", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/PartWriteLibrary.cs", method: "LibParts.Advance", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/PartWriteLibrary.cs", method: "LibParts.Advance", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/PartWriteLibrary.cs", method: "LibParts.Advance", unsupported: "Cuda:IrCall/TargetNull", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/PartWriteLibrary.cs", method: "LibParts.Increment", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/PartWriteLibrary.cs", method: "LibParts.Increment", unsupported: "Cuda:IrIncrement/-", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/RefStructConversionLibrary.cs", method: "ScaledKernels.Add", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}

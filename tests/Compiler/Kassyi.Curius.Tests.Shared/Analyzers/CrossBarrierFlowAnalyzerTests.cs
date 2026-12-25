@@ -138,7 +138,7 @@ public class CrossBarrierFlowAnalyzerTests : TranspilerTestBase
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task CrossBarrierRefStructParameters_PartChangedBeforeSplit_ReportsEachChangingFunctionOnly()
+    public async Task CrossBarrierRefStructParameters_PartKeptByTheFrame_IsNotReported()
     {
         const string TestCase = "Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs";
 
@@ -148,39 +148,48 @@ public class CrossBarrierFlowAnalyzerTests : TranspilerTestBase
 
         var diagnostics = await GeneratorTestRunner.TestAnalyzer(TestCase, s_analyzer).GetDiagnosticsAsync();
 
-        // Each function of ChangedParameterPartKernels is a form that changes its parameter c, and no other function is
-        // reported
-        var root = await compilation.SyntaxTrees
-            .Single(static t => t.ToString().Contains("class ChangedParameterPartKernels", StringComparison.Ordinal))
-            .GetRootAsync();
-        var expected = root.DescendantNodes()
+        Assert.DoesNotContain(diagnostics,
+            static d => d.Id == CuriusDiagnostics.CrossBarrierRefStructProhibited.Id);
+
+        // Each function of ChangedParameterPartKernels is a form that changes a part of its parameter c, which a frame
+        // that keeps no part would lose (UnchangedParameterPartKernels also changes parts after the last split point,
+        // which the walk does not tell apart, but its Read functions only read, except ReadBefore, which changes c and
+        // reads only a copy after the barrier)
+        var tree = compilation.SyntaxTrees
+            .Single(static t => t.ToString().Contains("class ChangedParameterPartKernels", StringComparison.Ordinal));
+        var model = compilation.GetSemanticModel(tree);
+        var root = await tree.GetRootAsync();
+        string[] Changes(string className) => root.DescendantNodes()
+            .OfType<ClassDeclarationSyntax>()
+            .Single(c => c.Identifier.Text == className)
+            .Members
+            .OfType<MethodDeclarationSyntax>()
+            .Select(m => model.GetDeclaredSymbol(m) ?? throw new InvalidOperationException(m.Identifier.Text))
+            .Where(m => ReferencePartChanges.MayChange(m.Parameters[0], m,
+                ImmutableArray<ImmutableArray<Kassyi.Curius.Compiler.Layout.StructAbiMember>>.Empty, compilation))
+            .Select(static m => m.Name)
+            .Order(StringComparer.Ordinal)
+            .ToArray();
+
+        var changing = root.DescendantNodes()
             .OfType<ClassDeclarationSyntax>()
             .Single(static c => c.Identifier.Text == "ChangedParameterPartKernels")
             .Members
             .OfType<MethodDeclarationSyntax>()
-            .Select(static m => $"{CuriusDiagnostics.CrossBarrierRefStructProhibited.Id} {m.Identifier.Text}(c)")
+            .Select(static m => m.Identifier.Text)
             .Order(StringComparer.Ordinal)
-            .ToList();
-        Assert.NotEmpty(expected);
-
-        var actual = diagnostics
-            .Select(d =>
-            {
-                var node = root.FindNode(d.Location.SourceSpan);
-                var method = node.FirstAncestorOrSelf<MethodDeclarationSyntax>()?.Identifier.Text;
-                return $"{d.Id} {method}({root.GetText().ToString(d.Location.SourceSpan)})";
-            })
-            .Order(StringComparer.Ordinal)
-            .ToList();
-
-        Assert.Equal(expected, actual);
+            .ToArray();
+        Assert.NotEmpty(changing);
+        Assert.Equal(changing, Changes("ChangedParameterPartKernels"));
+        Assert.DoesNotContain(Changes("UnchangedParameterPartKernels"),
+            static name => name.StartsWith("Read", StringComparison.Ordinal) && name != "ReadBefore");
     }
 
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public async Task ChangedRefStructParameters_OnlyThoseTheFrameCannotKeep_AreReported()
     {
-        // mutant: ReferencePartChanges that finds no change, or KeptParameters that takes a kernel or a ref field
+        // mutant: ReferencePartChanges that finds no change, or KeptParameters that takes a kernel or keeps a ref field
         const string TestCase = "Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs";
         var (compilation, _, _) = RoslynTestUtility.GetTestCaseContext(TestCase);
         Assert.DoesNotContain(compilation.GetDiagnostics(), static d => d.Severity == DiagnosticSeverity.Error);
@@ -217,7 +226,7 @@ public class CrossBarrierFlowAnalyzerTests : TranspilerTestBase
     [Scenario(TestScenario.Boundary)]
     public async Task ParameterPassedOnToACalleeThatCannotKeepIt_IsReportedAtTheCaller()
     {
-        // mutant: UnkeptArguments.Exist always false -> the first two of HiddenPartCursor are lost
+        // mutant: UnkeptArguments.Exist always false -> the two Lost functions of HiddenPartCursor are lost
         // mutant: UnkeptArguments without the way through a reference -> LostBehindAReference is lost
         // mutant: ReferenceWrites.IsReferenceTo without the captured parameter -> LostCapturedArray is lost
         const string TestCase = "Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs";
@@ -230,7 +239,7 @@ public class CrossBarrierFlowAnalyzerTests : TranspilerTestBase
             .Single(static t => t.ToString().Contains("class UnkeptArgumentFunctions", StringComparison.Ordinal))
             .GetRootAsync();
         Assert.Equal(
-            ["LostBehindAReference(c)", "LostCapturedArray(c)", "LostInACallee(c)"],
+            ["LostBehindAReference(c)", "LostCapturedArray(c)", "LostInACallee(c)", "LostThroughARefField(c)"],
             diagnostics
                 .Where(static d => d.Id == CuriusDiagnostics.CrossBarrierRefStructProhibited.Id)
                 .Select(d =>

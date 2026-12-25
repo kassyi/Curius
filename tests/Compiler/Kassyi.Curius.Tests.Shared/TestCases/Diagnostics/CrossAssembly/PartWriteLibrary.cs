@@ -10,6 +10,9 @@ namespace XasmLib
         public static void AddFirst(in Span<int> from, ref int total) => total += from[0];
 
         [GpuDeviceFunction]
+        public static void Advance(ref Span<int> span) => span = span.Slice(1);
+
+        [GpuDeviceFunction]
         public static void Increment(ref int value) => value++;
     }
 }

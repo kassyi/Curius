@@ -15,11 +15,13 @@ namespace Kassyi.Curius.Compiler.Analysis;
 /// keeps every parameter that it can, changed or not. The managed frame is a class or a plain struct, which cannot hold
 /// a ref struct (CS8345), but it can hold the bytes of the parts that contain no reference. The parts that do contain
 /// one (a span) come again with each resume, which is the right value as long as the body does not replace them
-/// (<see cref="ReferencePartChanges"/>).
+/// (<see cref="ReferencePartChanges"/>). So do the fields that the managed code cannot reach (a field of a type that it
+/// cannot name, a <c>ref</c> field, a volatile field), which are right as long as the body does not change them.
 /// </para>
 /// <para>
-/// A change of a parameter that this cannot keep whole is reported: one whose references change, one with a
-/// <c>ref</c> field, and one with a part that the managed code cannot name.
+/// A change of a part that the frame does not keep is reported (CURI0039), and so is a parameter with a part that
+/// nothing can pass again: a member without a field, and a struct or type parameter whose fields the compilation does
+/// not list.
 /// </para>
 /// </remarks>
 internal static class KeptParameters
@@ -49,23 +51,71 @@ internal static class KeptParameters
     /// </summary>
     public static bool KeepsChanges(IParameterSymbol parameter, Compilation compilation) =>
         TryCreate(parameter, compilation, out var kept) &&
-        (kept.References.IsEmpty ||
-         (!ReferencePartChanges.MayChange(parameter, (IMethodSymbol)parameter.ContainingSymbol, compilation) &&
+        ((kept.References.IsEmpty && kept.PassedAgain.IsEmpty) ||
+         (!ReferencePartChanges.MayChange(parameter, (IMethodSymbol)parameter.ContainingSymbol, kept.Values,
+              compilation) &&
           !UnkeptArguments.Exist(parameter, compilation)));
 
     /// <summary>
     /// Whether a resume passes values of the by-value <paramref name="parameter"/> again, because the frame of its
-    /// function cannot keep them. A span is not a value: the caller answers for a change of it.
+    /// function cannot keep them, and which: <paramref name="kept"/> is null when it keeps none, and otherwise the
+    /// parts that it keeps; the others are in <see cref="KeptParameter.PassedAgain"/>. A span is not a value: the
+    /// caller answers for a change of it.
     /// </summary>
     /// <remarks>
     /// The definition decides, as in <see cref="Find"/>, which the lowering asks for the declared function.
     /// </remarks>
-    public static bool LosesValues(IParameterSymbol parameter, Compilation compilation)
+    public static bool LosesValues(IParameterSymbol parameter, Compilation compilation, out KeptParameter? kept)
     {
+        kept = null;
         var definition = parameter.OriginalDefinition;
-        return definition.Type.IsRefLikeType && !definition.Type.IsSharedMemoryType() &&
-               !definition.Type.IsSpanOrReadOnlySpan() &&
-               !TryCollect(definition, compilation, out _);
+        if (!definition.Type.IsRefLikeType || definition.Type.IsSharedMemoryType() ||
+            definition.Type.IsSpanOrReadOnlySpan())
+        {
+            return false;
+        }
+
+        if (!TryCollect(definition, compilation, out var parts))
+        {
+            return true;
+        }
+
+        kept = new KeptParameter(definition, parts.Values.ToImmutable(), parts.References.ToImmutable(),
+            parts.PassedAgain.ToImmutable());
+        return parts.PassedAgain.Count > 0;
+    }
+
+    /// <summary>
+    /// Whether the part at <paramref name="fields"/> (from the variable down) lies inside one of <paramref name="parts"/>.
+    /// </summary>
+    /// <remarks>
+    /// The fields compare by their definitions: the body of a generic struct names those of the open type.
+    /// </remarks>
+    public static bool IsInside(ImmutableArray<IFieldSymbol> fields, ImmutableArray<ImmutableArray<StructAbiMember>> parts)
+    {
+        foreach (var part in parts)
+        {
+            if (part.Length <= fields.Length && StartsWith(fields, part))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool StartsWith(ImmutableArray<IFieldSymbol> fields, ImmutableArray<StructAbiMember> prefix)
+    {
+        for (var i = 0; i < prefix.Length; i++)
+        {
+            if (prefix[i].StorageField is not { } field ||
+                !SymbolEqualityComparer.Default.Equals(field.OriginalDefinition, fields[i].OriginalDefinition))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     // The parts of the parameter, when the frame can hold those without a reference and there is one
@@ -73,7 +123,8 @@ internal static class KeptParameters
         [NotNullWhen(true)] out KeptParameter? kept)
     {
         kept = TryCollect(parameter, compilation, out var parts) && parts.Values.Count > 0
-            ? new KeptParameter(parameter, parts.Values.ToImmutable(), parts.References.ToImmutable())
+            ? new KeptParameter(parameter, parts.Values.ToImmutable(), parts.References.ToImmutable(),
+                parts.PassedAgain.ToImmutable())
             : null;
         return kept is not null;
     }
@@ -152,6 +203,9 @@ internal static class KeptParameters
         public ImmutableArray<ImmutableArray<StructAbiMember>>.Builder References { get; } =
             ImmutableArray.CreateBuilder<ImmutableArray<StructAbiMember>>();
 
+        public ImmutableArray<ImmutableArray<StructAbiMember>>.Builder PassedAgain { get; } =
+            ImmutableArray.CreateBuilder<ImmutableArray<StructAbiMember>>();
+
         public bool TryAdd(ITypeSymbol type, ImmutableArray<StructAbiMember> path)
         {
             if (!HoldsReference(type))
@@ -175,7 +229,17 @@ internal static class KeptParameters
 
             foreach (var member in StructAbiMembers.Get(named))
             {
-                if (!CanReach(member) || !TryAdd(member.Type, path.Add(member)))
+                // A member without a field of its own has no bytes that anything could keep or pass again
+                if (member.StorageField is not { } field)
+                {
+                    return false;
+                }
+
+                if (!CanReach(member, field))
+                {
+                    PassedAgain.Add(path.Add(member));
+                }
+                else if (!TryAdd(member.Type, path.Add(member)))
                 {
                     return false;
                 }
@@ -185,9 +249,9 @@ internal static class KeptParameters
         }
 
         // A field that the managed code names, or reaches through a stub, which takes the type of the field
-        private bool CanReach(in StructAbiMember member)
+        private bool CanReach(in StructAbiMember member, IFieldSymbol field)
         {
-            if (member.StorageField is not { RefKind: RefKind.None } field)
+            if (field.RefKind != RefKind.None)
             {
                 return false;
             }

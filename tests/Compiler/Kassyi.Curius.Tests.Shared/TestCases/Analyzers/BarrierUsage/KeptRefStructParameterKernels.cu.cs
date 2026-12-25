@@ -141,13 +141,13 @@ public static partial class LostParameterKernels
         return c.Data[0];
     }
 
-    // A ref field cannot be stored in the frame of the managed path
+    // The ref field, which the frame of the managed path cannot hold, comes again from the argument with every resume
     [GpuDeviceFunction]
-    public static int ValueBesideARefField(AnchoredCursor c)
+    public static int RefFieldReassigned(AnchoredCursor c, int[] cells)
     {
-        c.Position++;
+        c.Anchor = ref cells[0];
         Gpu.SyncThreads();
-        return c.Position;
+        return c.Anchor;
     }
 
     // The parameters of a kernel come from the launch, not from a function that calls it
@@ -204,6 +204,15 @@ public static partial class KeptParameterFunctions
         c.Inner.Move(1);
         Gpu.SyncThreads();
         return c.Tag + c.Inner.Position + c.Inner.Data[0];
+    }
+
+    // The ref field comes again from the argument, which nothing changes, and the frame keeps the value beside it
+    [GpuDeviceFunction]
+    public static int ValueBesideARefField(AnchoredCursor c)
+    {
+        c.Position++;
+        Gpu.SyncThreads();
+        return c.Position + c.Anchor;
     }
 
     [GpuDeviceFunction]

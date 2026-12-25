@@ -96,4 +96,23 @@ public sealed class KeptParameterDifferentialTests
     public void ActiveMaskInABranch_ValueStored_IsReadAfterTheBranch() =>
         Check(Expected(static t => (t & 1) == 0 ? 1 : 9),
             static o => KeptParameterMixedKernels.LaunchActiveMaskKernel(o, blockDimX: Threads));
+
+    // A part that the function cannot name or that the frame cannot hold comes again from the argument, and the values
+    // beside it are kept
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void PassedAgainPart_BesideChangedValues_KeepsTheValuesAndThePart() =>
+        Check(Enumerable.Range(0, Threads)
+                .SelectMany(static t => new[]
+                {
+                    3 * 100 + 9 * 10 + 56,
+                    3 * 100 + 9 * 10 + 7,
+                    3 * 100 + 9 * 10 + t * 10 + 3,
+                    3 * 100 + 9 * 10 + 8 + t * 10,
+                    4 * 100 + 40,
+                    56 + 9 + 3,
+                })
+                .ToArray(),
+            static o => PassedAgainParameterKernels.LaunchPassedAgainKernel(
+                Enumerable.Range(0, Threads).Select(static t => t * 10).ToArray(), o, blockDimX: Threads));
 }

@@ -16,9 +16,10 @@ internal readonly record struct ReferenceWrite(IOperation Reference, IOperation 
 /// <remarks>
 /// <para>
 /// The forms are those of <see cref="VariableUses"/>. A function that takes the reference writes the variable when its
-/// own body does, so passing it to one that only reads it is a read. What cannot be followed counts as a write: a form
-/// that the table does not list, a reference that a callee gives back or that is stored outside a local, and a callee
-/// without a body whose record does not say that it writes nothing.
+/// own body does, so passing it to one that only reads it is a read. A reference that a callee gives back without
+/// writing through the one it took is followed as the variable itself: what the caller does with it decides. What
+/// cannot be followed counts as a write: a form that the table does not list, a reference that is stored outside a
+/// local, and a callee without a body whose record does not say that it writes nothing.
 /// </para>
 /// <para>
 /// The locals are followed without regard to the order of the statements: a local that is given two variables is taken
@@ -76,10 +77,22 @@ internal sealed class ReferenceWrites
     public VariableUse Follow(IOperation reference, bool refersToVariable, out IOperation use)
     {
         var outcome = VariableUses.Follow(reference, WritesReceiver, out use, refersToVariable);
-        while ((outcome == VariableUse.Sliced || (outcome == VariableUse.Taken && use.Parent is IAddressOfOperation)) &&
-               use.Parent is { } made)
+        while (use.Parent is { } made)
         {
-            outcome = VariableUses.Follow(made, WritesReceiver, out use, refersToVariable: true);
+            if (outcome == VariableUse.Sliced || (outcome == VariableUse.Taken && made is IAddressOfOperation))
+            {
+                outcome = VariableUses.Follow(made, WritesReceiver, out use, refersToVariable: true);
+            }
+            else if (outcome == VariableUse.Taken && GetCallGivingBack(use) is { } call)
+            {
+                // The reference that the call gives back may be the one it took: what is done with it decides
+                outcome = VariableUses.Follow(call, WritesReceiver, out use,
+                    refersToVariable: call.TargetMethod.RefKind == RefKind.None);
+            }
+            else
+            {
+                break;
+            }
         }
 
         return outcome switch
@@ -143,6 +156,30 @@ internal sealed class ReferenceWrites
 
     private static bool GivesReferenceBack(IMethodSymbol method) =>
         method.RefKind != RefKind.None || method.ReturnType is { IsRefLikeType: true } or IPointerTypeSymbol;
+
+    // The call that takes the reference <use> as an argument or as the receiver, gives a reference back and does not
+    // itself write through the one it took; null for any other use. A writable span as the receiver is classified by
+    // its member instead (WritesTaken)
+    private IInvocationOperation? GetCallGivingBack(IOperation use)
+    {
+        switch (use.Parent)
+        {
+            case IArgumentOperation { Parameter: { } parameter, Parent: IInvocationOperation call }
+                when GivesReferenceBack(call.TargetMethod):
+            {
+                var definition = DeviceFunctionBodies.GetMethodWithBody(call.TargetMethod);
+                return parameter.Ordinal < definition.Parameters.Length &&
+                       !Writes(definition.Parameters[parameter.Ordinal], definition)
+                    ? call
+                    : null;
+            }
+            case IInvocationOperation call when call.Instance == use && !SpanWriteClassifier.IsWritableSpan(use.Type) &&
+                                                GivesReferenceBack(call.TargetMethod):
+                return WritesReceiver(call.TargetMethod) ? null : call;
+            default:
+                return null;
+        }
+    }
 
     private bool WritesArgument(IMethodSymbol method, IParameterSymbol parameter)
     {

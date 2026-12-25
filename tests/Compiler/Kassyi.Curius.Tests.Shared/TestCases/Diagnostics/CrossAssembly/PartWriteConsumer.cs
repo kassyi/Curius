@@ -1,48 +1,49 @@
 using System;
-using System.Runtime.CompilerServices;
 using Kassyi.Curius.Core;
 using XasmLib;
 
 namespace CrossAssemblyConsumer
 {
-    [InlineArray(2)]
-    public struct ConsumerCells
-    {
-        private int _element;
-    }
-
-    // The ref field keeps the CPU paths from keeping a changed parameter, so a change is reported
+    // The span comes again with every resume, so a change of it is reported; the value beside it is kept
     public ref struct ConsumerCursor
     {
-        public ref int Anchor;
-        public ConsumerCells Cells;
+        public Span<int> Data;
+        public int Position;
     }
 
     public static partial class PartWriteKernels
     {
-        // Changes only its own local: the span is an in parameter of the library function
+        // Only reads the span: it is an in parameter of the library function
         [GpuDeviceFunction]
         public static int ReadPart(ConsumerCursor read)
         {
             int total = 0;
-            Span<int> cells = read.Cells;
-            LibParts.AddFirst(in cells, ref total);
+            LibParts.AddFirst(in read.Data, ref total);
             Gpu.SyncThreads();
-            return read.Cells[0] + total;
+            return read.Data[read.Position] + total;
         }
 
         [GpuDeviceFunction]
         public static int ChangePart(ConsumerCursor changed)
         {
-            LibParts.Increment(ref changed.Cells[0]);
+            LibParts.Advance(ref changed.Data);
             Gpu.SyncThreads();
-            return changed.Cells[0];
+            return changed.Data[changed.Position];
+        }
+
+        // Changes the value, which the frame keeps
+        [GpuDeviceFunction]
+        public static int ChangeValue(ConsumerCursor kept)
+        {
+            LibParts.Increment(ref kept.Position);
+            Gpu.SyncThreads();
+            return kept.Data[kept.Position];
         }
 
         [GpuKernel]
         public static void PartKernel(int[] data)
         {
-            data[ThreadIndex.X] = ReadPart(default) + ChangePart(default);
+            data[ThreadIndex.X] = ReadPart(default) + ChangePart(default) + ChangeValue(default);
         }
     }
 }

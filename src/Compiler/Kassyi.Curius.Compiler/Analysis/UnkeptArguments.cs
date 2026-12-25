@@ -1,3 +1,4 @@
+using Kassyi.Curius.Compiler.Layout;
 using Microsoft.CodeAnalysis.Operations;
 
 namespace Kassyi.Curius.Compiler.Analysis;
@@ -56,7 +57,8 @@ internal sealed class UnkeptArguments
                     Names(argument.Value, variable) &&
                     SuspensionAnalysis.IsSuspendingFunction(callee, _compilation) &&
                     (target.RefKind == RefKind.None
-                        ? KeptParameters.LosesValues(target, _compilation)
+                        ? KeptParameters.LosesValues(target, _compilation, out var kept) &&
+                          (kept is null || MayChangeDuringCall(argument, variable, kept))
                         : target.Type.IsRefLikeType && ExistFor(target)))
                 {
                     return true;
@@ -65,6 +67,107 @@ internal sealed class UnkeptArguments
         }
 
         return false;
+    }
+
+    // Whether the call that passes <passed> may change, while its callee runs, a part of the variable that the callee
+    // passes again (KeptParameter.PassedAgain): through another argument that refers to the variable, or one evaluated
+    // after <passed> that names it. An argument that names the variable is left alone when it is a path of its fields,
+    // read by value or passed by reference to a part that the callee keeps (Read(c, ref c.Position)); an argument
+    // that does not is left alone unless it may refer to it: by reference through a ref local, or as a ref struct
+    // other than a span, which may hold a ref field
+    private static bool MayChangeDuringCall(IArgumentOperation passed, IParameterSymbol variable, KeptParameter kept)
+    {
+        if (passed.Parent is not { } call || call is not (IInvocationOperation or IObjectCreationOperation))
+        {
+            return true;
+        }
+
+        if (call is IInvocationOperation { Instance: { } receiver } && Names(receiver, variable))
+        {
+            return true;
+        }
+
+        var after = false;
+        foreach (var child in call.ChildOperations)
+        {
+            if (child == passed)
+            {
+                after = true;
+                continue;
+            }
+
+            if (child is IArgumentOperation { Parameter: { } parameter } other &&
+                MayChange(other.Value, parameter.RefKind, variable, kept, after))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool MayChange(IOperation value, RefKind refKind, IParameterSymbol variable, KeptParameter kept,
+        bool after)
+    {
+        var byReference = refKind is RefKind.Ref or RefKind.Out;
+        if (Names(value, variable))
+        {
+            if (!TryGetFields(value, variable, out var fields))
+            {
+                return byReference || after || (value.Type is { } type && MayHoldRefField(type));
+            }
+
+            return byReference && !KeptParameters.IsInside(fields, kept.Values);
+        }
+
+        if (byReference)
+        {
+            return value is ILocalReferenceOperation { Local.IsRef: true };
+        }
+
+        return value.Type is { } other && MayHoldRefField(other);
+    }
+
+    // Whether a value of the type may hold a ref field: a ref struct other than a span with one, or whose fields the
+    // compilation does not list
+    private static bool MayHoldRefField(ITypeSymbol type)
+    {
+        if (type is not INamedTypeSymbol { IsRefLikeType: true } named || named.IsSpanOrReadOnlySpan() ||
+            named.IsSharedMemoryType())
+        {
+            return false;
+        }
+
+        if (named.DeclaringSyntaxReferences.IsEmpty)
+        {
+            return true;
+        }
+
+        foreach (var member in StructAbiMembers.Get(named))
+        {
+            if (member.StorageField is not { RefKind: RefKind.None } || MayHoldRefField(member.Type))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // The fields from <variable> down to <value> when it is a path of them: v, v.A, v.A.B
+    private static bool TryGetFields(IOperation value, IParameterSymbol variable, out ImmutableArray<IFieldSymbol> fields)
+    {
+        var path = ImmutableArray.CreateBuilder<IFieldSymbol>();
+        var operation = value;
+        while (operation is IFieldReferenceOperation { Field.RefKind: RefKind.None, Instance: { } instance } field)
+        {
+            path.Insert(0, field.Field);
+            operation = instance;
+        }
+
+        fields = path.ToImmutable();
+        return operation is IParameterReferenceOperation reference &&
+               SymbolEqualityComparer.Default.Equals(reference.Parameter, variable);
     }
 
     private static bool Names(IOperation value, IParameterSymbol variable)

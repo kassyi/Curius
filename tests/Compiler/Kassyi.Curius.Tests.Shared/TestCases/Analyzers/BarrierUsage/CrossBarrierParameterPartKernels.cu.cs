@@ -61,8 +61,9 @@ public struct PartInners
 }
 
 /// <summary>
-/// A ref struct whose value has inline arrays and a fixed-size buffer. The ref field, which the frame of the managed
-/// path cannot hold, keeps the CPU paths from keeping a changed parameter, so every change is reported.
+/// A ref struct whose value has inline arrays and a fixed-size buffer. The frame of the CPU paths keeps every part of
+/// the value, and the ref field, which the frame of the managed path cannot hold, comes again from the argument with
+/// every resume: a change of the value is kept, and only a change of the ref field would be lost.
 /// </summary>
 public unsafe ref struct PartCursor
 {
@@ -152,7 +153,8 @@ public static unsafe partial class PartHelpers
 
 /// <summary>
 /// Each function changes an element of an inline array or of a fixed-size buffer inside its parameter before a barrier
-/// and reads it after: CURI0039 at the parameter.
+/// and reads it after. The frame keeps those parts, so none is reported; a frame that kept none of them would lose each
+/// change.
 /// </summary>
 [SkipSnapshotConsistency("Analyzer-only case")]
 public static unsafe partial class ChangedParameterPartKernels
