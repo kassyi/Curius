@@ -14,8 +14,8 @@ namespace Kassyi.Curius.Compiler.Lowering;
 /// <para>
 /// The answer is "no" unless every field is known to hold only values: a field that is a reference, a <c>ref</c> field,
 /// a span or a struct of another assembly (whose private fields Roslyn may not show, so that its size is not known) is
-/// "no". The analyzer reports such a local whose address is taken in a method that splits (CURI0039), which keeps it on
-/// the stack forms; the generator places every "yes" in the frame. Both ask <see cref="TryGetStorage"/>.
+/// "no". The analyzer reports a pointer into such a local that is live across a split (CURI0041), which keeps the kernel
+/// on the stack forms; the generator places every "yes" in the frame. Both ask <see cref="TryGetStorage"/>.
 /// </para>
 /// </remarks>
 internal static class FrameRefStructs

@@ -16,6 +16,7 @@ public class StateMachineOnlyFormsTests
     private static readonly Dictionary<StateMachineOnlyForm, TestReference> s_evidence = new()
     {
         [StateMachineOnlyForm.HeldRefStruct] = Lifted(),
+        [StateMachineOnlyForm.HeldStackPointer] = Lifted(),
         [StateMachineOnlyForm.HeldRefLocal] = AutoModel("ReboundRefLocalKernel_EveryPath_GivesTheValuesOfTheCSharp"),
         [StateMachineOnlyForm.StackOnlyImport] = AutoModel("StackOnlyImportKernel_EveryPath_GivesTheValuesOfTheCSharp"),
         [StateMachineOnlyForm.CapturedVariableOutlivesScope] = new TestReference(

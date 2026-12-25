@@ -108,6 +108,7 @@ internal static class KernelModelReports
     {
         StateMachineOnlyForm.HeldRefStruct => $"the ref or ref struct variable '{finding.Name}' across a barrier",
         StateMachineOnlyForm.HeldRefLocal => "a ref local from one state to another",
+        StateMachineOnlyForm.HeldStackPointer => $"the stack pointer '{finding.Name}' across a barrier",
         StateMachineOnlyForm.CapturedVariableOutlivesScope =>
             $"the captured variable '{finding.Name}' across a barrier",
         StateMachineOnlyForm.StackOnlyImport =>

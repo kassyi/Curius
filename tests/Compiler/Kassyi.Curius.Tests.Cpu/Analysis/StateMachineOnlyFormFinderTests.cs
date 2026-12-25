@@ -82,7 +82,7 @@ public class StateMachineOnlyFormFinderTests(ITestOutputHelper output)
             .Order()
             .ToArray();
 
-        Assert.Equal(6, lifted.Length);
+        Assert.Equal(7, lifted.Length);
         Assert.Equal(lifted, found);
 
         // The held ref struct is the one form that both stages find: the analyzer finds the variable, the lowering the
@@ -262,6 +262,8 @@ public class StateMachineOnlyFormFinderTests(ITestOutputHelper output)
         {
             case "CURI0039":
                 return StateMachineOnlyForm.HeldRefStruct;
+            case "CURI0041":
+                return StateMachineOnlyForm.HeldStackPointer;
             case "CURI0127" when message.Contains("runs on the CPU state machine", StringComparison.Ordinal):
                 return StateMachineOnlyForm.CapturedVariableOutlivesScope;
             case "CURI0089" when message.Contains("runs only on the stack models", StringComparison.Ordinal):

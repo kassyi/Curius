@@ -16,7 +16,7 @@ public static partial class LibPointerFrame
         int* p = Same(block);
         p[1] = v;
         Gpu.SyncThreads();
-        return block[1] + block[0] + 1;
+        return p[1] + p[0] + 1;
     }
 
     /// <summary>Waits at the barrier, and returns <paramref name="v"/> + 1.</summary>

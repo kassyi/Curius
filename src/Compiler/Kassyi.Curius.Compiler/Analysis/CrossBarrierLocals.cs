@@ -1,13 +1,13 @@
 namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
-/// Finds ref structs, <c>ref</c> locals, changed by-value ref struct parameters and <c>foreach (ref ...)</c> variables
-/// (CURI0039), and iterator locals (CURI0072) that cross a state-machine split point.
+/// Finds ref structs, <c>ref</c> locals, changed by-value ref struct parameters, <c>foreach (ref ...)</c> variables,
+/// stack pointers (CURI0039 / CURI0041), and iterator locals (CURI0072) that cross a state-machine split point.
 /// </summary>
 internal static class CrossBarrierLocals
 {
     /// <summary>
-    /// The one preparation of the analyzer (CURI0039, CURI0072) and of the finder that picks the CPU model.
+    /// The one preparation of the analyzer (CURI0039, CURI0041, CURI0072) and of the finder that picks the CPU model.
     /// </summary>
     /// <param name="declaration">The kernel or device function.</param>
     /// <param name="semanticModel">The semantic model of <paramref name="declaration"/>.</param>
@@ -25,6 +25,7 @@ internal static class CrossBarrierLocals
         var compilation = semanticModel.Compilation;
         var hasSplitPoint = false;
         var trackedLocals = ImmutableArray.CreateBuilder<TrackedLocalInfo>();
+        var pointerLocals = ImmutableArray.CreateBuilder<(VariableDeclaratorSyntax Declarator, ILocalSymbol Symbol)>();
 
         foreach (var node in RemovedCalls.DescendantNodesThatRun(declaration, semanticModel))
         {
@@ -32,8 +33,16 @@ internal static class CrossBarrierLocals
             {
                 case VariableDeclaratorSyntax declarator when
                     KernelConstructChecks.TryClassifyLocalVariableDeclarator(declarator, semanticModel,
-                        out var tracked):
-                    trackedLocals.Add(tracked);
+                        out var tracked, out var isPointer):
+                    if (isPointer)
+                    {
+                        pointerLocals.Add((declarator, tracked.Symbol));
+                    }
+                    else
+                    {
+                        trackedLocals.Add(tracked);
+                    }
+
                     break;
                 case InvocationExpressionSyntax invocation when !hasSplitPoint &&
                     semanticModel.GetSymbol(invocation) is IMethodSymbol callee:
@@ -58,17 +67,19 @@ internal static class CrossBarrierLocals
         }
 
         flow ??= new MethodFlowGraph(semanticModel, declaration);
-        return FindCore(declaration, semanticModel, flow, trackedLocals);
+        return FindCore(declaration, semanticModel, flow, trackedLocals, pointerLocals);
     }
 
     private static ImmutableArray<CrossBarrierLocal> FindCore(
         MethodDeclarationSyntax method,
         SemanticModel semanticModel,
         MethodFlowGraph flow,
-        ImmutableArray<TrackedLocalInfo>.Builder trackedLocals)
+        ImmutableArray<TrackedLocalInfo>.Builder trackedLocals,
+        IReadOnlyList<(VariableDeclaratorSyntax Declarator, ILocalSymbol Symbol)> pointerLocals)
     {
         var results = ImmutableArray.CreateBuilder<CrossBarrierLocal>();
         AddRefForEachAroundSplit(method, semanticModel, results);
+        StackPointerProvenance.CollectStackPointerLocals(method, semanticModel, pointerLocals, trackedLocals);
 
         // The tracked locals, then the by-value ref struct parameters
         var variables = ImmutableArray.CreateBuilder<ISymbol>(trackedLocals.Count);
@@ -78,22 +89,13 @@ internal static class CrossBarrierLocals
         }
 
         AddTrackedParameters(method, semanticModel, variables);
-        var firstPointer = variables.Count;
-        var pointers = method.GetBodyNode() is { } body
-            ? RefStructPointers.Find(body, semanticModel)
-            : ImmutableArray<(ILocalSymbol Pointer, ILocalSymbol Struct)>.Empty;
-        foreach (var (pointer, _) in pointers)
-        {
-            variables.Add(pointer);
-        }
-
         if (variables.Count == 0 || !flow.TryGetLiveness(out var graph, out var liveness))
         {
             return results.ToImmutable();
         }
 
         var liveAcrossSplit = CrossBarrierLiveness.FindLiveAcrossSplit(graph, liveness, variables);
-        for (var i = trackedLocals.Count; i < firstPointer; i++)
+        for (var i = trackedLocals.Count; i < variables.Count; i++)
         {
             if (liveAcrossSplit[i])
             {
@@ -104,7 +106,6 @@ internal static class CrossBarrierLocals
             }
         }
 
-        var reported = new HashSet<ISymbol>(SymbolEqualityComparer.Default);
         for (var i = 0; i < trackedLocals.Count; i++)
         {
             if (!liveAcrossSplit[i])
@@ -115,10 +116,16 @@ internal static class CrossBarrierLocals
             var tracked = trackedLocals[i];
             if (tracked.IsRefLikeOrRef)
             {
-                reported.Add(tracked.Symbol);
                 results.Add(new CrossBarrierLocal(
                     tracked.Declarator.Identifier.GetLocation(),
                     CuriusDiagnostics.CrossBarrierRefStructProhibited,
+                    tracked.IdentifierText));
+            }
+            else if (tracked.IsLocalPointer)
+            {
+                results.Add(new CrossBarrierLocal(
+                    tracked.Declarator.Identifier.GetLocation(),
+                    CuriusDiagnostics.CrossBarrierLocalPointerProhibited,
                     tracked.IdentifierText));
             }
             else if (tracked.IsIteratorLocal)
@@ -127,17 +134,6 @@ internal static class CrossBarrierLocals
                     tracked.Declarator.Identifier.GetLocation(),
                     CuriusDiagnostics.IteratorBodyConstructNotSupported,
                     tracked.IdentifierText));
-            }
-        }
-
-        // A ref struct outside the frame that a live pointer points into is held across the split like a live one
-        for (var i = 0; i < pointers.Length; i++)
-        {
-            var target = pointers[i].Struct;
-            if (liveAcrossSplit[firstPointer + i] && reported.Add(target))
-            {
-                results.Add(new CrossBarrierLocal(target.Locations[0],
-                    CuriusDiagnostics.CrossBarrierRefStructProhibited, target.Name));
             }
         }
 

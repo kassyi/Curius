@@ -2,7 +2,7 @@ using Kassyi.Curius.Compiler.Models;
 
 namespace Kassyi.Curius.Compiler.Diagnostics.Kernel;
 
-/// <summary>What must not cross a barrier: recursion into it (CURI0045), jumps (CURI0040) and locals (CURI0039, CURI0072) (<see cref="KernelBarrierValidator"/>).</summary>
+/// <summary>What must not cross a barrier: recursion into it (CURI0045), jumps (CURI0040) and locals (CURI0039, CURI0041, CURI0072) (<see cref="KernelBarrierValidator"/>).</summary>
 internal static class CrossBarrierChecks
 {
     /// <summary>Validates that local functions containing barriers are not recursive (CURI0045).</summary>
@@ -88,8 +88,8 @@ internal static class CrossBarrierChecks
     }
 
     /// <summary>
-    /// Validates that ref structs, ref locals and iterator locals are not live across a point where the state machine
-    /// splits (CURI0039, CURI0072): some path from the split uses them before assigning them again
+    /// Validates that ref structs, local pointers, and iterator locals are not live across a point where the state machine
+    /// splits (CURI0039, CURI0041, CURI0072): some path from the split uses them before assigning them again
     /// (<see cref="CrossBarrierLiveness"/>). The state machine cannot keep such a local in the thread's frame.
     /// A by-value ref struct parameter cannot be kept there either; it is passed again on resume, so it is reported
     /// only when it is changed before a split and used after it (CURI0039, #965).
@@ -125,11 +125,21 @@ internal static class CrossBarrierChecks
 
         foreach (var finding in held)
         {
-            scan.Context.ReportDiagnostic(
-                CuriusDiagnostics.CrossBarrierRefStructProhibited,
-                finding.Location,
-                finding.Name,
-                StackOnlyExecution.FormatRefStructReason(method, reason));
+            if (finding.Form == StateMachineOnlyForm.HeldRefStruct)
+            {
+                scan.Context.ReportDiagnostic(
+                    CuriusDiagnostics.CrossBarrierRefStructProhibited,
+                    finding.Location,
+                    finding.Name,
+                    StackOnlyExecution.FormatRefStructReason(method, reason));
+            }
+            else
+            {
+                scan.Context.ReportDiagnostic(
+                    CuriusDiagnostics.CrossBarrierLocalPointerProhibited,
+                    finding.Location,
+                    StackOnlyExecution.FormatLocalPointerReason(method, reason));
+            }
         }
     }
 

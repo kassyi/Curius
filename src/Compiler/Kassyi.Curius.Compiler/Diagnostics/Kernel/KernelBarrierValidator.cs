@@ -42,7 +42,7 @@ internal readonly ref struct KernelBarrierValidator(
         // 2. One pass over the body: the prohibitions reported on the spot, and what the later checks need
         ScanKernelBody();
 
-        // 3. Locals live across a point where the state machine splits (CURI0039, CURI0072), on the control flow
+        // 3. Locals live across a point where the state machine splits (CURI0039, CURI0041, CURI0072), on the control flow
         // graph: every split point counts, also a grid sync or a warp shuffle that the barrier list leaves out
         CrossBarrierChecks.ValidateCrossBarrierLocals(_scan);
 

@@ -11,7 +11,7 @@ public static partial class CrossBarrierLocalPointerKernels
         int* localArr = stackalloc int[10];
         localArr[0] = 1;
 
-        // The CPU state machine keeps the stackalloc block in its frame
+        // CURI0041: stackalloc pointer cannot cross barrier
         Gpu.SyncThreads();
 
         localArr[0] = 2;
@@ -24,7 +24,7 @@ public static partial class CrossBarrierLocalPointerKernels
         int localVal = 42;
         int* ptr = &localVal;
 
-        // The CPU state machine keeps the local in its frame
+        // CURI0041: local address pointer cannot cross barrier
         Gpu.SyncThreads();
 
         *ptr = 100;

@@ -22,6 +22,8 @@ public class StackModelLiftDiagnosticsTests
 
     private static string Curi0039 => CuriusDiagnostics.CrossBarrierRefStructProhibited.Id;
 
+    private static string Curi0041 => CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id;
+
     private static string Curi0121 => CuriusDiagnostics.GotoToChainedLabelAcrossStates.Id;
 
     [Theory]
@@ -45,12 +47,15 @@ public class StackModelLiftDiagnosticsTests
                 (30, Curi0039),
                 (37, Curi0039),
                 (47, Curi0039),
-                (82, Curi0039)
+                (58, Curi0041),
+                (66, Curi0041),
+                (82, Curi0039),
+                (90, Curi0041)
             ],
-            OrderByLine(run.Analyzer, Curi0039));
+            OrderByLine(run.Analyzer, Curi0039, Curi0041));
 
         var messages = run.Analyzer
-            .Where(d => d.Id == Curi0039)
+            .Where(d => d.Id == Curi0039 || d.Id == Curi0041)
             .OrderBy(static d => LineOf(d))
             .ToArray();
 
@@ -75,9 +80,21 @@ public class StackModelLiftDiagnosticsTests
             "This is restricted by the C# state machine model.",
             messages[4].GetMessage(CultureInfo.InvariantCulture));
         Assert.Equal(
+            "A pointer to a local variable or stackalloc block cannot cross a Gpu.SyncThreads() barrier " +
+            "because the CPU emulator rewinds the stack frame.",
+            messages[5].GetMessage(CultureInfo.InvariantCulture));
+        Assert.Equal(
+            "A pointer to a local variable or stackalloc block cannot cross a Gpu.SyncThreads() barrier " +
+            "because the CPU emulator rewinds the stack frame.",
+            messages[6].GetMessage(CultureInfo.InvariantCulture));
+        Assert.Equal(
             "A ref or ref struct variable 'held' cannot be held across a Gpu.SyncThreads() barrier. " +
             "This is restricted by the C# state machine model.",
-            messages[5].GetMessage(CultureInfo.InvariantCulture));
+            messages[7].GetMessage(CultureInfo.InvariantCulture));
+        Assert.Equal(
+            "A pointer to a local variable or stackalloc block cannot cross a Gpu.SyncThreads() barrier " +
+            "because the CPU emulator rewinds the stack frame.",
+            messages[8].GetMessage(CultureInfo.InvariantCulture));
     }
 
     [Theory]
@@ -92,19 +109,21 @@ public class StackModelLiftDiagnosticsTests
 
         Assert.Equal(
             [
-                (82, Curi0039)
+                (82, Curi0039),
+                (90, Curi0041)
             ],
-            OrderByLine(run.Analyzer, Curi0039));
+            OrderByLine(run.Analyzer, Curi0039, Curi0041));
 
-        Assert.Empty(OrderByLine(run.Generator, Curi0039));
+        Assert.Empty(OrderByLine(run.Generator, Curi0039, Curi0041));
 
         var messages = run.Analyzer
-            .Where(d => d.Id == Curi0039)
+            .Where(d => d.Id == Curi0039 || d.Id == Curi0041)
             .OrderBy(static d => LineOf(d))
             .Select(static d => d.GetMessage(CultureInfo.InvariantCulture))
             .ToArray();
 
         Assert.Contains("recursive", messages[0], StringComparison.Ordinal);
+        Assert.Contains("recursive", messages[1], StringComparison.Ordinal);
     }
 
     // With no switch the state machine keeps none of these forms, so every kernel runs on stacks and a device function
@@ -121,10 +140,11 @@ public class StackModelLiftDiagnosticsTests
 
         Assert.Equal(
             [
-                (82, Curi0039)
+                (82, Curi0039),
+                (90, Curi0041)
             ],
-            OrderByLine(run.Analyzer, Curi0039));
-        Assert.Empty(OrderByLine(run.Generator, Curi0039));
+            OrderByLine(run.Analyzer, Curi0039, Curi0041));
+        Assert.Empty(OrderByLine(run.Generator, Curi0039, Curi0041));
     }
 
     [Fact]
@@ -133,8 +153,8 @@ public class StackModelLiftDiagnosticsTests
     {
         var run = await RunLiftCasesAsync("Cuda", "Stack", "Stack");
 
-        Assert.Empty(OrderByLine(run.Analyzer, Curi0039));
-        Assert.Empty(OrderByLine(run.Generator, Curi0039));
+        Assert.Empty(OrderByLine(run.Analyzer, Curi0039, Curi0041));
+        Assert.Empty(OrderByLine(run.Generator, Curi0039, Curi0041));
     }
 
     [Fact]
@@ -163,8 +183,8 @@ public class StackModelLiftDiagnosticsTests
 
         var run = await KernelDiagnostics.RunCompilationAsync(compilation, "Cpu", options);
 
-        Assert.Empty(OrderByLine(run.Analyzer, Curi0039));
-        Assert.Empty(OrderByLine(run.Generator, Curi0039));
+        Assert.Empty(OrderByLine(run.Analyzer, Curi0039, Curi0041));
+        Assert.Empty(OrderByLine(run.Generator, Curi0039, Curi0041));
     }
 
     [Fact]
@@ -223,10 +243,10 @@ public class StackModelLiftDiagnosticsTests
 
         var run = await KernelDiagnostics.RunCompilationAsync(compilation, "Cpu", options);
 
-        Assert.Empty(OrderByLine(run.Analyzer, Curi0039));
+        Assert.Empty(OrderByLine(run.Analyzer, Curi0039, Curi0041));
 
         var generatorDiagnostics = run.Generator
-            .Where(d => d.Id == Curi0039)
+            .Where(d => d.Id == Curi0039 || d.Id == Curi0041)
             .OrderBy(static d => LineOf(d))
             .ToArray();
 
@@ -297,9 +317,9 @@ public class StackModelLiftDiagnosticsTests
 
         var run = await KernelDiagnostics.RunCompilationAsync(compilation, "Cpu", options);
 
-        Assert.Empty(OrderByLine(run.Analyzer, Curi0039));
+        Assert.Empty(OrderByLine(run.Analyzer, Curi0039, Curi0041));
 
-        var diagnostic = Assert.Single(run.Generator.Where(d => d.Id == Curi0039));
+        var diagnostic = Assert.Single(run.Generator.Where(d => d.Id == Curi0039 || d.Id == Curi0041));
         Assert.Equal(Curi0039, diagnostic.Id);
         Assert.Equal(39, LineOf(diagnostic));
         var message = diagnostic.GetMessage(CultureInfo.InvariantCulture);
@@ -360,7 +380,7 @@ public class StackModelLiftDiagnosticsTests
 
         var run = await KernelDiagnostics.RunCompilationAsync(compilation, "Cpu", options);
 
-        Assert.Empty(OrderByLine(run.Analyzer, Curi0039));
+        Assert.Empty(OrderByLine(run.Analyzer, Curi0039, Curi0041));
         Assert.DoesNotContain(run.Analyzer, static d => d.Id == Curi0003 && LineOf(d) == 33);
 
         var diagnostic = Assert.Single(run.Generator.Where(d => d.Id == Curi0003));
@@ -458,7 +478,7 @@ public class StackModelLiftDiagnosticsTests
 
         var run = await KernelDiagnostics.RunCompilationAsync(compilation, "Cpu", options);
 
-        Assert.Empty(OrderByLine(run.Analyzer, Curi0039));
+        Assert.Empty(OrderByLine(run.Analyzer, Curi0039, Curi0041));
         Assert.DoesNotContain(run.Analyzer, static d => d.Id == Curi0003 && LineOf(d) == 48);
 
         var spanDiagnostic = Assert.Single(run.Generator.Where(d => d.Id == Curi0039));
@@ -514,7 +534,7 @@ public class StackModelLiftDiagnosticsTests
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]
-    public async Task ExistingSuppressedSites_BothOnStacks_ReportsNoCuri0039()
+    public async Task ExistingSuppressedSites_BothOnStacks_ReportsNeitherCuri0039NorCuri0041()
     {
         var splitPath = RepositoryPaths.Combine(
             "tests", "Compiler", "Kassyi.Curius.Tests.Shared", "Differential",
@@ -526,6 +546,17 @@ public class StackModelLiftDiagnosticsTests
 
         Assert.Contains(splitDefault.Analyzer, static d => d.Id == "CURI0039" && LineOf(d) == 299);
         Assert.DoesNotContain(splitBoth.Analyzer, static d => d.Id == "CURI0039" && LineOf(d) == 299);
+
+        var pointerPath = RepositoryPaths.Combine(
+            "tests", "Compiler", "Kassyi.Curius.Tests.Shared", "Core",
+            "PrivateFrameTypeKernels.cu.cs");
+        var pointerCompilation = RoslynTestUtility.CreateCompilationAt(pointerPath, File.ReadAllText(pointerPath));
+        var pointerDefault = await KernelDiagnostics.RunCompilationAsync(pointerCompilation, "Cpu");
+        var pointerBoth = await KernelDiagnostics.RunCompilationAsync(
+            pointerCompilation, "Cpu", BuildOptions("Stack", "Stack"));
+
+        Assert.Contains(pointerDefault.Analyzer, static d => d.Id == "CURI0041" && LineOf(d) == 207);
+        Assert.DoesNotContain(pointerBoth.Analyzer, static d => d.Id == "CURI0041" && LineOf(d) == 207);
     }
 
     private static async Task<KernelDiagnosticsRun> RunLiftCasesAsync(

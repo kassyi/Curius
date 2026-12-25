@@ -18,6 +18,7 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
             CuriusDiagnostics.ExceptionHandlingInKernelProhibited, // CURI0038
             CuriusDiagnostics.CrossBarrierRefStructProhibited, // CURI0039
             CuriusDiagnostics.CrossBarrierGotoProhibited, // CURI0040
+            CuriusDiagnostics.CrossBarrierLocalPointerProhibited, // CURI0041
             CuriusDiagnostics.ExternalBarrierCallProhibited, // CURI0042
             CuriusDiagnostics.FixedBlockBarrierProhibited, // CURI0043
             CuriusDiagnostics.RecursiveBarrierProhibited, // CURI0045

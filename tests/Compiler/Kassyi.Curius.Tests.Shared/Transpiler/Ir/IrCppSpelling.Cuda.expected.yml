@@ -17018,12 +17018,6 @@
     "IrElementReference/NullChecked": {matched: 1}
     "IrVariableReference/Local": {matched: 8}
     "IrVariableReference/Parameter": {matched: 1}
-  "StackPointerAcrossSplitDifferentialKernels.DeclaredPointerKernel":
-    "IrBinary/Helper": {matched: 1}
-    "IrConstant/Literal": {matched: 1}
-    "IrElementReference/NullChecked": {unobservable: 1}
-    "IrVariableReference/Local": {matched: 2}
-    "IrVariableReference/Parameter": {matched: 1}
   "StackPointerAcrossSplitDifferentialKernels.DeconstructedVariablesKernel":
     "IrBinary/Helper": {unobservable: 3}
     "IrElementReference/NullChecked": {unobservable: 1}
@@ -17057,14 +17051,14 @@
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/RefParameter": {matched: 1}
   "StackPointerAcrossSplitDifferentialKernels.MixedElementSizesKernel":
-    "IrBinary/Helper": {matched: 1, unobservable: 4}
-    "IrBinary/Plain": {unobservable: 3}
+    "IrBinary/Helper": {matched: 2, unobservable: 3}
+    "IrBinary/Plain": {matched: 2, unobservable: 1}
     "IrConstant/Literal": {matched: 6}
-    "IrConversion/Cast": {unobservable: 1}
+    "IrConversion/Cast": {matched: 1}
     "IrConversion/FloatToInteger": {unobservable: 1}
     "IrElementReference/NullChecked": {unobservable: 1}
     "IrSequence/Plain": {unobservable: 2}
-    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Local": {matched: 5}
     "IrVariableReference/Parameter": {matched: 1}
   "StackPointerAcrossSplitDifferentialKernels.NameOfAnotherBlockKernel":
     "IrBinary/Helper": {unobservable: 1}
@@ -17184,26 +17178,12 @@
     "IrFieldReference/Field": {matched: 2}
     "IrVariableReference/Local": {matched: 9}
     "IrVariableReference/Parameter": {matched: 1}
-  "StackPointerAcrossSplitDifferentialKernels.RefStructThroughCallKernel":
-    "IrBinary/Helper": {matched: 1}
-    "IrConstant/Literal": {matched: 1}
-    "IrElementReference/NullChecked": {unobservable: 1}
-    "IrFieldReference/Field": {matched: 2}
-    "IrVariableReference/Local": {matched: 4}
-    "IrVariableReference/Parameter": {matched: 1}
   "StackPointerAcrossSplitDifferentialKernels.RefStructWholeKernel":
     "IrBinary/Helper": {matched: 1}
     "IrConstant/Literal": {matched: 1}
     "IrElementReference/NullChecked": {unobservable: 1}
     "IrFieldReference/Field": {unobservable: 2}
     "IrVariableReference/Local": {matched: 3}
-    "IrVariableReference/Parameter": {matched: 1}
-  "StackPointerAcrossSplitDifferentialKernels.RefStructWithSpanKernel":
-    "IrBinary/Helper": {matched: 1}
-    "IrConstant/Literal": {matched: 1}
-    "IrElementReference/NullChecked": {unobservable: 1}
-    "IrFieldReference/Field": {matched: 2}
-    "IrVariableReference/Local": {matched: 4}
     "IrVariableReference/Parameter": {matched: 1}
   "StackPointerAcrossSplitDifferentialKernels.ReturnedPointerKernel":
     "IrBinary/Helper": {matched: 1}

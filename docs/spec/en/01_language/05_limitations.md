@@ -77,7 +77,7 @@ The GPU (CUDA) is the target. The native C++ and managed CPU paths exist to repr
 | **Block barriers (`Gpu.SyncThreads()`)** | Native `__syncthreads()`. | Threads run as state machines yielding at barriers; blocks run via OpenMP on native CPU. | Opt-in via `CuriusNativeBarrierModel=Stack` and `CuriusManagedBarrierModel=Stack`; eligible threads run on their own stack. |
 | **Grid barriers (`Gpu.SyncGrid()`)** | Cooperative grid sync. | Runs in grid phases across blocks on both native and managed CPU paths. | Runs in grid phases on per-thread stacks where eligible. |
 | **Warp intrinsics (`Warp.*`)** | Native PTX instructions. | Splits the method at each warp operation so lanes exchange values at the same point. | Eligible threads run on their own stacks; lanes exchange values at the same call as in the state machine. |
-| **Diagnostic exemptions** | Accepts `CURI0062` shapes of direct warp collectives, and `CURI0121` shapes (with `CuriusExportDeviceCode=false` for device functions), in CUDA-only builds. A barrier-reaching device function call stays `CURI0062` in every dialect. | Enforces all state-machine shape diagnostics below. | Lifts [CURI0039](../03_bcl_api/diagnostics/CURI0039.md) when both native and managed models are `Stack` and the method runs on stacks. For a kernel, also lifts `CURI0062` for assignment targets and ref struct values. |
+| **Diagnostic exemptions** | Accepts `CURI0062` shapes of direct warp collectives, and `CURI0121` shapes (with `CuriusExportDeviceCode=false` for device functions), in CUDA-only builds. A barrier-reaching device function call stays `CURI0062` in every dialect. | Enforces all state-machine shape diagnostics below. | Lifts [CURI0039](../03_bcl_api/diagnostics/CURI0039.md) and [CURI0041](../03_bcl_api/diagnostics/CURI0041.md) when both native and managed models are `Stack` and the method runs on stacks. For a kernel, also lifts `CURI0062` for assignment targets and ref struct values. |
 
 Where the GPU leaves the value of `Warp.ActiveMask()` open, both CPU models return one of the values the GPU may return ([Semantics Charter §6.5](06_semantics.md#65-the-cpu-paths)).
 
@@ -86,6 +86,7 @@ Because the CPU state machine cannot split every control-flow shape into resumab
 - [CURI0037](../03_bcl_api/diagnostics/CURI0037.md): A barrier inside a lambda or local function that CPU dialects cannot split.
 - [CURI0039](../03_bcl_api/diagnostics/CURI0039.md): A `ref` variable or `ref struct` (such as `Span<T>`) held across a barrier.
 - [CURI0040](../03_bcl_api/diagnostics/CURI0040.md): A `goto` jumping across a barrier.
+- [CURI0041](../03_bcl_api/diagnostics/CURI0041.md): A pointer to a local variable or `stackalloc` memory held across a barrier.
 - [CURI0061](../03_bcl_api/diagnostics/CURI0061.md): A recursive device function reaching a barrier or warp collective.
 - [CURI0062](../03_bcl_api/diagnostics/CURI0062.md): A barrier or warp collective called from a lambda, local function, `switch` arm, `when` clause, `?.`, or right operand of `??`, or placed after an assignment target or a ref struct value that a call selects.
 - [CURI0120](../03_bcl_api/diagnostics/CURI0120.md): A `goto` jumping into a reconvergence region in a method that reaches `Warp.ActiveMask()`.

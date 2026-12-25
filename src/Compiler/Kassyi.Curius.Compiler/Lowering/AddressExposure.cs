@@ -14,7 +14,7 @@ internal static class AddressExposure
     /// The locals of <paramref name="body"/> whose address a pointer, a reference or a delegate may hold. A
     /// <c>ref</c> local is left out, and so is a <c>ref struct</c> that the frame cannot keep
     /// (<see cref="FrameRefStructs.TryGetStorage"/>): they cannot be fields of every frame, and their own analyses
-    /// (<see cref="RefLocalLiveness"/>, <see cref="RefStructPointers"/>) place or report them.
+    /// (<see cref="RefLocalLiveness"/>, <see cref="StackPointerProvenance"/>) place or report them.
     /// </summary>
     /// <param name="body">The body as the user wrote it.</param>
     /// <param name="semanticModel">The semantic model of the tree that declares the method.</param>
@@ -38,49 +38,6 @@ internal static class AddressExposure
         }
 
         return exposed;
-    }
-
-    /// <summary>
-    /// The expression that takes the address of <paramref name="variable"/>, a local, or of a part of its memory:
-    /// <c>&amp;r</c>, <c>&amp;r.X</c>, <c>&amp;r.B[1]</c>, or a fixed-size buffer <c>r.B</c> that becomes a pointer to
-    /// its first element; <see langword="null"/> for every other use.
-    /// </summary>
-    /// <param name="variable">The use of the local.</param>
-    /// <param name="model">The semantic model of the tree that declares the method.</param>
-    public static ExpressionSyntax? FindPointerTo(ExpressionSyntax variable, SemanticModel model)
-    {
-        while (true)
-        {
-            switch (variable.Parent)
-            {
-                case ParenthesizedExpressionSyntax parenthesized:
-                    variable = parenthesized;
-                    continue;
-                case MemberAccessExpressionSyntax member when member.Expression == variable &&
-                                                              model.GetSymbol(member) is IFieldSymbol
-                                                              {
-                                                                  IsStatic: false
-                                                              } field:
-                    if (field.IsFixedSizeBuffer && member.Parent is not ElementAccessExpressionSyntax)
-                    {
-                        return member;
-                    }
-
-                    variable = member;
-                    continue;
-                case ElementAccessExpressionSyntax access when access.Expression == variable &&
-                                                              model.GetSymbol(variable) is IFieldSymbol
-                                                              {
-                                                                  IsFixedSizeBuffer: true
-                                                              }:
-                    variable = access;
-                    continue;
-                case PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.AddressOfExpression } address:
-                    return address;
-                default:
-                    return null;
-            }
-        }
     }
 
     /// <summary>

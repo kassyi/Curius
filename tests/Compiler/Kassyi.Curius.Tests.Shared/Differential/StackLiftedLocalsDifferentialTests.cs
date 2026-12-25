@@ -47,6 +47,48 @@ public class StackLiftedLocalsDifferentialTests
             // Element i starts at i and its thread i / 2 adds itself once
             static () => Enumerable.Range(0, Threads * 2).Select(static i => i + (i / 2)).ToArray(),
             null),
+        ["LocalAddressAcrossBarrier"] = (0,
+            static (_, o) => StackLiftedLocalsDifferentialKernels.LaunchLocalAddressAcrossBarrierKernel(o,
+                blockDimX: Threads),
+            null,
+            static () => PerThread(static t => 2 * ((t * 3) + 1))),
+        ["StackallocAcrossBarrier"] = (0,
+            static (_, o) => StackLiftedLocalsDifferentialKernels.LaunchStackallocAcrossBarrierKernel(o,
+                blockDimX: Threads),
+            null,
+            static () => PerThread(static t => (4 * t) + 6)),
+        ["RefStructAddressAcrossBarrier"] = (0,
+            static (_, o) => StackLiftedLocalsDifferentialKernels.LaunchRefStructAddressAcrossBarrierKernel(o,
+                blockDimX: Threads),
+            null,
+            static () => PerThread(static t => t + 5)),
+        ["RefStructBufferAcrossBarrier"] = (0,
+            static (_, o) => StackLiftedLocalsDifferentialKernels.LaunchRefStructBufferAcrossBarrierKernel(o,
+                blockDimX: Threads),
+            null,
+            static () => PerThread(static t => t + 5)),
+        // Forms that the state machine gets wrong, in a kernel that a held pointer keeps on stacks
+        ["PointerWithReboundSharedMemory"] = (0,
+            static (_, o) => StackLiftedLocalsDifferentialKernels.LaunchPointerWithReboundSharedMemoryKernel(o,
+                blockDimX: Threads),
+            null,
+            static () => PerThread(static t => t + 5)),
+        ["PointerWithRefReturn"] = (Threads,
+            static (d, o) => StackLiftedLocalsDifferentialKernels.LaunchPointerWithRefReturnKernel(d, o,
+                blockDimX: Threads),
+            null,
+            static () => PerThread(static t => t + 5)),
+        // Two Dispose calls each append the digit 1
+        ["PointerWithUsingInLoop"] = (0,
+            static (_, o) => StackLiftedLocalsDifferentialKernels.LaunchPointerWithUsingInLoopKernel(o,
+                blockDimX: Threads),
+            null,
+            static () => PerThread(static t => 11 + t + 5)),
+        ["PointerWithConvertedResult"] = (0,
+            static (_, o) => StackLiftedLocalsDifferentialKernels.LaunchPointerWithConvertedResultKernel(o,
+                blockDimX: Threads),
+            null,
+            static () => PerThread(static t => t + 5)),
     };
 
     public static TheoryData<string> KernelNames() => new(s_kernels.Keys.Order(StringComparer.Ordinal));
@@ -62,7 +104,7 @@ public class StackLiftedLocalsDifferentialTests
         foreach (var path in paths)
         {
             path.Preflight?.Invoke();
-            // The initial data is the index, which only RefForEachAcrossBarrier reads before it writes
+            // The initial data is the index, which only RefForEachAcrossBarrier and PointerWithRefReturn read before it writes
             var data = Enumerable.Range(0, dataLength).ToArray();
             var output = new int[Threads];
             path.Run(() => launch(data, output));

@@ -7,7 +7,7 @@ namespace Kassyi.Curius.Compiler.Analysis;
 /// The spliced flow graph of a kernel or device function body (<see cref="SplicedFlowBuilder"/>), built once on first
 /// use with what the liveness (<see cref="LivenessRecorder"/>) and the uniformity analysis
 /// (<see cref="UniformityRecorder"/>) record on it, and shared by the validators of the method (CURI0037,
-/// CURI0039 / CURI0072, CURI0077).
+/// CURI0039 / CURI0041 / CURI0072, CURI0077).
 /// </summary>
 /// <param name="semanticModel">The semantic model of the tree that declares <paramref name="method"/>.</param>
 /// <param name="method">The kernel or device function.</param>

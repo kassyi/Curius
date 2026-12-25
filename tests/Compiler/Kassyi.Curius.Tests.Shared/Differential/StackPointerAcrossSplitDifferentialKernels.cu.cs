@@ -16,20 +16,17 @@ public unsafe ref struct StackPointerValues
     public fixed int B[2];
 }
 
-// A ref struct that holds a span, which the frame cannot keep: the stack forms keep it
-public ref struct StackPointerSpanHolder
-{
-    public Span<int> S;
-    public int X;
-}
-
-// Pointers to stackalloc blocks and locals that a thread keeps across a barrier, carried in every way that an address
-// can be copied: C# keeps the memory until the method returns, so each thread reads what it wrote. Every kernel writes
-// t + 5 through the block and reads it back after the barrier
+// Pointers to stackalloc blocks and locals that a thread keeps across a barrier, carried in ways that CURI0041 does not
+// follow (a call, a field, an integer), so that the CPU state machine runs every kernel and keeps the memory in its
+// frame: C# keeps it until the method returns, so each thread reads what it wrote. Every kernel writes t + 5 through the
+// block and reads it back after the barrier. StackLiftedLocalsDifferentialKernels has the pointers that CURI0041 follows
 public static unsafe partial class StackPointerAcrossSplitDifferentialKernels
 {
     [GpuDeviceFunction]
     public static int* Same(int* p) => p;
+
+    [GpuDeviceFunction]
+    public static int** SameRows(int** p) => p;
 
     [GpuDeviceFunction]
     public static StackPointerHolder Wrap(int* p)
@@ -79,17 +76,7 @@ public static unsafe partial class StackPointerAcrossSplitDifferentialKernels
         int* p = Same(s);
         p[1] = v;
         Gpu.SyncThreads();
-        return s[1] + s[0];
-    }
-
-    [GpuKernel]
-    public static void DeclaredPointerKernel(int[] o)
-    {
-        int t = ThreadIndex.X;
-        int* s = stackalloc int[2];
-        s[0] = t + 5;
-        Gpu.SyncThreads();
-        o[t] = s[0];
+        return p[1] + p[0];
     }
 
     [GpuKernel]
@@ -97,7 +84,7 @@ public static unsafe partial class StackPointerAcrossSplitDifferentialKernels
     {
         int t = ThreadIndex.X;
         int v = t + 4;
-        int* p = &v;
+        int* p = Same(&v);
         Gpu.SyncThreads();
         *p += 1;
         o[t] = v;
@@ -146,8 +133,9 @@ public static unsafe partial class StackPointerAcrossSplitDifferentialKernels
         s[0] = t + 5;
         int** rows = stackalloc int*[2];
         rows[1] = s;
+        int** kept = SameRows(rows);
         Gpu.SyncThreads();
-        o[t] = *rows[1];
+        o[t] = *kept[1];
     }
 
     [GpuKernel]
@@ -166,7 +154,8 @@ public static unsafe partial class StackPointerAcrossSplitDifferentialKernels
         int t = ThreadIndex.X;
         int* s = stackalloc int[2];
         s[0] = t + 5;
-        o[t] = Same(s)[ZeroAfterBarrier()];
+        int* p = Same(s);
+        o[t] = Same(p)[ZeroAfterBarrier()];
     }
 
     // C# zeroes the block each time the declaration runs, also when the last iteration wrote it
@@ -193,13 +182,14 @@ public static unsafe partial class StackPointerAcrossSplitDifferentialKernels
     {
         int t = ThreadIndex.X;
         int* s = stackalloc int[3];
+        int* p = Same(s);
         for (int i = 0; i < 3; i++)
         {
-            s[i] = i == 1 ? t + 5 : 0;
+            p[i] = i == 1 ? t + 5 : 0;
             Gpu.SyncThreads();
         }
 
-        o[t] = s[0] + s[1] + s[2];
+        o[t] = p[0] + p[1] + p[2];
     }
 
     // Blocks of 1-byte and 8-byte elements side by side: an 8-byte element stays aligned
@@ -215,9 +205,14 @@ public static unsafe partial class StackPointerAcrossSplitDifferentialKernels
         c[0] = 1;
         d[1] = 3;
         l[1] = t;
-        int misaligned = (int)(((nint)d & 7) + ((nint)l & 7));
+        nint bytes = (nint)b;
+        nint doubles = (nint)d;
+        nint oneByte = (nint)c;
+        nint longs = (nint)l;
+        int misaligned = (int)((doubles & 7) + (longs & 7));
         Gpu.SyncThreads();
-        o[t] = (int)(d[1] + l[1]) + b[2] + c[0] + (misaligned * 1000);
+        o[t] = (int)(((double*)doubles)[1] + ((long*)longs)[1]) + ((byte*)bytes)[2] + ((byte*)oneByte)[0] +
+               (misaligned * 1000);
     }
 
     [GpuKernel]
@@ -238,7 +233,8 @@ public static unsafe partial class StackPointerAcrossSplitDifferentialKernels
         int t = ThreadIndex.X;
         int* s = stackalloc int[2];
         s[0] = t + 5;
-        Func<int> read = () => s[0];
+        int* p = Same(s);
+        Func<int> read = () => p[0];
         Gpu.SyncThreads();
         o[t] = read();
     }
@@ -402,7 +398,7 @@ public static unsafe partial class StackPointerAcrossSplitDifferentialKernels
         int t = ThreadIndex.X;
         StackPointerValues r = default;
         r.X = t + 5;
-        int* p = &r.X;
+        int* p = Same(&r.X);
         Gpu.SyncThreads();
         o[t] = *p;
     }
@@ -413,7 +409,7 @@ public static unsafe partial class StackPointerAcrossSplitDifferentialKernels
         int t = ThreadIndex.X;
         StackPointerValues r = default;
         r.B[1] = t + 5;
-        int* p = &r.B[1];
+        int* p = Same(&r.B[1]);
         Gpu.SyncThreads();
         o[t] = *p;
     }
@@ -423,10 +419,10 @@ public static unsafe partial class StackPointerAcrossSplitDifferentialKernels
     {
         int t = ThreadIndex.X;
         StackPointerValues r = default;
-        StackPointerValues* q = &r;
-        q->X = t + 5;
+        nint address = (nint)(&r);
+        ((StackPointerValues*)address)->X = t + 5;
         Gpu.SyncThreads();
-        o[t] = q->X;
+        o[t] = ((StackPointerValues*)address)->X;
     }
 
     [GpuKernel]
@@ -438,23 +434,12 @@ public static unsafe partial class StackPointerAcrossSplitDifferentialKernels
         {
             StackPointerValues r = default;
             r.X = t + 4 + i;
-            int* p = &r.X;
+            int* p = Same(&r.X);
             Gpu.SyncThreads();
             value = *p;
         }
 
         o[t] = value;
-    }
-
-    [GpuKernel]
-    public static void RefStructThroughCallKernel(int[] o)
-    {
-        int t = ThreadIndex.X;
-        StackPointerValues r = default;
-        r.X = t + 5;
-        int* p = Same(&r.X);
-        Gpu.SyncThreads();
-        o[t] = *p;
     }
 
     [GpuKernel]
@@ -466,17 +451,6 @@ public static unsafe partial class StackPointerAcrossSplitDifferentialKernels
         p[1] = t + 5;
         Gpu.SyncThreads();
         o[t] = p[1];
-    }
-
-    [GpuKernel]
-    public static void RefStructWithSpanKernel(int[] o)
-    {
-        int t = ThreadIndex.X;
-        StackPointerSpanHolder r = default;
-        r.X = t + 5;
-        int* p = &r.X;
-        Gpu.SyncThreads();
-        o[t] = *p;
     }
 
     [GpuDeviceFunction]
@@ -491,7 +465,7 @@ public static unsafe partial class StackPointerAcrossSplitDifferentialKernels
     {
         int t = ThreadIndex.X;
         SetValues(t + 5, out StackPointerValues r);
-        int* p = &r.X;
+        int* p = Same(&r.X);
         Gpu.SyncThreads();
         o[t] = *p;
     }
@@ -504,7 +478,7 @@ public static unsafe partial class StackPointerAcrossSplitDifferentialKernels
         for (int i = 0; i < 2; i++)
         {
             SetValues(t + i, out var r);
-            int* p = &r.X;
+            int* p = Same(&r.X);
             Gpu.SyncThreads();
             sum += *p;
         }

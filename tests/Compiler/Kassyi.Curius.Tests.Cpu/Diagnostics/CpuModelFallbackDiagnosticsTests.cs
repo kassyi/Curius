@@ -32,6 +32,12 @@ public class CpuModelFallbackDiagnosticsTests
                     Gpu.SyncThreads();
                     return own[0];
             """,
+        ["Pointer"] = """
+            int x = t;
+                    int* own = &x;
+                    Gpu.SyncThreads();
+                    return *own;
+            """,
         ["ReboundRefLocal"] = """
             int x = t;
                     int y = t + 1;
@@ -166,7 +172,6 @@ public class CpuModelFallbackDiagnosticsTests
         string managed)
     {
         var compilation = RoslynTestUtility.CreateCompilation("""
-            using System;
             using Kassyi.Curius.Core;
 
             namespace ModelCases;
@@ -176,12 +181,11 @@ public class CpuModelFallbackDiagnosticsTests
                 [GpuDeviceFunction]
                 public static unsafe int Held(int t)
                 {
-                    Span<int> own = stackalloc int[4];
-                    int* first = &t;
-                    own[0] = *first;
+                    int x = t;
+                    int* own = &x;
                     Gpu.SyncThreads();
-                    own[0] += 1;
-                    return own[0];
+                    *own += 1;
+                    return x;
                 }
 
                 [GpuDeviceFunction]

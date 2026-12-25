@@ -130,7 +130,7 @@ public class CpuModelChoiceTests
     }
 
     // A path that is not configured for stacks gives the one reason of the configured state machine, which the
-    // formatter of CURI0039 maps to its default tail; a real reason never equals it
+    // formatters of CURI0039 and CURI0041 map to their default tails; a real reason never equals it
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void Decide_PathConfiguredForTheStateMachine_GivesTheDefaultReasonWhateverTheMethod()

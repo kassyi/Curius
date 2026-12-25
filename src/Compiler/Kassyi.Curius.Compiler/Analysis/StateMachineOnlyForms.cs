@@ -24,6 +24,9 @@ internal enum StateMachineOnlyForm
     /// </summary>
     HeldRefLocal,
 
+    /// <summary>A pointer to a local or <c>stackalloc</c> block live across a split (CURI0041).</summary>
+    HeldStackPointer,
+
     /// <summary>A captured variable that outlives its scope in a frame the state machine cannot copy (CURI0127).</summary>
     CapturedVariableOutlivesScope,
 
@@ -148,6 +151,8 @@ internal static class StateMachineOnlyForms
 {
     private static string RefStructId => CuriusDiagnostics.CrossBarrierRefStructProhibited.Id;
 
+    private static string LocalPointerId => CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id;
+
     private static string RecursiveBarrierId => CuriusDiagnostics.RecursiveBarrierProhibited.Id;
 
     private static string SuspendingCallId => CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id;
@@ -180,6 +185,19 @@ internal static class StateMachineOnlyForms
         // (StackModelLiftDiagnosticsTests). Tests: AutoCpuModelTests.ReboundRefLocalKernel_EveryPath_GivesTheValuesOfTheCSharp;
         // no test runs one used in another switch section on stacks
         StateMachineOnlyForm.HeldRefLocal => new(UnsupportedSyntaxId, null, true,
+            FormSupport.Runs, FormSupport.Runs, FormSupport.Unknown),
+
+        // [WHY] The frame of the state machine keeps the memory of a local or a block whose address is carried in a way
+        // that CURI0041 does not follow (a call, a field, an integer: StackBlockPlan, AddressExposure). A pointer that it
+        // does follow would be valid there too, but the row stays: the kernel would leave the stack forms for a state
+        // machine that gives wrong values for other forms it may hold (#3266 (A SharedMemory<T> variable assigned another
+        // SharedMemory<T> names its old memory after the next barrier), #3220 (A ref return of a call that reaches a
+        // barrier gives 0 on the managed CPU path), #3205 (A using declaration after a barrier in a loop or branch never
+        // calls Dispose), #2872 (The implicit conversion of the result of a device function that waits at a barrier is
+        // lost)). When those are fixed, this row and CURI0041 can go (#923 (Lift GSH0041 on the CPU paths)), except for a
+        // ref struct that the frame cannot keep (FrameRefStructs)
+        // Tests: the same test (LocalAddressAcrossBarrier, StackallocAcrossBarrier)
+        StateMachineOnlyForm.HeldStackPointer => new(LocalPointerId, null, true,
             FormSupport.Runs, FormSupport.Runs, FormSupport.Unknown),
 
         // Tests: LambdaCaptureTests.ForeachVariableCapture_BarrierInLoop_ReadsItsOwnIteration (native and managed);

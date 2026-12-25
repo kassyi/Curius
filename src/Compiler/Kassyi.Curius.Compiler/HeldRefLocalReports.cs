@@ -212,14 +212,31 @@ internal static class HeldRefLocalReports
         {
             foreach (var finding in StateMachineOnlyFormFinder.FindHeldLocals(target.Declaration, target.Model))
             {
-                var descriptor = CuriusDiagnostics.CrossBarrierRefStructProhibited;
-                if (reported.Add((descriptor.Id, finding.Location)))
+                var descriptor = finding.Form == StateMachineOnlyForm.HeldRefStruct
+                    ? CuriusDiagnostics.CrossBarrierRefStructProhibited
+                    : CuriusDiagnostics.CrossBarrierLocalPointerProhibited;
+                if (!reported.Add((descriptor.Id, finding.Location)))
+                {
+                    continue;
+                }
+
+                if (finding.Form == StateMachineOnlyForm.HeldRefStruct)
                 {
                     context.ReportDiagnostic(Diagnostic.Create(
                         descriptor,
                         finding.Location,
                         finding.Name,
                         StackOnlyExecution.FormatSafetyNetRefStructReason(
+                            target.Context.KernelMessageName,
+                            target.Context.PathLabel,
+                            target.Context.WhySentence)));
+                }
+                else
+                {
+                    context.ReportDiagnostic(Diagnostic.Create(
+                        descriptor,
+                        finding.Location,
+                        StackOnlyExecution.FormatSafetyNetLocalPointerReason(
                             target.Context.KernelMessageName,
                             target.Context.PathLabel,
                             target.Context.WhySentence)));

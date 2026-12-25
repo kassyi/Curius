@@ -4,7 +4,7 @@ using Kassyi.ZeroAlloc.Linq;
 
 namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage;
 
-// CURI0039: a ref struct local is reported when used on some path after a split of the CPU state machine, not when a use
+// CURI0039 / CURI0041: a local is reported when used on some path after a split of the CPU state machine, not when a use
 // only comes later in the text (#668 (A ref struct local that crosses a Gpu.SyncGrid gap is not diagnosed))
 [SkipSnapshotConsistency("Analyzer case")]
 public static partial class CrossBarrierFlowKernels
@@ -48,7 +48,7 @@ public static partial class CrossBarrierFlowKernels
         }
     }
 
-    // Not reported: the next iteration writes through the stackalloc pointer after the barrier
+    // CURI0041: the next iteration writes through the stackalloc pointer after the barrier
     [GpuKernel]
     public static unsafe void PointerBackEdgeKernel(int[] buffer, int count)
     {
@@ -125,7 +125,7 @@ public static partial class CrossBarrierFlowKernels
         });
     }
 
-    // Not reported: the next iteration of the unrolled loop writes through the pointer after the barrier in the body
+    // CURI0041: the next iteration of the unrolled loop writes through the pointer after the barrier in the body
     [GpuKernel]
     public static unsafe void ForUnrollBodyKernel(int[] buffer)
     {
@@ -145,7 +145,7 @@ public static partial class CrossBarrierFlowKernels
         first = 20;
     }
 
-    // N, Not reported: the lambda run after the barrier reads the captured pointer
+    // N, CURI0041: the lambda run after the barrier reads the captured pointer
     [GpuKernel]
     public static unsafe void PointerCapturedByLambdaKernel(int[] a)
     {
@@ -155,7 +155,7 @@ public static partial class CrossBarrierFlowKernels
         Gpu.SingleThread(() => { a[0] = p[0]; });
     }
 
-    // N2, Not reported: the local function called after the barrier reads the captured pointer
+    // N2, CURI0041: the local function called after the barrier reads the captured pointer
     [GpuKernel]
     public static unsafe void PointerCapturedByLocalFunctionKernel(int[] a)
     {
@@ -167,7 +167,7 @@ public static partial class CrossBarrierFlowKernels
         void Read() => a[0] = p[0];
     }
 
-    // C2, Not reported: the gap after the if / else lies only on the edges into the join
+    // C2, CURI0041: the gap after the if / else lies only on the edges into the join
     [GpuKernel(Cooperative = true)]
     public static unsafe void EdgeGapOnlyKernel(int[] a)
     {
@@ -181,7 +181,7 @@ public static partial class CrossBarrierFlowKernels
         });
     }
 
-    // R, Not reported: the gap after the loop lies only on its exit edge
+    // R, CURI0041: the gap after the loop lies only on its exit edge
     [GpuKernel(Cooperative = true)]
     public static unsafe void LoopExitGapKernel(int[] a)
     {
@@ -249,7 +249,7 @@ public static partial class CrossBarrierFlowKernels
     [GpuDeviceFunction]
     public static void Fill(int[] b, out Span<int> s) => s = b;
 
-    // Not reported: the delegate stored before the barrier runs after it and reads the captured pointer (PR #771 item 1)
+    // CURI0041: the delegate stored before the barrier runs after it and reads the captured pointer (PR #771 item 1)
     [GpuKernel]
     public static unsafe void LambdaCapturedStackallocKernel(int[] result)
     {
@@ -274,7 +274,7 @@ public static partial class CrossBarrierFlowKernels
         result[tid] += 10;
     }
 
-    // Not reported: the delegate is reassigned after the barrier, but the one stored before it runs first
+    // CURI0041: the delegate is reassigned after the barrier, but the one stored before it runs first
     [GpuKernel]
     public static unsafe void LambdaInvokedBeforeReassignmentKernel(int[] result)
     {
@@ -298,7 +298,7 @@ public static partial class CrossBarrierFlowKernels
         result[1] = f();
     }
 
-    // Not reported: the delegate is copied into another local, which runs after the barrier
+    // CURI0041: the delegate is copied into another local, which runs after the barrier
     [GpuKernel]
     public static unsafe void CopiedDelegateKernel(int[] result)
     {
@@ -309,7 +309,7 @@ public static partial class CrossBarrierFlowKernels
         result[0] = g();
     }
 
-    // Not reported: a local function converted to a delegate before the barrier runs after it
+    // CURI0041: a local function converted to a delegate before the barrier runs after it
     [GpuKernel]
     public static unsafe void LocalFunctionDelegateKernel(int[] result)
     {
@@ -321,7 +321,7 @@ public static partial class CrossBarrierFlowKernels
         int Read() => p[0];
     }
 
-    // Not reported: the delegate made by a lambda that runs before the barrier is stored and runs after it
+    // CURI0041: the delegate made by a lambda that runs before the barrier is stored and runs after it
     [GpuKernel]
     public static unsafe void NestedLambdaKernel(int[] result)
     {
@@ -343,7 +343,7 @@ public static partial class CrossBarrierFlowKernels
         result[1] = 2;
     }
 
-    // Not reported: the delegate runs a local function that reads the pointer through another one
+    // CURI0041: the delegate runs a local function that reads the pointer through another one
     [GpuKernel]
     public static unsafe void SiblingLocalFunctionDelegateKernel(int[] result)
     {
@@ -356,7 +356,7 @@ public static partial class CrossBarrierFlowKernels
         int Inner() => p[0];
     }
 
-    // Not reported: the lambda calls a local function that makes the delegate that reads the pointer
+    // CURI0041: the lambda calls a local function that makes the delegate that reads the pointer
     [GpuKernel]
     public static unsafe void DelegateFromLocalFunctionKernel(int[] result)
     {
@@ -368,7 +368,7 @@ public static partial class CrossBarrierFlowKernels
         Func<int> Make() => () => p[0];
     }
 
-    // Not reported: the local function called after the barrier reads the pointer through another one
+    // CURI0041: the local function called after the barrier reads the pointer through another one
     [GpuKernel]
     public static unsafe void NestedLocalFunctionCallKernel(int[] a)
     {
@@ -392,7 +392,7 @@ public static partial class CrossBarrierFlowKernels
         result[ThreadIndex.X] += 100;
     }
 
-    // Not reported: the StackLinq lambda runs after the barrier and reads the pointer
+    // CURI0041: the StackLinq lambda runs after the barrier and reads the pointer
     [GpuKernel]
     public static unsafe void StackLinqLambdaAfterBarrierKernel(int[] data, int[] result)
     {
@@ -423,7 +423,7 @@ public static partial class CrossBarrierFlowKernels
         return ptr;
     }
 
-    // Not reported: a stackalloc pointer captured as a receiver before a conditional split is read after it (#1004)
+    // CURI0041: a stackalloc pointer captured as a receiver before a conditional split is read after it (#1004)
     [GpuDeviceFunction]
     public static unsafe int PointerIndexedByConditionalSuspendingCall(bool c)
     {
@@ -432,7 +432,7 @@ public static partial class CrossBarrierFlowKernels
         return p[c ? 0 : Broadcast(0)];
     }
 
-    // Not reported: a stackalloc pointer element target captured before a conditional split is written through after it (#1004)
+    // CURI0041: a stackalloc pointer element target captured before a conditional split is written through after it (#1004)
     [GpuDeviceFunction]
     public static unsafe void PointerWrittenByConditionalSuspendingCall(bool c)
     {
@@ -449,7 +449,7 @@ public static partial class CrossBarrierFlowKernels
         return p[0];
     }
 
-    // Not reported: a pointer derived via pointer arithmetic from a stackalloc pointer points to stack memory across the barrier (#1004)
+    // CURI0041: a pointer derived via pointer arithmetic from a stackalloc pointer points to stack memory across the barrier (#1004)
     [GpuKernel]
     public static unsafe void DerivedStackPointerArithmeticKernel(int[] outData)
     {
@@ -460,7 +460,7 @@ public static partial class CrossBarrierFlowKernels
         outData[0] = *q;
     }
 
-    // Not reported: a pointer assigned stackalloc after its declaration points to stack memory across the barrier (#1004)
+    // CURI0041: a pointer assigned stackalloc after its declaration points to stack memory across the barrier (#1004)
     [GpuKernel]
     public static unsafe void AssignedAfterDeclarationStackPointerKernel(int[] outData)
     {
@@ -471,7 +471,7 @@ public static partial class CrossBarrierFlowKernels
         outData[0] = *p;
     }
 
-    // Not reported: a pointer conditionally derived from a stackalloc pointer may point to stack memory across the barrier (#1004)
+    // CURI0041: a pointer conditionally derived from a stackalloc pointer may point to stack memory across the barrier (#1004)
     [GpuKernel]
     public static unsafe void ConditionalDerivedStackPointerKernel(int* globalPtr, int[] outData, bool cond)
     {
@@ -491,7 +491,7 @@ public static partial class CrossBarrierFlowKernels
         return (c ? p[0] : 0) + Broadcast(0);
     }
 
-    // Not reported: stack pointer derived via increment operator crosses barrier (#1004)
+    // CURI0041: stack pointer derived via increment operator crosses barrier (#1004)
     [GpuKernel]
     public static unsafe void StackPointerDerivedViaIncrementKernel(int[] outData)
     {
@@ -501,7 +501,7 @@ public static partial class CrossBarrierFlowKernels
         outData[0] = *q;
     }
 
-    // Not reported: stack pointer derived via chained assignment crosses barrier (#1004)
+    // CURI0041: stack pointer derived via chained assignment crosses barrier (#1004)
     [GpuKernel]
     public static unsafe void StackPointerDerivedViaChainedAssignmentKernel(int[] outData)
     {
@@ -511,7 +511,7 @@ public static partial class CrossBarrierFlowKernels
         outData[0] = *q;
     }
 
-    // Not reported: stack pointer derived via switch expression crosses barrier (#1004)
+    // CURI0041: stack pointer derived via switch expression crosses barrier (#1004)
     [GpuKernel]
     public static unsafe void StackPointerDerivedViaSwitchExpressionKernel(int* globalPtr, int[] outData, int mode)
     {

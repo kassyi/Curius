@@ -20,7 +20,6 @@ public sealed class StackPointerAcrossSplitDifferentialTests
 {
     private static readonly Dictionary<string, Action<int[], uint>> s_kernels = new()
     {
-        ["DeclaredPointer"] = static (o, n) => K.LaunchDeclaredPointerKernel(o, gridDimX: 1, blockDimX: n),
         ["LocalAddress"] = static (o, n) => K.LaunchLocalAddressKernel(o, gridDimX: 1, blockDimX: n),
         ["ReturnedPointer"] = static (o, n) => K.LaunchReturnedPointerKernel(o, gridDimX: 1, blockDimX: n),
         ["AlignedPointer"] = static (o, n) => K.LaunchAlignedPointerKernel(o, gridDimX: 1, blockDimX: n),
@@ -51,12 +50,10 @@ public sealed class StackPointerAcrossSplitDifferentialTests
             static (o, n) => K.LaunchRefStructBufferElementKernel(o, gridDimX: 1, blockDimX: n),
         ["RefStructWhole"] = static (o, n) => K.LaunchRefStructWholeKernel(o, gridDimX: 1, blockDimX: n),
         ["RefStructInLoop"] = static (o, n) => K.LaunchRefStructInLoopKernel(o, gridDimX: 1, blockDimX: n),
-        ["RefStructThroughCall"] = static (o, n) => K.LaunchRefStructThroughCallKernel(o, gridDimX: 1, blockDimX: n),
         ["RefStructBufferPointer"] =
             static (o, n) => K.LaunchRefStructBufferPointerKernel(o, gridDimX: 1, blockDimX: n),
         ["OutRefStruct"] = static (o, n) => K.LaunchOutRefStructKernel(o, gridDimX: 1, blockDimX: n),
         ["OutRefStructInLoop"] = static (o, n) => K.LaunchOutRefStructInLoopKernel(o, gridDimX: 1, blockDimX: n),
-        ["RefStructWithSpan"] = static (o, n) => K.LaunchRefStructWithSpanKernel(o, gridDimX: 1, blockDimX: n),
         ["DeconstructedVariables"] =
             static (o, n) => K.LaunchDeconstructedVariablesKernel(o, gridDimX: 1, blockDimX: n),
         ["PatternVariable"] = static (o, n) => K.LaunchPatternVariableKernel(o, gridDimX: 1, blockDimX: n),

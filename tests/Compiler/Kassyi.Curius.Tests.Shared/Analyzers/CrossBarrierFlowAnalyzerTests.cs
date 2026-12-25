@@ -2,7 +2,7 @@
 namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 /// <summary>
-/// CURI0039 follows the control flow graph: a local is reported when it is live right after a point where the
+/// CURI0039 / CURI0041 follow the control flow graph: a local is reported when it is live right after a point where the
 /// CPU dialects split the state machine (a barrier, a warp shuffle, a grid sync, a gap of a Gpu.SyncGrid body, a call
 /// that suspends), on any path including the back edge of a loop
 /// (#668 (A ref struct local that crosses a Gpu.SyncGrid gap is not diagnosed)).
@@ -31,11 +31,34 @@ public class CrossBarrierFlowAnalyzerTests : TranspilerTestBase
         Assert.Equal(
             [
                 (CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, 31, 19, 31, 23),
+                (CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id, 55, 14, 55, 21),
                 (CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, 83, 19, 83, 23),
                 (CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, 93, 19, 93, 20),
                 (CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, 106, 23, 106, 24),
+                (CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id, 132, 14, 132, 21),
                 (CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, 143, 17, 143, 22),
-                (CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, 234, 19, 234, 23)
+                (CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id, 152, 14, 152, 15),
+                (CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id, 162, 14, 162, 15),
+                (CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id, 175, 14, 175, 15),
+                (CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id, 189, 14, 189, 15),
+                (CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, 234, 19, 234, 23),
+                (CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id, 257, 14, 257, 15),
+                (CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id, 281, 14, 281, 15),
+                (CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id, 305, 14, 305, 15),
+                (CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id, 316, 14, 316, 15),
+                (CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id, 328, 14, 328, 15),
+                (CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id, 350, 14, 350, 15),
+                (CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id, 363, 14, 363, 15),
+                (CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id, 375, 14, 375, 15),
+                (CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id, 399, 14, 399, 15),
+                (CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id, 430, 14, 430, 15),
+                (CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id, 439, 14, 439, 15),
+                (CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id, 458, 14, 458, 15),
+                (CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id, 467, 14, 467, 15),
+                (CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id, 480, 14, 480, 15),
+                (CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id, 499, 14, 499, 15),
+                (CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id, 509, 14, 509, 15),
+                (CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id, 519, 14, 519, 15)
             ],
             actual);
     }
@@ -60,9 +83,9 @@ public class CrossBarrierFlowAnalyzerTests : TranspilerTestBase
 
         Assert.Equal(
             [
-                (CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, 20, 27, 20, 39),
-                (CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, 31, 27, 31, 33),
-                (CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, 44, 27, 44, 33)
+                (CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id, 21, 14, 21, 15),
+                (CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id, 33, 14, 33, 15),
+                (CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id, 45, 14, 45, 15)
             ],
             actual);
     }

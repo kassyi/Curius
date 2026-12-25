@@ -57,7 +57,7 @@ internal readonly record struct StateMachineOnlySourceContext(
 
 /// <summary>
 /// Finds the forms that only the CPU state machine cannot keep and that a stack form keeps, in one method, as data: the
-/// six rows of <see cref="StateMachineOnlyForms"/> whose <see cref="StateMachineOnlyFormInfo.LiftedOnStacks"/> is
+/// seven rows of <see cref="StateMachineOnlyForms"/> whose <see cref="StateMachineOnlyFormInfo.LiftedOnStacks"/> is
 /// true. The report of each form reads what is found here; whether it is reported (the model of the method,
 /// <see cref="CpuModelChoice"/>) is decided where it was.
 /// </summary>
@@ -76,10 +76,11 @@ internal readonly record struct StateMachineOnlySourceContext(
 /// </para>
 /// <para>
 /// When the analysis cannot decide, each form answers as its report did before it was found here, and those answers
-/// differ: a body that does not bind has no liveness, and <see cref="StateMachineOnlyForm.HeldRefStruct"/> is
-/// then not found (only the <c>foreach (ref ...)</c> loops that need no liveness are), while <see cref="StateMachineOnlyForm.CapturedVariableOutlivesScope"/> counts every copy as
+/// differ: a body that does not bind has no liveness, and <see cref="StateMachineOnlyForm.HeldRefStruct"/> and
+/// <see cref="StateMachineOnlyForm.HeldStackPointer"/> are then not found (only the <c>foreach (ref ...)</c> loops that
+/// need no liveness are), while <see cref="StateMachineOnlyForm.CapturedVariableOutlivesScope"/> counts every copy as
 /// in the frame. The two CURI0062 forms need an operation tree and are not found without one. Closing the first
-/// is a change of what is reported, not of where it is found.
+/// two is a change of what is reported, not of where it is found.
 /// </para>
 /// </remarks>
 internal static class StateMachineOnlyFormFinder
@@ -88,6 +89,7 @@ internal static class StateMachineOnlyFormFinder
     public static ImmutableArray<StateMachineOnlyForm> SourceForms { get; } =
     [
         StateMachineOnlyForm.HeldRefStruct,
+        StateMachineOnlyForm.HeldStackPointer,
         StateMachineOnlyForm.CapturedVariableOutlivesScope,
         StateMachineOnlyForm.StackOnlyImport,
         StateMachineOnlyForm.SuspendingCallInRefReturnTargetValue,
@@ -103,7 +105,7 @@ internal static class StateMachineOnlyFormFinder
 
     /// <summary>
     /// The forms of <see cref="SourceForms"/> in <paramref name="member"/>, a kernel, a device function or another
-    /// member that is GPU code: the held ref structs first, then the captured copies, the stack-only
+    /// member that is GPU code: the held ref structs and stack pointers first, then the captured copies, the stack-only
     /// imports, and the two suspending call forms, each group in source order.
     /// </summary>
     /// <param name="member">
@@ -166,7 +168,8 @@ internal static class StateMachineOnlyFormFinder
 
     /// <summary>
     /// The ref and ref struct variables, ref parameters and <c>foreach (ref ...)</c> variables
-    /// (<see cref="StateMachineOnlyForm.HeldRefStruct"/>, CURI0039) that are live across a split of
+    /// (<see cref="StateMachineOnlyForm.HeldRefStruct"/>, CURI0039) and the pointers to a local or a <c>stackalloc</c>
+    /// block (<see cref="StateMachineOnlyForm.HeldStackPointer"/>, CURI0041) that are live across a split of
     /// <paramref name="declaration"/>.
     /// </summary>
     /// <remarks>Without liveness (the body does not bind), only the <c>foreach (ref ...)</c> loops are found.</remarks>
@@ -176,7 +179,7 @@ internal static class StateMachineOnlyFormFinder
         OfHeldLocals(CrossBarrierLocals.Find(declaration, model));
 
     /// <summary>
-    /// The held variables among <paramref name="locals"/>, which <see cref="CrossBarrierLocals"/> found:
+    /// The held variables and pointers among <paramref name="locals"/>, which <see cref="CrossBarrierLocals"/> found:
     /// the same findings as <see cref="FindHeldLocals"/>, for a report that has the scan of its method already. A local
     /// of an iterator (CURI0072) is not one of these forms and is left out.
     /// </summary>
@@ -188,6 +191,11 @@ internal static class StateMachineOnlyFormFinder
             if (local.Descriptor.Id == CuriusDiagnostics.CrossBarrierRefStructProhibited.Id)
             {
                 found.Add(new StateMachineOnlyFinding(StateMachineOnlyForm.HeldRefStruct, local.Location, local.Name));
+            }
+            else if (local.Descriptor.Id == CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id)
+            {
+                found.Add(new StateMachineOnlyFinding(StateMachineOnlyForm.HeldStackPointer, local.Location,
+                    local.Name));
             }
         }
 
