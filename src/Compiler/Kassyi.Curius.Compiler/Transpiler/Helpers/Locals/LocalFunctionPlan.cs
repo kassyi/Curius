@@ -108,7 +108,8 @@ internal sealed class LocalFunctionPlan
     /// <param name="declaring">The declarator or the designation of the variable.</param>
     /// <param name="name">The name of the variable.</param>
     /// <param name="model">The semantic model of the tree of the statement.</param>
-    public static bool IsCapturedAhead(StatementSyntax statement, SyntaxNode declaring, string name, SemanticModel model)
+    public static bool IsCapturedAhead(StatementSyntax statement, SyntaxNode declaring, string name,
+        SemanticModel model)
     {
         if (TryFindPlan(statement, model, out var statements, out var index) is not { } plan)
         {

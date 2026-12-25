@@ -3,8 +3,8 @@ using Kassyi.Curius.Core;
 
 namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
-// The initializer of a using variable declares an out variable that a local function captures, and the function is first
-// used above the declaration. C++ declares an int first, but not a ref struct.
+// The initializer of a using variable declares an out variable that a local function captures, and the function is
+// first used above the declaration. C++ declares an int first, but not a ref struct.
 public ref struct CapturedAheadView
 {
     public int Value;

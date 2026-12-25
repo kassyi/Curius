@@ -57,8 +57,8 @@ public class HoistedSymbolConsistencyTests
                 }
 
                 var methodLabel = $"{symbol.ContainingType.Name}.{symbol.Name}";
-                // [WHY] It reads Warp.ActiveMask() in the scope of a using, which CURI0062 refuses on the state machine;
-                // like StackScopeKernels it runs on the stack models and CUDA only.
+                // [WHY] It reads Warp.ActiveMask() in the scope of a using, which CURI0062 refuses on the state
+                // machine; like StackScopeKernels it runs on the stack models and CUDA only.
                 if (methodLabel == "WarpStackModelKernels.ContinuePastUsingKernel")
                 {
                     continue;

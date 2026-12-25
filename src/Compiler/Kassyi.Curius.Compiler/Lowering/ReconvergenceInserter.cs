@@ -47,10 +47,10 @@ namespace Kassyi.Curius.Compiler.Lowering;
 /// enters <c>using</c> and <c>fixed</c> statements, whose jumps leave regions like any other.
 /// </para>
 /// <para>
-/// The state machine cannot split inside a <c>using</c> or <c>fixed</c> statement, so its lanes never wait there. A lane
-/// that leaves a goto loop inside one waits after the statement (<see cref="StatementFlow"/> has one node for it), and a
-/// jump that waits before it lands goes to a place after the outermost such statement first, and waits and jumps on
-/// from there (<see cref="ScopeExits"/>). Its <c>Dispose</c> calls have then run, as in C#. In the stack form
+/// The state machine cannot split inside a <c>using</c> or <c>fixed</c> statement, so its lanes never wait there. A
+/// lane that leaves a goto loop inside one waits after the statement (<see cref="StatementFlow"/> has one node for it),
+/// and a jump that waits before it lands goes to a place after the outermost such statement first, and waits and jumps
+/// on from there (<see cref="ScopeExits"/>). Its <c>Dispose</c> calls have then run, as in C#. In the stack form
 /// (<c>stackForm: true</c>) a lane waits where it is.
 /// </para>
 /// </remarks>
@@ -749,7 +749,8 @@ internal sealed class ReconvergenceInserter : IBlockLoweringPass
             ? block.WithStatements(RewriteList(block.Statements, isKernelBody: false))
             : RewriteEmbedded(body);
 
-    // goto __curius_ReconvergeExit_<end>; __curius_ReconvergeExit_<n>: ; <wait> <jump> ... __curius_ReconvergeExit_<end>: ;
+    // goto __curius_ReconvergeExit_<end>; __curius_ReconvergeExit_<n>: ; <wait> <jump> ...
+    // __curius_ReconvergeExit_<end>: ;
     private ImmutableArray<StatementSyntax> WriteScopeExits(ScopeExits exits, bool reachesEnd)
     {
         if (exits.Places.Count == 0)
@@ -1293,8 +1294,8 @@ internal sealed class ReconvergenceInserter : IBlockLoweringPass
             _ => throw new InvalidOperationException($"Not a loop: {loop.Kind()}")
         };
 
-    // The jump with the leaves in front of it. One that also waits does both after the using or fixed statement it is in:
-    // goto __curius_ReconvergeExit_<n>;
+    // The jump with the leaves in front of it. One that also waits does both after the using or fixed statement it is
+    // in: goto __curius_ReconvergeExit_<n>;
     private bool TryRewriteJump(StatementSyntax statement, ImmutableArray<StatementSyntax>.Builder statements)
     {
         if (_scopeExits == null)

@@ -26,7 +26,8 @@ public class CapturedLocalAheadDiagnosticsTests
         Assert.Single(diagnostics);
     }
 
-    // The out variable of the initializer is captured, not the using variable: only the form C++ cannot declare is refused
+    // The out variable of the initializer is captured, not the using variable: only the form C++ cannot declare is
+    // refused
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
