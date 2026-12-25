@@ -671,7 +671,7 @@ public class DivstepBlockDriverTests(ITestOutputHelper output)
     }
 
     // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DivstepBlockDriver.cs:Abandon `Volatile.Write(ref _abandoned, 1);` removed (StreamAbandoned not set)
-    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DivstepBlockDriver.cs:AbortPath `var recorded = CudaDriverApi.cuEventRecord(_abortEvent, stream);` -> `var recorded = CUresult.CudaSuccess;` together with `var result = CudaDriverApi.cuEventQuery(_abortEvent);` -> `var result = CudaDriverApi.cuEventQuery(_turnEvent);` (polls the event of the last turn)
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DivstepBlockDriver.cs:AbortPath `var recorded = CudaDriverApi.cuEventRecord(_abortEvent, stream);` -> `var recorded = CUresult.CudaSuccess;` together with `var result = RelaxedDriverCalls.EventQuery(_abortEvent);` -> `var result = RelaxedDriverCalls.EventQuery(_turnEvent);` (polls the event of the last turn)
     // input: (256, 2^16, 2^9); H_5 fails while the piece behind turn 4 spins; abort bound 50 ms
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]

@@ -135,11 +135,11 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
                 }
 
                 var portable = CudaDriverApi.MemHostAllocPortable;
-                Check(CudaDriverApi.cuMemHostAlloc(out _upload, _uploadWords * sizeof(uint), portable));
-                Check(CudaDriverApi.cuMemHostAlloc(out _download, _downloadWords * sizeof(uint), portable));
+                Check(RelaxedDriverCalls.MemHostAlloc(out _upload, _uploadWords * sizeof(uint), portable));
+                Check(RelaxedDriverCalls.MemHostAlloc(out _download, _downloadWords * sizeof(uint), portable));
                 Check(CudaDriverApi.cuEventCreate(out _turnEvent, EventDisableTiming));
                 Check(CudaDriverApi.cuEventCreate(out _abortEvent, EventDisableTiming));
-                Check(CudaDriverApi.cuStreamSynchronize(workspace.OperationStream));
+                Check(RelaxedDriverCalls.StreamSynchronize(workspace.OperationStream));
 
                 // Inside the cleanup: a thread that cannot start leaves no driver to dispose
                 _thread = new Thread(DriverMain) { IsBackground = true, Name = "DivstepBlockDriver" };
@@ -540,7 +540,7 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
     {
         while (true)
         {
-            var result = CudaDriverApi.cuEventQuery(cudaEvent);
+            var result = RelaxedDriverCalls.EventQuery(cudaEvent);
             if (result == CUresult.CudaSuccess)
             {
                 if (turn >= 0)
@@ -601,7 +601,7 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
         var deadline = Stopwatch.GetTimestamp() + (long)(AbortBound.TotalSeconds * Stopwatch.Frequency);
         while (true)
         {
-            var result = CudaDriverApi.cuEventQuery(_abortEvent);
+            var result = RelaxedDriverCalls.EventQuery(_abortEvent);
             if (result == CUresult.CudaSuccess)
             {
                 return null;
@@ -638,7 +638,7 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
             return true;
         }
 
-        return _lastEvent != IntPtr.Zero && CudaDriverApi.cuEventQuery(_lastEvent) == CUresult.CudaErrorNotReady;
+        return _lastEvent != IntPtr.Zero && RelaxedDriverCalls.EventQuery(_lastEvent) == CUresult.CudaErrorNotReady;
     }
 
     /// <summary>
@@ -762,7 +762,7 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
             return;
         }
 
-        Check(CudaDriverApi.cuMemFreeHost(buffer));
+        Check(RelaxedDriverCalls.MemFreeHost(buffer));
         buffer = IntPtr.Zero;
     }
 
