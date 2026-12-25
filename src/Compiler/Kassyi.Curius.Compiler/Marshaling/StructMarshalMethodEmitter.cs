@@ -189,7 +189,7 @@ internal static class StructMarshalMethodEmitter
     private static void WriteDeviceArrayCopy(SourceWriter writer, AotShadowNames names, string host, string native,
         ITypeSymbol elementType)
     {
-        KernelLaunchEmitter.WriteDeviceAllocation(writer, $"{native}.Data", "size");
+        DeviceAllocationEmitter.Write(writer, $"{native}.Data", "size");
         writer.AppendLine($"{StructMarshalingEmitter.CudaArraysParameter}?.Add({host}, {native}.Data);");
 
         if (!HostShadowStructs.UsesShadow(elementType, HostDialects.Cuda))

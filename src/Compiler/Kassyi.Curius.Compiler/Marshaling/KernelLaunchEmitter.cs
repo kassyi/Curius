@@ -381,7 +381,7 @@ internal static class KernelLaunchEmitter
         if (allocates)
         {
             writer.AppendLine("// Allocate the scratch of the grid strategy of AsParallel() aggregates");
-            WriteDeviceAllocation(writer, DeviceGridScratch, GetGridScratchSize(kernel));
+            DeviceAllocationEmitter.Write(writer, DeviceGridScratch, GetGridScratchSize(kernel));
         }
 
         writer.AppendLine($"{KernelParams}[{slot}] = &{DeviceGridScratch};");
@@ -604,10 +604,6 @@ internal static class KernelLaunchEmitter
         writer.AppendLine("else");
         return writer.Scope();
     }
-
-    // LaunchDriverCalls.Allocate(out <device>, (IntPtr)<size>, hStream);
-    internal static void WriteDeviceAllocation(SourceWriter writer, string device, string size) =>
-        writer.AppendLine($"{LaunchDriverCallsType}.Allocate(out {device}, ({IntPtrType}){size}, hStream);");
 
     // " && !(__curius_aliases?.IsMember(<k>) == true)": a member's group copies it back and frees its region
     private static string NotGroupMember(in ArraySharingPlan plan, int paramIndex) =>
@@ -833,7 +829,7 @@ internal static class KernelLaunchEmitter
         var allocatesWithCopy = copiesIn && !recorded && PinsWithoutUserCode(shape.Container);
         if (!allocatesWithCopy)
         {
-            WriteDeviceAllocation(writer, device, size);
+            DeviceAllocationEmitter.Write(writer, device, size);
         }
 
         writer.AppendLineIf(recorded, $"{DeviceArrays}.Add({shape.Identifier}, {device});");
@@ -914,7 +910,7 @@ internal static class KernelLaunchEmitter
         var pinned = KernelHostNames.GetLocal(LauncherLocal.Pinned, shape);
         WriteShadowRent(writer, shape);
         // Not joined with the copy: the conversion of the elements comes between them and may throw
-        WriteDeviceAllocation(writer, device, size);
+        DeviceAllocationEmitter.Write(writer, device, size);
         // Recorded before the elements are marshaled, so that an element that holds the same array finds it
         writer.AppendLineIf(recorded, $"{DeviceArrays}.Add({shape.Identifier}, {device});");
 
@@ -950,7 +946,7 @@ internal static class KernelLaunchEmitter
         {
             if (shape.RefKind == RefKind.Out)
             {
-                WriteDeviceAllocation(writer, device, size);
+                DeviceAllocationEmitter.Write(writer, device, size);
             }
             else
             {
@@ -974,7 +970,7 @@ internal static class KernelLaunchEmitter
         {
             if (shape.RefKind == RefKind.Out)
             {
-                WriteDeviceAllocation(writer, device, size);
+                DeviceAllocationEmitter.Write(writer, device, size);
             }
             else
             {

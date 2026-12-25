@@ -80,7 +80,7 @@ internal static class AutoResultEmitter
         writer.AppendLine($"if ({Size} > 0)");
         using (writer.Scope())
         {
-            KernelLaunchEmitter.WriteDeviceAllocation(writer, DeviceAutoResult, Size);
+            DeviceAllocationEmitter.Write(writer, DeviceAutoResult, Size);
             writer.AppendLine($"{KernelParams}[{slot}] = &{DeviceAutoResult};");
         }
     }

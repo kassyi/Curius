@@ -218,7 +218,7 @@ internal static class ArrayViewFieldEmitter
                 writer.AppendLine("else");
                 using (writer.Scope())
                 {
-                    KernelLaunchEmitter.WriteDeviceAllocation(writer, $"{native}.Data", Size);
+                    DeviceAllocationEmitter.Write(writer, $"{native}.Data", Size);
                     writer.AppendLine($"{CudaArrays}?.AddOwned({native}.Data);");
                     if (view.IsConverted)
                     {
