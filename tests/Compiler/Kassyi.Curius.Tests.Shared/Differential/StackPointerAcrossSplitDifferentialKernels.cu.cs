@@ -479,6 +479,39 @@ public static unsafe partial class StackPointerAcrossSplitDifferentialKernels
         o[t] = *p;
     }
 
+    [GpuDeviceFunction]
+    public static void SetValues(int v, out StackPointerValues r)
+    {
+        r = default;
+        r.X = v;
+    }
+
+    [GpuKernel]
+    public static void OutRefStructKernel(int[] o)
+    {
+        int t = ThreadIndex.X;
+        SetValues(t + 5, out StackPointerValues r);
+        int* p = &r.X;
+        Gpu.SyncThreads();
+        o[t] = *p;
+    }
+
+    [GpuKernel]
+    public static void OutRefStructInLoopKernel(int[] o)
+    {
+        int t = ThreadIndex.X;
+        int sum = 0;
+        for (int i = 0; i < 2; i++)
+        {
+            SetValues(t + i, out var r);
+            int* p = &r.X;
+            Gpu.SyncThreads();
+            sum += *p;
+        }
+
+        o[t] = sum - t + 4;
+    }
+
     [GpuKernel]
     public static void DeconstructedVariablesKernel(int[] o)
     {

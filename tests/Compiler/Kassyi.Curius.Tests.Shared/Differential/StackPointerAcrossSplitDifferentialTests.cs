@@ -54,6 +54,8 @@ public sealed class StackPointerAcrossSplitDifferentialTests
         ["RefStructThroughCall"] = static (o, n) => K.LaunchRefStructThroughCallKernel(o, gridDimX: 1, blockDimX: n),
         ["RefStructBufferPointer"] =
             static (o, n) => K.LaunchRefStructBufferPointerKernel(o, gridDimX: 1, blockDimX: n),
+        ["OutRefStruct"] = static (o, n) => K.LaunchOutRefStructKernel(o, gridDimX: 1, blockDimX: n),
+        ["OutRefStructInLoop"] = static (o, n) => K.LaunchOutRefStructInLoopKernel(o, gridDimX: 1, blockDimX: n),
         ["RefStructWithSpan"] = static (o, n) => K.LaunchRefStructWithSpanKernel(o, gridDimX: 1, blockDimX: n),
         ["DeconstructedVariables"] =
             static (o, n) => K.LaunchDeconstructedVariablesKernel(o, gridDimX: 1, blockDimX: n),

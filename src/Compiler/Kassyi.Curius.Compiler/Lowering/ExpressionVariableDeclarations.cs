@@ -28,8 +28,12 @@ internal static class ExpressionVariableDeclarations
     /// <c>x</c> in their conditions, and a pattern goes on declaring its variable; as statements in the same block,
     /// they would declare one name twice (CS0128).
     /// </param>
+    /// <param name="refStructs">
+    /// The <c>ref struct</c> variables whose memory the frame keeps (<see cref="StackBlockPlan.RefStructs"/>). Another
+    /// one cannot be a field of the frame and stays where it is.
+    /// </param>
     public static BlockSyntax Declare(BlockSyntax loweredBody, SyntaxNode body, SemanticModel? semanticModel,
-        HashSet<ISymbol> inFrame)
+        HashSet<ISymbol> inFrame, HashSet<ISymbol> refStructs)
     {
         if (semanticModel == null || semanticModel.SyntaxTree != body.SyntaxTree ||
             body.Parent is not MethodDeclarationSyntax method ||
@@ -40,11 +44,12 @@ internal static class ExpressionVariableDeclarations
             return loweredBody;
         }
 
-        return new Rewriter(semanticModel, inFrame).Visit(loweredBody) as BlockSyntax
+        return new Rewriter(semanticModel, inFrame, refStructs).Visit(loweredBody) as BlockSyntax
                ?? throw new InvalidOperationException("Declaring the variables of expressions removed the body.");
     }
 
-    private sealed class Rewriter(SemanticModel model, HashSet<ISymbol> inFrame) : CSharpSyntaxRewriter
+    private sealed class Rewriter(SemanticModel model, HashSet<ISymbol> inFrame, HashSet<ISymbol> refStructs)
+        : CSharpSyntaxRewriter
     {
         // The declarations that go in front of the statement being visited; null outside a statement list and where no
         // split point follows
@@ -116,12 +121,13 @@ internal static class ExpressionVariableDeclarations
                 .WithTriviaFrom(node);
         }
 
-        // Whether every variable of the designation can be a field of the frame: a ref struct cannot
+        // Whether every variable of the designation can be kept in the frame: a ref struct only as its bytes
         private bool CanDeclare(VariableDesignationSyntax designation) =>
             _declarations != null && designation switch
             {
                 SingleVariableDesignationSyntax single =>
-                    model.GetSymbol(single) is ILocalSymbol { Type.IsRefLikeType: false },
+                    model.GetSymbol(single) is ILocalSymbol local &&
+                    (!local.Type.IsRefLikeType || refStructs.Contains(local)),
                 ParenthesizedVariableDesignationSyntax nested => nested.Variables
                     .AsStackEnumerable()
                     .All(CanDeclare),

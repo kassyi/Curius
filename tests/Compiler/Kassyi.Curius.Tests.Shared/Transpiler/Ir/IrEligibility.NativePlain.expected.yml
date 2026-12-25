@@ -4278,6 +4278,7 @@
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.DeconstructedVariablesKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.KeepInCallee", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.LambdaCaptureKernel", kind: "Kernel", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.LargeBlockKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.LocalAddressKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.MakeSpan", kind: "DeviceFunction", count: 1}
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.MakeSpan", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
@@ -4286,6 +4287,9 @@
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.MakeSpan", unsupported: "NativePlain:IrStructCreation/-", count: 1}
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.MakeSpan", unsupported: "NativePlain:IrVariableReference/Type:Pointer", count: 1}
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.MixedElementSizesKernel", kind: "Kernel", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.NameOfAnotherBlockKernel", kind: "Kernel", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.OutRefStructInLoopKernel", kind: "Kernel", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.OutRefStructKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.OutSpanKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.OutVariableKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.OutVariableOfLoopKernel", kind: "Kernel", count: 1}
@@ -4297,14 +4301,26 @@
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.PointerInStructKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.ReadAfterBarrier", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.ReceiverBeforeSuspendingIndexKernel", kind: "Kernel", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.RefStructBufferElementKernel", kind: "Kernel", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.RefStructBufferPointerKernel", kind: "Kernel", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.RefStructFieldKernel", kind: "Kernel", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.RefStructInLoopKernel", kind: "Kernel", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.RefStructThroughCallKernel", kind: "Kernel", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.RefStructWholeKernel", kind: "Kernel", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.RefStructWithSpanKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.ReturnedPointerKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.Same", kind: "DeviceFunction", count: 1}
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.Same", reason: "UnsupportedForm", detail: "NativePlain:IrVariableReference/Type:Pointer", count: 1}
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.Same", unsupported: "NativePlain:IrVariableReference/Type:Pointer", count: 1}
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.SetAfterBarrier", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.SetValues", kind: "DeviceFunction", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.SetValues", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.SetValues", unsupported: "NativePlain:IrAssignment/-", count: 2}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.SetValues", unsupported: "NativePlain:IrDefaultValue/Default", count: 1}
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.TrySet", kind: "DeviceFunction", count: 1}
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.TrySet", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.TrySet", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.TwoMediumBlocksKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.UnsafeCallerOfSafeCalleeKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.Wrap", kind: "DeviceFunction", count: 1}
 - {file: "Differential/StackPointerAcrossSplitDifferentialKernels.cu.cs", method: "StackPointerAcrossSplitDifferentialKernels.Wrap", reason: "UnsupportedForm", detail: "NativePlain:IrDefaultValue/Default", count: 1}
@@ -10176,6 +10192,11 @@
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructParameterKernels.cu.cs", method: "CrossBarrierRefStructParameterKernels.WriteThroughRefFieldIf", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructParameterKernels.cu.cs", method: "SuspendingCursor.AdvanceAndSync", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructParameterKernels.cu.cs", method: "SuspendingCursor.ReadAndSync", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructPointerKernels.cu.cs", method: "CrossBarrierRefStructPointerKernels.AddressTakenAfterBarrierKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructPointerKernels.cu.cs", method: "CrossBarrierRefStructPointerKernels.BufferReadAfterBarrierKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructPointerKernels.cu.cs", method: "CrossBarrierRefStructPointerKernels.CopyReadAfterBarrierKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructPointerKernels.cu.cs", method: "CrossBarrierRefStructPointerKernels.ReadAfterBarrierKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructPointerKernels.cu.cs", method: "CrossBarrierRefStructPointerKernels.ReadBeforeBarrierKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierSpilledArgumentKernels.cu.cs", method: "CrossBarrierSpilledArgumentKernels.Advance", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierSpilledArgumentKernels.cu.cs", method: "CrossBarrierSpilledArgumentKernels.Advance", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierSpilledArgumentKernels.cu.cs", method: "CrossBarrierSpilledArgumentKernels.Advance", unsupported: "NativePlain:IrAssignment/-", count: 1}

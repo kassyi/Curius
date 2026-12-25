@@ -4603,8 +4603,8 @@ public uint __curius_warp_path;
 public int[] a;
 public int* p;
 [global::System.Runtime.CompilerServices.InlineArray(1)]
-public unsafe struct __curius_resume_storage_p_block { public int Element; }
-public __curius_resume_storage_p_block __curius_resume_storage_p;
+public unsafe struct __curius_block_type___curius_resume_storage_p { public int Element; }
+public __curius_block_type___curius_resume_storage_p __curius_resume_storage_p;
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;
@@ -6142,8 +6142,8 @@ public int[] result;
 public int tid;
 public int* p;
 [global::System.Runtime.CompilerServices.InlineArray(4)]
-public unsafe struct __curius_resume_storage_p_block { public int Element; }
-public __curius_resume_storage_p_block __curius_resume_storage_p;
+public unsafe struct __curius_block_type___curius_resume_storage_p { public int Element; }
+public __curius_block_type___curius_resume_storage_p __curius_resume_storage_p;
 public global::System.Func<int> f;
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
@@ -6497,8 +6497,8 @@ public int[] result;
 public int tid;
 public int* p;
 [global::System.Runtime.CompilerServices.InlineArray(1)]
-public unsafe struct __curius_resume_storage_p_block { public int Element; }
-public __curius_resume_storage_p_block __curius_resume_storage_p;
+public unsafe struct __curius_block_type___curius_resume_storage_p { public int Element; }
+public __curius_block_type___curius_resume_storage_p __curius_resume_storage_p;
 public uint __curius_number_warp_paths(uint next) {
 __curius_warp_path = next++;
 return next;

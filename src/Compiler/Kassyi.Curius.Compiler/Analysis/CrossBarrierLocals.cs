@@ -1,7 +1,7 @@
 namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
-/// Finds ref structs, <c>ref</c> locals, changed by-value ref struct parameters, <c>foreach (ref ...)</c> variables,
+/// Finds ref structs, <c>ref</c> locals, changed by-value ref struct parameters and <c>foreach (ref ...)</c> variables
 /// (CURI0039), and iterator locals (CURI0072) that cross a state-machine split point.
 /// </summary>
 internal static class CrossBarrierLocals
@@ -69,7 +69,6 @@ internal static class CrossBarrierLocals
     {
         var results = ImmutableArray.CreateBuilder<CrossBarrierLocal>();
         AddRefForEachAroundSplit(method, semanticModel, results);
-        var outsideFrame = AddRefStructsOutsideFrame(method, semanticModel, results);
 
         // The tracked locals, then the by-value ref struct parameters
         var variables = ImmutableArray.CreateBuilder<ISymbol>(trackedLocals.Count);
@@ -79,13 +78,22 @@ internal static class CrossBarrierLocals
         }
 
         AddTrackedParameters(method, semanticModel, variables);
+        var firstPointer = variables.Count;
+        var pointers = method.GetBodyNode() is { } body
+            ? RefStructPointers.Find(body, semanticModel)
+            : ImmutableArray<(ILocalSymbol Pointer, ILocalSymbol Struct)>.Empty;
+        foreach (var (pointer, _) in pointers)
+        {
+            variables.Add(pointer);
+        }
+
         if (variables.Count == 0 || !flow.TryGetLiveness(out var graph, out var liveness))
         {
             return results.ToImmutable();
         }
 
         var liveAcrossSplit = CrossBarrierLiveness.FindLiveAcrossSplit(graph, liveness, variables);
-        for (var i = trackedLocals.Count; i < variables.Count; i++)
+        for (var i = trackedLocals.Count; i < firstPointer; i++)
         {
             if (liveAcrossSplit[i])
             {
@@ -96,6 +104,7 @@ internal static class CrossBarrierLocals
             }
         }
 
+        var reported = new HashSet<ISymbol>(SymbolEqualityComparer.Default);
         for (var i = 0; i < trackedLocals.Count; i++)
         {
             if (!liveAcrossSplit[i])
@@ -104,8 +113,9 @@ internal static class CrossBarrierLocals
             }
 
             var tracked = trackedLocals[i];
-            if (tracked.IsRefLikeOrRef && !outsideFrame.Contains(tracked.Symbol))
+            if (tracked.IsRefLikeOrRef)
             {
+                reported.Add(tracked.Symbol);
                 results.Add(new CrossBarrierLocal(
                     tracked.Declarator.Identifier.GetLocation(),
                     CuriusDiagnostics.CrossBarrierRefStructProhibited,
@@ -120,29 +130,18 @@ internal static class CrossBarrierLocals
             }
         }
 
+        // A ref struct outside the frame that a live pointer points into is held across the split like a live one
+        for (var i = 0; i < pointers.Length; i++)
+        {
+            var target = pointers[i].Struct;
+            if (liveAcrossSplit[firstPointer + i] && reported.Add(target))
+            {
+                results.Add(new CrossBarrierLocal(target.Locations[0],
+                    CuriusDiagnostics.CrossBarrierRefStructProhibited, target.Name));
+            }
+        }
+
         return results.ToImmutable();
-    }
-
-    // CURI0039 at a ref struct local whose address the code takes as a pointer, in a method that splits, when the frame
-    // cannot keep its memory (AddressExposure.FindRefStructsOutsideFrame): the state machine declares it again on every
-    // resume, so the pointer would read a dead stack after the split. Whether the pointer is read there is not followed;
-    // the stack forms keep the local where it is
-    private static HashSet<ISymbol> AddRefStructsOutsideFrame(MethodDeclarationSyntax method, SemanticModel semanticModel,
-        ImmutableArray<CrossBarrierLocal>.Builder results)
-    {
-        if (method.GetBodyNode() is not { } body)
-        {
-            return new HashSet<ISymbol>(SymbolEqualityComparer.Default);
-        }
-
-        var found = AddressExposure.FindRefStructsOutsideFrame(body, semanticModel);
-        foreach (var local in found)
-        {
-            results.Add(new CrossBarrierLocal(local.Locations[0], CuriusDiagnostics.CrossBarrierRefStructProhibited,
-                local.Name));
-        }
-
-        return found;
     }
 
     // CURI0039 at the variable of a foreach (ref ...) whose loop has a barrier or a call that suspends in it: the loop

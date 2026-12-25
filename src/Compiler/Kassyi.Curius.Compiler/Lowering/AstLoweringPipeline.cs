@@ -144,7 +144,10 @@ public static class AstLoweringPipeline
         }
 
         var inFrame = new HashSet<ISymbol>(SymbolEqualityComparer.Default);
-        hoistedBody = ExpressionVariableDeclarations.Declare(hoistedBody, body, bodyModel, inFrame);
+        var exposed = AddressExposure.FindLocals(body, bodyModel);
+        var stackBlocks = StackBlockPlan.Create(body, bodyModel, exposed);
+        hoistedBody = ExpressionVariableDeclarations.Declare(hoistedBody, body, bodyModel, inFrame,
+            stackBlocks.RefStructs);
 
         // [WHY] Found once, before ContextHoister rewrites declarations, and given to both passes so that they agree
         var statePlan = StateLabelPlanner.Plan(hoistedBody, bodyModel);
@@ -152,8 +155,6 @@ public static class AstLoweringPipeline
         // [WHY] One decision of which local functions move in front of the switch, for the hoister (the locals they
         // capture) and the lowerer (the functions); a body without a split point moves nothing
         var movedFunctions = StateMachineLocalFunctions.Plan(hoistedBody, bodyModel);
-        var exposed = AddressExposure.FindLocals(body, bodyModel);
-        var stackBlocks = StackBlockPlan.Create(body, bodyModel, exposed);
         inFrame.UnionWith(stackBlocks.Escaping);
         var hoister = new ContextHoister(copiedParameters, bodyModel, owner, statePlan, refLocals?.StaysLocal)
         {

@@ -40,6 +40,33 @@ public class CrossBarrierFlowAnalyzerTests : TranspilerTestBase
             actual);
     }
 
+    // A pointer into a ref struct that the frame cannot keep: only a pointer that is read after the split is wrong
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task CrossBarrierRefStructPointer_LiveAfterSplit_ReportedOnlyWhenLiveAfterSplit()
+    {
+        // The case binds: an invalid body builds no control flow graph and would report nothing
+        const string testCase = "Analyzers/BarrierUsage/CrossBarrierRefStructPointerKernels.cu.cs";
+        var (compilation, _, _) = RoslynTestUtility.GetTestCaseContext(testCase);
+        Assert.DoesNotContain(compilation.GetDiagnostics(), static d => d.Severity == DiagnosticSeverity.Error);
+
+        var diagnostics = await GeneratorTestRunner.TestAnalyzer(testCase, s_analyzer).GetDiagnosticsAsync();
+
+        var actual = diagnostics
+            .Select(static d => ReportedDiagnostic.From(DiagnosticOrigin.Analyzer, d))
+            .Select(static d => (d.Id, d.StartLine, d.StartColumn, d.EndLine, d.EndColumn))
+            .OrderBy(static d => d.StartLine)
+            .ToList();
+
+        Assert.Equal(
+            [
+                (CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, 20, 27, 20, 39),
+                (CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, 31, 27, 31, 33),
+                (CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, 44, 27, 44, 33)
+            ],
+            actual);
+    }
+
     // The liveness follows the rule the lowering spills arguments by (SpilledArguments, #850): a span that an earlier
     // argument changes stays in place, so the call reads it again when it resumes
     [Fact]

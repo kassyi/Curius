@@ -14,7 +14,7 @@ internal static class AddressExposure
     /// The locals of <paramref name="body"/> whose address a pointer, a reference or a delegate may hold. A
     /// <c>ref</c> local is left out, and so is a <c>ref struct</c> that the frame cannot keep
     /// (<see cref="FrameRefStructs.TryGetStorage"/>): they cannot be fields of every frame, and their own analyses
-    /// (<see cref="RefLocalLiveness"/>, <see cref="FindRefStructsOutsideFrame"/>) place or report them.
+    /// (<see cref="RefLocalLiveness"/>, <see cref="RefStructPointers"/>) place or report them.
     /// </summary>
     /// <param name="body">The body as the user wrote it.</param>
     /// <param name="semanticModel">The semantic model of the tree that declares the method.</param>
@@ -41,45 +41,13 @@ internal static class AddressExposure
     }
 
     /// <summary>
-    /// The <c>ref struct</c> locals of <paramref name="body"/> that the frame cannot keep
-    /// (<see cref="FrameRefStructs.TryGetStorage"/>) and whose address the code takes as a pointer: <c>&amp;r</c>,
-    /// <c>&amp;r.X</c>, <c>&amp;r.B[i]</c>, or a fixed-size buffer <c>r.B</c> that becomes a pointer to its first element.
+    /// The expression that takes the address of <paramref name="variable"/>, a local, or of a part of its memory:
+    /// <c>&amp;r</c>, <c>&amp;r.X</c>, <c>&amp;r.B[1]</c>, or a fixed-size buffer <c>r.B</c> that becomes a pointer to
+    /// its first element; <see langword="null"/> for every other use.
     /// </summary>
-    /// <remarks>
-    /// [WHY] Only the explicit forms count. A method of such a struct may also let a pointer to it out, but counting
-    /// every call would reject the correct code that calls a method of a struct that wraps a span.
-    /// </remarks>
-    /// <param name="body">The body as the user wrote it.</param>
-    /// <param name="semanticModel">The semantic model of the tree that declares the method.</param>
-    public static HashSet<ISymbol> FindRefStructsOutsideFrame(SyntaxNode body, SemanticModel semanticModel)
-    {
-        var found = new HashSet<ISymbol>(SymbolEqualityComparer.Default);
-        if (semanticModel.SyntaxTree != body.SyntaxTree)
-        {
-            return found;
-        }
-
-        foreach (var node in body.DescendantNodes())
-        {
-            if (node is IdentifierNameSyntax reference &&
-                semanticModel.GetSymbol(reference) is ILocalSymbol
-                {
-                    IsConst: false, RefKind: RefKind.None, Type.IsRefLikeType: true
-                } local &&
-                !found.Contains(local) &&
-                IsPointerToVariable(reference, semanticModel) &&
-                !FrameRefStructs.TryGetStorage(local.Type, out _, out _))
-            {
-                found.Add(local);
-            }
-        }
-
-        return found;
-    }
-
-    // Whether variable, a local, stands under & through fields and elements of its memory (&r, &r.X, &r.B[1]), or is
-    // the struct of a fixed-size buffer read as a pointer (r.B)
-    private static bool IsPointerToVariable(ExpressionSyntax variable, SemanticModel model)
+    /// <param name="variable">The use of the local.</param>
+    /// <param name="model">The semantic model of the tree that declares the method.</param>
+    public static ExpressionSyntax? FindPointerTo(ExpressionSyntax variable, SemanticModel model)
     {
         while (true)
         {
@@ -95,7 +63,7 @@ internal static class AddressExposure
                                                               } field:
                     if (field.IsFixedSizeBuffer && member.Parent is not ElementAccessExpressionSyntax)
                     {
-                        return true;
+                        return member;
                     }
 
                     variable = member;
@@ -107,10 +75,10 @@ internal static class AddressExposure
                                                               }:
                     variable = access;
                     continue;
-                case PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.AddressOfExpression }:
-                    return true;
+                case PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.AddressOfExpression } address:
+                    return address;
                 default:
-                    return false;
+                    return null;
             }
         }
     }
