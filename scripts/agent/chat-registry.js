@@ -343,6 +343,7 @@ function registerContext(session) {
         'In your first reply, summarize this chat\'s topic in one or two lines and ask the user to confirm the topic name.',
         'After the user agrees, get your own ref from ListAgents (the first line says "This session is ... [ref]"), then run:',
         `node scripts/agent/chat-registry.js set --session ${session} --ref <ref> --call "<call name>" --topic "<topic>"`,
+        'If this chat is the manager, add --role manager; if it builds batches of pull requests, add --role batch.',
         'If this chat takes over the work of another chat, add --replace <ref of that chat>: its row is archived, '
             + 'and its call name and topic are kept when you leave out --call and --topic.',
         'When asked to call another chat, resolve the call name to a ref (chat-registry.js resolve "<call name>"), find the row with that ref in ListAgents, and send with SendMessage to "<name shown there> [ref]". No row means the chat has ended.',
@@ -595,11 +596,12 @@ function archiveSelfTest(dir) {
     };
     for (const source of ['startup', 'resume', 'compact']) {
         const work = context('s3', source);
-        check(`a work chat at ${source}`, work.includes('test-execution.md') && !/This chat is (the|a) /.test(work)
+        check(`a work chat at ${source}`, work.includes('Do not merge') && work.includes('test-execution.md')
+            && !/This chat is (the|a) /.test(work)
             && work.replaceAll('s3', 'new') === context('new', source));
         const manager = context('s1', source).replaceAll('s1', 's3');
         check(`the manager at ${source}`, manager.startsWith(`${work}\nThis chat is the manager`)
-            && manager.includes('manager-charter.md'));
+            && /manager-charter\.md.*test-execution\.md/.test(manager.slice(work.length)));
         const batch = context('s2', source);
         check(`a batch chat at ${source}`, batch.includes('This chat is a batch chat')
             && batch.includes('test-execution.md') && !/hand it to|manager-charter/.test(batch));

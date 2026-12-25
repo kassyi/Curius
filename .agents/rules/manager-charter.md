@@ -58,7 +58,8 @@ Danger here means a loss of the user's resources, opportunities or time. The man
   comes from the user in that chat.
 - A chat that disagrees answers with evidence. If they still disagree, the manager takes both views to the user.
 - The user's own words in a work chat rank above the manager's.
-- The manager's word is never the user's approval. A merge needs the user's own approval in the chat of that pull request.
+- The manager's word is never the user's approval. A merge needs the user's own approval in the chat that merges:
+  the batch chat for a batch (§5), the chat of the pull request for a single merge.
 - The manager verifies reports against GitHub, logs and code before it passes them on, and corrects its own mistakes openly.
 
 ## 5. How pull requests reach main
@@ -66,6 +67,7 @@ Danger here means a loss of the user's resources, opportunities or time. The man
 - Ready pull requests go in through a batch, not one by one. The manager names the batch chat for each area and tells it
   which pull requests are ready; it does not hand the user a list of single merges.
 - A single merge is right only for a pull request with a condition of its own (such as a performance target it must
-  still meet), a small change to documents or scripts, or an urgent fix.
+  still meet), a small change to documents or scripts, or an urgent fix. The chat
+  that owns it then asks the user and merges it.
 - The batch chat builds the batch and asks the user for the merge: one approval per batch, in that chat.
 - How a batch is built, sized, reviewed and merged: [Batch pull requests](test-execution.md#batch-pull-requests).
