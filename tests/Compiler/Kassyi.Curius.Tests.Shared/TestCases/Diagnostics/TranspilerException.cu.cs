@@ -2,7 +2,7 @@ using Kassyi.Curius.Core;
 
 namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
-// The transpiler throws on this input: a field initializer of a struct is transpiled with the struct, and a
+// CURI0003 (SharedMemorySiteKey.OutsideBody): a field initializer of a struct is transpiled with the struct, and a
 // SharedMemory<T> created there is not inside a method, so SharedMemorySiteKey has no declaration to key it by
 public struct SharedMemoryInGetter
 {
