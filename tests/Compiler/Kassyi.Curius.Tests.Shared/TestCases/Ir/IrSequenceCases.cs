@@ -77,6 +77,7 @@ public static class Forms
     public static void CheckedElementCheckThenCheck(int[]?[] arrs, int[] a, int d, int[] r) { r[0] = arrs[a[0]]![10 / d]; }
     public static void ElementAssignmentCheckValue(int[] a, int i, int d) { a[i] = 10 / d; }
     public static void BinaryNullableValueThenCheck(int? n, int[] a, int[] r) { r[0] = n.Value + a[0]; }
+    public static void BinarySharedMemoryReadThenCheck(SharedMemory<int> s, int[] a, int[] r) { r[0] = s[0] + a[0]; }
     public static void StackArrayLength(int[] m, int[] r) { int[] s = new int[4]; r[0] = Touch(m) + s.Length; }
     public static void CompoundFloatRemainder(int i, double[] d) { d[i] %= NextD(d); }
     public static void FloatRemainderTargetPart(int k, double[] d) { d[k++] %= 2.0; }

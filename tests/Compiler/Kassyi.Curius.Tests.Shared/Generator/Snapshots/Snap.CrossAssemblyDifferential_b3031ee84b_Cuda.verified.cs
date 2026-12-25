@@ -60,7 +60,7 @@ public const string Source = @"#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curiu
 struct __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRefScaled
 {
 int __curius_mb_V;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRefScaled() {}
+__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRefScaled() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRefScaled(int v);
 __device__ inline explicit operator int() const;
 }

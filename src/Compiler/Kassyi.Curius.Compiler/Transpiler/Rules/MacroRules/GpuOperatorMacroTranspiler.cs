@@ -51,18 +51,18 @@ internal static class GpuOperatorMacroTranspiler
 
         var model = context.Query.SemanticModel;
         var effects = GetOperandEffects(call, macro, assignment, model);
-        var last = EvaluationOrder.LastSpilledOperand(effects);
+        var last = LastSequencedOperand(call, effects, model);
         var arguments = PlanArguments(call, macro, effects, last, model);
 
         // C# evaluates the target and then the operands from left to right; when they interfere, they are evaluated
         // into temporaries in that order first (EvaluationOrder)
-        int[]? temps = null;
+        var temps = OperandTemps.None;
         using (var sequence = last >= 0 ? EvaluationOrder.BeginSequence(context.Emitter.Writer) : default)
         {
             if (last >= 0)
             {
                 // Without an operator macro among the operands, declaring cannot fail
-                _ = DeclareOperandTemps(arguments, MacroCall.OperandRoles.Length, assignment, ref context, out temps);
+                _ = DeclareOperandTemps(arguments, assignment, ref context, out temps);
                 sequence.Return();
             }
 
@@ -98,8 +98,8 @@ internal static class GpuOperatorMacroTranspiler
 
         var model = context.Query.SemanticModel;
         var effects = GetOperandEffects(call, macro, site, model);
-        var arguments = PlanArguments(call, macro, effects, EvaluationOrder.LastSpilledOperand(effects), model);
-        if (!DeclareOperandTemps(arguments, MacroCall.OperandRoles.Length, site, ref context, out var temps))
+        var arguments = PlanArguments(call, macro, effects, LastSequencedOperand(call, effects, model), model);
+        if (!DeclareOperandTemps(arguments, site, ref context, out var temps))
         {
             return false;
         }
@@ -129,14 +129,14 @@ internal static class GpuOperatorMacroTranspiler
         }
 
         var effects = GetOperandEffects(call, macro, site, context.Query.SemanticModel);
-        var plan = PlanConditional(call, macro, effects);
-        int[] temps = [-1, -1, -1, -1];
+        var plan = PlanConditional(call, macro, effects, context.Query.SemanticModel);
+        var temps = OperandTemps.None;
         if (plan.SpillsTarget && result != null)
         {
-            temps[(int)MacroOperandRole.Result] = EvaluationOrder.DeclareTemp(ref context, result, reference: true);
+            temps.Result = DeclareTarget(result, ref context);
         }
 
-        if (!TryDeclareLeftOperand(call, macro, site, ref context, out temps[(int)MacroOperandRole.Left]))
+        if (!TryDeclareLeftOperand(call, macro, site, ref context, out temps.Left))
         {
             return false;
         }
@@ -146,10 +146,25 @@ internal static class GpuOperatorMacroTranspiler
         writer.AppendLine("else");
         using (writer.Scope())
         {
+            // A result passed by value or as in is an argument of T.&(x, y): C# evaluates it before the right operand,
+            // which may change the target. A value parameter gets the value read here, an in parameter the location
+            if (temps.Result.IsDeclared && call.Result.Parameter is { } resultParameter &&
+                !StoresResult(resultParameter))
+            {
+                temps.Result = new TargetTemp(DeclareTargetArgument(temps.Result,
+                    IsPassedByReference(resultParameter), ref context));
+            }
+
             if (call.Right.Expression is { } right &&
-                !TryDeclareNestedTemp(right, macro, site, ref context, out temps[(int)MacroOperandRole.Right]))
+                !TryDeclareNestedTemp(right, macro, site, ref context, out temps.Right))
             {
                 return false;
+            }
+
+            if (plan.SpillsRight && temps.Right < 0 &&
+                call.Right is { Expression: { } value, Parameter: { } parameter })
+            {
+                temps.Right = DeclareOperandTemp(value, parameter, MacroOperandRole.Right, ref context);
             }
 
             var arguments = PlanArguments(call, macro, null, -1, context.Query.SemanticModel);
@@ -200,10 +215,10 @@ internal static class GpuOperatorMacroTranspiler
     }
 
     // if(<test>(__curius_seq_1)) { <target>=__curius_seq_1; }
-    // The test of the left operand in its temporary (temps[Left]) and the assignment of it to the target
-    // (temps[Result], <resultSlot>, or <result>) when the test holds
+    // The test of the left operand in its temporary (temps.Left) and the assignment of it to the target
+    // (temps.Result, <resultSlot>, or <result>) when the test holds
     private static void AppendTest(ExpressionSyntax? result, MacroResultSlot resultSlot, in MacroConditionalPlan plan,
-        int[] temps, ref TranspileContext context)
+        in OperandTemps temps, ref TranspileContext context)
     {
         var writer = context.Emitter.Writer;
         writer.Append("if");
@@ -212,7 +227,7 @@ internal static class GpuOperatorMacroTranspiler
             AppendTruthTestCall(
                 plan.Test,
                 plan.PassesTestByReference,
-                temps[(int)MacroOperandRole.Left],
+                temps.Left,
                 static (temp, ref ctx) => EvaluationOrder.AppendTempName(ctx.Emitter.Writer, temp),
                 ref context
             );
@@ -221,9 +236,9 @@ internal static class GpuOperatorMacroTranspiler
         writer.AppendLine();
         using (writer.Scope())
         {
-            AppendTarget(result, temps[(int)MacroOperandRole.Result], resultSlot, ref context);
+            AppendTarget(result, temps.Result, resultSlot, ref context);
             writer.Append("=");
-            EvaluationOrder.AppendTempName(writer, temps[(int)MacroOperandRole.Left]);
+            EvaluationOrder.AppendTempName(writer, temps.Left);
             writer.AppendLine(";");
         }
     }
@@ -242,9 +257,44 @@ internal static class GpuOperatorMacroTranspiler
         return temp;
     }
 
-    // The target that receives the result: its reference <targetTemp>, <resultSlot> (the temporary or the declared
+    // auto[&&] __curius_seq_<n> = <target temporary>; the value at the location of the target, read now, or that
+    // location (<byReference>)
+    private static int DeclareTargetArgument(in TargetTemp target, bool byReference, ref TranspileContext context)
+    {
+        var writer = context.Emitter.Writer;
+        var temp = context.Emitter.SequenceTempCounter++;
+        writer.Append(byReference ? "auto&& " : "auto ");
+        EvaluationOrder.AppendTempName(writer, temp);
+        writer.Append(" = ");
+        target.Append(writer);
+        writer.AppendLine(";");
+        return temp;
+    }
+
+    // auto&& __curius_seq_<n> = <target>; the location of <target>, which receives the result. The element of an array
+    // is checked when C# stores the value, after the operands, so its array and its index are evaluated instead:
+    // auto __curius_seq_<n> = <array>; auto __curius_seq_<n+1> = <index>;
+    private static TargetTemp DeclareTarget(ExpressionSyntax target, ref TranspileContext context)
+    {
+        var model = context.Query.SemanticModel;
+        if (target.UnwrapValueWrappers() is not ElementAccessExpressionSyntax element ||
+            !(ArrayNullCheck.IsArrayElement(element, model) || ElementBounds.IsSegmentElement(element, model)))
+        {
+            return new TargetTemp(EvaluationOrder.DeclareTemp(ref context, target, reference: true));
+        }
+
+        var plan = ArrayNullCheckEmitter.PlanElementStore(element, model, context.Emitter.ErrorSites,
+            context.Emitter.CurrentMemberName);
+        var array = EvaluationOrder.DeclareTemp(ref context, element.Expression, plan.BindsArrayByReference);
+        var index = EvaluationOrder.BeginDeclaration(ref context);
+        ArrayElementIndex.Append(element.ArgumentList.Arguments[0].Expression, ref context);
+        context.Emitter.Writer.AppendLine(";");
+        return new TargetTemp(array, index, plan);
+    }
+
+    // The target that receives the result: its location <targetTemp>, <resultSlot> (the temporary or the declared
     // variable that receives the result when <result> is null), or <result> itself
-    private static void AppendTarget(ExpressionSyntax? result, int targetTemp, MacroResultSlot resultSlot,
+    private static void AppendTarget(ExpressionSyntax? result, in TargetTemp targetTemp, MacroResultSlot resultSlot,
         ref TranspileContext context)
     {
         if (result is null)
@@ -253,9 +303,9 @@ internal static class GpuOperatorMacroTranspiler
             return;
         }
 
-        if (targetTemp >= 0)
+        if (targetTemp.IsDeclared)
         {
-            EvaluationOrder.AppendTempName(context.Emitter.Writer, targetTemp);
+            targetTemp.Append(context.Emitter.Writer);
             return;
         }
 
@@ -309,34 +359,47 @@ internal static class GpuOperatorMacroTranspiler
     // In the order of the arguments (PlanArguments): an operator macro among them as <T> __curius_seq_<n>{}; and its
     // own expansion, which computes it into that temporary; an operand that spills as auto&& __curius_seq_<n> =
     // <storage passed by reference>;, <parameter type> __curius_seq_<n> = <value passed by reference>; or
-    // auto __curius_seq_<n> = <operand>; (-1 in <temps>, indexed by MacroOperandRole: emitted in place)
-    private static bool DeclareOperandTemps(ImmutableArray<MacroArgument> arguments, int operandCount,
-        SyntaxNode site, ref TranspileContext context, out int[] temps)
+    // auto __curius_seq_<n> = <operand>; (-1 in <temps>: emitted in place)
+    private static bool DeclareOperandTemps(ImmutableArray<MacroArgument> arguments,
+        SyntaxNode site, ref TranspileContext context, out OperandTemps temps)
     {
-        temps = new int[operandCount];
-        temps.AsSpan().Fill(-1);
+        temps = OperandTemps.None;
         foreach (var argument in arguments)
         {
             switch (argument)
             {
                 case { Kind: MacroArgumentKind.NestedOperand, Nested.Inner: var inner }:
-                    if (!DeclareNestedTemp(inner, site, ref context, out temps[(int)argument.Role]))
+                    if (!DeclareNestedTemp(inner, site, ref context, out temps[argument.Role]))
                     {
                         return false;
                     }
 
                     break;
+                // A result passed by value or as in is read as an operand is, in the C# order of the arguments
+                case { Role: MacroOperandRole.Result, Spills: true, Operand: { } target }:
+                    temps.Result = StoresResult(argument.Parameter)
+                        ? DeclareTarget(target, ref context)
+                        : new TargetTemp(EvaluationOrder.DeclareTemp(ref context, target,
+                            argument.IsPassedByReference));
+                    break;
                 case { Kind: MacroArgumentKind.Operand, Spills: true, Operand: { } operand }:
-                    // [WHY] The call takes the address of the temporary, so a value has the parameter's type already
-                    var isLocation = IsPassedAsLocation(operand, argument.Parameter, argument.Role,
-                        context.Query.SemanticModel);
-                    temps[(int)argument.Role] = EvaluationOrder.DeclareTemp(ref context, operand, isLocation,
-                        argument.IsPassedByReference && !isLocation ? argument.Parameter.Type : null);
+                    temps[argument.Role] = DeclareOperandTemp(operand, argument.Parameter, argument.Role, ref context);
                     break;
             }
         }
 
         return true;
+    }
+
+    // auto&& __curius_seq_<n> = <storage passed by reference>;, <parameter type> __curius_seq_<n> = <value passed by
+    // reference>; or auto __curius_seq_<n> = <operand>; the operand evaluated into a temporary now
+    private static int DeclareOperandTemp(ExpressionSyntax operand, IParameterSymbol parameter, MacroOperandRole role,
+        ref TranspileContext context)
+    {
+        // [WHY] The call takes the address of the temporary, so a value has the parameter's type already
+        var isLocation = IsPassedAsLocation(operand, parameter, role, context.Query.SemanticModel);
+        return EvaluationOrder.DeclareTemp(ref context, operand, isLocation,
+            IsPassedByReference(parameter) && !isLocation ? parameter.Type : null);
     }
 
     // <T> __curius_seq_<n>{}; and the expansion of the operator macro that <operand> is, which computes it into that
@@ -366,7 +429,7 @@ internal static class GpuOperatorMacroTranspiler
 
     // <target>(<context>, <result>, <operands>): the arguments of the plan in parameter order, each operand in place or
     // its temporary, and for the result when <result> is null its <resultSlot> (the temporary or the declared variable)
-    private static void AppendCall(in MacroCall call, ImmutableArray<MacroArgument> arguments, int[]? temps,
+    private static void AppendCall(in MacroCall call, ImmutableArray<MacroArgument> arguments, in OperandTemps temps,
         MacroResultSlot resultSlot, SyntaxNode site, ref TranspileContext context)
     {
         var writer = context.Emitter.Writer;
@@ -385,7 +448,7 @@ internal static class GpuOperatorMacroTranspiler
 
     // One argument of the plan: the context variable, an operand in place or its temporary, or <resultSlot> (the
     // temporary or the declared variable that receives the result), passed to its ref or out result parameter
-    private static void AppendArgument(in MacroCall call, in MacroArgument argument, int[]? temps,
+    private static void AppendArgument(in MacroCall call, in MacroArgument argument, in OperandTemps temps,
         MacroResultSlot resultSlot, SyntaxNode site, ref TranspileContext context)
     {
         switch (argument)
@@ -395,8 +458,14 @@ internal static class GpuOperatorMacroTranspiler
                                throw new InvalidOperationException("A context argument has a variable.");
                 AppendContextArgument(variable, argument.Parameter, site, ref context);
                 break;
+            case { Role: MacroOperandRole.Result, Operand: { } target } when temps.Result.IsDeclared:
+                context.Emitter.Writer.AppendIf(
+                    argument.IsPassedByReference && RefSyntaxHelper.NeedsAddressOf(target, context.Query.SemanticModel),
+                    "&");
+                temps.Result.Append(context.Emitter.Writer);
+                break;
             case { Operand: { } operand }:
-                AppendOperand(operand, temps?[(int)argument.Role] ?? -1, argument, ref context);
+                AppendOperand(operand, temps.Of(argument.Role), argument, ref context);
                 break;
             default:
                 context.Emitter.Writer.Append('&');
@@ -500,6 +569,65 @@ internal static class GpuOperatorMacroTranspiler
         {
             context.Emitter.Writer.Append(',');
         }
+    }
+
+    // The location of the result in temporaries: a reference <temp>, or an array <temp> and an <index> with the check
+    // of the store (<element>)
+    private readonly struct TargetTemp(int temp, int index = -1, ElementStorePlan? element = null)
+    {
+        public static TargetTemp None => new(-1);
+
+        public bool IsDeclared => temp >= 0;
+
+        public void Append(SourceWriter writer)
+        {
+            if (element is { } plan)
+            {
+                ArrayNullCheckEmitter.AppendElementOfTemps(in plan, temp, index, writer);
+            }
+            else
+            {
+                EvaluationOrder.AppendTempName(writer, temp);
+            }
+        }
+    }
+
+    // The temporaries of the operands of one call; -1: the operand is emitted in place
+    private struct OperandTemps
+    {
+        public TargetTemp Result;
+        public int Left;
+        public int Right;
+        public int Extra;
+
+        public static OperandTemps None => new() { Result = TargetTemp.None, Left = -1, Right = -1, Extra = -1 };
+
+        [UnscopedRef]
+        public ref int this[MacroOperandRole role]
+        {
+            get
+            {
+                switch (role)
+                {
+                    case MacroOperandRole.Left:
+                        return ref Left;
+                    case MacroOperandRole.Right:
+                        return ref Right;
+                    case MacroOperandRole.Extra:
+                        return ref Extra;
+                    default:
+                        throw new ArgumentOutOfRangeException(nameof(role), role, "Not an operand of the operator.");
+                }
+            }
+        }
+
+        public readonly int Of(MacroOperandRole role) => role switch
+        {
+            MacroOperandRole.Left => Left,
+            MacroOperandRole.Right => Right,
+            MacroOperandRole.Extra => Extra,
+            _ => -1
+        };
     }
 
     // The slot that receives an operator macro's result when there is no assignment target expression: a sequence

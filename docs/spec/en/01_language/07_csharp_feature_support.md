@@ -157,7 +157,7 @@ The rows below are the forms of C# 1 and C# 2 that a user may write in device co
 | `out` and `ref` parameters, early `return` in a `void` function with `out`, the same variable passed twice by `ref` | 1 | Supported |
 | Recursive and mutually recursive device functions | 1 | Supported |
 | Struct indexer (`this[int]`) of a struct of the same compilation: get, and set as an assignment statement (`s[i] = v;`) | 1 | Supported |
-| Struct indexer: `s[i] += v`, `s[i]++`, an assignment whose value is used, `ref` return, `params` or by-reference parameter, a parameter or result of a reference type (`string`, `object`, a class), an index that the assigned value reads or writes, a read whose indexes read or write the same variable as each other and as the receiver (`g[i++][i++, i]`), a struct that lies at an unaligned offset of a `[StructLayout(Pack = n)]` struct (also through a pointer, `p->Inner[i]`), an indexer of a struct from another assembly | 1 | Not supported yet: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#1033) |
+| Struct indexer: `s[i] += v`, `s[i]++`, an assignment whose value is used, `ref` return, `params` or by-reference parameter, a parameter or result of a reference type (`string`, `object`, a class), an index that the assigned value reads or writes, a struct that lies at an unaligned offset of a `[StructLayout(Pack = n)]` struct (also through a pointer, `p->Inner[i]`), an indexer of a struct from another assembly | 1 | Not supported yet: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#1033) |
 | Struct indexer with two parameters, positional or named, with an optional parameter | 1 | Supported |
 
 ### Structs, properties and interfaces
@@ -213,7 +213,7 @@ The rows below are the forms of C# 1 and C# 2 that a user may write in device co
 | Lifted numeric conversions between `int?`, `long?`, `double?`; `??` chains | 2 | Supported |
 | Lifted binary operators on `int?`, `short?`, `double?` and `bool?`: `+ - * / %`, `<< >>`, `& \| ^`, comparisons, `== !=` with a value or `null` (an arithmetic or shift operator, and a bitwise operator on integers, gives null when an operand is null; on `bool?`, `^` gives null when an operand is null, `false & null` is `false` and `true \| null` is `true`, and `&` and `\|` give null otherwise when an operand is null; `<`, `>`, `<=` and `>=` give false; `==` is true for two nulls and `!=` is true when exactly one operand is null; `int.MinValue / -1` gives `int.MinValue` on every path, as it does without the lifting) | 2 | Supported |
 | Lifted unary operators `!`, `-`, `~` and `++` / `--` (prefix and postfix) on `int?`, `short?`, `byte?` and `bool?`; compound assignment (`+=` and the others) on a `Nullable` variable | 2 | Supported (not as `++` or `+=` on a computed property: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) names the form) |
-| `int?.Value` on `null`, `(int)n` of a `null` | 2 | Broken: native CPU and CUDA do not throw (#718) |
+| `int?.Value` on `null`, `(int)n` of a `null` | 2 | Supported: `InvalidOperationException` on the CPU paths and on a CUDA build with `CuriusCheckedBuild`; the release CUDA build does not check |
 | Generic struct with fields and an object initializer, with a constructor, nested and with several type parameters | 2 | Supported |
 | Generic struct that declares a `static` field that device code does not use | 2 | Supported |
 | Reading the `static` field of a generic struct | 2 | Not supported: [CURI0065](../03_bcl_api/diagnostics/CURI0065.md) - host memory |

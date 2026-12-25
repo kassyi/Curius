@@ -321,7 +321,7 @@ public class IrSequenceFormsTests
     [Scenario(TestScenario.HappyPath)]
     public void Sequence_BinaryOfTwoChecks_SpillsBothOperands()
     {
-        // mutant: IrBinarySequencing asking IrSequenceGate.Interferes instead of MustSequence adds no sequence
+        // mutant: IrBinarySequencing asking LastSpilledOperand instead of MustSequence adds no sequence
         var (_, sequenced) = Run("BinaryCheckThenCheck");
         var sequence = Assert.Single(SequencesOf(sequenced.Body));
         var declarations = DeclarationsOf(sequence);
@@ -337,7 +337,7 @@ public class IrSequenceFormsTests
     [Scenario(TestScenario.HappyPath)]
     public void Sequence_CompoundOfTwoChecks_BindsTheTargetFirst()
     {
-        // mutant: IrCompoundSequencing asking IrSequenceGate.Interferes instead of MustSequence adds no sequence
+        // mutant: IrCompoundSequencing asking LastSpilledOperand instead of MustSequence adds no sequence
         var (_, sequenced) = Run("CompoundCheckThenCheck");
         var sequence = Assert.Single(SequencesOf(sequenced.Body));
         var declarations = DeclarationsOf(sequence);
@@ -353,7 +353,7 @@ public class IrSequenceFormsTests
     [Scenario(TestScenario.HappyPath)]
     public void Sequence_FieldOfElementAssignedACheckedValue_BindsTheTargetFirst()
     {
-        // mutant: IrAssignmentSequencing asking IrSequenceGate.Interferes instead of MustSequence adds no sequence
+        // mutant: IrAssignmentSequencing asking LastSpilledOperand instead of MustSequence adds no sequence
         var (_, sequenced) = Run("FieldAssignmentCheckThenCheck");
         var sequence = Assert.Single(SequencesOf(sequenced.Body));
         var declarations = DeclarationsOf(sequence);
@@ -369,7 +369,7 @@ public class IrSequenceFormsTests
     [Scenario(TestScenario.HappyPath)]
     public void Sequence_CheckedElementOfTwoChecks_SpillsTheArrayThenTheIndex()
     {
-        // mutant: IrElementSequencing asking IrSequenceGate.Interferes instead of MustSequence adds no sequence
+        // mutant: IrElementSequencing asking LastSpilledOperand instead of MustSequence adds no sequence
         var (_, sequenced) = Run("CheckedElementCheckThenCheck");
         var sequence = Assert.Single(
             SequencesOf(sequenced.Body),
@@ -382,10 +382,23 @@ public class IrSequenceFormsTests
         Assert.IsType<IrBinary>(declarations[1].Initializer);
     }
 
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Sequence_NullableValueThenElement_SpillsBoth()
+    {
+        // mutant: IrTraps.IsUnchecked true for every property of Nullable<T> adds no sequence
+        var (_, sequenced) = Run("BinaryNullableValueThenCheck");
+        var declarations = DeclarationsOf(Assert.Single(SequencesOf(sequenced.Body)));
+
+        Assert.Equal(2, declarations.Length);
+        Assert.IsType<IrPropertyReference>(declarations[0].Initializer);
+        Assert.IsType<IrElementReference>(declarations[1].Initializer);
+    }
+
     [Theory]
     [Scenario(TestScenario.Boundary)]
     [InlineData("ElementAssignmentCheckValue")]
-    [InlineData("BinaryNullableValueThenCheck")]
+    [InlineData("BinarySharedMemoryReadThenCheck")]
     public void Sequence_OnlyOneSideRunsACheck_AddsNothing(string name)
     {
         // mutant: IrTraps.IsUnchecked always false sequences the second form; dropping the element branch of
