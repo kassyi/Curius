@@ -581,7 +581,8 @@ function archiveSelfTest(dir) {
     const beforeHook = read(file);
     const hook = run(['--hook'], JSON.stringify({ session_id: 'new-1', source: 'startup' }));
     check('the hook tells the chat to register', hook.status === 0
-        && JSON.parse(hook.stdout).hookSpecificOutput.additionalContext.includes('--session new-1 '));
+        && JSON.parse(hook.stdout).hookSpecificOutput.additionalContext.includes('--session new-1 ')
+        && hook.stdout.includes('--role manager') && hook.stdout.includes('--role batch'));
     for (const input of ['', '{', 'null', '[]', '{"session_id":1}']) {
         const bad = run(['--hook'], input);
         check(`the hook exits 0 on the input "${input}"`, bad.status === 0 && bad.stdout === '');
