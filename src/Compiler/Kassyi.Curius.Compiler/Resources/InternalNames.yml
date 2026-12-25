@@ -343,6 +343,10 @@ Launcher:
     AliasCopyPrefix: __curius_alias_copy_
     AliasStartPrefix: __curius_alias_start_
     AliasReferencePrefix: __curius_alias_ref_
+    # The variable that the managed kernel gets for a ref / out array that may be a field of such a struct, and its array
+    # before the kernel runs
+    ManagedReferencePrefix: __curius_managed_ref_
+    ManagedReferenceBeforePrefix: __curius_managed_before_
     # A ref / out array parameter that the kernel may assign (KernelParameterKind.ArrayReference): the slot that holds
     # its CuriusArray during the launch (a device allocation on CUDA, a local on the CPU), the copy that the CUDA
     # launcher reads back into, the value it resolves to, and the element offset of a candidate argument; the slot that
@@ -360,9 +364,11 @@ Launcher:
     # True from the clearing of the out arrays until the launcher gives the caller what the kernel left: a failure while it
     # is true (before the kernel ran) gives each out variable the value it had
     ReferenceOutPending: __curius_out_pending
-    # A group of converted elements (HostAliasStaging): the loop over the groups, the host elements and their device
-    # layout of one group, the loop over its elements, and the handles that the CPU Marshal_ calls pin
-    AliasGroup: __curius_alias_group
+    # The groups of converted elements (HostAliasStaging): the loop over the runs of elements, the loop over the held
+    # arrays and views, the host elements and their device layout of one run, the loop over its elements, and the handles
+    # that the CPU Marshal_ calls pin
+    AliasRun: __curius_alias_run
+    AliasEntry: __curius_alias_entry
     AliasHost: __curius_alias_host
     AliasNative: __curius_alias_native
     AliasIndex: __curius_alias_index

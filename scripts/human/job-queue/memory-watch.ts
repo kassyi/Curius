@@ -144,9 +144,15 @@ export class MemoryWatch {
   private readonly options: MemoryWatchOptions;
   private sampler: MemorySampler | null = null;
   private stopped = false;
+  /** True unless the memory of this machine will never be read: also before the first sample and between two children. */
+  watching: boolean;
 
   constructor(options: MemoryWatchOptions) {
     this.options = options;
+    this.watching =
+      options.disabled !== true &&
+      (process.platform === "win32" || options.anyPlatform === true) &&
+      process.env[MemoryWatchVariable] !== "0";
     this.tracker = new MemoryTracker(options.log);
   }
 
@@ -158,16 +164,13 @@ export class MemoryWatch {
   /** Loads the holders and starts the sampler: Windows only, not with CURIUS_JOB_QUEUE_MEMORY_WATCH=0 or --no-memory-watch. */
   async start(): Promise<void> {
     const { options } = this;
-    if (
-      options.disabled === true ||
-      (process.platform !== "win32" && options.anyPlatform !== true) ||
-      process.env[MemoryWatchVariable] === "0"
-    ) {
+    if (!this.watching) {
       return;
     }
     try {
       const holders = await loadHolders(options.config, options.configRoot, options.log, options.pluginsRoot);
       if (holders.length === 0 || this.stopped) {
+        this.watching = false;
         return;
       }
       this.tracker.setHolders(holders);
@@ -183,6 +186,7 @@ export class MemoryWatch {
       this.sampler.start();
       options.log(`memory: sampling ${names.join(", ")} for ${holders.map((holder) => holder.name).join(", ")}`);
     } catch (error) {
+      this.watching = false;
       options.log(`memory: the watch could not start: ${errorMessage(error)}`);
     }
   }

@@ -1,0 +1,24 @@
+{
+    "sources": ["src"],
+    "extensions": ["cs", "cu", "cuh", "hpp", "cpp"],
+    "exclude": [],
+    "maxKilobytes": 650,
+    "agents": 3,
+    "maxAgents": 10,
+    "model": "opus",
+    "effort": "medium",
+    "tokensPerAgent": 300000,
+    "readFirst": [
+        ".agents/rules/semantics-charter.md",
+        ".agents/skills/form-coverage-matrix/SKILL.md",
+        ".agents/skills/cross-path-parity/SKILL.md"
+    ],
+    "definition": "C# as .NET runs it, with the exceptions in .agents/rules/semantics-charter.md section 2",
+    "coveredElsewhere": "Differences in value between CUDA, the native CPU build and the managed path for code that a kernel can contain: the differential tests and the differential fuzzer compare them. Widen those instead.",
+    "issues": "gh issue list --state all --limit 10000 --json number,state,title,labels --jq '.[] | \"#\\(.number)\\t\\(.state)\\t\\(.title)\\t\\([.labels[].name] | join(\",\"))\"'",
+    "probeRules": [".agents/rules/job-queue.md", ".agents/rules/tmp-policy.md"],
+    "issueRules": [".agents/rules/issue-milestones.md"],
+    "issueLabels": ["bug", "found-by:audit"],
+    "workspace": "tmp/agent-workspace/patrol",
+    "log": "tmp/evidence/patrol/log.jsonl"
+}

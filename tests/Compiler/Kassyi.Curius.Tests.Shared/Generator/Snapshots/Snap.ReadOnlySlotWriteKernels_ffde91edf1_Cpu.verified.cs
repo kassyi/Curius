@@ -842,7 +842,7 @@ global::Kassyi.Curius.Tests.Shared.Core.ReadOnlySlotArrayWriteKernels.AotContext
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_1);
 }
 }
 #pragma warning restore CS8500
@@ -1479,7 +1479,7 @@ global::Kassyi.Curius.Tests.Shared.Core.ReadOnlySlotArrayWriteKernels.AotContext
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_1);
 }
 }
 #pragma warning restore CS8500
@@ -2392,7 +2392,7 @@ global::Kassyi.Curius.Tests.Shared.Core.ReadOnlySlotArrayWriteKernels.AotContext
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_1);
 }
 }
 #pragma warning restore CS8500
@@ -2715,7 +2715,7 @@ global::Kassyi.Curius.Tests.Shared.Core.ReadOnlySlotArrayWriteKernels.AotContext
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_1);
 }
 }
 #pragma warning restore CS8500
@@ -6732,7 +6732,7 @@ __curius_delegate_AssignArrayStructKernel __curius_hfunc = global::Kassyi.Curius
 global::Kassyi.Curius.Tests.Shared.Core.ReadOnlySlotWriteKernels.AotContexts.ReadOnlySlotArrays __curius_native_1 = default;
 global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = new();
 global::Kassyi.Curius.Tests.Shared.Core.ReadOnlySlotWriteKernels.AotContexts.ReadOnlySlotArrays __curius_native_2 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_2 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_2 = __curius_allocated_ptrs_1;
 try
 {
 global::Kassyi.Curius.Tests.Shared.Core.ReadOnlySlotWriteKernels.AotContexts.Marshal_ReadOnlySlotArrays(ref h, ref __curius_native_1, __curius_allocated_ptrs_1, hStream);
@@ -6747,8 +6747,7 @@ global::Kassyi.Curius.Tests.Shared.Core.ReadOnlySlotWriteKernels.AotContexts.Unm
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_2) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_1);
 }
 }
 #pragma warning restore CS8500

@@ -17,6 +17,7 @@ import {
   type StepKeys,
 } from "../../plugin-api.ts";
 import { compilesCommand, planBuildStep } from "./build-split.ts";
+import { largeProjectsOf, scriptBuilds } from "./script-builds.ts";
 import { dotnetKeys } from "./estimate-keys.ts";
 import { limitMsbuildNodes } from "./msbuild-nodes.ts";
 import { dotnetRemoteOffload } from "./remote.ts";
@@ -116,6 +117,10 @@ const plugin = {
 
   compiles(command: string): boolean | undefined {
     return compilesCommand(command);
+  },
+
+  largeBuild(command: string, context: ClientContext): boolean | undefined {
+    return scriptBuilds(command, context.cwd, largeProjectsOf(context.options));
   },
 
   shortName(command: string, short: string): string | undefined {

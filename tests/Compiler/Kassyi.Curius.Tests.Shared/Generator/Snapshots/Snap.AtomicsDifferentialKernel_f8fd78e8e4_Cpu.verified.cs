@@ -1098,7 +1098,7 @@ __curius_delegate_IntegerSameStepAtomicsKernel __curius_hfunc = global::Kassyi.C
 global::Kassyi.Curius.Tests.Shared.Differential.AtomicsDifferentialKernels.AotContexts.SameStepAtomicStates __curius_native_0 = default;
 global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_0 = new();
 global::Kassyi.Curius.Tests.Shared.Differential.AtomicsDifferentialKernels.AotContexts.SameStepAtomicOldValues __curius_native_1 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = __curius_allocated_ptrs_0;
 try
 {
 global::Kassyi.Curius.Tests.Shared.Differential.AtomicsDifferentialKernels.AotContexts.Marshal_SameStepAtomicStates(ref states, ref __curius_native_0, __curius_allocated_ptrs_0, hStream);
@@ -1110,8 +1110,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.AtomicsDifferentialKernels.AotCo
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
 }
 }
 #pragma warning restore CS8500
@@ -5777,7 +5776,7 @@ __curius_delegate_FloatExactPowersOfTwoAtomicKernel __curius_hfunc = global::Kas
 global::Kassyi.Curius.Tests.Shared.Differential.AtomicsDifferentialKernels.AotContexts.FloatAtomicTargets __curius_native_0 = default;
 global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_0 = new();
 global::Kassyi.Curius.Tests.Shared.Differential.AtomicsDifferentialKernels.AotContexts.FloatAtomicOldValues __curius_native_1 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = __curius_allocated_ptrs_0;
 try
 {
 global::Kassyi.Curius.Tests.Shared.Differential.AtomicsDifferentialKernels.AotContexts.Marshal_FloatAtomicTargets(ref targets, ref __curius_native_0, __curius_allocated_ptrs_0, hStream);
@@ -5789,8 +5788,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.AtomicsDifferentialKernels.AotCo
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
 }
 }
 #pragma warning restore CS8500

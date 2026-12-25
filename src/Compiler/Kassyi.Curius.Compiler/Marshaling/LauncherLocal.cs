@@ -41,7 +41,7 @@ internal enum LauncherLocal
     /// <summary>The shared shadow buffer local of a parameter on the CPU, <c>__curius_shared_shadow_{ordinal}</c>.</summary>
     SharedShadow,
 
-    /// <summary>The list of pinned <c>GCHandle</c> pointers of a parameter on the CPU, <c>__curius_allocated_ptrs_{ordinal}</c>.</summary>
+    /// <summary>The list of pinned <c>GCHandle</c> pointers that a parameter records into on the CPU, <c>__curius_allocated_ptrs_{ordinal}</c>: one list for the launch.</summary>
     AllocatedPointers,
 
     /// <summary>The element loop index local of a converted array parameter, <c>__curius_index_{ordinal}</c>.</summary>
@@ -123,6 +123,19 @@ internal enum LauncherLocal
     /// <c>__curius_alias_ref_{ordinal}</c>.
     /// </summary>
     AliasReference,
+
+    /// <summary>
+    /// CPU: the variable that the managed kernel gets for a <c>ref</c> / <c>out</c> array parameter that may be a field
+    /// of an <see cref="AliasReference"/> struct: that field, in the group's copy once the struct is there, or the
+    /// caller's variable, <c>__curius_managed_ref_{ordinal}</c>.
+    /// </summary>
+    ManagedReference,
+
+    /// <summary>
+    /// The array of <see cref="ManagedReference"/> before the managed kernel runs,
+    /// <c>__curius_managed_before_{ordinal}</c>.
+    /// </summary>
+    ManagedReferenceBefore,
 
     /// <summary>
     /// The slot that holds the <c>CuriusArray</c> of a <c>ref</c> / <c>out</c> array parameter that the kernel may

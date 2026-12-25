@@ -68,30 +68,120 @@ internal static class ManagedFallbackEmitter
             // [WHY] The managed kernel assigns the caller's variable itself, as in C#: an out array that it never
             // assigns keeps the value it had
             ArrayReferenceWriteBack.WriteOutArraysRestored(writer, kernel);
-            switch (kernel.ManagedMode)
+            if (kernel.ManagedMode == ManagedKernelMode.Unavailable)
             {
-                case ManagedKernelMode.UserMethod:
-                    WriteUserMethodRun(writer, kernel, sharing);
-                    return;
-                case ManagedKernelMode.Unavailable:
-                    writer.AppendLine(
-                        $"throw new global::System.NotSupportedException({Literal(kernel.ManagedUnavailableReason)});");
-                    return;
-            }
-
-            if (useStack)
-            {
-                ManagedStackLaunchEmitter.Write(writer, kernel, sharing);
+                writer.AppendLine(
+                    $"throw new global::System.NotSupportedException({Literal(kernel.ManagedUnavailableReason)});");
                 return;
             }
 
-            WriteManagedContextAllocation(writer, kernel);
-            WriteManagedGrid(writer, kernel, sharing);
-            AutoResultEmitter.WriteReturn(writer, kernel);
-            if (!kernel.ReturnsValue)
+            if (!WriteManagedReferences(writer, sharing))
             {
-                writer.AppendLine("return;");
+                WriteManagedRun(writer, kernel, sharing, useStack);
+                return;
             }
+
+            writer.AppendLine("try");
+            using (writer.Scope())
+            {
+                WriteManagedRun(writer, kernel, sharing, useStack);
+            }
+
+            writer.AppendLine("finally");
+            using (writer.Scope())
+            {
+                WriteManagedReferencesBack(writer, sharing);
+            }
+        }
+    }
+
+    // The run of the kernel in the way that its managed mode asks for, and the return from the launcher
+    private static void WriteManagedRun(SourceWriter writer, in KernelHostModel kernel, in ArraySharingPlan sharing,
+        bool useStack)
+    {
+        if (kernel.ManagedMode == ManagedKernelMode.UserMethod)
+        {
+            WriteUserMethodRun(writer, kernel, sharing);
+            return;
+        }
+
+        if (useStack)
+        {
+            ManagedStackLaunchEmitter.Write(writer, kernel, sharing);
+            return;
+        }
+
+        WriteManagedContextAllocation(writer, kernel);
+        WriteManagedGrid(writer, kernel, sharing);
+        AutoResultEmitter.WriteReturn(writer, kernel);
+        if (!kernel.ReturnsValue)
+        {
+            writer.AppendLine("return;");
+        }
+    }
+
+    // ref <type> __curius_managed_ref_<n> =
+    //     ref (Unsafe.AreSame(ref <name>, ref <struct>.<path>) ? ref <local of the struct>.<path> : ref (... : ref <name>));
+    // <type> __curius_managed_before_<n> = __curius_managed_ref_<n>;
+    // [WHY] In C# the ref array and the field of the in struct are one variable. The managed kernel reads the struct
+    // from the copy of its group, so it must assign the field of that copy; the native kernel does the same with the
+    // slot of the field (ArrayReferenceWriteBack.CpuFieldSlot)
+    private static bool WriteManagedReferences(SourceWriter writer, in ArraySharingPlan sharing)
+    {
+        var any = false;
+        for (var i = 0; i < sharing.Parameters.Length; i++)
+        {
+            if (!sharing.TakesManagedReference(i))
+            {
+                continue;
+            }
+
+            any = true;
+            var shape = sharing.Parameters[i];
+            var local = KernelHostNames.GetLocal(LauncherLocal.ManagedReference, shape);
+            writer.Append($"ref {shape.TypeName} {local} = ");
+            var conditions = 0;
+            foreach (var alias in shape.StructFieldAliases)
+            {
+                if (!sharing.TakesInReferenceGroupCopy(alias.StructOrdinal))
+                {
+                    continue;
+                }
+
+                var holder = sharing.Parameters[alias.StructOrdinal];
+                var copy = KernelHostNames.GetLocal(LauncherLocal.AliasReference, holder);
+                var field = alias.HostVariable($"{HostTypeNames.Unsafe}.AsRef(in {copy})");
+                // Each branch of a ref conditional is a ref itself, a nested one included (CS8326)
+                writer.Append($"ref ({HostTypeNames.Unsafe}.AreSame(ref {shape.Identifier}, " +
+                              $"ref {ArrayReferenceWriteBack.HostFieldVariable(holder, alias)}) ? ref {field} : ");
+                conditions++;
+            }
+
+            writer.AppendLine($"ref {shape.Identifier}{new string(')', conditions)};");
+            var before = KernelHostNames.GetLocal(LauncherLocal.ManagedReferenceBefore, shape);
+            writer.AppendLine($"{shape.TypeName} {before} = {local};");
+        }
+
+        return any;
+    }
+
+    // if (!EqualityComparer<<type>>.Default.Equals(<ref local>, <before>)) <name> = <ref local>;
+    // [WHY] Only what the kernel assigned: the field of a copy may start with a copy of the caller's empty array. The
+    // comparer compares the references of arrays and the memory of views
+    private static void WriteManagedReferencesBack(SourceWriter writer, in ArraySharingPlan sharing)
+    {
+        for (var i = 0; i < sharing.Parameters.Length; i++)
+        {
+            if (!sharing.TakesManagedReference(i))
+            {
+                continue;
+            }
+
+            var shape = sharing.Parameters[i];
+            var local = KernelHostNames.GetLocal(LauncherLocal.ManagedReference, shape);
+            var before = KernelHostNames.GetLocal(LauncherLocal.ManagedReferenceBefore, shape);
+            writer.Append($"if (!global::System.Collections.Generic.EqualityComparer<{shape.TypeName}>.Default");
+            writer.AppendLine($".Equals({local}, {before})) {shape.Identifier} = {local};");
         }
     }
 
@@ -650,9 +740,7 @@ internal static class ManagedFallbackEmitter
                 _ when p.IsInReference => "in ",
                 _ => string.Empty
             });
-            writer.Append(sharing.TakesInReferenceGroupCopy(p.Ordinal)
-                ? KernelHostNames.GetLocal(LauncherLocal.AliasReference, p)
-                : p.Identifier);
+            writer.Append(sharing.ManagedArgumentName(p.Ordinal));
             writer.Append(", ");
         }
 
