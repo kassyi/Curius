@@ -36,7 +36,25 @@ internal enum FrameSlotKind
     /// The elements of an array value that the native state machine creates (a collection expression, a
     /// <c>stackalloc</c>, an array creation outside a declaration): an array member of the native frame, which outlives
     /// the state that fills it (<see cref="FrameSlot.StorageKey"/>, <see cref="FrameSlot.ElementType"/>,
-    /// <see cref="FrameSlot.Length"/>). It belongs to no hoisted local, so it follows them in the frame.
+    /// <see cref="FrameSlot.Length"/>), which follows the hoisted locals. Also the <c>stackalloc</c> block of a declared
+    /// local that a later state may read (<see cref="StackBlockPlan"/>), on both paths; it follows its local.
     /// </summary>
-    StackStorage
+    StackStorage,
+
+    /// <summary>
+    /// A ref struct local whose address may be held (<see cref="StackBlockPlan.RefStructs"/>), in the managed frame:
+    /// an array of unsigned elements of its size and alignment (<see cref="FrameSlot.ElementType"/>,
+    /// <see cref="FrameSlot.Length"/>), which every access reads through a pointer to the ref struct
+    /// (<see cref="FrameSlot.Type"/>). The native frame holds such a local as a <see cref="Field"/>.
+    /// </summary>
+    RefStructStorage,
+
+    /// <summary>
+    /// A <see cref="StackStorage"/> block or a <see cref="RefStructStorage"/> local that the managed frame does not keep in
+    /// place, because it is large or C# has no field for it: a pinned array of bytes in a field of the frame, created
+    /// when it is first bound (<see cref="FrameSlot.Length"/> elements of <see cref="FrameSlot.ElementType"/>, whose
+    /// size <c>sizeof</c> gives). For a ref struct local, <see cref="FrameSlot.Type"/> is the ref struct, which every
+    /// access reads through a pointer that has the name of the slot. Only the managed frame has it.
+    /// </summary>
+    HeapStorage
 }

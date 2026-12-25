@@ -63,6 +63,38 @@ public class CrossBarrierFlowAnalyzerTests : TranspilerTestBase
             actual);
     }
 
+    // A pointer into a ref struct that the frame cannot keep: only a pointer that is read after the split is wrong
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task CrossBarrierRefStructPointer_LiveAfterSplit_ReportedOnlyWhenLiveAfterSplit()
+    {
+        // The case binds: an invalid body builds no control flow graph and would report nothing
+        const string testCase = "Analyzers/BarrierUsage/CrossBarrierRefStructPointerKernels.cu.cs";
+        var (compilation, _, _) = RoslynTestUtility.GetTestCaseContext(testCase);
+        Assert.DoesNotContain(compilation.GetDiagnostics(), static d => d.Severity == DiagnosticSeverity.Error);
+
+        var diagnostics = await GeneratorTestRunner.TestAnalyzer(testCase, s_analyzer).GetDiagnosticsAsync();
+
+        var actual = diagnostics
+            .Select(static d => ReportedDiagnostic.From(DiagnosticOrigin.Analyzer, d))
+            .Select(static d => (d.Id, d.StartLine, d.StartColumn, d.EndLine, d.EndColumn))
+            .OrderBy(static d => d.StartLine)
+            .ToList();
+
+        Assert.Equal(
+            [
+                (CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id, 21, 14, 21, 15),
+                (CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id, 33, 14, 33, 15),
+                (CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id, 45, 14, 45, 15),
+                (CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id, 92, 14, 92, 15),
+                (CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id, 110, 14, 110, 15),
+                // The struct itself is used again in the next iteration
+                (CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, 120, 27, 120, 28),
+                (CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id, 121, 14, 121, 15)
+            ],
+            actual);
+    }
+
     // The liveness follows the rule the lowering spills arguments by (SpilledArguments, #850): a span that an earlier
     // argument changes stays in place, so the call reads it again when it resumes
     [Fact]

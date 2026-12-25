@@ -34,8 +34,15 @@ internal static class ManagedStateMachineEmitter
     // scoped <type> <name> = default;                                (a stackalloc span, bound where it is declared)
     // E* __curius_resume_storage_<name> = stackalloc E[<length>];
     // E* <name> = default;                                           (a stackalloc pointer)
+    // A block that a later state may read is in the frame (AppendFrameBlockBinding)
     private static void AppendResumeLocal(SourceWriter writer, FrameSlot slot)
     {
+        if (slot.Kind is FrameSlotKind.StackStorage or FrameSlotKind.HeapStorage)
+        {
+            AppendFrameBlockBinding(writer, slot);
+            return;
+        }
+
         var spelling = GetSpelling(slot);
 
         if (slot.Kind == FrameSlotKind.SharedMemory)
@@ -53,9 +60,7 @@ internal static class ManagedStateMachineEmitter
 
         if (slot.Kind == FrameSlotKind.RedeclaredStack)
         {
-            var elementType = slot.ElementType
-                              ?? throw new InvalidOperationException(
-                                  $"The stackalloc slot '{slot.Name}' has no element type.");
+            var elementType = GetElementType(slot);
             if (slot.Type is IPointerTypeSymbol)
             {
                 writer.AppendCsharpTypeName(elementType);
@@ -143,6 +148,14 @@ internal static class ManagedStateMachineEmitter
                     AppendFieldType(writer, slot);
                     writer.AppendLine($" {slot.Name};");
                 }
+                else if (slot.Kind is FrameSlotKind.StackStorage or FrameSlotKind.RefStructStorage)
+                {
+                    EmitFrameBlock(writer, slot, members);
+                }
+                else if (slot.Kind == FrameSlotKind.HeapStorage)
+                {
+                    writer.AppendLine($"{members} byte[]? {slot.Name};");
+                }
             }
 
             EmitCallFrameFields(writer, callFrames, isUnsafe);
@@ -152,6 +165,59 @@ internal static class ManagedStateMachineEmitter
 
         writer.AppendLine();
     }
+
+    // The stackalloc block of a local in the frame, an unsafe struct that stays in place for the whole launch:
+    // [InlineArray(<length>)] <members> unsafe struct __curius_block_type_<name> { public <element> Element; }
+    // <members> __curius_block_type_<name> <name>;
+    private static void EmitFrameBlock(SourceWriter writer, FrameSlot slot, string members)
+    {
+        var type = FrameBlockTypePrefix + slot.Name.TrimStart('@');
+
+        // An inline array has at least one element; a pointer to an empty block is never read
+        writer.AppendLine($"[global::System.Runtime.CompilerServices.InlineArray({Math.Max(slot.Length, 1)})]");
+        writer.Append($"{members} unsafe struct {type} {{ public ");
+        writer.AppendCsharpTypeName(GetElementType(slot));
+        writer.AppendLine(" Element; }");
+        writer.AppendLine($"{members} {type} {slot.Name};");
+    }
+
+    // The type of the frame member that holds the block of a stackalloc local. It starts with the prefix of the
+    // compiler's names, which no local can have (CURI0055), so that it never names another member of the frame
+    private const string FrameBlockTypePrefix = CuriusInternalNames.Prefix + "block_type_";
+
+    private static ITypeSymbol GetElementType(FrameSlot slot) =>
+        slot.ElementType
+        ?? throw new InvalidOperationException($"The stackalloc slot '{slot.Name}' has no element type.");
+
+    // E* <storage> = (E*)&__curius_ctx-><storage>;                                    (a pointer)
+    // Span<E> <storage> = new Span<E>(&__curius_ctx-><storage>, <length>);             (a span)
+    // RS* <storage> = (RS*)<block>;                                                    (a ref struct RS of its own)
+    // <block> of its own:
+    // Unsafe.AsPointer(ref (__curius_ctx-><storage> ??= GC.AllocateArray<byte>(sizeof(E) * <length>, true))[0])
+    // [WHY] Bytes, because the element of a pinned array cannot be a pointer (CS0306) or a ref struct (CS9244)
+    private static void AppendFrameBlockBinding(SourceWriter writer, FrameSlot slot)
+    {
+        var field = $"{CuriusInternalNames.StateMachine.Context}->{slot.Name}";
+        var block = $"&{field}";
+        if (slot.Kind == FrameSlotKind.HeapStorage)
+        {
+            using var element = new SourceWriter();
+            element.AppendCsharpTypeName(GetElementType(slot));
+            block = "global::System.Runtime.CompilerServices.Unsafe.AsPointer(ref (" + field +
+                    $" ??= global::System.GC.AllocateArray<byte>(sizeof({element}) * {Math.Max(slot.Length, 1)}, " +
+                    "pinned: true))[0])";
+        }
+
+        using var type = new SourceWriter();
+        type.AppendCsharpTypeName(GetElementType(slot));
+        writer.AppendLine(slot.Type is IPointerTypeSymbol || IsRefStructLocal(slot)
+            ? $"{type}* {slot.Name} = ({type}*){block};"
+            : $"global::System.Span<{type}> {slot.Name} = new global::System.Span<{type}>({block}, {slot.Length});");
+    }
+
+    // Whether the bytes of a block of its own are a ref struct local, not the block that a pointer or a span is bound to
+    private static bool IsRefStructLocal(FrameSlot slot) =>
+        slot is { Kind: FrameSlotKind.HeapStorage, ElementType: { } element } && element.IsEqualTo(slot.Type);
 
     // Each call that may suspend keeps the callee's frame, which is declared in the callee's class:
     // internal <frame type> __curius_call_frame_<i>[ = new()];  or  internal object? __curius_call_frame_<i>;
@@ -170,6 +236,7 @@ internal static class ManagedStateMachineEmitter
             writer.Append("internal ");
             AppendDeviceFunctionMember(writer, callFrames[i].Callee,
                 CuriusInternalNames.SuspendingCall.FrameTypePrefix);
+            // An unsafe context is a struct without a constructor: a class in it is created on the first use
             writer.AppendLine(isUnsafe ? $" {frameField};" : $" {frameField} = new();");
         }
     }
@@ -212,7 +279,9 @@ internal static class ManagedStateMachineEmitter
                 var frameField = CuriusInternalNames.SuspendingCall.CallFramePrefix + i;
                 if (!callFrames[i].ThroughEntry)
                 {
-                    writer.AppendLine($"next = {frameField}.{number}(next);");
+                    writer.AppendLine(callFrames[i].IsCreatedOnUse
+                        ? $"next = ({frameField} ??= new()).{number}(next);"
+                        : $"next = {frameField}.{number}(next);");
                     continue;
                 }
 
@@ -379,8 +448,9 @@ internal static class ManagedStateMachineEmitter
         Accessibility.Protected => "protected",
         Accessibility.ProtectedOrInternal => "protected internal",
         Accessibility.ProtectedAndInternal => "private protected",
+        Accessibility.Private => "private",
         _ => throw new ArgumentOutOfRangeException(nameof(accessibility), accessibility,
-            "The entries of a frame belong to a function that is not private.")
+            "The entries of a frame belong to a function with a declared accessibility.")
     };
 
     private const string PinnedArray = "global::System.GC.AllocateArray";
@@ -489,13 +559,42 @@ internal static class ManagedStateMachineEmitter
             .Any(static p => p.Type is IPointerTypeSymbol or IFunctionPointerTypeSymbol) ||
         frame.Slots
             .AsStackEnumerable()
-            .Where(static s => s.Kind == FrameSlotKind.Field)
-            .Any(static s => s.Type is IPointerTypeSymbol or IFunctionPointerTypeSymbol || GetSpelling(s).NamesPointer);
+            .Any(static s => s.Kind == FrameSlotKind.RefStructStorage ||
+                             (s.Kind == FrameSlotKind.Field &&
+                              (s.Type is IPointerTypeSymbol or IFunctionPointerTypeSymbol || GetSpelling(s).NamesPointer)));
+
+    /// <summary>
+    /// The variable that stands for each ref struct local of <paramref name="frame"/> that the frame keeps as raw memory,
+    /// by the storage name of the local (<see cref="ManagedContextField.GetStorageName"/>), which is the same for
+    /// <c>@event</c> and <c>event</c>.
+    /// </summary>
+    internal static Dictionary<string, ExpressionSyntax> GetRefStructStorage(StateMachineFrame frame)
+    {
+        var variables = new Dictionary<string, ExpressionSyntax>(StringComparer.Ordinal);
+        foreach (var slot in frame.Slots)
+        {
+            if (slot.Kind == FrameSlotKind.RefStructStorage)
+            {
+                // (*(<ref struct>*)&__curius_ctx-><local>): of which & and ref may be taken
+                using var type = new SourceWriter();
+                type.AppendCsharpTypeName(slot.Type);
+                variables[ManagedContextField.GetStorageName(slot.Name)] = SyntaxFactory.ParseExpression(
+                    $"(*({type}*)&{CuriusInternalNames.StateMachine.Context}->{slot.Name})");
+            }
+            else if (IsRefStructLocal(slot))
+            {
+                // (*<storage>)
+                variables[slot.Name] = SyntaxFactory.ParseExpression($"(*{slot.Name})");
+            }
+        }
+
+        return variables;
+    }
 
     // The slots declared again before the state switch: every slot that is neither a field nor a held ref
     private static bool IsResumeLocal(FrameSlot slot) =>
         slot.Kind is FrameSlotKind.Redeclared or FrameSlotKind.RedeclaredStack or FrameSlotKind.SharedMemory
-            or FrameSlotKind.Unsupported;
+            or FrameSlotKind.Unsupported or FrameSlotKind.StackStorage or FrameSlotKind.HeapStorage;
 
     // The frames this writer reads are built by ManagedContextFields, which spells every slot
     private static ManagedSlotSpelling GetSpelling(FrameSlot slot) =>

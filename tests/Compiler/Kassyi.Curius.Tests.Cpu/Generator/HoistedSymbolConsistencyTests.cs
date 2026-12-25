@@ -147,7 +147,13 @@ public class HoistedSymbolConsistencyTests
             var isCtxMemberName = identifier.Parent is MemberAccessExpressionSyntax memberAccess &&
                                   ContextLocalRewriter.IsContextPointerAccess(memberAccess) &&
                                   memberAccess.Name == identifier;
-            if (!isCtxMemberName)
+            // The variable that a pattern declares keeps its name on the right of the copy into its frame field
+            var isPatternCopy = ExpressionVariableDeclarations.IsPatternVariable(identifier) &&
+                                identifier.Parent is AssignmentExpressionSyntax copy && copy.Right == identifier &&
+                                copy.Left is MemberAccessExpressionSyntax field &&
+                                ContextLocalRewriter.IsContextPointerAccess(field) &&
+                                field.Name.Identifier.ValueText == identifier.Identifier.ValueText;
+            if (!isCtxMemberName && !isPatternCopy)
             {
                 violations.Add($"{methodLabel}: (c) hoisted reference '{identifier.Identifier.ValueText}' (region {key.Region}) appears outside __curius_ctx-> in '{identifier.Parent}'");
             }

@@ -31,6 +31,14 @@ internal static class ManagedContextFields
     /// Declarations are keyed by <see cref="DeclarationKey"/> (symbol and region), so the copies of one declaration
     /// that an expansion stamped with different regions get fields of their own.
     /// </remarks>
+    /// <param name="contextFields">The declarators of the hoisted locals.</param>
+    /// <param name="semanticModel">The semantic model of the method.</param>
+    /// <param name="kernelName">The name of the method, for internal errors.</param>
+    /// <param name="loweredBody">The lowered body.</param>
+    /// <param name="stackBlocks">Which blocks and ref structs the frame keeps.</param>
+    /// <param name="maxInlineBytes">
+    /// How many bytes of them it keeps in place (<see cref="KernelInlineBytes"/>, <see cref="CalleeInlineBytes"/>).
+    /// </param>
     public static (ImmutableArray<ManagedContextField> LocalInits, ImmutableArray<ManagedContextField> RegularFields,
         Dictionary<DeclarationKey, ManagedContextField> UnhoistedLocals,
         Dictionary<DeclarationKey, string> RenamedLocals, ImmutableArray<FrameSlot> Slots)
@@ -38,7 +46,9 @@ internal static class ManagedContextFields
             IReadOnlyList<VariableDeclaratorSyntax>? contextFields,
             SemanticModel semanticModel,
             string kernelName,
-            SyntaxNode loweredBody)
+            SyntaxNode loweredBody,
+            StackBlockPlan stackBlocks,
+            int maxInlineBytes)
     {
         var regularFields = ImmutableArray.CreateBuilder<ManagedContextField>();
         var localInits = ImmutableArray.CreateBuilder<ManagedContextField>();
@@ -52,6 +62,8 @@ internal static class ManagedContextFields
                 ImmutableArray<FrameSlot>.Empty);
         }
 
+        // The bytes of the blocks and ref structs that the frame holds in place, in the order of the source
+        var inlineBytes = 0;
         var sharedNames = FindSharedNames(contextFields);
         var bodyNames = FindDeclaredNames(loweredBody);
         foreach (var field in contextFields)
@@ -79,11 +91,28 @@ internal static class ManagedContextFields
             var writtenType = GetWrittenType(contextField.DeclaredType);
             var namesPointer = NamesPointer(contextField.DeclaredType);
 
-            if (!ResumeLocals.IsRedeclared(field, contextField.ResolvedType, sharedMemoryInFrame: false))
+            var refStructInFrame = key.Symbol is { } held && stackBlocks.RefStructs.Contains(held);
+            if (refStructInFrame)
+            {
+                slots.Add(CreateRefStructStorage(contextField, semanticModel.Compilation, maxInlineBytes,
+                    ref inlineBytes));
+                continue;
+            }
+
+            if (!ResumeLocals.IsRedeclared(field, contextField.ResolvedType, sharedMemoryInFrame: false,
+                    blockInState: key.Symbol is { } symbol && stackBlocks.InState.Contains(symbol),
+                    refStructInFrame: false))
             {
                 regularFields.Add(contextField);
                 slots.Add(new FrameSlot(FrameSlotKind.Field, contextField.ResolvedType, contextField.Name, null, 0,
                     null, new ManagedSlotSpelling(writtenType, namesPointer, null)));
+                if (ResumeLocals.IsStackAllocPointer(field, contextField.ResolvedType))
+                {
+                    var pointer = CreateResumeLocal(contextField, semanticModel) with { IsFrameField = true };
+                    unhoistedLocals[key] = pointer;
+                    AddFrameBlock(pointer, slots, maxInlineBytes, ref inlineBytes);
+                }
+
                 continue;
             }
 
@@ -110,6 +139,10 @@ internal static class ManagedContextFields
                         slotInitializer = resumeLocal.Declarator.Initializer is { } init
                             ? ManagedStateMachineEmitter.ToSource(init.WithoutTrivia())
                             : null;
+                        break;
+                    case ResumeLocalKind.StackAlloc when key.Symbol is { } span && stackBlocks.Escaping.Contains(span):
+                        slotKind = FrameSlotKind.Redeclared;
+                        AddFrameBlock(resumeLocal, slots, maxInlineBytes, ref inlineBytes);
                         break;
                     case ResumeLocalKind.StackAlloc:
                         slotKind = FrameSlotKind.RedeclaredStack;
@@ -138,6 +171,82 @@ internal static class ManagedContextFields
         return (localInits.ToImmutable(), regularFields.ToImmutable(), unhoistedLocals, renamedLocals,
             slots.ToImmutable());
     }
+
+    // The memory of a ref struct local whose address may be held: unsigned elements of its alignment in the frame, or
+    // an array of its own
+    private static FrameSlot CreateRefStructStorage(ManagedContextField local, Compilation compilation,
+        int maxInlineBytes, ref int inlineBytes)
+    {
+        if (!FrameRefStructs.TryGetInlineStorage(local.ResolvedType, out var elementSize, out var length) ||
+            !TryKeepInline((long)length * elementSize, maxInlineBytes, ref inlineBytes))
+        {
+            return new FrameSlot(FrameSlotKind.HeapStorage, local.ResolvedType, local.StorageName, local.ResolvedType,
+                1, null, new ManagedSlotSpelling(null, true, null));
+        }
+
+        var elementType = compilation.GetSpecialType(elementSize switch
+        {
+            1 => SpecialType.System_Byte,
+            2 => SpecialType.System_UInt16,
+            4 => SpecialType.System_UInt32,
+            _ => SpecialType.System_UInt64
+        });
+        return new FrameSlot(FrameSlotKind.RefStructStorage, local.ResolvedType, local.Name, elementType, length, null,
+            new ManagedSlotSpelling(null, true, null));
+    }
+
+    // The block of a stackalloc local that a later state may read, bound to its storage name before the state switch:
+    // in the frame while the blocks of the frame stay within maxInlineBytes, otherwise in an array of its own
+    private static void AddFrameBlock(ManagedContextField local, ImmutableArray<FrameSlot>.Builder slots,
+        int maxInlineBytes, ref int inlineBytes)
+    {
+        if (local.Resume is not { Kind: ResumeLocalKind.StackAlloc, ElementType: { } elementType } resume)
+        {
+            return;
+        }
+
+        var bytes = (long)Math.Max(resume.Length, 1) * GetElementSize(elementType);
+        var kind = TryKeepInline(bytes, maxInlineBytes, ref inlineBytes)
+            ? FrameSlotKind.StackStorage
+            : FrameSlotKind.HeapStorage;
+
+        slots.Add(new FrameSlot(kind, local.ResolvedType, local.StorageName, elementType, resume.Length, null,
+            new ManagedSlotSpelling(null, true, null)));
+    }
+
+    /// <summary>
+    /// How many bytes of blocks and ref structs the frame of a kernel keeps in place; the others get an array of their
+    /// own, which costs less than zeroing a large block as a stackalloc must.
+    /// </summary>
+    /// <remarks>
+    /// [WHY] The CLR cannot create an array of a struct of 64 KB or more (TypeLoadException), and the managed launcher
+    /// keeps one frame per thread in an array. Only the frame of a kernel exists once per thread.
+    /// </remarks>
+    public const int KernelInlineBytes = 4096;
+
+    /// <summary>The same limit for the frame of a device function.</summary>
+    /// <remarks>
+    /// [WHY] The frame of the caller holds one frame of the function for every call site, and so does its own caller, so
+    /// the bytes multiply along the calls. An array of its own costs the frame one reference whatever its size.
+    /// </remarks>
+    public const int CalleeInlineBytes = 64;
+
+    // Counts bytes (0 when the size is not known) as kept in place, unless the frame has no room for them
+    private static bool TryKeepInline(long bytes, int maxInlineBytes, ref int inlineBytes)
+    {
+        if (bytes <= 0 || inlineBytes + bytes > maxInlineBytes)
+        {
+            return false;
+        }
+
+        inlineBytes += (int)bytes;
+        return true;
+    }
+
+    // The size of an element in host memory; 0 when it is not known, or when it cannot be the field of an inline array
+    // (a ref struct), which keeps the block out of the frame
+    private static int GetElementSize(ITypeSymbol elementType) =>
+        !elementType.IsRefLikeType && HostLayoutCalculator.TryGetHostLayout(elementType, out var layout) ? layout.Size : 0;
 
     // The type as written, for the managed writer; null for var, which it spells from the resolved type. Without
     // trivia: a comment above the original declaration would otherwise land inside the emitted one

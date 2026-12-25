@@ -6,12 +6,12 @@ namespace Kassyi.Curius.Compiler.Transpiler.Helpers.ResumeLocals;
 /// </summary>
 /// <remarks>
 /// <para>
-/// [WHY] A ref struct (a span) cannot be a field of the managed frame class, and a stackalloc pointer points into the
-/// stack of one call of the state function: copied into the frame, it is null on the native CPU dialect and dangles in
-/// managed code. The analyzer rejects such a local when it is live across a split point (CURI0039, CURI0041,
-/// <c>CrossBarrierLiveness</c>), so every state that uses it either declares it or assigns it first; declaring its
-/// storage again on each resume keeps its memory. The lowering (<c>ContextHoister</c>) still hoists it by its text, and
-/// both dialects turn its accesses back into a local (<c>ContextLocalRewriter</c>).
+/// [WHY] A ref struct (a span) cannot be a field of the managed frame class. The analyzer rejects one that is live
+/// across a split point (CURI0039, <c>CrossBarrierLiveness</c>), so every state that uses it either declares it or
+/// assigns it first; declaring its storage again on each resume keeps its memory. A stackalloc pointer is declared
+/// again only when no state after a split reads its block (<see cref="StackBlockPlan.InState"/>); every other one is a
+/// field of the frame, and so is its block. The lowering (<c>ContextHoister</c>) hoists all of them by their text, and
+/// both dialects turn the accesses of a local that is declared again back into a local (<c>ContextLocalRewriter</c>).
 /// </para>
 /// <para>
 /// <c>SharedMemory&lt;T&gt;</c> is excluded here, in one place: the native frame keeps it where the launcher and the
@@ -38,8 +38,18 @@ internal static class ResumeLocals
     /// Whether a <c>SharedMemory&lt;T&gt;</c> local stays in the frame: on the native CPU dialect the launcher sets it up
     /// there (it is a ref struct, but its memory belongs to the block, not to the call).
     /// </param>
-    public static bool IsRedeclared(VariableDeclaratorSyntax field, ITypeSymbol type, bool sharedMemoryInFrame) =>
-        (type.IsRefLikeType && !(sharedMemoryInFrame && type.IsSharedMemoryType())) || IsStackAllocPointer(field, type);
+    /// <param name="blockInState">
+    /// Whether the block of a stackalloc pointer is read only in the state that fills it
+    /// (<see cref="StackBlockPlan.InState"/>).
+    /// </param>
+    /// <param name="refStructInFrame">
+    /// Whether the frame keeps the memory of a ref struct local whose address may be held
+    /// (<see cref="StackBlockPlan.RefStructs"/>).
+    /// </param>
+    public static bool IsRedeclared(VariableDeclaratorSyntax field, ITypeSymbol type, bool sharedMemoryInFrame,
+        bool blockInState, bool refStructInFrame) =>
+        (type.IsRefLikeType && !refStructInFrame && !(sharedMemoryInFrame && type.IsSharedMemoryType())) ||
+        (blockInState && IsStackAllocPointer(field, type));
 
     /// <summary>How the resume local <paramref name="field"/> of type <paramref name="type"/> is declared and initialized.</summary>
     public static ResumeLocal Describe(VariableDeclaratorSyntax field, ITypeSymbol type, SemanticModel semanticModel)
@@ -145,7 +155,7 @@ internal static class ResumeLocals
     /// <see langword="null"/> for a native span, which is the C++ array itself.
     /// </param>
     /// <param name="zeroFill">Whether a stackalloc gives zeroed memory (<see cref="SymbolExtensions.AreLocalsZeroed"/> of the method).</param>
-    public static StatementSyntax? CreateInitialization(ResumeLocal local, SimpleNameSyntax name, ExpressionSyntax value,
+    public static StatementSyntax? CreateInitialization(ResumeLocal local, ExpressionSyntax name, ExpressionSyntax value,
         SimpleNameSyntax? storage, bool zeroFill)
     {
         switch (local.Kind)
@@ -164,7 +174,7 @@ internal static class ResumeLocals
             statements.Add(Assign(name, storage));
         }
 
-        var memory = storage ?? name;
+        ExpressionSyntax memory = storage ?? name;
         if (GetElements(value) is { } elements)
         {
             for (var i = 0; i < elements.Length; i++)
@@ -180,8 +190,8 @@ internal static class ResumeLocals
         return SyntaxFactory.Block(statements);
     }
 
-    // int* p = stackalloc int[n];
-    private static bool IsStackAllocPointer(VariableDeclaratorSyntax field, ITypeSymbol type) =>
+    /// <summary>Whether <paramref name="field"/> is <c>int* p = stackalloc int[n];</c>.</summary>
+    public static bool IsStackAllocPointer(VariableDeclaratorSyntax field, ITypeSymbol type) =>
         type is IPointerTypeSymbol && field.Initializer?.Value is { } value && ContainsStackAlloc(value);
 
     private static ImmutableArray<ExpressionSyntax>? GetElements(ExpressionSyntax value)
@@ -218,7 +228,7 @@ internal static class ResumeLocals
     }
 
     // for (var __curius_resume_fill = 0; __curius_resume_fill < <length>; __curius_resume_fill++) <memory>[__curius_resume_fill] = default;
-    private static ForStatementSyntax CreateZeroFill(SimpleNameSyntax memory, int length)
+    private static ForStatementSyntax CreateZeroFill(ExpressionSyntax memory, int length)
     {
         var index = SyntaxFactory.IdentifierName(CuriusInternalNames.Lowering.ResumeFillIndex);
         var declaration = SyntaxFactory.VariableDeclaration(
@@ -248,7 +258,7 @@ internal static class ResumeLocals
     /// <c>&lt;name&gt; = null;</c>: the native binding of a stackalloc pointer of length 0, which has no C++ array (a
     /// zero-length array is ill-formed in C++).
     /// </summary>
-    public static StatementSyntax AssignNull(SimpleNameSyntax name) =>
+    public static StatementSyntax AssignNull(ExpressionSyntax name) =>
         Assign(name, SyntaxFactory.LiteralExpression(SyntaxKind.NullLiteralExpression));
 
     // <target> = <value>;

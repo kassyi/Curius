@@ -9,4 +9,8 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// Whether the frame is an <see cref="object"/> run through the callee's entries
 /// (<see cref="SuspendingCallForm.Entry"/>) rather than a field of the frame's type.
 /// </param>
-internal readonly record struct ManagedCallFrame(IMethodSymbol Callee, bool ThroughEntry);
+/// <param name="IsCreatedOnUse">
+/// Whether the frame is a class in the context of an unsafe caller, a struct that no constructor runs for: the first
+/// use creates it.
+/// </param>
+internal readonly record struct ManagedCallFrame(IMethodSymbol Callee, bool ThroughEntry, bool IsCreatedOnUse);

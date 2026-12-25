@@ -71,7 +71,8 @@ public abstract class StateMachineTestBase
         var (lowered, model) = LowerTestCase(testCaseFile, preLowerTransform);
 
         var (localInits, regularFields, unhoistedLocals, renamedLocals, _) =
-            ManagedContextFields.ProcessContextFields(lowered.ContextFields, model, methodName, lowered.LoweredBody);
+            ManagedContextFields.ProcessContextFields(lowered.ContextFields, model, methodName, lowered.LoweredBody,
+                lowered.StackBlocks, ManagedContextFields.KernelInlineBytes);
         var rewritten = ManagedCSharpTranspiler.RewriteResumeLocals(lowered.LoweredBody, unhoistedLocals, renamedLocals,
             model, methodName, zeroFill: true);
 

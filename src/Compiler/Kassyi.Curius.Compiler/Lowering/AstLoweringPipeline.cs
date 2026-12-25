@@ -143,15 +143,24 @@ public static class AstLoweringPipeline
             hoistedBody = pass.Rewrite(hoistedBody);
         }
 
+        var inFrame = new HashSet<ISymbol>(SymbolEqualityComparer.Default);
+        var exposed = AddressExposure.FindLocals(body, bodyModel);
+        var stackBlocks = StackBlockPlan.Create(body, bodyModel, exposed);
+        hoistedBody = ExpressionVariableDeclarations.Declare(hoistedBody, body, bodyModel, inFrame,
+            stackBlocks.RefStructs);
+
         // [WHY] Found once, before ContextHoister rewrites declarations, and given to both passes so that they agree
         var statePlan = StateLabelPlanner.Plan(hoistedBody, bodyModel);
         var refLocals = RefLocalLiveness.Analyze(body, bodyModel);
         // [WHY] One decision of which local functions move in front of the switch, for the hoister (the locals they
         // capture) and the lowerer (the functions); a body without a split point moves nothing
         var movedFunctions = StateMachineLocalFunctions.Plan(hoistedBody, bodyModel);
+        inFrame.UnionWith(stackBlocks.Escaping);
         var hoister = new ContextHoister(copiedParameters, bodyModel, owner, statePlan, refLocals?.StaysLocal)
         {
-            CapturedByMovedFunctions = movedFunctions.Captured
+            CapturedByMovedFunctions = movedFunctions.Captured,
+            AlwaysInFrame = inFrame,
+            Exposed = exposed
         };
         var (contextHoistedBody, contextFields) = hoister.Hoist(hoistedBody);
         if (!hoister.HasSplitPoint)
@@ -175,7 +184,8 @@ public static class AstLoweringPipeline
         var lowered = new LoweredStateMachine(stateMachineBody, contextFields, lowerer.CallSites, copiedParameters,
             WarpSiteCount: lowerer.WarpSiteCount)
         {
-            HeldRefLocals = FindHeldRefLocals(contextFields, bodyModel, refLocals)
+            HeldRefLocals = FindHeldRefLocals(contextFields, bodyModel, refLocals),
+            StackBlocks = stackBlocks
         };
         return lowered with
         {

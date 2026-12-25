@@ -89,7 +89,8 @@ internal static class CrossBarrierLocals
         }
 
         AddTrackedParameters(method, semanticModel, variables);
-        if (variables.Count == 0 || !flow.TryGetLiveness(out var graph, out var liveness))
+        var hasBuffer = pointerLocals.Count > 0 && PointerOutsideFrame.HasBuffer(method, semanticModel);
+        if ((variables.Count == 0 && !hasBuffer) || !flow.TryGetLiveness(out var graph, out var liveness))
         {
             return results.ToImmutable();
         }
@@ -137,7 +138,42 @@ internal static class CrossBarrierLocals
             }
         }
 
+        if (hasBuffer)
+        {
+            AddPointersOutsideFrame(semanticModel, graph, liveness, pointerLocals, results);
+        }
+
         return results.ToImmutable();
+    }
+
+    // CURI0041 at a pointer that holds the fixed-size buffer of a ref struct that the frame cannot keep, unless the
+    // pointer is reported already
+    private static void AddPointersOutsideFrame(
+        SemanticModel semanticModel,
+        SplicedFlowGraph graph,
+        LivenessRecorder liveness,
+        IReadOnlyList<(VariableDeclaratorSyntax Declarator, ILocalSymbol Symbol)> pointerLocals,
+        ImmutableArray<CrossBarrierLocal>.Builder results)
+    {
+        var pointers = ImmutableArray.CreateBuilder<ISymbol>(pointerLocals.Count);
+        foreach (var (_, symbol) in pointerLocals)
+        {
+            pointers.Add(symbol);
+        }
+
+        var held = CrossBarrierLiveness.FindValueLiveAcrossSplit(graph, liveness, pointers,
+            (value, holds) => PointerOutsideFrame.IsSource(value, semanticModel, holds));
+        for (var i = 0; i < held.Length; i++)
+        {
+            var identifier = pointerLocals[i].Declarator.Identifier;
+            if (held[i] && !results
+                    .AsStackEnumerable()
+                    .Any(identifier.GetLocation(), static (local, location) => local.Location.Equals(location)))
+            {
+                results.Add(new CrossBarrierLocal(identifier.GetLocation(),
+                    CuriusDiagnostics.CrossBarrierLocalPointerProhibited, identifier.ValueText));
+            }
+        }
     }
 
     // CURI0039 at the variable of a foreach (ref ...) whose loop has a barrier or a call that suspends in it: the loop

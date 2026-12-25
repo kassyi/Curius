@@ -53,4 +53,9 @@ public sealed record LoweredStateMachine(
     /// </summary>
     public ImmutableArray<ChainedLabelGoto> GotosToChainedLabelsAcrossStates { get; init; } =
         ImmutableArray<ChainedLabelGoto>.Empty;
+
+    /// <summary>
+    /// Where the <c>stackalloc</c> blocks of the pointer and span locals among <see cref="ContextFields"/> are kept.
+    /// </summary>
+    internal StackBlockPlan StackBlocks { get; init; } = StackBlockPlan.Empty;
 }

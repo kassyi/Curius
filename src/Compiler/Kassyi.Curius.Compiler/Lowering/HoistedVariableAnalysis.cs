@@ -23,13 +23,22 @@ internal static class HoistedVariableAnalysis
     /// The <c>ref</c> locals that are not live after any split point (<see cref="RefLocalLiveness"/>): a barrier in
     /// their scope does not hoist them.
     /// </param>
+    /// <param name="alwaysInFrame">
+    /// The locals that are hoisted wherever the body declares them (<see cref="ContextHoister.AlwaysInFrame"/>).
+    /// </param>
+    /// <param name="exposed">
+    /// The locals whose address may be held (<see cref="AddressExposure.FindLocals"/>): each counts as used until the
+    /// end of its scope.
+    /// </param>
     /// <returns>The hoisted declarations and the lifted consts; without a split point, nothing.</returns>
     public static HoistAnalysis Analyze(
         BlockSyntax block,
         SemanticModel? semanticModel,
         StatePlan? plan,
         HashSet<DeclarationKey>? capturedByMovedFunctions,
-        HashSet<ISymbol>? refLocalsNotLiveAcrossSplit = null)
+        HashSet<ISymbol>? refLocalsNotLiveAcrossSplit = null,
+        HashSet<ISymbol>? alwaysInFrame = null,
+        HashSet<ISymbol>? exposed = null)
     {
         // [WHY] One-pass AST traversal to collect barriers and variables efficiently in O(N).
         var analyzer = new HoistAnalyzer();
@@ -62,8 +71,10 @@ internal static class HoistedVariableAnalysis
                 continue;
             }
 
-            if (MustHoist(decl, scopeEnd, keys[v], boundaries, refLocalsNotLiveAcrossSplit) ||
-                (capturedByMovedFunctions?.Contains(keys[v]) == true && IsBodyLocal(decl)))
+            if (MustHoist(decl, scopeEnd, keys[v], boundaries, refLocalsNotLiveAcrossSplit, exposed) ||
+                ((capturedByMovedFunctions?.Contains(keys[v]) == true ||
+                  (keys[v].Symbol is { } symbol && alwaysInFrame?.Contains(symbol) == true)) &&
+                 IsBodyLocal(decl)))
             {
                 hoistedKeys.Add(keys[v]);
             }
@@ -114,7 +125,8 @@ internal static class HoistedVariableAnalysis
         int scopeEnd,
         DeclarationKey key,
         StateBoundaries boundaries,
-        HashSet<ISymbol>? refLocalsNotLiveAcrossSplit)
+        HashSet<ISymbol>? refLocalsNotLiveAcrossSplit,
+        HashSet<ISymbol>? exposed)
     {
         if (IsAlwaysHoisted(decl))
         {
@@ -125,10 +137,12 @@ internal static class HoistedVariableAnalysis
         // point is declared and used within one state, so it stays a local there (#1640); a live one is CURI0039
         var staysLocal = key.Symbol != null && refLocalsNotLiveAcrossSplit != null &&
                          refLocalsNotLiveAcrossSplit.Contains(key.Symbol);
+        var isExposed = key.Symbol != null && exposed?.Contains(key.Symbol) == true;
         var declEnd = decl.Span.End;
         return (!staysLocal && CrossesBarrier(boundaries.BarrierStarts, declEnd, scopeEnd)) ||
                (boundaries.LastReferenceStarts is { } lastReferenceStarts &&
-                IsUsedAfterSplitLabel(boundaries.SplitLabelStarts, lastReferenceStarts, key, declEnd, scopeEnd));
+                IsUsedAfterSplitLabel(boundaries.SplitLabelStarts, lastReferenceStarts, key, declEnd, scopeEnd,
+                    isExposed));
     }
 
     // Decided by the syntax alone, so that a lowering without a semantic model lifts the same declarations
@@ -210,13 +224,15 @@ internal static class HoistedVariableAnalysis
     }
 
     // Whether a split label of the user lies between the declaration and the end of its scope, and the declaration is
-    // referenced after the first such label
+    // referenced after the first such label. [WHY] A pointer to an exposed local may be read there without its name, and
+    // the case block that declares the local has ended: the native output would read a dead variable
     private static bool IsUsedAfterSplitLabel(
         int[] splitLabelStarts,
         Dictionary<DeclarationKey, int> lastReferenceStarts,
         DeclarationKey key,
         int declEnd,
-        int scopeEnd)
+        int scopeEnd,
+        bool isExposed)
     {
         var index = Array.BinarySearch(splitLabelStarts, declEnd);
         if (index < 0)
@@ -226,8 +242,9 @@ internal static class HoistedVariableAnalysis
 
         return index < splitLabelStarts.Length &&
                splitLabelStarts[index] < scopeEnd &&
-               lastReferenceStarts.TryGetValue(key, out var lastReference) &&
-               lastReference > splitLabelStarts[index];
+               (isExposed ||
+                (lastReferenceStarts.TryGetValue(key, out var lastReference) &&
+                 lastReference > splitLabelStarts[index]));
     }
 
     /// <summary>

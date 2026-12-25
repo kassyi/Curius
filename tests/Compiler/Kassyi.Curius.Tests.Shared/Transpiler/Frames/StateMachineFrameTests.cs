@@ -50,6 +50,27 @@ public class StateMachineFrameTests
         return frame.Slots[index];
     }
 
+    // The case block that declares such a variable has ended when the next state reads it, which is undefined in C++, so
+    // a kernel that runs may still give the right value: the place of the variable is what is checked
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("address", true)]
+    [InlineData("byReference", true)]
+    [InlineData("field", true)]
+    [InlineData("captured", true)]
+    [InlineData("byOut", true)]
+    [InlineData("converted", true)]
+    [InlineData("sliced", true)]
+    [InlineData("elements", false)]
+    [InlineData("inside", false)]
+    public void Lower_VariableOfASectionReadThroughAPointerInTheNext_IsInTheFrame(string local, bool isInFrame)
+    {
+        var (plan, _) = GetPlan("SectionsKernel", isKernel: true);
+        var lowered = plan.Lowered ?? throw new InvalidOperationException("Lowered is null");
+
+        Assert.Equal(isInFrame, lowered.ContextFields.Any(field => field.Identifier.ValueText == local));
+    }
+
     [Fact]
     [Scenario(TestScenario.HappyPath)]
     public void BuildNative_SpanAndAssignedParameter_KeepsTheParameterAndRedeclaresTheSpan()
@@ -160,7 +181,7 @@ public class StateMachineFrameTests
         var lowered = plan.Lowered ?? throw new InvalidOperationException("Lowered is null");
         var (_, _, _, _, slots) =
             ManagedContextFields.ProcessContextFields(lowered.ContextFields, model, "SharedKernel",
-                lowered.LoweredBody);
+                lowered.LoweredBody, lowered.StackBlocks, ManagedContextFields.KernelInlineBytes);
 
         var sharedSlot = slots.FirstOrDefault(static s => s.Kind == FrameSlotKind.SharedMemory);
         Assert.NotNull(sharedSlot);
@@ -174,7 +195,8 @@ public class StateMachineFrameTests
         var (plan, model) = GetPlan("SlotsKernel", isKernel: true);
         var lowered = plan.Lowered ?? throw new InvalidOperationException("Lowered is null");
         var (_, _, _, _, managedSlots) =
-            ManagedContextFields.ProcessContextFields(lowered.ContextFields, model, "SlotsKernel", lowered.LoweredBody);
+            ManagedContextFields.ProcessContextFields(lowered.ContextFields, model, "SlotsKernel", lowered.LoweredBody,
+                lowered.StackBlocks, ManagedContextFields.KernelInlineBytes);
         var nativeFrame = LoweredFrameBuilder.BuildNative(lowered, in plan, new StandardCppDialect());
 
         var expectedNames = lowered.ContextFields.Select(static f => f.Identifier.ValueText).ToList();

@@ -70,11 +70,13 @@ public class SuspendingCallFormTests
         var relay = GetFunction("FrameRelay", "Relays");
         var fileLocal = GetFunction("FileLocalHolder", "HoldsFileLocal");
 
-        var plan = ManagedStateMachineAvailability.PlanCallFrames([relay, shared], within, s_compilation, out var none);
-        var missing = ManagedStateMachineAvailability.PlanCallFrames([shared, fileLocal], within, s_compilation,
+        var plan = ManagedStateMachineAvailability.PlanCallFrames([relay, shared], within, isUnsafe: false,
+            s_compilation, out var none);
+        var missing = ManagedStateMachineAvailability.PlanCallFrames([shared, fileLocal], within, isUnsafe: false,
+            s_compilation,
             out var unavailable);
 
-        Assert.Equal([new ManagedCallFrame(relay, false), new ManagedCallFrame(shared, true)], plan);
+        Assert.Equal([new ManagedCallFrame(relay, false, false), new ManagedCallFrame(shared, true, false)], plan);
         Assert.Null(none);
         Assert.Null(missing);
         Assert.True(SymbolEqualityComparer.Default.Equals(fileLocal, unavailable));

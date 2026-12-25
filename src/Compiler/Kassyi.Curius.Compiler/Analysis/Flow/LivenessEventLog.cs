@@ -99,7 +99,8 @@ internal sealed class LivenessEventLog(LivenessFrames frames)
     }
 
     /// <summary>A local assigned; inside an opaque body, or when it does not replace the value, a read.</summary>
-    public void AddAssigned(ISymbol local, SyntaxNode? syntax, int node, bool replaces)
+    public void AddAssigned(ISymbol local, SyntaxNode? syntax, int node, bool replaces,
+        ExpressionSyntax? value = null)
     {
         if (frames.Count > 0 || !replaces)
         {
@@ -107,7 +108,7 @@ internal sealed class LivenessEventLog(LivenessFrames frames)
             return;
         }
 
-        Add(LivenessEvent.Write(Index(local)), syntax, node);
+        Add(LivenessEvent.Write(Index(local), value), syntax, node);
     }
 
     /// <summary>A tracked parameter assigned as a whole: written and changed.</summary>

@@ -43,6 +43,12 @@ internal sealed partial class ManagedExecutionRewriter(
     /// </summary>
     internal FailureNode? FailureNode { get; init; }
 
+    /// <summary>
+    /// The variables that stand for the ref struct locals that the frame keeps as raw memory, by the storage name of the
+    /// local (<see cref="ManagedStateMachineEmitter.GetRefStructStorage"/>).
+    /// </summary>
+    internal Dictionary<string, ExpressionSyntax> RefStructStorage { get; init; } = [];
+
     private readonly ImmutableArray<ManagedCallFrame> _callFrames =
         callFrames.IsDefault ? ImmutableArray<ManagedCallFrame>.Empty : callFrames;
 
@@ -388,7 +394,10 @@ internal sealed partial class ManagedExecutionRewriter(
 
         if (_isUnsafe)
         {
-            return visited;
+            var storage = ManagedContextField.GetStorageName(memberAccess.Name.Identifier.ValueText);
+            return RefStructStorage.TryGetValue(storage, out var refStruct)
+                ? refStruct.WithTriviaFrom(memberAccess)
+                : visited;
         }
 
         return SyntaxFactory.MemberAccessExpression(

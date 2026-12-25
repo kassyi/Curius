@@ -290,7 +290,7 @@ internal sealed class ContextLocalRewriter : CSharpSyntaxRewriter
             // Only the declarator-derived initialization resolves through GetDeclaredSymbol; later assignments stay.
             // The member name carries the declarator's span and region, so it keys like the declarator itself.
             var declaredKey = LoweringIdentity.ForDeclaration(memberAccess.Name, _semanticModel);
-            if (declaredKey.Symbol is { } declaredSymbol && _resumeLocals.Contains(declaredKey) &&
+            if (declaredKey.Symbol is { } declaredSymbol && _resumeLocals.ReplacesInitialization(declaredKey) &&
                 !PlacesDynamicSharedMemory(assignment.Right))
             {
                 if (node.Parent is BlockSyntax or SwitchSectionSyntax)
@@ -299,7 +299,10 @@ internal sealed class ContextLocalRewriter : CSharpSyntaxRewriter
                     SimpleNameSyntax name = _renamedLocals.TryGetValue(declaredKey, out var renamed)
                         ? SyntaxFactory.IdentifierName(renamed).WithOriginalSpanFrom(memberAccess.Name)
                         : memberAccess.Name.WithoutTrivia();
-                    return _resumeLocals.CreateInitialization(declaredKey, name, value)?.WithTriviaFrom(node);
+                    ExpressionSyntax target = _resumeLocals.Contains(declaredKey)
+                        ? name
+                        : memberAccess.WithName(name).WithoutTrivia();
+                    return _resumeLocals.CreateInitialization(declaredKey, target, value)?.WithTriviaFrom(node);
                 }
 
 #pragma warning disable RS0030 // Statement text for a human-readable internal-error report only

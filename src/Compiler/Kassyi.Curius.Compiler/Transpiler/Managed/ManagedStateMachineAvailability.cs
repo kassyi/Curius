@@ -58,10 +58,16 @@ internal static class ManagedStateMachineAvailability
     /// <summary>
     /// The frames that a managed state machine declared in <paramref name="within"/> holds for the calls to
     /// <paramref name="callees"/>, in call order; <see langword="null"/> when one of the callees has no frame, which it
-    /// returns in <paramref name="unavailable"/>.
+    /// returns in <paramref name="unavailable"/>. <paramref name="isUnsafe"/> tells whether the caller's own frame is an
+    /// unsafe struct.
     /// </summary>
+    /// <remarks>
+    /// [WHY] The frame of an unsafe function is a struct that must not move, taken by pointer, and any other frame is a
+    /// class. A caller that is not unsafe can neither pin the struct nor pass the pointer (its project may not allow
+    /// unsafe code at all), so it runs the frame through the entries, which every unsafe function has (#1253).
+    /// </remarks>
     public static ImmutableArray<ManagedCallFrame>? PlanCallFrames(ImmutableArray<IMethodSymbol> callees,
-        INamedTypeSymbol within, Compilation compilation, out IMethodSymbol? unavailable)
+        INamedTypeSymbol within, bool isUnsafe, Compilation compilation, out IMethodSymbol? unavailable)
     {
         unavailable = null;
         var frames = ImmutableArray.CreateBuilder<ManagedCallFrame>(callees.Length);
@@ -74,10 +80,31 @@ internal static class ManagedStateMachineAvailability
                 return null;
             }
 
-            frames.Add(new ManagedCallFrame(callee, form == SuspendingCallForm.Entry));
+            var hasUnsafeFrame = HasUnsafeFrame(callee, compilation);
+            var throughEntry = form == SuspendingCallForm.Entry || (hasUnsafeFrame && !isUnsafe);
+            frames.Add(new ManagedCallFrame(callee, throughEntry,
+                IsCreatedOnUse: !throughEntry && isUnsafe && !hasUnsafeFrame));
         }
 
         return frames.MoveToImmutable();
+    }
+
+    // Whether the frame of <method> is an unsafe struct: decided by its declaration, or for a function of another
+    // assembly by the frame that assembly emitted
+    private static bool HasUnsafeFrame(IMethodSymbol method, Compilation compilation)
+    {
+        var definition = method.OriginalDefinition;
+        if (!DeviceExportTable.IsOutside(definition, compilation) &&
+            definition.TryGetDeclaringSyntax<MethodDeclarationSyntax>(out var declaration))
+        {
+            return NeedsUnsafe(definition, declaration);
+        }
+
+        var name = GlobalCppNames.GetKernelDerivedName(CuriusInternalNames.SuspendingCall.FrameTypePrefix, definition);
+        return ExtensionBlocks.GetHostType(definition)
+            .GetTypeMembers(name)
+            .AsStackEnumerable()
+            .Any(static frame => frame.IsValueType);
     }
 
     /// <summary>
