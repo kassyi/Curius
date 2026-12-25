@@ -4121,8 +4121,14 @@
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.OperandWritesBeforeElementsWithMaskKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.OperandsOfTwoLiteralsBeforeALaterWriteKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.OperandsOfTwoLiteralsBeforeALaterWriteWithMaskKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.OutOfRangeFieldTargetBeforeAnElementThatWritesKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.OutOfRangeFieldTargetBeforeAnElementThatWritesWithMaskKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.OutOfRangeTargetBeforeAnElementThatThrowsKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.OutOfRangeTargetBeforeAnElementThatThrowsWithMaskKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.OutOfRangeTargetBeforeAnElementThatWritesKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.OutOfRangeTargetBeforeAnElementThatWritesWithMaskKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.OutOfRangeTargetOfATupleAssignmentKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.OutOfRangeTargetOfATupleAssignmentWithMaskKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.OutVariableOfAnElementReadLaterKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.OutVariableOfAnElementReadLaterWithMaskKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.PairOf", kind: "SuspendingDeviceFunction", count: 1}

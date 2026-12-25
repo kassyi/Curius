@@ -1083,13 +1083,37 @@ public class SplitAssignmentOrderDifferentialTests
             nameof(K.ArrayTargetBeforeAnElementThatTheSplitReadsWithMaskKernel), 7007,
             static (v, r, s) => K.LaunchArrayTargetBeforeAnElementThatTheSplitReadsWithMaskKernel(v, r,
                 gridDimX: s.GridX, blockDimX: s.BlockX)),
-        ["OutOfRangeTargetBeforeAnElementThatWrites"] = OutOfRangeResult(
-            nameof(K.OutOfRangeTargetBeforeAnElementThatWritesKernel),
+        ["OutOfRangeTargetBeforeAnElementThatWrites"] = OutOfRangeResult<int>(
+            nameof(K.OutOfRangeTargetBeforeAnElementThatWritesKernel), 0,
             static (v, r, s) => K.LaunchOutOfRangeTargetBeforeAnElementThatWritesKernel(v, r,
                 gridDimX: s.GridX, blockDimX: s.BlockX)),
-        ["OutOfRangeTargetBeforeAnElementThatWritesWithMask"] = OutOfRangeResult(
-            nameof(K.OutOfRangeTargetBeforeAnElementThatWritesWithMaskKernel),
+        ["OutOfRangeTargetBeforeAnElementThatWritesWithMask"] = OutOfRangeResult<int>(
+            nameof(K.OutOfRangeTargetBeforeAnElementThatWritesWithMaskKernel), 0,
             static (v, r, s) => K.LaunchOutOfRangeTargetBeforeAnElementThatWritesWithMaskKernel(v, r,
+                gridDimX: s.GridX, blockDimX: s.BlockX)),
+        ["OutOfRangeTargetBeforeAnElementThatThrows"] = OutOfRangeResult<int>(
+            nameof(K.OutOfRangeTargetBeforeAnElementThatThrowsKernel), 0,
+            static (v, r, s) => K.LaunchOutOfRangeTargetBeforeAnElementThatThrowsKernel(v, r,
+                gridDimX: s.GridX, blockDimX: s.BlockX)),
+        ["OutOfRangeTargetBeforeAnElementThatThrowsWithMask"] = OutOfRangeResult<int>(
+            nameof(K.OutOfRangeTargetBeforeAnElementThatThrowsWithMaskKernel), 0,
+            static (v, r, s) => K.LaunchOutOfRangeTargetBeforeAnElementThatThrowsWithMaskKernel(v, r,
+                gridDimX: s.GridX, blockDimX: s.BlockX)),
+        ["OutOfRangeFieldTargetBeforeAnElementThatWrites"] = OutOfRangeResult<SplitAssignmentCell>(
+            nameof(K.OutOfRangeFieldTargetBeforeAnElementThatWritesKernel), 0,
+            static (v, r, s) => K.LaunchOutOfRangeFieldTargetBeforeAnElementThatWritesKernel(v, r,
+                gridDimX: s.GridX, blockDimX: s.BlockX)),
+        ["OutOfRangeFieldTargetBeforeAnElementThatWritesWithMask"] = OutOfRangeResult<SplitAssignmentCell>(
+            nameof(K.OutOfRangeFieldTargetBeforeAnElementThatWritesWithMaskKernel), 0,
+            static (v, r, s) => K.LaunchOutOfRangeFieldTargetBeforeAnElementThatWritesWithMaskKernel(v, r,
+                gridDimX: s.GridX, blockDimX: s.BlockX)),
+        ["OutOfRangeTargetOfATupleAssignment"] = OutOfRangeResult<(int, int)>(
+            nameof(K.OutOfRangeTargetOfATupleAssignmentKernel), 7,
+            static (v, r, s) => K.LaunchOutOfRangeTargetOfATupleAssignmentKernel(v, r,
+                gridDimX: s.GridX, blockDimX: s.BlockX)),
+        ["OutOfRangeTargetOfATupleAssignmentWithMask"] = OutOfRangeResult<(int, int)>(
+            nameof(K.OutOfRangeTargetOfATupleAssignmentWithMaskKernel), 7,
+            static (v, r, s) => K.LaunchOutOfRangeTargetOfATupleAssignmentWithMaskKernel(v, r,
                 gridDimX: s.GridX, blockDimX: s.BlockX)),
         ["LiteralConvertedAsAWhole"] = ValueResult(
             nameof(K.LiteralConvertedAsAWholeKernel), 445,
@@ -1306,10 +1330,11 @@ public class SplitAssignmentOrderDifferentialTests
             ExpectedException = static (_, _) => ExceptionPolicy.Expect<TException>(),
         };
 
-    // A kernel that selects a target past its first array and leaves the result as it was: on the managed path only, as
-    // the native and CUDA code would write past the array
-    private static DifferentialCase OutOfRangeResult(string kernel, Action<int[], int[], LaunchShape> launch) =>
-        ValueResult(kernel, 0, (v, r, s) => Assert.Throws<IndexOutOfRangeException>(() => launch(v, r, s))) with
+    // A kernel that selects a target past its first array, with what the result holds after the exception: on the
+    // managed path only, as the native and CUDA code would write past the array
+    private static DifferentialCase OutOfRangeResult<T>(string kernel, int expected,
+        Action<T[], int[], LaunchShape> launch) =>
+        Result<T>(kernel, expected, (v, r, s) => Assert.Throws<IndexOutOfRangeException>(() => launch(v, r, s))) with
         {
             SkippedPaths = new Dictionary<DiffPath, string>
             {

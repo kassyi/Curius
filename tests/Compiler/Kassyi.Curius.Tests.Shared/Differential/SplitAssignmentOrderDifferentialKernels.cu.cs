@@ -3584,6 +3584,77 @@ public static partial class SplitAssignmentOrderDifferentialKernels
         result[t] = x;
     }
 
+    // The exception of the target comes first, not the one of the division
+    [GpuKernel]
+    public static void OutOfRangeTargetBeforeAnElementThatThrowsKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int zero = result[t];
+        int x;
+        (values[t + 999], x) = (10 / zero, Warp.ShuffleSync(Full, 5, t));
+        result[t] = x;
+    }
+
+    [GpuKernel]
+    public static void OutOfRangeTargetBeforeAnElementThatThrowsWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int zero = result[t];
+        int x;
+        (values[t + 999], x) = (10 / zero, Warp.ShuffleSync(Full, 5, t));
+        result[t] = x;
+    }
+
+    // A field of an array element is checked with its element: the 7 is not written
+    [GpuKernel]
+    public static void OutOfRangeFieldTargetBeforeAnElementThatWritesKernel(SplitAssignmentCell[] cells, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int x;
+        (cells[t + 999].N, x) = (result[t] = 7, Warp.ShuffleSync(Full, 5, t));
+        result[t] = x;
+    }
+
+    [GpuKernel]
+    public static void OutOfRangeFieldTargetBeforeAnElementThatWritesWithMaskKernel(SplitAssignmentCell[] cells,
+        int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int x;
+        (cells[t + 999].N, x) = (result[t] = 7, Warp.ShuffleSync(Full, 5, t));
+        result[t] = x;
+    }
+
+    // No deconstruction: .NET checks the target of a simple assignment when it stores, after the 7 is written
+    [GpuKernel]
+    public static void OutOfRangeTargetOfATupleAssignmentKernel((int, int)[] pairs, int[] result)
+    {
+        int t = ThreadIndex.X;
+        pairs[t + 999] = (result[t] = 7, Warp.ShuffleSync(Full, 5, t));
+    }
+
+    [GpuKernel]
+    public static void OutOfRangeTargetOfATupleAssignmentWithMaskKernel((int, int)[] pairs, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        pairs[t + 999] = (result[t] = 7, Warp.ShuffleSync(Full, 5, t));
+    }
+
     // The cast of the literal converts its first element explicitly
     [GpuKernel]
     public static void LiteralConvertedAsAWholeKernel(int[] values, int[] result)
