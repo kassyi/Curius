@@ -6,8 +6,10 @@
 // versions of this script wrote tmp/status/registry.md with a "Display name" column; that file is read once to start
 // the new one and is never written, so a worktree that still runs an older version cannot erase the new rows.
 // Usage:
-//   node scripts/agent/chat-registry.js --hook                       SessionStart hook: tells the chat to register; writes nothing
+//   node scripts/agent/chat-registry.js --hook                       SessionStart hook: tells the chat to register and which rules its
+//                                        role must read; writes nothing
 //   node scripts/agent/chat-registry.js set --session <id> --ref <ref> --call <call> --topic <topic> [--state <s>]
+//                                        [--role manager|batch|work]; without --role the chat keeps the role it has
 //   node scripts/agent/chat-registry.js set --session <id> --ref <ref> --replace <old ref> [--call <call>] [--topic <t>]
 //                                        takes over from another chat: its row moves to the archive, and its priority
 //                                        in the job queue goes to the new chat
@@ -24,8 +26,8 @@ const path = require('path');
 const { execFileSync, spawnSync } = require('child_process');
 
 const usage = 'Usage: chat-registry.js (--hook | set --session <id> --ref <ref> --call <call> --topic <topic> '
-    + '[--state <s>] | set --session <id> --ref <ref> --replace <old ref> [--call <call>] [--topic <topic>] '
-    + '[--state <s>] | resolve <call> '
+    + '[--state <s>] [--role manager|batch|work] | set --session <id> --ref <ref> --replace <old ref> [--call <call>] [--topic <topic>] '
+    + '[--state <s>] [--role manager|batch|work] | resolve <call> '
     + '| archive <live ref>... [--ended <session>[,<session>...]] | show [--json] | --help | --self-test)';
 
 const header = [
@@ -43,6 +45,12 @@ const columns = ['call', 'ref', 'session', 'topic', 'state'];
 const headerKeys = {
     'Call name': 'call', Ref: 'ref', 'Display name': 'name', 'Session ID': 'session', Topic: 'topic', State: 'state',
 };
+
+// The roles that the hook treats differently, stored at the end of the State cell ("active, confirmed, role=batch"). A
+// column of its own would make older versions of this script, in other worktrees, refuse to write the registry. A row
+// without a role is a work chat; "work" on the command line removes the role.
+const storedRoles = ['manager', 'batch'];
+const roleSuffix = new RegExp(`(?:^|, )role=(${storedRoles.join('|')})$`);
 
 // The registry is shared by all worktrees: the directory of the main checkout (the parent of the common git directory).
 function registryPath() {
@@ -85,13 +93,19 @@ function parse(text) {
         }
         const row = {};
         keys.forEach((k, i) => { if (columns.includes(k)) row[k] = cells[i]; });
+        const role = roleSuffix.exec(row.state || '');
+        if (role) {
+            row.state = row.state.slice(0, role.index);
+            row.role = role[1];
+        }
         rows.push(row);
     }
     return { before: lines.slice(0, first), rows, after: lines.slice(end), dropped };
 }
 
 function renderRow(row) {
-    return `| ${columns.map((k) => escapeCell(row[k] || '-')).join(' | ')} |`;
+    const cells = row.role ? { ...row, state: `${row.state || '-'}, role=${row.role}` } : row;
+    return `| ${columns.map((k) => escapeCell(cells[k] || '-')).join(' | ')} |`;
 }
 
 function render(model) {
@@ -259,7 +273,7 @@ function sameCall(a, b) {
 }
 
 // Records a chat; "fields" and "replace" hold stored cells. With "replace", the chat takes over from the chat with that ref: the old row moves to the archive
-// whatever its call name is, and gives the call name and the topic that "fields" leaves out. Two rows never get one call
+// whatever its call name is, and gives the call name, the topic and the role that "fields" leaves out. Two rows never get one call
 // name here, because "resolve" could not choose between them.
 function registerRow(file, session, fields, replace) {
     return withLock(file, () => {
@@ -284,8 +298,12 @@ function registerRow(file, session, fields, replace) {
         }
         if (replaced.length > 0) appendToArchive(archivePath(file), replaced);
         const kept = { ...model, rows: model.rows.filter((r) => !replaced.includes(r)) };
-        save(file, upsert(kept, session, { ...fields, call, topic: fields.topic || old.topic }));
-        return { call, replaced };
+        // A role lost without a word would stop the hook from naming the rules of that role, so only --role changes it.
+        const own = kept.rows.find((r) => r.session === session);
+        const role = fields.role || (own && own.role) || (old && old.role);
+        const stored = storedRoles.includes(role) ? role : undefined;
+        save(file, upsert(kept, session, { ...fields, call, topic: fields.topic || old.topic, role: stored }));
+        return { call, role: stored, replaced };
     });
 }
 
@@ -330,6 +348,31 @@ function registerContext(session) {
     ].join('\n');
 }
 
+// Every chat reads this at every start, resume and compaction: keep it to a line or two and leave the rules in their files.
+function mergeContext(role) {
+    const lines = ['[Pull requests] Do not merge a ready pull request yourself: hand it to the batch chat of its area. Before you '
+        + 'touch a pull request, its CI or a merge, read "Batch pull requests" in .agents/rules/test-execution.md.'];
+    if (role === 'manager') {
+        lines.push('This chat is the manager: read .agents/rules/manager-charter.md and that section now, before anything else.');
+    }
+    if (role === 'batch') {
+        lines.push('This chat is a batch chat, which builds and merges the batches: read that section now, before anything else.');
+    }
+    return lines.join('\n');
+}
+
+// The role of a chat for the hook. A registry that cannot be read must not cost the chat its other instructions, so the
+// chat then counts as a work chat.
+function roleOf(session) {
+    try {
+        const row = load(registryPath()).rows.find((r) => r.session === session);
+        return row && row.role;
+    } catch (err) {
+        process.stderr.write(`chat-registry: the role could not be read: ${err.message}\n`);
+        return undefined;
+    }
+}
+
 function readArgs(argv) {
     const opts = { _: [] };
     for (let i = 0; i < argv.length; i++) {
@@ -355,12 +398,15 @@ function runHook() {
     // No row is written here: "set" adds it. Most chats that never register are closed before their first prompt, and at
     // this point they look like any new chat (the file of transcript_path does not exist yet), so their rows would pile up.
     process.stdout.write(JSON.stringify({
-        hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: registerContext(session) },
+        hookSpecificOutput: {
+            hookEventName: 'SessionStart',
+            additionalContext: `${registerContext(session)}\n${mergeContext(roleOf(session))}`,
+        },
     }));
     return 0;
 }
 
-const setOptions = ['session', 'ref', 'call', 'topic', 'state', 'replace', 'name'];
+const setOptions = ['session', 'ref', 'call', 'topic', 'state', 'replace', 'role', 'name'];
 
 function runSet(opts) {
     // A misspelled option must stop the command: a takeover without its --replace would leave the old row.
@@ -379,11 +425,17 @@ function runSet(opts) {
             return 1;
         }
     }
-    const { call, replaced } = registerRow(registryPath(), opts.session, {
+    const roles = [...storedRoles, 'work'];
+    if (opts.role !== undefined && !roles.includes(opts.role)) {
+        console.error(`--role needs one of ${roles.join(', ')}\n${usage}`);
+        return 1;
+    }
+    const { call, role, replaced } = registerRow(registryPath(), opts.session, {
         ref: opts.ref, call: opts.call, topic: opts.topic,
         state: typeof opts.state === 'string' ? opts.state : 'active, confirmed',
+        role: opts.role,
     }, opts.replace);
-    console.log(`registered: ${call} -> [${opts.ref}]`);
+    console.log(`registered: ${call} -> [${opts.ref}]${role ? `, role ${role}` : ''}`);
     for (const r of replaced) console.log(`archived: ${r.call} [${r.ref}] ${r.session}`);
     if (replaced.length > 0) console.log(handOverPriority(replaced, opts.session));
     return 0;
@@ -519,6 +571,28 @@ function archiveSelfTest(dir) {
     }
     check('the hook leaves the registry alone', read(file) === beforeHook);
 
+    // The hook names the rules of the role at every source, and a work chat, whatever its name, gets the common lines only.
+    start({ ...rows[0], role: 'manager' }, { ...rows[1], role: 'batch' }, { ...rows[4], call: 'batch merge manager' });
+    const context = (session, source) => {
+        const result = run(['--hook'], JSON.stringify({ session_id: session, source }));
+        return result.status === 0 ? JSON.parse(result.stdout).hookSpecificOutput.additionalContext : '';
+    };
+    for (const source of ['startup', 'resume', 'compact']) {
+        const work = context('s3', source);
+        check(`a work chat at ${source}`, work.includes('test-execution.md') && !/This chat is (the|a) /.test(work)
+            && work.replaceAll('s3', 'new') === context('new', source));
+        check(`the manager at ${source}`, context('s1', source).replaceAll('s1', 's3').startsWith(`${work}\nThis chat is the manager`)
+            && context('s1', source).includes('manager-charter.md'));
+        check(`a batch chat at ${source}`, context('s2', source).replaceAll('s2', 's3').startsWith(`${work}\nThis chat is a batch chat`)
+            && !context('s2', source).includes('manager-charter.md'));
+    }
+    const workContext = context('s3', 'startup');
+    fs.rmSync(file);
+    check('the hook works without a registry', context('s3', 'startup') === workContext);
+    fs.mkdirSync(file);
+    check('the hook works when the registry cannot be read', context('s3', 'startup') === workContext);
+    fs.rmdirSync(file);
+
     fs.writeFileSync(file, `${header.join('\n')}\n| one | r1 | s1 | t | active |\n| two | r2 | broken |\n`);
     fs.rmSync(archive, { force: true });
     refuses('a registry with an unreadable row', ['r1'], []);
@@ -638,6 +712,20 @@ function setSelfTest(dir) {
     start();
     check('a chat may set its own row again', set('--session', 's1', '--ref', 'r7', '--call', 'alpha', '--topic', 'new').status === 0
         && list(file) === 's1=alpha/r7,s2=Beta/r2,p1=(not set)/-' && read(archive) === null);
+
+    // Only --role changes a role: a new topic keeps it, and a takeover hands it over with the call name.
+    const roles = () => rowsOf(file).map((r) => `${r.session}=${r.role || ''}`).join();
+    const alpha = ['--session', 's1', '--ref', 'r1', '--call', 'Alpha', '--topic', 'new'];
+    start();
+    check('a role is registered', set(...alpha, '--role', 'batch').stdout.includes('role batch') && roles() === 's1=batch,s2=,p1='
+        && read(file).includes('| active, confirmed, role=batch |') && rowsOf(file)[0].state === 'active, confirmed');
+    check('set without --role keeps the role', set(...alpha).status === 0 && roles() === 's1=batch,s2=,p1=');
+    refuses('an unknown role', ...alpha, '--role', 'boss');
+    refuses('--role without a value', ...alpha, '--role');
+    check('a takeover keeps the role', set(...chat, '--replace', 'r1').status === 0 && roles() === 's2=,p1=,n1=batch'
+        && read(archive).includes('role=batch'));
+    check('--role work removes the role', set(...chat, '--call', 'Alpha', '--topic', 't', '--role', 'work').status === 0
+        && roles() === 's2=,p1=,n1=' && !read(file).includes('role='));
     return failed;
 }
 
