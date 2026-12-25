@@ -164,6 +164,8 @@ Unless the target takes the result as `out`, the assignment target must already 
 
 The managed path expands each operator macro into the C# call to the chosen overload, casting value operands to match. A non-suspending `[GpuDeviceFunction]` that expands an operator macro, or calls one that does, gets a hidden managed version that managed kernels invoke. Direct host calls still run your original method and throw `GpuOnlyException`.
 
+The same holds for the struct members that C# runs itself. The `Dispose` of a `using`, the `CompareTo` or `Compare` of a `Sort`, and a property get a hidden copy in the struct when they expand an operator macro. The struct and the types around it must be `partial` for that. A member that needs a copy and cannot have one, such as a constructor, is reported as [CURI0138](../diagnostics/CURI0138.md), and the managed launch of a kernel that reaches it throws `NotSupportedException`.
+
 Target methods need not be accessible at the call site: the managed path calls inaccessible targets through a generated `[UnsafeAccessor]` stub. The runtime supports this only for inaccessible `class` types, not `struct` types. So if the declaring `struct` itself is inaccessible, Curius reports [CURI0003](../diagnostics/CURI0003.md) on the CPU dialect and in libraries exporting device code.
 
 ## Examples

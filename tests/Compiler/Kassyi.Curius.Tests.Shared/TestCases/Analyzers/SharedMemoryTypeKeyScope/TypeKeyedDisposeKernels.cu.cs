@@ -87,3 +87,39 @@ public static partial class TypeKeyedDisposeKernels
         }
     }
 }
+
+public partial struct DisposeScopeValue
+{
+    public int V;
+
+    [GpuOperatorMacro(typeof(DisposeScopeValue), nameof(Add))]
+    public static DisposeScopeValue operator +(DisposeScopeValue left, DisposeScopeValue right) =>
+        throw new GpuOnlyException();
+
+    [GpuDeviceFunction]
+    public static void Add(ref DisposeScopeValue result, DisposeScopeValue left, DisposeScopeValue right) =>
+        result.V = left.V + right.V;
+}
+
+// The managed path runs a copy of this Dispose, for its operator macro
+public partial struct DisposeCopiedCell<T> : IDisposable where T : unmanaged
+{
+    public int Lane;
+    public int[] Output;
+
+    public int Value => new SharedMemory<int>(32)[Lane];
+
+    public void Dispose()
+    {
+        // Not reported: the copy opens the scope of the other closed struct
+        using (new DisposeScopeCell<short> { Lane = Lane, Output = Output })
+        {
+        }
+
+        // Not reported: a using runs the copy in the scope of its own closed struct
+        var a = new DisposeScopeValue { V = Value };
+        DisposeScopeValue sum = default;
+        sum = a + a;
+        Output[Lane] = sum.V;
+    }
+}

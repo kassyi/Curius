@@ -436,9 +436,9 @@ A = t
 }
 
 int i = 0;
-int get = c?.Get() ?? -1;
-int add = c?.Add(global::Kassyi.Curius.Tests.Shared.Differential.ConditionalAccessDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__ConditionalAccessDifferentialKernels__NextValue(ref i)) ?? -1;
-c?.Bump();
+int get = c?.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__ConditionalCounter__Get() ?? -1;
+int add = c?.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__ConditionalCounter__Add(global::Kassyi.Curius.Tests.Shared.Differential.ConditionalAccessDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__ConditionalAccessDifferentialKernels__NextValue(ref i)) ?? -1;
+c?.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__ConditionalCounter__Bump();
 int after = c?.A ?? -1;
 int col = t * 4;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref dst[col + 0], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__ConditionalAccessDifferentialKernels__NullableStructCallKernel + 1) = get;
@@ -786,8 +786,8 @@ return;
 }
 
 int calls = 0;
-int get = global::Kassyi.Curius.Tests.Shared.Differential.ConditionalAccessDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__ConditionalAccessDifferentialKernels__MakeCounter(ref calls, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in a[t], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__ConditionalAccessDifferentialKernels__NullableStructCallResultKernel))?.Get() ?? -1;
-global::Kassyi.Curius.Tests.Shared.Differential.ConditionalAccessDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__ConditionalAccessDifferentialKernels__MakeCounter(ref calls, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in a[t], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__ConditionalAccessDifferentialKernels__NullableStructCallResultKernel + 1))?.Bump();
+int get = global::Kassyi.Curius.Tests.Shared.Differential.ConditionalAccessDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__ConditionalAccessDifferentialKernels__MakeCounter(ref calls, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in a[t], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__ConditionalAccessDifferentialKernels__NullableStructCallResultKernel))?.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__ConditionalCounter__Get() ?? -1;
+global::Kassyi.Curius.Tests.Shared.Differential.ConditionalAccessDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__ConditionalAccessDifferentialKernels__MakeCounter(ref calls, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in a[t], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__ConditionalAccessDifferentialKernels__NullableStructCallResultKernel + 1))?.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__ConditionalCounter__Bump();
 int col = t * 2;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref dst[col + 0], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__ConditionalAccessDifferentialKernels__NullableStructCallResultKernel + 2) = get;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref dst[col + 1], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__ConditionalAccessDifferentialKernels__NullableStructCallResultKernel + 3) = calls;

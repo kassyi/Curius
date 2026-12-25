@@ -2475,6 +2475,19 @@
 - {file: "Syntax/DeviceFunctionBarrierKernels.cu.cs", method: "DeviceFunctionBarrierKernels.TakeTicket", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "Syntax/DeviceFunctionBarrierKernels.cu.cs", method: "DeviceFunctionBarrierKernels.TakeTicket", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "Syntax/DeviceFunctionBarrierKernels.cu.cs", method: "DeviceFunctionBarrierKernels.TakeTicket", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "Syntax/DirectiveBeforeRewriteKernels.cu.cs", method: "DirectiveBeforeRewriteKernels.Mark", reason: "UnsupportedForm", detail: "Managed:IrConversion/Transparent", count: 1}
+- {file: "Syntax/DirectiveBeforeRewriteKernels.cu.cs", method: "DirectiveBeforeRewriteKernels.Mark", unsupported: "Managed:IrAssignment/-", count: 2}
+- {file: "Syntax/DirectiveBeforeRewriteKernels.cu.cs", method: "DirectiveBeforeRewriteKernels.Mark", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "Syntax/DirectiveBeforeRewriteKernels.cu.cs", method: "DirectiveBeforeRewriteKernels.Mark", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/DirectiveBeforeRewriteKernels.cu.cs", method: "DirectiveBeforeRewriteKernels.Mark", unsupported: "Managed:IrConversion/Transparent", count: 2}
+- {file: "Syntax/DirectiveBeforeRewriteKernels.cu.cs", method: "DirectiveBeforeRewriteKernels.Mark", unsupported: "Managed:IrDefaultValue/Default", count: 2}
+- {file: "Syntax/DirectiveBeforeRewriteKernels.cu.cs", method: "DirectiveBeforeRewriteKernels.Mark", unsupported: "Managed:IrFieldReference/-", count: 2}
+- {file: "Syntax/DirectiveBeforeRewriteKernels.cu.cs", method: "DirectiveBeforeRewriteKernels.Mark", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Syntax/DirectiveBeforeRewriteKernels.cu.cs", method: "DirectiveValue.Add", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Syntax/DirectiveBeforeRewriteKernels.cu.cs", method: "DirectiveValue.Add", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Syntax/DirectiveBeforeRewriteKernels.cu.cs", method: "DirectiveValue.Add", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "Syntax/DirectiveBeforeRewriteKernels.cu.cs", method: "DirectiveValue.Add", unsupported: "Managed:IrFieldReference/-", count: 3}
+- {file: "Syntax/DirectiveBeforeRewriteKernels.cu.cs", method: "DirectiveValue.Add", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
 - {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.CountCall", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.CountCall", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.CountCall", unsupported: "Managed:IrElementReference/None", count: 1}
@@ -2667,6 +2680,80 @@
 - {file: "Syntax/ManagedMacroLoopKernels.cu.cs", method: "ManagedMacroLoopKernels.FillByStride", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
 - {file: "Syntax/ManagedMacroLoopKernels.cu.cs", method: "ManagedMacroLoopKernels.RunningSumByStride", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
 - {file: "Syntax/ManagedMacroLoopKernels.cu.cs", method: "ManagedMacroLoopKernels.UnrolledSumWithContext", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "ManagedMemberCopyKernels.ReadThird", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyCounter.Bump", reason: "UnsupportedForm", detail: "Managed:IrIncrement/-", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyCounter.Bump", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyCounter.Bump", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyCounter.Bump", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyForms.Twice", reason: "UnsupportedForm", detail: "Managed:IrConversion/Transparent", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyForms.Twice", unsupported: "Managed:IrAssignment/-", count: 2}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyForms.Twice", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyForms.Twice", unsupported: "Managed:IrConversion/Transparent", count: 2}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyForms.Twice", unsupported: "Managed:IrDefaultValue/Default", count: 2}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyForms.Twice", unsupported: "Managed:IrFieldReference/-", count: 2}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Plus", reason: "UnsupportedForm", detail: "Managed:IrConversion/Transparent", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Plus", unsupported: "Managed:IrAssignment/-", count: 3}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Plus", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Plus", unsupported: "Managed:IrConversion/Transparent", count: 3}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Plus", unsupported: "Managed:IrDefaultValue/Default", count: 3}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Plus", unsupported: "Managed:IrFieldReference/-", count: 4}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Plus", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Store", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Store", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Store", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Store", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Store", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Store", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Twice", reason: "UnsupportedForm", detail: "Managed:IrConversion/Transparent", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Twice", unsupported: "Managed:IrAssignment/-", count: 2}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Twice", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Twice", unsupported: "Managed:IrConversion/Transparent", count: 2}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Twice", unsupported: "Managed:IrDefaultValue/Default", count: 2}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Twice", unsupported: "Managed:IrFieldReference/-", count: 3}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Twice", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyProperties.Store", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyProperties.Store", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyProperties.Store", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyProperties.Store", unsupported: "Managed:IrPropertyReference/Getter", count: 2}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyProperties.Store", unsupported: "Managed:IrVariableReference/This", count: 2}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyRefScope.Raise", reason: "UnsupportedForm", detail: "Managed:IrIncrement/-", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyRefScope.Raise", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyRefScope.Raise", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyRefScope.Raise", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyScope.Raise", reason: "UnsupportedForm", detail: "Managed:IrIncrement/-", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyScope.Raise", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyScope.Raise", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyScope.Raise", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyValue.Add", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyValue.Add", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyValue.Add", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyValue.Add", unsupported: "Managed:IrFieldReference/-", count: 3}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyValue.Add", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyValue.AddNew", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyValue.AddNew", unsupported: "Managed:IrAssignment/-", count: 2}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyValue.AddNew", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyValue.AddNew", unsupported: "Managed:IrFieldReference/-", count: 3}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyValue.AddNew", unsupported: "Managed:IrInitializedObject/-", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyValue.AddNew", unsupported: "Managed:IrStructCreation/-", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyValue.AddNew", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopBox.Box", reason: "UnsupportedForm", detail: "Managed:IrFieldReference/-", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopBox.Box", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopBox.Box", unsupported: "Managed:IrStructCreation/-", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopScope.Raise", reason: "UnsupportedForm", detail: "Managed:IrIncrement/-", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopScope.Raise", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopScope.Raise", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopScope.Raise", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopTarget.Add", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopTarget.Add", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopTarget.Add", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopTarget.Add", unsupported: "Managed:IrFieldReference/-", count: 4}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopTarget.Add", unsupported: "Managed:IrStructCreation/-", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopTarget.Add", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopValue.Add", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopValue.Add", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopValue.Add", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopValue.Add", unsupported: "Managed:IrFieldReference/-", count: 3}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopValue.Add", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
 - {file: "Syntax/MixedSignPromotionKernels.cu.cs", method: "MixedSignPromotionKernels.IntOperators", reason: "UnsupportedForm", detail: "Managed:IrBinary/-", count: 1}
 - {file: "Syntax/MixedSignPromotionKernels.cu.cs", method: "MixedSignPromotionKernels.IntOperators", unsupported: "Managed:IrAssignment/-", count: 30}
 - {file: "Syntax/MixedSignPromotionKernels.cu.cs", method: "MixedSignPromotionKernels.IntOperators", unsupported: "Managed:IrBinary/-", count: 63}
@@ -3000,6 +3087,42 @@
 - {file: "Syntax/OperatorMacroRoutingKernels.cu.cs", method: "RouteOps.Add", unsupported: "Managed:IrBinary/-", count: 2}
 - {file: "Syntax/OperatorMacroRoutingKernels.cu.cs", method: "RouteOps.Add", unsupported: "Managed:IrFieldReference/-", count: 5}
 - {file: "Syntax/OperatorMacroRoutingKernels.cu.cs", method: "RouteOps.Add", unsupported: "Managed:IrVariableReference/ByReference", count: 3}
+- {file: "Syntax/OperatorMacroThisPropertyKernels.cu.cs", method: "ThisPropertyOwner.AssignProperty", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroThisPropertyKernels.cu.cs", method: "ThisPropertyOwner.AssignProperty", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroThisPropertyKernels.cu.cs", method: "ThisPropertyOwner.AssignProperty", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "Syntax/OperatorMacroThisPropertyKernels.cu.cs", method: "ThisPropertyOwner.AssignProperty", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Syntax/OperatorMacroThisPropertyKernels.cu.cs", method: "ThisPropertyOwner.AssignProperty", unsupported: "Managed:IrPropertyReference/Other", count: 2}
+- {file: "Syntax/OperatorMacroThisPropertyKernels.cu.cs", method: "ThisPropertyOwner.AssignProperty", unsupported: "Managed:IrVariableReference/This", count: 2}
+- {file: "Syntax/OperatorMacroThisPropertyKernels.cu.cs", method: "ThisPropertyOwner.AssignThroughField", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroThisPropertyKernels.cu.cs", method: "ThisPropertyOwner.AssignThroughField", unsupported: "Managed:IrAssignment/-", count: 2}
+- {file: "Syntax/OperatorMacroThisPropertyKernels.cu.cs", method: "ThisPropertyOwner.AssignThroughField", unsupported: "Managed:IrBinary/-", count: 2}
+- {file: "Syntax/OperatorMacroThisPropertyKernels.cu.cs", method: "ThisPropertyOwner.AssignThroughField", unsupported: "Managed:IrFieldReference/-", count: 5}
+- {file: "Syntax/OperatorMacroThisPropertyKernels.cu.cs", method: "ThisPropertyOwner.AssignThroughField", unsupported: "Managed:IrPropertyReference/Other", count: 4}
+- {file: "Syntax/OperatorMacroThisPropertyKernels.cu.cs", method: "ThisPropertyOwner.AssignThroughField", unsupported: "Managed:IrVariableReference/This", count: 4}
+- {file: "Syntax/OperatorMacroThisPropertyKernels.cu.cs", method: "ThisPropertyOwner.AssignThroughThis", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroThisPropertyKernels.cu.cs", method: "ThisPropertyOwner.AssignThroughThis", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroThisPropertyKernels.cu.cs", method: "ThisPropertyOwner.AssignThroughThis", unsupported: "Managed:IrBinary/-", count: 2}
+- {file: "Syntax/OperatorMacroThisPropertyKernels.cu.cs", method: "ThisPropertyOwner.AssignThroughThis", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Syntax/OperatorMacroThisPropertyKernels.cu.cs", method: "ThisPropertyOwner.AssignThroughThis", unsupported: "Managed:IrPropertyReference/Other", count: 2}
+- {file: "Syntax/OperatorMacroThisPropertyKernels.cu.cs", method: "ThisPropertyOwner.AssignThroughThis", unsupported: "Managed:IrVariableReference/This", count: 2}
+- {file: "Syntax/OperatorMacroThisPropertyKernels.cu.cs", method: "ThisPropertyOwner.AssignToOperand", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroThisPropertyKernels.cu.cs", method: "ThisPropertyOwner.AssignToOperand", unsupported: "Managed:IrAssignment/-", count: 4}
+- {file: "Syntax/OperatorMacroThisPropertyKernels.cu.cs", method: "ThisPropertyOwner.AssignToOperand", unsupported: "Managed:IrBinary/-", count: 3}
+- {file: "Syntax/OperatorMacroThisPropertyKernels.cu.cs", method: "ThisPropertyOwner.AssignToOperand", unsupported: "Managed:IrConditional/-", count: 1}
+- {file: "Syntax/OperatorMacroThisPropertyKernels.cu.cs", method: "ThisPropertyOwner.AssignToOperand", unsupported: "Managed:IrFieldReference/-", count: 7}
+- {file: "Syntax/OperatorMacroThisPropertyKernels.cu.cs", method: "ThisPropertyOwner.AssignToOperand", unsupported: "Managed:IrPropertyReference/Other", count: 5}
+- {file: "Syntax/OperatorMacroThisPropertyKernels.cu.cs", method: "ThisPropertyOwner.AssignToOperand", unsupported: "Managed:IrUnary/-", count: 1}
+- {file: "Syntax/OperatorMacroThisPropertyKernels.cu.cs", method: "ThisPropertyOwner.AssignToOperand", unsupported: "Managed:IrVariableReference/This", count: 9}
+- {file: "Syntax/OperatorMacroThisPropertyKernels.cu.cs", method: "ThisPropertyValue.Add", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroThisPropertyKernels.cu.cs", method: "ThisPropertyValue.Add", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroThisPropertyKernels.cu.cs", method: "ThisPropertyValue.Add", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "Syntax/OperatorMacroThisPropertyKernels.cu.cs", method: "ThisPropertyValue.Add", unsupported: "Managed:IrFieldReference/-", count: 3}
+- {file: "Syntax/OperatorMacroThisPropertyKernels.cu.cs", method: "ThisPropertyValue.Add", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Syntax/OperatorMacroThisPropertyKernels.cu.cs", method: "ThisPropertyValue.AddAlias", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroThisPropertyKernels.cu.cs", method: "ThisPropertyValue.AddAlias", unsupported: "Managed:IrAssignment/-", count: 2}
+- {file: "Syntax/OperatorMacroThisPropertyKernels.cu.cs", method: "ThisPropertyValue.AddAlias", unsupported: "Managed:IrBinary/-", count: 3}
+- {file: "Syntax/OperatorMacroThisPropertyKernels.cu.cs", method: "ThisPropertyValue.AddAlias", unsupported: "Managed:IrFieldReference/-", count: 6}
+- {file: "Syntax/OperatorMacroThisPropertyKernels.cu.cs", method: "ThisPropertyValue.AddAlias", unsupported: "Managed:IrVariableReference/ByReference", count: 6}
 - {file: "Syntax/PartialMethodKernels.cu.cs", method: "PartialMethodKernels.Bump", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "Syntax/PartialMethodKernels.cu.cs", method: "PartialMethodKernels.Bump", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "Syntax/PartialMethodKernels.cu.cs", method: "PartialMethodKernels.Bump", unsupported: "Managed:IrElementReference/NullChecked", count: 2}
@@ -3754,6 +3877,66 @@
 - {file: "TestCases/Analyzers/InstanceDeviceFunction_SadPath.cs", method: "S.Twice", unsupported: "Managed:IrFieldReference/-", count: 1}
 - {file: "TestCases/Analyzers/InstanceDeviceFunction_SadPath.cs", method: "S.Twice", unsupported: "Managed:IrVariableReference/This", count: 1}
 - {file: "TestCases/Analyzers/IteratorShape_SadPath.cs", method: "IteratorShapeSadPathKernels.Recursive", reason: "OpaqueNode", detail: "UnsupportedShape/ForEachStatement", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs", method: "Money.Add", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs", method: "Money.Add", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs", method: "Money.Add", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs", method: "Money.Add", unsupported: "Managed:IrFieldReference/-", count: 3}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs", method: "Money.Add", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs", method: "Money.Twice", reason: "UnsupportedForm", detail: "Managed:IrConversion/Transparent", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs", method: "Money.Twice", unsupported: "Managed:IrAssignment/-", count: 3}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs", method: "Money.Twice", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs", method: "Money.Twice", unsupported: "Managed:IrConversion/Transparent", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs", method: "Money.Twice", unsupported: "Managed:IrDefaultValue/Default", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs", method: "Money.Twice", unsupported: "Managed:IrFieldReference/-", count: 3}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs", method: "Money.Twice", unsupported: "Managed:IrInitializedObject/-", count: 2}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs", method: "Money.Twice", unsupported: "Managed:IrStructCreation/-", count: 2}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenForms.cu.cs", method: "Money.Add", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenForms.cu.cs", method: "Money.Add", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenForms.cu.cs", method: "Money.Add", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenForms.cu.cs", method: "Money.Add", unsupported: "Managed:IrFieldReference/-", count: 3}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenForms.cu.cs", method: "Money.Add", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenForms.cu.cs", method: "Money.Twice", reason: "UnsupportedForm", detail: "Managed:IrConversion/Transparent", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenForms.cu.cs", method: "Money.Twice", unsupported: "Managed:IrAssignment/-", count: 3}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenForms.cu.cs", method: "Money.Twice", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenForms.cu.cs", method: "Money.Twice", unsupported: "Managed:IrConversion/Transparent", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenForms.cu.cs", method: "Money.Twice", unsupported: "Managed:IrDefaultValue/Default", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenForms.cu.cs", method: "Money.Twice", unsupported: "Managed:IrFieldReference/-", count: 3}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenForms.cu.cs", method: "Money.Twice", unsupported: "Managed:IrInitializedObject/-", count: 2}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenForms.cu.cs", method: "Money.Twice", unsupported: "Managed:IrStructCreation/-", count: 2}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HostMembers.cu.cs", method: "Money.Add", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HostMembers.cu.cs", method: "Money.Add", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HostMembers.cu.cs", method: "Money.Add", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HostMembers.cu.cs", method: "Money.Add", unsupported: "Managed:IrFieldReference/-", count: 3}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HostMembers.cu.cs", method: "Money.Add", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HostMembers.cu.cs", method: "Money.Twice", reason: "UnsupportedForm", detail: "Managed:IrConversion/Transparent", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HostMembers.cu.cs", method: "Money.Twice", unsupported: "Managed:IrAssignment/-", count: 3}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HostMembers.cu.cs", method: "Money.Twice", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HostMembers.cu.cs", method: "Money.Twice", unsupported: "Managed:IrConversion/Transparent", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HostMembers.cu.cs", method: "Money.Twice", unsupported: "Managed:IrDefaultValue/Default", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HostMembers.cu.cs", method: "Money.Twice", unsupported: "Managed:IrFieldReference/-", count: 3}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HostMembers.cu.cs", method: "Money.Twice", unsupported: "Managed:IrInitializedObject/-", count: 2}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HostMembers.cu.cs", method: "Money.Twice", unsupported: "Managed:IrStructCreation/-", count: 2}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_OnStacks.cu.cs", method: "Money.Add", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_OnStacks.cu.cs", method: "Money.Add", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_OnStacks.cu.cs", method: "Money.Add", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_OnStacks.cu.cs", method: "Money.Add", unsupported: "Managed:IrFieldReference/-", count: 3}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_OnStacks.cu.cs", method: "Money.Add", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_Uncopied.cu.cs", method: "Money.Add", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_Uncopied.cu.cs", method: "Money.Add", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_Uncopied.cu.cs", method: "Money.Add", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_Uncopied.cu.cs", method: "Money.Add", unsupported: "Managed:IrFieldReference/-", count: 3}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_Uncopied.cu.cs", method: "Money.Add", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_Uncopied.cu.cs", method: "Sums.Twice", reason: "UnsupportedForm", detail: "Managed:IrConversion/Transparent", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_Uncopied.cu.cs", method: "Sums.Twice", unsupported: "Managed:IrAssignment/-", count: 2}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_Uncopied.cu.cs", method: "Sums.Twice", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_Uncopied.cu.cs", method: "Sums.Twice", unsupported: "Managed:IrConversion/Transparent", count: 2}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_Uncopied.cu.cs", method: "Sums.Twice", unsupported: "Managed:IrDefaultValue/Default", count: 2}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_Uncopied.cu.cs", method: "Sums.Twice", unsupported: "Managed:IrFieldReference/-", count: 2}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_YieldLocalFunction.cu.cs", method: "Money.Add", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_YieldLocalFunction.cu.cs", method: "Money.Add", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_YieldLocalFunction.cu.cs", method: "Money.Add", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_YieldLocalFunction.cu.cs", method: "Money.Add", unsupported: "Managed:IrFieldReference/-", count: 3}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_YieldLocalFunction.cu.cs", method: "Money.Add", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
 - {file: "TestCases/Analyzers/MultidimensionalArrayParameters.cu.cs", method: "MultidimensionalArrayParameters.ReadBuffer", reason: "OpaqueNode", detail: "UnsupportedShape/ElementAccessExpression", count: 1}
 - {file: "TestCases/Analyzers/MultidimensionalArrayParameters.cu.cs", method: "MultidimensionalArrayParameters.ReadVolume", reason: "OpaqueNode", detail: "UnsupportedShape/ElementAccessExpression", count: 1}
 - {file: "TestCases/Analyzers/RemovedCallDiagnostics.cs", method: "RemovedCallKernels.KeepShared", reason: "SharedMemoryLocal", count: 1}
@@ -3763,6 +3946,11 @@
 - {file: "TestCases/Analyzers/SharedMemoryDeclaration/SharedMemoryDistinctKeyKernels.cu.cs", method: "SharedMemoryDistinctKeyKernels.SumPair", reason: "SharedMemoryLocal", count: 1}
 - {file: "TestCases/Analyzers/SharedMemoryDeclaration/SharedMemorySameLineKernels.cu.cs", method: "SharedMemorySameLineKernels.SumPair", reason: "SharedMemoryLocal", count: 1}
 - {file: "TestCases/Analyzers/SharedMemoryDeclaration/SharedMemorySameLineOverloadKernels.cu.cs", method: "SharedMemorySameLineOverloadKernels.Scratch", reason: "SharedMemoryLocal", count: 2}
+- {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedDisposeKernels.cu.cs", method: "DisposeScopeValue.Add", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedDisposeKernels.cu.cs", method: "DisposeScopeValue.Add", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedDisposeKernels.cu.cs", method: "DisposeScopeValue.Add", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedDisposeKernels.cu.cs", method: "DisposeScopeValue.Add", unsupported: "Managed:IrFieldReference/-", count: 3}
+- {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedDisposeKernels.cu.cs", method: "DisposeScopeValue.Add", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
 - {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedDisposeKernels.cu.cs", method: "TypeKeyedDisposeKernels.DisposeByte", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalDeclarationStatement", count: 1}
 - {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedUseInScopeKernels.cu.cs", method: "InScopeCell.ReadOnDevice", reason: "UnsupportedForm", detail: "Managed:IrPropertyReference/Getter", count: 1}
 - {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedUseInScopeKernels.cu.cs", method: "InScopeCell.ReadOnDevice", unsupported: "Managed:IrPropertyReference/Getter", count: 1}

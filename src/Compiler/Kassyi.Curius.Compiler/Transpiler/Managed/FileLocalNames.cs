@@ -241,13 +241,29 @@ internal static class FileLocalNames
             return null;
         }
 
+        return method.TryGetDeclaringSyntax<MethodDeclarationSyntax>(out var declaration)
+            ? FindOwnName(method, declaration, compilation)
+            : GetFileLocalType(method.ContainingType);
+    }
+
+    /// <summary>
+    /// The file-local type that <paramref name="declaration"/>, the declaration of <paramref name="method"/> or of its
+    /// property, names, or that contains it; <see langword="null"/> when there is none.
+    /// </summary>
+    public static INamedTypeSymbol? FindOwnName(IMethodSymbol method, MemberDeclarationSyntax declaration,
+        Compilation compilation)
+    {
+        if (!DeclaresFileLocalType(compilation))
+        {
+            return null;
+        }
+
         if (GetFileLocalType(method.ContainingType) is { } container)
         {
             return container;
         }
 
-        if (!method.TryGetDeclaringSyntax<MethodDeclarationSyntax>(out var declaration) ||
-            !compilation.ContainsSyntaxTree(declaration.SyntaxTree))
+        if (!compilation.ContainsSyntaxTree(declaration.SyntaxTree))
         {
             return null;
         }

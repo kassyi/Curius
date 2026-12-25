@@ -344,7 +344,7 @@ internal static class MethodSignatureTranspiler
             return;
         }
 
-        var paramSemanticModel = context.Query.SemanticModel.Compilation.GetSemanticModel(p.SyntaxTree);
+        var paramSemanticModel = context.Query.SemanticModel.Compilation.GetCachedSemanticModel(p.SyntaxTree);
         var typeSymbol = paramSemanticModel.GetTypeSymbol(p.Type);
 
         StructOrdering.RegisterUsedStructIfApplicable(typeSymbol, ref context);

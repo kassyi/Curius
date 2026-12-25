@@ -51,7 +51,7 @@ internal static class ParameterPointerEscape
             // The implementing part may be in another file than the attributed one
             var treeModel = reference.SyntaxTree == model.SyntaxTree
                 ? model
-                : model.Compilation.GetSemanticModel(reference.SyntaxTree);
+                : model.Compilation.GetCachedSemanticModel(reference.SyntaxTree);
 
             foreach (var node in reference.GetSyntax().DescendantNodes())
             {

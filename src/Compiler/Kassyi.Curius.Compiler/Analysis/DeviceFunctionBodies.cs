@@ -36,14 +36,7 @@ internal static class DeviceFunctionBodies
         if (method.TryGetDeclaringSyntax<SyntaxNode>(out var syntax) && compilation.ContainsSyntaxTree(syntax.SyntaxTree) &&
             IsFunctionWithBody(method, syntax))
         {
-            AddNonNull(builder, syntax switch
-            {
-                LocalFunctionStatementSyntax local => (SyntaxNode?)local.Body ?? local.ExpressionBody,
-                BaseMethodDeclarationSyntax declaration => (SyntaxNode?)declaration.Body ?? declaration.ExpressionBody,
-                AccessorDeclarationSyntax accessor => (SyntaxNode?)accessor.Body ?? accessor.ExpressionBody,
-                ArrowExpressionClauseSyntax arrow => arrow,
-                _ => null
-            });
+            AddNonNull(builder, GetBody(syntax));
             bodies = builder.ToImmutable();
             return bodies.Length > 0;
         }
@@ -51,6 +44,19 @@ internal static class DeviceFunctionBodies
         bodies = default;
         return false;
     }
+
+    /// <summary>
+    /// The block or expression body of <paramref name="declaration"/>, the declaring syntax of a method, an accessor or a
+    /// local function, or <see langword="null"/>.
+    /// </summary>
+    internal static SyntaxNode? GetBody(SyntaxNode declaration) => declaration switch
+    {
+        LocalFunctionStatementSyntax local => (SyntaxNode?)local.Body ?? local.ExpressionBody,
+        BaseMethodDeclarationSyntax method => (SyntaxNode?)method.Body ?? method.ExpressionBody,
+        AccessorDeclarationSyntax accessor => (SyntaxNode?)accessor.Body ?? accessor.ExpressionBody,
+        ArrowExpressionClauseSyntax arrow => arrow,
+        _ => null
+    };
 
     // A [GpuDeviceFunction], a member of a struct that Curius defines on the device, or a local function
     private static bool IsFunctionWithBody(IMethodSymbol method, SyntaxNode syntax) =>

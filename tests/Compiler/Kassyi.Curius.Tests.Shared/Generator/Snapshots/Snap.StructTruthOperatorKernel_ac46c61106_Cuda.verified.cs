@@ -1692,13 +1692,7 @@ public static void WarmupFunctionPointerTruthMacroOwnGetterKernel() => global::K
 public static unsafe void LaunchTruthMacroOwnGetterKernel(global::System.Int32[] output, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "StructTruthOperatorKernels.TruthMacroOwnGetterKernel");
-if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
-{
-global::Kassyi.Curius.Runtime.LaunchLimits.CheckTargetSharedMemory(sharedMemBytes, 0, 101376, "sm_86", "StructTruthOperatorKernels.TruthMacroOwnGetterKernel");
-global::System.Int32[] __curius_csharp_arg_0 = output;
-global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::Kassyi.Curius.Tests.Shared.Syntax.StructTruthOperatorKernels.TruthMacroOwnGetterKernel(__curius_csharp_arg_0));
-return;
-}
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("StructTruthOperatorKernels.TruthMacroOwnGetterKernel", "it reaches 'Kassyi.Curius.Tests.Shared.Syntax.TruthyMacro.AndTwo', which holds code that only the generated code runs correctly (an operator macro, for example)");
 using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
 {
 global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Syntax.StructTruthOperatorKernels.__curius_host.__curius_functions.__curius_hfunc_TruthMacroOwnGetterKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Syntax.StructTruthOperatorKernels.__curius_host.__curius_sites.Table);

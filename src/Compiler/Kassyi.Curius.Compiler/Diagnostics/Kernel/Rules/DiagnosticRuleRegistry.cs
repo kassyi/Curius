@@ -25,6 +25,7 @@ internal static class DiagnosticRuleRegistry
         LinqNotSupportedRule.Instance,
         ManualEnumeratorRule.Instance,
         ManualUnmanagedAllocationRule.Instance,
+        ManagedMemberCopyRule.Instance,
         MathClampBoundsRule.Instance,
         OversizedSharedMemoryTargetRule.Instance,
         ParallelAggregateRule.Instance,

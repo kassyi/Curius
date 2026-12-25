@@ -354,7 +354,8 @@ internal sealed partial class ManagedExecutionRewriter(
         if (visited is BaseObjectCreationExpressionSyntax rewritten &&
             semanticModel.GetTypeSymbol(node).IsSharedMemoryType())
         {
-            return SharedMemorySiteKeyAnnotator.AddSharedMemorySiteKey(node, rewritten, semanticModel);
+            return SaltTypeKeyedSite(node,
+                SharedMemorySiteKeyAnnotator.AddSharedMemorySiteKey(node, rewritten, semanticModel));
         }
 
         return null;
@@ -399,6 +400,20 @@ internal sealed partial class ManagedExecutionRewriter(
 
     public override SyntaxNode? VisitIdentifierName(IdentifierNameSyntax node)
     {
+        // <disposer>.AsReadOnly(in <using variable>), and the name of the copy of a property (ManagedMemberCopies)
+        if (TryReadOnlyResource(node) is { } readOnly)
+        {
+            return readOnly.WithTriviaFrom(node);
+        }
+
+        // [WHY] The written name rules out most identifiers without the semantic model
+        if (SourceStructs.HasPropertyWithBody(node.Identifier.ValueText, semanticModel.Compilation) &&
+            ManagedMemberCopies.FindPropertyCopyName(semanticModel.GetSymbol(node), semanticModel.Compilation) is
+                { } propertyCopy)
+        {
+            return SyntaxFactory.IdentifierName(propertyCopy).WithTriviaFrom(node);
+        }
+
         if (node.Parent is MemberAccessExpressionSyntax parent && parent.Name == node)
         {
             return base.VisitIdentifierName(node);

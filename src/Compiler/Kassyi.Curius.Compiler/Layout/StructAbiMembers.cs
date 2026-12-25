@@ -42,6 +42,7 @@ internal static class StructAbiMembers
     /// </summary>
     public static bool HasAccessorFunctions(IPropertySymbol property) =>
         property is { IsStatic: false, IsIndexer: false, IsImplicitlyDeclared: false } &&
+        !ManagedMemberCopies.IsPropertyCopy(property) &&
         (!HasBackingField(property.ContainingType.GetMembers(), property) || !AreAccessorsAutoImplemented(property));
 
     /// <summary>
@@ -262,6 +263,7 @@ internal static class StructAbiMembers
                     return true;
                 }
                 else if (_includeComputedProperties && member is IPropertySymbol { IsStatic: false, IsImplicitlyDeclared: false } property &&
+                         !ManagedMemberCopies.IsPropertyCopy(property) &&
                          !HasBackingField(_members, property))
                 {
                     Current = new StructAbiMember(property, property.Name, property.Type, 1,

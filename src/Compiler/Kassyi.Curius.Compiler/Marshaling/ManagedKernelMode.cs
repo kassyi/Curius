@@ -16,5 +16,12 @@ internal enum ManagedKernelMode
     /// Nothing: the body, or one that its copy needs, names a file-local type and has to be copied, so the managed
     /// launch throws (<see cref="KernelHostModel.ManagedUnavailableReason"/>, CURI0119).
     /// </summary>
-    Unavailable
+    Unavailable,
+
+    /// <summary>
+    /// Nothing: a member that the kernel reaches needs a copy and has none, so the managed launch throws
+    /// (<see cref="KernelHostModel.ManagedUnavailableReason"/>, the warning CURI0138). No CPU model has to be able to
+    /// run the kernel on the managed path.
+    /// </summary>
+    Stopped
 }

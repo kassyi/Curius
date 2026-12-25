@@ -82,7 +82,7 @@ internal static class StructConstructorEmitter
 
             if (explicitDeclaration?.Initializer is { } initializer)
             {
-                var model = compilation.GetSemanticModel(declaration.SyntaxTree);
+                var model = compilation.GetCachedSemanticModel(declaration.SyntaxTree);
                 if (ResolveChainedConstructor(structSym, model.GetSymbol(initializer) as IMethodSymbol) is { } target)
                 {
                     VisitConstructor(target);

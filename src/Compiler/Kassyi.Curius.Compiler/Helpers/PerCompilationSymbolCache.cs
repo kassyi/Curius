@@ -5,7 +5,10 @@ namespace Kassyi.Curius.Compiler.Helpers;
 /// long as the compilation they were computed in. Symbols are compared with
 /// <see cref="SymbolEqualityComparer.Default"/>.
 /// </summary>
-internal sealed class PerCompilationSymbolCache<TSymbol, TValue>
+/// <param name="comparer">
+/// <see cref="ConstructedSymbolComparer"/> for a cache of constructed symbols, which gives the same answers.
+/// </param>
+internal sealed class PerCompilationSymbolCache<TSymbol, TValue>(IEqualityComparer<ISymbol>? comparer = null)
     where TSymbol : class, ISymbol
 {
     private readonly ConditionalWeakTable<Compilation, ConcurrentDictionary<TSymbol, TValue>> _values = new();
@@ -14,6 +17,6 @@ internal sealed class PerCompilationSymbolCache<TSymbol, TValue>
     public ConcurrentDictionary<TSymbol, TValue> For(Compilation compilation) =>
         _values.GetValue(
             compilation,
-            static _ => new ConcurrentDictionary<TSymbol, TValue>(SymbolEqualityComparer.Default)
+            _ => new ConcurrentDictionary<TSymbol, TValue>(comparer ?? SymbolEqualityComparer.Default)
         );
 }

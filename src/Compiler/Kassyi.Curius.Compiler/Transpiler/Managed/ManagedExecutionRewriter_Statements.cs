@@ -321,6 +321,11 @@ internal sealed partial class ManagedExecutionRewriter
     // file, for an assignment to the variable that the user's source already reports
     public override SyntaxNode? VisitUsingStatement(UsingStatementSyntax node)
     {
+        if (RewriteCopiedUsing(node) is { } copied)
+        {
+            return copied.WithTriviaFrom(node);
+        }
+
         if (base.VisitUsingStatement(node) is not UsingStatementSyntax visited)
         {
             return null;

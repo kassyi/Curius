@@ -203,6 +203,15 @@ public static partial class ManagedGpuContext
     }
 
     /// <summary>
+    /// The key of a <see cref="SharedMemory{T}"/> declaration in the copy of a member of a generic struct, for the closed
+    /// type whose type-key scope is open: each closed type has a buffer of its own. For generated code only.
+    /// </summary>
+    /// <param name="siteKey">The key the compiler computed for the declaration.</param>
+    /// <returns>The key with the salt of the closed type.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static ulong SaltSiteKey(ulong siteKey) => siteKey ^ s_currentTypeKeySalt;
+
+    /// <summary>
     /// The type-key salt that the end of a <c>using</c> sets, around the <c>using</c> of a generic struct whose
     /// <c>Dispose</c> declares shared memory. For generated code only.
     /// </summary>
