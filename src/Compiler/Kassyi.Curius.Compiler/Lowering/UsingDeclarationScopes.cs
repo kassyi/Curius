@@ -66,8 +66,8 @@ internal sealed class UsingDeclarationScopes(SemanticModel? semanticModel, bool 
                 continue;
             }
 
-            var functions = movesFunctions ? FindFunctions(statements) : [];
-            var called = FindCalled(functions, statements, i);
+            var functions = movesFunctions ? EarlierLocalFunctions.FindFunctions(statements, semanticModel) : [];
+            var called = EarlierLocalFunctions.FindCalled(functions, statements, i, semanticModel);
             switch (MoveSharedLocalsOut(block, i, functions, called, out var moved))
             {
                 case SharedLocals.Moved:
@@ -128,8 +128,17 @@ internal sealed class UsingDeclarationScopes(SemanticModel? semanticModel, bool 
                 if (node is not (VariableDeclaratorSyntax or SingleVariableDesignationSyntax) ||
                     IsConstant(node) ||
                     plan.ByDeclaration.ContainsKey(node) ||
-                    IsReportedElsewhere(node) ||
                     !shared.Contains(LoweringIdentity.ForDeclaration(node, semanticModel)))
+                {
+                    continue;
+                }
+
+                if (IsArrayOutsideFrame(node, block))
+                {
+                    return SharedLocals.Unmovable;
+                }
+
+                if (IsReportedElsewhere(node))
                 {
                     continue;
                 }
@@ -150,11 +159,21 @@ internal sealed class UsingDeclarationScopes(SemanticModel? semanticModel, bool 
         return SharedLocals.Moved;
     }
 
+    // [WHY] A stack array is its declaration: C++ has no assignment of a new array to a local. The frame of the state
+    // machine holds a view that the assignment sets, but a block without a barrier keeps its locals. The using
+    // declaration stays in such a block, and the outputs declare the array before the function
+    // (JumpedOverDeclarations). C# assigns the array at its declaration, so only a call that never runs comes first
+    private bool IsArrayOutsideFrame(SyntaxNode node, BlockSyntax block) =>
+        node is VariableDeclaratorSyntax &&
+        StackArrayLocals.IsStackArray(semanticModel?.GetSymbol(node) as ILocalSymbol, out _) &&
+        !BarrierHelper.ContainsPhaseBarrier(block);
+
     // [WHY] A declaration that cannot move but whose kernel another diagnostic refuses stays where it is, so that the
     // user reads that report alone and not an internal error too:
     // - The resource. C# assigns it at its declaration, so only a call that never runs can come before it (CURI0003,
-    //   JumpedOverDeclarations.HasUndeclarableCapture).
-    // - A stack array. An earlier call can share it only by assigning the variable (CURI0091).
+    //   JumpedOverDeclarations.HasUndeclarableCapture, which asks EarlierLocalFunctions as this pass does).
+    // - A stack array of a block with a barrier. An earlier call that runs can share it only by assigning the variable
+    //   (CURI0091). One that never runs may read it: the array is in the frame, which every function reads.
     // - A ref local or a ref struct. C# lets no local function capture one (CS8175).
     private bool IsReportedElsewhere(SyntaxNode node) =>
         node is VariableDeclaratorSyntax
@@ -283,7 +302,8 @@ internal sealed class UsingDeclarationScopes(SemanticModel? semanticModel, bool 
         AddDeclared(declaration, variables);
         for (var k = index + 1; k < statements.Count; k++)
         {
-            if (StateMachineLocalFunctions.GetMoved(statements[k]) is null && !IsConstant(Unlabel(statements[k])))
+            if (StateMachineLocalFunctions.GetMoved(statements[k]) is null &&
+                !IsConstant(EarlierLocalFunctions.Unlabel(statements[k])))
             {
                 AddDeclared(statements[k], variables);
             }
@@ -300,7 +320,7 @@ internal sealed class UsingDeclarationScopes(SemanticModel? semanticModel, bool 
             var statement = statements[k];
             var isBefore = k < index;
             var inPlace = isBefore ? outside : inside;
-            var declared = Unlabel(statement);
+            var declared = EarlierLocalFunctions.Unlabel(statement);
             ImmutableArray<StatementSyntax>.Builder target;
             if (declared is LocalFunctionStatementSyntax function && functions.Count > 0)
             {
@@ -324,73 +344,6 @@ internal sealed class UsingDeclarationScopes(SemanticModel? semanticModel, bool 
                 inPlace.Add(LocalDeclarationMover.WithoutLabeledStatement(labeled));
             }
         }
-    }
-
-    private static StatementSyntax Unlabel(StatementSyntax statement)
-    {
-        while (statement is LabeledStatementSyntax labeled)
-        {
-            statement = labeled.Statement;
-        }
-
-        return statement;
-    }
-
-    private Dictionary<DeclarationKey, LocalFunctionStatementSyntax> FindFunctions(
-        SyntaxList<StatementSyntax> statements)
-    {
-        var functions = new Dictionary<DeclarationKey, LocalFunctionStatementSyntax>();
-        foreach (var statement in statements)
-        {
-            if (Unlabel(statement) is LocalFunctionStatementSyntax function)
-            {
-                functions[LoweringIdentity.ForDeclaration(function, semanticModel)] = function;
-            }
-        }
-
-        return functions;
-    }
-
-    // The keys that the statements up to statements[index] read, with those of the functions they call. The body of a
-    // function runs only where it is called, so its declaration reads nothing
-    private HashSet<DeclarationKey> FindCalled(Dictionary<DeclarationKey, LocalFunctionStatementSyntax> functions,
-        SyntaxList<StatementSyntax> statements, int index)
-    {
-        var called = new HashSet<DeclarationKey>();
-        if (functions.Count == 0)
-        {
-            return called;
-        }
-
-        for (var k = 0; k <= index; k++)
-        {
-            if (Unlabel(statements[k]) is not LocalFunctionStatementSyntax)
-            {
-                called.UnionWith(FindReferences(statements[k]));
-            }
-        }
-
-        AddCallees(functions, called);
-        return called;
-    }
-
-    // Adds the functions that a called function calls to called
-    private void AddCallees(Dictionary<DeclarationKey, LocalFunctionStatementSyntax> functions,
-        HashSet<DeclarationKey> called)
-    {
-        int count;
-        do
-        {
-            count = called.Count;
-            foreach (var function in functions)
-            {
-                if (called.Contains(function.Key))
-                {
-                    called.UnionWith(FindReferences(function.Value));
-                }
-            }
-        }
-        while (called.Count != count);
     }
 
     // The functions that read one of variables or call such a function, without those of called
@@ -431,8 +384,6 @@ internal sealed class UsingDeclarationScopes(SemanticModel? semanticModel, bool 
     private static bool IsNestedFunction(SyntaxNode node) =>
         node is LocalFunctionStatementSyntax or AnonymousFunctionExpressionSyntax;
 
-    // [WHY] A name does not tell a function apart: a type, a parameter or a local of another function may share it. A
-    // function taken for one that is called early would leave the using statement and read a resource nobody assigned
     private HashSet<DeclarationKey> FindReferences(SyntaxNode node) =>
         StateMachineLocalFunctions.FindReferences(node, semanticModel);
 

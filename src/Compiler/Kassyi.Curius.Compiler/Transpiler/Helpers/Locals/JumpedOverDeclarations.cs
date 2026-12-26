@@ -89,6 +89,7 @@ internal static class JumpedOverDeclarations
     /// </summary>
     public static bool HasUndeclarableCapture(LocalDeclarationStatementSyntax statement,
         VariableDeclaratorSyntax resource, SemanticModel semanticModel) =>
+        EarlierLocalFunctions.ReadResource(statement, resource, semanticModel) ||
         LocalFunctionPlan.IsCapturedAhead(statement, resource, resource.Identifier.ValueText, semanticModel) ||
         resource
             .DescendantNodes(static n => n is not (BlockSyntax or AnonymousFunctionExpressionSyntax))

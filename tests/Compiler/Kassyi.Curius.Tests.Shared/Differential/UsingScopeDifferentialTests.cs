@@ -166,6 +166,15 @@ public class UsingScopeDifferentialTests
 
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
+    public void Using_StackArrayOfUnreachedCall_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, meet, ones) =>
+                UsingScopeDifferentialKernels.LaunchStackArrayOfUnreachedCallKernel(
+                    log, meet, ones, blockDimX: Lanes),
+            UsingScopeDifferentialOracle.StackArrayOfUnreachedCall);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
     public void Using_SharedLocalsWithoutBarrierInBlock_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, meet, ones) =>

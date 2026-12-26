@@ -19057,6 +19057,15 @@
     "IrLogical/Logical": {unobservable: 1}
     "IrVariableReference/Local": {matched: 8}
     "IrVariableReference/Parameter": {matched: 4}
+  "UsingScopeDifferentialKernels.StackArrayOfUnreachedCallKernel":
+    "IrBinary/Helper": {matched: 3, unobservable: 1}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 7}
+    "IrConstant/Value": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 3, unobservable: 2}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 7}
+    "IrVariableReference/Parameter": {matched: 5}
   "UsingScopeDifferentialKernels.SuspendingInitializerKernel":
     "IrBinary/Helper": {matched: 2}
     "IrConstant/Literal": {matched: 2}
@@ -44128,6 +44137,17 @@
   "StringCounter.Peek":
     "IrFieldReference/Field": {matched: 1}
 "TestCases/Diagnostics/CapturedLocalAhead.cu.cs":
+  "CapturedLocalAheadDiagnosticKernels.LabeledFunctionKernel":
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrConstant/Value": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 3, unobservable: 1}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 4}
+  "CapturedLocalAheadDiagnosticKernels.OwnInitializerKernel":
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
   "CapturedLocalAheadDiagnosticKernels.UsingVariableKernel":
     "IrConstant/Value": {matched: 1}
     "IrElementReference/NullChecked": {matched: 1, unobservable: 1}

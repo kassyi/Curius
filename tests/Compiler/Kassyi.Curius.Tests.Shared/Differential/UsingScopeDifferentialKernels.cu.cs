@@ -424,6 +424,27 @@ public static partial class UsingScopeDifferentialKernels
     }
 
     [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void StackArrayOfUnreachedCallKernel(long[] log, int[] meet, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        for (int i = 0; i < 2; i++)
+        {
+            if (false)
+            {
+                log[t] = Get();
+            }
+
+            using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 };
+            var digits = new int[] { 1, 2 };
+            int Get() => digits[1] + 3;
+            log[t] = (log[t] * 10) + Get();
+        }
+
+        Gpu.SyncThreads();
+        log[t] = (log[t] * 10) + 9;
+    }
+
+    [GpuKernel(CpuExecutionModel.StateMachine)]
     public static void SharedLocalsWithoutBarrierInBlockKernel(long[] log, int[] meet, int[] ones)
     {
         int t = ThreadIndex.X;

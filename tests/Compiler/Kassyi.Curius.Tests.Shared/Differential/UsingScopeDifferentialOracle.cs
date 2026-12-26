@@ -271,6 +271,24 @@ internal static class UsingScopeDifferentialOracle
         log[t] = (log[t] * 10) + 9;
     }
 
+    public static void StackArrayOfUnreachedCall(int t, long[] log, int[] ones)
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            if (false)
+            {
+                log[t] = Get();
+            }
+
+            using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 };
+            var digits = new int[] { 1, 2 };
+            int Get() => digits[1] + 3;
+            log[t] = (log[t] * 10) + Get();
+        }
+
+        log[t] = (log[t] * 10) + 9;
+    }
+
     public static void SharedLocalsWithoutBarrierInBlock(int t, long[] log, int[] ones)
     {
         for (int i = 0; i < 2; i++)
