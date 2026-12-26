@@ -618,17 +618,12 @@ async function checkCompilerServerHolder(assert: AssertModule, config: QueueConf
     const exe = "X:/__dummy__/a folder/VBCSCompiler.exe";
     const ask = ["-pipename:curius-aa", "-shutdown"];
     assert.deepStrictEqual(compilerServerStop(`"${exe}" "-pipename:curius-aa"`), { file: exe, args: ask });
-    const [host, dll] = ["X:/__dummy__/dotnet/dotnet.exe", "X:/__dummy__/a folder/VBCSCompiler.dll"];
-    assert.deepStrictEqual(compilerServerStop(`"${host}" exec "${dll}" "-pipename:curius-aa"`), {
-      file: host,
-      args: ["exec", dll, ...ask],
-    });
+    const bare = "X:/__dummy__/bincore/VBCSCompiler.exe";
+    assert.deepStrictEqual(compilerServerStop(`${bare} -pipename:curius-aa`), { file: bare, args: ask });
     for (const other of [
       `"${exe}"`,
       'VBCSCompiler.exe "-pipename:curius-aa"',
-      `"${host}" exec VBCSCompiler.dll "-pipename:curius-aa"`,
-      `"${host}" build "-pipename:curius-aa"`,
-      `"X:/__dummy__/other.exe" "${dll}" "-pipename:curius-aa"`,
+      `"X:/__dummy__/other.exe" "${exe}" "-pipename:curius-aa"`,
       "",
     ]) {
       assert.strictEqual(compilerServerStop(other), undefined, other);

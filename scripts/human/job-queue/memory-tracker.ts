@@ -706,7 +706,8 @@ export class MemoryTracker {
   /**
    * How far the holders of the job's worktree grew while it ran (null: none was in two samples taken during it). A holder
    * counts only while its key is still tied to the job's worktree: one remapped to another since (a build root read from
-   * a command) or made ambiguous is no longer this job's.
+   * a command) or made ambiguous is no longer this job's. Of the holders of one key, which follow one another (a server
+   * that was stopped and the next one on its pipe), the largest growth counts: they never hold memory at once.
    */
   growthMb(jobId: number): number | null {
     const track = this.tracks.get(jobId);
@@ -714,13 +715,13 @@ export class MemoryTracker {
       return null;
     }
     // A process seen once in the run has only its start: a sample that lands mid-compile would read 0 growth
-    let growth: number | null = null;
+    const largest = new Map<string, number>();
     for (const holder of track.holders.values()) {
       if (this.measuredGrowth(holder, track)) {
-        growth = (growth ?? 0) + Math.max(0, holder.peak - holder.start);
+        largest.set(holder.key, Math.max(largest.get(holder.key) ?? 0, holder.peak - holder.start));
       }
     }
-    return growth;
+    return largest.size === 0 ? null : [...largest.values()].reduce((total, growth) => total + growth, 0);
   }
 
   /** True when the holder's growth counts for the job: seen twice in its run and still tied to its worktree alone. */

@@ -31,8 +31,9 @@ export interface ServerReading {
 }
 
 /**
- * A server that used no more processor time than this in one window is unused: its runtime alone takes a little now and
- * then (a garbage collection when it falls idle), a compile takes seconds.
+ * A server that used no more processor time than this in one window counts as unused: its runtime alone takes a little
+ * now and then. A compile of a project takes seconds; one of a few lines may take less than this and is not noticed,
+ * which costs its next build a new server and nothing else, since a server that is asked ends its compiles first.
  */
 export const IdleCpuMs = 500;
 const WindowMs = 30 * 1000;
@@ -132,14 +133,18 @@ export class IdleServers {
     run(server.stop, (problem) => {
       this.asking = false;
       if (problem !== undefined) {
-        log(`memory: ${name} could not be asked to stop: ${problem}`);
+        log(`memory: the request to stop ${name} failed: ${problem}`);
       }
     });
   }
 }
 
 /** Runs the program without a window or output; a failure of any kind is told through `done`, never thrown. */
-export function runStopCommand({ file, args }: StopCommand, done: (problem?: string) => void): void {
+export function runStopCommand(
+  { file, args }: StopCommand,
+  done: (problem?: string) => void,
+  timeoutMs = StopTimeoutMs,
+): void {
   let told = false;
   const tell = (problem?: string): void => {
     if (!told) {
@@ -148,7 +153,7 @@ export function runStopCommand({ file, args }: StopCommand, done: (problem?: str
     }
   };
   try {
-    const child = spawn(file, args, { stdio: "ignore", windowsHide: true, timeout: StopTimeoutMs });
+    const child = spawn(file, args, { stdio: "ignore", windowsHide: true, timeout: timeoutMs });
     child.on("error", (error) => tell(errorMessage(error)));
     child.on("exit", (code, signal) => tell(code === 0 ? undefined : `exit ${code ?? signal ?? "unknown"}`));
     child.unref();

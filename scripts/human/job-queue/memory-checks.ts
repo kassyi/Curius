@@ -474,7 +474,7 @@ export function checkMemoryTracker(assert: AssertModule): void {
     assert.ok(lines.some((line) => line.includes("stays with its worktree")));
     assert.strictEqual(t.heldMb("wa"), 90, "the same key is the same worktree");
     t.ingest(reading([proc(600, 9000, 150)]), jobs);
-    assert.strictEqual(t.growthMb(1), 100 + 60, "the first server grew 100, the restarted one 60 from its first sight");
+    assert.strictEqual(t.growthMb(1), 100, "the first server grew 100, the one after it 60: never both at once");
     // The same pid made again (another start time) is a new process
     t.ingest(reading([proc(600, 9999, 40)], { 600: "srv:shared-x" }, lone), jobs);
     assert.strictEqual(t.heldMb("wa"), null, "a reused pid is not the old server");

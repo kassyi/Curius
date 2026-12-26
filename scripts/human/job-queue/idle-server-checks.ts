@@ -10,7 +10,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { validateConfig } from "./config.ts";
 import { IdleCpuMs, IdleServers, runStopCommand, type ServerReading } from "./idle-servers.ts";
-import { MemoryTracker } from "./memory-tracker.ts";
+import { MemoryTracker, type SampledProcess } from "./memory-tracker.ts";
 import { MemoryWatch, validateHolder } from "./memory-watch.ts";
 import type { ExternalMemoryHolder, StopCommand } from "./plugin-api.ts";
 import { until } from "./self-test-client.ts";
@@ -88,6 +88,14 @@ export function checkIdleServerUnused(assert: AssertModule): void {
     assert.deepStrictEqual(asked, [], "a slow compile is use");
   }
   {
+    // Also after a window in which nothing was used
+    const { asked, read } = watched();
+    for (let second = 0; second <= 130; second += 2) {
+      read(second, reading("a", Math.max(0, second - 40) * 30));
+    }
+    assert.deepStrictEqual(asked, [], "a slow compile that began later is use");
+  }
+  {
     const { asked, read } = watched();
     read(0, reading("a", 0));
     read(60, reading("a", undefined));
@@ -134,7 +142,7 @@ export function checkIdleServerAsked(assert: AssertModule): void {
   read(128, ...servers);
   assert.deepStrictEqual(asked, ["large", "small"]);
   state.finish?.("exit 1");
-  assert.match(logs[2] as string, /^memory: srv:small \(pid 1\) could not be asked to stop: exit 1$/);
+  assert.match(logs[2] as string, /^memory: the request to stop srv:small \(pid 1\) failed: exit 1$/);
   read(500, ...servers);
   assert.deepStrictEqual(asked, ["large", "small"], "one that did not stop is not asked again while unused");
   read(502, reading("large", 5000));
@@ -157,6 +165,11 @@ export async function checkIdleServerRunner(assert: AssertModule): Promise<void>
   assert.strictEqual(bad, "exit 3");
   assert.match(none ?? "", /ENOENT/);
   assert.ok((invalid ?? "") !== "", "a throw of the start itself");
+  const hanging = { file: process.execPath, args: ["-e", "setInterval(() => {}, 1000)"] };
+  let ended: string | undefined;
+  runStopCommand(hanging, (problem) => (ended = problem), 300);
+  await until("a program that hangs to be ended", () => ended !== undefined);
+  assert.strictEqual(ended, "exit SIGTERM");
 }
 
 const Holder: ExternalMemoryHolder = {
@@ -200,6 +213,9 @@ export function checkIdleServerTracker(assert: AssertModule): void {
     { id: "12:1", pid: 12, key: "srv:throws", ...common, stop: undefined },
   ]);
   assert.strictEqual(logs.filter((line) => /stopCommand failed: no/.test(line)).length, 1);
+  const [grown] = sampleOf(["wa"], 70).processes;
+  tracker.ingest({ processes: [{ ...(grown as SampledProcess), workingSetMb: 2000 }] }, []);
+  assert.strictEqual(tracker.servers()[0]?.workingSetMb, 2000, "what it holds now, not at first sight");
   tracker.ingest(sampleOf(["wa"]), []);
   assert.strictEqual(tracker.servers().length, 1, "the ended ones are gone");
   assert.strictEqual(tracker.servers()[0]?.cpuMs, undefined, "an old processor time does not stand for a new one");
@@ -287,7 +303,7 @@ export async function checkIdleServerWiring(assert: AssertModule): Promise<void>
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-idle-wiring-"));
   try {
     const configPath = path.join(directory, "job-queue.config.json");
-    const compilerMemory = { stopIdleServers: {} };
+    const compilerMemory = { stopIdleServers: { idleSeconds: 1e-6 } };
     fs.writeFileSync(configPath, JSON.stringify({ version: 1, entry: "x", plugins: [], compilerMemory }));
     const server = new JobServer({
       slots: 4,
@@ -296,14 +312,21 @@ export async function checkIdleServerWiring(assert: AssertModule): Promise<void>
       port: 0,
       stateDir: directory,
       configPath,
-      availableMb: () => 100_000,
+      availableMb: () => 1000,
       log: () => {},
     });
-    const reads: (readonly ServerReading[])[] = [];
-    Object.assign(server.memory.tracker, { servers: () => seen });
-    Object.assign(server.idleServers ?? {}, { read: (servers: readonly ServerReading[]) => reads.push(servers) });
-    server.memory["options"].onSample?.();
-    assert.deepStrictEqual(reads, [seen]);
+    // Two servers whose stop program really runs: the second is asked once the first request has ended
+    const marks = ["a", "b"].map((name) => path.join(directory, name));
+    const servers = marks.map((mark, index) =>
+      reading(`s${index}`, 0, {
+        stop: { file: process.execPath, args: ["-e", "fs.writeFileSync(process.argv[1], '')", mark] },
+      }),
+    );
+    Object.assign(server.memory.tracker, { servers: () => servers });
+    await until("both stop programs to run", () => {
+      server.memory["options"].onSample?.();
+      return marks.every((mark) => fs.existsSync(mark));
+    });
   } finally {
     fs.rmSync(directory, { recursive: true, force: true });
   }

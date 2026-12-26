@@ -466,6 +466,9 @@ not attributed`; later claims say `is ambiguous`). A build root read from a comm
     -   *Asked* means the server's own program with `-shutdown` (`stopCommand` of the plugin's holder). The server ends
         the compiles it has begun. The next build of the worktree starts a new one, which cost 7 s in a small project and
         21 s in a larger one: hence not while enough memory is free.
+    -   *Jobs are not looked at*: a server can stop while a job of its worktree runs, between two builds or before its
+        tests. An `--exclusive` build timing that pauses for longer than `idleSeconds` can so begin with a new server when
+        memory is short; `--exclusive` leaves the memory to it, so this is rare.
     -   *Left alone*: the shared server of the SDK's default pipe, and a server whose command line is not understood.
     -   It needs the memory watch (Windows only) and the memory headroom (`grant`).
 -   **Large builds one after the other** (`compilerMemory.largeBuilds`, `large-build.ts`): a build of a large project
