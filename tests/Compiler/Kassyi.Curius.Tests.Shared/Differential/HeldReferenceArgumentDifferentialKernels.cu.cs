@@ -10,6 +10,15 @@ public struct HeldReferenceCells
     public int[] Values;
 }
 
+/// <summary>A struct whose array no other code can name.</summary>
+public readonly partial struct HeldReferencePrivateCells(int[] cells)
+{
+    private readonly int[] _cells = cells;
+
+    [GpuDeviceFunction]
+    public ref int At(int i) => ref _cells[i];
+}
+
 /// <summary>A ref struct of numbers whose constructor reads an index in memory: the frame keeps the value itself.</summary>
 public ref struct HeldReferenceView
 {
@@ -35,6 +44,9 @@ public ref struct HeldReferenceSpan
 /// </summary>
 public static partial class HeldReferenceArgumentDifferentialKernels
 {
+    // The threads of a block of the tests: an array that a kernel creates has a constant size
+    private const int BlockThreads = 32;
+
     // The value depends on what another thread writes before the barrier
     [GpuDeviceFunction]
     public static int Exchange(int[] scratch, int i)
@@ -119,6 +131,145 @@ public static partial class HeldReferenceArgumentDifferentialKernels
     [GpuDeviceFunction]
     public static void AddInSpan(Span<int> cells, int[] index, int[] scratch, int i) =>
         AddTo(ref IndirectSpan(cells, index, i), MoveThenExchange(index, scratch, i));
+
+    // The same three selections in functions that get an array of the caller: named, in a private field, in a span
+    [GpuDeviceFunction]
+    public static void AddInArray(int[] cells, int[] index, int[] scratch, int i) =>
+        AddTo(ref Indirect(cells, index, i), MoveThenExchange(index, scratch, i));
+
+    [GpuDeviceFunction]
+    public static void AddInField(HeldReferenceCells cells, int[] index, int[] scratch, int i) =>
+        AddTo(ref IndirectField(cells, index, i), MoveThenExchange(index, scratch, i));
+
+    [GpuDeviceFunction]
+    public static void AddInPrivateField(HeldReferencePrivateCells cells, int[] index, int[] scratch, int i) =>
+        AddTo(ref cells.At(index[i]), MoveThenExchange(index, scratch, i));
+
+    // The launch does not pin an array that the kernel creates, so the frame keeps the array and the offset. A
+    // kernel that passes a span or a struct of arrays to a function that waits makes the block remember its arrays
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void OfACreatedArrayKernel(int[] scratch, int[] index, int[] result, int form)
+    {
+        int i = ThreadIndex.X;
+        index[i] = i;
+        Gpu.SyncThreads();
+        var cells = new int[BlockThreads];
+        if (form == 0)
+        {
+            AddInPrivateField(new HeldReferencePrivateCells(cells), index, scratch, i);
+        }
+        else if (form == 1)
+        {
+            AddInSpan(cells, index, scratch, i);
+        }
+        else if (form == 2)
+        {
+            AddInField(new HeldReferenceCells { Values = cells }, index, scratch, i);
+        }
+        else
+        {
+            int[] listed = { 0, 0, 0, 0 };
+            index[i] = i & 3;
+            Gpu.SyncThreads();
+            AddInSpan(listed, index, scratch, i);
+            cells[i] = listed[i & 3];
+        }
+
+        result[i] = cells[i];
+    }
+
+    [GpuDeviceFunction]
+    public static int AddAndRead(ref int target, int value)
+    {
+        target += value;
+        return target;
+    }
+
+    // The function that creates the array selects from it: the native frame holds its elements. No call that waits gets
+    // a span or a struct of arrays here: that alone makes the block remember every array of the function
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void OfItsOwnArrayKernel(int[] scratch, int[] index, int[] result, int form)
+    {
+        int i = ThreadIndex.X;
+        index[i] = form >= 2 ? i & 3 : i;
+        Gpu.SyncThreads();
+        if (form == 0)
+        {
+            var own = new int[BlockThreads];
+            AddTo(ref Indirect(own, index, i), MoveThenExchange(index, scratch, i));
+            result[i] = own[i];
+        }
+        else if (form == 1)
+        {
+            var own = new int[BlockThreads];
+            var cells = new HeldReferencePrivateCells(own);
+            AddTo(ref cells.At(index[i]), MoveThenExchange(index, scratch, i));
+            result[i] = own[i];
+        }
+        else
+        {
+            result[i] = AddAndRead(ref Indirect([0, 0, 0, 0], index, i), MoveThenExchange(index, scratch, i));
+        }
+    }
+
+    // The code that selects names the array, so the block remembers none of them. Two arrays have one name: the frame
+    // renames both, and the reference still needs its owner
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void OfANamedArrayKernel(int[] scratch, int[] index, int[] result, int form)
+    {
+        int i = ThreadIndex.X;
+        index[i] = i;
+        Gpu.SyncThreads();
+        if (form == 0)
+        {
+            var own = new int[BlockThreads];
+            AddTo(ref Indirect(own, index, i), MoveThenExchange(index, scratch, i));
+            result[i] = own[i];
+        }
+        else if (form == 1)
+        {
+            var own = new int[BlockThreads];
+            AddTo(ref Indirect(own, index, i), MoveThenExchange(index, scratch, i));
+            result[i] = own[i];
+        }
+        else
+        {
+            var cells = new int[BlockThreads];
+            AddInArray(cells, index, scratch, i);
+            result[i] = cells[i];
+        }
+    }
+
+    // The split inside the selection comes first, then the selection, then the split after it. The first split exchanges
+    // through another array: no barrier orders its last read and the first write of the second one
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void AfterASplitOfTheSelectionKernel(int[] scratch, int[] cells, int[] index,
+        StableReferencePair[] pairs, int[] result, int form)
+    {
+        int i = ThreadIndex.X;
+        index[i] = i;
+        Gpu.SyncThreads();
+        if (form == 0)
+        {
+            AddTo(ref Indirect(result, index, (Exchange(cells, i) * 0) + i), MoveThenExchange(index, scratch, i));
+        }
+        else if (form == 1)
+        {
+            AddTo(ref IndirectPair(pairs, index, (Exchange(cells, i) * 0) + i).First,
+                MoveThenExchange(index, scratch, i));
+            result[i] = pairs[i].First;
+        }
+        else if (form == 2)
+        {
+            AddTo(ref (Exchange(cells, i) > 0 && index[i] >= 0 ? ref result[index[i]] : ref scratch[i]),
+                MoveThenExchange(index, scratch, i));
+        }
+        else
+        {
+            AddTo(ref Indirect(result, index, Warp.ShuffleXorSync(uint.MaxValue, i, 1) ^ 1),
+                MoveThenExchange(index, scratch, i));
+        }
+    }
 
     [GpuKernel(CpuExecutionModel.StateMachine)]
     public static void BeforeASplitKernel(int[] scratch, int[] index, int[] result, int form)

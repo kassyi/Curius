@@ -86,8 +86,13 @@ ManagedVersion:
     # (__curius_bind(receiver, global::Type.__curius_managed_F), #940).
     Bind: { Value: __curius_bind, Managed: ManagedGpuContext.Bind.cs }
     # Takes the address of an element that a managed state machine keeps in its frame across a split
-    # (ManagedHeldReference<T>): __curius_ctx.<name> = __curius_hold_reference(in <location>)
+    # (ManagedHeldReference<T>): __curius_ctx.<name> = __curius_hold_reference(in <location>), followed by the arrays that
+    # the selection names: __curius_hold_reference(in <location>, __curius_owner(<array>), ...)
     HoldReference: { Value: __curius_hold_reference, Managed: ManagedGpuContext.HeldReference.cs }
+    # An array that the variable of __curius_hold_reference may lie in
+    ReferenceOwner: { Value: __curius_owner, Managed: ManagedGpuContext.HeldReference.cs }
+    # An array creation whose array a selection cannot name (in a span, a struct): __curius_created(new T[n])
+    CreatedArray: { Value: __curius_created, Managed: ManagedGpuContext.HeldReference.cs }
 
 StackModel:
   Summary: >-

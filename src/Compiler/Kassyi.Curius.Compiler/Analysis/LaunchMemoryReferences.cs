@@ -4,16 +4,25 @@ namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// Finds the references whose variable lies in memory that outlives every state of a CPU state machine: the arrays,
-/// spans and structs of them that a launch or a caller passed in, and the shared memory of the block. The frame keeps the
-/// address of such a variable across a split, so C# selects it once, before the split.
+/// spans and structs of them that a launch or a caller passed in, the arrays that the function creates, and the shared
+/// memory of the block. The frame keeps the address of such a variable across a split, so C# selects it once, before the
+/// split.
 /// </summary>
 /// <remarks>
 /// [WHY] A closed list, and anything else is refused: a variable of the function itself is not at one address in every
 /// state (a local that no later state reads is not in the frame, and the managed frame is an object that the garbage
-/// collector moves), and an array that the function creates is not pinned. What the list follows is the value that the
-/// address comes from: a call can only return a reference into what its arguments refer to, which is the rule of C# itself
-/// (the ref-safe context of a call). A function that returns a reference into an array of its own is the exception;
-/// the managed path checks each address when it takes it (<c>ManagedHeldReference</c>).
+/// collector moves). What the list follows is the value that the address comes from: a call can only return a reference
+/// into what its arguments refer to, which is the rule of C# itself (the ref-safe context of a call). A function that
+/// returns a reference into an array of its own is the exception; the managed path checks each address when it takes it
+/// (<c>ManagedHeldReference</c>).
+/// <para>
+/// The native frame holds the elements of every array that the function creates (<c>FrameSlotKind.StackStorage</c>). The
+/// garbage collector moves such an array on the managed path, whose frame keeps the array and the position instead.
+/// </para>
+/// <para>
+/// A function that suspends hands back a copy of the variable that it returns by reference, in a temporary of the
+/// caller's frame, so what it returns is never such a reference.
+/// </para>
 /// </remarks>
 internal static class LaunchMemoryReferences
 {
@@ -37,9 +46,12 @@ internal static class LaunchMemoryReferences
             IInlineArrayAccessOperation element => IsPlace(element.Instance),
             IFieldReferenceOperation { Field: { IsStatic: false, RefKind: RefKind.None }, Instance: { } instance } =>
                 instance.Type is { IsValueType: true } && IsPlace(instance),
+            // A split in a branch runs on that branch only, so the lowering cannot take it out of the selection
             IConditionalOperation { IsRef: true, WhenFalse: { } whenFalse } conditional =>
-                IsPlace(conditional.WhenTrue) && IsPlace(whenFalse),
+                IsPlace(conditional.WhenTrue) && IsPlace(whenFalse) &&
+                !HoldsSplit(conditional.WhenTrue) && !HoldsSplit(whenFalse),
             IInvocationOperation { TargetMethod: { RefKind: not RefKind.None } function } call =>
+                !SuspensionAnalysis.IsSuspendingFunction(function, model.Compilation) &&
                 ComesFromOperands(function, call.Instance, call.Arguments),
             IPropertyReferenceOperation
                 {
@@ -48,6 +60,19 @@ internal static class LaunchMemoryReferences
                 ComesFromOperands(getter, property.Instance, property.Arguments),
             _ => false
         };
+
+        private bool HoldsSplit(IOperation operation)
+        {
+            foreach (var part in operation.DescendantsAndSelf())
+            {
+                if (part is IInvocationOperation call && IsSplit(call, model.Compilation))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
 
         // Whether every reference that value holds (an array, a span, the fields of a struct) refers to such memory
         private bool IsSource(IOperation? value)
@@ -58,6 +83,8 @@ internal static class LaunchMemoryReferences
                     return false;
                 case { ConstantValue.HasValue: true } or IDefaultValueOperation:
                     return true;
+                case IArrayCreationOperation or ICollectionExpressionOperation { Type: IArrayTypeSymbol }:
+                    return IsKeptArray(value.Type);
                 case IParenthesizedOperation parenthesized:
                     return IsSource(parenthesized.Operand);
                 // The conversions of an array or a span to a span are operators; any other operator runs code of the user
@@ -268,6 +295,96 @@ internal static class LaunchMemoryReferences
             return false;
         }
     }
+
+    /// <summary>
+    /// Whether <paramref name="function"/> may hold a reference into an array that it creates and that the code at the
+    /// selection cannot name: one that it passes to a device function that suspends in a span or in a field of a struct,
+    /// or one that it selects from through a struct or an expression.
+    /// </summary>
+    /// <param name="function">The body of the function.</param>
+    /// <param name="compilation">The compilation of the function.</param>
+    public static bool HidesCreatedArray(IOperation function, Compilation compilation)
+    {
+        var isSelected = false;
+        var isUnnamed = false;
+        foreach (var operation in function.Descendants())
+        {
+            switch (operation)
+            {
+                case IInvocationOperation call when PassesHidingStruct(call, compilation):
+                    return true;
+                case IInvocationOperation call when !isSelected && IsSplit(call, compilation):
+                    isSelected = IsBesideSelection(call);
+                    break;
+                case IArrayCreationOperation or ICollectionExpressionOperation { Type: IArrayTypeSymbol }:
+                    isUnnamed |= !IsStoredInLocal(operation);
+                    break;
+                case IVariableDeclaratorOperation { Symbol.Type: { } type }:
+                    isUnnamed |= IsHidingStruct(type);
+                    break;
+            }
+        }
+
+        return isSelected && isUnnamed;
+    }
+
+    /// <summary>
+    /// Whether the managed frame can keep <paramref name="type"/>, an array, with a position in it: a pointer is no type
+    /// argument, so not an array of pointers.
+    /// </summary>
+    /// <param name="type">The type of the array.</param>
+    public static bool IsKeptArray(ITypeSymbol? type) =>
+        type is IArrayTypeSymbol { ElementType: not (IPointerTypeSymbol or IFunctionPointerTypeSymbol) };
+
+    // Whether the state machine is cut at call
+    private static bool IsSplit(IInvocationOperation call, Compilation compilation) =>
+        SyncIntrinsicClassifier.Classify(call.TargetMethod).SplitsStateMachine ||
+        SuspensionAnalysis.IsSuspendingFunction(call.TargetMethod, compilation);
+
+    // Whether the statement of split, or the condition around it, also selects a variable by reference
+    private static bool IsBesideSelection(IOperation split)
+    {
+        var statement = split;
+        while (statement.Parent is { } parent and not IBlockOperation)
+        {
+            statement = parent;
+        }
+
+        foreach (var part in statement.Descendants())
+        {
+            if (part is IInvocationOperation { TargetMethod.RefKind: not RefKind.None } or
+                IPropertyReferenceOperation { Property.RefKind: not RefKind.None } or
+                IConditionalOperation { IsRef: true })
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // Whether call passes an array to a device function that suspends, in a span or in a field of a struct
+    private static bool PassesHidingStruct(IInvocationOperation call, Compilation compilation) =>
+        SuspensionAnalysis.IsSuspendingFunction(call.TargetMethod, compilation) &&
+        call.Arguments
+            .AsStackEnumerable()
+            .Any(static argument => IsHidingStruct(argument.Parameter?.Type));
+
+    // int[] a = new int[4];
+    private static bool IsStoredInLocal(IOperation creation)
+    {
+        var value = creation;
+        while (value.Parent is IParenthesizedOperation or IConversionOperation { Type: IArrayTypeSymbol })
+        {
+            value = value.Parent;
+        }
+
+        return value.Parent is IVariableInitializerOperation;
+    }
+
+    // A struct or a span that holds an array
+    private static bool IsHidingStruct(ITypeSymbol? type) =>
+        type is { TypeKind: TypeKind.Struct } && !type.IsSharedMemoryType() && HoldsReference(type);
 
     private static bool IsUnscoped(IMethodSymbol function) =>
         HasUnscopedRef(function) || (function.AssociatedSymbol is { } member && HasUnscopedRef(member));

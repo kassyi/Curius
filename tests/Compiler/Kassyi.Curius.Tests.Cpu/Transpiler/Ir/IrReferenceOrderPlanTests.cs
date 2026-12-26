@@ -218,13 +218,21 @@ public class IrReferenceOrderPlanTests
         Assert.Empty(last.Steps);
     }
 
-    [Theory]
+    // mutant: the splits of the selection are not planned -> the reference comes before the split that it needs
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Plan_LocationThatHoldsASplitOnTheFrame_PlansTheSplitBeforeTheReference() =>
+        Assert.Equal(
+            "spill[SplitArgument](ThreadIndex.X) split(SuspendValue(ThreadIndex.X)) " +
+            "ref[SplitArgument](GetSlotInt(values, log, SuspendValue(ThreadIndex.X))) " +
+            "split(AddAfterBarrier(ref GetSlotInt(values, log, SuspendValue(ThreadIndex.X)), 1))",
+            PrintLast("RefCallHoldsASplit", IrSpillForm.Frame));
+
+    [Fact]
     [Scenario(TestScenario.SadPath)]
-    [InlineData("Frame")]
-    [InlineData("Stack")]
-    public void Plan_LocationThatHoldsASplit_LeavesTheStatementToTheSyntaxPasses(string form)
+    public void Plan_LocationThatHoldsASplitOnTheStack_LeavesTheStatementToTheSyntaxPasses()
     {
-        var last = Plan("RefCallHoldsASplit", Enum.Parse<IrSpillForm>(form)).Statements[^1];
+        var last = Plan("RefCallHoldsASplit", IrSpillForm.Stack).Statements[^1];
 
         Assert.Equal(IrSpillFallback.LocationNotRebuildable, last.Fallback);
         Assert.Empty(last.Steps);

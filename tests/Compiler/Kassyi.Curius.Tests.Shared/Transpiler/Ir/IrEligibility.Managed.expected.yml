@@ -760,6 +760,9 @@
 - {file: "Differential/GridSyncAndSingleThreadDifferentialKernels.cu.cs", method: "GridSyncAndSingleThreadDifferentialKernels.TryComputeOut", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "Differential/GridSyncAndSingleThreadDifferentialKernels.cu.cs", method: "GridSyncAndSingleThreadDifferentialKernels.TryComputeOut", unsupported: "Managed:IrBinary/-", count: 2}
 - {file: "Differential/GridSyncAndSingleThreadDifferentialKernels.cu.cs", method: "GridSyncAndSingleThreadDifferentialKernels.TryComputeOut", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddAndRead", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddAndRead", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddAndRead", unsupported: "Managed:IrVariableReference/ByReference", count: 2}
 - {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddBoth", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddBoth", unsupported: "Managed:IrBinary/-", count: 1}
 - {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddBoth", unsupported: "Managed:IrCompoundAssignment/-", count: 2}
@@ -791,6 +794,11 @@
 - {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.Sum", reason: "UnsupportedForm", detail: "Managed:IrBinary/-", count: 1}
 - {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.Sum", unsupported: "Managed:IrBinary/-", count: 2}
 - {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.Sum", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferencePrivateCells.At", reason: "UnsupportedForm", detail: "Managed:IrReturn/RefReturn", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferencePrivateCells.At", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferencePrivateCells.At", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferencePrivateCells.At", unsupported: "Managed:IrReturn/RefReturn", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferencePrivateCells.At", unsupported: "Managed:IrVariableReference/This", count: 1}
 - {file: "Differential/ImplicitCallDifferentialKernels.cu.cs", method: "ImplicitCallDifferentialKernels.CreateWeightedBag", reason: "UnsupportedForm", detail: "Managed:IrStructCreation/-", count: 1}
 - {file: "Differential/ImplicitCallDifferentialKernels.cu.cs", method: "ImplicitCallDifferentialKernels.CreateWeightedBag", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "Differential/ImplicitCallDifferentialKernels.cu.cs", method: "ImplicitCallDifferentialKernels.CreateWeightedBag", unsupported: "Managed:IrBinary/-", count: 3}

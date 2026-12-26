@@ -884,8 +884,19 @@
 - {file: "Differential/GridSyncAndSingleThreadDifferentialKernels.cu.cs", method: "GridSyncAndSingleThreadDifferentialKernels.OuterGridStep", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "Differential/GridSyncAndSingleThreadDifferentialKernels.cu.cs", method: "GridSyncAndSingleThreadDifferentialKernels.TryComputeOut", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/GridSyncAndSingleThreadDifferentialKernels.cu.cs", method: "GridSyncAndSingleThreadDifferentialKernels.TryComputeOut", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddAndRead", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddAndRead", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddBoth", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddBoth", unsupported: "Cuda:IrCompoundAssignment/-", count: 2}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddInArray", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Call", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddInArray", unsupported: "Cuda:IrCall/DeviceFunction", count: 3}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddInArray", unsupported: "Cuda:IrSequence/Call", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddInField", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Call", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddInField", unsupported: "Cuda:IrCall/DeviceFunction", count: 3}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddInField", unsupported: "Cuda:IrSequence/Call", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddInPrivateField", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Call", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddInPrivateField", unsupported: "Cuda:IrCall/DeviceFunction", count: 3}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddInPrivateField", unsupported: "Cuda:IrSequence/Call", count: 1}
 - {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddInSpan", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Call", count: 1}
 - {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddInSpan", unsupported: "Cuda:IrCall/DeviceFunction", count: 3}
 - {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddInSpan", unsupported: "Cuda:IrSequence/Call", count: 1}
@@ -921,6 +932,7 @@
 - {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.ReadWhileMoving", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.ReadWhileMoving", unsupported: "Cuda:IrPropertyReference/DialectIntrinsic", count: 2}
 - {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.Sum", reason: "None", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferencePrivateCells.At", reason: "None", count: 1}
 - {file: "Differential/ImplicitCallDifferentialKernels.cu.cs", method: "ImplicitCallDifferentialKernels.CreateWeightedBag", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
 - {file: "Differential/ImplicitCallDifferentialKernels.cu.cs", method: "ImplicitCallDifferentialKernels.CreateWeightedBag", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/ImplicitCallDifferentialKernels.cu.cs", method: "ImplicitCallDifferentialKernels.CreateWeightedBag", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
@@ -4469,6 +4481,10 @@
 - {file: "TestCases/Analysis/DirectCalleeCollectionCases.cs", method: "Bag.Add", unsupported: "Cuda:IrIncrement/-", count: 1}
 - {file: "TestCases/Analysis/ExpressionTrapCases.cs", method: "Traps.Divide", reason: "None", count: 1}
 - {file: "TestCases/Analysis/ExpressionTrapCases.cs", method: "Traps.Quiet", reason: "None", count: 1}
+- {file: "TestCases/Analysis/LaunchMemoryCases.cs", method: "Calls.PickAfterWait", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analysis/LaunchMemoryCases.cs", method: "Calls.PickAfterWait", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analysis/LaunchMemoryCases.cs", method: "Calls.Wait", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analysis/LaunchMemoryCases.cs", method: "Calls.Wait", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "EligibilityKernels.ActiveMaskDeviceWait", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "EligibilityKernels.ActiveMaskDeviceWait", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "EligibilityKernels.ActiveMaskDeviceWait", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}

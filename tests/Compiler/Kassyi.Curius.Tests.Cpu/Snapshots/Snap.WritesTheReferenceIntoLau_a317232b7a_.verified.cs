@@ -251,7 +251,7 @@
     r.Slice(__curius_arg_temp_0 - __curius_warp_temp_1, 1)[0] = 5;
 }
 
-    // AddAfterBarrier(ref GetSlotInt(values, log, SuspendValue(ThreadIndex.X)), 1); -> fallback LocationNotRebuildable
+    // AddAfterBarrier(ref GetSlotInt(values, log, SuspendValue(ThreadIndex.X)), 1); -> written by the IR
     public void RefCallHoldsASplit()
 {
     var __curius_arg_temp_0 = ThreadIndex.X;

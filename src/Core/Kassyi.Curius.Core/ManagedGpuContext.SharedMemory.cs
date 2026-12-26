@@ -296,6 +296,7 @@ public static partial class ManagedGpuContext
                 counts[0] = 0;
             }
 
+            state.CreatedArrays.Clear();
             state.BlockOwner = block;
         }
 
@@ -315,6 +316,7 @@ public static partial class ManagedGpuContext
         var state = BlockState;
         state.PerBlockDynamic = null;
         state.PinnedRanges.Clear();
+        state.CreatedArrays.Clear();
         try
         {
             EndRaceLaunch(state);

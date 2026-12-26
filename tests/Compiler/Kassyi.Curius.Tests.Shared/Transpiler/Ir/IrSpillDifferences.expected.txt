@@ -435,6 +435,10 @@
     ir:     ref(GetHolder(holders, log, t)) spill(LogValue(log, t)) split(AddAfterBarrier(ref GetHolder(holders, log, t).X, LogValue(log, t)))
     syntax: ref(GetHolder(holders, log, t).X) spill(LogValue(log, t)) split(AddAfterBarrier(ref GetHolder(holders, log, t).X, LogValue(log, t)))
 #991 a location kept by its address or by the values that select it
+  IrReferenceOrderCases.cs Cases.RefCallHoldsASplit: AddAfterBarrier(ref GetSlotInt(values, log, SuspendValue(ThreadIndex.X)), 1);
+    ir:     spill(ThreadIndex.X) split(SuspendValue(ThreadIndex.X)) ref(GetSlotInt(values, log, SuspendValue(ThreadIndex.X))) split(AddAfterBarrier(ref GetSlotInt(values, log, SuspendValue(ThreadIndex.X)), 1))
+    syntax: spill(ThreadIndex.X) split(SuspendValue(ThreadIndex.X)) ref(GetSlotInt(values, log, SuspendValue(ThreadIndex.X))) split(AddAfterBarrier(ref GetSlotInt(values, log, SuspendValue(ThreadIndex.X)), 1))
+#991 a location kept by its address or by the values that select it
   IrReferenceOrderCases.cs Cases.RefCallInArgument: ReadInAfterBarrier(GetSlotInt(values, log, i), LogValue(log, i), result);
     ir:     ref(GetSlotInt(values, log, i)) spill(LogValue(log, i)) split(ReadInAfterBarrier(GetSlotInt(values, log, i), LogValue(log, i), result))
     syntax: ref(GetSlotInt(values, log, i)) spill(LogValue(log, i)) split(ReadInAfterBarrier(GetSlotInt(values, log, i), LogValue(log, i), result))
@@ -494,6 +498,14 @@
   ActiveMaskNestedCallableKernels.cu.cs ActiveMaskNestedCallableKernels.LoopsOfKernelAndLambdaKernel: result[t + 64 * k] = Warp.ActiveMask();
     ir:     spill(result) spill(t + 64 * k) split(Warp.ActiveMask())
     syntax: split(Warp.ActiveMask())
+#991 a part of a target location that the split may change
+  HeldReferenceArgumentDifferentialKernels.cu.cs HeldReferenceArgumentDifferentialKernels.AddInPrivateField: => AddTo(ref cells.At(index[i]), MoveThenExchange(index, scratch, i))
+    ir:     spill(index[i]) split(MoveThenExchange(index, scratch, i))
+    syntax: split(MoveThenExchange(index, scratch, i))
+#991 a part of a target location that the split may change
+  HeldReferenceArgumentDifferentialKernels.cu.cs HeldReferenceArgumentDifferentialKernels.OfItsOwnArrayKernel: AddTo(ref cells.At(index[i]), MoveThenExchange(index, scratch, i));
+    ir:     spill(index[i]) split(MoveThenExchange(index, scratch, i))
+    syntax: split(MoveThenExchange(index, scratch, i))
 #991 a part of a target location that the split may change
   IrDecisionSiteOracleCases.cu.cs SiteOracleKernels.ParenthesizedSpillKernel: (Pick(b))[Bar()]++;
     ir:     spill(Pick(b)) split(Bar())
@@ -638,6 +650,10 @@
   WarpActiveMaskDifferentialKernels.cu.cs WarpActiveMaskDifferentialKernels.GotoLoopThroughConstantSixtyFourForLoopKernel: result[t + 32 * (3 + (i == 0 ? 0 : i == 63 ? 2 : 1))] = Warp.ActiveMask();
     ir:     spill(t + 32 * (3 + (i == 0 ? 0 : i == 63 ? 2 : 1))) split(Warp.ActiveMask())
     syntax: split(Warp.ActiveMask())
+#991 a part of a target location that the split may change + #991 a reference that C# selects before the split
+  HeldReferenceArgumentDifferentialKernels.cu.cs HeldReferenceArgumentDifferentialKernels.OfItsOwnArrayKernel: result[i] = AddAndRead(ref Indirect([0, 0, 0, 0], index, i), MoveThenExchange(index, scratch, i));
+    ir:     spill(result) spill(i) ref(Indirect([0, 0, 0, 0], index, i)) split(MoveThenExchange(index, scratch, i))
+    syntax: split(MoveThenExchange(index, scratch, i))
 #991 a part of a target location that the split may change + #991 the array of an element, which the index of the element writes
   IrReceiverOrderCases.cs Cases.IndexWritesReceiverOfAssignment: d[(d = other).Length - other.Length + t] = Suspend();
     ir:     spill(d) spill((d = other).Length - other.Length + t) split(Suspend())
@@ -683,9 +699,33 @@
     ir:     ref(c ? ref s[0] : ref other[0]) split(Broadcast(99))
     syntax: split(Broadcast(99))
 #991 a reference that C# selects before the split
+  HeldReferenceArgumentDifferentialKernels.cu.cs HeldReferenceArgumentDifferentialKernels.AddInArray: => AddTo(ref Indirect(cells, index, i), MoveThenExchange(index, scratch, i))
+    ir:     ref(Indirect(cells, index, i)) split(MoveThenExchange(index, scratch, i))
+    syntax: split(MoveThenExchange(index, scratch, i))
+#991 a reference that C# selects before the split
+  HeldReferenceArgumentDifferentialKernels.cu.cs HeldReferenceArgumentDifferentialKernels.AddInField: => AddTo(ref IndirectField(cells, index, i), MoveThenExchange(index, scratch, i))
+    ir:     ref(IndirectField(cells, index, i)) split(MoveThenExchange(index, scratch, i))
+    syntax: split(MoveThenExchange(index, scratch, i))
+#991 a reference that C# selects before the split
   HeldReferenceArgumentDifferentialKernels.cu.cs HeldReferenceArgumentDifferentialKernels.AddInSpan: => AddTo(ref IndirectSpan(cells, index, i), MoveThenExchange(index, scratch, i))
     ir:     ref(IndirectSpan(cells, index, i)) split(MoveThenExchange(index, scratch, i))
     syntax: split(MoveThenExchange(index, scratch, i))
+#991 a reference that C# selects before the split
+  HeldReferenceArgumentDifferentialKernels.cu.cs HeldReferenceArgumentDifferentialKernels.AfterASplitOfTheSelectionKernel: AddTo(ref (Exchange(cells, i) > 0 && index[i] >= 0 ? ref result[index[i]] : ref scratch[i]), MoveThenExchange(index, scratch, i));
+    ir:     split(Exchange(cells, i)) ref(Exchange(cells, i) > 0 && index[i] >= 0 ? ref result[index[i]] : ref scratch[i]) split(MoveThenExchange(index, scratch, i))
+    syntax: split(Exchange(cells, i)) split(MoveThenExchange(index, scratch, i))
+#991 a reference that C# selects before the split
+  HeldReferenceArgumentDifferentialKernels.cu.cs HeldReferenceArgumentDifferentialKernels.AfterASplitOfTheSelectionKernel: AddTo(ref Indirect(result, index, (Exchange(cells, i) * 0) + i), MoveThenExchange(index, scratch, i));
+    ir:     split(Exchange(cells, i)) ref(Indirect(result, index, (Exchange(cells, i) * 0) + i)) split(MoveThenExchange(index, scratch, i))
+    syntax: split(Exchange(cells, i)) split(MoveThenExchange(index, scratch, i))
+#991 a reference that C# selects before the split
+  HeldReferenceArgumentDifferentialKernels.cu.cs HeldReferenceArgumentDifferentialKernels.AfterASplitOfTheSelectionKernel: AddTo(ref Indirect(result, index, Warp.ShuffleXorSync(uint.MaxValue, i, 1) ^ 1), MoveThenExchange(index, scratch, i));
+    ir:     split(Warp.ShuffleXorSync(uint.MaxValue, i, 1)) ref(Indirect(result, index, Warp.ShuffleXorSync(uint.MaxValue, i, 1) ^ 1)) split(MoveThenExchange(index, scratch, i))
+    syntax: split(Warp.ShuffleXorSync(uint.MaxValue, i, 1)) split(MoveThenExchange(index, scratch, i))
+#991 a reference that C# selects before the split
+  HeldReferenceArgumentDifferentialKernels.cu.cs HeldReferenceArgumentDifferentialKernels.AfterASplitOfTheSelectionKernel: AddTo(ref IndirectPair(pairs, index, (Exchange(cells, i) * 0) + i).First, MoveThenExchange(index, scratch, i));
+    ir:     split(Exchange(cells, i)) ref(IndirectPair(pairs, index, (Exchange(cells, i) * 0) + i)) split(MoveThenExchange(index, scratch, i))
+    syntax: split(Exchange(cells, i)) split(MoveThenExchange(index, scratch, i))
 #991 a reference that C# selects before the split
   HeldReferenceArgumentDifferentialKernels.cu.cs HeldReferenceArgumentDifferentialKernels.BeforeASplitKernel: AddTo(ref Indirect(result, index, i), MoveThenExchange(index, scratch, i));
     ir:     ref(Indirect(result, index, i)) split(MoveThenExchange(index, scratch, i))
@@ -701,6 +741,18 @@
 #991 a reference that C# selects before the split
   HeldReferenceArgumentDifferentialKernels.cu.cs HeldReferenceArgumentDifferentialKernels.BeforeASplitKernel: Gpu.AtomicAdd(ref Indirect(result, index, i), MoveThenExchange(index, scratch, i));
     ir:     ref(Indirect(result, index, i)) split(MoveThenExchange(index, scratch, i))
+    syntax: split(MoveThenExchange(index, scratch, i))
+#991 a reference that C# selects before the split
+  HeldReferenceArgumentDifferentialKernels.cu.cs HeldReferenceArgumentDifferentialKernels.OfANamedArrayKernel: AddTo(ref Indirect(own, index, i), MoveThenExchange(index, scratch, i));
+    ir:     ref(Indirect(own, index, i)) split(MoveThenExchange(index, scratch, i))
+    syntax: split(MoveThenExchange(index, scratch, i))
+#991 a reference that C# selects before the split
+  HeldReferenceArgumentDifferentialKernels.cu.cs HeldReferenceArgumentDifferentialKernels.OfANamedArrayKernel: AddTo(ref Indirect(own, index, i), MoveThenExchange(index, scratch, i));
+    ir:     ref(Indirect(own, index, i)) split(MoveThenExchange(index, scratch, i))
+    syntax: split(MoveThenExchange(index, scratch, i))
+#991 a reference that C# selects before the split
+  HeldReferenceArgumentDifferentialKernels.cu.cs HeldReferenceArgumentDifferentialKernels.OfItsOwnArrayKernel: AddTo(ref Indirect(own, index, i), MoveThenExchange(index, scratch, i));
+    ir:     ref(Indirect(own, index, i)) split(MoveThenExchange(index, scratch, i))
     syntax: split(MoveThenExchange(index, scratch, i))
 #991 a reference that C# selects before the split
   HeldReferenceArgumentDifferentialKernels.cu.cs HeldReferenceArgumentDifferentialKernels.SharedMemoryKernel: result[i] = Sum(in IndirectShared(cells, index, i), MoveThenExchange(index, scratch, i));

@@ -2124,9 +2124,15 @@
 - {file: "Differential/HeldAliasValueHolderKernels.cu.cs", method: "HeldAliasValueHolderKernels.ReadOnlyIntsAndInSliceKernel", kind: "Kernel", count: 1}
 - {file: "Differential/HeldAliasValueHolderKernels.cu.cs", method: "HeldAliasValueHolderKernels.ReadOnlyLeavesAndInSliceKernel", kind: "Kernel", count: 1}
 - {file: "Differential/HeldAliasValueHolderKernels.cu.cs", method: "HeldAliasValueHolderKernels.TupleTwinKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddAndRead", kind: "DeviceFunction", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddAndRead", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddAndRead", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddBoth", kind: "DeviceFunction", count: 1}
 - {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddBoth", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddBoth", unsupported: "NativePlain:IrCompoundAssignment/-", count: 2}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddInArray", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddInField", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddInPrivateField", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddInSpan", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddSeen", kind: "DeviceFunction", count: 1}
 - {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddSeen", reason: "None", count: 1}
@@ -2134,6 +2140,7 @@
 - {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddTo", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddTo", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddWhileMoving", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AfterASplitOfTheSelectionKernel", kind: "Kernel", count: 1}
 - {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.BeforeASplitKernel", kind: "Kernel", count: 1}
 - {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.Exchange", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.Indirect", kind: "DeviceFunction", count: 1}
@@ -2154,7 +2161,10 @@
 - {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.MakeView", reason: "UnsupportedForm", detail: "NativePlain:IrStructCreation/-", count: 1}
 - {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.MakeView", unsupported: "NativePlain:IrStructCreation/-", count: 1}
 - {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.MoveThenExchange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.OfACreatedArrayKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.OfANamedArrayKernel", kind: "Kernel", count: 1}
 - {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.OfAWaitingCallKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.OfItsOwnArrayKernel", kind: "Kernel", count: 1}
 - {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.ReadOnlyOfAWaitingCallKernel", kind: "Kernel", count: 1}
 - {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.ReadWhileMoving", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.RefStructKernel", kind: "Kernel", count: 1}
@@ -2162,6 +2172,8 @@
 - {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.Sum", kind: "DeviceFunction", count: 1}
 - {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.Sum", reason: "None", count: 1}
 - {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.TwoReferencesInALoopKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferencePrivateCells.At", kind: "DeviceFunction", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferencePrivateCells.At", reason: "None", count: 1}
 - {file: "Differential/ImplicitCallDifferentialKernels.cu.cs", method: "ImplicitCallDifferentialKernels.CollectionBuilderKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ImplicitCallDifferentialKernels.cu.cs", method: "ImplicitCallDifferentialKernels.CreateWeightedBag", kind: "DeviceFunction", count: 1}
 - {file: "Differential/ImplicitCallDifferentialKernels.cu.cs", method: "ImplicitCallDifferentialKernels.CreateWeightedBag", reason: "UnsupportedForm", detail: "NativePlain:IrStructCreation/-", count: 1}
@@ -9796,6 +9808,8 @@
 - {file: "TestCases/Analysis/ExpressionTrapCases.cs", method: "Traps.Divide", reason: "None", count: 1}
 - {file: "TestCases/Analysis/ExpressionTrapCases.cs", method: "Traps.Quiet", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analysis/ExpressionTrapCases.cs", method: "Traps.Quiet", reason: "None", count: 1}
+- {file: "TestCases/Analysis/LaunchMemoryCases.cs", method: "Calls.PickAfterWait", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analysis/LaunchMemoryCases.cs", method: "Calls.Wait", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "EligibilityKernels.ActiveMaskDeviceWait", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "EligibilityKernels.ActiveMaskWithUsing", kind: "Kernel", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "EligibilityKernels.ActiveMaskWithUsingHelper", kind: "SuspendingDeviceFunction", count: 1}

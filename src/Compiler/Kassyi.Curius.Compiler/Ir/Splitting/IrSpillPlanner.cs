@@ -243,8 +243,10 @@ internal sealed class IrSpillPlanner
             : new IrStatementSpillPlan(statement, planner._fallback, ImmutableArray<IrSpillStep>.Empty));
     }
 
-    // Plans the splits below expression, which is evaluated for its value
-    private void PlanValue(IrExpression expression, ImmutableArray<IrSpillStep>.Builder steps)
+    /// <summary>
+    /// Plans the splits below <paramref name="expression"/>, which is evaluated for its value; none when it holds none.
+    /// </summary>
+    public void PlanValue(IrExpression expression, ImmutableArray<IrSpillStep>.Builder steps)
     {
         if (!_marks.Holds(expression) || _fallback != IrSpillFallback.None)
         {

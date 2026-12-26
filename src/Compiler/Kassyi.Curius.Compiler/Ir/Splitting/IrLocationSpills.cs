@@ -20,7 +20,8 @@ namespace Kassyi.Curius.Compiler.Ir.Splitting;
 /// array element) is selected once into a reference on a stack (<see cref="IrSpillReference"/>), as Roslyn's
 /// <c>SpillSequenceSpiller</c> spills such a location by reference. The frame of the state machine keeps the operands and
 /// selects the variable again after the split when they alone determine it (<see cref="StableSelection"/>), and the
-/// address of a variable in memory that the launch passed in (<see cref="LaunchMemoryReferences"/>); any other location
+/// address of a variable in the memory of the launch or in an array (<see cref="LaunchMemoryReferences"/>); a split
+/// inside such a location (<c>ref Slot(a, Reduce())</c>) runs first, as an operand of the selection. Any other location
 /// leaves the statement to the syntax passes (<see cref="IrSpillFallback.LocationNotRebuildable"/>).
 /// </para>
 /// <para>
@@ -71,6 +72,7 @@ internal static class IrLocationSpills
                      StaysInLaunchMemory(planner, element):
                 // [WHY] The frame cannot keep a span that a call returns or a field of a variable holds, only the address
                 // of its element
+                PlanSplitsOfSelection(planner, element, steps);
                 KeepReference(element, context, steps);
                 return;
             case IrPropertyReference { Property.IsIndexer: true, Receiver: { Type.IsRefLikeType: true } receiver }
@@ -107,11 +109,28 @@ internal static class IrLocationSpills
             case var reference when planner.Form == IrSpillForm.Frame && StaysInLaunchMemory(planner, reference):
                 // [WHY] The variable lies in memory that no resume moves, so the frame keeps its address: the location
                 // is selected once, where C# selects it, as on a stack
+                PlanSplitsOfSelection(planner, reference, steps);
                 KeepReference(reference, context, steps);
                 return;
             default:
                 planner.Fail(IrSpillFallback.LocationNotRebuildable);
                 return;
+        }
+    }
+
+    // [WHY] C# evaluates the operands of a selection, then selects, then evaluates the operands after it. A split among
+    // the first ones comes before the reference is taken. A ref conditional holds one in its condition only
+    // (LaunchMemoryReferences)
+    private static void PlanSplitsOfSelection(IrSpillPlanner planner, IrExpression selection,
+        ImmutableArray<IrSpillStep>.Builder steps)
+    {
+        if (selection is IrConditional conditional)
+        {
+            planner.PlanValue(conditional.Condition, steps);
+        }
+        else
+        {
+            planner.PlanValue(selection, steps);
         }
     }
 
@@ -141,7 +160,7 @@ internal static class IrLocationSpills
     // Whether the frame can keep the address of what location selects (LaunchMemoryReferences, the rule of CURI0062)
     private static bool StaysInLaunchMemory(IrSpillPlanner planner, IrExpression location)
     {
-        if ((!IsReferenceToKeep(location) && location is not IrConditional { IsRef: true }) || planner.Holds(location))
+        if (!IsReferenceToKeep(location) && location is not IrConditional { IsRef: true })
         {
             return false;
         }

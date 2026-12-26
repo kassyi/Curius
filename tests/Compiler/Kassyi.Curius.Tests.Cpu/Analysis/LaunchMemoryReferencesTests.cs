@@ -20,28 +20,30 @@ public class LaunchMemoryReferencesTests
         RoslynTestUtility.ReadTestCase("Analysis/LaunchMemoryCases.cs")
     );
 
-    // mutant: Contains answers false -> every case is listed
+    // mutants: Contains answers false -> every case is listed; an array of the function is no source -> LocalOfANewArray
     [Fact]
     [Scenario(TestScenario.HappyPath)]
     public void Contains_VariableInMemoryOfTheCaller_IsTrue()
     {
         var cases = Classify("Kept");
 
-        Assert.Equal(17, cases.Length);
+        Assert.Equal(27, cases.Length);
         Assert.Empty(cases.Where(static c => !c.IsKept).Select(static c => c.Name));
     }
 
-    // mutants: any initializer or any assigned value of a local is a source -> LocalOfANewArray, ParameterWithANewArray;
-    // the arguments of the call that selects are not asked about -> NewArray, CallWithALocal; an unscoped member is taken
+    // mutants: any initializer of a local is a source -> Stack; any array is kept -> NewArrayOfPointers; the arguments of
+    // the call that selects are not asked about -> StaticArray, CallWithALocal; an unscoped member is taken
     // as any other -> MemberThatReturnsAFieldOfALocal; a static member of an interface is followed ->
-    // StaticInterfaceMember; a use in a lambda is taken as one of the function -> CapturedByALambda
+    // StaticInterfaceMember; a use in a lambda is taken as one of the function -> CapturedByALambda; a function that
+    // suspends is taken as any other -> FunctionThatSuspends; a split in a branch is let through ->
+    // ConditionalWithASplitBranch
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public void Contains_VariableElsewhere_IsFalse()
     {
         var cases = Classify("Refused");
 
-        Assert.Equal(31, cases.Length);
+        Assert.Equal(26, cases.Length);
         Assert.Empty(cases.Where(static c => c.IsKept).Select(static c => c.Name));
     }
 

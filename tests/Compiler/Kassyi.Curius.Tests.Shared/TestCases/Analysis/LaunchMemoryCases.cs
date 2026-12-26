@@ -67,11 +67,17 @@ public static unsafe class Calls
     {
     }
 
+    public static void Take(in int* x)
+    {
+    }
+
     public static ref int Pick(int[] values, int i) => ref values[i];
 
     public static ref int PickSpan(Span<int> values, int i) => ref values[i];
 
     public static ref int PickBox(Box box, int i) => ref box.Values[i];
+
+    public static ref int* PickPointer(int*[] values, int i) => ref values[i];
 
     public static ref int PickEither(ref int a, ref int b) => ref a;
 
@@ -90,6 +96,20 @@ public static unsafe class Calls
     public static void Change(ref int[] values) => values = new int[4];
 
     public static int Length(int[] values) => values.Length;
+
+    [GpuDeviceFunction]
+    public static int Wait(int i)
+    {
+        Gpu.SyncThreads();
+        return i;
+    }
+
+    [GpuDeviceFunction]
+    public static ref int PickAfterWait(int[] values, int i)
+    {
+        Gpu.SyncThreads();
+        return ref values[i];
+    }
 }
 
 public static unsafe class Kept
@@ -116,6 +136,11 @@ public static unsafe class Kept
     }
 
     public static void Conditional(int[] a, int[] b, int i) => Calls.Take(in (i > 0 ? ref a[i] : ref b[i]));
+
+    public static void CallWithASplitArgument(int[] a, int i) => Calls.Take(in Calls.Pick(a, Calls.Wait(i)));
+
+    public static void ConditionalWithASplitCondition(int[] a, int[] b, int i) =>
+        Calls.Take(in (Calls.Wait(i) > 0 ? ref a[i] : ref b[i]));
 
     public static void LocalOfASource(int[] a, int i)
     {
@@ -155,13 +180,6 @@ public static unsafe class Kept
         int n = Calls.Length(a);
         Calls.Take(in Calls.Pick(a, n - i));
     }
-}
-
-public static unsafe class Refused
-{
-    public static void Local(int i) => Calls.Take(in i);
-
-    public static void CallWithALocal(int[] a, int i) => Calls.Take(in Calls.PickEither(ref a[0], ref i));
 
     public static void NewArray(int i) => Calls.Take(in Calls.Pick(new int[4], i));
 
@@ -190,6 +208,40 @@ public static unsafe class Refused
         }
     }
 
+    public static void OneOfTwoIsNew(int[] a, int i) => Calls.Take(in Calls.Pick(i > 0 ? a : new int[4], i));
+
+    public static void StructWithANewArray(int i)
+    {
+        var box = new Box { Values = new int[4] };
+        Calls.Take(in Calls.PickBox(box, i));
+    }
+
+    public static void StructFieldWithANewArray(Box box, int i)
+    {
+        box.Values = new int[4];
+        Calls.Take(in Calls.PickBox(box, i));
+    }
+
+    public static void StructPropertyWithANewArray(Box box, int i)
+    {
+        box.Property = new int[4];
+        Calls.Take(in Calls.PickBox(box, i));
+    }
+}
+
+public static unsafe class Refused
+{
+    public static void Local(int i) => Calls.Take(in i);
+
+    public static void CallWithALocal(int[] a, int i) => Calls.Take(in Calls.PickEither(ref a[0], ref i));
+
+    // The managed frame cannot keep a reference to a pointer
+    public static void NewArrayOfPointers(int i)
+    {
+        int*[] a = new int*[4];
+        Calls.Take(in Calls.PickPointer(a, i));
+    }
+
     public static void Stack(int i)
     {
         Span<int> s = stackalloc int[4];
@@ -197,8 +249,6 @@ public static unsafe class Refused
     }
 
     public static void StaticArray(int i) => Calls.Take(in Calls.Pick(Calls.Table, i));
-
-    public static void OneOfTwoIsNew(int[] a, int i) => Calls.Take(in Calls.Pick(i > 0 ? a : new int[4], i));
 
     public static void ConditionalWithALocal(int[] a, int i) => Calls.Take(in (i > 0 ? ref a[i] : ref i));
 
@@ -252,24 +302,6 @@ public static unsafe class Refused
         }
     }
 
-    public static void StructWithANewArray(int i)
-    {
-        var box = new Box { Values = new int[4] };
-        Calls.Take(in Calls.PickBox(box, i));
-    }
-
-    public static void StructFieldWithANewArray(Box box, int i)
-    {
-        box.Values = new int[4];
-        Calls.Take(in Calls.PickBox(box, i));
-    }
-
-    public static void StructPropertyWithANewArray(Box box, int i)
-    {
-        box.Property = new int[4];
-        Calls.Take(in Calls.PickBox(box, i));
-    }
-
     public static void StructThatAMemberChanges(Box box, int i)
     {
         box.Replace();
@@ -292,6 +324,12 @@ public static unsafe class Refused
     }
 
     public static void OperatorOfTheUser(Handle handle, int i) => Calls.Take(in Calls.Pick(handle, i));
+
+    // The caller gets a copy of the variable
+    public static void FunctionThatSuspends(int[] a, int i) => Calls.Take(in Calls.PickAfterWait(a, i));
+
+    public static void ConditionalWithASplitBranch(int[] a, int[] b, int i) =>
+        Calls.Take(in (i > 0 ? ref Calls.Pick(a, Calls.Wait(i)) : ref b[i]));
 
     public static void InterfaceMember(IPicker picker, int[] a) => Calls.Take(in picker.Pick(a));
 

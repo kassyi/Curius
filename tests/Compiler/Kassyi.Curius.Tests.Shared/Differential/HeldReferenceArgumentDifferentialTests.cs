@@ -31,6 +31,59 @@ public class HeldReferenceArgumentDifferentialTests
                 form, gridDimX: shape.GridX, blockDimX: shape.BlockX),
             static i => Next(i)));
 
+    // mutant: an array passed in a span to a function that waits is not remembered -> 1 and 3 throw
+    [SkippableTheory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [Scenario(TestScenario.Boundary)]
+    public void HeldReference_InAnArrayOfTheKernel_NamesTheElementSelectedBefore(int form) =>
+        DifferentialRunner.Run(Case(nameof(K.OfACreatedArrayKernel),
+            (b, shape) => K.LaunchOfACreatedArrayKernel(b.Get<int>("scratch"), b.Get<int>("index"),
+                b.Get<int>("result"), form, gridDimX: shape.GridX, blockDimX: shape.BlockX),
+            static i => Next(i)));
+
+    // mutants: an array of the function is no such memory -> CURI0062; no created array is
+    // remembered -> 2 throws
+    [SkippableTheory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [Scenario(TestScenario.Boundary)]
+    public void HeldReference_InAnArrayOfTheFunction_NamesTheElementSelectedBefore(int form) =>
+        DifferentialRunner.Run(Case(nameof(K.OfItsOwnArrayKernel),
+            (b, shape) => K.LaunchOfItsOwnArrayKernel(b.Get<int>("scratch"), b.Get<int>("index"),
+                b.Get<int>("result"), form, gridDimX: shape.GridX, blockDimX: shape.BlockX),
+            static i => Next(i)));
+
+    // mutants: a local is no owner, or a renamed one loses its span -> 0 and 1 throw; a parameter is no
+    // owner -> 2 throws
+    [SkippableTheory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [Scenario(TestScenario.Boundary)]
+    public void HeldReference_InANamedArray_NamesTheElementSelectedBefore(int form) =>
+        DifferentialRunner.Run(Case(nameof(K.OfANamedArrayKernel),
+            (b, shape) => K.LaunchOfANamedArrayKernel(b.Get<int>("scratch"), b.Get<int>("index"),
+                b.Get<int>("result"), form, gridDimX: shape.GridX, blockDimX: shape.BlockX),
+            static i => Next(i)));
+
+    // mutant: a selection that holds a split is not kept -> the value lands in the element of the next thread
+    [SkippableTheory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [Scenario(TestScenario.Boundary)]
+    public void HeldReference_SplitInTheSelection_NamesTheElementSelectedAfterIt(int form) =>
+        DifferentialRunner.Run(Case(nameof(K.AfterASplitOfTheSelectionKernel),
+            (b, shape) => K.LaunchAfterASplitOfTheSelectionKernel(b.Get<int>("scratch"), b.Get<int>("cells"),
+                b.Get<int>("index"), b.Get<StableReferencePair>("pairs"), b.Get<int>("result"), form,
+                gridDimX: shape.GridX, blockDimX: shape.BlockX),
+            static i => Next(i)));
+
     // mutant: the constructor runs after the split -> the view has seen the index of the next thread
     [SkippableTheory]
     [InlineData(0)]

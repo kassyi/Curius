@@ -138,7 +138,7 @@ internal sealed partial class ManagedExecutionRewriter(
     // result, or, for a property, <target> = global::Kassyi.Curius.Core.ManagedGpuContext.<helper>(<target>, <value>)
     public override SyntaxNode? VisitAssignmentExpression(AssignmentExpressionSyntax node)
     {
-        // __curius_ctx.<name> = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_hold_reference(in <location>)
+        // __curius_ctx.<name> = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_hold_reference(in <location>, <owners>)
         if (RefLocals.IsHeldAddressAssignment(node) && node.Left is MemberAccessExpressionSyntax held)
         {
             if (Visit(node.Right) is not RefExpressionSyntax reference)
@@ -152,7 +152,7 @@ internal sealed partial class ManagedExecutionRewriter(
             return node.WithLeft(ContextMember(held)).WithRight(
                 SyntaxFactory.InvocationExpression(
                     ManagedNames.CreateMemberAccess(CuriusInternalNames.ManagedVersion.HoldReference),
-                    SyntaxFactory.ArgumentList(SyntaxFactory.SingletonSeparatedList(location))));
+                    SyntaxFactory.ArgumentList(SyntaxFactory.SeparatedList([location, .. PlanOwners(node.Right)]))));
         }
 
         // __curius_ctx.<name>.Store(<value>)
