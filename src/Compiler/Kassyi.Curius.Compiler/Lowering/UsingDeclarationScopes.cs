@@ -31,7 +31,9 @@ namespace Kassyi.Curius.Compiler.Lowering;
 /// Whether the local functions go in front of the statement: for the state machine only. The stack form moves the ones
 /// it needs to itself (<see cref="StackBodyLocals"/>) and refuses the others.
 /// </param>
-internal sealed class UsingDeclarationScopes(SemanticModel? semanticModel, bool movesFunctions)
+/// <param name="names">The names of the temporaries of the method, shared by its passes.</param>
+internal sealed class UsingDeclarationScopes(SemanticModel? semanticModel, bool movesFunctions,
+    LoweringTempNames names)
     : CSharpSyntaxRewriter, IBlockLoweringPass
 {
     /// <inheritdoc />
@@ -143,7 +145,7 @@ internal sealed class UsingDeclarationScopes(SemanticModel? semanticModel, bool 
             return SharedLocals.None;
         }
 
-        moved = LocalDeclarationMover.Rewrite(block, plan);
+        moved = LocalDeclarationMover.Rewrite(block, plan, names);
         return SharedLocals.Moved;
     }
 

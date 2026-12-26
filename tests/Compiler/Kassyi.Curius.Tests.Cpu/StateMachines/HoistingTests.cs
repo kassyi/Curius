@@ -46,7 +46,7 @@ public class HoistingTests : StateMachineTestBase
         var block = ParseSharedLocal("Gpu.SyncThreads(); ");
 
         var failure = Assert.Throws<InvalidOperationException>(
-            () => new UsingDeclarationScopes(null, movesFunctions: true).Rewrite(block));
+            () => new UsingDeclarationScopes(null, movesFunctions: true, new LoweringTempNames()).Rewrite(block));
 
         Assert.Contains("called before a using declaration", failure.Message, StringComparison.Ordinal);
     }
@@ -59,7 +59,7 @@ public class HoistingTests : StateMachineTestBase
     {
         var block = ParseSharedLocal("");
 
-        var rewritten = new UsingDeclarationScopes(null, movesFunctions: true).Rewrite(block);
+        var rewritten = new UsingDeclarationScopes(null, movesFunctions: true, new LoweringTempNames()).Rewrite(block);
 
         Assert.True(rewritten.IsEquivalentTo(block));
     }
@@ -74,7 +74,7 @@ public class HoistingTests : StateMachineTestBase
         var block = TestSyncAnnotator.Annotate((BlockSyntax)SyntaxFactory.ParseStatement(
             "{ while (More()) { Gpu.SyncThreads(); Read(); using var a = Open(); Work(); void Read() { Use(a); } } }"));
 
-        var rewritten = new UsingDeclarationScopes(null, movesFunctions: true).Rewrite(block);
+        var rewritten = new UsingDeclarationScopes(null, movesFunctions: true, new LoweringTempNames()).Rewrite(block);
 
         Assert.Single(rewritten.DescendantNodes().OfType<UsingStatementSyntax>());
         Assert.DoesNotContain(
@@ -92,7 +92,7 @@ public class HoistingTests : StateMachineTestBase
             "{ while (More()) { Gpu.SyncThreads(); Read(Next()); using var a = Open(); int[] p = { 1, 2 }; Use(p); " +
             "void Read(int[] v) { p = v; } } }"));
 
-        var rewritten = new UsingDeclarationScopes(null, movesFunctions: true).Rewrite(block);
+        var rewritten = new UsingDeclarationScopes(null, movesFunctions: true, new LoweringTempNames()).Rewrite(block);
 
         Assert.Single(rewritten.DescendantNodes().OfType<UsingStatementSyntax>());
     }

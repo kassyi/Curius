@@ -13,8 +13,11 @@ namespace Kassyi.Curius.Compiler.Lowering;
 internal static class LocalDeclarationMover
 {
     /// <summary>The block with the moves of <paramref name="plan"/>, whose nodes are nodes of the block.</summary>
-    public static BlockSyntax Rewrite(BlockSyntax block, LocalMovePlan plan) =>
-        new MoveRewriter(plan).Visit(block) as BlockSyntax
+    /// <param name="block">The block to rewrite.</param>
+    /// <param name="plan">The moves.</param>
+    /// <param name="names">The names of the method, for a plan that may move the variable of a pattern.</param>
+    public static BlockSyntax Rewrite(BlockSyntax block, LocalMovePlan plan, LoweringTempNames? names = null) =>
+        new MoveRewriter(plan, names).Visit(block) as BlockSyntax
         ?? throw new InvalidOperationException("Moving the locals of a block removed the block.");
 
     /// <summary>
@@ -81,7 +84,7 @@ internal static class LocalDeclarationMover
 
     // Writes the moves: each moved local is declared with its default in front of its anchor; its old declarator
     // becomes an assignment of its value (or goes away without one), and its out argument names it
-    private sealed class MoveRewriter(LocalMovePlan plan) : CSharpSyntaxRewriter
+    private sealed class MoveRewriter(LocalMovePlan plan, LoweringTempNames? names) : CSharpSyntaxRewriter
     {
         public override SyntaxNode? VisitBlock(BlockSyntax node) =>
             node.WithStatements(RewriteStatements(node.Statements));
@@ -141,8 +144,8 @@ internal static class LocalDeclarationMover
                 return base.VisitIsPatternExpression(node);
             }
 
-            var temporary = SyntaxFactory.Identifier(
-                CuriusInternalNames.Lowering.PatternTempPrefix + designation.Identifier.ValueText);
+            var temporary = SyntaxFactory.Identifier(names?.NextPattern() ??
+                throw new InvalidOperationException("Moving the variable of a pattern needs the names of the method."));
             var operand = Visit(node.Expression) as ExpressionSyntax ?? node.Expression;
             var test = node.WithExpression(operand)
                 .WithPattern(declaration.WithDesignation(SyntaxFactory.SingleVariableDesignation(temporary)));
