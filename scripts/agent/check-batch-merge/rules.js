@@ -5,7 +5,7 @@
 // one batch. Titles, branch names and message wording decide nothing.
 //
 // A pull request here is { number, title, draft, mergeable, base, reviewed, failing, head, commits: [oid],
-// files: [[path, lines]] }.
+// files: [[path, lines]] }, with `unreadable` (why) when its commits or files are not complete.
 
 const { firstCommandProblem, firstGhProblem, ghArguments } = require('../gh-commands.js');
 
@@ -96,6 +96,7 @@ function judgeMerge(number, open) {
     const pr = open.find(p => p.number === number);
     if (pr === undefined) return { allow: false, why: 'it is not an open pull request', partners: [] };
     if (pr.base !== 'main') return { allow: true, why: `it merges into ${pr.base}, not main`, partners: [] };
+    if (pr.unreadable !== undefined) return { allow: false, why: `it was not read in full (${pr.unreadable})`, partners: [] };
     const contained = containedIn(pr, open);
     const lines = countedLines(pr);
     if (contained.length >= 2) {
@@ -169,10 +170,6 @@ function mergeByPrCommand(args, repo) {
 }
 
 function mergeByApi(args) {
-    if (args.includes('graphql')) {
-        const merges = args.some(w => /\b(?:mergePullRequest|enablePullRequestAutoMerge|enqueuePullRequest)\b/.test(w));
-        return merges ? { number: null, repo: null } : null;
-    }
     const endpoint = args.map(w => /(?:repos\/([^/]+\/[^/]+)\/)?pulls\/([^/?]+)\/merge\/?$/.exec(w)).find(m => m !== null);
     if (endpoint === undefined) return null;
     // Without a method the call only asks whether the pull request is merged. A method in a variable may be PUT.
@@ -183,27 +180,46 @@ function mergeByApi(args) {
     return { number: /^\d+$/.test(endpoint[2]) ? Number(endpoint[2]) : null, repo: written ? endpoint[1] : null };
 }
 
+const mergeMutation = /\b(?:mergePullRequest|enablePullRequestAutoMerge|enqueuePullRequest)\b/;
+
+// Whether a gh command gets what it does from elsewhere in the command line, which names a merge: a GraphQL query in a
+// variable, a heredoc or its standard input, or arguments in an array (gh "${args[@]}", gh @args).
+function mergesFromElsewhere(words, command) {
+    const args = ghArguments(words) || [];
+    return args[0] === 'api' ? args.includes('graphql') && mergeMutation.test(command)
+        : /^[$@]/.test(args[0] || '') && /\bpr\b[\s\S]*\bmerge\b/.test(command);
+}
+
+// The scripts a bash command writes to a script file or feeds to a shell as a heredoc: [{ body, dialect }].
+function heredocScripts(command) {
+    const heredoc = /(?<!<)<<-?[ \t]*(?:'([^'\n]+)'|"([^"\n]+)"|\\?([A-Za-z_][\w-]*))([^\n]*)\n([\s\S]*?)^\t*\1\2\3\r?$/gm;
+    return [...command.matchAll(heredoc)].flatMap(match => {
+        const line = command.slice(command.lastIndexOf('\n', match.index) + 1, match.index).split(/[;&|]/).pop() + match[4];
+        const script = /\.(sh|bash|ps1)\b/.exec(line) || /(?:^|\s)(bash|sh|zsh|pwsh|powershell)\b/.exec(line);
+        return script === null ? [] : [{ body: match[5], dialect: /^p/.test(script[1]) ? 'pwsh' : 'bash' }];
+    });
+}
+
 // Every merge a command line runs, with the directory it runs in.
 function mergesIn(command, dialect, cwd) {
     if (!mayMerge(command)) return [];
     const merges = [];
     const collect = (words, dir) => {
-        const merge = mergeOf(words);
+        const merge = mergesFromElsewhere(words, command) ? { number: null, repo: null } : mergeOf(words);
         if (merge !== null) merges.push({ ...merge, dir });
         return null;
     };
     firstGhProblem(command, dialect, collect, cwd);
-    // A program named by a variable ($g pr merge 1) is read as gh: nothing else takes these words
-    firstCommandProblem(command, dialect, (words, dir) => {
-        const at = words.findIndex(word => /^\$\{?[\w:]+\}?$/.test(word));
-        return at < 0 ? null : collect(['gh', ...words.slice(at + 1)], dir);
-    }, cwd);
-    return merges;
+    // A program named by a variable or a substitution ($g pr merge 1) is read as gh: nothing else takes these words
+    firstCommandProblem(command, dialect, (words, dir) =>
+        (/^\$/.test(words[0] || '') ? collect(['gh', ...words.slice(1)], dir) : null), cwd);
+    const scripts = dialect === 'bash' ? heredocScripts(command) : [];
+    return [...merges, ...scripts.flatMap(script => mergesIn(script.body, script.dialect, cwd))];
 }
 
 // Whether a text can hold a merge at all: the cheap test that lets every other command through.
 function mayMerge(text) {
-    return /\bgh\b/i.test(text) && /merge|enqueuePullRequest/i.test(text);
+    return /gh/i.test(text) && /merge|enqueuePullRequest/i.test(text);
 }
 
 module.exports = {
