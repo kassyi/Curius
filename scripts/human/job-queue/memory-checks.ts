@@ -1643,6 +1643,7 @@ export async function checkMemorySamplerPowerShell(assert: AssertModule): Promis
   assert.ok(own !== undefined && own.privateMb > 10 && own.workingSetMb > 10, "its memory is read");
   assert.ok((own.peakMb ?? 0) > 10, `and its peaks (${own.peakMb})`);
   assert.strictEqual(own.held, true, "the child holds a handle to it");
+  assert.ok((own.cpuMs ?? 0) > 10, `and its processor time (${own.cpuMs})`);
   assert.ok(own.startMs > 0 && own.startMs <= Date.now(), "and its start time");
   assert.ok((first.commands?.get(process.pid) ?? "").length > 0, "with its command line");
   assert.ok(

@@ -1,6 +1,6 @@
 // The scheduler's watch on the memory that build servers hold outside the job budgets: loads what the plugins say about
 // their holders (plugins/<name>/memory-holder.ts), runs the sampler (Windows only) and keeps the tracker up to date. It
-// only observes; the memory headroom of the scheduler reads the tracker (server.ts). Every failure is logged and ends
+// only observes; the memory headroom and the rule on unused servers (idle-servers.ts) read the tracker (server.ts). Every failure is logged and ends
 // the watch, never the scheduler.
 
 import * as fs from "node:fs";
@@ -76,6 +76,9 @@ export function validateHolder(value: unknown): ExternalMemoryHolder | string {
   if (value["mayUseUnattributed"] !== undefined && typeof value["mayUseUnattributed"] !== "function") {
     return "mayUseUnattributed must be a function when given";
   }
+  if (value["stopCommand"] !== undefined && typeof value["stopCommand"] !== "function") {
+    return "stopCommand must be a function when given";
+  }
   return value as unknown as ExternalMemoryHolder;
 }
 
@@ -129,6 +132,8 @@ export interface MemoryWatchOptions {
   log: (text: string) => void;
   /** The jobs that run now (the scheduler's running list). */
   running: () => readonly TrackedJob[];
+  /** Called after the tracker took a sample. */
+  onSample?: () => void;
   /** A self-test starts a stand-in for the PowerShell child and shortens the waits. */
   sampler?: Pick<SamplerOptions, "spawnChild" | "periodMs" | "restartMs" | "silentMs">;
   pluginsRoot?: string;
@@ -178,7 +183,10 @@ export class MemoryWatch {
       this.sampler = new MemorySampler({
         names,
         log: options.log,
-        onSample: (sample) => this.tracker.ingest(sample, options.running()),
+        onSample: (sample) => {
+          this.tracker.ingest(sample, options.running());
+          options.onSample?.();
+        },
         // The handles that kept the pids of the counted processes from reuse went with the child
         onChildEnd: () => this.tracker.handlesLost(),
         ...options.sampler,

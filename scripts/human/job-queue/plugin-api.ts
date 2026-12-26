@@ -297,6 +297,12 @@ export interface RemoteOffloadContribution {
   readonly resetCleanDirs?: readonly string[];
 }
 
+/** A program that asks a holder to stop (ExternalMemoryHolder.stopCommand); it is started without a shell. */
+export interface StopCommand {
+  readonly file: string;
+  readonly args: readonly string[];
+}
+
 /** Which holder a process is (ExternalMemoryHolder.identify). */
 export interface ExternalMemoryIdentity {
   /**
@@ -356,6 +362,12 @@ export interface ExternalMemoryHolder {
    * memory but not lower it while one is alive. Called as buildRoot. Without it, every command may.
    */
   mayUseUnattributed?(command: string, cwd: string): boolean;
+  /**
+   * The program that asks the process with this command line to stop once it has ended what it began, for a holder that
+   * nobody uses while the machine is short of memory (`compilerMemory.stopIdleServers`). Asked only of an attributable
+   * holder. Undefined when the command line is not one it can be told from: the process is then left alone.
+   */
+  stopCommand?(commandLine: string): StopCommand | undefined;
 }
 
 export interface QueuePlugin {

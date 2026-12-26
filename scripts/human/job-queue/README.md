@@ -127,6 +127,7 @@ only (no `enum`, `namespace` or parameter properties) and Node built-in modules 
 | `memory-tracker.ts`, `memory-sampler.ts`, `memory-watch.ts` | The watch on the memory of build servers and test hosts, read by the memory headroom: `MemoryTracker` (pure) ties a holder to the worktree of the running job whose process tree started it (`ownerJob`) and keeps each job's growth, `MemorySampler` keeps one PowerShell child that writes a JSON line every 2 s (Windows), `MemoryWatch` loads the plugins' `memory-holder.ts` and wires them; `memory-checks.ts` checks them |
 | `grant-mode.ts` | The mode of the grants (`job-queue.js mode`): its file `grant-mode.json`, and the line `status` and `mode` print; checked in `realized-ratio-checks.ts` |
 | `large-build.ts` | The rule that large builds do not compile at once: the phase of a compile as a pure function (`nextPhase`) and the phases of the running jobs (`LargeBuildWatch`); checked in `large-build-checks.ts` |
+| `idle-servers.ts` | The rule that unused build servers are asked to stop while memory is short (`IdleServers`, pure but for `runStopCommand`); checked in `idle-server-checks.ts` |
 | `job-limit.ts` | `tune`: the number of jobs from the measured memory (convolution, resampled blocks) and the slowdown per job; pure; checked in `tune-checks.ts` |
 | `memory-use.ts` | `tune`: the record it reads (`MemoryUseRecord`, `memory-use.json`), blocks of 30 minutes with counts per 256 MB |
 | `job-tuner.ts` | `tune`: the budget (`tune.json`), the answer (`JobTuner`) and the text of `tune` and `status` |
@@ -456,6 +457,17 @@ not attributed`; later claims say `is ambiguous`). A build root read from a comm
     turns will register, so builds behind a turn may start later than it says. The mode is in `grant-mode.json` of
     the state directory, not in `jobs-<port>.json`, so it outlives an idle exit; a damaged file is `auto` with 5, and is
     logged. `status` shows the mode and the learning; without a memory headroom `mode` is refused.
+-   **Unused build servers stop when memory is short** (`compilerMemory.stopIdleServers`, `idle-servers.ts`): a compiler
+    server keeps its memory for ten minutes after its last compile. With this key in the configuration (an empty object
+    switches it on) the scheduler asks a server to stop when it was unused for `idleSeconds` (120) and less than
+    `freeMb` (6144) of the machine's memory is free: the largest first, one at a time, once until it is used again. It
+    also does so during a pause.
+    -   *Unused* means less than half a second of processor time in each half minute.
+    -   *Asked* means the server's own program with `-shutdown` (`stopCommand` of the plugin's holder). The server ends
+        the compiles it has begun. The next build of the worktree starts a new one, which cost 7 s in a small project and
+        21 s in a larger one: hence not while enough memory is free.
+    -   *Left alone*: the shared server of the SDK's default pipe, and a server whose command line is not understood.
+    -   It needs the memory watch (Windows only) and the memory headroom (`grant`).
 -   **Large builds one after the other** (`compilerMemory.largeBuilds`, `large-build.ts`): a build of a large project
     takes several GB for a minute or two and gives most of it back while the job runs on, so jobs that start together
     reach their peaks together, and a pause of the queue comes too late for them. With this key in the configuration (an

@@ -6,7 +6,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { readCommandLine } from "../../command-reader.ts";
 import { absoluteOf, DirectoryChanges, DirectoryReturns, programOf, Pushes } from "../../estimate-key.ts";
-import type { ExternalMemoryHolder, ExternalMemoryIdentity } from "../../plugin-api.ts";
+import type { ExternalMemoryHolder, ExternalMemoryIdentity, StopCommand } from "../../plugin-api.ts";
 import { worktreeKey } from "../../system.ts";
 import { takesSeparateValue } from "./estimate-keys.ts";
 
@@ -17,13 +17,15 @@ import { takesSeparateValue } from "./estimate-keys.ts";
 export const WorktreePipePrefix = "curius-";
 
 const PipeArgument = /-pipename:([^\s"]+)/i;
+const ShutdownArgument = /(?:^|[\s"])-shutdown(?:[\s"]|$)/i;
 
 /**
  * The server a command line belongs to: its pipe name is the key (the same server restarted keeps it), attributable
- * only for the repository's per-worktree pipes. Undefined for a process that is not a compiler server.
+ * only for the repository's per-worktree pipes. Undefined for a process that is not a compiler server, as the one that
+ * only asks a server to stop (compilerServerStop).
  */
 export function compilerServerIdentity(commandLine: string): ExternalMemoryIdentity | undefined {
-  if (!/VBCSCompiler/i.test(commandLine)) {
+  if (!/VBCSCompiler/i.test(commandLine) || ShutdownArgument.test(commandLine)) {
     return undefined;
   }
   const pipe = PipeArgument.exec(commandLine)?.[1];
@@ -31,6 +33,30 @@ export function compilerServerIdentity(commandLine: string): ExternalMemoryIdent
     return { key: "default", attributable: false };
   }
   return { key: pipe, attributable: pipe.startsWith(WorktreePipePrefix) };
+}
+
+/**
+ * How the server with this command line is asked to stop: its own program with the pipe and `-shutdown`. The server ends
+ * the compiles it has begun and exits. The program is the server's own executable, or `dotnet` with the server's DLL,
+ * each by its full path; any other command line gives undefined.
+ */
+export function compilerServerStop(commandLine: string): StopCommand | undefined {
+  const pipe = PipeArgument.exec(commandLine)?.[1];
+  const words = [...commandLine.matchAll(/"([^"]*)"|(\S+)/g)].map((match) => match[1] ?? match[2] ?? "");
+  const [file] = words;
+  if (pipe === undefined || file === undefined || !path.win32.isAbsolute(file)) {
+    return undefined;
+  }
+  const ask = [`-pipename:${pipe}`, "-shutdown"];
+  const program = path.win32.basename(file).toLowerCase();
+  if (program === "vbcscompiler.exe") {
+    return { file, args: ask };
+  }
+  const dll = words.findIndex((word) => path.win32.basename(word).toLowerCase() === "vbcscompiler.dll");
+  if (program === "dotnet.exe" && dll > 0 && path.win32.isAbsolute(words[dll] as string)) {
+    return { file, args: [...words.slice(1, dll + 1), ...ask] };
+  }
+  return undefined;
 }
 
 /**
@@ -262,6 +288,7 @@ const holder = {
   identify: compilerServerIdentity,
   buildRoot: dotnetBuildRoot,
   mayUseUnattributed: dotnetMayUseUnattributed,
+  stopCommand: compilerServerStop,
 } satisfies ExternalMemoryHolder;
 
 export default holder;
