@@ -4,7 +4,8 @@
 // requests: which merges a command runs, whether a pull request may be merged alone, and which pull requests fit into
 // one batch. Titles, branch names and message wording decide nothing.
 //
-// A pull request here is { number, title, draft, mergeable, base, reviewed, head, commits: [oid], files: [[path, lines]] }.
+// A pull request here is { number, title, draft, mergeable, base, reviewed, failing, head, commits: [oid],
+// files: [[path, lines]] }.
 
 const { firstCommandProblem, firstGhProblem, ghArguments } = require('../gh-commands.js');
 
@@ -55,10 +56,18 @@ function isBatch(pr, open) {
     return containedIn(pr, open).length >= 2;
 }
 
-// Whether a pull request waits for a batch: ready to merge, and neither small enough to go alone, nor a batch, nor
+// Whether a check of the head commit failed for certain. `checks` are the contexts of GitHub's status rollup. A running or
+// cancelled check decides nothing yet, and review-gate only waits for a label and a comment.
+function hasFailedCheck(checks) {
+    return checks.some(check => (check.context === undefined
+        ? ['FAILURE', 'TIMED_OUT', 'STARTUP_FAILURE'].includes(check.conclusion)
+        : check.context !== 'review-gate' && ['FAILURE', 'ERROR'].includes(check.state)));
+}
+
+// Whether a pull request waits for a batch: ready to merge, no check failed, and neither small enough to go alone, nor a batch, nor
 // already in an open batch. A merge state that GitHub has not worked out yet counts as free of conflicts.
 function waitsForBatch(pr, open) {
-    return !pr.draft && pr.reviewed && pr.base === 'main' && pr.mergeable !== 'CONFLICTING'
+    return !pr.draft && pr.reviewed && !pr.failing && pr.base === 'main' && pr.mergeable !== 'CONFLICTING'
         && !isSmallDocsOrScripts(pr) && !isBatch(pr, open)
         && !open.some(other => isBatch(other, open) && containedIn(other, open).includes(pr));
 }
@@ -198,6 +207,6 @@ function mayMerge(text) {
 }
 
 module.exports = {
-    areaOf, batchableGroups, countedLines, describe, describePartner, judgeMerge, limits, mayMerge, mergesIn,
+    areaOf, batchableGroups, countedLines, describe, describePartner, hasFailedCheck, judgeMerge, limits, mayMerge, mergesIn,
     partnersOf, waitsForBatch,
 };

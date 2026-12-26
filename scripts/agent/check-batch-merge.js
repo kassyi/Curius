@@ -10,6 +10,7 @@
 //   node scripts/agent/check-batch-merge.js --self-test  checks the rules and the hook on recorded data; merges nothing
 // A merge goes through when the pull request contains the heads of two or more other open ones, is a small change to
 // documents or scripts, fills a batch by itself, or when no ready pull request of its area fits into a batch with it.
+// One with a failed check is not ready; one whose checks still run is.
 // Otherwise it is denied with the ones that fit. The numbers are in check-batch-merge/rules.js.
 // Failure: a merge whose pull request cannot be read, in time or at all, is denied. The hook gives its own answer after
 // 20 seconds, because Claude Code lets a command through when a hook runs into the timeout of the settings file (30 s).
@@ -32,6 +33,8 @@ const openQuery = `query($owner:String!,$name:String!,$after:String){repository(
     number title isDraft mergeable baseRefName headRefOid
     labels(first:100){nodes{name}}
     commits(first:100){totalCount nodes{commit{oid}}}
+    last:commits(last:1){nodes{commit{statusCheckRollup{contexts(first:100){nodes{
+      ... on CheckRun{conclusion} ... on StatusContext{context state}}}}}}}
     files(first:100){totalCount nodes{path additions deletions}}}}}}`;
 
 function git(args, cwd) {
@@ -91,6 +94,7 @@ async function readOpen(repo, signal) {
         return {
             number: node.number, title: node.title, draft: node.isDraft, mergeable: node.mergeable,
             base: node.baseRefName, head: node.headRefOid, commits, files,
+            failing: rules.hasFailedCheck(node.last.nodes[0]?.commit.statusCheckRollup?.contexts.nodes || []),
             reviewed: node.labels.nodes.some(l => l.name === 'agent-reviewed' || l.name === 'human-reviewed'),
         };
     }));

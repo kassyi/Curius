@@ -12,7 +12,7 @@ const { spawnSync } = require('child_process');
 const rules = require('./rules.js');
 
 const recorded = new Map(JSON.parse(fs.readFileSync(path.join(__dirname, 'recorded.json'), 'utf8')).map(p => [p.number, p]));
-const ready = { draft: false, mergeable: 'MERGEABLE', base: 'main', reviewed: true };
+const ready = { draft: false, failing: false, mergeable: 'MERGEABLE', base: 'main', reviewed: true };
 // A recorded pull request as it stands when it is ready, with `change` applied
 const pr = (number, change = {}) => ({ ...ready, ...recorded.get(number), ...change });
 const small = (number, lines, file = 'src/Compiler/A.cs') =>
@@ -63,12 +63,23 @@ const ruleCases = {
         assert.strictEqual(denied(small(2, 100)), true);
         assert.strictEqual(denied({ ...small(2, 100), draft: true }), false);
         assert.strictEqual(denied({ ...small(2, 100), reviewed: false }), false);
+        assert.strictEqual(denied({ ...small(2, 100), failing: true }), false);
         assert.strictEqual(denied({ ...small(2, 100), base: 'feature' }), false);
         assert.strictEqual(denied({ ...small(2, 100), mergeable: 'CONFLICTING' }), false);
         assert.strictEqual(denied({ ...small(2, 100), mergeable: 'UNKNOWN' }), true);
         assert.strictEqual(denied(small(2, 100, 'docs/a.md')), false);
         assert.strictEqual(denied(small(2, 501, 'scripts/a.js')), false); // another area
         assert.strictEqual(denied(small(2, 100, 'src/Stdlib/G/a.cs')), false);
+    },
+    'only a certain failure of a check counts': () => {
+        const passed = { conclusion: 'SUCCESS' };
+        const failed = check => rules.hasFailedCheck([passed, check]);
+        ['FAILURE', 'TIMED_OUT', 'STARTUP_FAILURE'].forEach(c => assert.strictEqual(failed({ conclusion: c }), true));
+        [null, 'CANCELLED', 'SKIPPED', 'NEUTRAL'].forEach(c => assert.strictEqual(failed({ conclusion: c }), false));
+        ['FAILURE', 'ERROR'].forEach(state => assert.strictEqual(failed({ context: 'ci', state }), true));
+        assert.strictEqual(failed({ context: 'ci', state: 'PENDING' }), false);
+        assert.strictEqual(failed({ context: 'review-gate', state: 'FAILURE' }), false);
+        assert.strictEqual(rules.hasFailedCheck([]), false);
     },
     'an open batch and what it contains are no partners': () => {
         const batch = { ...small(9, 100), commits: ['h2', 'h3', 'h9'] };
