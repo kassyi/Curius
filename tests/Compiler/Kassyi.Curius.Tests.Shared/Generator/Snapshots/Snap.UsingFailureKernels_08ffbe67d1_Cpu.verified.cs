@@ -2117,16 +2117,13 @@ int disposeFailAt = options.DisposeFailIndex;
 for (int i = 0; i < n; i++)
 {
 int fail = i == disposeFailAt ? 1 : 0;
-using (var r = new global::Kassyi.Curius.Tests.Shared.Core.FailingResource
+using var r = new global::Kassyi.Curius.Tests.Shared.Core.FailingResource
 {
 Log = log,
 Source = source,
 Id = i + 1,
 Fail = fail
-}
-
-)
-{
+};
 if (i == skip)
 {
 continue;
@@ -2139,7 +2136,6 @@ break;
 
 global::Kassyi.Curius.Tests.Shared.Core.UsingFailureKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Core__UsingFailureKernels__FailIf(i == failAt, source);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_update_ref(ref outs[0], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__UsingFailureKernels__LoopKernel) += i;
-}
 }
 
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref outs[1], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__UsingFailureKernels__LoopKernel + 1) = 7;
@@ -3285,6 +3281,9 @@ try
 __curius_fn_Kassyi__Curius__Tests__Shared__Core__UsingFailureKernels__FailIf(__curius_id_1_bodyFail==1,__curius_id_4_source);
 __curius_array_at(__curius_id_5_outs, 0, 635745893u)=__curius_add_i32(__curius_array_at(__curius_id_5_outs, 0, 635745893u),__curius_id_8_r.__curius_mb_Id);
 __curius_array_at(__curius_id_5_outs, 1, 535692409u)=7;
+__curius_state=-1;
+goto __curius_using_exit_0_0;
+goto __curius_using_done_0;
 }
 catch (...)
 {
@@ -3300,10 +3299,12 @@ __curius_using_dispose_failed();
 __curius_using_leave(__curius_using_outer);
 throw;
 }
+__curius_using_exit_0_0:
+__curius_id_8_r.__curius_dispose();
+return;
+__curius_using_done_0:
 __curius_id_8_r.__curius_dispose();
 }
-__curius_state=-1;
-return;
 }
 }
 #undef __curius_state
@@ -3424,21 +3425,16 @@ goto again;
 
 n = 10;
 again:
-using (var r = new global::Kassyi.Curius.Tests.Shared.Core.FailingResource
+using var r = new global::Kassyi.Curius.Tests.Shared.Core.FailingResource
 {
 Log = log,
 Source = source,
 Id = n + 1,
 Fail = disposeFail
-}
-
-)
-{
+};
 global::Kassyi.Curius.Tests.Shared.Core.UsingFailureKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Core__UsingFailureKernels__FailIf(bodyFail == 1, source);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_update_ref(ref outs[0], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__UsingFailureKernels__LabeledDeclarationKernel) += r.Id;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref outs[1], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__UsingFailureKernels__LabeledDeclarationKernel + 1) = 7;
-}
-
 __curius_ctx.__curius_state = -1;
 return;
 }
@@ -6464,6 +6460,9 @@ throw;
 __curius_id_5_b.__curius_dispose();
 }
 __curius_array_at(__curius_id_2_outs, 2, 1393522017u)=3;
+__curius_state=-1;
+goto __curius_using_exit_0_0;
+goto __curius_using_done_0;
 }
 catch (...)
 {
@@ -6479,10 +6478,12 @@ __curius_using_dispose_failed();
 __curius_using_leave(__curius_using_outer);
 throw;
 }
+__curius_using_exit_0_0:
+__curius_id_4_a.__curius_dispose();
+return;
+__curius_using_done_0:
 __curius_id_4_a.__curius_dispose();
 }
-__curius_state=-1;
-return;
 }
 }
 #undef __curius_state
@@ -6591,16 +6592,13 @@ switch (__curius_ctx.__curius_state)
 {
 case 0:
 {
-using (var a = new global::Kassyi.Curius.Tests.Shared.Core.FailingResource
+using var a = new global::Kassyi.Curius.Tests.Shared.Core.FailingResource
 {
 Log = log,
 Source = source,
 Id = 1,
 Fail = 0
-}
-
-)
-{
+};
 using (var b = new global::Kassyi.Curius.Tests.Shared.Core.FailingResource
 {
 Log = log,
@@ -6611,16 +6609,13 @@ Fail = 0
 
 )
 {
-using (var c = new global::Kassyi.Curius.Tests.Shared.Core.FailingResource
+using var c = new global::Kassyi.Curius.Tests.Shared.Core.FailingResource
 {
 Log = log,
 Source = source,
 Id = 3,
 Fail = 0
-}
-
-)
-{
+};
 #pragma warning disable CS8509
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(outs, 0, mode switch
 {
@@ -6631,11 +6626,8 @@ var __curius_unmatched => throw new global::System.Runtime.CompilerServices.Swit
 #pragma warning restore CS8509
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref outs[1], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__UsingFailureKernels__SwitchUnderNestedKernel + 1) = 9;
 }
-}
 
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref outs[2], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__UsingFailureKernels__SwitchUnderNestedKernel + 2) = 3;
-}
-
 __curius_ctx.__curius_state = -1;
 return;
 }
@@ -7814,6 +7806,9 @@ case 1: return 6;
 __curius_trap_abort(CuriusErrorCode::SwitchExpression, 313490770u);
 }());
 __curius_array_at(__curius_id_2_outs, 2, 1433026857u)=3;
+__curius_state=-1;
+goto __curius_using_exit_1_0;
+goto __curius_using_done_1;
 }
 catch (...)
 {
@@ -7829,10 +7824,12 @@ __curius_using_dispose_failed();
 __curius_using_leave(__curius_using_outer);
 throw;
 }
+__curius_using_exit_1_0:
+__curius_id_5_b.__curius_dispose();
+return;
+__curius_using_done_1:
 __curius_id_5_b.__curius_dispose();
 }
-__curius_state=-1;
-return;
 }
 }
 #undef __curius_state
@@ -7943,30 +7940,23 @@ case 0:
 {
 if (mode >= 0)
 {
-using (var a = new global::Kassyi.Curius.Tests.Shared.Core.FailingResource
+using var a = new global::Kassyi.Curius.Tests.Shared.Core.FailingResource
 {
 Log = log,
 Source = source,
 Id = 1,
 Fail = 0
-}
-
-)
-{
+};
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref outs[0], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__UsingFailureKernels__BlockScopeKernel) = 4;
 }
-}
 
-using (var b = new global::Kassyi.Curius.Tests.Shared.Core.FailingResource
+using var b = new global::Kassyi.Curius.Tests.Shared.Core.FailingResource
 {
 Log = log,
 Source = source,
 Id = 2,
 Fail = 0
-}
-
-)
-{
+};
 #pragma warning disable CS8509
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(outs, 1, mode switch
 {
@@ -7976,8 +7966,6 @@ var __curius_unmatched => throw new global::System.Runtime.CompilerServices.Swit
 }, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__UsingFailureKernels__BlockScopeKernel + 1);
 #pragma warning restore CS8509
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref outs[2], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__UsingFailureKernels__BlockScopeKernel + 2) = 3;
-}
-
 __curius_ctx.__curius_state = -1;
 return;
 }
@@ -8227,6 +8215,9 @@ throw;
 }
 __curius_id_4_b.__curius_dispose();
 }
+__curius_state=-1;
+goto __curius_using_exit_0_0;
+goto __curius_using_done_0;
 }
 catch (...)
 {
@@ -8242,10 +8233,12 @@ __curius_using_dispose_failed();
 __curius_using_leave(__curius_using_outer);
 throw;
 }
+__curius_using_exit_0_0:
+__curius_id_3_a.__curius_dispose();
+return;
+__curius_using_done_0:
 __curius_id_3_a.__curius_dispose();
 }
-__curius_state=-1;
-return;
 }
 }
 #undef __curius_state
@@ -8355,14 +8348,11 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 int t = global::Kassyi.Curius.Core.ThreadIndex.X;
-using (var a = new global::Kassyi.Curius.Tests.Shared.Core.CountingResource
+using var a = new global::Kassyi.Curius.Tests.Shared.Core.CountingResource
 {
 Counts = counts,
 Slot = 2 * t
-}
-
-)
-{
+};
 using (var b = new global::Kassyi.Curius.Tests.Shared.Core.CountingResource
 {
 Counts = counts,
@@ -8379,7 +8369,6 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(outs, t, t
 var __curius_unmatched => throw new global::System.Runtime.CompilerServices.SwitchExpressionException(__curius_unmatched),
 } : 10 + t, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__UsingFailureKernels__PartialKernel);
 #pragma warning restore CS8509
-}
 }
 
 __curius_ctx.__curius_state = -1;
@@ -9781,6 +9770,9 @@ throw;
 __curius_id_5_b.__curius_dispose();
 }
 __curius_array_at(__curius_id_2_outs, 2, 1694991081u)=3;
+__curius_state=-1;
+goto __curius_using_exit_0_0;
+goto __curius_using_done_0;
 }
 catch (...)
 {
@@ -9796,10 +9788,12 @@ __curius_using_dispose_failed();
 __curius_using_leave(__curius_using_outer);
 throw;
 }
+__curius_using_exit_0_0:
+__curius_id_4_a.__curius_dispose();
+return;
+__curius_using_done_0:
 __curius_id_4_a.__curius_dispose();
 }
-__curius_state=-1;
-return;
 }
 }
 #undef __curius_state
@@ -9908,16 +9902,13 @@ switch (__curius_ctx.__curius_state)
 {
 case 0:
 {
-using (var a = new global::Kassyi.Curius.Tests.Shared.Core.FailingResource
+using var a = new global::Kassyi.Curius.Tests.Shared.Core.FailingResource
 {
 Log = log,
 Source = source,
 Id = 1,
 Fail = 0
-}
-
-)
-{
+};
 using (var b = new global::Kassyi.Curius.Tests.Shared.Core.FailingResource
 {
 Log = log,
@@ -9933,8 +9924,6 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref outs[1]
 }
 
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref outs[2], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__UsingFailureKernels__DivideUnderNestedKernel + 3) = 3;
-}
-
 __curius_ctx.__curius_state = -1;
 return;
 }
@@ -13386,6 +13375,9 @@ throw;
 __curius_id_7_b.__curius_dispose();
 }
 __curius_array_at(__curius_id_2_outs, 2, 1028024225u)=3;
+__curius_state=-1;
+goto __curius_using_exit_0_0;
+goto __curius_using_done_0;
 }
 catch (...)
 {
@@ -13401,10 +13393,12 @@ __curius_using_dispose_failed();
 __curius_using_leave(__curius_using_outer);
 throw;
 }
+__curius_using_exit_0_0:
+__curius_id_4_a.__curius_dispose();
+return;
+__curius_using_done_0:
 __curius_id_4_a.__curius_dispose();
 }
-__curius_state=-1;
-return;
 }
 }
 #undef __curius_state
@@ -13513,16 +13507,13 @@ switch (__curius_ctx.__curius_state)
 {
 case 0:
 {
-using (var a = new global::Kassyi.Curius.Tests.Shared.Core.FailingResource
+using var a = new global::Kassyi.Curius.Tests.Shared.Core.FailingResource
 {
 Log = log,
 Source = source,
 Id = 1,
 Fail = 0
-}
-
-)
-{
+};
 #pragma warning disable CS8509
 global::System.Func<int, int> pick = v => v switch
 {
@@ -13546,8 +13537,6 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref outs[1]
 }
 
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref outs[2], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__UsingFailureKernels__LambdaUnderDeeperUsingKernel + 2) = 3;
-}
-
 __curius_ctx.__curius_state = -1;
 return;
 }
@@ -13856,6 +13845,9 @@ throw;
 __curius_id_8_b.__curius_dispose();
 }
 __curius_array_at(__curius_id_2_outs, 2, 1247530037u)=3;
+__curius_state=-1;
+goto __curius_using_exit_0_0;
+goto __curius_using_done_0;
 }
 catch (...)
 {
@@ -13871,10 +13863,12 @@ __curius_using_dispose_failed();
 __curius_using_leave(__curius_using_outer);
 throw;
 }
+__curius_using_exit_0_0:
+__curius_id_4_a.__curius_dispose();
+return;
+__curius_using_done_0:
 __curius_id_4_a.__curius_dispose();
 }
-__curius_state=-1;
-return;
 }
 }
 #undef __curius_state
@@ -13983,16 +13977,13 @@ switch (__curius_ctx.__curius_state)
 {
 case 0:
 {
-using (var a = new global::Kassyi.Curius.Tests.Shared.Core.FailingResource
+using var a = new global::Kassyi.Curius.Tests.Shared.Core.FailingResource
 {
 Log = log,
 Source = source,
 Id = 1,
 Fail = 0
-}
-
-)
-{
+};
 #pragma warning disable CS8509
 global::System.Func<int, int> pick = v =>
 {
@@ -14026,8 +14017,6 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref outs[1]
 }
 
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref outs[2], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__UsingFailureKernels__LambdaOwnUsingUnderDeeperUsingKernel + 2) = 3;
-}
-
 __curius_ctx.__curius_state = -1;
 return;
 }
