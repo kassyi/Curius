@@ -93,6 +93,12 @@ function splitSegments(dialect, command, found = null) {
       i += next === '\r' ? 3 : 2;
       continue;
     }
+    // An escaped quote outside quotes is a character and opens nothing: 'it'\''s', don\'t, and `' in PowerShell
+    if (ch === escapeCharacter(dialect) && (next === "'" || next === '"')) {
+      current += ch + next;
+      i += 2;
+      continue;
+    }
     // A comment (# at the start of a word) runs to the end of the line
     if (ch === '#' && (i === 0 || /\s/.test(command[i - 1]))) {
       note('comment', i);
@@ -101,7 +107,13 @@ function splitSegments(dialect, command, found = null) {
       }
       continue;
     }
-    if (ch === '<' && next === '<' && command[i + 2] !== '<') {
+    if (ch === '<' && next === '<' && command[i + 2] === '<') {
+      current += '<<<'; // a bash here-string: its word stands on the same line
+      i += 3;
+      continue;
+    }
+    // Inside $(( ... )) and (( ... )) << shifts
+    if (ch === '<' && next === '<' && !/\(\((?:(?!\)\))[\s\S])*$/.test(current)) {
       const match = /^<<(-?)[ \t]*(?:'([^']*)'|"([^"]*)"|\\?([A-Za-z_][\w-]*))/.exec(command.slice(i));
       if (match !== null) {
         heredocs.push({ word: match[2] || match[3] || match[4], stripTabs: match[1] === '-' });
@@ -342,7 +354,7 @@ function substitutions(dialect, segment) {
   let quote = '';
   for (let i = 0; i < segment.length; i++) {
     const ch = segment[i];
-    if (quote === '"' && ch === escapeCharacter(dialect)) {
+    if (quote !== "'" && ch === escapeCharacter(dialect)) {
       i++;
     } else if (ch === "'" && quote !== '"') {
       quote = quote === "'" ? '' : "'";
