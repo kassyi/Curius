@@ -28,6 +28,49 @@ public static partial class ManagedGpuContext
         }
     }
 
+    /// <summary>
+    /// Does what <see cref="__curius_ensure_stack(string, string)"/> does for a function that uses
+    /// <paramref name="reserveBytes"/> of stack before the next check, more than the room .NET keeps for a call. For
+    /// generated code only.
+    /// </summary>
+    /// <param name="memberName">The name of the function.</param>
+    /// <param name="place">The place of the function in the user's source, <c>File.cu.cs(line,column)</c>.</param>
+    /// <param name="reserveBytes">The bytes of stack that the function uses until the next check.</param>
+    /// <exception cref="InsufficientExecutionStackException">The stack of the calling thread is nearly used up.</exception>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    // ReSharper disable once UnusedMember.Global -- Public API for code generators
+    public static void __curius_ensure_stack(string memberName, string place, long reserveBytes)
+    {
+        if (!HasStack(reserveBytes))
+        {
+            ThrowStackExhausted(memberName, place);
+        }
+    }
+
+    // [WHY] .NET says only whether a fixed amount of stack is left (TryEnsureSufficientExecutionStack), so the bytes
+    // are taken in steps smaller than that amount, with the question asked at the end of each. No step can run past the
+    // end of the stack, and all of them are given back before the function runs
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    [SkipLocalsInit]
+    private static unsafe bool HasStack(long bytes)
+    {
+        const int StepBytes = 32 * 1024;
+        if (!RuntimeHelpers.TryEnsureSufficientExecutionStack())
+        {
+            return false;
+        }
+
+        if (bytes <= 0)
+        {
+            return true;
+        }
+
+        var step = stackalloc byte[StepBytes];
+        // Written and read after the call, so that the step stays on the stack while the next ones run
+        Volatile.Write(ref *step, 1);
+        return HasStack(bytes - StepBytes) & (Volatile.Read(ref *step) == 1);
+    }
+
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static void ThrowStackExhausted(string memberName, string place) =>
         throw new InsufficientExecutionStackException(

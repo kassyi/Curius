@@ -42,6 +42,44 @@ internal static class RecursionCycles
     }
 
     /// <summary>
+    /// The stack that the check of <paramref name="method"/>, which can call itself, asks for beyond its margin.
+    /// </summary>
+    public static RecursionStackReserve GetReserve(IMethodSymbol method, Compilation compilation)
+    {
+        var (frame, below, _) = GetStackUse(method, compilation);
+        return RecursionStackReserve.Create(below + new StackBytes(0, frame.ManagedInBody));
+    }
+
+    /// <summary>
+    /// The stack that the check of the local function <paramref name="function"/>, which can call itself, asks for
+    /// beyond its margin. Its frame and calls are part of those of the member that declares it.
+    /// </summary>
+    public static RecursionStackReserve GetLocalFunctionReserve(IMethodSymbol function, Compilation compilation)
+    {
+        ISymbol? member = function;
+        while (member is IMethodSymbol { MethodKind: MethodKind.LocalFunction or MethodKind.AnonymousFunction })
+        {
+            member = member.ContainingSymbol;
+        }
+
+        if (member is not IMethodSymbol method)
+        {
+            return default;
+        }
+
+        var (frame, below, _) = GetStackUse(method, compilation);
+        return RecursionStackReserve.Create(
+            StackBytes.Max(frame.Bytes, below) + new StackBytes(0, frame.ManagedInBody));
+    }
+
+    /// <summary>
+    /// The bytes of stack that a call of <paramref name="method"/> uses before a stack check runs, for the record of a
+    /// function that another assembly calls.
+    /// </summary>
+    public static int GetEntryStackBytes(IMethodSymbol method, Compilation compilation) =>
+        (int)Math.Min(GetStackUse(method, compilation).Entry.Native, int.MaxValue);
+
+    /// <summary>
     /// Whether <paramref name="body"/> declares a local function that calls itself, directly or through other local
     /// functions (<see cref="SuspensionAnalysis.IsRecursiveLocalFunction"/>).
     /// </summary>
@@ -123,7 +161,23 @@ internal static class RecursionCycles
     }
 
     private static RecursionGraph GetGraph(Compilation compilation) =>
-        s_graphs.GetValue(compilation, static c => new RecursionGraph(c, m => GetCallees(m, c)));
+        s_graphs.GetValue(compilation,
+            static c => new RecursionGraph(c, m => GetCallees(m, c), m => GetFrameSize(m, c)));
+
+    private static (StackFrameSize Frame, StackBytes Below, StackBytes Entry) GetStackUse(IMethodSymbol method,
+        Compilation compilation) =>
+        GetGraph(compilation).GetStackUse(
+            SuspensionAnalysis.ToCanonicalDefinitionPart(method.GetConstructedReducedFrom() ?? method));
+
+    // The frame of a function of another assembly stands for all that it uses, as its assembly recorded it
+    private static StackFrameSize GetFrameSize(IMethodSymbol method, Compilation compilation) =>
+        SuspensionAnalysis.TryGetReachableBodies(method, alsoKernels: true, compilation, out var bodies)
+            ? StackFrameSize.Of(bodies, TypeArgumentMap.Of(method), compilation)
+            : DeviceExportTable.TryFind(method, out var imported) ||
+              DirectCallees.TryFindImportedStruct(method, out imported)
+                ? new StackFrameSize(
+                    new StackBytes(imported.Record.Traits.StackBytes, imported.Record.Traits.StackBytes), 0)
+                : default;
 
     private static ImmutableArray<IMethodSymbol> GetCallees(IMethodSymbol method, Compilation compilation)
     {

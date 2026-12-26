@@ -49,6 +49,15 @@ public partial class RecursionStackTests
                 RecursionStackKernels.LaunchStructMemberKernel(depths, result, blockDimX: Warp);
                 Assert.Equal(depths.Select(static d => d * 3), result);
 
+                // Two kernels share the property, so its check is written once in the generated code of each
+                result = Fill(Warp, Untouched);
+                RecursionStackKernels.LaunchPropertyKernel(depths, result, blockDimX: Warp);
+                Assert.Equal(depths.Select(static d => d * 5), result);
+
+                result = Fill(Warp, Untouched);
+                RecursionStackKernels.LaunchPropertyPlusOneKernel(depths, result, blockDimX: Warp);
+                Assert.Equal(depths.Select(static d => d * 5 + 1), result);
+
                 // Even(n) is 1 for an even n and 0 for an odd one
                 result = Fill(Warp, Untouched);
                 RecursionStackKernels.LaunchMutualKernel(depths, result, blockDimX: Warp);
@@ -132,6 +141,7 @@ public partial class RecursionStackTests
     [InlineData("Mutual")]
     [InlineData("LocalFunction")]
     [InlineData("StructMember")]
+    [InlineData("Property")]
     [InlineData("PrimaryConstructor")]
     public void Recursion_EveryFormOfCycle_ThrowsInsufficientExecutionStack(string form)
     {
@@ -140,7 +150,7 @@ public partial class RecursionStackTests
         {
             // A cycle of struct members alone has no check on the managed path: it runs the struct as the user wrote it,
             // and .NET ends the process with StackOverflowException
-            if (form is "StructMember" or "PrimaryConstructor" && path.Path == DiffPath.Managed)
+            if (form is "StructMember" or "Property" or "PrimaryConstructor" && path.Path == DiffPath.Managed)
             {
                 continue;
             }
@@ -301,11 +311,11 @@ public partial class RecursionStackTests
             path.Preflight?.Invoke();
             path.Run(() =>
             {
-                // Each level of Wide takes about 32 KiB, half the 64 KiB that the documentation allows between two
-                // checks. The check must compare the low end of that frame, not its top, with the floor: from the top,
-                // a frame whose top lies just above the floor passes, the next call fails with almost no stack left
-                // below its frame, and raising the failure runs past the end of the stack. The pad moves the first
-                // frame by 1 KiB steps over one frame size, so one of them lands there
+                // Each level of Wide takes about 32 KiB, half the 64 KiB that are half of the margin of a check. The
+                // check must compare the low end of that frame, not its top, with the floor: from the top, a frame
+                // whose top lies just above the floor passes, the next call fails with almost no stack left below its
+                // frame, and raising the failure runs past the end of the stack. The pad moves the first frame by 1 KiB
+                // steps over one frame size, so one of them lands there
                 for (int pad = 0; pad <= 32; pad++)
                 {
                     int[] result = Fill(1, Untouched);
@@ -337,10 +347,10 @@ public partial class RecursionStackTests
             path.Preflight?.Invoke();
             path.Run(() =>
             {
-                // Each level of NearLimit takes about 60 KiB, just under the 64 KiB that the documentation allows
-                // between two checks. Raising the failure needs stack of its own below that frame (on Windows x64 the
-                // catch runs before the stack is unwound), so a margin of exactly 64 KiB let frames of 40 KiB and more
-                // end the process. The pad moves the first frame by 1 KiB steps over one frame size
+                // Each level of NearLimit takes about 60 KiB, just under the 64 KiB that are half of the margin of a
+                // check. Raising the failure needs stack of its own below that frame (on Windows x64 the catch runs
+                // before the stack is unwound), so a margin of exactly 64 KiB let frames of 40 KiB and more end the
+                // process. The pad moves the first frame by 1 KiB steps over one frame size
                 for (int pad = 0; pad <= 60; pad++)
                 {
                     int[] result = Fill(1, Untouched);
@@ -356,6 +366,55 @@ public partial class RecursionStackTests
         }
     }
 
+    // The frames that run between two checks are larger than the margin that a check keeps: the check asks for them too
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("LargeLeaf")]
+    [InlineData("Chain")]
+    [InlineData("LargeOwnFrame")]
+    [InlineData("LargePair")]
+    [InlineData("LocalFunctionOverLargeLeaf")]
+    public void Recursion_FramesLargerThanTheMargin_ThrowsInsufficientExecutionStackWithoutCrash(string form)
+    {
+        SkipOnCuda();
+        foreach (var path in DiffPaths.Available)
+        {
+            path.Preflight?.Invoke();
+            path.Run(() =>
+            {
+                int[] result = Fill(1, Untouched);
+                Assert.Throws<InsufficientExecutionStackException>(() => LaunchLarge(form, [Endless], result));
+                Assert.Equal(Untouched, result[0]);
+
+                // A depth that fits runs to the end
+                LaunchLarge(form, [2], result);
+                Assert.Equal(3, result[0]);
+            });
+        }
+    }
+
+    private static void LaunchLarge(string form, int[] depths, int[] result)
+    {
+        switch (form)
+        {
+            case "LargeLeaf":
+                RecursionStackKernels.LaunchOverLargeLeafKernel(depths, result, blockDimX: 1);
+                break;
+            case "Chain":
+                RecursionStackKernels.LaunchOverChainKernel(depths, result, blockDimX: 1);
+                break;
+            case "LargeOwnFrame":
+                RecursionStackKernels.LaunchLargeOwnFrameKernel(depths, result, blockDimX: 1);
+                break;
+            case "LargePair":
+                RecursionStackKernels.LaunchLargePairKernel(depths, result, blockDimX: 1);
+                break;
+            default:
+                RecursionStackKernels.LaunchLocalFunctionOverLargeLeafKernel(depths, result, blockDimX: 1);
+                break;
+        }
+    }
+
     private static void Launch(string form, int[] depths, int[] result)
     {
         switch (form)
@@ -368,6 +427,9 @@ public partial class RecursionStackTests
                 break;
             case "LocalFunction":
                 RecursionStackKernels.LaunchLocalFunctionKernel(depths, result, blockDimX: Warp);
+                break;
+            case "Property":
+                RecursionStackKernels.LaunchPropertyKernel(depths, result, blockDimX: Warp);
                 break;
             case "PrimaryConstructor":
                 RecursionStackKernels.LaunchPrimaryConstructorKernel(depths, result, blockDimX: Warp);

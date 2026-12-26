@@ -187,7 +187,8 @@ internal static class DeviceFunctionRecords
             ReachesActiveMask: SuspensionAnalysis.ReachesActiveMaskOnStack(method, compilation),
             ReachesGridBarrier: SuspensionAnalysis.ReachesGridBarrierOnStack(method, compilation),
             MayThrow: DeviceFunctionTraps.MayThrow(method, compilation),
-            StaticSharedMemorySites: StaticSharedMemoryAnalysis.GetRecordedSites(method, compilation));
+            StaticSharedMemorySites: StaticSharedMemoryAnalysis.GetRecordedSites(method, compilation),
+            StackBytes: RecursionCycles.GetEntryStackBytes(method, compilation));
 
         return new DeviceExportRecord(
             DeviceExportRecord.FunctionKind,

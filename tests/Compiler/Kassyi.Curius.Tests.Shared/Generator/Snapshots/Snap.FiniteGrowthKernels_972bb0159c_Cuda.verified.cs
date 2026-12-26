@@ -88,7 +88,7 @@ internal static class __curius_sites
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[] Table = new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[]
 {
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1840605771u, "FiniteGrowthKernels.cs", 28, 9, "FiniteGrowthKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(785134212u, "FiniteGrowthKernels.cs", 16, 12, "FiniteGrowthKernel", "Insufficient stack to continue executing the program."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(785134212u, "FiniteGrowthKernels.cs", 16, 12, "Fin", "Insufficient stack to continue executing the program."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(913621678u, "FiniteGrowthKernels.cs", 37, 13, "SingleConstructionKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(149062954u, "FiniteGrowthKernels.cs", 38, 13, "SingleConstructionKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1352358502u, "FiniteGrowthKernels.cs", 39, 13, "SingleConstructionKernel", "Curius: a null array is read"),

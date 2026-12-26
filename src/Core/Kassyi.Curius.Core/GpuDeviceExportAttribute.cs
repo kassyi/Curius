@@ -280,4 +280,11 @@ public sealed class GpuDeviceExportAttribute : Attribute
     /// the size is not known. A kernel in another assembly adds them to its own static shared memory, each site once.
     /// </summary>
     public string[] StaticSharedMemorySites { get; set; } = [];
+
+    /// <summary>
+    /// Gets or sets the estimated bytes of CPU stack that a call of the function (of the struct member that uses the
+    /// most, for a struct) uses before a stack check runs. A recursive function of another assembly that calls it asks
+    /// for that much stack before the call.
+    /// </summary>
+    public int StackBytes { get; set; }
 }

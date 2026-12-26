@@ -664,7 +664,8 @@ internal sealed partial class ManagedExecutionRewriter(
             ? ManagedStackCheck.Add(
                 function,
                 original.Identifier.ValueText,
-                SourcePlace.Format(RecursionStackCheck.GetPlace(semanticModel, original, original.Identifier)))
+                SourcePlace.Format(RecursionStackCheck.GetPlace(semanticModel, original, original.Identifier)),
+                RecursionStackCheck.GetLocalFunctionReserve(node, semanticModel).Managed)
             : visited;
     }
 

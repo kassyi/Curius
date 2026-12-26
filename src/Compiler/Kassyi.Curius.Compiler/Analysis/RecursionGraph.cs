@@ -14,7 +14,10 @@ namespace Kassyi.Curius.Compiler.Analysis;
 /// the walk's path that is a construction of the same definition, which closes the cycle of the definitions on it.
 /// </para>
 /// </remarks>
-internal sealed class RecursionGraph(Compilation compilation, Func<IMethodSymbol, ImmutableArray<IMethodSymbol>> getCallees)
+internal sealed class RecursionGraph(
+    Compilation compilation,
+    Func<IMethodSymbol, ImmutableArray<IMethodSymbol>> getCallees,
+    Func<IMethodSymbol, StackFrameSize> getFrameSize)
 {
     private readonly object _gate = new();
     private readonly Dictionary<IMethodSymbol, Node> _nodes = new(SymbolEqualityComparer.Default);
@@ -26,6 +29,23 @@ internal sealed class RecursionGraph(Compilation compilation, Func<IMethodSymbol
         lock (_gate)
         {
             return Settle(method).Recursive;
+        }
+    }
+
+    /// <summary>
+    /// The frame of <paramref name="method"/>, the bytes that the functions it calls use until one of them checks the
+    /// stack, and the bytes that a caller of <paramref name="method"/> has to leave for it.
+    /// </summary>
+    /// <remarks>
+    /// The functions of one cycle count together: a C++ compiler can inline them into one frame.
+    /// </remarks>
+    public (StackFrameSize Frame, StackBytes Below, StackBytes Entry) GetStackUse(IMethodSymbol method)
+    {
+        lock (_gate)
+        {
+            var node = Settle(method);
+            var entry = GetEntryBytes(node);
+            return (GetFrame(node), GetBytesBelow(node), entry);
         }
     }
 
@@ -85,6 +105,67 @@ internal sealed class RecursionGraph(Compilation compilation, Func<IMethodSymbol
             throw;
         }
     }
+
+    // The bytes from the call of the node to the next stack check: its frame and the deepest chain under it, or for a
+    // function that checks the stack itself the frames of its cycle. A walk with its own stack, as the one of Walk
+    private StackBytes GetEntryBytes(Node start)
+    {
+        var frames = new Stack<Frame>();
+        frames.Push(new Frame(start, 0));
+        while (frames.Count > 0)
+        {
+            var frame = frames.Pop();
+            var node = frame.Node;
+            if (node.EntryBytes is not null)
+            {
+                continue;
+            }
+
+            if (frame.Next < node.Successors.Length)
+            {
+                frames.Push(new Frame(node, frame.Next + 1));
+                var next = node.Successors[frame.Next];
+                if (next.Component != node.Component && next.EntryBytes is null)
+                {
+                    frames.Push(new Frame(next, 0));
+                }
+
+                continue;
+            }
+
+            node.EntryBytes = node.Recursive ? GetCycleBytes(node) : GetFrame(node).Bytes + GetBytesBelow(node);
+        }
+
+        return start.EntryBytes ?? default;
+    }
+
+    // Every function called from outside the cycle of the node has its entry bytes already
+    private StackBytes GetBytesBelow(Node node)
+    {
+        var below = node.Recursive ? GetCycleBytes(node) : default;
+        foreach (var next in node.Successors)
+        {
+            if (next.Component != node.Component)
+            {
+                below = StackBytes.Max(below, next.EntryBytes ?? default);
+            }
+        }
+
+        return below;
+    }
+
+    private StackBytes GetCycleBytes(Node node)
+    {
+        var bytes = default(StackBytes);
+        foreach (var member in node.Component)
+        {
+            bytes += GetFrame(member).Bytes;
+        }
+
+        return bytes;
+    }
+
+    private StackFrameSize GetFrame(Node node) => node.FrameSize ??= getFrameSize(node.Method);
 
     private Node GetNode(IMethodSymbol method)
     {
@@ -216,6 +297,7 @@ internal sealed class RecursionGraph(Compilation compilation, Func<IMethodSymbol
     {
         // The component is the nodes above top on the stack and top itself: more than one when top is not the first out
         var recursive = component.Peek() != top || top.CallsItself;
+        var members = new List<Node>();
         Node member;
         do
         {
@@ -223,6 +305,8 @@ internal sealed class RecursionGraph(Compilation compilation, Func<IMethodSymbol
             member.OnStack = false;
             member.Recursive = recursive;
             member.Settled = true;
+            member.Component = members;
+            members.Add(member);
         }
         while (member != top);
     }
@@ -254,5 +338,13 @@ internal sealed class RecursionGraph(Compilation compilation, Func<IMethodSymbol
         public IMethodSymbol? Definition { get; set; }
 
         public Node[] Successors { get; set; } = [];
+
+        // The nodes of the strongly connected component of the node, itself included; one list for all of them
+        public List<Node> Component { get; set; } = [];
+
+        public StackFrameSize? FrameSize { get; set; }
+
+        // Null until GetEntryBytes has found it
+        public StackBytes? EntryBytes { get; set; }
     }
 }

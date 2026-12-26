@@ -21,6 +21,29 @@ public partial struct RecursionDepthWalker
     public int Walk(int n) => n == 0 ? 0 : Step + Walk(n - 1);
 }
 
+/// <summary>
+/// A struct whose property reads itself. Two kernels use it: the generated code of both holds the check of the property,
+/// at the same place of the source.
+/// </summary>
+public partial struct RecursionPropertyWalker
+{
+    public int Left;
+
+    public int Total
+    {
+        get
+        {
+            if (Left == 0)
+            {
+                return 0;
+            }
+
+            var next = new RecursionPropertyWalker { Left = Left - 1 };
+            return 5 + next.Total;
+        }
+    }
+}
+
 /// <summary>A struct whose primary constructor calls itself in a field initializer.</summary>
 public partial struct RecursionPrimaryConstructor(int n)
 {
@@ -80,6 +103,22 @@ public static partial class RecursionStackKernels
         int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
         var walker = new RecursionDepthWalker { Step = 3 };
         result[tid] = walker.Walk(depths[tid]);
+    }
+
+    [GpuKernel]
+    public static void PropertyKernel(int[] depths, int[] result)
+    {
+        int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        var walker = new RecursionPropertyWalker { Left = depths[tid] };
+        result[tid] = walker.Total;
+    }
+
+    [GpuKernel]
+    public static void PropertyPlusOneKernel(int[] depths, int[] result)
+    {
+        int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        var walker = new RecursionPropertyWalker { Left = depths[tid] };
+        result[tid] = walker.Total + 1;
     }
 
     [GpuKernel]
@@ -152,7 +191,7 @@ public static partial class RecursionStackKernels
         result[tid] = Down(depths[tid]) + shared[0];
     }
 
-    // About 32 KiB of locals: half the 64 KiB that the documentation allows between two checks
+    // About 32 KiB of locals: half the 64 KiB that are half of the margin of a check
     private const int WideLength = 8_000;
 
     // Each level fills a stack array, recurses, then reads it, so the array stays in the frame across the call.
@@ -188,7 +227,145 @@ public static partial class RecursionStackKernels
         result[tid] = Padded(pads[tid], depths[tid], tid);
     }
 
-    // About 60 KiB of locals: just under the 64 KiB that the documentation allows between two checks
+    // 128 KiB of stackalloc: as large as the margin of a stack check on both CPU paths
+    private const int LargeLength = 32 * 1024;
+
+    // LargeLeaf(n) is n
+    [GpuDeviceFunction]
+    public static int LargeLeaf(int n)
+    {
+        Span<int> scratch = stackalloc int[LargeLength];
+        for (int k = 0; k < LargeLength; k++)
+        {
+            scratch[k] = n + k;
+        }
+
+        int slot = n % LargeLength;
+        return scratch[slot] - slot;
+    }
+
+    // Three frames of 48 KiB below the recursive function, none of them larger than the margin alone.
+    // ChainTop(n) is 3 * n
+    private const int ChainLength = 12 * 1024;
+
+    [GpuDeviceFunction]
+    public static int ChainBottom(int n)
+    {
+        Span<int> scratch = stackalloc int[ChainLength];
+        for (int k = 0; k < ChainLength; k++)
+        {
+            scratch[k] = n + k;
+        }
+
+        int slot = n % ChainLength;
+        return scratch[slot] - slot;
+    }
+
+    [GpuDeviceFunction]
+    public static int ChainMiddle(int n)
+    {
+        Span<int> scratch = stackalloc int[ChainLength];
+        for (int k = 0; k < ChainLength; k++)
+        {
+            scratch[k] = n + k;
+        }
+
+        int below = ChainBottom(n);
+        int slot = n % ChainLength;
+        return below + scratch[slot] - slot;
+    }
+
+    [GpuDeviceFunction]
+    public static int ChainTop(int n)
+    {
+        Span<int> scratch = stackalloc int[ChainLength];
+        for (int k = 0; k < ChainLength; k++)
+        {
+            scratch[k] = n + k;
+        }
+
+        int below = ChainMiddle(n);
+        int slot = n % ChainLength;
+        return below + scratch[slot] - slot;
+    }
+
+    // Calls a function with a large frame at every level, whose own frame is small. Each of these is n + 1
+    [GpuDeviceFunction]
+    public static int OverLargeLeaf(int n) => n == 0 ? 1 : LargeLeaf(n) - n + 1 + OverLargeLeaf(n - 1);
+
+    [GpuDeviceFunction]
+    public static int OverChain(int n) => n == 0 ? 1 : ChainTop(n) - 3 * n + 1 + OverChain(n - 1);
+
+    // The large frame is that of the recursive function
+    [GpuDeviceFunction]
+    public static int LargeOwnFrame(int n)
+    {
+        Span<int> scratch = stackalloc int[LargeLength];
+        for (int k = 0; k < LargeLength; k++)
+        {
+            scratch[k] = n + k;
+        }
+
+        int below = n == 0 ? 0 : LargeOwnFrame(n - 1);
+        int slot = n % LargeLength;
+        return below + scratch[slot] - slot - n + 1;
+    }
+
+    // Two functions that call each other, where only one has a large frame
+    [GpuDeviceFunction]
+    public static int SmallOfPair(int n) => n == 0 ? 1 : 1 + LargeOfPair(n - 1);
+
+    [GpuDeviceFunction]
+    public static int LargeOfPair(int n)
+    {
+        Span<int> scratch = stackalloc int[LargeLength];
+        for (int k = 0; k < LargeLength; k++)
+        {
+            scratch[k] = n + k;
+        }
+
+        int below = n == 0 ? 0 : SmallOfPair(n - 1);
+        int slot = n % LargeLength;
+        return below + scratch[slot] - slot - n + 1;
+    }
+
+    [GpuKernel]
+    public static void OverLargeLeafKernel(int[] depths, int[] result)
+    {
+        int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        result[tid] = OverLargeLeaf(depths[tid]);
+    }
+
+    [GpuKernel]
+    public static void OverChainKernel(int[] depths, int[] result)
+    {
+        int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        result[tid] = OverChain(depths[tid]);
+    }
+
+    [GpuKernel]
+    public static void LargeOwnFrameKernel(int[] depths, int[] result)
+    {
+        int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        result[tid] = LargeOwnFrame(depths[tid]);
+    }
+
+    [GpuKernel]
+    public static void LargePairKernel(int[] depths, int[] result)
+    {
+        int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        result[tid] = SmallOfPair(depths[tid]);
+    }
+
+    [GpuKernel]
+    public static void LocalFunctionOverLargeLeafKernel(int[] depths, int[] result)
+    {
+        int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        int Down(int n) => n == 0 ? 1 : LargeLeaf(n) - n + 1 + Down(n - 1);
+        result[tid] = Down(depths[tid]);
+    }
+
+    // About 60 KiB of locals: just under the 64 KiB that are half of the margin of a check
     private const int NearLimitLength = 15_000;
 
     // Wide with a frame near the documented limit. NearLimit(n, seed) is n + 1

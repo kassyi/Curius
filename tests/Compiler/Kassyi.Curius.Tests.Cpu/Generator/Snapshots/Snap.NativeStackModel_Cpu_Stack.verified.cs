@@ -657,7 +657,7 @@ __curius_id_3_recorder.__curius_dispose();
 }
 }
 }
-", ManagedStateMachine = true, ManagedStackForm = true)]
+", ManagedStateMachine = true, ManagedStackForm = true, StackBytes = 24)]
 [assembly: global::Kassyi.Curius.Core.GpuDeviceExportAttribute({FormatVersion}, @"{PreludeHash}", @"Struct", @"T:Kassyi.Curius.Tests.Cpu.Core.FailureAfterBarrierBuffers", CppName = @"__curius_ty_Kassyi__Curius__Tests__Cpu__Core__FailureAfterBarrierBuffers", Effect = @"Memory", CudaBody = @"#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Cpu__Core__FailureAfterBarrierBuffers__
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Cpu__Core__FailureAfterBarrierBuffers__
 struct __curius_ty_Kassyi__Curius__Tests__Cpu__Core__FailureAfterBarrierBuffers
