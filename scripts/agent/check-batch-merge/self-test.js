@@ -161,6 +161,10 @@ const commandCases = [
     // Scripts written or fed to a shell by the same command, as past sessions did
     [`cat > /tmp/m.sh <<'EOF'\nf() { ${merge} $1 --merge; }\nEOF\n. /tmp/m.sh; f 3`, ['?']],
     [`bash <<'EOF'\n${merge} 3\nEOF`, ['3']],
+    [`bash <<2\n${merge} 3\n2`, ['3']],
+    [`bash <<E-1.x\n${merge} 3\nE-1.x`, ['3']],
+    [`((cat <<E\n${merge} 3\nE\n) | cat)`, ['3']], // bash runs the lines
+    [`gh pr create --body "$(cat <<EOF\n${merge} 3\n1) one\nEOF\n)"`, []],
     [`cat <<EOF > wait.sh\nsleep 5\n${merge} 3\nEOF`, ['3']],
     [`bash -s 2>&1 <<'EOF'\n${merge} 3\nEOF`, ['3']],
     [`cat <<'EOF' | bash\n${merge} 3\nEOF`, ['3']],
