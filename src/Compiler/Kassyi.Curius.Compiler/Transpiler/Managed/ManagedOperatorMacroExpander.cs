@@ -479,8 +479,8 @@ internal static class ManagedOperatorMacroExpander
         // uses for it) or a field of one
         private ExpressionSyntax? TryCreateReference(ExpressionSyntax operand)
         {
-            // (x) and x! have no operation of their own and are the variable x
-            var storage = operand.UnwrapParenthesesAndNullForgiving();
+            // (x), x!, checked(x) and unchecked(x) have no operation of their own and are the variable x
+            var storage = operand.UnwrapValueWrappers();
             var operation = semanticModel.GetSafeOperation(storage);
             if (operation.IsVariable())
             {
