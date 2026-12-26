@@ -305,8 +305,14 @@ internal sealed class SyncGridMacroRule : IMacroTranspilerRule
             }
         }
 
+        if (node is ExpressionSyntax)
+        {
+            // [WHY] A statement writes its own prelude when it is visited; the expression of an expression-bodied
+            // lambda is a statement of the body only here
+            StatementPrelude.Emit(node, ref context);
+        }
+
         context.Visitor.Visit(node);
-        // The expression of an expression-bodied lambda is a statement of the body
         context.Emitter.Writer.AppendIf(node is ExpressionSyntax, ";").AppendLine();
     }
 

@@ -56,8 +56,7 @@ internal static class RefSyntaxHelper
         // An auto-property (emitted as its backing field) or a conditional / assignment expression (or member chain on one)
         // is a C++ lvalue even though it is a C# value, so copy it into a temporary rather than aliasing it (#999).
         // So does a variable that C# converts to a type with the same C++ spelling, by a cast or implicitly (#2783).
-        AppendTempAddress(ref context, expression, semanticModel,
-            NeedsTemporaryValueCopy(expression, semanticModel) || IsConvertedVariable(expression, semanticModel));
+        AppendTempAddress(ref context, expression, semanticModel, ReadsCppLValue(expression, semanticModel));
     }
 
     /// <summary>
@@ -119,9 +118,30 @@ internal static class RefSyntaxHelper
     }
 
     /// <summary>
-    /// Transpiles an operand of an operator macro passed by reference.
-    /// Uses the backing field storage address for auto-properties (<see cref="CppLocation.AutoPropertyStorage"/>)
-    /// to preserve aliasing without defensive copies.
+    /// Whether an operand of an operator macro passed by reference is the storage that the target receives: a variable,
+    /// or an auto-property (<see cref="CppLocation.AutoPropertyStorage"/>), which the device stores as a field. Any other
+    /// operand is a value, also where its C++ expression is an lvalue (<c>c ? a : b</c>): the target receives a copy, so
+    /// that writing its result does not change the operand.
+    /// </summary>
+    public static bool IsOperatorOperandLocation(ExpressionSyntax expression, SemanticModel semanticModel)
+    {
+        // A pointer is passed as it is
+        if (!NeedsAddressOf(expression, semanticModel) || HasExplicitRefSyntax(expression))
+        {
+            return true;
+        }
+
+        return ClassifyLocation(expression, semanticModel) switch
+        {
+            CppLocation.AutoPropertyStorage => true,
+            CppLocation.Storage => !NeedsTemporaryValueCopy(expression, semanticModel),
+            _ => false
+        };
+    }
+
+    /// <summary>
+    /// Transpiles an operand of an operator macro passed by reference: the address of its storage
+    /// (<see cref="IsOperatorOperandLocation"/>), or of a temporary that holds its value.
     /// </summary>
     public static void TranspileAsOperatorOperand(ref TranspileContext context, ExpressionSyntax expression)
     {
@@ -132,20 +152,19 @@ internal static class RefSyntaxHelper
             return;
         }
 
-        if (HasExplicitRefSyntax(expression) || ClassifyLocation(expression, semanticModel) is not CppLocation.None)
+        if (IsOperatorOperandLocation(expression, semanticModel))
         {
             context.Emitter.Writer.Append("&");
             context.Visitor.Visit(expression);
             return;
         }
 
-        context.Emitter.Writer.Append(CuriusInternalNames.Prelude.TempAddress);
-        AppendTempAddressTypeArgument(ref context, expression, semanticModel);
-        using (context.Emitter.Writer.Parentheses())
-        {
-            context.Visitor.Visit(expression);
-        }
+        AppendTempAddress(ref context, expression, semanticModel, ReadsCppLValue(expression, semanticModel));
     }
+
+    // Whether the C++ expression of a C# value can be an lvalue, whose address would be that of the variable it reads
+    private static bool ReadsCppLValue(ExpressionSyntax expression, SemanticModel semanticModel) =>
+        NeedsTemporaryValueCopy(expression, semanticModel) || IsConvertedVariable(expression, semanticModel);
 
     private static bool HasExplicitRefSyntax(ExpressionSyntax expression) =>
         expression.Parent is ArgumentSyntax
@@ -212,8 +231,8 @@ internal static class RefSyntaxHelper
     /// </summary>
     public static CppLocation ClassifyStorage(ExpressionSyntax expression, SemanticModel model)
     {
-        // x! is the variable x in C# as well
-        return expression.UnwrapParenthesesAndNullForgiving() switch
+        // x! and checked(x) are the variable x in C# as well
+        return UnwrapValueWrappers(expression) switch
         {
             DeclarationExpressionSyntax => CppLocation.Storage,
             ThisExpressionSyntax => CppLocation.Storage,
@@ -233,6 +252,8 @@ internal static class RefSyntaxHelper
             ElementAccessExpressionSyntax element => ClassifyElementAccess(element, model),
             PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.PointerIndirectionExpression } => CppLocation.Storage,
             ConditionalExpressionSyntax { WhenTrue: RefExpressionSyntax } or ConditionalExpressionSyntax { WhenFalse: RefExpressionSyntax } => CppLocation.Storage,
+            // [WHY] A ref assignment (r = ref p) is the variable it binds, and RefLocals writes it as that location
+            AssignmentExpressionSyntax { Right: RefExpressionSyntax } => CppLocation.Storage,
             InvocationExpressionSyntax invocation => ClassifyInvocation(invocation, model),
             var keyword when FieldKeywordExpression.TryGetBackingField(keyword, model, out var backingField) =>
                 ClassifySymbol(backingField),
@@ -339,7 +360,7 @@ internal static class RefSyntaxHelper
     {
         // A C# variable is its own location, whatever supplies it: (flag ? a : b)[0] is an element of an array, so a
         // conditional under it is not a value to copy. x! has no operation of its own, so its operand is asked
-        if (semanticModel.GetSafeOperation(expression.UnwrapParenthesesAndNullForgiving()).IsVariable())
+        if (semanticModel.GetSafeOperation(UnwrapValueWrappers(expression)).IsVariable())
         {
             return false;
         }
@@ -411,7 +432,8 @@ internal static class RefSyntaxHelper
 
         // A ref conditional (c ? ref a : ref b) is a C# variable, the one of its branches, so a member chain on it is
         // that variable's location, not a value to copy
-        return current is ConditionalExpressionSyntax { WhenTrue: not RefExpressionSyntax } or AssignmentExpressionSyntax;
+        return current is ConditionalExpressionSyntax { WhenTrue: not RefExpressionSyntax } or
+            AssignmentExpressionSyntax { Right: not RefExpressionSyntax };
     }
 
     // [WHY] The prelude writes a property of an imported type (Value and HasValue of a Nullable<T>, Length of an array
@@ -423,7 +445,7 @@ internal static class RefSyntaxHelper
         } &&
         !EmittedUserTypes.IsEmittedUserType(containingType);
 
-    // Strips (x), x! and checked(x), which have the value of x
+    // Strips (x), x! and checked(x), which name what x names: its variable, or its value
     private static ExpressionSyntax UnwrapValueWrappers(ExpressionSyntax expression)
     {
         while (true)

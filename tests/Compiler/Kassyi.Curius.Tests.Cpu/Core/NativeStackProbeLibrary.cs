@@ -61,7 +61,7 @@ internal sealed class NativeStackProbeLibrary : IDisposable
             var libraryPath = Path.Combine(directory, "lib" + stem + ".so");
 
             Assert.True(
-                toolchain.TryCompileCppToSharedLibrary(sourcePath, libraryPath, "x64", log, runsOnNativeStacks: true),
+                toolchain.TryCompileCppToSharedLibrary(sourcePath, libraryPath, "x64", runsOnNativeStacks: true, log),
                 string.Join(Environment.NewLine, engine.LoggedErrors));
 
             return new NativeStackProbeLibrary(directory, libraryPath, NativeLibrary.Load(libraryPath));
@@ -124,12 +124,12 @@ internal sealed class NativeStackProbeLibrary : IDisposable
 
                 // Clang omits STB_GNU_UNIQUE by default and rejects GCC's -fno-gnu-unique flag.
                 Assert.True(
-                    toolchain.TryCompileToObject(sourcePath, objPath, "x64", log, runsOnNativeStacks: true),
+                    toolchain.TryCompileToObject(sourcePath, objPath, "x64", runsOnNativeStacks: true, log),
                     string.Join(Environment.NewLine, engine.LoggedErrors));
             }
 
             Assert.True(
-                toolchain.TryLinkSharedLibrary([objPath], libraryPath, "x64", log, runsOnNativeStacks: true),
+                toolchain.TryLinkSharedLibrary([objPath], libraryPath, "x64", runsOnNativeStacks: true, log),
                 string.Join(Environment.NewLine, engine.LoggedErrors));
 
             return new NativeStackProbeLibrary(directory, libraryPath, NativeLibrary.Load(libraryPath));
@@ -183,9 +183,9 @@ internal sealed class NativeStackProbeLibrary : IDisposable
                     sourcePath,
                     libraryPath,
                     "x64",
+                    runsOnNativeStacks: runsOnNativeStacks,
                     log,
-                    sanitizers: sanitizers,
-                    runsOnNativeStacks: runsOnNativeStacks),
+                    sanitizers: sanitizers),
                 string.Join(Environment.NewLine, engine.LoggedErrors));
 
             return new NativeStackProbeLibrary(directory, libraryPath, NativeLibrary.Load(libraryPath));

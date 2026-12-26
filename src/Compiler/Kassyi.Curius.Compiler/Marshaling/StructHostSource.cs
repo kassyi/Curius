@@ -13,15 +13,29 @@ namespace Kassyi.Curius.Compiler.Marshaling;
 /// assigned (<see cref="HeldArrayGate"/>).
 /// </param>
 /// <param name="CpuResolves">The same for <paramref name="CpuText"/>.</param>
+/// <param name="CudaLayoutText">
+/// The <c>AliasLayout_</c> method of the CUDA shadow, or empty when no CUDA launcher of the kernel converts overlapping
+/// arguments.
+/// </param>
+/// <param name="CpuLayoutText">The same for the CPU.</param>
 internal readonly record struct StructHostSource(
     string AotStructPath,
     string CudaText,
     string CpuText,
     Accessibility Accessibility,
     bool CudaResolves = false,
-    bool CpuResolves = false)
+    bool CpuResolves = false,
+    string CudaLayoutText = "",
+    string CpuLayoutText = "")
 {
     public string GetText(bool isCuda) => isCuda ? CudaText : CpuText;
+
+    /// <summary>The <c>AliasLayout_</c> method of a dialect, or empty.</summary>
+    public string GetLayoutText(bool isCuda) => isCuda ? CudaLayoutText : CpuLayoutText;
+
+    /// <summary>The source with the <c>AliasLayout_</c> methods.</summary>
+    public StructHostSource WithLayouts(string cuda, string cpu) =>
+        this with { CudaLayoutText = cuda, CpuLayoutText = cpu };
 
     /// <summary>
     /// The text of one struct for a class whose kernels rendered it as <paramref name="kept"/> and
@@ -40,7 +54,9 @@ internal readonly record struct StructHostSource(
             CudaText = cuda ? other.CudaText : kept.CudaText,
             CudaResolves = kept.CudaResolves || other.CudaResolves,
             CpuText = cpu ? other.CpuText : kept.CpuText,
-            CpuResolves = cpu ? other.CpuResolves : kept.CpuResolves
+            CpuResolves = cpu ? other.CpuResolves : kept.CpuResolves,
+            CudaLayoutText = kept.CudaLayoutText.Length > 0 ? kept.CudaLayoutText : other.CudaLayoutText,
+            CpuLayoutText = kept.CpuLayoutText.Length > 0 ? kept.CpuLayoutText : other.CpuLayoutText
         };
     }
 

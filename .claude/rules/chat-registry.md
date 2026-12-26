@@ -25,6 +25,10 @@ It keeps no session name: a person can rename a session (`/rename`), so the name
   A priority that the old chat has in the job queue goes to the new one, and the waiting jobs of the old chat get the last
   priority. A new chat that has a priority keeps it. When the queue cannot do it, `set` still registers the chat and prints
   the reason with the command to try again.
+- The manager registers with `--role manager`, and a chat that builds batches of pull requests with `--role batch`.
+  `set` then prints which rules to read, and the hook repeats it at every start, resume and compaction. Every other chat
+  is a work chat, whatever its name says. `set` without `--role` keeps the role, a takeover hands it over, and
+  `--role work` removes it.
 - `set` changes nothing and exits 1 when another chat has the call name. Use `--replace` for a takeover, or another name.
 - A chat that hands its work over writes its own ref and this `--replace` command into the handoff.
   When it is resumed later, it does not register again.
@@ -37,7 +41,8 @@ It keeps no session name: a person can rename a session (`/rename`), so the name
   Exit 1 means no chat has that name, exit 2 means it is ambiguous. Ask the user in both cases; do not guess.
 - Find the row with that ref in `ListAgents`. No row means the chat has ended: tell the user instead of sending.
 - Load `SendMessage` with ToolSearch before sending, and send to `<name shown in that row> [<ref>]`.
-- Never send to a ref that is not in the registry, and never ask a chat to do work outside its topic.
+- Never send to a ref that is not in the registry, and never ask a chat to do work outside its topic. The one exception:
+  the manager may offer such work, and the chat may decline ([Manager Charter](../../.agents/rules/manager-charter.md) §4).
 
 ## 3. Keeping it current
 

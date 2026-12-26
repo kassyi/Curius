@@ -341,7 +341,7 @@ Rows about a barrier (`Gpu.SyncThreads()`) say what happens when the variable of
 | `ref` local reassigned across a barrier | 7.3 | Not supported yet: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) on the CPU dialect (#921) |
 | `ref` local reassigned to elements of a stack array | 7.3 | Not supported yet: [CURI0091](../03_bcl_api/diagnostics/CURI0091.md) (#914) |
 | `for (ref int x = ref p; ...; x = ref q)` | 7.3 | Supported |
-| `foreach (ref int x in span)` and `foreach (ref readonly int x in span)` | 7.3 | Supported |
+| `foreach (ref int x in span)` and `foreach (ref readonly int x in span)`, also over an `[InlineArray]` struct | 7.3 | Supported |
 | `foreach (ref ...)` with a barrier in the body | 7.3 | Not supported yet: [CURI0039](../03_bcl_api/diagnostics/CURI0039.md) (#921) |
 | Throw expression (`?? throw`, `c ? a : throw`, `=> throw`) | 7.0 | Supported (an executed throw ends the launch with the exception) |
 | Binary literals and digit separators | 7.0 | Supported |
@@ -525,7 +525,7 @@ The compiler accepts `record struct`, `with`, lambdas with natural types, `requi
 | Instance member through the type name in `nameof` (`nameof(S.Items.Length)`) | 12 | Supported |
 | `ref readonly` parameter of a device function (called with `ref` and `in`) and of a kernel | 12 | Supported |
 | `[Experimental]` on a device function or a struct used in device code | 12 | Broken: generated C# of the CPU dialect fails to compile (#2506) |
-| Interceptors (`[InterceptsLocation]`) | 12 | Broken: the CPU paths run the original method (#1727) |
+| Interceptors (`[InterceptsLocation]`) | 12 | Not supported: [CURI0133](../03_bcl_api/diagnostics/CURI0133.md) - Curius cannot see the interceptor that another generator writes |
 
 ## C# 13 to 15
 

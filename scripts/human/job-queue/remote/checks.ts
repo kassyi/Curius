@@ -27,6 +27,8 @@ import {
 import { findDangerousSshOption } from "./config.ts";
 import { buildResetScript, resetWorker } from "./control.ts";
 import { RemoteExecutorChecks } from "./executor-checks.ts";
+import { RemoteLogWriteBackChecks } from "./log-writeback-checks.ts";
+import { RemoteRequirementChecks } from "./requirement-checks.ts";
 import { buildExecScript, RemoteRunner } from "./runner.ts";
 import { RemoteServerChecks } from "./server-checks.ts";
 import {
@@ -1104,5 +1106,7 @@ export const RemoteChecks: Record<string, (assert: AssertModule) => void | Promi
   ...RemoteArtifactChecks,
   ...RemoteTranslatorChecks,
   ...RemoteExecutorChecks,
+  ...RemoteLogWriteBackChecks,
   ...RemoteServerChecks,
+  ...RemoteRequirementChecks,
 };

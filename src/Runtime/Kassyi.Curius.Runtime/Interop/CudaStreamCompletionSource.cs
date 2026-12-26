@@ -371,9 +371,10 @@ internal sealed class CudaStreamCompletionSource : IValueTaskSource, IDisposable
             // are acted upon; success is always left to the host callback, which owns the reuse handshake.
             status = RelaxedDriverCalls.StreamQuery(stream);
         }
-        catch (CudaException ex)
+        catch (Exception ex)
         {
-            // The owning context can no longer be made current; surface it instead of hanging.
+            // The owning context can no longer be made current (it was destroyed, or the primary context was reset).
+            // Every exception goes to the awaiter: on this timer thread it would end the process.
             TryComplete(version, ex);
             return;
         }

@@ -20,12 +20,14 @@ namespace Kassyi.Curius.Compiler.Semantics;
 /// </para>
 /// <para>
 /// A use that makes no access of its own is not reported: a <c>ref</c>, <c>out</c> or <c>in</c> argument and a
-/// <c>ref</c> expression only name the location (the callee that uses it reports it), a receiver of a field or a method
-/// of a value type is part of the chain that the outermost field access reports, and <c>&amp;</c> takes an address.
+/// <c>ref</c> expression only name the location (the callee that uses it reports it), the inline array of a
+/// <c>foreach (ref ...)</c> is named the same way (each use of the loop variable reports itself), a receiver of a field
+/// or a method of a value type is part of the chain that the outermost field access reports, and <c>&amp;</c> takes an
+/// address.
 /// </para>
 /// <para>
-/// Not reported, and so not seen by the detector: a read of the elements of a <c>foreach</c>, the elements that a call
-/// outside the compilation reads or writes through a span, array or reference it receives (<c>Span.Fill</c>,
+/// Not reported, and so not seen by the detector: a read of the elements of a <c>foreach</c> by value, the elements that
+/// a call outside the compilation reads or writes through a span, array or reference it receives (<c>Span.Fill</c>,
 /// <c>Array.Copy</c>), a null-conditional element access (<c>a?[i]</c>), an element of a pointer type and a location of
 /// a <c>ref struct</c> type (the header of a span, which holds no data that another thread reads).
 /// </para>
@@ -303,7 +305,7 @@ internal static class ManagedRaceAccess
     /// How the code uses the location <paramref name="expression"/>, from the node it sits in: the target of an
     /// assignment, of a compound assignment, of <c>++</c> or <c>--</c>, or an element of a deconstruction; a name of a
     /// location (a <c>ref</c>, <c>out</c> or <c>in</c> argument, a <c>ref</c> expression, <c>&amp;</c>, a receiver of a
-    /// value type); a read in any other place.
+    /// value type, the inline array of a <c>foreach (ref ...)</c>); a read in any other place.
     /// </summary>
     public static RaceUse GetUse(ExpressionSyntax expression, SemanticModel model)
     {
@@ -353,6 +355,10 @@ internal static class ManagedRaceAccess
                 return GetReceiverUse(member, expression, model);
             case ElementAccessExpressionSyntax element when element.Expression == current:
                 return model.GetTypeSymbol(expression) is { IsValueType: true } ? RaceUse.None : RaceUse.Read;
+            case ForEachStatementSyntax loop when loop.Expression == current && RefForEachSplit.IsRefLoop(loop) &&
+                                                  model.GetTypeSymbol(expression) is { } collection &&
+                                                  collection.HasAttribute(KnownAttributes.InlineArray):
+                return RaceUse.None;
             default:
                 return RaceUse.Read;
         }

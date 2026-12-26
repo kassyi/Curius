@@ -152,4 +152,27 @@ public static partial class RefForEachAroundSplitKernels
             }
         }
     }
+
+    // The collection is an inline array, which needs no span: the variable is still a reference held at the barrier
+    [GpuKernel]
+    [SkipSnapshotConsistency("Diagnostics case")]
+    public static void BarrierInALoopOverAnInlineArrayField(RefForEachAroundSplitBlock[] r)
+    {
+        foreach (ref int e in r[ThreadIndex.X].Cells)
+        {
+            Gpu.SyncThreads();
+            e += 1;
+        }
+    }
+}
+
+[System.Runtime.CompilerServices.InlineArray(2)]
+public struct RefForEachAroundSplitCells
+{
+    private int _element;
+}
+
+public struct RefForEachAroundSplitBlock
+{
+    public RefForEachAroundSplitCells Cells;
 }

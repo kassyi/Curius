@@ -163,7 +163,7 @@ A segment may carry markers after the name:
 | :--- | :--- |
 | `_a{n}` | Generic arity (`G<T>` and `G<T, U>` differ) |
 | `_f{n}` | A `file` type: its position among same-named `file` types, ordered by file path |
-| `_o{n}` | An overloaded method: its position in declaration order among the methods with that name in the type |
+| `_o{n}` | An overloaded method: its position in declaration order among the methods with that name in the type. On a type segment: a type of the source whose full name an extern-aliased reference also declares; it is numbered after those types (`_o1` for one), so that the two never share a C++ name |
 
 Each overload therefore has its own C++ name, and the overload that C# selected is the one that runs. C++ overload resolution, which differs from C# (an `int` argument is ambiguous between `long` and `double`), never applies.
 
@@ -257,7 +257,7 @@ Before any work, every launcher (CUDA, native CPU, managed, and `[CudaImport]` /
 | `blockDimY` | 1 | 1024 |  |
 | `blockDimZ` | 1 | 64 | Total threads per block (`X * Y * Z`) must be at most 1024 |
 
-The managed state machine form, and the managed stack form of a cooperative kernel, store the contexts of all threads of the grid in one array, so a launch with more threads than `Array.MaxLength` throws `NotSupportedException` there (#1443). The stack form of any other kernel stores the contexts of one block at a time and has no such limit.
+The managed path (state machine and stack form) runs the blocks of a kernel one after the other and stores the contexts of one block, so the memory of the contexts does not depend on the grid. A cooperative kernel is the exception: its blocks all wait for each other at `Gpu.SyncGrid`, so the managed path stores the contexts of all threads of the grid in one array, which holds at most `Array.MaxLength` of them. The check of the cooperative capacity below rejects a grid of that size first when a target GPU is known; without one, the managed path throws `NotSupportedException`.
 
 #### Dynamic Shared Memory Opt-In
 
@@ -288,7 +288,11 @@ The generated launcher method does **not** dynamically construct or compile C++ 
 
 The launcher generates `unsafe` memory marshaling code to construct the kernel parameters array. To achieve zero-allocation kernel dispatch, the launcher allocates the parameter array on the stack using `stackalloc void*[N]`, completely bypassing the garbage collector (GC) and eliminating heap allocation overhead.
 
-If a parameter is an array, the launcher computes its byte size, allocates GPU memory (`cuMemAlloc_v2`), pins the host array (`GCHandle.Alloc`), and copies the data Host-to-Device (`cuMemcpyHtoD_v2`).
+If a parameter is an array, the launcher computes its byte size, pins the host array (`fixed`), allocates GPU memory and copies the data Host-to-Device (`LaunchDriverCalls.AllocateAndCopy`). When it converts the elements, or pins the `Span` of a `Memory<T>`, which may run code of the user, it allocates before that work (`Allocate`, then `CopyToDevice`), so that a failed allocation throws first.
+
+The launcher allocates, waits and frees through `LaunchDriverCalls` only, which makes these driver calls in relaxed stream capture mode. A launch while another stream is being captured into a CUDA graph therefore leaves the capture valid. `LaunchErrorRecords.NextLaunchEpoch` refuses a launch that conflicts with a capture, with the one `cuStreamIsCapturing` query that every launch makes; the launcher passes it whether it waits. In a checked build, the launcher learns only from the arguments whether some overlap and share a copy that waits: it then queries again, before that copy and before an epoch that adds a node to the graph. A launcher of an external module has no epoch and calls `LaunchDriverCalls.ThrowIfCapturing`.
+
+The kernel launch itself keeps the capture mode of the caller, with one exception. The release `Launch{Kernel}Ptr` launcher of a cooperative kernel with an `AsParallel()` grid aggregate has nothing to do between the launch and the release of the aggregate's scratch. It makes the allocation, the launch and the release with one call (`LaunchDriverCalls.LaunchCooperativeWithScratch`), which changes the capture mode once (`ScratchLaunchPlan`). The call returns a failure instead of throwing it, so an exception filter of the user runs in the mode of the caller.
 
 ### 1.4.4 Deep Struct Marshaling & `AotContexts` Architecture
 
@@ -324,7 +328,7 @@ namespace UserNamespace
 
 Each converted struct is emitted as a `LayoutKind.Explicit` shadow struct (`AotContexts.<Name>`). The name is that of the C# struct with any trailing `Context` suffix and the namespace stripped. A constructed generic struct, or a struct nested in a constructed class, appends the key of each type argument, so that constructions get shadows of their own: `Box<int>` is `AotContexts.Box_Int32`, `Box<long>` is `AotContexts.Box_Int64`, and `Pair<Q<int>, int>` is `AotContexts.Pair_Q1_Int32_Int32` (a type argument that is itself constructed names its arity). A struct nested in a constructed generic struct is nested in that struct's shadow: `P<int>.Inner` is `AotContexts.P_Int32.Inner`. A struct nested in a class inside a generic struct is not, so the type arguments of the struct are part of its name: `S<long>.C.Leaf` is `AotContexts.Leaf_Int64`. A name that is also the name of a member of the shadow (a field or its `DebugName_{field}` constant), of the shadow around it or of a member of that shadow gets a trailing `_` until it is none of them: the shadow of `Box<int>` gets one when `Box<T>` has a field `Box_Int32`. These readable names carry no namespace, so two structs of one kernel class can share one: `N1.Pair` and `N2.Pair`, `FooContext` and `Foo`, `Box<N1.S>` and `Box<N2.S>`. Each of them then takes the name of its C++ type instead, which spells the whole C# path (`AotContexts.__curius_ty_N1__Pair`), and so does a shadow that would have the name of a helper of another struct (`Marshal_Box<int>` next to `Box<int>`, whose helper is `Marshal_Box_Int32`). The kernels of a class decide the names together, also across the files of a partial class. Two structs with the same C# path in two assemblies report [CURI0058](../03_bcl_api/diagnostics/CURI0058.md). Every `T[]` field becomes a 16-byte `CuriusArrayProxy` (device pointer, length, and flags) on the host and a 16-byte `CuriusArray<T>` in emitted C++.
 
-On CUDA, `Marshal_<Key>` tracks host arrays by reference in the launch's `DeviceArrayRegions` table, so aliased fields across struct members or arguments share one device buffer. It allocates via `cuMemAllocAsync` and pins each host array with `GCHandle.Alloc(..., GCHandleType.Pinned)` around `cuMemcpyHtoDAsync_v2` (and `cuMemcpyDtoHAsync_v2` in `Unmarshal_<Key>`). It frees all device regions in the launcher's `finally` block via `DeviceArrayRegions.Free`. Arrays of structs containing array fields warn [CURI0081](../03_bcl_api/diagnostics/CURI0081.md).
+On CUDA, `Marshal_<Key>` tracks host arrays by reference in the launch's `DeviceArrayRegions` table, so aliased fields across struct members or arguments share one device buffer. It allocates via `LaunchDriverCalls.Allocate` (`cuMemAllocAsync`) and pins each host array with `GCHandle.Alloc(..., GCHandleType.Pinned)` around `cuMemcpyHtoDAsync_v2` (and `cuMemcpyDtoHAsync_v2` in `Unmarshal_<Key>`). It frees all device regions in the launcher's `finally` block via `DeviceArrayRegions.Free`. Arrays of structs containing array fields warn [CURI0081](../03_bcl_api/diagnostics/CURI0081.md).
 
 On the native CPU path, `Marshal_<Key>` pins each non-null host array (or converted element shadow array) with `GCHandle.Alloc(..., GCHandleType.Pinned)`. It records the handle in a per-argument `List<IntPtr>`, passes the pinned address in place, and frees every handle in `finally`.
 
@@ -367,7 +371,7 @@ For execution and cleanup, the launcher runs these steps:
 
 1. Invoke `CpuKernelLoader.LoadAotKernel` or `GpuKernelLoader.LoadAotKernel`.
 2. Dispatch the kernel (e.g., `cuLaunchKernel`).
-3. Copy mutated arrays back Device-to-Host (`cuMemcpyDtoH_v2`).
+3. Copy mutated arrays back Device-to-Host (`LaunchDriverCalls.CopyToHost`).
 4. Free allocated device memory.
 
 ### 1.4.5 CPU Launcher Generation (`WriteCpuLauncher`)

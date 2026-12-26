@@ -17,7 +17,7 @@ internal static class IterationCounterResets
         backwardEdges = ImmutableArray.CreateBuilder<(int K, int L)>();
         for (var k = 0; k < statements.Count; k++)
         {
-            foreach (var node in statements[k].DescendantNodesAndSelf(static n => !ActiveMaskIterationPlanner.IsNestedCallable(n)))
+            foreach (var node in statements[k].DescendantNodesAndSelf(static n => !CallableSyntax.IsNestedCallable(n)))
             {
                 if (node is not GotoStatementSyntax gotoStmt ||
                     !gotoStmt.IsKind(SyntaxKind.GotoStatement) ||

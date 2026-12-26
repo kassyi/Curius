@@ -121,8 +121,9 @@ internal readonly record struct CSharpExecutionPlan
     }
 
     /// <summary>
-    /// CPU: replaces <c>in</c> arguments that rebind to an all-<c>[In]</c> group's copy with their launcher
-    /// <c>ref readonly</c> locals for managed fallback execution after <see cref="CpuArrayCopyEmitter"/>.
+    /// CPU: replaces the arguments that rebind to an all-<c>[In]</c> group's copy with their launcher locals
+    /// (<see cref="ArraySharingPlan.ManagedArgumentName"/>) for managed fallback execution after
+    /// <see cref="CpuArrayCopyEmitter"/>.
     /// </summary>
     public CSharpExecutionPlan WithCpuInReferenceCopies(in ArraySharingPlan sharing)
     {
@@ -135,12 +136,10 @@ internal readonly record struct CSharpExecutionPlan
         var changed = false;
         for (var i = 0; i < builder.Count; i++)
         {
-            if (sharing.TakesInReferenceGroupCopy(i))
+            var name = sharing.ManagedArgumentName(i);
+            if (name != builder[i].Identifier)
             {
-                builder[i] = builder[i] with
-                {
-                    Identifier = KernelHostNames.GetLocal(LauncherLocal.AliasReference, sharing.Parameters[i])
-                };
+                builder[i] = builder[i] with { Identifier = name };
                 changed = true;
             }
         }

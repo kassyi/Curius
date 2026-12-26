@@ -22,6 +22,8 @@ export const MaxArtifactFiles = 128;
 export const MaxSingleArtifactBytes = 16 * 1024 * 1024;
 export const MaxTotalArtifactBytes = 32 * 1024 * 1024;
 export const MaxControlSeqLen = 4096;
+/** Name of the empty last record of a pull: it shows that the worker listed and sent every file. */
+export const EndOfArtifactsRecord = ".job-queue-end";
 export const QuarantineFolderName = "remote-quarantine";
 export const MaxQuarantineDirs = 200;
 export const MaxQuarantineAgeMs = 7 * 24 * 60 * 60 * 1000;
@@ -234,7 +236,7 @@ const ForbiddenPrefixes = [".git/", "scripts/", ".agents/", ".claude/", ".github
 const ForbiddenSegment = /(?:^|\/)(?:bin|obj|node_modules)\//i;
 const VerifiedSnapshotPattern = /\.verified\.[^/]+$/i;
 const SafeTextExtension = /[^/]\.(?:trx|cobertura\.xml|coverage\.xml|xml|log|txt|json|md|csv|tsv)$/i;
-const ReceivedTextExtension = /[^/]\.received\.(?:txt|cs|cu|cpp|c|h|hpp|json|xml|md)$/i;
+const ReceivedTextExtension = /[^/]\.received\.(?:txt|cs|cu|cpp|c|h|hpp|json|xml|yml|md)$/i;
 const SourceFilePattern = /\.(?:cs|cu|cpp|c|h|hpp)$/i;
 const ReceivedSourcePattern = /[^/]\.received\.(?:cs|cu|cpp|c|h|hpp)$/i;
 const WindowsReservedDevice = /^(?:con|prn|aux|nul|com[0-9\u00b2\u00b3\u00b9]|lpt[0-9\u00b2\u00b3\u00b9])(?:\.|$)/i;
@@ -1189,9 +1191,11 @@ export function buildArtifactPullScript(
     '  cat -- "$p"',
     "}",
     "{",
-    ...failureFindLines.map((l) => `  ${l}`),
+    // What the caller named comes first: many failure artifacts must not push it over the file limit
     ...collectLines.map((l) => `  ${l}`),
+    ...failureFindLines.map((l) => `  ${l}`),
     "} | while IFS= read -r -d '' f; do emit_file \"$f\"; done",
+    `printf '%s\\0%s\\n' ${bashQuote(EndOfArtifactsRecord)} 0`,
   ].join("\n");
 }
 
@@ -1213,6 +1217,24 @@ export interface PullArtifactsResult {
   bytes: number;
   crashedTests: string[];
   quarantineBlocked?: boolean;
+  /** Relative POSIX paths written below `quarantineDir`. */
+  writtenFiles: string[];
+  rejectedFiles: { path: string; reason: string }[];
+  /** False when the worker did not send the whole list, so a missing file may exist there. */
+  complete: boolean;
+}
+
+function emptyPull(quarantineDir: string, complete: boolean): PullArtifactsResult {
+  return {
+    quarantineDir,
+    written: 0,
+    rejected: 0,
+    bytes: 0,
+    crashedTests: [],
+    writtenFiles: [],
+    rejectedFiles: [],
+    complete,
+  };
 }
 
 function resolvePullOptions(optionsOrTracked?: PullArtifactsOptions | ReadonlySet<string>): {
@@ -1286,7 +1308,7 @@ export class ArtifactCollector {
         ? path.resolve(quarantineDir)
         : path.join(stateDir ?? resolveStateDirectory(), QuarantineFolderName, resolveQuarantineJobSegment(jobId));
     if (signal?.aborted) {
-      return { quarantineDir: resolvedQuarantineDir, written: 0, rejected: 0, bytes: 0, crashedTests: [] };
+      return emptyPull(resolvedQuarantineDir, false);
     }
     const script = buildArtifactPullScript(
       this.transport.spec.workspace,
@@ -1295,11 +1317,11 @@ export class ArtifactCollector {
       this.remoteRules,
     );
     if (script === null) {
-      return { quarantineDir: resolvedQuarantineDir, written: 0, rejected: 0, bytes: 0, crashedTests: [] };
+      return emptyPull(resolvedQuarantineDir, true);
     }
     const payload = await this.transport.execBinary(script, MaxTotalArtifactBytes + 1024 * 1024, signal);
     if (signal?.aborted || payload === null || payload.length === 0) {
-      return { quarantineDir: resolvedQuarantineDir, written: 0, rejected: 0, bytes: 0, crashedTests: [] };
+      return emptyPull(resolvedQuarantineDir, false);
     }
     const parsed = parseArtifactFrames(payload);
     for (const err of parsed.errors) {
@@ -1313,7 +1335,8 @@ export class ArtifactCollector {
     const crashRejected: { path: string; reason: string }[] = [];
     let crashTotalBytes = 0;
 
-    for (const frame of parsed.frames) {
+    const complete = parsed.errors.length === 0 && parsed.frames.at(-1)?.relPosix === EndOfArtifactsRecord;
+    for (const frame of complete ? parsed.frames.slice(0, -1) : parsed.frames) {
       const crashRule = allowFailureArtifacts
         ? this.remoteRules.crashSummaries.find((rule) => rule.pathPattern.test(frame.relPosix))
         : undefined;
@@ -1374,6 +1397,9 @@ export class ArtifactCollector {
       rejected: writeResult.rejectedFiles.length,
       bytes: writeResult.totalBytes,
       crashedTests: [...new Set(crashedTests)],
+      writtenFiles: writeResult.writtenFiles,
+      rejectedFiles: writeResult.rejectedFiles,
+      complete,
       ...(writeResult.quarantineBlocked ? { quarantineBlocked: true } : {}),
     };
   }

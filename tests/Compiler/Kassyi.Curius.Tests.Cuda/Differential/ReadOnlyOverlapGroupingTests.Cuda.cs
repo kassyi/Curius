@@ -29,7 +29,7 @@ public sealed class ReadOnlyOverlapGroupingTests
     // An [In] view is copied in only, yet the kernel writes it and reads the write through the other view
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
-    public void Launch_InConvertedViewsOffElementBoundaries_ThrowsNotElementBoundaries()
+    public void Launch_InConvertedViewsOffElementBoundaries_ThrowsNoDeviceRegion()
     {
         CudaCapability.EnsureGpuAvailable();
         float[] backing = FloatBacking(8);
@@ -42,14 +42,14 @@ public sealed class ReadOnlyOverlapGroupingTests
                 observed,
                 blockDimX: 1));
 
-        Assert.Contains("element boundaries", exception.Message, StringComparison.Ordinal);
+        Assert.Contains("no device region holds both", exception.Message, StringComparison.Ordinal);
         Assert.Contains("never share a copy", exception.Message, StringComparison.Ordinal);
     }
 
     // The writable view overlaps both read-only views, so they are one group with it and share its layout
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
-    public void Launch_WritableConvertedViewReachingTwoReadOnlyViews_ThrowsNotElementBoundaries()
+    public void Launch_WritableConvertedViewReachingTwoReadOnlyViews_ThrowsNoDeviceRegion()
     {
         CudaCapability.EnsureGpuAvailable();
         float[] backing = FloatBacking(8);
@@ -63,7 +63,7 @@ public sealed class ReadOnlyOverlapGroupingTests
                 observed,
                 blockDimX: 1));
 
-        Assert.Contains("element boundaries", exception.Message, StringComparison.Ordinal);
+        Assert.Contains("no device region holds both", exception.Message, StringComparison.Ordinal);
     }
 
     // The kernel pins a read-only view that a struct holds and writes through the pointer. The held view is compared as a

@@ -618,8 +618,8 @@ internal static class ArrayReferenceWriteBack
         }
     }
 
-    // CudaException.ThrowIfError(cuMemAllocAsync(out __curius_slot_<n>, (IntPtr)<bytes>, hStream));
-    // <copy of the argument's CuriusArray (or Nullable of one) into the slot>
+    // LaunchDriverCalls.AllocateAndCopy(out __curius_slot_<n>, (IntPtr)<argument's CuriusArray (or Nullable of one)>,
+    //     (IntPtr)<bytes>, hStream);
     // __curius_kernel_params[<n>] = &__curius_slot_<n>;
     /// <summary>
     /// Writes the slot of a CUDA argument whose <c>CuriusArray</c> (or <c>Nullable</c> of one) is at
@@ -631,9 +631,7 @@ internal static class ArrayReferenceWriteBack
         var slot = KernelHostNames.GetLocal(LauncherLocal.ReferenceSlot, shape);
         var bytes = SlotBytes(shape).ToString(CultureInfo.InvariantCulture);
         writer.AppendLine($"// Pass ref/out array through a device slot: {shape.Identifier}");
-        KernelLaunchEmitter.WriteDeviceAllocation(writer, slot, bytes);
-        KernelLaunchEmitter.WriteSynchronizedCopy(writer, KernelLaunchEmitter.CopyDirection.HostToDevice, slot,
-            $"({IntPtrType}){argument}", bytes);
+        KernelLaunchEmitter.WriteAllocationAndCopy(writer, slot, $"({IntPtrType}){argument}", bytes);
         writer.AppendLine($"{KernelLaunchEmitter.KernelParams}[{paramIndex}] = &{slot};");
     }
 
@@ -750,7 +748,7 @@ internal static class ArrayReferenceWriteBack
     private static void WriteThrowFailure(SourceWriter writer, in KernelHostModel kernel) =>
         writer.AppendLineIf(HasSlots(kernel), $"if ({Failure} is not null) throw {Failure};");
 
-    // if (__curius_slot_<n> != IntPtr.Zero) cuMemFreeAsync(__curius_slot_<n>, hStream);
+    // if (__curius_slot_<n> != IntPtr.Zero) LaunchDriverCalls.Free(__curius_slot_<n>, hStream);
     /// <summary>Frees every slot of a CUDA launch.</summary>
     public static void WriteCudaFree(SourceWriter writer, in KernelHostModel kernel)
     {
@@ -760,7 +758,7 @@ internal static class ArrayReferenceWriteBack
             {
                 var slot = KernelHostNames.GetLocal(LauncherLocal.ReferenceSlot, shape);
                 writer.AppendLine(
-                    $"if ({slot} != {IntPtrType}.Zero) {HostTypeNames.CudaDriverApi}.cuMemFreeAsync({slot}, hStream);");
+                    $"if ({slot} != {IntPtrType}.Zero) {HostTypeNames.LaunchDriverCalls}.Free({slot}, hStream);");
             }
         }
     }

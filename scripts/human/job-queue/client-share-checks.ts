@@ -859,6 +859,7 @@ async function checkCompilesRegistration(assert: AssertModule): Promise<void> {
     name: "compiles",
     apiVersion: PluginApiVersion,
     compiles: (command) => (command.includes("compile") ? true : command.includes("quiet") ? false : undefined),
+    largeBuild: (command) => !command.includes("other"),
   };
   const host = new PluginHost([plugin], [undefined], process.cwd(), () => {});
   const scheduler = new FakeScheduler();
@@ -868,13 +869,27 @@ async function checkCompilesRegistration(assert: AssertModule): Promise<void> {
     const registered = async (command: string, gpuTurn: boolean): Promise<unknown> => {
       const run = await startRun(scheduler, index++, runOptions({ command, gpu: false }), false, gpuTurn, host);
       run.drop();
-      return run.registration.compiles;
+      const { compiles, largeBuild } = run.registration;
+      return [compiles, largeBuild];
     };
     for (const gpuTurn of [true, false]) {
       const kind = gpuTurn ? "a GPU turn" : "a job of slots";
-      assert.strictEqual(await registered("just test compile", gpuTurn), true, `${kind} that compiles says so`);
-      assert.strictEqual(await registered("just test quiet", gpuTurn), false, `${kind} that does not says so`);
-      assert.strictEqual(await registered("just test other", gpuTurn), undefined, `${kind} nobody knows sends nothing`);
+      assert.deepStrictEqual(
+        await registered("just test compile", gpuTurn),
+        [true, undefined],
+        `${kind} that compiles says so`,
+      );
+      assert.deepStrictEqual(
+        await registered("just test quiet", gpuTurn),
+        [false, undefined],
+        `${kind} that does not says so`,
+      );
+      assert.deepStrictEqual(
+        await registered("just test other", gpuTurn),
+        [undefined, undefined],
+        `${kind} nobody knows sends nothing`,
+      );
+      assert.deepStrictEqual(await registered("bash a.sh", gpuTurn), [undefined, true], `${kind}: a large script`);
     }
   } finally {
     scheduler.close();

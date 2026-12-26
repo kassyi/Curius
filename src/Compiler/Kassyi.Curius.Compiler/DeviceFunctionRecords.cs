@@ -14,12 +14,19 @@ internal static class DeviceFunctionRecords
     /// expanded where it is enumerated, and another assembly gets CURI0003 for it.
     /// </summary>
     /// <remarks>
+    /// <para>
     /// The records are built apart from the transpilation: an exception here fails the records (with the message,
     /// which a consumer states in CURI0089) and leaves the library's own text as it is.
+    /// </para>
+    /// <para>
+    /// With <c>omitsStateMachines</c> (<see cref="CpuModelChoice.OmitsExportedStateMachines"/>) the record has no
+    /// native text of the CPU state machines, no frame and no managed state machine, so that another assembly runs the
+    /// function only on stacks.
+    /// </para>
     /// </remarks>
     public static (DeviceExportRecord Function, EquatableArray<DeviceExportRecord> Structs) Create(
         in MethodEmissionPlan plan, IMethodSymbol method, Compilation compilation, DeviceFunctionTexts texts,
-        DeviceFunctionForms forms, in DeviceStackForm stackForm)
+        DeviceFunctionForms forms, in DeviceStackForm stackForm, bool omitsStateMachines)
     {
         var isIterator = plan.Kind == MethodEmissionKind.Iterator;
         try
@@ -28,13 +35,24 @@ internal static class DeviceFunctionRecords
             var errorSites = !stackForm.Failed && !stackForm.ErrorSites.IsDefaultOrEmpty
                 ? ErrorSiteTable.MergeSites(texts.Sites, stackForm.ErrorSites)
                 : texts.Sites;
+            var cpp = omitsStateMachines
+                ? new ExportedFunctionText("", "", false, GpuKernelGenerator.ToIncludes(texts.Cpp.Includes), default)
+                : ExportedText(texts.Cpp, compilation, isCuda: false);
+            var recorded = omitsStateMachines
+                ? forms with
+                {
+                    FrameName = "",
+                    Frames = default,
+                    Managed = forms.Managed with { StateMachine = false, PrivateFrame = false }
+                }
+                : forms;
             var function = isIterator
                 ? default
                 : CreateFunctionRecord(method, compilation,
                     ExportedText(texts.Cuda, compilation, isCuda: true),
-                    ExportedText(texts.Cpp, compilation, isCuda: false),
+                    cpp,
                     cppStack,
-                    forms, errorSites);
+                    recorded, errorSites);
             var structs = DeviceExportEmitter.CreateStructRecords(compilation, texts.Cuda.Structs, texts.Cpp.Structs);
             return (function, structs);
         }

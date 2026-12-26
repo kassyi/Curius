@@ -140,8 +140,8 @@ Generator synthesizes three key artifacts at compile time:
      again: as in C#, the holders hold one array, so a write through one of them is seen through the others. The
      launcher marshals an `[Out]` array argument after every other parameter, so a field always finds a region that
      was copied in.
-   - Otherwise allocates GPU global memory on the launch stream via `CudaDriverApi.cuMemAllocAsync` and records the
-     region in `DeviceArrayRegions`.
+   - Otherwise allocates GPU global memory on the launch stream via `LaunchDriverCalls.Allocate` (`cuMemAllocAsync`)
+     and records the region in `DeviceArrayRegions`.
    - Pins host memory using `GCHandle.Alloc(..., GCHandleType.Pinned)` and copies it to the device via
      `cuMemcpyHtoDAsync_v2` (freeing the `GCHandle` in `finally`).
    - On the native CPU path, `Marshal_` pins each non-null array via `GCHandle.Alloc(..., GCHandleType.Pinned)`, records
@@ -375,7 +375,7 @@ public static void Compute(ref MyContext ctx) { ... }
 - **Device Mechanics**: Curius allocates a GPU buffer for the native shadow struct (`{KernelClass}.AotContexts.My`, with
   trailing `Context` stripped) on the launch stream (`cuMemAllocAsync` of `sizeof(AotContexts.My)` on `hStream`),
   copies the shadow struct to device memory (`cuMemcpyHtoDAsync_v2`), passes the device pointer (`MyContext*` in C++) to
-  the kernel, and frees that buffer in `finally` via `cuMemFreeAsync(__curius_d_<ordinal>, hStream)`, where
+  the kernel, and frees that buffer in `finally` via `LaunchDriverCalls.Free(__curius_d_<ordinal>, hStream)`, where
   `__curius_d_<ordinal>` is the launcher's device pointer local of the parameter (array fields are freed through
   `DeviceArrayRegions.Free`).
 - **Post-Kernel Sync**: After kernel execution, the updated shadow struct is copied back from GPU device memory via `cuMemcpyDtoHAsync_v2` (and unmarshaled into the `ref` host struct).

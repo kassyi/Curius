@@ -489,6 +489,17 @@ static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibSoloCa
 static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibSoloCart)==4,""Kassyi.Curius.Tests.DeviceLibrary.LibSoloCart: alignment"");
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibSoloCart,__curius_mb_X)==0,""Kassyi.Curius.Tests.DeviceLibrary.LibSoloCart.X: offset"");
 #endif
+#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibSoloPolar__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibSoloPolar__
+struct __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibSoloPolar
+{
+int __curius_mb_R;
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibSoloPolar)==4,""Kassyi.Curius.Tests.DeviceLibrary.LibSoloPolar: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibSoloPolar)==4,""Kassyi.Curius.Tests.DeviceLibrary.LibSoloPolar: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibSoloPolar,__curius_mb_R)==0,""Kassyi.Curius.Tests.DeviceLibrary.LibSoloPolar.R: offset"");
+#endif
 #ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibCycleTag__
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibCycleTag__
 struct __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibCycleTag
@@ -513,6 +524,19 @@ static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibTagge
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibTaggedCart,__curius_mb_Tag)==0,""Kassyi.Curius.Tests.DeviceLibrary.LibTaggedCart.Tag: offset"");
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibTaggedCart,__curius_mb_X)==4,""Kassyi.Curius.Tests.DeviceLibrary.LibTaggedCart.X: offset"");
 #endif
+#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibTaggedPolar__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibTaggedPolar__
+struct __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibTaggedPolar
+{
+__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibCycleTag __curius_mb_Tag;
+int __curius_mb_R;
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibTaggedPolar)==8,""Kassyi.Curius.Tests.DeviceLibrary.LibTaggedPolar: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibTaggedPolar)==4,""Kassyi.Curius.Tests.DeviceLibrary.LibTaggedPolar: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibTaggedPolar,__curius_mb_Tag)==0,""Kassyi.Curius.Tests.DeviceLibrary.LibTaggedPolar.Tag: offset"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibTaggedPolar,__curius_mb_R)==4,""Kassyi.Curius.Tests.DeviceLibrary.LibTaggedPolar.R: offset"");
+#endif
 #ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRingA__
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRingA__
 struct __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRingA
@@ -523,6 +547,28 @@ int __curius_mb_V;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRingA)==4,""Kassyi.Curius.Tests.DeviceLibrary.LibRingA: size"");
 static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRingA)==4,""Kassyi.Curius.Tests.DeviceLibrary.LibRingA: alignment"");
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRingA,__curius_mb_V)==0,""Kassyi.Curius.Tests.DeviceLibrary.LibRingA.V: offset"");
+#endif
+#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRingC__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRingC__
+struct __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRingC
+{
+int __curius_mb_V;
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRingC)==4,""Kassyi.Curius.Tests.DeviceLibrary.LibRingC: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRingC)==4,""Kassyi.Curius.Tests.DeviceLibrary.LibRingC: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRingC,__curius_mb_V)==0,""Kassyi.Curius.Tests.DeviceLibrary.LibRingC.V: offset"");
+#endif
+#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRingB__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRingB__
+struct __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRingB
+{
+int __curius_mb_V;
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRingB)==4,""Kassyi.Curius.Tests.DeviceLibrary.LibRingB: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRingB)==4,""Kassyi.Curius.Tests.DeviceLibrary.LibRingB: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRingB,__curius_mb_V)==0,""Kassyi.Curius.Tests.DeviceLibrary.LibRingB.V: offset"");
 #endif
 #ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibOuterCart__
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibOuterCart__
@@ -545,6 +591,34 @@ int __curius_mb_X;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibOddM)==4,""Kassyi.Curius.Tests.DeviceLibrary.LibOddM: size"");
 static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibOddM)==4,""Kassyi.Curius.Tests.DeviceLibrary.LibOddM: alignment"");
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibOddM,__curius_mb_X)==0,""Kassyi.Curius.Tests.DeviceLibrary.LibOddM.X: offset"");
+#endif
+#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Core__Float3__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Core__Float3__
+struct __curius_ty_Kassyi__Curius__Core__Float3
+{
+float X;
+float Y;
+float Z;
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Core__Float3)==12,""Kassyi.Curius.Core.Float3: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Core__Float3)==4,""Kassyi.Curius.Core.Float3: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Core__Float3,X)==0,""Kassyi.Curius.Core.Float3.X: offset"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Core__Float3,Y)==4,""Kassyi.Curius.Core.Float3.Y: offset"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Core__Float3,Z)==8,""Kassyi.Curius.Core.Float3.Z: offset"");
+#endif
+#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibOddN__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibOddN__
+struct __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibOddN
+{
+int __curius_mb_X;
+float3 __curius_mb_Extra;
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibOddN)==16,""Kassyi.Curius.Tests.DeviceLibrary.LibOddN: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibOddN)==4,""Kassyi.Curius.Tests.DeviceLibrary.LibOddN: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibOddN,__curius_mb_X)==0,""Kassyi.Curius.Tests.DeviceLibrary.LibOddN.X: offset"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibOddN,__curius_mb_Extra)==4,""Kassyi.Curius.Tests.DeviceLibrary.LibOddN.Extra: offset"");
 #endif
 struct __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRefCycleA;
 struct __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRefCycleB;
@@ -592,17 +666,17 @@ __curius_array_at(__curius_id_2_r, __curius_id_6_o+0, 247744976u)=__curius_fn_Ka
 auto __curius_id_7_solo = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibSoloCart __curius_tmp{}; __curius_tmp.__curius_mb_X = __curius_id_4_x; return __curius_tmp; }
 ());
-__curius_array_at(__curius_id_2_r, __curius_add_i32(__curius_id_6_o,1), 1444103314u)=__curius_id_7_solo.__curius_mb_Polar().__curius_mb_Cart().__curius_mb_X;
+__curius_array_at(__curius_id_2_r, __curius_add_i32(__curius_id_6_o,1), 1444103314u)=__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibSoloPolar(__curius_id_7_solo.__curius_mb_Polar()).__curius_mb_Cart().__curius_mb_X;
 auto __curius_id_8_tagged = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibTaggedCart __curius_tmp{}; __curius_tmp.__curius_mb_Tag = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibCycleTag __curius_tmp{}; __curius_tmp.__curius_mb_T = __curius_id_5_y; return __curius_tmp; }
 ()); __curius_tmp.__curius_mb_X = __curius_id_4_x; return __curius_tmp; }
 ());
-__curius_array_at(__curius_id_2_r, __curius_add_i32(__curius_id_6_o,2), 1575249772u)=__curius_id_8_tagged.__curius_mb_Polar().__curius_mb_Cart().__curius_mb_X;
+__curius_array_at(__curius_id_2_r, __curius_add_i32(__curius_id_6_o,2), 1575249772u)=__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibTaggedPolar(__curius_id_8_tagged.__curius_mb_Polar()).__curius_mb_Cart().__curius_mb_X;
 auto __curius_id_9_ring = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRingA __curius_tmp{}; __curius_tmp.__curius_mb_V = __curius_id_4_x; return __curius_tmp; }
 ());
-__curius_array_at(__curius_id_2_r, __curius_add_i32(__curius_id_6_o,3), 853986256u)=__curius_id_9_ring.__curius_mb_Next().__curius_mb_Next().__curius_mb_Next().__curius_mb_V;
+__curius_array_at(__curius_id_2_r, __curius_add_i32(__curius_id_6_o,3), 853986256u)=__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRingC(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRingB(__curius_id_9_ring.__curius_mb_Next()).__curius_mb_Next()).__curius_mb_Next().__curius_mb_V;
 auto __curius_id_10_outer = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibOuterCart __curius_tmp{}; __curius_tmp.__curius_mb_X = __curius_id_4_x; return __curius_tmp; }
 ());
@@ -610,7 +684,7 @@ __curius_array_at(__curius_id_2_r, __curius_add_i32(__curius_id_6_o,4), 65349965
 auto __curius_id_11_odd = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibOddM __curius_tmp{}; __curius_tmp.__curius_mb_X = __curius_id_4_x; return __curius_tmp; }
 ());
-__curius_array_at(__curius_id_2_r, __curius_add_i32(__curius_id_6_o,5), 269408120u)=__curius_id_11_odd.__curius_mb_Go().__curius_mb_Back().__curius_mb_X;
+__curius_array_at(__curius_id_2_r, __curius_add_i32(__curius_id_6_o,5), 269408120u)=__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibOddN(__curius_id_11_odd.__curius_mb_Go()).__curius_mb_Back().__curius_mb_X;
 auto __curius_id_12_first = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRefCycleA __curius_tmp{}; __curius_tmp.__curius_mb_V = __curius_id_4_x; return __curius_tmp; }
 ());
@@ -643,7 +717,7 @@ global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfun
 global::System.IntPtr __curius_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __curius_d_1 = global::System.IntPtr.Zero;
 global::System.IntPtr __curius_d_2 = global::System.IntPtr.Zero;
-uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true, true, "CrossAssemblyDifferentialKernels.CrossAssemblyStructCycleKernel");
 try
 {
 void** __curius_kernel_params = stackalloc void*[4];
@@ -655,11 +729,9 @@ __curius_proxy_0[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(
 ((int*)(__curius_proxy_0 + 1))[1] = 0;
 if (__curius_size_0 > 0)
 {
-global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __curius_d_0, (global::System.IntPtr)__curius_size_0, hStream));
 fixed (global::System.Int32* __curius_p_0 = xs)
 {
-global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__curius_d_0, (global::System.IntPtr)__curius_p_0, (global::System.IntPtr)__curius_size_0, hStream));
-global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.AllocateAndCopy(out __curius_d_0, (global::System.IntPtr)__curius_p_0, (global::System.IntPtr)__curius_size_0, hStream);
 }
 __curius_proxy_0[0] = __curius_d_0;
 }
@@ -678,11 +750,9 @@ __curius_d_1 = __curius_d_0;
 }
 else
 {
-global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __curius_d_1, (global::System.IntPtr)__curius_size_1, hStream));
 fixed (global::System.Int32* __curius_p_1 = ys)
 {
-global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__curius_d_1, (global::System.IntPtr)__curius_p_1, (global::System.IntPtr)__curius_size_1, hStream));
-global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.AllocateAndCopy(out __curius_d_1, (global::System.IntPtr)__curius_p_1, (global::System.IntPtr)__curius_size_1, hStream);
 }
 }
 __curius_proxy_1[0] = __curius_d_1;
@@ -707,11 +777,9 @@ __curius_d_2 = __curius_d_1;
 }
 else
 {
-global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __curius_d_2, (global::System.IntPtr)__curius_size_2, hStream));
 fixed (global::System.Int32* __curius_p_2 = r)
 {
-global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__curius_d_2, (global::System.IntPtr)__curius_p_2, (global::System.IntPtr)__curius_size_2, hStream));
-global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.AllocateAndCopy(out __curius_d_2, (global::System.IntPtr)__curius_p_2, (global::System.IntPtr)__curius_size_2, hStream);
 }
 }
 __curius_proxy_2[0] = __curius_d_2;
@@ -734,8 +802,7 @@ if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
 {
 fixed (global::System.Int32* __curius_p_0 = xs)
 {
-global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__curius_p_0, __curius_d_0, (global::System.IntPtr)__curius_size_0, hStream));
-global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.CopyToHost((global::System.IntPtr)__curius_p_0, __curius_d_0, (global::System.IntPtr)__curius_size_0, hStream);
 }
 }
 // Copy back array: ys
@@ -743,8 +810,7 @@ if (__curius_size_1 > 0 && __curius_d_1 != global::System.IntPtr.Zero && !global
 {
 fixed (global::System.Int32* __curius_p_1 = ys)
 {
-global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__curius_p_1, __curius_d_1, (global::System.IntPtr)__curius_size_1, hStream));
-global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.CopyToHost((global::System.IntPtr)__curius_p_1, __curius_d_1, (global::System.IntPtr)__curius_size_1, hStream);
 }
 }
 // Copy back array: r
@@ -752,19 +818,18 @@ if (__curius_size_2 > 0 && __curius_d_2 != global::System.IntPtr.Zero && !global
 {
 fixed (global::System.Int32* __curius_p_2 = r)
 {
-global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__curius_p_2, __curius_d_2, (global::System.IntPtr)__curius_size_2, hStream));
-global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.CopyToHost((global::System.IntPtr)__curius_p_2, __curius_d_2, (global::System.IntPtr)__curius_size_2, hStream);
 }
 }
-global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.Wait(hStream);
 global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__curius_epoch);
 }
 finally
 {
 global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__curius_epoch);
-if (__curius_d_0 != global::System.IntPtr.Zero) global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__curius_d_0, hStream);
-if (__curius_d_1 != global::System.IntPtr.Zero && __curius_d_1 != __curius_d_0) global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__curius_d_1, hStream);
-if (__curius_d_2 != global::System.IntPtr.Zero && __curius_d_2 != __curius_d_0 && __curius_d_2 != __curius_d_1) global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__curius_d_2, hStream);
+if (__curius_d_0 != global::System.IntPtr.Zero) global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.Free(__curius_d_0, hStream);
+if (__curius_d_1 != global::System.IntPtr.Zero && __curius_d_1 != __curius_d_0) global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.Free(__curius_d_1, hStream);
+if (__curius_d_2 != global::System.IntPtr.Zero && __curius_d_2 != __curius_d_0 && __curius_d_2 != __curius_d_1) global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.Free(__curius_d_2, hStream);
 }
 }
 }
@@ -783,7 +848,7 @@ using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curi
 {
 global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Differential.CrossAssemblyDifferentialKernels.__curius_host.__curius_functions.__curius_hfunc_CrossAssemblyStructCycleKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Differential.CrossAssemblyDifferentialKernels.__curius_host.__curius_sites.Table);
 global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "CrossAssemblyDifferentialKernels.CrossAssemblyStructCycleKernel");
-uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false, false, "CrossAssemblyDifferentialKernels.CrossAssemblyStructCycleKernel");
 try
 {
 void** __curius_kernel_params = stackalloc void*[4];
