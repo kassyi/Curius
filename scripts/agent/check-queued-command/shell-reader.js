@@ -44,9 +44,11 @@ function splitSegments(dialect, command, found = null) {
   const heredocs = [];
   let current = '';
   let quote = '';
+  let arithmetic = 0; // the open parentheses of a (( ... )) or $(( ... ))
   const push = () => {
     segments.push(current);
     current = '';
+    arithmetic = 0;
   };
   const note = (kind, index) => {
     if (found !== null) {
@@ -93,8 +95,9 @@ function splitSegments(dialect, command, found = null) {
       i += next === '\r' ? 3 : 2;
       continue;
     }
-    // An escaped quote outside quotes is a character and opens nothing: 'it'\''s', don\'t, and `' in PowerShell
-    if (ch === escapeCharacter(dialect) && (next === "'" || next === '"')) {
+    // An escaped quote outside quotes is a character and opens nothing: 'it'\''s', don\'t, and `' in PowerShell. An
+    // escaped escape character escapes nothing: the quote in \\'a b' opens
+    if (ch === escapeCharacter(dialect) && (next === "'" || next === '"' || next === ch)) {
       current += ch + next;
       i += 2;
       continue;
@@ -112,8 +115,13 @@ function splitSegments(dialect, command, found = null) {
       i += 3;
       continue;
     }
+    if (ch === '(' && (arithmetic > 0 || next === '(')) {
+      arithmetic++;
+    } else if (ch === ')' && arithmetic > 0) {
+      arithmetic--;
+    }
     // Inside $(( ... )) and (( ... )) << shifts
-    if (ch === '<' && next === '<' && !/\(\((?:(?!\)\))[\s\S])*$/.test(current)) {
+    if (ch === '<' && next === '<' && arithmetic === 0) {
       const match = /^<<(-?)[ \t]*(?:'([^']*)'|"([^"]*)"|\\?([A-Za-z_][\w-]*))/.exec(command.slice(i));
       if (match !== null) {
         heredocs.push({ word: match[2] || match[3] || match[4], stripTabs: match[1] === '-' });

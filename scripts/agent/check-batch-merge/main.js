@@ -129,7 +129,12 @@ async function currentName(name, signal) {
 function defaultEnvironment() {
     const repo = originRepo(__dirname);
     if (repo === null) throw new Error('the origin remote of this checkout is not a GitHub repository');
-    return { repo, originRepo, currentName, readOpen, isManager, log: defaultLog() };
+    const origins = new Map(); // one git per directory: each may take childMs
+    const originOnce = dir => {
+        if (!origins.has(dir)) origins.set(dir, originRepo(dir));
+        return origins.get(dir);
+    };
+    return { repo, originRepo: originOnce, currentName, readOpen, isManager, log: defaultLog() };
 }
 
 function denialText(pr, verdict) {

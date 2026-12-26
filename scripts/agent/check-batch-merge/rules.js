@@ -194,7 +194,9 @@ function mergesFromElsewhere(words, command) {
 function heredocScripts(command) {
     const heredoc = /(?<!<)<<-?[ \t]*(?:'([^'\n]+)'|"([^"\n]+)"|\\?([A-Za-z_][\w-]*))([^\n]*)\n([\s\S]*?)^\t*\1\2\3\r?$/gm;
     return [...command.matchAll(heredoc)].flatMap(match => {
-        const line = command.slice(command.lastIndexOf('\n', match.index) + 1, match.index).split(/[;&|]/).pop() + match[4];
+        // The command the heredoc belongs to, with what it pipes into; the & of 2>&1 and &> separates nothing
+        const before = command.slice(command.lastIndexOf('\n', match.index) + 1, match.index);
+        const line = before.split(/[;|]|(?<!>)&(?!>)/).pop() + match[4].split(/;|&&|\|\|/)[0];
         const script = /\.(sh|bash|ps1)\b/.exec(line) || /(?:^|\s)(bash|sh|zsh|pwsh|powershell)\b/.exec(line);
         return script === null ? [] : [{ body: match[5], dialect: /^p/.test(script[1]) ? 'pwsh' : 'bash' }];
     });
@@ -210,9 +212,18 @@ function mergesIn(command, dialect, cwd) {
         return null;
     };
     firstGhProblem(command, dialect, collect, cwd);
-    // A program named by a variable or a substitution ($g pr merge 1) is read as gh: nothing else takes these words
-    firstCommandProblem(command, dialect, (words, dir) =>
-        (/^\$/.test(words[0] || '') ? collect(['gh', ...words.slice(1)], dir) : null), cwd);
+    // A program named by a variable or a substitution ($g pr merge 1) is read as gh: nothing else takes these words. It
+    // can stand after the opening of a block or a function: foreach (...) { & $g pr merge 1 }
+    firstCommandProblem(command, dialect, (words, dir) => {
+        if (/(?:^|[\\/])gh(?:\.exe)?$/i.test(words[0] || '')) return null;
+        words.forEach((word, i) => {
+            const rest = words.slice(i + 1);
+            if (/^[({]*\$/.test(word) && (i === 0 || /^(?:pr|api)$/.test((ghArguments(['gh', ...rest]) || [])[0]))) {
+                collect(['gh', ...rest], dir);
+            }
+        });
+        return null;
+    }, cwd);
     const scripts = dialect === 'bash' ? heredocScripts(command) : [];
     return [...merges, ...scripts.flatMap(script => mergesIn(script.body, script.dialect, cwd))];
 }

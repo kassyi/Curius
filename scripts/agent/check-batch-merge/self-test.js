@@ -162,6 +162,10 @@ const commandCases = [
     [`cat > /tmp/m.sh <<'EOF'\nf() { ${merge} $1 --merge; }\nEOF\n. /tmp/m.sh; f 3`, ['?']],
     [`bash <<'EOF'\n${merge} 3\nEOF`, ['3']],
     [`cat <<EOF > wait.sh\nsleep 5\n${merge} 3\nEOF`, ['3']],
+    [`bash -s 2>&1 <<'EOF'\n${merge} 3\nEOF`, ['3']],
+    [`cat <<'EOF' | bash\n${merge} 3\nEOF`, ['3']],
+    ["cat > m.ps1 <<'EOF'\nWrite-Host `'x; " + `${merge} 3\nEOF`, ['3']], // bash would read a quote that never ends
+    [`cat > notes.md <<'EOF' && bash check.sh\n${merge} 3\nEOF`, []],
     [`cat > notes.md <<'EOF'\nrun bash x.sh, then ${merge} 3\nEOF`, []],
     // Quoting after which the shared reader lost the rest of the line
     [`read a b <<< "$(gh pr view 3 --json state)"\n${merge} 3`, ['3']],
@@ -169,6 +173,12 @@ const commandCases = [
     [`echo don\\'t; ${merge} 3`, ['3']],
     [`echo \\'$(${merge} 3)\\'`, ['3']],
     [`x=$((1 << n))\n${merge} 3`, ['3']],
+    [`echo a\\\\'b'; ${merge} 3`, ['3']], // the backslash is escaped, so the quote opens
+    [`echo a\\\\'b; ${merge} 3'`, []],
+    [`node -e "f((x) => x)" <<EOF\n${merge} 3\nEOF`, []],
+    [`echo $(( (a + (b)) << n ))\n${merge} 3`, ['3']],
+    [`echo $((1 << n)) - <<EOF\n${merge} 3\nEOF`, []],
+    [`((cd x; cat <<EOF\n${merge} 3\nEOF\n))`, []], // two subshells, not arithmetic
     ["Write-Host `'x; " + `${merge} 3`, ['3'], 'pwsh'],
     ["$a = 'pr','merge','3'; gh @a", ['?'], 'pwsh'],
     ['gh pr view 3 --json mergeCommit', []],
@@ -181,6 +191,12 @@ const commandCases = [
     [`$n = 3; & gh pr merge 3 --merge`, ['3'], 'pwsh'],
     ['$g = "gh"; & $g pr merge 3', ['3'], 'pwsh'],
     [`if ($ok) { ${merge} 3 }`, ['3'], 'pwsh'],
+    // A gh in a variable inside a block or a function
+    ["$gh='gh'; if ($ok) { & $gh pr merge 3 }", ['3'], 'pwsh'],
+    ["$gh='C:/x/gh.exe'; foreach ($n in 3,4) { & $gh pr merge $n --merge }", ['?'], 'pwsh'],
+    ['3,4 | ForEach-Object { & $gh pr merge $_ }', ['?'], 'pwsh'],
+    ['GH=gh; m() { $GH pr merge "$1"; }; m 3', ['?']],
+    ['GH=gh; if ok; then $GH pr merge 3; fi', ['3']],
     [`$t = @'\n${merge} 3\n'@\nSet-Content a $t`, [], 'pwsh'],
 ];
 
@@ -193,7 +209,7 @@ function hookCases({ hookAnswer, fileLog, readOpen, deadlineMs }) {
             readOpen: () => (open === null ? new Promise(() => {})
                 : open instanceof Error ? Promise.reject(open) : Promise.resolve(open)),
             currentName: async name => {
-                if (name === 'o/gone') throw new Error('HTTP 404');
+                if (name === 'o/gone' || !name.startsWith('o/')) throw new Error('HTTP 404');
                 return name === 'o/former' ? 'o/n' : name;
             },
             isManager: session => manager && session === 's',
@@ -207,6 +223,19 @@ function hookCases({ hookAnswer, fileLog, readOpen, deadlineMs }) {
     const reasonOf = a => (a === null ? null : a.reason || a.hookSpecificOutput.permissionDecisionReason);
     const context = a => a.hookSpecificOutput.additionalContext;
     const pair = [small(1, 10), small(2, 20)];
+    // Runs the hook on a merge in a process of its own, after the code `preload`
+    const hookAfter = preload => {
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'check-batch-merge-'));
+        try {
+            const file = path.join(dir, 'preload.js');
+            fs.writeFileSync(file, preload);
+            const hook = path.join(__dirname, '..', 'check-batch-merge.js');
+            return spawnSync(process.execPath, ['--require', file, hook, '--hook'],
+                { input: JSON.stringify({ ...bash(`${merge} 1`), cwd: __dirname }), encoding: 'utf8', timeout: 15000 });
+        } finally {
+            fs.rmSync(dir, { recursive: true, force: true });
+        }
+    };
     return {
         'a single merge is denied with the pull requests that fit': async () => {
             const a = await answer(bash(`${merge} 1 --merge`), pair);
@@ -280,6 +309,8 @@ function hookCases({ hookAnswer, fileLog, readOpen, deadlineMs }) {
                 const last = log.read().pop();
                 assert.deepStrictEqual([last.event, last.number, last.head, last.session, last.reason],
                     ['used', 1, 'h1', 's', 'main is red']);
+                fs.appendFileSync(path.join(dir, 'new', 'log.jsonl'), '{"event"\n');
+                assert.match(reasonOf(await answer(bash(`${merge} 1`), pair, { log })), /line 4 of .*log\.jsonl/);
             } finally {
                 fs.rmSync(dir, { recursive: true, force: true });
             }
@@ -365,18 +396,22 @@ function hookCases({ hookAnswer, fileLog, readOpen, deadlineMs }) {
             }
         },
         'a hook with nothing left to wait for denies by its exit code': () => {
-            const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'check-batch-merge-'));
-            try {
-                const preload = path.join(dir, 'silent.js'); // gh never answers and the deadline never comes
-                fs.writeFileSync(preload, "require('child_process').execFile = () => {};\n"
-                    + 'AbortSignal.timeout = () => new AbortController().signal;\n');
-                const hook = path.join(__dirname, '..', 'check-batch-merge.js');
-                const { status } = spawnSync(process.execPath, ['--require', preload, hook, '--hook'],
-                    { input: JSON.stringify({ ...bash(`${merge} 1`), cwd: __dirname }) });
-                assert.strictEqual(status, 2);
-            } finally {
-                fs.rmSync(dir, { recursive: true, force: true });
-            }
+            // gh never answers and the deadline never comes
+            const { status } = hookAfter("require('child_process').execFile = () => {};\n"
+                + 'AbortSignal.timeout = () => new AbortController().signal;\n');
+            assert.strictEqual(status, 2);
+        },
+        'a hook that has answered ends, whatever still holds node': () => {
+            const { status, stdout } = hookAfter('setInterval(() => {}, 1000);\n'
+                + "require('child_process').execFile = (file, args, options, done) => done(new Error('gone'), '', '');\n");
+            assert.strictEqual(status, 0); // null when spawnSync had to stop it
+            assert.match(stdout, /"deny".*gone/);
+        },
+        'git gets a limit of its own, since the deadline is not seen while it runs': () => {
+            const { status, stdout } = hookAfter("require('child_process').execFileSync = (file, args, { timeout }) => {\n"
+                + "    if (!(timeout > 0 && timeout <= 3000)) process.exit(9);\n    throw new Error('ETIMEDOUT');\n};\n");
+            assert.strictEqual(status, 0);
+            assert.match(stdout, /"deny"/);
         },
     };
 }

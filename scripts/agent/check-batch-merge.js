@@ -18,7 +18,8 @@
 // A message of the manager (SendMessage) is never denied: it gets a note when it names pull requests that fit together.
 // Exceptions and their use are recorded in tmp/tool-owned/single-merges.jsonl of the main checkout.
 // Not seen: a merge in a script that another command wrote, and one kept as text in a variable or in the arguments of
-// another program (eval "$cmd", node -e). Scripts that the same command writes to a .sh or .ps1 file are read.
+// another program (eval "$cmd", node -e). Of the scripts a command itself writes, only a heredoc of bash is read, when it
+// goes to a file written out as .sh, .bash or .ps1 or to a shell. A payload that cannot be read lets the command through.
 // GitHub counts a renamed file by its changed lines only, so the count can be lower than that of git --no-renames.
 'use strict';
 
