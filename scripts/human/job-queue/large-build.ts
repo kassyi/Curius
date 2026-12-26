@@ -125,7 +125,8 @@ export class LargeBuildWatch<J extends { grantedAt: number }> {
     if (!this.isCompiling(job)) {
       return 0;
     }
-    const expectedMb = this.source.expectedMb(job);
+    // What its phase began with: what other runs teach meanwhile does not change what this compile takes
+    const expectedMb = this.phases.get(job)?.expectedMb ?? this.source.expectedMb(job);
     return expectedMb >= this.rule.mb ? Math.max(0, expectedMb - (this.source.read(job, now).heldMb ?? 0)) : undefined;
   }
 

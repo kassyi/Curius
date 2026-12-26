@@ -349,6 +349,36 @@ export function checkLargeBuildBeside(assert: AssertModule): void {
   assert.deepStrictEqual(three.settle(0), [1, 2], "one more than atOnce, however much is free");
   assert.strictEqual(three.scheduler.waitFor(three.scheduler.waiting[0] as Built, 0), "large-build");
 
+  // A small job that backfilling picked in the same pass takes its charge as well
+  for (const [availableMb, granted] of [
+    [16_000, [3, 4]],
+    [15_999, [3]],
+  ] as const) {
+    const mixed = watched({ spareMb: 4000 });
+    mixed.scheduler.add(large(1, { weight: 6 }));
+    assert.deepStrictEqual(mixed.settle(0), [1]);
+    mixed.state.availableMb = availableMb;
+    mixed.scheduler.add(built(2, 0, 4));
+    mixed.scheduler.add(Object.assign(built(3, 2000), { estimate: times(10, 20) }));
+    mixed.scheduler.add(large(4, { estimate: times(10, 20) }));
+    assert.deepStrictEqual(mixed.settle(1000), granted);
+  }
+
+  // What is learned while the first one compiles changes nothing: it owes what its phase began with
+  for (const learnedMb of [1000, 90_000]) {
+    const relearned = watched({ spareMb: 4000 });
+    const first = large(1);
+    relearned.scheduler.add(first);
+    assert.deepStrictEqual(relearned.settle(0), [1]);
+    assert.deepStrictEqual(relearned.settle(500), [], "its phase begins with the first reading after the grant");
+    first.expects = learnedMb;
+    relearned.scheduler.add(large(2));
+    relearned.state.availableMb = 13_999;
+    assert.deepStrictEqual(relearned.settle(1000), []);
+    relearned.state.availableMb = 14_000;
+    assert.deepStrictEqual(relearned.settle(2000), [2]);
+  }
+
   const byHand = watched({ spareMb: 4000 });
   byHand.scheduler.add(large(1, { startNow: true }));
   byHand.scheduler.add(large(2, { startNow: true }));

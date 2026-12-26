@@ -733,14 +733,13 @@ export class Scheduler<J extends SchedulerJob> {
     const compiling = this.running.filter(
       (other) => other.gpuTurn !== true && this.takesLocalMemory(other) && large.isCompiling(other),
     ).length;
-    const chosenLarge = chosen.filter((other) => large.isLarge(other));
-    const others = compiling + chosenLarge.length;
-    return others >= large.atOnce && (others > large.atOnce || !this.fitsBeside(job, now, chosenLarge, availableMb));
+    const others = compiling + chosen.filter((other) => large.isLarge(other)).length;
+    return others >= large.atOnce && (others > large.atOnce || !this.fitsBeside(job, now, chosen, availableMb));
   }
 
   /**
-   * True when a large build may compile beside the ones that do: `spareMb` stays free once the running jobs, the large
-   * builds of this pass (`chosen`) and the job took all that is expected of them. The share that the headroom learned
+   * True when a large build may compile beside the ones that do: `spareMb` stays free once the running jobs, the
+   * jobs of this pass (`chosen`) and the job took all that is expected of them. The share that the headroom learned
    * does not count here, as builds that start together reach their peaks together. The charge of a script is only what
    * was learned for it, so what this rule expects of it counts when that is more. False when a value is not known.
    */
