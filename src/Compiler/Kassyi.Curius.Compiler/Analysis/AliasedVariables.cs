@@ -2,10 +2,10 @@ namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// The locals and parameters of a member that have another name besides their own: their address is taken
-/// (<c>&amp;x</c>), a <c>ref</c> expression names them (<c>ref int r = ref x;</c>, <c>return ref x;</c>), or a lambda
-/// or local function captures them (the lambda of a Gpu macro such as <c>Gpu.ForUnroll</c> is expanded in place and
-/// captures nothing). A write through the other name changes them, so <see cref="ExpressionEffects"/> treats
-/// them as memory.
+/// (<c>&amp;x</c>, also by a fixed-size buffer that becomes a pointer), a <c>ref</c> expression names them
+/// (<c>ref int r = ref x;</c>, <c>return ref x;</c>), or a lambda or local function captures them (the lambda of a Gpu
+/// macro such as <c>Gpu.ForUnroll</c> is expanded in place and captures nothing). A write through the other name changes
+/// them, so <see cref="ExpressionEffects"/> treats them as memory.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -74,6 +74,9 @@ internal static class AliasedVariables
                     when model.GetSymbolInfo(invocation).Symbol is IMethodSymbol { RefKind: not RefKind.None }:
                     AddReferenceArguments(invocation, model, aliased);
                     break;
+                case MemberAccessExpressionSyntax buffer when IsBufferAddress(buffer, model):
+                    AddRoot(buffer, model, aliased);
+                    break;
                 case AnonymousFunctionExpressionSyntax lambda when !IsMacroBody(lambda, model):
                     AddCaptured(lambda, model, aliased);
                     break;
@@ -85,6 +88,13 @@ internal static class AliasedVariables
 
         return aliased;
     }
+
+    // A fixed-size buffer is the address of its first element (int* p = s.Buffer, Set(s.Buffer)), except where it is
+    // indexed (s.Buffer[i])
+    private static bool IsBufferAddress(MemberAccessExpressionSyntax access, SemanticModel model) =>
+        access.IsKind(SyntaxKind.SimpleMemberAccessExpression) &&
+        access.Parent is not ElementAccessExpressionSyntax &&
+        model.GetSymbolInfo(access).Symbol is IFieldSymbol { IsFixedSizeBuffer: true };
 
     // A call that returns by reference may return one of its ref arguments: Choose(ref x, ref y)
     private static void AddReferenceArguments(
