@@ -361,6 +361,129 @@ public static partial class UsingScopeDifferentialKernels
     }
 
     [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void FunctionReadsEarlierDeclaratorKernel(long[] log, int[] meet, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        for (int i = 0; i < 2; i++)
+        {
+            Gpu.SyncThreads();
+            using UsingScopeRecorder a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 },
+                b = new UsingScopeRecorder { Log = log, Slot = t, Id = Next() };
+            int Next() => Current() + 1;
+            int Current() => a.Id;
+            log[t] = (log[t] * 10) + b.Id + Current();
+        }
+
+        Gpu.SyncThreads();
+        log[t] = (log[t] * 10) + 9;
+    }
+
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void FunctionReadsEarlierDeclaratorWithoutBarrierInBlockKernel(long[] log, int[] meet, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        for (int i = 0; i < 2; i++)
+        {
+            using UsingScopeRecorder a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 },
+                b = new UsingScopeRecorder { Log = log, Slot = t, Id = Next() };
+            int Next() => a.Id + 1;
+            log[t] = (log[t] * 10) + b.Id + Next();
+        }
+
+        Gpu.SyncThreads();
+        log[t] = (log[t] * 10) + 9;
+    }
+
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void FunctionInInitializerKernel(long[] log, int[] meet, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        for (int i = 0; i < 2; i++)
+        {
+            Gpu.SyncThreads();
+            using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = Three() };
+            log[t] = (log[t] * 10) + 5;
+            int Three() => 3;
+        }
+
+        Gpu.SyncThreads();
+        log[t] = (log[t] * 10) + 9;
+    }
+
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void RecursiveFunctionsOfEarlierCallKernel(long[] log, int[] meet, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        for (int i = 0; i < 2; i++)
+        {
+            Gpu.SyncThreads();
+            Append(1);
+            using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 };
+            log[t] = (log[t] * 10) + 5;
+            void Append(int count)
+            {
+                log[t] = (log[t] * 10) + count;
+                if (count > 0)
+                {
+                    Six(count - 1);
+                }
+            }
+
+            void Six(int count)
+            {
+                log[t] = (log[t] * 10) + 6;
+                if (count > 0)
+                {
+                    Append(count - 1);
+                }
+            }
+        }
+
+        Gpu.SyncThreads();
+        log[t] = (log[t] * 10) + 9;
+    }
+
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void CheckedBlockKernel(long[] log, int[] meet, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        checked
+        {
+            Gpu.SyncThreads();
+            Two();
+            using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 };
+            log[t] = (log[t] * 10) + 5;
+            void Two()
+            {
+                log[t] = (log[t] * 10) + 2;
+            }
+        }
+
+        Gpu.SyncThreads();
+        log[t] = (log[t] * 10) + 9;
+    }
+
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void BranchInScopeKernel(long[] log, int[] meet, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        for (int i = 0; i < 2; i++)
+        {
+            Meet(meet, t, Warp.ActiveMask());
+            using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 };
+            if (t % 4 < 2)
+            {
+                log[t] = (log[t] * 10) + 4;
+            }
+
+            log[t] = (log[t] * 10) + 5;
+        }
+
+        Meet(meet, t, Warp.ActiveMask());
+        log[t] = (log[t] * 10) + 9;
+    }
+
+    [GpuKernel(CpuExecutionModel.StateMachine)]
     public static void LabeledDeclarationKernel(long[] log, int[] meet, int[] ones)
     {
         int t = ThreadIndex.X;

@@ -148,6 +148,60 @@ public class UsingScopeDifferentialTests
 
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
+    public void Using_FunctionReadsEarlierDeclarator_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, meet, ones) =>
+                UsingScopeDifferentialKernels.LaunchFunctionReadsEarlierDeclaratorKernel(
+                    log, meet, ones, blockDimX: Lanes),
+            UsingScopeDifferentialOracle.FunctionReadsEarlierDeclarator);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_FunctionReadsEarlierDeclaratorWithoutBarrierInBlock_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, meet, ones) =>
+                UsingScopeDifferentialKernels.LaunchFunctionReadsEarlierDeclaratorWithoutBarrierInBlockKernel(
+                    log, meet, ones, blockDimX: Lanes),
+            UsingScopeDifferentialOracle.FunctionReadsEarlierDeclaratorWithoutBarrierInBlock);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_FunctionInInitializer_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, meet, ones) =>
+                UsingScopeDifferentialKernels.LaunchFunctionInInitializerKernel(
+                    log, meet, ones, blockDimX: Lanes),
+            UsingScopeDifferentialOracle.FunctionInInitializer);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_RecursiveFunctionsOfEarlierCall_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, meet, ones) =>
+                UsingScopeDifferentialKernels.LaunchRecursiveFunctionsOfEarlierCallKernel(
+                    log, meet, ones, blockDimX: Lanes),
+            UsingScopeDifferentialOracle.RecursiveFunctionsOfEarlierCall);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_CheckedBlock_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, meet, ones) =>
+                UsingScopeDifferentialKernels.LaunchCheckedBlockKernel(
+                    log, meet, ones, blockDimX: Lanes),
+            UsingScopeDifferentialOracle.CheckedBlock);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_BranchInScope_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, meet, ones) =>
+                UsingScopeDifferentialKernels.LaunchBranchInScopeKernel(
+                    log, meet, ones, blockDimX: Lanes),
+            UsingScopeDifferentialOracle.BranchInScope);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
     public void Using_LabeledDeclaration_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, meet, ones) =>

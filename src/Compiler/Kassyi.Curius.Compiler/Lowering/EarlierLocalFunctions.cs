@@ -38,11 +38,20 @@ internal static class EarlierLocalFunctions
     /// of the functions they call. The body of a function runs only where it is called, so its declaration references
     /// nothing.
     /// </summary>
+    /// <param name="functions">The local functions of the list (<see cref="FindFunctions"/>).</param>
+    /// <param name="statements">The statement list.</param>
+    /// <param name="index">The last statement to read.</param>
+    /// <param name="model">The semantic model of the tree of the list.</param>
+    /// <param name="last">
+    /// The last declarator to read of the declaration at <paramref name="index"/>, or <see langword="null"/> to read
+    /// the whole statement.
+    /// </param>
     public static HashSet<DeclarationKey> FindCalled(
         Dictionary<DeclarationKey, LocalFunctionStatementSyntax> functions,
         SyntaxList<StatementSyntax> statements,
         int index,
-        SemanticModel? model)
+        SemanticModel? model,
+        VariableDeclaratorSyntax? last = null)
     {
         var called = new HashSet<DeclarationKey>();
         if (functions.Count == 0)
@@ -52,7 +61,18 @@ internal static class EarlierLocalFunctions
 
         for (var k = 0; k <= index; k++)
         {
-            if (StateMachineLocalFunctions.GetMoved(statements[k]) is null)
+            if (k == index && last?.Parent is VariableDeclarationSyntax declaration)
+            {
+                foreach (var variable in declaration.Variables)
+                {
+                    called.UnionWith(StateMachineLocalFunctions.FindReferences(variable, model));
+                    if (variable == last)
+                    {
+                        break;
+                    }
+                }
+            }
+            else if (StateMachineLocalFunctions.GetMoved(statements[k]) is null)
             {
                 called.UnionWith(StateMachineLocalFunctions.FindReferences(statements[k], model));
             }
@@ -76,12 +96,13 @@ internal static class EarlierLocalFunctions
     }
 
     /// <summary>
-    /// Whether a function that a statement up to <paramref name="declaration"/> calls reads
-    /// <paramref name="resource"/>, one of its variables.
+    /// Whether a function that is called before <paramref name="resource"/>, a variable of
+    /// <paramref name="declaration"/>, has its value reads it: a statement above the declaration, the initializer of
+    /// the variable or that of an earlier one calls the function.
     /// </summary>
     /// <remarks>
-    /// [WHY] The initializer of a later variable of the declaration may read an earlier one itself, as C# has assigned
-    /// it by then: <c>using T a = e, b = F(a);</c>. Only the body of a called function counts.
+    /// [WHY] The initializer of a later variable may read an earlier one, itself or through a function, as C# has
+    /// assigned it by then: <c>using T a = e, b = F(a);</c>. The outputs write such a function between the two.
     /// </remarks>
     public static bool ReadResource(LocalDeclarationStatementSyntax declaration, VariableDeclaratorSyntax resource,
         SemanticModel model)
@@ -98,8 +119,36 @@ internal static class EarlierLocalFunctions
         }
 
         var functions = FindFunctions(statements, model);
-        var called = FindCalled(functions, statements, statements.IndexOf(statement), model);
-        var key = LoweringIdentity.ForDeclaration(resource, model);
+        var called = FindCalled(functions, statements, statements.IndexOf(statement), model, resource);
+        return IsRead(functions, called, resource, model);
+    }
+
+    /// <summary>
+    /// Whether a function that <paramref name="statements"/> up to the <c>using</c> declaration
+    /// <paramref name="declaration"/> at <paramref name="index"/> call reads one of its variables. For a declaration
+    /// that is not refused (<see cref="ReadResource"/>), it is a call in the initializer of a later variable.
+    /// </summary>
+    public static bool ReadAnyResource(SyntaxList<StatementSyntax> statements, int index,
+        LocalDeclarationStatementSyntax declaration, SemanticModel? model)
+    {
+        var functions = FindFunctions(statements, model);
+        var called = FindCalled(functions, statements, index, model);
+        foreach (var variable in declaration.Declaration.Variables)
+        {
+            if (IsRead(functions, called, variable, model))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // Whether the body of a called function names the variable
+    private static bool IsRead(Dictionary<DeclarationKey, LocalFunctionStatementSyntax> functions,
+        HashSet<DeclarationKey> called, VariableDeclaratorSyntax variable, SemanticModel? model)
+    {
+        var key = LoweringIdentity.ForDeclaration(variable, model);
         foreach (var function in functions)
         {
             if (called.Contains(function.Key) &&

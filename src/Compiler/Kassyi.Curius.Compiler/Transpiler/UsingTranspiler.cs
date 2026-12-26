@@ -147,6 +147,7 @@ internal static class UsingTranspiler
 
         foreach (var variable in declaration.Variables)
         {
+            LocalFunctionOrder.WriteDeferred(variable, ref context);
             StatementPrelude.Emit(variable, ref context);
             VariableDeclarationTranspilerRule.WriteUsingResource(declaration, variable, ref context);
             context.Emitter.Writer.AppendLine(";");

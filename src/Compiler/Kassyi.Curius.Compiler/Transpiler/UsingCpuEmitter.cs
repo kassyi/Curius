@@ -198,6 +198,7 @@ internal static class UsingCpuEmitter
         }
 
         var variable = declaration.Variables[level.Index];
+        LocalFunctionOrder.WriteDeferred(variable, ref context);
         StatementPrelude.Emit(variable, ref context);
         VariableDeclarationTranspilerRule.WriteUsingResource(declaration, variable, ref context);
         context.Emitter.Writer.AppendLine(";");

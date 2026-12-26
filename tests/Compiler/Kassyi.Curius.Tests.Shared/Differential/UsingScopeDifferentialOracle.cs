@@ -216,6 +216,106 @@ internal static class UsingScopeDifferentialOracle
         log[t] = (log[t] * 10) + 9;
     }
 
+    public static void FunctionReadsEarlierDeclarator(int t, long[] log, int[] ones)
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            using UsingScopeRecorder a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 },
+                b = new UsingScopeRecorder { Log = log, Slot = t, Id = Next() };
+            int Next() => Current() + 1;
+            int Current() => a.Id;
+            log[t] = (log[t] * 10) + b.Id + Current();
+        }
+
+        log[t] = (log[t] * 10) + 9;
+    }
+
+    public static void FunctionReadsEarlierDeclaratorWithoutBarrierInBlock(int t, long[] log, int[] ones)
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            using UsingScopeRecorder a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 },
+                b = new UsingScopeRecorder { Log = log, Slot = t, Id = Next() };
+            int Next() => a.Id + 1;
+            log[t] = (log[t] * 10) + b.Id + Next();
+        }
+
+        log[t] = (log[t] * 10) + 9;
+    }
+
+    public static void FunctionInInitializer(int t, long[] log, int[] ones)
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = Three() };
+            log[t] = (log[t] * 10) + 5;
+            int Three() => 3;
+        }
+
+        log[t] = (log[t] * 10) + 9;
+    }
+
+    public static void RecursiveFunctionsOfEarlierCall(int t, long[] log, int[] ones)
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            Append(1);
+            using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 };
+            log[t] = (log[t] * 10) + 5;
+            void Append(int count)
+            {
+                log[t] = (log[t] * 10) + count;
+                if (count > 0)
+                {
+                    Six(count - 1);
+                }
+            }
+
+            void Six(int count)
+            {
+                log[t] = (log[t] * 10) + 6;
+                if (count > 0)
+                {
+                    Append(count - 1);
+                }
+            }
+        }
+
+        log[t] = (log[t] * 10) + 9;
+    }
+
+    public static void CheckedBlock(int t, long[] log, int[] ones)
+    {
+        checked
+        {
+            Two();
+            using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 };
+            log[t] = (log[t] * 10) + 5;
+            void Two()
+            {
+                log[t] = (log[t] * 10) + 2;
+            }
+        }
+
+        log[t] = (log[t] * 10) + 9;
+    }
+
+    public static void BranchInScope(int t, long[] log, int[] ones)
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 };
+            if (t % 4 < 2)
+            {
+                log[t] = (log[t] * 10) + 4;
+            }
+
+            log[t] = (log[t] * 10) + 5;
+        }
+
+        log[t] = (log[t] * 10) + 9;
+    }
+
     public static void LabeledDeclaration(int t, long[] log, int[] ones)
     {
         int i = 0;

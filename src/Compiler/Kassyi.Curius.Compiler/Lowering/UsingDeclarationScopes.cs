@@ -66,6 +66,13 @@ internal sealed class UsingDeclarationScopes(SemanticModel? semanticModel, bool 
                 continue;
             }
 
+            // using T a = e, b = F(); where F reads a -> using T a = e; using T b = F(); so that F goes between them
+            if (declaration.Declaration.Variables.Count > 1 &&
+                EarlierLocalFunctions.ReadAnyResource(statements, i, declaration, semanticModel))
+            {
+                return Wrap(block.WithStatements(SplitDeclarators(statements, i, declaration)), isBody);
+            }
+
             var functions = movesFunctions ? EarlierLocalFunctions.FindFunctions(statements, semanticModel) : [];
             var called = EarlierLocalFunctions.FindCalled(functions, statements, i, semanticModel);
             switch (MoveSharedLocalsOut(block, i, functions, called, out var moved))
@@ -85,6 +92,24 @@ internal sealed class UsingDeclarationScopes(SemanticModel? semanticModel, bool 
         }
 
         return block;
+    }
+
+    // One using declaration per variable, the first one under the labels of statements[index]. C# defines a declaration
+    // of several resources as one using for each, nested in their order
+    private static SyntaxList<StatementSyntax> SplitDeclarators(SyntaxList<StatementSyntax> statements, int index,
+        LocalDeclarationStatementSyntax declaration)
+    {
+        var split = ImmutableArray.CreateBuilder<StatementSyntax>(declaration.Declaration.Variables.Count);
+        foreach (var variable in declaration.Declaration.Variables)
+        {
+            var single = declaration
+                .WithDeclaration(
+                    declaration.Declaration.WithVariables(SyntaxFactory.SingletonSeparatedList(variable)))
+                .WithOriginalSpanFrom(declaration);
+            split.Add(split.Count == 0 ? statements[index].ReplaceNode(declaration, single) : single);
+        }
+
+        return statements.ReplaceRange(statements[index], split);
     }
 
     // What a function called before a using declaration shares with the scope of the declaration

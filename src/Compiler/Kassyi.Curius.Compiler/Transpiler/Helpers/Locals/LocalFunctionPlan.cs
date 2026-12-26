@@ -160,6 +160,18 @@ internal sealed class LocalFunctionPlan
     public IReadOnlyList<int> Uses(int index) => _uses[index];
 
     /// <summary>
+    /// Whether <paramref name="node"/>, a part of a statement of the list, names <paramref name="function"/>, a local
+    /// function of the list.
+    /// </summary>
+    public static bool IsUsedIn(SyntaxNode node, StatementSyntax function, SemanticModel model) =>
+        function is LocalFunctionStatementSyntax { Identifier.ValueText: var name } &&
+        node.DescendantNodesAndSelf()
+            .AsStackEnumerable()
+            .OfType<IdentifierNameSyntax>()
+            .Any((function, name, model), static (identifier, state) =>
+                identifier.Identifier.ValueText == state.name && Names(state.function, identifier, state.model));
+
+    /// <summary>
     /// The local function at <paramref name="index"/> and the ones that lead to each other with it, in order.
     /// </summary>
     public IReadOnlyList<int> Group(int index) => _groups[index];
