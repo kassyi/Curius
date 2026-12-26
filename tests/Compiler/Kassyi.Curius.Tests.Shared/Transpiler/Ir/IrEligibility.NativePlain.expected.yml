@@ -9019,6 +9019,17 @@
 - {file: "Syntax/OperatorMacroRoutingKernels.cu.cs", method: "RouteOps.Add", kind: "DeviceFunction", count: 1}
 - {file: "Syntax/OperatorMacroRoutingKernels.cu.cs", method: "RouteOps.Add", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
 - {file: "Syntax/OperatorMacroRoutingKernels.cu.cs", method: "RouteOps.Add", unsupported: "NativePlain:IrAssignment/-", count: 2}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.Add", kind: "DeviceFunction", count: 1}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.Add", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.Add", unsupported: "NativePlain:IrAssignment/-", count: 2}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.And", kind: "DeviceFunction", count: 1}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.And", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.And", unsupported: "NativePlain:IrAssignment/-", count: 2}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.AndReadOnly", kind: "DeviceFunction", count: 1}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.AndReadOnly", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.AndReadOnly", unsupported: "NativePlain:IrAssignment/-", count: 2}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.LeftOperandKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.RightOperandKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/OptionalArrayKernels.cu.cs", method: "OptionalArrayKernels.EqualsNullBiasKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/OptionalArrayKernels.cu.cs", method: "OptionalArrayKernels.ImmutableAddKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/OptionalArrayKernels.cu.cs", method: "OptionalArrayKernels.InOutOptionalKernel", kind: "Kernel", count: 1}

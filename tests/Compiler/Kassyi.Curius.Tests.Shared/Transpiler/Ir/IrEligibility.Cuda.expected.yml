@@ -4161,6 +4161,12 @@
 - {file: "Syntax/OperatorMacroRoutingKernels.cu.cs", method: "RouteGroupExtensions.AddElement", unsupported: "Cuda:IrStructCreation/-", count: 3}
 - {file: "Syntax/OperatorMacroRoutingKernels.cu.cs", method: "RouteOps.Add", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "Syntax/OperatorMacroRoutingKernels.cu.cs", method: "RouteOps.Add", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.Add", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.Add", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.And", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.And", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.AndReadOnly", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.AndReadOnly", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "Syntax/OutSpanParameterKernels.cu.cs", method: "OutSpanParameterKernels.Fill", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "Syntax/OutSpanParameterKernels.cu.cs", method: "OutSpanParameterKernels.Fill", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Syntax/OutSpanParameterKernels.cu.cs", method: "OutSpanParameterKernels.Fill", unsupported: "Cuda:IrConversion/Unsupported", count: 1}

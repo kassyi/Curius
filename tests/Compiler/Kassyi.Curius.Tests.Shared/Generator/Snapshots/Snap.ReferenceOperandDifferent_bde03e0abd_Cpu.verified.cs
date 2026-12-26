@@ -437,7 +437,11 @@ auto&& __curius_seq_0 = __curius_id_12_buf[1];
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__OperandCell __curius_seq_1 = __curius_ctor_Kassyi__Curius__Tests__Shared__Differential__OperandCell(__curius_id_3_x);
 return __curius_seq_0 = __curius_seq_1;
 }());
-__curius_fn_Kassyi__Curius__Tests__Shared__Differential__ReferenceOperandDifferentialKernels__AddAndReadLeft(&__curius_id_12_buf[1],&__curius_id_12_buf[1],&__curius_id_5_ten);
+([&]() {
+auto&& __curius_seq_2 = __curius_id_12_buf[1];
+auto&& __curius_seq_3 = __curius_id_12_buf[1];
+return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__ReferenceOperandDifferentialKernels__AddAndReadLeft(&__curius_seq_2,&__curius_seq_3,&__curius_id_5_ten);
+}());
 __curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_4_row,6), 1469102837u)=__curius_id_12_buf[1].__curius_mb_V;
 __curius_id_10_pair.__curius_mb_First=__curius_ctor_Kassyi__Curius__Tests__Shared__Differential__OperandCell(__curius_id_3_x);
 __curius_fn_Kassyi__Curius__Tests__Shared__Differential__OperandPair__AddToFirst(&__curius_id_10_pair,__curius_id_5_ten);
@@ -587,7 +591,12 @@ global::Kassyi.Curius.Tests.Shared.Differential.ReferenceOperandDifferentialKern
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref r[row + 5], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__ReferenceOperandDifferentialKernels__MacroOperandKernel + 6) = b.V;
 global::Kassyi.Curius.Tests.Shared.Differential.OperandInline2 buf = default;
 buf[1] = new global::Kassyi.Curius.Tests.Shared.Differential.OperandCell(x);
-global::Kassyi.Curius.Tests.Shared.Differential.ReferenceOperandDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__ReferenceOperandDifferentialKernels__AddAndReadLeft(ref buf[1], in buf[1], in ten);
+{
+ref global::Kassyi.Curius.Tests.Shared.Differential.OperandCell __curius_macro_tmp_0 = ref buf[1];
+ref readonly global::Kassyi.Curius.Tests.Shared.Differential.OperandCell __curius_macro_tmp_1 = ref buf[1];
+global::Kassyi.Curius.Tests.Shared.Differential.ReferenceOperandDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__ReferenceOperandDifferentialKernels__AddAndReadLeft(ref __curius_macro_tmp_0, in __curius_macro_tmp_1, in ten);
+}
+
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(r, row + 6, buf[1].V, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__ReferenceOperandDifferentialKernels__MacroOperandKernel + 7);
 pair.First = new global::Kassyi.Curius.Tests.Shared.Differential.OperandCell(x);
 pair.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__OperandPair__AddToFirst(ten);
@@ -798,7 +807,7 @@ __curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_4_row,3), 126069
 __curius_id_6_v=__curius_id_3_x;
 __curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_4_row,4), 642265575u)=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__ReferenceOperandDifferentialKernels__ReadAfterWrite(&__curius_fn_Kassyi__Curius__Tests__Shared__Differential__ReferenceOperandDifferentialKernels__Same(&__curius_id_6_v),&__curius_id_6_v);
 __curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_4_row,6), 720799891u)=__curius_id_3_x;
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_4_row,5), 324468619u)=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__ReferenceOperandDifferentialKernels__ReadAfterWrite(&__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_4_row,6), 260023152u),&__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_4_row,6), 1107268664u));
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_4_row,5), 324468619u)=(__curius_args{&__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_4_row,6), 260023152u), &__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_4_row,6), 1107268664u)}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__ReferenceOperandDifferentialKernels__ReadAfterWrite(__curius_seq_0,__curius_seq_1); }));
 __curius_id_6_v=__curius_id_3_x;
 __curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_4_row,6), 1324807795u)=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__ReferenceOperandDifferentialKernels__ReadOnlyAfterWrite(&((*__curius_id_7_same)),&__curius_id_6_v);
 __curius_state=-1;
