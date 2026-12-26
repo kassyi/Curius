@@ -212,6 +212,20 @@ internal static class RelaxedDriverCalls
         }
     }
 
+    public static CUresult EventQuery(IntPtr cudaEvent)
+    {
+        var entered = RelaxedCaptureMode.TryEnter(out var relaxed);
+        if (entered != CUresult.CudaSuccess)
+        {
+            return entered;
+        }
+
+        using (relaxed)
+        {
+            return CudaDriverApi.cuEventQuery(cudaEvent);
+        }
+    }
+
     public static CUresult CtxSynchronize()
     {
         var entered = RelaxedCaptureMode.TryEnter(out var relaxed);
