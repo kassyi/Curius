@@ -4,7 +4,8 @@ namespace DeconstructionSetterCases;
 
 /// <summary>
 /// Kernels that deconstruct into the setter of a variable that a call selects by reference, with a warp shuffle in the
-/// value: no lowering binds such a target, the analyzer reports it (CURI0062) and the generator leaves it alone.
+/// value: the frame of the state machine keeps no reference to bind, the analyzer reports it (CURI0062) and the
+/// generator leaves it alone.
 /// </summary>
 public static partial class DeconstructionSetterTargetKernels
 {

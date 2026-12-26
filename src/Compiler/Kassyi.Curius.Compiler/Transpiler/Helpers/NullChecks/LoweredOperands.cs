@@ -23,12 +23,11 @@ internal static class LoweredOperands
 
         // The semantic model gives the expression inside the parentheses of an operand, while the lowering replaces the
         // operand as a whole, parentheses included, ((A + 1) * B with the call A that suspends): the operand is the
-        // outermost of those parentheses
+        // outermost of those parentheses. checked(...) and unchecked(...) have no operation of their own either
         SyntaxNode target = operand;
-        while (target.Parent is ParenthesizedExpressionSyntax parenthesized && parenthesized != original &&
-               target.Parent != original)
+        while (target.Parent is ParenthesizedExpressionSyntax or CheckedExpressionSyntax && target.Parent != original)
         {
-            target = parenthesized;
+            target = target.Parent;
         }
 
         // The child indices from the original down to the operand: the depth is counted first, and the indices are

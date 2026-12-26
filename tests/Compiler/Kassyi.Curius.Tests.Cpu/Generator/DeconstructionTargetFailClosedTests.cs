@@ -6,15 +6,14 @@ using Kassyi.Curius.Compiler.Diagnostics;
 using Kassyi.Curius.Compiler.Diagnostics.Kernel;
 using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Text;
 using Xunit;
 
 namespace Kassyi.Curius.Tests.Shared.Generator;
 
 /// <summary>
-/// A deconstruction into the setter of a variable that a call selects by reference has no lowering that binds its
-/// target before a split in the value: the analyzer rejects it (CURI0062) and the generator must leave it as it is, as
+/// The state machine cannot bind the target of a deconstruction into the setter of a variable that a call selects
+/// before a split in the value: the analyzer rejects it (CURI0062) and the generator must leave it as it is, as
 /// a generator that throws drops the output of every kernel of the compilation (CS8785).
 /// </summary>
 [Category(TestCategory.Compiler)]
@@ -27,17 +26,19 @@ public class DeconstructionTargetFailClosedTests
     [Scenario(TestScenario.SadPath)]
     public async Task Analyzer_SetterTargetOfACallWithASplitValue_ReportsCURI0062()
     {
-        var firstLineOfKernel = CSharpSyntaxTree.ParseText(s_source).GetRoot()
-            .DescendantNodes()
-            .OfType<MethodDeclarationSyntax>()
-            .First(static method => method.Identifier.ValueText.Contains("ActiveMaskKernel", StringComparison.Ordinal))
-            .Identifier.GetLocation().GetLineSpan().StartLinePosition.Line;
-
         var diagnostics = await GeneratorTestRunner.GetAnalyzerDiagnosticsAsync(
             s_source, new BarrierUsageAnalyzer(), "Cpu");
 
-        Assert.Contains(diagnostics, d => d.Id == CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id &&
-                                          d.Location.GetLineSpan().StartLinePosition.Line > firstLineOfKernel);
+        // The left side, (CellOf(cells, log, i).Prop, x), once in ShuffleValueKernel and once in ActiveMaskKernel
+        LinePositionSpan[] expected =
+        [
+            new(new LinePosition(26, 8), new LinePosition(26, 39)),
+            new(new LinePosition(41, 8), new LinePosition(41, 39))
+        ];
+        Assert.Equal(expected, diagnostics
+            .Where(static d => d.Id == CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id)
+            .Select(static d => d.Location.GetLineSpan().Span)
+            .OrderBy(static span => span.Start));
     }
 
     [Theory]

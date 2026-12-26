@@ -33,6 +33,17 @@ public class InValueArgumentDifferentialTests
         ["GetValueOrDefaultNoFallback"] = Create(nameof(K.GetValueOrDefaultNoFallbackKernel),
             static (o, x, _) => K.LaunchGetValueOrDefaultNoFallbackKernel(o, x, blockDimX: 1),
             static x => x * 10 + 9),
+        ["GetValueOrDefaultOfStruct"] = Create(nameof(K.GetValueOrDefaultOfStructKernel),
+            static (o, x, _) => K.LaunchGetValueOrDefaultOfStructKernel(o, x, blockDimX: 1),
+            static x => x * 10 + 9),
+        // B holds x + 1: (x + 1) * 10 + 9
+        ["MemberOfGetValueOrDefault"] = Create(nameof(K.MemberOfGetValueOrDefaultKernel),
+            static (o, x, _) => K.LaunchMemberOfGetValueOrDefaultKernel(o, x, blockDimX: 1),
+            static x => (x + 1) * 10 + 9),
+        // SetA(9) writes the copy and returns 9, and q keeps x: x * 10 + 9
+        ["GetValueOrDefaultReceiver"] = Create(nameof(K.GetValueOrDefaultReceiverKernel),
+            static (o, x, _) => K.LaunchGetValueOrDefaultReceiverKernel(o, x, blockDimX: 1),
+            static x => x * 10 + 9),
         // q holds x, so the constant fallback is not the value
         ["GetValueOrDefaultOfConstant"] = Create(nameof(K.GetValueOrDefaultOfConstantKernel),
             static (o, x, _) => K.LaunchGetValueOrDefaultOfConstantKernel(o, x, blockDimX: 1),

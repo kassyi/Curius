@@ -58,6 +58,16 @@ internal static class TupleValues
     public static void AppendElement(IOperation element, ITypeSymbol type, SyntaxNode original, SyntaxNode lowered,
         ref TranspileContext context)
     {
+        // [WHY] The lowering evaluates an element, an explicit cast included, into a temporary as a whole. The operand of
+        // the cast has no counterpart then, so that it would be written, and evaluated, once more
+        if (element is IConversionOperation { IsImplicit: false, Syntax: ExpressionSyntax cast } &&
+            NullChecks.LoweredOperands.Counterpart(cast, original, lowered) is { } temporary &&
+            LoweringSyntax.IsTemporary(temporary))
+        {
+            context.Visitor.Visit(temporary);
+            return;
+        }
+
         if (element is IConversionOperation { OperatorMethod: null, Conversion.IsIdentity: false } conversion &&
             conversion.Operand.Syntax is ExpressionSyntax conversionOperand &&
             NullChecks.LoweredOperands.Counterpart(conversionOperand, original, lowered) is { } operand &&

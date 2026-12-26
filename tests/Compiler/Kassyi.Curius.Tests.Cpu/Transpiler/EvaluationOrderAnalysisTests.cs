@@ -1,4 +1,5 @@
 #nullable enable
+using Kassyi.Curius.Compiler.Lowering;
 using Kassyi.Curius.Compiler.Transpiler.Helpers;
 using Kassyi.Curius.Compiler.Transpiler.Helpers.NullChecks;
 
@@ -549,6 +550,87 @@ public class EvaluationOrderAnalysisTests
     }
 
     // x += G() reads x before the call of G, whose sibling writes x: the read of x is moved into a temporary
+    // mutant: VariableSet.cs:HasLocals `variable is not LoweringTemporary` made true (the binder then copies the
+    // temporary into a new one on every round, and the compiler does not end)
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void EffectsOf_Temporary_AreIndependentOfACallThatMayTouchEveryLocal()
+    {
+        var everyLocal = default(VariableSet);
+        everyLocal.AddUnknown();
+        var temporary = ExpressionEffects.Of(
+            LoweringSyntax.TemporaryNamed("__curius_arg_temp_0", s_origin, s_compilation), Model);
+
+        Assert.Equal("{__curius_arg_temp_0}", temporary.Reads.ToString());
+        Assert.False(temporary.Reads.Overlaps(everyLocal));
+        Assert.False(everyLocal.Overlaps(temporary.Reads));
+        Assert.False(temporary.Reads.IsSubsetOf(everyLocal));
+    }
+
+    // The index of an unrolled loop is a variable of the user without a symbol, whatever it is called
+    // mutant: LocationEffects.cs:RootOfUnresolved tests the prefix of the name instead of the annotation
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("__curius_unroll_0")]
+    [InlineData("__curius_arg_temp_0")]
+    public void EffectsOf_NameWithoutSymbolOrMark_MayBeAnyLocal(string name)
+    {
+        var everyLocal = default(VariableSet);
+        everyLocal.AddUnknown();
+        var reads = ExpressionEffects.Of(SyntaxFactory.IdentifierName(name), Model).Reads;
+
+        Assert.True(reads.Overlaps(everyLocal));
+        Assert.True(everyLocal.Overlaps(reads));
+    }
+
+    // A use that lacks the mark still names the temporary
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void EffectsOf_TemporaryWithAndWithoutItsMark_NameTheSameVariable()
+    {
+        var marked = ExpressionEffects.Of(LoweringSyntax.TemporaryNamed("t", s_origin, s_compilation), Model).Reads;
+        var plain = ExpressionEffects.Of(SyntaxFactory.IdentifierName("t"), Model).Reads;
+        var other = ExpressionEffects.Of(LoweringSyntax.TemporaryNamed("u", s_origin, s_compilation), Model).Reads;
+        var everyLocal = new VariableSet { AllLocals = true };
+
+        Assert.True(marked.Overlaps(plain));
+        Assert.True(plain.Overlaps(marked));
+        Assert.False(marked.Overlaps(other));
+        Assert.True(marked.Union(plain).Overlaps(everyLocal));
+    }
+
+    // A reference that the lowering bound names a variable of the user
+    // mutant: LocationEffects.cs:RootOfUnresolved the `IsReference` branch removed
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void EffectsOf_BoundReference_ReadAndWriteMemory()
+    {
+        var reference = LoweringSyntax.ReferenceTo("__curius_ref_temp_0", s_origin, s_compilation);
+        var write = SyntaxFactory.AssignmentExpression(SyntaxKind.SimpleAssignmentExpression, reference,
+            SyntaxFactory.LiteralExpression(SyntaxKind.NumericLiteralExpression, SyntaxFactory.Literal(1)));
+
+        Assert.True(ExpressionEffects.Of(reference, Model).Reads.Memory);
+        Assert.True(ExpressionEffects.Of(write, Model).Writes.Memory);
+    }
+
+    // Both orders give the same values, but not the same exception
+    // mutant: ExpressionEffects.cs:MustPrecede `|| (MayThrow && later.MayThrow)` removed
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void MustPrecede_TwoOperandsThatMayThrow_KeepsTheirOrder()
+    {
+        var throwing = new ExpressionEffects(default, default, mayThrow: true);
+
+        Assert.True(throwing.MustPrecede(throwing));
+        Assert.False(throwing.InterferesWith(throwing));
+        Assert.False(throwing.MustPrecede(default));
+        Assert.False(default(ExpressionEffects).MustPrecede(throwing));
+    }
+
+    private static readonly SyntaxNode s_origin = s_compilation.SyntaxTrees.Last().GetRoot();
+
+    private static SemanticModel Model => s_compilation.GetSemanticModel(s_compilation.SyntaxTrees.Last());
+
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public void CompoundAssignment_SiblingLocalFunctionWritesTarget_SpillsTarget()

@@ -215,7 +215,64 @@
       paths: [Native]
       compilers: [Msvc, Gcc, ClangCl]
       columns: [$exception]
+    # Two operands of a call throw where a later element of a tuple has a split; the state machine and the masked
+    # stacks leave both in the call
+    - case: SplitAssignmentOrderDifferentialKernels.EarlierDivisionThrowsBeforeAnElementKernel
+      paths: [Native]
+      compilers: [Msvc, Gcc, ClangCl]
+      columns: [$exception]
+    - case: SplitAssignmentOrderDifferentialKernels.EarlierDivisionThrowsBeforeAnElementWithMaskKernel
+      paths: [Native]
+      compilers: [Msvc, Gcc, ClangCl]
+      columns: [$exception]
+    - case: SplitAssignmentOrderDifferentialKernels.EarlierOverflowThrowsBeforeAnElementKernel
+      paths: [Native]
+      compilers: [Msvc, Gcc, ClangCl]
+      columns: [$exception]
+    - case: SplitAssignmentOrderDifferentialKernels.EarlierOverflowThrowsBeforeAnElementWithMaskKernel
+      paths: [Native]
+      compilers: [Msvc, Gcc, ClangCl]
+      columns: [$exception]
     - case: EvaluationOrderPendingBugsDifferentialKernels.CallDivideNullKernel
       paths: [Native]
       compilers: [Msvc, Gcc, ClangCl]
       columns: [$exception]
+
+- issue: 3044
+  title: "[Bug]: A deconstruction with a split in a conditional value, a later target or a later value is evaluated out of C# order on the CPU paths"
+  entries:
+    # The state machine evaluates the split of the later target before the call that selects the first target. The
+    # result does not depend on that order
+    - case: EvaluationOrderPendingBugsDifferentialKernels.RefCallBeforeLaterTargetSplitKernel
+      paths: [Managed, Native]
+      columns: [log]
+    # The state machine reads the array of the later target after the split that rebinds it, so the 5 goes to the log
+    - case: EvaluationOrderPendingBugsDifferentialKernels.IndexWritesArrayAfterRefCallTargetKernel
+      paths: [Managed, Native]
+      columns: [log, result]
+
+- issue: 3134
+  title: "[Bug]: The CPU paths disagree on a tuple local that a later element of the same deconstruction reassigns"
+  entries:
+    # A managed stack kernel without the mask runs the deconstruction as written, and the .NET compiler reads the
+    # elements of the tuple local after the later element has assigned it
+    - case: EvaluationOrderPendingBugsDifferentialKernels.NestedTargetsOfATupleLocalOnStacksKernel
+      paths: [Managed]
+      columns: [result]
+    # The same with a tuple in a field, in an array element, in a span element and behind a ref local
+    - case: SplitAssignmentOrderDifferentialKernels.NestedTargetsOfATupleFieldOnStacksKernel
+      paths: [Managed]
+      columns: [result]
+    - case: SplitAssignmentOrderDifferentialKernels.NestedTargetsOfATupleArrayElementOnStacksKernel
+      paths: [Managed]
+      columns: [result]
+    - case: SplitAssignmentOrderDifferentialKernels.NestedTargetsOfATupleSpanElementOnStacksKernel
+      paths: [Managed]
+      columns: [result]
+    - case: SplitAssignmentOrderDifferentialKernels.NestedTargetsOfATupleRefLocalOnStacksKernel
+      paths: [Managed]
+      columns: [result]
+    # Without a split the managed path runs the deconstruction as written on every model
+    - case: SplitAssignmentOrderDifferentialKernels.NestedTargetsOfATupleLocalWithoutASplitKernel
+      paths: [Managed]
+      columns: [result]

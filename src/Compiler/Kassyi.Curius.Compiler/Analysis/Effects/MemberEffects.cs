@@ -11,8 +11,7 @@ internal static class MemberEffects
         switch (walker.Model.GetSymbol(identifier))
         {
             case null:
-                // A temporary that lowering synthesized: known by its name
-                walker.Reads.Add(identifier.Identifier.ValueText);
+                walker.AddRead(LocationEffects.RootOfUnresolved(identifier));
                 return;
             case ILocalSymbol or IParameterSymbol or IFieldSymbol:
                 walker.AddRead(walker.AddLocation(identifier));
@@ -56,7 +55,7 @@ internal static class MemberEffects
     public static void AddUnresolvedMember(ref EffectWalker walker, MemberAccessExpressionSyntax access)
     {
         walker.AddValue(access.Expression);
-        walker.Reads.Add(access.Name.Identifier.ValueText);
+        walker.AddRead(LocationEffects.RootOfUnresolved(access.Name));
     }
 
     public static void AddElementAccess(ref EffectWalker walker, ElementAccessExpressionSyntax element)

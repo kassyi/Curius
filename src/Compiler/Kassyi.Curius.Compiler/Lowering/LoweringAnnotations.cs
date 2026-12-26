@@ -167,13 +167,15 @@ public static class LoweringAnnotations
     /// in the source, so no symbol says that it is a ref local; the transpiler reads the mark instead
     /// (<c>RefLocals.IsCompilerMade</c>), and takes its type from the spilled type span of the declarator.
     /// </summary>
-    public const string RefTempAnnotationKind = "CuriusRefTemp";
+    public const string RefTempAnnotationKind = LoweringTemporary.ReferenceAnnotationKind;
 
     /// <summary>
-    /// Marks an assignment target that <see cref="ConditionalEvaluationRewriter"/> bound before it moved a conditional of
-    /// the value in front of the statement.
+    /// Annotation kind that marks each use of a temporary that a lowering pass declared for a value
+    /// (<see cref="LoweringSyntax.TemporaryNamed"/>). No code of the user names it, so nothing but the passes writes it:
+    /// a call that may touch every local cannot change it (<see cref="Analysis.LoweringTemporary"/>). A name without a
+    /// symbol and without this mark may be a variable of the user, such as the index of an unrolled loop.
     /// </summary>
-    public const string BoundTargetAnnotationKind = "CuriusBoundTarget";
+    public const string TemporaryAnnotationKind = LoweringTemporary.ValueAnnotationKind;
 
     /// <summary>
     /// Annotation kind that records the span of the original expression that a lowering temporary

@@ -8,7 +8,8 @@ namespace Kassyi.Curius.Tests.Shared.Differential;
 /// value was read from: <c>x</c>, <c>d</c>, <c>e</c>, <c>q</c> and <c>n</c> hold the input <c>x</c> or 3 and the callee
 /// stores 9 into them. C# passes a copy of the value, so <c>o[0]</c> is <c>value * 10 + 9</c>. A value whose C++
 /// text is an lvalue (<c>q.GetValueOrDefault(d)</c> is the conditional <c>(q.HasValue?q.Value:d)</c> of two lvalues, a
-/// prefix <c>++x</c> is the variable itself) must be copied, as the values whose text is a prvalue are.
+/// prefix <c>++x</c> is the variable itself) must be copied, as the values whose text is a prvalue are
+/// (<c>q.GetValueOrDefault()</c> is <c>(q.HasValue?q.Value:T())</c>, which makes the copy itself).
 /// </summary>
 public static partial class InValueArgumentDifferentialKernels
 {
@@ -38,6 +39,20 @@ public static partial class InValueArgumentDifferentialKernels
     {
         variable = 9;
         return value.GetValueOrDefault() * 10 + variable.GetValueOrDefault();
+    }
+
+    [GpuDeviceFunction]
+    private static int SetPair(in InValuePair value, ref InValuePair? variable)
+    {
+        variable = new InValuePair { A = 9, B = 9 };
+        return value.A * 10 + variable.Value.A;
+    }
+
+    [GpuDeviceFunction]
+    private static int SetPairOfMember(in int value, ref InValuePair? variable)
+    {
+        variable = new InValuePair { A = 9, B = 9 };
+        return value * 10 + variable.Value.B;
     }
 
     [GpuDeviceFunction]
@@ -79,6 +94,31 @@ public static partial class InValueArgumentDifferentialKernels
     {
         int? q = x;
         o[0] = SetNullable(q.GetValueOrDefault(), ref q);
+    }
+
+    // The value is a struct: the conditional of an lvalue and a prvalue of a class type
+    [GpuKernel]
+    public static void GetValueOrDefaultOfStructKernel(int[] o, int x)
+    {
+        InValuePair? q = new InValuePair { A = x, B = x + 1 };
+        o[0] = SetPair(q.GetValueOrDefault(), ref q);
+    }
+
+    // A member of the value is a member of the copy
+    [GpuKernel]
+    public static void MemberOfGetValueOrDefaultKernel(int[] o, int x)
+    {
+        InValuePair? q = new InValuePair { A = x, B = x + 1 };
+        o[0] = SetPairOfMember(q.GetValueOrDefault().B, ref q);
+    }
+
+    // A method that writes its receiver writes the copy: q keeps x
+    [GpuKernel]
+    public static void GetValueOrDefaultReceiverKernel(int[] o, int x)
+    {
+        InValuePair? q = new InValuePair { A = x, B = x + 1 };
+        int written = q.GetValueOrDefault().SetA(9);
+        o[0] = q.Value.A * 10 + written;
     }
 
     [GpuKernel]
@@ -151,5 +191,19 @@ public static partial class InValueArgumentDifferentialKernels
     {
         int a = x;
         o[0] = SetInt(a = 7, ref a);
+    }
+}
+
+/// <summary>A value of a nullable, with a method that writes its receiver.</summary>
+public partial struct InValuePair
+{
+    public int A;
+    public int B;
+
+    [GpuDeviceFunction]
+    public int SetA(int value)
+    {
+        A = value;
+        return A;
     }
 }

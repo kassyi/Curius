@@ -88,6 +88,38 @@ public static class DeconstructionTargetLoweringCases
         (log[i = t], result[i]) = (Warp.ShuffleSync(Full, t, 0), 1);
     }
 
+    // The split runs on one branch of the value: the target is bound before the branch
+    [GpuKernel]
+    public static void ConditionalValueKernel(int[] log, int[] result)
+    {
+        int i = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int slot = 0;
+        int x;
+        (SlotOf(ref slot, log, i), x) = (i > 0 ? Reduce(log, i) : 0, 1);
+        result[i] = slot + x - 1;
+    }
+
+    // The split is in a later target, and an element before a split in a later element is read first
+    [GpuKernel]
+    public static void LaterTargetAndElementKernel(int[] log, int[] result)
+    {
+        int i = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int slot = 0;
+        int p = 1;
+        (SlotOf(ref slot, log, i), result[Reduce(log, i)]) = (p, Warp.ShuffleSync(Full, p = 3, 0));
+        result[i] = slot;
+    }
+
     // The targets are locals: nothing to bind
     [GpuKernel]
     public static void LocalTargetsKernel(int[] result)

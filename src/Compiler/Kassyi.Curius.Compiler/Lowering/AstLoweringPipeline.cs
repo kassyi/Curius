@@ -279,8 +279,9 @@ public static class AstLoweringPipeline
     {
         var bodyModel = ResolveBodyModel(body, semanticModel);
         var prepared = PrepareBody(body, returnsValue, bodyModel);
-        var conditionalsLowered = new ConditionalEvaluationRewriter(semanticModel: bodyModel).Rewrite(prepared);
-        return new WarpInstructionRewriter(bodyModel).Rewrite(conditionalsLowered);
+        var names = new LoweringTempNames();
+        var conditionalsLowered = new ConditionalEvaluationRewriter(names, bodyModel).Rewrite(prepared);
+        return new WarpInstructionRewriter(bodyModel, names).Rewrite(conditionalsLowered);
     }
 
     /// <summary>

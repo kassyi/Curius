@@ -69,6 +69,20 @@ internal static class BarrierHelper
     public static bool IsWarpShuffle(InvocationExpressionSyntax inv) => TryGetWarpShuffle(inv, out _);
 
     /// <summary>
+    /// Whether <paramref name="inv"/> is a call that the lowering moves out of its expression into a statement of its
+    /// own: a warp shuffle or a call to a device function that may suspend.
+    /// </summary>
+    public static bool IsWarpPrimitive(InvocationExpressionSyntax inv) => IsWarpShuffle(inv) || IsSuspendingCall(inv);
+
+    /// <summary>
+    /// Whether <paramref name="node"/> or a node under it is a call of <see cref="IsWarpPrimitive"/>.
+    /// </summary>
+    public static bool ContainsWarpPrimitive(SyntaxNode node) =>
+        node.DescendantNodesAndSelf()
+            .AsStackEnumerable()
+            .Any(static descendant => descendant is InvocationExpressionSyntax inv && IsWarpPrimitive(inv));
+
+    /// <summary>
     /// Gets the <see cref="WarpShuffleKind"/> of a warp shuffle invocation that splits the state machine.
     /// </summary>
     public static bool TryGetWarpShuffle(InvocationExpressionSyntax inv, out WarpShuffleKind kind)

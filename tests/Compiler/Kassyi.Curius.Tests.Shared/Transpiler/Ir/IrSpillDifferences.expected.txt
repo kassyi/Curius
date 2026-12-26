@@ -363,6 +363,22 @@
     ir:     spill(result) spill(tid) spill(LocalSplit() ^ lambdaSplit()) split(Warp.ActiveMask())
     syntax: spill(LocalSplit() ^ lambdaSplit()) split(Warp.ActiveMask())
 #991 a part of a target location that the split may change
+  SplitAssignmentOrderDifferentialKernels.cu.cs SplitAssignmentOrderDifferentialKernels.AssignmentAfterAnOperandKernel: result[t] = i * 100 + (values[t + i++] = Warp.ShuffleSync(Full, i, t));
+    ir:     spill(i * 100) spill(t + i++) split(Warp.ShuffleSync(Full, i, t))
+    syntax: spill(i * 100) split(Warp.ShuffleSync(Full, i, t))
+#991 a part of a target location that the split may change
+  SplitAssignmentOrderDifferentialKernels.cu.cs SplitAssignmentOrderDifferentialKernels.AssignmentAfterAnOperandWithMaskKernel: result[t] = i * 100 + (values[t + i++] = Warp.ShuffleSync(Full, i, t));
+    ir:     spill(i * 100) spill(t + i++) split(Warp.ShuffleSync(Full, i, t))
+    syntax: spill(i * 100) split(Warp.ShuffleSync(Full, i, t))
+#991 a part of a target location that the split may change
+  SplitAssignmentOrderDifferentialKernels.cu.cs SplitAssignmentOrderDifferentialKernels.AssignmentOnABranchNotTakenKernel: result[t] = (c ? (values[t + i++] = Warp.ShuffleSync(Full, 5, t)) : 0) + i * 10;
+    ir:     cond{spill(t + i++) split(Warp.ShuffleSync(Full, 5, t))|}
+    syntax: cond{split(Warp.ShuffleSync(Full, 5, t))|}
+#991 a part of a target location that the split may change
+  SplitAssignmentOrderDifferentialKernels.cu.cs SplitAssignmentOrderDifferentialKernels.AssignmentOnABranchNotTakenWithMaskKernel: result[t] = (c ? (values[t + i++] = Warp.ShuffleSync(Full, 5, t)) : 0) + i * 10;
+    ir:     cond{spill(t + i++) split(Warp.ShuffleSync(Full, 5, t))|}
+    syntax: cond{split(Warp.ShuffleSync(Full, 5, t))|}
+#991 a part of a target location that the split may change
   WarpActiveMaskDifferentialKernels.cu.cs WarpActiveMaskDifferentialKernels.GotoLoopThroughConstantEightForLoopKernel: result[t + 32 * (3 + (i == 0 ? 0 : i == 7 ? 2 : 1))] = Warp.ActiveMask();
     ir:     spill(t + 32 * (3 + (i == 0 ? 0 : i == 7 ? 2 : 1))) split(Warp.ActiveMask())
     syntax: split(Warp.ActiveMask())

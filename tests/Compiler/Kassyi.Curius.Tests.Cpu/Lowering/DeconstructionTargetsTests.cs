@@ -70,10 +70,13 @@ public class DeconstructionTargetsTests
     public void Classify_VariableSelectedByAReference_IsReference(string method) =>
         Assert.Equal(DeconstructionTargetKind.Reference, ClassifyFirstTarget(method));
 
-    [Fact]
+    [Theory]
     [Scenario(TestScenario.Boundary)]
-    public void Classify_SetterOfAVariableThatACallSelects_IsUnknown() =>
-        Assert.Equal(DeconstructionTargetKind.Unknown, ClassifyFirstTarget("SetterOfRefCallTarget"));
+    [InlineData("SetterOfRefCallTarget")]
+    [InlineData("IndexerOfRefCallTarget")]
+    [InlineData("SetterOfSpanElementTarget")]
+    public void Classify_SetterOfAVariableSelectedByAReference_IsSetterOfReference(string method) =>
+        Assert.Equal(DeconstructionTargetKind.SetterOfReference, ClassifyFirstTarget(method));
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
@@ -92,20 +95,46 @@ public class DeconstructionTargetsTests
     [InlineData("SpanElementTarget")]
     [InlineData("RefCallTarget")]
     [InlineData("NestedTuple")]
-    public void BindsBeforeValue_TargetsTheRewriterHandles_IsTrue(string method)
+    [InlineData("SetterOfRefCallTarget")]
+    [InlineData("AssignmentOfATupleLiteral")]
+    [InlineData("AssignmentOfAUserDefinedAnd")]
+    public void BindsBeforeValue_AssignmentTheBinderHandles_IsTrue(string method)
     {
         var (assignment, model) = GetAssignment(method);
 
         Assert.True(DeconstructionTargets.BindsBeforeValue(assignment, model));
     }
 
-    [Fact]
+    // The split pass of the IR orders the two plain assignments. A split in the value of ??= runs even where the target
+    // is not null (#3130)
+    [Theory]
     [Scenario(TestScenario.SadPath)]
-    public void BindsBeforeValue_SetterOfAVariableThatACallSelects_IsFalse()
+    [InlineData("AssignmentOfABoolAnd")]
+    [InlineData("CompoundAssignment")]
+    [InlineData("CoalesceOfAField")]
+    public void BindsBeforeValue_AssignmentThatTheBinderLeaves_IsFalse(string method)
     {
-        var (assignment, model) = GetAssignment("SetterOfRefCallTarget");
+        var (assignment, model) = GetAssignment(method);
 
         Assert.False(DeconstructionTargets.BindsBeforeValue(assignment, model));
+    }
+
+    // The binder orders the last three as well, but CURI0062 stays for them in a stack kernel that reads the mask
+    // mutant: asking BindsBeforeValue instead accepts the last three
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("ArrayElementTarget", true)]
+    [InlineData("SpanElementTarget", true)]
+    [InlineData("RefCallTarget", true)]
+    [InlineData("NestedTuple", true)]
+    [InlineData("SetterOfRefCallTarget", false)]
+    [InlineData("AssignmentOfATupleLiteral", false)]
+    [InlineData("AssignmentOfAUserDefinedAnd", false)]
+    public void IsAcceptedOnMaskedStacks_Assignment_IsTrueForADeconstructionWithoutASetter(string method, bool expected)
+    {
+        var (assignment, model) = GetAssignment(method);
+
+        Assert.Equal(expected, DeconstructionTargets.IsAcceptedOnMaskedStacks(assignment, model));
     }
 
     [Fact]
@@ -244,7 +273,7 @@ public class DeconstructionTargetsTests
             .First(entry => entry.m.Identifier.ValueText == method);
         var assignment = declaration.DescendantNodes()
             .OfType<AssignmentExpressionSyntax>()
-            .First(static a => a.Left is TupleExpressionSyntax);
+            .Last(static a => a.Left is TupleExpressionSyntax || a.Parent is ArrowExpressionClauseSyntax);
         return (assignment, s_compilation.GetSemanticModel(tree));
     }
 }

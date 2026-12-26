@@ -31,6 +31,13 @@ internal static class IrSpillTrace
         CuriusInternalNames.Lowering.ConditionTempPrefix
     ];
 
+    // A reference is no value, so the traces do not read one, but its number depends on where the count starts too
+    private static readonly string[] s_numberedPrefixes =
+    [
+        .. s_tempPrefixes,
+        CuriusInternalNames.Lowering.ReferenceTempPrefix
+    ];
+
     /// <summary>
     /// One token, with the span of the source it stands for (for a conditional, of its first inner token).
     /// </summary>
@@ -381,7 +388,7 @@ internal static class IrSpillTrace
         public override SyntaxToken VisitToken(SyntaxToken token)
         {
             if (!token.IsKind(SyntaxKind.IdentifierToken) ||
-                s_tempPrefixes.FirstOrDefault(prefix => token.ValueText.StartsWith(prefix, StringComparison.Ordinal))
+                s_numberedPrefixes.FirstOrDefault(prefix => token.ValueText.StartsWith(prefix, StringComparison.Ordinal))
                     is not { } prefix)
             {
                 return token;

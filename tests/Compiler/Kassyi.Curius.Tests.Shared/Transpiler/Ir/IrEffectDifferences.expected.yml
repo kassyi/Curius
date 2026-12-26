@@ -65,6 +65,11 @@
 - {file: "Differential/FieldKeywordPropertyDifferentialKernels.cu.cs", method: "FieldKeywordPropertyDifferentialKernels.FieldKeywordLibraryMacroTarget", reason: "known, an initializer writes the new value", count: 1}
 - {file: "Differential/FieldKeywordPropertyDifferentialKernels.cu.cs", method: "FieldKeywordPropertyDifferentialKernels.FieldKeywordLibraryMacroTarget", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "Differential/ImplicitCallDifferentialKernels.cu.cs", method: "ImplicitCallDifferentialKernels.PinnableReferenceKernel", reason: "known, an initializer writes the new value", count: 5}
+- {file: "Differential/InValueArgumentDifferentialKernels.cu.cs", method: "InValueArgumentDifferentialKernels.GetValueOrDefaultOfStructKernel", reason: "known, an initializer writes the new value", count: 2}
+- {file: "Differential/InValueArgumentDifferentialKernels.cu.cs", method: "InValueArgumentDifferentialKernels.GetValueOrDefaultReceiverKernel", reason: "known, an initializer writes the new value", count: 2}
+- {file: "Differential/InValueArgumentDifferentialKernels.cu.cs", method: "InValueArgumentDifferentialKernels.MemberOfGetValueOrDefaultKernel", reason: "known, an initializer writes the new value", count: 2}
+- {file: "Differential/InValueArgumentDifferentialKernels.cu.cs", method: "InValueArgumentDifferentialKernels.SetPair", reason: "known, an initializer writes the new value", count: 2}
+- {file: "Differential/InValueArgumentDifferentialKernels.cu.cs", method: "InValueArgumentDifferentialKernels.SetPairOfMember", reason: "known, an initializer writes the new value", count: 2}
 - {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "DiffConstGetterBox..ctor", reason: "known, an initializer writes the new value", count: 2}
 - {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "DiffConstGetterChainBox.get_ConstGetterConstFalseLocalFirst", reason: "known, an initializer writes the new value", count: 1}
 - {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "DiffConstGetterChainBox.get_ConstGetterConstFalseMemberFirst", reason: "known, an initializer writes the new value", count: 1}
@@ -178,6 +183,8 @@
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.SuppressedGetterWritesArgumentKernel", reason: "known, an initializer writes the new value", count: 1}
 - {file: "Differential/SpillOrderMutatingGetterKernels.cu.cs", method: "SpillOrderMutatingGetterKernels.OperatorMacroAcrossBarrierDevice", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "Differential/SpillOrderMutatingGetterKernels.cu.cs", method: "SpillOrderMutatingGetterKernels.OperatorMacroOnKernelValueParameterAcrossBarrierKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.InitializerWritesBeforeElementsKernel", reason: "known, an initializer writes the new value", count: 1}
+- {file: "Differential/SplitAssignmentOrderDifferentialKernels.cu.cs", method: "SplitAssignmentOrderDifferentialKernels.InitializerWritesBeforeElementsWithMaskKernel", reason: "known, an initializer writes the new value", count: 1}
 - {file: "Differential/StackLinqDifferentialKernels.cu.cs", method: "StackLinqDifferentialKernels.ContainsEvaluationOrderKernel", reason: "known, a by-value extension receiver is not written", count: 3}
 - {file: "Differential/StackLinqDifferentialKernels.cu.cs", method: "StackLinqDifferentialKernels.ContainsNaNKernel", reason: "known, a by-value extension receiver is not written", count: 6}
 - {file: "Differential/StackLinqDifferentialKernels.cu.cs", method: "StackLinqDifferentialKernels.DoubleSequentialSumKernel", reason: "known, a by-value extension receiver is not written", count: 5}

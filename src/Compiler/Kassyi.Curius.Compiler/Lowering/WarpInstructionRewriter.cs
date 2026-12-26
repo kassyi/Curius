@@ -22,11 +22,17 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
     private readonly SemanticModel? _semanticModel = semanticModel;
     private readonly LoweringTempNames _names = names ?? new LoweringTempNames();
 
+    private SplitAssignmentBinder? _binder;
+
     /// <summary>
-    /// Where the temporaries of the method live. A reference that a deconstruction target selects is bound to a local
-    /// only on the stack models: the frame of a state machine cannot hold it across a split.
+    /// Where the temporaries of the method live. A reference that an assignment target selects is bound to a local only
+    /// on the stack models: the frame of a state machine cannot hold it across a split.
     /// </summary>
     internal IrSpillForm Form { get; init; } = IrSpillForm.Frame;
+
+    // Made on the first use, when Form is set
+    private SplitAssignmentBinder? Binder =>
+        _semanticModel == null ? null : _binder ??= new SplitAssignmentBinder(_names, _semanticModel, Form);
 
     /// <summary>Rewrites expressions containing warp primitives by hoisting them into prior statements.</summary>
     public BlockSyntax Rewrite(BlockSyntax block) => (BlockSyntax)Visit(block);
@@ -83,13 +89,28 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
                 .WithTriviaFrom(statement)
             : statement;
 
-    private static bool IsWarpPrimitive(InvocationExpressionSyntax inv) =>
-        BarrierHelper.IsWarpShuffle(inv) || BarrierHelper.IsSuspendingCall(inv);
-
-    private static bool ContainsWarpPrimitive(SyntaxNode node) =>
-        node.DescendantNodes()
-            .AsStackEnumerable()
-            .Any(static descendant => descendant is InvocationExpressionSyntax inv && IsWarpPrimitive(inv));
+    // Whether C# evaluates each operand of node exactly once, in the order they are visited. A kind that is not listed
+    // is taken as one that does not: an arm of a switch expression, the member after ?., an object initializer. So is
+    // checked(...) and unchecked(...), whose operands would leave the overflow context
+    internal static bool EvaluatesOperandsInOrder(SyntaxNode node) => node switch
+    {
+        StatementSyntax or VariableDeclaratorSyntax or EqualsValueClauseSyntax or ArgumentSyntax or
+            BaseArgumentListSyntax => true,
+        // The variable of an earlier declarator is declared in the statement, so nothing after it may move in front
+        VariableDeclarationSyntax declaration => declaration.Variables.Count == 1,
+        AssignmentExpressionSyntax assignment => !assignment.IsKind(SyntaxKind.CoalesceAssignmentExpression),
+        BinaryExpressionSyntax binary => !binary.IsKind(SyntaxKind.CoalesceExpression,
+            SyntaxKind.LogicalAndExpression, SyntaxKind.LogicalOrExpression),
+        ParenthesizedExpressionSyntax or CastExpressionSyntax or PrefixUnaryExpressionSyntax or
+            PostfixUnaryExpressionSyntax or TupleExpressionSyntax or InvocationExpressionSyntax or
+            MemberAccessExpressionSyntax or ElementAccessExpressionSyntax or
+            BaseObjectCreationExpressionSyntax or RefExpressionSyntax => true,
+        // The elements of stackalloc T[] { ... }, in order; the size of an array is in its type, which is not listed
+        StackAllocArrayCreationExpressionSyntax or ImplicitStackAllocArrayCreationExpressionSyntax or
+            ArrayCreationExpressionSyntax or ImplicitArrayCreationExpressionSyntax => true,
+        InitializerExpressionSyntax initializer => initializer.IsKind(SyntaxKind.ArrayInitializerExpression),
+        _ => false
+    };
 
     private class StatementRewriter(
         WarpInstructionRewriter parent,
@@ -97,6 +118,14 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
         ImmutableArray<StatementSyntax>.Builder hoistedAssignments)
         : CSharpSyntaxRewriter
     {
+        // Whether C# evaluates what is visited exactly once, after _earlier: every node around it, up to the statement, is
+        // one of EvaluatesOperandsInOrder
+        private bool _isInOrder = true;
+
+        // What the statement still evaluates before the visited expression: the operands on its left, as their visit left
+        // them (a hoisted split is its temporary). A target is evaluated to its location only
+        private readonly List<(ExpressionSyntax Operand, bool IsTarget)> _earlier = [];
+
         // Nested statement lists hoist into their own scope instead of in front of the root statement
         public override SyntaxNode VisitBlock(BlockSyntax node) => parent.VisitBlock(node);
 
@@ -123,19 +152,44 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
             if (node is StatementSyntax statement and not BlockSyntax &&
                 statement != rootStatement &&
                 statement.Parent is not (BlockSyntax or SwitchSectionSyntax or LabeledStatementSyntax) &&
-                ContainsWarpPrimitive(statement))
+                BarrierHelper.ContainsWarpPrimitive(statement))
             {
                 return parent.VisitBlock(SyntaxFactory.Block(statement));
             }
 
-            return base.Visit(node);
+            var isOuterInOrder = _isInOrder;
+            var start = _earlier.Count;
+            _isInOrder &= node == null || EvaluatesOperandsInOrder(node);
+            var visited = base.Visit(node);
+            _isInOrder = isOuterInOrder;
+            if (visited is ExpressionSyntax operand)
+            {
+                KeepInStatement(start, operand);
+            }
+
+            return visited;
         }
+
+        // Replaces the operands from start on, which are parts of operand or its form before a spill, with operand
+        private void KeepInStatement(int start, ExpressionSyntax operand, bool isTarget = false)
+        {
+            _earlier.RemoveRange(start, _earlier.Count - start);
+            if ((parent._semanticModel is { } model ? SplitAssignmentBinder.EvaluatedPart(operand, model) : operand)
+                is { } evaluated)
+            {
+                _earlier.Add((evaluated, isTarget));
+            }
+        }
+
+        private ExpressionSyntax VisitOperand(ExpressionSyntax operand) =>
+            Visit(operand) as ExpressionSyntax
+            ?? throw new InvalidOperationException("Warp instruction hoisting removed an operand.");
 
         public override SyntaxNode? VisitInvocationExpression(InvocationExpressionSyntax node)
         {
             var model = parent._semanticModel;
             var op = model?.GetSafeOperation(node) as IInvocationOperation;
-            var isWarpPrimitive = IsWarpPrimitive(node);
+            var isWarpPrimitive = BarrierHelper.IsWarpPrimitive(node);
             var hasNestedSplitArg = HasNestedWarpPrimitiveArgument(node);
 
             InvocationExpressionSyntax visitedNode;
@@ -158,7 +212,7 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
                     return visited;
                 }
 
-                if (!IsWarpPrimitive(visitedInvocation))
+                if (!BarrierHelper.IsWarpPrimitive(visitedInvocation))
                 {
                     return visitedInvocation;
                 }
@@ -168,7 +222,7 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
                 visitedNode = SpillArguments(visitedInvocation);
             }
 
-            if (!IsWarpPrimitive(visitedNode))
+            if (!BarrierHelper.IsWarpPrimitive(visitedNode))
             {
                 return visitedNode;
             }
@@ -199,134 +253,111 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
                 node,
                 compilation));
 
-            return SyntaxFactory.IdentifierName(tempName)
-                .WithSpilledTypeSpanFrom(node, compilation)
-                .WithTriviaFrom(visitedNode);
+            return LoweringSyntax.TemporaryNamed(tempName, node, compilation).WithTriviaFrom(visitedNode);
         }
 
-        // [WHY] C# evaluates the parts of every target of a deconstruction from left to right before the value and
-        // stores after it, so a split hoisted out of the value would run before them: an array or an index that the
-        // value writes, a span or a reference that it reassigns, or a later target that holds a split of its own. Each
-        // target is bound by its kind (DeconstructionTargets) before the value is visited; the splits land in order.
-        // <bound target 0>, ..., <bound target n> = <value with its splits hoisted>
+        // [WHY] ConditionalEvaluationRewriter binds an assignment or a tuple literal that nothing in its statement runs
+        // before. One that follows another operand comes here with its splits, after the splits of that operand were
+        // hoisted
         public override SyntaxNode? VisitAssignmentExpression(AssignmentExpressionSyntax node)
         {
-            // A target without a lowering (a setter of a variable that a call selects) stays as it was: the analyzer
-            // reports it as CURI0062, and throwing here would drop the output of the whole generator (CS8785)
-            var model = parent._semanticModel;
-            if (model is not null && RebindsAroundSplit(node))
+            var assignment = Bind(node) as AssignmentExpressionSyntax ?? node;
+            var start = _earlier.Count;
+            var target = VisitOperand(assignment.Left);
+            KeepInStatement(start, target, isTarget: node.IsKind(SyntaxKind.SimpleAssignmentExpression));
+            var value = VisitOperand(assignment.Right);
+            return assignment.WithLeft(target).WithRight(value);
+        }
+
+        public override SyntaxNode? VisitTupleExpression(TupleExpressionSyntax node) =>
+            Bind(node) is TupleExpressionSyntax bound ? base.VisitTupleExpression(bound) : node;
+
+        // r[(r = ref p).X + S()]: C# finds the receiver before the index that binds r again
+        public override SyntaxNode? VisitElementAccessExpression(ElementAccessExpressionSyntax node) =>
+            Bind(node) is ElementAccessExpressionSyntax bound ? base.VisitElementAccessExpression(bound) : node;
+
+        // The expression with what C# evaluates before its splits in temporaries, whose own splits are hoisted as well
+        private ExpressionSyntax Bind(ExpressionSyntax expression)
+        {
+            if (parent.Binder is not { } binder)
             {
-                return VisitRebindingAssignment(node, model);
+                return expression;
             }
 
-            if (model is null || !node.IsKind(SyntaxKind.SimpleAssignmentExpression) ||
-                node.Left is not TupleExpressionSyntax targets || !ContainsWarpPrimitive(node))
+            // [WHY] A split moves in front of the statement wherever it stands (#3130, #3172). What else the expression
+            // evaluates moves there only where that is known to change nothing: C# always evaluates it, and no operand
+            // that stays in the statement and runs before it interferes with it
+            var prefix = ImmutableArray.CreateBuilder<StatementSyntax>();
+            var names = parent._names.Fork();
+            var bound = _isInOrder ? binder.Bind(expression, prefix) : expression;
+            if (!_isInOrder || !IsIndependentOfEarlier(prefix))
             {
-                return base.VisitAssignmentExpression(node);
+                parent._names.Adopt(names);
+                prefix.Clear();
+                bound = binder.BindTargetsOnly(expression, prefix);
             }
 
-            var leaves = DeconstructionTargets.Leaves(targets);
-            // Beside a ref assignment, a setter on a variable selected by reference is bound as well
-            var rebinds = parent.Form == IrSpillForm.Stack && RefBindings.HoldsRefAssignment(node);
-            var bindsAll = rebinds
-                ? leaves
-                    .AsStackEnumerable()
-                    .All(model, static (leaf, m) =>
-                        DeconstructionTargets.IsBound(leaf) ||
-                        DeconstructionTargets.ClassifyRebinding(leaf, m) != DeconstructionTargetKind.Unknown
-                    )
-                : DeconstructionTargets.BindsBeforeValue(node, model);
-            if (!bindsAll)
+            hoistedAssignments.AddRange(parent.RewriteStatements(SyntaxFactory.List(prefix)));
+            return bound;
+        }
+
+        // Whether the declared temporaries evaluate the same in front of the operands that stay in the statement and run
+        // before them (ExpressionEffects.MustPrecede). A temporary of a split alone is left out: the split is hoisted in
+        // any case
+        private bool IsIndependentOfEarlier(ImmutableArray<StatementSyntax>.Builder prefix)
+        {
+            if (prefix.Count == 0 || _earlier.Count == 0)
             {
-                return base.VisitAssignmentExpression(node);
+                return true;
             }
 
-            // The leaves and the value as the arguments of a call: what a leaf may read after the next ones are bound
-            var arguments = DeconstructionTargets.AsArguments(leaves, node.Right);
-            var bound = new Dictionary<SyntaxNode, SyntaxNode>(leaves.Length);
-            // [WHY] The state machine leaves a reference target in place (BindReference), where it runs after every
-            // split of the statement. Binding a later target in front of the statement would run it before that
-            // reference, which may write what it reads ((El(a, i++), b[i + S()])), so the later targets stay in place
-            // too and keep their C# order with the reference
-            var afterReferenceInPlace = false;
-            for (var i = 0; i < leaves.Length; i++)
+            if (parent._semanticModel is not { } model)
             {
-                var kind = rebinds
-                    ? DeconstructionTargets.ClassifyRebinding(leaves[i], model)
-                    : DeconstructionTargets.Classify(leaves[i], model);
-                if (afterReferenceInPlace || (rebinds && DeconstructionTargets.IsBound(leaves[i])))
+                return false;
+            }
+
+            foreach (var statement in prefix)
+            {
+                if (statement is not LocalDeclarationStatementSyntax
+                    {
+                        Declaration.Variables: [{ Initializer.Value: { } value }]
+                    })
                 {
-                    bound[leaves[i]] = VisitTarget(leaves[i]);
+                    return false;
+                }
+
+                if (value is InvocationExpressionSyntax call && BarrierHelper.IsWarpPrimitive(call))
+                {
                     continue;
                 }
 
-                afterReferenceInPlace = kind == DeconstructionTargetKind.Reference && parent.Form != IrSpillForm.Stack;
-                bound[leaves[i]] = BindTarget(leaves[i], kind, arguments, i, model);
+                var moved = ExpressionEffects.Of(value, model);
+                foreach (var (operand, isTarget) in _earlier)
+                {
+                    if (isTarget
+                            ? MustTargetPrecede(operand, moved, model)
+                            : ExpressionEffects.Of(operand, model).MustPrecede(moved))
+                    {
+                        return false;
+                    }
+                }
             }
 
-            var right = Visit(node.Right) as ExpressionSyntax
-                        ?? throw new InvalidOperationException("Warp instruction hoisting removed the value.");
-            var boundTargets = targets.ReplaceNodes(leaves, (leaf, _) => bound[leaf].WithTriviaFrom(leaf));
-            return node.WithLeft(boundTargets).WithRight(right);
+            return true;
         }
 
-        // An assignment whose value holds a split, and whose target or value binds a ref variable to another variable. The
-        // split pass of the IR binds the target of such an assignment itself; what reaches this pass is a target it does
-        // not plan (a setter)
-        private bool RebindsAroundSplit(AssignmentExpressionSyntax node) =>
-            parent.Form == IrSpillForm.Stack && node.Left is not TupleExpressionSyntax &&
-            IsOrContainsWarpPrimitive(node.Right) && RefBindings.HoldsRefAssignment(node);
-
-        // [WHY] C# finds the variable of the target before the value (r.P = (r = ref p).X + S()), as it does for each
-        // target of a deconstruction, so the target is bound by the same rule
-        private SyntaxNode? VisitRebindingAssignment(AssignmentExpressionSyntax node, SemanticModel model)
+        private static bool MustTargetPrecede(ExpressionSyntax target, in ExpressionEffects moved,
+            SemanticModel model)
         {
-            var kind = DeconstructionTargets.ClassifyRebinding(node.Left, model);
-            if (kind == DeconstructionTargetKind.Unknown)
+            foreach (var leaf in DeconstructionTargets.LeavesOfTarget(target))
             {
-                return base.VisitAssignmentExpression(node);
+                if (ExpressionEffects.OfAssignmentTarget(leaf, model).MustPrecede(moved))
+                {
+                    return true;
+                }
             }
 
-            var arguments = DeconstructionTargets.AsArguments([node.Left], node.Right);
-            var target = BindTarget(node.Left, kind, arguments, 0, model);
-            var value = Visit(node.Right) as ExpressionSyntax
-                        ?? throw new InvalidOperationException("Warp instruction hoisting removed the value.");
-            return node.WithLeft(target.WithTriviaFrom(node.Left)).WithRight(value);
-        }
-
-        // The target at index of arguments (DeconstructionTargets.AsArguments), bound by its kind before the value
-        private ExpressionSyntax BindTarget(ExpressionSyntax target, DeconstructionTargetKind kind,
-            SeparatedSyntaxList<ArgumentSyntax> arguments, int index, SemanticModel model) =>
-            LocationPartSpiller.BindTarget(target, kind, arguments, index, model, Spill, VisitTarget, BindReference);
-
-        // [WHY] C# finds the receiver of an element before its indices (r[(r = ref p).X + S()] is an element of the
-        // variable that r named first), so a split hoisted out of an index must not take the ref assignment before it
-        public override SyntaxNode? VisitElementAccessExpression(ElementAccessExpressionSyntax node) =>
-            parent is { Form: IrSpillForm.Stack, _semanticModel: { } model } &&
-            ContainsWarpPrimitive(node.ArgumentList) && RefBindings.IsReceiverRebound(node, model)
-                ? LocationPartSpiller.BindElement(node, model, Spill, VisitTarget, BindReference)
-                : base.VisitElementAccessExpression(node);
-
-        // A target of a deconstruction, or a part of one, with its splits hoisted
-        private ExpressionSyntax VisitTarget(ExpressionSyntax target) =>
-            Visit(target) as ExpressionSyntax
-            ?? throw new InvalidOperationException("Warp instruction hoisting removed a target.");
-
-        // ref var __curius_ref_<n> = ref <target>;  and the use of it in the target's place. Only where the form keeps
-        // a reference in a local (the stack models); the state machine leaves the target in place
-        private ExpressionSyntax BindReference(ExpressionSyntax visited, ExpressionSyntax original)
-        {
-            if (parent.Form != IrSpillForm.Stack)
-            {
-                return visited;
-            }
-
-            var name = parent._names.NextReference();
-            var compilation = parent._semanticModel?.Compilation;
-            hoistedAssignments.Add(
-                LoweringSyntax.DeclareReference(name, visited.WithoutTrivia(), original, compilation,
-                    parent._semanticModel is { } model && RefBindings.IsReadOnlyReference(original, model)));
-            return LoweringSyntax.ReferenceTo(name, original, compilation);
+            return false;
         }
 
         // [WHY] C# evaluates the left operand before the right one, so a split hoisted out of the right operand would
@@ -335,35 +366,31 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
         // <spilled left> <op> <right with its splits hoisted>
         public override SyntaxNode? VisitBinaryExpression(BinaryExpressionSyntax node)
         {
-            if (!IsOrContainsWarpPrimitive(node.Right) ||
-                !SpilledArguments.IsSpilledLeftOperand(node, parent._semanticModel))
+            var start = _earlier.Count;
+            var left = VisitOperand(node.Left);
+            if (BarrierHelper.ContainsWarpPrimitive(node.Right) &&
+                SpilledArguments.IsSpilledLeftOperand(node, parent._semanticModel))
             {
-                return base.VisitBinaryExpression(node);
+                // A left operand that is itself a hoisted call is already its temporary
+                left = BarrierHelper.ContainsWarpPrimitive(node.Left) && left is IdentifierNameSyntax
+                    ? left
+                    : Spill(left);
+                KeepInStatement(start, left);
             }
 
-            var left = Visit(node.Left) as ExpressionSyntax
-                       ?? throw new InvalidOperationException("Warp instruction hoisting removed an operand.");
-            // A left operand that is itself a hoisted call is already its temporary
-            var spilledLeft = IsOrContainsWarpPrimitive(node.Left) && left is IdentifierNameSyntax ? left : Spill(left);
-            var right = Visit(node.Right) as ExpressionSyntax
-                        ?? throw new InvalidOperationException("Warp instruction hoisting removed an operand.");
-            return node.WithLeft(spilledLeft).WithRight(right);
+            return node.WithLeft(left).WithRight(VisitOperand(node.Right));
         }
-
-        private static bool IsOrContainsWarpPrimitive(ExpressionSyntax expression) =>
-            (expression is InvocationExpressionSyntax invocation && IsWarpPrimitive(invocation)) ||
-            ContainsWarpPrimitive(expression);
 
         private static bool HasNestedWarpPrimitiveArgument(InvocationExpressionSyntax call) =>
             call.ArgumentList.Arguments
                 .AsStackEnumerable()
-                .Any(static argument => ContainsWarpPrimitive(argument));
+                .Any(static argument => BarrierHelper.ContainsWarpPrimitive(argument));
 
         private static int FindLastSplitArgumentIndex(SeparatedSyntaxList<ArgumentSyntax> arguments)
         {
             for (var i = arguments.Count - 1; i >= 0; i--)
             {
-                if (ContainsWarpPrimitive(arguments[i]))
+                if (BarrierHelper.ContainsWarpPrimitive(arguments[i]))
                 {
                     return i;
                 }
@@ -407,15 +434,19 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
                 ? SliceArguments(written, lastSplitArgIndex + 1)
                 : written;
             var laterOnly = !spillArguments;
+            var start = _earlier.Count;
             var expression = VisitStructReceiver(call.Expression, op, effectiveWritten, laterOnly);
+            KeepInStatement(start, expression);
             var arguments = written;
             for (var i = 0; i < arguments.Count; i++)
             {
+                start = _earlier.Count;
                 var visited = Visit(arguments[i]) as ArgumentSyntax
                               ?? throw new InvalidOperationException("Warp instruction hoisting removed an argument.");
                 var rewritten = spillArguments || i < lastSplitArgIndex
                     ? SpillArgument(effectiveWritten, i, visited, laterOnly)
                     : visited;
+                KeepInStatement(start, rewritten.Expression);
                 arguments = arguments.Replace(arguments[i], rewritten);
             }
 
@@ -458,7 +489,8 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
                     var visitedPtr = Visit(pointerAccess.Expression) as ExpressionSyntax
                                      ?? throw new InvalidOperationException(
                                          "Warp instruction hoisting removed a receiver.");
-                    if (IsOrContainsWarpPrimitive(pointerAccess.Expression) && visitedPtr is IdentifierNameSyntax)
+                    if (BarrierHelper.ContainsWarpPrimitive(pointerAccess.Expression) &&
+                        visitedPtr is IdentifierNameSyntax)
                     {
                         return pointerAccess.WithExpression(visitedPtr);
                     }
@@ -477,7 +509,8 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
                     var visitedReceiver = Visit(access.Expression) as ExpressionSyntax
                                           ?? throw new InvalidOperationException(
                                               "Warp instruction hoisting removed a receiver.");
-                    if (IsOrContainsWarpPrimitive(access.Expression) && visitedReceiver is IdentifierNameSyntax)
+                    if (BarrierHelper.ContainsWarpPrimitive(access.Expression) &&
+                        visitedReceiver is IdentifierNameSyntax)
                     {
                         return access.WithExpression(visitedReceiver);
                     }
@@ -511,9 +544,12 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
             var arguments = written;
             for (var i = 0; i < arguments.Count; i++)
             {
+                var start = _earlier.Count;
                 var visited = Visit(arguments[i]) as ArgumentSyntax
                               ?? throw new InvalidOperationException("Warp instruction hoisting removed an argument.");
-                arguments = arguments.Replace(arguments[i], SpillArgument(written, i, visited));
+                var spilled = SpillArgument(written, i, visited);
+                KeepInStatement(start, spilled.Expression);
+                arguments = arguments.Replace(arguments[i], spilled);
             }
 
             return call
@@ -586,9 +622,7 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
                 expression,
                 compilation,
                 new SyntaxAnnotation(LoweringAnnotations.ArgumentTempAnnotationKind)));
-            return SyntaxFactory.IdentifierName(tempName)
-                .WithSpilledTypeSpanFrom(expression, compilation)
-                .WithTriviaFrom(expression);
+            return LoweringSyntax.TemporaryNamed(tempName, expression, compilation).WithTriviaFrom(expression);
         }
     }
 }

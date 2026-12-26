@@ -282,6 +282,45 @@ public static partial class ReboundTargetStackDifferentialKernels
         result[ThreadIndex.X] = a.X * 100 + b.X * 10;
     }
 
+    // The assignment is an operand after a read of memory, which the threads may change while the split waits
+    [GpuKernel]
+    public static void ConditionalSetterAfterAnOperandKernel(int[] result)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        ReboundTargetPlain a = default;
+        ReboundTargetPlain b = default;
+        ref ReboundTargetPlain r = ref a;
+        int x = result[ThreadIndex.X] * 0 +
+                (r.Value = ThreadIndex.X >= 0 ? (r = ref b).X + Warp.ShuffleSync(Full, 5, 0) : 1);
+        result[ThreadIndex.X] = a.X * 100 + b.X * 10 + x;
+    }
+
+    // The first element writes the variable that the operand before the assignment reads: the target moves in front of
+    // the statement, the element does not
+    [GpuKernel]
+    public static void TupleAssignmentAfterAnOperandKernel(int[] result)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int t = ThreadIndex.X;
+        result[t] = 1;
+        (int, int) a = default;
+        (int, int) b = default;
+        ref (int, int) r = ref a;
+        int x = result[t] + Digits(r = ((result[t] = 3) + (r = ref b).Item1, Warp.ShuffleSync(Full, 5, 0)));
+        result[t] = b.Item1 * 10000 + a.Item1 * 1000 + a.Item2 * 100 + x;
+    }
+
+    [GpuDeviceFunction]
+    private static int Digits((int, int) pair) => pair.Item1 * 10 + pair.Item2;
+
     // A compound assignment whose value splits in one branch
     [GpuKernel]
     public static void ConditionalCompoundSetterTargetKernel(int[] result)

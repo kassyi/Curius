@@ -12,7 +12,9 @@ using Kassyi.Curius.Compiler.Diagnostics.Kernel;
 using Kassyi.Curius.Runtime;
 using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
+using Microsoft.CodeAnalysis.Text;
 using Xunit;
 
 namespace Kassyi.Curius.Tests.Shared.Analyzers;
@@ -1653,7 +1655,7 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
     // mutant: asking only for the mask, without the statements the IR wrote, reports the twins
     [Fact]
     [Scenario(TestScenario.HappyPath)]
-    public async Task FrameUnholdableSplit_StackDifferentialKernelsOnBothStacks_HaveNoReport()
+    public async Task FrameUnholdableSplit_StackDifferentialKernelsOnBothStacks_ReportOnlyTheListedKernels()
     {
         var path = StackDifferentialKernelsPath();
         var compilation = RoslynTestUtility.CreateCompilationAt(path, await File.ReadAllTextAsync(path),
@@ -1671,13 +1673,32 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
         // The by-reference argument of a call that splits (AddAfterBarrier(ref GetHolder(...).X, ...)) is a report of
         // its own, made for every model, which these kernels have kept since before the assignment and span forms
         Assert.Contains("RefCallTargetWithMaskKernel", await File.ReadAllTextAsync(path), StringComparison.Ordinal);
-        Assert.DoesNotContain(diagnostics, static d =>
-            d.Id == CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id &&
-            (d.GetMessage(CultureInfo.InvariantCulture).Contains(FrameUnholdableSplitContexts.RefReturnTargetContext,
-                 StringComparison.Ordinal) ||
-             d.GetMessage(CultureInfo.InvariantCulture).Contains(FrameUnholdableSplitContexts.RefStructValueContext,
-                 StringComparison.Ordinal)));
+        var reported = diagnostics
+            .Where(static d =>
+                d.Id == CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id &&
+                (d.GetMessage(CultureInfo.InvariantCulture).Contains(
+                     FrameUnholdableSplitContexts.RefReturnTargetContext, StringComparison.Ordinal) ||
+                 d.GetMessage(CultureInfo.InvariantCulture).Contains(
+                     FrameUnholdableSplitContexts.RefStructValueContext, StringComparison.Ordinal)))
+            .Select(static d => d.Location.SourceTree?.GetRoot().FindNode(d.Location.SourceSpan)
+                .FirstAncestorOrSelf<MethodDeclarationSyntax>()?.Identifier.ValueText)
+            .Distinct()
+            .Order(StringComparer.Ordinal);
+        Assert.Equal(s_stackKernelsReportedWithTheMask, reported);
     }
+
+    // The kernels of the file that read the mask and whose value is a split on a branch, whose target is a setter or
+    // whose value is a user-defined &&: their order is kept and tested, and CURI0062 still names them
+    private static readonly string[] s_stackKernelsReportedWithTheMask =
+    [
+        "NullForgivingRefCallSetterTargetWithMaskKernel",
+        "RefCallAndValueWithMaskKernel",
+        "RefCallConditionalValueWithMaskKernel",
+        "RefCallElseValueWithMaskKernel",
+        "RefCallOrValueWithMaskKernel",
+        "RefCallSetterTargetWithMaskKernel",
+        "RefCallUserDefinedAndTargetWithMaskKernel"
+    ];
 
     // An expression-bodied kernel that reaches Warp.ActiveMask() is one statement of its stack body, which the split
     // pass of the IR records by the span of its arrow clause: a target that a call returns is written out and accepted,
@@ -1735,6 +1756,348 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
 
         Assert.Equal(expectedCount, curi0062.Length);
     }
+
+    // The state machine reports a target that is selected by a reference when a split stands in the value. A split in
+    // an index after the selection or in a later target is not reported, and neither is an element of a span variable:
+    // what each of them gives on every path is tested in SplitAssignmentOrderDifferentialTests
+    // mutant: looking for the split in the targets too reports the rows with a split in a later target
+    [Theory]
+    [InlineData("(Slot(b, t), x) = (Suspender(a), 1);", 1)]
+    [InlineData("CellOf(cells, t).N ??= Suspender(a);", 1)]
+    [InlineData("TruthOf(truths, t) = Left() && Right(a);", 1)]
+    [InlineData("(Slot(b, t), b[x = 1]) = (1, Warp.ShuffleSync(0xFu, 5, 0));", 1)]
+    [InlineData("(CellOf(cells, t).Prop, a[Suspender(a)]) = (1, 2);", 0)]
+    [InlineData("(Slot(a, t++), b[Warp.ShuffleSync(0xFu, t, 0)]) = (3, 1);", 0)]
+    [InlineData("(Slot(a, t++), b[b[t] - 200 + Warp.ShuffleSync(0xFu, 0, 0)]) = (3, 1);", 0)]
+    [InlineData("(Slot(a, x), b[Warp.ShuffleSync(0xFu, x++, 0)]) = (3, 1);", 0)]
+    [InlineData("(Slot(a, t), b[x++], b[Warp.ShuffleSync(0xFu, x, 0)]) = (1, 2, 3);", 0)]
+    [InlineData("(Slot(a, b[0]), b[Suspender(b)]) = (1, 2);", 0)]
+    [InlineData("(Slot(a, b[t]), b[t + Store(b, t)]) = (1, 2);", 0)]
+    [InlineData("(Clamped(a, t), b[Warp.ShuffleSync(0xFu, t, 0)]) = (1, 2);", 0)]
+    [InlineData("(Slot(a, t), b[c ? Warp.ShuffleSync(0xFu, 0, 0) : 0]) = (1, 2);", 0)]
+    [InlineData("(Slot(a, t++), b[t + Warp.ShuffleSync(0xFu, (b = a)[t], 0)]) = (3, 5);", 0)]
+    [InlineData("(Slot(a, t++), b[Warp.ShuffleSync(0xFu, (b = a)[t], 0) + t]) = (3, 5);", 0)]
+    [InlineData("(Slot(a, t), b[Warp.ShuffleSync(0xFu, (b = a)[0], 0)]) = (3, 5);", 0)]
+    [InlineData("(Slot(a, t), b![Warp.ShuffleSync(0xFu, (b = a)[0], 0)]!) = (3, 5);", 0)]
+    [InlineData("(Slot(a, t), grid[x, Warp.ShuffleSync(0xFu, x++, 0)]) = (3, 1);", 0)]
+    [InlineData("(Slot(a, t++), b[t + (Warp.ShuffleSync(0xFu, 0, 0) + (t = 0))]) = (3, 1);", 0)]
+    [InlineData("(Slot(a, t++), b[t + Warp.ShuffleSync(0xFu, (t += 32) * 0, 0)]) = (3, 5);", 0)]
+    [InlineData("(Slot(a, x), b[t + Warp.ShuffleSync(0xFu, (t += 32) * 0, 0)]) = (3, 5);", 0)]
+    [InlineData("(Slot(a, t++)!, b[Warp.ShuffleSync(0xFu, t, 0)]!) = (3, 1);", 0)]
+    [InlineData("(CellOf(cells, t).Buffer[Suspender(a)], x) = (1, 2);", 0)]
+    [InlineData("CellOf(cells, t).Buffer[Suspender(a)] = 1;", 0)]
+    [InlineData("(Slot(b, t), a[Suspender(a)]) = (1, 2);", 0)]
+    [InlineData("((Slot(b, t), x), a[Suspender(a)]) = ((1, 2), 3);", 0)]
+    [InlineData("(Slot(a, t++), b[t + Warp.ShuffleSync(0xFu, 0, 0)]) = (3, 1);", 0)]
+    [InlineData("(CellOf(cells, t++).X, b[t + Suspender(b)]) = (3, 1);", 0)]
+    [InlineData("(Slot(a, t), grid[x, Warp.ShuffleSync(0xFu, 0, 0)]) = (3, 1);", 0)]
+    [InlineData("((Slot(a, t++))!, b![(t + Warp.ShuffleSync(0xFu, 0, 0))!]!) = (3, 1);", 0)]
+    [InlineData("(a[Suspender(a)], Slot(b, t)) = (1, 2);", 0)]
+    [InlineData("(Slot(b, Suspender(a)), x) = (1, 2);", 0)]
+    [InlineData("(Slot(b, t), x) = (1, 2);", 0)]
+    [InlineData("(Chosen(a, b, t), b[t + Store(b, t)]) = (1, 2);", 0)]
+    [InlineData("(Chosen(a, b, t), b[Warp.ShuffleSync(0xFu, b[t] = 0, 0)]) = (1, 2);", 0)]
+    [InlineData("(ChosenInABlock(a, b, t + 1), b[t + Store(b, t + 1)]) = (1, 2);", 0)]
+    [InlineData("(ChosenByACallee(a, b, t), b[t + Store(b, t)]) = (1, 2);", 0)]
+    [InlineData("(Chosen(a, b, 3), b[t + Store(b, 3)]) = (1, 2);", 0)]
+    [InlineData("(Chosen(a, b, t), b[Warp.ShuffleSync(0xFu, t, 0)]) = (1, 2);", 0)]
+    [InlineData("(ChosenInABlock(a, b, t), b[t + Suspender(b)]) = (1, 2);", 0)]
+    [InlineData("(ChosenByACallee(a, b, t), b[Warp.ShuffleSync(0xFu, t, 0)]) = (1, 2);", 0)]
+    [InlineData("(Chosen(a, b, t), b[t + Store(b, t + 64)]) = (1, 2);", 0)]
+    [InlineData("(Chosen(a, b, t), b[t + Store(a, t)]) = (1, 2);", 0)]
+    [InlineData("(Chosen(a, b, t), b[t + Store(b, t * 2)]) = (1, 2);", 0)]
+    [InlineData("(Chosen(a, b, t), b[t + Store(b, x)]) = (1, 2);", 0)]
+    [InlineData("(Chosen(a, b, t), b[Warp.ShuffleSync(0xFu, (t = 3) + (b[t] = 0), 0)]) = (1, 2);", 0)]
+    [InlineData("(Chosen(a, b, t), b[Warp.ShuffleSync(0xFu, c ? (b[t] = 0) : 0, 0)]) = (1, 2);", 0)]
+    [InlineData("(Chosen(a, b, t), b[t + StoreUnlessNegative(b, t)]) = (1, 2);", 0)]
+    [InlineData("(Logged(a, b, t), b[Warp.ShuffleSync(0xFu, b[t], 0)]) = (1, 2);", 0)]
+    [InlineData("(Logged(a, b, t), b[t + Store(b, t)]) = (1, 2);", 0)]
+    [InlineData("(Logged(a, b, t), b[Warp.ShuffleSync(0xFu, t, 0)]) = (1, 2);", 0)]
+    [InlineData("(Logged(a, b, t), b[Warp.ShuffleSync(0xFu, b[t + 1], 0)]) = (1, 2);", 0)]
+    [InlineData("(Logged(a, b, t), b[t + b[t]], a[Warp.ShuffleSync(0xFu, t, 0)]) = (1, 2, 3);", 0)]
+    [InlineData("((c ? ref a[0] : ref b[0])!, b[Warp.ShuffleSync(0xFu, (c = false) ? 1 : 0, 0)]!) = (1, 2);", 0)]
+    [InlineData("((c ? ref a[0] : ref b[0]), b[Warp.ShuffleSync(0xFu, (c = false) ? 1 : 0, 0)]) = (1, 2);", 0)]
+    [InlineData("((c ? ref (a[0]) : ref b![0]!)!, b[Warp.ShuffleSync(0xFu, t, 0)!]) = (1, 2);", 0)]
+    [InlineData("((c ? ref a[0] : ref b[0]), x) = (Warp.ShuffleSync(0xFu, t, 0)!, 1)!;", 1)]
+    [InlineData("((c ? ref a[0] : ref b[0]), b[Warp.ShuffleSync(0xFu, t, 0)]) = (1, 2);", 0)]
+    [InlineData("((c ? ref a[t] : ref b[t]), b[x], x) = (1, 2, Warp.ShuffleSync(0xFu, (x += 1) * 0, 0));", 1)]
+    [InlineData("((c ? ref a[t] : ref b[t]), b[x++], n) = (1, 2, Warp.ShuffleSync(0xFu, x, 0));", 1)]
+    [InlineData("((c ? ref a[t] : ref b[t]), b[x], b[Warp.ShuffleSync(0xFu, x++, 0)]) = (1, 2, 3);", 0)]
+    [InlineData("((t >= 0 ? ref a[0] : ref b[0]), b[t = 1]) = (1, Warp.ShuffleSync(0xFu, 5, 0));", 1)]
+    [InlineData("int y = 0; ((t >= 0 ? ref x : ref y), b[t = 1]) = (1, Warp.ShuffleSync(0xFu, 5, 0));", 0)]
+    [InlineData("((t >= 0 ? ref a[0] : ref b[0]), b[t = 1]) = (1, Warp.ShuffleSync(0xFu, 5, 0) + t);", 1)]
+    [InlineData("((t >= 0 ? ref a[0] : ref b[0]), b[t = 1]) = (t, Warp.ShuffleSync(0xFu, 5, 0));", 1)]
+    [InlineData("((t >= 0 ? ref a[0] : ref b[0]), b[t = 1]) = (1, Warp.ShuffleSync(0xFu, t, 0));", 1)]
+    [InlineData("((t >= 0 ? ref a[0] : ref b[0]), b[t = 1]) = (1, t * 2 + Warp.ShuffleSync(0xFu, 5, 0));", 1)]
+    [InlineData("((t >= 0 ? ref a[0] : ref b[0]), b[t = 1]) = (t * 2, Warp.ShuffleSync(0xFu, 5, 0));", 1)]
+    [InlineData("((t >= 0 ? ref a[0] : ref b[0]), b[t = x]) = (1, Warp.ShuffleSync(0xFu, x++, 0));", 1)]
+    [InlineData("((t >= 0 ? ref a[0] : ref b[0]), b[t = 1]) = (1, Suspender(a));", 1)]
+    [InlineData("((t >= 0 ? ref a[0] : ref b[0]), b[t = b[0]]) = (1, Warp.ShuffleSync(0xFu, 5, 0));", 1)]
+    [InlineData("(v[t], x) = (Warp.ShuffleSync(0xFu, (t += 1) * 0, 0), 1);", 0)]
+    [InlineData("(v[t], x) = (Warp.ShuffleSync(0xFu, (v = w)[0], 0), 1);", 0)]
+    [InlineData("(v[t], x) = (Warp.ShuffleSync(0xFu, Refill(ref v), 0), 1);", 0)]
+    [InlineData("(v[t], x) = (Warp.ShuffleSync(0xFu, 5, 0) + (v = w).Length, 1);", 0)]
+    [InlineData("(v[t], x) = (Warp.ShuffleSync(0xFu, 5, 0) + Refill(ref v), 1);", 0)]
+    [InlineData("(v[t], x) = (Warp.ShuffleSync(0xFu, 5, 0) + Put(out v, w), 1);", 0)]
+    [InlineData("(v[t], x) = (Warp.ShuffleSync(0xFu, 5, 0), (v = w)[t]);", 0)]
+    [InlineData("(v[t], x) = ((v = w)[t], Warp.ShuffleSync(0xFu, 5, 0));", 0)]
+    [InlineData("v[t] = Warp.ShuffleSync(0xFu, 5, 0) + Refill(ref v);", 0)]
+    [InlineData("(v[t], b[(v = w).Length]) = (Warp.ShuffleSync(0xFu, 5, 0), 1);", 0)]
+    [InlineData("(v[t], b[(v = w).Length]) = (Warp.ShuffleSync(0xFu, v[0], 0), 1);", 0)]
+    [InlineData("(v[t], b[t + Refill(ref v)], x) = (1, 2, Warp.ShuffleSync(0xFu, 5, 0));", 0)]
+    [InlineData("(v[t], b[t + Put(out v, w)], x) = (1, 2, Warp.ShuffleSync(0xFu, 5, 0));", 0)]
+    [InlineData("(v[t], b[t + Put(out v, w)], x) = (1, 2, Suspender(a));", 0)]
+    [InlineData("(v[t], b[(v = w)[0]], x) = (1, 2, Suspender(a));", 0)]
+    [InlineData("(v[t], b[(v = w)[0]], b[Warp.ShuffleSync(0xFu, 0, 0)]) = (1, 2, 3);", 0)]
+    [InlineData("(v[(v = w)[0]], x) = (Warp.ShuffleSync(0xFu, 5, 0), 1);", 0)]
+    [InlineData("(v[(v = w).Length - 1], x) = (Warp.ShuffleSync(0xFu, 5, 0), 1);", 0)]
+    [InlineData("(v[(v = w).Length - 1 + t], x) = (Warp.ShuffleSync(0xFu, t++, 0), 1);", 0)]
+    [InlineData("(v[(v = w)[0]], x) = (Fill(a), 1);", 0)]
+    [InlineData("(v[Warp.ShuffleSync(0xFu, t, 0) + (v = w).Length], x) = (1, 2);", 0)]
+    [InlineData("(v[Warp.ShuffleSync(0xFu, (v = w)[0], 0)], x) = (1, 2);", 0)]
+    [InlineData("(alias[Warp.ShuffleSync(0xFu, (alias = w)[0], 0)], x) = (1, 2);", 0)]
+    [InlineData("(alias[(alias = w)[0]], x) = (Warp.ShuffleSync(0xFu, 5, 0), 1);", 0)]
+    [InlineData("(v[Warp.ShuffleSync(0xFu, t, 0)], x) = (1, (v = w)[0]);", 0)]
+    [InlineData("(w[t], x) = (Warp.ShuffleSync(0xFu, (v = w)[0], 0), 1);", 0)]
+    [InlineData("(alias[t], x) = (Fill(a), 1);", 0)]
+    [InlineData("(alias[t], x) = (Warp.ShuffleSync(0xFu, 5, 0) + Refill(ref alias), 1);", 0)]
+    [InlineData("(alias[t], x) = (Warp.ShuffleSync(0xFu, 5, 0) + Put(out alias, w), 1);", 0)]
+    [InlineData("(alias[t], x) = (Warp.ShuffleSync(0xFu, 5, 0), (alias = w)[t]);", 0)]
+    [InlineData("(alias[t], x) = ((alias = w)[t], Warp.ShuffleSync(0xFu, 5, 0));", 0)]
+    [InlineData("(alias[t], b[t + Refill(ref alias)], x) = (1, 2, Warp.ShuffleSync(0xFu, 5, 0));", 0)]
+    [InlineData("(alias[t], b[t + Put(out alias, w)], x) = (1, 2, Warp.ShuffleSync(0xFu, 5, 0));", 0)]
+    [InlineData("(alias[t], b[t + Put(out alias, w)], x) = (1, 2, Warp.ShuffleSync(0xFu, alias[0], 0));", 0)]
+    [InlineData("(alias[t], x) = (Fill(a) + (a[t] = 3), 1);", 0)]
+    [InlineData("(alias[t], x) = (FillSpan(alias) + Suspender(a), 1);", 0)]
+    [InlineData("(alias[t], x) = (Warp.ShuffleSync(0xFu, (alias = w)[0], 0), 1);", 0)]
+    [InlineData("(alias[t], x) = (Refill(ref alias) + Suspender(a), 1);", 0)]
+    [InlineData("(alias[t], x) = (Refill(ref v) + Suspender(a), 1);", 0)]
+    [InlineData("spans[t].N ??= Suspender(a);", 0)]
+    [InlineData("spans[t].N ??= (spans = cells)[0].X + Suspender(a);", 0)]
+    [InlineData("spans[(spans = cells)[0].X].N ??= Suspender(a);", 0)]
+    [InlineData("spans[(spans = cells).Length].N ??= Suspender(a);", 0)]
+    [InlineData("(Slot(a, t), v[x], b[Warp.ShuffleSync(0xFu, t, 0)]) = (1, 2, 3);", 0)]
+    [InlineData("(Slot(a, t), v[x], b[Warp.ShuffleSync(0xFu, x++, 0)]) = (1, 2, 3);", 0)]
+    [InlineData("(Slot(a, t), v[Warp.ShuffleSync(0xFu, t, 0)]) = (1, 2);", 0)]
+    [InlineData("(Slot(a, t), v[Warp.ShuffleSync(0xFu, (v = w)[0], 0)]) = (1, 2);", 0)]
+    [Scenario(TestScenario.SadPath)]
+    public async Task FrameUnholdableSplit_TargetOnTheStateMachine_IsReportedForASplitInTheValueOfASelectedOne(
+        string statement, int expectedCount)
+    {
+        var source = SplitTargetSource(statement, readsMask: false);
+
+        var diagnostics = await GetCuri0062Async(source, []);
+
+        Assert.Equal(expectedCount, diagnostics.Length);
+        Assert.All(diagnostics,
+            d => Assert.Equal(SpanOfAssignmentTarget(source, statement), d.Location.GetLineSpan().Span));
+    }
+
+    // In a stack kernel that reads the mask, only a deconstruction whose targets are bound is accepted: a setter of a
+    // selected variable, a split on one branch of an operator, ??= and a user-defined && stay reported
+    // mutant: asking DeconstructionTargets.BindsBeforeValue in KeepsOrderOnStacks accepts the setters and the &&
+    [Theory]
+    [InlineData("(Slot(b, t), x) = (Suspender(a), 1);", 0)]
+    [InlineData("(Slot(b, t), x) = ((a[0] > 0 ? 1 : 2) + Suspender(a), 1);", 0)]
+    [InlineData("(Slot(b, t), x) = (Suspender(a) > 0 ? 1 : 2, 1);", 0)]
+    [InlineData("(Slot(b, t), x) = (a[0] > 0 ? Suspender(a) : 0, 1);", 1)]
+    [InlineData("(Slot(b, t), x) = (a[0] > 0 ? 0 : Suspender(a), 1);", 1)]
+    [InlineData("(Slot(b, t), x) = ((a[0] > 0 && Suspender(a) > 0) ? 1 : 2, 1);", 1)]
+    [InlineData("(Slot(b, t), x) = ((a[0] > 0 || Suspender(a) > 0) ? 1 : 2, 1);", 1)]
+    [InlineData("(Slot(b, t), a[Suspender(a)]) = (1, 2);", 0)]
+    [InlineData("(Slot(a, t++), b[t + Warp.ShuffleSync(0xFu, (b = a)[t], 0)]) = (3, 5);", 0)]
+    [InlineData("(CellOf(cells, t).Prop, x) = (Suspender(a), 1);", 1)]
+    [InlineData("(CellOf(cells, t)!.Prop!, x) = (Suspender(a), 1);", 1)]
+    [InlineData("CellOf(cells, t).N ??= Suspender(a);", 1)]
+    [InlineData("CellOf(cells, t).N ??= a[0] > 0 ? Suspender(a) : 0;", 1)]
+    [InlineData("TruthOf(truths, t) = Left() && Right(a);", 1)]
+    [Scenario(TestScenario.Boundary)]
+    public async Task FrameUnholdableSplit_TargetInAStackKernelWithTheMask_IsReportedUnlessADeconstructionBindsIt(
+        string statement, int expectedCount) =>
+        Assert.Equal(expectedCount,
+            (await GetCuri0062OnBothStacksAsync(SplitTargetSource(statement, readsMask: true))).Length);
+
+    // The lines and columns, start and end, of the left side of the first assignment of the statement whose target is
+    // more than a local (the others only take the result): where the split after a selected target is reported
+    private static LinePositionSpan SpanOfAssignmentTarget(string source, string statement)
+    {
+        var target = SyntaxFactory.ParseStatement(statement)
+            .DescendantNodes()
+            .OfType<AssignmentExpressionSyntax>()
+            .First(static assignment => assignment.Left is not IdentifierNameSyntax)
+            .Left.Span;
+        var start = source.IndexOf(statement, StringComparison.Ordinal);
+        return SourceText.From(source).Lines.GetLinePositionSpan(new TextSpan(start + target.Start, target.Length));
+    }
+
+    // A kernel with one statement whose target or value holds a split
+    private static string SplitTargetSource(string statement, bool readsMask) => $$"""
+        #nullable enable
+        using System;
+        using System.Runtime.CompilerServices;
+        using Kassyi.Curius.Core;
+
+        namespace FrameUnholdableSplitTarget;
+
+        [InlineArray(2)]
+        public struct Buffer2
+        {
+            private int _element0;
+        }
+
+        public struct Cell
+        {
+            public int X;
+            public int? N;
+            public Buffer2 Buffer;
+
+            public int Prop
+            {
+                set => X = value;
+            }
+        }
+
+        public readonly struct Truth
+        {
+            public int Value => 1;
+
+            public static Truth operator &(Truth left, Truth right) => left;
+
+            public static Truth operator |(Truth left, Truth right) => left;
+
+            public static bool operator true(Truth value) => true;
+
+            public static bool operator false(Truth value) => false;
+        }
+
+        public static partial class Kernels
+        {
+            [GpuDeviceFunction]
+            private static int Suspender(int[] cells)
+            {
+                Gpu.SyncThreads();
+                return cells[0];
+            }
+
+            [GpuDeviceFunction]
+            private static Truth Left() => default;
+
+            [GpuDeviceFunction]
+            private static Truth Right(int[] cells)
+            {
+                Gpu.SyncThreads();
+                return default;
+            }
+
+            [GpuDeviceFunction]
+            private static ref int Slot(int[] cells, int i) => ref cells[i];
+
+            [GpuDeviceFunction]
+            private static ref int Chosen(int[] cells, int[] order, int i) => ref cells[order[i]];
+
+            [GpuDeviceFunction]
+            private static ref int ChosenInABlock(int[] cells, int[] order, int i)
+            {
+                return ref cells[order[i]];
+            }
+
+            [GpuDeviceFunction]
+            private static ref int ChosenByACallee(int[] cells, int[] order, int i) => ref Chosen(cells, order, i);
+
+            [GpuDeviceFunction]
+            private static ref int Logged(int[] cells, int[] log, int i)
+            {
+                log[i] = 1;
+                return ref cells[i];
+            }
+
+            [GpuDeviceFunction]
+            private static int Store(int[] cells, int i)
+            {
+                cells[i] = 0;
+                Gpu.SyncThreads();
+                return 0;
+            }
+
+            [GpuDeviceFunction]
+            private static int StoreUnlessNegative(int[] cells, int i)
+            {
+                Gpu.SyncThreads();
+                if (i < 0)
+                {
+                    return 0;
+                }
+
+                cells[i] = 0;
+                return 0;
+            }
+
+            [GpuDeviceFunction]
+            private static int Clamp(int i) => i < 0 ? 0 : i;
+
+            // Reads no memory: the element is named by the parameters, through a local and two calls
+            [GpuDeviceFunction]
+            private static ref int Clamped(int[] cells, int i)
+            {
+                int k = Clamp(i);
+                if (k > 100)
+                {
+                    k = 100;
+                }
+
+                return ref Slot(cells, k);
+            }
+
+            [GpuDeviceFunction]
+            private static int Fill(int[] cells)
+            {
+                cells[ThreadIndex.X] = 3;
+                Gpu.SyncThreads();
+                return 1;
+            }
+
+            [GpuDeviceFunction]
+            private static int FillSpan(Span<int> span)
+            {
+                span[ThreadIndex.X] = 3;
+                return 1;
+            }
+
+            [GpuDeviceFunction]
+            private static int Refill(ref Span<int> span)
+            {
+                span = span.Slice(1);
+                return 1;
+            }
+
+            [GpuDeviceFunction]
+            private static int Put(out Span<int> span, Span<int> other)
+            {
+                span = other;
+                return 1;
+            }
+
+            [GpuDeviceFunction]
+            private static ref Cell CellOf(Cell[] cells, int i) => ref cells[i];
+
+            [GpuDeviceFunction]
+            private static ref Truth TruthOf(Truth[] truths, int i) => ref truths[i];
+
+            [GpuKernel]
+            public static void Pick(int[] a, int[] b, int[,] grid, Cell[] cells, Truth[] truths, Span<int> v,
+                Span<int> w, Span<Cell> spans, ref Span<int> alias)
+            {
+                {{(readsMask ? "if (Warp.ActiveMask() == 0u) { return; }" : "")}}
+                int t = ThreadIndex.X;
+                int x = 0;
+                int? n = null;
+                bool? flag = null;
+                bool c = true;
+                {{statement}}
+                b[t] += x + (n ?? 0) + (flag == true ? 1 : 0) + (c ? 1 : 0);
+            }
+        }
+        """;
 
     // A device function that only kernels on stacks reach follows the same rule, as no kernel falls back to a state
     // machine while no project switch is set
@@ -1826,6 +2189,7 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
     private static async Task<Diagnostic[]> GetCuri0062Async(string source, Dictionary<string, string> options)
     {
         var compilation = RoslynTestUtility.CreateCompilation(source);
+        Assert.DoesNotContain(compilation.GetDiagnostics(), static d => d.Severity == DiagnosticSeverity.Error);
         var diagnostics = await compilation
             .WithAnalyzers([s_analyzer], new AnalyzerOptions([], new TestAnalyzerConfigOptionsProvider("Cpu", options)))
             .GetAnalyzerDiagnosticsAsync();

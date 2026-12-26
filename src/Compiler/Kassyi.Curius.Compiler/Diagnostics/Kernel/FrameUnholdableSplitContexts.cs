@@ -28,6 +28,17 @@ internal static class FrameUnholdableSplitContexts
 
     private readonly record struct SplitCall(IInvocationOperation Call, string Placement);
 
+    /// <summary>What C# evaluates after it has selected the target of an assignment.</summary>
+    /// <param name="Assignment">The assignment.</param>
+    /// <param name="Target">The target.</param>
+    /// <param name="Operands">The operands after the target, which may split; empty when they are unknown.</param>
+    /// <param name="Model">The semantic model of the assignment.</param>
+    internal readonly record struct TargetScope(
+        IAssignmentOperation Assignment,
+        ExpressionSyntax? Target,
+        ImmutableArray<ExpressionSyntax> Operands,
+        SemanticModel Model);
+
     /// <summary>
     /// The report for an assignment whose target is a variable that a call, a property or an indexer selects by
     /// reference (or a field of one) and whose value holds a split, or <see langword="null"/>.
@@ -100,7 +111,11 @@ internal static class FrameUnholdableSplitContexts
     // The first split of the value of an assignment whose target is selected by reference
     private static SplitCall? FindTargetSplit(IAssignmentOperation assignment, SemanticModel model,
         bool buildsCpuPaths) =>
-        SelectsVariableByReference(assignment.Target, assignment, model)
+        SelectsVariableByReference(assignment.Target, new TargetScope(
+            assignment,
+            (assignment.Syntax as AssignmentExpressionSyntax)?.Left,
+            assignment.Value.Syntax is ExpressionSyntax value ? [value] : [],
+            model))
             ? FindFirstSplit(assignment.Value, model, buildsCpuPaths)
             : null;
 
@@ -241,47 +256,63 @@ internal static class FrameUnholdableSplitContexts
     private static bool EndsEvaluation(IOperation operation) =>
         operation.Syntax is StatementSyntax or MemberDeclarationSyntax;
 
-    // A call, a property or an indexer that returns by reference, a ref conditional, and a field, an inline array
-    // element, a setter or a tuple element of such a variable. An element of a span that is a variable is the span's
-    // own, kept in a local. The assignment holds the value that the target waits for: a ref conditional that the split
-    // cannot reorder is left alone
-    private static bool SelectsVariableByReference(IOperation? target, IAssignmentOperation assignment,
-        SemanticModel model) =>
-        target switch
+    /// <summary>
+    /// Whether a target names a variable that a call, a property or an indexer selects by reference, or a field, an
+    /// inline array element, a setter or a tuple element of such a variable.
+    /// </summary>
+    /// <remarks>
+    /// An element of a span that is a variable is the span's own, kept in a local. A ref conditional counts unless what
+    /// follows it cannot tell when it is evaluated.
+    /// </remarks>
+    internal static bool SelectsVariableByReference(IOperation? target, in TargetScope scope)
+    {
+        switch (target)
         {
-            IParenthesizedOperation parenthesized => SelectsVariableByReference(parenthesized.Operand, assignment, model),
-            ITupleOperation tuple => tuple.Elements
-                .AsStackEnumerable()
-                .Any((Assignment: assignment, Model: model), static (element, s) =>
-                    SelectsVariableByReference(element, s.Assignment, s.Model)),
-            IInvocationOperation call => call.TargetMethod.RefKind != RefKind.None,
-            IPropertyReferenceOperation { Property.RefKind: not RefKind.None } property =>
-                property.Instance is not { Type.IsRefLikeType: true } || !property.Instance.IsVariable(),
+            case IParenthesizedOperation parenthesized:
+                return SelectsVariableByReference(parenthesized.Operand, scope);
+            case ITupleOperation tuple:
+                foreach (var element in tuple.Elements)
+                {
+                    if (SelectsVariableByReference(element, scope))
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            case IInvocationOperation call:
+                return call.TargetMethod.RefKind != RefKind.None;
+            case IPropertyReferenceOperation { Property.RefKind: not RefKind.None } property:
+                return property.Instance is not { Type.IsRefLikeType: true } || !property.Instance.IsVariable();
             // A setter that a variable selected by reference receives: C# selects the variable before the value. A ref
             // struct value is made before the value as well and the frame cannot keep it
-            IPropertyReferenceOperation { Instance: { } instance } =>
-                IsRefStructValue(instance) || SelectsVariableByReference(instance, assignment, model),
-            IFieldReferenceOperation { Field.IsStatic: false, Instance: { } instance } =>
-                SelectsVariableByReference(instance, assignment, model),
-            IInlineArrayAccessOperation inlineArray =>
-                SelectsVariableByReference(inlineArray.Instance, assignment, model),
-            IConditionalOperation { IsRef: true } conditional => !StaysInPlace(conditional, assignment, model),
-            _ => false
-        };
+            case IPropertyReferenceOperation { Instance: { } instance }:
+                return IsRefStructValue(instance) || SelectsVariableByReference(instance, scope);
+            case IFieldReferenceOperation { Field.IsStatic: false, Instance: { } instance }:
+                return SelectsVariableByReference(instance, scope);
+            case IInlineArrayAccessOperation inlineArray:
+                return SelectsVariableByReference(inlineArray.Instance, scope);
+            case IConditionalOperation { IsRef: true } conditional:
+                return !StaysInPlace(conditional, scope);
+            default:
+                return false;
+        }
+    }
 
     // The whole target is evaluated after the split, so it stays in place only when that gives what C# gets before the
     // value: it is made of the operations of IsPlainSelection alone, and reads no memory (another thread may write it
     // across the split) and no variable that the value writes. A variable or an element that a branch names is the same
     // place before and after the split, whatever its value. What else the order decides is left to ValueWritesMemory
-    private static bool StaysInPlace(IConditionalOperation conditional, IAssignmentOperation operation,
-        SemanticModel model)
+    private static bool StaysInPlace(IConditionalOperation conditional, in TargetScope scope)
     {
+        var (operation, target, operands, model) = scope;
         // [WHY] Parentheses and x! have no operation, so the syntax of the value may stand deeper than the
         // assignment: the assignment is taken from its own operation, not from the parent of the value.
         // The value of ??= runs only when the target is null, so the target must be read before it
         if (conditional.Syntax is not ConditionalExpressionSyntax syntax ||
             operation.Syntax is not AssignmentExpressionSyntax assignment ||
-            operation.Value.Syntax is not ExpressionSyntax value ||
+            target is null ||
+            operands.IsEmpty ||
             assignment.IsKind(SyntaxKind.CoalesceAssignmentExpression) ||
             !IsPlainSelection(conditional))
         {
@@ -297,7 +328,12 @@ internal static class FrameUnholdableSplitContexts
             return false;
         }
 
-        var effects = ExpressionEffects.Of(value, model);
+        var effects = default(ExpressionEffects);
+        foreach (var operand in operands)
+        {
+            effects = effects.Union(ExpressionEffects.Of(operand, model));
+        }
+
         var writes = effects.Writes;
         // [WHY] Set for every split, whatever the value itself writes: the other threads run before it ends
         writes.Memory = true;
@@ -308,7 +344,10 @@ internal static class FrameUnholdableSplitContexts
 
         // A check that C# makes before the value (a divisor of the condition, the bounds of an element that a branch
         // names) would come after what the value writes, and a compound assignment would read its target after it
-        if ((selection.MayThrow || isCompound) && ValueWritesMemory(value, model))
+        if ((selection.MayThrow || isCompound) &&
+            operands
+                .AsStackEnumerable()
+                .Any(model, static (operand, m) => ValueWritesMemory(operand, m)))
         {
             return false;
         }
@@ -318,8 +357,11 @@ internal static class FrameUnholdableSplitContexts
         // would refuse (c ? ref a[i] : ref b[i]) += Warp.ShuffleSync(mask, a[i], 0). Only the place that is named
         // differs, or the exception when one array is null and the index of the other is out of range
         return !(selection.MayThrow && effects.MayThrow) ||
-               (ExpressionTraps.MayTrapOnElementsOnly(assignment.Left, model) &&
-                ExpressionTraps.MayTrapOnElementsOnly(value, model));
+               (ExpressionTraps.MayTrapOnElementsOnly(target, model) &&
+                operands
+                    .AsStackEnumerable()
+                    .All(model, static (operand, m) => !ExpressionEffects.Of(operand, m).MayThrow ||
+                                                       ExpressionTraps.MayTrapOnElementsOnly(operand, m)));
     }
 
     // Adds the members and elements that the target names of the selected variable, (c ? ref u : ref v)[k].F: their
@@ -507,6 +549,10 @@ internal static class FrameUnholdableSplitContexts
             ? intrinsic.Kind != SyncIntrinsicKind.WarpShuffle || buildsCpuPaths
             : SuspensionAnalysis.IsSuspendingFunction(callee, compilation);
     }
+
+    /// <summary>Whether the state machine splits at <paramref name="call"/>, at a place where it can.</summary>
+    internal static bool IsSplit(IInvocationOperation call, SemanticModel model, bool buildsCpuPaths) =>
+        ClassifySplit(call, model, buildsCpuPaths) != null;
 
     private static SplitCall? ClassifySplit(IInvocationOperation call, SemanticModel model, bool buildsCpuPaths)
     {

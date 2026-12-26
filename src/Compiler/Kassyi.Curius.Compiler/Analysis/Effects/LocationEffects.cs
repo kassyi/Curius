@@ -31,7 +31,16 @@ internal static class LocationEffects
     ) =>
         walker.Model.GetSymbol(identifier) is { } symbol
             ? RootOfSymbol(ref walker, symbol)
-            : new EffectRoot(identifier.Identifier.ValueText);
+            : RootOfUnresolved(identifier);
+
+    // A name that the semantic model does not know. [WHY] A reference that the lowering bound names a variable of the
+    // user, which may be anything (the IR says the same, IrEffectWalker), while nothing else names a temporary that
+    // holds a value. A name without a mark may be a variable of the user as well: the index of an unrolled loop
+    public static EffectRoot RootOfUnresolved(SimpleNameSyntax name) =>
+        LoweringTemporary.IsReference(name) ? new EffectRoot(null)
+        : LoweringTemporary.IsValue(name)
+            ? new EffectRoot(new LoweringTemporary(name.Identifier.ValueText))
+            : new EffectRoot(name.Identifier.ValueText);
 
     // A static member is memory; a field of a struct is part of the struct; a member of anything else is memory
     public static EffectRoot AddMember(

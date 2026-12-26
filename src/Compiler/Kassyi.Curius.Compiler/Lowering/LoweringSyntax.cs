@@ -1,10 +1,27 @@
 namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
-/// The statements that the lowering passes build in many places: jumps, labels and <c>var</c> locals.
+/// The statements that the lowering passes build in many places: jumps, labels and <c>var</c> locals; and the walk over
+/// the expressions of a statement that they hoist split points out of.
 /// </summary>
 internal static class LoweringSyntax
 {
+    /// <summary>
+    /// The nodes of the expressions that <paramref name="statement"/> itself evaluates, a node before its children and
+    /// the others in source order.
+    /// </summary>
+    /// <remarks>
+    /// Nested statements, lambdas and loop headers are left out: nested statements have their own list, and a loop
+    /// header is lowered after <see cref="LoopRewriter"/> has turned it into a statement of the flat list.
+    /// </remarks>
+    public static IEnumerable<SyntaxNode> OwnExpressionNodes(StatementSyntax statement) =>
+        statement is WhileStatementSyntax or DoStatementSyntax or ForStatementSyntax or CommonForEachStatementSyntax
+            or LabeledStatementSyntax
+            ? []
+            : statement.DescendantNodes(child =>
+                child == statement ||
+                child is not (StatementSyntax or LambdaExpressionSyntax or AnonymousMethodExpressionSyntax));
+
     // goto <label>;
     public static GotoStatementSyntax Goto(string label) =>
         SyntaxFactory.GotoStatement(SyntaxKind.GotoStatement, SyntaxFactory.IdentifierName(label));
@@ -48,6 +65,18 @@ internal static class LoweringSyntax
 
         return DeclareLocal(declarator).NormalizeWhitespace();
     }
+
+    // <name>, the use of a temporary that a pass declared for the value of origin
+    public static IdentifierNameSyntax TemporaryNamed(string name, SyntaxNode origin, Compilation? compilation) =>
+        SyntaxFactory.IdentifierName(name)
+            .WithSpilledTypeSpanFrom(origin, compilation)
+            .WithAdditionalAnnotations(new SyntaxAnnotation(LoweringAnnotations.TemporaryAnnotationKind));
+
+    // Whether expression is the use of a temporary that holds a value (in the frame as well: __curius_ctx-><name>). A
+    // reference (ReferenceTo) is none: what it names can change
+    public static bool IsTemporary(ExpressionSyntax expression) =>
+        expression is IdentifierNameSyntax or MemberAccessExpressionSyntax &&
+        LoweringTemporary.IsValue(expression);
 
     // ref var <name> = ref <location>;  (ref readonly var for a read-only reference). The declarator carries the
     // spilled type span of origin, as the declarator of a value does, and the annotation that marks a reference

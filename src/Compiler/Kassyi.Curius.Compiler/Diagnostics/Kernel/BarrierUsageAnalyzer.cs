@@ -159,12 +159,14 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
     // opaque node) gets its split hoisted, and what C# evaluates before the split runs after it, as on the state machine.
     // The pass records an expression body by the span of its arrow clause, the source of the statement it becomes
     // The syntax passes bind the targets of a deconstruction before its value on the stack form, so such an assignment
-    // keeps the order too (DeconstructionTargets, WarpInstructionRewriter). A split on one branch of ?:, && or || is moved
-    // in front of the statement by an earlier pass, before the targets are bound, so it stays reported
+    // keeps the order too (SplitAssignmentBinder). [WHY] The binder keeps the order of more forms than are accepted
+    // here (a setter of a selected variable, a split on one branch of ?:, && or ||, the value of a user-defined &&):
+    // they stay reported
     private static bool KeepsOrderOnStacks(SyntaxNode node, IMethodSymbol method, MethodDeclarationSyntax declaration,
         SemanticModel model, bool buildsCpuPaths, bool isDeviceFunction) =>
         !SuspensionAnalysis.ReachesActiveMaskOnStack(method, model.Compilation) ||
-        (node is AssignmentExpressionSyntax assignment && DeconstructionTargets.BindsBeforeValue(assignment, model) &&
+        (node is AssignmentExpressionSyntax assignment &&
+         DeconstructionTargets.IsAcceptedOnMaskedStacks(assignment, model) &&
          !FrameUnholdableSplitContexts.HoldsConditionalSplit(assignment, model, buildsCpuPaths)) ||
         (node.FirstAncestorOrSelf<SyntaxNode>(static n => n is StatementSyntax or ArrowExpressionClauseSyntax) is
              { } statement &&
