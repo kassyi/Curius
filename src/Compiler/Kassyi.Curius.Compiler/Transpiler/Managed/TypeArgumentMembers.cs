@@ -18,8 +18,10 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// construction runs, because it does not know which type arguments come together.
 /// </para>
 /// <para>
-/// The invariant: whatever the forms of its type arguments, a body makes <see cref="ConstructionWalk"/> look at no more
-/// names and members than its budget. Each type that the walk finds is counted at one place, before anything reads it.
+/// The invariant: whatever the forms of its type arguments, the types that <see cref="ConstructionWalk"/> finds for a
+/// body have no more names and members together than its budget. Each type is counted at one place, before anything
+/// reads it. Its names are then read once for each of its members, so an interface with thousands of members on a type
+/// with thousands of names is slow, but ends.
 /// </para>
 /// </remarks>
 internal static class TypeArgumentMembers
