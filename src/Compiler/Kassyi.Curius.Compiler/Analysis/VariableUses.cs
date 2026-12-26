@@ -459,7 +459,7 @@ internal static class VariableUses
         type is { IsReferenceType: true } or { IsReadOnly: true } or { TypeKind: TypeKind.Enum or TypeKind.Pointer } or
             { SpecialType: not SpecialType.None };
 
-    private static bool IsInlineArray(ITypeSymbol? type) => type?.HasAttribute(KnownAttributes.InlineArray) == true;
+    public static bool IsInlineArray(ITypeSymbol? type) => type?.HasAttribute(KnownAttributes.InlineArray) == true;
 
     private static bool IsReadOnlySpan(ITypeSymbol? type) => type is INamedTypeSymbol { Name: TypeConstants.ReadOnlySpanType } named &&
                                                              named.ContainingNamespace.IsSystemNamespace();

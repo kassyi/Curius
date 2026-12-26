@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.CompilerServices;
 using Kassyi.Curius.Core;
 using static Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage.SpanCursorFunctions;
 
@@ -62,10 +63,74 @@ public static partial class SpanCursorFunctions
     }
 }
 
+public partial struct KeyedItem
+{
+    public int Key;
+    public int[] Values;
+
+    [GpuDeviceFunction]
+    public int GetKey() => Key;
+
+    [GpuDeviceFunction]
+    public int NextKey() => ++Key;
+}
+
+/// <summary>Elements that contain a reference.</summary>
+[InlineArray(2)]
+public struct KeyedItems
+{
+    private KeyedItem _element;
+}
+
+public ref struct ItemCursor
+{
+    public Span<int> Data;
+    public KeyedItems Items;
+    public int Position;
+}
+
 /// <summary>Every function is reported at its parameter c: the change is lost when the CPU paths resume.</summary>
 [SkipSnapshotConsistency("Analyzer-only case")]
 public static partial class LostParameterKernels
 {
+    // A path of fields cannot name one element, so the whole array comes again
+    [GpuDeviceFunction]
+    public static int ElementWithAReferenceAssigned(ItemCursor c)
+    {
+        c.Items[1].Key = 9;
+        Gpu.SyncThreads();
+        return c.Items[1].Key;
+    }
+
+    [GpuDeviceFunction]
+    public static int ElementWithAReferenceChangedByItsMethod(ItemCursor c)
+    {
+        c.Position = c.Items[1].NextKey();
+        Gpu.SyncThreads();
+        return c.Items[1].Key;
+    }
+
+    [GpuDeviceFunction]
+    public static int ElementWithAReferenceAssignedThroughASpan(ItemCursor c)
+    {
+        Span<KeyedItem> items = c.Items;
+        items[1].Key = 9;
+        Gpu.SyncThreads();
+        return c.Items[1].Key;
+    }
+
+    [GpuDeviceFunction]
+    public static int ElementWithAReferenceAssignedInALoop(ItemCursor c)
+    {
+        foreach (ref KeyedItem item in c.Items)
+        {
+            item.Key = 9;
+        }
+
+        Gpu.SyncThreads();
+        return c.Items[1].Key;
+    }
+
     [GpuDeviceFunction]
     public static int SpanAssigned(SpanCursor c)
     {
@@ -222,5 +287,35 @@ public static partial class KeptParameterFunctions
         int head = ConsumeCopy(c);
         Gpu.SyncThreads();
         return c.Position + c.Data[0] + head;
+    }
+
+    // The array comes again from the argument, which nothing changes, and the frame keeps the value beside it
+    [GpuDeviceFunction]
+    public static int ValueBesideElementsWithAReference(ItemCursor c)
+    {
+        c.Position = c.Items[0].Key;
+        Gpu.SyncThreads();
+        return c.Position + c.Items[1].Key + c.Items[1].Values[0];
+    }
+
+    // GetKey is not readonly, but it writes nothing
+    [GpuDeviceFunction]
+    public static int ValueBesideAMethodOfAnElement(ItemCursor c)
+    {
+        c.Position = c.Items[0].GetKey();
+        Gpu.SyncThreads();
+        return c.Position + c.Items[1].Key;
+    }
+
+    [GpuDeviceFunction]
+    public static int ValueBesideALoopOverTheElements(ItemCursor c)
+    {
+        foreach (KeyedItem item in c.Items)
+        {
+            c.Position += item.Key;
+        }
+
+        Gpu.SyncThreads();
+        return c.Position;
     }
 }

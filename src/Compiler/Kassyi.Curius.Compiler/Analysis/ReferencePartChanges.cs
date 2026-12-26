@@ -118,6 +118,10 @@ internal sealed class ReferencePartChanges
                 case IParenthesizedOperation or IConditionalOperation { IsRef: true }:
                     use = use.Parent;
                     continue;
+                // A path has no index, so any write counts: through an element, a range, a span over the array or a loop
+                case IInlineArrayAccessOperation or IConversionOperation or IForEachLoopOperation
+                    when VariableUses.IsInlineArray(use.Type):
+                    return Writes(writes, use);
                 case IAssignmentOperation assignment:
                     return assignment.Target == use || assignment is ISimpleAssignmentOperation { IsRef: true };
                 case IArgumentOperation { Parameter: { } parameter }:

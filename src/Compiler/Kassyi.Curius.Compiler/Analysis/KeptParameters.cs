@@ -16,7 +16,8 @@ namespace Kassyi.Curius.Compiler.Analysis;
 /// a ref struct (CS8345), but it can hold the bytes of the parts that contain no reference. The parts that do contain
 /// one (a span) come again with each resume, which is the right value as long as the body does not replace them
 /// (<see cref="ReferencePartChanges"/>). So do the fields that the managed code cannot reach (a field of a type that it
-/// cannot name, a <c>ref</c> field, a volatile field), which are right as long as the body does not change them.
+/// cannot name, a <c>ref</c> field, a volatile field), which are right as long as the body does not change them. An inline
+/// array whose elements contain a reference comes again as a whole: a path of fields cannot name one of its elements.
 /// </para>
 /// <para>
 /// A change of a part that the frame does not keep is reported (CURI0039), and so is a parameter with a part that
@@ -258,7 +259,8 @@ internal static class KeptParameters
     /// <summary>
     /// Adds to <paramref name="references"/> the references in the part at <paramref name="path"/>, which the native code
     /// passes again although the managed code cannot reach the part: a span, a <c>ref</c> field or a managed object. The
-    /// values beside them stay in the native frame, which holds the whole parameter.
+    /// values beside them stay in the native frame, which holds the whole parameter. An inline array with a reference in
+    /// its elements is one part.
     /// </summary>
     public static void AddReferences(ImmutableArray<StructAbiMember> path,
         ImmutableArray<ImmutableArray<StructAbiMember>>.Builder references)
@@ -270,7 +272,7 @@ internal static class KeptParameters
         }
 
         if (last is { StorageField.RefKind: RefKind.None, Type: INamedTypeSymbol { IsValueType: true } named } &&
-            !named.IsSpanOrReadOnlySpan() && IsListed(named))
+            !named.IsSpanOrReadOnlySpan() && IsListed(named) && !VariableUses.IsInlineArray(named))
         {
             foreach (var member in StructAbiMembers.Get(named))
             {
@@ -327,6 +329,19 @@ internal static class KeptParameters
                 }
 
                 References.Add(path);
+                return true;
+            }
+
+            if (VariableUses.IsInlineArray(named))
+            {
+                // A path has no index, so it cannot name the values beside the reference of each element. A parameter
+                // that is such an array itself has no other part to keep
+                if (path.IsEmpty)
+                {
+                    return false;
+                }
+
+                PassedAgain.Add(path);
                 return true;
             }
 

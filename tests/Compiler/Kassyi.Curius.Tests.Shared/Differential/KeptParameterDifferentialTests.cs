@@ -174,4 +174,25 @@ public sealed class KeptParameterDifferentialTests
                 .SelectMany(static forms => forms)
                 .ToArray(),
             static o => KeptArgumentKernels.LaunchLaterArgumentKernel(new int[Threads], o, blockDimX: Threads));
+
+    // mutant: KeptParameters splits the elements of the inline array -> the native build fails with C2228
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ArrayOfReferenceElements_OnlyRead_ComesAgainAsAWhole() =>
+        Check(Enumerable.Range(0, Threads)
+                .SelectMany(static t => new[] { 55, t * 20, 9 * 100 + 5 + t * 10, 55 })
+                .ToArray(),
+            static o => ReferenceElementParameterKernels.LaunchReadElementsKernel(
+                Enumerable.Range(0, Threads).Select(static t => t * 10).ToArray(), o, blockDimX: Threads));
+
+#if CURIUS_BOTH_STACKS || CURIUS_AUTO_STACKS || CURIUS_CUDA
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ArrayOfReferenceElements_AnyElementChanged_KeepsTheChange() =>
+        Check(Enumerable.Repeat(new[] { 59, 59, 59, 59, 59, 59, 559, 559 }, Threads)
+                .SelectMany(static forms => forms)
+                .ToArray(),
+            static o => ReferenceElementParameterStackKernels.LaunchChangeElementsKernel(
+                Enumerable.Range(0, Threads).Select(static t => t * 10).ToArray(), o, blockDimX: Threads));
+#endif
 }

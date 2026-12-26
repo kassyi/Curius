@@ -17055,6 +17055,40 @@
     "IrElementReference/NullChecked": {matched: 1}
     "IrVariableReference/Local": {matched: 7}
     "IrVariableReference/Parameter": {matched: 1}
+"Differential/ReferenceElementParameterKernels.cu.cs":
+  "ReferenceElementParameterKernels.ChangedCellBesideTheArray":
+    "IrBinary/Helper": {unobservable: 3}
+    "IrConstant/Literal": {matched: 2}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrFieldReference/Field": {unobservable: 2}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ReferenceElementParameterKernels.ReadData":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrFieldReference/Field": {matched: 1, unobservable: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "ReferenceElementParameterKernels.ReadElementsKernel":
+    "IrBinary/Helper": {matched: 7}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrConstant/Value": {matched: 4}
+    "IrElementReference/NullChecked": {matched: 4}
+    "IrVariableReference/Local": {matched: 7}
+    "IrVariableReference/Parameter": {matched: 4, unobservable: 4}
+  "ReferenceElementParameterKernels.ReadKey":
+    "IrBinary/Helper": {matched: 1, unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrFieldReference/Field": {unobservable: 2}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+  "ReferenceElementParameterKernels.ReadTwice":
+    "IrBinary/Helper": {matched: 1, unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrFieldReference/Field": {unobservable: 2}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
 "Differential/ReferenceFormGetterKernels.cu.cs":
   "ReferenceFormCell.Digest":
     "IrBinary/Helper": {matched: 6, unobservable: 12}
@@ -40667,10 +40701,45 @@
     "IrConstant/Literal": {matched: 2}
     "IrFieldReference/Field": {matched: 2}
     "IrVariableReference/Parameter": {matched: 3}
+  "KeptParameterFunctions.ValueBesideALoopOverTheElements":
+    "IrFieldReference/Field": {matched: 4}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "KeptParameterFunctions.ValueBesideAMethodOfAnElement":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrFieldReference/Field": {matched: 2, unobservable: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 2}
   "KeptParameterFunctions.ValueBesideARefField":
     "IrBinary/Helper": {unobservable: 1}
     "IrFieldReference/Field": {matched: 2}
     "IrVariableReference/Parameter": {matched: 3}
+  "KeptParameterFunctions.ValueBesideElementsWithAReference":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrFieldReference/Field": {matched: 2, unobservable: 3}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "KeyedItem.GetKey":
+    "IrFieldReference/Field": {matched: 1}
+  "KeyedItem.NextKey":
+    "IrFieldReference/Field": {matched: 1}
+  "LostParameterKernels.ElementWithAReferenceAssigned":
+    "IrConstant/Literal": {matched: 1}
+    "IrFieldReference/Field": {unobservable: 2}
+  "LostParameterKernels.ElementWithAReferenceAssignedInALoop":
+    "IrConstant/Literal": {matched: 1}
+    "IrFieldReference/Field": {matched: 1, unobservable: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "LostParameterKernels.ElementWithAReferenceAssignedThroughASpan":
+    "IrConstant/Literal": {matched: 2}
+    "IrFieldReference/Field": {matched: 1, unobservable: 2}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "LostParameterKernels.ElementWithAReferenceChangedByItsMethod":
+    "IrFieldReference/Field": {matched: 1, unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
   "LostParameterKernels.KernelParameter":
     "IrElementReference/NullChecked": {unobservable: 1}
     "IrFieldReference/Field": {matched: 2}
