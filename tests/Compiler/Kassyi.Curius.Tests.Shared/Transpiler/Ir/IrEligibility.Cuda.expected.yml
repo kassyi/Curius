@@ -3498,6 +3498,19 @@
 - {file: "LanguageFeatures/SuspendingDefaultKernels.cu.cs", method: "SuspendingDefaultKernels.StringDefaultValues", unsupported: "Cuda:IrNullTest/-", count: 1}
 - {file: "LanguageFeatures/SuspendingDefaultKernels.cu.cs", method: "SuspendingDefaultKernels.StringDefaultValues", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
 - {file: "LanguageFeatures/SuspendingDefaultKernels.cu.cs", method: "SuspendingDefaultKernels.StringDefaultValues", unsupported: "Cuda:IrVariableReference/Type:String", count: 3}
+- {file: "Layout/PackedArrayElementKernels.cu.cs", method: "PackedArrayElementKernels.AddTo", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/PackedArrayElementKernels.cu.cs", method: "PackedArrayElementKernels.AddTo", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/PackedArrayElementKernels.cu.cs", method: "PackedArrayElementKernels.ReplaceArray", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
+- {file: "Layout/PackedArrayElementKernels.cu.cs", method: "PackedArrayElementKernels.ReplaceArray", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Layout/PackedArrayElementKernels.cu.cs", method: "PackedArrayElementKernels.ReplaceArray", unsupported: "Cuda:IrFieldReference/PackedLayout", count: 2}
+- {file: "Layout/PackedArrayElementKernels.cu.cs", method: "PackedArrayElementKernels.ReplaceArray", unsupported: "Cuda:IrSequence/Store", count: 1}
+- {file: "Layout/PackedArrayElementKernels.cu.cs", method: "PackedArrayElementKernels.Store", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Layout/PackedArrayElementKernels.cu.cs", method: "PackedArrayElementKernels.Store", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Layout/PackedArrayElementKernels.cu.cs", method: "PackedArrayElementKernels.Twice", reason: "None", count: 1}
+- {file: "Layout/PackedArrayElementKernels.cu.cs", method: "PackedArrayElementKernels.WriteThrough", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Layout/PackedArrayElementKernels.cu.cs", method: "PackedArrayElementKernels.WriteThrough", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Layout/PackedArrayElementKernels.cu.cs", method: "PackedArrayElementKernels.WriteThrough", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/PackedArrayElementKernels.cu.cs", method: "PackedArrayElementKernels.WriteThrough", unsupported: "Cuda:IrFieldReference/PackedLayout", count: 2}
 - {file: "Layout/PackedAssignmentKernels.cu.cs", method: "PackedAssignmentKernels.BumpThroughRef", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
 - {file: "Layout/PackedAssignmentKernels.cu.cs", method: "PackedAssignmentKernels.BumpThroughRef", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Layout/PackedAssignmentKernels.cu.cs", method: "PackedAssignmentKernels.BumpThroughRef", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}

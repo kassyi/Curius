@@ -7067,6 +7067,35 @@
 - {file: "Layout/FiniteGrowthKernels.cu.cs", method: "FiniteGrowthKernels.SingleConstructionKernel", kind: "Kernel", count: 1}
 - {file: "Layout/FiniteGrowthKernels.cu.cs", method: "FiniteGrowthKernels.TwoFieldsKernel", kind: "Kernel", count: 1}
 - {file: "Layout/NestedGenericConstructionKernels.cu.cs", method: "NestedGenericConstructionKernels.NestedConstructionKernel", kind: "Kernel", count: 1}
+- {file: "Layout/PackedArrayElementKernels.cu.cs", method: "PackedArrayElementKernels.AddTo", kind: "DeviceFunction", count: 1}
+- {file: "Layout/PackedArrayElementKernels.cu.cs", method: "PackedArrayElementKernels.AddTo", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/PackedArrayElementKernels.cu.cs", method: "PackedArrayElementKernels.AddTo", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/PackedArrayElementKernels.cu.cs", method: "PackedArrayElementKernels.AtomicKernel", kind: "Kernel", count: 1}
+- {file: "Layout/PackedArrayElementKernels.cu.cs", method: "PackedArrayElementKernels.DeconstructionKernel", kind: "Kernel", count: 1}
+- {file: "Layout/PackedArrayElementKernels.cu.cs", method: "PackedArrayElementKernels.LocalKernel", kind: "Kernel", count: 1}
+- {file: "Layout/PackedArrayElementKernels.cu.cs", method: "PackedArrayElementKernels.NestedKernel", kind: "Kernel", count: 1}
+- {file: "Layout/PackedArrayElementKernels.cu.cs", method: "PackedArrayElementKernels.PackFourKernel", kind: "Kernel", count: 1}
+- {file: "Layout/PackedArrayElementKernels.cu.cs", method: "PackedArrayElementKernels.RefLocalKernel", kind: "Kernel", count: 1}
+- {file: "Layout/PackedArrayElementKernels.cu.cs", method: "PackedArrayElementKernels.RefParameterKernel", kind: "Kernel", count: 1}
+- {file: "Layout/PackedArrayElementKernels.cu.cs", method: "PackedArrayElementKernels.ReferenceArgumentKernel", kind: "Kernel", count: 1}
+- {file: "Layout/PackedArrayElementKernels.cu.cs", method: "PackedArrayElementKernels.ReplaceArray", kind: "DeviceFunction", count: 1}
+- {file: "Layout/PackedArrayElementKernels.cu.cs", method: "PackedArrayElementKernels.ReplaceArray", reason: "UnsupportedForm", detail: "NativePlain:IrSequence/Store", count: 1}
+- {file: "Layout/PackedArrayElementKernels.cu.cs", method: "PackedArrayElementKernels.ReplaceArray", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Layout/PackedArrayElementKernels.cu.cs", method: "PackedArrayElementKernels.ReplaceArray", unsupported: "NativePlain:IrFieldReference/PackedLayout", count: 2}
+- {file: "Layout/PackedArrayElementKernels.cu.cs", method: "PackedArrayElementKernels.ReplaceArray", unsupported: "NativePlain:IrSequence/Store", count: 1}
+- {file: "Layout/PackedArrayElementKernels.cu.cs", method: "PackedArrayElementKernels.ReplacedByTheIndexKernel", kind: "Kernel", count: 1}
+- {file: "Layout/PackedArrayElementKernels.cu.cs", method: "PackedArrayElementKernels.ReplacedByTheValueKernel", kind: "Kernel", count: 1}
+- {file: "Layout/PackedArrayElementKernels.cu.cs", method: "PackedArrayElementKernels.Store", kind: "DeviceFunction", count: 1}
+- {file: "Layout/PackedArrayElementKernels.cu.cs", method: "PackedArrayElementKernels.Store", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Layout/PackedArrayElementKernels.cu.cs", method: "PackedArrayElementKernels.Store", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Layout/PackedArrayElementKernels.cu.cs", method: "PackedArrayElementKernels.Twice", kind: "DeviceFunction", count: 1}
+- {file: "Layout/PackedArrayElementKernels.cu.cs", method: "PackedArrayElementKernels.Twice", reason: "None", count: 1}
+- {file: "Layout/PackedArrayElementKernels.cu.cs", method: "PackedArrayElementKernels.UpdateKernel", kind: "Kernel", count: 1}
+- {file: "Layout/PackedArrayElementKernels.cu.cs", method: "PackedArrayElementKernels.WriteThrough", kind: "DeviceFunction", count: 1}
+- {file: "Layout/PackedArrayElementKernels.cu.cs", method: "PackedArrayElementKernels.WriteThrough", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Layout/PackedArrayElementKernels.cu.cs", method: "PackedArrayElementKernels.WriteThrough", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Layout/PackedArrayElementKernels.cu.cs", method: "PackedArrayElementKernels.WriteThrough", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/PackedArrayElementKernels.cu.cs", method: "PackedArrayElementKernels.WriteThrough", unsupported: "NativePlain:IrFieldReference/PackedLayout", count: 2}
 - {file: "Layout/PackedAssignmentKernels.cu.cs", method: "PackedAssignmentKernels.BumpThroughRef", kind: "DeviceFunction", count: 1}
 - {file: "Layout/PackedAssignmentKernels.cu.cs", method: "PackedAssignmentKernels.BumpThroughRef", reason: "UnsupportedForm", detail: "NativePlain:IrSequence/Store", count: 1}
 - {file: "Layout/PackedAssignmentKernels.cu.cs", method: "PackedAssignmentKernels.BumpThroughRef", unsupported: "NativePlain:IrAssignment/-", count: 1}
