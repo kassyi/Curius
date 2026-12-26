@@ -395,14 +395,26 @@ public class IrSequenceFormsTests
         Assert.IsType<IrElementReference>(declarations[1].Initializer);
     }
 
+    // The index of a SharedMemory<T> is checked as an array element is, so both operands are spilled in the order of C#
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Sequence_SharedMemoryElementThenElement_SpillsBoth()
+    {
+        // mutant: a line for the index of a SharedMemory<T> in IrTraps.IsUnchecked adds no sequence
+        var (_, sequenced) = Run("BinarySharedMemoryReadThenCheck");
+        var declarations = DeclarationsOf(Assert.Single(SequencesOf(sequenced.Body)));
+
+        Assert.Equal(2, declarations.Length);
+        Assert.IsType<IrPropertyReference>(declarations[0].Initializer);
+        Assert.IsType<IrElementReference>(declarations[1].Initializer);
+    }
+
     [Theory]
     [Scenario(TestScenario.Boundary)]
     [InlineData("ElementAssignmentCheckValue")]
-    [InlineData("BinarySharedMemoryReadThenCheck")]
     public void Sequence_OnlyOneSideRunsACheck_AddsNothing(string name)
     {
-        // mutant: IrTraps.IsUnchecked always false sequences the second form; dropping the element branch of
-        // MayTrapBeforeStore sequences the first
+        // mutant: dropping the element branch of MayTrapBeforeStore sequences the form
         var (decided, sequenced) = Run(name);
 
         Assert.Same(decided, sequenced);
