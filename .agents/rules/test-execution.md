@@ -125,6 +125,7 @@ What an agent does:
 
 Ready pull requests go into `main` through one batch pull request, not one by one: each single merge sends the others back to run on the new `main`, so a backlog never clears, while a batch runs once and `main` still gets only a combination that passed. The exceptions, which may be merged alone, are in the [Manager Charter](manager-charter.md) §5.
 
+- A PreToolUse hook (`scripts/agent/check-batch-merge.js`) reads the pull requests from GitHub and denies a single merge while ready ones of the same area fit into a batch with it; it lists them. For a condition of its own or an urgent fix, run `check-batch-merge.js allow <n> --kind condition|urgent --reason "<why>"` first.
 - A batch holds one area (the IR, structs, the launcher, ...), keeping its review and conflicts in one place.
 - Size: 4 to 8 pull requests, ideally 5, and about 5,000 changed lines without generated files. The line count is a guide: a few hundred over is fine, 1,000 over is too many. Take fewer than 4 rather than go far over it.
 - Count added plus deleted lines: `git diff --no-renames --shortstat origin/main...HEAD -- . ':(exclude)*.verified.*' ':(exclude)*.g.*' ':(exclude)*.json' ':(exclude)*.csv' ':(exclude)*.txt' ':(exclude)*.lock' ':(exclude)tests/*.yml'`.
