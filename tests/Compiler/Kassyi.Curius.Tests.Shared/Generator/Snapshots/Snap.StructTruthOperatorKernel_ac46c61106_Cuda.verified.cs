@@ -241,6 +241,7 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(789682145u, "StructTruthOp
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1589855401u, "StructTruthOperatorKernels.cs", 319, 9, "TruthMacroOwnGetterKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1793341113u, "StructTruthOperatorKernels.cs", 334, 9, "TruthConversionWinsKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1937370097u, "StructTruthOperatorKernels.cs", 342, 9, "TruthLiftedKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1453191339u, "StructTruthOperatorKernels.cs", 57, 72, "op_True", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1249989129u, "StructTruthOperatorKernels.cs", 352, 9, "TruthRelayKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(412920461u, "StructTruthOperatorKernels.cs", 361, 9, "TruthHelperOnlyInOperatorKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1337706941u, "StructTruthOperatorKernels.cs", 371, 9, "TruthGenericGetterKernel", "Curius: a null array is read"),
@@ -1946,7 +1947,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Truthy
 #ifndef __CURIUS_OPFN___curius_fn_Kassyi__Curius__Tests__Shared__Syntax__TruthyLifted__op_uTrue__
 #define __CURIUS_OPFN___curius_fn_Kassyi__Curius__Tests__Shared__Syntax__TruthyLifted__op_uTrue__
 __device__ inline bool __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__TruthyLifted__op_uTrue(System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__TruthyLifted> __curius_id_0_h) {
-return __curius_id_0_h.HasValue&&__curius_id_0_h.Value.__curius_mb_V>0;
+return __curius_id_0_h.HasValue&&__curius_nullable_value(__curius_id_0_h, 1453191339u).__curius_mb_V>0;
 }
 #endif
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__StructTruthOperatorKernels__TruthLiftedKernel(CuriusArray<int> __curius_id_0_output, unsigned int __curius_epoch){

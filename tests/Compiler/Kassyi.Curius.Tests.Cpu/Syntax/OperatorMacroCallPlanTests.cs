@@ -1,4 +1,6 @@
 #nullable enable
+using System;
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using Kassyi.Curius.Compiler;
@@ -137,7 +139,35 @@ public class OperatorMacroCallPlanTests
         Assert.Equal(new[] { true, true, false }, arguments.Select(static a => a.Spills));
     }
 
-    // The plan with the spills the C++ emitter computes (EvaluationOrder.LastSpilledOperand)
+    // checked(x) and (x) name the element x, so the array, the index and the operands are evaluated into temporaries
+    // and the element is checked in the call, as for x itself
+    [Theory]
+    [InlineData("CheckedTargetKernel")]
+    [InlineData("UncheckedTargetKernel")]
+    [Scenario(TestScenario.Boundary)]
+    public void Transpile_ElementTargetInWrapper_WritesTheCallOfTheElement(string kernel)
+    {
+        const string Element = "ElementTargetKernel";
+        string expected = Transpile(Element);
+
+        // The array, the index and the two operands
+        Assert.Contains("__curius_seq_3", expected, StringComparison.Ordinal);
+        Assert.Equal(expected.Replace(Element, kernel, StringComparison.Ordinal), Transpile(kernel));
+    }
+
+    private static string Transpile(string kernel)
+    {
+        var (assignment, model) = FindAssignment(kernel);
+        var method = assignment.FirstAncestorOrSelf<MethodDeclarationSyntax>();
+        Assert.NotNull(method);
+        var failures = new List<TranspileFailure>();
+        string source = MethodTranspiler.GenerateCudaSource(method, model, failures.Add, isDevice: false,
+            new CuriusCudaDialect(), out _);
+        Assert.Empty(failures);
+        return source;
+    }
+
+    // The plan with the spills the C++ emitter computes (LastSequencedOperand)
     private static ImmutableArray<MacroArgument> Plan(string kernel)
     {
         var (assignment, model) = FindAssignment(kernel);
@@ -145,10 +175,10 @@ public class OperatorMacroCallPlanTests
         Assert.Null(macro.Failure);
         Assert.True(TryPrepareCall(assignment.Left, macro, assignment, model, out var call, out _));
         var effects = GetOperandEffects(call, macro, assignment, model);
-        return PlanArguments(call, macro, effects, EvaluationOrder.LastSpilledOperand(effects), model);
+        return PlanArguments(call, macro, effects, LastSequencedOperand(call, effects, model), model);
     }
 
-    // The last assignment of <kernel>
+    // The last assignment of <kernel> that calls an operator
     private static (AssignmentExpressionSyntax Assignment, SemanticModel Model) FindAssignment(string kernel)
     {
         var tree = s_compilation.SyntaxTrees.Last();
@@ -156,7 +186,9 @@ public class OperatorMacroCallPlanTests
             .DescendantNodes()
             .OfType<MethodDeclarationSyntax>()
             .Single(m => m.Identifier.ValueText == kernel);
-        var assignment = method.DescendantNodes().OfType<AssignmentExpressionSyntax>().Last();
+        var assignment = method.DescendantNodes()
+            .OfType<AssignmentExpressionSyntax>()
+            .Last(static a => a.Right is BinaryExpressionSyntax);
         return (assignment, s_compilation.GetSemanticModel(tree));
     }
 }

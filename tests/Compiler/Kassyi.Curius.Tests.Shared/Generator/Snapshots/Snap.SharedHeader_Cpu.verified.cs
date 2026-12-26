@@ -1606,6 +1606,18 @@ __curius_trap_abort(CuriusErrorCode::NullReference, site);
 return static_cast<A&&>(array);
 }
 
+// n.Value and (T)n of a C# Nullable: a Nullable without a value ends the step with InvalidOperationException. The value
+// is returned as a copy, as the C# property returns it. The place is as for __curius_array_ref
+template <typename T, typename S>
+inline T __curius_nullable_value(const System_Nullable<T>& nullable, S site)
+{
+if (!nullable.HasValue)
+{
+__curius_trap_abort(CuriusErrorCode::InvalidOperation, site);
+}
+return nullable.Value;
+}
+
 // A by-value struct argument of a device function whose parameter reaches non-nullable array fields (#1409, #2044):
 // each check tests one field with its own site as __curius_array_ref checks an array, at the call, and the struct
 // is passed on

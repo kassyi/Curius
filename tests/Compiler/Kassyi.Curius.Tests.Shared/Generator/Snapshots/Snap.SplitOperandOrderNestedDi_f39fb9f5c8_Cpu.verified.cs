@@ -17021,7 +17021,7 @@ if(!__curius_fn_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderNe
 __curius_state=7;
 return;
 }
-__curius_fn_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderNestedDifferentialKernels__Store(&__curius_array_at(__curius_ctx->__curius_id_0_data, __curius_ctx->__curius_id_2_t, 560973689u),__curius_fn_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderNestedDifferentialKernels__Combine(__curius_ctx->__curius_arg_temp_3,__curius_ctx->__curius_call_temp_4));
+(__curius_args{&__curius_array_at(__curius_ctx->__curius_id_0_data, __curius_ctx->__curius_id_2_t, 560973689u), static_cast<int>(__curius_fn_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderNestedDifferentialKernels__Combine(__curius_ctx->__curius_arg_temp_3,__curius_ctx->__curius_call_temp_4))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderNestedDifferentialKernels__Store(__curius_seq_0,__curius_seq_1); }));
 goto __curius_switch_1_state_8;
 }
 case 8:
@@ -17671,7 +17671,7 @@ case 11:
 __curius_switch_1_state_11:
 {
 __curius_warp_reconverge_pass(__curius_root,__curius_ctx,3);
-__curius_fn_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderNestedDifferentialKernels__Store(&__curius_array_at(__curius_ctx->__curius_id_0_data, __curius_ctx->__curius_id_2_t, 1362864591u),__curius_fn_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderNestedDifferentialKernels__Combine(__curius_ctx->__curius_arg_temp_4,__curius_ctx->__curius_call_temp_5));
+(__curius_args{&__curius_array_at(__curius_ctx->__curius_id_0_data, __curius_ctx->__curius_id_2_t, 1362864591u), static_cast<int>(__curius_fn_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderNestedDifferentialKernels__Combine(__curius_ctx->__curius_arg_temp_4,__curius_ctx->__curius_call_temp_5))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderNestedDifferentialKernels__Store(__curius_seq_0,__curius_seq_1); }));
 goto __curius_switch_1_state_12;
 }
 case 12:

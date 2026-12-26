@@ -197,7 +197,9 @@ internal static class UnalignedValueRead
         return operation.Parent switch
         {
             IFieldReferenceOperation field => field.Instance != operation,
-            IPropertyReferenceOperation property => property.Instance != operation,
+            // The checked read of Nullable<T>.Value takes the whole Nullable; HasValue is read in place
+            IPropertyReferenceOperation property => property.Instance != operation ||
+                                                    UnalignedMemberPath.IsNullableValue(property.Property),
             IInlineArrayAccessOperation or IConditionalAccessOperation or IImplicitIndexerReferenceOperation => false,
             IInvocationOperation invocation when invocation.Instance == operation =>
                 invocation.TargetMethod.ContainingType.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T,

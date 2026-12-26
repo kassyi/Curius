@@ -91,8 +91,8 @@ public static partial class StructIndexerUnsupported
         public int this[int x, int y] => 10 * x + y;
     }
 
-    // The arguments interfere with each other and with the receiver, which C++ evaluates before their temporaries; a
-    // receiver that reads nothing they write is sequenced as usual
+    // Not reported: the arguments interfere with each other and with the receiver, which is the first operand of their
+    // sequence
     [GpuKernel]
     public static void ReceiverInterferenceKernel(int[] output, Grid[] grids)
     {
