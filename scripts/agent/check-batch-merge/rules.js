@@ -6,7 +6,7 @@
 //
 // A pull request here is { number, title, draft, mergeable, base, reviewed, head, commits: [oid], files: [[path, lines]] }.
 
-const { firstGhProblem, ghArguments } = require('../gh-commands.js');
+const { firstCommandProblem, firstGhProblem, ghArguments } = require('../gh-commands.js');
 
 const limits = {
     small: 500, // changed lines up to which documents and scripts may be merged alone
@@ -161,7 +161,7 @@ function mergeByPrCommand(args, repo) {
 
 function mergeByApi(args) {
     if (args.includes('graphql')) {
-        const merges = args.some(w => /\b(?:mergePullRequest|enablePullRequestAutoMerge|enqueuePullRequest)\s*\(/.test(w));
+        const merges = args.some(w => /\b(?:mergePullRequest|enablePullRequestAutoMerge|enqueuePullRequest)\b/.test(w));
         return merges ? { number: null, repo: null } : null;
     }
     const endpoint = args.map(w => /(?:repos\/([^/]+\/[^/]+)\/)?pulls\/([^/?]+)\/merge\/?$/.exec(w)).find(m => m !== null);
@@ -178,10 +178,16 @@ function mergeByApi(args) {
 function mergesIn(command, dialect, cwd) {
     if (!mayMerge(command)) return [];
     const merges = [];
-    firstGhProblem(command, dialect, (words, dir) => {
+    const collect = (words, dir) => {
         const merge = mergeOf(words);
         if (merge !== null) merges.push({ ...merge, dir });
         return null;
+    };
+    firstGhProblem(command, dialect, collect, cwd);
+    // A program named by a variable ($g pr merge 1) is read as gh: nothing else takes these words
+    firstCommandProblem(command, dialect, (words, dir) => {
+        const at = words.findIndex(word => /^\$\{?[\w:]+\}?$/.test(word));
+        return at < 0 ? null : collect(['gh', ...words.slice(at + 1)], dir);
     }, cwd);
     return merges;
 }

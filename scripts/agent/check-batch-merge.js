@@ -167,6 +167,12 @@ async function mergeProblem(command, dialect, cwd, session, env, signal) {
     return null;
 }
 
+function groupSize(prs) {
+    const lines = prs.reduce((sum, pr) => sum + rules.countedLines(pr), 0);
+    return lines <= rules.limits.batch ? `${lines} lines in all`
+        : `${lines} lines in all, so more than one batch (at most ${rules.limits.batch} lines each)`;
+}
+
 // The note for a message of the manager that names pull requests which fit into one batch, or null.
 async function messageNote(message, session, env, signal) {
     const numbers = [...new Set([...message.matchAll(/(?<![\w&/])#(\d{1,6})\b/g)].map(m => Number(m[1])))];
@@ -176,8 +182,7 @@ async function messageNote(message, session, env, signal) {
     return ['These pull requests of your message are ready and fit into a batch. If the message orders single merges, '
         + 'send a correction:',
     ...groups.flatMap(([area, prs]) => [
-        `${area}, ${prs.reduce((sum, pr) => sum + rules.countedLines(pr), 0)} lines in all `
-            + `(at most ${rules.limits.batch} in one batch):`,
+        `${area}, ${groupSize(prs)}:`,
         ...prs.map(pr => `- ${rules.describe(pr)}`),
     ])].join('\n');
 }

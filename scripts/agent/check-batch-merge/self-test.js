@@ -132,6 +132,9 @@ const commandCases = [
     [`${api} repos/o/n/pulls/9/merge`, []], // asks whether it is merged
     [`${api} graphql -f query='mutation{mergePullRequest(input:{pullRequestId:"x"}){clientMutationId}}'`, ['?']],
     [`${api} graphql -f query='{repository{pullRequest(number:1){mergeable}}}'`, []],
+    [`${api} graphql -f query='mutation{mergePullRequest # why\n(input:{pullRequestId:"x"}){clientMutationId}}'`, ['?']],
+    ['g=gh; $g pr merge 1', ['1']],
+    ['GH=gh; "$GH" pr -R o/n merge 1', ['o/n 1']],
     [`${merge} 3 --disable-auto`, []],
     [`${merge} --help`, []],
     ['gh pr view 3 --json mergeCommit', []],
@@ -142,6 +145,7 @@ const commandCases = [
     [`cat > a.js <<'EOF'\n${merge} 3\nEOF\nnode a.js`, []],
     [`gh pr comment 3 --body "$(cat <<'EOF'\n${merge} 3\nEOF\n)"`, []],
     [`$n = 3; & gh pr merge 3 --merge`, ['3'], 'pwsh'],
+    ['$g = "gh"; & $g pr merge 3', ['3'], 'pwsh'],
     [`if ($ok) { ${merge} 3 }`, ['3'], 'pwsh'],
     [`$t = @'\n${merge} 3\n'@\nSet-Content a $t`, [], 'pwsh'],
 ];
@@ -230,6 +234,10 @@ function hookCases(hookAnswer, fileLog) {
             const failed = await answer(send('#1 and #2'), new Error('HTTP 502'));
             assert.match(context(failed), /not checked/);
             assert.strictEqual(failed.hookSpecificOutput.permissionDecision, undefined);
+        },
+        'a message that names more than one batch holds says so': async () => {
+            const a = await answer(send('#1, #2, #3'), [1, 2, 3].map(n => small(n, 3000)));
+            assert.match(context(a), /9000 lines in all, so more than one batch \(at most 6000 lines each\)/);
         },
         'a message gets no note from another chat, for one pull request, or for ones that do not fit': async () => {
             assert.strictEqual(await answer(send('#1 and #2'), pair, { manager: false }), null);
