@@ -28,11 +28,15 @@ internal sealed class UniformityValueReader(UniformityState state)
                 recorder.Memory.Read(refLocal, current),
             ILocalReferenceOperation local =>
                 recorder.TryGetValue(local.Local, out var index) ? current[index] : ReadUnrecordedLocal(local.Local),
+            // x = ref y: the parameter may name any variable whose address the method takes, and a context among
+            // them still names its own variables
+            IParameterReferenceOperation parameter when RefBindings.IsRebound(parameter.Parameter) =>
+                ReadParameter(parameter.Parameter, current) | ReadAddressExposed(current) |
+                recorder.Memory.Read(parameter, current) | ReadContext(parameter.Parameter, current),
             // A followed context names variables only. The memory recorded for a ref parameter among them is left out, as
             // in a read of the parameter itself (ReadParameter): any write to it makes that memory thread-variant
             IParameterReferenceOperation { Parameter: var context }
-                when FollowsContexts && recorder.HasRefBinding(context) =>
-                recorder.IsFollowed(context) ? ReadAliases(context, current) : ThreadVariance.Block,
+                when FollowsContexts && recorder.HasRefBinding(context) => ReadContext(context, current),
             IParameterReferenceOperation parameter => ReadParameter(parameter.Parameter, current),
             IFlowCaptureReferenceOperation capture =>
                 recorder.TryGetCapture(graph, capture.Id, out var captured) ? current[captured] : ThreadVariance.Uniform,
@@ -93,6 +97,13 @@ internal sealed class UniformityValueReader(UniformityState state)
     /// </summary>
     public bool FollowsContexts { get; set; }
 
+    // The variables that the context parameter of a Gpu.ForUnroll body names: thread-variant when the analysis does not
+    // follow that context, nothing for a parameter that is no context
+    private ThreadVariance ReadContext(IParameterSymbol parameter, ThreadVariance[] current) =>
+        !FollowsContexts || !state.Recorder.HasRefBinding(parameter) ? ThreadVariance.Uniform
+        : state.Recorder.IsFollowed(parameter) ? ReadAliases(parameter, current)
+        : ThreadVariance.Block;
+
     // A ref local, or the context parameter of a Gpu.ForUnroll body, is a name for the variables it is bound to: a read
     // of it reads them all
     private ThreadVariance ReadAliases(ISymbol reference, ThreadVariance[] current)
@@ -107,6 +118,27 @@ internal sealed class UniformityValueReader(UniformityState state)
             }
 
             if (state.Recorder.TryGetValue(alias, out var index))
+            {
+                variance |= current[index];
+            }
+
+            if (alias is IParameterSymbol parameter && RefBindings.IsRebound(parameter))
+            {
+                variance |= ReadAddressExposed(current);
+            }
+        }
+
+        return variance;
+    }
+
+    // A parameter that the method binds to another variable (x = ref y) is a name for any variable whose address the
+    // method takes: the ref of a ref assignment takes one
+    private ThreadVariance ReadAddressExposed(ThreadVariance[] current)
+    {
+        var variance = ThreadVariance.Uniform;
+        foreach (var symbol in state.Recorder.AddressExposed)
+        {
+            if (state.Recorder.TryGetValue(symbol, out var index))
             {
                 variance |= current[index];
             }

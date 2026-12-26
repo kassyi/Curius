@@ -360,17 +360,15 @@ public class GpuWorkspace : IGpuResourceScope
     /// <param name="engine">The GPU execution backend engine to utilize.</param>
     /// <param name="useIsolatedContext">
     /// Whether to create and use an isolated CUDA context instead of the shared global context. The calls that
-    /// Curius makes for itself (allocations, frees, waits for its own streams) are made in relaxed capture mode, so
-    /// they work while any stream captures in global or thread-local mode, with two exceptions: a wait for the
-    /// stream of this workspace while that stream captures cannot be recorded, so an operation that reads a value back
-    /// throws <see cref="NotSupportedException"/> and the capture goes on; and the launch methods
-    /// that Curius generates for kernels can call <c>cuStreamSynchronize</c>, <c>cuCtxSynchronize</c>,
-    /// <c>cuMemAllocAsync</c> and <c>cuMemFreeAsync</c> directly, in Debug and Release builds, so call no generated
-    /// launch method while another stream captures in global mode.
-    /// A direct call of the driver is affected too: a
-    /// potentially unsafe call of the user (an allocation, a free, or an event query) while a stream captures fails,
-    /// and in a context of <c>cuCtxCreate</c> the driver currently ends the process with an access violation instead
-    /// of returning <c>CUDA_ERROR_STREAM_CAPTURE_UNSUPPORTED</c> (NVIDIA bug 7081224).
+    /// Curius makes for itself (allocations, frees, waits for its own streams, those of a generated launch method) are
+    /// made in relaxed capture mode, so they work while any stream captures in global or thread-local mode. A wait for
+    /// the stream of this workspace while that stream captures cannot be recorded: an operation that reads a value back
+    /// throws <see cref="NotSupportedException"/>, a generated launch method that waits throws
+    /// <see cref="InvalidOperationException"/>, and the capture goes on.
+    /// A direct call of the driver is not relaxed: a potentially unsafe call of the user (an allocation, a free, or an
+    /// event query) while a stream captures fails, and while the created context is alive, the driver currently ends
+    /// the process with an access violation instead of returning <c>CUDA_ERROR_STREAM_CAPTURE_UNSUPPORTED</c>, for a
+    /// call in any context of the process (NVIDIA bug 7081224).
     /// </param>
     /// <exception cref="InvalidOperationException">Thrown when CUDA context or native workspace allocation fails.</exception>
     public GpuWorkspace(int maxWords, GpuExecutionEngine engine = GpuExecutionEngine.CuriusAot,

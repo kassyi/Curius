@@ -166,23 +166,34 @@ internal static class RefLocals
     /// <summary>
     /// Writes <c>&lt;name&gt; = &lt;pointer&gt;</c> for the statement <c>a = ref y;</c> and
     /// <c>(*(&lt;name&gt; = &lt;pointer&gt;))</c> where the assignment is part of an expression, or returns
-    /// <see langword="false"/> when <paramref name="node"/> is not the rebinding of a ref local.
+    /// <see langword="false"/> when <paramref name="node"/> is not the rebinding of a ref local or of a by-reference
+    /// parameter. A parameter that the body does not read through a pointer (<see cref="ParameterPointers"/>) has nothing
+    /// to bind, so its rebinding is reported.
     /// </summary>
     public static bool TryWriteRebinding(AssignmentExpressionSyntax node, ref TranspileContext context)
     {
         if (!node.IsKind(SyntaxKind.SimpleAssignmentExpression) ||
             node.Right is not RefExpressionSyntax ||
-            node.Left is not IdentifierNameSyntax left ||
-            context.Query.SemanticModel.GetSymbol(left) is not ILocalSymbol { IsRef: true } local)
+            node.Left.UnwrapParentheses() is not IdentifierNameSyntax left ||
+            context.Query.SemanticModel.GetSymbol(left) is not { } variable ||
+            !RefBindings.IsRefVariable(variable))
         {
             return false;
+        }
+
+        if (variable is IParameterSymbol parameter && !ParameterPointers.IsPointer(parameter, ref context))
+        {
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node,
+                "a ref assignment to a kernel parameter that is passed as a value");
+            context.Visitor.AppendUnsupportedPlaceholder(node);
+            return true;
         }
 
         // [WHY] In C# the assignment is the variable that r now binds, wherever it stands (a receiver, an argument, an
         // initializer, a target); the C++ assignment yields the pointer, so the expression dereferences it
         var isUsed = !RefBindings.IsStatement(node);
         context.Emitter.Writer.Append(isUsed ? "(*(" : "");
-        CppNameResolver.AppendSymbolName(local, ref context);
+        CppNameResolver.AppendSymbolName(variable, ref context);
         context.Emitter.Writer.Append('=');
         context.Visitor.Visit(node.Right);
         context.Emitter.Writer.Append(isUsed ? "))" : "");
@@ -279,16 +290,19 @@ internal static class RefLocals
     }
 
     // [const ]<type>* , the type of the pointer that the ref local holds
-    internal static void WriteType(ILocalSymbol local, ref TranspileContext context)
+    internal static void WriteType(ILocalSymbol local, ref TranspileContext context) =>
+        WriteType(local.Type, local.RefKind == RefKind.RefReadOnly, ref context);
+
+    /// <summary>Writes <c>[const ]&lt;type&gt;* </c>, the pointer that a reference to a <paramref name="type"/> is.</summary>
+    internal static void WriteType(ITypeSymbol type, bool isReadOnly, ref TranspileContext context)
     {
         // The ref local of a SharedMemory<T> holds the address of the handle: on CUDA a T**, and a readonly one a
         // T* const* (the handle is readonly, the elements are not; #2406)
-        var isReadOnly = local.RefKind == RefKind.RefReadOnly;
-        var isSharedMemory = local.Type.IsSharedMemoryType();
-        CppTypeWriter.AppendReadOnlyBefore(context.Emitter.Writer, isReadOnly && !isSharedMemory, local.Type);
-        context.Emitter.Dialect.AppendType(ref context, local.Type);
+        var isSharedMemory = type.IsSharedMemoryType();
+        CppTypeWriter.AppendReadOnlyBefore(context.Emitter.Writer, isReadOnly && !isSharedMemory, type);
+        context.Emitter.Dialect.AppendType(ref context, type);
         context.Emitter.Writer.AppendIf(isReadOnly && isSharedMemory, " const");
-        CppTypeWriter.AppendReadOnlyAfter(context.Emitter.Writer, isReadOnly && !isSharedMemory, local.Type);
+        CppTypeWriter.AppendReadOnlyAfter(context.Emitter.Writer, isReadOnly && !isSharedMemory, type);
         context.Emitter.Writer.Append("* ");
     }
 }

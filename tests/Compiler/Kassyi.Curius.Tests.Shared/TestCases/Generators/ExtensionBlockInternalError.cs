@@ -2,7 +2,7 @@ using Kassyi.Curius.Core;
 
 namespace ExtensionBlockInternalErrorCase;
 
-// The transpiler throws on a struct whose field initializer creates a SharedMemory<T> (see TranspilerException.cu.cs)
+// CURI0003: the field initializer of the struct creates a SharedMemory<T> (see TranspilerException.cu.cs)
 public struct SharedMemoryInGetter
 {
     public int A;

@@ -85,7 +85,15 @@ internal static class UniformityWriteTargets
                     CollectAliases(parameter.Parameter, walk.Context);
                 }
 
-                return true;
+                if (!RefBindings.IsRebound(parameter.Parameter))
+                {
+                    return true;
+                }
+
+                // x = ref y; x = v; writes y, one of the variables whose address the method takes. Nothing replaces the
+                // value of the parameter, which also stands for the variable that the caller passed
+                walk.Unresolved |= !isRebind;
+                return false;
             case IInstanceReferenceOperation { Type: { } self }:
                 walk.Add(self);
                 return true;

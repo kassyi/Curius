@@ -346,6 +346,14 @@ public sealed class MemberAccessExpressionTranspilerRule : SyntaxNodeTranspilerR
     private static void TranspileMemberAccess(MemberAccessExpressionSyntax node, ISymbol? memberSymbol,
         ref TranspileContext context)
     {
+        if ((memberSymbol ?? context.Query.SemanticModel.GetSymbol(node.Name)) is { } symbol &&
+            UnalignedMemberPath.IsNullableValue(symbol) &&
+            node.IsKind(SyntaxKind.SimpleMemberAccessExpression))
+        {
+            NullableValueEmitter.Append(node, node.Expression, ref context);
+            return;
+        }
+
         var member = PlanMemberName(node, memberSymbol, context.Query.SemanticModel, context.Emitter.Dialect,
             context.Emitter.CurrentStructType);
         if (TryPlanUnalignedGetter(node, in member, ref context, out var unaligned))

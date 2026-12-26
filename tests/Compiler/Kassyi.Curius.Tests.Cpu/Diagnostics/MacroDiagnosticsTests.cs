@@ -147,6 +147,22 @@ public class MacroDiagnosticsTests
                 "reference to the Gpu.GridStrideLoop loop variable 'i'"));
     }
 
+    // A reference that the call does not show (i.Inc(), ref int r = ref i) gets a variable of the iteration: only the
+    // argument with a keyword is an error
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.Boundary)]
+    public async Task ReceiverOfExtension_LoopVariableByReference_ReportsOnlyTheKeywordForm(string dialect)
+    {
+        var diagnostics =
+            await KernelDiagnostics.RunTestCaseAsync("Diagnostics/MacroLoopVariableReceivers.cu.cs", dialect);
+
+        Assert.Equal(
+            [(Analyzer, 35, 40, 35, 45)],
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id));
+    }
+
     // Named arguments in another order than the parameters: each check reads the argument its parameter receives
     // (#1260)
     [Theory]

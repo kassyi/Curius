@@ -180,6 +180,8 @@ public static class AstLoweringPipeline
         return lowered with
         {
             SpansAcrossStates = SpanAcrossStates.Find(lowered, bodyModel, body.Parent as MethodDeclarationSyntax),
+            ParametersAcrossStates =
+                ParameterAcrossStates.Find(lowered, bodyModel, body.Parent as MethodDeclarationSyntax),
             GotosToChainedLabelsAcrossStates = statePlan.GotosToChainedLabelsAcrossStates
         };
     }

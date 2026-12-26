@@ -51,9 +51,10 @@ internal static class OperatorMacroCallPlanner
 
     /// <summary>
     /// The arguments of <paramref name="call"/> in parameter order: the context, then the result and each operand the
-    /// operator has. An operand up to <paramref name="lastSpilled"/> whose evaluation has an effect
-    /// (<paramref name="effects"/>, from <see cref="GetOperandEffects"/>; <see langword="null"/>: none spills) is
-    /// evaluated into a temporary first; an operator macro among the operands is always computed into one.
+    /// operator has. An operand up to <paramref name="lastSpilled"/> (<see cref="LastSequencedOperand"/>) whose
+    /// evaluation has an effect (<paramref name="effects"/>, from <see cref="GetOperandEffects"/>;
+    /// <see langword="null"/>: none spills) is evaluated into a temporary first, the result only when its location
+    /// interferes with an operand; an operator macro among the operands is always computed into one.
     /// </summary>
     internal static ImmutableArray<MacroArgument> PlanArguments(in MacroCall call, OperatorMacro macro,
         ExpressionEffects[]? effects, int lastSpilled, SemanticModel model)
@@ -73,7 +74,8 @@ internal static class OperatorMacroCallPlanner
             }
 
             var index = (int)role;
-            var spills = effects != null && index <= lastSpilled && !effects[index].IsEmpty;
+            var spills = effects != null && index <= lastSpilled && !effects[index].IsEmpty &&
+                         (role != MacroOperandRole.Result || MustFindTargetFirst(effects));
             arguments.Add(PlanOperand(operand.Expression, parameter, role, macro, spills, model));
         }
 
@@ -101,10 +103,69 @@ internal static class OperatorMacroCallPlanner
     }
 
     /// <summary>
+    /// The last operand of <paramref name="call"/> that must be evaluated before the call, by its
+    /// <see cref="MacroOperandRole"/>, or -1: two operands interfere or each run a check
+    /// (<see cref="OperandEvaluationOrder.LastSequencedOperand"/>), or one writes or checks and the call names an array
+    /// element as its result, which C# checks when it stores the value, after every operand.
+    /// </summary>
+    internal static int LastSequencedOperand(in MacroCall call, ReadOnlySpan<ExpressionEffects> effects,
+        SemanticModel model)
+    {
+        return Math.Max(OperandEvaluationOrder.LastSequencedOperand(effects),
+            LastOperandBeforeStoreCheck(call, effects, model));
+    }
+
+    /// <summary>
+    /// The last operand of <paramref name="call"/> that must be evaluated before the call because the call names an
+    /// array element as its result, or -1: C# checks the element when it stores the value, after an operand that checks
+    /// or writes (<paramref name="effects"/>, from <see cref="GetOperandEffects"/>).
+    /// </summary>
+    internal static int LastOperandBeforeStoreCheck(in MacroCall call, ReadOnlySpan<ExpressionEffects> effects,
+        SemanticModel model)
+    {
+        if (call.Result is not { Expression: { } result, Parameter: { } parameter } || !StoresResult(parameter) ||
+            !ExpressionEffects.OfLocation(result, model).EmitsCheck)
+        {
+            return -1;
+        }
+
+        for (var i = effects.Length - 1; i > (int)MacroOperandRole.Result; i--)
+        {
+            if (RunsBeforeStoreCheck(effects[i]))
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    // Whether the check of the element that receives the result shows when it runs before <operand>
+    private static bool RunsBeforeStoreCheck(in ExpressionEffects operand) =>
+        operand.EmitsCheck || operand.Writes.Memory;
+
+    // Whether finding the location of the result, which C# does first, interferes with an operand or runs a check as an
+    // operand does
+    private static bool MustFindTargetFirst(ReadOnlySpan<ExpressionEffects> effects)
+    {
+        var target = effects[(int)MacroOperandRole.Result];
+        foreach (ref readonly var operand in effects.Slice((int)MacroOperandRole.Left))
+        {
+            if (target.InterferesWith(operand) || target.CheckInterferesWith(operand))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
     /// What evaluating each operand of <paramref name="call"/> reads and writes, indexed by its
-    /// <see cref="MacroOperandRole"/> (the C# order: result, left, right, extra): an operator macro among them as its
-    /// operands and calls, the result and an operand passed as its storage
-    /// (<see cref="RefSyntaxHelper.IsOperatorOperandLocation"/>) as its location, any other as its value.
+    /// <see cref="MacroOperandRole"/> (the C# order: result, left, right, extra): a result stored through
+    /// <see langword="ref"/> or <see langword="out"/> (<see cref="StoresResult"/>) as the target of an assignment,
+    /// an operator macro among them as its operands and calls, an operand passed as its storage
+    /// (<see cref="IsPassedAsLocation"/>) as its location, any other as its value.
     /// </summary>
     internal static ExpressionEffects[] GetOperandEffects(in MacroCall call, OperatorMacro macro,
         SyntaxNode site, SemanticModel model)
@@ -117,7 +178,9 @@ internal static class OperatorMacroCallPlanner
                 continue;
             }
 
-            effects[(int)role] = macro.TryGetNested(operand, out var inner) ? GetNestedEffects(inner, site, model)
+            effects[(int)role] = role == MacroOperandRole.Result && StoresResult(parameter)
+                ? ExpressionEffects.OfAssignmentTarget(operand, model)
+                : macro.TryGetNested(operand, out var inner) ? GetNestedEffects(inner, site, model)
                 : IsPassedAsLocation(operand, parameter, role, model) ? ExpressionEffects.OfLocation(operand, model)
                 : ExpressionEffects.Of(operand, model);
         }
@@ -134,18 +197,19 @@ internal static class OperatorMacroCallPlanner
     /// </summary>
     /// <remarks>
     /// C# evaluates the target of the assignment before the left operand. The target is evaluated into a reference
-    /// first when it interferes with an operand (<paramref name="effects"/>, from <see cref="GetOperandEffects"/>):
-    /// the left one is evaluated before the target is used, and C++ leaves the order of the call's arguments open.
+    /// first when it interferes with an operand (<paramref name="effects"/>, from <see cref="GetOperandEffects"/>) or
+    /// both run a check: the left one is evaluated before the target is used, and C++ leaves the order of the call's
+    /// arguments open. For the same reason the right operand is evaluated before the call when the target is an array
+    /// element, which C# checks when it stores the value.
     /// </remarks>
     internal static MacroConditionalPlan PlanConditional(in MacroCall call, OperatorMacro macro,
-        ExpressionEffects[] effects)
+        ExpressionEffects[] effects, SemanticModel model)
     {
         var test = macro.Test ?? throw new InvalidOperationException("The operator macro is not a && or ||.");
-        var target = effects[(int)MacroOperandRole.Result];
-        var spillsTarget = call.Result.Expression != null && !target.IsEmpty &&
-                           (target.InterferesWith(effects[(int)MacroOperandRole.Left]) ||
-                            target.InterferesWith(effects[(int)MacroOperandRole.Right]));
-        return new MacroConditionalPlan(test, IsPassedByReference(test.Parameters[0]), spillsTarget);
+        var spillsTarget = call.Result.Expression != null &&
+                           !effects[(int)MacroOperandRole.Result].IsEmpty && MustFindTargetFirst(effects);
+        var spillsRight = LastOperandBeforeStoreCheck(call, effects, model) >= (int)MacroOperandRole.Right;
+        return new MacroConditionalPlan(test, IsPassedByReference(test.Parameters[0]), spillsTarget, spillsRight);
     }
 
     // What computing <inner> reads and writes: its operands, and the calls of its target and of the operator macros
@@ -194,6 +258,15 @@ internal static class OperatorMacroCallPlanner
         MacroOperandRole role, SemanticModel model) =>
         IsPassedByReference(parameter) &&
         (role == MacroOperandRole.Result || RefSyntaxHelper.IsOperatorOperandLocation(operand, model));
+
+    /// <summary>
+    /// Whether the target stores the result into the assignment target through <paramref name="parameter"/>, a
+    /// <see langword="ref"/> or <see langword="out"/> result parameter. A result passed by value (a handle that the
+    /// target writes through) or as <see langword="in"/> is an argument the call reads, in the C# order of the
+    /// arguments, and nothing is stored into the assignment target.
+    /// </summary>
+    internal static bool StoresResult(IParameterSymbol parameter) =>
+        parameter.RefKind is RefKind.Ref or RefKind.Out;
 
     internal static bool IsPassedByReference(IParameterSymbol parameter) =>
         parameter.RefKind is RefKind.Ref or RefKind.Out or RefKind.In or RefKind.RefReadOnlyParameter;

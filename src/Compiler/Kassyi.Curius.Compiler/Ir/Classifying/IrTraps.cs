@@ -42,8 +42,8 @@ internal static class IrTraps
 
     /// <summary>
     /// Whether evaluating <paramref name="expression"/> runs a check that the emitted C++ writes:
-    /// <see cref="MayTrap(IrExpression, IrTrapReading)"/> without the errors that no writer checks yet (the value of a
-    /// <c>Nullable&lt;T&gt;</c>), as <see cref="ExpressionTraps.EmitsCheck"/> over the IR.
+    /// <see cref="MayTrap(IrExpression, IrTrapReading)"/> without the errors that no writer checks yet (the index of
+    /// a <c>SharedMemory&lt;T&gt;</c>), as <see cref="ExpressionTraps.EmitsCheck"/> over the IR.
     /// </summary>
     public static bool EmitsCheck(IrExpression expression, IrTrapReading reading) =>
         reading == IrTrapReading.Decided
@@ -63,15 +63,18 @@ internal static class IrTraps
               EmitsCheck(element.Index, reading)
             : EmitsCheck(target, reading);
 
-    // The errors C# defines that no writer checks yet: the members of a Nullable<T> (Value, HasValue), the conversion
-    // that unwraps one and the access through a pointer (*p, p[i]; an opaque node, whose operands are read from its
-    // operation). Remove a line when its writer starts to check the error.
+    // The errors C# defines that no writer checks yet: the access through a pointer (*p, p[i]; an opaque node, whose
+    // operands are read from its operation). Remove a line when its writer starts to check the error.
+    // Nullable<T>.HasValue never fails, so there is no check to write.
     private static bool IsUnchecked(IrExpression expression) => expression switch
     {
-        IrPropertyReference { Property.ContainingType.OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } => true,
-        IrConversion c =>
-            c.Conversion.Method is null && (!c.Conversion.IsChecked || IsImplicitNumeric(c)) &&
-            ExpressionTraps.UnwrapsNullable(c.Operand.Type, c.Type),
+        IrPropertyReference
+        {
+            Property:
+            {
+                Name: "HasValue", ContainingType.OriginalDefinition.SpecialType: SpecialType.System_Nullable_T
+            }
+        } => true,
         IrOpaqueExpression { Operation: { } operation } =>
             ExpressionTraps.IsPointerAccess(operation) && !ExpressionTraps.OperandsEmitCheck(operation),
         _ => false

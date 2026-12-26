@@ -43,6 +43,7 @@ A write changes the variance of the locals and parameters it names. Every target
 | Field or property of a struct variable | The struct variable, added to |
 | Target captured before the value branches (`k = c ? a : b;`, `k += c ? a : b;`, `(k, j) = c ? (a, b) : (b, a);`) | The variable the capture was taken from, with the row of its form |
 | Ref local (`ref int r = ref k; r = v;`) | The ref local and every variable it is bound to, added to, since the binding is not followed in order; a read of `r` reads them all |
+| By-reference parameter that the function binds to another variable (`x = ref y; x = v;`) | The parameter and every variable whose address the function takes, added to; a read of `x` reads them all |
 | Ref conditional (`(c ? ref k : ref j) = v;`) | Both variables, added to |
 | Call that returns by reference (`Pick(ref k) = v;`) | The variables passed by `ref`, `out` or `in`, and the receiver, added to |
 | Pattern that declares a local (`x is int m`, `x is var m`, `x is { Y: var m }`, `case int m:`, an arm of a switch expression) | The declared local, with the variance of the value the pattern tests; thread-variant when it reads a member through a body (a property with a body, a `Deconstruct` method, a list element) |

@@ -7,9 +7,10 @@ internal enum LivenessEventKind
     Write,
     Split,
 
-    // A delegate that may run after any later split captures the local (forward, AddPinnedAcrossSplit)
+    // A delegate that may run after any later split captures the local (forward, SplitLiveness.AddPinnedAcrossSplit)
     Pin,
 
-    // The value of a tracked parameter may differ from its argument from here on (forward, FindChangedLiveAcrossSplit)
+    // The value of a tracked parameter may differ from its argument from here on (forward,
+    // SplitLiveness.FindChangedLiveAcrossSplit)
     Change
 }
