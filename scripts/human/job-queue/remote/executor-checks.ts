@@ -489,10 +489,12 @@ export const RemoteExecutorChecks: Record<string, (assert: AssertModule) => void
         remoteRules: rules,
       };
 
-      // Allowlisted non-path caller env keeps exact { ok: true, offload: "auto" } without reason
+      // Allowlisted non-path caller env keeps exact { ok: true, offload: "auto" } without reason, and names the worktree
+      // that would be sent
       assert.deepStrictEqual(resolveOffloadPreference({ ...baseParams, env: { TEST_SEED: "42" } }), {
         ok: true,
         offload: "auto",
+        syncWorktree: wtDir,
       });
 
       // Lowercase offload disable flag applies case-insensitively on win32, not on linux
@@ -502,7 +504,7 @@ export const RemoteExecutorChecks: Record<string, (assert: AssertModule) => void
       );
       assert.deepStrictEqual(
         resolveOffloadPreference({ ...baseParams, env: { curius_job_queue_offload: "0" }, platform: "linux" }),
-        { ok: true, offload: "auto" },
+        { ok: true, offload: "auto", syncWorktree: wtDir },
       );
 
       // localOnlyEnv forces local with 1-line reason, or fails closed under --remote
@@ -540,7 +542,7 @@ export const RemoteExecutorChecks: Record<string, (assert: AssertModule) => void
       }
       assert.deepStrictEqual(
         resolveOffloadPreference({ ...baseParams, env: { my_local_var: "1" }, platform: "linux" }),
-        { ok: true, offload: "auto" },
+        { ok: true, offload: "auto", syncWorktree: wtDir },
       );
 
       // Path-valued allowlisted env falls back locally with 1-line reason and fails --remote

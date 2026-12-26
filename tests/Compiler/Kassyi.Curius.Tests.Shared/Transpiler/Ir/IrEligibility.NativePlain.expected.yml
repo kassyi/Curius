@@ -6656,6 +6656,40 @@
 - {file: "LanguageFeatures/ForeachVariableKernels.cu.cs", method: "UsingCounter.Add", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
 - {file: "LanguageFeatures/ForeachVariableKernels.cu.cs", method: "UsingCounter.Dispose", kind: "DeviceFunction", count: 1}
 - {file: "LanguageFeatures/ForeachVariableKernels.cu.cs", method: "UsingCounter.Dispose", reason: "None", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "ForeachBlock.AddToEach", kind: "DeviceFunction", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "ForeachBlock.AddToEach", reason: "OpaqueNode", detail: "UnsupportedShape/ForEachStatement", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "ForeachBlock.AddToEachOfThis", kind: "DeviceFunction", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "ForeachBlock.AddToEachOfThis", reason: "OpaqueNode", detail: "UnsupportedShape/ForEachStatement", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.AddToEach", kind: "DeviceFunction", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.AddToEach", reason: "UnsupportedForm", detail: "NativePlain:IrForEach/-", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.AddToEach", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.AddToEach", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.AddToEach", unsupported: "NativePlain:IrForEach/-", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.AddToEach", unsupported: "NativePlain:IrVariableReference/RefLocal", count: 2}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.ArrayElementKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.ArrayElementReadOnlyKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.BarrierBetweenLoopsKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.CountedIndex", kind: "DeviceFunction", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.CountedIndex", reason: "UnsupportedForm", detail: "NativePlain:IrIncrement/-", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.CountedIndex", unsupported: "NativePlain:IrIncrement/-", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.FieldOfThisKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.InParameterKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.LocalFunctionKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.OwnFieldKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.PointerElementKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.PointerIndirectionKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.PointerKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.ReadOnlyRefLocalKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.ReadOnlySpanElementKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.RefLocalKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.RefLocalOfCellsKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.RefParameterKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.SpanElementKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.SumDigits", kind: "DeviceFunction", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.SumDigits", reason: "UnsupportedForm", detail: "NativePlain:IrForEach/-", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.SumDigits", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.SumDigits", unsupported: "NativePlain:IrForEach/-", count: 1}
+- {file: "LanguageFeatures/InlineArrayRefForeachKernels.cu.cs", method: "InlineArrayRefForeachKernels.SumDigits", unsupported: "NativePlain:IrVariableReference/RefLocal", count: 1}
 - {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.ForeachVariableCalledInIteration", kind: "DeviceFunction", count: 1}
 - {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.ForeachVariableCalledInIteration", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
 - {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.ForeachVariableCalledInIterationKernel", kind: "Kernel", count: 1}
@@ -13750,6 +13784,7 @@
 - {file: "TestCases/Diagnostics/ReadOnlyArrayWrites.cu.cs", method: "ReadOnlyArrayWriteKernels.WriteSecond", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
 - {file: "TestCases/Diagnostics/ReadOnlyArrayWrites.cu.cs", method: "ReadOnlyArrayWriteKernels.WriteSecond", unsupported: "NativePlain:IrAssignment/-", count: 1}
 - {file: "TestCases/Diagnostics/RefForEachAroundSplit.cu.cs", method: "RefForEachAroundSplitKernels.BarrierInALocalFunctionOfTheLoop", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/RefForEachAroundSplit.cu.cs", method: "RefForEachAroundSplitKernels.BarrierInALoopOverAnInlineArrayField", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/RefForEachAroundSplit.cu.cs", method: "RefForEachAroundSplitKernels.BarrierInANestedLoop", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/RefForEachAroundSplit.cu.cs", method: "RefForEachAroundSplitKernels.BarrierInTheSecondLoopOnly", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/RefForEachAroundSplit.cu.cs", method: "RefForEachAroundSplitKernels.OuterLoopWithAnInnerRefLoop", kind: "Kernel", count: 1}
@@ -16333,6 +16368,21 @@
 - {file: "TestCases/Transpiler/Emission/ArrayNullCheckShapeKernels.cu.cs", method: "ArrayNullCheckShapeKernels.Take", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
 - {file: "TestCases/Transpiler/Emission/ArrayNullCheckShapeKernels.cu.cs", method: "ArrayNullCheckShapeKernels.Take", unsupported: "NativePlain:IrAssignment/-", count: 1}
 - {file: "TestCases/Transpiler/Emission/BigIntRefShiftKernels.cu.cs", method: "BigIntRefShiftKernels.ShiftKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/CaptureWaitShapeKernels.cu.cs", method: "CaptureWaitShapeKernels.ArrayOrderKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/CaptureWaitShapeKernels.cu.cs", method: "CaptureWaitShapeKernels.ArraysKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/CaptureWaitShapeKernels.cu.cs", method: "CaptureWaitShapeKernels.ConvertedOrderKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/CaptureWaitShapeKernels.cu.cs", method: "CaptureWaitShapeKernels.HeldInBarrierKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/CaptureWaitShapeKernels.cu.cs", method: "CaptureWaitShapeKernels.HeldInKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/CaptureWaitShapeKernels.cu.cs", method: "CaptureWaitShapeKernels.HeldKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/CaptureWaitShapeKernels.cu.cs", method: "CaptureWaitShapeKernels.InKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/CaptureWaitShapeKernels.cu.cs", method: "CaptureWaitShapeKernels.InStructKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/CaptureWaitShapeKernels.cu.cs", method: "CaptureWaitShapeKernels.MemoryOrderKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/CaptureWaitShapeKernels.cu.cs", method: "CaptureWaitShapeKernels.RefKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/CaptureWaitShapeKernels.cu.cs", method: "CaptureWaitShapeKernels.ResultKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/CaptureWaitShapeKernels.cu.cs", method: "CaptureWaitShapeKernels.ScalarKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/CaptureWaitShapeKernels.cu.cs", method: "CaptureWaitShapeKernels.SegmentOrderKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/CaptureWaitShapeKernels.cu.cs", method: "CaptureWaitShapeKernels.SlotKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/CaptureWaitShapeKernels.cu.cs", method: "CaptureWaitShapeKernels.SpanOrderKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Transpiler/Emission/DynamicSharedMemoryCallKernels.cu.cs", method: "DynamicSharedMemoryCallKernels.HelperValues", kind: "Iterator", count: 1}
 - {file: "TestCases/Transpiler/Emission/DynamicSharedMemoryCallKernels.cu.cs", method: "DynamicSharedMemoryCallKernels.IteratorCallKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Transpiler/Emission/DynamicSharedMemoryCallKernels.cu.cs", method: "DynamicSharedMemoryCallKernels.PlainHelper", kind: "DeviceFunction", count: 1}
@@ -16442,6 +16492,15 @@
 - {file: "TestCases/Transpiler/Emission/RefArrayLaunchShapeKernels.cu.cs", method: "RefArrayLaunchShapeKernels.NullableOutKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Transpiler/Emission/RefArrayLaunchShapeKernels.cu.cs", method: "RefArrayLaunchShapeKernels.OutBesideRefKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Transpiler/Emission/RefArrayLaunchShapeKernels.cu.cs", method: "RefArrayLaunchShapeKernels.SlotKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/ScratchLaunchShapeKernels.cu.cs", method: "ScratchLaunchShapeKernels.Depth", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Transpiler/Emission/ScratchLaunchShapeKernels.cu.cs", method: "ScratchLaunchShapeKernels.Depth", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Transpiler/Emission/ScratchLaunchShapeKernels.cu.cs", method: "ScratchLaunchShapeKernels.Depth", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Transpiler/Emission/ScratchLaunchShapeKernels.cu.cs", method: "ScratchLaunchShapeKernels.KindsKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/ScratchLaunchShapeKernels.cu.cs", method: "ScratchLaunchShapeKernels.NoScratchKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/ScratchLaunchShapeKernels.cu.cs", method: "ScratchLaunchShapeKernels.PlainKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/ScratchLaunchShapeKernels.cu.cs", method: "ScratchLaunchShapeKernels.RecursiveKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/ScratchLaunchShapeKernels.cu.cs", method: "ScratchLaunchShapeKernels.ResultKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/ScratchLaunchShapeKernels.cu.cs", method: "ScratchLaunchShapeKernels.SlotKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Transpiler/Emission/SharedMemoryStorageShapeKernels.cu.cs", method: "SharedMemoryStorageShapeKernels.PickShared", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Transpiler/Emission/SharedMemoryStorageShapeKernels.cu.cs", method: "SharedMemoryStorageShapeKernels.PickShared", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
 - {file: "TestCases/Transpiler/Emission/SharedMemoryStorageShapeKernels.cu.cs", method: "SharedMemoryStorageShapeKernels.PickShared", unsupported: "NativePlain:IrAssignment/-", count: 1}

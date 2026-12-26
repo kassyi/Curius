@@ -234,6 +234,7 @@ export class ServerTestHost implements RunHost {
 /** Starts an isolated `JobServer` with `remotes.local.json` and a temporary git worktree as `cwd`. */
 export async function withRemoteWorkspaceServer(
   body: (ctx: { server: JobServer; port: number; wt: string; stateDir: string; configPath: string }) => Promise<void>,
+  config: Record<string, unknown> = { version: 1, entry: "scripts/human/job-queue.js", plugins: [] },
 ): Promise<void> {
   const top = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-rem-srv-")));
   const wt = path.join(top, "wt");
@@ -247,7 +248,7 @@ export async function withRemoteWorkspaceServer(
     throw new Error(`git init failed: ${gitInit.stderr?.toString() ?? ""}`);
   }
   const configPath = path.join(top, "job-queue.config.json");
-  fs.writeFileSync(configPath, JSON.stringify({ version: 1, entry: "scripts/human/job-queue.js", plugins: [] }));
+  fs.writeFileSync(configPath, JSON.stringify(config));
   fs.writeFileSync(
     path.join(stateDir, "remotes.local.json"),
     JSON.stringify({

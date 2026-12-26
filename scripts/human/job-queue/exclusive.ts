@@ -1,5 +1,6 @@
 // Exclusive runs (`run --exclusive`): a job that has the whole machine to itself. While one waits for its turn or
-// runs, the scheduler starts nothing else (Scheduler.exclusiveJob), and goes on by itself once it has ended.
+// runs, the scheduler starts nothing else on this machine (Scheduler.exclusiveJob), only on the remote workers, and goes
+// on by itself once it has ended.
 
 /** What makes a job exclusive: why it needs the machine alone, and the chat that asked. */
 export interface ExclusiveRun {
@@ -15,7 +16,7 @@ export interface ExclusiveStatus extends ExclusiveRun {
   state: "draining" | "running";
   /** When it began: its grant, or while it drains when it was queued. */
   since: number;
-  /** The jobs that run beside it: those it still waits for while it drains. */
+  /** The jobs that run beside it on this machine: those it still waits for while it drains. */
   left: number;
   /** The jobs held back by it, the exclusive ones behind it included. */
   waiting: number;

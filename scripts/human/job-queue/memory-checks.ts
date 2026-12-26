@@ -880,9 +880,12 @@ export function checkHoldsNow(assert: AssertModule): void {
   assert.strictEqual(t.holdsNowMb(1, at), 0, "one sample tells no growth");
   t.ingest(reading([proc(500, 5000, 900)], {}, undefined, at), jobs);
   assert.deepStrictEqual([t.holdsNowMb(1, at), t.holdsNowMb(2, at)], [800, 0], "credited to one job of the worktree");
+  assert.deepStrictEqual([t.compileHeldMb(1, at), t.compileHeldMb(2, at)], [800, 800], "both wait for its server");
   t.ingest(reading([proc(500, 5000, 300), host], {}, chainFor(101, 600), at), jobs);
   assert.deepStrictEqual([t.holdsNowMb(1, at), t.holdsNowMb(2, at)], [200, 50], "now, not the peak");
+  assert.deepStrictEqual([t.compileHeldMb(1, at), t.compileHeldMb(2, at)], [200, 200], "without its test hosts");
   assert.strictEqual(t.holdsNowMb(1, at + HeldHandleTrustMs), undefined, "an old sample tells nothing");
+  assert.strictEqual(t.compileHeldMb(1, at + HeldHandleTrustMs), undefined, "for a compile neither");
   t.ingest(reading([], {}, undefined, at), jobs);
   assert.strictEqual(t.holdsNowMb(1, at), 0, "a server that ended holds nothing");
 }

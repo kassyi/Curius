@@ -135,6 +135,8 @@ export function describeWaitFor(outlook: object): string {
       return "waits for a remote CPU worker";
     case "slots":
       return "waits for CPU slots";
+    case "large-build":
+      return "waits for another large build to finish compiling";
     case "memory":
       return "waits for the memory budget of the test runs";
     case "headroom":
