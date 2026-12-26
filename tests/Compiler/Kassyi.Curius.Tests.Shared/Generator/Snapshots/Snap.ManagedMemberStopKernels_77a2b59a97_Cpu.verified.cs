@@ -49,11 +49,15 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibMacr
 __device__ inline __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibMacroBox __curius_ctor_Kassyi__Curius__Tests__DeviceLibrary__LibMacroBox(int __curius_id_0_value) {
 __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibMacroBox __curius_self{};
 __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibMacroValue __curius_id_1_c = {};
-__curius_fn_Kassyi__Curius__Tests__DeviceLibrary__LibMacroValue__Add(&__curius_id_1_c,([&]() {
+([&]() {
+auto __curius_seq_0 = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibMacroValue __curius_tmp{}; __curius_tmp.__curius_mb_V = __curius_id_0_value; return __curius_tmp; }
-()),([&]() {
+());
+auto __curius_seq_1 = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibMacroValue __curius_tmp{}; __curius_tmp.__curius_mb_V = __curius_id_0_value; return __curius_tmp; }
-()));
+());
+return __curius_fn_Kassyi__Curius__Tests__DeviceLibrary__LibMacroValue__Add(&__curius_id_1_c,__curius_seq_0,__curius_seq_1);
+}());
 __curius_self.__curius_mb_V=__curius_id_1_c.__curius_mb_V;
 return __curius_self;
 }
@@ -134,11 +138,15 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Member
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopBox __curius_ctor_Kassyi__Curius__Tests__Shared__Syntax__MemberStopBox(int __curius_id_0_value) {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopBox __curius_self{};
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue __curius_id_1_c = {};
-__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue__Add(&__curius_id_1_c,([&]() {
+([&]() {
+auto __curius_seq_0 = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue __curius_tmp{}; __curius_tmp.__curius_mb_V = __curius_id_0_value; return __curius_tmp; }
-()),([&]() {
+());
+auto __curius_seq_1 = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue __curius_tmp{}; __curius_tmp.__curius_mb_V = __curius_id_0_value; return __curius_tmp; }
-()));
+());
+return __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue__Add(&__curius_id_1_c,__curius_seq_0,__curius_seq_1);
+}());
 __curius_self.__curius_mb_V=__curius_id_1_c.__curius_mb_V;
 return __curius_self;
 }
@@ -182,11 +190,15 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Member
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopBox __curius_ctor_Kassyi__Curius__Tests__Shared__Syntax__MemberStopBox(int __curius_id_0_value) {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopBox __curius_self{};
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue __curius_id_1_c = {};
-__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue__Add(&__curius_id_1_c,([&]() {
+([&]() {
+auto __curius_seq_0 = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue __curius_tmp{}; __curius_tmp.__curius_mb_V = __curius_id_0_value; return __curius_tmp; }
-()),([&]() {
+());
+auto __curius_seq_1 = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue __curius_tmp{}; __curius_tmp.__curius_mb_V = __curius_id_0_value; return __curius_tmp; }
-()));
+());
+return __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue__Add(&__curius_id_1_c,__curius_seq_0,__curius_seq_1);
+}());
 __curius_self.__curius_mb_V=__curius_id_1_c.__curius_mb_V;
 return __curius_self;
 }
@@ -276,11 +288,15 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Member
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopBox __curius_ctor_Kassyi__Curius__Tests__Shared__Syntax__MemberStopBox(int __curius_id_0_value) {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopBox __curius_self{};
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue __curius_id_1_c = {};
-__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue__Add(&__curius_id_1_c,([&]() {
+([&]() {
+auto __curius_seq_0 = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue __curius_tmp{}; __curius_tmp.__curius_mb_V = __curius_id_0_value; return __curius_tmp; }
-()),([&]() {
+());
+auto __curius_seq_1 = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue __curius_tmp{}; __curius_tmp.__curius_mb_V = __curius_id_0_value; return __curius_tmp; }
-()));
+());
+return __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue__Add(&__curius_id_1_c,__curius_seq_0,__curius_seq_1);
+}());
 __curius_self.__curius_mb_V=__curius_id_1_c.__curius_mb_V;
 return __curius_self;
 }
@@ -455,11 +471,15 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Member
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopBox __curius_ctor_Kassyi__Curius__Tests__Shared__Syntax__MemberStopBox(int __curius_id_0_value) {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopBox __curius_self{};
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue __curius_id_1_c = {};
-__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue__Add(&__curius_id_1_c,([&]() {
+([&]() {
+auto __curius_seq_0 = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue __curius_tmp{}; __curius_tmp.__curius_mb_V = __curius_id_0_value; return __curius_tmp; }
-()),([&]() {
+());
+auto __curius_seq_1 = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue __curius_tmp{}; __curius_tmp.__curius_mb_V = __curius_id_0_value; return __curius_tmp; }
-()));
+());
+return __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue__Add(&__curius_id_1_c,__curius_seq_0,__curius_seq_1);
+}());
 __curius_self.__curius_mb_V=__curius_id_1_c.__curius_mb_V;
 return __curius_self;
 }
@@ -1704,11 +1724,15 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Member
 #define __CURIUS_DISPOSE___curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopResource__
 __device__ inline void __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopResource::__curius_dispose() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue __curius_id_0_c = {};
-__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue__Add(&__curius_id_0_c,([&]() {
+([&]() {
+auto __curius_seq_0 = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue __curius_tmp{}; __curius_tmp.__curius_mb_V = __curius_mb_X; return __curius_tmp; }
-()),([&]() {
+());
+auto __curius_seq_1 = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue __curius_tmp{}; __curius_tmp.__curius_mb_V = __curius_mb_X; return __curius_tmp; }
-()));
+());
+return __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue__Add(&__curius_id_0_c,__curius_seq_0,__curius_seq_1);
+}());
 __curius_array_at(__curius_mb_Log, __curius_mb_Slot, 1072970283u)=__curius_add_i32(__curius_array_at(__curius_mb_Log, __curius_mb_Slot, 1072970283u),__curius_id_0_c.__curius_mb_V);
 }
 #endif
@@ -1986,11 +2010,15 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Member
 #define __CURIUS_DISPOSE___curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopResource__
 __device__ inline void __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopResource::__curius_dispose() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue __curius_id_0_c = {};
-__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue__Add(&__curius_id_0_c,([&]() {
+([&]() {
+auto __curius_seq_0 = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue __curius_tmp{}; __curius_tmp.__curius_mb_V = __curius_mb_X; return __curius_tmp; }
-()),([&]() {
+());
+auto __curius_seq_1 = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue __curius_tmp{}; __curius_tmp.__curius_mb_V = __curius_mb_X; return __curius_tmp; }
-()));
+());
+return __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue__Add(&__curius_id_0_c,__curius_seq_0,__curius_seq_1);
+}());
 __curius_array_at(__curius_mb_Log, __curius_mb_Slot, 1072970283u)=__curius_add_i32(__curius_array_at(__curius_mb_Log, __curius_mb_Slot, 1072970283u),__curius_id_0_c.__curius_mb_V);
 }
 #endif
@@ -2270,11 +2298,15 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Member
 #define __CURIUS_DISPOSE___curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopResource__
 __device__ inline void __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopResource::__curius_dispose() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue __curius_id_0_c = {};
-__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue__Add(&__curius_id_0_c,([&]() {
+([&]() {
+auto __curius_seq_0 = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue __curius_tmp{}; __curius_tmp.__curius_mb_V = __curius_mb_X; return __curius_tmp; }
-()),([&]() {
+());
+auto __curius_seq_1 = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue __curius_tmp{}; __curius_tmp.__curius_mb_V = __curius_mb_X; return __curius_tmp; }
-()));
+());
+return __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue__Add(&__curius_id_0_c,__curius_seq_0,__curius_seq_1);
+}());
 __curius_array_at(__curius_mb_Log, __curius_mb_Slot, 1072970283u)=__curius_add_i32(__curius_array_at(__curius_mb_Log, __curius_mb_Slot, 1072970283u),__curius_id_0_c.__curius_mb_V);
 }
 #endif
@@ -2672,11 +2704,15 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Member
 #define __CURIUS_DISPOSE___curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopResource__
 __device__ inline void __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopResource::__curius_dispose() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue __curius_id_0_c = {};
-__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue__Add(&__curius_id_0_c,([&]() {
+([&]() {
+auto __curius_seq_0 = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue __curius_tmp{}; __curius_tmp.__curius_mb_V = __curius_mb_X; return __curius_tmp; }
-()),([&]() {
+());
+auto __curius_seq_1 = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue __curius_tmp{}; __curius_tmp.__curius_mb_V = __curius_mb_X; return __curius_tmp; }
-()));
+());
+return __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue__Add(&__curius_id_0_c,__curius_seq_0,__curius_seq_1);
+}());
 __curius_array_at(__curius_mb_Log, __curius_mb_Slot, 1072970283u)=__curius_add_i32(__curius_array_at(__curius_mb_Log, __curius_mb_Slot, 1072970283u),__curius_id_0_c.__curius_mb_V);
 }
 #endif
@@ -2955,11 +2991,15 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Member
 __device__ inline int __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberCountingKey::__curius_compare_to(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberCountingKey __curius_id_0_other) {
 __curius_mb_Count=__curius_add_i32(__curius_mb_Count,1);
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue __curius_id_1_c = {};
-__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue__Add(&__curius_id_1_c,([&]() {
+([&]() {
+auto __curius_seq_2 = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue __curius_tmp{}; __curius_tmp.__curius_mb_V = __curius_mb_V; return __curius_tmp; }
-()),([&]() {
+());
+auto __curius_seq_3 = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue __curius_tmp{}; __curius_tmp.__curius_mb_V = __curius_neg_i32(__curius_id_0_other.__curius_mb_V); return __curius_tmp; }
-()));
+());
+return __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue__Add(&__curius_id_1_c,__curius_seq_2,__curius_seq_3);
+}());
 return __curius_id_1_c.__curius_mb_V;
 }
 #endif
@@ -3653,21 +3693,29 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberUnscopedHolder
 int __curius_mb__value;
 __device__ inline int& __curius_mb_Value() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue __curius_id_0_c = {};
-__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue__Add(&__curius_id_0_c,([&]() {
+([&]() {
+auto __curius_seq_2 = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue __curius_tmp{}; __curius_tmp.__curius_mb_V = __curius_mb__value; return __curius_tmp; }
-()),([&]() {
+());
+auto __curius_seq_3 = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue __curius_tmp{}; __curius_tmp.__curius_mb_V = 1; return __curius_tmp; }
-()));
+());
+return __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue__Add(&__curius_id_0_c,__curius_seq_2,__curius_seq_3);
+}());
 __curius_mb__value=__curius_id_0_c.__curius_mb_V;
 return __curius_mb__value;
 }
 __device__ inline int& __curius_mb_Other() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue __curius_id_0_c = {};
-__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue__Add(&__curius_id_0_c,([&]() {
+([&]() {
+auto __curius_seq_4 = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue __curius_tmp{}; __curius_tmp.__curius_mb_V = __curius_mb__value; return __curius_tmp; }
-()),([&]() {
+());
+auto __curius_seq_5 = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue __curius_tmp{}; __curius_tmp.__curius_mb_V = 2; return __curius_tmp; }
-()));
+());
+return __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue__Add(&__curius_id_0_c,__curius_seq_4,__curius_seq_5);
+}());
 __curius_mb__value=__curius_id_0_c.__curius_mb_V;
 return __curius_mb__value;
 }
@@ -4025,11 +4073,15 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Member
 #define __CURIUS_DISPOSE___curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopResource__
 __device__ inline void __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopResource::__curius_dispose() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue __curius_id_0_c = {};
-__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue__Add(&__curius_id_0_c,([&]() {
+([&]() {
+auto __curius_seq_0 = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue __curius_tmp{}; __curius_tmp.__curius_mb_V = __curius_mb_X; return __curius_tmp; }
-()),([&]() {
+());
+auto __curius_seq_1 = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue __curius_tmp{}; __curius_tmp.__curius_mb_V = __curius_mb_X; return __curius_tmp; }
-()));
+());
+return __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue__Add(&__curius_id_0_c,__curius_seq_0,__curius_seq_1);
+}());
 __curius_array_at(__curius_mb_Log, __curius_mb_Slot, 1072970283u)=__curius_add_i32(__curius_array_at(__curius_mb_Log, __curius_mb_Slot, 1072970283u),__curius_id_0_c.__curius_mb_V);
 }
 #endif
@@ -4457,11 +4509,15 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Member
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopFresh __curius_ctor_Kassyi__Curius__Tests__Shared__Syntax__MemberStopFresh() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopFresh __curius_self{};
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue __curius_id_0_c = {};
-__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue__Add(&__curius_id_0_c,([&]() {
+([&]() {
+auto __curius_seq_0 = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue __curius_tmp{}; __curius_tmp.__curius_mb_V = 3; return __curius_tmp; }
-()),([&]() {
+());
+auto __curius_seq_1 = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue __curius_tmp{}; __curius_tmp.__curius_mb_V = 3; return __curius_tmp; }
-()));
+());
+return __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__MemberStopValue__Add(&__curius_id_0_c,__curius_seq_0,__curius_seq_1);
+}());
 __curius_self.__curius_mb_V=__curius_id_0_c.__curius_mb_V;
 return __curius_self;
 }

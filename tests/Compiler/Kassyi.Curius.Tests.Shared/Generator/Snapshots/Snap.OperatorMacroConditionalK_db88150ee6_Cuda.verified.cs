@@ -1287,15 +1287,17 @@ extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__O
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_3_i = (int)threadIdx.x;
 {
-auto&& __curius_seq_0 = __curius_array_at(__curius_id_1_values, __curius_add_i32(__curius_mul_i32(2,__curius_id_3_i),__curius_array_at(__curius_id_2_index, __curius_id_3_i, 177587245u)), 484376081u);
-__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__TruthValue __curius_seq_1 = __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroConditionalKernels__Advance(__curius_id_2_index,__curius_id_3_i,__curius_array_at(__curius_id_0_input, __curius_mul_i32(2,__curius_id_3_i), 1339162415u));
-if(__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__TruthValue__op_uFalse(__curius_seq_1))
+auto __curius_seq_0 = __curius_id_1_values;
+auto __curius_seq_1 = __curius_add_i32(__curius_mul_i32(2,__curius_id_3_i),__curius_array_at(__curius_id_2_index, __curius_id_3_i, 177587245u));
+__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__TruthValue __curius_seq_2 = __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroConditionalKernels__Advance(__curius_id_2_index,__curius_id_3_i,__curius_array_at(__curius_id_0_input, __curius_mul_i32(2,__curius_id_3_i), 1339162415u));
+if(__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__TruthValue__op_uFalse(__curius_seq_2))
 {
-__curius_seq_0=__curius_seq_1;
+__curius_array_at(__curius_seq_0, __curius_seq_1, 484376081u)=__curius_seq_2;
 }
 else
 {
-__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroConditionalKernels__And(&__curius_seq_0,__curius_seq_1,__curius_ctor_Kassyi__Curius__Tests__Shared__Syntax__TruthValue(__curius_array_at(__curius_id_0_input, __curius_add_i32(__curius_mul_i32(2,__curius_id_3_i),1), 1909679094u)));
+auto __curius_seq_3 = __curius_ctor_Kassyi__Curius__Tests__Shared__Syntax__TruthValue(__curius_array_at(__curius_id_0_input, __curius_add_i32(__curius_mul_i32(2,__curius_id_3_i),1), 1909679094u));
+__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroConditionalKernels__And(&__curius_array_at(__curius_seq_0, __curius_seq_1, 484376081u),__curius_seq_2,__curius_seq_3);
 }
 }
 }

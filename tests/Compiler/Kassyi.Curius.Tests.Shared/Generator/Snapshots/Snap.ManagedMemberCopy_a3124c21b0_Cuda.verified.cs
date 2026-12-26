@@ -175,11 +175,15 @@ int __curius_seq_2 = __curius_fn_MemberCopyRepro__Sums__Twice(3);
 return __curius_array_at(__curius_seq_0, __curius_seq_1, 619048052u) = __curius_seq_2;
 }());
 __curius_ty_MemberCopyRepro__Money __curius_id_0_sum = {};
-__curius_fn_MemberCopyRepro__Money__Add(&__curius_id_0_sum,([&]() {
+([&]() {
+auto __curius_seq_3 = ([&]() {
 __curius_ty_MemberCopyRepro__Money __curius_tmp{}; __curius_tmp.__curius_mb_Cents = 1; return __curius_tmp; }
-()),([&]() {
+());
+auto __curius_seq_4 = ([&]() {
 __curius_ty_MemberCopyRepro__Money __curius_tmp{}; __curius_tmp.__curius_mb_Cents = 2; return __curius_tmp; }
-()));
+());
+return __curius_fn_MemberCopyRepro__Money__Add(&__curius_id_0_sum,__curius_seq_3,__curius_seq_4);
+}());
 __curius_array_at(__curius_mb_Log, 1, 876549952u)=__curius_id_0_sum.__curius_mb_Cents;
 }
 #endif
@@ -1393,11 +1397,15 @@ static_assert(offsetof(__curius_ty_MemberCopyRepro__Money,__curius_mb_Cents)==0,
 #define __CURIUS_DISPOSE___curius_ty_MemberCopyRepro__Unassigned__
 __device__ inline void __curius_ty_MemberCopyRepro__Unassigned::__curius_dispose() {
 __curius_ty_MemberCopyRepro__Money __curius_id_0_sum;
-__curius_fn_MemberCopyRepro__Money__Add(&__curius_id_0_sum,([&]() {
+([&]() {
+auto __curius_seq_0 = ([&]() {
 __curius_ty_MemberCopyRepro__Money __curius_tmp{}; __curius_tmp.__curius_mb_Cents = 1; return __curius_tmp; }
-()),([&]() {
+());
+auto __curius_seq_1 = ([&]() {
 __curius_ty_MemberCopyRepro__Money __curius_tmp{}; __curius_tmp.__curius_mb_Cents = 2; return __curius_tmp; }
-()));
+());
+return __curius_fn_MemberCopyRepro__Money__Add(&__curius_id_0_sum,__curius_seq_0,__curius_seq_1);
+}());
 __curius_array_at(__curius_mb_Log, 0, 1778605224u)=__curius_id_0_sum.__curius_mb_Cents;
 }
 #endif

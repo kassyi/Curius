@@ -136,4 +136,29 @@ public static class Kernels
     {
         values[Ops.Take(ref k)] = values[k] * 2;
     }
+
+    // C# divides for the index first and checks the element when it stores the value, in each of the spellings below
+    [GpuKernel]
+    public static void ElementTargetKernel(int[] o, Value a, int k)
+    {
+        var values = new Value[2];
+        values[8 / k] = a * (8 / k);
+        o[0] = values[0].X;
+    }
+
+    [GpuKernel]
+    public static void CheckedTargetKernel(int[] o, Value a, int k)
+    {
+        var values = new Value[2];
+        checked(values[8 / k]) = a * (8 / k);
+        o[0] = values[0].X;
+    }
+
+    [GpuKernel]
+    public static void UncheckedTargetKernel(int[] o, Value a, int k)
+    {
+        var values = new Value[2];
+        (unchecked((values[8 / k]))) = a * (8 / k);
+        o[0] = values[0].X;
+    }
 }

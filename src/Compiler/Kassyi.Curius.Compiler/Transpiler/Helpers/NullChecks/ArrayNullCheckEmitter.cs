@@ -346,17 +346,17 @@ internal static class ArrayNullCheckEmitter
     /// method without a table, the message followed by the place of the node (<paramref name="place"/>, formatted here
     /// when it is <see langword="null"/>).
     /// </summary>
-    internal static NullCheckSite PlanSite(ExpressionSyntax node, string? place, string message, string trapKind,
+    internal static NullCheckSite PlanSite(SyntaxNode node, string? place, string message, string trapKind,
         ref TranspileContext context) =>
         PlanSite(node, place, message, trapKind, context.Query.SemanticModel, context.Emitter.ErrorSites,
             context.Emitter.CurrentMemberName);
 
     /// <summary>
-    /// <see cref="PlanSite(ExpressionSyntax, string, string, string, ref TranspileContext)"/> with the parts of the
+    /// <see cref="PlanSite(SyntaxNode, string, string, string, ref TranspileContext)"/> with the parts of the
     /// context it reads: the model, the error site table of the method (<see langword="null"/> in a device function) and
     /// the name of the method being emitted.
     /// </summary>
-    internal static NullCheckSite PlanSite(ExpressionSyntax node, string? place, string message, string trapKind,
+    internal static NullCheckSite PlanSite(SyntaxNode node, string? place, string message, string trapKind,
         SemanticModel model, ErrorSiteTable? table, string? currentMemberName)
     {
         if (table is null)

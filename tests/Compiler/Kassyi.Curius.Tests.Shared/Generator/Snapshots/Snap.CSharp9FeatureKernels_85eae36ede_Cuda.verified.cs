@@ -179,7 +179,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__LanguageFeatures__TnPair __curius_tmp
 ());
 __curius_ty_Kassyi__Curius__Tests__Shared__LanguageFeatures__TnPair __curius_id_3_z = __curius_type<__curius_ty_Kassyi__Curius__Tests__Shared__LanguageFeatures__TnPair>();
 System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__LanguageFeatures__TnPair> __curius_id_4_n = __curius_ctor_Kassyi__Curius__Tests__Shared__LanguageFeatures__TnPair(3, __curius_id_0_v);
-int __curius_id_5_r = __curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_id_1_p.__curius_mb_A,__curius_mul_i32(__curius_id_1_p.__curius_mb_B,3)),__curius_mul_i32(__curius_id_2_q.__curius_mb_A,5)),__curius_mul_i32(__curius_id_2_q.__curius_mb_B,7)),__curius_mul_i32(__curius_id_3_z.__curius_mb_A,11)),__curius_mul_i32(__curius_id_3_z.__curius_mb_B,13)),__curius_mul_i32(__curius_id_4_n.Value.__curius_mb_B,17));
+int __curius_id_5_r = __curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_id_1_p.__curius_mb_A,__curius_mul_i32(__curius_id_1_p.__curius_mb_B,3)),__curius_mul_i32(__curius_id_2_q.__curius_mb_A,5)),__curius_mul_i32(__curius_id_2_q.__curius_mb_B,7)),__curius_mul_i32(__curius_id_3_z.__curius_mb_A,11)),__curius_mul_i32(__curius_id_3_z.__curius_mb_B,13)),__curius_mul_i32(__curius_nullable_value(__curius_id_4_n, ""Nullable object must have a value. at CSharp9FeatureKernels.cs(114,75)"").__curius_mb_B,17));
 return __curius_id_5_r;
 }
 
@@ -4514,6 +4514,7 @@ internal static readonly global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[] Tab
 {
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(295412425u, "CSharp9FeatureKernels.cs", 122, 17, "InlineKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1546399210u, "CSharp9FeatureKernels.cs", 127, 9, "InlineKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(17616514u, "CSharp9FeatureKernels.cs", 127, 74, "InlineKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1976670446u, "CSharp9FeatureKernels.cs", 134, 9, "DeviceKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(386549209u, "CSharp9FeatureKernels.cs", 134, 20, "DeviceKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1893696395u, "CSharp9FeatureKernels.cs", 141, 17, "BarrierKernel", "Curius: a null array is read"),
@@ -4561,7 +4562,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__LanguageFeatures__TnPair __curius_tmp
 ());
 __curius_ty_Kassyi__Curius__Tests__Shared__LanguageFeatures__TnPair __curius_id_6_z = __curius_type<__curius_ty_Kassyi__Curius__Tests__Shared__LanguageFeatures__TnPair>();
 System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__LanguageFeatures__TnPair> __curius_id_7_n = __curius_ctor_Kassyi__Curius__Tests__Shared__LanguageFeatures__TnPair(3, __curius_id_3_v);
-__curius_array_at(__curius_id_1_o, __curius_id_2_t, 1546399210u)=__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_id_4_p.__curius_mb_A,__curius_mul_i32(__curius_id_4_p.__curius_mb_B,3)),__curius_mul_i32(__curius_id_5_q.__curius_mb_A,5)),__curius_mul_i32(__curius_id_5_q.__curius_mb_B,7)),__curius_mul_i32(__curius_id_6_z.__curius_mb_A,11)),__curius_mul_i32(__curius_id_6_z.__curius_mb_B,13)),__curius_mul_i32(__curius_id_7_n.Value.__curius_mb_B,17));
+__curius_array_at(__curius_id_1_o, __curius_id_2_t, 1546399210u)=__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_id_4_p.__curius_mb_A,__curius_mul_i32(__curius_id_4_p.__curius_mb_B,3)),__curius_mul_i32(__curius_id_5_q.__curius_mb_A,5)),__curius_mul_i32(__curius_id_5_q.__curius_mb_B,7)),__curius_mul_i32(__curius_id_6_z.__curius_mb_A,11)),__curius_mul_i32(__curius_id_6_z.__curius_mb_B,13)),__curius_mul_i32(__curius_nullable_value(__curius_id_7_n, 17616514u).__curius_mb_B,17));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

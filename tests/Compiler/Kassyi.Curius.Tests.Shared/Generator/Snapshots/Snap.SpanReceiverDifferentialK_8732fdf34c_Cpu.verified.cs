@@ -406,7 +406,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_2_t = (int)threadIdx.x;
-__curius_fn_Kassyi__Curius__Tests__Shared__Differential__SpanReceiverDifferentialKernels__SliceOfParameter(__curius_id_1_result.AsSpan(__curius_id_2_t,1, ""Curius: index was out of range at SpanReceiverDifferentialKernels.cs(32,26)""),__curius_array_ref(__curius_id_0_log, 1479011723u),__curius_id_2_t);
+(__curius_args{static_cast<CuriusArray<int>>(__curius_id_1_result.AsSpan(__curius_id_2_t,1, ""Curius: index was out of range at SpanReceiverDifferentialKernels.cs(32,26)"")), static_cast<CuriusArray<int>>(__curius_id_0_log), static_cast<int>(__curius_id_2_t)}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1, auto&& __curius_seq_2) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__SpanReceiverDifferentialKernels__SliceOfParameter(__curius_seq_0,__curius_array_ref(__curius_seq_1, 1479011723u),__curius_seq_2); }));
 __curius_state=-1;
 return;
 }

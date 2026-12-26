@@ -142,8 +142,8 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_4_tid = (int)threadIdx.x;
-__curius_array_at(__curius_id_2_rotLeftRes, __curius_id_4_tid, 599637960u)=__curius_rotl32(__curius_array_at(__curius_id_0_val, __curius_id_4_tid, 2139499190u),__curius_array_at(__curius_id_1_shift, __curius_id_4_tid, 1445413216u));
-__curius_array_at(__curius_id_3_rotRightRes, __curius_id_4_tid, 508865510u)=__curius_rotr32(__curius_array_at(__curius_id_0_val, __curius_id_4_tid, 1902615050u),__curius_array_at(__curius_id_1_shift, __curius_id_4_tid, 1805120300u));
+__curius_array_at(__curius_id_2_rotLeftRes, __curius_id_4_tid, 599637960u)=(__curius_args{static_cast<unsigned int>(__curius_array_at(__curius_id_0_val, __curius_id_4_tid, 2139499190u)), static_cast<int>(__curius_array_at(__curius_id_1_shift, __curius_id_4_tid, 1445413216u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_rotl32(__curius_seq_0,__curius_seq_1); }));
+__curius_array_at(__curius_id_3_rotRightRes, __curius_id_4_tid, 508865510u)=(__curius_args{static_cast<unsigned int>(__curius_array_at(__curius_id_0_val, __curius_id_4_tid, 1902615050u)), static_cast<int>(__curius_array_at(__curius_id_1_shift, __curius_id_4_tid, 1805120300u))}.call([&](auto&& __curius_seq_2, auto&& __curius_seq_3) { return __curius_rotr32(__curius_seq_2,__curius_seq_3); }));
 __curius_state=-1;
 return;
 }
@@ -455,8 +455,8 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_4_tid = (int)threadIdx.x;
-__curius_array_at(__curius_id_2_rotLeftRes, __curius_id_4_tid, 849620930u)=__curius_rotl64(__curius_array_at(__curius_id_0_val, __curius_id_4_tid, 389379550u),__curius_array_at(__curius_id_1_shift, __curius_id_4_tid, 840696308u));
-__curius_array_at(__curius_id_3_rotRightRes, __curius_id_4_tid, 76972968u)=__curius_rotr64(__curius_array_at(__curius_id_0_val, __curius_id_4_tid, 1285580878u),__curius_array_at(__curius_id_1_shift, __curius_id_4_tid, 575037324u));
+__curius_array_at(__curius_id_2_rotLeftRes, __curius_id_4_tid, 849620930u)=(__curius_args{static_cast<unsigned long long>(__curius_array_at(__curius_id_0_val, __curius_id_4_tid, 389379550u)), static_cast<int>(__curius_array_at(__curius_id_1_shift, __curius_id_4_tid, 840696308u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_rotl64(__curius_seq_0,__curius_seq_1); }));
+__curius_array_at(__curius_id_3_rotRightRes, __curius_id_4_tid, 76972968u)=(__curius_args{static_cast<unsigned long long>(__curius_array_at(__curius_id_0_val, __curius_id_4_tid, 1285580878u)), static_cast<int>(__curius_array_at(__curius_id_1_shift, __curius_id_4_tid, 575037324u))}.call([&](auto&& __curius_seq_2, auto&& __curius_seq_3) { return __curius_rotr64(__curius_seq_2,__curius_seq_3); }));
 __curius_state=-1;
 return;
 }

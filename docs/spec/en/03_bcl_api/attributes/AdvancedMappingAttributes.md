@@ -119,6 +119,8 @@ public sealed class GpuOperatorMacroAttribute : Attribute
 
 An assignment `c = a + b` expands to `TargetMethod(c, a, b)`, or `TargetMethod(ctx, c, a, b)` when the target takes a value-type context parameter first (matching the single parameter or local of that type in scope).
 
+The arguments are evaluated in the C# order, `c` first. A target that takes the result as `ref` or `out` stores into `c`, so an array element `c` is checked when it is stored, after `a` and `b`, as in a C# assignment. A target that takes the result by value (a handle that it writes through) reads `c` as its first argument: `c` is read, and an array element checked, before `a` and `b` run, even when they change `c`. A target that takes the result as `in` gets the location of `c` at the same moment, so it sees a value that `a` or `b` stores there. In `c = a && b` and `c = a || b`, the call runs only after `a` and its test, so `c` is evaluated there: after `a`, before `b`.
+
 ```csharp
 // ✅ Expanded as the right side of an assignment statement
 c = a + b;

@@ -3795,7 +3795,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_2_t = (int)threadIdx.x;
-__curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__UsingDeclarationKernels__Work(__curius_array_ref(__curius_id_1_o, 130451326u),__curius_id_2_t,__curius_array_at(__curius_id_0_i, __curius_id_2_t, 32827381u));
+(__curius_args{static_cast<CuriusArray<int>>(__curius_id_1_o), static_cast<int>(__curius_id_2_t), static_cast<int>(__curius_array_at(__curius_id_0_i, __curius_id_2_t, 32827381u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1, auto&& __curius_seq_2) { return __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__UsingDeclarationKernels__Work(__curius_array_ref(__curius_seq_0, 130451326u),__curius_seq_1,__curius_seq_2); }));
 __curius_state=-1;
 return;
 }
@@ -4184,7 +4184,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_2_t = (int)threadIdx.x;
-__curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__UsingDeclarationRefStructKernels__Work(__curius_array_ref(__curius_id_1_o, 1970864468u),__curius_id_2_t,__curius_array_at(__curius_id_0_i, __curius_id_2_t, 1940468325u));
+(__curius_args{static_cast<CuriusArray<int>>(__curius_id_1_o), static_cast<int>(__curius_id_2_t), static_cast<int>(__curius_array_at(__curius_id_0_i, __curius_id_2_t, 1940468325u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1, auto&& __curius_seq_2) { return __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__UsingDeclarationRefStructKernels__Work(__curius_array_ref(__curius_seq_0, 1970864468u),__curius_seq_1,__curius_seq_2); }));
 __curius_state=-1;
 return;
 }

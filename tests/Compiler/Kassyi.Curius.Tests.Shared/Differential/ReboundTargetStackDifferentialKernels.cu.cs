@@ -60,6 +60,46 @@ public static partial class ReboundTargetStackDifferentialKernels
         result[ThreadIndex.X] = a.X * 100 + b.X * 10 + d.X;
     }
 
+    // r is a by-reference parameter
+    [GpuDeviceFunction]
+    private static void StoreToParameterTarget(ref ReboundTargetPlain r, ref ReboundTargetPlain b)
+    {
+        (r.X, (r = ref b).X) = (Warp.ShuffleSync(Full, 5, 0), 2);
+    }
+
+    [GpuKernel]
+    public static void ParameterTargetKernel(int[] result)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        ReboundTargetPlain a = default;
+        ReboundTargetPlain b = default;
+        StoreToParameterTarget(ref a, ref b);
+        result[ThreadIndex.X] = a.X * 100 + b.X * 10;
+    }
+
+    // The setter runs on the variable that the parameter named first
+    [GpuDeviceFunction]
+    private static void StoreToParameterSetter(ref ReboundTargetPlain r, ref ReboundTargetPlain b) =>
+        r.Value = (r = ref b).X + Warp.ShuffleSync(Full, 5, 0);
+
+    [GpuKernel]
+    public static void ParameterSetterTargetKernel(int[] result)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        ReboundTargetPlain a = default;
+        ReboundTargetPlain b = default;
+        StoreToParameterSetter(ref a, ref b);
+        result[ThreadIndex.X] = a.X * 100 + b.X * 10;
+    }
+
     // Two later targets bind r, one after the other
     [GpuKernel]
     public static void ThreeTargetsKernel(int[] result)

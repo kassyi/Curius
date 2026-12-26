@@ -48,12 +48,12 @@
     - case: BoundsAndMemoryDifferentialKernels.BoundsCheckEliminationUpperOnlyKernel
       paths: [Native]
       columns: [$exception]
-    # Nullable<T>.Value and Math.Clamp traps on native and CUDA
+    # Nullable<T>.Value traps on CUDA, Math.Clamp traps on native and CUDA
     - case: BclExceptionDifferentialKernels.NullableInt32ValueAccessKernel
-      paths: [Native, Cuda]
+      paths: [Cuda]
       columns: [$exception]
     - case: BclExceptionDifferentialKernels.NullableStructValueAccessKernel
-      paths: [Native, Cuda]
+      paths: [Cuda]
       columns: [$exception]
     - case: BclExceptionDifferentialKernels.MathClampInt32Kernel
       paths: [Native, Cuda]
@@ -175,47 +175,4 @@
       columns: [$exception]
     - case: BoundsAndMemoryDifferentialKernels.BoundsCheckEliminationUpperOnlyKernel
       paths: [Cuda]
-      columns: [$exception]
-
-- issue: 2822
-  title: "[Bug]: An array element assigned from && or || over operator macros is checked before the operands, so their exception or writes are lost"
-  entries:
-    # The store checks the element before the right operand runs: the managed and CUDA paths throw
-    # NullReferenceException where C# throws the operand's DivideByZeroException (native matches)
-    - case: EvaluationOrderPendingBugsDifferentialKernels.AndRightThrowsKernel
-      paths: [Managed, Cuda]
-      columns: [$exception]
-    - case: EvaluationOrderPendingBugsDifferentialKernels.OrRightThrowsKernel
-      paths: [Managed, Cuda]
-      columns: [$exception]
-    # The element check throws before an operand writes o
-    - case: EvaluationOrderPendingBugsDifferentialKernels.AndLeftWritesKernel
-      paths: [Managed, Native, Cuda]
-      columns: [o]
-    - case: EvaluationOrderPendingBugsDifferentialKernels.AndRightWritesKernel
-      paths: [Managed, Native, Cuda]
-      columns: [o]
-    - case: EvaluationOrderPendingBugsDifferentialKernels.OrLeftWritesKernel
-      paths: [Managed, Native, Cuda]
-      columns: [o]
-    - case: EvaluationOrderPendingBugsDifferentialKernels.OrRightWritesKernel
-      paths: [Managed, Native, Cuda]
-      columns: [o]
-
-- issue: 2783
-  title: "[Bug]: When two call arguments each check, the native CPU path can throw the later argument's exception first"
-  entries:
-    # MSVC, g++ and clang-cl evaluate the arguments right to left; clang++ on Linux and macOS evaluates them left to
-    # right, as C# does, so the column matches there
-    - case: EvaluationOrderPendingBugsDifferentialKernels.CallNullDivideKernel
-      paths: [Native]
-      compilers: [Msvc, Gcc, ClangCl]
-      columns: [$exception]
-    - case: EvaluationOrderPendingBugsDifferentialKernels.CallNullConversionKernel
-      paths: [Native]
-      compilers: [Msvc, Gcc, ClangCl]
-      columns: [$exception]
-    - case: EvaluationOrderPendingBugsDifferentialKernels.CallDivideNullKernel
-      paths: [Native]
-      compilers: [Msvc, Gcc, ClangCl]
       columns: [$exception]

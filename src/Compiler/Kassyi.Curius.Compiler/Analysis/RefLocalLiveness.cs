@@ -98,8 +98,9 @@ internal sealed record RefLocalLiveness(HashSet<ISymbol> StaysLocal, HashSet<ISy
                          semanticModel.GetDeclaredSymbol<ILocalSymbol>(declarator) is { IsRef: true } local:
                     declared.Add(new RefLocal(local, IsRebound: false));
                     break;
-                case AssignmentExpressionSyntax { Right: RefExpressionSyntax, Left: IdentifierNameSyntax target }
-                    when semanticModel.GetSymbol(target) is ILocalSymbol reboundLocal:
+                case AssignmentExpressionSyntax { Right: RefExpressionSyntax } assignment
+                    when assignment.Left.UnwrapParentheses() is IdentifierNameSyntax target &&
+                         semanticModel.GetSymbol(target) is ILocalSymbol reboundLocal:
                     rebound.Add(reboundLocal);
                     break;
             }

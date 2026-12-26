@@ -89,6 +89,9 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1648476231u, "NullableSwit
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2056244121u, "NullableSwitchDifferentialKernels.cs", 264, 21, "ConvertedSubjectKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1085706827u, "NullableSwitchDifferentialKernels.cs", 296, 13, "ConvertedSubjectKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(938822133u, "NullableSwitchDifferentialKernels.cs", 297, 13, "ConvertedSubjectKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(950477917u, "NullableSwitchDifferentialKernels.cs", 499, 87, "op_Implicit", "Nullable object must have a value."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(348784073u, "NullableSwitchDifferentialKernels.cs", 508, 32, "op_Implicit", "Nullable object must have a value."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1639364190u, "NullableSwitchDifferentialKernels.cs", 508, 58, "op_Implicit", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(489076451u, "NullableSwitchDifferentialKernels.cs", 305, 34, "ConvertedSubjectAcrossABarrierKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(738540790u, "NullableSwitchDifferentialKernels.cs", 331, 17, "ConvertedSubjectAcrossABarrierKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(189391863u, "NullableSwitchDifferentialKernels.cs", 341, 32, "ConversionCallsAcrossABarrierKernel", "Curius: a null array is read"),
@@ -99,6 +102,7 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(39115050u, "NullableSwitch
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1027357516u, "NullableSwitchDifferentialKernels.cs", 426, 17, "ConversionCallsAcrossABarrierKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(754877746u, "NullableSwitchDifferentialKernels.cs", 427, 17, "ConversionCallsAcrossABarrierKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1796344377u, "NullableSwitchDifferentialKernels.cs", 443, 17, "op_Implicit", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2495817u, "NullableSwitchDifferentialKernels.cs", 466, 41, "op_Implicit", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(316189882u, "NullableSwitchDifferentialKernels.cs", 469, 17, "op_Implicit", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(877666065u, "NullableSwitchDifferentialKernels.cs", 487, 17, "op_Implicit", "Curius: a null array is read"),
 };
@@ -2399,7 +2403,7 @@ static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__Sw
 static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__SwitchToInt)==4,""Kassyi.Curius.Tests.Shared.Differential.SwitchToInt: alignment"");
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__SwitchToInt,__curius_mb_Value)==0,""Kassyi.Curius.Tests.Shared.Differential.SwitchToInt.Value: offset"");
 __device__ inline int __curius_fn_Kassyi__Curius__Tests__Shared__Differential__SwitchToInt__op_uImplicit(System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__SwitchToInt> __curius_id_0_source) {
-return (__curius_id_0_source.HasValue?__curius_id_0_source.Value.__curius_mb_Value:(-1));
+return (__curius_id_0_source.HasValue?__curius_nullable_value(__curius_id_0_source, 950477917u).__curius_mb_Value:(-1));
 }
 #endif
 #ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__SwitchToNullableInt__
@@ -2413,7 +2417,7 @@ static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__Sw
 static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__SwitchToNullableInt)==4,""Kassyi.Curius.Tests.Shared.Differential.SwitchToNullableInt: alignment"");
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__SwitchToNullableInt,__curius_mb_Value)==0,""Kassyi.Curius.Tests.Shared.Differential.SwitchToNullableInt.Value: offset"");
 __device__ inline System_Nullable<int> __curius_fn_Kassyi__Curius__Tests__Shared__Differential__SwitchToNullableInt__op_uImplicit(System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__SwitchToNullableInt> __curius_id_0_source) {
-return (__curius_id_0_source.HasValue&&__curius_id_0_source.Value.__curius_mb_Value>=0?System_Nullable<int>(__curius_id_0_source.Value.__curius_mb_Value):System_Nullable<int>());
+return (__curius_id_0_source.HasValue&&__curius_nullable_value(__curius_id_0_source, 348784073u).__curius_mb_Value>=0?System_Nullable<int>(__curius_nullable_value(__curius_id_0_source, 1639364190u).__curius_mb_Value):System_Nullable<int>());
 }
 #endif
 struct __curius_context_Kassyi__Curius__Tests__Shared__Differential__NullableSwitchDifferentialKernels__ConvertedSubjectKernel {
@@ -2833,7 +2837,7 @@ static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__Sw
 static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__SwitchToInt)==4,""Kassyi.Curius.Tests.Shared.Differential.SwitchToInt: alignment"");
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__SwitchToInt,__curius_mb_Value)==0,""Kassyi.Curius.Tests.Shared.Differential.SwitchToInt.Value: offset"");
 __device__ inline int __curius_fn_Kassyi__Curius__Tests__Shared__Differential__SwitchToInt__op_uImplicit(System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__SwitchToInt> __curius_id_0_source) {
-return (__curius_id_0_source.HasValue?__curius_id_0_source.Value.__curius_mb_Value:(-1));
+return (__curius_id_0_source.HasValue?__curius_nullable_value(__curius_id_0_source, 950477917u).__curius_mb_Value:(-1));
 }
 #endif
 struct __curius_context_Kassyi__Curius__Tests__Shared__Differential__NullableSwitchDifferentialKernels__ConvertedSubjectAcrossABarrierKernel {
@@ -3383,7 +3387,7 @@ if(!__curius_id_0_source.HasValue)
 {
 return (-1);
 }
-__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CountsNullableToInt __curius_id_1_value = __curius_id_0_source.Value;
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CountsNullableToInt __curius_id_1_value = __curius_nullable_value(__curius_id_0_source, 2495817u);
 if(__curius_id_1_value.__curius_mb_Slot>=0)
 {
 __curius_array_at(__curius_id_1_value.__curius_mb_Calls, __curius_id_1_value.__curius_mb_Slot, 316189882u)=__curius_add_i32(__curius_array_at(__curius_id_1_value.__curius_mb_Calls, __curius_id_1_value.__curius_mb_Slot, 316189882u),1);

@@ -132,15 +132,15 @@ return __curius_id_0_x;
 }
 
 inline __device__ float __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ConstFieldLiteralKernels__NullableNaN(System_Nullable<float> __curius_id_0_x){
-return __curius_id_0_x.Value;
+return __curius_nullable_value(__curius_id_0_x, ""Nullable object must have a value. at ConstFieldLiteralKernels.cs(258,95)"");
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ConstFieldLiteralKernels__NullableCodeByAttribute(System_Nullable<char16_t> __curius_id_0_c){
-return __curius_id_0_c.Value;
+return __curius_nullable_value(__curius_id_0_c, ""Nullable object must have a value. at ConstFieldLiteralKernels.cs(261,98)"");
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ConstFieldLiteralKernels__NullableCode(System_Nullable<char16_t> __curius_id_0_c){
-return __curius_id_0_c.Value;
+return __curius_nullable_value(__curius_id_0_c, ""Nullable object must have a value. at ConstFieldLiteralKernels.cs(264,54)"");
 }
 
 

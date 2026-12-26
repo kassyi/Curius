@@ -162,6 +162,7 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1528211573u, "UniformityWr
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1987756934u, "UniformityWriteFormsDifferentialKernels.cs", 61, 28, "ThroughConditionalDeconstructionKernel", "Value cannot be null. (Parameter 'source')"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(818422565u, "UniformityWriteFormsDifferentialKernels.cs", 69, 9, "ThroughConditionalOutArgumentKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(711446086u, "UniformityWriteFormsDifferentialKernels.cs", 69, 28, "ThroughConditionalOutArgumentKernel", "Value cannot be null. (Parameter 'source')"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(180824083u, "UniformityWriteFormsDifferentialKernels.cs", 78, 13, "ThroughCoalesceAssignmentKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(748152491u, "UniformityWriteFormsDifferentialKernels.cs", 79, 9, "ThroughCoalesceAssignmentKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(459815566u, "UniformityWriteFormsDifferentialKernels.cs", 79, 28, "ThroughCoalesceAssignmentKernel", "Value cannot be null. (Parameter 'source')"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(443791275u, "UniformityWriteFormsDifferentialKernels.cs", 93, 9, "ThroughConditionalInBranchKernel", "Curius: a null array is read"),
@@ -960,7 +961,7 @@ System_Nullable<int> __curius_id_4_m = nullptr;
 auto& __curius_coalesce_target = __curius_id_4_m;
 return !__curius_coalesce_target.HasValue ? (__curius_coalesce_target = __curius_add_i32((int)threadIdx.x,__curius_id_2_n*0)).Value : __curius_coalesce_target.Value;
 }());
-__curius_id_3_k=__curius_id_4_m.Value;
+__curius_id_3_k=__curius_nullable_value(__curius_id_4_m, 180824083u);
 __curius_array_at(__curius_id_1_o, (int)threadIdx.x, 748152491u)=([&]() -> auto {
 auto&& __curius_fusion_src = __curius_source_argument(__curius_id_0_s, 459815566u);
 long long __curius_fusion_res = 0;

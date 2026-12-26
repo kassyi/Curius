@@ -47,6 +47,18 @@ design stages: writing the design and reviewing the result. The implementer stag
    more than main does, or must name the open issue next to the claim.
 10. **Say what the fix must not do**, for example narrowing an Error must not leave unrecognised uses silent
     (CURI0005, e33309ff0 then c3a5d5581 the same day, #2339).
+11. **Ask what happens when the state changes between creation and use.** For every value the design captures,
+    caches or classifies (a delegate, a view, a bound target, an index, a "uniform" mark), change the state it
+    depends on after it is created and before it is used, and add that form to the table. The uniformity analysis
+    applied the writes of a lambda where the lambda was created and not where the delegate was called, so
+    `Action set = () => k = ThreadIndex.X; k = n; set();` left `k` uniform and CUDA returned a wrong sum (#3045).
+12. **Run the findings of a design review before changing the design.** A finding made by reading is a
+    hypothesis. Run its form on main, with a control that must pass, and on the branch once there is one. A form
+    that was not run stays in the design marked "read, not run". In one review of the uniformity analysis (the
+    work on #3110 and #3111), 20 forms were run on the CPU paths of main: 12 gave a wrong value, 7 (one of them
+    the control) a right one and 1 did not build. A right value does not close a finding by itself: say why it is
+    right, or keep it open. For #3045, CUDA runs rejected a design that gave wrong values for 15 forms that main
+    gets right.
 
 ## When reviewing an implementation
 
@@ -104,3 +116,6 @@ reference points at a fix made around that issue, not at its subject.
 - #2550: [Bug]: Tests.Cpu breaks its memory budget in some runs: the budget counts uncollected garbage and the breach message reports the peak after the gcdump
 - #2573: [Bug]: The stack-model form of an async device function with [AsyncMethodBuilder] does not compile (CS0161), without a diagnostic
 - #2665: [Bug]: Deep recursion in a device function overflows the CUDA thread stack and fails with CudaErrorIllegalAddress and no Curius diagnostic or location, while the native CPU path crashes the process
+- #3045: [Bug]: AsParallel().Sum() returns a wrong value on CUDA when a delegate call writes the per-thread local that its lambda reads
+- #3110: [Bug]: Warp.ActiveMask() in a loop returns lanes of other iterations on CUDA when the loop branches on an inline array or stack array element
+- #3111: [Bug]: AsParallel().Sum() over a parameter that was reassigned to a stack array returns 0 in every thread on CUDA
