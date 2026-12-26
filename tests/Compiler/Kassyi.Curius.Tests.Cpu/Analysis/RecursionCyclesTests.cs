@@ -151,20 +151,64 @@ public class RecursionCyclesTests
     [InlineData("F", 0, 0)] // small frames stay with the margin
     [InlineData("OverLeaf", 40_016, 40_016)] // the leaf it calls
     [InlineData("OverChain", 80_032, 80_032)] // two frames in a row, not two calls side by side
-    [InlineData("OverSiblings", 40_016, 40_016)]
-    [InlineData("Own", 40_016, 80_016)] // the next level; on the managed path its own stackalloc too
+    [InlineData("OverSiblings", 40_016, 40_016)] // the larger of two functions, not their sum
+    [InlineData("Own", 40_016, 40_016)] // the next level, or on the managed path the stackalloc of this one
     [InlineData("OwnArray", 40_000, 0)] // new T[N] is on the heap of the managed path
     [InlineData("OverStruct", 40_000, 40_000)] // a struct local
     [InlineData("OverGeneric", 40_000, 40_000)] // a local of the type argument
-    [InlineData("OverRecursive", 40_016, 40_016)] // up to the check of the other recursion
+    [InlineData("OverRecursive", 40_016, 0)] // up to the check of the other recursion, which asks for its stackalloc
+    [InlineData("OverIn", 80_008, 80_008)] // the value an initializer fills, and its copy for an in parameter
+    [InlineData("OverByValue", 120_012, 120_012)] // and the parameter
+    [InlineData("OverOperator", 120_012, 120_012)] // the operand of a user-defined conversion
+    [InlineData("OverChoice", 160_016, 160_016)] // both values, the result of ?: and its copy
+    [InlineData("OverReadOnly", 40_004, 40_004)] // the copy for a member that may write to a read-only place
+    [InlineData("WithLocalFunction", 80_000, 80_000)] // the frame of a local function and the next level
     public void GetReserve_FramesUntilTheNextCheck_AddsTheDeepestChain(string name, long native, long managed)
     {
         const string Source = """
             using System; using Kassyi.Curius.Core;
             namespace P;
             [System.Runtime.CompilerServices.InlineArray(10_000)] public struct Big { public int E; }
+            public struct Wrap
+            {
+                public Big B; public int Seed;
+                public int Read() => Seed;
+                public static explicit operator int(Wrap w) => w.Seed;
+            }
             public static class C
             {
+                [GpuDeviceFunction]
+                static int ReadIn(in Wrap w) => w.Seed;
+                [GpuDeviceFunction]
+                static int ReadValue(Wrap w) => w.Seed;
+                [GpuDeviceFunction]
+                static int InLeaf(int n) => ReadIn(new Wrap { Seed = n });
+                [GpuDeviceFunction]
+                static int ValueLeaf(int n) => ReadValue(new Wrap { Seed = n });
+                [GpuDeviceFunction]
+                static int OperatorLeaf(int n) => (int)new Wrap { Seed = n };
+                [GpuDeviceFunction]
+                static int ChoiceLeaf(int n) => ReadIn(n > 1 ? default(Wrap) : default(Wrap));
+                [GpuDeviceFunction]
+                static int ReadOnlyLeaf(in Wrap w) => w.Read();
+                [GpuDeviceFunction]
+                static int SmallerLeaf(int n) { Span<int> b = stackalloc int[9_000]; return b[n]; }
+                [GpuDeviceFunction]
+                static int OverIn(int n) => n == 0 ? 0 : InLeaf(n) + OverIn(n - 1);
+                [GpuDeviceFunction]
+                static int OverByValue(int n) => n == 0 ? 0 : ValueLeaf(n) + OverByValue(n - 1);
+                [GpuDeviceFunction]
+                static int OverOperator(int n) => n == 0 ? 0 : OperatorLeaf(n) + OverOperator(n - 1);
+                [GpuDeviceFunction]
+                static int OverChoice(int n) => n == 0 ? 0 : ChoiceLeaf(n) + OverChoice(n - 1);
+                [GpuDeviceFunction]
+                static int OverReadOnly(in Wrap w, int n) => n == 0 ? 0 : ReadOnlyLeaf(in w) + OverReadOnly(in w, n - 1);
+                [GpuDeviceFunction]
+                static int WithLocalFunction(int n)
+                {
+                    int Read(int k) { Big b = default; return b[k]; }
+                    return n == 0 ? 0 : Read(n) + WithLocalFunction(n - 1);
+                }
                 [GpuDeviceFunction]
                 static int Leaf(int n) { Span<int> b = stackalloc int[10_000]; return b[n]; }
                 [GpuDeviceFunction]
@@ -172,7 +216,7 @@ public class RecursionCyclesTests
                 [GpuDeviceFunction]
                 static int InStruct(int n) { Big b = default; return b[n]; }
                 [GpuDeviceFunction]
-                static int InGeneric<T>(T v) where T : unmanaged { T b; b = v; return 0; }
+                static int InGeneric<T>(int n) where T : unmanaged { T b = default; return n; }
                 [GpuDeviceFunction]
                 static int F(int n) => n == 0 ? 0 : F(n - 1);
                 [GpuDeviceFunction]
@@ -181,7 +225,7 @@ public class RecursionCyclesTests
                 static int OverChain(int n) => n == 0 ? 0 : Middle(n) + OverChain(n - 1);
                 [GpuDeviceFunction]
                 static int OverSiblings(int n) =>
-                    n == 0 ? 0 : Leaf(n) + Leaf(n) + OverSiblings(n - 1);
+                    n == 0 ? 0 : SmallerLeaf(n) + Leaf(n) + OverSiblings(n - 1);
                 [GpuDeviceFunction]
                 static int Own(int n) { Span<int> b = stackalloc int[10_000];
                     return n == 0 ? 0 : b[n] + Own(n - 1); }
@@ -190,7 +234,7 @@ public class RecursionCyclesTests
                 [GpuDeviceFunction]
                 static int OverStruct(int n) => n == 0 ? 0 : InStruct(n) + OverStruct(n - 1);
                 [GpuDeviceFunction]
-                static int OverGeneric(int n) => n == 0 ? 0 : InGeneric<Big>(default) + OverGeneric(n - 1);
+                static int OverGeneric(int n) => n == 0 ? 0 : InGeneric<Big>(n) + OverGeneric(n - 1);
                 [GpuDeviceFunction]
                 static int OverRecursive(int n) => n == 0 ? 0 : Own(n) + OverRecursive(n - 1);
             }

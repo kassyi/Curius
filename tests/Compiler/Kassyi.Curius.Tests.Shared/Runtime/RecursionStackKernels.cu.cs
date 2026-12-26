@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.CompilerServices;
 using Kassyi.Curius.Core;
 
 namespace Kassyi.Curius.Tests.Shared.Runtime;
@@ -42,6 +43,23 @@ public partial struct RecursionPropertyWalker
             return 5 + next.Total;
         }
     }
+}
+
+/// <summary>128 KiB: as large as the margin of a stack check on both CPU paths.</summary>
+[InlineArray(32 * 1024)]
+public struct RecursionLargeValues
+{
+    public int Element;
+}
+
+/// <summary>A large struct whose values the kernels make without a local.</summary>
+public partial struct RecursionLargeStruct
+{
+    public RecursionLargeValues Values;
+    public int Seed;
+
+    public static explicit operator int(RecursionLargeStruct value) =>
+        value.Values[value.Seed % (32 * 1024)] + value.Seed;
 }
 
 /// <summary>A struct whose primary constructor calls itself in a field initializer.</summary>
@@ -327,6 +345,86 @@ public static partial class RecursionStackKernels
         int below = n == 0 ? 0 : SmallOfPair(n - 1);
         int slot = n % LargeLength;
         return below + scratch[slot] - slot - n + 1;
+    }
+
+    // Each of these is Seed: the values of a new struct are 0
+    [GpuDeviceFunction]
+    public static int ReadLargeIn(in RecursionLargeStruct value, int index) => value.Values[index] + value.Seed;
+
+    [GpuDeviceFunction]
+    public static int ReadLargeByValue(RecursionLargeStruct value, int index) => value.Values[index] + value.Seed;
+
+    // The large frame is a struct value without a name: an argument of an in parameter, an argument passed by value
+    // and the operand of a user-defined conversion
+    [GpuDeviceFunction]
+    public static int InTemporary(int n) => ReadLargeIn(new RecursionLargeStruct { Seed = n }, n % LargeLength);
+
+    [GpuDeviceFunction]
+    public static int ByValueTemporary(int n) =>
+        ReadLargeByValue(new RecursionLargeStruct { Seed = n }, n % LargeLength);
+
+    [GpuDeviceFunction]
+    public static int OperatorTemporary(int n) => (int)new RecursionLargeStruct { Seed = n };
+
+    [GpuDeviceFunction]
+    public static int OverInTemporary(int n) => n == 0 ? 1 : InTemporary(n) - n + 1 + OverInTemporary(n - 1);
+
+    [GpuDeviceFunction]
+    public static int OverByValueTemporary(int n) =>
+        n == 0 ? 1 : ByValueTemporary(n) - n + 1 + OverByValueTemporary(n - 1);
+
+    [GpuDeviceFunction]
+    public static int OverOperatorTemporary(int n) =>
+        n == 0 ? 1 : OperatorTemporary(n) - n + 1 + OverOperatorTemporary(n - 1);
+
+    // Two functions side by side: the check asks for the larger one, so a C++ compiler must not put both into the frame
+    // of the recursion
+    [GpuDeviceFunction]
+    public static int FirstSibling(int n)
+    {
+        RecursionLargeStruct value = default;
+        value.Values[n % LargeLength] = n;
+        return value.Values[n % LargeLength] + value.Seed;
+    }
+
+    [GpuDeviceFunction]
+    public static int SecondSibling(int n)
+    {
+        RecursionLargeStruct value = default;
+        value.Values[n % LargeLength] = n + 1;
+        return value.Values[n % LargeLength] + value.Seed;
+    }
+
+    [GpuDeviceFunction]
+    public static int OverSiblings(int n) =>
+        n == 0 ? 1 : SecondSibling(n) - FirstSibling(n) + OverSiblings(n - 1);
+
+    [GpuKernel]
+    public static void OverSiblingsKernel(int[] depths, int[] result)
+    {
+        int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        result[tid] = OverSiblings(depths[tid]);
+    }
+
+    [GpuKernel]
+    public static void OverInTemporaryKernel(int[] depths, int[] result)
+    {
+        int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        result[tid] = OverInTemporary(depths[tid]);
+    }
+
+    [GpuKernel]
+    public static void OverByValueTemporaryKernel(int[] depths, int[] result)
+    {
+        int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        result[tid] = OverByValueTemporary(depths[tid]);
+    }
+
+    [GpuKernel]
+    public static void OverOperatorTemporaryKernel(int[] depths, int[] result)
+    {
+        int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        result[tid] = OverOperatorTemporary(depths[tid]);
     }
 
     [GpuKernel]

@@ -154,12 +154,14 @@ internal sealed class RecursionGraph(
         return below;
     }
 
+    // The frames of the cycle up to the check of each function: the stackalloc of the managed path runs after it, and
+    // the check of the function that runs it asks for it (RecursionCycles.GetReserve)
     private StackBytes GetCycleBytes(Node node)
     {
         var bytes = default(StackBytes);
         foreach (var member in node.Component)
         {
-            bytes += GetFrame(member).Bytes;
+            bytes += GetFrame(member).AtCheck;
         }
 
         return bytes;

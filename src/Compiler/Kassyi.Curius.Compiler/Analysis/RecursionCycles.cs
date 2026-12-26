@@ -47,7 +47,7 @@ internal static class RecursionCycles
     public static RecursionStackReserve GetReserve(IMethodSymbol method, Compilation compilation)
     {
         var (frame, below, _) = GetStackUse(method, compilation);
-        return RecursionStackReserve.Create(below + new StackBytes(0, frame.ManagedInBody));
+        return RecursionStackReserve.Create(below + frame.AfterCheck);
     }
 
     /// <summary>
@@ -68,8 +68,8 @@ internal static class RecursionCycles
         }
 
         var (frame, below, _) = GetStackUse(method, compilation);
-        return RecursionStackReserve.Create(
-            StackBytes.Max(frame.Bytes, below) + new StackBytes(0, frame.ManagedInBody));
+        // The other local functions of the member have no node of their own, so their frames and calls add up
+        return RecursionStackReserve.Create(frame.Bytes + below);
     }
 
     /// <summary>
@@ -176,7 +176,7 @@ internal static class RecursionCycles
             : DeviceExportTable.TryFind(method, out var imported) ||
               DirectCallees.TryFindImportedStruct(method, out imported)
                 ? new StackFrameSize(
-                    new StackBytes(imported.Record.Traits.StackBytes, imported.Record.Traits.StackBytes), 0)
+                    new StackBytes(imported.Record.Traits.StackBytes, imported.Record.Traits.StackBytes), default, 0)
                 : default;
 
     private static ImmutableArray<IMethodSymbol> GetCallees(IMethodSymbol method, Compilation compilation)

@@ -373,6 +373,10 @@ public partial class RecursionStackTests
     [InlineData("Chain")]
     [InlineData("LargeOwnFrame")]
     [InlineData("LargePair")]
+    [InlineData("InTemporary")]
+    [InlineData("ByValueTemporary")]
+    [InlineData("OperatorTemporary")]
+    [InlineData("Siblings")]
     [InlineData("LocalFunctionOverLargeLeaf")]
     public void Recursion_FramesLargerThanTheMargin_ThrowsInsufficientExecutionStackWithoutCrash(string form)
     {
@@ -405,6 +409,18 @@ public partial class RecursionStackTests
                 break;
             case "LargeOwnFrame":
                 RecursionStackKernels.LaunchLargeOwnFrameKernel(depths, result, blockDimX: 1);
+                break;
+            case "InTemporary":
+                RecursionStackKernels.LaunchOverInTemporaryKernel(depths, result, blockDimX: 1);
+                break;
+            case "ByValueTemporary":
+                RecursionStackKernels.LaunchOverByValueTemporaryKernel(depths, result, blockDimX: 1);
+                break;
+            case "OperatorTemporary":
+                RecursionStackKernels.LaunchOverOperatorTemporaryKernel(depths, result, blockDimX: 1);
+                break;
+            case "Siblings":
+                RecursionStackKernels.LaunchOverSiblingsKernel(depths, result, blockDimX: 1);
                 break;
             case "LargePair":
                 RecursionStackKernels.LaunchLargePairKernel(depths, result, blockDimX: 1);
