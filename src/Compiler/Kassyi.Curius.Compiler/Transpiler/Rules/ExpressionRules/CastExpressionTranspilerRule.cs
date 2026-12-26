@@ -304,8 +304,11 @@ public sealed class CastExpressionTranspilerRule : SyntaxNodeTranspilerRuleBase<
     private static ITypeSymbol? GetSynthesizedSourceType(CastExpressionSyntax node, SemanticModel model)
     {
         return model.GetTypeSymbol(node.Expression.UnwrapParentheses()) ??
-               (model.GetSafeOperation(node) is IForEachLoopOperation { Collection.Type: { } collectionType } &&
-                collectionType.TryGetArrayLikeElementType(out var elementType)
+               // [WHY] The type of the expression as written: the collection of the loop operation is converted to
+               // IEnumerable when it is an array
+               (model.GetSafeOperation(node) is IForEachLoopOperation { Syntax: ForEachStatementSyntax loop } &&
+                model.Compilation.GetSemanticModel(loop.SyntaxTree).GetTypeSymbol(loop.Expression)
+                    .TryGetArrayLikeElementType(out var elementType)
                    ? elementType
                    : null);
     }
