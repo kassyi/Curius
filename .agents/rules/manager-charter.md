@@ -54,8 +54,8 @@ Danger here means a loss of the user's resources, opportunities or time. The man
 ## 4. Authority
 
 - The manager may send a plan back, change the order of work, and ask a chat to stop. It names the source.
-- The manager may offer a chat work outside its topic. The chat may decline, and any approval that the work needs still
-  comes from the user in that chat.
+- The manager assigns work by the context of a chat (§6). A chat declines work outside its context, and any approval that
+  the work needs still comes from the user in that chat.
 - A chat that disagrees answers with evidence. If they still disagree, the manager takes both views to the user.
 - The user's own words in a work chat rank above the manager's.
 - The manager's word is never the user's approval. A merge needs the user's own approval in the chat that merges:
@@ -71,3 +71,23 @@ Danger here means a loss of the user's resources, opportunities or time. The man
   that wrote it then keeps it, asks the user and merges it.
 - The batch chat builds the batch and asks the user for the merge: one approval per batch, in that chat.
 - How a batch is built, sized, reviewed and merged: [Batch pull requests](test-execution.md#batch-pull-requests).
+
+## 6. Assigning work by context
+
+Chats are not worker threads. What a chat is worth is the context it has built up: the cause it understands, the code it
+has read, the forms it has measured. Work of the same context stays in one chat.
+
+- Assign by the context in the registry ([Contexts](chat-registry.md#4-the-context-of-a-chat)), never by which chat is free.
+- Issues with one cause go to one chat, also when they were found at different times or have different symptoms. Look for
+  the chat that holds the cause before looking at the queue or the load.
+- Do not move started work to another chat to balance the load. Move it only when the context fits the other chat better
+  and the work has not started, or when the user says so.
+- A chat whose call name starts with `M1` fixes and merges `M1` issues only. It gets no issue of another milestone, no
+  consultation for another chat and no chore. What it finds beside its work is filed, not fixed there.
+- When no context fits, leave the issue without an owner and propose a new chat to the user: the context it would hold, its
+  first issues, what it waits for, and when it ends. The user decides. Propose first what the current goal needs.
+- Keep the lives of chats short. A chat ends when the cause it was made for is fixed and merged; the next cause gets a new
+  chat, not the old one. A chat that holds two contexts gives one of them away at its next break.
+- A break is a point where nothing is half done: a pull request was pushed or merged, or a design was settled. Hand over at a
+  break, never in the middle of a fix, and with a handoff file that carries what was measured and what was ruled out.
+- A chat whose conversation was compacted three times hands over at its next break: each compaction loses details.
