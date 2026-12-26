@@ -7,7 +7,8 @@ import { createRequire } from "node:module";
 import { HeldHandleTrustMs } from "./constants.ts";
 import { errorMessage, isObject, LargestCompileMb } from "./history.ts";
 import { formatJobId } from "./job-id.ts";
-import type { ExternalMemoryHolder, ExternalMemoryIdentity } from "./plugin-api.ts";
+import type { ServerReading } from "./idle-servers.ts";
+import type { ExternalMemoryHolder, ExternalMemoryIdentity, StopCommand } from "./plugin-api.ts";
 import type { ProcessLivenessModule } from "./lib/types.ts";
 
 const require = createRequire(import.meta.url);
@@ -29,6 +30,8 @@ export interface SampledProcess {
   peakMb?: number;
   /** True while the sampler holds a handle to it: its pid then names no other process until the sampler lets go. */
   held?: boolean;
+  /** The processor time it has used since its start, in ms, when the sampler read it. */
+  cpuMs?: number;
 }
 
 /** A process of the machine's table: its parent and creation time (-1 when unknown), as lib/process-liveness.js reads it. */
@@ -90,6 +93,9 @@ interface Held {
   attributable: boolean;
   privateMb: number;
   workingSetMb: number;
+  cpuMs: number | undefined;
+  /** How it is asked to stop (ExternalMemoryHolder.stopCommand); undefined for one that serves no single worktree. */
+  stop: StopCommand | undefined;
 }
 
 interface Growth {
@@ -354,6 +360,7 @@ export class MemoryTracker {
       if (held !== undefined) {
         held.privateMb = item.privateMb;
         held.workingSetMb = item.workingSetMb;
+        held.cpuMs = item.cpuMs;
       }
     }
     for (const id of [...this.live.keys()]) {
@@ -512,6 +519,8 @@ export class MemoryTracker {
         attributable: identity.attributable,
         privateMb: item.privateMb,
         workingSetMb: item.workingSetMb,
+        cpuMs: item.cpuMs,
+        stop: identity.attributable ? this.stopCommandOf(holder, command) : undefined,
       };
       if (!identity.attributable) {
         this.log(`memory: ${key} (pid ${item.pid}) is shared; its memory belongs to no job`);
@@ -582,6 +591,31 @@ export class MemoryTracker {
       }
       return undefined;
     }
+  }
+
+  /** How the holder says a process of it is asked to stop; a throw is logged once and leaves the process alone. */
+  private stopCommandOf(holder: ExternalMemoryHolder, command: string): StopCommand | undefined {
+    try {
+      return holder.stopCommand?.(command);
+    } catch (error) {
+      if (!this.failed.has(`${holder.name}.stopCommand`)) {
+        this.failed.add(`${holder.name}.stopCommand`);
+        this.log(`memory: ${holder.name}.stopCommand failed: ${errorMessage(error)}; continuing without it`);
+      }
+      return undefined;
+    }
+  }
+
+  /** The holders alive in the last sample, for the rule that stops the unused ones (idle-servers.ts). */
+  servers(): ServerReading[] {
+    return [...this.live].map(([id, { pid, key, workingSetMb, cpuMs, stop }]) => ({
+      id,
+      pid,
+      key,
+      workingSetMb,
+      cpuMs,
+      stop,
+    }));
   }
 
   /** The holder's answer; a throw is logged once per holder and counts as "not mine". */
@@ -672,7 +706,8 @@ export class MemoryTracker {
   /**
    * How far the holders of the job's worktree grew while it ran (null: none was in two samples taken during it). A holder
    * counts only while its key is still tied to the job's worktree: one remapped to another since (a build root read from
-   * a command) or made ambiguous is no longer this job's.
+   * a command) or made ambiguous is no longer this job's. Of the holders of one key, which follow one another (a server
+   * that was stopped and the next one on its pipe), the largest growth counts: they never hold memory at once.
    */
   growthMb(jobId: number): number | null {
     const track = this.tracks.get(jobId);
@@ -680,13 +715,13 @@ export class MemoryTracker {
       return null;
     }
     // A process seen once in the run has only its start: a sample that lands mid-compile would read 0 growth
-    let growth: number | null = null;
+    const largest = new Map<string, number>();
     for (const holder of track.holders.values()) {
       if (this.measuredGrowth(holder, track)) {
-        growth = (growth ?? 0) + Math.max(0, holder.peak - holder.start);
+        largest.set(holder.key, Math.max(largest.get(holder.key) ?? 0, holder.peak - holder.start));
       }
     }
-    return growth;
+    return largest.size === 0 ? null : [...largest.values()].reduce((total, growth) => total + growth, 0);
   }
 
   /** True when the holder's growth counts for the job: seen twice in its run and still tied to its worktree alone. */

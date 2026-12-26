@@ -24,11 +24,12 @@ export function isSafeProcessName(name: string): boolean {
 
 /**
  * The PowerShell program of the sampler. It reads the processes named `names` every `periodMs` and writes one line
- * `{"t":ms,"p":[[pid,startMs,privateBytes,workingSetBytes,"name",peakPagedBytes,peakWorkingSetBytes,held],...]}`
+ * `{"t":ms,"p":[[pid,startMs,privateBytes,workingSetBytes,"name",peakPagedBytes,peakWorkingSetBytes,held,cpuMs],...]}`
  * (`held`: 1 while the child keeps a handle open to the process, which keeps Windows from giving its pid to another
  * process: so a pid the scheduler finds alive between two lines is still the process of the last line; the handle is
  * closed one period
- * after the line that no longer lists the process; `t`: epoch ms taken just before the processes were
+ * after the line that no longer lists the process; `cpuMs`: the processor time used since its start, -1 when it could
+ * not be read; `t`: epoch ms taken just before the processes were
  * read, not when the line is written, which comes after the table query; a reading counts for a job only if it is not
  * older than the job's grant); when a process appears that it has not
  * reported, the line also has `"new":{"<pid>":"<command line>"}` and `"table":[[pid,ppid,createdMs],...]`, read from
@@ -63,6 +64,8 @@ while ($true) {
       try { $null = $p.Handle; $opened = $true } catch { }
       $start = -1
       try { $start = ToMs $p.StartTime } catch { }
+      $cpu = -1
+      try { $cpu = [long]$p.TotalProcessorTime.TotalMilliseconds } catch { }
       $key = '' + $p.Id + ':' + $start
       $live[$key] = $true
       if (-not $known.ContainsKey($key)) { $fresh.Add($p.Id) }
@@ -70,7 +73,7 @@ while ($true) {
       if ($handles.ContainsKey($key)) { $held = 1 }
       elseif ($opened -and $start -ge 0) { $handles[$key] = $p; $held = 1 }
       $fields = @($p.Id, $start, $p.PrivateMemorySize64, $p.WorkingSet64, ('"' + $p.ProcessName + '"'),
-        $p.PeakPagedMemorySize64, $p.PeakWorkingSet64, $held)
+        $p.PeakPagedMemorySize64, $p.PeakWorkingSet64, $held, $cpu)
       $rows.Add('[' + ($fields -join ',') + ']')
       # A handle that is not the kept one (the process is held already, or has no start time) is closed now
       if ($opened -and -not ($held -eq 1 -and [object]::ReferenceEquals($handles[$key], $p))) { $p.Dispose() }
@@ -160,6 +163,9 @@ export function parseSampleLine(line: string): MemorySample | { error: string } 
       }
       if (row[7] === 1) {
         item.held = true;
+      }
+      if (isFiniteNumber(row[8]) && row[8] >= 0) {
+        item.cpuMs = row[8];
       }
       processes.push(item);
     }

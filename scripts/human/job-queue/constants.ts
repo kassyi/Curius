@@ -49,6 +49,10 @@ export const DefaultLargeBuildSettleSeconds = 240;
  * compile does not end that: scripts that build again and again would be passed one after the other.
  */
 export const LargeBuildHoldMs = 10 * 60 * 1000;
+/** compilerMemory.stopIdleServers.freeMb: unused build servers are asked to stop while less than this is free, in MB. */
+export const DefaultIdleServerFreeMb = 6144;
+/** compilerMemory.stopIdleServers.idleSeconds: how long a build server must have been unused. */
+export const DefaultIdleServerSeconds = 120;
 /**
  * How long the first waiting job may wait for the machine's free memory before the grants behind it stop, in ms: the
  * running jobs then drain and the job is granted alone (memory held outside the queue never comes back by itself).

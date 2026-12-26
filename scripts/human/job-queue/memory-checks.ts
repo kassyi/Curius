@@ -474,7 +474,7 @@ export function checkMemoryTracker(assert: AssertModule): void {
     assert.ok(lines.some((line) => line.includes("stays with its worktree")));
     assert.strictEqual(t.heldMb("wa"), 90, "the same key is the same worktree");
     t.ingest(reading([proc(600, 9000, 150)]), jobs);
-    assert.strictEqual(t.growthMb(1), 100 + 60, "the first server grew 100, the restarted one 60 from its first sight");
+    assert.strictEqual(t.growthMb(1), 100, "the first server grew 100, the one after it 60: never both at once");
     // The same pid made again (another start time) is a new process
     t.ingest(reading([proc(600, 9999, 40)], { 600: "srv:shared-x" }, lone), jobs);
     assert.strictEqual(t.heldMb("wa"), null, "a reused pid is not the old server");
@@ -1643,6 +1643,7 @@ export async function checkMemorySamplerPowerShell(assert: AssertModule): Promis
   assert.ok(own !== undefined && own.privateMb > 10 && own.workingSetMb > 10, "its memory is read");
   assert.ok((own.peakMb ?? 0) > 10, `and its peaks (${own.peakMb})`);
   assert.strictEqual(own.held, true, "the child holds a handle to it");
+  assert.ok((own.cpuMs ?? 0) > 10, `and its processor time (${own.cpuMs})`);
   assert.ok(own.startMs > 0 && own.startMs <= Date.now(), "and its start time");
   assert.ok((first.commands?.get(process.pid) ?? "").length > 0, "with its command line");
   assert.ok(

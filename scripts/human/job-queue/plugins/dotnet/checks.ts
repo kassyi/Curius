@@ -18,7 +18,7 @@ import { loadHolders } from "../../memory-watch.ts";
 import { compilesCommand } from "./build-split.ts";
 import { checkScriptBuilds } from "./script-builds-checks.ts";
 import { checkCharacterization, checkDotnetEstimateAndPlaces } from "./characterization-checks.ts";
-import { compilerServerIdentity } from "./memory-holder.ts";
+import { compilerServerIdentity, compilerServerStop } from "./memory-holder.ts";
 import {
   checkDotnetBuildRoot,
   checkDotnetMayUseUnattributed,
@@ -613,6 +613,23 @@ function checkCompiles(assert: AssertModule): void {
 /** The compiler servers the scheduler samples: their pipe is the key, and only the repository's pipes name a worktree. */
 async function checkCompilerServerHolder(assert: AssertModule, config: QueueConfig, configRoot: string): Promise<void> {
   const command = (pipe: string): string => `"X:/__dummy__/sdk/bincore/VBCSCompiler.exe" "-pipename:${pipe}"`;
+  {
+    // The program of the server itself, by its full path; the process that asks is no server
+    const exe = "X:/__dummy__/a folder/VBCSCompiler.exe";
+    const ask = ["-pipename:curius-aa", "-shutdown"];
+    assert.deepStrictEqual(compilerServerStop(`"${exe}" "-pipename:curius-aa"`), { file: exe, args: ask });
+    const bare = "X:/__dummy__/bincore/VBCSCompiler.exe";
+    assert.deepStrictEqual(compilerServerStop(`${bare} -pipename:curius-aa`), { file: bare, args: ask });
+    for (const other of [
+      `"${exe}"`,
+      'VBCSCompiler.exe "-pipename:curius-aa"',
+      `"X:/__dummy__/other.exe" "${exe}" "-pipename:curius-aa"`,
+      "",
+    ]) {
+      assert.strictEqual(compilerServerStop(other), undefined, other);
+    }
+    assert.strictEqual(compilerServerIdentity(`"${exe}" -pipename:curius-aa -shutdown`), undefined);
+  }
   assert.deepStrictEqual(compilerServerIdentity(command("curius-d108bf2a")), {
     key: "curius-d108bf2a",
     attributable: true,

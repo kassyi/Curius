@@ -95,6 +95,16 @@ export interface CompilerMemoryConfig {
   grant?: boolean;
   /** Present (also when empty): a large build waits while another one compiles (large-build.ts). Absent: no such wait. */
   largeBuilds?: LargeBuildsConfig;
+  /** Present (also when empty): unused build servers are asked to stop while memory is short (idle-servers.ts). */
+  stopIdleServers?: StopIdleServersConfig;
+}
+
+/** The unused build servers that are asked to stop; it needs the memory headroom (`grant`) and the memory watch. */
+export interface StopIdleServersConfig {
+  /** Servers are asked only while less than this is free, in MB. Default 6144. */
+  freeMb?: number;
+  /** How long a server must have been unused, in seconds. Default 120. */
+  idleSeconds?: number;
 }
 
 /** The large builds that do not compile at once; it needs the memory headroom (`grant`) and the memory watch. */
@@ -180,9 +190,17 @@ const ResourceKeys = new Set(["slots", "lock", "probe", "holderWatch"]);
 const LockKeys = new Set(["seats"]);
 const ProbeKeys = new Set(["argv", "min", "timeoutMs", "settleMs"]);
 const LegacyClientsKeys = new Set(["testPattern", "testMemoryMb"]);
-const CompilerMemoryKeys = new Set(["unknownMb", "reserveMb", "grant", "realizedRatio", "largeBuilds"]);
+const CompilerMemoryKeys = new Set([
+  "unknownMb",
+  "reserveMb",
+  "grant",
+  "realizedRatio",
+  "largeBuilds",
+  "stopIdleServers",
+]);
 const PrioritiesKeys = new Set(["shares"]);
 const LargeBuildsKeys = new Set(["mb", "atOnce", "settleSeconds"]);
+const StopIdleServersKeys = new Set(["freeMb", "idleSeconds"]);
 const RealizedRatioKeys = new Set(["quantile", "min"]);
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -465,7 +483,28 @@ function validateCompilerMemory(raw: unknown, warn: (message: string) => void): 
   if (raw.largeBuilds !== undefined) {
     compilerMemory.largeBuilds = validateLargeBuilds(raw.largeBuilds, warn);
   }
+  if (raw.stopIdleServers !== undefined) {
+    compilerMemory.stopIdleServers = validateStopIdleServers(raw.stopIdleServers, warn);
+  }
   return compilerMemory;
+}
+
+function validateStopIdleServers(raw: unknown, warn: (message: string) => void): StopIdleServersConfig {
+  if (!isPlainObject(raw)) {
+    throw new Error("config compilerMemory.stopIdleServers must be an object");
+  }
+  warnUnknownKeys(raw, StopIdleServersKeys, "compilerMemory.stopIdleServers", warn);
+  const stopIdleServers: StopIdleServersConfig = {};
+  for (const key of ["freeMb", "idleSeconds"] as const) {
+    const value = raw[key];
+    if (value !== undefined) {
+      if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) {
+        throw new Error(`config compilerMemory.stopIdleServers.${key} must be a positive finite number`);
+      }
+      stopIdleServers[key] = value;
+    }
+  }
+  return stopIdleServers;
 }
 
 function validateLargeBuilds(raw: unknown, warn: (message: string) => void): LargeBuildsConfig {

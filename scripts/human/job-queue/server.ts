@@ -8,6 +8,8 @@ import * as path from "node:path";
 import {
   DefaultCompilerReserveMb,
   DefaultCompilerUnknownMb,
+  DefaultIdleServerFreeMb,
+  DefaultIdleServerSeconds,
   DefaultLargeBuildMb,
   DefaultLargeBuildSettleSeconds,
   DefaultLargeBuildsAtOnce,
@@ -61,6 +63,7 @@ import {
 import { exclusiveField, type ExclusiveStatus } from "./exclusive.ts";
 import { MachineProfile } from "./machine.ts";
 import { LargeBuildWatch } from "./large-build.ts";
+import { IdleServers, runStopCommand } from "./idle-servers.ts";
 import { MemoryWatch } from "./memory-watch.ts";
 import { WorktreeRequirements } from "./remote/requirements.ts";
 import { remoteSpecsFromConfig } from "./remote/spec.ts";
@@ -183,6 +186,8 @@ export class JobServer {
   readonly memory: MemoryWatch;
   /** Which running jobs are in a large compile (compilerMemory.largeBuilds); undefined without that rule. */
   readonly largeBuilds: LargeBuildWatch<ServerJob> | undefined;
+  /** Asks unused build servers to stop (compilerMemory.stopIdleServers); undefined without that rule. */
+  readonly idleServers: IdleServers | undefined;
 
   constructor(options: ServeOptions) {
     this.options = options;
@@ -220,6 +225,7 @@ export class JobServer {
     const resources = specsFromConfig(this.config, options.gpuSlots ?? 0);
     const remotes = remoteSpecsFromConfig(this.config);
     this.largeBuilds = this.largeBuildWatch();
+    this.idleServers = this.idleServerRule();
     this.scheduler = new Scheduler<ServerJob>(
       slots,
       Infinity,
@@ -273,6 +279,7 @@ export class JobServer {
       configRoot: loaded.configRoot,
       log: this.log,
       running: () => this.scheduler.running,
+      onSample: () => this.idleServers?.read(this.memory.tracker.servers(), Date.now()),
       disabled: options.noMemoryWatch === true,
     });
     this.server = net.createServer((socket) => new Connection(this, socket));
@@ -573,6 +580,20 @@ export class JobServer {
       }),
       watching: () => this.memory.watching,
     });
+  }
+
+  /** The rule on unused build servers; undefined without its key in the configuration or without a memory headroom. */
+  private idleServerRule(): IdleServers | undefined {
+    const config = this.config.compilerMemory?.stopIdleServers;
+    const { availableMb } = this.options;
+    if (config === undefined || availableMb === undefined || this.config.compilerMemory?.grant === false) {
+      return undefined;
+    }
+    const rule = {
+      freeMb: config.freeMb ?? DefaultIdleServerFreeMb,
+      idleMs: (config.idleSeconds ?? DefaultIdleServerSeconds) * 1000,
+    };
+    return new IdleServers(rule, { availableMb, run: runStopCommand, log: this.log });
   }
 
   private learnedRatio(): number | undefined {
