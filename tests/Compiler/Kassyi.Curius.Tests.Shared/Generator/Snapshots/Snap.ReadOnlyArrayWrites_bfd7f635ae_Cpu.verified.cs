@@ -580,7 +580,7 @@ global::Kassyi.Curius.Tests.TestCases.Diagnostics.ReadOnlyArrayWriteKernels.AotC
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_1);
 }
 }
 #pragma warning restore CS8500
@@ -1221,7 +1221,7 @@ global::Kassyi.Curius.Tests.TestCases.Diagnostics.ReadOnlyArrayWriteKernels.AotC
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_1);
 }
 }
 #pragma warning restore CS8500
@@ -1259,8 +1259,16 @@ __curius_switch_1_state_0:
 __curius_id_0_r.AsSpan().Fill(5u);
 __curius_array_argument(__curius_id_0_r).Fill(6u);
 __curius_copy_arguments(__curius_id_1_o,__curius_id_0_r).CopySlice(0,1, 396555032u, 1195903399u, 677971985u).CopyTo(__curius_id_0_r.CopySlice(0,1, 396555032u, 894877056u, 1609142084u));
-__curius_id_1_o.AsSpan().CopyTo(__curius_id_0_r.AsSpan());
-__curius_id_0_r.AsSpan().CopyTo(__curius_id_1_o.AsSpan());
+([&]() {
+auto __curius_seq_0 = __curius_id_1_o.AsSpan();
+auto __curius_seq_1 = __curius_id_0_r.AsSpan();
+return __curius_seq_0.CopyTo(__curius_seq_1);
+}());
+([&]() {
+auto __curius_seq_2 = __curius_id_0_r.AsSpan();
+auto __curius_seq_3 = __curius_id_1_o.AsSpan();
+return __curius_seq_2.CopyTo(__curius_seq_3);
+}());
 __curius_array_argument(__curius_id_0_r).Reverse();
 __curius_array_argument(__curius_id_1_o).Fill(7u);
 __curius_state=-1;
@@ -1856,7 +1864,7 @@ global::Kassyi.Curius.Tests.TestCases.Diagnostics.ReadOnlyArrayWriteKernels.AotC
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_1);
 }
 }
 #pragma warning restore CS8500

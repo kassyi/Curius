@@ -50,11 +50,11 @@ The maximum word count for BigInteger operations.
 The GPU execution backend engine to utilize (`CuriusAot`).
 
 `useIsolatedContext` _Boolean_<br>
-Whether to create and use an isolated CUDA context (`cuCtxCreate_v2`) instead of the shared global context. The calls that Curius makes for itself (an allocation, such as a `GpuBigUInt` larger than every pooled buffer, a free, a wait for its own stream) are made in relaxed capture mode, so they work while any stream captures in global or thread-local mode.
+Whether to create and use an isolated CUDA context (`cuCtxCreate_v2`) instead of the shared global context. The calls that Curius makes for itself (an allocation, such as a `GpuBigUInt` larger than every pooled buffer, a free, a wait for its own stream, those of a generated launch method) are made in relaxed capture mode, so they work while any stream captures in global or thread-local mode.
 
-Two cases are not covered. A wait for the stream of this workspace while that stream captures cannot be recorded: an operation that reads a value back throws `NotSupportedException`, and the capture goes on. The launch methods that Curius generates for kernels can call `cuStreamSynchronize`, `cuCtxSynchronize`, `cuMemAllocAsync` and `cuMemFreeAsync` directly, in Debug and Release builds.
+A wait for the stream of this workspace while that stream captures cannot be recorded. An operation that reads a value back throws `NotSupportedException`, a generated launch method that waits throws `InvalidOperationException`, and the capture goes on. [GpuKernelLoader.GlobalContext](../../host_runtime/GpuKernelLoader.md#globalcontext) lists the launches that conflict with a capture.
 
-Which of them a launch method calls depends on its form, its arguments and its returned value, so call no generated launch method while another stream captures in global mode. A direct driver call of the user is affected too: a potentially unsafe call (an allocation, a free, or an event query) while a stream captures fails, and in a created context the driver currently ends the process with an access violation instead of returning `CUDA_ERROR_STREAM_CAPTURE_UNSUPPORTED` (NVIDIA bug 7081224).
+A direct driver call of the user is not relaxed: a potentially unsafe call (an allocation, a free, or an event query) while a stream captures fails. While the created context of a workspace is alive, the driver currently ends the process with an access violation instead of returning `CUDA_ERROR_STREAM_CAPTURE_UNSUPPORTED` (NVIDIA bug 7081224). This holds for a call in any context of the process, the global one included.
 
 #### Exceptions
 

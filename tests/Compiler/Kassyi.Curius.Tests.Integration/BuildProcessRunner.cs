@@ -102,19 +102,61 @@ internal static class BuildProcessRunner
         string commandLine,
         string binaryLogPath,
         TimeSpan timeout,
-        TimeSpan outputDrainTimeout)
+        TimeSpan outputDrainTimeout,
+        Action<int>? processStarted = null)
+    {
+        using var timeoutCts = new CancellationTokenSource();
+        return await RunProcessAsync(
+            startInfo,
+            commandLine,
+            binaryLogPath,
+            limit: $"limit {timeout.TotalSeconds} s, override with {TimeoutEnvironmentVariable}",
+            outputDrainTimeout,
+            processStarted: processId =>
+            {
+                processStarted?.Invoke(processId);
+
+                // Launching the process does not use up its time
+                timeoutCts.CancelAfter(timeout);
+            },
+            lineReceived: null,
+            timeoutCts.Token
+        );
+    }
+
+    /// <summary>
+    /// Runs a process until it exits or <paramref name="timeoutToken"/> is cancelled, which counts as its timeout.
+    /// </summary>
+    /// <param name="startInfo">The process to start, with both output streams redirected.</param>
+    /// <param name="commandLine">The command line that the messages show.</param>
+    /// <param name="binaryLogPath">The path of the binary log that the messages show.</param>
+    /// <param name="limit">What cancels <paramref name="timeoutToken"/>, for the timeout message.</param>
+    /// <param name="outputDrainTimeout">How long the output pipes may stay open after the process has ended.</param>
+    /// <param name="processStarted">Called once with the process ID, before the runner waits for the exit.</param>
+    /// <param name="lineReceived">Called with each output line after it has been stored for the result and the
+    /// messages. The two streams call it from different threads.</param>
+    /// <param name="timeoutToken">Ends the process, and its whole tree, when it is cancelled.</param>
+    internal static async Task<BuildResult> RunProcessAsync(
+        ProcessStartInfo startInfo,
+        string commandLine,
+        string binaryLogPath,
+        string limit,
+        TimeSpan outputDrainTimeout,
+        Action<int>? processStarted,
+        Action<string>? lineReceived,
+        CancellationToken timeoutToken)
     {
         var stopwatch = Stopwatch.StartNew();
         using var process = Process.Start(startInfo) ?? throw new InvalidOperationException("Failed to start build process.");
         var stdoutBuffer = new OutputBuffer();
         var stderrBuffer = new OutputBuffer();
-        var stdoutTask = ReadLinesAsync(process.StandardOutput, stdoutBuffer);
-        var stderrTask = ReadLinesAsync(process.StandardError, stderrBuffer);
+        var stdoutTask = ReadLinesOnOwnThread(process.StandardOutput, stdoutBuffer, lineReceived);
+        var stderrTask = ReadLinesOnOwnThread(process.StandardError, stderrBuffer, lineReceived);
+        processStarted?.Invoke(process.Id);
 
-        using var cts = new CancellationTokenSource(timeout);
         try
         {
-            await process.WaitForExitAsync(cts.Token);
+            await process.WaitForExitAsync(timeoutToken);
         }
         catch (OperationCanceledException)
         {
@@ -127,7 +169,7 @@ internal static class BuildProcessRunner
             await DrainOutputAsync(stdoutTask, stderrTask, outputDrainTimeout);
             throw new TimeoutException(
                 $"Build process '{commandLine}' timed out after {stopwatch.Elapsed.TotalSeconds:F1} s " +
-                $"(limit {timeout.TotalSeconds:F0} s, override with {TimeoutEnvironmentVariable}).\n" +
+                $"({limit}).\n" +
                 $"Binary log: {binaryLogPath}\n" +
                 $"Running build processes at the timeout:\n{processes}" +
                 $"STDOUT:\n{stdoutBuffer.Snapshot()}\nSTDERR:\n{stderrBuffer.Snapshot()}");
@@ -148,12 +190,23 @@ internal static class BuildProcessRunner
         return new BuildResult(process.ExitCode, stdoutBuffer.Snapshot(), stderrBuffer.Snapshot());
     }
 
-    private static async Task ReadLinesAsync(StreamReader reader, OutputBuffer buffer)
+    // On Windows a pending ReadLineAsync on an output pipe blocks a thread pool thread. On a machine with few cores,
+    // several builds at once can then use up the pool, and the timeout of every runner fires late.
+    private static Task ReadLinesOnOwnThread(StreamReader reader, OutputBuffer buffer, Action<string>? lineReceived)
     {
-        while (await reader.ReadLineAsync() is { } line)
-        {
-            buffer.AppendLine(line);
-        }
+        return Task.Factory.StartNew(
+            () =>
+            {
+                while (reader.ReadLine() is { } line)
+                {
+                    buffer.AppendLine(line);
+                    lineReceived?.Invoke(line);
+                }
+            },
+            CancellationToken.None,
+            TaskCreationOptions.LongRunning,
+            TaskScheduler.Default
+        );
     }
 
     private static async Task<bool> DrainOutputAsync(Task stdoutTask, Task stderrTask, TimeSpan timeout)

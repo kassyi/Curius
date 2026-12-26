@@ -688,5 +688,6 @@ public static class Order
     public static unsafe void PointerElementRead(int* p, int i) { var result = p[i]; }
     public static void SharedMemoryElementRead(SharedMemory<int> s, int i) { var result = s[i]; }
     public static unsafe void PointerReadPlusElement(int* p, int[] d) { var result = *p + d[0]; }
+    public static unsafe void ParenthesizedPointerReadPlusElement(int* p, int[] d) { var result = (*p) + d[0]; }
     public static void SharedMemoryElementPlusElement(SharedMemory<int> s, int[] d) { var result = s[0] + d[0]; }
 }

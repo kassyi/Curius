@@ -64,7 +64,7 @@ public class OperatorMacroConditionalPlanTests
             OperatorMacroCallPlanner.TryPrepareCall(assignment.Left, macro, assignment, model, out var call, out _)
         );
         var effects = OperatorMacroCallPlanner.GetOperandEffects(call, macro, assignment, model);
-        return OperatorMacroCallPlanner.PlanConditional(call, macro, effects);
+        return OperatorMacroCallPlanner.PlanConditional(call, macro, effects, model);
     }
 
     // The assignments of <kernel> whose right side is an operator, in source order

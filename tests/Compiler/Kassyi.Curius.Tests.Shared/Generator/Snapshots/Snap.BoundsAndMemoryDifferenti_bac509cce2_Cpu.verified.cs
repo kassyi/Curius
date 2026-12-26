@@ -1650,7 +1650,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.BoundsAndMemoryDifferentialKerne
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
 }
 }
 #pragma warning restore CS8500
@@ -2011,7 +2011,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.BoundsAndMemoryDifferentialKerne
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
 }
 }
 #pragma warning restore CS8500
@@ -2364,7 +2364,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.BoundsAndMemoryDifferentialKerne
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
 }
 }
 #pragma warning restore CS8500
@@ -2429,7 +2429,11 @@ int __curius_id_7_sliceStart = __curius_id_0_inputs.__curius_mb_SliceStart;
 int __curius_id_8_sliceLen = __curius_id_0_inputs.__curius_mb_SliceLength;
 auto __curius_id_9_dst = __curius_id_1_results;
 CuriusArray<int> __curius_id_10_span = __curius_id_4_backing.AsSpan().Slice(__curius_id_7_sliceStart,__curius_id_8_sliceLen, ""Curius: index was out of range at BoundsAndMemoryDifferentialKernels.cs(214,26)"");
-CuriusArray<int> __curius_id_11_sub = __curius_id_10_span.Slice(__curius_array_at(__curius_id_5_starts, __curius_id_3_t, 974139233u),__curius_array_at(__curius_id_6_counts, __curius_id_3_t, 190446607u), ""Curius: index was out of range at BoundsAndMemoryDifferentialKernels.cs(215,25)"");
+CuriusArray<int> __curius_id_11_sub = ([&]() {
+int __curius_seq_0 = __curius_array_at(__curius_id_5_starts, __curius_id_3_t, 974139233u);
+int __curius_seq_1 = __curius_array_at(__curius_id_6_counts, __curius_id_3_t, 190446607u);
+return __curius_id_10_span.Slice(__curius_seq_0,__curius_seq_1, ""Curius: index was out of range at BoundsAndMemoryDifferentialKernels.cs(215,25)"");
+}());
 __curius_array_at(__curius_id_9_dst, __curius_id_3_t, 358725282u)=__curius_id_11_sub.length;
 __curius_state=-1;
 return;
@@ -2724,7 +2728,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.BoundsAndMemoryDifferentialKerne
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
 }
 }
 #pragma warning restore CS8500
@@ -3460,7 +3464,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.BoundsAndMemoryDifferentialKerne
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_2) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_2);
 }
 }
 #pragma warning restore CS8500
@@ -6185,7 +6189,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.BoundsAndMemoryDifferentialKerne
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
 }
 }
 #pragma warning restore CS8500
@@ -6546,7 +6550,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.BoundsAndMemoryDifferentialKerne
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
 }
 }
 #pragma warning restore CS8500
@@ -6919,7 +6923,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.BoundsAndMemoryDifferentialKerne
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
 }
 }
 #pragma warning restore CS8500
@@ -7282,7 +7286,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.BoundsAndMemoryDifferentialKerne
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
 }
 }
 #pragma warning restore CS8500
@@ -7643,7 +7647,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.BoundsAndMemoryDifferentialKerne
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
 }
 }
 #pragma warning restore CS8500
@@ -9329,7 +9333,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.BoundsAndMemoryDifferentialKerne
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
 }
 }
 #pragma warning restore CS8500
@@ -9992,7 +9996,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.BoundsAndMemoryDifferentialKerne
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
 }
 }
 #pragma warning restore CS8500

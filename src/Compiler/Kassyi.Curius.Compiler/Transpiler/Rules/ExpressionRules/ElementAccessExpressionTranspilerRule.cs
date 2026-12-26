@@ -86,7 +86,7 @@ public sealed class ElementAccessExpressionTranspilerRule : SyntaxNodeTranspiler
         var index = node.ArgumentList.Arguments[0].Expression;
         if (ArrayNullCheck.IsIndexOrRange(index, model))
         {
-            DeconstructionAssignment.Fail(node, GpuCodeConstraints.StructIndexerReceiverInterference, ref context);
+            DeconstructionAssignment.Fail(node, GpuCodeConstraints.ReboundReceiverIndex, ref context);
             return;
         }
 

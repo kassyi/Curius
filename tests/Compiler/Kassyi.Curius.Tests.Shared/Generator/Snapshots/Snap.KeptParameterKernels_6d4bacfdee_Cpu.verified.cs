@@ -603,7 +603,7 @@ int __curius_mb_Position;
 int __curius_mb__secret;
 int __curius_mb_Auto;
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__KeptInts __curius_mb_Cells;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__KeptReader() {}
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__KeptReader() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__KeptReader(CuriusArray<int> v);
 }
 ;
@@ -659,7 +659,7 @@ int __curius_mb_Position;
 int __curius_mb__secret;
 int __curius_mb_Auto;
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__KeptInts __curius_mb_Cells;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__KeptReader() {}
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__KeptReader() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__KeptReader(CuriusArray<int> v);
 }
 ;
@@ -7941,7 +7941,7 @@ int __curius_mb_Position;
 int __curius_mb__secret;
 int __curius_mb_Auto;
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__KeptInts __curius_mb_Cells;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__KeptReader() {}
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__KeptReader() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__KeptReader(CuriusArray<int> v);
 }
 ;
@@ -8043,7 +8043,7 @@ int __curius_mb_Position;
 int __curius_mb__secret;
 int __curius_mb_Auto;
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__KeptInts __curius_mb_Cells;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__KeptReader() {}
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__KeptReader() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__KeptReader(CuriusArray<int> v);
 }
 ;
@@ -8096,7 +8096,7 @@ int __curius_mb_Position;
 int __curius_mb__secret;
 int __curius_mb_Auto;
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__KeptInts __curius_mb_Cells;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__KeptReader() {}
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__KeptReader() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__KeptReader(CuriusArray<int> v);
 }
 ;
@@ -8120,7 +8120,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__KeptOuter
 {
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__KeptReader __curius_mb_In;
 int __curius_mb_Tag;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__KeptOuter() {}
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__KeptOuter() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__KeptOuter(CuriusArray<int> v);
 }
 ;
@@ -8194,7 +8194,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__KeptBufferReader
 CuriusArray<int> __curius_mb_Data;
 int __curius_mb_Buffer[3];
 int* __curius_mb_P;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__KeptBufferReader() {}
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__KeptBufferReader() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__KeptBufferReader(CuriusArray<int> v);
 }
 ;

@@ -476,7 +476,7 @@ public partial class DeviceErrorChannelTests
         // synchronization while the stream is being captured into a CUDA graph. In the release build only the
         // managed-array launcher synchronizes, since this kernel has no copy-back that would, so that it reads its own
         // record; the Ptr launcher leaves the error to the next synchronization of the stream.
-        const string Synchronize = "cuStreamSynchronize(hStream));";
+        const string Synchronize = "global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.Wait(hStream);";
         Assert.Equal(isCheckedBuild ? 0 : 1, Count(wrapperText, Synchronize));
 
         // The managed-array launcher reads the device error record of its own launch in every build; the Ptr launcher
@@ -489,9 +489,8 @@ public partial class DeviceErrorChannelTests
         Assert.Equal(isCheckedBuild ? 0 : 1, Count(wrapperText, $"{Records}ThrowIfLaunchError(__curius_epoch);"));
         Assert.Equal(readers, Count(wrapperText, $"{Records}ReleaseLaunchEpoch(__curius_epoch);"));
         Assert.DoesNotContain("ThrowIfDeviceError", wrapperText);
-        Assert.Equal(readers, Count(wrapperText, $"uint __curius_epoch = {Records}NextLaunchEpoch(hStream, true);"));
-        Assert.Equal(2 - readers,
-            Count(wrapperText, $"uint __curius_epoch = {Records}NextLaunchEpoch(hStream, false);"));
+        Assert.Equal(readers, Count(wrapperText, $"uint __curius_epoch = {Records}NextLaunchEpoch(hStream, true, "));
+        Assert.Equal(2 - readers, Count(wrapperText, $"uint __curius_epoch = {Records}NextLaunchEpoch(hStream, false, "));
 
         static int Count(string text, string part) => text.Split(part).Length - 1;
     }

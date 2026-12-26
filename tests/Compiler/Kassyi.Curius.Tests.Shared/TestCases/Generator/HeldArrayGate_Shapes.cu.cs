@@ -2,6 +2,7 @@ using Kassyi.Curius.Core;
 namespace HeldArrayGateTest
 {
     public struct Pair { public int[] Items; public float[] Other; }
+    public struct ViewHolder { public System.Memory<int> View; }
     public struct Leaf { public int Tag; public int[] Values; }
     public struct Bag { public Leaf[] Leaves; }
 
@@ -9,6 +10,7 @@ namespace HeldArrayGateTest
     [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Auto)]
     public struct ConvertedLeaf { public byte Small; public int Tag; }
     public struct ConvertedBag { public ConvertedLeaf[] Items; }
+    public struct ConvertedPair { public ConvertedLeaf[] First; public System.Memory<ConvertedLeaf> Second; }
 
     // X is reached through A at depth 16 and through B at depth 1; the array is one field below X
     public struct Deep { public D1 A; public X B; }
@@ -69,8 +71,15 @@ namespace HeldArrayGateTest
         public static void Run(in ConvertedBag b, int[] o) { o[0] = b.Items.Length; }
     }
 
-    // A struct by value is the kernel's own copy (the native launch passes it by const pointer and each thread copies
-    // it), so the launcher's native struct still holds the shadow of the field's former array after the launch
+    // The array of the field and the other parameter hold different types, so they cannot be one array
+    public static partial class OneConvertedArray
+    {
+        [GpuKernel]
+        [SkipSnapshotConsistency("Generator case")]
+        public static void Run(ConvertedBag b, int[] o) { o[0] = b.Items[0].Tag; }
+    }
+
+    // The field and the array argument may be one array, which the kernel must see as one shadow
     public static partial class ByValueConverted
     {
         [GpuKernel]
@@ -83,6 +92,30 @@ namespace HeldArrayGateTest
         [GpuKernel]
         [SkipSnapshotConsistency("Generator case")]
         public static void Run(ConvertedBag? b, ConvertedLeaf[] other) { other[0].Tag = b.HasValue ? 1 : 0; }
+    }
+
+    // Two fields of one struct may hold one array as well
+    public static partial class TwoConvertedFields
+    {
+        [GpuKernel]
+        [SkipSnapshotConsistency("Generator case")]
+        public static void Run(ConvertedPair p) { p.First[0].Tag = p.Second.Span[0].Tag; }
+    }
+
+    // The slice may be a part of the array of the field (MemoryMarshal.Cast), and has the buffer of its shadow
+    public static partial class ArrayBesideConvertedSlice
+    {
+        [GpuKernel]
+        [SkipSnapshotConsistency("Generator case")]
+        public static void Run(Pair p, System.Span<ConvertedLeaf> s) { s[0].Tag = p.Items[0]; }
+    }
+
+    // The view may be a part of the array that holds the struct (MemoryManager<T>)
+    public static partial class ViewBesideHolder
+    {
+        [GpuKernel]
+        [SkipSnapshotConsistency("Generator case")]
+        public static void Run(ViewHolder v, in Pair p, [System.Runtime.InteropServices.Out] int[] o) { v.View.Span[0] = 1; o[0] = p.Items.Length; }
     }
 
     // Each of these lets the caller see one

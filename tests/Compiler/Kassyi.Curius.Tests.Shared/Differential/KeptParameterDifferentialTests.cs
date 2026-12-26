@@ -97,6 +97,25 @@ public sealed class KeptParameterDifferentialTests
         Check(Expected(static t => (t & 1) == 0 ? 1 : 9),
             static o => KeptParameterMixedKernels.LaunchActiveMaskKernel(o, blockDimX: Threads));
 
+    // Data holds 1, 2 and Other 30, 40. Wait gives back 100, and each form adds the operand in front of it and what the
+    // parameter holds after it
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void OperandChange_BeforeASuspendingCall_IsReadAfterIt() =>
+        Check(Enumerable.Range(0, Threads)
+                .SelectMany(static t => new[]
+                {
+                    t + 7 + 100 + t + 7,
+                    2 + t + 100 + t,
+                    2 + 100 + 30,
+                    2 + 100 + 1,
+                    t + 5 + 100 + t + 5,
+                    0 + 100 + 6
+                })
+                .ToArray(),
+            static o => KeptParameterOperandKernels.LaunchOperandChangeKernel(
+                [1, 2], [30, 40], o, blockDimX: Threads));
+
     // A part that the function cannot name or that the frame cannot hold comes again from the argument, and the values
     // beside it are kept
     [SkippableFact]

@@ -2708,7 +2708,11 @@ if((int)threadIdx.x!=0||(int)blockIdx.x!=0)
 __curius_state = -1;return;
 }
 CuriusArray<int> __curius_id_4_span = __curius_id_0_data;
-__curius_id_4_span.Slice(__curius_id_1_srcOffset,__curius_id_3_count, ""Curius: index was out of range at SpanWriteKernels.cs(168,9)"").CopyTo(__curius_id_4_span.Slice(__curius_id_2_dstOffset,__curius_id_3_count, ""Curius: index was out of range at SpanWriteKernels.cs(168,45)""));
+([&]() {
+auto __curius_seq_0 = __curius_id_4_span.Slice(__curius_id_1_srcOffset,__curius_id_3_count, ""Curius: index was out of range at SpanWriteKernels.cs(168,9)"");
+auto __curius_seq_1 = __curius_id_4_span.Slice(__curius_id_2_dstOffset,__curius_id_3_count, ""Curius: index was out of range at SpanWriteKernels.cs(168,45)"");
+return __curius_seq_0.CopyTo(__curius_seq_1);
+}());
 __curius_state=-1;
 return;
 }
@@ -3022,7 +3026,11 @@ if((int)threadIdx.x!=0||(int)blockIdx.x!=0)
 __curius_state = -1;return;
 }
 CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__SpanWritePair> __curius_id_4_span = __curius_id_0_data;
-__curius_id_4_span.Slice(__curius_id_1_srcOffset,__curius_id_3_count, ""Curius: index was out of range at SpanWriteKernels.cs(180,9)"").CopyTo(__curius_id_4_span.Slice(__curius_id_2_dstOffset,__curius_id_3_count, ""Curius: index was out of range at SpanWriteKernels.cs(180,45)""));
+([&]() {
+auto __curius_seq_0 = __curius_id_4_span.Slice(__curius_id_1_srcOffset,__curius_id_3_count, ""Curius: index was out of range at SpanWriteKernels.cs(180,9)"");
+auto __curius_seq_1 = __curius_id_4_span.Slice(__curius_id_2_dstOffset,__curius_id_3_count, ""Curius: index was out of range at SpanWriteKernels.cs(180,45)"");
+return __curius_seq_0.CopyTo(__curius_seq_1);
+}());
 __curius_state=-1;
 return;
 }
@@ -3334,7 +3342,11 @@ if((int)threadIdx.x!=0||(int)blockIdx.x!=0)
 __curius_state = -1;return;
 }
 CuriusArray<int> __curius_id_4_ro = __curius_id_0_src;
-__curius_id_4_ro.Slice(1,4, ""Curius: index was out of range at SpanWriteKernels.cs(192,9)"").CopyTo(__curius_id_1_dst1.AsSpan(2,5, ""Curius: index was out of range at SpanWriteKernels.cs(192,31)""));
+([&]() {
+auto __curius_seq_0 = __curius_id_4_ro.Slice(1,4, ""Curius: index was out of range at SpanWriteKernels.cs(192,9)"");
+auto __curius_seq_1 = __curius_id_1_dst1.AsSpan(2,5, ""Curius: index was out of range at SpanWriteKernels.cs(192,31)"");
+return __curius_seq_0.CopyTo(__curius_seq_1);
+}());
 __curius_id_0_src.CopyTo(__curius_id_2_dst2.AsSpan(1, ""Curius: index was out of range at SpanWriteKernels.cs(194,20)""));
 int __curius_id_5_local[3]={ 100, 200, 300 };
 __curius_stackalloc_span(__curius_id_5_local).CopyTo(__curius_id_3_dst3.AsSpan(0,4, ""Curius: index was out of range at SpanWriteKernels.cs(197,22)""));
@@ -3652,7 +3664,11 @@ if((int)threadIdx.x!=0||(int)blockIdx.x!=0)
 {
 __curius_state = -1;return;
 }
-__curius_id_0_src.AsSpan().CopyTo(__curius_id_1_dst.AsSpan());
+([&]() {
+auto __curius_seq_0 = __curius_id_0_src.AsSpan();
+auto __curius_seq_1 = __curius_id_1_dst.AsSpan();
+return __curius_seq_0.CopyTo(__curius_seq_1);
+}());
 __curius_state=-1;
 return;
 }
@@ -4272,7 +4288,7 @@ __curius_delegate_TryCopyToSliceKernel __curius_hfunc = global::Kassyi.Curius.Ru
 global::Kassyi.Curius.Tests.Shared.Syntax.SpanWriteKernels.AotContexts.SpanSliceReadSource __curius_native_0 = default;
 global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_0 = new();
 global::Kassyi.Curius.Tests.Shared.Syntax.SpanWriteKernels.AotContexts.SpanSliceWriteTarget __curius_native_1 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = __curius_allocated_ptrs_0;
 try
 {
 global::Kassyi.Curius.Tests.Shared.Syntax.SpanWriteKernels.AotContexts.Marshal_SpanSliceReadSource(ref source, ref __curius_native_0, __curius_allocated_ptrs_0, hStream);
@@ -4287,8 +4303,7 @@ global::Kassyi.Curius.Tests.Shared.Syntax.SpanWriteKernels.AotContexts.Unmarshal
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
 }
 }
 #pragma warning restore CS8500
@@ -4349,7 +4364,11 @@ int __curius_id_5_dstOffset = __curius_id_1_range.__curius_mb_DestinationOffset;
 int __curius_id_6_dstCount = __curius_id_1_range.__curius_mb_DestinationCount;
 CuriusArray<int> __curius_id_7_ok = __curius_id_2_copied;
 CuriusArray<int> __curius_id_8_span = __curius_id_0_data;
-__curius_array_at(__curius_id_7_ok, 0, 155755762u)=(__curius_id_8_span.Slice(__curius_id_3_srcOffset,__curius_id_4_srcCount, ""Curius: index was out of range at SpanWriteKernels.cs(247,17)"").TryCopyTo(__curius_id_8_span.Slice(__curius_id_5_dstOffset,__curius_id_6_dstCount, ""Curius: index was out of range at SpanWriteKernels.cs(247,59)""))?1:0);
+__curius_array_at(__curius_id_7_ok, 0, 155755762u)=(([&]() {
+auto __curius_seq_0 = __curius_id_8_span.Slice(__curius_id_3_srcOffset,__curius_id_4_srcCount, ""Curius: index was out of range at SpanWriteKernels.cs(247,17)"");
+auto __curius_seq_1 = __curius_id_8_span.Slice(__curius_id_5_dstOffset,__curius_id_6_dstCount, ""Curius: index was out of range at SpanWriteKernels.cs(247,59)"");
+return __curius_seq_0.TryCopyTo(__curius_seq_1);
+}())?1:0);
 __curius_state=-1;
 return;
 }
@@ -6568,7 +6587,7 @@ __curius_delegate_ArrayCopy5Kernel __curius_hfunc = global::Kassyi.Curius.Runtim
 global::Kassyi.Curius.Tests.Shared.Syntax.SpanWriteKernels.AotContexts.ArraySliceSource __curius_native_0 = default;
 global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_0 = new();
 global::Kassyi.Curius.Tests.Shared.Syntax.SpanWriteKernels.AotContexts.ArraySliceDestination __curius_native_1 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = __curius_allocated_ptrs_0;
 try
 {
 global::Kassyi.Curius.Tests.Shared.Syntax.SpanWriteKernels.AotContexts.Marshal_ArraySliceSource(ref source, ref __curius_native_0, __curius_allocated_ptrs_0, hStream);
@@ -6580,8 +6599,7 @@ global::Kassyi.Curius.Tests.Shared.Syntax.SpanWriteKernels.AotContexts.Unmarshal
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
 }
 }
 #pragma warning restore CS8500
@@ -8162,7 +8180,7 @@ global::Kassyi.Curius.Tests.Shared.Syntax.SpanWriteKernels.AotContexts.Unmarshal
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_1);
 }
 }
 #pragma warning restore CS8500

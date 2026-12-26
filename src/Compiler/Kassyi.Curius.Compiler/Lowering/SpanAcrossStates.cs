@@ -285,10 +285,8 @@ internal static class SpanAcrossStates
     }
 
     private sealed class EventWalker(HashSet<DeclarationKey> keys, SemanticModel semanticModel, StateEvents events)
-        : CSharpSyntaxWalker
+        : LoweredStateWalker(semanticModel)
     {
-        private int _suspendingCallDepth;
-
         // The statements after a jump or a return never run: lowering leaves a goto case behind the jump that ends a
         // state
         public override void VisitBlock(BlockSyntax node)
@@ -314,17 +312,6 @@ internal static class SpanAcrossStates
             base.VisitGotoStatement(node);
         }
 
-        public override void VisitInvocationExpression(InvocationExpressionSyntax node)
-        {
-            var suspends = node.Expression is IdentifierNameSyntax
-            {
-                Identifier.ValueText: CuriusInternalNames.SuspendingCall.ResumeCall
-            };
-            _suspendingCallDepth += suspends ? 1 : 0;
-            base.VisitInvocationExpression(node);
-            _suspendingCallDepth -= suspends ? 1 : 0;
-        }
-
         // The value is evaluated before the local is written
         public override void VisitAssignmentExpression(AssignmentExpressionSyntax node)
         {
@@ -342,7 +329,7 @@ internal static class SpanAcrossStates
         {
             if (node.RefKindKeyword.IsKind(SyntaxKind.OutKeyword) && TryGetKey(node.Expression) is { } key)
             {
-                if (_suspendingCallDepth == 0 || !OutParameterSplit.IsWrittenBeforeASplit(node, semanticModel))
+                if (KeepsOutValue(node))
                 {
                     events.AddAccess(key, isWrite: true);
                 }
@@ -374,7 +361,7 @@ internal static class SpanAcrossStates
                 return null;
             }
 
-            var key = LoweringIdentity.ForReference(access.Name, semanticModel);
+            var key = LoweringIdentity.ForReference(access.Name, SemanticModel);
             return keys.Contains(key) ? key : null;
         }
     }

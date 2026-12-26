@@ -391,7 +391,7 @@ internal static class TupleEqualityEmitter
             if (elementCast is INamedTypeSymbol { IsTupleType: true } castTuple)
             {
                 var converted = EvaluationOrder.BeginDeclaration(ref context);
-                TupleConversions.Append(elementType, castTuple, readElement, ref context);
+                TupleConversions.Append(elementType, castTuple, readElement, ref context, side.Original);
                 context.Emitter.Writer.AppendLine(";");
                 FlattenPath(castTuple, null, converted, string.Empty, side, ref context);
                 continue;
@@ -399,7 +399,8 @@ internal static class TupleEqualityEmitter
 
             // A tuple type has no untyped element, so the pair always has types
             side.AddLeaf(DeclareLeaf(side.NextTarget!, ref context, (ref TranspileContext ctx) =>
-                TupleConversions.Append(elementType, elementCast ?? elementType, readElement, ref ctx)));
+                TupleConversions.Append(elementType, elementCast ?? elementType, readElement, ref ctx,
+                    side.Original)));
         }
     }
 

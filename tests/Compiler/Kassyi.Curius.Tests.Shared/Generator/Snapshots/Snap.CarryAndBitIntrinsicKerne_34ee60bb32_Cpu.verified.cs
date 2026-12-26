@@ -653,10 +653,10 @@ CuriusArray<unsigned int> __curius_id_6_difference = __curius_id_1_results.__cur
 CuriusArray<long long> __curius_id_7_borrowOut = __curius_id_1_results.__curius_mb_BorrowOut;
 int __curius_id_8_tid = (int)threadIdx.x;
 unsigned long long __curius_id_9_carry = (unsigned long long)(__curius_id_8_tid&1);
-__curius_array_at(__curius_id_4_sum, __curius_id_8_tid, 1947060854u)=__curius_add_cc(__curius_array_at(__curius_id_2_a, __curius_id_8_tid, 846952579u),__curius_array_at(__curius_id_3_b, __curius_id_8_tid, 72833579u),&__curius_id_9_carry);
+__curius_array_at(__curius_id_4_sum, __curius_id_8_tid, 1947060854u)=(__curius_args{static_cast<unsigned int>(__curius_array_at(__curius_id_2_a, __curius_id_8_tid, 846952579u)), static_cast<unsigned int>(__curius_array_at(__curius_id_3_b, __curius_id_8_tid, 72833579u)), &__curius_id_9_carry}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1, auto&& __curius_seq_2) { return __curius_add_cc(__curius_seq_0,__curius_seq_1,__curius_seq_2); }));
 __curius_array_at(__curius_id_5_carryOut, __curius_id_8_tid, 1767116583u)=__curius_id_9_carry;
 long long __curius_id_10_borrow = __curius_id_8_tid&1;
-__curius_array_at(__curius_id_6_difference, __curius_id_8_tid, 63555053u)=__curius_sub_cc(__curius_array_at(__curius_id_2_a, __curius_id_8_tid, 2076443715u),__curius_array_at(__curius_id_3_b, __curius_id_8_tid, 1857616987u),&__curius_id_10_borrow);
+__curius_array_at(__curius_id_6_difference, __curius_id_8_tid, 63555053u)=(__curius_args{static_cast<unsigned int>(__curius_array_at(__curius_id_2_a, __curius_id_8_tid, 2076443715u)), static_cast<unsigned int>(__curius_array_at(__curius_id_3_b, __curius_id_8_tid, 1857616987u)), &__curius_id_10_borrow}.call([&](auto&& __curius_seq_3, auto&& __curius_seq_4, auto&& __curius_seq_5) { return __curius_sub_cc(__curius_seq_3,__curius_seq_4,__curius_seq_5); }));
 __curius_array_at(__curius_id_7_borrowOut, __curius_id_8_tid, 1920870228u)=__curius_id_10_borrow;
 __curius_state=-1;
 return;
@@ -944,7 +944,7 @@ __curius_delegate_CarryChainKernel __curius_hfunc = global::Kassyi.Curius.Runtim
 global::Kassyi.Curius.Tests.Shared.Syntax.CarryAndBitIntrinsicKernels.AotContexts.CarryChainOperands __curius_native_0 = default;
 global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_0 = new();
 global::Kassyi.Curius.Tests.Shared.Syntax.CarryAndBitIntrinsicKernels.AotContexts.CarryChainResults __curius_native_1 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = __curius_allocated_ptrs_0;
 try
 {
 global::Kassyi.Curius.Tests.Shared.Syntax.CarryAndBitIntrinsicKernels.AotContexts.Marshal_CarryChainOperands(ref operands, ref __curius_native_0, __curius_allocated_ptrs_0, hStream);
@@ -956,8 +956,7 @@ global::Kassyi.Curius.Tests.Shared.Syntax.CarryAndBitIntrinsicKernels.AotContext
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
 }
 }
 #pragma warning restore CS8500

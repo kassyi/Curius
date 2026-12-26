@@ -253,10 +253,14 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1045992453u, "AssignmentFo
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(163903697u, "AssignmentFormsDifferentialKernels.cs", 300, 9, "NullableConversionKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1711273413u, "AssignmentFormsDifferentialKernels.cs", 301, 9, "NullableConversionKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1058750068u, "AssignmentFormsDifferentialKernels.cs", 301, 22, "NullableConversionKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1164700317u, "AssignmentFormsDifferentialKernels.cs", 301, 36, "NullableConversionKernel", "Nullable object must have a value."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2143684356u, "AssignmentFormsDifferentialKernels.cs", 301, 51, "NullableConversionKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(168636341u, "AssignmentFormsDifferentialKernels.cs", 302, 9, "NullableConversionKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1498914626u, "AssignmentFormsDifferentialKernels.cs", 302, 22, "NullableConversionKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(131147054u, "AssignmentFormsDifferentialKernels.cs", 302, 42, "NullableConversionKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(652763897u, "AssignmentFormsDifferentialKernels.cs", 303, 9, "NullableConversionKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1131480776u, "AssignmentFormsDifferentialKernels.cs", 303, 22, "NullableConversionKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1613157447u, "AssignmentFormsDifferentialKernels.cs", 303, 36, "NullableConversionKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(150973897u, "AssignmentFormsDifferentialKernels.cs", 304, 9, "NullableConversionKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(202704625u, "AssignmentFormsDifferentialKernels.cs", 307, 9, "NullableConversionKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1843702096u, "AssignmentFormsDifferentialKernels.cs", 309, 24, "NullableConversionKernel", "Curius: a null array is read"),
@@ -1224,7 +1228,7 @@ __curius_delegate_FloatRemainderKernel __curius_hfunc = global::Kassyi.Curius.Ru
 global::Kassyi.Curius.Tests.Shared.Differential.AssignmentFormsDifferentialKernels.AotContexts.FloatRemainderOperands __curius_native_0 = default;
 global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_0 = new();
 global::Kassyi.Curius.Tests.Shared.Differential.AssignmentFormsDifferentialKernels.AotContexts.FloatRemainderResults __curius_native_1 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = __curius_allocated_ptrs_0;
 try
 {
 global::Kassyi.Curius.Tests.Shared.Differential.AssignmentFormsDifferentialKernels.AotContexts.Marshal_FloatRemainderOperands(ref operands, ref __curius_native_0, __curius_allocated_ptrs_0, hStream);
@@ -1236,8 +1240,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.AssignmentFormsDifferentialKerne
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
 }
 }
 #pragma warning restore CS8500
@@ -1296,19 +1299,23 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Differential__DiffNullablePair __curi
 System_Nullable<float> __curius_id_8_optFloat = (__curius_array_at(__curius_id_0_has, __curius_id_4_t, 169930299u)!=0?System_Nullable<float>(__curius_array_at(__curius_id_2_fvalues, __curius_id_4_t, 1724545832u)):System_Nullable<float>());
 __curius_array_at(__curius_id_3_dst, __curius_id_5_o, 1045992453u)=(__curius_id_6_optInt.HasValue?__curius_id_6_optInt.Value:__curius_type<int>());
 __curius_array_at(__curius_id_3_dst, __curius_add_i32(__curius_id_5_o,1), 163903697u)=(__curius_id_6_optInt.HasValue?__curius_id_6_optInt.Value:(-1));
-__curius_array_at(__curius_id_3_dst, __curius_add_i32(__curius_id_5_o,2), 1711273413u)=(__curius_array_at(__curius_id_0_has, __curius_id_4_t, 1058750068u)!=0?__curius_add_i32(__curius_id_6_optInt.Value,(__curius_id_7_optPair.Value).__curius_mb_X):0);
-__curius_array_at(__curius_id_3_dst, __curius_add_i32(__curius_id_5_o,3), 168636341u)=(__curius_array_at(__curius_id_0_has, __curius_id_4_t, 1498914626u)!=0?(int)((long long)__curius_id_6_optInt.Value>>1):0);
-__curius_array_at(__curius_id_3_dst, __curius_add_i32(__curius_id_5_o,4), 652763897u)=(__curius_array_at(__curius_id_0_has, __curius_id_4_t, 1131480776u)!=0?__curius_to_i32(__curius_id_8_optFloat.Value):0);
+__curius_array_at(__curius_id_3_dst, __curius_add_i32(__curius_id_5_o,2), 1711273413u)=(__curius_array_at(__curius_id_0_has, __curius_id_4_t, 1058750068u)!=0?([&]() {
+auto __curius_seq_0 = __curius_nullable_value(__curius_id_6_optInt, 1164700317u);
+auto __curius_seq_1 = (__curius_nullable_value(__curius_id_7_optPair, 2143684356u)).__curius_mb_X;
+return __curius_add_i32(__curius_seq_0,__curius_seq_1);
+}()):0);
+__curius_array_at(__curius_id_3_dst, __curius_add_i32(__curius_id_5_o,3), 168636341u)=(__curius_array_at(__curius_id_0_has, __curius_id_4_t, 1498914626u)!=0?(int)((long long)__curius_nullable_value(__curius_id_6_optInt, 131147054u)>>1):0);
+__curius_array_at(__curius_id_3_dst, __curius_add_i32(__curius_id_5_o,4), 652763897u)=(__curius_array_at(__curius_id_0_has, __curius_id_4_t, 1131480776u)!=0?__curius_to_i32(__curius_nullable_value(__curius_id_8_optFloat, 1613157447u)):0);
 __curius_array_at(__curius_id_3_dst, __curius_add_i32(__curius_id_5_o,5), 150973897u)=(__curius_id_7_optPair.HasValue?__curius_id_7_optPair.Value:__curius_type<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__DiffNullablePair>()).__curius_mb_Y;
 int __curius_id_9_calls = 0;
 __curius_array_at(__curius_id_3_dst, __curius_add_i32(__curius_id_5_o,6), 202704625u)=([&]() {
-auto __curius_seq_0 = ([&]() {
-auto&& __curius_seq_1 = __curius_id_6_optInt;
-int __curius_seq_2 = __curius_fn_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Count(&__curius_id_9_calls);
-return __curius_seq_1.HasValue?__curius_seq_1.Value:__curius_seq_2;
+auto __curius_seq_2 = ([&]() {
+auto&& __curius_seq_3 = __curius_id_6_optInt;
+int __curius_seq_4 = __curius_fn_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Count(&__curius_id_9_calls);
+return __curius_seq_3.HasValue?__curius_seq_3.Value:__curius_seq_4;
 }());
-auto __curius_seq_3 = __curius_mul_i32(__curius_id_9_calls,1000);
-return __curius_add_i32(__curius_seq_0,__curius_seq_3);
+auto __curius_seq_5 = __curius_mul_i32(__curius_id_9_calls,1000);
+return __curius_add_i32(__curius_seq_2,__curius_seq_5);
 }());
 System_Nullable<int> __curius_id_10_doubled = (__curius_array_at(__curius_id_0_has, __curius_id_4_t, 1843702096u)==0?System_Nullable<int>():System_Nullable<int>(__curius_mul_i32(__curius_array_at(__curius_id_1_values, __curius_id_4_t, 788164546u),2)));
 __curius_array_at(__curius_id_3_dst, __curius_add_i32(__curius_id_5_o,7), 807988141u)=(__curius_id_10_doubled.HasValue?__curius_id_10_doubled.Value:(-3));
@@ -3008,7 +3015,7 @@ __curius_delegate_ComputedPropertyKernel __curius_hfunc = global::Kassyi.Curius.
 global::Kassyi.Curius.Tests.Shared.Differential.AssignmentFormsDifferentialKernels.AotContexts.ComputedPropertyOperands __curius_native_0 = default;
 global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_0 = new();
 global::Kassyi.Curius.Tests.Shared.Differential.AssignmentFormsDifferentialKernels.AotContexts.ComputedPropertyResults __curius_native_1 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = __curius_allocated_ptrs_0;
 try
 {
 global::Kassyi.Curius.Tests.Shared.Differential.AssignmentFormsDifferentialKernels.AotContexts.Marshal_ComputedPropertyOperands(ref operands, ref __curius_native_0, __curius_allocated_ptrs_0, hStream);
@@ -3020,8 +3027,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.AssignmentFormsDifferentialKerne
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
 }
 }
 #pragma warning restore CS8500

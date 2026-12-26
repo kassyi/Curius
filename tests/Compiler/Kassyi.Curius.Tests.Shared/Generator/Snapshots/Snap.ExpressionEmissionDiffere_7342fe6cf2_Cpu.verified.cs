@@ -148,7 +148,9 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2131859324u, "ExpressionEm
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1450242804u, "ExpressionEmissionDifferentialKernels.cs", 365, 9, "ImplicitArgumentConversionKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1500045352u, "ExpressionEmissionDifferentialKernels.cs", 366, 9, "ImplicitArgumentConversionKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1937167279u, "ExpressionEmissionDifferentialKernels.cs", 370, 9, "ImplicitArgumentConversionKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1759233173u, "ExpressionEmissionDifferentialKernels.cs", 370, 25, "ImplicitArgumentConversionKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(845859771u, "ExpressionEmissionDifferentialKernels.cs", 371, 9, "ImplicitArgumentConversionKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(443777427u, "ExpressionEmissionDifferentialKernels.cs", 371, 25, "ImplicitArgumentConversionKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1414715791u, "ExpressionEmissionDifferentialKernels.cs", 372, 9, "ImplicitArgumentConversionKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1068537227u, "ExpressionEmissionDifferentialKernels.cs", 373, 9, "ImplicitArgumentConversionKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1408866145u, "ExpressionEmissionDifferentialKernels.cs", 388, 17, "NestedMemberInitializerKernel", "Curius: a null array is read"),
@@ -2170,8 +2172,8 @@ return __curius_seq_0-__curius_seq_1;
 }());
 System_Nullable<double> __curius_id_15_nd = System_Nullable<double>{(double)__curius_id_8_v};
 System_Nullable<double> __curius_id_16_nl = System_Nullable<double>{(double)__curius_id_9_l};
-__curius_array_at(__curius_id_7_ddst, __curius_id_10_col+0, 1937167279u)=__curius_id_15_nd.Value;
-__curius_array_at(__curius_id_7_ddst, __curius_add_i32(__curius_id_10_col,1), 845859771u)=__curius_id_16_nl.Value;
+__curius_array_at(__curius_id_7_ddst, __curius_id_10_col+0, 1937167279u)=__curius_nullable_value(__curius_id_15_nd, 1759233173u);
+__curius_array_at(__curius_id_7_ddst, __curius_add_i32(__curius_id_10_col,1), 845859771u)=__curius_nullable_value(__curius_id_16_nl, 443777427u);
 __curius_array_at(__curius_id_7_ddst, __curius_add_i32(__curius_id_10_col,2), 1414715791u)=float2{(float)__curius_id_9_l, (float)__curius_id_8_v}.x;
 __curius_array_at(__curius_id_7_ddst, __curius_add_i32(__curius_id_10_col,3), 1068537227u)=([&]() {
 float3 __curius_tmp = __curius_vector3_create(__curius_id_8_v); __curius_tmp.y = __curius_id_9_l; return __curius_tmp; }
@@ -2484,7 +2486,7 @@ __curius_delegate_ImplicitArgumentConversionKernel __curius_hfunc = global::Kass
 global::Kassyi.Curius.Tests.Shared.Differential.ExpressionEmissionDifferentialKernels.AotContexts.ImplicitConversionInputs __curius_native_0 = default;
 global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_0 = new();
 global::Kassyi.Curius.Tests.Shared.Differential.ExpressionEmissionDifferentialKernels.AotContexts.ImplicitConversionResults __curius_native_1 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = __curius_allocated_ptrs_0;
 try
 {
 global::Kassyi.Curius.Tests.Shared.Differential.ExpressionEmissionDifferentialKernels.AotContexts.Marshal_ImplicitConversionInputs(ref inputs, ref __curius_native_0, __curius_allocated_ptrs_0, hStream);
@@ -2496,8 +2498,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.ExpressionEmissionDifferentialKe
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
 }
 }
 #pragma warning restore CS8500

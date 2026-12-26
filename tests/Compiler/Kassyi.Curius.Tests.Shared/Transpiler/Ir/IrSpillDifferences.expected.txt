@@ -351,6 +351,94 @@
     ir:     spill(t + 1) spill(Inc(ref t)) split(SuspendWith(Inc(ref t), 0))
     syntax: spill(Inc(ref t)) split(SuspendWith(Inc(ref t), 0))
 #991 a part of a target location that the split may change
+  ParameterAcrossStates.cu.cs ParameterAcrossStatesKernels.BoundAgain: values[(x = ref y).X] = Suspend(5);
+    ir:     spill((x = ref y).X) split(Suspend(5))
+    syntax: split(Suspend(5))
+#991 a part of a target location that the split may change
+  ParameterAcrossStates.cu.cs ParameterAcrossStatesKernels.BoundAgainInAnArm: values[(x = ref y).X] = Suspend(5);
+    ir:     spill((x = ref y).X) split(Suspend(5))
+    syntax: split(Suspend(5))
+#991 a part of a target location that the split may change
+  ParameterAcrossStates.cu.cs ParameterAcrossStatesKernels.BoundAgainOnOnePath: values[(x = ref y).X] = Suspend(5);
+    ir:     spill((x = ref y).X) split(Suspend(5))
+    syntax: split(Suspend(5))
+#991 a part of a target location that the split may change
+  ParameterAcrossStates.cu.cs ParameterAcrossStatesKernels.ElementTarget: values[(x = ref y).X] = Suspend(5);
+    ir:     spill((x = ref y).X) split(Suspend(5))
+    syntax: split(Suspend(5))
+#991 a part of a target location that the split may change
+  ParameterAcrossStates.cu.cs ParameterAcrossStatesKernels.NotUsedAfter: values[(x = ref y).X] = Suspend(5);
+    ir:     spill((x = ref y).X) split(Suspend(5))
+    syntax: split(Suspend(5))
+#991 a part of a target location that the split may change
+  ParameterAcrossStates.cu.cs ParameterAcrossStatesKernels.OnlyRead: values[s[0]] = Suspend(5);
+    ir:     spill(s[0]) split(Suspend(5))
+    syntax: split(Suspend(5))
+#991 a part of a target location that the split may change
+  ParameterAcrossStates.cu.cs ParameterAcrossStatesKernels.OperandAfterCall: => values[(x = ref y).X] = Suspend(5) + x.Y
+    ir:     spill((x = ref y).X) split(Suspend(5))
+    syntax: split(Suspend(5))
+#991 a part of a target location that the split may change
+  ParameterAcrossStates.cu.cs ParameterAcrossStatesKernels.ReadBehindABranch: values[(x = ref y).X] = Suspend(5);
+    ir:     spill((x = ref y).X) split(Suspend(5))
+    syntax: split(Suspend(5))
+#991 a part of a target location that the split may change
+  ParameterAcrossStates.cu.cs ParameterAcrossStatesKernels.ReplacedWhole: values[(s = s.Slice(1))[0]] = Suspend(5);
+    ir:     spill((s = s.Slice(1))[0]) split(Suspend(5))
+    syntax: split(Suspend(5))
+#991 a part of a target location that the split may change
+  ParameterAcrossStates.cu.cs ParameterAcrossStatesKernels.SlicedInTarget: values[(s = s.Slice(1))[0]] = Suspend(5);
+    ir:     spill((s = s.Slice(1))[0]) split(Suspend(5))
+    syntax: split(Suspend(5))
+#991 a part of a target location that the split may change
+  ParameterReplacedAfterBarrierDifferentialKernels.cu.cs ParameterReplacedAfterBarrierDifferentialKernels.FieldReplacedAgain: result[(c.X = 7) - 7 + t] = Wait(100) + (c.X = 9) + c.X;
+    ir:     spill((c.X = 7) - 7 + t) split(Wait(100))
+    syntax: split(Wait(100))
+#991 a part of a target location that the split may change
+  ParameterReplacedAfterBarrierDifferentialKernels.cu.cs ParameterReplacedAfterBarrierDifferentialKernels.OtherField: result[(c.X = 7) - 7 + t] = Wait(100) + c.D[0];
+    ir:     spill((c.X = 7) - 7 + t) split(Wait(100))
+    syntax: split(Wait(100))
+#991 a part of a target location that the split may change
+  ParameterReplacedAfterBarrierDifferentialKernels.cu.cs ParameterReplacedAfterBarrierDifferentialKernels.OtherFieldInALaterStatement: result[(c.X = 7) - 7 + t] = Wait(100);
+    ir:     spill((c.X = 7) - 7 + t) split(Wait(100))
+    syntax: split(Wait(100))
+#991 a part of a target location that the split may change
+  ParameterReplacedOnSomePaths.cu.cs ParameterReplacedOnSomePathsKernels.EveryPath: values[(s = s.Slice(1))[0]] = Suspend(5);
+    ir:     spill((s = s.Slice(1))[0]) split(Suspend(5))
+    syntax: split(Suspend(5))
+#991 a part of a target location that the split may change
+  ParameterReplacedOnSomePaths.cu.cs ParameterReplacedOnSomePathsKernels.LoopBody: values[(s = s.Slice(1))[0]] = Suspend(5);
+    ir:     spill((s = s.Slice(1))[0]) split(Suspend(5))
+    syntax: split(Suspend(5))
+#991 a part of a target location that the split may change
+  ParameterReplacedOnSomePaths.cu.cs ParameterReplacedOnSomePathsKernels.NoDefaultSection: values[(s = s.Slice(1))[0]] = Suspend(5);
+    ir:     spill((s = s.Slice(1))[0]) split(Suspend(5))
+    syntax: split(Suspend(5))
+#991 a part of a target location that the split may change
+  ParameterReplacedOnSomePaths.cu.cs ParameterReplacedOnSomePathsKernels.ReadBeforeReplacedAfter: values[Second(s)] = Suspend(5);
+    ir:     spill(Second(s)) split(Suspend(5))
+    syntax: split(Suspend(5))
+#991 a part of a target location that the split may change
+  ParameterReplacedOnSomePaths.cu.cs ParameterReplacedOnSomePathsKernels.ReadBesideOut: values[(s = s.Slice(1))[0]] = Suspend(5);
+    ir:     spill((s = s.Slice(1))[0]) split(Suspend(5))
+    syntax: split(Suspend(5))
+#991 a part of a target location that the split may change
+  ParameterReplacedOnSomePaths.cu.cs ParameterReplacedOnSomePathsKernels.RightOfOr: values[(s = s.Slice(1))[0]] = Suspend(5);
+    ir:     spill((s = s.Slice(1))[0]) split(Suspend(5))
+    syntax: split(Suspend(5))
+#991 a part of a target location that the split may change
+  ParameterReplacedOnSomePaths.cu.cs ParameterReplacedOnSomePathsKernels.RightOfOrInAValue: values[(s = s.Slice(1))[0]] = Suspend(5);
+    ir:     spill((s = s.Slice(1))[0]) split(Suspend(5))
+    syntax: split(Suspend(5))
+#991 a part of a target location that the split may change
+  ParameterReplacedOnSomePaths.cu.cs ParameterReplacedOnSomePathsKernels.SkippedByContinue: values[(s = s.Slice(1))[0]] = Suspend(5);
+    ir:     spill((s = s.Slice(1))[0]) split(Suspend(5))
+    syntax: split(Suspend(5))
+#991 a part of a target location that the split may change
+  ParameterReplacedOnSomePaths.cu.cs ParameterReplacedOnSomePathsKernels.SkippedByGoto: values[(s = s.Slice(1))[0]] = Suspend(5);
+    ir:     spill((s = s.Slice(1))[0]) split(Suspend(5))
+    syntax: split(Suspend(5))
+#991 a part of a target location that the split may change
   ReconvergenceJumpNestedFunctionKernels.cu.cs ReconvergenceJumpNestedFunctionKernels.LambdaMiddleGotoKernel: result[tid] = Warp.ActiveMask() ^ run(tid);
     ir:     spill(result) spill(tid) split(Warp.ActiveMask())
     syntax: split(Warp.ActiveMask())
@@ -502,6 +590,138 @@
   IrSplitLoweringCases.cs Cases.OperandWithoutNaturalType: result[0] = TakeLong(c ? 1u : -1, Suspend());
     ir:     spill(c ? 1u : -1) split(Suspend())
     syntax: split(Suspend())
+#991 an earlier operand of an operation that does not split
+  KeptParameterOperandKernels.cu.cs KeptParameterOperandKernels.AutoProperty: => Add(c.M = t + 5, Wait(100)) + c.M
+    ir:     spill(c.M = t + 5) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  KeptParameterOperandKernels.cu.cs KeptParameterOperandKernels.SpanBesideAReplacedSpan: => Add(c.SkipOne(), Wait(100)) + c.Other[0]
+    ir:     spill(c.SkipOne()) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  KeptParameterOperandKernels.cu.cs KeptParameterOperandKernels.SpanReplacedByTheOther: => Add((c.Other = c.Data.Slice(1))[0], Wait(100)) + c.Data[0]
+    ir:     spill((c.Other = c.Data.Slice(1))[0]) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  KeptParameterOperandKernels.cu.cs KeptParameterOperandKernels.Value: => Add(c.N = t + 7, Wait(100)) + c.N
+    ir:     spill(c.N = t + 7) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  KeptParameterOperandKernels.cu.cs KeptParameterOperandKernels.ValueBesideAReplacedSpan: => Add((c.Data = c.Data.Slice(1))[0] + (c.N = t), Wait(100)) + c.N
+    ir:     spill((c.Data = c.Data.Slice(1))[0] + (c.N = t)) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  KeptParameterOperandKernels.cu.cs KeptParameterOperandKernels.ValueOfAReplacedStruct: => Add(c.Reset(6), Wait(100)) + c.N
+    ir:     spill(c.Reset(6)) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  ParameterAcrossStates.cu.cs ParameterAcrossStatesKernels.EarlierArgument: int joined = Join(x = ref y, Suspend(2));
+    ir:     spill(x = ref y) split(Suspend(2))
+    syntax: split(Suspend(2))
+#991 an earlier operand of an operation that does not split
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.ChangedByMethod: => Add(c.NextTwice(), Wait(100)) + c.X[0]
+    ir:     spill(c.NextTwice()) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.FieldThatTheMethodReads: => Add(c.NextByY(), Wait(100)) + c.Y[0]
+    ir:     spill(c.NextByY()) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.OtherAutoProperty: => Add((c.Z = c.X)[0], Wait(100)) + c.X[0]
+    ir:     spill((c.Z = c.X)[0]) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.OtherField: => Add((c.Y = c.X)[0], Wait(100)) + c.X[0] + c.P.A[0]
+    ir:     spill((c.Y = c.X)[0]) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.OtherFieldThanTheGetterChanges: => Add(c.Tick, Wait(100)) + c.Y[0]
+    ir:     spill(c.Tick) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.OtherFieldThanTheMethodChanges: => Add(c.NextTwice(), Wait(100)) + c.Y[0]
+    ir:     spill(c.NextTwice()) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.OtherFieldThanTheRecursionReads: => Add((c.Y = c.X)[0], Wait(100)) + c.CountDown(2)
+    ir:     spill((c.Y = c.X)[0]) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.OtherNestedField: => Add((c.P.A = c.X)[0], Wait(100)) + c.P.B[0]
+    ir:     spill((c.P.A = c.X)[0]) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.OuterField: => Add((c.P.A = c.X)[0], Wait(100)) + Read(c.P)
+    ir:     spill((c.P.A = c.X)[0]) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.OverlappingField: => Add((c.Low = s)[0], Wait(100)) + c.All[0]
+    ir:     spill((c.Low = s)[0]) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.ReadByGetter: => Add((c.Y = c.X)[0], Wait(100)) + c.Sum
+    ir:     spill((c.Y = c.X)[0]) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.ReplacedWithTheOuterField: => Add((c.P.A = c.X)[0], Wait(100)) + Read(c.P = p) + c.P.A[0]
+    ir:     spill((c.P.A = c.X)[0]) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.SameAutoProperty: => Add((c.Z = c.X)[0], Wait(100)) + c.Z[0]
+    ir:     spill((c.Z = c.X)[0]) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.SameField: => Add((c.Y = c.X)[0], Wait(100)) + c.Y[0]
+    ir:     spill((c.Y = c.X)[0]) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.SameNestedField: => Add((c.P.A = c.X)[0], Wait(100)) + c.P.A[0]
+    ir:     spill((c.P.A = c.X)[0]) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.ValueBesideAReplacedField: => Add((c.Y = c.X)[0] + (c.N = 7), Wait(100)) + c.N
+    ir:     spill((c.Y = c.X)[0] + (c.N = 7)) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.ValueOfAnOverlappingStruct: => Add(c.N = 7, Wait(100)) + c.N
+    ir:     spill(c.N = 7) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.ValueOfTheWholeChangedByMethod: => Add(c.Clear(), Wait(100)) + c.N
+    ir:     spill(c.Clear()) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.WholeChangedByMethod: => Add(c.Clear(), Wait(100)) + c.Y[0]
+    ir:     spill(c.Clear()) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  ParameterReplacedAfterBarrierDifferentialKernels.cu.cs ParameterReplacedAfterBarrierDifferentialKernels.OtherAutoProperty: => Add(c.Z = 7, Wait(100)) + c.X
+    ir:     spill(c.Z = 7) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  ParameterReplacedAfterBarrierDifferentialKernels.cu.cs ParameterReplacedAfterBarrierDifferentialKernels.OtherFieldThanTheArgument: => Add(c.X = 7, Wait(100)) + c.D[0]
+    ir:     spill(c.X = 7) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  ParameterReplacedAfterBarrierDifferentialKernels.cu.cs ParameterReplacedAfterBarrierDifferentialKernels.OtherFieldThanTheGetterChanges: => Add(c.NextOfX, Wait(100)) + c.Z
+    ir:     spill(c.NextOfX) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  ParameterReplacedAfterBarrierDifferentialKernels.cu.cs ParameterReplacedAfterBarrierDifferentialKernels.OtherFieldThanTheGetterReads: => Add(c.Z = 7, Wait(100)) + c.TwiceX
+    ir:     spill(c.Z = 7) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  ParameterReplacedAfterBarrierDifferentialKernels.cu.cs ParameterReplacedAfterBarrierDifferentialKernels.OtherFieldThanTheMethodChanges: => Add(c.AddToX(), Wait(100)) + c.Z
+    ir:     spill(c.AddToX()) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  ParameterReplacedAfterBarrierDifferentialKernels.cu.cs ParameterReplacedAfterBarrierDifferentialKernels.OtherNestedField: => Add(c.P.A = 7, Wait(100)) + c.P.B
+    ir:     spill(c.P.A = 7) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  ParameterReplacedAfterBarrierDifferentialKernels.cu.cs ParameterReplacedAfterBarrierDifferentialKernels.OtherScalarField: => Add(c.P.A = 7, Wait(100)) + c.X
+    ir:     spill(c.P.A = 7) split(Wait(100))
+    syntax: split(Wait(100))
 #991 an earlier operand of an operation that does not split
   PrivateFrameTypeKernels.cu.cs PrivateFrameTypeKernels.SpillFunction: => SpillUse(SpillMake(data), SpillWait(data))
     ir:     spill(SpillMake(data)) split(SpillWait(data))

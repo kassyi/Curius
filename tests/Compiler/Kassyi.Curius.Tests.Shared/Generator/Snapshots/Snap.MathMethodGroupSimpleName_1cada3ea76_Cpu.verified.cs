@@ -392,7 +392,7 @@ int __curius_id_6_r;
 ([&]() {
 auto __curius_seq_0 = __curius_id_2_quotient;
 auto __curius_seq_1 = __curius_id_4_i;
-int __curius_seq_2 = __curius_id_5_divRem(__curius_array_at(__curius_id_0_a, __curius_id_4_i, 1526487126u),__curius_array_at(__curius_id_1_b, __curius_id_4_i, 808346702u),&__curius_id_6_r);
+int __curius_seq_2 = (__curius_args{__curius_id_5_divRem, static_cast<int>(__curius_array_at(__curius_id_0_a, __curius_id_4_i, 1526487126u)), static_cast<int>(__curius_array_at(__curius_id_1_b, __curius_id_4_i, 808346702u))}.call([&](auto&& __curius_seq_3, auto&& __curius_seq_4, auto&& __curius_seq_5) { return __curius_seq_3(__curius_seq_4,__curius_seq_5,&__curius_id_6_r); }));
 return __curius_array_at(__curius_seq_0, __curius_seq_1, 1823420752u) = __curius_seq_2;
 }());
 __curius_array_at(__curius_id_3_remainder, __curius_id_4_i, 1164446171u)=__curius_id_6_r;

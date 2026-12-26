@@ -32,6 +32,11 @@ Every design, compiler change and new diagnostic follows it. The full user-facin
 - A form known only at run time is a run-time error, with the source location, on the native CPU build, the managed path and the checked CUDA build. The release CUDA build does not check, except for four checks that it keeps: the divisor of an integer `/` and `%` (and `/=`, `%=`), the minimum value of an integer `Math.Abs`, the overflow of integer arithmetic and conversions in a checked context (`checked(...)`, `checked { }`, or a project with `CheckForOverflowUnderflow`; the user asked for it, and `unchecked` turns it off), and a check placed in a branch that only an unmatched case reaches, such as the trap after the last arm of a switch expression without a discard arm (removing it would leave undefined behavior in the output). Each costs a test and a branch that normal use does not take (a compare for a division or an addition, the high word for a 64-bit multiply, both ends of the range for a floating-point conversion), and the checked context pays it only where the code asked for it.
 - A form the analysis can only suspect is not a compile error (never reject correct code).
 - A result a CPU path happens to produce is never treated as correct. When the CPU and GPU results differ, suspect undefined behavior on the GPU first.
+- Where C# does not define a form and the NVIDIA documents are ambiguous or disagree, neither call it undefined nor invent
+  a meaning (that needs a marker, §1.3). Return a value when a document's wording supports it and a measurement on at least
+  one GPU generation agrees; the specification quotes the wording and names the generations not measured. A generation that
+  measures differently loses that support. Without support it is "not known yet" (§6): say what to check next. Every value
+  then rests on C# or an NVIDIA specification, so a run on a GPU can check it.
 
 ## 4. The cost of following C#
 

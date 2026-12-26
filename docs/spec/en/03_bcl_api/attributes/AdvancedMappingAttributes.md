@@ -119,6 +119,8 @@ public sealed class GpuOperatorMacroAttribute : Attribute
 
 An assignment `c = a + b` expands to `TargetMethod(c, a, b)`, or `TargetMethod(ctx, c, a, b)` when the target takes a value-type context parameter first (matching the single parameter or local of that type in scope).
 
+The arguments are evaluated in the C# order, `c` first. A target that takes the result as `ref` or `out` stores into `c`, so an array element `c` is checked when it is stored, after `a` and `b`, as in a C# assignment. A target that takes the result by value (a handle that it writes through) reads `c` as its first argument: `c` is read, and an array element checked, before `a` and `b` run, even when they change `c`. A target that takes the result as `in` gets the location of `c` at the same moment, so it sees a value that `a` or `b` stores there. In `c = a && b` and `c = a || b`, the call runs only after `a` and its test, so `c` is evaluated there: after `a`, before `b`.
+
 ```csharp
 // ✅ Expanded as the right side of an assignment statement
 c = a + b;
@@ -145,9 +147,16 @@ No applicable overload, an ambiguity (such as identical signatures with and with
 
 #### Expansion and Nesting Rules
 
-An operator macro may appear only on the right-hand side of an assignment statement (inside parentheses or casts are fine), or as an operand of another operator macro there. Standalone expressions (`++x;`), declaration initializers, and call arguments report [CURI0003](../diagnostics/CURI0003.md). So do compound assignments whose operator or right side is a macro (`c += a + b`), increment/decrement macros (`r = ++x`), and lifted nullable operators.
+An operator macro may appear only on the right-hand side of an assignment statement (inside parentheses or a cast to its own type is fine), or as an operand of another operator macro there. Standalone expressions (`++x;`), declaration initializers, and call arguments report [CURI0003](../diagnostics/CURI0003.md). So do compound assignments whose operator or right side is a macro (`c += a + b`), increment/decrement macros (`r = ++x`), and lifted nullable operators.
 
 A nested macro (`c = c - (a - b)`) needs a temporary. It gets one, in C# evaluation order, when its target takes the result as a `ref` or `out` parameter of an unmanaged type (`Combine(ref Value result, Value left, Value right)`). Earlier operands that the call could mutate are saved to temporaries first. Targets that write into existing storage (`Add(uint[] result, ...)`) have no temporary, so nesting them reports [CURI0003](../diagnostics/CURI0003.md).
+
+A cast that converts the result, such as `d = (byte)(u * v)`, reports [CURI0003](../diagnostics/CURI0003.md), because the expansion would drop the conversion. Assign the result first, then convert the variable:
+
+```csharp
+t = u * v;
+d = (byte)t;
+```
 
 When `&` or `|` is an operator macro, `&&` and `||` short-circuit as in C# §12.14.3. `c = a && b` follows `T.false(a) ? a : T.&(a, b)`, and `c = a || b` follows `T.true(a) ? a : T.|(a, b)`. The left operand evaluates once into a temporary, and Curius emits `operator true` / `operator false` as device functions. Nested operator macros in the right operand run only when the test fails.
 

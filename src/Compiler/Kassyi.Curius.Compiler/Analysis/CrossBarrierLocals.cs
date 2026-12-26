@@ -1,8 +1,9 @@
 namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
-/// Finds ref structs, <c>ref</c> locals, changed by-value ref struct parameters, <c>foreach (ref ...)</c> variables,
-/// stack pointers (CURI0039 / CURI0041), and iterator locals (CURI0072) that cross a state-machine split point.
+/// Finds ref structs, <c>ref</c> locals, changed by-value ref struct parameters, by-reference parameters bound to
+/// another variable, <c>foreach (ref ...)</c> variables, stack pointers (CURI0039 / CURI0041), and iterator locals
+/// (CURI0072) that cross a state-machine split point.
 /// </summary>
 internal static class CrossBarrierLocals
 {
@@ -81,7 +82,7 @@ internal static class CrossBarrierLocals
         AddRefForEachAroundSplit(method, semanticModel, results);
         StackPointerProvenance.CollectStackPointerLocals(method, semanticModel, pointerLocals, trackedLocals);
 
-        // The tracked locals, then the by-value ref struct parameters, of which the frame keeps some
+        // The tracked locals, then the tracked parameters, of which the frame keeps some
         var variables = ImmutableArray.CreateBuilder<ISymbol>(trackedLocals.Count);
         foreach (var local in trackedLocals)
         {

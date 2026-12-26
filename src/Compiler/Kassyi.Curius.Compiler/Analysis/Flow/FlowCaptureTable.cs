@@ -22,7 +22,12 @@ internal sealed class FlowCaptureTable
         Func<ISymbol, bool> isDeclaredInFrame)
     {
         var trackedParam = ParameterChanges.RootParameter(capture.Value, out var isWhole, out var isRefField, out var property);
-        var parameter = trackedParam is { } p && LivenessRecorder.IsTrackedParameter(p) ? p : null;
+        var parameter = trackedParam is { } p && LivenessRecorder.IsTrackedParameter(p) &&
+                        (p.RefKind == RefKind.None || isWhole)
+            ? p
+            : null;
+        // The binding of a by-reference parameter changes as a ref field does: only when it is rebound itself
+        isRefField |= parameter is { RefKind: not RefKind.None };
 
         if (_flowCaptures.TryGetValue(capture.Id, out var flowCapture))
         {
@@ -133,19 +138,23 @@ internal sealed class FlowCaptureTable
             ? flowCapture.WholeSymbol as ILocalSymbol
             : null;
 
-    /// <summary>Gets the tracked parameter index that reference names as a whole through a flow capture.</summary>
-    public int IndexOfWholeParameter(IOperation reference, Func<ISymbol, int> indexResolver)
+    /// <summary>
+    /// Gets the tracked parameter index that an assignment to reference writes as a whole, also through a flow capture,
+    /// or -1. The binding of a by-reference parameter is written by a ref assignment only.
+    /// </summary>
+    public int IndexOfWholeParameter(IOperation reference, bool isRefAssignment, Func<ISymbol, int> indexResolver)
     {
         if (reference is IParameterReferenceOperation { Parameter: var parameter } &&
             LivenessRecorder.IsTrackedParameter(parameter))
         {
-            return indexResolver(parameter);
+            return parameter.RefKind == RefKind.None || isRefAssignment ? indexResolver(parameter) : -1;
         }
 
         if (reference is IFlowCaptureReferenceOperation capture &&
             _flowCaptures.TryGetValue(capture.Id, out var flowCapture) &&
             flowCapture.ParameterTargets.Count == 1 &&
-            flowCapture.ParameterTargets[0].IsWhole)
+            flowCapture.ParameterTargets[0].IsWhole &&
+            (isRefAssignment || !flowCapture.ParameterTargets[0].IsRefField))
         {
             return flowCapture.ParameterTargets[0].Parameter;
         }
@@ -164,6 +173,8 @@ internal sealed class FlowCaptureTable
                 (!local.IsRef &&
                  reference.Parent is ITupleOperation tuple &&
                  ParameterChanges.IsDeconstructionTarget(tuple)),
+            IParameterSymbol { RefKind: not RefKind.None } =>
+                reference.Parent is ISimpleAssignmentOperation { IsRef: true } rebinding && rebinding.Target == reference,
             IParameterSymbol =>
                 (reference.Parent is ISimpleAssignmentOperation assignment && assignment.Target == reference) ||
                 (reference.Parent is ITupleOperation tuple && ParameterChanges.IsDeconstructionTarget(tuple)),

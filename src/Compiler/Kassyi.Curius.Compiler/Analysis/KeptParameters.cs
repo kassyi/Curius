@@ -134,7 +134,7 @@ internal static class KeptParameters
         [NotNullWhen(true)] out PartCollector? parts)
     {
         parts = null;
-        if (!LivenessRecorder.IsTrackedParameter(parameter) || parameter.Type.IsSpanOrReadOnlySpan() ||
+        if (!LivenessRecorder.IsTrackedValue(parameter) || parameter.Type.IsSpanOrReadOnlySpan() ||
             parameter.ContainingSymbol is not IMethodSymbol { ContainingType: { } within } method ||
             method.HasAttribute(KnownAttributes.GpuKernel))
         {

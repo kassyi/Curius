@@ -52,11 +52,18 @@ internal static readonly global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[] Tab
 {
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(147832305u, "ShadowNameCollisionKernels.Other.cs", 17, 13, "SecondAloneKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(938137597u, "ShadowNameCollisionKernels.Other.cs", 26, 13, "NullablesKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(605570173u, "ShadowNameCollisionKernels.Other.cs", 26, 43, "NullablesKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2096485733u, "ShadowNameCollisionKernels.Other.cs", 27, 13, "NullablesKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1271971591u, "ShadowNameCollisionKernels.Other.cs", 27, 49, "NullablesKernel", "Nullable object must have a value."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(752566066u, "ShadowNameCollisionKernels.Other.cs", 27, 66, "NullablesKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(219882445u, "ShadowNameCollisionKernels.Other.cs", 36, 13, "TuplesKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1108717449u, "ShadowNameCollisionKernels.Other.cs", 37, 13, "TuplesKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(508427663u, "ShadowNameCollisionKernels.Other.cs", 37, 49, "TuplesKernel", "Nullable object must have a value."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1176124812u, "ShadowNameCollisionKernels.Other.cs", 37, 71, "TuplesKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(982149865u, "ShadowNameCollisionKernels.Other.cs", 48, 13, "OtherTuplesKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(177288197u, "ShadowNameCollisionKernels.Other.cs", 49, 13, "OtherTuplesKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(497512610u, "ShadowNameCollisionKernels.Other.cs", 49, 44, "OtherTuplesKernel", "Nullable object must have a value."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1034563890u, "ShadowNameCollisionKernels.Other.cs", 49, 66, "OtherTuplesKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2145583640u, "ShadowNameCollisionKernels.Other.cs", 55, 64, "FillMarksKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2048086776u, "ShadowNameCollisionKernels.Other.cs", 58, 82, "FillMarksKernel", "Curius: a null array is read"),
 };
@@ -813,7 +820,7 @@ global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotCont
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
 }
 }
 #pragma warning restore CS8500
@@ -880,8 +887,12 @@ __curius_switch_1_state_0:
 {
 if((int)threadIdx.x==0)
 {
-__curius_array_at(__curius_id_0_results, 0, 938137597u)=(__curius_id_1_first.HasValue?__curius_id_1_first.Value.__curius_mb_A:(-1));
-__curius_array_at(__curius_id_0_results, 1, 2096485733u)=(__curius_id_2_second.HasValue?__curius_add_i32((int)__curius_id_2_second.Value.__curius_mb_B,__curius_id_2_second.Value.__curius_mb_C):(-1));
+__curius_array_at(__curius_id_0_results, 0, 938137597u)=(__curius_id_1_first.HasValue?__curius_nullable_value(__curius_id_1_first, 605570173u).__curius_mb_A:(-1));
+__curius_array_at(__curius_id_0_results, 1, 2096485733u)=(__curius_id_2_second.HasValue?([&]() {
+auto __curius_seq_0 = (int)__curius_nullable_value(__curius_id_2_second, 1271971591u).__curius_mb_B;
+auto __curius_seq_1 = __curius_nullable_value(__curius_id_2_second, 752566066u).__curius_mb_C;
+return __curius_add_i32(__curius_seq_0,__curius_seq_1);
+}()):(-1));
 }
 __curius_state=-1;
 return;
@@ -1147,7 +1158,7 @@ __curius_delegate_NullablesKernel __curius_hfunc = global::Kassyi.Curius.Runtime
 global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_System__Nullable_g1_bKassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Job_e __curius_native_1 = default;
 global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = new();
 global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_System__Nullable_g1_bKassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Job_e __curius_native_2 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_2 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_2 = __curius_allocated_ptrs_1;
 try
 {
 global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.Marshal___curius_ty_System__Nullable_g1_bKassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Job_e(ref first, ref __curius_native_1, __curius_allocated_ptrs_1, hStream);
@@ -1162,8 +1173,7 @@ global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotCont
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_2) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_1);
 }
 }
 #pragma warning restore CS8500
@@ -1258,7 +1268,11 @@ __curius_switch_1_state_0:
 if((int)threadIdx.x==0)
 {
 __curius_array_at(__curius_id_0_results, 0, 219882445u)=__curius_add_i32(__curius_add_i32(__curius_id_1_first.Item1.__curius_mb_A,__curius_to_i32(__curius_id_1_first.Item1.__curius_mb_F.__curius_mb_W)),__curius_id_1_first.Item2);
-__curius_array_at(__curius_id_0_results, 1, 1108717449u)=(__curius_id_2_second.HasValue?__curius_add_i32((int)__curius_id_2_second.Value.Item1.__curius_mb_B,__curius_id_2_second.Value.Item2):(-1));
+__curius_array_at(__curius_id_0_results, 1, 1108717449u)=(__curius_id_2_second.HasValue?([&]() {
+auto __curius_seq_0 = (int)__curius_nullable_value(__curius_id_2_second, 508427663u).Item1.__curius_mb_B;
+auto __curius_seq_1 = __curius_nullable_value(__curius_id_2_second, 1176124812u).Item2;
+return __curius_add_i32(__curius_seq_0,__curius_seq_1);
+}()):(-1));
 }
 __curius_state=-1;
 return;
@@ -1542,7 +1556,7 @@ __curius_delegate_TuplesKernel __curius_hfunc = global::Kassyi.Curius.Runtime.Ao
 global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_System__ValueTuple_g2_bKassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Item_bSystem__Int32_e __curius_native_1 = default;
 global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = new();
 global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_System__Nullable_g1_bSystem__ValueTuple_g2_bKassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Item_bSystem__Int32_e_e __curius_native_2 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_2 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_2 = __curius_allocated_ptrs_1;
 try
 {
 global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.Marshal___curius_ty_System__ValueTuple_g2_bKassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Item_bSystem__Int32_e(ref first, ref __curius_native_1, __curius_allocated_ptrs_1, hStream);
@@ -1557,8 +1571,7 @@ global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotCont
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_2) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_1);
 }
 }
 #pragma warning restore CS8500
@@ -1653,7 +1666,11 @@ __curius_switch_1_state_0:
 if((int)threadIdx.x==0)
 {
 __curius_array_at(__curius_id_0_results, 0, 982149865u)=__curius_add_i32(__curius_add_i32(__curius_add_i32((int)__curius_id_1_first.Item1.__curius_mb_B,__curius_id_1_first.Item1.__curius_mb_C),__curius_to_i32(__curius_id_1_first.Item1.__curius_mb_F.__curius_mb_W)),__curius_id_1_first.Item2);
-__curius_array_at(__curius_id_0_results, 1, 177288197u)=(__curius_id_2_second.HasValue?__curius_add_i32(__curius_id_2_second.Value.Item1.__curius_mb_A,__curius_id_2_second.Value.Item2):(-1));
+__curius_array_at(__curius_id_0_results, 1, 177288197u)=(__curius_id_2_second.HasValue?([&]() {
+auto __curius_seq_0 = __curius_nullable_value(__curius_id_2_second, 497512610u).Item1.__curius_mb_A;
+auto __curius_seq_1 = __curius_nullable_value(__curius_id_2_second, 1034563890u).Item2;
+return __curius_add_i32(__curius_seq_0,__curius_seq_1);
+}()):(-1));
 }
 __curius_state=-1;
 return;
@@ -1937,7 +1954,7 @@ __curius_delegate_OtherTuplesKernel __curius_hfunc = global::Kassyi.Curius.Runti
 global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_System__ValueTuple_g2_bKassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Item_bSystem__Int32_e __curius_native_1 = default;
 global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = new();
 global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_System__Nullable_g1_bSystem__ValueTuple_g2_bKassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Item_bSystem__Int32_e_e __curius_native_2 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_2 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_2 = __curius_allocated_ptrs_1;
 try
 {
 global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.Marshal___curius_ty_System__ValueTuple_g2_bKassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Item_bSystem__Int32_e(ref first, ref __curius_native_1, __curius_allocated_ptrs_1, hStream);
@@ -1952,8 +1969,7 @@ global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotCont
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_2) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_1);
 }
 }
 #pragma warning restore CS8500

@@ -36,7 +36,7 @@ internal sealed class ParameterPartChanges
         if (model.GetDeclaredSymbol<IMethodSymbol>(method) is not { } symbol ||
             !symbol.Parameters
                 .AsStackEnumerable()
-                .Any(static p => LivenessRecorder.IsTrackedParameter(p) && !p.Type.IsSpanOrReadOnlySpan()) ||
+                .Any(static p => LivenessRecorder.IsTrackedValue(p) && !p.Type.IsSpanOrReadOnlySpan()) ||
             model.GetOperation(method) is not { } root)
         {
             return s_none;
@@ -47,7 +47,7 @@ internal sealed class ParameterPartChanges
         foreach (var operation in root.Descendants())
         {
             if (operation is IParameterReferenceOperation { Parameter: var parameter } &&
-                LivenessRecorder.IsTrackedParameter(parameter))
+                LivenessRecorder.IsTrackedValue(parameter))
             {
                 changes.AddChanges(references, operation, parameter);
             }

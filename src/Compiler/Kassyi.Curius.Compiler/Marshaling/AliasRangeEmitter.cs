@@ -57,9 +57,10 @@ internal static class AliasRangeEmitter
         return scope;
     }
 
-    // __curius_aliases = HostAliasGroups.Find(<ranges>, new byte[] { <traits> }, "<names>");
+    // __curius_aliases = HostAliasGroups.Find(<ranges>, new byte[] { <traits> }, "<names>"[, <layouts>]);
     /// <summary>Writes the call that finds the groups, inside <see cref="WritePinnedRanges"/>.</summary>
-    public static void WriteFind(SourceWriter writer, ImmutableArray<AliasRange> ranges, bool heldArrays = false)
+    public static void WriteFind(SourceWriter writer, ImmutableArray<AliasRange> ranges, bool heldArrays = false,
+        ImmutableArray<AliasConversion> conversions = default)
     {
         // With held arrays, their entries follow those of the arguments: the traits and the names are completed at run
         // time, as the ranges are (HostAliasHeldArrays.Combine)
@@ -67,7 +68,36 @@ internal static class AliasRangeEmitter
         WriteTraitsArgument(writer, ranges, heldArrays);
         writer.Append(", ");
         WriteNamesArgument(writer, ranges, heldArrays);
+        WriteLayoutsArgument(writer, conversions);
         writer.AppendLine(");");
+    }
+
+    // , static (key, layout) => { switch (key) { case <key>: layout.Of<E, S>(); AliasLayout_<E>(layout, 0, 0); break; ... } }
+    // [WHY] The runtime asks for a layout only when arguments of different element types overlap; the delegate is cached,
+    // so a launch without an overlap allocates nothing for it
+    /// <summary>Writes the layouts of the converted element types as the last argument, or nothing without any.</summary>
+    public static void WriteLayoutsArgument(SourceWriter writer, ImmutableArray<AliasConversion> conversions)
+    {
+        if (conversions.IsDefaultOrEmpty)
+        {
+            return;
+        }
+
+        writer.AppendLine(", static (key, layout) =>");
+        using (writer.Scope())
+        {
+            writer.AppendLine("switch (key)");
+            using (writer.Scope())
+            {
+                foreach (var conversion in conversions)
+                {
+                    writer.AppendLine($"case {conversion.Key}:");
+                    writer.AppendLine($"layout.Of<{conversion.HostType}, {conversion.ShadowType}>();");
+                    writer.AppendLine($"{conversion.LayoutMethod}(layout, 0, 0);");
+                    writer.AppendLine("break;");
+                }
+            }
+        }
     }
 
     /// <summary>Writes the traits array argument (including held arrays when present).</summary>

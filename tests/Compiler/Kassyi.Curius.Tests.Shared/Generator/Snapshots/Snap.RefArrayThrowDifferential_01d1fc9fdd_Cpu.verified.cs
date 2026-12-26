@@ -112,11 +112,14 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1814540041u, "RefArrayThro
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1630870884u, "RefArrayThrowDifferentialKernels.cs", 269, 13, "SameDeepKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(655062037u, "RefArrayThrowDifferentialKernels.cs", 283, 9, "SameHeldNullableKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1450049861u, "RefArrayThrowDifferentialKernels.cs", 284, 9, "SameHeldNullableKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1186814461u, "RefArrayThrowDifferentialKernels.cs", 284, 46, "SameHeldNullableKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(377348249u, "RefArrayThrowDifferentialKernels.cs", 285, 9, "SameHeldNullableKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(598274u, "RefArrayThrowDifferentialKernels.cs", 285, 50, "SameHeldNullableKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(203293705u, "RefArrayThrowDifferentialKernels.cs", 286, 9, "SameHeldNullableKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1787965956u, "RefArrayThrowDifferentialKernels.cs", 287, 13, "SameHeldNullableKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(949211857u, "RefArrayThrowDifferentialKernels.cs", 353, 13, "TwoOutKernel", "assigned a, then threw"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1960346525u, "RefArrayThrowDifferentialKernels.cs", 366, 9, "SameNullableHolderKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1065803556u, "RefArrayThrowDifferentialKernels.cs", 366, 40, "SameNullableHolderKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1185597302u, "RefArrayThrowDifferentialKernels.cs", 367, 13, "SameNullableHolderKernel", "Curius: a null array is read"),
 };
 }
@@ -142,7 +145,7 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Items, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Items.Data = handle.AddrOfPinnedObject();
-(allocatedPtrs as global::Kassyi.Curius.Runtime.Interop.HostArrayRegions)?.Record(host.Items, native.Items.Data);
+if (allocatedPtrs is global::Kassyi.Curius.Runtime.Interop.HostArrayRegions held) native.Items.Data = held.RecordHeld(host.Items, native.Items.Data);
 native.Items.Length = host.Items.Length;
 }
 }
@@ -375,7 +378,7 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Items, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Items.Data = handle.AddrOfPinnedObject();
-(allocatedPtrs as global::Kassyi.Curius.Runtime.Interop.HostArrayRegions)?.Record(host.Items, native.Items.Data);
+if (allocatedPtrs is global::Kassyi.Curius.Runtime.Interop.HostArrayRegions held) native.Items.Data = held.RecordHeld(host.Items, native.Items.Data);
 native.Items.Length = host.Items.Length;
 }
 }
@@ -538,7 +541,7 @@ host = value;
 }
 public static unsafe void UnmarshalArrays___curius_nullable_of_RefArrayHolder(in global::System.Nullable<global::Kassyi.Curius.Tests.Shared.Differential.RefArrayHolder> host, ref AotContexts.__curius_nullable_of_RefArrayHolder native, global::Kassyi.Curius.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
-if (!host.HasValue || native.HasValue == 0)
+if (!host.HasValue)
 {
 return;
 }
@@ -4255,7 +4258,7 @@ if (__curius_launch_failure is not null) throw __curius_launch_failure;
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_host_arrays);
 }
 }
 #pragma warning restore CS8500
@@ -4614,7 +4617,7 @@ if (__curius_launch_failure is not null) throw __curius_launch_failure;
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_host_arrays);
 }
 }
 catch (global::System.Exception) when (__curius_out_pending)
@@ -7969,7 +7972,7 @@ if (__curius_launch_failure is not null) throw __curius_launch_failure;
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_host_arrays);
 }
 }
 #pragma warning restore CS8500
@@ -8367,7 +8370,7 @@ if (__curius_launch_failure is not null) throw __curius_launch_failure;
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_host_arrays);
 }
 }
 #pragma warning restore CS8500
@@ -8428,8 +8431,8 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_array_at(__curius_id_3_o, 3, 655062037u)=(__curius_id_2_holder.__curius_mb_Inner.HasValue?1:0);
-__curius_array_at(__curius_id_3_o, 0, 1450049861u)=(__curius_id_2_holder.__curius_mb_Inner.HasValue&&(*__curius_id_1_a)==__curius_id_2_holder.__curius_mb_Inner.Value.__curius_mb_Items?1:0);
-__curius_array_at(__curius_id_3_o, 1, 377348249u)=(__curius_id_2_holder.__curius_mb_Inner.HasValue&&__curius_id_0_first==__curius_id_2_holder.__curius_mb_Inner.Value.__curius_mb_Items?1:0);
+__curius_array_at(__curius_id_3_o, 0, 1450049861u)=(__curius_id_2_holder.__curius_mb_Inner.HasValue&&(*__curius_id_1_a)==__curius_nullable_value(__curius_id_2_holder.__curius_mb_Inner, 1186814461u).__curius_mb_Items?1:0);
+__curius_array_at(__curius_id_3_o, 1, 377348249u)=(__curius_id_2_holder.__curius_mb_Inner.HasValue&&__curius_id_0_first==__curius_nullable_value(__curius_id_2_holder.__curius_mb_Inner, 598274u).__curius_mb_Items?1:0);
 __curius_array_at(__curius_id_3_o, 2, 203293705u)=(__curius_id_0_first==(*__curius_id_1_a)?1:0);
 if(__curius_array_ref(__curius_id_3_o, 1787965956u).length>100)
 {
@@ -8758,7 +8761,7 @@ if (__curius_launch_failure is not null) throw __curius_launch_failure;
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_host_arrays);
 }
 }
 #pragma warning restore CS8500
@@ -10551,7 +10554,7 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-__curius_array_at(__curius_id_2_o, 0, 1960346525u)=(__curius_id_1_holder.HasValue&&(*__curius_id_0_a)==__curius_id_1_holder.Value.__curius_mb_Items?1:0);
+__curius_array_at(__curius_id_2_o, 0, 1960346525u)=(__curius_id_1_holder.HasValue&&(*__curius_id_0_a)==__curius_nullable_value(__curius_id_1_holder, 1065803556u).__curius_mb_Items?1:0);
 if(__curius_array_ref(__curius_id_2_o, 1185597302u).length>100)
 {
 (*__curius_id_0_a)=__curius_id_2_o;
@@ -10866,7 +10869,7 @@ if (__curius_launch_failure is not null) throw __curius_launch_failure;
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_host_arrays);
 }
 }
 #pragma warning restore CS8500

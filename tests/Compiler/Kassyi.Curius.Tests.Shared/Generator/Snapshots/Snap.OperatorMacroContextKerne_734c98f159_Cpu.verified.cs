@@ -86,7 +86,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Operat
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroContextValue
 {
 CuriusArray<unsigned int> __curius_mb_Data;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroContextValue() {}
+__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroContextValue() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroContextValue(CuriusArray<unsigned int> v);
 __device__ inline operator CuriusArray<unsigned int>() const;
 }
@@ -318,7 +318,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Operat
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroContextValue
 {
 CuriusArray<unsigned int> __curius_mb_Data;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroContextValue() {}
+__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroContextValue() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroContextValue(CuriusArray<unsigned int> v);
 __device__ inline operator CuriusArray<unsigned int>() const;
 }
@@ -649,7 +649,7 @@ global::Kassyi.Curius.Tests.Shared.Syntax.OperatorMacroContextKernels.AotContext
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_1);
 }
 }
 #pragma warning restore CS8500
@@ -686,7 +686,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Operat
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroContextValue
 {
 CuriusArray<unsigned int> __curius_mb_Data;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroContextValue() {}
+__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroContextValue() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroContextValue(CuriusArray<unsigned int> v);
 __device__ inline operator CuriusArray<unsigned int>() const;
 }
@@ -1336,7 +1336,7 @@ global::Kassyi.Curius.Tests.Shared.Syntax.OperatorMacroContextKernels.AotContext
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_1);
 }
 }
 #pragma warning restore CS8500
@@ -1386,7 +1386,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Operat
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroContextValue
 {
 CuriusArray<unsigned int> __curius_mb_Data;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroContextValue() {}
+__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroContextValue() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroContextValue(CuriusArray<unsigned int> v);
 __device__ inline operator CuriusArray<unsigned int>() const;
 }
@@ -1773,7 +1773,7 @@ global::Kassyi.Curius.Tests.Shared.Syntax.OperatorMacroContextKernels.AotContext
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_1);
 }
 }
 #pragma warning restore CS8500

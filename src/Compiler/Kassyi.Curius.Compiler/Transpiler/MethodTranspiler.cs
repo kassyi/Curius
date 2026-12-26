@@ -593,6 +593,10 @@ public static class MethodTranspiler
                 DynamicSharedMemoryEmitter.WriteKernelPrologue(in plan, ref context);
                 StackWarpEmitter.WriteKernelPrologue(in plan, ref context);
                 RecursionStackCheck.WritePrologue(in plan, ref context);
+                if (plan is { Kind: MethodEmissionKind.Kernel, Symbol: { } kernel })
+                {
+                    ParameterPointers.WriteValuePointers(kernel, ref context);
+                }
 
                 if (plan.HasAutoResult)
                 {

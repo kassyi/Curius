@@ -81,6 +81,8 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(454843272u, "TupleShapeDif
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(368073242u, "TupleShapeDifferentialKernels.cs", 98, 9, "SmallElementsKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1650091164u, "TupleShapeDifferentialKernels.cs", 99, 9, "SmallElementsKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(621613360u, "TupleShapeDifferentialKernels.cs", 105, 9, "NullableTupleKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2087715728u, "TupleShapeDifferentialKernels.cs", 105, 29, "NullableTupleKernel", "Nullable object must have a value."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1400959952u, "TupleShapeDifferentialKernels.cs", 105, 46, "NullableTupleKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1577507192u, "TupleShapeDifferentialKernels.cs", 123, 9, "TupleLocalKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2013795108u, "TupleShapeDifferentialKernels.cs", 124, 9, "TupleLocalKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1559018847u, "TupleShapeDifferentialKernels.cs", 132, 27, "SharedTupleKernel", "Curius: a null array is read"),
@@ -840,7 +842,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.TupleShapeDifferentialKernels.Ao
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
 }
 }
 #pragma warning restore CS8500
@@ -1162,7 +1164,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.TupleShapeDifferentialKernels.Ao
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
 }
 }
 #pragma warning restore CS8500
@@ -1484,7 +1486,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.TupleShapeDifferentialKernels.Ao
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
 }
 }
 #pragma warning restore CS8500
@@ -1806,7 +1808,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.TupleShapeDifferentialKernels.Ao
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
 }
 }
 #pragma warning restore CS8500
@@ -2129,7 +2131,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.TupleShapeDifferentialKernels.Ao
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
 }
 }
 #pragma warning restore CS8500
@@ -2463,7 +2465,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.TupleShapeDifferentialKernels.Ao
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
 }
 }
 #pragma warning restore CS8500
@@ -2798,7 +2800,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.TupleShapeDifferentialKernels.Ao
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
 }
 }
 #pragma warning restore CS8500
@@ -3105,7 +3107,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.TupleShapeDifferentialKernels.Ao
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
 }
 }
 #pragma warning restore CS8500
@@ -3417,7 +3419,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.TupleShapeDifferentialKernels.Ao
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
 }
 }
 #pragma warning restore CS8500
@@ -3731,7 +3733,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.TupleShapeDifferentialKernels.Ao
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
 }
 }
 #pragma warning restore CS8500
@@ -3773,7 +3775,11 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-__curius_array_at(__curius_id_1_o, 0, 621613360u)=(__curius_id_0_p.HasValue?__curius_add_i32(__curius_mul_i32(__curius_id_0_p.Value.Item1,10),__curius_id_0_p.Value.Item2):(-1));
+__curius_array_at(__curius_id_1_o, 0, 621613360u)=(__curius_id_0_p.HasValue?([&]() {
+auto __curius_seq_0 = __curius_mul_i32(__curius_nullable_value(__curius_id_0_p, 2087715728u).Item1,10);
+auto __curius_seq_1 = __curius_nullable_value(__curius_id_0_p, 1400959952u).Item2;
+return __curius_add_i32(__curius_seq_0,__curius_seq_1);
+}()):(-1));
 __curius_state=-1;
 return;
 }
@@ -4041,7 +4047,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.TupleShapeDifferentialKernels.Ao
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
 }
 }
 #pragma warning restore CS8500
@@ -4379,7 +4385,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.TupleShapeDifferentialKernels.Ao
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
 if (__curius_shadow_0 != null) global::System.Buffers.ArrayPool<byte>.Shared.Return(__curius_shadow_0);
 }
 }
@@ -4694,7 +4700,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.TupleShapeDifferentialKernels.Ao
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
 }
 }
 #pragma warning restore CS8500
@@ -5706,7 +5712,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.TupleShapeDifferentialKernels.Ao
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
 if (__curius_shadow_0 != null) global::System.Buffers.ArrayPool<byte>.Shared.Return(__curius_shadow_0);
 }
 }

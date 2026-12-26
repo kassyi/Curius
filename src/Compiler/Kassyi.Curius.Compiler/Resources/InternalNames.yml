@@ -228,6 +228,9 @@ Lowering:
     # for(int __curius_foreach_s_<n> = 0; ...) { char c = __curius_string_char(u"...", __curius_foreach_s_<n>); ... }
     ForEachStringIndexPrefix: __curius_foreach_s_
     UnrollIndexPrefix: __curius_unroll_
+    # The counter of a loop made of a Gpu.ForUnroll whose body takes a reference to its loop variable, which is then
+    # a copy: for (int __curius_unrolln_<n> = 0; ...) { int __curius_unroll_<n> = __curius_unrolln_<n>; ... }
+    UnrollCounterPrefix: __curius_unrolln_
     # The unsigned index of a Gpu.GridStrideLoop and its count and step, each read once before the loop (__curius_gsl_<n>,
     # __curius_gsl_n_<n>, __curius_gsl_s_<n>); the C++ emitter and the managed rewrite both spell them
     GridStrideIndexPrefix: __curius_gsl_
@@ -348,6 +351,10 @@ Launcher:
     AliasCopyPrefix: __curius_alias_copy_
     AliasStartPrefix: __curius_alias_start_
     AliasReferencePrefix: __curius_alias_ref_
+    # The variable that the managed kernel gets for a ref / out array that may be a field of such a struct, and its array
+    # before the kernel runs
+    ManagedReferencePrefix: __curius_managed_ref_
+    ManagedReferenceBeforePrefix: __curius_managed_before_
     # A ref / out array parameter that the kernel may assign (KernelParameterKind.ArrayReference): the slot that holds
     # its CuriusArray during the launch (a device allocation on CUDA, a local on the CPU), the copy that the CUDA
     # launcher reads back into, the value it resolves to, and the element offset of a candidate argument; the slot that
@@ -365,9 +372,11 @@ Launcher:
     # True from the clearing of the out arrays until the launcher gives the caller what the kernel left: a failure while it
     # is true (before the kernel ran) gives each out variable the value it had
     ReferenceOutPending: __curius_out_pending
-    # A group of converted elements (HostAliasStaging): the loop over the groups, the host elements and their device
-    # layout of one group, the loop over its elements, and the handles that the CPU Marshal_ calls pin
-    AliasGroup: __curius_alias_group
+    # The groups of converted elements (HostAliasStaging): the loop over the runs of elements, the loop over the held
+    # arrays and views, the host elements and their device layout of one run, the loop over its elements, and the handles
+    # that the CPU Marshal_ calls pin
+    AliasRun: __curius_alias_run
+    AliasEntry: __curius_alias_entry
     AliasHost: __curius_alias_host
     AliasNative: __curius_alias_native
     AliasIndex: __curius_alias_index
@@ -545,6 +554,9 @@ Prelude:
     # The index of an element of a stack array or an [InlineArray]: IndexOutOfRangeException outside the array;
     # checked on the native CPU build and the checked CUDA build
     ElementIndex: { Value: __curius_element_index, Prelude: ErrorChannel.hpp }
+    # The Value of a Nullable that the C# reads or casts to T: InvalidOperationException without a value; checked on the
+    # native CPU build and the checked CUDA build
+    NullableValue: { Value: __curius_nullable_value, Prelude: ErrorChannel.hpp }
     # The checked conversion of a ulong array index to long before the array is checked for null or bounds (#1988)
     ArrayIndexU64: { Value: __curius_array_index_u64, Prelude: Types.hpp }
     # The array of a Gpu.NotNull call: a null array fails with NullReferenceException, a null kernel argument included

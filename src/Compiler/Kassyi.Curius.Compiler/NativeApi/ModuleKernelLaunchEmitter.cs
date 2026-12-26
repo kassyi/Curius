@@ -131,10 +131,11 @@ internal static class ModuleKernelLaunchEmitter
         WriteNullChecks(writer, plan.Arguments);
         WriteLaunchLimitCheck(writer, launcherName, plan.Launch);
         EmitFunctionLoad(writer, classQualifiedName, moduleField, entryPoint, launcherName, plan.Launch);
-        EmitArgumentsAndLaunch(writer, contextTypeName, plan);
+        EmitArgumentsAndLaunch(writer, contextTypeName, launcherName, plan);
     }
 
     // using CudaContextScope __curius_cuda_context_scope = new();
+    // LaunchDriverCalls.ThrowIfCapturing(<stream or IntPtr.Zero>, "<launcher>");
     // IntPtr __curius_hfunc = GpuKernelLoader.LoadAotKernel(<class>.__curius_host.__curius_modules.<module>.Value,
     //     "<entry point>");
     // [DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, <sharedMemBytes>, "<launcher>");]
@@ -144,6 +145,9 @@ internal static class ModuleKernelLaunchEmitter
         // [WHY] Every launcher local has an explicit type: in a class named 'var', 'var' names that class
         writer.AppendLine(
             $"using {HostTypeNames.CudaContextScope} {CudaContextScope} = new();");
+        // [WHY] Every launch waits (EmitLaunchSynchronization), so one that conflicts with the capture of a stream is
+        // refused before anything is allocated; the driver would invalidate the capture
+        writer.AppendLine($"{HostTypeNames.LaunchDriverCalls}.ThrowIfCapturing({launch.Stream ?? Zero}, {Literal(launcherName)});");
         var entryPointLiteral = Literal(entryPoint);
         writer.AppendLine($"{HostTypeNames.IntPtr} {FunctionHandle} = {HostTypeNames.GpuKernelLoader}.LoadAotKernel(" +
             $"{KernelHostNames.GetModuleExpression(classQualifiedName, moduleField)}.Value, {entryPointLiteral});");
@@ -163,12 +167,13 @@ internal static class ModuleKernelLaunchEmitter
 
     // <buffers> <launch> <outputs>, or, when the launcher compares its arguments for shared memory:
     // HostAliasGroups? __curius_aliases = null; try { <groups> <buffers> <launch> <outputs> } finally { <free> }
-    private static void EmitArgumentsAndLaunch(SourceWriter writer, string? contextTypeName,
+    private static void EmitArgumentsAndLaunch(SourceWriter writer, string? contextTypeName, string launcherName,
         ModuleKernelLaunchPlan plan)
     {
         if (!plan.ComparesAliases)
         {
             EmitBufferAllocations(writer, plan);
+            EmitCopyBackCheck(writer, launcherName, plan);
             EmitLaunchAndOutputs(writer, contextTypeName, plan);
             return;
         }
@@ -181,6 +186,7 @@ internal static class ModuleKernelLaunchEmitter
         {
             ModuleAliasGroupEmitter.EmitGroups(writer, plan);
             EmitBufferAllocations(writer, plan);
+            EmitCopyBackCheck(writer, launcherName, plan);
             EmitLaunchAndOutputs(writer, contextTypeName, plan);
         }
 
@@ -190,6 +196,41 @@ internal static class ModuleKernelLaunchEmitter
             ModuleAliasGroupEmitter.EmitFree(writer, plan);
         }
     }
+
+    // if (<d>[?].Length > 0 || ...) LaunchDriverCalls.ThrowIfCopyBackConflicts("<launcher>");   (a launcher with a stream)
+    // [WHY] GpuBuffer<T>.CopyToHost copies on the default stream, which conflicts with the capture of a blocking stream
+    // also when the launch itself is on another stream. A buffer that copies nothing back (an empty or null array, a
+    // member of an alias group) does not conflict, and without a stream parameter the launch is on the default stream,
+    // which EmitFunctionLoad has checked
+    private static void EmitCopyBackCheck(SourceWriter writer, string launcherName, ModuleKernelLaunchPlan plan)
+    {
+        var copiesBack = plan.Arguments
+            .AsStackEnumerable()
+            .Any(static argument => CopiesBack(argument));
+        if (plan.Launch.Stream is null || !copiesBack)
+        {
+            return;
+        }
+
+        writer.Append("if ");
+        using (writer.Parentheses())
+        {
+            var separator = "";
+            foreach (var argument in plan.Arguments)
+            {
+                if (CopiesBack(argument))
+                {
+                    writer.Append($"{separator}{GetDeviceBuffer(argument)}{GetAccess(plan, argument)}Length > 0");
+                    separator = " || ";
+                }
+            }
+        }
+
+        writer.AppendLine($" {HostTypeNames.LaunchDriverCalls}.ThrowIfCopyBackConflicts({Literal(launcherName)});");
+    }
+
+    // Whether the launcher copies the buffer of the argument back after the launch
+    private static bool CopiesBack(ModuleKernelArgument argument) => argument is { IsStaged: true, CopyOut: true };
 
     private static void EmitLaunchAndOutputs(SourceWriter writer, string? contextTypeName, ModuleKernelLaunchPlan plan)
     {
@@ -453,8 +494,8 @@ internal static class ModuleKernelLaunchEmitter
     {
         writer.AppendLine();
         writer.AppendLine(launch.Stream is { } stream
-            ? $"{ThrowIfError}({HostTypeNames.CudaDriverApi}.cuStreamSynchronize({stream}));"
-            : $"{ThrowIfError}({HostTypeNames.CudaDriverApi}.cuCtxSynchronize());");
+            ? $"{HostTypeNames.LaunchDriverCalls}.Wait({stream});"
+            : $"{HostTypeNames.LaunchDriverCalls}.WaitForContext();");
     }
 
     // [if (!(__curius_aliases?.IsMember(<k>) == true))]   (the group of a member copied it back)
@@ -464,7 +505,7 @@ internal static class ModuleKernelLaunchEmitter
     {
         foreach (var argument in plan.Arguments)
         {
-            if (!argument.IsStaged || !argument.CopyOut)
+            if (!CopiesBack(argument))
             {
                 continue;
             }

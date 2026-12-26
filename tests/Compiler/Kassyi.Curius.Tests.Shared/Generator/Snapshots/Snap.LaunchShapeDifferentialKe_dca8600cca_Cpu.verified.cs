@@ -938,7 +938,7 @@ for(unsigned int __curius_gsl_0 = __curius_grid_stride_start(); __curius_gsl_0 <
 {
 int __curius_id_9_i = (int)__curius_gsl_0;
 {
-atomicAdd(&__curius_array_at(__curius_id_6_dstMulti, __curius_id_9_i, 605530595u),__curius_add_i32(__curius_array_at(__curius_id_2_src, __curius_id_9_i, 960611170u)^(__curius_mul_i32(__curius_id_9_i,0x45D9F3B)),__curius_id_5_bias));
+(__curius_args{&__curius_array_at(__curius_id_6_dstMulti, __curius_id_9_i, 605530595u), static_cast<int>(__curius_add_i32(__curius_array_at(__curius_id_2_src, __curius_id_9_i, 960611170u)^(__curius_mul_i32(__curius_id_9_i,0x45D9F3B)),__curius_id_5_bias))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return atomicAdd(__curius_seq_0,__curius_seq_1); }));
 }
 }
 }
@@ -950,7 +950,7 @@ for(unsigned int __curius_gsl_1 = __curius_grid_stride_start(); __curius_gsl_1 <
 {
 int __curius_id_12_i = (int)__curius_gsl_1;
 {
-atomicAdd(&__curius_array_at(__curius_id_7_dstShort, __curius_id_12_i, 758120639u),__curius_add_i32(__curius_add_i32(__curius_array_at(__curius_id_2_src, __curius_id_12_i, 223496978u),__curius_id_10_state),__curius_mul_i32(__curius_id_12_i,17)));
+(__curius_args{&__curius_array_at(__curius_id_7_dstShort, __curius_id_12_i, 758120639u), static_cast<int>(__curius_add_i32(__curius_add_i32(__curius_array_at(__curius_id_2_src, __curius_id_12_i, 223496978u),__curius_id_10_state),__curius_mul_i32(__curius_id_12_i,17)))}.call([&](auto&& __curius_seq_2, auto&& __curius_seq_3) { return atomicAdd(__curius_seq_2,__curius_seq_3); }));
 }
 }
 }
@@ -1294,7 +1294,7 @@ __curius_delegate_GridStrideLoopMetamorphicKernel __curius_hfunc = global::Kassy
 global::Kassyi.Curius.Tests.Shared.Differential.LaunchShapeDifferentialKernels.AotContexts.GridStrideLoopInputs __curius_native_0 = default;
 global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_0 = new();
 global::Kassyi.Curius.Tests.Shared.Differential.LaunchShapeDifferentialKernels.AotContexts.GridStrideLoopResults __curius_native_1 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = __curius_allocated_ptrs_0;
 try
 {
 global::Kassyi.Curius.Tests.Shared.Differential.LaunchShapeDifferentialKernels.AotContexts.Marshal_GridStrideLoopInputs(ref inputs, ref __curius_native_0, __curius_allocated_ptrs_0, hStream);
@@ -1306,8 +1306,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.LaunchShapeDifferentialKernels.A
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
 }
 }
 #pragma warning restore CS8500
@@ -2343,7 +2342,7 @@ __curius_delegate_CrossAxisWarpShuffleAndActiveMaskKernel __curius_hfunc = globa
 global::Kassyi.Curius.Tests.Shared.Differential.LaunchShapeDifferentialKernels.AotContexts.CrossAxisShuffleInputs __curius_native_0 = default;
 global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_0 = new();
 global::Kassyi.Curius.Tests.Shared.Differential.LaunchShapeDifferentialKernels.AotContexts.CrossAxisShuffleResults __curius_native_1 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = __curius_allocated_ptrs_0;
 try
 {
 global::Kassyi.Curius.Tests.Shared.Differential.LaunchShapeDifferentialKernels.AotContexts.Marshal_CrossAxisShuffleInputs(ref inputs, ref __curius_native_0, __curius_allocated_ptrs_0, hStream);
@@ -2355,8 +2354,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.LaunchShapeDifferentialKernels.A
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
 }
 }
 #pragma warning restore CS8500

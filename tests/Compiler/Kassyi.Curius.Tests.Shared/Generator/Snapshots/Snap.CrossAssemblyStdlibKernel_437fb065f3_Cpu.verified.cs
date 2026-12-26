@@ -542,7 +542,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_3_lane=(int)threadIdx.x;
-__curius_ctx->__curius_arg_temp_0=__curius_ctor_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__CarryState(__curius_array_at(__curius_ctx->__curius_id_0_generate, __curius_ctx->__curius_id_3_lane, 725398113u), __curius_array_at(__curius_ctx->__curius_id_1_propagate, __curius_ctx->__curius_id_3_lane, 1530641885u));
+__curius_ctx->__curius_arg_temp_0=(__curius_args{static_cast<unsigned int>(__curius_array_at(__curius_ctx->__curius_id_0_generate, __curius_ctx->__curius_id_3_lane, 725398113u)), static_cast<unsigned int>(__curius_array_at(__curius_ctx->__curius_id_1_propagate, __curius_ctx->__curius_id_3_lane, 1530641885u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_ctor_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__CarryState(__curius_seq_0, __curius_seq_1); }));
 __curius_warp_region_enter(__curius_root,__curius_ctx,0);
 goto __curius_switch_1_state_1;
 }

@@ -15,64 +15,18 @@ namespace Kassyi.Curius.Tests.Shared.Generator;
 [TestTarget(ExecutionTarget.CpuExecution)]
 public class TypeNameCollisionTests
 {
-    private const string LibrarySource = """
-        using Kassyi.Curius.Core;
-
-        namespace N
-        {
-            public struct T { public int V; }
-            public struct O { public int A; public struct I { public int V; } }
-            public struct G<U> { public U V; }
-
-            public static class LibraryFunctions
-            {
-                [GpuDeviceFunction]
-                public static int Use(T t, O.I i, G<int> g) => t.V + i.V + g.V;
-            }
-        }
-        """;
+    private static readonly string s_librarySource =
+        RoslynTestUtility.ReadTestCase("Generator/TypeNameCollision_Library.cs");
 
     // The source declares the same full names with wider fields, so a read through the wrong layout gives another value
-    private const string KernelSource = """
-        extern alias X;
-        using Kassyi.Curius.Core;
-        namespace N
-        {
-            public struct T { public long V; }
-            public struct O { public long A; public struct I { public long V; } }
-            public struct G<U> { public U V; public long W; }
-        }
-
-        namespace CollisionRun
-        {
-            public static partial class CollisionKernels
-            {
-                [GpuKernel]
-                public static void CollisionKernel(long[] o)
-                {
-                    int t = ThreadIndex.X;
-                    var a = new N.T { V = 1L << 40 };
-                    var b = new X::N.T { V = 7 };
-                    var c = new N.O.I { V = 1L << 41 };
-                    var d = new X::N.O.I { V = 9 };
-                    var e = new N.G<int> { V = 3, W = 1L << 42 };
-                    var f = new X::N.G<int> { V = 4 };
-                    o[t] = a.V + b.V + c.V + d.V + e.V + e.W + f.V;
-                }
-            }
-
-            public static class Runner
-            {
-                public static void Go(long[] o) => CollisionKernels.LaunchCollisionKernel(o, blockDimX: 1);
-            }
-        }
-        """;
+    private static readonly string s_kernelSource =
+        RoslynTestUtility.ReadTestCase("Generator/TypeNameCollision_WiderSourceTypes.cs");
 
     private static byte[] BuildLibrary(string assemblyName)
     {
 #pragma warning disable RS0030 // The single place that parses the source of the in-memory reference library
         var library = CSharpCompilation.Create(assemblyName,
-            [CSharpSyntaxTree.ParseText(LibrarySource)],
+            [CSharpSyntaxTree.ParseText(s_librarySource)],
             RoslynTestUtility.BaseReferences,
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
 #pragma warning restore RS0030
@@ -85,18 +39,12 @@ public class TypeNameCollisionTests
     private const string SharedNameError = "): CURI0090: ";
 
     // A library that declares the types and no device function, so it has no device export record
-    private const string TypesOnlyLibrarySource = """
-        namespace N
-        {
-            public struct T { public int V; }
-            public struct O { public int A; public struct I { public int V; } }
-            public struct G<U> { public U V; }
-        }
-        """;
+    private static readonly string s_typesOnlyLibrarySource =
+        RoslynTestUtility.ReadTestCase("Generator/TypeNameCollision_TypesOnlyLibrary.cs");
 
     // The library as its own build makes it: the generator runs on it, so it exports device code (its records)
     private static MetadataReference BuildExportingLibrary(string assemblyName, string alias) =>
-        DeviceLibraryBuilder.Build(assemblyName, null, LibrarySource).WithAliases([alias]);
+        DeviceLibraryBuilder.Build(assemblyName, null, s_librarySource).WithAliases([alias]);
 
     private static string GeneratedText(Compilation output, Compilation input)
     {
@@ -132,7 +80,7 @@ public class TypeNameCollisionTests
     {
         var library = BuildExportingLibrary("AliasedLib", "X");
 
-        var (input, output) = Generate(dialect, KernelSource, library);
+        var (input, output) = Generate(dialect, s_kernelSource, library);
 
         var text = GeneratedText(output, input);
         Assert.Empty(KernelDiagnostics.FindStatedFailures(new KernelDiagnosticsRun(input, output, [], [])));
@@ -150,26 +98,9 @@ public class TypeNameCollisionTests
     public void Generate_NoReferenceDeclaresTheFullName_AddsNoOrdinal()
     {
         var library = BuildExportingLibrary("AliasedLib", "X");
-        const string Source = """
-            extern alias X;
-            using Kassyi.Curius.Core;
-            namespace M { public struct T { public long V; } }
-            namespace CollisionRun
-            {
-                public static partial class PlainKernels
-                {
-                    [GpuKernel]
-                    public static void PlainKernel(long[] o)
-                    {
-                        var a = new M.T { V = 1L << 40 };
-                        var b = new X::N.T { V = 7 };
-                        o[ThreadIndex.X] = a.V + b.V;
-                    }
-                }
-            }
-            """;
+        var source = RoslynTestUtility.ReadTestCase("Generator/TypeNameCollision_OtherNamespace.cs");
 
-        var (input, output) = Generate("Cuda", Source, library);
+        var (input, output) = Generate("Cuda", source, library);
 
         Assert.DoesNotContain("__curius_ty_M__T_o", GeneratedText(output, input), StringComparison.Ordinal);
     }
@@ -181,28 +112,10 @@ public class TypeNameCollisionTests
     {
         var x = BuildExportingLibrary("AliasedLibX", "X");
         var y = BuildExportingLibrary("AliasedLibY", "Y");
-        const string Source = """
-            extern alias X;
-            extern alias Y;
-            using Kassyi.Curius.Core;
-            namespace N { public struct T { public long V; } }
-            namespace CollisionRun
-            {
-                public static partial class OrderKernels
-                {
-                    [GpuKernel]
-                    public static void OrderKernel(long[] o)
-                    {
-                        var a = new N.T { V = 1L << 40 };
-                        var b = new X::N.T { V = 7 };
-                        o[ThreadIndex.X] = a.V + b.V;
-                    }
-                }
-            }
-            """;
+        var source = RoslynTestUtility.ReadTestCase("Generator/TypeNameCollision_TwoReferences.cs");
 
-        var (inputXy, outputXy) = Generate("Cuda", Source, x, y);
-        var (inputYx, outputYx) = Generate("Cuda", Source, y, x);
+        var (inputXy, outputXy) = Generate("Cuda", source, x, y);
+        var (inputYx, outputYx) = Generate("Cuda", source, y, x);
 
         var xy = GeneratedText(outputXy, inputXy);
         Assert.Contains("__curius_ty_N__T_o2", xy, StringComparison.Ordinal);
@@ -220,55 +133,13 @@ public class TypeNameCollisionTests
     [InlineData("Cuda")]
     public async Task Generate_AliasedTypeIsNumberedInItsLibrary_NumbersTheSourceTypeAfterIt(string dialect)
     {
-        const string Numbered = """
-            using Kassyi.Curius.Core;
-            namespace N
-            {
-                public struct T { public int V; }
-                public struct G<U> { public U V; }
-                public static partial class F
-                {
-                    [GpuDeviceFunction] public static int Next(int i) => i + 5678;
-                    [GpuDeviceFunction] public static int Use(T t, G<int> g) => t.V + g.V;
-                }
-            }
-            """;
-        const string Source = """
-            extern alias X;
-            using Kassyi.Curius.Core;
-            namespace N
-            {
-                public struct T { public long V; }
-                public struct G<U> { public U V; public long W; }
-                public static partial class F { [GpuDeviceFunction] public static int Next(int i) => i + 1234; }
-            }
-            namespace CollisionRun
-            {
-                public static partial class RecordedOrdinalKernels
-                {
-                    [GpuKernel]
-                    public static void RecordedOrdinalKernel(long[] o)
-                    {
-                        var a = new N.T { V = 1L << 40 };
-                        var b = new N.G<int> { V = 3, W = 1L << 42 };
-                        int c = X::N.F.Use(new X::N.T { V = 7 }, new X::N.G<int> { V = 4 });
-                        o[ThreadIndex.X] = a.V + b.V + b.W + c + N.F.Next(1) + X::N.F.Next(1);
-                    }
-                }
-            }
-            """;
-        const string First = """
-            namespace N
-            {
-                public struct T { public short V; }
-                public struct G<U> { public U V; public short W; }
-                public static class F { }
-            }
-            """;
-        var first = DeviceLibraryBuilder.Build("FirstLib", null, First).WithAliases(["E"]);
-        var numbered = DeviceLibraryBuilder.BuildWithReferences("NumberedLib", null, [first], Numbered)
+        var numberedSource = RoslynTestUtility.ReadTestCase("Generator/TypeNameCollision_NumberedLibrary.cs");
+        var source = RoslynTestUtility.ReadTestCase("Generator/TypeNameCollision_RecordedOrdinal.cs");
+        var firstSource = RoslynTestUtility.ReadTestCase("Generator/TypeNameCollision_FirstLibrary.cs");
+        var first = DeviceLibraryBuilder.Build("FirstLib", null, firstSource).WithAliases(["E"]);
+        var numbered = DeviceLibraryBuilder.BuildWithReferences("NumberedLib", null, [first], numberedSource)
             .WithAliases(["X"]);
-        var input = RoslynTestUtility.CreateCompilation(Source).AddReferences(numbered);
+        var input = RoslynTestUtility.CreateCompilation(source).AddReferences(numbered);
 
         var run = await KernelDiagnostics.RunCompilationAsync(input, dialect);
 
@@ -291,27 +162,10 @@ public class TypeNameCollisionTests
     {
         var x = BuildExportingLibrary("AliasedLibX", "X");
         var y = BuildExportingLibrary("AliasedLibY", "Y");
-        const string Source = """
-            extern alias X;
-            extern alias Y;
-            using Kassyi.Curius.Core;
-            namespace CollisionRun
-            {
-                public static partial class PairKernels
-                {
-                    [GpuKernel]
-                    public static void PairKernel(int[] o)
-                    {
-                        var a = new X::N.T { V = 1 };
-                        var b = new Y::N.T { V = 2 };
-                        o[ThreadIndex.X] = a.V + b.V;
-                    }
-                }
-            }
-            """;
+        var source = RoslynTestUtility.ReadTestCase("Generator/TypeNameCollision_ReferencedPair.cs");
 
         var run = await KernelDiagnostics.RunCompilationAsync(
-            RoslynTestUtility.CreateCompilation(Source).AddReferences(x, y), dialect);
+            RoslynTestUtility.CreateCompilation(source).AddReferences(x, y), dialect);
 
         Assert.Contains(run.Analyzer.Concat(run.Generator),
             static d => d.Id == CuriusDiagnostics.DeviceExportNameCollision.Id);
@@ -322,7 +176,7 @@ public class TypeNameCollisionTests
     public void Generate_SourceTypeAndAliasedType_ManagedRunReadsBothLayouts()
     {
         var libraryBytes = BuildLibrary("AliasedLib");
-        var input = RoslynTestUtility.CreateCompilation(KernelSource)
+        var input = RoslynTestUtility.CreateCompilation(s_kernelSource)
             .AddReferences(MetadataReference.CreateFromImage(libraryBytes).WithAliases(["X"]));
         var (_, output, _) = GeneratorTestRunner.RunGenerator(input, "Cpu");
         using var image = new MemoryStream();
@@ -358,7 +212,7 @@ public class TypeNameCollisionTests
 
     private static MetadataReference BuildRecordlessLibrary(string kind, string alias) => kind == "Plain"
         ? MetadataReference.CreateFromImage(BuildLibrary("AliasedLib")).WithAliases([alias])
-        : DeviceLibraryBuilder.Build("AliasedLib", null, TypesOnlyLibrarySource).WithAliases([alias]);
+        : DeviceLibraryBuilder.Build("AliasedLib", null, s_typesOnlyLibrarySource).WithAliases([alias]);
 
     // The repro of the issue: the reference has no record, and still its N.T must not share a name with the source N.T
     [Theory]
@@ -368,7 +222,7 @@ public class TypeNameCollisionTests
     {
         var library = BuildRecordlessLibrary(kind, "X");
 
-        var (input, output) = Generate(dialect, KernelSource, library);
+        var (input, output) = Generate(dialect, s_kernelSource, library);
 
         var text = GeneratedText(output, input);
         Assert.Empty(KernelDiagnostics.FindStatedFailures(new KernelDiagnosticsRun(input, output, [], [])));
@@ -390,25 +244,8 @@ public class TypeNameCollisionTests
     {
         var x = BuildRecordlessLibrary("Plain", "X");
         var y = MetadataReference.CreateFromImage(BuildLibrary("AliasedLibY")).WithAliases(["Y"]);
-        const string Source = """
-            extern alias X;
-            extern alias Y;
-            using Kassyi.Curius.Core;
-            namespace CollisionRun
-            {
-                public static partial class PlainPairKernels
-                {
-                    [GpuKernel]
-                    public static void PlainPairKernel(int[] o)
-                    {
-                        var a = new X::N.T { V = 1 };
-                        var b = new Y::N.T { V = 2 };
-                        o[ThreadIndex.X] = a.V + b.V;
-                    }
-                }
-            }
-            """;
-        var input = RoslynTestUtility.CreateCompilation(Source).AddReferences(x, y);
+        var source = RoslynTestUtility.ReadTestCase("Generator/TypeNameCollision_RecordlessPair.cs");
+        var input = RoslynTestUtility.CreateCompilation(source).AddReferences(x, y);
 
         var run = await KernelDiagnostics.RunCompilationAsync(input, dialect);
 
@@ -472,25 +309,8 @@ public class TypeNameCollisionTests
         string dialect)
     {
         var library = BuildRecordlessLibrary("Plain", "X");
-        const string Source = """
-            extern alias X;
-            using Kassyi.Curius.Core;
-            namespace N.O { public struct I { public long V; } }
-            namespace CollisionRun
-            {
-                public static partial class NestedPathKernels
-                {
-                    [GpuKernel]
-                    public static void NestedPathKernel(long[] o)
-                    {
-                        var a = new N.O.I { V = 1L << 40 };
-                        var b = new X::N.O.I { V = 7 };
-                        o[ThreadIndex.X] = a.V + b.V;
-                    }
-                }
-            }
-            """;
-        var input = RoslynTestUtility.CreateCompilation(Source).AddReferences(library);
+        var source = RoslynTestUtility.ReadTestCase("Generator/TypeNameCollision_NestedTypePath.cs");
+        var input = RoslynTestUtility.CreateCompilation(source).AddReferences(library);
 
         var run = await KernelDiagnostics.RunCompilationAsync(input, dialect);
 
@@ -509,60 +329,12 @@ public class TypeNameCollisionTests
     [InlineData("Cuda", false)]
     public async Task Analyze_NestedTypePathEqualToAnExportedNamespacePath_ReportsCuri0090(string dialect, bool isStruct)
     {
-        const string Library = """
-            using Kassyi.Curius.Core;
-            namespace N.O
-            {
-                public struct I { public int V; }
-                public static class F
-                {
-                    [GpuDeviceFunction] public static int Read(I i) => i.V;
-                    [GpuDeviceFunction] public static int Next(int i) => i + 1;
-                }
-            }
-            """;
-        const string StructSource = """
-            extern alias X;
-            using Kassyi.Curius.Core;
-            namespace N { public struct O { public long A; public struct I { public long V; } } }
-            namespace CollisionRun
-            {
-                public static partial class ExportedPathKernels
-                {
-                    [GpuKernel]
-                    public static void ExportedPathKernel(long[] o)
-                    {
-                        var a = new N.O.I { V = 1L << 40 };
-                        var b = new X::N.O.I { V = 7 };
-                        o[ThreadIndex.X] = a.V + X::N.O.F.Read(b);
-                    }
-                }
-            }
-            """;
-        const string FunctionSource = """
-            extern alias X;
-            using Kassyi.Curius.Core;
-            namespace N
-            {
-                public static partial class O
-                {
-                    public static partial class F { [GpuDeviceFunction] public static int Next(int i) => i + 100; }
-                }
-            }
-            namespace CollisionRun
-            {
-                public static partial class ExportedPathKernels
-                {
-                    [GpuKernel]
-                    public static void ExportedPathKernel(int[] o)
-                    {
-                        o[ThreadIndex.X] = N.O.F.Next(1) + X::N.O.F.Next(1);
-                    }
-                }
-            }
-            """;
-        var library = DeviceLibraryBuilder.Build("ExportedPathLib", null, Library).WithAliases(["X"]);
-        var input = RoslynTestUtility.CreateCompilation(isStruct ? StructSource : FunctionSource).AddReferences(library);
+        var librarySource = RoslynTestUtility.ReadTestCase("Generator/TypeNameCollision_NamespacePathLibrary.cs");
+        var structSource = RoslynTestUtility.ReadTestCase("Generator/TypeNameCollision_NamespacePathStruct.cs");
+        var functionSource = RoslynTestUtility.ReadTestCase("Generator/TypeNameCollision_NamespacePathFunction.cs");
+        var library = DeviceLibraryBuilder.Build("ExportedPathLib", null, librarySource).WithAliases(["X"]);
+        var input = RoslynTestUtility.CreateCompilation(isStruct ? structSource : functionSource)
+            .AddReferences(library);
 
         var run = await KernelDiagnostics.RunCompilationAsync(input, dialect);
 
@@ -577,28 +349,10 @@ public class TypeNameCollisionTests
     [InlineData("Cuda")]
     public async Task Analyze_FunctionsOfTypesWithOneFullName_ReportsNothing(string dialect)
     {
-        const string Library = """
-            using Kassyi.Curius.Core;
-            namespace N { public static class F { [GpuDeviceFunction] public static int Next(int i) => i + 5678; } }
-            """;
-        const string Source = """
-            extern alias X;
-            using Kassyi.Curius.Core;
-            namespace N { public static partial class F { [GpuDeviceFunction] public static int Next(int i) => i + 1234; } }
-            namespace CollisionRun
-            {
-                public static partial class NumberedFunctionKernels
-                {
-                    [GpuKernel]
-                    public static void NumberedFunctionKernel(int[] o)
-                    {
-                        o[ThreadIndex.X] = N.F.Next(1) + X::N.F.Next(1);
-                    }
-                }
-            }
-            """;
-        var library = DeviceLibraryBuilder.Build("NumberedLib", null, Library).WithAliases(["X"]);
-        var input = RoslynTestUtility.CreateCompilation(Source).AddReferences(library);
+        var librarySource = RoslynTestUtility.ReadTestCase("Generator/TypeNameCollision_FunctionLibrary.cs");
+        var source = RoslynTestUtility.ReadTestCase("Generator/TypeNameCollision_NumberedFunction.cs");
+        var library = DeviceLibraryBuilder.Build("NumberedLib", null, librarySource).WithAliases(["X"]);
+        var input = RoslynTestUtility.CreateCompilation(source).AddReferences(library);
 
         var run = await KernelDiagnostics.RunCompilationAsync(input, dialect);
 
@@ -615,32 +369,8 @@ public class TypeNameCollisionTests
     [InlineData("Cuda")]
     public async Task Analyze_TypeArgumentsThatDifferInTupleElementNames_ReportsNothing(string dialect)
     {
-        const string Source = """
-            using Kassyi.Curius.Core;
-            namespace CollisionRun
-            {
-                public struct G<U> { public U V; public struct Nested { public U W; } }
-                public struct Holder { public G<(int A, int B)> F; }
-                public static partial class TupleKernels
-                {
-                    [GpuDeviceFunction]
-                    public static int Read(G<(int X, int Y)> g) => g.V.X;
-
-                    [GpuKernel]
-                    public static void TupleKernel(int[] o)
-                    {
-                        int t = ThreadIndex.X;
-                        var h = new Holder { F = new G<(int A, int B)> { V = (t, 1) } };
-                        var b = new G<(int C, int D)> { V = (2, t) };
-                        var c = new G<(int, int)> { V = (3, 4) };
-                        var d = new G<((int A, int B) P, int Q)>.Nested { W = ((t, 1), 2) };
-                        var e = new G<((int, int), int)>.Nested { W = ((3, t), 4) };
-                        o[t] = Read(h.F) + b.V.D + c.V.Item1 + d.W.P.A + e.W.Item1.Item2;
-                    }
-                }
-            }
-            """;
-        var input = RoslynTestUtility.CreateCompilation(Source);
+        var source = RoslynTestUtility.ReadTestCase("Generator/TypeNameCollision_TupleElementNames.cs");
+        var input = RoslynTestUtility.CreateCompilation(source);
 
         var run = await KernelDiagnostics.RunCompilationAsync(input, dialect);
 
@@ -653,25 +383,10 @@ public class TypeNameCollisionTests
     [Scenario(TestScenario.Boundary)]
     public void Generate_ReferenceWithoutAlias_AddsNoOrdinal()
     {
-        var library = DeviceLibraryBuilder.Build("PlainLib", null, LibrarySource);
-        const string Source = """
-            using Kassyi.Curius.Core;
-            namespace N { public struct T { public long V; } }
-            namespace CollisionRun
-            {
-                public static partial class UnaliasedKernels
-                {
-                    [GpuKernel]
-                    public static void UnaliasedKernel(long[] o)
-                    {
-                        var a = new N.T { V = 5 };
-                        o[ThreadIndex.X] = a.V;
-                    }
-                }
-            }
-            """;
+        var library = DeviceLibraryBuilder.Build("PlainLib", null, s_librarySource);
+        var source = RoslynTestUtility.ReadTestCase("Generator/TypeNameCollision_UnaliasedReference.cs");
 
-        var (input, output) = Generate("Cuda", Source, library);
+        var (input, output) = Generate("Cuda", source, library);
 
         var text = GeneratedText(output, input);
         Assert.True(CountOf(text, "__curius_ty_N__T") > 0);

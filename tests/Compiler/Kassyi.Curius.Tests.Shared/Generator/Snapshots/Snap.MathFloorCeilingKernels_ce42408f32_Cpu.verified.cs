@@ -847,7 +847,7 @@ __curius_delegate_FloorCeilingKernel __curius_hfunc = global::Kassyi.Curius.Runt
 global::Kassyi.Curius.Tests.Shared.Syntax.MathFloorCeilingKernels.AotContexts.DoubleFloorCeilingBuffers __curius_native_0 = default;
 global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_0 = new();
 global::Kassyi.Curius.Tests.Shared.Syntax.MathFloorCeilingKernels.AotContexts.SingleFloorCeilingBuffers __curius_native_1 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = __curius_allocated_ptrs_0;
 try
 {
 global::Kassyi.Curius.Tests.Shared.Syntax.MathFloorCeilingKernels.AotContexts.Marshal_DoubleFloorCeilingBuffers(ref doubleBuffers, ref __curius_native_0, __curius_allocated_ptrs_0, hStream);
@@ -859,8 +859,7 @@ global::Kassyi.Curius.Tests.Shared.Syntax.MathFloorCeilingKernels.AotContexts.Un
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
 }
 }
 #pragma warning restore CS8500
@@ -930,8 +929,8 @@ CuriusArray<float> __curius_id_5_floatBases = __curius_id_1_singleBuffers.__curi
 CuriusArray<float> __curius_id_6_floatExponents = __curius_id_1_singleBuffers.__curius_mb_Exponents;
 CuriusArray<float> __curius_id_7_floatResults = __curius_id_1_singleBuffers.__curius_mb_Results;
 int __curius_id_8_tid = (int)threadIdx.x;
-__curius_array_at(__curius_id_4_doubleResults, __curius_id_8_tid, 1640596110u)=pow(__curius_array_at(__curius_id_2_doubleBases, __curius_id_8_tid, 317629306u),__curius_array_at(__curius_id_3_doubleExponents, __curius_id_8_tid, 122697990u));
-__curius_array_at(__curius_id_7_floatResults, __curius_id_8_tid, 1835812825u)=powf(__curius_array_at(__curius_id_5_floatBases, __curius_id_8_tid, 2065002860u),__curius_array_at(__curius_id_6_floatExponents, __curius_id_8_tid, 742702287u));
+__curius_array_at(__curius_id_4_doubleResults, __curius_id_8_tid, 1640596110u)=(__curius_args{static_cast<double>(__curius_array_at(__curius_id_2_doubleBases, __curius_id_8_tid, 317629306u)), static_cast<double>(__curius_array_at(__curius_id_3_doubleExponents, __curius_id_8_tid, 122697990u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return pow(__curius_seq_0,__curius_seq_1); }));
+__curius_array_at(__curius_id_7_floatResults, __curius_id_8_tid, 1835812825u)=(__curius_args{static_cast<float>(__curius_array_at(__curius_id_5_floatBases, __curius_id_8_tid, 2065002860u)), static_cast<float>(__curius_array_at(__curius_id_6_floatExponents, __curius_id_8_tid, 742702287u))}.call([&](auto&& __curius_seq_2, auto&& __curius_seq_3) { return powf(__curius_seq_2,__curius_seq_3); }));
 __curius_state=-1;
 return;
 }
@@ -1212,7 +1211,7 @@ __curius_delegate_PowKernel __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.C
 global::Kassyi.Curius.Tests.Shared.Syntax.MathFloorCeilingKernels.AotContexts.DoublePowBuffers __curius_native_0 = default;
 global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_0 = new();
 global::Kassyi.Curius.Tests.Shared.Syntax.MathFloorCeilingKernels.AotContexts.SinglePowBuffers __curius_native_1 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = __curius_allocated_ptrs_0;
 try
 {
 global::Kassyi.Curius.Tests.Shared.Syntax.MathFloorCeilingKernels.AotContexts.Marshal_DoublePowBuffers(ref doubleBuffers, ref __curius_native_0, __curius_allocated_ptrs_0, hStream);
@@ -1224,8 +1223,7 @@ global::Kassyi.Curius.Tests.Shared.Syntax.MathFloorCeilingKernels.AotContexts.Un
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Free(__curius_allocated_ptrs_0);
 }
 }
 #pragma warning restore CS8500

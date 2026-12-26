@@ -59,7 +59,7 @@ public partial class EmissionShapeTests
             StringComparison.Ordinal
         );
         Assert.DoesNotContain(
-            "ThrowIfError(CudaDriverApi.cuMemFreeAsync",
+            "ThrowIfError(global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.Free",
             sigGenerated,
             StringComparison.Ordinal
         );

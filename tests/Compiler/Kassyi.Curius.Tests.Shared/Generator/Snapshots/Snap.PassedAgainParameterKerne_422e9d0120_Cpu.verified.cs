@@ -130,7 +130,7 @@ int __curius_mb__buffer[2];
 CuriusArray<int> __curius_mb_Data;
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__KeptInts __curius_mb_Cells;
 int __curius_mb_N;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenBufferCursor() {}
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenBufferCursor() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenBufferCursor(CuriusArray<int> v);
 }
 ;
@@ -197,7 +197,7 @@ CuriusArray<int> __curius_mb_Data;
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__KeptInts __curius_mb_Cells;
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenTypeCursor__HiddenValue __curius_mb__hidden;
 int __curius_mb_N;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenTypeCursor() {}
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenTypeCursor() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenTypeCursor(CuriusArray<int> v);
 }
 ;
@@ -263,7 +263,7 @@ CuriusArray<int> __curius_mb_Data;
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__KeptInts __curius_mb_Cells;
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenTypeCursor__HiddenValue __curius_mb__hidden;
 int __curius_mb_N;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenTypeCursor() {}
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenTypeCursor() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenTypeCursor(CuriusArray<int> v);
 }
 ;
@@ -333,7 +333,7 @@ CuriusArray<int> __curius_mb_Data;
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__KeptInts __curius_mb_Cells;
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenTypeCursor__HiddenValue __curius_mb__hidden;
 int __curius_mb_N;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenTypeCursor() {}
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenTypeCursor() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenTypeCursor(CuriusArray<int> v);
 }
 ;
@@ -437,7 +437,7 @@ CuriusArray<int> __curius_mb_Data;
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__KeptInts __curius_mb_Cells;
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenTypeCursor__HiddenValue __curius_mb__hidden;
 int __curius_mb_N;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenTypeCursor() {}
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenTypeCursor() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenTypeCursor(CuriusArray<int> v);
 }
 ;
@@ -549,7 +549,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenSpanCursor
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__KeptInts __curius_mb_Cells;
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenSpanCursor__HiddenPart __curius_mb__hidden;
 int __curius_mb_N;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenSpanCursor() {}
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenSpanCursor() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenSpanCursor(CuriusArray<int> v);
 }
 ;
@@ -603,7 +603,7 @@ int __curius_mb__buffer[2];
 CuriusArray<int> __curius_mb_Data;
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__KeptInts __curius_mb_Cells;
 int __curius_mb_N;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenBufferCursor() {}
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenBufferCursor() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenBufferCursor(CuriusArray<int> v);
 }
 ;
@@ -716,7 +716,7 @@ CuriusArray<int> __curius_mb_Data;
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__KeptInts __curius_mb_Cells;
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenTypeCursor__HiddenValue __curius_mb__hidden;
 int __curius_mb_N;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenTypeCursor() {}
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenTypeCursor() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenTypeCursor(CuriusArray<int> v);
 }
 ;
@@ -827,7 +827,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenSpanCursor
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__KeptInts __curius_mb_Cells;
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenSpanCursor__HiddenPart __curius_mb__hidden;
 int __curius_mb_N;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenSpanCursor() {}
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenSpanCursor() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenSpanCursor(CuriusArray<int> v);
 }
 ;
@@ -925,7 +925,7 @@ CuriusArray<int> __curius_mb_Data;
 volatile int __curius_mb_W;
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__KeptInts __curius_mb_Cells;
 int __curius_mb_N;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__VolatileCursor() {}
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__VolatileCursor() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__VolatileCursor(CuriusArray<int> v);
 }
 ;
@@ -1024,7 +1024,7 @@ int __curius_mb__buffer[2];
 CuriusArray<int> __curius_mb_Data;
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__KeptInts __curius_mb_Cells;
 int __curius_mb_N;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenBufferCursor() {}
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenBufferCursor() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenBufferCursor(CuriusArray<int> v);
 }
 ;
@@ -1115,7 +1115,7 @@ int __curius_mb__buffer[2];
 CuriusArray<int> __curius_mb_Data;
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__KeptInts __curius_mb_Cells;
 int __curius_mb_N;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenBufferCursor() {}
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenBufferCursor() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenBufferCursor(CuriusArray<int> v);
 }
 ;
@@ -1210,7 +1210,7 @@ int __curius_mb__buffer[2];
 CuriusArray<int> __curius_mb_Data;
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__KeptInts __curius_mb_Cells;
 int __curius_mb_N;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenBufferCursor() {}
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenBufferCursor() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenBufferCursor(CuriusArray<int> v);
 }
 ;
@@ -1297,7 +1297,7 @@ int __curius_mb__buffer[2];
 CuriusArray<int> __curius_mb_Data;
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__KeptInts __curius_mb_Cells;
 int __curius_mb_N;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenBufferCursor() {}
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenBufferCursor() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenBufferCursor(CuriusArray<int> v);
 }
 ;
@@ -1392,7 +1392,7 @@ int __curius_mb__buffer[2];
 CuriusArray<int> __curius_mb_Data;
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__KeptInts __curius_mb_Cells;
 int __curius_mb_N;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenBufferCursor() {}
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenBufferCursor() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HiddenBufferCursor(CuriusArray<int> v);
 }
 ;

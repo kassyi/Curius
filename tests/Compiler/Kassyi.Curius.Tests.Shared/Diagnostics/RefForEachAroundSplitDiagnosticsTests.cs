@@ -22,8 +22,8 @@ public class RefForEachAroundSplitDiagnosticsTests
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         // Shuffle, SyncWarp, SyncGrid, ref readonly, a barrier in a nested loop, a suspending call through a second
-        // function, the second of two loops, and the outer of two nested loops. Not reported: the loop whose only
-        // barrier is in a local function (CURI0037 reports that barrier). The plain foreach has no ref variable, but the
+        // function, the second of two loops, the outer of two nested loops, and a loop over an inline array. Not
+        // reported: the loop whose only barrier is in a local function (CURI0037 reports that barrier). The plain foreach has no ref variable, but the
         // state machine cannot hold the span that it walks: the generator reports it at the source of the loop, where
         // the CPU dialect splits
         // mutant: StateMachineOnlyFormFinder.IsSourceOfAReportedLoop always false -> each ref loop is reported twice
@@ -43,6 +43,8 @@ public class RefForEachAroundSplitDiagnosticsTests
         {
             expected.Add((DiagnosticOrigin.Generator, 133, 27, 133, 53));
         }
+
+        expected.Add((Analyzer, 161, 26, 161, 27));
 
         Assert.Equal(expected, diagnostics.Ranges(CuriusDiagnostics.CrossBarrierRefStructProhibited.Id));
     }
