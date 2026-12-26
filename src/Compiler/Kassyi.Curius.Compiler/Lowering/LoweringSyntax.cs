@@ -49,6 +49,35 @@ internal static class LoweringSyntax
         return DeclareLocal(declarator).NormalizeWhitespace();
     }
 
+    // The declaration of a temporary of type, marked when the frame keeps the ref struct it holds
+    public static LocalDeclarationStatementSyntax MarkHeldRefStruct(LocalDeclarationStatementSyntax temporary,
+        ITypeSymbol? type)
+    {
+        var declarator = temporary.Declaration.Variables[0];
+        return temporary.ReplaceNode(declarator, FrameHeldRefStructs.Mark(declarator, type));
+    }
+
+    // new S(<args>), the creation without its object initializer; 'new S { ... }' gets its empty argument list
+    public static BaseObjectCreationExpressionSyntax WithoutInitializer(BaseObjectCreationExpressionSyntax creation) =>
+        creation switch
+        {
+            ObjectCreationExpressionSyntax { ArgumentList: null } named =>
+                named.WithType(named.Type.WithoutTrailingTrivia())
+                    .WithArgumentList(SyntaxFactory.ArgumentList())
+                    .WithInitializer(null),
+            _ => creation.WithInitializer(null)
+        };
+
+    // <value> with { <members> }, what is left of 'new S(<args>) { <members> }' once value holds the constructed struct
+    public static WithExpressionSyntax AssignMembers(ExpressionSyntax value, InitializerExpressionSyntax members,
+        BaseObjectCreationExpressionSyntax creation, Compilation? compilation) =>
+        SyntaxFactory.WithExpression(
+                value.WithTrailingTrivia(SyntaxFactory.Space),
+                SyntaxFactory.Token(SyntaxKind.WithKeyword).WithTrailingTrivia(SyntaxFactory.Space),
+                SyntaxFactory.InitializerExpression(SyntaxKind.WithInitializerExpression, members.OpenBraceToken,
+                    members.Expressions, members.CloseBraceToken))
+            .WithSpilledTypeSpanFrom(creation, compilation);
+
     // ref var <name> = ref <location>;  (ref readonly var for a read-only reference). The declarator carries the
     // spilled type span of origin, as the declarator of a value does, and the annotation that marks a reference
     public static LocalDeclarationStatementSyntax DeclareReference(

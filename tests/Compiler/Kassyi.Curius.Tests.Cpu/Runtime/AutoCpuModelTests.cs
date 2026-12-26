@@ -29,6 +29,21 @@ public class AutoCpuModelTests
             static o => AutoCpuModelKernels.LaunchStackOnlyImportKernel(o, blockDimX: Threads),
             static t => (t + 5) * 10);
 
+    // mutant: without the form SuspendingCallWithRefStructValue the managed state machine of the kernel is CS1061
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void RefStructValueArgumentKernel_EveryPath_GivesTheValuesOfTheCSharp() =>
+        AssertEveryPath(
+            static o => AutoCpuModelKernels.LaunchRefStructValueArgumentKernel(o, blockDimX: Threads),
+            static t => ((t + 1) % Threads) + 1);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void SpanValueArgumentKernel_EveryPath_GivesTheValuesOfTheCSharp() =>
+        AssertEveryPath(
+            static o => AutoCpuModelKernels.LaunchSpanValueArgumentKernel(o, blockDimX: Threads),
+            static t => ((t + 1) % Threads) + 1);
+
     private static void AssertEveryPath(Action<int[]> launch, Func<int, int> expected)
     {
         var paths = DiffPaths.Available;

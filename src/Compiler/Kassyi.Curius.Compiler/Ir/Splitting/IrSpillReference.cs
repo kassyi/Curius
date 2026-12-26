@@ -3,7 +3,8 @@ namespace Kassyi.Curius.Compiler.Ir.Splitting;
 /// <summary>
 /// The location <see cref="IrSpillStep.Node"/> is selected once into a reference before the split, and read or written
 /// through that reference after it (<c>ref var t = ref &lt;location&gt;;</c>): a location that cannot be rebuilt from
-/// parts, which only a stack keeps across a split (<see cref="IrSpillForm.Stack"/>).
+/// parts. A stack (<see cref="IrSpillForm.Stack"/>) keeps any such reference; the frame of a state machine keeps the
+/// address of one in memory that the launch passed in (<see cref="LaunchMemoryReferences"/>).
 /// </summary>
 /// <param name="Node">The location: a call or a property that returns a reference, an inline array element, or a ref
 /// local or ref parameter that is a receiver, or a field of one; the element of a span (a ref-returning indexer of a

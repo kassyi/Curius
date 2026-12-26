@@ -20,6 +20,8 @@ namespace Kassyi.Curius.Compiler.Lowering;
 /// location, declared with its initializer where the location is selected;</description></item>
 /// <item><description><c>var t = default;</c> / <c>var t = &lt;left&gt;;</c>, <c>if (...) { ...; t = ...; }</c>, as
 /// <see cref="ConditionalEvaluationRewriter"/> writes a conditional;</description></item>
+/// <item><description><c>var t = new S(&lt;args&gt;);</c> and <c>(t with { &lt;members&gt; })</c> for a creation whose
+/// constructor runs before a split of its initializer;</description></item>
 /// <item><description><c>&lt;type&gt; x;</c> before the first statement written for the statement, for each
 /// <c>out &lt;type&gt; x</c> a call that splits declares: an operand before the call may assign or read
 /// <c>x</c>, as C# scopes it to the statement;</description></item>
@@ -187,14 +189,22 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
             value = DeclareOutArguments(call, ref head);
         }
 
+        // The constructor of a creation whose initializer holds a split: var t = new S(<args'>);
+        if (initializer is IrStructCreation { Initializers.IsEmpty: true } &&
+            value is BaseObjectCreationExpressionSyntax { Initializer: not null } creation)
+        {
+            value = LoweringSyntax.WithoutInitializer(creation);
+        }
+
         value = WithParentheses(origin, value);
 
         var name = Name(declaration.Variable, made.Kind, origin);
-        output.Add(made.Kind == IrTemporaryKind.Argument
+        var temporary = made.Kind == IrTemporaryKind.Argument
             ? LoweringSyntax.DeclareTemporary(name, value.WithoutTrivia().WithSpilledTypeSpanFrom(origin, compilation),
                 origin, compilation, new SyntaxAnnotation(LoweringAnnotations.ArgumentTempAnnotationKind))
             : LoweringSyntax.DeclareTemporary(name, value.WithSpilledTypeSpanFrom(origin, compilation), origin,
-                compilation));
+                compilation);
+        output.Add(LoweringSyntax.MarkHeldRefStruct(temporary, declaration.Variable.Type));
         return true;
     }
 
@@ -222,7 +232,8 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
             return false;
         }
 
-        output.Add(LoweringSyntax.DeclareLocal(Name(variable, IrTemporaryKind.Condition, origin), value));
+        output.Add(LoweringSyntax.MarkHeldRefStruct(
+            LoweringSyntax.DeclareLocal(Name(variable, IrTemporaryKind.Condition, origin), value), variable.Type));
         return true;
     }
 
@@ -322,7 +333,7 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
         // name to write the pointed-to value
         ExpressionSyntax name = temporary.Kind == IrTemporaryKind.Reference
             ? Reference(temporary)
-            : SyntaxFactory.IdentifierName(temporary.Name);
+            : FrameHeldRefStructs.Mark(SyntaxFactory.IdentifierName(temporary.Name), target.Variable.Type);
         output.Add(Assign(name, value));
         return true;
     }
@@ -337,7 +348,9 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
 
         var declaration = LoweringSyntax.DeclareTemporary(
             names.NextArgument(),
-            location.WithoutTrivia().WithSpilledTypeSpanFrom(origin, compilation),
+            location.WithoutTrivia()
+                .WithSpilledTypeSpanFrom(origin, compilation)
+                .WithAdditionalAnnotations(new SyntaxAnnotation(LoweringAnnotations.LocationCheckAnnotationKind)),
             origin,
             compilation,
             new SyntaxAnnotation(LoweringAnnotations.ArgumentTempAnnotationKind)
@@ -462,28 +475,87 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
         [NotNullWhen(true)] out Dictionary<SyntaxNode, ExpressionSyntax>? replacements)
     {
         replacements = [];
-        foreach (var descendant in IrNodeChildren.DescendantsAndSelf(node))
+        if (TryCollectInto(syntax, node, replacements))
         {
-            if (descendant is not IrVariableReference { Variable.Kind: IrVariableKind.Temporary } reference)
-            {
-                continue;
-            }
-
-            if (!_temporaries.TryGetValue(reference.Variable, out var temporary) ||
-                !index.TryGet(reference.Source, out var replaced) ||
-                !replaced.AncestorsAndSelf().AsStackEnumerable().Any(syntax, static (n, s) => n == s) ||
-                (replacements.TryGetValue(replaced, out var other) &&
-                 other is IdentifierNameSyntax { Identifier.ValueText: var name } && name != temporary.Name))
-            {
-                replacements = null;
-                return false;
-            }
-
-            replacements[OutermostParentheses(replaced, syntax)] = Reference(temporary);
+            return true;
         }
 
+        replacements = null;
+        return false;
+    }
+
+    private bool TryCollectInto(SyntaxNode syntax, IrNode node,
+        Dictionary<SyntaxNode, ExpressionSyntax> replacements)
+    {
+        if (node is IrWith with && index.TryGet(with.Source, out var source) &&
+            source is BaseObjectCreationExpressionSyntax creation)
+        {
+            return TryCollectConstructed(syntax, with, creation, replacements);
+        }
+
+        if (node is not IrVariableReference { Variable.Kind: IrVariableKind.Temporary } reference)
+        {
+            foreach (var child in IrNodeChildren.Of(node))
+            {
+                if (!TryCollectInto(syntax, child, replacements))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        if (!_temporaries.TryGetValue(reference.Variable, out var temporary) ||
+            !index.TryGet(reference.Source, out var replaced) ||
+            !IsWithin(replaced, syntax) ||
+            (replacements.TryGetValue(replaced, out var other) &&
+             other is IdentifierNameSyntax { Identifier.ValueText: var name } && name != temporary.Name))
+        {
+            return false;
+        }
+
+        replacements[OutermostParentheses(replaced, syntax)] = Reference(temporary);
         return true;
     }
+
+    // (t with { <members'> }) in the place of 'new S(args) { <members> }', whose constructor ran into t
+    private bool TryCollectConstructed(SyntaxNode syntax, IrWith with, BaseObjectCreationExpressionSyntax creation,
+        Dictionary<SyntaxNode, ExpressionSyntax> replacements)
+    {
+        if (with.Operand is not IrVariableReference { Variable: var variable } ||
+            !_temporaries.TryGetValue(variable, out var temporary) ||
+            creation.Initializer is not { } members ||
+            !IsWithin(creation, syntax))
+        {
+            return false;
+        }
+
+        var ofMembers = new Dictionary<SyntaxNode, ExpressionSyntax>();
+        foreach (var member in with.Initializers)
+        {
+            if (!TryCollectInto(members, member, ofMembers))
+            {
+                return false;
+            }
+        }
+
+        if (Replace(members, ofMembers) is not InitializerExpressionSyntax replaced)
+        {
+            return false;
+        }
+
+        // [WHY] 'with' binds less tightly than the creation it replaces (new S(a) { F = w }.G)
+        var assigned = LoweringSyntax.AssignMembers(Reference(temporary), replaced, creation, compilation);
+        replacements[OutermostParentheses(creation, syntax)] = SyntaxFactory.ParenthesizedExpression(assigned)
+            .WithSpilledTypeSpanFrom(creation, compilation);
+        return true;
+    }
+
+    private static bool IsWithin(SyntaxNode node, SyntaxNode ancestor) =>
+        node.AncestorsAndSelf()
+            .AsStackEnumerable()
+            .Any(ancestor, static (n, a) => n == a);
 
     // [WHY] An operation has the syntax inside the parentheses written around it; the syntax passes spill and replace
     // the parenthesized expression, so the temporary takes the parentheses with it as they do
@@ -517,19 +589,19 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
         return temporary.Kind switch
         {
             IrTemporaryKind.Reference => LoweringSyntax.ReferenceTo(temporary.Name, temporary.Origin, compilation),
-            _ => name.WithSpilledTypeSpanFrom(temporary.Origin, compilation)
+            _ => FrameHeldRefStructs.Mark(name.WithSpilledTypeSpanFrom(temporary.Origin, compilation), temporary.Type)
         };
     }
 
     private string Name(IrVariable variable, IrTemporaryKind kind, SyntaxNode origin)
     {
         var name = names.Next(kind);
-        _temporaries[variable] = new Temporary(name, kind, origin);
+        _temporaries[variable] = new Temporary(name, kind, origin, variable.Type);
         return name;
     }
 
-    // The name of a temporary, what it holds and the syntax of the node whose value it holds
-    private readonly record struct Temporary(string Name, IrTemporaryKind Kind, SyntaxNode Origin);
+    // The name of a temporary, what it holds, the syntax of the node whose value it holds and the type of the value
+    private readonly record struct Temporary(string Name, IrTemporaryKind Kind, SyntaxNode Origin, ITypeSymbol Type);
 
     // Where the declarations of the out variables of a statement go: the list of the statements written so far, at the
     // position the statement starts; each declaration is inserted there, in the order of the calls.

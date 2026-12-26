@@ -138,6 +138,40 @@ internal sealed partial class ManagedExecutionRewriter(
     // result, or, for a property, <target> = global::Kassyi.Curius.Core.ManagedGpuContext.<helper>(<target>, <value>)
     public override SyntaxNode? VisitAssignmentExpression(AssignmentExpressionSyntax node)
     {
+        // __curius_ctx.<name> = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_hold_reference(in <location>, <owners>)
+        if (RefLocals.IsHeldAddressAssignment(node) && node.Left is MemberAccessExpressionSyntax held)
+        {
+            if (Visit(node.Right) is not RefExpressionSyntax reference)
+            {
+                throw new InvalidOperationException("Managed execution rewriting removed a held reference.");
+            }
+
+            var location = SyntaxFactory.Argument(reference.Expression.WithoutTrivia())
+                .WithRefKindKeyword(
+                    SyntaxFactory.Token(SyntaxKind.InKeyword).WithTrailingTrivia(SyntaxFactory.Space));
+            return node.WithLeft(ContextMember(held)).WithRight(
+                SyntaxFactory.InvocationExpression(
+                    ManagedNames.CreateMemberAccess(CuriusInternalNames.ManagedVersion.HoldReference),
+                    SyntaxFactory.ArgumentList(SyntaxFactory.SeparatedList([location, .. PlanOwners(node.Right)]))));
+        }
+
+        // __curius_ctx.<name>.Store(<value>)
+        if (node.IsKind(SyntaxKind.SimpleAssignmentExpression) && IsHeldRefStruct(node.Left) &&
+            node.Left is MemberAccessExpressionSyntax heldStruct)
+        {
+            if (Visit(node.Right) is not ExpressionSyntax heldValue)
+            {
+                throw new InvalidOperationException("Managed execution rewriting removed the value of a temporary.");
+            }
+
+            return SyntaxFactory.InvocationExpression(
+                HeldMember(heldStruct, "Store"),
+                SyntaxFactory.ArgumentList(
+                    SyntaxFactory.SingletonSeparatedList(SyntaxFactory.Argument(heldValue.WithoutTrivia()))
+                )
+            ).WithTriviaFrom(node);
+        }
+
         var visited = base.VisitAssignmentExpression(node);
         if (_coalesceAssignments.Count > 0)
         {
@@ -360,6 +394,18 @@ internal sealed partial class ManagedExecutionRewriter(
         return null;
     }
 
+    // __curius_ctx-><name>, a temporary that the frame keeps as a ManagedHeldStruct<T>
+    private static bool IsHeldRefStruct(ExpressionSyntax node) =>
+        ContextLocalRewriter.IsContextPointerAccess(node) && FrameHeldRefStructs.IsHeld(node);
+
+    // __curius_ctx.<name>.<member>
+    private MemberAccessExpressionSyntax HeldMember(MemberAccessExpressionSyntax access, string member) =>
+        SyntaxFactory.MemberAccessExpression(
+            SyntaxKind.SimpleMemberAccessExpression,
+            ContextMember(access.WithoutTrivia()),
+            SyntaxFactory.IdentifierName(member)
+        );
+
     public override SyntaxNode? VisitMemberAccessExpression(MemberAccessExpressionSyntax node)
     {
         // Math.DivRem named as a method group gives the GPU result for MinValue / -1 (ManagedDivision):
@@ -367,6 +413,12 @@ internal sealed partial class ManagedExecutionRewriter(
         if (ManagedDivision.PlanDivRemMethodGroup(node, semanticModel) is { } divRemGroup)
         {
             return ManagedNames.CreateMemberAccess(divRemGroup.Helper).WithTriviaFrom(node);
+        }
+
+        // The variable whose address the frame keeps, or the ref struct whose bytes it keeps: __curius_ctx.<name>.Value
+        if (RefLocals.IsHeldAddress(node) || IsHeldRefStruct(node))
+        {
+            return HeldMember(node, "Value").WithTriviaFrom(node);
         }
 
         var visited = base.VisitMemberAccessExpression(node);
@@ -386,16 +438,17 @@ internal sealed partial class ManagedExecutionRewriter(
             return visited;
         }
 
-        if (_isUnsafe)
-        {
-            return visited;
-        }
-
-        return SyntaxFactory.MemberAccessExpression(
-            SyntaxKind.SimpleMemberAccessExpression,
-            memberAccess.Expression,
-            memberAccess.Name).WithTriviaFrom(memberAccess);
+        return ContextMember(memberAccess);
     }
+
+    // __curius_ctx.<name>, or __curius_ctx-><name> of an unsafe context
+    private MemberAccessExpressionSyntax ContextMember(MemberAccessExpressionSyntax access) =>
+        _isUnsafe
+            ? access
+            : SyntaxFactory.MemberAccessExpression(
+                SyntaxKind.SimpleMemberAccessExpression,
+                access.Expression,
+                access.Name).WithTriviaFrom(access);
 
     public override SyntaxNode? VisitIdentifierName(IdentifierNameSyntax node)
     {

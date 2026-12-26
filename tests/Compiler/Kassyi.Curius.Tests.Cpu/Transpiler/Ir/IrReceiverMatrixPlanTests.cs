@@ -245,6 +245,7 @@ public class IrReceiverMatrixPlanTests
             IrSpillReference reference => $"ref[{reference.Role}]({Source(step.Node, compilation)})",
             IrSpillSplit => $"split({Source(step.Node, compilation)})",
             IrSpillCheck => $"check({Source(step.Node, compilation)})",
+            IrSpillConstruction => $"construct({Source(step.Node, compilation)})",
             IrSpillCompoundStore => $"store({Source(step.Node, compilation)})",
             IrSpillConditional conditional =>
                 "cond{" + string.Join("|", conditional.Branches.Select(branch => Print(branch, compilation))) + "}",

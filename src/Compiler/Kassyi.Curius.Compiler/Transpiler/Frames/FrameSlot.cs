@@ -21,6 +21,9 @@ namespace Kassyi.Curius.Compiler.Transpiler.Frames;
 /// <param name="StorageKey">
 /// The value that a <see cref="FrameSlotKind.StackStorage"/> slot holds the elements of, otherwise null.
 /// </param>
+/// <param name="IsReadOnly">
+/// Whether a <see cref="FrameSlotKind.HeldAddress"/> slot holds the address of a read-only variable.
+/// </param>
 internal sealed record FrameSlot(
     FrameSlotKind Kind,
     ITypeSymbol Type,
@@ -29,4 +32,5 @@ internal sealed record FrameSlot(
     int Length,
     Location? UnsupportedLocation,
     ManagedSlotSpelling? Managed,
-    StackStorageKey? StorageKey = null);
+    StackStorageKey? StorageKey = null,
+    bool IsReadOnly = false);

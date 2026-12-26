@@ -82,13 +82,25 @@ public class StateMachineOnlyFormFinderTests(ITestOutputHelper output)
             .Order()
             .ToArray();
 
-        Assert.Equal(7, lifted.Length);
+        Assert.Equal(11, lifted.Length);
         Assert.Equal(lifted, found);
 
         // The held ref struct is the one form that both stages find: the analyzer finds the variable, the lowering the
         // span that a state reads across states
         Assert.Equal([StateMachineOnlyForm.HeldRefStruct],
             StateMachineOnlyFormFinder.SourceForms.Intersect(StateMachineOnlyFormFinder.LoweringForms));
+    }
+
+    // A form without a text stops the whole generator instead of reporting the kernel
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Forms_EveryFormThatIsFound_HasATextInTheReportOfTheKernel()
+    {
+        foreach (var form in StateMachineOnlyFormFinder.SourceForms.Concat(StateMachineOnlyFormFinder.LoweringForms))
+        {
+            var finding = new StateMachineOnlyFinding(form, Location.None, "Name", "Detail");
+            Assert.False(string.IsNullOrWhiteSpace(KernelModelReports.Describe(finding)), form.ToString());
+        }
     }
 
     [Fact]
@@ -271,8 +283,12 @@ public class StateMachineOnlyFormFinderTests(ITestOutputHelper output)
             case "CURI0062":
                 foreach (var form in (StateMachineOnlyForm[])
                          [
+                             StateMachineOnlyForm.SuspendingCallWithByReferenceArgument,
+                             StateMachineOnlyForm.SuspendingCallWithRefStructValue,
                              StateMachineOnlyForm.SuspendingCallInRefReturnTargetValue,
-                             StateMachineOnlyForm.SuspendingCallAfterRefStructValue
+                             StateMachineOnlyForm.SuspendingCallAfterRefStructValue,
+                             StateMachineOnlyForm.SuspendingCallAfterReferenceArgument,
+                             StateMachineOnlyForm.SuspendingCallInInitializerAfterOperand
                          ])
                 {
                     if (message.Contains(StateMachineOnlyForms.ContextOf(form), StringComparison.Ordinal))

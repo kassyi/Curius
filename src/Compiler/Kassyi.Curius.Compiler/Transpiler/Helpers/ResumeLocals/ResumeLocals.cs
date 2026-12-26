@@ -39,7 +39,8 @@ internal static class ResumeLocals
     /// there (it is a ref struct, but its memory belongs to the block, not to the call).
     /// </param>
     public static bool IsRedeclared(VariableDeclaratorSyntax field, ITypeSymbol type, bool sharedMemoryInFrame) =>
-        (type.IsRefLikeType && !(sharedMemoryInFrame && type.IsSharedMemoryType())) || IsStackAllocPointer(field, type);
+        (type.IsRefLikeType && !(sharedMemoryInFrame && type.IsSharedMemoryType()) &&
+         !FrameHeldRefStructs.IsHeld(field)) || IsStackAllocPointer(field, type);
 
     /// <summary>How the resume local <paramref name="field"/> of type <paramref name="type"/> is declared and initialized.</summary>
     public static ResumeLocal Describe(VariableDeclaratorSyntax field, ITypeSymbol type, SemanticModel semanticModel)

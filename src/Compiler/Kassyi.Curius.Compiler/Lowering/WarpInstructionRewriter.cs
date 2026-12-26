@@ -314,13 +314,11 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
 
         // ref var __curius_ref_<n> = ref <target>;  and the use of it in the target's place. Only where the form keeps
         // a reference in a local (the stack models); the state machine leaves the target in place
-        private ExpressionSyntax BindReference(ExpressionSyntax visited, ExpressionSyntax original)
-        {
-            if (parent.Form != IrSpillForm.Stack)
-            {
-                return visited;
-            }
+        private ExpressionSyntax BindReference(ExpressionSyntax visited, ExpressionSyntax original) =>
+            parent.Form == IrSpillForm.Stack ? DeclareReference(visited, original) : visited;
 
+        private IdentifierNameSyntax DeclareReference(ExpressionSyntax visited, ExpressionSyntax original)
+        {
             var name = parent._names.NextReference();
             var compilation = parent._semanticModel?.Compilation;
             hoistedAssignments.Add(
@@ -348,6 +346,105 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
             var right = Visit(node.Right) as ExpressionSyntax
                         ?? throw new InvalidOperationException("Warp instruction hoisting removed an operand.");
             return node.WithLeft(spilledLeft).WithRight(right);
+        }
+
+        // [WHY] C# copies the operand of 'with' and evaluates the values in the order written, so a split hoisted out of
+        // a value must run after the operand and the earlier values (#991). The split pass of the IR plans the same
+        // for the statements it writes; this one is for the statements it leaves
+        public override SyntaxNode? VisitWithExpression(WithExpressionSyntax node)
+        {
+            if (!ContainsWarpPrimitive(node.Initializer))
+            {
+                return base.VisitWithExpression(node);
+            }
+
+            var operand = Visit(node.Expression) as ExpressionSyntax
+                          ?? throw new InvalidOperationException("Warp instruction hoisting removed an operand.");
+            return node
+                .WithExpression(KeepsItsValue(node.Expression, node.Initializer.Expressions, 0) ? operand : Spill(operand))
+                .WithInitializer(VisitMembersInOrder(node.Initializer));
+        }
+
+        public override SyntaxNode? VisitObjectCreationExpression(ObjectCreationExpressionSyntax node) =>
+            VisitCreation(node) ?? base.VisitObjectCreationExpression(node);
+
+        public override SyntaxNode?
+            VisitImplicitObjectCreationExpression(ImplicitObjectCreationExpressionSyntax node) =>
+            VisitCreation(node) ?? base.VisitImplicitObjectCreationExpression(node);
+
+        // [WHY] C# runs the constructor before the values of the initializer, so it runs into a temporary first:
+        // var t = new S(<args>);  (t with { <members with their splits hoisted> })
+        // Null for a creation that needs none of it, which the caller visits as any other expression
+        private ExpressionSyntax? VisitCreation(BaseObjectCreationExpressionSyntax node)
+        {
+            if (parent._semanticModel is not { } model || node.Initializer is not { } members ||
+                !ContainsWarpPrimitive(members) || !ConstructorOrder.RunsApartFromInitializer(node, model))
+            {
+                return null;
+            }
+
+            var constructed = Visit(LoweringSyntax.WithoutInitializer(node)) as ExpressionSyntax
+                              ?? throw new InvalidOperationException("Warp instruction hoisting removed a creation.");
+            var assigned = LoweringSyntax.AssignMembers(Spill(constructed), VisitMembersInOrder(members), node,
+                model.Compilation);
+            return SyntaxFactory.ParenthesizedExpression(assigned)
+                .WithSpilledTypeSpanFrom(node, model.Compilation)
+                .WithTriviaFrom(node);
+        }
+
+        // Every value before the last one that holds a split is evaluated before it, unless it gives the same after it
+        private InitializerExpressionSyntax VisitMembersInOrder(InitializerExpressionSyntax initializer)
+        {
+            var members = initializer.Expressions;
+            var last = members.Count - 1;
+            while (last >= 0 && !ContainsWarpPrimitive(members[last]))
+            {
+                last--;
+            }
+
+            for (var i = 0; i <= last; i++)
+            {
+                if (members[i] is not AssignmentExpressionSyntax assignment)
+                {
+                    continue;
+                }
+
+                var value = Visit(assignment.Right) as ExpressionSyntax
+                            ?? throw new InvalidOperationException("Warp instruction hoisting removed a value.");
+                var staysInPlace = i == last ||
+                                   (IsOrContainsWarpPrimitive(assignment.Right) && value is IdentifierNameSyntax) ||
+                                   KeepsItsValue(assignment.Right, initializer.Expressions, i + 1);
+                members = members.Replace(members[i], assignment.WithRight(staysInPlace ? value : Spill(value)));
+            }
+
+            return initializer.WithExpressions(members);
+        }
+
+        // Whether value may be read after the members from index first on: it reads locals that none of them writes (a
+        // constant reads nothing, and in place it keeps its implicit constant conversion)
+        private bool KeepsItsValue(ExpressionSyntax value, SeparatedSyntaxList<ExpressionSyntax> members, int first)
+        {
+            if (parent._semanticModel is not { } model)
+            {
+                return false;
+            }
+
+            var effects = ExpressionEffects.Of(value, model);
+            if (effects.Reads.Memory || effects.MayThrow || !effects.Writes.IsEmpty)
+            {
+                return false;
+            }
+
+            for (var i = first; i < members.Count; i++)
+            {
+                if (members[i] is not AssignmentExpressionSyntax { Right: var later } ||
+                    effects.Reads.Overlaps(ExpressionEffects.Of(later, model).Writes))
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         private static bool IsOrContainsWarpPrimitive(ExpressionSyntax expression) =>
@@ -562,6 +659,13 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
             }
 
             var model = parent._semanticModel;
+            // The arguments as written say how one is passed: the frame keeps the address of the variable
+            if (parent.Form == IrSpillForm.Frame && SpilledArguments.ClassifyByReference(arguments[index], model) ==
+                ByReferencePassing.HeldAddress)
+            {
+                return argument.WithExpression(DeclareReference(argument.Expression, arguments[index].Expression));
+            }
+
             if (SpilledArguments.IsPassedByReference(argument, model))
             {
                 // The reference itself must stay a variable, so only what selects it is evaluated once
@@ -580,13 +684,16 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
         {
             var tempName = parent._names.NextArgument();
             var compilation = parent._semanticModel?.Compilation;
-            hoistedAssignments.Add(LoweringSyntax.DeclareTemporary(
-                tempName,
-                expression.WithoutTrivia().WithSpilledTypeSpanFrom(expression, compilation),
-                expression,
-                compilation,
-                new SyntaxAnnotation(LoweringAnnotations.ArgumentTempAnnotationKind)));
-            return SyntaxFactory.IdentifierName(tempName)
+            var type = parent._semanticModel?.GetTypeSymbol(expression);
+            hoistedAssignments.Add(LoweringSyntax.MarkHeldRefStruct(
+                LoweringSyntax.DeclareTemporary(
+                    tempName,
+                    expression.WithoutTrivia().WithSpilledTypeSpanFrom(expression, compilation),
+                    expression,
+                    compilation,
+                    new SyntaxAnnotation(LoweringAnnotations.ArgumentTempAnnotationKind)),
+                type));
+            return FrameHeldRefStructs.Mark(SyntaxFactory.IdentifierName(tempName), type)
                 .WithSpilledTypeSpanFrom(expression, compilation)
                 .WithTriviaFrom(expression);
         }

@@ -189,6 +189,33 @@ public class SplitOperandOrderStackDifferentialTests
             static (l, r, c) => K.LaunchRefCallDeconstructionTargetWithMaskKernel(l, r, gridDimX: c.GridX,
                 blockDimX: c.BlockX),
             static _ => 12, static _ => 7),
+
+        // GetSlot (1), ReduceLog (2): the slot is 0 + 7
+        ["RefCallArgumentBeforeASplit"] = LogAndResult(nameof(K.RefCallArgumentBeforeASplitKernel),
+            static (l, r, c) => K.LaunchRefCallArgumentBeforeASplitKernel(l, r, gridDimX: c.GridX,
+                blockDimX: c.BlockX),
+            static _ => 12, static _ => 7),
+        ["RefCallArgumentBeforeASplitWithMask"] = LogAndResult(nameof(K.RefCallArgumentBeforeASplitWithMaskKernel),
+            static (l, r, c) => K.LaunchRefCallArgumentBeforeASplitWithMaskKernel(l, r, gridDimX: c.GridX,
+                blockDimX: c.BlockX),
+            static _ => 12, static _ => 7),
+
+        // The constructor (1), ReduceLog (2): the value is 7
+        ["ConstructorBeforeASplit"] = LogAndResult(nameof(K.ConstructorBeforeASplitKernel),
+            static (l, r, c) => K.LaunchConstructorBeforeASplitKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static _ => 12, static _ => 7),
+        ["ConstructorBeforeASplitWithMask"] = LogAndResult(nameof(K.ConstructorBeforeASplitWithMaskKernel),
+            static (l, r, c) => K.LaunchConstructorBeforeASplitWithMaskKernel(l, r, gridDimX: c.GridX,
+                blockDimX: c.BlockX),
+            static _ => 12, static _ => 7),
+        ["WithOperandBeforeASplit"] = LogAndResult(nameof(K.WithOperandBeforeASplitKernel),
+            static (l, r, c) => K.LaunchWithOperandBeforeASplitKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static _ => 12, static _ => 7),
+        ["WithOperandBeforeASplitWithMask"] = LogAndResult(nameof(K.WithOperandBeforeASplitWithMaskKernel),
+            static (l, r, c) => K.LaunchWithOperandBeforeASplitWithMaskKernel(l, r, gridDimX: c.GridX,
+                blockDimX: c.BlockX),
+            static _ => 12, static _ => 7),
+
 #if !CURIUS_BOTH_STACKS
         ["RefCallDeconstructionTargetInFunctionWithMask"] = LogAndResult(
             nameof(K.RefCallDeconstructionTargetInFunctionWithMaskKernel),

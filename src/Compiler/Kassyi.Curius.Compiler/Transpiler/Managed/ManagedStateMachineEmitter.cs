@@ -140,8 +140,17 @@ internal static class ManagedStateMachineEmitter
                 if (slot.Kind == FrameSlotKind.Field)
                 {
                     writer.Append($"{members} ");
+                    // A class has no field of a ref struct (FrameHeldRefStructs)
+                    writer.AppendIf(slot.Type.IsRefLikeType, "global::Kassyi.Curius.Core.ManagedHeldStruct<");
                     AppendFieldType(writer, slot);
+                    writer.AppendIf(slot.Type.IsRefLikeType, ">");
                     writer.AppendLine($" {slot.Name};");
+                }
+                else if (slot.Kind == FrameSlotKind.HeldAddress)
+                {
+                    writer.Append($"{members} global::Kassyi.Curius.Core.ManagedHeldReference<");
+                    writer.AppendCsharpTypeName(slot.Type);
+                    writer.AppendLine($"> {slot.Name};");
                 }
             }
 

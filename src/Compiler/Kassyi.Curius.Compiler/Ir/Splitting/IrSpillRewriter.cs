@@ -23,6 +23,8 @@ namespace Kassyi.Curius.Compiler.Ir.Splitting;
 /// <c>||</c>).</description></item>
 /// <item><description>A location that a stack keeps by reference: <c>ref var t = ref loc;</c>, and <c>loc</c> reads
 /// <c>t</c> afterwards (<c>ref readonly var</c> for a read-only one).</description></item>
+/// <item><description>A constructor before the values of its initializer: <c>var t = new S(args);</c>, and the creation
+/// reads <c>t with { F = w }</c> afterwards.</description></item>
 /// <item><description>A check of a location: <c>_ = loc;</c>.</description></item>
 /// <item><description>A compound assignment whose target was read: <c>t op= value; target = t;</c>, written where its
 /// <see cref="IrSpillCompoundStore"/> step is.</description></item>
@@ -102,6 +104,7 @@ internal static class IrSpillRewriter
     {
         private readonly Dictionary<IrExpression, IrVariable> _replaced = [];
         private readonly Dictionary<IrExpression, IrVariable> _compoundReads = [];
+        private readonly Dictionary<IrExpression, IrVariable> _constructed = [];
         private readonly Substitution _substitution = new();
 
         public ImmutableArray<IrSpillTemporary>.Builder Temporaries { get; } =
@@ -130,6 +133,12 @@ internal static class IrSpillRewriter
                             reference.IsReadOnly ? RefKind.RefReadOnly : RefKind.Ref);
                         break;
                     case IrSpillReference:
+                        break;
+                    case IrSpillConstruction { Creation: var creation }:
+                        // var t = new S(<args'>);
+                        _constructed[creation] = Declare(creation,
+                            Substitute(creation.Update(creation.Arguments, ImmutableArray<IrAssignment>.Empty)),
+                            IrTemporaryKind.Argument, statements, locals);
                         break;
                     case IrSpillSplit split:
                         WriteSplit((IrCall)split.Node, statements, locals);
@@ -172,7 +181,8 @@ internal static class IrSpillRewriter
 
         public IrExpression Condition(IrExpression condition) => Substitute(condition);
 
-        private IrExpression Substitute(IrExpression expression) => _substitution.Apply(expression, _replaced);
+        private IrExpression Substitute(IrExpression expression) =>
+            _substitution.Apply(expression, _replaced, _constructed);
 
         private IrExpression? SubstituteOptional(IrExpression? expression) =>
             expression is null ? null : Substitute(expression);
@@ -309,19 +319,36 @@ internal static class IrSpillRewriter
         };
 
         private Dictionary<IrExpression, IrVariable> _table = [];
+        private Dictionary<IrExpression, IrVariable> _constructed = [];
 
-        public IrExpression Apply(IrExpression expression, Dictionary<IrExpression, IrVariable> table)
+        public IrExpression Apply(IrExpression expression, Dictionary<IrExpression, IrVariable> table,
+            Dictionary<IrExpression, IrVariable> constructed)
         {
             _table = table;
+            _constructed = constructed;
             return VisitExpression(expression);
         }
 
-        public override IrExpression VisitExpression(IrExpression expression) =>
-            _table.TryGetValue(expression, out var temporary)
-                ? IrExpression.WithSpelling(
+        public override IrExpression VisitExpression(IrExpression expression)
+        {
+            if (_table.TryGetValue(expression, out var temporary))
+            {
+                return IrExpression.WithSpelling(
                     new IrVariableReference(temporary, false, CategoryOf(temporary), default,
                         expression.Source.AsSynthesized()),
-                    0, expression.SpellingSpan, expression.SpellingHasNullForgiving)
+                    0, expression.SpellingSpan, expression.SpellingHasNullForgiving);
+            }
+
+            // t with { F = <value'>, ... }, once the constructor ran into t
+            return expression is IrStructCreation creation && _constructed.TryGetValue(creation, out var constructed)
+                ? IrExpression.WithSpelling(
+                    new IrWith(
+                        new IrVariableReference(constructed, false, IrCategory.Value, default,
+                            creation.Source.AsSynthesized()),
+                        VisitList(creation.Initializers, VisitAssignment), creation.Type, creation.Category,
+                        creation.Source),
+                    0, creation.SpellingSpan, creation.SpellingHasNullForgiving)
                 : base.VisitExpression(expression);
+        }
     }
 }

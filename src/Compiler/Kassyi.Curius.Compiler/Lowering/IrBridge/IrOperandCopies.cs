@@ -23,9 +23,9 @@ internal static class IrOperandCopies
         {
             var skip = step switch
             {
-                IrSpillValue or IrSpillCheck or IrSpillReference => Check(
+                IrSpillValue or IrSpillCheck or IrSpillReference or IrSpillConstruction => Check(
                     root.FindNode(step.Node.Source.Span, getInnermostNodeForTie: true),
-                    step is IrSpillValue,
+                    step is IrSpillValue or IrSpillConstruction,
                     semanticModel
                 ),
                 IrSpillConditional conditional => CheckBranches(conditional, root, semanticModel),

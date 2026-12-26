@@ -37,6 +37,10 @@ public class InArgumentClassificationTests
     [InlineData("DereferencedMember")]
     [InlineData("KeywordPointerIndirection")]
     [InlineData("KeywordSpanElement")]
+    [InlineData("SpanElement")]
+    [InlineData("RefConditional")]
+    [InlineData("ParenthesizedRefConditional")]
+    [InlineData("RefProperty")]
     public void ClassifyByReference_VariableWithAKeptRoot_IsALocation(string name)
     {
         var (argument, model) = GetArgument(name);
@@ -47,12 +51,9 @@ public class InArgumentClassificationTests
 
     [Theory]
     [Scenario(TestScenario.SadPath)]
-    [InlineData("RefConditional")]
-    [InlineData("ParenthesizedRefConditional")]
-    [InlineData("RefReturn")]
-    [InlineData("ElementOfARefReturn")]
-    [InlineData("RefProperty")]
-    [InlineData("KeywordExternalSpanElement")]
+    [InlineData("VariableSelectedByMemory")]
+    [InlineData("KeywordVariableSelectedByMemory")]
+    [InlineData("ConditionalWithASelectedBranch")]
     public void ClassifyByReference_VariableThatACallSelects_IsReselected(string name)
     {
         var (argument, model) = GetArgument(name);
@@ -61,18 +62,30 @@ public class InArgumentClassificationTests
         Assert.Equal(ByReferencePassing.ReselectedLocation, SpilledArguments.ClassifyByReference(argument, model));
     }
 
+    // The variable lies in memory that the launch passed in, so the frame keeps its address
     [Theory]
-    [Scenario(TestScenario.Boundary)]
-    [InlineData("ElementOfAValue", false)]
-    [InlineData("Sum", false)]
-    [InlineData("SpanElement", true)]
-    [InlineData("ExternalSpanElement", true)]
-    public void ClassifyByReference_ValueOrSpanElement_IsAValue(string name, bool isVariable)
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData("RefReturn")]
+    [InlineData("ElementOfARefReturn")]
+    [InlineData("KeywordExternalSpanElement")]
+    [InlineData("ExternalSpanElement")]
+    public void ClassifyByReference_VariableInLaunchMemory_IsAHeldAddress(string name)
     {
         var (argument, model) = GetArgument(name);
 
-        // A span element is a variable that the CPU paths still copy (#990)
-        Assert.Equal(isVariable, IsVariable(argument, model));
+        Assert.True(IsVariable(argument, model));
+        Assert.Equal(ByReferencePassing.HeldAddress, SpilledArguments.ClassifyByReference(argument, model));
+    }
+
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("ElementOfAValue")]
+    [InlineData("Sum")]
+    public void ClassifyByReference_Value_IsAValue(string name)
+    {
+        var (argument, model) = GetArgument(name);
+
+        Assert.False(IsVariable(argument, model));
         Assert.Equal(ByReferencePassing.Value, SpilledArguments.ClassifyByReference(argument, model));
     }
 

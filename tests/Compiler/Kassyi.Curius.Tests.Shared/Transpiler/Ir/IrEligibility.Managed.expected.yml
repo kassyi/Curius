@@ -760,6 +760,45 @@
 - {file: "Differential/GridSyncAndSingleThreadDifferentialKernels.cu.cs", method: "GridSyncAndSingleThreadDifferentialKernels.TryComputeOut", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "Differential/GridSyncAndSingleThreadDifferentialKernels.cu.cs", method: "GridSyncAndSingleThreadDifferentialKernels.TryComputeOut", unsupported: "Managed:IrBinary/-", count: 2}
 - {file: "Differential/GridSyncAndSingleThreadDifferentialKernels.cu.cs", method: "GridSyncAndSingleThreadDifferentialKernels.TryComputeOut", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddAndRead", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddAndRead", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddAndRead", unsupported: "Managed:IrVariableReference/ByReference", count: 2}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddBoth", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddBoth", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddBoth", unsupported: "Managed:IrCompoundAssignment/-", count: 2}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddBoth", unsupported: "Managed:IrVariableReference/ByReference", count: 2}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddTo", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddTo", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.AddTo", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.Indirect", reason: "UnsupportedForm", detail: "Managed:IrReturn/RefReturn", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.Indirect", unsupported: "Managed:IrElementReference/None", count: 2}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.Indirect", unsupported: "Managed:IrReturn/RefReturn", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.IndirectField", reason: "UnsupportedForm", detail: "Managed:IrReturn/RefReturn", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.IndirectField", unsupported: "Managed:IrElementReference/None", count: 2}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.IndirectField", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.IndirectField", unsupported: "Managed:IrReturn/RefReturn", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.IndirectPair", reason: "UnsupportedForm", detail: "Managed:IrReturn/RefReturn", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.IndirectPair", unsupported: "Managed:IrElementReference/None", count: 2}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.IndirectPair", unsupported: "Managed:IrReturn/RefReturn", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.IndirectReadOnly", reason: "UnsupportedForm", detail: "Managed:IrReturn/RefReturn", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.IndirectReadOnly", unsupported: "Managed:IrElementReference/None", count: 2}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.IndirectReadOnly", unsupported: "Managed:IrReturn/RefReturn", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.IndirectShared", reason: "UnsupportedForm", detail: "Managed:IrReturn/RefReturn", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.IndirectShared", unsupported: "Managed:IrElementReference/None", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.IndirectShared", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.IndirectShared", unsupported: "Managed:IrReturn/RefReturn", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.IndirectSpan", reason: "UnsupportedForm", detail: "Managed:IrReturn/RefReturn", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.IndirectSpan", unsupported: "Managed:IrElementReference/None", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.IndirectSpan", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.IndirectSpan", unsupported: "Managed:IrReturn/RefReturn", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.Sum", reason: "UnsupportedForm", detail: "Managed:IrBinary/-", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.Sum", unsupported: "Managed:IrBinary/-", count: 2}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferenceArgumentDifferentialKernels.Sum", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferencePrivateCells.At", reason: "UnsupportedForm", detail: "Managed:IrReturn/RefReturn", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferencePrivateCells.At", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferencePrivateCells.At", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferencePrivateCells.At", unsupported: "Managed:IrReturn/RefReturn", count: 1}
+- {file: "Differential/HeldReferenceArgumentDifferentialKernels.cu.cs", method: "HeldReferencePrivateCells.At", unsupported: "Managed:IrVariableReference/This", count: 1}
 - {file: "Differential/ImplicitCallDifferentialKernels.cu.cs", method: "ImplicitCallDifferentialKernels.CreateWeightedBag", reason: "UnsupportedForm", detail: "Managed:IrStructCreation/-", count: 1}
 - {file: "Differential/ImplicitCallDifferentialKernels.cu.cs", method: "ImplicitCallDifferentialKernels.CreateWeightedBag", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "Differential/ImplicitCallDifferentialKernels.cu.cs", method: "ImplicitCallDifferentialKernels.CreateWeightedBag", unsupported: "Managed:IrBinary/-", count: 3}
@@ -1632,6 +1671,13 @@
 - {file: "Differential/SplitOperandOrderDifferentialKernels.cu.cs", method: "SplitOperandOrderDifferentialKernels.StoreValue", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
 - {file: "Differential/SplitOperandOrderDifferentialKernels.cu.cs", method: "SplitOperandOrderDifferentialKernels.StoreValue", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "Differential/SplitOperandOrderDifferentialKernels.cu.cs", method: "SplitOperandOrderDifferentialKernels.StoreValue", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/SplitOperandOrderInitializerDifferentialKernels.cu.cs", method: "SplitOperandOrderInitializerDifferentialKernels.AddTo", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/SplitOperandOrderInitializerDifferentialKernels.cu.cs", method: "SplitOperandOrderInitializerDifferentialKernels.AddTo", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/SplitOperandOrderInitializerDifferentialKernels.cu.cs", method: "SplitOperandOrderInitializerDifferentialKernels.AddTo", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/SplitOperandOrderInitializerDifferentialKernels.cu.cs", method: "SplitOperandOrderInitializerDifferentialKernels.Log", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/SplitOperandOrderInitializerDifferentialKernels.cu.cs", method: "SplitOperandOrderInitializerDifferentialKernels.Log", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/SplitOperandOrderInitializerDifferentialKernels.cu.cs", method: "SplitOperandOrderInitializerDifferentialKernels.Log", unsupported: "Managed:IrBinary/-", count: 2}
+- {file: "Differential/SplitOperandOrderInitializerDifferentialKernels.cu.cs", method: "SplitOperandOrderInitializerDifferentialKernels.Log", unsupported: "Managed:IrElementReference/None", count: 2}
 - {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.Store", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
 - {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.Store", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.Store", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
@@ -1653,6 +1699,23 @@
 - {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.Store", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
 - {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.Store", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.Store", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/StableReferenceArgumentDifferentialKernels.cu.cs", method: "StableReferenceArgumentDifferentialKernels.AddBoth", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/StableReferenceArgumentDifferentialKernels.cu.cs", method: "StableReferenceArgumentDifferentialKernels.AddBoth", unsupported: "Managed:IrBinary/-", count: 2}
+- {file: "Differential/StableReferenceArgumentDifferentialKernels.cu.cs", method: "StableReferenceArgumentDifferentialKernels.AddBoth", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/StableReferenceArgumentDifferentialKernels.cu.cs", method: "StableReferenceArgumentDifferentialKernels.AddBoth", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/StableReferenceArgumentDifferentialKernels.cu.cs", method: "StableReferenceArgumentDifferentialKernels.AddTo", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/StableReferenceArgumentDifferentialKernels.cu.cs", method: "StableReferenceArgumentDifferentialKernels.AddTo", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/StableReferenceArgumentDifferentialKernels.cu.cs", method: "StableReferenceArgumentDifferentialKernels.AddTo", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/StableReferenceArgumentDifferentialKernels.cu.cs", method: "StableReferenceArgumentDifferentialKernels.Sum", reason: "UnsupportedForm", detail: "Managed:IrBinary/-", count: 1}
+- {file: "Differential/StableReferenceArgumentDifferentialKernels.cu.cs", method: "StableReferenceArgumentDifferentialKernels.Sum", unsupported: "Managed:IrBinary/-", count: 2}
+- {file: "Differential/StableReferenceArgumentDifferentialKernels.cu.cs", method: "StableReferenceArgumentDifferentialKernels.Sum", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/StableReferenceArgumentDifferentialKernels.cu.cs", method: "StableReferenceWindow.At", reason: "UnsupportedForm", detail: "Managed:IrReturn/RefReturn", count: 1}
+- {file: "Differential/StableReferenceArgumentDifferentialKernels.cu.cs", method: "StableReferenceWindow.At", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "Differential/StableReferenceArgumentDifferentialKernels.cu.cs", method: "StableReferenceWindow.At", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "Differential/StableReferenceArgumentDifferentialKernels.cu.cs", method: "StableReferenceWindow.At", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/StableReferenceArgumentDifferentialKernels.cu.cs", method: "StableReferenceWindow.At", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "Differential/StableReferenceArgumentDifferentialKernels.cu.cs", method: "StableReferenceWindow.At", unsupported: "Managed:IrReturn/RefReturn", count: 1}
+- {file: "Differential/StableReferenceArgumentDifferentialKernels.cu.cs", method: "StableReferenceWindow.At", unsupported: "Managed:IrVariableReference/This", count: 2}
 - {file: "Differential/StackArrayFieldDifferentialKernels.cu.cs", method: "StackArrayFieldDifferentialKernels.AddressOfField", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
 - {file: "Differential/StackArrayFieldDifferentialKernels.cu.cs", method: "StackArrayFieldDifferentialKernels.Advance", reason: "UnsupportedForm", detail: "Managed:IrBinary/-", count: 1}
 - {file: "Differential/StackArrayFieldDifferentialKernels.cu.cs", method: "StackArrayFieldDifferentialKernels.Advance", unsupported: "Managed:IrBinary/-", count: 1}
@@ -3380,6 +3443,39 @@
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructParameterKernels.cu.cs", method: "CrossBarrierRefStructParameterKernels.AdvanceWithoutBarrier", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructParameterKernels.cu.cs", method: "CrossBarrierRefStructParameterKernels.AdvanceWithoutBarrier", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructParameterKernels.cu.cs", method: "CrossBarrierRefStructParameterKernels.AdvanceWithoutBarrier", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.Add", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.Add", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.Add", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.AddLast", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.AddLast", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.AddLast", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.AddTwo", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.AddTwo", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.AddTwo", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.AddTwo", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.MakePair", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.MakePair", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.MakePair", unsupported: "Managed:IrConversion/Transparent", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.MakePair", unsupported: "Managed:IrDefaultValue/Default", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.MakePair", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.PairSlot", reason: "UnsupportedForm", detail: "Managed:IrReturn/RefReturn", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.PairSlot", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.PairSlot", unsupported: "Managed:IrConditional/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.PairSlot", unsupported: "Managed:IrFieldReference/-", count: 4}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.PairSlot", unsupported: "Managed:IrReturn/RefReturn", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.PairSlot", unsupported: "Managed:IrVariableReference/ByReference", count: 3}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.Put", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.Put", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.Put", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.Read", reason: "UnsupportedForm", detail: "Managed:IrBinary/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.Read", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.Read", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.Slot", reason: "UnsupportedForm", detail: "Managed:IrReturn/RefReturn", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.Slot", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.Slot", unsupported: "Managed:IrConditional/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.Slot", unsupported: "Managed:IrFieldReference/-", count: 3}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.Slot", unsupported: "Managed:IrReturn/RefReturn", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", method: "HeldOperandSplitKernels.Slot", unsupported: "Managed:IrVariableReference/ByReference", count: 3}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.AliasFirstToSecond", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.AliasFirstToSecond", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.AliasFirstToSecond", unsupported: "Managed:IrFieldReference/-", count: 2}
@@ -3677,6 +3773,18 @@
 - {file: "TestCases/Analyzers/BarrierUsage/PropertyVarianceKernels.cu.cs", method: "Scale.Times", unsupported: "Managed:IrBinary/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/PropertyVarianceKernels.cu.cs", method: "Scale.Times", unsupported: "Managed:IrFieldReference/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/PropertyVarianceKernels.cu.cs", method: "Scale.Times", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnArgumentKernels.cu.cs", method: "RefReturnArgumentKernels.Select", reason: "UnsupportedForm", detail: "Managed:IrReturn/RefReturn", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnArgumentKernels.cu.cs", method: "RefReturnArgumentKernels.Select", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnArgumentKernels.cu.cs", method: "RefReturnArgumentKernels.Select", unsupported: "Managed:IrConditional/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnArgumentKernels.cu.cs", method: "RefReturnArgumentKernels.Select", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnArgumentKernels.cu.cs", method: "RefReturnArgumentKernels.Select", unsupported: "Managed:IrReturn/RefReturn", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnArgumentKernels.cu.cs", method: "RefReturnArgumentKernels.Select", unsupported: "Managed:IrVariableReference/ByReference", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnMemberArgumentKernels.cu.cs", method: "RefReturnMemberArgumentKernels.PickCell", reason: "UnsupportedForm", detail: "Managed:IrReturn/RefReturn", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnMemberArgumentKernels.cu.cs", method: "RefReturnMemberArgumentKernels.PickCell", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnMemberArgumentKernels.cu.cs", method: "RefReturnMemberArgumentKernels.PickCell", unsupported: "Managed:IrConditional/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnMemberArgumentKernels.cu.cs", method: "RefReturnMemberArgumentKernels.PickCell", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnMemberArgumentKernels.cu.cs", method: "RefReturnMemberArgumentKernels.PickCell", unsupported: "Managed:IrReturn/RefReturn", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnMemberArgumentKernels.cu.cs", method: "RefReturnMemberArgumentKernels.PickCell", unsupported: "Managed:IrVariableReference/ByReference", count: 2}
 - {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.GetHolder", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.GetHolder", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.GetHolder", unsupported: "Managed:IrBinary/-", count: 2}
@@ -3720,12 +3828,60 @@
 - {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.SelectInlineHolder", unsupported: "Managed:IrBinary/-", count: 2}
 - {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.SelectInlineHolder", unsupported: "Managed:IrElementReference/NullChecked", count: 3}
 - {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.SelectInlineHolder", unsupported: "Managed:IrReturn/RefReturn", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefStructValueArgumentKernels.cu.cs", method: "RefStructValueArgumentKernels.ReadAtOnce", reason: "UnsupportedForm", detail: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefStructValueArgumentKernels.cu.cs", method: "RefStructValueArgumentKernels.ReadAtOnce", unsupported: "Managed:IrPropertyReference/Other", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/RefStructValueSplitKernels.cu.cs", method: "RefStructValueSplitKernels.Bump", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/RefStructValueSplitKernels.cu.cs", method: "RefStructValueSplitKernels.Bump", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/RefStructValueSplitKernels.cu.cs", method: "RefStructValueSplitKernels.Bump", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/RefStructValueSplitKernels.cu.cs", method: "RefStructValueSplitKernels.ReadSpan", reason: "UnsupportedForm", detail: "Managed:IrBinary/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/RefStructValueSplitKernels.cu.cs", method: "RefStructValueSplitKernels.ReadSpan", unsupported: "Managed:IrBinary/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/RefStructValueSplitKernels.cu.cs", method: "RefStructValueSplitKernels.ReadSpan", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.Add", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.Add", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.Add", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.IndirectSlot", reason: "UnsupportedForm", detail: "Managed:IrReturn/RefReturn", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.IndirectSlot", unsupported: "Managed:IrElementReference/NullChecked", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.IndirectSlot", unsupported: "Managed:IrReturn/RefReturn", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.LastPositive", reason: "UnsupportedForm", detail: "Managed:IrLogical/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.LastPositive", unsupported: "Managed:IrBinary/-", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.LastPositive", unsupported: "Managed:IrElementReference/NullChecked", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.LastPositive", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.LastPositive", unsupported: "Managed:IrLogical/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.LastPositive", unsupported: "Managed:IrReturn/RefReturn", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.LoggedSlot", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.LoggedSlot", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.LoggedSlot", unsupported: "Managed:IrElementReference/NullChecked", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.LoggedSlot", unsupported: "Managed:IrReturn/RefReturn", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.Next", reason: "UnsupportedForm", detail: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.Next", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.Next", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.PickAndLog", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.PickAndLog", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.PickAndLog", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.PickAndLog", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.PickAndLog", unsupported: "Managed:IrReturn/RefReturn", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.PickAndLog", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.PickByLoop", reason: "UnsupportedForm", detail: "Managed:IrLogical/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.PickByLoop", unsupported: "Managed:IrBinary/-", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.PickByLoop", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.PickByLoop", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.PickByLoop", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.PickByLoop", unsupported: "Managed:IrLogical/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.PickByLoop", unsupported: "Managed:IrReturn/RefReturn", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.PickByLoop", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.PickByMemory", reason: "UnsupportedForm", detail: "Managed:IrBinary/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.PickByMemory", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.PickByMemory", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.PickByMemory", unsupported: "Managed:IrFieldReference/-", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.PickByMemory", unsupported: "Managed:IrReturn/RefReturn", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "StableSelectionKernels.PickByMemory", unsupported: "Managed:IrVariableReference/ByReference", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "Window.At", reason: "UnsupportedForm", detail: "Managed:IrReturn/RefReturn", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "Window.At", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "Window.At", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "Window.At", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "Window.At", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "Window.At", unsupported: "Managed:IrReturn/RefReturn", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", method: "Window.At", unsupported: "Managed:IrVariableReference/This", count: 2}
 - {file: "TestCases/Analyzers/BarrierUsage/SuspendingCallAfterConditionalAccessKernels.cu.cs", method: "SuspendingCallAfterConditionalAccessKernels.Plain", reason: "UnsupportedForm", detail: "Managed:IrIncrement/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/SuspendingCallAfterConditionalAccessKernels.cu.cs", method: "SuspendingCallAfterConditionalAccessKernels.Plain", unsupported: "Managed:IrIncrement/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/SuspendingCallAfterConditionalAccessKernels.cu.cs", method: "SuspendingCallAfterConditionalAccessKernels.Plain", unsupported: "Managed:IrVariableReference/ByReference", count: 1}

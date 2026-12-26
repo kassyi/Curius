@@ -170,15 +170,15 @@ internal static class SpilledArguments
     /// How the CPU lowering passes an argument of a call that may suspend: by value; as a location that it selects once
     /// before the call (a ref, out or in argument, or a variable given to an in / ref readonly parameter without the
     /// keyword, which C# passes by reference too); or as a location that a call, a property or a ref conditional
-    /// selects, which every resume would select again (CURI0062).
+    /// selects, which every resume would select again (CURI0062), unless it selects the same variable each time
+    /// (<see cref="StableSelection"/>) or the frame keeps its address (<see cref="LaunchMemoryReferences"/>).
     /// </summary>
     // [WHY] One answer for the lowering, the liveness of the cross-barrier rules and CURI0062, so that what the analyzer
-    // accepts is what the lowering keeps. A span element without the keyword stays a copy: the span is not kept across
-    // a resume (#990)
+    // accepts is what the lowering keeps. The keyword decides nothing: without it C# passes the variable itself too,
+    // also an element of a span, and the callee sees what is written to it after the call began (#990)
     public static ByReferencePassing ClassifyByReference(ArgumentSyntax argument, SemanticModel? model)
     {
-        var hasKeyword = !argument.RefKindKeyword.IsKind(SyntaxKind.None);
-        if (!hasKeyword && !IsVariableOfReadOnlyReference(argument, model))
+        if (argument.RefKindKeyword.IsKind(SyntaxKind.None) && !IsVariableOfReadOnlyReference(argument, model))
         {
             return ByReferencePassing.Value;
         }
@@ -188,15 +188,54 @@ internal static class SpilledArguments
             return ByReferencePassing.Location;
         }
 
-        var root = RootOf(argument.Expression, model);
-        if (root == LocationRoot.SpanElement && !hasKeyword)
+        // [WHY] An element of a span field can be selected again, but only from the variable that holds the span, which
+        // the frame cannot keep: the address of the element is kept instead
+        var isReselected = IsReselectedLocation(argument.Expression, model);
+        if (isReselected ? IsStableArgument(argument, model) : !IsElementOfSpanField(argument.Expression, model))
         {
-            return ByReferencePassing.Value;
+            return ByReferencePassing.Location;
         }
 
-        return IsReselectedLocationRoot(root, argument.Expression, model)
-            ? ByReferencePassing.ReselectedLocation
-            : ByReferencePassing.Location;
+        if (LaunchMemoryReferences.Contains(PlaceOf(argument, model), model))
+        {
+            return ByReferencePassing.HeldAddress;
+        }
+
+        return isReselected ? ByReferencePassing.ReselectedLocation : ByReferencePassing.Location;
+    }
+
+    // [WHY] Roslyn has no operation for the parentheses of 'ref (c ? ref a : ref b)'
+    private static IOperation? PlaceOf(ArgumentSyntax argument, SemanticModel model) =>
+        model.GetSafeOperation(argument.Expression.UnwrapParenthesesAndNullForgiving());
+
+    // h.Data[i], an element of a span that a field of a variable holds
+    private static bool IsElementOfSpanField(ExpressionSyntax location, SemanticModel model) =>
+        TryFindSpanReceiver(location, model)?.UnwrapParentheses() is MemberAccessExpressionSyntax receiver &&
+        model.GetSymbol(receiver) is IFieldSymbol { IsStatic: false };
+
+    // Whether every resume selects the variable of the argument again: the selection writes nothing, as k++ would once
+    // for every resume, and no other argument writes what selects it, also not through a reference that the callee
+    // writes. An instance call may change its receiver, so it is refused
+    private static bool IsStableArgument(ArgumentSyntax argument, SemanticModel model)
+    {
+        if (argument.Parent is not ArgumentListSyntax { Parent: InvocationExpressionSyntax invocation } list ||
+            model.GetSymbol(invocation) is not IMethodSymbol { IsStatic: true } ||
+            !StableSelection.TryGetEffects(PlaceOf(argument, model), model, isBranch: true,
+                out var effects) ||
+            !effects.Writes.IsEmpty)
+        {
+            return false;
+        }
+
+        foreach (var other in list.Arguments)
+        {
+            if (other != argument && effects.Reads.Overlaps(GetArgumentEffects(other, model).Writes))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>

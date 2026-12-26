@@ -26,6 +26,7 @@ internal static class IrOperandLists
         IrAssignment { IsRef: false } assignment => ([assignment.Target, assignment.Value], IrSpillRole.TargetPart),
         IrIncrement increment => ([increment.Target], IrSpillRole.TargetPart),
         IrStructCreation creation => (Of(creation), IrSpillRole.EarlierOperand),
+        IrWith with => ([with.Operand, .. ValuesOf(with.Initializers)], IrSpillRole.EarlierOperand),
         IrArrayCreation array => ([array.Length, .. array.Elements], IrSpillRole.EarlierOperand),
         _ => null
     };
@@ -88,14 +89,18 @@ internal static class IrOperandLists
     // The arguments of a creation, then the values of its initializer (each target is a member of the new value)
     private static IrExpression[] Of(IrStructCreation creation)
     {
-        var arguments = Of(null, creation.Arguments);
-        var operands = new IrExpression[arguments.Length + creation.Initializers.Length];
-        arguments.CopyTo(operands, 0);
-        for (var index = 0; index < creation.Initializers.Length; index++)
+        return [.. Of(null, creation.Arguments), .. ValuesOf(creation.Initializers)];
+    }
+
+    /// <summary>The values of the member assignments of an initializer, in the order written.</summary>
+    public static IrExpression[] ValuesOf(ImmutableArray<IrAssignment> initializers)
+    {
+        var values = new IrExpression[initializers.Length];
+        for (var index = 0; index < initializers.Length; index++)
         {
-            operands[arguments.Length + index] = creation.Initializers[index].Value;
+            values[index] = initializers[index].Value;
         }
 
-        return operands;
+        return values;
     }
 }

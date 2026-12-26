@@ -1,3 +1,4 @@
+using Kassyi.Curius.Compiler.Backends.Cpp;
 using Kassyi.Curius.Compiler.Transpiler.Frames;
 
 namespace Kassyi.Curius.Compiler.Transpiler;
@@ -430,6 +431,10 @@ public static class MethodTranspiler
                 {
                     WriteMember(slot.Type, slot.Name, ref context);
                 }
+                else if (slot.Kind == FrameSlotKind.HeldAddress)
+                {
+                    WriteHeldAddress(slot, ref context);
+                }
                 else if (slot.Kind == FrameSlotKind.StackStorage)
                 {
                     WriteStackStorage(slot, ref context);
@@ -517,6 +522,16 @@ public static class MethodTranspiler
         StructOrdering.RegisterUsedStructIfApplicable(elementType, ref context);
         context.Emitter.Dialect.AppendType(ref context, elementType);
         context.Emitter.Writer.Append(' ').AppendCppName(CppName.Verbatim(slot.Name)).AppendLine($"[{slot.Length}];");
+    }
+
+    // [const ]<type>* <name>;
+    private static void WriteHeldAddress(FrameSlot slot, ref TranspileContext context)
+    {
+        StructOrdering.RegisterUsedStructIfApplicable(slot.Type, ref context);
+        CppTypeWriter.AppendReadOnlyBefore(context.Emitter.Writer, slot.IsReadOnly, slot.Type);
+        context.Emitter.Dialect.AppendType(ref context, slot.Type);
+        CppTypeWriter.AppendReadOnlyAfter(context.Emitter.Writer, slot.IsReadOnly, slot.Type);
+        context.Emitter.Writer.Append("* ").AppendCppName(CppName.Verbatim(slot.Name)).AppendLine(";");
     }
 
     // <type> <name>;

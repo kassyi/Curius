@@ -33,6 +33,8 @@ public partial class NamingArchitectureTests
         "ArgumentMatchingHelper.cs:callee.Name",
         "ArgumentMatchingHelper.cs:parameter.Name",
         "StateMachineLowerer.cs:labeled.Identifier.ValueText",
+        // The name of a temporary that the lowering made
+        "RefLocals.cs:access.Name.Identifier.ValueText",
         // A kernel whose symbol does not resolve; the C# compilation already fails.
         "MethodSignatureTranspiler.cs:method.Identifier.ValueText",
     };

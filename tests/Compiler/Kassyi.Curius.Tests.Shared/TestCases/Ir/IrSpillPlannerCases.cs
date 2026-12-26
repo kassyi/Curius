@@ -39,6 +39,61 @@ public static class Extensions
     }
 }
 
+public struct Logged
+{
+    public int Left;
+    public int Right;
+
+    public Logged(int[] log, int value)
+    {
+        log[0] = value;
+        Left = 0;
+        Right = 0;
+    }
+
+    public Logged(int value)
+    {
+        Left = value;
+        Right = 0;
+    }
+}
+
+public struct Demanding
+{
+    public required int Left;
+    public int Right;
+
+    public Demanding(int[] log)
+    {
+        log[0] = 1;
+        Right = 0;
+    }
+}
+
+public ref struct LoggedRef
+{
+    public int Left;
+
+    public LoggedRef(int[] log)
+    {
+        log[0] = 1;
+        Left = 0;
+    }
+}
+
+public ref struct LoggedSpan
+{
+    public int Left;
+    public Span<int> Log;
+
+    public LoggedSpan(int[] log)
+    {
+        log[0] = 1;
+        Left = 0;
+        Log = log;
+    }
+}
+
 // Each kernel ends with the statement the test plans; the split points are a warp shuffle and device functions that
 // suspend (they reach a barrier)
 public static class Cases
@@ -107,6 +162,51 @@ public static class Cases
     public static void ArgumentLeftOfAConditionalSplit(int[] a, bool c, int[] result)
     {
         result[0] = SuspendWith(a[0], c ? Suspend() : 0);
+    }
+
+    [GpuDeviceFunction]
+    public static Logged MakeLogged(int[] log) => new Logged(log, 1);
+
+    [GpuKernel]
+    public static void ConstructorBeforeASplitInItsInitializer(int[] a, int[] result)
+    {
+        result[0] = new Logged(a, a[1]) { Left = a[2], Right = Suspend() }.Left;
+    }
+
+    [GpuKernel]
+    public static void ConstructorThatOnlyCopies(int[] a, int[] result)
+    {
+        result[0] = new Logged(a[1]) { Right = Suspend() }.Left;
+    }
+
+    [GpuKernel]
+    public static void ConstructorWhoseArgumentSplits(int[] a, int[] result)
+    {
+        result[0] = new Logged(a, Suspend()) { Left = a[2] }.Left;
+    }
+
+    [GpuKernel]
+    public static void ConstructorOfARequiredMember(int[] a, int[] result)
+    {
+        result[0] = new Demanding(a) { Left = Suspend() }.Left;
+    }
+
+    [GpuKernel]
+    public static void ConstructorOfARefStruct(int[] a, int[] result)
+    {
+        result[0] = new LoggedRef(a) { Left = Suspend() }.Left;
+    }
+
+    [GpuKernel]
+    public static void ConstructorOfARefStructWithASpan(int[] a, int[] result)
+    {
+        result[0] = new LoggedSpan(a) { Left = Suspend() }.Left;
+    }
+
+    [GpuKernel]
+    public static void WithOperandBeforeASplit(int[] a, int[] result)
+    {
+        result[0] = (MakeLogged(a) with { Left = a[2], Right = Suspend() }).Left;
     }
 
     [GpuKernel]

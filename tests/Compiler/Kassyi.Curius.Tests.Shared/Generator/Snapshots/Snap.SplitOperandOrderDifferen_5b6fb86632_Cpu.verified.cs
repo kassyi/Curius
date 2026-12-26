@@ -2093,7 +2093,7 @@ __curius_ctx.__curius_warp_temp_26 = __curius_warp_shuffle_read_sync(0, ref __cu
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(__curius_ctx.output, __curius_ctx.o + 12, __curius_ctx.__curius_warp_temp_26, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderDifferentialKernels__OperandOrderKernel + 20);
 __curius_ctx.__curius_arg_temp_27 = global::Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderDifferentialKernels__NextIndex(__curius_ctx.counter, __curius_ctx.l);
 {
-global::Kassyi.Curius.Tests.Shared.Differential.SplitOrderCell __curius_arg_temp_28 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in __curius_ctx.cells[__curius_ctx.__curius_arg_temp_27], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderDifferentialKernels__OperandOrderKernel + 21);
+global::Kassyi.Curius.Tests.Shared.Differential.SplitOrderCell __curius_arg_temp_28 = __curius_ctx.cells[__curius_ctx.__curius_arg_temp_27];
 }
 
 __curius_ctx.__curius_arg_temp_29 = __curius_ctx.l + 1;
@@ -2108,9 +2108,9 @@ __curius_ctx.__curius_state = 17;
 return;
 }
 
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref __curius_ctx.cells[__curius_ctx.__curius_arg_temp_27].F, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderDifferentialKernels__OperandOrderKernel + 22) = __curius_ctx.__curius_call_temp_30;
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(__curius_ctx.output, __curius_ctx.o + 13, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in __curius_ctx.counter[__curius_ctx.l], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderDifferentialKernels__OperandOrderKernel + 24), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderDifferentialKernels__OperandOrderKernel + 23);
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(__curius_ctx.output, __curius_ctx.o + 14, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in __curius_ctx.cells[__curius_ctx.l].F, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderDifferentialKernels__OperandOrderKernel + 26), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderDifferentialKernels__OperandOrderKernel + 25);
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref __curius_ctx.cells[__curius_ctx.__curius_arg_temp_27].F, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderDifferentialKernels__OperandOrderKernel + 21) = __curius_ctx.__curius_call_temp_30;
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(__curius_ctx.output, __curius_ctx.o + 13, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in __curius_ctx.counter[__curius_ctx.l], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderDifferentialKernels__OperandOrderKernel + 23), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderDifferentialKernels__OperandOrderKernel + 22);
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(__curius_ctx.output, __curius_ctx.o + 14, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in __curius_ctx.cells[__curius_ctx.l].F, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderDifferentialKernels__OperandOrderKernel + 25), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderDifferentialKernels__OperandOrderKernel + 24);
 __curius_ctx.sum = 0;
 __curius_ctx.k = 0;
 goto case 18;
@@ -2153,7 +2153,7 @@ __curius_ctx.__curius_state = 22;
 return;
 }
 
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(__curius_ctx.output, __curius_ctx.o + 15, __curius_ctx.sum + __curius_ctx.__curius_call_temp_33, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderDifferentialKernels__OperandOrderKernel + 27);
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(__curius_ctx.output, __curius_ctx.o + 15, __curius_ctx.sum + __curius_ctx.__curius_call_temp_33, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderDifferentialKernels__OperandOrderKernel + 26);
 __curius_ctx.__curius_state = -1;
 return;
 }
@@ -2183,7 +2183,6 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("SplitOperandOrderDifferentialKer
 new global::Kassyi.Curius.Core.ManagedRaceSite("SplitOperandOrderDifferentialKernels.cs", 142, 9, "OperandOrderKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 new global::Kassyi.Curius.Core.ManagedRaceSite("SplitOperandOrderDifferentialKernels.cs", 143, 9, "OperandOrderKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 new global::Kassyi.Curius.Core.ManagedRaceSite("SplitOperandOrderDifferentialKernels.cs", 144, 9, "OperandOrderKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.Curius.Core.ManagedRaceSite("SplitOperandOrderDifferentialKernels.cs", 145, 9, "OperandOrderKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 new global::Kassyi.Curius.Core.ManagedRaceSite("SplitOperandOrderDifferentialKernels.cs", 145, 9, "OperandOrderKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 new global::Kassyi.Curius.Core.ManagedRaceSite("SplitOperandOrderDifferentialKernels.cs", 146, 9, "OperandOrderKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 new global::Kassyi.Curius.Core.ManagedRaceSite("SplitOperandOrderDifferentialKernels.cs", 146, 26, "OperandOrderKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
@@ -3988,7 +3987,7 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 {
-global::Kassyi.Curius.Tests.Shared.Differential.SplitOrderCell __curius_arg_temp_0 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in __curius_ctx.cells[__curius_ctx.i], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderDifferentialKernels__FieldOfElementTargetChecksFirstKernel);
+global::Kassyi.Curius.Tests.Shared.Differential.SplitOrderCell __curius_arg_temp_0 = __curius_ctx.cells[__curius_ctx.i];
 }
 
 goto case 1;
@@ -4002,7 +4001,7 @@ __curius_ctx.__curius_state = 1;
 return;
 }
 
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref __curius_ctx.cells[__curius_ctx.i].F, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderDifferentialKernels__FieldOfElementTargetChecksFirstKernel + 1) = __curius_ctx.__curius_call_temp_1;
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref __curius_ctx.cells[__curius_ctx.i].F, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderDifferentialKernels__FieldOfElementTargetChecksFirstKernel) = __curius_ctx.__curius_call_temp_1;
 __curius_ctx.__curius_state = -1;
 return;
 }
@@ -4011,7 +4010,6 @@ return;
 }
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderDifferentialKernels__FieldOfElementTargetChecksFirstKernel = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
-new global::Kassyi.Curius.Core.ManagedRaceSite("SplitOperandOrderDifferentialKernels.cs", 314, 9, "FieldOfElementTargetChecksFirstKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 new global::Kassyi.Curius.Core.ManagedRaceSite("SplitOperandOrderDifferentialKernels.cs", 314, 9, "FieldOfElementTargetChecksFirstKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderDifferentialKernels__FieldOfElementTargetChecksFirstKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderDifferentialKernels__FieldOfElementTargetChecksFirstKernel);
@@ -4654,7 +4652,7 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 {
-int __curius_arg_temp_0 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in __curius_ctx.data[__curius_ctx.i], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderDifferentialKernels__RefElementArgumentChecksFirstKernel);
+int __curius_arg_temp_0 = __curius_ctx.data[__curius_ctx.i];
 }
 
 goto case 1;
@@ -4675,11 +4673,6 @@ return;
 }
 }
 }
-private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderDifferentialKernels__RefElementArgumentChecksFirstKernel = new global::Kassyi.Curius.Core.ManagedRaceSite[]
-{
-new global::Kassyi.Curius.Core.ManagedRaceSite("SplitOperandOrderDifferentialKernels.cs", 327, 24, "RefElementArgumentChecksFirstKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
-};
-private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderDifferentialKernels__RefElementArgumentChecksFirstKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderDifferentialKernels__RefElementArgumentChecksFirstKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_RefElementArgumentChecksFirstKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy counts, global::System.Int32 i);
@@ -5919,7 +5912,7 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 {
-global::Kassyi.Curius.Tests.Shared.Differential.SplitOrderCell __curius_arg_temp_0 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in __curius_ctx.cells[__curius_ctx.i], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderDifferentialKernels__FieldOfElementBeforeDivisionKernel);
+global::Kassyi.Curius.Tests.Shared.Differential.SplitOrderCell __curius_arg_temp_0 = __curius_ctx.cells[__curius_ctx.i];
 }
 
 goto case 1;
@@ -5933,7 +5926,7 @@ __curius_ctx.__curius_state = 1;
 return;
 }
 
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref __curius_ctx.cells[__curius_ctx.i].F, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderDifferentialKernels__FieldOfElementBeforeDivisionKernel + 1) = __curius_ctx.__curius_call_temp_1;
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref __curius_ctx.cells[__curius_ctx.i].F, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderDifferentialKernels__FieldOfElementBeforeDivisionKernel) = __curius_ctx.__curius_call_temp_1;
 __curius_ctx.__curius_state = -1;
 return;
 }
@@ -5942,7 +5935,6 @@ return;
 }
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderDifferentialKernels__FieldOfElementBeforeDivisionKernel = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
-new global::Kassyi.Curius.Core.ManagedRaceSite("SplitOperandOrderDifferentialKernels.cs", 353, 9, "FieldOfElementBeforeDivisionKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 new global::Kassyi.Curius.Core.ManagedRaceSite("SplitOperandOrderDifferentialKernels.cs", 353, 9, "FieldOfElementBeforeDivisionKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderDifferentialKernels__FieldOfElementBeforeDivisionKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderDifferentialKernels__FieldOfElementBeforeDivisionKernel);

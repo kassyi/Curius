@@ -14,7 +14,8 @@ namespace Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 
 /// <summary>
 /// What a statement evaluates before its split points, as a list of tokens in the order the lowered code runs them:
-/// <c>spill(&lt;source&gt;)</c> (an operand evaluated into a temporary), <c>split(&lt;source&gt;)</c> (a call that
+/// <c>spill(&lt;source&gt;)</c> (an operand evaluated into a temporary), <c>ref(&lt;source&gt;)</c> (a location selected
+/// into a reference), <c>split(&lt;source&gt;)</c> (a call that
 /// splits), <c>check(&lt;source&gt;)</c> (a location evaluated for its checks only, which the syntax-based passes
 /// never write) and <c>cond{&lt;branch&gt;|&lt;branch&gt;}</c> (a conditional expression written as an <c>if</c>).
 /// Read from the output of the syntax-based passes and from the split plan of the IR, so that the two can be
@@ -26,6 +27,7 @@ internal static class IrSpillTrace
     private static readonly string[] s_tempPrefixes =
     [
         CuriusInternalNames.Lowering.ArgumentTempPrefix,
+        CuriusInternalNames.Lowering.ReferenceTempPrefix,
         CuriusInternalNames.Lowering.WarpTempPrefix,
         CuriusInternalNames.Lowering.CallTempPrefix,
         CuriusInternalNames.Lowering.ConditionTempPrefix
@@ -50,8 +52,11 @@ internal static class IrSpillTrace
             tokens.Add(step switch
             {
                 IrSpillValue => Leaf("spill", step.Node.Source.Span, text),
+                IrSpillReference => Leaf("ref", step.Node.Source.Span, text),
                 IrSpillSplit => Leaf("split", step.Node.Source.Span, text),
                 IrSpillCheck => Leaf("check", step.Node.Source.Span, text),
+                // The temporary of the constructed value is written like that of a spilled operand
+                IrSpillConstruction => Leaf("spill", step.Node.Source.Span, text),
                 IrSpillConditional conditional => Conditional(
                     conditional.Branches.Select(branch => Of(branch, text)).ToList(), step.Node.Source.Span),
                 _ => throw new InvalidOperationException("Unknown step " + step.GetType().Name)
@@ -80,6 +85,9 @@ internal static class IrSpillTrace
             switch (step)
             {
                 case IrSpillValue spill when IsMadeBySyntaxPasses(spill, structDeviceReceivers, irOnlySpills):
+                    rest.Add(Leaf("spill", step.Node.Source.Span, text));
+                    break;
+                case IrSpillConstruction when structDeviceReceivers?.Contains(step.Node) == true:
                     rest.Add(Leaf("spill", step.Node.Source.Span, text));
                     break;
                 case IrSpillSplit:
@@ -161,6 +169,65 @@ internal static class IrSpillTrace
         }
 
         return receivers;
+    }
+
+    /// <summary>
+    /// Adds what the syntax passes evaluate before a split of an initializer: the operand of <c>with</c>, a constructor
+    /// that C# runs first (<see cref="IrSpillConstruction"/>), and the values before the last one that holds a split. A
+    /// split inside a conditional is hoisted by an earlier pass, which leaves them in place.
+    /// </summary>
+    public static void AddInitializerOperands(IrStatement statement, IEnumerable<IrSpillStep> steps,
+        HashSet<IrExpression> operands)
+    {
+        var constructed = new HashSet<IrNode>(ReferenceEqualityComparer.Instance);
+        CollectConstructed(steps, constructed);
+        foreach (var node in IrNodeChildren.DescendantsAndSelf(statement))
+        {
+            var (first, initializers) = node switch
+            {
+                IrWith with => (with.Operand, with.Initializers),
+                IrStructCreation creation when constructed.Contains(creation) => (creation, creation.Initializers),
+                _ => (null as IrExpression, default)
+            };
+            if (first is null)
+            {
+                continue;
+            }
+
+            var lastSplit = initializers.Length - 1;
+            while (lastSplit >= 0 && !ContainsUnconditionalSplit(initializers[lastSplit].Value))
+            {
+                lastSplit--;
+            }
+
+            if (lastSplit >= 0)
+            {
+                operands.Add(first);
+            }
+
+            for (var i = 0; i < lastSplit; i++)
+            {
+                operands.Add(initializers[i].Value);
+            }
+        }
+    }
+
+    private static void CollectConstructed(IEnumerable<IrSpillStep> steps, HashSet<IrNode> constructed)
+    {
+        foreach (var step in steps)
+        {
+            if (step is IrSpillConstruction)
+            {
+                constructed.Add(step.Node);
+            }
+            else if (step is IrSpillConditional conditional)
+            {
+                foreach (var branch in conditional.Branches)
+                {
+                    CollectConstructed(branch, constructed);
+                }
+            }
+        }
     }
 
     /// <summary>
@@ -326,7 +393,11 @@ internal static class IrSpillTrace
             {
                 if (name.StartsWith(CuriusInternalNames.Lowering.ArgumentTempPrefix, StringComparison.Ordinal))
                 {
-                    tokens.Add(Leaf("spill", OriginalSpan(initializer.UnwrapParentheses()), text));
+                    tokens.Add(Leaf("spill", SpanOfValue(initializer.UnwrapParentheses()), text));
+                }
+                else if (initializer is RefExpressionSyntax reference)
+                {
+                    tokens.Add(Leaf("ref", OriginalSpan(reference.Expression.UnwrapParentheses()), text));
                 }
                 else
                 {
@@ -362,6 +433,19 @@ internal static class IrSpillTrace
         return tokens;
     }
 
+    /// <summary>
+    /// The tokens without those that keep a location: each <c>ref(..)</c>, and what a by-reference argument evaluates
+    /// before the split (<paramref name="arguments"/>, the spans of those arguments). Both sides keep the same location
+    /// in different ways: by its address, or by the values that select it again.
+    /// </summary>
+    public static List<Token> WithoutKeptLocations(IEnumerable<Token> tokens, IReadOnlyList<TextSpan> arguments) =>
+        tokens
+            .Where(token => token.Text.StartsWith("split(", StringComparison.Ordinal) ||
+                            token.Text.StartsWith("cond{", StringComparison.Ordinal) ||
+                            (!token.Text.StartsWith("ref(", StringComparison.Ordinal) &&
+                             !arguments.Any(argument => argument.Contains(token.Span))))
+            .ToList();
+
     /// <summary>The tokens as one line.</summary>
     public static string Print(IEnumerable<Token> tokens) => string.Join(" ", tokens.Select(static t => t.Text));
 
@@ -371,6 +455,36 @@ internal static class IrSpillTrace
     /// </summary>
     public static TNode RenumberTemporaries<TNode>(TNode node) where TNode : SyntaxNode =>
         (TNode)new TemporaryRenumbering().Visit(node);
+
+    /// <summary>
+    /// <paramref name="node"/> with each reference temporary replaced by the location it is declared with, and the
+    /// other temporaries numbered again (<see cref="RenumberTemporaries"/>).
+    /// </summary>
+    public static TNode WithoutHeldReferences<TNode>(TNode node) where TNode : SyntaxNode =>
+        RenumberTemporaries((TNode)new HeldReferenceRemover().Visit(node));
+
+    // Drops 'ref var t = ref <location>;' and writes the location where t is used
+    private sealed class HeldReferenceRemover : CSharpSyntaxRewriter
+    {
+        private readonly Dictionary<string, ExpressionSyntax> _locations = new(StringComparer.Ordinal);
+
+        public override SyntaxNode? VisitLocalDeclarationStatement(LocalDeclarationStatementSyntax node)
+        {
+            if (TempDeclaration(node) is ({ } name, RefExpressionSyntax { Expression: var location }) &&
+                Visit(location) is ExpressionSyntax visited)
+            {
+                _locations[name] = visited.WithoutTrivia();
+                return null;
+            }
+
+            return base.VisitLocalDeclarationStatement(node);
+        }
+
+        public override SyntaxNode? VisitIdentifierName(IdentifierNameSyntax node) =>
+            _locations.TryGetValue(node.Identifier.ValueText, out var location)
+                ? location
+                : base.VisitIdentifierName(node);
+    }
 
     // Renames each identifier with a prefix of a temporary to <prefix><n>, n counted per prefix
     private sealed class TemporaryRenumbering : CSharpSyntaxRewriter
@@ -469,9 +583,20 @@ internal static class IrSpillTrace
     private static TextSpan OriginalSpanOfNearest(SyntaxNode node) =>
         OriginalSpan(node.AncestorsAndSelf().First(HasOriginalSpan));
 
-    private static TextSpan OriginalSpan(SyntaxNode node)
+    // The read of a held location (the value of a compound assignment) is the name of its temporary, which carries the
+    // span of the location as that of its type
+    private static TextSpan SpanOfValue(ExpressionSyntax value) =>
+        value is IdentifierNameSyntax { Identifier.ValueText: var name } && !HasOriginalSpan(value) &&
+        name.StartsWith(CuriusInternalNames.Lowering.ReferenceTempPrefix, StringComparison.Ordinal)
+            ? AnnotatedSpan(value, LoweringAnnotations.SpilledTypeSpanAnnotationKind)
+            : OriginalSpan(value);
+
+    private static TextSpan OriginalSpan(SyntaxNode node) =>
+        AnnotatedSpan(node, LoweringAnnotations.OriginalSpanAnnotationKind);
+
+    private static TextSpan AnnotatedSpan(SyntaxNode node, string kind)
     {
-        var annotation = node.GetAnnotations(LoweringAnnotations.OriginalSpanAnnotationKind).FirstOrDefault();
+        var annotation = node.GetAnnotations(kind).FirstOrDefault();
         return LoweringAnnotations.TryParseOriginalSpanData(annotation?.Data, out var start, out var length, out _,
             out _)
             ? new TextSpan(start, length)

@@ -239,7 +239,7 @@ public static class AstLoweringPipeline
         return passes.ToImmutable();
     }
 
-    // The hoisted ref locals, each with whether CURI0039 reports it (RefLocalLiveness.ReportedLive)
+    // The hoisted ref locals that the user declared, each with whether CURI0039 reports it (RefLocalLiveness.ReportedLive)
     private static ImmutableArray<HeldRefLocal> FindHeldRefLocals(IReadOnlyList<VariableDeclaratorSyntax> contextFields,
         SemanticModel? bodyModel, RefLocalLiveness? refLocals)
     {
@@ -247,8 +247,10 @@ public static class AstLoweringPipeline
         foreach (var field in contextFields)
         {
             if (field.Parent is not VariableDeclarationSyntax declaration ||
-                !RefLocalLiveness.IsRefType(declaration.Type))
+                !RefLocalLiveness.IsRefType(declaration.Type) ||
+                field.HasAnnotations(LoweringAnnotations.RefTempAnnotationKind))
             {
+                // A reference that a lowering pass made is kept as the address it holds (FrameSlotKind.HeldAddress)
                 continue;
             }
 

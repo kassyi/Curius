@@ -270,8 +270,9 @@ internal sealed class ContextLocalRewriter : CSharpSyntaxRewriter
                 : memberAccess;
         }
 
+        // The renamed variable keeps the span of its name, by which a later rewriter finds its symbol
         SimpleNameSyntax name = _renamedLocals.TryGetValue(key, out var renamed)
-            ? SyntaxFactory.IdentifierName(renamed)
+            ? SyntaxFactory.IdentifierName(renamed).WithOriginalSpanFrom(memberAccess.Name)
             : memberAccess.Name;
         return _resumeLocals.Contains(key)
             ? name.WithTriviaFrom(memberAccess)

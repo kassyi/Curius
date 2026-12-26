@@ -36,6 +36,18 @@ public ref struct StackOrderSpanHolder
     public Span<int> S;
 }
 
+/// <summary>A struct whose constructor writes the log of the thread.</summary>
+public struct StackOrderLogged
+{
+    public int Value;
+
+    public StackOrderLogged(int[] log, int i)
+    {
+        log[i] = log[i] * 10 + 1;
+        Value = 0;
+    }
+}
+
 /// <summary>A struct with an inline array, whose element is the location that a returned reference selects.</summary>
 public struct StackOrderInlineHolder
 {
@@ -581,6 +593,79 @@ public static partial class SplitOperandOrderStackDifferentialKernels
         int x;
         (GetSlot(ref slot, log, i), x) = (ReduceLog(log, i), 1);
         result[i] = slot + x - 1;
+    }
+
+    [GpuDeviceFunction]
+    public static void AddTo(ref int target, int v)
+    {
+        target += v;
+    }
+
+    // A returned reference is an argument of a call that does not split, before an argument that holds a split
+    [GpuKernel]
+    public static void RefCallArgumentBeforeASplitKernel(int[] log, int[] result)
+    {
+        int i = ThreadIndex.X;
+        int slot = 0;
+        AddTo(ref GetSlot(ref slot, log, i), ReduceLog(log, i));
+        result[i] = slot;
+    }
+
+    [GpuKernel]
+    public static void RefCallArgumentBeforeASplitWithMaskKernel(int[] log, int[] result)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = ThreadIndex.X;
+        int slot = 0;
+        AddTo(ref GetSlot(ref slot, log, i), ReduceLog(log, i));
+        result[i] = slot;
+    }
+
+    // The constructor runs before the split in the initializer
+    [GpuKernel]
+    public static void ConstructorBeforeASplitKernel(int[] log, int[] result)
+    {
+        int i = ThreadIndex.X;
+        result[i] = new StackOrderLogged(log, i) { Value = ReduceLog(log, i) }.Value;
+    }
+
+    [GpuKernel]
+    public static void ConstructorBeforeASplitWithMaskKernel(int[] log, int[] result)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = ThreadIndex.X;
+        result[i] = new StackOrderLogged(log, i) { Value = ReduceLog(log, i) }.Value;
+    }
+
+    [GpuDeviceFunction]
+    public static StackOrderLogged MakeLogged(int[] log, int i) => new StackOrderLogged(log, i);
+
+    // The operand of with runs before the split in the initializer
+    [GpuKernel]
+    public static void WithOperandBeforeASplitKernel(int[] log, int[] result)
+    {
+        int i = ThreadIndex.X;
+        result[i] = (MakeLogged(log, i) with { Value = ReduceLog(log, i) }).Value;
+    }
+
+    [GpuKernel]
+    public static void WithOperandBeforeASplitWithMaskKernel(int[] log, int[] result)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = ThreadIndex.X;
+        result[i] = (MakeLogged(log, i) with { Value = ReduceLog(log, i) }).Value;
     }
 
 #if !CURIUS_BOTH_STACKS

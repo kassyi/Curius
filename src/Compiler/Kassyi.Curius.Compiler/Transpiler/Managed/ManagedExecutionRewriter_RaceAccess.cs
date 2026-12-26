@@ -109,6 +109,11 @@ internal sealed partial class ManagedExecutionRewriter
             return null;
         }
 
+        if (IsLocationCheck(expression))
+        {
+            return null;
+        }
+
         if (expression is InvocationExpressionSyntax invocation &&
             ManagedRaceAtomics.Plan(invocation, semanticModel) is { } atomic &&
             GetAtomicRoles(invocation, atomic) is { } roles)
@@ -131,6 +136,19 @@ internal sealed partial class ManagedExecutionRewriter
         return ManagedRaceAccess.PlanLocation(node, semanticModel) is { } location
             ? new RaceReport(location, null, AddRaceSite(node, location.SiteKind, GetSiteCheck(node, location)))
             : null;
+    }
+
+    // [WHY] Another thread may write the location before the barrier: C# only selects it here, and the read of the check is
+    // an access that the program does not make
+    private static bool IsLocationCheck(ExpressionSyntax expression)
+    {
+        SyntaxNode current = expression;
+        while (current.Parent is ParenthesizedExpressionSyntax)
+        {
+            current = current.Parent;
+        }
+
+        return current.HasAnnotations(LoweringAnnotations.LocationCheckAnnotationKind);
     }
 
     // The check of the site: the plan's, or not checked for a write that is reported before a value that may wait for the

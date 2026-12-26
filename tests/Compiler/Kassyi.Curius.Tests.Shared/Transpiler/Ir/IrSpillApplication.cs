@@ -21,7 +21,8 @@ namespace Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 /// <item><description>Every other statement is what the syntax passes make of it, up to the numbers of the
 /// temporaries (<see cref="IrSpillTrace.RenumberTemporaries"/>).</description></item>
 /// <item><description>The syntax passes change nothing the IR wrote: run on the output of the split pass of the IR with
-/// its marks removed, they give the same tree as with the marks, which they pass through.</description></item>
+/// its marks removed, they give the same tree as with the marks, which they pass through. They may keep the address of
+/// a location that the IR selects again from its values; that alone is no difference.</description></item>
 /// </list>
 /// The statements left to the syntax passes are counted by reason (reported, not asserted).
 /// </remarks>
@@ -253,7 +254,11 @@ internal sealed class IrSpillApplication
                        throw new InvalidOperationException("The marks were removed with the block.");
         var conditionalsLowered = new ConditionalEvaluationRewriter(names, bodyModel).Rewrite(unmarked);
         var hoisted = new WarpInstructionRewriter(bodyModel, names).Rewrite(conditionalsLowered);
-        if (!SyntaxFactory.AreEquivalent(hoisted, withIr, topLevel: false))
+        if (!SyntaxFactory.AreEquivalent(hoisted, withIr, topLevel: false) &&
+            !SyntaxFactory.AreEquivalent(
+                IrSpillTrace.WithoutHeldReferences(hoisted),
+                IrSpillTrace.WithoutHeldReferences(withIr),
+                topLevel: false))
         {
             _failures.Add($"{where}: the syntax passes change a statement the IR wrote");
         }

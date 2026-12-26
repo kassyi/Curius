@@ -107,9 +107,12 @@ internal static class LivenessSplitPlacement
         {
             if (arguments[i].Span.Contains(syntax.Span))
             {
-                return SpilledArguments.IsPassedByReference(arguments[i], model)
-                    ? SpilledArguments.IsInSpilledLocationPart(arguments[i].Expression, syntax, arguments, i, model)
-                    : SpilledArguments.IsSpilledArgument(arguments, i, model);
+                return SpilledArguments.ClassifyByReference(arguments[i], model) switch
+                {
+                    ByReferencePassing.Value => SpilledArguments.IsSpilledArgument(arguments, i, model),
+                    ByReferencePassing.HeldAddress => true,
+                    _ => SpilledArguments.IsInSpilledLocationPart(arguments[i].Expression, syntax, arguments, i, model)
+                };
             }
         }
 

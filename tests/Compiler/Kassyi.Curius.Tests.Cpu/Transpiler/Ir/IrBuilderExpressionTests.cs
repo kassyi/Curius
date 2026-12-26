@@ -40,6 +40,7 @@ public class IrBuilderExpressionTests
     [InlineData("CheckedAdd", "(checked a + b)")]
     [InlineData("StructInitializer", "new Cell() {(ref (ref <init>).F = j), (ref (ref <init>).Auto = 2)}")]
     [InlineData("DefaultStruct", "default(Cell)")]
+    [InlineData("With", "cell with {(ref (ref <init>).F = 1)}")]
     [InlineData("ArrayCreation", "new int[2] {n, (n + 1)}")]
     public void Expression_BuildsItsNode(string method, string expected) =>
         Assert.Equal(expected, IrTestCases.PrintCaseResult(method));
@@ -79,7 +80,6 @@ public class IrBuilderExpressionTests
         "opaque:UnsupportedOperation(SimpleLambdaExpression)")]
     [InlineData("SwitchExpression", nameof(IrOpaqueReason.UnsupportedOperation),
         "opaque:UnsupportedOperation(SwitchExpression)")]
-    [InlineData("With", nameof(IrOpaqueReason.UnsupportedOperation), "opaque:UnsupportedOperation(WithExpression)")]
     [InlineData("Dereference", nameof(IrOpaqueReason.UnsupportedOperation),
         "opaque:UnsupportedOperation(PointerIndirectionExpression)")]
     [InlineData("Stackalloc", nameof(IrOpaqueReason.UnsupportedOperation),

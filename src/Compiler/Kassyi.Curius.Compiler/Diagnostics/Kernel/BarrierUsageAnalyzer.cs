@@ -63,7 +63,7 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
         if (!IsSyncThreadsInvocation(invocation, context.SemanticModel))
         {
             AnalyzeSuspendingCallContext(context, invocation);
-            AnalyzeHeldRefStructValue(context, invocation);
+            AnalyzeHeldOperand(context, invocation);
             return;
         }
 
@@ -101,14 +101,17 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
         var assignment = (AssignmentExpressionSyntax)context.Node;
         if (StateMachineOnlyFormFinder.FindRefReturnTargetValue(
                 assignment, context.SemanticModel, models.BuildsCpuPaths) is { } finding &&
-            !IsStackOnly(context, models))
+            !IsStackOnly(context, models, finding.Form))
         {
             ReportFrameUnholdable(context, finding);
         }
     }
 
-    // CURI0062: a ref struct value that the expression evaluates before this split (a span that a call returns)
-    private static void AnalyzeHeldRefStructValue(SyntaxNodeAnalysisContext context,
+    // CURI0062: a by-reference argument that every resume of this call would select again, a ref struct value that the
+    // resumes would need, or what the expression evaluates before this split and the frame cannot keep: a span that a
+    // call returns, an argument that is selected by reference, a constructor of a ref struct whose initializer holds
+    // the split
+    private static void AnalyzeHeldOperand(SyntaxNodeAnalysisContext context,
         InvocationExpressionSyntax invocation)
     {
         if (!IsInGpuMethod(context.ContainingSymbol))
@@ -117,9 +120,12 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
         }
 
         var models = CpuBarrierModels.Read(context.Options.AnalyzerConfigOptionsProvider.GlobalOptions);
-        if (StateMachineOnlyFormFinder.FindAfterRefStructValue(invocation, context.SemanticModel,
-                models.BuildsCpuPaths) is { } finding &&
-            !IsStackOnly(context, models))
+        if ((StateMachineOnlyFormFinder.FindReselectedArgument(invocation, context.SemanticModel) ??
+             StateMachineOnlyFormFinder.FindRefStructArgument(invocation, context.SemanticModel,
+                 models.BuildsCpuPaths) ??
+             StateMachineOnlyFormFinder.FindAfterHeldOperand(invocation, context.SemanticModel,
+                 models.BuildsCpuPaths)) is { } finding &&
+            !IsStackOnly(context, models, finding.Form))
         {
             ReportFrameUnholdable(context, finding);
         }
@@ -130,8 +136,10 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
     // (#2105). A device function that a kernel under a project switch of Stack reaches stays reported: one that is
     // eligible itself still runs as a state machine when that kernel falls back, which only the generator sees
     // (HeldRefLocalReports). No other kernel falls back, so the kernels that reach the function decide. Asked only once
-    // a report is found, as the eligibility walks the body
-    private static bool IsStackOnly(SyntaxNodeAnalysisContext context, CpuBarrierModels models)
+    // a report is found, as the eligibility walks the body. A Gpu.SyncGrid() has no form: it returns nothing, so no
+    // operand holds it
+    private static bool IsStackOnly(SyntaxNodeAnalysisContext context, CpuBarrierModels models,
+        StateMachineOnlyForm? form)
     {
         if (context.Node.FirstAncestorOrSelf<MethodDeclarationSyntax>() is not { } declaration ||
             context.SemanticModel.GetDeclaredSymbol<IMethodSymbol>(declaration) is not { } method)
@@ -149,7 +157,7 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
 
         return CpuModelChoice.RunsOnStacksOnEveryPath(
                    method, declaration, context.SemanticModel, models, CpuAnalysisStage.Source) &&
-               KeepsOrderOnStacks(context.Node, method, declaration, context.SemanticModel, models.BuildsCpuPaths,
+               KeepsOrderOnStacks(context.Node, form, method, declaration, context.SemanticModel, models.BuildsCpuPaths,
                    !isKernel);
     }
 
@@ -157,16 +165,19 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
     // passes of the state machine (AstLoweringPipeline.LowerForStack). The split pass of the IR keeps a reference or a
     // span in a local there, but a statement it leaves to the syntax passes (a ref conditional target, a statement in an
     // opaque node) gets its split hoisted, and what C# evaluates before the split runs after it, as on the state machine.
+    // A constructor or an operand of with that is still a finding is one that no pass can hold in a temporary (a ref
+    // struct, a nested initializer, a required member), so that form stays reported in such a kernel.
     // The pass records an expression body by the span of its arrow clause, the source of the statement it becomes
     // The syntax passes bind the targets of a deconstruction before its value on the stack form, so such an assignment
     // keeps the order too (DeconstructionTargets, WarpInstructionRewriter). A split on one branch of ?:, && or || is moved
     // in front of the statement by an earlier pass, before the targets are bound, so it stays reported
-    private static bool KeepsOrderOnStacks(SyntaxNode node, IMethodSymbol method, MethodDeclarationSyntax declaration,
-        SemanticModel model, bool buildsCpuPaths, bool isDeviceFunction) =>
+    private static bool KeepsOrderOnStacks(SyntaxNode node, StateMachineOnlyForm? form, IMethodSymbol method,
+        MethodDeclarationSyntax declaration, SemanticModel model, bool buildsCpuPaths, bool isDeviceFunction) =>
         !SuspensionAnalysis.ReachesActiveMaskOnStack(method, model.Compilation) ||
         (node is AssignmentExpressionSyntax assignment && DeconstructionTargets.BindsBeforeValue(assignment, model) &&
          !FrameUnholdableSplitContexts.HoldsConditionalSplit(assignment, model, buildsCpuPaths)) ||
-        (node.FirstAncestorOrSelf<SyntaxNode>(static n => n is StatementSyntax or ArrowExpressionClauseSyntax) is
+        (form != StateMachineOnlyForm.SuspendingCallInInitializerAfterOperand &&
+         node.FirstAncestorOrSelf<SyntaxNode>(static n => n is StatementSyntax or ArrowExpressionClauseSyntax) is
              { } statement &&
          StackBodies.Get(declaration, model, method.OriginalDefinition, isDeviceFunction).Body is { } body &&
          body.IrLoweredStatements.Contains(statement.Span));
@@ -234,8 +245,7 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
         var gridContext = IsSyncGridName(invocation)
             ? SplitPointPlacement.FindUnsupportedContext(invocation, context.SemanticModel, SplitPointKind.GridBarrier)
             : null;
-        var byReferenceArgument = FindNonVariableByReferenceArgument(invocation, context.SemanticModel);
-        if (unsupportedContext == null && shuffleContext == null && gridContext == null && byReferenceArgument == null)
+        if (unsupportedContext == null && shuffleContext == null && gridContext == null)
         {
             return;
         }
@@ -258,15 +268,6 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
         {
             context.ReportDiagnostic(CuriusDiagnostics.SuspendingCallInUnsupportedContext, invocation.GetLocation(),
                 callee.Name, unsupportedContext, SplitPointPlacement.SuspendingDeviceFunctionCallee);
-        }
-
-        if (byReferenceArgument != null)
-        {
-            // [WHY] The callee is called again on every resume, which would compute the reference again
-            context.ReportDiagnostic(CuriusDiagnostics.SuspendingCallInUnsupportedContext,
-                byReferenceArgument.GetLocation(),
-                callee.Name, StateMachineOnlyForms.ContextOf(StateMachineOnlyForm.SuspendingCallWithByReferenceArgument),
-                SplitPointPlacement.SuspendingDeviceFunctionCallee);
         }
     }
 
@@ -356,7 +357,7 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
         }
 
         var models = CpuBarrierModels.Read(context.Options.AnalyzerConfigOptionsProvider.GlobalOptions);
-        if (models.BuildsCpuPaths && !(isGridBarrier && IsStackOnly(context, models)))
+        if (models.BuildsCpuPaths && !(isGridBarrier && IsStackOnly(context, models, form: null)))
         {
             var calleeText = isGridBarrier
                 ? SplitPointPlacement.GridBarrierCallee
