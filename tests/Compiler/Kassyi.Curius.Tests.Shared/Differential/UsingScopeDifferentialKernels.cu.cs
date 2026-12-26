@@ -519,6 +519,20 @@ public static partial class UsingScopeDifferentialKernels
     }
 
     [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void LocalOfIndirectCallOnlyKernel(long[] log, int[] meet, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        Gpu.SyncThreads();
+        First();
+        void First() => Keep();
+        using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 };
+        int kept;
+        void Keep() => kept = 7;
+        kept = 3;
+        log[t] = (log[t] * 10) + kept;
+    }
+
+    [GpuKernel(CpuExecutionModel.StateMachine)]
     public static void SharedLocalOfIndirectCallInLoopKernel(long[] log, int[] meet, int[] ones)
     {
         int t = ThreadIndex.X;

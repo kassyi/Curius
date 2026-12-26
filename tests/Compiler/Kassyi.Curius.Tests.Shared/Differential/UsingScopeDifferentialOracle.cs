@@ -359,6 +359,17 @@ internal static class UsingScopeDifferentialOracle
         log[t] = (log[t] * 10) + kept;
     }
 
+    public static void LocalOfIndirectCallOnly(int t, long[] log, int[] ones)
+    {
+        First();
+        void First() => Keep();
+        using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 };
+        int kept;
+        void Keep() => kept = 7;
+        kept = 3;
+        log[t] = (log[t] * 10) + kept;
+    }
+
     public static void SharedLocalOfIndirectCallInLoop(int t, long[] log, int[] ones)
     {
         for (int i = 0; i < 2; i++)

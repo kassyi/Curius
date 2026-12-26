@@ -202,6 +202,15 @@ public class UsingScopeDifferentialTests
 
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
+    public void Using_LocalOfIndirectCallOnly_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, meet, ones) =>
+                UsingScopeDifferentialKernels.LaunchLocalOfIndirectCallOnlyKernel(
+                    log, meet, ones, blockDimX: Lanes),
+            UsingScopeDifferentialOracle.LocalOfIndirectCallOnly);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
     public void Using_SharedLocalOfIndirectCallInLoop_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, meet, ones) =>

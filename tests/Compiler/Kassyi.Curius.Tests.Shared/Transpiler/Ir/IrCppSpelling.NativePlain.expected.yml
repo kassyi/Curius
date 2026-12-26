@@ -18865,6 +18865,12 @@
     "IrElementReference/NullChecked": {matched: 2, unobservable: 2}
     "IrVariableReference/Local": {matched: 6}
     "IrVariableReference/Parameter": {matched: 4}
+  "UsingScopeDifferentialKernels.LocalOfIndirectCallOnlyKernel":
+    "IrBinary/Helper": {matched: 2}
+    "IrConstant/Literal": {matched: 2}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 2}
   "UsingScopeDifferentialKernels.LoopThenBarrierKernel":
     "IrBinary/Helper": {matched: 4}
     "IrBinary/Plain": {matched: 1}
