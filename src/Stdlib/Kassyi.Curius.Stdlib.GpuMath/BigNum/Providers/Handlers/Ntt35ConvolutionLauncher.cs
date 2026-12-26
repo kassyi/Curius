@@ -109,7 +109,7 @@ internal static partial class Ntt35ConvolutionLauncher
             NumWords = operand.NumWords
         };
 
-    private static void LaunchUnpack35(
+    internal static void LaunchUnpack35(
         GpuWorkspace workspace,
         GpuBigUInt operand,
         GpuBigUInt[] buffers,
@@ -123,14 +123,14 @@ internal static partial class Ntt35ConvolutionLauncher
         if (shape.TransformLength <= 512)
         {
             Ntt35CarryKernels.LaunchMultiplyNtt35UnpackSingleSmallKernelPtr(
-                unpackSingleCtx, gridDimX: shape.GridDim, blockDimX: shape.BlockDim, hStream: workspace.Stream);
+                unpackSingleCtx, gridDimX: shape.GridDim, blockDimX: shape.BlockDim, hStream: workspace.OperationStream);
             return;
         }
 
         var totalTiles = (uint)((shape.N1 >> 5) * (shape.N2 >> 5));
         var maxTileBlocks = PersistentBlocksFor(workspace, blocksPerSm: 8);
         Ntt35CarryKernels.LaunchMultiplyNtt35UnpackSingleTiledKernelPtr(
-            unpackSingleCtx, gridDimX: Math.Min(maxTileBlocks, totalTiles), blockDimX: 1024, hStream: workspace.Stream);
+            unpackSingleCtx, gridDimX: Math.Min(maxTileBlocks, totalTiles), blockDimX: 1024, hStream: workspace.OperationStream);
     }
 
     private static void LaunchUnpack35Pair(
@@ -150,17 +150,17 @@ internal static partial class Ntt35ConvolutionLauncher
         if (shape.TransformLength <= 512)
         {
             Ntt35CarryKernels.LaunchMultiplyNtt35UnpackSmallKernelPtr(
-                unpackCtx, gridDimX: shape.GridDim, blockDimX: shape.BlockDim, hStream: workspace.Stream);
+                unpackCtx, gridDimX: shape.GridDim, blockDimX: shape.BlockDim, hStream: workspace.OperationStream);
             return;
         }
 
         var totalTiles = (uint)((shape.N1 >> 5) * (shape.N2 >> 5));
         var maxTileBlocks = PersistentBlocksFor(workspace, blocksPerSm: 8);
         Ntt35CarryKernels.LaunchMultiplyNtt35UnpackTiledKernelPtr(
-            unpackCtx, gridDimX: Math.Min(maxTileBlocks, totalTiles), blockDimX: 1024, hStream: workspace.Stream);
+            unpackCtx, gridDimX: Math.Min(maxTileBlocks, totalTiles), blockDimX: 1024, hStream: workspace.OperationStream);
     }
 
-    private static void ResolveNtt35Carries(
+    internal static void ResolveNtt35Carries(
         GpuWorkspace workspace,
         NttLaunchShape shape,
         NttProductScratch scratch,
@@ -198,7 +198,7 @@ internal static partial class Ntt35ConvolutionLauncher
                 ctx,
                 gridDimX: (uint)Math.Min(65535, Math.Max(1, numBlocks)),
                 blockDimX: CarryChunkSize,
-                hStream: workspace.Stream);
+                hStream: workspace.OperationStream);
 
             if (numBlocks > 1)
             {
@@ -208,7 +208,7 @@ internal static partial class Ntt35ConvolutionLauncher
                     resultBuffer.ToProxy(), scratch.BlockCarries.ToProxy(), writeWords, CarryChunkSize,
                     numBlocks,
                     gridDimX: applyGridDim, blockDimX: applyBlockDim,
-                    hStream: workspace.Stream);
+                    hStream: workspace.OperationStream);
             }
 
             return;
@@ -229,7 +229,7 @@ internal static partial class Ntt35ConvolutionLauncher
             ctx,
             gridDimX: Math.Min(maxTileBlocks, totalTileBlocks),
             blockDimX: 1024,
-            hStream: workspace.Stream);
+            hStream: workspace.OperationStream);
 
         if (numTiles > 1)
         {
@@ -239,7 +239,7 @@ internal static partial class Ntt35ConvolutionLauncher
                 resultBuffer.ToProxy(), scratch.BlockCarries.ToProxy(), writeWords, TileOutputWords,
                 numTiles,
                 gridDimX: applyGridDim, blockDimX: applyBlockDim,
-                hStream: workspace.Stream);
+                hStream: workspace.OperationStream);
         }
     }
 

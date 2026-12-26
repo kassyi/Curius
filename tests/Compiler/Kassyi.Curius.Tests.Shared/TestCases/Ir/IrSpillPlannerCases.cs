@@ -219,9 +219,10 @@ public static class Cases
     [GpuKernel]
     public static void SplitInLoop(int[] result)
     {
-        for (int i = 0; i < 2; i++)
+        // A foreach that converts each element stays opaque
+        foreach (long value in result)
         {
-            result[i] = Suspend();
+            result[0] = Suspend();
         }
     }
 

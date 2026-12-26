@@ -47,4 +47,63 @@ internal static class OperandEvaluationOrder
 
         return -1;
     }
+
+    /// <summary>
+    /// Whether the operands of a call must be evaluated before it, in the C# order: two of them interfere
+    /// (<see cref="LastSpilledOperand"/>), or their checks do
+    /// (<see cref="ExpressionEffects.ArgumentCheckInterferesWith"/>). <paramref name="operands"/> are the receiver that
+    /// C++ passes as an argument, if any, and the arguments, in the C# order of evaluation.
+    /// </summary>
+    /// <param name="operands">The effects of the operands.</param>
+    /// <param name="receiver">
+    /// The effects of a receiver that stays in the call, which C# evaluates before the arguments: the arguments would
+    /// move in front of it, so they stay when one of them interferes with it. The order of two checks is no reason to
+    /// move them in front of a check of the receiver either.
+    /// </param>
+    public static bool MustSequenceArguments(ReadOnlySpan<ExpressionEffects> operands, ExpressionEffects? receiver)
+    {
+        var last = LastSpilledOperand(operands);
+        if (last >= 0)
+        {
+            return receiver is not { } location || !InterferesWithAny(location, operands.Slice(0, last + 1), false);
+        }
+
+        return HasTwoChecks(operands) && (receiver is not { } checkedLocation ||
+                                          !InterferesWithAny(checkedLocation, operands, true));
+    }
+
+    /// <summary>
+    /// Whether <paramref name="receiver"/>, evaluated before <paramref name="operands"/>, interferes with one of them
+    /// that a sequence would move, by its checks too when <paramref name="withChecks"/> is set.
+    /// </summary>
+    private static bool InterferesWithAny(in ExpressionEffects receiver, ReadOnlySpan<ExpressionEffects> operands,
+        bool withChecks)
+    {
+        foreach (ref readonly var operand in operands)
+        {
+            if (!operand.IsEmpty && (receiver.InterferesWith(operand) ||
+                                     (withChecks && receiver.ArgumentCheckInterferesWith(operand))))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool HasTwoChecks(ReadOnlySpan<ExpressionEffects> operands)
+    {
+        for (var j = operands.Length - 1; j > 0; j--)
+        {
+            for (var i = 0; i < j; i++)
+            {
+                if (operands[i].ArgumentCheckInterferesWith(operands[j]))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
 }

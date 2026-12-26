@@ -33,7 +33,7 @@
 // [WHY] The stack range that the sanitizer is told about is read from the thread information block, which is known for
 // x64
 #if defined(__CURIUS_STACK_ASAN) && defined(_WIN32) && !defined(_M_X64)
-#error "CuriusNativeBarrierModel=Stack with AddressSanitizer on Windows is supported for x64 only"
+#error "A kernel of this module runs on CPU stacks, which AddressSanitizer on Windows supports for x64 only"
 #endif
 
 // An instrumented local of the frame that leaves a stack for good would stay poisoned: the code that runs after the
@@ -58,6 +58,8 @@ __declspec(dllimport) void __stdcall DeleteFiber(void* fiber);
 __declspec(dllimport) void* __stdcall ConvertThreadToFiberEx(void* parameter, unsigned long flags);
 __declspec(dllimport) int __stdcall ConvertFiberToThread(void);
 __declspec(dllimport) int __stdcall IsThreadAFiber(void);
+__declspec(dllimport) void __stdcall RaiseException(unsigned long code, unsigned long flags,
+    unsigned long argumentCount, const uintptr_t* arguments);
 }
 #elif defined(__linux__) && defined(__x86_64__)
 #include <atomic>
@@ -90,7 +92,7 @@ __asm__(
     "  movq %r13, %rdi\n  callq *%r12\n  ud2\n.size __curius_stack_trampoline,.-__curius_stack_trampoline\n"
     ".popsection\n");
 #else
-#error "CuriusNativeBarrierModel=Stack supports Windows and x86-64 Linux only"
+#error "A kernel of this module runs on CPU stacks, which only Windows and x86-64 Linux support"
 #endif
 
 struct __curius_stack_block_base;
@@ -330,6 +332,18 @@ __noinline__ inline void __curius_stack_run_current() noexcept {
 }
 
 #if defined(_WIN32)
+// Replaces the last exception that CoreCLR remembers for the OS thread, after a stack overflow on a fiber.
+// [WHY] CoreCLR keeps a pointer to the record of the last exception, which lies on the stack that overflowed. While
+// that exception is a stack overflow, a C++ throw whose own record lies at a lower address reads the old record through
+// the pointer (SaveCurrentExceptionInfo), and the process ends when the fiber was deleted in between. The code (0xE0
+// and "CUR") is not the one of a C++ exception, for which the replacement would depend on the addresses of the records
+__noinline__ inline void __curius_stack_forget_overflow() noexcept {
+    __try {
+        RaiseException(0xE0435552u, 0, 0, nullptr);
+    } __except (1) {
+    }
+}
+
 inline void __curius_stack_run_guarded(__curius_stack_thread* self) noexcept {
     // The fiber is on its own stack here, which GetCurrentThreadStackLimits reports
     self->floor = __curius_os_stack_floor();
@@ -340,6 +354,7 @@ inline void __curius_stack_run_guarded(__curius_stack_thread* self) noexcept {
     __try {
         __curius_stack_run_current();
     } __except (GetExceptionCode() == 0xC00000FDu ? 1 : 0) {
+        __curius_stack_forget_overflow();
         self->overflowed = true;
         self->__curius_state = -1;
         self->__curius_yielded_for_block_barrier = false;

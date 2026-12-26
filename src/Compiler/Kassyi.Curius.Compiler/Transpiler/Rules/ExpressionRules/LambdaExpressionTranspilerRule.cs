@@ -1,3 +1,5 @@
+using Kassyi.Curius.Compiler.Backends.Cpp;
+
 namespace Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionRules;/// <summary>
 /// Transpiles anonymous function syntax nodes (simple lambdas, parenthesized lambdas, and anonymous methods)
 /// into target dialect C++ capture-by-reference lambdas (<c>[&amp;](...) { ... }</c>).
@@ -53,31 +55,54 @@ public sealed class LambdaExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
         var plan = LambdaCapture.Create(node, block, expressionBody, ref context);
         LambdaCapture.Append(context.Emitter.Writer, plan);
 
-        if (parameterOrList != null)
+        // A direct lambda that reaches Warp.ActiveMask() takes the iteration mask as its last parameter, as a local
+        // function does; its body then names its own
+        var takesIterationMask = IterationMaskEmitter.Takes(node, ref context);
+        using (context.Emitter.Writer.Parentheses())
         {
-            if (parameterOrList is ParameterSyntax parameter)
+            var parameterCount = AppendParameters(node, parameterOrList, ref context);
+            if (takesIterationMask)
             {
-                // Simple lambda has no parentheses around its single parameter
-                using (context.Emitter.Writer.Parentheses())
-                {
-                    context.Visitor.Visit(parameter);
-                }
+                IterationMaskEmitter.AppendParameter(parameterCount > 0, ref context);
             }
-            else
-            {
-                context.Visitor.Visit(parameterOrList);
-            }
-        }
-        else
-        {
-            AppendParametersOfMissingList(node, ref context);
         }
 
         LambdaCapture.AppendSpecifiers(context.Emitter.Writer, plan);
-        AppendResultType(node, block, expressionBody, ref context);
+        AppendResultType(node, ref context);
         context.Emitter.Writer.Append(' ');
 
-        LambdaTranspilerHelper.TranspileLambdaBody(ref context, block, expressionBody);
+        var previousMaskInScope = context.Emitter.IterationMaskInScope;
+        context.Emitter.IterationMaskInScope |= takesIterationMask;
+        try
+        {
+            LambdaTranspilerHelper.TranspileLambdaBody(ref context, block, expressionBody);
+        }
+        finally
+        {
+            context.Emitter.IterationMaskInScope = previousMaskInScope;
+        }
+    }
+
+    // Writes the parameters the lambda declares, without the parentheses, and gives their number
+    private static int AppendParameters(
+        AnonymousFunctionExpressionSyntax node, SyntaxNode? parameterOrList, ref TranspileContext context)
+    {
+        switch (parameterOrList)
+        {
+            case ParameterSyntax parameter:
+                context.Visitor.Visit(parameter);
+                return 1;
+            case ParameterListSyntax { Parameters: var parameters }:
+                for (var i = 0; i < parameters.Count; i++)
+                {
+                    context.Emitter.Writer.AppendIf(i > 0, ", ");
+                    context.Visitor.Visit(parameters[i]);
+                }
+
+                return parameters.Count;
+            default:
+                return AppendParametersOfMissingList(node, ref context);
+        }
     }
 
     /// <summary>
@@ -95,8 +120,9 @@ public sealed class LambdaExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
             context.Query.SemanticModel.GetDeclaredSymbol<IParameterSymbol>(node) is
             {
                 RefKind: RefKind.None,
-                Type: { TypeKind: not (TypeKind.Delegate or TypeKind.TypeParameter or TypeKind.Error) } type
-            } parameter)
+                Type: { TypeKind: not TypeKind.Delegate } type
+            } parameter &&
+            CppTypeWriter.HasCppSpelling(context.Emitter.Dialect, type))
         {
             MethodSignatureTranspiler.WriteParameterDeclaration(node, type, parameter, ref context);
             return;
@@ -108,21 +134,19 @@ public sealed class LambdaExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
     // The result of a delegate is the result type of its Invoke. A closure on the device is the delegate itself (no
     // std::function converts what it returns), so a lambda whose body has another type, such as x => 3 for a
     // Func<int, float>, writes that result type: '[&](int x) -> float { return 3; }'. Without it a call of the closure
-    // gives the type of the body, and 3 / 2 is an integer division.
-    private static void AppendResultType(
-        AnonymousFunctionExpressionSyntax node,
-        BlockSyntax? block,
-        ExpressionSyntax? expressionBody,
-        ref TranspileContext context)
+    // gives the type of the body, and 3 / 2 is an integer division. The CPU paths write it as well. It is written for every
+    // lambda whose result can be spelled: C++ deduces the result from the C++ types of the returns, which can differ from
+    // the C# types ('return k > 7 ? E.Max : 0;' is an E in C# and an int in C++, next to 'return E.One;'), so no
+    // comparison of the Roslyn types can say that the deduction is safe.
+    private static void AppendResultType(AnonymousFunctionExpressionSyntax node, ref TranspileContext context)
     {
-        if (!context.Emitter.Dialect.IsCuda ||
-            context.Query.SemanticModel.GetConvertedTypeSymbol(node) is not INamedTypeSymbol
+        if (context.Query.SemanticModel.GetConvertedTypeSymbol(node) is not INamedTypeSymbol
             {
                 TypeKind: TypeKind.Delegate,
                 DelegateInvokeMethod: { RefKind: RefKind.None, ReturnsVoid: false, ReturnType: { } result }
             } ||
-            result.TypeKind is TypeKind.Delegate or TypeKind.TypeParameter or TypeKind.Error ||
-            !BodyTypeDiffers(block, expressionBody, result, context.Query.SemanticModel))
+            result.TypeKind is TypeKind.Delegate ||
+            !CppTypeWriter.HasCppSpelling(context.Emitter.Dialect, result))
         {
             return;
         }
@@ -131,40 +155,10 @@ public sealed class LambdaExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
         context.Emitter.Dialect.AppendType(ref context, result);
     }
 
-    // Whether a returned value (or the expression body) has a type other than the result type of the delegate
-    private static bool BodyTypeDiffers(
-        BlockSyntax? block,
-        ExpressionSyntax? expressionBody,
-        ITypeSymbol result,
-        SemanticModel model)
-    {
-        if (expressionBody is not null)
-        {
-            return !SymbolEqualityComparer.Default.Equals(model.GetTypeSymbol(expressionBody), result);
-        }
-
-        if (block is null)
-        {
-            return false;
-        }
-
-        foreach (var child in block.DescendantNodes(
-                     static n => n is not AnonymousFunctionExpressionSyntax and not LocalFunctionStatementSyntax))
-        {
-            if (child is ReturnStatementSyntax { Expression: { } value } &&
-                !SymbolEqualityComparer.Default.Equals(model.GetTypeSymbol(value), result))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     // An anonymous method without a parameter list ('delegate { ... }') has no signature of its own: it takes the
     // parameters of the delegate type it converts to and does not name them (Roslyn: Binder_Lambda, a missing parameter
     // list). The C++ lambda takes one unnamed 'auto' for each, so that the delegate type converts from it.
-    private static void AppendParametersOfMissingList(AnonymousFunctionExpressionSyntax node, ref TranspileContext context)
+    private static int AppendParametersOfMissingList(AnonymousFunctionExpressionSyntax node, ref TranspileContext context)
     {
         var parameterCount = node is AnonymousMethodExpressionSyntax &&
                              context.Query.SemanticModel.GetConvertedTypeSymbol(node) is INamedTypeSymbol
@@ -174,13 +168,12 @@ public sealed class LambdaExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
                              }
             ? invoke.Parameters.Length
             : 0;
-        using (context.Emitter.Writer.Parentheses())
+        for (var i = 0; i < parameterCount; i++)
         {
-            for (var i = 0; i < parameterCount; i++)
-            {
-                context.Emitter.Writer.AppendIf(i > 0, ", ");
-                context.Emitter.Writer.Append("auto");
-            }
+            context.Emitter.Writer.AppendIf(i > 0, ", ");
+            context.Emitter.Writer.Append("auto");
         }
+
+        return parameterCount;
     }
 }

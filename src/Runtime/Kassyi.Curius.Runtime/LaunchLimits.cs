@@ -12,9 +12,12 @@ namespace Kassyi.Curius.Runtime;
 /// <see cref="CheckLaunch"/> checks the dimension limits shared by every GPU, and
 /// <see cref="CheckTargetSharedMemory(uint, int, int, string, string)"/> checks the per-block shared memory limit of
 /// the target GPUs from <c>CuriusTargetArchitectures</c> (on CUDA, <see cref="Aot.DynamicSharedMemoryOptIn"/> checks
-/// the real device). The run time or the memory of the machine never adds a limit. The managed path still keeps a
-/// context for every thread of the grid in one array (<see cref="GetManagedContextCount"/>), a limit of that
-/// implementation, not of the launch.
+/// the real device). <see cref="CheckCooperativeLaunch"/> rejects a cooperative grid that not even the largest GPU of a
+/// target architecture holds (on CUDA, <see cref="Aot.CooperativeLaunchLimit"/> explains what the real device rejects).
+/// The run time or the memory of the machine never adds a limit. The managed path keeps a context for every thread of
+/// the grid in one array for a cooperative kernel, whose blocks are all running at once
+/// (<see cref="GetManagedContextCount"/>), a limit of that implementation, not of the launch; the blocks of any other
+/// kernel run one after the other on the contexts of one block.
 /// </remarks>
 [EditorBrowsable(EditorBrowsableState.Never)]
 public static class LaunchLimits
@@ -33,6 +36,8 @@ public static class LaunchLimits
 
     /// <summary>The most threads in one block on every GPU.</summary>
     public const uint MaxThreadsPerBlock = 1024;
+
+    private const int WarpSize = 32;
 
     /// <summary>
     /// Throws when a launch dimension is 0 or above the limit of every GPU, and returns the number of blocks of the
@@ -170,8 +175,75 @@ public static class LaunchLimits
     }
 
     /// <summary>
-    /// The number of thread contexts of a launch on the managed CPU path, which keeps one for every thread of the
-    /// grid in one array. For generated code only.
+    /// Checks the grid of a cooperative kernel against the largest GPU of one target architecture of
+    /// <c>CuriusTargetArchitectures</c>: every block of the grid is resident until the launch ends, so a grid that does
+    /// not fit on that GPU at once runs on no GPU of the architecture. For generated code only.
+    /// </summary>
+    /// <remarks>
+    /// The registers and the static shared memory of the kernel are not counted, so the GPU may reject a grid that
+    /// passes, and so may a smaller GPU of the same architecture.
+    /// </remarks>
+    /// <param name="gridDimX">The number of blocks in x.</param>
+    /// <param name="gridDimY">The number of blocks in y.</param>
+    /// <param name="gridDimZ">The number of blocks in z.</param>
+    /// <param name="blockDimX">The number of threads per block in x.</param>
+    /// <param name="blockDimY">The number of threads per block in y.</param>
+    /// <param name="blockDimZ">The number of threads per block in z.</param>
+    /// <param name="sharedMemBytes">The dynamic shared memory per block that the launch requests.</param>
+    /// <param name="kernelName">The kernel as <c>Type.Method</c>, for the exception message.</param>
+    /// <param name="architecture">The compute capability of the target GPU (such as <c>sm_86</c>).</param>
+    /// <param name="multiprocessors">The multiprocessors of the largest GPU of that compute capability.</param>
+    /// <param name="blocksPerMultiprocessor">The most resident blocks per multiprocessor.</param>
+    /// <param name="warpsPerMultiprocessor">The most resident warps per multiprocessor.</param>
+    /// <param name="threadsPerMultiprocessor">The most resident threads per multiprocessor.</param>
+    /// <param name="sharedMemoryPerMultiprocessor">The most shared memory per multiprocessor, in bytes.</param>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// The grid has more blocks than fit at once; the parameter name is <c>gridDimX</c>.
+    /// </exception>
+    public static void CheckCooperativeLaunch(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX,
+        uint blockDimY, uint blockDimZ, uint sharedMemBytes, string kernelName, string architecture,
+        int multiprocessors, int blocksPerMultiprocessor, int warpsPerMultiprocessor, int threadsPerMultiprocessor,
+        int sharedMemoryPerMultiprocessor)
+    {
+        // Within the limits of CheckLaunch, which the launcher calls first, no product wraps and no dimension is 0
+        var blocks = (long)gridDimX * gridDimY * gridDimZ;
+        var threadsPerBlock = (long)blockDimX * blockDimY * blockDimZ;
+        var warpsPerBlock = (threadsPerBlock + WarpSize - 1) / WarpSize;
+        var fits = Math.Min(blocksPerMultiprocessor,
+            Math.Min(warpsPerMultiprocessor / warpsPerBlock, threadsPerMultiprocessor / threadsPerBlock));
+        if (sharedMemBytes > 0)
+        {
+            fits = Math.Min(fits, sharedMemoryPerMultiprocessor / sharedMemBytes);
+        }
+
+        if (blocks > fits * multiprocessors)
+        {
+            throw new ArgumentOutOfRangeException(nameof(gridDimX),
+                $"Curius: the cooperative launch has {blocks} blocks (gridDimX {gridDimX}, gridDimY {gridDimY}, " +
+                $"gridDimZ {gridDimZ}) of {threadsPerBlock} threads, but at most {fits * multiprocessors} fit at " +
+                $"once on the largest GPU of the target architecture {architecture} ({fits} per multiprocessor, " +
+                $"{multiprocessors} multiprocessors; CuriusTargetArchitectures); every block of a cooperative kernel " +
+                "is resident until the launch ends, so the GPU rejects the launch with " +
+                $"CUDA_ERROR_COOPERATIVE_LAUNCH_TOO_LARGE ({kernelName}).");
+        }
+    }
+
+    /// <summary>
+    /// The index of a block in the grid, x fastest, counted in 64 bits: a grid has up to 2^31 - 1 times 65535 times
+    /// 65535 blocks, far past what an <see cref="int"/> or a <see cref="uint"/> product of the grid dimensions holds.
+    /// For generated code only.
+    /// </summary>
+    /// <param name="block">The linear index of the block, from 0 to the number of blocks minus 1.</param>
+    /// <param name="gridDimX">The number of blocks in x.</param>
+    /// <param name="gridDimY">The number of blocks in y.</param>
+    /// <returns>The index of the block in x, y and z.</returns>
+    public static (int X, int Y, int Z) GetBlockIndex(long block, uint gridDimX, uint gridDimY) =>
+        ((int)(block % gridDimX), (int)(block / gridDimX % gridDimY), (int)(block / ((long)gridDimX * gridDimY)));
+
+    /// <summary>
+    /// The number of thread contexts of a launch of a cooperative kernel on the managed CPU path, which keeps one for
+    /// every thread of the grid in one array, in the state machine form and in the stack form. A launch of any other
+    /// kernel keeps the contexts of one block, whatever the grid is, and does not call this. For generated code only.
     /// </summary>
     /// <param name="totalBlocks">The number of blocks, from <see cref="CheckLaunch"/>.</param>
     /// <param name="blockDimX">The number of threads per block in x.</param>
@@ -180,8 +252,8 @@ public static class LaunchLimits
     /// <param name="kernelName">The kernel as <c>Type.Method</c>, for the exception message.</param>
     /// <returns>The number of threads of the launch.</returns>
     /// <exception cref="NotSupportedException">
-    /// The launch has more threads than one array holds (<see cref="Array.MaxLength"/>), a limit of the managed
-    /// path only.
+    /// The launch has more threads than one array holds (<see cref="Array.MaxLength"/>), a limit of the managed path
+    /// for cooperative kernels, whose blocks are all running at once.
     /// </exception>
     public static int GetManagedContextCount(long totalBlocks, uint blockDimX, uint blockDimY, uint blockDimZ,
         string kernelName)
@@ -192,10 +264,10 @@ public static class LaunchLimits
         {
             throw new NotSupportedException(
                 $"Curius: the launch has {totalBlocks} blocks of {threadsPerBlock} threads, more than the " +
-                $"{Array.MaxLength} threads that the managed CPU path can run in one launch ({kernelName}). " +
-                "This is a limit of the managed path, which keeps a context for every thread of the grid in one " +
-                "array; the native CPU path and the GPU run the launch. " +
-                "See https://github.com/kassyi/Curius/issues/1443 .");
+                $"{Array.MaxLength} threads that the managed CPU path can hold contexts for at once ({kernelName}). " +
+                "The managed path keeps a context for every thread of the grid of a cooperative kernel in one array, " +
+                "because its blocks are all running at once. The GPU rejects a grid this large as well, since a " +
+                "cooperative grid must be resident on it at once; a kernel that is not cooperative has no such limit.");
         }
 
         return (int)(totalBlocks * threadsPerBlock);

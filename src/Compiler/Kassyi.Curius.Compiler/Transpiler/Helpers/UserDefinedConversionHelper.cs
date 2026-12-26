@@ -95,13 +95,16 @@ internal static class UserDefinedConversionHelper
         IMethodSymbol conversion,
         ExpressionSyntax operand,
         ITypeSymbol? targetType,
-        ref TranspileContext context) =>
+        ref TranspileContext context,
+        ExpressionSyntax? checkedAt = null) =>
         AppendConversionCall(
             conversion,
             context.Query.SemanticModel.GetTypeSymbol(operand),
             (ref TranspileContext ctx) => ctx.Visitor.Visit(operand),
             targetType,
-            ref context);
+            ref context,
+            checkedAt ?? operand,
+            checkedAt);
 
     /// <summary>Writes the operand of a conversion call, which has no expression of its own to visit.</summary>
     public delegate void WriteOperand(ref TranspileContext context);
@@ -110,15 +113,31 @@ internal static class UserDefinedConversionHelper
     /// Emits a call to <paramref name="conversion"/> on the value that <paramref name="writeOperand"/> writes (a tuple
     /// element read from a temporary has no expression to visit), which has the type <paramref name="operandType"/>.
     /// </summary>
+    /// <param name="site">
+    /// Where the failure of a <c>Nullable</c> without a value is reported, when the conversion reads its value.
+    /// </param>
+    /// <param name="checkedAt">
+    /// The expression of an explicit conversion in a checked context, or null. The standard conversions around the
+    /// operator (the operand to its parameter, its result to the target) are explicit then, and each one that may not
+    /// fit is tested (<see cref="CheckedConversionEmitter"/>); one that involves a <c>Nullable</c> is reported as
+    /// CURI0003 instead.
+    /// </param>
     public static void AppendConversionCall(
         IMethodSymbol conversion,
         ITypeSymbol? operandType,
         WriteOperand writeOperand,
         ITypeSymbol? targetType,
-        ref TranspileContext context)
+        ref TranspileContext context,
+        SyntaxNode site,
+        ExpressionSyntax? checkedAt = null)
     {
         var compilation = context.Query.SemanticModel.Compilation;
         conversion = SubstituteStructConversion(conversion, ref context);
+        if (checkedAt != null && TryAppendCheckedParts(conversion, operandType, writeOperand, targetType, checkedAt,
+                ref context))
+        {
+            return;
+        }
 
         StructOrdering.RegisterUsedStructIfApplicable(conversion.ContainingType, ref context);
         var returnType = StructTypeSubstitution.SubstituteTypeParameters(
@@ -152,7 +171,13 @@ internal static class UserDefinedConversionHelper
                        !nullableOperand.IsEqualTo(paramType) &&
                        nullableOperand.TypeArguments[0].IsEqualTo(paramType);
 
-        if (isLifted)
+        if (isLifted && targetType is not null and not IErrorTypeSymbol && !IsNullable(targetType))
+        {
+            // (T)n of a Nullable<S> without a value throws in C#: only a conversion to a Nullable is lifted
+            var writeNullable = writeOperand;
+            writeOperand = (ref TranspileContext ctx) => NullableValueEmitter.Append(site, writeNullable, ref ctx);
+        }
+        else if (isLifted)
         {
             const string temp = CuriusInternalNames.Lowering.CoalesceTemp;
             using (context.Emitter.Writer.ImmediatelyInvokedLambda())
@@ -232,6 +257,62 @@ internal static class UserDefinedConversionHelper
 
         AppendDirectCall(conversion, writeOperand, paramType, isByRefParam, ref context);
     }
+
+    // The standard conversions of an explicit user-defined conversion in a checked context: the operand converted to the
+    // parameter of the operator, and its result to the target. Each one that may not fit is the tested function; the
+    // call itself is written as for an unchecked context, with the converted operand and the type of the result
+    private static bool TryAppendCheckedParts(IMethodSymbol conversion, ITypeSymbol? operandType,
+        WriteOperand writeOperand, ITypeSymbol? targetType, ExpressionSyntax checkedAt, ref TranspileContext context)
+    {
+        var compilation = context.Query.SemanticModel.Compilation;
+        var parameterType = conversion.Parameters.Length > 0
+            ? StructTypeSubstitution.SubstituteTypeParameters(conversion.Parameters[0].Type,
+                context.Emitter.CurrentStructType, compilation)
+            : null;
+        var returnType = StructTypeSubstitution.SubstituteTypeParameters(conversion.ReturnType,
+            context.Emitter.CurrentStructType, compilation);
+        targetType = StructTypeSubstitution.SubstituteTypeParameters(targetType, context.Emitter.CurrentStructType,
+            compilation);
+        var before = MayNotFit(operandType, parameterType);
+        var after = MayNotFit(returnType, targetType);
+        if (!before && !after)
+        {
+            return false;
+        }
+
+        if (IsNullable(operandType) || IsNullable(parameterType) || IsNullable(returnType) || IsNullable(targetType))
+        {
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, checkedAt,
+                GpuCodeConstraints.CheckedNullableUserConversion);
+            context.Visitor.AppendUnsupportedPlaceholder(checkedAt);
+            return true;
+        }
+
+        var operand = before
+            ? (WriteOperand)((ref TranspileContext ctx) =>
+                CheckedConversionEmitter.TryAppend(operandType, parameterType, null, checkedAt, writeOperand, ref ctx))
+            : writeOperand;
+        // The operand that the call receives has the parameter type once it is converted
+        var callOperandType = before ? parameterType : operandType;
+        if (!after)
+        {
+            AppendConversionCall(conversion, callOperandType, operand, targetType, ref context, checkedAt);
+            return true;
+        }
+
+        CheckedConversionEmitter.TryAppend(returnType, targetType, null, checkedAt,
+            (ref TranspileContext ctx) => AppendConversionCall(
+                conversion, callOperandType, operand, returnType, ref ctx, checkedAt),
+            ref context);
+        return true;
+    }
+
+    private static bool MayNotFit(ITypeSymbol? from, ITypeSymbol? to) =>
+        from != null && to != null && !from.IsEqualTo(to) &&
+        CheckedIntegerSemantics.GetConversion(from.UnwrapNullable(), to.UnwrapNullable(), null) != null;
+
+    private static bool IsNullable(ITypeSymbol? type) =>
+        type?.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T;
 
     /// <summary>
     /// Emits a call to <paramref name="conversion"/> on the C++ local <paramref name="operand"/> (a loop variable that

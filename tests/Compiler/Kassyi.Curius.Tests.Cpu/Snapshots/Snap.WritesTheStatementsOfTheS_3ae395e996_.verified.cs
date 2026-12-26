@@ -125,7 +125,7 @@
 }
 
     // result[l] = a[l] + Suspend(); -> written by the IR
-    // for (int k = 0; k < 2; k++) { result[k] = a[k] + Suspend(); } -> fallback OpaqueHoldsSplit
+    // result[k] = a[k] + Suspend(); -> written by the IR
     public void MixedIrAndLoopSplits()
 {
     int l = ThreadIndex.X;
@@ -375,6 +375,18 @@
     }
 
     result[0] = Triple(__curius_arg_temp_0, __curius_warp_temp_1, __curius_cond_temp_0);
+}
+
+    // foreach (long value in result) { result[0] = Suspend(); } -> fallback OpaqueHoldsSplit
+    // result[0] = Suspend(); -> written by the IR
+    public void SplitInLoop()
+{
+    // A foreach that converts each element stays opaque
+    foreach (long value in result)
+    {
+        var __curius_call_temp_0 = Suspend();
+        result[0] = __curius_call_temp_0;
+    }
 }
 
     // Gpu.SyncThreads(); -> written by the IR

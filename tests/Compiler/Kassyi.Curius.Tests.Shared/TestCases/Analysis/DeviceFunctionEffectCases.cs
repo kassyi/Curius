@@ -255,6 +255,14 @@ public static class Effects
         return 0;
     }
 
+    // The write goes to the element that the parameter names, not to the argument of the caller
+    [GpuDeviceFunction]
+    public static void WriteBoundElement(ref int x, int[] data)
+    {
+        x = ref data[0];
+        x = 1;
+    }
+
     [GpuDeviceFunction]
     public static int WriteStatic(int x)
     {
@@ -309,4 +317,173 @@ public static class Effects
 
     [GpuDeviceFunction]
     public static int Pong(int x) => x > 0 ? Ping(x - 1) : 0;
+
+    // --- Local functions that reach one another ---
+
+    // CallsSibling calls a local function declared next to it, not inside it: it writes what WriteCaptured writes, a
+    // local of this function that is captured
+    [GpuDeviceFunction]
+    public static int SiblingWriteCaller()
+    {
+        int x = 1;
+
+        void WriteCaptured()
+        {
+            x = 10;
+        }
+
+        int CallsSibling()
+        {
+            WriteCaptured();
+            return 1;
+        }
+
+        return x + CallsSibling();
+    }
+
+    // OwnsNested calls a local function declared inside it, which writes a local of OwnsNested only
+    [GpuDeviceFunction]
+    public static int NestedLocalFunctionOwner()
+    {
+        int OwnsNested()
+        {
+            int own = 0;
+
+            void Nested()
+            {
+                own = 5;
+            }
+
+            Nested();
+            return own;
+        }
+
+        return OwnsNested();
+    }
+
+    // A local function that calls itself and writes nothing
+    [GpuDeviceFunction]
+    public static int SelfRecursionWritingNothingOwner(int start)
+    {
+        int CountDown(int n) => n == 0 ? 0 : CountDown(n - 1);
+
+        return CountDown(start);
+    }
+
+    // A local function that calls itself with a captured local as its ref argument
+    [GpuDeviceFunction]
+    public static int SelfRecursionPassingCapturedByRefOwner()
+    {
+        int x = 0;
+
+        void PassesCaptured(ref int a)
+        {
+            a = 1;
+            PassesCaptured(ref x);
+        }
+
+        int total = 0;
+        PassesCaptured(ref total);
+        return total + x;
+    }
+
+    // A local function that calls itself and writes a captured local, before and after the call
+    [GpuDeviceFunction]
+    public static int SelfRecursionWritingCapturedOwner()
+    {
+        int x = 1;
+
+        int WritesFirst(int n)
+        {
+            x = 10;
+            return n > 0 ? WritesFirst(n - 1) : 1;
+        }
+
+        int WritesAfter(int n)
+        {
+            int below = n > 0 ? WritesAfter(n - 1) : 1;
+            x = 10;
+            return below;
+        }
+
+        return WritesFirst(2) + WritesAfter(2);
+    }
+
+    // Two local functions that call each other: AnswersEven calls AnswersOdd, which writes a captured local
+    [GpuDeviceFunction]
+    public static int MutualRecursionWritingCapturedOwner()
+    {
+        int x = 1;
+
+        int AnswersEven(int n) => n == 0 ? 1 : AnswersOdd(n - 1);
+
+        int AnswersOdd(int n)
+        {
+            int below = n == 0 ? 0 : AnswersEven(n - 1);
+            x = 10;
+            return below;
+        }
+
+        return AnswersEven(3);
+    }
+
+    // Two local functions that call each other and write nothing
+    [GpuDeviceFunction]
+    public static int MutualRecursionWritingNothingOwner(int start)
+    {
+        int PingLocal(int n) => n > 0 ? PongLocal(n - 1) : 0;
+
+        int PongLocal(int n) => n > 0 ? PingLocal(n - 1) : 0;
+
+        return PingLocal(start);
+    }
+
+    // A local function that takes a captured local by ref, called from a sibling
+    [GpuDeviceFunction]
+    public static int SiblingWritesThroughRefOwner()
+    {
+        int x = 1;
+
+        void SetThrough(ref int target)
+        {
+            target = 10;
+        }
+
+        int CallsSetThrough()
+        {
+            SetThrough(ref x);
+            return 1;
+        }
+
+        return x + CallsSetThrough();
+    }
+
+    // A sibling that only reads a captured local
+    [GpuDeviceFunction]
+    public static int SiblingReadsCapturedOwner()
+    {
+        int x = 1;
+
+        int ReadsCaptured() => x + 1;
+
+        int CallsReader() => ReadsCaptured();
+
+        return x + CallsReader();
+    }
+
+    // A static local function writes only through its ref parameter, called by a sibling with a local of its own
+    [GpuDeviceFunction]
+    public static int StaticSiblingWritesThroughRefOwner()
+    {
+        static void Store(ref int target) => target = 10;
+
+        int CallsStore()
+        {
+            int own = 0;
+            Store(ref own);
+            return own;
+        }
+
+        return CallsStore();
+    }
 }

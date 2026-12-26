@@ -36,7 +36,8 @@ public class IrCppStackRouteTests(ITestOutputHelper output)
     private static readonly string[] s_parameterKernels =
     [
         "StackInByAddress", "StackInByValue", "StackRefReadonlyByAddress", "StackRefScalarRead",
-        "StackRefArrayByValue"
+        "StackRefArrayByValue", "StackRefArrayReads", "StackInStructByAddressField", "StackInStructByValueField",
+        "StackInArrayElement"
     ];
 
     /// <summary>The kernels of the input that the stack route writes from the IR.</summary>
@@ -80,14 +81,18 @@ public class IrCppStackRouteTests(ITestOutputHelper output)
     }
 
     // The read of each parameter is written out, so that a rule shared by both routes cannot make both wrong at once:
-    // an in parameter beside an array is passed by address, a lone one by value, a ref scalar is a pointer and a ref
-    // array that the kernel never assigns is a value
+    // an in parameter beside an array is passed by address, a lone one by value, a ref scalar is a pointer, and an
+    // array passed by in, or by a ref that the kernel never assigns, is a value
     [Theory]
     [InlineData("StackInByAddress", "= (*__curius_id_0_n);", true)]
     [InlineData("StackInByValue", "= __curius_id_0_n;", false)]
     [InlineData("StackRefReadonlyByAddress", "(*__curius_id_0_n)", true)]
     [InlineData("StackRefScalarRead", "= (*__curius_id_0_r);", true)]
     [InlineData("StackRefArrayByValue", "= __curius_id_0_a;", false)]
+    [InlineData("StackRefArrayReads", "= __curius_array_at(__curius_id_0_a, 0, ", false)]
+    [InlineData("StackInStructByAddressField", "((*__curius_id_0_s).", true)]
+    [InlineData("StackInStructByValueField", "= __curius_id_0_s.", false)]
+    [InlineData("StackInArrayElement", "= __curius_array_at(__curius_id_0_a, 1, ", false)]
     [Scenario(TestScenario.HappyPath)]
     public void Generate_StackKernelParameters_ReadAsTheLegacyRoute(string name, string read, bool pointer)
     {
@@ -100,7 +105,8 @@ public class IrCppStackRouteTests(ITestOutputHelper output)
         Assert.True(comparison.Legacy.Source == comparison.Ir.Source,
             $"{name}\n--- syntax route\n{comparison.Legacy.Source}\n--- IR route\n{comparison.Ir.Source}");
         AssertSameSideOutputs(comparison, name);
-        Assert.Contains(read, comparison.Ir.Source, StringComparison.Ordinal);
+        Assert.True(comparison.Ir.Source.Contains(read, StringComparison.Ordinal),
+            $"{name} does not read \"{read}\"\n{comparison.Ir.Source}");
         Assert.Equal(pointer, comparison.Ir.Source.Contains("(*__curius_id_0_", StringComparison.Ordinal));
     }
 
@@ -114,26 +120,11 @@ public class IrCppStackRouteTests(ITestOutputHelper output)
         output.WriteLine($"Kernels of the corpus that the stack route writes from the IR: {taken.Count}, " +
                          $"outside the input of this test class: {others}, kernels in the corpus: {s_corpus.Value.Total}");
 
-        var differing = new List<string>();
-        var withSites = 0;
-        foreach (var kernel in taken)
-        {
-            var comparison = IrCppRouteComparer.Compare(kernel.Compilation, kernel.Symbol, new StackCppDialect(),
-                isKernel: true);
-            if (!comparison.Ir.UsedIr || comparison.Legacy.Source != comparison.Ir.Source ||
-                !SameSideOutputs(comparison))
-            {
-                differing.Add(kernel.Where + (comparison.Ir.UsedIr ? "" : " (the IR route did not run)"));
-            }
-
-            if (comparison.Ir.ErrorSites.Length > 0)
-            {
-                withSites++;
-            }
-        }
-
+        var withSites = taken.Count(static kernel => kernel.HasErrorSites);
         output.WriteLine($"Kernels with entries in the error site table: {withSites}");
-        Assert.Empty(differing);
+        Assert.Empty(taken
+            .Where(static kernel => kernel.Difference is not null)
+            .Select(static kernel => kernel.Where + kernel.Difference));
     }
 
     [Fact]
@@ -161,7 +152,7 @@ public class IrCppStackRouteTests(ITestOutputHelper output)
 
         IEnumerable<(string Where, (int Splits, int Statements) Count)> counted =
         [
-            .. taken.Select(static kernel => (kernel.Where, SplitsOf(kernel.Symbol, kernel.Compilation))),
+            .. taken.Select(static kernel => (kernel.Where, (kernel.Splits, kernel.Statements))),
             .. s_stackForms.Value.Forms.Select(static form => (form.Where, (form.Splits, form.Statements)))
         ];
         foreach (var (where, (splits, statements)) in counted)
@@ -492,20 +483,18 @@ public class IrCppStackRouteTests(ITestOutputHelper output)
                     // TranslateDeviceStackForm gives the stack form no error site table
                     var comparison = IrCppRouteComparer.Compare(compilation, symbol, new StackCppDialect(),
                         withErrorSiteTable: false);
-                    var difference = !comparison.Ir.UsedIr ? " (the IR route did not run)"
-                        : comparison.Legacy.Source != comparison.Ir.Source || !SameSideOutputs(comparison) ? ""
-                        : null;
                     var (splits, statements) = SplitsOf(symbol, compilation);
                     taken.Add(new StackFormResult(IrCoverageInputs.Where(tree, symbol),
-                        tree.FilePath.EndsWith(NewInputFile, StringComparison.Ordinal), difference, splits,
-                        statements));
+                        tree.FilePath.EndsWith(NewInputFile, StringComparison.Ordinal), DifferenceOf(comparison),
+                        splits, statements));
                 }
             }
         }, everyKernelFile: true);
         return new StackFormCorpus([.. taken.OrderBy(static form => form.Where, StringComparer.Ordinal)], total);
     }
 
-    // The kernels of every input of the corpus that the stack route writes from the IR
+    // The kernels of every input of the corpus that the stack route writes from the IR, compared and counted as in
+    // ScanStackForms, so that this scan holds no compilation either
     private static StackCorpus ScanCorpus()
     {
         var taken = new ConcurrentBag<StackKernel>();
@@ -531,18 +520,32 @@ public class IrCppStackRouteTests(ITestOutputHelper output)
                         plan = MethodEmissionPlan.Create(declaration, model, isKernel: true);
                     }
 
-                    if (plan.UsesIr(s_stack))
+                    if (!plan.UsesIr(s_stack))
                     {
-                        taken.Add(new StackKernel(IrCoverageInputs.Where(tree, symbol), compilation, symbol,
-                            tree.FilePath.EndsWith(NewInputFile, StringComparison.Ordinal)));
+                        continue;
                     }
+
+                    var comparison = IrCppRouteComparer.Compare(compilation, symbol, new StackCppDialect(),
+                        isKernel: true);
+                    var (splits, statements) = SplitsOf(symbol, compilation);
+                    taken.Add(new StackKernel(IrCoverageInputs.Where(tree, symbol),
+                        tree.FilePath.EndsWith(NewInputFile, StringComparison.Ordinal), DifferenceOf(comparison),
+                        comparison.Ir.ErrorSites.Length > 0, splits, statements));
                 }
             }
         }, everyKernelFile: true);
         return new StackCorpus([.. taken.OrderBy(static kernel => kernel.Where, StringComparer.Ordinal)], total);
     }
 
-    private sealed record StackKernel(string Where, Compilation Compilation, IMethodSymbol Symbol, bool InNewInput);
+    // Null when the IR route writes what the syntax route writes, else what to say after the name of the method
+    private static string? DifferenceOf(IrRouteComparison comparison) =>
+        !comparison.Ir.UsedIr ? " (the IR route did not run)"
+        : comparison.Legacy.Source != comparison.Ir.Source || !SameSideOutputs(comparison) ? ""
+        : null;
+
+    // A kernel of the corpus: null as the difference when it is written as the syntax route writes it
+    private sealed record StackKernel(string Where, bool InNewInput, string? Difference, bool HasErrorSites, int Splits,
+        int Statements);
 
     private sealed record StackCorpus(IReadOnlyList<StackKernel> Kernels, int Total);
 

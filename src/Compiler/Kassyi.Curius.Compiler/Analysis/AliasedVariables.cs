@@ -41,7 +41,7 @@ internal static class AliasedVariables
 
     // The outermost member that holds node. A top-level statement (GlobalStatementSyntax) counts as its own member;
     // device code never consists of top-level statements, so they are not followed further.
-    private static SyntaxNode? GetOutermostMember(SyntaxNode node)
+    internal static SyntaxNode? GetOutermostMember(SyntaxNode node)
     {
         SyntaxNode? member = null;
         for (var current = node; current != null; current = current.Parent)

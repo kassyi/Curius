@@ -29,7 +29,7 @@ internal static class AotModuleWriter
         var commonDeviceSource = imports.Source + NativeModuleAssembler.AssembleDeviceSource(distinctDeviceMethods, isCuda);
         var symbolSites = CollectSymbolSites(context, kernelMethods);
         var kernelSources = CollectKernelSources(kernelMethods, isCuda, out var kernelItems);
-        var runsOnNativeStacks = NativeModuleAssembler.DecideRunsOnNativeStacks(in config);
+        var runsOnNativeStacks = NativeModuleAssembler.DecideRunsOnNativeStacks(in config, kernelMethods);
         // The headers a module needs are chosen from its device code and its kernels
         var preludeSource = BuildPreludeSource(config, runsOnNativeStacks,
             commonDeviceSource + " " + NativeModuleAssembler.FindOnDemandMarks(kernelMethods, isCuda));
@@ -81,18 +81,16 @@ internal static class AotModuleWriter
 
     // What the spill warning of each kernel covers, with the functions that the imported functions it reaches call in
     // their own assemblies
-    private static List<KernelSpillScope> CollectSpillScopes(ImmutableArray<TranspiledKernelResult> kernelMethods,
+    private static KernelSpillScope[] CollectSpillScopes(ImmutableArray<TranspiledKernelResult> kernelMethods,
         ImportedDeviceCode imports)
     {
-        var scopes = new List<KernelSpillScope>(kernelMethods.Length);
         var callsByCaller = DeviceImportAssembler.IndexCalls(imports.Calls);
-        kernelMethods
+        return kernelMethods
             .AsStackEnumerable()
             .Select(callsByCaller, static (kernel, calls) => kernel.Spill with
             {
                 ReachedFunctions = DeviceImportAssembler.ExtendReach(kernel.Spill.ReachedFunctions, calls)
-            }).AddTo(scopes);
-        return scopes;
+            }).ToArray();
     }
 
     private static string BuildPreludeSource(GeneratorConfig config, bool runsOnNativeStacks, string deviceSource)

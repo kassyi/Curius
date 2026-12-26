@@ -35,6 +35,12 @@ internal readonly record struct CSharpExecutionPlan
     /// </summary>
     public TargetSharedMemoryPlan? TargetCheck { get; init; }
 
+    /// <summary>
+    /// The target GPUs whose cooperative capacity is checked after <see cref="TargetCheck"/>; empty for a kernel that
+    /// is not cooperative.
+    /// </summary>
+    public ImmutableArray<GpuArchitecture> CooperativeChecks { get; init; }
+
     /// <summary>Whether the kernel returns a value.</summary>
     public bool ReturnsValue => ReturnTypeName is not null;
 
@@ -71,7 +77,13 @@ internal readonly record struct CSharpExecutionPlan
         if (plan.CannotRunReason is null &&
             targetLimits.PlanSharedMemoryCheck(kernel.AllowsOversizedSharedMemory) is { } check)
         {
-            return plan with { TargetCheck = check };
+            return plan with
+            {
+                TargetCheck = check,
+                CooperativeChecks = kernel.IsCooperative
+                    ? targetLimits.PlanCooperativeChecks()
+                    : ImmutableArray<GpuArchitecture>.Empty
+            };
         }
 
         return plan;
@@ -109,8 +121,9 @@ internal readonly record struct CSharpExecutionPlan
     }
 
     /// <summary>
-    /// CPU: replaces <c>in</c> arguments that rebind to an all-<c>[In]</c> group's copy with their launcher
-    /// <c>ref readonly</c> locals for managed fallback execution after <see cref="CpuArrayCopyEmitter"/>.
+    /// CPU: replaces the arguments that rebind to an all-<c>[In]</c> group's copy with their launcher locals
+    /// (<see cref="ArraySharingPlan.ManagedArgumentName"/>) for managed fallback execution after
+    /// <see cref="CpuArrayCopyEmitter"/>.
     /// </summary>
     public CSharpExecutionPlan WithCpuInReferenceCopies(in ArraySharingPlan sharing)
     {
@@ -123,12 +136,10 @@ internal readonly record struct CSharpExecutionPlan
         var changed = false;
         for (var i = 0; i < builder.Count; i++)
         {
-            if (sharing.TakesInReferenceGroupCopy(i))
+            var name = sharing.ManagedArgumentName(i);
+            if (name != builder[i].Identifier)
             {
-                builder[i] = builder[i] with
-                {
-                    Identifier = KernelHostNames.GetLocal(LauncherLocal.AliasReference, sharing.Parameters[i])
-                };
+                builder[i] = builder[i] with { Identifier = name };
                 changed = true;
             }
         }

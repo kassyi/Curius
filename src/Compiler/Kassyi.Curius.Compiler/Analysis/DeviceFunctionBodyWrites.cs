@@ -232,8 +232,10 @@ internal static class DeviceFunctionBodyWrites
                 : DeviceFunctionEffect.Memory;
         }
 
-        // A local function is part of the body, whose walk sees its writes; a delegate may do anything
-        if (callee.MethodKind == MethodKind.LocalFunction)
+        // A local function declared in the walked body is part of it, whose walk sees its writes. One declared outside
+        // it (a sibling, or a function of the method around a lambda) is classified by its own effect, which holds the
+        // writes of a local it captures. A delegate may do anything
+        if (callee.MethodKind == MethodKind.LocalFunction && IsDeclaredIn(callee.OriginalDefinition, body))
         {
             return DeviceFunctionEffect.None;
         }
@@ -243,7 +245,13 @@ internal static class DeviceFunctionBodyWrites
             return DeviceFunctionEffect.Memory;
         }
 
-        var effect = Classify(GetDefinition(callee), compilation, visiting);
+        // A local function that calls itself (a call cycle of one) adds to its effect only what the ref / out arguments
+        // and the receiver of the call name; what its body writes is found by the walk of the body. A longer cycle is
+        // classified as a cycle (Memory)
+        var effect = callee.MethodKind == MethodKind.LocalFunction &&
+                     SymbolEqualityComparer.Default.Equals(GetDefinition(callee), GetDefinition(method))
+            ? DeviceFunctionEffect.RefParameters
+            : Classify(GetDefinition(callee), compilation, visiting);
         if (effect != DeviceFunctionEffect.RefParameters)
         {
             return effect;
@@ -337,8 +345,9 @@ internal static class DeviceFunctionBodyWrites
             IParameterSymbol { RefKind: RefKind.None } parameter => IsOwnParameter(parameter, method, body)
                 ? DeviceFunctionEffect.None
                 : DeviceFunctionEffect.Memory,
+            // A parameter that the function binds to another variable may name any memory that it can reach
             IParameterSymbol { RefKind: RefKind.Ref or RefKind.Out } parameter =>
-                parameter.ContainingSymbol.IsEqualTo(method)
+                parameter.ContainingSymbol.IsEqualTo(method) && !RefBindings.IsRebound(parameter)
                     ? DeviceFunctionEffect.RefParameters
                     : DeviceFunctionEffect.Memory,
             IFieldSymbol { IsStatic: false } => ClassifyReceiverOfThis(method),

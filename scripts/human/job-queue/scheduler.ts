@@ -8,6 +8,7 @@ import {
   LongestRunMs,
   UnknownTypicalMs,
   HeadroomDrainMs,
+  LargeBuildHoldMs,
   DefaultPolicy,
   DefaultFixedJobs,
   type Policy,
@@ -33,7 +34,9 @@ import {
   type ResourceState,
   type ShareMode,
 } from "./resources.ts";
+import type { ExclusiveRun } from "./exclusive.ts";
 import { formatJobId } from "./job-id.ts";
+import { PriorityShares } from "./priority.ts";
 
 /** The run times of a command's earlier runs: the median and the longest. */
 export interface Estimate {
@@ -72,6 +75,13 @@ export interface SchedulerJob {
    * exclusive.
    */
   turn?: number | null;
+  /** The id of the queued job whose command registered this one (a `run --gpu` inside a queued job). */
+  parent?: number;
+  /**
+   * run --exclusive: the job has this machine alone. While it waits for its turn or runs, nothing else is granted here
+   * (exclusiveJob), only on a remote worker; it takes every slot, as does the command that an exclusive GPU turn starts.
+   */
+  exclusive?: ExclusiveRun;
   /** run --keep-if-failed: the job runs after its predecessor whatever its outcome. */
   keepIfFailed?: boolean;
   /** The memory budget a test run takes from the memory pool, in MB; 0 or absent for a job that runs no tests. */
@@ -92,6 +102,8 @@ export interface SchedulerJob {
    * share the key "".
    */
   worktree?: string;
+  /** The chat that queued the job (the plugins' session): the key of its priority (priority.ts). */
+  session?: string;
   /**
    * Its client is away (the connection dropped, or the job was restored after a restart): a waiting job keeps its place
    * but is not granted, since nobody would receive the grant.
@@ -99,6 +111,8 @@ export interface SchedulerJob {
   detached?: boolean;
   /** Remote CPU offload preference: auto (eligible), force (--remote), never (--local / ineligible). */
   offload?: OffloadPreference;
+  /** The worktree whose files a worker would get (JobRequest.syncWorktree). */
+  syncWorktree?: string;
   /** The remote worker name when running on a remote worker (undefined for local CPU slots). */
   remote?: string;
   /** Per-remote run-time estimates from history-remote-<name>.json, strictly separated from local `estimate`. */
@@ -126,20 +140,24 @@ export interface Expected {
 
 /**
  * What a waiting job waits for, as the grant step sees it: its predecessor (after), its client (away), the startup
- * grace after a restart (restart), the pause (paused), a GPU turn (gpu) or the probe of the GPU's free memory
- * (gpu-memory), the CPU slots (slots), the memory pool of the test runs (memory), the machine's free memory
- * (headroom), or nothing but the jobs that go first (in-line).
+ * grace after a restart (restart), the pause (paused), an exclusive job that has the machine or is about to
+ * (exclusive), or, for that job, the jobs that still run (drain), a GPU turn (gpu) or the probe of the GPU's free
+ * memory (gpu-memory), the CPU slots (slots), another large build that still compiles (large-build), the memory pool of
+ * the test runs (memory), the machine's free memory (headroom), or nothing but the jobs that go first (in-line).
  */
 export type WaitFor =
   | "after"
   | "away"
   | "restart"
   | "paused"
+  | "exclusive"
+  | "drain"
   | "gpu"
   | "gpu-memory"
   | "remote"
   | "slots"
   | "memory"
+  | "large-build"
   | "headroom"
   | "in-line";
 
@@ -164,6 +182,16 @@ export interface MemoryHeadroom<J extends SchedulerJob = SchedulerJob> {
    * Absent, or a value outside (0, 1]: 1, the whole sum.
    */
   ratio?(): number | undefined;
+  /** The rule that large builds do not compile at once (LargeBuildWatch of large-build.ts). Absent: no such rule. */
+  largeBuilds?: LargeBuilds<J>;
+}
+
+/** Which jobs are large builds and which of the running ones compile now, as the scheduler asks before a grant. */
+export interface LargeBuilds<J extends SchedulerJob = SchedulerJob> {
+  /** How many may compile at once. */
+  readonly atOnce: number;
+  isLarge(job: J): boolean;
+  isCompiling(job: J): boolean;
 }
 
 /** What one reading of a MemoryHeadroom said, and what the jobs of a grant added to it. */
@@ -260,6 +288,9 @@ export function addCharge(reading: HeadroomReading, chargeMb: number, isJob = tr
  *     typical run time) goes ahead of every job that has not, oldest first; the others are taken worktree by worktree
  *     in turn (one job per worktree per round, the worktree served longest ago first), separately for the CPU slots
  *     and for the GPU turns.
+ * The priorities of the chats (priority.ts) then mix that order by their shares, under every policy, again separately for
+ * the slots, the turns and the jobs that only a remote worker takes; within a priority the order stays, and while no
+ * chat has a priority all of it does.
  * The manual places (move --first, --before) go ahead of all of that, under every policy. Backfilling reserves the
  * start of the first job of that order as if every running job took its longest recorded time, and backfills nothing
  * while a running job has no recorded time or has run longer than all of them. Nothing is granted before `holdUntil`
@@ -273,7 +304,8 @@ export function addCharge(reading: HeadroomReading, chargeMb: number, isJob = tr
  * (test budget and compile memory) is within availableMb less what the running local jobs are still to take and the
  * reserve, or when no local job runs (it never starves). The budget is read once per grant and each grant takes its
  * charge from it; backfilling leaves the first job's charge in it. The forecast ignores it: the free memory of the
- * future is not known.
+ * future is not known. With MemoryHeadroom.largeBuilds a large build also waits while another one compiles; the forecast
+ * ignores that too, since when a compile ends is not known ahead.
  */
 export class Scheduler<J extends SchedulerJob> {
   capacity: number;
@@ -296,6 +328,8 @@ export class Scheduler<J extends SchedulerJob> {
   running: J[] = [];
   waiting: J[] = [];
   rotation: Rotation = { grants: 0, slots: new Map(), turns: new Map() };
+  /** The priorities of the chats, and the run time each priority was given. */
+  priorities = new PriorityShares();
   /** The turn resources by name: the configured ones, and those a turn named that the configuration does not. */
   private readonly resources = new Map<string, ResourceState>();
   /** The configured remote CPU workers by name. */
@@ -306,6 +340,8 @@ export class Scheduler<J extends SchedulerJob> {
   readonly headroomNotes = new WeakMap<SchedulerJob, HeadroomNote>();
   /** When each waiting job began to wait for the machine's free memory (grant); the entry goes when it does not. */
   private readonly headroomSince = new Map<J, number>();
+  /** Since when the rule of the large builds alone kept a waiting job back (noteLargeBuildHold). */
+  private readonly passedSince = new Map<J, number>();
 
   /**
    * `resources`: the turn resources (default: "gpu", one slot, no probe). `remotes`: configured remote CPU workers.
@@ -360,11 +396,16 @@ export class Scheduler<J extends SchedulerJob> {
       return [];
     }
     const wanted: string[] = [];
+    const alone = this.exclusiveJob() !== undefined;
     for (const [name, state] of this.remotes) {
       if (!remoteNeedsProbe(state, now)) {
         continue;
       }
-      const hasCandidate = this.waiting.some((job) => !this.isBlocked(job) && remoteAcceptsJob(job, state.spec));
+      // A probe runs ssh on this machine: none beside an exclusive job for a worker that could take nothing anyway
+      if (alone && remoteUsageOf(this.running, name).jobs.length >= state.spec.slots) {
+        continue;
+      }
+      const hasCandidate = this.waiting.some((job) => !this.isUnready(job) && remoteAcceptsJob(job, state));
       if (hasCandidate) {
         wanted.push(name);
       }
@@ -386,7 +427,7 @@ export class Scheduler<J extends SchedulerJob> {
     for (const state of this.remotes.values()) {
       if (
         state.spec.mode === "remote-only" &&
-        remoteAcceptsJob(job, state.spec) &&
+        remoteAcceptsJob(job, state) &&
         (remoteHealthy(state, now) || remoteAwaitingProbe(state, now))
       ) {
         return true;
@@ -410,11 +451,32 @@ export class Scheduler<J extends SchedulerJob> {
     if (enabled.length === 0) {
       return "--remote requested, but no enabled remote worker is configured";
     }
-    if (!enabled.some((state) => remoteAcceptsJob(job, state.spec))) {
+    if (!enabled.some((state) => remoteAcceptsJob(job, state))) {
+      const problem = this.remoteWorktreeProblem(job);
+      if (problem !== undefined) {
+        return `--remote requested, but ${problem}`;
+      }
       const memory = this.memoryOf(job);
       return `--remote requested, but job memory (${memory} MB) exceeds every enabled remote worker`;
     }
     return null;
+  }
+
+  /** What the worktree of `job` lacks for a worker (config remoteRequires), or undefined. */
+  remoteWorktreeProblem(job: SchedulerJob): string | undefined {
+    for (const state of this.remotes.values()) {
+      const problem = state.spec.mode === "off" ? undefined : state.worktreeProblem?.(job.syncWorktree);
+      if (problem !== undefined) {
+        return problem;
+      }
+    }
+    return undefined;
+  }
+
+  /** True when the worker that `job` was granted on may still take it: its grant may be told again. */
+  mayStayRemote(job: SchedulerJob): boolean {
+    const state = this.remotes.get(job.remote ?? "");
+    return state !== undefined && remoteAcceptsJob(job, state);
   }
 
   /** First healthy enabled remote worker with a free slot that accepts `job`, for `start <id>`. */
@@ -438,7 +500,7 @@ export class Scheduler<J extends SchedulerJob> {
     for (const state of this.remotes.values()) {
       if (
         (state.spec.mode === "prefer-remote" || state.spec.mode === "remote-only") &&
-        remoteAcceptsJob(job, state.spec) &&
+        remoteAcceptsJob(job, state) &&
         remoteAwaitingProbe(state, now) &&
         remoteUsageOf(this.running, state.spec.name).jobs.length < state.spec.slots
       ) {
@@ -596,9 +658,14 @@ export class Scheduler<J extends SchedulerJob> {
     const fixedJobs = this.fixedLimit(learned);
     if (fixedJobs !== undefined) {
       reading.fixedJobs = fixedJobs;
-      reading.chargedJobs = this.running.filter((job) => job.gpuTurn !== true && this.chargeOf(job) > 0).length;
+      reading.chargedJobs = this.countedRunning().length;
     }
     return reading;
+  }
+
+  /** The running jobs that the fixed number counts: local ones with a charge, without the GPU turns. */
+  countedRunning(): J[] {
+    return this.running.filter((job) => job.gpuTurn !== true && this.chargeOf(job) > 0);
   }
 
   /** The number of jobs with a charge that may run at once: in fixed mode, and while the ratio is being learned. */
@@ -642,6 +709,52 @@ export class Scheduler<J extends SchedulerJob> {
     return reading !== undefined && isFull(reading) && job.gpuTurn !== true && this.chargeOf(job) > 0;
   }
 
+  /**
+   * True when the job is a large build and as many as may compile at once do (`chosen`: the jobs that this pass picked
+   * already and that do not run yet). A held job is passed over, as a blocked one is, and keeps its place in the order:
+   * the jobs behind it start as if it were not there, and nothing is reserved for it or drained. (As the first job it
+   * would stop the pass, and backfilling starts nothing while a running job has no recorded time.) Asked only of the
+   * jobs that take slots: a GPU turn is not held, since the GPU would idle, and the command that it runs is the job that
+   * counts as compiling. No longer true once the job was passed over for LargeBuildHoldMs (noteLargeBuildHold): it then
+   * waits as any other job does.
+   */
+  private heldByLargeBuild(job: J, now: number, chosen: readonly J[] = []): boolean {
+    const large = this.headroom?.largeBuilds;
+    if (large === undefined || !large.isLarge(job) || now - (this.passedSince.get(job) ?? now) >= LargeBuildHoldMs) {
+      return false;
+    }
+    const compiling = this.running.filter(
+      (other) => other.gpuTurn !== true && this.takesLocalMemory(other) && large.isCompiling(other),
+    ).length;
+    return compiling + chosen.filter((other) => large.isLarge(other)).length >= large.atOnce;
+  }
+
+  /**
+   * Starts the clock of the first held large build. One clock runs at a time, also when the order changes or its job
+   * waits for slots or memory once it is let go: with several, builds would be let go shortly one after the other, and
+   * their compiles would overlap again. It does not wait for free slots or memory: nothing is reserved for a held job, so
+   * the jobs that pass it could take them for ever. A job whose client went away gives the clock to the next one.
+   */
+  private noteLargeBuildHold(now: number): void {
+    for (const job of [...this.passedSince.keys()]) {
+      if (!this.waiting.includes(job) || job.detached === true) {
+        this.passedSince.delete(job);
+      }
+    }
+    if (this.passedSince.size > 0) {
+      return;
+    }
+    const first = this.waiting.find((job) => this.mayTakeSlots(job, now) && this.heldByLargeBuild(job, now));
+    if (first !== undefined) {
+      this.passedSince.set(first, now);
+    }
+  }
+
+  /** True for a waiting job that only the slots, the memory and the rule of the large builds may still keep back here. */
+  private mayTakeSlots(job: J, now: number): boolean {
+    return !job.gpuTurn && !this.isBlocked(job) && !this.mustRunRemotely(job, now) && !this.awaitsRemoteProbe(job, now);
+  }
+
   /** True while another job has waited for the machine's free memory so long that nothing is granted ahead of it. */
   private drainHolds(job: J, now: number): boolean {
     const starving = this.starvingJob(now);
@@ -668,9 +781,9 @@ export class Scheduler<J extends SchedulerJob> {
    * The waiting job that has waited for the machine's free memory for HeadroomDrainMs, if any. Then no other job is
    * granted (nor backfilled) ahead of it, so that the running jobs drain and it is granted alone: memory held outside
    * the queue never comes back, and jobs that need none would fill the slots for ever. A job that cannot be granted
-   * here (it waits for its predecessor or its client, or runs remotely) does not drain, and nor does a job a person
-   * placed (isManual): it is not promoted ahead of the others, so the jobs held for it would wait for a job that is
-   * never looked at.
+   * here (it waits for its predecessor, its client or another large build, or runs remotely) does not drain, and nor
+   * does a job a person placed (isManual): it is not promoted ahead of the others, so the jobs held for it would wait
+   * for a job that is never looked at.
    */
   private starvingJob(now: number): J | undefined {
     for (const [job, since] of this.headroomSince) {
@@ -680,7 +793,8 @@ export class Scheduler<J extends SchedulerJob> {
         !this.isManual(job) &&
         !this.isBlocked(job) &&
         !this.mustRunRemotely(job, now) &&
-        !this.awaitsRemoteProbe(job, now)
+        !this.awaitsRemoteProbe(job, now) &&
+        !this.heldByLargeBuild(job, now)
       ) {
         return job;
       }
@@ -694,12 +808,14 @@ export class Scheduler<J extends SchedulerJob> {
    * the pass looked at and that fit the headroom, held by slots or not: their wait ends, as a job that waits only for
    * slots must not drain. A job short of both, and a job that the pass did not look at (another is ahead of it), keep
    * the wait they have, so that the drain of a job does not lift when another job is ordered ahead of it. A wait also
-   * ends when the job leaves the queue (granted or cancelled) or cannot be granted (blocked), and when a person places
+   * ends when the job leaves the queue (granted or cancelled) or cannot be granted (blocked, or held by another large
+   * build: it is passed over and must not keep the others back), and when a person places
    * it (a manual place never owns a drain): no wait begins for such a job either.
    */
   private noteHeadroomWaits(short: ReadonlySet<J>, fitting: ReadonlySet<J>, now: number): void {
     for (const job of [...this.headroomSince.keys()]) {
-      if (fitting.has(job) || !this.waiting.includes(job) || this.isBlocked(job) || this.isManual(job)) {
+      const cannotStart = this.isBlocked(job) || this.heldByLargeBuild(job, now);
+      if (fitting.has(job) || !this.waiting.includes(job) || cannotStart || this.isManual(job)) {
         this.headroomSince.delete(job);
       }
     }
@@ -726,6 +842,9 @@ export class Scheduler<J extends SchedulerJob> {
       for (const [job, since] of this.headroomSince) {
         this.headroomSince.set(job, since + length);
       }
+      for (const [job, since] of this.passedSince) {
+        this.passedSince.set(job, since + length);
+      }
     }
     this.paused = paused;
     this.pausedAt = paused ? now : 0;
@@ -744,9 +863,102 @@ export class Scheduler<J extends SchedulerJob> {
     return Math.min(Math.max(1, Math.trunc(weight) || 1), this.capacity);
   }
 
-  /** The slots a job takes: none for a GPU turn, else its weight clamped to 1..capacity. */
+  /**
+   * The slots a job takes: none for a GPU turn, all of them for an exclusive job and for the command that an exclusive
+   * turn started, else its weight clamped to 1..capacity.
+   */
   slotsOf(job: SchedulerJob): number {
-    return job.gpuTurn ? 0 : this.clampWeight(job.weight);
+    if (job.gpuTurn) {
+      return 0;
+    }
+    const alone = job.exclusive !== undefined || this.turnOf(job)?.exclusive !== undefined;
+    return alone ? this.capacity : this.clampWeight(job.weight);
+  }
+
+  /** The running GPU turn whose command registered the job (a GPU holder), if any. */
+  private turnOf(job: SchedulerJob): J | undefined {
+    return job.gpu ? this.running.find((other) => other.gpuTurn === true && other.id === job.turn) : undefined;
+  }
+
+  /**
+   * The exclusive job that the queue is held for: the one that runs, else the first that waits and could run (not one
+   * whose predecessor has not ended), by its pin and then its arrival. One whose client is away for a moment still
+   * holds the queue, so that a scheduler restart does not let others in ahead of it; it ends as lost when the client
+   * stays away. A pause holds a waiting one back like any other job, so that `resume` and `start` keep working.
+   */
+  exclusiveJob(): J | undefined {
+    const running = this.running.find((job) => job.exclusive !== undefined);
+    if (running !== undefined || this.paused) {
+      return running;
+    }
+    return this.exclusiveWaiting()[0];
+  }
+
+  /** The waiting exclusive jobs that could run, in the order they will. */
+  exclusiveWaiting(): J[] {
+    return this.waiting
+      .filter((job) => job.exclusive !== undefined && !this.awaitsPredecessor(job))
+      .sort((a, b) => (a.pin ?? Infinity) - (b.pin ?? Infinity) || a.queuedAt - b.queuedAt || a.id - b.id);
+  }
+
+  /**
+   * Why an exclusive job keeps this waiting job from starting on this machine: "drain" for the exclusive job itself
+   * while anything still runs here (a GPU turn too), "exclusive" for every other job, undefined for one it does not keep
+   * back. It has this machine alone, not the remote workers: a job that runs there is not waited for, and one that a
+   * worker takes starts all the same (isUnready). Not kept back here is what the running jobs need to end: a job
+   * that one of their commands registered (`parent`, `turn`), and a command that already holds the GPU lock from outside
+   * the queue, whose lock the exclusive command may wait for. One that starts beside a running exclusive job spoils its
+   * timing, which companyOf reports.
+   */
+  exclusiveHold(job: SchedulerJob): "drain" | "exclusive" | undefined {
+    const head = this.exclusiveJob();
+    if (head === undefined) {
+      return undefined;
+    }
+    if (head === job) {
+      return this.running.some((other) => other.remote === undefined) ? "drain" : undefined;
+    }
+    if (job.parent !== undefined && this.running.some((other) => other.id === job.parent)) {
+      return undefined;
+    }
+    return job.gpu && !job.gpuTurn ? undefined : "exclusive";
+  }
+
+  /**
+   * A job that runs beside the running exclusive one and is no part of it, if any: a command that holds the GPU lock
+   * from outside the queue, or a job that registered late with a scheduler that did not know it. A job on a remote
+   * worker is not beside it. Not counted while an exclusive turn still waits for the lock such a command holds: its own
+   * command has not started.
+   */
+  companyOf(exclusive: SchedulerJob): J | undefined {
+    const byId = new Map(this.running.map((job) => [job.id, job]));
+    const isOwn = (job: SchedulerJob): boolean => {
+      const seen = new Set<number>();
+      for (let one: SchedulerJob | undefined = job; one !== undefined && !seen.has(one.id); ) {
+        if (one === exclusive) {
+          return true;
+        }
+        seen.add(one.id);
+        one = byId.get((one.gpu ? one.turn : null) ?? one.parent ?? 0);
+      }
+      return false;
+    };
+    const awaitsLock = exclusive.gpuTurn === true && !this.running.some((job) => job.gpu && job.turn === exclusive.id);
+    return this.running.find((job) => job.remote === undefined && !isOwn(job) && !(awaitsLock && job.gpu));
+  }
+
+  /**
+   * release-exclusive: a running exclusive job becomes an ordinary one. It goes on, and it and the command its turn
+   * started keep one slot, so that the queue grants again beside them.
+   */
+  releaseExclusive(job: J): void {
+    job.exclusive = undefined;
+    for (const other of this.running) {
+      if ((other === job && other.gpuTurn !== true) || (other.gpu && other.turn === job.id)) {
+        this.used += 1 - other.weight;
+        other.weight = 1;
+      }
+    }
   }
 
   /** Adds a waiting job and returns the jobs granted by it. */
@@ -757,6 +969,9 @@ export class Scheduler<J extends SchedulerJob> {
 
   /** Adds a waiting job and grants nothing: the caller grants once the event is settled. */
   add(job: J): void {
+    if (job.exclusive !== undefined) {
+      job.offload = "never"; // it measures this machine, and must not wait for a worker either
+    }
     job.weight = this.slotsOf(job);
     this.waiting.push(job);
   }
@@ -803,10 +1018,18 @@ export class Scheduler<J extends SchedulerJob> {
   outcomes: ReadonlyMap<number, string> = new Map();
 
   /**
-   * True while the job may not be granted: its client is away (detached), or its predecessor blocks it
-   * (awaitsPredecessor). Like any blocked job, it does not hold up the jobs behind it.
+   * True while the job may not be granted on this machine: it is not ready, or an exclusive job keeps it back
+   * (exclusiveHold). Like any blocked job, it does not hold up the jobs behind it.
    */
   isBlocked(job: SchedulerJob): boolean {
+    return this.isUnready(job) || this.exclusiveHold(job) !== undefined;
+  }
+
+  /**
+   * True while the job itself cannot start: its client is away, or its predecessor blocks it (awaitsPredecessor). Only
+   * this keeps it from a remote worker: an exclusive job is about this machine and holds no other one.
+   */
+  private isUnready(job: SchedulerJob): boolean {
     return job.detached === true || this.awaitsPredecessor(job);
   }
 
@@ -842,6 +1065,17 @@ export class Scheduler<J extends SchedulerJob> {
     }
     if (now < this.holdUntil) {
       return "restart";
+    }
+    const hold = this.exclusiveHold(job);
+    if (hold !== undefined) {
+      if (this.paused || job.gpu || job.gpuTurn === true || this.isUnready(job)) {
+        return hold;
+      }
+      // Held here, not on a worker: the next grant takes it there, or it waits for the worker as it would without a hold
+      if ([...this.remotes.values()].some((state) => fitsRemote(job, state, this.running, now))) {
+        return undefined;
+      }
+      return this.mustRunRemotely(job, now) || this.awaitsRemoteProbe(job, now) ? "remote" : hold;
     }
     // A GPU holder and a local job started by hand are granted at once, also while paused
     if ((job.gpu || (job.startNow === true && job.offload !== "force")) && job.gpuTurn !== true) {
@@ -891,6 +1125,14 @@ export class Scheduler<J extends SchedulerJob> {
       }
       return "slots";
     }
+    if (this.heldByLargeBuild(job, now)) {
+      for (const state of this.remotes.values()) {
+        if (state.spec.mode === "spillover" && fitsRemote(job, state, this.running, now)) {
+          return undefined;
+        }
+      }
+      return "large-build";
+    }
     if (!this.fitsMemory(job)) {
       for (const state of this.remotes.values()) {
         if (state.spec.mode === "spillover" && fitsRemote(job, state, this.running, now)) {
@@ -918,13 +1160,7 @@ export class Scheduler<J extends SchedulerJob> {
 
   /** The first waiting job that takes local slots and that grant looks at (the `first` of its loop). */
   private firstGrantable(now: number): J | undefined {
-    return this.waiting.find(
-      (other) =>
-        !other.gpuTurn &&
-        !this.isBlocked(other) &&
-        !this.mustRunRemotely(other, now) &&
-        !this.awaitsRemoteProbe(other, now),
-    );
+    return this.waiting.find((other) => this.mayTakeSlots(other, now) && !this.heldByLargeBuild(other, now));
   }
 
   /** move --first: ahead of every waiting job, the pinned ones included. */
@@ -986,9 +1222,7 @@ export class Scheduler<J extends SchedulerJob> {
     const arrival = (a: J, b: J): number => a.queuedAt - b.queuedAt || a.id - b.id;
     const overdue = this.waiting.filter((job) => !manual(job) && this.isOverdue(job, now)).sort(arrival);
     const rest = this.waiting.filter((job) => !overdue.includes(job));
-    // "manual", "slots", or "turn:<resource>": the turns of each resource rotate on their own
-    const kindOf = (job: J): string =>
-      manual(job) ? "manual" : job.gpuTurn === true ? `turn:${resourceOf(job)}` : "slots";
+    const kindOf = (job: J): string => (manual(job) ? "manual" : this.kindOf(job));
     const kinds = new Map<string, J[]>();
     for (const job of rest) {
       kinds.set(kindOf(job), [...(kinds.get(kindOf(job)) ?? []), job]);
@@ -999,6 +1233,46 @@ export class Scheduler<J extends SchedulerJob> {
       lists.set(kind, kind === "manual" ? jobs : this.rotate(jobs, served ?? new Map()));
     }
     return [...overdue, ...rest.map((job) => (lists.get(kindOf(job)) as J[]).shift() as J)];
+  }
+
+  /** What a job waits for: "slots", or "turn:<resource>" (the turns of each resource are ordered on their own). */
+  private kindOf(job: J): string {
+    return job.gpuTurn === true ? `turn:${resourceOf(job)}` : "slots";
+  }
+
+  /** What the priorities share: kindOf, and apart from the slots the workers, for the jobs that only a worker takes. */
+  private shareKind(job: J, now: number): string {
+    const kind = this.kindOf(job);
+    return kind === "slots" && this.mustRunRemotely(job, now) ? "remote" : kind;
+  }
+
+  /**
+   * The run time a grant of the job takes from the share of its priority. Nothing for a job that no grant from the
+   * order can take now: one that waits for another job or its client (a GPU holder waits for nothing else, and never
+   * comes here).
+   */
+  private shareCost(job: J): number {
+    if (this.isUnready(job)) {
+      return 0;
+    }
+    // A worker without a record of the job: its local run time, as while it waited
+    const estimate = Scheduler.estimateOf(job) ?? job.estimate;
+    return Math.max(estimate?.typicalMs ?? UnknownTypicalMs, 1000);
+  }
+
+  /** The jobs not placed by hand with the priorities mixed by their shares, in the places their kind had. */
+  private shareOrder(now: number, manual: (job: J) => boolean): J[] {
+    const running = this.running.map((job) => (job.remote === undefined ? this.kindOf(job) : "remote"));
+    this.priorities.settle(new Set([...running, ...this.waiting.map((job) => this.shareKind(job, now))]));
+    const kinds = new Map<string, J[]>();
+    for (const job of this.waiting.filter((other) => !manual(other))) {
+      const kind = this.shareKind(job, now);
+      kinds.set(kind, [...(kinds.get(kind) ?? []), job]);
+    }
+    const mixed = new Map(
+      [...kinds].map(([kind, jobs]) => [kind, this.priorities.mix(kind, jobs, (job) => this.shareCost(job))] as const),
+    );
+    return this.waiting.map((job) => (manual(job) ? job : (mixed.get(this.shareKind(job, now))?.shift() as J)));
   }
 
   /** One job per worktree per round, the worktrees ordered by when they were last served (never: first). */
@@ -1022,8 +1296,17 @@ export class Scheduler<J extends SchedulerJob> {
     return result;
   }
 
-  /** Records a grant from the order (not a GPU holder or a start by hand) for the round-robin. */
-  private serve(job: J): void {
+  /** Records a grant from the order (not a GPU holder or a start by hand) for the round-robin and the priorities. */
+  private serve(job: J, now: number): void {
+    const kind = this.shareKind(job, now);
+    // A worker that takes a job of the slots takes no slot
+    if (job.remote === undefined || kind === "remote") {
+      const { priorities } = this;
+      const level = priorities.levelOf(job.session);
+      const competes = (other: J): boolean =>
+        priorities.levelOf(other.session) !== level && this.shareKind(other, now) === kind && !this.isUnready(other);
+      priorities.charge(kind, job.session, this.shareCost(job), !this.waiting.some(competes));
+    }
     let served = this.rotation.slots;
     if (job.gpuTurn === true) {
       const name = resourceOf(job);
@@ -1035,12 +1318,13 @@ export class Scheduler<J extends SchedulerJob> {
 
   /**
    * Sorts the waiting jobs (also the positions the clients are told): the policy order (under hrrn with its fairness,
-   * fairOrder), then the pinned jobs ahead of it by their pin, then each job placed --before another right in front of
-   * that one.
+   * fairOrder), mixed by the shares of the priorities (shareOrder), then the pinned jobs ahead of it by their pin, then
+   * each job placed --before another right in front of that one.
    */
   order(now = Date.now()): void {
     const arrival = (a: J, b: J): number => a.queuedAt - b.queuedAt || a.id - b.id;
     const ids = new Map(this.waiting.map((job) => [job.id, job]));
+    const manual = (job: J): boolean => job.pin !== null || (job.before !== null && ids.has(job.before));
     if (this.policy === "hrrn") {
       const ratio = (job: J): number => {
         const typical = job.estimate ? Math.max(job.estimate.typicalMs, 1000) : UnknownTypicalMs;
@@ -1048,11 +1332,11 @@ export class Scheduler<J extends SchedulerJob> {
       };
       const ratios = new Map(this.waiting.map((job) => [job, ratio(job)]));
       this.waiting.sort((a, b) => (ratios.get(b) as number) - (ratios.get(a) as number) || arrival(a, b));
-      const manual = (job: J): boolean => job.pin !== null || (job.before !== null && ids.has(job.before));
       this.waiting.splice(0, this.waiting.length, ...this.fairOrder(now, manual));
     } else {
       this.waiting.sort(arrival);
     }
+    this.waiting.splice(0, this.waiting.length, ...this.shareOrder(now, manual));
     const target = (job: J): J | undefined => (job.before !== null ? ids.get(job.before) : undefined);
     // The jobs on a cycle of --before (placeBefore refuses one, but a restart can bring it back) keep the policy order
     const cyclic = new Set<J>();
@@ -1119,7 +1403,10 @@ export class Scheduler<J extends SchedulerJob> {
         ordered.splice(0, ordered.length, ...rest);
       }
     }
-    this.waiting.splice(0, this.waiting.length, ...ordered);
+    // The exclusive jobs run one after the other before anything else does. A paused queue holds nothing for them
+    const exclusive = this.paused ? [] : this.exclusiveWaiting();
+    const others = ordered.filter((job) => !exclusive.includes(job));
+    this.waiting.splice(0, this.waiting.length, ...exclusive, ...others);
   }
 
   /**
@@ -1152,7 +1439,7 @@ export class Scheduler<J extends SchedulerJob> {
       .forEach(take);
     // Forced-remote jobs started by hand may only take a free accepting remote slot, never a local slot.
     for (const job of this.waiting.filter(
-      (other) => other.startNow === true && other.offload === "force" && !other.gpuTurn && !this.isBlocked(other),
+      (other) => other.startNow === true && other.offload === "force" && !other.gpuTurn && !this.isUnready(other),
     )) {
       const target = this.pickFreeRemoteForStart(job, now);
       if (target !== undefined) {
@@ -1176,7 +1463,7 @@ export class Scheduler<J extends SchedulerJob> {
           break;
         }
         take(head);
-        this.serve(head);
+        this.serve(head, now);
         state.generation++;
       }
     }
@@ -1214,7 +1501,7 @@ export class Scheduler<J extends SchedulerJob> {
         }
         this.chargeHeadroom(head, reading);
         take(head);
-        this.serve(head);
+        this.serve(head, now);
         state.generation++;
       }
     }
@@ -1225,21 +1512,19 @@ export class Scheduler<J extends SchedulerJob> {
       }
       for (;;) {
         const candidate = this.waiting.find(
-          (job) => !job.gpuTurn && !job.gpu && !this.isBlocked(job) && fitsRemote(job, state, this.running, now),
+          (job) => !job.gpuTurn && !job.gpu && !this.isUnready(job) && fitsRemote(job, state, this.running, now),
         );
         if (candidate === undefined) {
           break;
         }
         candidate.remote = state.spec.name;
         take(candidate);
-        this.serve(candidate);
+        this.serve(candidate, now);
       }
     }
+    this.noteLargeBuildHold(now);
     for (;;) {
-      const first = this.waiting.find(
-        (job) =>
-          !job.gpuTurn && !this.isBlocked(job) && !this.mustRunRemotely(job, now) && !this.awaitsRemoteProbe(job, now),
-      );
+      const first = this.waiting.find((job) => this.mayTakeSlots(job, now) && !this.heldByLargeBuild(job, now));
       if (first === undefined) {
         break;
       }
@@ -1257,7 +1542,7 @@ export class Scheduler<J extends SchedulerJob> {
       }
       this.chargeHeadroom(first, reading);
       take(first);
-      this.serve(first);
+      this.serve(first, now);
     }
     // Spillover remotes take eligible jobs only after local CPU slots are full
     for (const state of this.remotes.values()) {
@@ -1266,14 +1551,14 @@ export class Scheduler<J extends SchedulerJob> {
       }
       for (;;) {
         const candidate = this.waiting.find(
-          (job) => !job.gpuTurn && !job.gpu && !this.isBlocked(job) && fitsRemote(job, state, this.running, now),
+          (job) => !job.gpuTurn && !job.gpu && !this.isUnready(job) && fitsRemote(job, state, this.running, now),
         );
         if (candidate === undefined) {
           break;
         }
         candidate.remote = state.spec.name;
         take(candidate);
-        this.serve(candidate);
+        this.serve(candidate, now);
       }
     }
     if (this.policy !== "fifo") {
@@ -1281,7 +1566,7 @@ export class Scheduler<J extends SchedulerJob> {
         job.backfilled = true;
         this.chargeHeadroom(job, reading);
         take(job);
-        this.serve(job);
+        this.serve(job, now);
       });
     }
     this.noteHeadroomWaits(short, fitting, now);
@@ -1297,10 +1582,7 @@ export class Scheduler<J extends SchedulerJob> {
     if (this.starvingJob(now) !== undefined) {
       return []; // the running jobs drain, so that the job that waits for headroom is granted alone
     }
-    const grantable = this.waiting.filter(
-      (job) =>
-        !job.gpuTurn && !this.isBlocked(job) && !this.mustRunRemotely(job, now) && !this.awaitsRemoteProbe(job, now),
-    );
+    const grantable = this.waiting.filter((job) => this.mayTakeSlots(job, now) && !this.heldByLargeBuild(job, now));
     if (grantable.length < 2) {
       return [];
     }
@@ -1343,6 +1625,9 @@ export class Scheduler<J extends SchedulerJob> {
         continue;
       }
       const charge = this.chargeOf(job);
+      if (this.heldByLargeBuild(job, now, chosen)) {
+        continue;
+      }
       if (this.atFixedLimit(job, left) || !this.fitsHeadroom(job, left, alone && chosen.length === 0)) {
         continue;
       }
@@ -1406,6 +1691,7 @@ export class Scheduler<J extends SchedulerJob> {
     simulation.remotes.forEach((state) => {
       // Keep an explicitly failed remote offline in the forecast; assume healthy/unprobed ones pass
       const current = this.remotes.get(state.spec.name);
+      state.worktreeProblem = current?.worktreeProblem;
       if (current !== undefined && current.probe !== null && !current.probe.ok) {
         state.probe = current.probe;
       } else {
@@ -1416,6 +1702,7 @@ export class Scheduler<J extends SchedulerJob> {
     const { grants, slots, turns } = this.rotation;
     const turnsCopy = new Map([...turns].map(([name, served]) => [name, new Map(served)] as const));
     simulation.rotation = { grants, slots: new Map(slots), turns: turnsCopy };
+    simulation.priorities = this.priorities.copy();
     // The replay counts every job it ends as succeeded, so that the jobs after it are forecast to start then
     const replayed = new Map(this.outcomes);
     simulation.outcomes = replayed;

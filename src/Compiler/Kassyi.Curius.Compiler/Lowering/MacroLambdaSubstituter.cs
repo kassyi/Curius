@@ -33,14 +33,14 @@ internal sealed class MacroLambdaSubstituter(
         if (MatchesParameter(node, _loopParamName, _loopParamSymbol, _loopParamShadowDepth))
         {
             // Intentionally omit OriginalSpanAnnotationKind so the reference binds to the synthesized loop variable
-            return SyntaxFactory.IdentifierName(unrollVarName).WithTriviaFrom(node);
+            return SyntaxFactory.IdentifierName(unrollVarName).WithTriviaFrom(node).WithMacroParameterSpanFrom(node);
         }
 
         if (contextArgExpr != null &&
             _contextParamName != null &&
             MatchesParameter(node, _contextParamName, _contextParamSymbol, _contextParamShadowDepth))
         {
-            return contextArgExpr.WithTriviaFrom(node);
+            return contextArgExpr.WithTriviaFrom(node).WithMacroParameterSpanFrom(node);
         }
 
         return base.VisitIdentifierName(node);

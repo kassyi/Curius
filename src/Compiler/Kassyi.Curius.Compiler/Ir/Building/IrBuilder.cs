@@ -48,8 +48,32 @@ internal static class IrBuilder
             parameters.Add(context.Variables.GetParameter(parameter));
         }
 
-        var builtBody = IrStatementBuilder.BuildBlock(body, context);
+        var builtBody = IrStatementBuilder.BuildBody(body, context);
         return new IrMethod(method, parameters.MoveToImmutable(), context.This, builtBody, context.DeclarationSource);
+    }
+
+    /// <summary>
+    /// Builds the statements inside <paramref name="statement"/>, which the IR keeps opaque, as a body of their own
+    /// for the split pass: the sections of a <see langword="switch"/>, the body of a loop of a shape the IR has no
+    /// node for, and the lambda of a macro such as <c>Gpu.ForUnroll</c>. <see langword="null"/> for any other
+    /// statement.
+    /// </summary>
+    /// <remarks>
+    /// The body is read one statement at a time and never written as a whole: it does not say when a section or the
+    /// loop runs, and a jump out of it is opaque.
+    /// </remarks>
+    public static IrMethod? TryBuildNested(IrStatement statement, IMethodSymbol method, Compilation compilation,
+        CancellationToken cancellationToken)
+    {
+        if (!method.TryGetDeclaringSyntax<SyntaxNode>(out var declaration) ||
+            IrStatementBuilder.StatementsInside(statement) is not { IsEmpty: false } statements)
+        {
+            return null;
+        }
+
+        var context = new IrBuildContext(compilation, method, declaration, cancellationToken);
+        var body = IrStatementBuilder.BuildNested(statements, statement.Source.AsSynthesized(), context);
+        return new IrMethod(method, ImmutableArray<IrVariable>.Empty, context.This, body, context.DeclarationSource);
     }
 
     /// <summary>Builds one statement of a body, with the state of the build it belongs to.</summary>

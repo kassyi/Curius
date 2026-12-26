@@ -282,6 +282,20 @@ internal static class DeconstructionAssignment
                         return;
                     }
 
+                    // In a checked context the cast of a discarded element throws as well when its value does not fit
+                    if (GetCheckedPlace(path.Conversion, ref context) != null &&
+                        CheckedConversionEmitter.CanThrow(path.Conversion.Source, path.Conversion.Cast))
+                    {
+                        writer.Append("(void)");
+                        using (writer.Parentheses())
+                        {
+                            AppendConvertedElement(path, ref context);
+                        }
+
+                        writer.AppendLine(";");
+                        return;
+                    }
+
                     writer.AppendLine($"(void){path.Text};");
                     return;
                 }
@@ -334,7 +348,7 @@ internal static class DeconstructionAssignment
             TupleElementConversion.ConvertsElements(valueType, slotType))
         {
             TupleConversions.Append(valueType, slotType, (ref TranspileContext ctx) => ctx.Visitor.Visit(expression),
-                ref context);
+                ref context, expression);
             return;
         }
 
@@ -372,7 +386,10 @@ internal static class DeconstructionAssignment
             var source = current;
             var castType = conversion.Cast;
             var readPath = writePath;
-            writePath = (ref TranspileContext ctx) => TupleConversions.Append(source, castType, readPath, ref ctx);
+            // The cast is explicit: in a checked context each element that may not fit is tested
+            var checkedAt = GetCheckedPlace(conversion, ref context);
+            writePath = (ref TranspileContext ctx) =>
+                TupleConversions.Append(source, castType, readPath, ref ctx, conversion.Origin, checkedAt);
             current = castType;
         }
 
@@ -382,7 +399,8 @@ internal static class DeconstructionAssignment
             {
                 var from = current;
                 var readValue = writePath;
-                writePath = (ref TranspileContext ctx) => TupleConversions.Append(from, common, readValue, ref ctx);
+                writePath = (ref TranspileContext ctx) =>
+                    TupleConversions.Append(from, common, readValue, ref ctx, conversion.Origin);
                 current = common;
             }
         }
@@ -391,12 +409,19 @@ internal static class DeconstructionAssignment
         {
             // A user-defined conversion is a call of its function, a tuple (or a Nullable tuple) one is built element
             // by element; TupleConversions.Append makes both
-            TupleConversions.Append(current, conversion.Target, writePath, ref context);
+            TupleConversions.Append(current, conversion.Target, writePath, ref context, conversion.Origin);
             return;
         }
 
         writePath(ref context);
     }
+
+    // The tuple cast of the element when it is written in a checked context, or null
+    private static ExpressionSyntax? GetCheckedPlace(DeconstructionConversion conversion, ref TranspileContext context) =>
+        conversion.Cast != null && conversion.Origin is ExpressionSyntax origin &&
+        OverflowContext.IsChecked(context.Query.SemanticModel, origin)
+            ? origin
+            : null;
 
     // <T> __curius_tuple_<i>{}; for each target that the conditional assigns
     private static void DeclareElements(DeconstructionValue.Conditional conditional, in DeconstructionPlan plan,

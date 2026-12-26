@@ -10,7 +10,7 @@ using Kassyi.Curius.Runtime.Interop;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Every launch takes an epoch (<see cref="NextLaunchEpoch(IntPtr, bool, IntPtr)"/>) and passes it to the kernel as
+/// Every launch takes an epoch (<see cref="NextLaunchEpoch"/>) and passes it to the kernel as
 /// its hidden last parameter. A failing thread claims the record of its epoch (one of <see cref="Records"/> in pinned
 /// host-mapped memory, indexed by <c>epoch % Records</c>) and writes its epoch into the abort word of the launch (an
 /// array in device memory of each module), which the waiters of the same launch at a barrier that counts a fixed number
@@ -23,7 +23,7 @@ using Kassyi.Curius.Runtime.Interop;
 /// </para>
 /// <para>
 /// A launcher that reads the record of its launch itself owns the epoch from
-/// <see cref="NextLaunchEpoch(IntPtr, bool, IntPtr)"/> to <see cref="ThrowIfLaunchError(uint)"/> (or
+/// <see cref="NextLaunchEpoch"/> to <see cref="ThrowIfLaunchError(uint)"/> (or
 /// <see cref="ReleaseLaunchEpoch"/> when the launch fails earlier), and a stream synchronization does not take an owned
 /// record (<see cref="DeviceErrorSlot.ThrowIfDeviceError"/>), so the launcher throws its own error. The record of a
 /// launch that no launcher reads (a <c>Ptr</c> launch outside the checked build) is thrown by the next synchronization,
@@ -116,54 +116,51 @@ public static unsafe class LaunchErrorRecords
 
         Volatile.Write(ref s_host, IntPtr.Zero);
         s_device = 0;
-        CudaDriverApi.cuMemFreeHost(host);
+        RelaxedDriverCalls.MemFreeHost(host);
     }
 
     /// <summary>
     /// Takes the epoch of a kernel launch on <paramref name="stream"/>, which a generated launcher passes to the kernel
-    /// as its hidden last parameter: the kernel records a device error under it.
+    /// as its hidden last parameter: the kernel records a device error under it. A launch that conflicts with the capture
+    /// of a stream into a CUDA graph is refused here, before the launcher allocates or launches anything.
     /// </summary>
+    /// <remarks>
+    /// On a stream that is being captured, the launch of a kernel that waits at a barrier counting a fixed number of
+    /// arrivals (a grid barrier or an mbarrier) takes a capture epoch and launches a one-thread kernel that clears the
+    /// launch's abort word on the stream, which the graph runs before the kernel at every replay.
+    /// </remarks>
     /// <param name="stream">The stream the kernel is launched on.</param>
     /// <param name="launcherConsumes">
     /// Whether the launcher reads the record of the launch itself (<see cref="ThrowIfLaunchError(uint)"/>); it then
     /// owns the epoch until it does, or until <see cref="ReleaseLaunchEpoch"/>.
     /// </param>
-    /// <returns>
-    /// A new nonzero epoch, or 0 when the stream is being captured into a CUDA graph.
-    /// </returns>
-    /// <exception cref="Exception">
-    /// A device error of an earlier launch that nothing consumed is recorded where this launch would record its own:
-    /// that error is thrown, before the launch.
-    /// </exception>
-    public static uint NextLaunchEpoch(IntPtr stream, bool launcherConsumes) =>
-        NextLaunchEpoch(stream, launcherConsumes, IntPtr.Zero);
-
-    /// <summary>
-    /// Takes the epoch of a launch of a kernel that waits at a barrier counting a fixed number of arrivals (a grid
-    /// barrier or an mbarrier), like <see cref="NextLaunchEpoch(IntPtr, bool)"/>. On a stream that is being captured
-    /// into a CUDA graph it takes a capture epoch and launches a one-thread kernel that clears the launch's abort word
-    /// on the stream, which the graph runs before the kernel at every replay.
-    /// </summary>
-    /// <param name="stream">The stream the kernel is launched on.</param>
-    /// <param name="launcherConsumes">
-    /// Whether the launcher reads the record of the launch itself (<see cref="ThrowIfLaunchError(uint)"/>).
+    /// <param name="launcherWaits">
+    /// Whether the launcher waits for <paramref name="stream"/> also while it is being captured, which the driver
+    /// refuses in every capture mode.
     /// </param>
+    /// <param name="kernel">The kernel as the user wrote it, for the message.</param>
     /// <param name="barrierFunction">
-    /// The function of the kernel, whose module holds the abort words of captured launches; <see cref="IntPtr.Zero"/>
-    /// for a kernel that waits at no such barrier.
+    /// The function of a kernel that waits at such a barrier, whose module holds the abort words of captured launches;
+    /// <see cref="IntPtr.Zero"/> for any other kernel.
     /// </param>
     /// <returns>A new nonzero epoch, or 0 for a captured launch of a kernel without such a barrier.</returns>
+    /// <exception cref="InvalidOperationException">
+    /// The stream is being captured and <paramref name="launcherWaits"/> is <see langword="true"/>, or the stream is the
+    /// default stream and a blocking stream of the context is being captured. The capture goes on.
+    /// </exception>
     /// <exception cref="Exception">
     /// A device error of an earlier launch that nothing consumed is recorded where this launch would record its own:
     /// that error is thrown, before the launch.
     /// </exception>
-    public static uint NextLaunchEpoch(IntPtr stream, bool launcherConsumes, IntPtr barrierFunction)
+    public static uint NextLaunchEpoch(IntPtr stream, bool launcherConsumes, bool launcherWaits, string kernel,
+        IntPtr barrierFunction = default)
     {
         // [WHY] A captured launch keeps its arguments in the graph and runs again at every replay, so it cannot own a
         // record: it records into the shared one, which the synchronization after cuGraphLaunch reads. The waiters of
         // a barrier that counts a fixed number of arrivals need an abort word to leave when a thread failed, and the
         // word must be clear at the start of every replay: the graph gets a node in front of the kernel that clears it.
-        var capturing = CudaDriverApi.cuStreamIsCapturing(stream, out var captureStatus);
+        // The one query also refuses a launch that conflicts with a capture, before that node is added.
+        var capturing = LaunchDriverCalls.ThrowIfCapturing(stream, launcherWaits, kernel, out var captureStatus);
         if (capturing != CUresult.CudaSuccess && barrierFunction != IntPtr.Zero)
         {
             // [WHY] Epoch 0 would leave the waiters of a failed launch waiting until the driver resets the GPU
@@ -364,7 +361,7 @@ public static unsafe class LaunchErrorRecords
     /// <see cref="DeviceErrorSlot.ThrowIfDeviceError"/>.
     /// </summary>
     /// <param name="launchEpoch">
-    /// The epoch that <see cref="NextLaunchEpoch(IntPtr, bool, IntPtr)"/> returned for the launch.
+    /// The epoch that <see cref="NextLaunchEpoch"/> returned for the launch.
     /// </param>
     public static void ThrowIfLaunchError(uint launchEpoch)
     {
@@ -382,7 +379,7 @@ public static unsafe class LaunchErrorRecords
     /// once), and throws the exception afterwards.
     /// </summary>
     /// <param name="launchEpoch">
-    /// The epoch that <see cref="NextLaunchEpoch(IntPtr, bool, IntPtr)"/> returned for the launch.
+    /// The epoch that <see cref="NextLaunchEpoch"/> returned for the launch.
     /// </param>
     /// <returns>The exception of the recorded error, or <see langword="null"/> when the launch recorded none.</returns>
     public static Exception? TakeLaunchError(uint launchEpoch)
@@ -422,7 +419,7 @@ public static unsafe class LaunchErrorRecords
     /// must not hand back the assignment of a failed launch.
     /// </summary>
     /// <param name="launchEpoch">
-    /// The epoch that <see cref="NextLaunchEpoch(IntPtr, bool, IntPtr)"/> returned for the launch, which was given
+    /// The epoch that <see cref="NextLaunchEpoch"/> returned for the launch, which was given
     /// <paramref name="function"/>.
     /// </param>
     /// <param name="stream">The stream of the launch, which has completed.</param>
@@ -451,7 +448,7 @@ public static unsafe class LaunchErrorRecords
     /// kernel is not known, and the launcher hands back nothing the launch assigned.
     /// </summary>
     /// <param name="launchEpoch">
-    /// The epoch that <see cref="NextLaunchEpoch(IntPtr, bool, IntPtr)"/> returned for the launch, which was given
+    /// The epoch that <see cref="NextLaunchEpoch"/> returned for the launch, which was given
     /// <paramref name="function"/>.
     /// </param>
     /// <param name="stream">The stream of the launch, which has completed.</param>
@@ -507,7 +504,7 @@ public static unsafe class LaunchErrorRecords
         uint word = 0u;
         CudaException.ThrowIfError(CudaDriverApi.cuMemcpyDtoHAsync_v2((IntPtr)(&word),
             words + (int)(epoch % count * sizeof(uint)), sizeof(uint), stream));
-        CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(stream));
+        CudaException.ThrowIfError(RelaxedDriverCalls.StreamSynchronize(stream));
         return word;
     }
 
@@ -518,7 +515,7 @@ public static unsafe class LaunchErrorRecords
     /// </summary>
     /// <param name="stream">The stream of the launch.</param>
     /// <param name="launchEpoch">
-    /// The epoch that <see cref="NextLaunchEpoch(IntPtr, bool, IntPtr)"/> returned for the launch, which was given
+    /// The epoch that <see cref="NextLaunchEpoch"/> returned for the launch, which was given
     /// <paramref name="function"/>.
     /// </param>
     /// <param name="function">
@@ -549,7 +546,7 @@ public static unsafe class LaunchErrorRecords
     /// </summary>
     /// <param name="stream">The stream of the launch.</param>
     /// <param name="launchEpoch">
-    /// The epoch that <see cref="NextLaunchEpoch(IntPtr, bool, IntPtr)"/> returned for the launch.
+    /// The epoch that <see cref="NextLaunchEpoch"/> returned for the launch.
     /// </param>
     public static void SynchronizeAndThrowIfLaunchError(IntPtr stream, uint launchEpoch) =>
         SynchronizeAndThrowIfLaunchError(stream, launchEpoch, IntPtr.Zero, "");
@@ -562,7 +559,7 @@ public static unsafe class LaunchErrorRecords
     /// </summary>
     /// <param name="stream">The stream of the launch.</param>
     /// <param name="launchEpoch">
-    /// The epoch that <see cref="NextLaunchEpoch(IntPtr, bool, IntPtr)"/> returned for the launch, which was given
+    /// The epoch that <see cref="NextLaunchEpoch"/> returned for the launch, which was given
     /// <paramref name="function"/>.
     /// </param>
     /// <param name="function">The function of the kernel, or <see cref="IntPtr.Zero"/> to read only the record.</param>
@@ -584,7 +581,7 @@ public static unsafe class LaunchErrorRecords
         // synchronization and the read touch only this stream, which is not being captured, so they run in relaxed mode
         using (RelaxedCaptureMode.Enter())
         {
-            CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(stream));
+            CudaException.ThrowIfError(RelaxedDriverCalls.StreamSynchronize(stream));
             return TakeLaunchError(launchEpoch, stream, function, kernel);
         }
     }
@@ -595,7 +592,7 @@ public static unsafe class LaunchErrorRecords
     /// synchronization.
     /// </summary>
     /// <param name="launchEpoch">
-    /// The epoch that <see cref="NextLaunchEpoch(IntPtr, bool, IntPtr)"/> returned for the launch.
+    /// The epoch that <see cref="NextLaunchEpoch"/> returned for the launch.
     /// </param>
     public static void ReleaseLaunchEpoch(uint launchEpoch)
     {

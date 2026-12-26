@@ -144,6 +144,26 @@ internal readonly record struct UnalignedMemberPath(ExpressionSyntax? Base, Immu
         return false;
     }
 
+    /// <summary>
+    /// Whether a field of <paramref name="fields"/>, a chain from a struct to a field of it (each field the member of
+    /// the struct that the one before it is the type of), sits at an offset that its alignment does not divide, under
+    /// <paramref name="dialect"/>. The chain is then at such an offset as a whole, where it ends in an aligned field of
+    /// the struct inside: an address is computed from the first field that is unaligned.
+    /// </summary>
+    public static bool IsAnyUnaligned(ImmutableArray<IFieldSymbol> fields, ITranspilerDialect dialect)
+    {
+        foreach (var field in fields)
+        {
+            if (!field.IsStatic && field.ContainingType is { TypeKind: TypeKind.Struct } owner &&
+                IsUnaligned(owner, field, dialect))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     // [WHY] The value of a null-conditional access (q?.Inner.Twice on a Nullable) has no type in the model: the field
     // tells its struct
     private static ITypeSymbol? GetHolderType(MemberAccessExpressionSyntax access, ISymbol field,
@@ -168,6 +188,15 @@ internal readonly record struct UnalignedMemberPath(ExpressionSyntax? Base, Immu
 
         return false;
     }
+
+    /// <summary>
+    /// Whether <paramref name="symbol"/> is <c>Nullable&lt;T&gt;.Value</c>: a property of the BCL that is the field
+    /// <c>Value</c> of the C++ struct. C# reads it through a check that returns a copy, so a chain of members ends at
+    /// it: a member selected from the copy does not lie in the struct that holds the <c>Nullable</c>.
+    /// </summary>
+    internal static bool IsNullableValue(ISymbol symbol) =>
+        symbol is IPropertySymbol { Name: "Value", IsStatic: false, ContainingType: { } owner } &&
+        owner.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T;
 
     // A field or an auto-property of a struct: a member of its native layout, selected by name. A property with an
     // accessor of its own is a call, which a member name cannot express: the location is not a path. The accessor then

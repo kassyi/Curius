@@ -103,6 +103,7 @@ public static class MethodTranspiler
         if (lowered != null)
         {
             frame = LoweredFrameBuilder.BuildNative(lowered, in plan, context.Emitter.Dialect);
+            context.Emitter.FrameStackStorages = frame.GetStackStorageMembers();
             (lowered, resumeLocals) = ResumeLocalEmitter.Separate(lowered, in plan, context.Emitter.Dialect);
         }
 
@@ -134,8 +135,10 @@ public static class MethodTranspiler
 
         context.Emitter.CurrentKernelForm = KernelFormKind.ByValue;
 
-        // The struct members and Dispose bodies written below have no table of dynamic shared memory regions
+        // The struct members and Dispose bodies written below have no table of dynamic shared memory regions and run
+        // outside the frame of the state machine: the statement prelude declares the storage of their stack arrays
         context.Emitter.DynamicSharedMemorySlotScope = null;
+        context.Emitter.FrameStackStorages = null;
 
         if (plan.Kind == MethodEmissionKind.Kernel && !context.Emitter.Dialect.IsCuda)
         {
@@ -427,6 +430,10 @@ public static class MethodTranspiler
                 {
                     WriteMember(slot.Type, slot.Name, ref context);
                 }
+                else if (slot.Kind == FrameSlotKind.StackStorage)
+                {
+                    WriteStackStorage(slot, ref context);
+                }
             }
 
             for (var i = 0; i < frame.CallFrameCallees.Length; i++)
@@ -484,8 +491,7 @@ public static class MethodTranspiler
     // The branches a thread can be inside at once (ManagedGpuContext keeps as many)
     private const string WarpRegionCapacity = "16";
 
-    // <parameter type> <name>; typed as the parameter is declared, so that a [GpuReadOnly] array keeps its const
-    // elements and the copy on the first entry compiles
+    // <parameter type> <name>; typed as the parameter is declared, so that the copy on the first entry compiles
     private static void WriteCopiedParameterMember(IParameterSymbol parameter, ref TranspileContext context)
     {
         var name = CppNameResolver.Resolve(parameter, parameter.Name, context.Emitter.Dialect);
@@ -499,6 +505,18 @@ public static class MethodTranspiler
         StructOrdering.RegisterUsedStructIfApplicable(type, ref context);
         context.Emitter.Dialect.AppendParameter(ref context, syntax, type, parameter);
         context.Emitter.Writer.Append(' ').AppendCppName(name).AppendLine(";");
+    }
+
+    // <element type> <name>[<length>];
+    // The elements of an array value that outlives the state which fills it; the expression fills them where C# evaluates
+    // it (StackAllocEmitter), so they need no initializer
+    private static void WriteStackStorage(FrameSlot slot, ref TranspileContext context)
+    {
+        var elementType = slot.ElementType
+                          ?? throw new InvalidOperationException("A stack storage slot has no element type.");
+        StructOrdering.RegisterUsedStructIfApplicable(elementType, ref context);
+        context.Emitter.Dialect.AppendType(ref context, elementType);
+        context.Emitter.Writer.Append(' ').AppendCppName(CppName.Verbatim(slot.Name)).AppendLine($"[{slot.Length}];");
     }
 
     // <type> <name>;
@@ -570,6 +588,10 @@ public static class MethodTranspiler
                 DynamicSharedMemoryEmitter.WriteKernelPrologue(in plan, ref context);
                 StackWarpEmitter.WriteKernelPrologue(in plan, ref context);
                 RecursionStackCheck.WritePrologue(in plan, ref context);
+                if (plan is { Kind: MethodEmissionKind.Kernel, Symbol: { } kernel })
+                {
+                    ParameterPointers.WriteValuePointers(kernel, ref context);
+                }
 
                 if (plan.HasAutoResult)
                 {

@@ -4,6 +4,17 @@
 
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { describeGrantMode, type GrantModeStatus } from "./grant-mode.ts";
+import {
+  NeededHours,
+  NeededJobs,
+  StartJobs,
+  tunePrompt,
+  tuneScreen,
+  tuneSetLines,
+  tuneStatusLines,
+  type TuneStatus,
+} from "./job-tuner.ts";
 import type { StatusJob, StatusReply } from "./protocol.ts";
 import { displayWidth } from "./screen-line.ts";
 import { initialViewState, renderScreen, type ShortNameProvider, type ViewState } from "./view.ts";
@@ -385,9 +396,16 @@ export interface Screenshot {
   state: Partial<ViewState>;
   /** The queue is paused (pause) in this sample. */
   paused?: boolean;
+  /** The number of tune is in use. */
+  tuned?: boolean;
+  /** An exclusive job (run --exclusive) waits for the running jobs in this sample. */
+  exclusive?: boolean;
   /** Shows a remote CPU worker (`UBUNTU j0818` header and `j0818@ubuntuR` job row). */
   remote?: boolean;
 }
+
+/** The files of tuneScreenshots. */
+export const TuneScreenshots = ["tune.svg", "tune-learning.svg", "tune-status.svg"];
 
 export const Screenshots: Screenshot[] = [
   { file: "wide.svg", columns: 120, rows: 17, state: {} },
@@ -398,9 +416,94 @@ export const Screenshots: Screenshot[] = [
   { file: "help-remote.svg", columns: 120, rows: 34, state: { help: 1, panelHidden: true }, remote: true },
   { file: "chats-hidden.svg", columns: 120, rows: 17, state: { panelHidden: true } },
   { file: "paused.svg", columns: 120, rows: 17, state: { flash: { kind: "pause", until: Now + 1000 } }, paused: true },
+  { file: "exclusive.svg", columns: 120, rows: 17, state: {}, exclusive: true },
+  { file: "tuned.svg", columns: 120, rows: 17, state: {}, tuned: true },
   // just resumed: the play mark, and nothing of the pause in the header
   { file: "resumed.svg", columns: 120, rows: 17, state: { flash: { kind: "resume", until: Now + 1000 } } },
 ];
+
+/** What tune shows for a real record of 33 hours on a machine of 63 GB. */
+const SampleTune: TuneStatus = {
+  budgetMinutes: 7,
+  jobs: 3,
+  limit: "memory",
+  memoryJobs: 3,
+  wholeJobs: 4,
+  cpuJobs: 12,
+  slots: 12,
+  reserveMb: 2048,
+  counted: { jobs: 1367, hours: 33.2 },
+  needed: { jobs: NeededJobs, hours: NeededHours },
+  slowdown: { share: 0.091, error: 0.033, runs: 204 },
+  choices: [
+    { minutes: 1, jobs: 2, predictedMinutes: 0.3 },
+    { minutes: 7, jobs: 3, predictedMinutes: 1.8 },
+    { minutes: 15, jobs: 4, predictedMinutes: 6.8 },
+    { minutes: 30, jobs: 5, predictedMinutes: 19.8 },
+  ],
+  lastDay: { belowMinutes: 0.5, hours: 24 },
+  measuring: true,
+};
+
+/** The screens of tune and of its lines in status, as the terminal shows them. */
+function tuneScreenshots(): { file: string; lines: string[] }[] {
+  const mode: GrantModeStatus = { mode: "fixed", fixedJobs: 4 };
+  const chosen: TuneStatus = { ...SampleTune, budgetMinutes: 15, jobs: 4, memoryJobs: 4, wholeJobs: 5 };
+  const learning: TuneStatus = {
+    ...SampleTune,
+    jobs: StartJobs,
+    limit: "start",
+    counted: { jobs: 83, hours: 2.3 },
+    lastDay: { belowMinutes: 0, hours: 2.6 },
+  };
+  delete learning.slowdown;
+  delete learning.cpuJobs;
+  return [
+    {
+      file: "tune.svg",
+      lines: [...tuneScreen(SampleTune), "", `${tunePrompt(SampleTune)}3`, ...tuneSetLines(chosen, mode)],
+    },
+    { file: "tune-learning.svg", lines: [...tuneScreen(learning), "", tunePrompt(learning)] },
+    {
+      file: "tune-status.svg",
+      lines: [`mode ${describeGrantMode({ ...mode, tuned: true })}`, ...tuneStatusLines(chosen, true)],
+    },
+  ];
+}
+
+/** The sample with an exclusive job at the head of the waiting ones, which waits for the running ones. */
+function drainingReply(reply: StatusReply): StatusReply {
+  const run = { reason: "gcd benchmark", by: "GpuMath" };
+  const ends = reply.running.map((item) => item.endAt ?? Now);
+  const startAt = Math.max(...ends);
+  const endAt = startAt + 12 * Minute;
+  const alone = job(826, {
+    exclusive: run,
+    weight: reply.capacity,
+    command: "bench/gcd.exe --digits 100000000",
+    waitFor: "drain",
+    ahead: 0,
+    position: 1,
+    startAt,
+    endAt,
+  });
+  const held = reply.waiting.map((item, index) => ({
+    ...item,
+    waitFor: "exclusive" as const,
+    exclusiveId: 826,
+    ahead: index + 1,
+    position: index + 2,
+    startAt: endAt,
+    endAt: endAt + ((item.endAt ?? 0) - (item.startAt ?? 0)),
+  }));
+  // A turn and the command it started are one job for people
+  const left = reply.running.filter((item) => !item.gpuTurn).length;
+  return {
+    ...reply,
+    waiting: [alone, ...held],
+    exclusive: { ...run, id: 826, state: "draining", since: Now, left, waiting: held.length, endAt },
+  };
+}
 
 /** The time zone of the clock times on the screens, so that they do not follow the machine that draws them. */
 const TimeZone = "Asia/Tokyo";
@@ -411,10 +514,16 @@ export function writeScreenshots(dir: string, plugins?: ShortNameProvider): stri
   process.env.TZ = TimeZone;
   try {
     fs.mkdirSync(dir, { recursive: true });
-    return Screenshots.map(({ file, columns, rows, state, paused, remote }) => {
+    const views = Screenshots.map(({ file, columns, rows, state, paused, exclusive, remote, tuned }) => {
       let reply = screenshotReply();
       if (paused) {
         reply = { ...reply, paused: true, pausedAt: Now - 4 * Minute };
+      }
+      if (tuned) {
+        reply = { ...reply, grantMode: { mode: "fixed", fixedJobs: 4, tuned: true } };
+      }
+      if (exclusive) {
+        reply = drainingReply(reply);
       }
       if (remote) {
         reply = {
@@ -448,6 +557,12 @@ export function writeScreenshots(dir: string, plugins?: ShortNameProvider): stri
       fs.writeFileSync(target, terminalSvg(lines, columns));
       return target;
     });
+    const texts = tuneScreenshots().map(({ file, lines }) => {
+      const target = path.join(dir, file);
+      fs.writeFileSync(target, terminalSvg(lines, Math.max(...lines.map((line) => line.length)) + 1));
+      return target;
+    });
+    return [...views, ...texts];
   } finally {
     if (zone === undefined) {
       delete process.env.TZ;

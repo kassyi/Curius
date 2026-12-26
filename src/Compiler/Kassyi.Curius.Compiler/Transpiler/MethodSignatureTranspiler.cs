@@ -252,14 +252,18 @@ internal static class MethodSignatureTranspiler
                 continue;
             }
 
-            if (!GpuCodeConstraints.IsFunctionPointer(parameter.Type) ||
+            var isFunctionPointer = GpuCodeConstraints.IsFunctionPointer(parameter.Type);
+            if ((!isFunctionPointer && !GpuCodeConstraints.HasFunctionPointerTypeArgument(parameter.Type)) ||
                 !parameter.TryGetDeclaringSyntax<ParameterSyntax>(out var paramSyntax) ||
                 paramSyntax.Type is not { } typeSyntax)
             {
                 continue;
             }
 
-            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, typeSyntax, typeSyntax.Kind().ToString());
+            context.Reporter.Fail(
+                CuriusDiagnostics.UnsupportedSyntax,
+                typeSyntax,
+                isFunctionPointer ? typeSyntax.Kind().ToString() : GpuCodeConstraints.FunctionPointerTypeArgument);
         }
     }
 
@@ -267,7 +271,6 @@ internal static class MethodSignatureTranspiler
         ParameterSyntax p, ITypeSymbol? typeSymbol, IParameterSymbol? parameterSymbol, ref TranspileContext context,
         bool byConstReference = false)
     {
-        var isReadOnly = parameterSymbol != null && parameterSymbol.HasAttribute(KnownAttributes.GpuReadOnly);
         var isKernel = parameterSymbol?.ContainingSymbol is IMethodSymbol method &&
                        method.HasAttribute(KnownAttributes.GpuKernel);
         var isReadOnlyRef = context.Emitter.IsParameterPassedByAddress(parameterSymbol) ||
@@ -275,12 +278,11 @@ internal static class MethodSignatureTranspiler
                              (parameterSymbol is { RefKind: RefKind.In or RefKind.RefReadOnlyParameter } ||
                               p.Modifiers.Any(SyntaxKind.InKeyword) ||
                               p.Modifiers.Any(SyntaxKind.ReadOnlyKeyword)));
-        var isArray = typeSymbol.IsArrayLikeType();
 
         // A readonly SharedMemory<T> is a readonly ref struct: the handle cannot be assigned, the elements it holds can
         // be written. The const that the dialect writes after the element type (T* const) is on the handle, not on
         // the elements (#2406).
-        if ((((isReadOnly && !isArray) || isReadOnlyRef) && !typeSymbol.IsSharedMemoryType()) || byConstReference)
+        if ((isReadOnlyRef && !typeSymbol.IsSharedMemoryType()) || byConstReference)
         {
             context.Emitter.Writer.Append("const ");
         }
@@ -325,7 +327,7 @@ internal static class MethodSignatureTranspiler
                 continue;
             }
 
-            WriteParameter(parameters[i], isDevice, ref context, copiedParameters);
+            WriteParameter(parameters[i], isDevice, ref context, copiedParameters, isEntry: true);
             if (i < parameters.Count - 1)
             {
                 context.Emitter.Writer.Append(", ");
@@ -333,9 +335,13 @@ internal static class MethodSignatureTranspiler
         }
     }
 
-    /// <summary>Writes one parameter of <see cref="WriteParameters"/>: <c>&lt;type&gt; &lt;name&gt;</c>.</summary>
+    /// <summary>
+    /// Writes one parameter of <see cref="WriteParameters"/>: <c>&lt;type&gt; &lt;name&gt;</c>. In the signature that the
+    /// body belongs to (<paramref name="isEntry"/>), the value that a pointer of the body starts at gets the
+    /// <c>__curius_in_</c> prefix (<see cref="ParameterPointers.IsPointerToValue"/>).
+    /// </summary>
     internal static void WriteParameter(ParameterSyntax p, bool isDevice, ref TranspileContext context,
-        IReadOnlyCollection<string>? copiedParameters = null)
+        IReadOnlyCollection<string>? copiedParameters = null, bool isEntry = false)
     {
         if (p.Type == null)
         {
@@ -356,7 +362,8 @@ internal static class MethodSignatureTranspiler
             PassesIncomingArrayByConstReference(typeSymbol, paramSymbol, isCopied, ref context));
 
         context.Emitter.Writer.Append(' ');
-        if (isCopied)
+        if (isCopied ||
+            (isEntry && paramSymbol is not null && ParameterPointers.IsPointerToValue(paramSymbol, ref context)))
         {
             context.Emitter.Writer.Append(CuriusInternalNames.StateMachine.CopiedParameterPrefix);
         }

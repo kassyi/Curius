@@ -310,6 +310,36 @@ public static class Order
         var result = Sub(x, Next(ref r));
     }
 
+    // The later operand binds r to y, which the first one uses as a location
+    public static void ReboundRefLocal()
+    {
+        int x = 0;
+        int y = 1;
+        ref int r = ref x;
+        var result = SubRef(ref r, (r = ref y));
+    }
+
+    public static void ReboundRefParameter(ref int r, ref int y)
+    {
+        var result = SubRef(ref r, (r = ref y));
+    }
+
+    // r is bound to y in a statement of its own: finding it in an expression has no effect
+    public static void RefLocalReboundInAStatement()
+    {
+        int x = 0;
+        int y = 1;
+        ref int r = ref x;
+        r = ref y;
+        var result = SubRef(ref r, SetThroughRef(ref y));
+    }
+
+    [GpuDeviceFunction]
+    public static int SubRef(ref int a, int b) => a - b;
+
+    [GpuDeviceFunction]
+    public static int SetThroughRef(ref int a) => a = 3;
+
     public static unsafe void PointerAlias()
     {
         int x = 0;
@@ -530,6 +560,63 @@ public static class Order
         var result = Bump();
     }
 
+    // A local function that writes the local through a sibling it calls, beside a read of the local
+    public static void SiblingLocalFunctionWritesTarget()
+    {
+        int x = 1;
+        void WriteTarget() { x = 10; }
+        int CallsWriter() { WriteTarget(); return 1; }
+        var result = x + CallsWriter();
+    }
+
+    // A lambda that calls a local function that writes the local, beside a read of the local
+    public static void LambdaCallsLocalFunctionWritingTarget()
+    {
+        int x = 1;
+        void WriteTarget() { x = 10; }
+        System.Func<int> call = () => { WriteTarget(); return 1; };
+        var result = x + call();
+    }
+
+    // A local function that reads the local only: the read beside it is not moved
+    public static void SiblingLocalFunctionReadsTarget()
+    {
+        int x = 1;
+        int ReadTarget() => x;
+        int CallsReader() => ReadTarget();
+        var result = x + CallsReader();
+    }
+
+    // A delegate local that a deconstruction replaces, called beside a read of the local its second lambda writes
+    public static void DelegateReplacedByDeconstruction()
+    {
+        int g = 0;
+        System.Func<int, int> d = v => v + 1;
+        System.Func<int, int> other = v => { g = 5; return v; };
+        int y;
+        (d, y) = (other, 0);
+        var result = g + d(1);
+    }
+
+    // A delegate local that a ref local replaces: the first lambda no longer says what d(1) does
+    public static void DelegateReplacedThroughRefAlias()
+    {
+        int g = 0;
+        System.Func<int, int> d = v => v + 1;
+        System.Func<int, int> other = v => { g = 5; return v; };
+        ref System.Func<int, int> alias = ref d;
+        alias = other;
+        var result = g + d(1);
+    }
+
+    // A delegate local that nothing writes after its lambda: the call takes what the lambda body writes
+    public static void DelegateNeverWritten()
+    {
+        int g = 0;
+        System.Func<int, int> d = v => v + 1;
+        var result = g + d(1);
+    }
+
     // --- A check that may throw next to a write to memory: interfere ---
 
     public static void WriteThenLength(int[] d, int[] a) { var result = Store(d, 5) + a.Length; }
@@ -601,5 +688,6 @@ public static class Order
     public static unsafe void PointerElementRead(int* p, int i) { var result = p[i]; }
     public static void SharedMemoryElementRead(SharedMemory<int> s, int i) { var result = s[i]; }
     public static unsafe void PointerReadPlusElement(int* p, int[] d) { var result = *p + d[0]; }
+    public static unsafe void ParenthesizedPointerReadPlusElement(int* p, int[] d) { var result = (*p) + d[0]; }
     public static void SharedMemoryElementPlusElement(SharedMemory<int> s, int[] d) { var result = s[0] + d[0]; }
 }

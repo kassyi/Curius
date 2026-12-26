@@ -1,12 +1,22 @@
 namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
-/// Finds ref structs, <c>ref</c> locals, changed by-value ref struct parameters, <c>foreach (ref ...)</c> variables,
-/// stack pointers (CURI0039 / CURI0041), and iterator locals (CURI0072) that cross a state-machine split point.
+/// Finds ref structs, <c>ref</c> locals, changed by-value ref struct parameters, by-reference parameters bound to
+/// another variable, <c>foreach (ref ...)</c> variables, stack pointers (CURI0039 / CURI0041), and iterator locals
+/// (CURI0072) that cross a state-machine split point.
 /// </summary>
 internal static class CrossBarrierLocals
 {
-    public static ImmutableArray<CrossBarrierLocal> Find(MethodDeclarationSyntax declaration, SemanticModel semanticModel)
+    /// <summary>
+    /// The one preparation of the analyzer (CURI0039, CURI0041, CURI0072) and of the finder that picks the CPU model.
+    /// </summary>
+    /// <param name="declaration">The kernel or device function.</param>
+    /// <param name="semanticModel">The semantic model of <paramref name="declaration"/>.</param>
+    /// <param name="flow">The flow graph of <paramref name="declaration"/> if the caller has one already.</param>
+    public static ImmutableArray<CrossBarrierLocal> Find(
+        MethodDeclarationSyntax declaration,
+        SemanticModel semanticModel,
+        MethodFlowGraph? flow = null)
     {
         if (declaration.Body == null && declaration.ExpressionBody == null)
         {
@@ -57,14 +67,9 @@ internal static class CrossBarrierLocals
             return ImmutableArray<CrossBarrierLocal>.Empty;
         }
 
-        var flow = new MethodFlowGraph(semanticModel, declaration);
+        flow ??= new MethodFlowGraph(semanticModel, declaration);
         return FindCore(declaration, semanticModel, flow, trackedLocals, pointerLocals);
     }
-
-    internal static ImmutableArray<CrossBarrierLocal> Find(KernelBarrierScan scan) =>
-        scan.HasSplitPoint
-            ? FindCore(scan.Method, scan.SemanticModel, scan.Flow, scan.TrackedLocals, scan.PointerLocals)
-            : ImmutableArray<CrossBarrierLocal>.Empty;
 
     private static ImmutableArray<CrossBarrierLocal> FindCore(
         MethodDeclarationSyntax method,
@@ -77,7 +82,7 @@ internal static class CrossBarrierLocals
         AddRefForEachAroundSplit(method, semanticModel, results);
         StackPointerProvenance.CollectStackPointerLocals(method, semanticModel, pointerLocals, trackedLocals);
 
-        // The tracked locals, then the by-value ref struct parameters
+        // The tracked locals, then the tracked parameters
         var variables = ImmutableArray.CreateBuilder<ISymbol>(trackedLocals.Count);
         foreach (var local in trackedLocals)
         {

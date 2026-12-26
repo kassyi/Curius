@@ -43,23 +43,54 @@ Curius treats a form that neither C# nor the GPU defines like `1 / 0` in C#:
 | :--- | :--- | :--- |
 | At compile time, with certainty | `1 / 0` is a compile error | A compile error. The message shows the explicit form that does what you meant |
 | Only at run time | `1 / x` throws | A run-time error, with the source location, on the native CPU build, the managed path and the checked CUDA build |
-| In the release CUDA build | (C# always checks) | Not checked, except for the three checks listed below: detecting races or bounds while running is too slow for production |
+| In the release CUDA build | (C# always checks) | Not checked, except for the four checks listed below: detecting races or bounds while running is too slow for production |
 
 A data race is the exception to the second row: only the managed path detects one, between the threads of one block. It throws [`GpuDataRaceException`](../03_bcl_api/01_diagnostics_and_exceptions.md#gpudataraceexception). The native CPU build and the checked CUDA build do not check for races.
 
+### When the Specification Is Unclear
+
+C# says nothing about some forms, and the NVIDIA documents about them are ambiguous or disagree. Curius does not call such a form undefined, and it does not invent a meaning.
+
+Curius returns a value for such a form when the wording of a document supports the value and a measurement on at least one GPU generation agrees. The documentation of the form then quotes the wording and names the generations that were not measured. Those generations are not rejected, because that could reject correct code. If one of them turns out to measure differently, the value loses its support there, and its treatment is decided again.
+
+Without that support the answer is "not known yet", and the documentation says what has to be checked next. A form that C# does not define and an NVIDIA document states to be undefined stays an error, as above.
+
+Every value therefore comes from the C# standard or an NVIDIA specification, so a run on a GPU can check it. A meaning of Curius's own could not be checked that way. It exists only behind a marker you wrote (§6.1).
+
+In this example, the masks of a warp shuffle overlap between two iterations of a loop:
+
+```csharp
+for (int i = 0; i < 2; i++)
+{
+    if (((ThreadIndex.X >> i) & 1) == 1)
+    {
+        uint mask = i == 0 ? 0xAAAAAAAAu : 0xCCCCCCCCu; // both masks contain lane 3
+        v += Warp.ShuffleXorSync(mask, v, 2 >> i);
+    }
+}
+```
+
+The [CUDA Programming Guide](https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/cpp-language-extensions.html) (v13.5) says: "Warp threads may call the intrinsic concurrently with different mask values, provided the masks are disjoint." The [PTX ISA](https://docs.nvidia.com/cuda/parallel-thread-execution/index.html) (9.5) says: "shfl.sync will cause executing thread to wait until all non-exited threads corresponding to membermask have executed shfl.sync with the same qualifiers and same membermask value before resuming execution." Neither sentence mentions loop iterations.
+
+The rest is how Curius reads them, not a guarantee by NVIDIA. The Guide leaves open whether a lane that waits in one iteration is "concurrent" with a lane that calls in another. The PTX sentence, applied to calls from different iterations, lets each group of lanes exchange its values.
+
+A measurement on `sm_86` agrees with that reading. `sm_90` and later were not measured, so a run on such a GPU is what has to be checked next.
+
 ### Checks Kept in Release CUDA Builds
 
-The release CUDA build keeps three checks. Each adds one compare and one branch that normal use does not take:
+The release CUDA build keeps four checks. Each adds a test and a branch that normal use does not take (a compare for a division or an addition, the high word for a 64-bit multiply, both ends of the range for a floating-point conversion):
 
 | Check | Trigger Condition | Exception |
 | :--- | :--- | :--- |
 | Integer division and remainder | Divisor of `/`, `%`, `/=`, or `%=` may be `0` (§6.4) | `DivideByZeroException` |
 | Minimum-value `Math.Abs` | `Math.Abs` on the minimum value of `int`, `long`, `short`, `sbyte`, or `nint` | `OverflowException` |
+| Overflow in a checked context | `+`, `-`, `*`, `/`, `%`, unary `-`, `++`, `--`, compound assignment, and explicit numeric conversion inside `checked(...)`, `checked { }`, or a project with `CheckForOverflowUnderflow` (§6.4) | `OverflowException` |
 | Unmatched branch trap | Branch reached only by an unmatched case, such as a `switch` expression without a discard arm (removing it would leave undefined behavior in the output) | `SwitchExpressionException` |
 
 ```csharp
 int q = a / b;              // kept in release CUDA if b may be 0
 int m = Math.Abs(x);        // kept in release CUDA for int/long/short/sbyte/nint MinValue
+int s = checked(a + b);     // kept in release CUDA: throws OverflowException when the sum does not fit
 int r = tag switch          // kept in release CUDA: unmatched arm traps instead of UB
 {
     0 => 10,
@@ -67,10 +98,10 @@ int r = tag switch          // kept in release CUDA: unmatched arm traps instead
 };
 ```
 
-`Math.Sign(float)` and `Math.Sign(double)` throw `ArithmeticException` for NaN in C#. They are not one of the three checks: the release CUDA build does not test for NaN and gives a value that Curius does not define. The native CPU build, the managed path, and the checked CUDA build throw.
+`Math.Sign(float)` and `Math.Sign(double)` throw `ArithmeticException` for NaN in C#. They are not one of the four checks: the release CUDA build does not test for NaN and gives a value that Curius does not define. The native CPU build, the managed path, and the checked CUDA build throw.
 
 ```csharp
-int s = Math.Sign(x);       // x is NaN: ArithmeticException, except in the release CUDA build
+int sign = Math.Sign(x);    // x is NaN: ArithmeticException, except in the release CUDA build
 ```
 
 A compile error is reported only when the analysis is certain. A form that the analysis can only suspect compiles and is left to the run-time checks, so correct code is never rejected.
@@ -111,11 +142,26 @@ Because code in that interval may read data a failing block never wrote (such as
 
 A failure inside a `using` disposes the resource as control leaves the `using`, matching C# `finally` semantics. On the CPU paths, an exception thrown by that `Dispose` replaces the first exception.
 
-On the CUDA build, the resource is disposed only for checks written directly inside the `using` scope. That includes statements, lambdas, and local functions declared inside it, such as an unmatched `switch` expression or a failed `StackLinq` terminal.
+On the CUDA build, the resource is disposed only for checks written directly inside the `using` scope. That includes statements, lambdas, and local functions declared inside it, such as an unmatched `switch` expression or a failed `StackLinq` terminal. The checks in the list below are an exception.
 
 Other checks do not dispose the resource on CUDA yet. This covers a check in a local function or lambda declared before the `using` and called inside it, and a check inside a called device function. These compile and fail as usual, but the resource is not disposed.
 
-If `Dispose` fails while guards unwind on CUDA, its failure replaces the first one, as on the CPU paths, but the outer guards are not run.
+The following checks stop the thread at once on CUDA. They do not dispose the resource, even when they are written directly inside the `using`:
+
+- a null array read, and `Gpu.NotNull` of a null array
+- a `foreach` over a default `ArraySegment`
+- a `StackLinq` query on a null array
+- an integer `/` or `%` by zero
+- an overflow in a `checked` operation or conversion
+- `Math.Abs` of the minimum integer value
+- a call of a null delegate
+- in a checked build, an index out of range and `Math.Sign` of NaN
+
+On CUDA the failure is recorded before the guards are disposed. A `Dispose` that waits at a barrier counting a fixed number of arrivals (`Gpu.MBarrierWait`) therefore does not hang when the arrival it waits for belongs to a thread that failed, itself included. A wait that has not completed ends once the failure is recorded: the rest of that `Dispose` does not run, the outer guards are not disposed, and the launch throws the recorded failure. A wait that completes runs the rest of the `Dispose`.
+
+If `Dispose` fails while the guards unwind, its failure replaces the first one on the same thread, as on the CPU paths, but on CUDA the outer guards are not run. On CUDA a `throw`, an unmatched `switch` expression and most other failing checks replace it. The checks in the list above do not, and the launch throws the first failure. The replacement also depends on timing: when the host has already taken the first failure from the device before the `Dispose` fails, the failure of the `Dispose` is lost and the launch throws the first one.
+
+A launch captured into a CUDA graph, of a kernel that waits at no such barrier, records the failure after the guards are disposed, as on the CPU paths. Every failing check in a `Dispose` replaces the first failure there, so the same kernel can throw a different exception in a graph launch.
 
 A `using` can make a kernel larger. Kernels without a `using` are generated as before. A kernel with a `using` and a failing check grows in code size, because each guard's `Dispose` is copied into every failing check, and it may use more registers.
 
@@ -199,6 +245,22 @@ static void Kernel(float[] input)    // kernel parameter: checked on read regard
 }
 ```
 
+### Checked Arithmetic
+
+`checked(...)`, `checked { }`, and a project with `CheckForOverflowUnderflow` (the `<CheckForOverflowUnderflow>` property) make the integer operations in them throw `OverflowException` when the result does not fit, on every path: native CPU, managed, and CUDA (release included). `unchecked(...)` and `unchecked { }` turn it off again, and the innermost marker wins. The context does not flow into a method that is called; each method follows its own markers and the project option, as in C#.
+
+```csharp
+int Sum(int a, int b) => checked(a + b);          // int.MaxValue + 1 throws OverflowException
+byte Narrow(int x) { checked { return (byte)x; } } // 256 and -1 throw
+int Wrap(int a, int b) => unchecked(a + b);       // wraps, also in a project with CheckForOverflowUnderflow
+```
+
+The checked operations are `+`, `-`, `*`, `/`, `%` (`int.MinValue % -1` throws in a checked context), unary `-`, `++`, `--`, the compound assignments, and the explicit conversions between integer types, from a floating-point type to an integer type (a `NaN`, an infinity or a value outside the range throws), and to or from an enum. The result of an operation on a type narrower than `int` is checked when it is narrowed back (`byte b = 255; b++;`).
+
+A constant expression that overflows is a compile error in C#, as before. An operation whose operands the compiler can prove to fit has no check. The explicit conversions of a tuple (`((byte, byte))pair`) and the numeric conversions around a user-defined conversion are checked element by element and step by step.
+
+Integer arithmetic, steps and compound assignments on a `Nullable<T>`, a user-defined conversion of a nullable value that needs a narrowing conversion, and pointer arithmetic, in a checked context are reported as [`CURI0003`](../03_bcl_api/diagnostics/CURI0003.md): their check is not written yet, so use an `unchecked` context for them.
+
 ### Explicit Opt-Out Markers
 
 Removing remaining checks for speed is always explicit: you write a marker, in the same way `[SkipLocalsInit]` turns off zero-initialization in C#. `Gpu.SyncGrid(GridSyncMode.Fast)` is such a marker for the pre-arrival failure check on a grid barrier (§6.3).
@@ -212,15 +274,15 @@ Warp.ActiveMask(ActiveMaskScope.AnyIteration); // overload on a Curius API (exis
 [GpuKernel(SharedMemoryLimit.Oversized)]       // enum argument on a declaration attribute
 ```
 
-Markers defined by C# itself keep their C# meaning (`[SkipLocalsInit]` works as in C#; `checked` and `unchecked` are reported as [`CURI0003`](../03_bcl_api/diagnostics/CURI0003.md) until #723 is done), and markers that add meaning (§6.1) are not affected. `GridSyncMode.Fast` (§6.3) predates this rule and will be renamed to a value that names the check it gives up.
+Markers defined by C# itself keep their C# meaning (`[SkipLocalsInit]` works as in C#; `checked` and `unchecked` set the overflow context as in C#, §6.4), and markers that add meaning (§6.1) are not affected. `GridSyncMode.Fast` (§6.3) predates this rule and will be renamed to a value that names the check it gives up.
 
 ## 6.5 The CPU paths
 
 The native CPU build and the managed path must produce the GPU result. They are also checkers: they report the undefined behavior of §6.3 instead of hiding it.
 
-The CPU paths accept every launch that the GPU accepts and reject what any of the declared target GPUs rejects. That means the limits every GPU enforces, plus the shared memory per block of the GPUs targeted by `CuriusTargetArchitectures` ([launch limits](../02_architecture/01_aot_transpiler.md)). A kernel marked `[GpuKernel(AllowOversizedSharedMemory = true)]` is checked against the oversized limit of each target GPU that has one, and against the normal limit of the others.
+The CPU paths accept every launch that the GPU accepts and reject what any of the declared target GPUs rejects. That means the limits every GPU enforces, plus the shared memory per block and the cooperative capacity of the GPUs targeted by `CuriusTargetArchitectures` ([launch limits](../02_architecture/01_aot_transpiler.md)). A kernel marked `[GpuKernel(AllowOversizedSharedMemory = true)]` is checked against the oversized limit of each target GPU that has one, and against the normal limit of the others.
 
-Machine speed, run time, and host memory never define that contract. Single-device capacity (how many cooperative blocks fit at once, or how much device memory a GPU has) is also outside it. The CPU paths have no such capacity, so a program that must fit a specific device queries that device.
+Machine speed, run time, and host memory never define that contract. Single-device capacity (how many cooperative blocks fit at once on one GPU, or how much device memory it has) is also outside it. The CPU paths reject a cooperative grid only when not even the largest GPU of a target architecture holds it. A smaller GPU of that architecture may still reject a grid that they run, so a program that must fit a specific device queries that device.
 
 A form whose GPU result the CPU cannot reproduce exactly is not supported on the CPU. Curius works around technical obstacles, but not limits that come from the definition of the form itself.
 
@@ -232,7 +294,24 @@ On the GPU, inside a loop, the returned mask holds only lanes in the same iterat
 
 The same holds across calls. When a loop calls a device function that reaches `Warp.ActiveMask()` (directly or through other device functions), the caller passes its iteration's lane mask as a hidden last argument. The callee keeps the lanes that were passed the same set (a lane that made the call in another iteration was passed another set) and narrows them to the iterations of its own loops. Each call site inside a loop that reaches `Warp.ActiveMask()` costs one `__match_any_sync` for each enclosing loop it tells apart, and in a callee that a loop calls, each read and each such call site costs one more; other calls pass a constant or forward the caller's mask.
 
-A local function that reaches `Warp.ActiveMask()` receives its caller's iteration mask in the same way. A loop written inside a local function or lambda is separated by iteration like a loop in a kernel body: each call of the local function or lambda counts the iterations of its own loops. The same holds for the body of `Gpu.SyncGrid`, `Gpu.ForUnroll`, `Gpu.GridStrideLoop` and `Gpu.SingleThread`, and for a `Gpu.SyncGrid` body nested in another. A `Gpu.ForUnroll`, `Gpu.SingleThread` or `Gpu.SyncGrid` body written inside a loop also reads the iteration of that loop, because it runs where the macro is called. The remaining gap is a lambda that is invoked inside a loop of the code that holds it, including a lambda made in such a body. A read in it is narrowed to the iterations of the loops inside the lambda, and to the mask of the function that holds the lambda, but not to the iteration of the caller's loop that invokes it, so it can hold lanes of other iterations of that loop.
+In a `foreach` over a device iterator, one pass of the loop is one element: a loop written in its body is separated by iteration like any other loop, and a read after a `continue` holds the lanes of the same element. A `foreach` that holds such a read costs one counter and one increment per element, and it is never proved uniform, because the iterator has a body of its own.
+
+A local function that reaches `Warp.ActiveMask()` receives its caller's iteration mask in the same way. A loop written inside a local function or lambda is separated by iteration like a loop in a kernel body: each call of the local function or lambda counts the iterations of its own loops. The same holds for the body of `Gpu.SyncGrid`, `Gpu.ForUnroll`, `Gpu.GridStrideLoop` and `Gpu.SingleThread`, and for a `Gpu.SyncGrid` body nested in another. A `Gpu.ForUnroll`, `Gpu.SingleThread` or `Gpu.SyncGrid` body written inside a loop also reads the iteration of that loop, because it runs where the macro is called.
+
+A lambda receives its caller's iteration mask like a local function when it is assigned to a local where the local is declared, and the local is only called: `f(...)` or `f.Invoke(...)`. Every local function or lambda that calls it must only be called too, and so must their own callers. No lambda written inside it may read the mask, unless that lambda is only called as well or is the body of a macro such as `Gpu.ForUnroll`.
+
+The remaining gap is every other lambda: one that is passed to a method (a LINQ operator included), one whose local is copied to another local, one called from such a lambda or from a function that is converted to a delegate, and one that holds such a lambda. A read in such a lambda is narrowed to the loops inside the lambda and to the mask of the function that holds it. It is not narrowed to the iteration of the loop that invokes it, so it can hold lanes of other iterations of that loop.
+
+```csharp
+Func<uint> read = () => Warp.ActiveMask();
+Func<uint> passed = () => Warp.ActiveMask();
+for (int i = 0; i <= (ThreadIndex.X & 3); i++)
+{
+    int at = ThreadIndex.X + 32 * i;
+    masks[at] = read();         // ✅ only lanes in the same iteration
+    others[at] = Apply(passed); // ❌ may hold lanes of other iterations (no diagnostic)
+}
+```
 
 The CPU paths return the classic value. That is the set of lanes that took the same path through thread-dependent branches since the warp last ran together ([Warp guide](../04_guides/01_warp_programming_guide.md)), and that are in the same pass of every enclosing loop the call can still return to. A pass is one trip from the start of the loop back to it.
 

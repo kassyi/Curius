@@ -11,7 +11,9 @@ namespace Kassyi.Curius.Compiler.Analysis;
 /// memory, <c>ref</c> / <c>out</c> / <c>in</c> parameters, ref locals, static fields, fields of <c>this</c>) is
 /// <see cref="VariableSet.Memory"/>. A field of a struct local is the local. A local or parameter that has another name
 /// (its address is taken, a <c>ref</c> expression names it, or a lambda or local function captures it) is
-/// <see cref="VariableSet.Memory"/> too, since it can be read and written without its name. A call reads <see cref="VariableSet.Memory"/>
+/// <see cref="VariableSet.Memory"/> too, since it can be read and written without its name. A ref local or by-reference
+/// parameter that an expression binds to another variable is also named itself, for its binding
+/// (<see cref="RefBindings"/>): a use of it reads the binding, <c>r = ref x</c> writes it. A call reads <see cref="VariableSet.Memory"/>
 /// (its callee may read anything) unless it is pure math over scalars, and writes what
 /// <see cref="DeviceFunctionEffects"/> says: nothing, the variables of its <c>ref</c> / <c>out</c> arguments, or
 /// <see cref="VariableSet.Memory"/>. Evaluating a <c>ref</c> / <c>out</c> / <c>in</c> argument only names its location
@@ -31,11 +33,12 @@ namespace Kassyi.Curius.Compiler.Analysis;
 /// leaves nothing to see after the exception. A write to a local is left out as well: a kernel has no <c>try</c>
 /// (CURI0038), so a thread that throws ends there, and its locals with it. Two operands that each run a check the
 /// emitted C++ writes are ordered by <see cref="CheckInterferesWith"/>, which only the forms that ask
-/// <c>OperandEvaluationOrder.LastSequencedOperand</c> read.
+/// <c>OperandEvaluationOrder.LastSequencedOperand</c> read, and two arguments of a call by
+/// <see cref="ArgumentCheckInterferesWith"/> (<c>OperandEvaluationOrder.MustSequenceArguments</c>).
 /// </para>
 /// </remarks>
 internal readonly struct ExpressionEffects(VariableSet reads, VariableSet writes, bool mayThrow = false,
-    bool? emitsCheck = null)
+    bool? emitsCheck = null, bool checksInCall = false)
 {
     public VariableSet Reads { get; } = reads;
 
@@ -50,9 +53,15 @@ internal readonly struct ExpressionEffects(VariableSet reads, VariableSet writes
     /// <summary>
     /// Whether evaluating the expression runs a check that the emitted C++ writes (the null or bounds check of an element,
     /// a divisor check, a call, a checked array member): <see cref="MayThrow"/> without the errors that C# defines and no
-    /// writer checks yet (the value of a <c>Nullable&lt;T&gt;</c>). Never set when <see cref="MayThrow"/> is not.
+    /// writer checks yet (the index of a <c>SharedMemory&lt;T&gt;</c>). Never set when <see cref="MayThrow"/> is not.
     /// </summary>
     public bool EmitsCheck { get; } = mayThrow && (emitsCheck ?? true);
+
+    /// <summary>
+    /// Whether the call that takes this argument checks its value for null (<see cref="WithCallCheck"/>). The check is
+    /// written around the argument, but belongs after the evaluation of every argument.
+    /// </summary>
+    public bool ChecksInCall { get; } = checksInCall;
 
     /// <summary>
     /// Neither reads, writes nor may throw (a constant, <c>ThreadIndex.X</c>, a lambda): it may stay in place while
@@ -106,14 +115,23 @@ internal readonly struct ExpressionEffects(VariableSet reads, VariableSet writes
 
     /// <summary>These effects, and a check that the emitted C++ writes when <paramref name="mayThrow"/> is set.</summary>
     public ExpressionEffects WithThrow(bool mayThrow) =>
-        mayThrow && !EmitsCheck ? new ExpressionEffects(Reads, Writes, mayThrow: true) : this;
+        mayThrow && !EmitsCheck
+            ? new ExpressionEffects(Reads, Writes, mayThrow: true, checksInCall: ChecksInCall)
+            : this;
 
     /// <summary>
     /// These effects, and an error that C# defines when <paramref name="mayThrow"/> is set, which the emitted C++ checks
     /// when <paramref name="emitsCheck"/> is set as well.
     /// </summary>
     public ExpressionEffects WithThrow(bool mayThrow, bool emitsCheck) =>
-        new(Reads, Writes, MayThrow || mayThrow, EmitsCheck || (mayThrow && emitsCheck));
+        new(Reads, Writes, MayThrow || mayThrow, EmitsCheck || (mayThrow && emitsCheck), ChecksInCall);
+
+    /// <summary>
+    /// These effects of an argument, and the null check that its call makes when <paramref name="checks"/> is set
+    /// (<see cref="ChecksInCall"/>).
+    /// </summary>
+    public ExpressionEffects WithCallCheck(bool checks) =>
+        checks ? new ExpressionEffects(Reads, Writes, mayThrow: true, EmitsCheck, checksInCall: true) : this;
 
     /// <summary>
     /// The variable that the location <paramref name="expression"/> belongs to, as a read of it alone (without the reads
@@ -145,7 +163,7 @@ internal readonly struct ExpressionEffects(VariableSet reads, VariableSet writes
     /// <summary>What evaluating this and <paramref name="other"/> reads and writes, and whether one throws.</summary>
     public ExpressionEffects Union(in ExpressionEffects other) =>
         new(Reads.Union(other.Reads), Writes.Union(other.Writes), MayThrow || other.MayThrow,
-            EmitsCheck || other.EmitsCheck);
+            EmitsCheck || other.EmitsCheck, ChecksInCall || other.ChecksInCall);
 
     /// <summary>
     /// Whether this operand, evaluated before <paramref name="later"/>, could see or change what it does
@@ -162,6 +180,12 @@ internal readonly struct ExpressionEffects(VariableSet reads, VariableSet writes
         Writes.Overlaps(later.Reads) || Writes.Overlaps(later.Writes) || Reads.Overlaps(later.Writes);
 
     /// <summary>
+    /// Whether <paramref name="later"/> binds a ref variable to another variable that this operand, evaluated before it,
+    /// uses as a location: <c>r</c> before <c>(r = ref p)</c>.
+    /// </summary>
+    public bool IsReboundBy(in ExpressionEffects later) => Reads.OverlapsBinding(later.Writes);
+
+    /// <summary>
     /// Whether one of the two operands writes <see cref="VariableSet.Memory"/> and the other may throw
     /// (<see cref="MayThrow"/>): evaluated in the other order, the write would be lost before the exception or made
     /// although the exception comes first (#1786 (a throwing check in a later operand runs before an earlier call on
@@ -176,4 +200,12 @@ internal readonly struct ExpressionEffects(VariableSet reads, VariableSet writes
     /// where C# throws that of this one.
     /// </summary>
     public bool CheckInterferesWith(in ExpressionEffects later) => EmitsCheck && later.EmitsCheck;
+
+    /// <summary>
+    /// <see cref="CheckInterferesWith"/> for two arguments of one call, or one of them runs a check when it is
+    /// evaluated and the call checks the other for null (<see cref="ChecksInCall"/>): C++ could make the null check
+    /// first. Two null checks of the call do not count: neither is part of the evaluation of an argument.
+    /// </summary>
+    public bool ArgumentCheckInterferesWith(in ExpressionEffects later) =>
+        CheckInterferesWith(later) || (EmitsCheck && later.ChecksInCall) || (ChecksInCall && later.EmitsCheck);
 }

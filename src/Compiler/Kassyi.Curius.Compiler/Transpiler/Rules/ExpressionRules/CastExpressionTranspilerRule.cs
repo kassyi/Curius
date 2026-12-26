@@ -1,3 +1,4 @@
+using Kassyi.Curius.Compiler.Analysis.Checks;
 using Microsoft.CodeAnalysis.Operations;
 
 namespace Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionRules;
@@ -46,7 +47,9 @@ public sealed class CastExpressionTranspilerRule : SyntaxNodeTranspilerRuleBase<
         if (StructConversionEmitter.IsEmittedStructConversion(conversionMethod, model.Compilation) &&
             conversionMethod != null)
         {
-            UserDefinedConversionHelper.AppendConversionCall(conversionMethod, node.Expression, targetType, ref context);
+            // The standard conversions around the operator are explicit: a checked context tests them
+            UserDefinedConversionHelper.AppendConversionCall(conversionMethod, node.Expression, targetType, ref context,
+                OverflowContext.IsChecked(model, node) ? node : null);
             return;
         }
 
@@ -72,6 +75,14 @@ public sealed class CastExpressionTranspilerRule : SyntaxNodeTranspilerRuleBase<
         var isLiftedNumeric = (sourceType is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } ||
                                targetType is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T }) &&
                               sourceUnderlying != null && targetUnderlying != null;
+
+        // A conversion in a checked context throws OverflowException for a value that does not fit (#2265)
+        // (the cast that the lowering of a foreach writes has no bound operation: its context is that of the loop)
+        if (operation is null or IConversionOperation &&
+            TryAppendCheckedConversion(node, operation as IConversionOperation, sourceType, targetType, ref context))
+        {
+            return;
+        }
 
         var helper = isLiftedNumeric
             ? IntegerSemantics.GetConversionHelper(sourceUnderlying, targetUnderlying, out var needsCast)
@@ -147,7 +158,7 @@ public sealed class CastExpressionTranspilerRule : SyntaxNodeTranspilerRuleBase<
                 context.Emitter.Writer.Append(helper);
                 using (context.Emitter.Writer.Parentheses())
                 {
-                    AppendValueOf(node.Expression, ref context);
+                    NullableValueEmitter.Append(node, node.Expression, ref context);
                 }
 
                 return;
@@ -161,7 +172,7 @@ public sealed class CastExpressionTranspilerRule : SyntaxNodeTranspilerRuleBase<
                 }
             }
 
-            IntegerSemanticsEmitter.AppendUnaryCall(helper, node.Expression, ref context);
+            IntegerSemanticsEmitter.AppendUnaryCall(helper, node.Expression, site: null, ref context);
             return;
         }
 
@@ -204,13 +215,33 @@ public sealed class CastExpressionTranspilerRule : SyntaxNodeTranspilerRuleBase<
             return false;
         }
 
+        // The elements are converted explicitly: in a checked context each one that may not fit is tested
         TupleConversions.Append(sourceType, targetType,
-            (ref TranspileContext ctx) => ctx.Visitor.Visit(node.Expression), ref context);
+            (ref TranspileContext ctx) => ctx.Visitor.Visit(node.Expression), ref context, node,
+            OverflowContext.IsChecked(context.Query.SemanticModel, node) ? node : null);
         return true;
     }
 
+    // checked((byte)x): __curius_narrow_checked<unsigned char,int>((int)(x),<site>), checked((int)f):
+    // __curius_to_checked_i32(f,<site>) (CheckedConversionEmitter)
+    private static bool TryAppendCheckedConversion(CastExpressionSyntax node, IConversionOperation? operation,
+        ITypeSymbol? sourceType, ITypeSymbol? targetType, ref TranspileContext context)
+    {
+        var isChecked = operation != null
+            ? operation.OperatorMethod == null && IntegerOperationFacts.IsChecked(operation)
+            : sourceType != null && OverflowContext.IsChecked(context.Query.SemanticModel, node);
+        return isChecked &&
+               CheckedConversionEmitter.TryAppend(
+                   sourceType,
+                   targetType,
+                   operation == null ? null : OperationRanges.Of(operation.Operand),
+                   node,
+                   (ref TranspileContext ctx) => ctx.Visitor.Visit(node.Expression),
+                   ref context);
+    }
+
     // A Nullable<S> converted to S or to another type reads its Value, then converts it as S converts (#1143):
-    // (int)opt is (opt).Value, (long)opt is (long long)(opt).Value
+    // (int)opt is __curius_nullable_value(opt, <site>), (long)opt is (long long)__curius_nullable_value(opt, <site>)
     private static bool TryAppendNullableValueCast(CastExpressionSyntax node, ITypeSymbol? sourceType,
         ITypeSymbol? sourceUnderlying, ITypeSymbol? targetType, ref TranspileContext context)
     {
@@ -227,7 +258,7 @@ public sealed class CastExpressionTranspilerRule : SyntaxNodeTranspilerRuleBase<
             }
         }
 
-        AppendValueOf(node.Expression, ref context);
+        NullableValueEmitter.Append(node, node.Expression, ref context);
         return true;
     }
 
@@ -254,21 +285,6 @@ public sealed class CastExpressionTranspilerRule : SyntaxNodeTranspilerRuleBase<
 
     private static bool IsNullable(ITypeSymbol? type) =>
         type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T };
-
-    // <nullable>.Value, with the nullable in parentheses unless it is a primary expression (a name, a member or element
-    // access, a call), which binds before the member access as it is
-    private static void AppendValueOf(ExpressionSyntax nullable, ref TranspileContext context)
-    {
-        using (nullable is IdentifierNameSyntax or MemberAccessExpressionSyntax or ElementAccessExpressionSyntax or
-                   InvocationExpressionSyntax or ParenthesizedExpressionSyntax
-                   ? default
-                   : context.Emitter.Writer.Parentheses())
-        {
-            context.Visitor.Visit(nullable);
-        }
-
-        context.Emitter.Writer.Append(".Value");
-    }
 
     private static ITypeSymbol? GetSynthesizedSourceType(CastExpressionSyntax node, SemanticModel model)
     {

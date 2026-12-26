@@ -78,6 +78,14 @@ alignas(T) unsigned char bytes[sizeof(T)];
 memcpy(bytes, source, sizeof(T));
 return T(*reinterpret_cast<const T*>(bytes));
 }
+// The same for a volatile field: memcpy takes no volatile source, and each read must stay a read of the memory.
+template <class T> __device__ __host__ inline T __curius_unaligned_copy(const volatile void* source) {
+static_assert(std::is_trivially_copyable<T>::value, ""Curius: an unaligned receiver is copied by its bytes"");
+alignas(T) unsigned char bytes[sizeof(T)];
+const volatile unsigned char* from = static_cast<const volatile unsigned char*>(source);
+for (size_t i = 0; i < sizeof(T); i++) bytes[i] = from[i];
+return T(*reinterpret_cast<const T*>(bytes));
+}
 // A copy of such a struct that is stored back: the bytes of target as they were (before) and the copy the call writes
 // (after, reached through __curius_value()), both filled by memcpy and never by a copy of a T, which may leave the padding
 // bytes undetermined. The store writes into target the bytes of after that differ from before: the bytes the call
@@ -430,6 +438,59 @@ if (epoch == 0u) { return nullptr; }
 return __curius_launch_abort_word_of(epoch);
 }
 
+// Set in the code of a record that a thread made while it unwinds (__curius_trap_unwind),
+// before the Dispose of its using scopes ran. A failure of the same thread after it replaces such a record,
+// as C# throws the exception of a finally block instead of the one in flight. The host masks the code with 0xFFFF.
+#define __CURIUS_REPLACEABLE 0x20000u
+
+// The coordinates of the calling thread as a record holds them
+__device__ __forceinline__ unsigned int __curius_thread_linear() {
+return (threadIdx.x & 0x3FFu) | ((threadIdx.y & 0x3FFu) << 10) | ((threadIdx.z & 0x3FFu) << 20);
+}
+
+__device__ __forceinline__ unsigned int __curius_block_yz() {
+return (blockIdx.y & 0xFFFFu) | ((blockIdx.z & 0xFFFFu) << 16);
+}
+
+// Whether the claim word of a record is a complete record that carries __CURIUS_REPLACEABLE
+__device__ __forceinline__ bool __curius_is_replaceable_record(unsigned long long word) {
+return (static_cast<unsigned int>(word) & (0x10000u | __CURIUS_REPLACEABLE)) == (0x10000u | __CURIUS_REPLACEABLE);
+}
+
+// Whether the coordinates in a complete record are the calling thread's (the fence orders the reads after the
+// completion that the claim word shows)
+__device__ __forceinline__ bool __curius_record_has_own_coordinates(CuriusDeviceErrorSlot* record) {
+__threadfence();
+return *reinterpret_cast<volatile unsigned int*>(&record->thread_linear) == __curius_thread_linear()
+&& *reinterpret_cast<volatile unsigned int*>(&record->block_x) == blockIdx.x
+&& *reinterpret_cast<volatile unsigned int*>(&record->block_yz) == __curius_block_yz();
+}
+
+// The atomics on a record, whose memory is mapped host memory that the host also changes (DeviceErrorSlot).
+// [WHY] The system-scope forms. The CUDA programming guide (memory model, atomicity) makes an atomic at system scope
+// atomic with respect to the host for an object in mapped memory only when the device reports
+// hostNativeAtomicSupported = 1; the guide's section on mapped memory says that atomics on mapped host memory are not
+// guaranteed to be atomic from the host's point of view on every system. On a system that reports 0 (a link without
+// native atomics), the host's Interlocked and these atomics are not guaranteed to exclude each other either;
+// the host takes a record by one CAS before it copies (DeviceErrorSlot.TryConsumeRecord) so that a host that wins the
+// race leaves the device's replacement nothing to take, and the rest is the limit of the hardware
+__device__ __forceinline__ unsigned long long __curius_record_cas(unsigned long long* word, unsigned long long compare,
+unsigned long long value) {
+#if __CUDA_ARCH__ >= 600
+return atomicCAS_system(word, compare, value);
+#else
+return atomicCAS(word, compare, value);
+#endif
+}
+
+__device__ __forceinline__ unsigned int __curius_record_exchange(unsigned int* word, unsigned int value) {
+#if __CUDA_ARCH__ >= 600
+return atomicExch_system(word, value);
+#else
+return atomicExch(word, value);
+#endif
+}
+
 // Claims a record for the error of the running launch and writes it (first writer wins). A launch that records into
 // the shared record (__curius_error_slot) itself, a launch captured into a CUDA graph or every launch when the host has
 // no ring, keeps the error that is already there when another such launch (epoch 0 or bit 31) holds it, as the
@@ -441,11 +502,16 @@ return __curius_launch_abort_word_of(epoch);
 // (an unconsumed record of the launch __CURIUS_LAUNCH_RECORDS epochs before, which may still run), the error goes to
 // the shared record, tagged with this epoch. When that one is held by another launch as well, nothing can record the
 // error, and the thread traps rather than letting a launcher that reads only its own record return partial results
-// with no exception (as without a record, __curius_trap_site). Returns the record that holds an error.
+// with no exception (as without a record, __curius_trap_site). With replace, a complete record of this launch with
+// __CURIUS_REPLACEABLE that the calling thread made itself is replaced by this error (its code carries
+// __CURIUS_REPLACEABLE when the new error is again one of an unwinding thread). [WHY] Only the recording of the noinline
+// traps replaces (__curius_record_site_body): the code of the replacement in __curius_inline_trap raised the registers
+// of the cooperative ModPowNttMegaKernel of GpuMath from 72 to 80, so a Dispose that fails an inline check (a null
+// array read, an integer divisor) does not replace the failure in flight. Returns the record that holds an error.
 __device__ __forceinline__ CuriusDeviceErrorSlot* __curius_record_error(CuriusDeviceErrorSlot* record,
-unsigned int epoch, unsigned int code, unsigned int site_id) {
+unsigned int epoch, unsigned int code, unsigned int site_id, const bool replace) {
 const unsigned long long claim = (static_cast<unsigned long long>(epoch) << 32) | code;
-unsigned long long held = atomicCAS(reinterpret_cast<unsigned long long*>(&record->code), 0ull, claim);
+unsigned long long held = __curius_record_cas(reinterpret_cast<unsigned long long*>(&record->code), 0ull, claim);
 if (held != 0ull && static_cast<unsigned int>(held >> 32) != epoch) {
 CuriusDeviceErrorSlot* shared = __curius_error_slot;
 const unsigned int holder = static_cast<unsigned int>(held >> 32);
@@ -454,24 +520,28 @@ return record;
 }
 if (shared != nullptr) {
 record = shared;
-held = atomicCAS(reinterpret_cast<unsigned long long*>(&record->code), 0ull, claim);
+held = __curius_record_cas(reinterpret_cast<unsigned long long*>(&record->code), 0ull, claim);
 }
 if (held != 0ull && static_cast<unsigned int>(held >> 32) != epoch) {
 asm volatile(""trap;"");
 __builtin_unreachable();
 }
 }
+if (replace && held != 0ull && __curius_is_replaceable_record(held) && __curius_record_has_own_coordinates(record)
+&& __curius_record_cas(reinterpret_cast<unsigned long long*>(&record->code), held, claim) == held) {
+// The record of this launch is complete, replaceable and the calling thread's own
+held = 0ull;
+}
 if (held == 0ull) {
 // Orders the payload after the claim by a fence, not only by the dependency on the CAS result
 __threadfence();
 record->site_id = site_id;
 record->module_id = __curius_error_module_id;
-record->thread_linear = (threadIdx.x & 0x3FFu) | ((threadIdx.y & 0x3FFu) << 10)
-| ((threadIdx.z & 0x3FFu) << 20);
+record->thread_linear = __curius_thread_linear();
 record->block_x = blockIdx.x;
-record->block_yz = (blockIdx.y & 0xFFFFu) | ((blockIdx.z & 0xFFFFu) << 16);
+record->block_yz = __curius_block_yz();
 __threadfence_system();
-atomicExch(&record->code, code | 0x10000u);
+__curius_record_exchange(&record->code, code | 0x10000u);
 __threadfence_system();
 }
 return record;
@@ -527,8 +597,10 @@ asm volatile(""trap;"");
 __builtin_unreachable();
 }
 
-// The record of __curius_trap_site, without the end of the thread (shared by it and __curius_record_site)
-__device__ __forceinline__ void __curius_record_site_body(CuriusErrorCode code, unsigned int site_id) {
+// The record of __curius_trap_site, without the end of the thread (shared by it, __curius_record_site and
+// __curius_record_site_unwinding, which passes __CURIUS_REPLACEABLE as flags)
+__device__ __forceinline__ void __curius_record_site_body(CuriusErrorCode code, unsigned int site_id,
+unsigned int flags) {
 const unsigned int epoch = __curius_launch_epoch;
 CuriusDeviceErrorSlot* record = __curius_launch_record(epoch);
 // [WHY] Without a record (the host could not allocate it) nothing records the error, and a thread that exited would
@@ -541,10 +613,26 @@ __builtin_unreachable();
 unsigned int active = __activemask();
 unsigned int lane;
 asm volatile(""mov.u32 %0, %%laneid;"" : ""=r""(lane));
-unsigned int leader = __ffs(active) - 1u;
-if (lane == leader) {
-const unsigned int c = static_cast<unsigned int>(code) & 0xFFFFu;
-CuriusDeviceErrorSlot* held = __curius_record_error(record, epoch, c, site_id);
+const unsigned int leader = __ffs(active) - 1u;
+// The lane that made the replaceable record of this launch records as well as the leader, so that the failure
+// of a Dispose of any lane that is converged with the leader replaces it: the record holds the coordinates of
+// the lane that made it, and only that lane may replace it (__curius_record_error). The leader's own attempt
+// is dropped there when the record is not its own. The record is looked for where __curius_record_error would
+// have put it: in the shared record when the record of the launch holds the error of another launch.
+// [WHY] No vote among the lanes (__ballot_sync): in a module with a recursive device function (the call ABI)
+// it made ptxas save the return address of __curius_trap_site on the stack (8 bytes of spill, as the __syncwarp
+// below does without __CURIUS_TRAP_EXITS)
+CuriusDeviceErrorSlot* owned = record;
+unsigned long long word = *reinterpret_cast<volatile unsigned long long*>(&owned->code);
+if (static_cast<unsigned int>(word >> 32) != epoch && __curius_error_slot != nullptr) {
+owned = __curius_error_slot;
+word = *reinterpret_cast<volatile unsigned long long*>(&owned->code);
+}
+const bool is_owner = static_cast<unsigned int>(word >> 32) == epoch && __curius_is_replaceable_record(word)
+&& __curius_record_has_own_coordinates(owned);
+if (lane == leader || is_owner) {
+const unsigned int c = (static_cast<unsigned int>(code) & 0xFFFFu) | flags;
+CuriusDeviceErrorSlot* held = __curius_record_error(record, epoch, c, site_id, true);
 __curius_signal_abort(epoch);
 #ifndef __CURIUS_TRAP_EXITS
 // trap aborts every thread of the launch, so a thread that lost the record waits until the winner has
@@ -568,31 +656,43 @@ __syncwarp(active);
 }
 
 [[noreturn]] __device__ __noinline__ void __curius_trap_site(CuriusErrorCode code, unsigned int site_id) {
-__curius_record_site_body(code, site_id);
+__curius_record_site_body(code, site_id, 0u);
 __curius_exit_thread();
 }
 
 // Records the failure of the calling thread and returns, so that the code of a failing check can run the finally of
 // the scopes it leaves (__curius_trap_unwind) before the thread ends
 __device__ __noinline__ void __curius_record_site(CuriusErrorCode code, unsigned int site_id) {
-__curius_record_site_body(code, site_id);
+__curius_record_site_body(code, site_id, 0u);
 }
 
-// A failed check inside the scope of a using: disposes the guards of the scopes the check leaves, the innermost first,
-// as C# runs the finally blocks while the exception leaves, records the failure as __curius_trap_site does and ends the
-// thread. [WHY] The thread ends with exit, which runs no destructor, so the guards are called here. The guards are the
-// ones that the C++ block of the check can see, so the call costs the code that does not fail nothing. [WHY] The record
-// comes after the disposals: a Dispose that fails records and ends the thread first, and __curius_record_error keeps the
-// first record, so the failure of the Dispose replaces the failure in flight as C# replaces it when a finally block
-// throws. [WHY] The abort word is set by the record and not before it: a wait inside a Dispose of this thread
-// (__curius_wait_check) takes a set abort word to mean that a failure is recorded and exits, so a word set before the
-// record would let the thread leave without recording anything and the launch would end with no exception. The threads
-// that wait at a barrier counting a fixed number of arrivals leave when the record is made, after the disposals.
+// The record that a failing thread makes before the Dispose of the scopes it leaves runs (__curius_trap_unwind): it is
+// replaceable by a failure of the same thread, and a launch without an abort word (epoch 0) has no waiter that the
+// record could release, so it records nothing here
+__device__ __noinline__ void __curius_record_site_unwinding(CuriusErrorCode code, unsigned int site_id) {
+if (__curius_launch_epoch != 0u) {
+__curius_record_site_body(code, site_id, __CURIUS_REPLACEABLE);
+}
+}
+
+// A failed check inside the scope of a using: records the failure, disposes the guards of the scopes the check leaves,
+// the innermost first, as C# runs the finally blocks while the exception leaves, and ends the thread. [WHY] The thread
+// ends with exit, which runs no destructor, so the guards are called here. The guards are the ones that the C++ block of
+// the check can see, so the call costs the code that does not fail nothing. [WHY] The record comes before the
+// disposals, and sets the abort word: a Dispose that waits at a barrier counting a fixed number of arrivals
+// (__curius_wait_check) would otherwise wait for an arrival that this thread, or a thread that waits for it, never makes.
+// The record is replaceable by this thread (__CURIUS_REPLACEABLE), so a Dispose that fails replaces the failure in
+// flight as C# replaces it when a finally block throws, and a Dispose that goes on to wait leaves its wait on the
+// word of the record, so the rest of that Dispose does not run. A launch with no abort word (epoch 0) has no such
+// waiter and records after the disposals, as before.
 template <class... Guards>
 [[noreturn]] __device__ __forceinline__ void __curius_trap_unwind(CuriusErrorCode code, unsigned int site_id,
 Guards&... guards) {
+__curius_record_site_unwinding(code, site_id);
 (guards.__curius_unwind(), ...);
+if (__curius_launch_epoch == 0u) {
 __curius_record_site(code, site_id);
+}
 __curius_exit_thread();
 }
 
@@ -603,8 +703,8 @@ __curius_exit_thread();
 // Called every 1024 polls by a thread that waits at a barrier counting a fixed number of arrivals (the Curius grid barrier,
 // an mbarrier); the arrival it waits for may belong to a thread that failed and exited. When the abort word of its
 // launch holds the launch's epoch, a thread of this launch failed and recorded its error (the abort word is set by
-// the record, so a thread that waits in the Dispose of its own unwinding, which runs before it records, does not see it
-// for its own failure; __curius_trap_unwind), so the waiter leaves: the
+// the record, which a failing thread makes before the Dispose of its using scopes runs, so a thread that waits in the
+// Dispose of its own unwinding leaves too; __curius_trap_unwind), so the waiter leaves: the
 // arriving thread of the grid barrier writes __CURIUS_WAIT_LEAVE into its block's elected rank (leader) and returns,
 // and the barrier lets the whole block exit (__curius_grid_barrier); an mbarrier waiter (leader is null) exits like the
 // failing thread. The launch completes and the host throws the record. The arriving thread of the grid barrier first
@@ -881,9 +981,9 @@ return Slice<CuriusErrorCode::Argument>(start, count, argumentMessage);
 __device__ inline bool IsEmpty() const { return length <= 0; }
 
 // Implicit conversion from CuriusArray<U> to CuriusArray<T> where U and T differ only in const: T to const T, and
-// const T back to T. C# converts a [GpuReadOnly] array (const elements here) to every array and span type of its
-// element, so the const is removed here and the code that only reads builds. [GpuReadOnly] promises that no
-// thread writes the array during the launch, through any alias; Curius reports the writes it sees (CURI0118)
+// const T back to T. A ReadOnlySpan<T> holds const elements, so the const is added when an array becomes one and
+// removed again where code that only reads takes the span apart. [GpuReadOnly] promises that no thread writes the
+// array during the launch, through any alias; Curius reports the writes it sees (CURI0118)
 template <typename U>
 __device__ inline CuriusArray(const CuriusArray<U>& other)
 : data(const_cast<T*>(other.data)), length(other.length), flags(other.flags) {}
@@ -1477,7 +1577,7 @@ asm volatile(""trap;"");
 __builtin_unreachable();
 }
 const unsigned int code = static_cast<unsigned int>(error);
-CuriusDeviceErrorSlot* held = __curius_record_error(record, epoch, code, site_id);
+CuriusDeviceErrorSlot* held = __curius_record_error(record, epoch, code, site_id, false);
 __curius_signal_abort(epoch);
 #ifdef __CURIUS_TRAP_EXITS
 // A thread that exits stops only itself, so a thread that lost the record does not wait for the winner's record
@@ -1677,6 +1777,20 @@ __curius_inline_trap(CuriusErrorCode::NullReference, __curius_inline_site(site))
 }
 return static_cast<A&&>(array);
 }
+// n.Value and (T)n of a C# Nullable: C# throws InvalidOperationException for a Nullable without a value. The value is
+// returned as a copy, as the C# property returns it. Only the checked build checks, as for __curius_element_index. The
+// place is as for __curius_array_ref
+template <typename T, typename S>
+__device__ __forceinline__ T __curius_nullable_value(const System_Nullable<T>& nullable, S site)
+{
+#ifdef CURIUS_CHECKED
+if (!nullable.HasValue)
+{
+__curius_inline_trap(CuriusErrorCode::InvalidOperation, __curius_inline_site(site));
+}
+#endif
+return nullable.Value;
+}
 // A by-value struct argument of a device function whose parameter reaches non-nullable array fields (#1409, #2044):
 // each check tests one field with its own site as __curius_array_ref checks an array, at the call, and the struct
 // is passed on
@@ -1845,6 +1959,278 @@ return static_cast<signed char>(a < 0 ? -a : a);
 #undef __CURIUS_ABS_CHECK
 
 #undef __CURIUS_DIVISOR_CHECK
+
+// --- C# checked arithmetic (both dialects; CheckedIntegerSemantics.cs decides where the transpiler calls them) ---
+
+// Integer arithmetic and conversions in a checked context (a checked expression or block, or a project built with
+// CheckForOverflowUnderflow, C# spec section 12.8.20) throw OverflowException when the result does not fit its type. C++
+// leaves signed overflow undefined and wraps unsigned; these functions test it. Every build tests, the release CUDA build
+// included: the user wrote the marker that asks for the check, and unchecked(...) is the way to give it up (semantics
+// charter section 3). The failing thread stops (the native step ends; a CUDA thread records the error and exits on sm_70 and
+// later). The place is the site of the kernel's error site table (unsigned int) or, in a device function, a message that
+// names it, as for IntegerDivision.hpp.
+// [WHY] On CUDA the failure is written inline (__curius_inline_trap, as for a null array read): a call of the noinline
+// __curius_trap_site makes ptxas keep the caller's live registers across the call. The test of an addition is the one
+// that costs the fewest instructions in SASS (sm_86): an int sum is LOP3, ISETP and BRA after the IADD3, a uint sum is the
+// carry of IADD3 and BRA.
+#if defined(__CUDACC__)
+#define __CURIUS_OVERFLOW_CHECK(cond, site) \
+do { if (cond) { __curius_inline_trap(CuriusErrorCode::Overflow, __curius_inline_site(site)); } } while (0)
+#define __CURIUS_ZERO_CHECK(divisor, site) \
+do { if ((divisor) == 0) { __curius_inline_trap(CuriusErrorCode::DivideByZero, __curius_inline_site(site)); } } \
+while (0)
+#else
+#define __CURIUS_OVERFLOW_CHECK(cond, site) \
+do { if (cond) { __curius_trap_abort(CuriusErrorCode::Overflow, site); } } while (0)
+#define __CURIUS_ZERO_CHECK(divisor, site) \
+do { if ((divisor) == 0) { __curius_trap_abort(CuriusErrorCode::DivideByZero, site); } } while (0)
+#endif
+
+// The sum, difference and product are computed in the unsigned type, whose arithmetic C++ defines, and converted back;
+// the sign bits of the operands and the result tell whether the exact result fits
+template <typename S>
+__device__ __forceinline__ int __curius_add_checked_i32(int a, int b, S site) {
+const int s = (int)((unsigned int)a + (unsigned int)b);
+__CURIUS_OVERFLOW_CHECK(((a ^ s) & (b ^ s)) < 0, site);
+return s;
+}
+template <typename S>
+__device__ __forceinline__ int __curius_sub_checked_i32(int a, int b, S site) {
+const int s = (int)((unsigned int)a - (unsigned int)b);
+__CURIUS_OVERFLOW_CHECK(((a ^ b) & (a ^ s)) < 0, site);
+return s;
+}
+template <typename S>
+__device__ __forceinline__ long long __curius_add_checked_i64(long long a, long long b, S site) {
+const long long s = (long long)((unsigned long long)a + (unsigned long long)b);
+__CURIUS_OVERFLOW_CHECK(((a ^ s) & (b ^ s)) < 0, site);
+return s;
+}
+template <typename S>
+__device__ __forceinline__ long long __curius_sub_checked_i64(long long a, long long b, S site) {
+const long long s = (long long)((unsigned long long)a - (unsigned long long)b);
+__CURIUS_OVERFLOW_CHECK(((a ^ b) & (a ^ s)) < 0, site);
+return s;
+}
+#if defined(__CUDACC__)
+// The carry of the addition is one predicate output of IADD3
+template <typename S>
+__device__ __forceinline__ unsigned int __curius_add_checked_u32(unsigned int a, unsigned int b, S site) {
+unsigned int s, carry;
+asm(""add.cc.u32 %0, %2, %3;\n\taddc.u32 %1, 0, 0;"" : ""=r""(s), ""=r""(carry) : ""r""(a), ""r""(b));
+__CURIUS_OVERFLOW_CHECK(carry != 0u, site);
+return s;
+}
+#else
+template <typename S>
+__device__ __forceinline__ unsigned int __curius_add_checked_u32(unsigned int a, unsigned int b, S site) {
+const unsigned int s = a + b;
+__CURIUS_OVERFLOW_CHECK(s < a, site);
+return s;
+}
+#endif
+template <typename S>
+__device__ __forceinline__ unsigned int __curius_sub_checked_u32(unsigned int a, unsigned int b, S site) {
+__CURIUS_OVERFLOW_CHECK(a < b, site);
+return a - b;
+}
+template <typename S>
+__device__ __forceinline__ unsigned long long __curius_add_checked_u64(unsigned long long a, unsigned long long b,
+S site) {
+const unsigned long long s = a + b;
+__CURIUS_OVERFLOW_CHECK(s < a, site);
+return s;
+}
+template <typename S>
+__device__ __forceinline__ unsigned long long __curius_sub_checked_u64(unsigned long long a, unsigned long long b,
+S site) {
+__CURIUS_OVERFLOW_CHECK(a < b, site);
+return a - b;
+}
+
+// The 32-bit products are computed in 64 bits, where they cannot overflow
+template <typename S>
+__device__ __forceinline__ int __curius_mul_checked_i32(int a, int b, S site) {
+const long long p = (long long)a * (long long)b;
+__CURIUS_OVERFLOW_CHECK(p != (long long)(int)p, site);
+return (int)p;
+}
+template <typename S>
+__device__ __forceinline__ unsigned int __curius_mul_checked_u32(unsigned int a, unsigned int b, S site) {
+const unsigned long long p = (unsigned long long)a * (unsigned long long)b;
+__CURIUS_OVERFLOW_CHECK((p >> 32) != 0ull, site);
+return (unsigned int)p;
+}
+// The 64-bit products compare the high word of the 128-bit product with the sign extension of the low word (signed) or
+// with 0 (unsigned)
+#if defined(__CUDACC__)
+template <typename S>
+__device__ __forceinline__ long long __curius_mul_checked_i64(long long a, long long b, S site) {
+const long long lo = (long long)((unsigned long long)a * (unsigned long long)b);
+__CURIUS_OVERFLOW_CHECK(__mul64hi(a, b) != (lo >> 63), site);
+return lo;
+}
+template <typename S>
+__device__ __forceinline__ unsigned long long __curius_mul_checked_u64(unsigned long long a, unsigned long long b,
+S site) {
+__CURIUS_OVERFLOW_CHECK(__umul64hi(a, b) != 0ull, site);
+return a * b;
+}
+#elif defined(__GNUC__) || defined(__clang__)
+template <typename S>
+__device__ __forceinline__ long long __curius_mul_checked_i64(long long a, long long b, S site) {
+long long p;
+__CURIUS_OVERFLOW_CHECK(__builtin_mul_overflow(a, b, &p), site);
+return p;
+}
+template <typename S>
+__device__ __forceinline__ unsigned long long __curius_mul_checked_u64(unsigned long long a, unsigned long long b,
+S site) {
+unsigned long long p;
+__CURIUS_OVERFLOW_CHECK(__builtin_mul_overflow(a, b, &p), site);
+return p;
+}
+#elif defined(_MSC_VER) && (defined(_M_ARM64) || defined(_M_ARM64EC))
+template <typename S>
+__device__ __forceinline__ long long __curius_mul_checked_i64(long long a, long long b, S site) {
+const long long lo = (long long)((unsigned long long)a * (unsigned long long)b);
+__CURIUS_OVERFLOW_CHECK(__mulh(a, b) != (lo >> 63), site);
+return lo;
+}
+template <typename S>
+__device__ __forceinline__ unsigned long long __curius_mul_checked_u64(unsigned long long a, unsigned long long b,
+S site) {
+__CURIUS_OVERFLOW_CHECK(__umulh(a, b) != 0ull, site);
+return a * b;
+}
+#else
+template <typename S>
+__device__ __forceinline__ long long __curius_mul_checked_i64(long long a, long long b, S site) {
+long long hi;
+const long long lo = _mul128(a, b, &hi);
+__CURIUS_OVERFLOW_CHECK(hi != (lo >> 63), site);
+return lo;
+}
+template <typename S>
+__device__ __forceinline__ unsigned long long __curius_mul_checked_u64(unsigned long long a, unsigned long long b,
+S site) {
+unsigned long long hi;
+const unsigned long long lo = _umul128(a, b, &hi);
+__CURIUS_OVERFLOW_CHECK(hi != 0ull, site);
+return lo;
+}
+#endif
+
+// -MinValue does not fit
+template <typename S>
+__device__ __forceinline__ int __curius_neg_checked_i32(int a, S site) {
+__CURIUS_OVERFLOW_CHECK(a == (-2147483647 - 1), site);
+return -a;
+}
+template <typename S>
+__device__ __forceinline__ long long __curius_neg_checked_i64(long long a, S site) {
+__CURIUS_OVERFLOW_CHECK(a == (-9223372036854775807LL - 1), site);
+return -a;
+}
+
+// x / y and x % y of a signed type in a checked context: MinValue / -1 and MinValue % -1 throw OverflowException (C#
+// spec section 12.10.3; the unchecked forms of IntegerDivision.hpp give the GPU result instead). The divisor test comes first:
+// a divisor of 0 is DivideByZeroException, as C# throws it, and the two cases cannot hold together. The div_checked and
+// rem_checked forms test both and take both places (the divisor check, then the overflow); the div_overflow and
+// rem_overflow forms are for a divisor that cannot be 0 (a constant or a range that excludes it) and take the place of
+// the overflow only.
+template <typename S>
+__device__ __forceinline__ int __curius_div_checked_i32(int a, int b, S zeroSite, S overflowSite) {
+__CURIUS_ZERO_CHECK(b, zeroSite);
+__CURIUS_OVERFLOW_CHECK(b == -1 && a == (-2147483647 - 1), overflowSite);
+return a / b;
+}
+template <typename S>
+__device__ __forceinline__ int __curius_rem_checked_i32(int a, int b, S zeroSite, S overflowSite) {
+__CURIUS_ZERO_CHECK(b, zeroSite);
+__CURIUS_OVERFLOW_CHECK(b == -1 && a == (-2147483647 - 1), overflowSite);
+return a % b;
+}
+template <typename S>
+__device__ __forceinline__ int __curius_div_overflow_i32(int a, int b, S overflowSite) {
+__CURIUS_OVERFLOW_CHECK(b == -1 && a == (-2147483647 - 1), overflowSite);
+return a / b;
+}
+template <typename S>
+__device__ __forceinline__ int __curius_rem_overflow_i32(int a, int b, S overflowSite) {
+__CURIUS_OVERFLOW_CHECK(b == -1 && a == (-2147483647 - 1), overflowSite);
+return a % b;
+}
+template <typename S>
+__device__ __forceinline__ long long __curius_div_checked_i64(long long a, long long b, S zeroSite, S overflowSite) {
+__CURIUS_ZERO_CHECK(b, zeroSite);
+__CURIUS_OVERFLOW_CHECK(b == -1 && a == (-9223372036854775807LL - 1), overflowSite);
+return a / b;
+}
+template <typename S>
+__device__ __forceinline__ long long __curius_rem_checked_i64(long long a, long long b, S zeroSite, S overflowSite) {
+__CURIUS_ZERO_CHECK(b, zeroSite);
+__CURIUS_OVERFLOW_CHECK(b == -1 && a == (-9223372036854775807LL - 1), overflowSite);
+return a % b;
+}
+template <typename S>
+__device__ __forceinline__ long long __curius_div_overflow_i64(long long a, long long b, S overflowSite) {
+__CURIUS_OVERFLOW_CHECK(b == -1 && a == (-9223372036854775807LL - 1), overflowSite);
+return a / b;
+}
+template <typename S>
+__device__ __forceinline__ long long __curius_rem_overflow_i64(long long a, long long b, S overflowSite) {
+__CURIUS_OVERFLOW_CHECK(b == -1 && a == (-9223372036854775807LL - 1), overflowSite);
+return a % b;
+}
+
+// An integer converted to a type that does not hold its value (C# spec section 10.3.2): the value converted and converted back
+// differs, or the value and the result are on different sides of 0 (an int -1 converted to uint comes back as -1)
+template <typename X>
+struct __curius_int_signed { static constexpr bool value = ((X)~(X)0) < ((X)1); };
+
+template <typename T, typename V, typename S>
+__device__ __forceinline__ T __curius_narrow_checked(V v, S site) {
+const T t = (T)v;
+bool bad = (V)t != v;
+if constexpr (__curius_int_signed<V>::value && !__curius_int_signed<T>::value) {
+bad = bad || v < (V)0;
+} else if constexpr (!__curius_int_signed<V>::value && __curius_int_signed<T>::value) {
+bad = bad || t < (T)0;
+}
+__CURIUS_OVERFLOW_CHECK(bad, site);
+return t;
+}
+
+// A float or double converted to an integer type is truncated toward zero first, then tested against the range (NaN
+// fails every comparison, so it is an overflow, as C# throws for checked((int)float.NaN)). The open bounds are exact:
+// one below the minimum and the maximum plus one are integers a float or a double holds up to 2^24 and 2^53, and the
+// bounds of the 32-bit and 64-bit types that a float holds only as the minimum itself are tested inclusively. The
+// result type is the integer type; the transpiler casts it to a char or an enum.
+#define __CURIUS_TO_CHECKED(NAME, T, FLOAT_IN_RANGE, DOUBLE_IN_RANGE) \
+template <typename S> __device__ __forceinline__ T NAME(float x, S site) { \
+__CURIUS_OVERFLOW_CHECK(!(FLOAT_IN_RANGE), site); \
+return (T)x; \
+} \
+template <typename S> __device__ __forceinline__ T NAME(double x, S site) { \
+__CURIUS_OVERFLOW_CHECK(!(DOUBLE_IN_RANGE), site); \
+return (T)x; \
+}
+__CURIUS_TO_CHECKED(__curius_to_checked_i8, signed char, x > -129.0f && x < 128.0f, x > -129.0 && x < 128.0)
+__CURIUS_TO_CHECKED(__curius_to_checked_u8, unsigned char, x > -1.0f && x < 256.0f, x > -1.0 && x < 256.0)
+__CURIUS_TO_CHECKED(__curius_to_checked_i16, short, x > -32769.0f && x < 32768.0f, x > -32769.0 && x < 32768.0)
+__CURIUS_TO_CHECKED(__curius_to_checked_u16, unsigned short, x > -1.0f && x < 65536.0f, x > -1.0 && x < 65536.0)
+__CURIUS_TO_CHECKED(__curius_to_checked_i32, int, x >= -2147483648.0f && x < 2147483648.0f,
+x > -2147483649.0 && x < 2147483648.0)
+__CURIUS_TO_CHECKED(__curius_to_checked_u32, unsigned int, x > -1.0f && x < 4294967296.0f,
+x > -1.0 && x < 4294967296.0)
+__CURIUS_TO_CHECKED(__curius_to_checked_i64, long long, x >= -9223372036854775808.0f && x < 9223372036854775808.0f,
+x >= -9223372036854775808.0 && x < 9223372036854775808.0)
+__CURIUS_TO_CHECKED(__curius_to_checked_u64, unsigned long long, x > -1.0f && x < 18446744073709551616.0f,
+x > -1.0 && x < 18446744073709551616.0)
+#undef __CURIUS_TO_CHECKED
+
+// The macros stay defined for the files that follow (the Math.Abs check of IntegerDivision.hpp has its own)
 
 
 // --- AsParallel() aggregates (ParallelAggregatePlanner, Block strategy) ---

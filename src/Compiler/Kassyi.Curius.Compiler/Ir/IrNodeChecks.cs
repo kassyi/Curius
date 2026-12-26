@@ -1,5 +1,6 @@
 using Kassyi.Curius.Compiler.Ir.Building;
 using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Statements;
 using Microsoft.CodeAnalysis.Operations;
 
 namespace Kassyi.Curius.Compiler.Ir;
@@ -97,6 +98,7 @@ internal static class IrNodeChecks
                                         (isWriteTarget && property.Category == IrCategory.Location),
         IrCall call => call.Method.RefKind != RefKind.None,
         IrConditional conditional => conditional.IsRef,
+        IrAssignment assignment => assignment.IsRef,
         IrSequence sequence => IsLocationOfSequence(sequence, isWriteTarget),
         _ => false
     };
@@ -179,9 +181,36 @@ internal static class IrNodeChecks
     private static ITypeSymbol WithoutTupleNames(ITypeSymbol type) =>
         type is INamedTypeSymbol { IsTupleType: true, TupleUnderlyingType: { } underlying } ? underlying : type;
 
-    /// <summary>I26: the condition of a while loop is a bool value.</summary>
-    public static string? WhileCondition(IrExpression condition) =>
+    /// <summary>I26: the condition of a loop is a bool value.</summary>
+    public static string? LoopCondition(IrExpression condition) =>
         condition.Type.SpecialType == SpecialType.System_Boolean && condition.Category == IrCategory.Value
             ? null
-            : "I26: the condition of a while loop is not a bool value";
+            : "I26: the condition of a loop is not a bool value";
+
+    /// <summary>I31: the initializers of a for loop are all declarations or all expression statements.</summary>
+    public static string? ForBefore(IrFor loop) =>
+        loop.Before
+            .AsStackEnumerable()
+            .All(static statement => statement is IrLocalDeclaration) ||
+        loop.Before
+            .AsStackEnumerable()
+            .All(static statement => statement is IrExpressionStatement)
+            ? null
+            : "I31: the initializers of a for loop are neither all declarations nor all expression statements";
+
+    /// <summary>
+    /// I35: a foreach loop over an inline array iterates a location in place: a variable, or fields of one.
+    /// </summary>
+    public static string? ForEachCollection(IrForEach loop) =>
+        loop.CollectionKind != IrForEachCollection.InlineArray || IsVariableOrFieldOfOne(loop.Collection)
+            ? null
+            : "I35: a foreach loop over an inline array does not iterate a variable";
+
+    private static bool IsVariableOrFieldOfOne(IrExpression expression) => expression switch
+    {
+        IrVariableReference => true,
+        IrFieldReference { Receiver: null } => true,
+        IrFieldReference { Receiver: { } receiver } => IsVariableOrFieldOfOne(receiver),
+        _ => false
+    };
 }

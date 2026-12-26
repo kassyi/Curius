@@ -5,7 +5,7 @@ namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 /// reads and over which window, checks what it can before any input is evaluated, and computes its result from the
 /// evaluated inputs. It never evaluates its inputs itself, so the depth of an expression does not reach the call stack.
 /// </summary>
-internal interface IVectorOperator
+internal interface IVectorOperator : IGpuMathExpressionNode
 {
     /// <summary>Gets the number of vector inputs: 1 or 2.</summary>
     int OperandCount { get; }

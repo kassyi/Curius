@@ -36,7 +36,7 @@ internal static class ExpressionTraps
 
     /// <summary>
     /// Whether evaluating <paramref name="expression"/> runs a check that the emitted C++ writes: <see cref="MayTrap"/>
-    /// without the errors that no writer checks yet (the value of a <c>Nullable&lt;T&gt;</c>).
+    /// without the errors that no writer checks yet (the index of a <c>SharedMemory&lt;T&gt;</c>).
     /// </summary>
     public static bool EmitsCheck(ExpressionSyntax expression, SemanticModel model) =>
         MayTrap(expression, model, written: true);
@@ -258,21 +258,22 @@ internal static class ExpressionTraps
             IsTrapFreeProperty(property) && !ReadsArrayThatMayBeNull(reference) &&
             !MayRaiseOnNullReceiver(reference.Instance),
         IBinaryOperation binary =>
-            binary is { OperatorMethod: null, IsChecked: false } &&
+            binary is { OperatorMethod: null } && !IntegerOperationFacts.IsChecked(binary) &&
             !MayFailDivision(binary.OperatorKind, binary.Type, binary.LeftOperand, binary.RightOperand),
         ICompoundAssignmentOperation compound =>
             compound is
             {
-                OperatorMethod: null, IsChecked: false, InConversion.IsUserDefined: false,
-                OutConversion.IsUserDefined: false
+                OperatorMethod: null, InConversion.IsUserDefined: false, OutConversion.IsUserDefined: false
             } &&
+            !IntegerOperationFacts.IsChecked(compound) &&
             !MayFailCompoundDivision(compound),
         IIncrementOrDecrementOperation step => step is { OperatorMethod: null, IsChecked: false },
         IUnaryOperation unary => unary is { OperatorMethod: null, IsChecked: false },
         // An implicit numeric conversion never overflows, so it is checked only in name
         IConversionOperation conversion =>
             conversion.OperatorMethod is null &&
-            (!conversion.IsChecked || conversion.Conversion is { IsImplicit: true, IsNumeric: true }) &&
+            (!IntegerOperationFacts.IsChecked(conversion) ||
+             conversion.Conversion is { IsImplicit: true, IsNumeric: true }) &&
             !UnwrapsNullable(conversion),
         // A call is a check unless its callee, which may be a function with a body, cannot throw
         IInvocationOperation invocation => !MayRaiseOnNullReceiver(invocation.Instance) &&
@@ -282,18 +283,20 @@ internal static class ExpressionTraps
         _ => false
     };
 
-    // The errors C# defines that no writer checks yet: the members of a Nullable<T> (Value, HasValue), the conversion
-    // that unwraps one, the access through a pointer (*p, p[i]) and the index of a SharedMemory<T>. Remove a line when
-    // its writer starts to check the error.
+    // The errors C# defines that no writer checks yet: the access through a pointer (*p, p[i]) and the index of a
+    // SharedMemory<T>. Remove a line when its writer starts to check the error. Nullable<T>.HasValue never fails, so
+    // there is no check to write.
     private static bool IsUnchecked(IOperation operation) => operation switch
     {
-        IPropertyReferenceOperation { Property.ContainingType.OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } => true,
+        IPropertyReferenceOperation
+        {
+            Property:
+            {
+                Name: "HasValue", ContainingType.OriginalDefinition.SpecialType: SpecialType.System_Nullable_T
+            }
+        } => true,
         IPropertyReferenceOperation { Property: { IsIndexer: true, ContainingType: var container } } =>
             container.IsSharedMemoryType(),
-        IConversionOperation conversion =>
-            conversion.OperatorMethod is null &&
-            (!conversion.IsChecked || conversion.Conversion is { IsImplicit: true, IsNumeric: true }) &&
-            UnwrapsNullable(conversion),
         _ => IsPointerAccess(operation)
     };
 

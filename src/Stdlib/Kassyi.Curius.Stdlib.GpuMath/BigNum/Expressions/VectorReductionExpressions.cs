@@ -6,7 +6,7 @@ namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 /// magnitude into the destination and a 2-word header (<c>[0]</c>: bit 0 = negative, bit 1 = the magnitude does not
 /// fit in N words; <c>[1]</c>: the number of reduced elements), which is the only readback.
 /// </summary>
-internal abstract class VectorReductionExpressionBase : IGpuBigIntExpression, IBitBoundedExpression, IDisposable
+internal abstract class VectorReductionExpressionBase : IGpuBigIntExpression, IBitBoundedExpression, IGpuMathExpressionNode, IDisposable
 {
     private const int ChunkSize = 256;
 
@@ -35,6 +35,9 @@ internal abstract class VectorReductionExpressionBase : IGpuBigIntExpression, IB
 
     /// <summary>The vector reduced.</summary>
     protected IGpuBigIntVectorExpression Vector => _vector;
+
+    /// <summary>The vector reduced, for the workspace walk of the tree that holds the reduction.</summary>
+    internal IGpuBigIntVectorExpression VectorOperand => _vector;
 
     /// <summary>
     /// The width of the accumulator: one word more than the elements, so that the magnitude of every element, and of
@@ -66,7 +69,11 @@ internal abstract class VectorReductionExpressionBase : IGpuBigIntExpression, IB
     /// </exception>
     /// <exception cref="InvalidOperationException">The vector is empty and the reduction is Max or Min.</exception>
     /// <exception cref="NotSupportedException">The workspace stream is capturing a CUDA graph.</exception>
-    public GpuBigInt Evaluate(GpuWorkspace workspace, GpuBigUInt? targetResult = null)
+    public GpuBigInt Evaluate(GpuWorkspace workspace, GpuBigUInt? targetResult = null) =>
+        CaptureGate.Run(workspace, this, workspace, targetResult,
+            static (self, workspace, targetResult) => self.EvaluateCore(workspace, targetResult));
+
+    private GpuBigInt EvaluateCore(GpuWorkspace workspace, GpuBigUInt? targetResult)
     {
         ThrowIfCannotEvaluate(workspace, targetResult);
         var evaluated = EvaluateSource(workspace);
@@ -89,9 +96,7 @@ internal abstract class VectorReductionExpressionBase : IGpuBigIntExpression, IB
         }
     }
 
-    // Everything that refuses the evaluation before a launch: a target of another width, a capture (the sign, the
-    // emptiness and the overflow are read back from the header, which a capture cannot record), and
-    // Max / Min of a static empty vector, which has no passes and no value to return
+    // Everything that refuses the evaluation before a launch: a target of another width, and Max / Min of a static empty vector, which has no passes and no value to return
     private void ThrowIfCannotEvaluate(GpuWorkspace workspace, GpuBigUInt? targetResult)
     {
         DeviceCounted.ThrowIfCpuFallback(workspace);
@@ -101,8 +106,11 @@ internal abstract class VectorReductionExpressionBase : IGpuBigIntExpression, IB
                 nameof(targetResult));
         }
 
-        CaptureChecks.ThrowIfCapturing(workspace, "The result header of a vector Sum, Max or Min",
-            "Evaluate them directly; Count of a chain without a division or a square root can be captured.");
+        if (_passes.Count == 0)
+        {
+            // A static empty vector is not evaluated, so nothing else checks its workspaces
+            VectorWorkspaceChecks.ThrowIfOther(_vector, workspace, targetResult?.Workspace);
+        }
 
         if (_passes.Count == 0 && EmptyIsError)
         {
@@ -133,7 +141,7 @@ internal abstract class VectorReductionExpressionBase : IGpuBigIntExpression, IB
     // The only readback: the sign, the overflow and the number of reduced elements
     private GpuBigInt ReadHeader(GpuWorkspace workspace, GpuBigUInt destination, GpuBigUInt header)
     {
-        workspace.Provider.CopyDeviceToHost(_headerHost, header.DevicePointer, 2, workspace.Stream);
+        workspace.Provider.CopyDeviceToHost(_headerHost, header.DevicePointer, 2, workspace.OperationStream);
         if (_headerHost[1] == 0u && EmptyIsError)
         {
             // Reached when the count is known only on the device (after Where); a static empty vector stopped before
@@ -219,12 +227,12 @@ internal abstract class VectorReductionExpressionBase : IGpuBigIntExpression, IB
         if (UseOffsetBinary)
         {
             GpuBigIntVectorKernels.LaunchVectorSignMagnitudeToOffsetBinaryKernelPtr(
-                convertCtx, (uint)source.Length, 1, 1, blockDimX, 1, 1, 0, workspace.Stream);
+                convertCtx, (uint)source.Length, 1, 1, blockDimX, 1, 1, 0, workspace.OperationStream);
         }
         else
         {
             GpuBigIntVectorKernels.LaunchVectorSignMagnitudeToTwosComplementKernelPtr(
-                convertCtx, (uint)source.Length, 1, 1, blockDimX, 1, 1, 0, workspace.Stream);
+                convertCtx, (uint)source.Length, 1, 1, blockDimX, 1, 1, 0, workspace.OperationStream);
         }
     }
 
@@ -277,7 +285,7 @@ internal abstract class VectorReductionExpressionBase : IGpuBigIntExpression, IB
         };
 
         GpuBigIntVectorKernels.LaunchVectorReductionFinalizeKernelPtr(
-            finalizeCtx, 1, 1, 1, blockDimX, 1, 1, 0, workspace.Stream);
+            finalizeCtx, 1, 1, 1, blockDimX, 1, 1, 0, workspace.OperationStream);
     }
 
     protected abstract void DispatchChunkKernel(

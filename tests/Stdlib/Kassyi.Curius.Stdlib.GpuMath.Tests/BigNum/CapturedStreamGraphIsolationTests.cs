@@ -96,8 +96,8 @@ public sealed class CapturedStreamGraphIsolationTests : IDisposable
             // -> `graphProvider.BeginCapture(workspace.BaseStream);`
             // mutant: CapturedStreamGraph.cs:NonBlockingStreamFlag `private const uint NonBlockingStreamFlag = 1;`
             // -> `private const uint NonBlockingStreamFlag = 0;`
-            // mutant: GpuWorkspace.cs:Stream `public IntPtr Stream => _manager?.Sessions.CurrentStream ?? _stream;`
-            // -> `public IntPtr Stream => _stream;`
+            // mutant: GpuWorkspace.cs:Stream `return _manager?.Sessions.CurrentStream ?? _stream;`
+            // -> `return _stream;`
             Assert.Null(legacyCopy.Error);
 
             graph.Execute();
@@ -132,8 +132,8 @@ public sealed class CapturedStreamGraphIsolationTests : IDisposable
 
             // Driver allocation inside a capture must enqueue its zero-clear on the capture stream so every launch
             // sees zeroed memory, even after a previous launch dirtied the buffer.
-            // mutant: DefaultGpuMemoryManager.cs:Allocate
-            // `provider.ClearMemoryAsync(ptr, numWords, session?.Stream ?? stream);`
+            // mutant: DefaultGpuMemoryManager.cs:AllocateBuffer
+            // `ClearOnGateStream(ptr, numWords);`
             // -> `provider.ClearMemoryAsync(ptr, numWords, stream);`
             for (var launch = 0; launch < 2; launch++)
             {
@@ -174,8 +174,8 @@ public sealed class CapturedStreamGraphIsolationTests : IDisposable
         Assert.Equal(firstPtr, secondPtr);
 
         // Freeing a buffer during capture must record its zero-clear on the capture stream so reuse sees zeros.
-        // mutant: DefaultGpuMemoryManager.cs:TryDefer
-        // `provider.ClearMemoryAsync(buffer.Pointer, buffer.TotalWords, session.Stream);`
+        // mutant: DefaultGpuMemoryManager.cs:Defer
+        // `ClearOnGateStream(buffer.Pointer, buffer.TotalWords);`
         // -> `provider.ClearMemoryAsync(buffer.Pointer, buffer.TotalWords, stream);`
         for (var launch = 0; launch < 2; launch++)
         {

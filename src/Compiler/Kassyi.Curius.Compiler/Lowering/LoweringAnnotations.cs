@@ -109,6 +109,14 @@ public static class LoweringAnnotations
     public static readonly SyntaxAnnotation SplitStateMachineAnnotation = new(SplitStateMachineAnnotationKind);
 
     /// <summary>
+    /// Annotation kind of the declaration of the loop variable at the start of each copy of the body of a <c>foreach</c>
+    /// over a device iterator (one per <c>yield return</c>); its data is the place of the user's <c>foreach</c>, in the
+    /// format of <see cref="OriginalSpanAnnotationKind"/>. A pass of that loop is one element, so the iteration counter of
+    /// the loop counts here.
+    /// </summary>
+    public const string IteratorElementAnnotationKind = "CuriusIteratorElement";
+
+    /// <summary>
     /// Annotation kind that marks a lowered <c>foreach</c> array/span source receiver
     /// (<c>__curius_foreach_src_&lt;id&gt;</c>) so <c>.Length</c> (<c>.Count</c> of a segment) emits as <c>.length</c>.
     /// </summary>
@@ -162,6 +170,12 @@ public static class LoweringAnnotations
     public const string RefTempAnnotationKind = "CuriusRefTemp";
 
     /// <summary>
+    /// Marks an assignment target that <see cref="ConditionalEvaluationRewriter"/> bound before it moved a conditional of
+    /// the value in front of the statement.
+    /// </summary>
+    public const string BoundTargetAnnotationKind = "CuriusBoundTarget";
+
+    /// <summary>
     /// Annotation kind that records the span of the original expression that a lowering temporary
     /// (<c>__curius_arg_temp_&lt;n&gt;</c>, <c>__curius_warp_temp_&lt;n&gt;</c>, <c>__curius_call_temp_&lt;n&gt;</c>) was
     /// spilled from, so that <see cref="SemanticModelExtensions.GetTypeSymbol"/> and
@@ -178,6 +192,14 @@ public static class LoweringAnnotations
     public const string IrLoweredAnnotationKind = "CuriusIrLowered";
 
     /// <summary>
+    /// Annotation kind that <see cref="MacroLambdaSubstituter"/> puts on what replaces a parameter of the lambda of a
+    /// macro, with the original span of the parameter reference as data. It is not
+    /// <see cref="OriginalSpanAnnotationKind"/>, by which the replacement would bind to the parameter; the split pass
+    /// of the IR reads it to find the reference (<see cref="IrSyntaxIndex"/>).
+    /// </summary>
+    public const string MacroParameterSpanAnnotationKind = "CuriusMacroParameterSpan";
+
+    /// <summary>
     /// Annotation kind that <see cref="LabeledJumpMarker"/> puts on a loop or <c>switch</c> statement that a labeled
     /// <c>break</c> or <c>continue</c> names and that holds a split point, and on each of those jumps, with the same number
     /// as data: <see cref="LabeledStatementSplitter"/> detaches the label from such a statement, so the jumps find their
@@ -192,6 +214,22 @@ public static class LoweringAnnotations
     /// </summary>
     public static TNode WithOriginalSpanFrom<TNode>(this TNode node, SyntaxNode original) where TNode : SyntaxNode =>
         node.WithAdditionalAnnotations(original.GetAnnotations(OriginalSpanAnnotationKind));
+
+    /// <summary>
+    /// Records on <paramref name="node"/> the original span of <paramref name="reference"/>, the reference to a macro
+    /// parameter that it replaces (<see cref="MacroParameterSpanAnnotationKind"/>).
+    /// </summary>
+    public static TNode WithMacroParameterSpanFrom<TNode>(this TNode node, SyntaxNode reference)
+        where TNode : SyntaxNode
+    {
+        foreach (var annotation in reference.GetAnnotations(OriginalSpanAnnotationKind))
+        {
+            node = node.WithAdditionalAnnotations(
+                new SyntaxAnnotation(MacroParameterSpanAnnotationKind, annotation.Data));
+        }
+
+        return node;
+    }
 
     /// <summary>
     /// Attaches a <see cref="SpilledTypeSpanAnnotationKind"/> annotation to <paramref name="node"/> carrying the original

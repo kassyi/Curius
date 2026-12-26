@@ -144,11 +144,72 @@ const FirstTestPort = 20000;
 const LastTestPort = 32000;
 
 /** How many ports a self-test run uses, from its first one. */
-const TestPortSpan = 24;
+export const TestPortSpan = 26;
 
-/** The first port of a self-test run; the run uses this one and the ports after it, `TestPortSpan` in all. */
-export function firstTestPort(): number {
+/** How many first ports `firstTestPort` tries before it gives up. */
+const TestPortAttempts = 50;
+
+/** How long one port probe of `firstTestPort` waits for its connection to be accepted or refused. */
+const TestPortProbeMs = 5000;
+
+/**
+ * Why a port is taken, or `undefined` when it is free: a connection to it on 127.0.0.1 must be refused. Listening is
+ * no test: on Windows a scheduler can listen on 127.0.0.1 while another program listens on 0.0.0.0 at the same port,
+ * and that program then answers the test's clients. Any other outcome (accepted, another error, no answer) counts as
+ * taken.
+ */
+function portTaken(port: number, connectTo: (port: number) => net.Socket): Promise<string | undefined> {
+  return new Promise((resolve) => {
+    const socket = connectTo(port);
+    const done = (reason: string | undefined): void => {
+      socket.destroy();
+      resolve(reason);
+    };
+    socket.setTimeout(TestPortProbeMs);
+    socket.once("connect", () => done("a program accepts connections on it"));
+    socket.once("timeout", () => done(`no answer within ${TestPortProbeMs} ms`));
+    socket.once("error", (error) => {
+      const code = errorCode(error);
+      done(code === "ECONNREFUSED" ? undefined : `the connection failed with ${code ?? error.message}`);
+    });
+  });
+}
+
+/** A first port drawn at random from the self-test's range, its whole span inside it. */
+export function randomFirstTestPort(): number {
   return FirstTestPort + Math.floor(Math.random() * (LastTestPort - TestPortSpan - FirstTestPort));
+}
+
+/**
+ * The first port of a self-test run; the run uses this one and the ports after it, `TestPortSpan` in all, and none of
+ * them is in use when it is chosen. A first port whose span holds a port in use is drawn again, up to `attempts`
+ * times; after that it fails, naming the ports it found taken. `pick` draws a first port and `connectTo` starts the
+ * connection to a port (a check gives its own).
+ */
+export async function firstTestPort(
+  options: { pick?: () => number; attempts?: number; connectTo?: (port: number) => net.Socket } = {},
+): Promise<number> {
+  const pick = options.pick ?? randomFirstTestPort;
+  const attempts = options.attempts ?? TestPortAttempts;
+  const connectTo = options.connectTo ?? ((port: number) => net.connect({ host: "127.0.0.1", port }));
+  const refusals: string[] = [];
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    const first = pick();
+    if (!Number.isInteger(first) || first < 1 || first + TestPortSpan - 1 > 65535) {
+      throw new Error(`self-test port: ${first} is not the first of ${TestPortSpan} ports`);
+    }
+    const ports = Array.from({ length: TestPortSpan }, (_, i) => first + i);
+    const reasons = await Promise.all(ports.map((port) => portTaken(port, connectTo)));
+    const taken = ports.flatMap((port, i) => (reasons[i] === undefined ? [] : [`${port} (${reasons[i]})`]));
+    if (taken.length === 0) {
+      return first;
+    }
+    refusals.push(`from ${first}: ${taken.join(", ")}`);
+  }
+  throw new Error(
+    `self-test port: no ${TestPortSpan} free ports in a row after ${attempts} attempt(s); ports in use ` +
+      refusals.slice(-5).join("; "),
+  );
 }
 
 /**
@@ -482,8 +543,10 @@ export class QueueFixture {
   };
 
   // --slots: a scheduler that a client restarts gets the same capacity as the test one.
-  readonly client = (port: number, command: string, extra: string[] = []): Client => {
-    const args = [EntryScript, "run", "--port", String(port), "--slots", "2", "--weight", "1", ...extra, "--", command];
+  // --exclusive refuses a weight: `weighted` false leaves it out.
+  readonly client = (port: number, command: string, extra: string[] = [], weighted = true): Client => {
+    const weight = weighted ? ["--weight", "1"] : [];
+    const args = [EntryScript, "run", "--port", String(port), "--slots", "2", ...weight, ...extra, "--", command];
     const child = spawn(process.execPath, args, {
       stdio: ["ignore", "ignore", "pipe"],
       windowsHide: true,

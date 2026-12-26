@@ -17,13 +17,9 @@
 (29,30)-(29,63) CURI0001 analyzer: Object creation ('new') is not supported in GPU kernels. Only struct instantiation, SharedMemory<T> and an array of a constant size that initializes a local variable are allowed; use stackalloc for a temporary array.
 
 ## Diagnostics/UnsupportedSyntaxNodes.cu.cs
-(12,19)-(12,39) CURI0003 analyzer: The syntax 'CheckedExpression' is not supported in Curius GPU kernels
-(13,9)-(16,10) CURI0003 analyzer: The syntax 'UncheckedStatement' is not supported in Curius GPU kernels
 (20,35)-(20,54) CURI0003 analyzer: The syntax 'FunctionPointerType' is not supported in Curius GPU kernels
 (29,9)-(29,28) CURI0003 analyzer: The syntax 'FunctionPointerType' is not supported in Curius GPU kernels
 (38,9)-(38,12) CURI0002 analyzer: The string type is not supported in GPU kernels
-(47,19)-(47,39) CURI0003 analyzer: The syntax 'UncheckedExpression' is not supported in Curius GPU kernels
-(48,19)-(48,46) CURI0003 analyzer: The syntax 'UncheckedExpression' is not supported in Curius GPU kernels
 
 ## Diagnostics/UnsupportedSyntaxKinds.cu.cs
 (13,26)-(13,28) CURI0003 analyzer: The syntax 'IndexExpression' is not supported in Curius GPU kernels
@@ -35,10 +31,9 @@
 ## Diagnostics/WithExpressionUnsupported.cu.cs
 (42,35)-(42,57) CURI0112 analyzer: Parameter 'source' of device function 'WithExpressionUnsupportedKernels.ClassRecord' has the type 'WithRecordClass', which holds references to managed objects and has no device representation. Pass the values the code reads, or structs, instead.
 (44,20)-(44,41) CURI0003 analyzer: The syntax 'with expression on a reference type (heap allocation)' is not supported in Curius GPU kernels
-(62,44)-(62,49) CURI0003 analyzer: The syntax 'with expression assigning the [GpuReadOnly] member 'Fixed'' is not supported in Curius GPU kernels
 
 ## Diagnostics/ComputedPropertyGetterFailure.cu.cs
-(11,25)-(11,39) CURI0003 analyzer: The syntax 'CheckedExpression' is not supported in Curius GPU kernels
+(11,34)-(11,39) CURI0003 analyzer: The syntax 'integer arithmetic on a nullable value in a checked context (use an unchecked context)' is not supported in Curius GPU kernels
 
 ## Diagnostics/DynamicSharedMemoryWithoutTable.cu.cs
 (12,27)-(12,80) CURI0003 analyzer: The syntax 'dynamic SharedMemory<T> reached outside a kernel or a static device function' is not supported in Curius GPU kernels
@@ -128,8 +123,17 @@
 (58,9)-(58,12) CURI0003 analyzer: The syntax 'Operator macro '++' is expanded only as the right side of an assignment statement, or as an operand of an operator macro there; assign it to a variable first, as in 't = a + b;'' is not supported in Curius GPU kernels
 (59,23)-(59,28) CURI0003 analyzer: The syntax 'Operator macro '+' is expanded only as the right side of an assignment statement, or as an operand of an operator macro there; assign it to a variable first, as in 't = a + b;'' is not supported in Curius GPU kernels
 (105,9)-(105,24) CURI0003 analyzer: The syntax 'Operator macro '-' returns 'NarrowValue', but the operand of '-' takes 'WideValue'; assign it to a variable first, as in 't = a + b; c = c + t;'' is not supported in Curius GPU kernels
-(146,40)-(146,45) CURI0003 analyzer: The syntax 'Operator macro '-' is under a user-defined conversion, which its expansion would drop; assign it to a variable first, as in 't = a + b;', and convert the variable' is not supported in Curius GPU kernels
-(147,36)-(147,41) CURI0003 analyzer: The syntax 'Operator macro '-' is under a user-defined conversion, which its expansion would drop; assign it to a variable first, as in 't = a + b;', and convert the variable' is not supported in Curius GPU kernels
+(146,40)-(146,45) CURI0003 analyzer: The syntax 'Operator macro '-' is under a conversion, which its expansion would drop; assign it to a variable first, as in 't = a + b;', and convert the variable' is not supported in Curius GPU kernels
+(147,36)-(147,41) CURI0003 analyzer: The syntax 'Operator macro '-' is under a conversion, which its expansion would drop; assign it to a variable first, as in 't = a + b;', and convert the variable' is not supported in Curius GPU kernels
+(193,20)-(193,25) CURI0003 analyzer: The syntax 'Operator macro '*' is under a conversion, which its expansion would drop; assign it to a variable first, as in 't = a + b;', and convert the variable' is not supported in Curius GPU kernels
+(194,25)-(194,30) CURI0003 analyzer: The syntax 'Operator macro '*' is under a conversion, which its expansion would drop; assign it to a variable first, as in 't = a + b;', and convert the variable' is not supported in Curius GPU kernels
+(195,25)-(195,30) CURI0003 analyzer: The syntax 'Operator macro '*' is under a conversion, which its expansion would drop; assign it to a variable first, as in 't = a + b;', and convert the variable' is not supported in Curius GPU kernels
+(196,30)-(196,35) CURI0003 analyzer: The syntax 'Operator macro '*' is under a conversion, which its expansion would drop; assign it to a variable first, as in 't = a + b;', and convert the variable' is not supported in Curius GPU kernels
+(197,24)-(197,29) CURI0003 analyzer: The syntax 'Operator macro '*' is under a conversion, which its expansion would drop; assign it to a variable first, as in 't = a + b;', and convert the variable' is not supported in Curius GPU kernels
+(241,20)-(241,25) CURI0003 analyzer: The syntax 'Operator macro '%' is under a conversion, which its expansion would drop; assign it to a variable first, as in 't = a + b;', and convert the variable' is not supported in Curius GPU kernels
+(242,21)-(242,26) CURI0003 analyzer: The syntax 'Operator macro '%' is under a conversion, which its expansion would drop; assign it to a variable first, as in 't = a + b;', and convert the variable' is not supported in Curius GPU kernels
+(243,24)-(243,29) CURI0003 analyzer: The syntax 'Operator macro '%' is under a conversion, which its expansion would drop; assign it to a variable first, as in 't = a + b;', and convert the variable' is not supported in Curius GPU kernels
+(244,19)-(244,24) CURI0003 analyzer: The syntax 'Operator macro '%' is under a conversion, which its expansion would drop; assign it to a variable first, as in 't = a + b;', and convert the variable' is not supported in Curius GPU kernels
 
 ## Diagnostics/OperatorMacroUnreachableTarget.cu.cs
 (50,9)-(50,18) CURI0003 analyzer: The syntax 'Operator macro target 'Hidden.Add' is not accessible here and is declared in struct 'Hidden', which is not accessible either: the managed CPU path calls such a target through [UnsafeAccessor], which can name an inaccessible class but not an inaccessible struct; make 'Hidden' or the target accessible here' is not supported in Curius GPU kernels

@@ -28,6 +28,9 @@ internal static class DeviceImportAssembler
     public static EquatableArray<ImportedDeviceRecord> Collect(Compilation compilation, string excludedAssemblies = "")
     {
         var records = ImmutableArray.CreateBuilder<ImportedDeviceRecord>();
+        // [WHY] A record of a path that the compilation declares itself would be emitted under the same C++ name as the
+        // compilation's own text (CURI0090 when the other assembly's one is used); the compilation's own declaration
+        // wins. Both stay when the compilation's type has another C++ name than the one of an extern-aliased assembly
         foreach (var reference in compilation.References)
         {
             if (compilation.GetAssemblyOrModuleSymbol(reference) is IAssemblySymbol assembly &&
@@ -35,7 +38,9 @@ internal static class DeviceImportAssembler
             {
                 DeviceExportTable.ForAssembly(assembly).Records
                     .AsStackEnumerable()
-                    .Where(compilation, static (imported, c) => imported.IsCompatible && !IsDeclaredIn(imported.Record, c))
+                    .Where((compilation, aliased: GlobalCppNames.IsAliasedOnly(reference)),
+                        static (imported, s) => imported.IsCompatible &&
+                            !DeviceExportTable.IsNameTakenIn(imported.Record, s.compilation, s.aliased))
                     .AddTo(records);
             }
         }
@@ -60,11 +65,6 @@ internal static class DeviceImportAssembler
 
         return false;
     }
-
-    // [WHY] A record of a path that the compilation declares itself would be emitted under the same C++ name as the
-    // compilation's own text (CURI0090 when the other assembly's one is used); the compilation's own declaration wins
-    private static bool IsDeclaredIn(DeviceExportRecord record, Compilation compilation) =>
-        DeviceExportTable.IsDeclaredIn(record, compilation);
 
     /// <summary>The device code of <paramref name="records"/> that <paramref name="ownTexts"/> reach, for one dialect.</summary>
     /// <remarks>
@@ -154,14 +154,15 @@ internal static class DeviceImportAssembler
     /// The calls of <see cref="ImportedDeviceCode.Calls"/> by caller, built once per module for
     /// <see cref="ExtendReach"/>.
     /// </summary>
-    public static Dictionary<string, List<string>> IndexCalls(EquatableArray<(string Name, string Callee)> calls)
+    public static Dictionary<string, ImmutableArray<string>.Builder> IndexCalls(
+        EquatableArray<(string Name, string Callee)> calls)
     {
-        var byCaller = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+        var byCaller = new Dictionary<string, ImmutableArray<string>.Builder>(StringComparer.Ordinal);
         foreach (var (caller, callee) in calls)
         {
             if (!byCaller.TryGetValue(caller, out var callees))
             {
-                callees = [];
+                callees = ImmutableArray.CreateBuilder<string>();
                 byCaller[caller] = callees;
             }
 
@@ -177,7 +178,7 @@ internal static class DeviceImportAssembler
     /// the module's own call graph does not see.
     /// </summary>
     public static EquatableArray<string> ExtendReach(EquatableArray<string> names,
-        Dictionary<string, List<string>> callsByCaller)
+        Dictionary<string, ImmutableArray<string>.Builder> callsByCaller)
     {
         if (names.IsDefaultOrEmpty || callsByCaller.Count == 0)
         {
@@ -193,11 +194,11 @@ internal static class DeviceImportAssembler
                 continue;
             }
 
-            foreach (var callee in callees)
+            for (var i = 0; i < callees.Count; i++)
             {
-                if (reached.Add(callee))
+                if (reached.Add(callees[i]))
                 {
-                    pending.Push(callee);
+                    pending.Push(callees[i]);
                 }
             }
         }

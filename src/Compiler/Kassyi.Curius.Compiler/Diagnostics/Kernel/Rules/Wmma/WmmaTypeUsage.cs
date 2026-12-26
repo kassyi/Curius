@@ -189,7 +189,7 @@ internal static class WmmaTypeUsage
         if (type.TypeKind == TypeKind.Struct &&
             !type.ContainingNamespace.IsSystemOrNumerics() &&
             !type.ContainingNamespace.IsCoreNamespace() &&
-            visits.TryVisit(type))
+            visits.TryVisitThroughTypeArguments(type))
         {
             foreach (var candidate in type.GetMembers())
             {

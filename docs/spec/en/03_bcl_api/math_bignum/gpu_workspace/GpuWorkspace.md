@@ -50,7 +50,11 @@ The maximum word count for BigInteger operations.
 The GPU execution backend engine to utilize (`CuriusAot`).
 
 `useIsolatedContext` _Boolean_<br>
-Whether to create and use an isolated CUDA context (`cuCtxCreate_v2`) instead of the shared global context. Do not make a potentially unsafe call (an allocation, such as a `GpuBigUInt` larger than every pooled buffer, a free, or an event query) while the workspace stream of an isolated context captures in global or thread-local mode: in a created context the driver currently ends the process with an access violation instead of returning `CUDA_ERROR_STREAM_CAPTURE_UNSUPPORTED` (NVIDIA bug 7081224). Relaxed mode is not affected.
+Whether to create and use an isolated CUDA context (`cuCtxCreate_v2`) instead of the shared global context. The calls that Curius makes for itself (an allocation, such as a `GpuBigUInt` larger than every pooled buffer, a free, a wait for its own stream, those of a generated launch method) are made in relaxed capture mode, so they work while any stream captures in global or thread-local mode.
+
+A wait for the stream of this workspace while that stream captures cannot be recorded. An operation that reads a value back throws `NotSupportedException`, a generated launch method that waits throws `InvalidOperationException`, and the capture goes on. [GpuKernelLoader.GlobalContext](../../host_runtime/GpuKernelLoader.md#globalcontext) lists the launches that conflict with a capture.
+
+A direct driver call of the user is not relaxed: a potentially unsafe call (an allocation, a free, or an event query) while a stream captures fails. While the created context of a workspace is alive, the driver currently ends the process with an access violation instead of returning `CUDA_ERROR_STREAM_CAPTURE_UNSUPPORTED` (NVIDIA bug 7081224). This holds for a call in any context of the process, the global one included.
 
 #### Exceptions
 
@@ -149,7 +153,14 @@ public IntPtr Stream { get; }
 
 While GpuMath captures an internal graph (`GpuBigIntExpr.CompileToGraph` or wide `ModPow`), this property returns the capture's dedicated non-blocking stream to the capturing thread and always returns this workspace's own stream to other threads. The resulting graph replays on this workspace's stream.
 
-Buffers freed during an internal capture belong to the graph and return to the pool when it is disposed; other threads using the workspace meanwhile go through the shared pool. A capture started directly on this stream cannot be tracked: buffers freed during it stay parked until disposal, and allocations come only from the pool.
+Buffers freed during an internal capture belong to the graph and return to the pool when it is disposed; other threads using the workspace meanwhile go through the shared pool.
+
+While you capture this stream yourself, each GpuMath operation becomes one child graph node of your graph:
+
+- Every launch computes the operation from the values that its operands hold at that time.
+- An operation that needs a value of the device to go on (a comparison, a division, a square root, `Sum` or `Max` of a vector) throws `NotSupportedException`. So does one that copies host memory (`GpuBigUInt.FromBigInteger` of a value other than zero, a constructor that takes an array), because the graph would keep the address of the host memory and not its words: create such values before the capture. Your graph and the capture stay as they were, and the next operation can be recorded.
+- `CompileToGraph`, `EvaluateWithCudaGraph` and the launch of a compiled graph throw `NotSupportedException`: they wait for the device.
+- Buffers freed during your capture stay parked until the workspace is disposed, because your graph may still write them. A size that the pool lacks is allocated from the driver, in relaxed capture mode.
 
 ## Transcendental
 
@@ -253,7 +264,8 @@ public void ThrowIfDeviceErrors();
 A result did not fit in the buffer the caller chose, or an unsigned result was below zero (a domain error).
 
 `InvalidOperationException`<br>
-An on-device correction did not converge, or the workspace stream is capturing a CUDA graph, which cannot wait.
+An on-device correction did not converge, the workspace stream is capturing a CUDA graph, which cannot wait, or the
+workspace was created in the [other execution mode](#one-execution-mode-per-workspace).
 
 `AggregateException`<br>
 Both a domain error and a correction failure were reported.
@@ -268,6 +280,41 @@ Prior to this architecture, GPU data structures required granular, per-field man
 - **Automatic Registration**: Constructors of GPU data types (such as [GpuBigUInt](../gpu_big_int_and_uint/GpuBigUInt.md) and [GpuBigIntMatrix2x2](../gpu_big_int_and_uint/GpuBigIntMatrix2x2.md)) automatically register newly allocated instances into their parent `GpuWorkspace` via `Track(this)`.
 - **Deterministic Bulk Disposal**: When `GpuWorkspace.Dispose()` is invoked (typically via a `using` statement), any leaked CUDA Graph capture on `Stream` is aborted first, and all tracked GPU buffers, memory manager pools, streams, and scratchpads are reclaimed collectively within a guarded `CudaContextScope`, eliminating manual disposal boilerplate and leak risks.
 - **Double-Free Safety**: The underlying memory manager maintains active allocation registries to ensure that if a tracked resource is manually disposed early by the caller, redundant teardown during workspace disposal is safely ignored.
+
+### One Workspace per Call
+
+Every GpuMath method that takes several `GpuBigUInt`, `GpuBigInt` or `GpuBigFloat` operands (views, borrowed views, arrays, the operands of an expression, and the result or the target the caller chose included) requires all of them to belong to one `GpuWorkspace`. Each workspace has its own CUDA stream and memory pool, and nothing orders one stream against another, so an operand of another workspace would be read before it is ready or after its memory is reused. The method checks this before it queues any work, in CPU fallback mode as well, and throws `ArgumentException` that names the parameters and says that they must share a workspace.
+
+- **Expressions and vector expressions**: an expression tree (`GpuBigUIntExpr`, `GpuBigIntExpr`) and a vector expression (`AsVectorizedEnumerable()` chains, with their scalars, reductions and counts) are walked once before the evaluation queues any work; an array, a scalar, a leaf or the target of one node on another workspace throws. A node that a caller implements through the public expression interfaces is opaque to the walk: it evaluates itself with the workspace it is given, and the GpuMath operands it uses are checked when it evaluates them. Under the CPU fallback a vector expression throws `NotSupportedException` before this check.
+- **Operators of `GpuBigFloat` and `GpuBigUFloat`**: each operator checks its two operands before it queues its own work; an expression of several operators is converted one operator at a time.
+- **Handle-level provider APIs**: the public providers (`CuriusKernelProvider`, `KernelBasicMathHandler`, `KernelAdvancedMathHandler`, `CSharpCpuBigIntProvider`) check the workspace they are given against their number operands, but the float providers take raw memory handles, which carry no workspace; keeping those handles on the workspace of the call is the responsibility of the caller and is outside this contract.
+
+```csharp
+using var a = new GpuWorkspace(4096);
+using var b = new GpuWorkspace(4096);
+using var x = new GpuBigUInt(a, 64);
+using var y = new GpuBigUInt(b, 64);
+using var sum = new GpuBigUInt(a, 65);
+GpuBigIntMath.Add(x, y, sum); // ArgumentException: y is on another workspace
+```
+
+### One Execution Mode per Workspace
+
+A workspace belongs to the mode it was created in: its numbers are in device memory on the GPU and in host memory in CPU
+fallback mode (`GpuKernelLoader.ForceCpuFallback`). In the other mode, `Provider`, `Stream`, `MemoryManager`,
+`ThrowIfDeviceErrors()`, the `ToProxy()` methods of the numbers and every operation on them throw
+`InvalidOperationException`.
+
+```csharp
+using var workspace = new GpuWorkspace(4096);   // on the GPU
+using var x = new GpuBigUInt(workspace, 64);
+GpuKernelLoader.ForceCpuFallback = true;
+x.ToBigInteger();                               // InvalidOperationException
+```
+
+- **Release**: `Dispose` of the workspace, its numbers and its graphs works in either mode.
+- **Not checked**: the provider methods that take only a pointer, and the providers of one processor
+  (`CSharpCpuBigIntProvider`, `KernelBasicMathHandler`, `KernelAdvancedMathHandler`) when they are called directly.
 
 **Thread Safety:** Instance members are thread-safe for allocation pooling and resource tracking.
 

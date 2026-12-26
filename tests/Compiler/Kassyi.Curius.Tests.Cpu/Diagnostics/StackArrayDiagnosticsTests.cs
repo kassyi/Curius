@@ -14,6 +14,7 @@ public class StackArrayDiagnosticsTests
 {
     private const string Escapes = "Analyzers/StackArrays/StackArrayEscapes.cu.cs";
     private const string LambdaCaptures = "Analyzers/StackArrays/StackArrayLambdaCaptures.cu.cs";
+    private const string DelegateStores = "Analyzers/StackArrays/StackArrayDelegateStores.cu.cs";
     private const string Shapes = "Analyzers/StackArrays/StackArrayShapes.cu.cs";
     private const string FromEnd = "Analyzers/StackArrays/ElementFromEnd.cu.cs";
     private const string MultidimensionalParameters = "Analyzers/MultidimensionalArrayParameters.cu.cs";
@@ -21,7 +22,9 @@ public class StackArrayDiagnosticsTests
     private const string ArrayLikeMultidimensionalField = "Analyzers/ArrayLikeMultidimensionalField.cu.cs";
     private const string CyclicStructParameter = "Analyzers/CyclicStructParameter.cu.cs";
     private const string CollectionSpanSpread = "Analyzers/StackArrays/CollectionSpanSpreadWithBarrier.cu.cs";
+    private const string SpreadAcrossJump = "Analyzers/StackArrays/SpreadAcrossJump.cu.cs";
     private const string RefLocalChain = "Analyzers/StackArrays/RefLocalChain.cu.cs";
+    private const string ReferenceReceivers = "Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs";
     private const string CarrierStructs = "Analyzers/CarrierStructs.cs";
     private const string RefArrayParameter = "Analyzers/StackArrays/RefArrayParameterStackArray.cu.cs";
 
@@ -81,6 +84,7 @@ public class StackArrayDiagnosticsTests
     [Theory]
     [InlineData(Escapes, new[] { 148, 296 })]
     [InlineData(RefLocalChain, new int[0])]
+    [InlineData(ReferenceReceivers, new int[0])]
     [Scenario(TestScenario.HappyPath)]
     public void StackArrayTestCase_CompiledAsCSharp_HasOnlyTheKnownErrors(string testCase, int[] knownErrorLines)
     {
@@ -92,6 +96,32 @@ public class StackArrayDiagnosticsTests
                 .Where(static d => d.Severity == DiagnosticSeverity.Error)
                 .Select(static d => d.Location.GetLineSpan().StartLinePosition.Line + 1)
                 .Order());
+    }
+
+    // A receiver of an extension method, and an argument of an in parameter, are passed by reference without a keyword.
+    // Only a call that returns that reference on every path is reported: Pick returns another one
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task StackArrayThatOutlivesScope_ReferencePassedWithoutKeyword_ReportsCuri0091AtReturn(string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(ReferenceReceivers, dialect);
+
+        Assert.Equal(
+            [
+                (Analyzer, 43, 16, 43, 31),
+                (Analyzer, 50, 16, 50, 33),
+                (Analyzer, 57, 16, 57, 58),
+                (Analyzer, 64, 16, 64, 36),
+                (Analyzer, 151, 16, 151, 21),
+                (Analyzer, 158, 16, 158, 42),
+                (Analyzer, 222, 16, 222, 63),
+                (Analyzer, 229, 16, 229, 45),
+                (Analyzer, 236, 16, 236, 66),
+                (Analyzer, 250, 16, 250, 72)
+            ],
+            diagnostics.Ranges(CuriusDiagnostics.StackArrayEscapes.Id));
     }
 
     // The analysis of a chain of conditional refs must not grow with the number of paths through it
@@ -199,6 +229,44 @@ public class StackArrayDiagnosticsTests
         Assert.Equal("extra lines:",
             "extra lines:" + string.Join(",", actual.Except(expected).Select(r => " " + r.Item2)));
         Assert.Equal(expected, actual);
+    }
+
+    // Each way to reach the function that stores its argument is reported at the store; a function that only reads, and
+    // one that never gets a stack array, are not reported
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task StackArrayPassedToDelegate_StoredOutsideItsScope_ReportsCuri0091AtEachMarkedStore(string dialect)
+    {
+        var expected = RoslynTestUtility.ReadTestCase(DelegateStores)
+            .Split('\n')
+            .Index()
+            .Where(static line => line.Item.TrimEnd().EndsWith("// store", StringComparison.Ordinal))
+            .Select(static line => line.Index + 1)
+            .ToArray();
+        Assert.Equal(20, expected.Length);
+
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(DelegateStores, dialect);
+
+        Assert.Equal(
+            expected,
+            diagnostics.Ranges(CuriusDiagnostics.StackArrayEscapes.Id).Select(static range => range.StartLine));
+    }
+
+    // The analyzers are off under tests/, so the build of the differential kernels does not show a wrong report
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.HappyPath)]
+    public async Task StackArrayArgument_ReadOrHandedBack_ReportsNoCuri0091(string dialect)
+    {
+        var kernels = File.ReadAllText(RepositoryPaths.Combine("tests", "Compiler", "Kassyi.Curius.Tests.Shared",
+            "Differential", "StackArrayArgumentKernels.cu.cs"));
+
+        var diagnostics = await KernelDiagnostics.RunAsync(kernels, dialect);
+
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.StackArrayEscapes.Id));
     }
 
     // The launcher gives the caller the array a ref or out parameter holds after the kernel, whose C++ scope has ended
@@ -444,5 +512,23 @@ public class StackArrayDiagnosticsTests
         Assert.Contains(
             run.Output.SyntaxTrees,
             tree => tree.ToString().Contains(expectedMessage, StringComparison.Ordinal));
+    }
+
+    // The declaration that a goto jumps over is written as its storage and a fill, which knows no length of a spread
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task ArrayWithSpread_UnderAGoto_ReportsCuri0003AtSpread(string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(SpreadAcrossJump, dialect);
+
+        Assert.Equal(
+            [(Analyzer, 17, 20, 17, 27)],
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "'SpreadElement'"));
+
+        var compilation = RoslynTestUtility.CreateCompilation(RoslynTestUtility.ReadTestCase(SpreadAcrossJump));
+        var run = await KernelDiagnostics.RunCompilationAsync(compilation, dialect);
+        Assert.Equal([("(17,20): CURI0003", true)], KernelDiagnostics.FindStatedFailures(run));
     }
 }

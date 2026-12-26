@@ -220,7 +220,8 @@ public readonly struct GpuBigIntExpr : IDisposable
     /// </exception>
     /// <exception cref="NotSupportedException">
     /// The expression divides or takes a remainder (<c>/</c>, <c>%</c>, and the StackLinq <c>Average</c>, which
-    /// divides by the count): their sizes are read from the device, which a capture cannot record.
+    /// divides by the count): their sizes are read from the device, which a capture cannot record. Or you are capturing
+    /// the workspace stream yourself.
     /// </exception>
     public GpuBigIntExecutableGraph CompileToGraph(GpuWorkspace workspace, GpuBigUInt? targetResult = null) =>
         Compile(workspace, targetResult, ownsExpression: true);
@@ -238,6 +239,7 @@ public readonly struct GpuBigIntExpr : IDisposable
     /// The expression stays usable afterwards: the internal graph holds it only while it runs.
     /// </remarks>
     /// <exception cref="InvalidOperationException">The expression has been compiled into a CUDA graph that is alive.</exception>
+    /// <exception cref="NotSupportedException">As for <see cref="CompileToGraph"/>.</exception>
     public GpuBigInt EvaluateWithCudaGraph(GpuWorkspace workspace, GpuBigUInt? targetResult = null)
     {
         var executableGraph = Compile(workspace, targetResult, ownsExpression: false);
@@ -266,6 +268,7 @@ public readonly struct GpuBigIntExpr : IDisposable
     /// <paramref name="targetResult"/> it is a borrowed value of that buffer.
     /// </returns>
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+    /// <exception cref="NotSupportedException">As for <see cref="CompileToGraph"/>.</exception>
     /// <remarks>
     /// <para>
     /// Only the final wait is asynchronous. Compilation (a warm-up evaluation, capture and instantiation) runs
@@ -303,7 +306,10 @@ public readonly struct GpuBigIntExpr : IDisposable
     // life; EvaluateWithCudaGraph lends it only while its internal graph exists.
     private GpuBigIntExecutableGraph Compile(GpuWorkspace workspace, GpuBigUInt? targetResult, bool ownsExpression)
     {
+        // Before the warm-up, which would report it as a failed warm-up
+        ExpressionWorkspaceChecks.ThrowIfOther(Node, workspace, targetResult);
         GraphOwnership.ThrowIfOwned(Node);
+        CaptureGate.ThrowIfNotDirect(workspace, "Compiling an expression into a CUDA graph runs it once and waits for it");
 
         // 1. Warm-up execution to trigger the lazy memory allocations and module loads before graph capture begins, so
         // that the capture finds its buffers in the pool instead of allocating them while it records.

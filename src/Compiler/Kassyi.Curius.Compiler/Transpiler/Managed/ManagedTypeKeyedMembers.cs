@@ -1,4 +1,15 @@
+using Microsoft.CodeAnalysis.Operations;
+
 namespace Kassyi.Curius.Compiler.Transpiler;
+
+/// <summary>
+/// A conversion or a truth test whose closed struct needs a type-key scope: <paramref name="Result"/> is the type that
+/// the conversion produces, and <see langword="null"/> for <c>operator true</c> (the result is a <c>bool</c>).
+/// <paramref name="Returned"/> is the return type of the operator that C# runs without a cast, and
+/// <see langword="null"/> for a cast that the user wrote and for <c>operator true</c>.
+/// </summary>
+internal readonly record struct TypeKeyedOperator(INamedTypeSymbol Struct, ITypeSymbol? Result,
+    ITypeSymbol? Returned = null);
 
 /// <summary>
 /// Finds the uses, in a managed kernel body, of a property or an indexer of a generic struct that declares
@@ -10,8 +21,9 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// </summary>
 /// <remarks>
 /// A static or instance method of a generic struct is emitted once for the struct definition, in every dialect, so it
-/// takes no scope. A creation or a <c>with</c> is wrapped for its constructor and its initializer
-/// (<see cref="TypeKeyedCreations"/>).
+/// takes no scope. The <c>Dispose</c> that a <c>using</c> calls is emitted for each closed struct, so the <c>using</c>
+/// runs it in one (<see cref="FindDisposeStruct"/>). A creation or a <c>with</c> is wrapped for its constructor and its
+/// initializer (<see cref="TypeKeyedCreations"/>).
 /// </remarks>
 internal static class ManagedTypeKeyedMembers
 {
@@ -53,6 +65,118 @@ internal static class ManagedTypeKeyedMembers
         }
 
         return GetScopeStruct(property, model.Compilation);
+    }
+
+    /// <summary>
+    /// Adds to <paramref name="into"/>, from the inside out, the user-defined conversions and the <c>operator true</c>
+    /// that C# runs on the value of <paramref name="use"/> and whose closed struct needs a type-key scope
+    /// (<see cref="TypeKeyedOperator"/>).
+    /// </summary>
+    /// <remarks>
+    /// An explicit cast is the use itself; an implicit conversion or a truth test has no syntax node of its own, so it
+    /// is the use that C# converts or tests (the operation over the same syntax). The name of a member access is never
+    /// a use: a local that the state machine lowers to <c>context.x</c> maps both nodes to one source node, and the
+    /// access is the one that holds the value.
+    /// </remarks>
+    public static void FindOperatorScopes(ExpressionSyntax use, SemanticModel model,
+        ImmutableArray<TypeKeyedOperator>.Builder into)
+    {
+        if (use is ParenthesizedExpressionSyntax || use.Parent is MemberAccessExpressionSyntax access &&
+            access.Name == use)
+        {
+            return;
+        }
+
+        // The operator is declared in the struct that it converts from or to, so one of them is a generic struct: the
+        // check spares the operation of every other expression
+        if (!MentionsGenericStruct(use is CastExpressionSyntax operandCast ? operandCast.Expression : use, use, model))
+        {
+            return;
+        }
+
+        if (NameofOperator.Encloses(use, model))
+        {
+            return;
+        }
+
+        var compilation = model.Compilation;
+        if (use is CastExpressionSyntax cast &&
+            model.GetSymbol(cast) is IMethodSymbol { MethodKind: MethodKind.Conversion } written &&
+            GetScopeStruct(written, compilation) is { } castStruct &&
+            model.GetTypeSymbol(cast) is { IsRefLikeType: false } castType)
+        {
+            into.Add(new TypeKeyedOperator(castStruct, castType));
+        }
+
+        if (model.GetSafeOperation(use) is not { } operation)
+        {
+            return;
+        }
+
+        for (var parent = operation.Parent;
+             parent is IConversionOperation { IsImplicit: true } conversion && conversion.Syntax == operation.Syntax;
+             parent = parent.Parent)
+        {
+            // C# takes no ref struct as a type argument, so no call can pass it through a scope (CURI0128)
+            if (conversion.OperatorMethod is { } method && conversion.Type is { IsRefLikeType: false } type &&
+                GetScopeStruct(method, compilation) is { } converted)
+            {
+                into.Add(new TypeKeyedOperator(converted, type, method.ReturnType));
+            }
+        }
+
+        if (StructTruthOperatorEmitter.FindImplicitTest(operation) is { } test &&
+            GetScopeStruct(test, compilation) is { } tested)
+        {
+            into.Add(new TypeKeyedOperator(tested, null));
+        }
+    }
+
+    // Whether the type of the operand, or the type that C# converts the use to, is a generic struct (a lifted operator:
+    // the nullable of one)
+    private static bool MentionsGenericStruct(ExpressionSyntax operand, ExpressionSyntax use, SemanticModel model)
+    {
+        return IsGenericStruct(model.GetTypeSymbol(operand)) || IsGenericStruct(model.GetTypeSymbol(use)) ||
+               IsGenericStruct(model.GetConvertedTypeSymbol(use));
+    }
+
+    private static bool IsGenericStruct(ITypeSymbol? type) =>
+        type is not null && (type.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T
+            ? type is INamedTypeSymbol { TypeArguments: [{ TypeKind: TypeKind.Struct, } inner] } &&
+              inner is INamedTypeSymbol { IsGenericType: true }
+            : type is INamedTypeSymbol { TypeKind: TypeKind.Struct, IsGenericType: true });
+
+    /// <summary>
+    /// Whether a conversion or a truth test of <paramref name="node"/> enters a type-key scope: the expression for
+    /// which <see cref="FindOperatorScopes"/> finds one that a call can wrap.
+    /// </summary>
+    public static bool HasOperatorScope(ExpressionSyntax node, SemanticModel model)
+    {
+        var scopes = ImmutableArray.CreateBuilder<TypeKeyedOperator>();
+        FindOperatorScopes(node, model, scopes);
+        return scopes.Count > 0;
+    }
+
+    /// <summary>
+    /// The closed struct whose type-key scope the <c>Dispose</c> of a <c>using</c> statement or declaration needs
+    /// (<paramref name="node"/>), or <see langword="null"/> when the node is none or its <c>Dispose</c> needs no scope.
+    /// </summary>
+    /// <param name="resource">The type of the declaration, or the expression that gives the resource.</param>
+    public static INamedTypeSymbol? FindDisposeStruct(SyntaxNode node, SemanticModel model,
+        out ExpressionSyntax? resource)
+    {
+        resource = node switch
+        {
+            UsingStatementSyntax { Declaration: { } declaration } => declaration.Type,
+            UsingStatementSyntax statement => statement.Expression,
+            LocalDeclarationStatementSyntax { UsingKeyword.RawKind: (int)SyntaxKind.UsingKeyword } local =>
+                local.Declaration.Type,
+            _ => null
+        };
+        return resource is not null && model.GetTypeSymbol(resource) is INamedTypeSymbol type &&
+               UsingDisposeLookup.Find(type, model.Compilation) is { } dispose
+            ? GetScopeStruct(dispose, model.Compilation)
+            : null;
     }
 
     // The closed structs whose members the targets of a deconstruction write, nested tuples and parentheses included:
@@ -119,13 +243,14 @@ internal static class ManagedTypeKeyedMembers
     }
 
     /// <summary>
-    /// The closed struct whose type-key scope a use of <paramref name="property"/> needs: its containing type when that
-    /// is a generic struct that declares <c>SharedMemory&lt;T&gt;</c> and an accessor of the property may reach a
-    /// declaration (<see cref="SharedMemoryReach"/>); otherwise <see langword="null"/>.
+    /// The closed struct whose type-key scope a use of <paramref name="member"/> (a property, a constructor, a
+    /// conversion, a truth operator or the <c>Dispose</c> of a <c>using</c>) needs: its containing type when that is a
+    /// generic struct that declares <c>SharedMemory&lt;T&gt;</c> and the code of the member may reach a declaration
+    /// (<see cref="SharedMemoryReach"/>); otherwise <see langword="null"/>.
     /// </summary>
-    public static INamedTypeSymbol? GetScopeStruct(IPropertySymbol property, Compilation compilation) =>
-        AsScopeStruct(property.ContainingType, compilation) is { } closedStruct &&
-        SharedMemoryReach.MayReach(property, compilation)
+    public static INamedTypeSymbol? GetScopeStruct(ISymbol member, Compilation compilation) =>
+        AsScopeStruct(member.ContainingType, compilation) is { } closedStruct &&
+        SharedMemoryReach.MayReach(member, compilation)
             ? closedStruct
             : null;
 

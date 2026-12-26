@@ -40,6 +40,12 @@ internal static class AotHostNames
     public const string AliasHeldArraysMethodPrefix = "AliasHeldArrays_";
 
     /// <summary>
+    /// The prefix of the method that describes the fields of an element type for a launch whose arguments overlap
+    /// (<see cref="StructLayoutMethodEmitter"/>).
+    /// </summary>
+    public const string AliasLayoutMethodPrefix = "AliasLayout_";
+
+    /// <summary>
     /// The prefix of the constant that a shadow struct declares for each field, holding the field's type name.
     /// </summary>
     public const string DebugNamePrefix = "DebugName_";
@@ -403,6 +409,21 @@ internal static class AotHostNames
     /// <summary>Gets <c>AliasHeldArrays_{key}</c>, as code inside <c>AotContexts</c> calls it.</summary>
     public static string GetAliasHeldArraysMethodName(ISymbol symbol, AotShadowNames names) =>
         GetName(symbol, AliasHeldArraysMethodPrefix, names);
+
+    /// <summary>Gets <c>AliasLayout_{key}</c>, as code inside <c>AotContexts</c> calls it.</summary>
+    public static string GetAliasLayoutMethodName(ISymbol symbol, AotShadowNames names) =>
+        GetName(symbol, AliasLayoutMethodPrefix, names);
+
+    /// <summary>
+    /// Gets the <c>AliasLayout_</c> method of the struct whose <c>Marshal_</c> method is
+    /// <paramref name="marshalMethodName"/>, qualified as that one is.
+    /// </summary>
+    public static string GetAliasLayoutMethodName(string marshalMethodName)
+    {
+        var at = marshalMethodName.LastIndexOf('.') + 1;
+        return marshalMethodName.Substring(0, at) + AliasLayoutMethodPrefix +
+            marshalMethodName.Substring(at + MarshalMethodPrefix.Length);
+    }
 
     /// <summary>Gets <c>HoldsArray_{key}</c>, as code inside <c>AotContexts</c> calls it.</summary>
     public static string GetHoldsArrayMethodName(ISymbol symbol, AotShadowNames names) =>

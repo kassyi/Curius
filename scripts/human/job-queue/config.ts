@@ -13,6 +13,7 @@ import {
   validateRemote,
   type RemoteWorkerConfig,
 } from "./remote/config.ts";
+import { validateRemoteRequires, type RemoteRequirement } from "./remote/requirements.ts";
 
 export { findDangerousSshOption, LocalRemotesFileName, type RemoteWorkerConfig };
 
@@ -92,6 +93,24 @@ export interface CompilerMemoryConfig {
    * needs no code change). Default true.
    */
   grant?: boolean;
+  /** Present (also when empty): a large build waits while another one compiles (large-build.ts). Absent: no such wait. */
+  largeBuilds?: LargeBuildsConfig;
+}
+
+/** The large builds that do not compile at once; it needs the memory headroom (`grant`) and the memory watch. */
+export interface LargeBuildsConfig {
+  /** The compile memory from which a job is a large build, in MB. Default 3000. */
+  mb?: number;
+  /** How many large builds may compile at once. Default 1. */
+  atOnce?: number;
+  /** How long one compile holds back the next large build at most, in seconds. Default 240. */
+  settleSeconds?: number;
+}
+
+/** The priorities of the chats (job-queue.js priority). */
+export interface PrioritiesConfig {
+  /** The share of each priority in the run time, from priority 1; their number is the number of priorities. */
+  shares?: number[];
 }
 
 export interface QueueConfig {
@@ -112,8 +131,11 @@ export interface QueueConfig {
   pools?: PoolsConfig;
   resources?: Record<string, ResourceConfig>;
   remotes?: Record<string, RemoteWorkerConfig>;
+  /** What a worktree must hold before its jobs may run on a remote worker. Default: nothing. */
+  remoteRequires?: RemoteRequirement[];
   legacyClients?: LegacyClientsConfig;
   compilerMemory?: CompilerMemoryConfig;
+  priorities?: PrioritiesConfig;
 }
 
 export interface LoadConfigOptions {
@@ -147,8 +169,10 @@ const TopLevelKeys = new Set([
   "pools",
   "resources",
   "remotes",
+  "remoteRequires",
   "legacyClients",
   "compilerMemory",
+  "priorities",
 ]);
 const PluginKeys = new Set(["name", "options"]);
 const PoolsKeys = new Set(["coresPerSlot", "minimumSlots", "memoryShare", "defaultTestMemoryMb"]);
@@ -156,7 +180,9 @@ const ResourceKeys = new Set(["slots", "lock", "probe", "holderWatch"]);
 const LockKeys = new Set(["seats"]);
 const ProbeKeys = new Set(["argv", "min", "timeoutMs", "settleMs"]);
 const LegacyClientsKeys = new Set(["testPattern", "testMemoryMb"]);
-const CompilerMemoryKeys = new Set(["unknownMb", "reserveMb", "grant", "realizedRatio"]);
+const CompilerMemoryKeys = new Set(["unknownMb", "reserveMb", "grant", "realizedRatio", "largeBuilds"]);
+const PrioritiesKeys = new Set(["shares"]);
+const LargeBuildsKeys = new Set(["mb", "atOnce", "settleSeconds"]);
 const RealizedRatioKeys = new Set(["quantile", "min"]);
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -200,6 +226,31 @@ export function defaultConfig(): QueueConfig {
       },
     },
   };
+}
+
+const MinPriorityShare = 0.001;
+const MaxPriorityShare = 1000;
+
+function validatePriorities(raw: unknown, warn: (message: string) => void): PrioritiesConfig {
+  if (!isPlainObject(raw)) {
+    throw new Error("config priorities must be an object");
+  }
+  warnUnknownKeys(raw, PrioritiesKeys, "priorities", warn);
+  const { shares } = raw;
+  if (shares === undefined) {
+    return {};
+  }
+  // The run time is divided by the share and added up: outside this range the sum loses the short jobs, or is infinite
+  const inRange = (value: unknown): value is number =>
+    typeof value === "number" && value >= MinPriorityShare && value <= MaxPriorityShare;
+  if (!Array.isArray(shares) || shares.length < 2 || !shares.every(inRange)) {
+    const range = `${MinPriorityShare} to ${MaxPriorityShare}`;
+    throw new Error(`config priorities.shares must be a list of at least two numbers from ${range}`);
+  }
+  if (shares.some((share, index) => index > 0 && share > (shares[index - 1] as number))) {
+    throw new Error("config priorities.shares must not rise: priority 1 comes first");
+  }
+  return { shares: [...shares] };
 }
 
 function validatePools(raw: unknown, warn: (message: string) => void): PoolsConfig {
@@ -411,7 +462,34 @@ function validateCompilerMemory(raw: unknown, warn: (message: string) => void): 
   if (raw.realizedRatio !== undefined) {
     compilerMemory.realizedRatio = validateRealizedRatio(raw.realizedRatio, warn);
   }
+  if (raw.largeBuilds !== undefined) {
+    compilerMemory.largeBuilds = validateLargeBuilds(raw.largeBuilds, warn);
+  }
   return compilerMemory;
+}
+
+function validateLargeBuilds(raw: unknown, warn: (message: string) => void): LargeBuildsConfig {
+  if (!isPlainObject(raw)) {
+    throw new Error("config compilerMemory.largeBuilds must be an object");
+  }
+  warnUnknownKeys(raw, LargeBuildsKeys, "compilerMemory.largeBuilds", warn);
+  const largeBuilds: LargeBuildsConfig = {};
+  for (const key of ["mb", "settleSeconds"] as const) {
+    const value = raw[key];
+    if (value !== undefined) {
+      if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) {
+        throw new Error(`config compilerMemory.largeBuilds.${key} must be a positive finite number`);
+      }
+      largeBuilds[key] = value;
+    }
+  }
+  if (raw.atOnce !== undefined) {
+    if (!Number.isInteger(raw.atOnce) || (raw.atOnce as number) < 1) {
+      throw new Error("config compilerMemory.largeBuilds.atOnce must be a whole number of at least 1");
+    }
+    largeBuilds.atOnce = raw.atOnce as number;
+  }
+  return largeBuilds;
 }
 
 function validateRealizedRatio(raw: unknown, warn: (message: string) => void): RealizedRatioConfig {
@@ -545,11 +623,17 @@ export function validateConfig(raw: unknown, warn: (message: string) => void = (
     }
     config.remotes = remotes;
   }
+  if (raw.remoteRequires !== undefined) {
+    config.remoteRequires = validateRemoteRequires(raw.remoteRequires);
+  }
   if (raw.legacyClients !== undefined) {
     config.legacyClients = validateLegacyClients(raw.legacyClients, warn);
   }
   if (raw.compilerMemory !== undefined) {
     config.compilerMemory = validateCompilerMemory(raw.compilerMemory, warn);
+  }
+  if (raw.priorities !== undefined) {
+    config.priorities = validatePriorities(raw.priorities, warn);
   }
   return config;
 }
@@ -602,9 +686,18 @@ export function loadConfig(options: LoadConfigOptions): LoadedConfig {
     }
     return config;
   };
+  // The scheduler gives no worker a job without the file: it may hold remoteRequires
+  const withoutFile = (): QueueConfig => {
+    const config = attachLocalRemotes(defaultConfig());
+    if (options.mode === "serve" && config.remotes !== undefined) {
+      warn(`no worker is used without a valid config: ${Object.keys(config.remotes).join(", ")}`);
+      delete config.remotes;
+    }
+    return config;
+  };
   if (loaded.status === "missing") {
     return {
-      config: attachLocalRemotes(defaultConfig()),
+      config: withoutFile(),
       path: null,
       configRoot: fromDirectory,
       warnings,
@@ -620,7 +713,7 @@ export function loadConfig(options: LoadConfigOptions): LoadedConfig {
     }
     warn(`invalid config${location}: ${detail}; using defaults`);
     return {
-      config: attachLocalRemotes(defaultConfig()),
+      config: withoutFile(),
       path: null,
       configRoot: fromDirectory,
       warnings,
@@ -646,7 +739,7 @@ export function loadConfig(options: LoadConfigOptions): LoadedConfig {
     }
     warn(`invalid config${location}: ${detail}; using defaults`);
     return {
-      config: attachLocalRemotes(defaultConfig()),
+      config: withoutFile(),
       path: null,
       configRoot: fromDirectory,
       warnings,

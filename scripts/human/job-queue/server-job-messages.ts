@@ -13,8 +13,13 @@ import {
   shareField,
   shareReasonField,
   type Incoming,
+  type ServerMessage,
+  offloadField,
+  syncWorktreeField,
 } from "./protocol.ts";
+import { exclusiveField } from "./exclusive.ts";
 import type { Connection, MessageHandler } from "./server-connection.ts";
+import type { JobServer } from "./server.ts";
 import type { ServerJob } from "./server-job.ts";
 import {
   outcomeOfEnd,
@@ -81,6 +86,11 @@ function register(connection: Connection, message: Incoming, type: "request" | "
   }
 }
 
+function adoptedMessage(job: ServerJob): ServerMessage {
+  const alone = job.exclusive !== undefined ? { exclusive: true as const } : {};
+  return { type: "adopted", id: job.id, protocol: ProtocolVersion, ...alone };
+}
+
 /** The client's own record gets the new connection; its weight, place and dependency stay the server's. */
 function rebind(
   connection: Connection,
@@ -107,6 +117,11 @@ function rebind(
     job.spawnedAt = numberField(message, "spawnedAt");
   }
   job.mark = markField(message) ?? job.mark; // the mark an adopt reports is what the command carries
+  // Where it may run is what its client says now, and it is read before anything is decided about the job
+  job.syncWorktree = syncWorktreeField(message) ?? job.syncWorktree; // the state of an older scheduler holds none
+  if (message.type === "request" && job.offload === "auto" && offloadField(message) === undefined) {
+    job.offload = "never"; // its transfer failed while it was away (fallbackLocal follows): a client leaves "never" out
+  }
   if (plan.to === "running" && job.phase !== "running") {
     // Its command runs: the grant was not saved before a crash, or a provisional end is taken back
     scheduler.detach(job);
@@ -129,14 +144,37 @@ function rebind(
     scheduler.adopt(job);
     server.log(`re-bind ${formatJobId(job.id)}: remote ${previousRemote ?? "local"} -> ${incomingRemote ?? "local"}`);
   }
+  if (job.phase === "running" && plan.resendGrant && job.remote !== undefined && !scheduler.mayStayRemote(job)) {
+    // The grant was not received, and another scheduler or worktree state gave it: it is decided again
+    server.log(`re-bind ${formatJobId(job.id)}: remote ${job.remote} may not take it any more`);
+    leaveWorker(server, job);
+  }
   server.log(`re-bind ${formatJobId(job.id)} (${job.phase}) pid ${job.pid}: ${job.command}`);
+  const refusal = job.phase === "waiting" ? scheduler.remoteRefusalReason(job) : null;
+  if (refusal !== null) {
+    // It would wait for ever: refused like a new one (request)
+    connection.reply({ type: "error", code: "remote-ineligible", message: refusal });
+    server.finish(job, "failed", refusal);
+    return;
+  }
+  if (job.phase === "running" && job.exclusive === undefined && exclusiveField(message).kind !== "none") {
+    // It still asks to run alone: it was released (release-exclusive) while its client was away, which was not told.
+    // Before the answer, whose missing `exclusive` would mean an older scheduler
+    send(socket, { type: "released", id: job.id });
+  }
+  if (job.company !== undefined) {
+    send(socket, { type: "not-alone", id: job.id, other: job.company });
+  }
   if (job.phase === "waiting") {
     job.lastPosition = -1;
     send(socket, server.queuedMessage(job));
   } else if (plan.resendGrant) {
+    if (job.offload === "never" && job.remote === undefined && job.exclusive === undefined) {
+      send(socket, server.queuedMessage(job)); // a client that fell back takes no grant before this answer
+    }
     send(socket, server.grantMessage(job));
   } else {
-    send(socket, { type: "adopted", id: job.id, protocol: ProtocolVersion });
+    send(socket, adoptedMessage(job));
   }
   if (plan.resendCancel) {
     send(socket, { type: "cancelled", id: job.id, reason: "cancel requested" });
@@ -151,11 +189,20 @@ function request(connection: Connection, message: Incoming): void {
   if (connection.job !== null) {
     return;
   }
+  const exclusive = exclusiveField(message);
+  if (exclusive.kind === "bad" || (exclusive.kind === "run" && message.gpu === true)) {
+    connection.reply({
+      type: "error",
+      code: "bad-exclusive",
+      message: "an exclusive run needs a reason on one short line, and cannot start inside the GPU lock",
+    });
+    return;
+  }
   const id = register(connection, message, "request");
   if (id === null) {
     return;
   }
-  const created = server.createJob({ ...message, grantedAt: 0 }, id, "waiting");
+  const created = server.createJob({ ...message, grantedAt: 0, remote: undefined }, id, "waiting");
   const after = created.after;
   // A predecessor was queued before this job, so its id is lower: a later or the same id would wait for ever
   // (on itself, or in a cycle of two), also during the startup grace, when the predecessor is not checked yet
@@ -189,6 +236,7 @@ function request(connection: Connection, message: Incoming): void {
   const environment = environmentField(message);
   server.log(
     `queue ${formatJobId(job.id)} weight ${job.weight}${job.gpu ? " gpu" : ""}` +
+      `${job.exclusive !== undefined ? ` exclusive (${job.exclusive.by ?? "no chat"}: ${job.exclusive.reason})` : ""}` +
       `${after !== null ? ` after ${formatJobId(after)}` : ""} pid ${job.pid} cwd ${job.cwd} worktree ${job.worktree}` +
       `${environment !== undefined ? ` env ${environment.hash}` : ""}: ${job.command}`,
   );
@@ -221,7 +269,7 @@ function adopt(connection: Connection, message: Incoming): void {
   server.log(
     `adopt ${formatJobId(job.id)} weight ${job.weight} pid ${job.pid} command ${job.commandPid}: ${job.command}`,
   );
-  send(socket, { type: "adopted", id: job.id, protocol: ProtocolVersion });
+  send(socket, adoptedMessage(job));
   server.idleSince = Date.now();
 }
 
@@ -261,6 +309,24 @@ function downgrade(connection: Connection, message: Incoming): void {
   send(socket, server.queuedMessage(job));
 }
 
+/** Takes the grant on a worker back before the command started: the job waits again under its id. */
+function leaveWorker(server: JobServer, job: ServerJob): void {
+  server.scheduler.detach(job);
+  job.remote = undefined;
+  job.phase = "waiting";
+  job.epoch++;
+  job.grantedAt = 0;
+  job.commandPid = 0;
+  job.spawnedAt = 0;
+  job.lastPosition = -1;
+  job.lastStartAt = null;
+  job.lastWaitFor = undefined;
+  job.backfilled = undefined;
+  job.startNow = undefined;
+  job.adopted = undefined;
+  server.scheduler.add(job);
+}
+
 /**
  * fallback-local: a remotely granted job whose transport failed before execution releases its remote slot and
  * waits again under the same id for a local CPU slot (`offload` becomes "never").
@@ -290,6 +356,9 @@ function fallbackLocal(connection: Connection, message: Incoming): void {
     send(socket, server.queuedMessage(job));
     return;
   }
+  if (job.phase === "running" && job.remote === undefined && job.offload === "never") {
+    return; // its request came first (rebind): it left the worker then, and was granted here at once
+  }
   if (job.phase !== "running" || job.remote === undefined) {
     send(socket, {
       type: "error",
@@ -303,21 +372,8 @@ function fallbackLocal(connection: Connection, message: Incoming): void {
     return;
   }
   const prevRemote = job.remote;
-  server.scheduler.detach(job);
-  job.remote = undefined;
   job.offload = "never";
-  job.phase = "waiting";
-  job.epoch++;
-  job.grantedAt = 0;
-  job.commandPid = 0;
-  job.spawnedAt = 0;
-  job.lastPosition = -1;
-  job.lastStartAt = null;
-  job.lastWaitFor = undefined;
-  job.backfilled = undefined;
-  job.startNow = undefined;
-  job.adopted = undefined;
-  server.scheduler.add(job);
+  leaveWorker(server, job);
   server.log(`fallback-local ${formatJobId(job.id)}: detached from remote ${prevRemote}; waiting for local slot`);
   send(socket, server.queuedMessage(job));
 }

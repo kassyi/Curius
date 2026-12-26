@@ -8,7 +8,10 @@ internal static class SignedTree
     // The node evaluated into the target, or into a rented buffer. Operands are evaluated before the node that uses
     // them, the left one first, as a recursive evaluation does; a caller's target is checked against the width before
     // anything is evaluated.
-    public static GpuBigInt Evaluate(ISignedOperator root, GpuWorkspace workspace, GpuBigUInt? targetResult)
+    public static GpuBigInt Evaluate(ISignedOperator root, GpuWorkspace workspace, GpuBigUInt? targetResult) =>
+        CaptureGate.Run(workspace, root, workspace, targetResult, EvaluateCore);
+
+    private static GpuBigInt EvaluateCore(ISignedOperator root, GpuWorkspace workspace, GpuBigUInt? targetResult)
     {
         // The root's sign, when a kernel wrote it, is read once here (the only read of the evaluation)
         var value = EvaluateSigned(root, workspace, targetResult);
@@ -31,6 +34,7 @@ internal static class SignedTree
     // the kernels that write it, and the graph reads it after each launch)
     public static SignedValue EvaluateSigned(ISignedOperator root, GpuWorkspace workspace, GpuBigUInt? targetResult)
     {
+        ExpressionWorkspaceChecks.ThrowIfOther(root, workspace, targetResult);
         var walker = new Walker(workspace);
         return ExpressionWalk.Evaluate<Walker, IGpuBigIntExpression, SignedValue, GpuBigUInt?>(ref walker, root,
             targetResult);

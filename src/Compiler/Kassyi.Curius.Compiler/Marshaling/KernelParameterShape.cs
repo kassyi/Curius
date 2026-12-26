@@ -109,6 +109,15 @@ internal readonly record struct KernelParameterShape
     public bool HoldsViewFields { get; init; }
 
     /// <summary>
+    /// Whether the parameter is a struct that holds a view that the kernel cannot write
+    /// (<c>ReadOnlyMemory&lt;T&gt;</c>, <c>ImmutableArray&lt;T&gt;</c>) at any depth.
+    /// </summary>
+    public bool HoldsReadOnlyViewFields { get; init; }
+
+    /// <summary>The converted element types that the parameter's structs hold in array-like fields, at any depth.</summary>
+    public EquatableArray<HeldElementConversion> HeldElements { get; init; }
+
+    /// <summary>
     /// Whether the parameter can hold two or more array-like values (arrays or views) across its fields, inline
     /// array elements, or elements of an array-like parameter.
     /// </summary>
@@ -123,6 +132,13 @@ internal readonly record struct KernelParameterShape
     public string? CpuHoldsArrayMethodName { get; init; }
 
     /// <summary>
+    /// <c>AotContexts.CopyArrays_{key}</c> of a user struct or <c>Nullable&lt;T&gt;</c> that holds arrays or views,
+    /// otherwise <see langword="null"/>: the CPU method that gives a copy of the struct copies of its arrays. For the
+    /// element of an array-like parameter see <see cref="ParameterTransfer.ConvertedElementCopyArraysMethodName"/>.
+    /// </summary>
+    public string? CpuCopyArraysMethodName { get; init; }
+
+    /// <summary>
     /// <c>AotContexts.AliasHeldArrays_{key}</c> of a user struct with <see cref="HasArrayFields"/>, or of the element
     /// of an array-like parameter whose element is such a struct, otherwise <see langword="null"/>: the method that
     /// adds the arrays that the argument (or any of its elements) holds in its fields to the launcher's comparison by
@@ -131,8 +147,8 @@ internal readonly record struct KernelParameterShape
     public string? HeldArraysMethodName { get; init; }
 
     /// <summary>
-    /// The fields of the <c>ref</c> struct parameters that the caller may pass for this <c>ref</c> <c>T[]</c>
-    /// parameter (<c>ArrayReferenceParameters.GetStructFields</c>), whose slot is then the field; empty otherwise.
+    /// The fields of the <c>ref</c>, <c>in</c> and <c>ref readonly</c> struct parameters that the caller may pass for this <c>ref</c> <c>T[]</c>
+    /// parameter (<c>ArrayReferenceParameters.GetStructFieldPaths</c>), whose slot is then the field; empty otherwise.
     /// </summary>
     public EquatableArray<StructFieldAlias> StructFieldAliases { get; init; }
 
@@ -452,7 +468,7 @@ internal readonly record struct KernelParameterShape
                 Kind = ArrayReferenceParameters.IsWritten(parameter)
                     ? KernelParameterKind.ArrayReference
                     : KernelParameterKind.Array,
-                StructFieldAliases = GetStructFieldAliases(parameter),
+                StructFieldAliases = GetStructFieldAliases(parameter, kernelClass),
                 IsHeldByAnotherParameter = marshaledType is IArrayTypeSymbol && elementType.IsValueType &&
                                            HeldArrayGate.IsHeldByAnother(parameter, elementType)
             }, marshaledType, elementType, kernelClass);
@@ -461,21 +477,38 @@ internal readonly record struct KernelParameterShape
         return shape.IsByRef ? ClassifyReference(parameter, shape, kernelClass) : shape;
     }
 
-    private static EquatableArray<StructFieldAlias> GetStructFieldAliases(IParameterSymbol parameter)
+    private static EquatableArray<StructFieldAlias> GetStructFieldAliases(IParameterSymbol parameter,
+        INamedTypeSymbol? kernelClass)
     {
-        var fields = ArrayReferenceParameters.GetStructFields(parameter);
+        var fields = ArrayReferenceParameters.GetStructFieldPaths(parameter);
         if (fields.IsEmpty)
         {
             return default;
         }
 
         var aliases = ImmutableArray.CreateBuilder<StructFieldAlias>(fields.Length);
-        foreach (var (ordinal, path) in fields)
+        foreach (var (ordinal, field) in fields)
         {
-            aliases.Add(new StructFieldAlias(ordinal, path));
+            aliases.Add(new StructFieldAlias(ordinal, field.Path, GetHostSteps(field, kernelClass)));
         }
 
         return aliases.MoveToImmutable().AsEquatableArray();
+    }
+
+    // The names that the launcher reaches the field by on the host: the field's name, and for a field it cannot name the
+    // host mirror of its struct (NativeStructEmitter.HostMirrorName)
+    private static EquatableArray<HostFieldStep> GetHostSteps(ArrayFieldPath field, INamedTypeSymbol? kernelClass)
+    {
+        var steps = ImmutableArray.CreateBuilder<HostFieldStep>(field.Steps.Length);
+        foreach (var step in field.Steps)
+        {
+            steps.Add(step.ViaMirror
+                ? new HostFieldStep(step.Name, step.Owner.GetFullyQualifiedCsharpName(),
+                    $"{AotHostNames.GetAotStructPath(step.Owner, kernelClass)}.{NativeStructEmitter.HostMirrorName}")
+                : new HostFieldStep(step.Name, null, null));
+        }
+
+        return steps.MoveToImmutable().AsEquatableArray();
     }
 
     // A user struct or a Nullable of one, by value or by reference
@@ -502,10 +535,16 @@ internal readonly record struct KernelParameterShape
                 IsShadowStructElement(parameter.Type),
             HasArrayFields = hasArrayFields,
             HoldsViewFields = HostShadowStructs.HoldsViewFields(marshaledType),
+            HoldsReadOnlyViewFields = HostShadowStructs.HoldsReadOnlyViewFields(marshaledType),
+            HeldElements = hasArrayFields ? HeldElementConversion.Collect(marshaledType, kernelClass) : default,
             HoldsSeveralArrayLikes = HostShadowStructs.HoldsSeveralArrayLikes(marshaledType),
             CpuHoldsArrayMethodName = hasArrayFields
                 ? AotHostNames.GetQualifiedHoldsArrayMethodName(marshaledType, kernelClass)
                 : null,
+            CpuCopyArraysMethodName = marshaledType is INamedTypeSymbol structType &&
+                StructHelperMethods.Of(structType, HostDialects.Cpu).Has(StructHelpers.CopyArrays)
+                    ? AotHostNames.GetQualifiedCopyArraysMethodName(marshaledType, kernelClass)
+                    : null,
             HeldArraysMethodName = hasArrayFields
                 ? AotHostNames.GetQualifiedAliasHeldArraysMethodName(marshaledType, kernelClass)
                 : null,
@@ -530,6 +569,9 @@ internal readonly record struct KernelParameterShape
             IsShadowStructBuffer = !shape.IsArrayReference && IsShadowStructElement(elementType),
             HoldsViewFields = cpu.ConvertedElementHasArrayFields && HostShadowStructs.HoldsViewFields(elementType),
             HoldsSeveralArrayLikes = cpu.ConvertedElementHasArrayFields,
+            HeldElements = cpu.ConvertedElementHasArrayFields
+                ? HeldElementConversion.Collect(marshaledType, kernelClass)
+                : default,
             CpuHoldsArrayMethodName = cpu.ConvertedElementHasArrayFields
                 ? AotHostNames.GetQualifiedHoldsArrayMethodName(elementType, kernelClass)
                 : null,

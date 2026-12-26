@@ -1,9 +1,9 @@
 namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
-/// A constant-size local array that lives across a barrier, and a switch on a <c>Nullable</c> value with a barrier in a
-/// section, have no translation on the CPU state machine yet. The generator states CURI0003 in the native source at the
-/// array creation and at the governing expression; the CUDA dialect states nothing.
+/// A switch on a <c>Nullable</c> value with a barrier in a section has no translation on the CPU state machine yet. The
+/// generator states CURI0003 in the native source at the governing expression; the CUDA dialect states nothing. A
+/// constant-size local array that lives across a barrier is translated: its elements are a member of the frame.
 /// </summary>
 [Category(TestCategory.Compiler)]
 public class StateMachineBarrierFormsDiagnosticsTests
@@ -25,17 +25,16 @@ public class StateMachineBarrierFormsDiagnosticsTests
     }
 
     [Fact]
-    [Scenario(TestScenario.SadPath)]
-    public async Task StackArray_LivesAcrossABarrier_StatesCuri0003AtTheArrayCreation()
+    [Scenario(TestScenario.HappyPath)]
+    public async Task StackArray_LivesAcrossABarrier_StatesNothingAtTheArrayCreation()
     {
         var stated = await StatedAsync("Cpu");
 
-        // mutant: RoslynToCudaVisitor.IsContextFieldValue always false -> the same two places are stated as CURI0001
-        // The tuple array and the int array that a barrier follows are stated; the array declared after the barrier is
-        // a local of one state and is not
-        Assert.Contains("(16,19): CURI0003", stated);
-        Assert.Contains("(26,21): CURI0003", stated);
-        Assert.DoesNotContain(stated, static place => place.EndsWith("CURI0001", StringComparison.Ordinal));
+        // mutant: StackArrayClassifier.IsContextFieldValue always false -> the same two places are stated as CURI0001
+        // The tuple array and the int array that a barrier follows, and the array declared after the barrier, are
+        // translated
+        Assert.DoesNotContain(stated, static place => place.StartsWith("(16,", StringComparison.Ordinal));
+        Assert.DoesNotContain(stated, static place => place.StartsWith("(26,", StringComparison.Ordinal));
         Assert.DoesNotContain(stated, static place => place.StartsWith("(38,", StringComparison.Ordinal));
     }
 

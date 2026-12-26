@@ -161,7 +161,8 @@ public static partial class SpanWriteUnsupportedKernels
         Span<int> empty = Span<int>.Empty;
         ReadOnlySpan<int> roEmpty = ReadOnlySpan<int>.Empty;
 
-        if (empty.IsEmpty && roEmpty.IsEmpty && !s.IsEmpty && !ro.IsEmpty)
+        // Only the first thread writes: every thread writing the same elements is what the shared span warning reports
+        if (ThreadIndex.X == 0 && empty.IsEmpty && roEmpty.IsEmpty && !s.IsEmpty && !ro.IsEmpty)
         {
             s1.Fill(3);
             s2.Clear();

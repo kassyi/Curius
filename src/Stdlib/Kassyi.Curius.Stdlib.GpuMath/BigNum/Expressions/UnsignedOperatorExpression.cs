@@ -4,7 +4,7 @@ namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 /// An unsigned operator node: <see cref="BigIntExpressionVisitor"/> evaluates its operands with
 /// <see cref="ExpressionWalk"/>, without recursion, and then applies the node.
 /// </summary>
-internal abstract class UnsignedOperatorExpression : IGpuBigUIntExpression, IBitBoundedExpression
+internal abstract class UnsignedOperatorExpression : IGpuBigUIntExpression, IBitBoundedExpression, IGpuMathExpressionNode
 {
     /// <summary>Gets the number of operands, 1 or 2.</summary>
     internal int OperandCount { get; }
@@ -44,7 +44,9 @@ internal abstract class UnsignedOperatorExpression : IGpuBigUIntExpression, IBit
     public virtual int NumWords => BigIntWidths.Words(Bits);
 
     /// <inheritdoc/>
-    public ScopedBigIntMemory Accept(scoped ref BigIntExpressionVisitor visitor) => visitor.Walk(this);
+    public ScopedBigIntMemory Accept(scoped ref BigIntExpressionVisitor visitor) =>
+        CaptureGate.Run(visitor.Context.GpuWorkspace, ref visitor, this,
+            static (scoped ref BigIntExpressionVisitor visitor, UnsignedOperatorExpression node) => visitor.Walk(node));
 
     /// <summary>Applies the node to its evaluated operands.</summary>
     /// <param name="context">The execution context of the evaluation.</param>

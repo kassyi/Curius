@@ -6,22 +6,32 @@ namespace Kassyi.Curius.Compiler;
 
 /// <summary>
 /// Translates a kernel or a suspending device function into its native stack form, for the assembly's own native
-/// module (<see cref="Models.GeneratorConfig.RunsOnNativeStacks"/>) and for the device code export records of
+/// module (<see cref="CpuModelChoice"/> decides which) and for the device code export records of
 /// suspending device functions (<see cref="Models.GeneratorConfig.ExportDeviceCode"/>).
 /// </summary>
 internal static class NativeStackTranslator
 {
     /// <summary>
-    /// The C++ text of a kernel: its native stack form when the build runs on native stacks and the kernel can,
-    /// otherwise the state machine form (<paramref name="cppSource"/>). An internal error is stated in the C++ text,
-    /// as for the other dialects.
+    /// The C++ text of a kernel: its native stack form when <see cref="CpuModelChoice"/> runs it on stacks on the
+    /// native path, otherwise the state machine form (<paramref name="cppSource"/>). An internal error is stated in the
+    /// C++ text, as for the other dialects.
     /// </summary>
     public static KernelCppText ForKernel(NativeStackContext context, in MethodEmissionPlan plan, string cppSource,
         HashSet<string> cppIncludes, ErrorSiteTable errorSites)
     {
         var stateMachine = new KernelCppText(cppSource, GpuKernelGenerator.ToIncludes(cppIncludes),
             errorSites.Entries.AsEquatableArray());
-        if (!context.OnStacks || context.TargetSymbol is not IMethodSymbol methodSymbol)
+        if (!context.Models.BuildsCpuPaths || context.TargetSymbol is not IMethodSymbol methodSymbol)
+        {
+            return stateMachine;
+        }
+
+        // The project switch Stack goes on to the eligibility, whose reason goes into the fallback list; a kernel asked
+        // otherwise is silent about staying on the state machine
+        if (CpuModelChoice.GetRequest(methodSymbol, context.Models, CpuPath.Native) !=
+            (CpuModelRequest.Stack, false) &&
+            CpuModelChoice.Decide(methodSymbol, plan.Declaration, plan.SemanticModel, context.Models, CpuPath.Native,
+                CpuAnalysisStage.Lowered).Model != CpuModel.Stack)
         {
             return stateMachine;
         }
@@ -57,19 +67,24 @@ internal static class NativeStackTranslator
         }
         catch (Exception ex)
         {
-            return new KernelCppText(InternalError(ex), default, stateMachine.ErrorSites);
+            // [WHY] Not swallowed: the kernel states the failure as #error and CURI0048 reports it
+            return new KernelCppText(InternalErrorSite.CreateErrorSource(ex), default, stateMachine.ErrorSites,
+                InternalError: InternalErrorSite.Create(methodSymbol.Name, ex, plan.FailureNode, plan.SemanticModel,
+                    plan.Declaration.Identifier.GetLocation()));
         }
     }
 
     /// <summary>
-    /// Translates the native stack form of a suspending device function once, whenever the build runs on native stacks
-    /// or exports its device code, independent of the target dialect.
+    /// Translates the native stack form of a suspending device function once, whenever a kernel or the project switch
+    /// runs it on native stacks (<see cref="CpuModelChoice.NeedsStackForm"/>) or the assembly exports its device code,
+    /// independent of the target dialect.
     /// </summary>
     public static DeviceStackForm TranslateDeviceStackForm(NativeStackContext context, in MethodEmissionPlan plan,
         MethodDeclarationSyntax methodDeclaration)
     {
         if (plan.Kind != MethodEmissionKind.SuspendingDeviceFunction ||
-            (!context.OnStacks && !context.ExportsDeviceCode))
+            context.TargetSymbol is not IMethodSymbol methodSymbol ||
+            (!context.ExportsDeviceCode && !NeedsStackForm(context, methodSymbol)))
         {
             return default;
         }
@@ -77,7 +92,8 @@ internal static class NativeStackTranslator
         var obstacle = NativeStackEligibility.ClassifyDeviceFunction(plan.Declaration, plan.SemanticModel);
         if (obstacle != NativeStackObstacle.None)
         {
-            var fallback = context.OnStacks && context.TargetSymbol is IMethodSymbol methodSymbol
+            var fallback = context.Models.BuildsCpuPaths &&
+                           CpuModelConfiguration.ProjectRequest(context.Models, CpuPath.Native) == CpuModelRequest.Stack
                 ? CreateFallback(methodSymbol, obstacle)
                 : default;
             return new DeviceStackForm(
@@ -131,27 +147,44 @@ internal static class NativeStackTranslator
         }
         catch (Exception ex)
         {
+            // [WHY] Not swallowed: the function states the failure as #error and CURI0048 reports it
             return new DeviceStackForm(
                 HasForm: false,
                 Signature: "",
                 Source: "",
-                ModuleBody: InternalError(ex),
+                ModuleBody: InternalErrorSite.CreateErrorSource(ex),
                 Includes: null,
                 Structs: null,
                 ErrorSites: default,
-                Failed: true);
+                Failed: true,
+                InternalError: InternalErrorSite.Create(context.TargetSymbol.Name, ex, plan.FailureNode,
+                    plan.SemanticModel, methodDeclaration.Identifier.GetLocation()));
         }
     }
 
     /// <summary>
-    /// The C++ text of a device function: its stack form (<paramref name="stackForm"/>) after the state machine form
-    /// (<paramref name="stateMachine"/>) when the build runs on native stacks and the function suspends and can,
-    /// otherwise the state machine form alone.
+    /// The C++ text of a device function: its state machine form (<paramref name="stateMachine"/>), followed by its
+    /// stack form (<paramref name="stackForm"/>) when the native path needs one. The state machine form is left out when
+    /// no kernel runs it (<see cref="CpuModelChoice.OmitsStateMachineForm"/>).
     /// </summary>
-    public static DeviceCppText ForDeviceFunction(NativeStackContext context, DeviceCppText stateMachine,
-        in DeviceStackForm stackForm)
+    public static DeviceCppText ForDeviceFunction(NativeStackContext context, in MethodEmissionPlan plan,
+        DeviceCppText stateMachine, in DeviceStackForm stackForm)
     {
-        if (!context.OnStacks)
+        if (plan.Kind != MethodEmissionKind.SuspendingDeviceFunction ||
+            !context.Models.BuildsCpuPaths ||
+            context.TargetSymbol is not IMethodSymbol methodSymbol)
+        {
+            return stateMachine;
+        }
+
+        var omitsStateMachine = CpuModelChoice.OmitsStateMachineForm(
+            methodSymbol, plan.Declaration, plan.SemanticModel, context.Models, CpuPath.Native);
+        if (omitsStateMachine)
+        {
+            stateMachine = stateMachine with { Signature = "", Body = "" };
+        }
+
+        if (!NeedsStackForm(context, methodSymbol))
         {
             return stateMachine;
         }
@@ -178,19 +211,21 @@ internal static class NativeStackTranslator
             : stateMachine.ErrorSites;
 
         return new DeviceCppText(
-            GeneratedText.AppendOnNewLine(stateMachine.Signature, stackForm.Signature),
-            GeneratedText.AppendOnNewLine(stateMachine.Body, body),
+            omitsStateMachine
+                ? stackForm.Signature
+                : GeneratedText.AppendOnNewLine(stateMachine.Signature, stackForm.Signature),
+            omitsStateMachine ? body : GeneratedText.AppendOnNewLine(stateMachine.Body, body),
             includes,
             errorSites);
     }
+
+    private static bool NeedsStackForm(NativeStackContext context, IMethodSymbol function) =>
+        CpuModelChoice.NeedsStackForm(function, context.SemanticModel.Compilation, context.Models, CpuPath.Native);
 
     private static StateMachineFallback CreateFallback(IMethodSymbol method, NativeStackObstacle obstacle) =>
         StateMachineReason.ForNative(obstacle) is { } reason
             ? new StateMachineFallback(KernelHostNames.GetMessageName(method), reason)
             : default;
-
-    private static string InternalError(Exception ex) =>
-        $"/*\n{ex}\n*/\n#error \"Internal Compiler Error: Check comments for details\"\n";
 
     // // Curius: runs on the state machine under CuriusNativeBarrierModel=Stack, as its stack body could not be lowered:
     // <method>: <failure>

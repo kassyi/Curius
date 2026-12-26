@@ -102,7 +102,8 @@ internal static class ArrayReferenceWriteBack
 
     /// <summary>
     /// Whether an <c>out</c> array parameter may have been passed the variable of a <c>ref</c> array of its type, or a
-    /// field of a <c>ref</c> struct parameter (<see cref="KernelParameterShape.StructFieldAliases"/>): the kernel reads
+    /// field of a <c>ref</c>, <c>in</c> or <c>ref readonly</c> struct parameter
+    /// (<see cref="KernelParameterShape.StructFieldAliases"/>): the kernel reads
     /// the caller's array through that parameter until it assigns the <c>out</c> one, so the launcher does not clear the
     /// variable (<see cref="WriteOutArrayCleared"/>) and does not mark the slot as unassigned then.
     /// </summary>
@@ -129,8 +130,8 @@ internal static class ArrayReferenceWriteBack
         return false;
     }
 
-    // !Unsafe.AreSame(ref <out array>, ref <struct>.<path>) && ...   for each field of a ref struct the caller may have
-    // passed (Launch(ref s, out s.Items)), then
+    // !Unsafe.AreSame(ref <out array>, ref <struct>.<path>) && ...   for each field of a ref, in or ref readonly struct
+    // the caller may have passed (Launch(ref s, out s.Items)), then
     // !Unsafe.AreSame(ref <out array>, ref <ref array>) && ...   for each ref array the caller may have passed one variable
     // for; empty when there is none (the variable is always cleared)
     private static void AppendNotTheVariableOfRefArrays(SourceWriter writer,
@@ -141,7 +142,7 @@ internal static class ArrayReferenceWriteBack
         {
             writer.AppendIf(!first, " && ");
             writer.Append($"!{HostTypeNames.Unsafe}.AreSame(ref {outArray.Identifier}, " +
-                $"ref {parameters[alias.StructOrdinal].Identifier}.{alias.Path})");
+                $"ref {HostFieldVariable(parameters[alias.StructOrdinal], alias)})");
             first = false;
         }
 
@@ -363,7 +364,7 @@ internal static class ArrayReferenceWriteBack
             {
                 var holder = parameters[alias.StructOrdinal];
                 writer.Append(
-                    $"{HostTypeNames.Unsafe}.AreSame(ref {shape.Identifier}, ref {holder.Identifier}.{alias.Path}) ? {fieldSlot(holder, alias.Path)} : ");
+                    $"{HostTypeNames.Unsafe}.AreSame(ref {shape.Identifier}, ref {HostFieldVariable(holder, alias)}) ? {fieldSlot(holder, alias.Path)} : ");
             }
         }
 
@@ -385,6 +386,13 @@ internal static class ArrayReferenceWriteBack
         writer.Append(slot(shape));
     }
 
+    // The host variable of the field that <alias> names, below the struct parameter <holder>. An in or ref readonly
+    // struct is no variable that C# lets a ref take a field of, so the launcher reads it as a ref (Unsafe.AsRef)
+    internal static string HostFieldVariable(in KernelParameterShape holder, in StructFieldAlias alias) =>
+        alias.HostVariable(holder.RefKind == RefKind.Ref
+            ? holder.Identifier
+            : $"{HostTypeNames.Unsafe}.AsRef(in {holder.Identifier})");
+
     private static bool HasStructFieldAliases(in KernelHostModel kernel) =>
         kernel.Parameters
             .AsStackEnumerable()
@@ -393,7 +401,7 @@ internal static class ArrayReferenceWriteBack
     // <type> __curius_before_<n> = <name>;   for each slot parameter that may be a field of a struct argument
     /// <summary>
     /// Keeps, before the launch, the caller's array of each <c>ref</c> / <c>out</c> array parameter that may be a field
-    /// of a <c>ref</c> struct argument (<c>Launch(ref s, ref s.Items)</c>): the struct's write-back assigns the field,
+    /// of a <c>ref</c>, <c>in</c> or <c>ref readonly</c> struct argument (<c>Launch(ref s, ref s.Items)</c>): the struct's write-back assigns the field,
     /// and so the variable, before the parameters are resolved, which compare the kernel's value with the arrays the
     /// launch passed.
     /// </summary>
@@ -408,8 +416,8 @@ internal static class ArrayReferenceWriteBack
 
     /// <summary>
     /// Whether the CUDA launcher of <paramref name="kernel"/> (not the Ptr launcher, which writes back no struct) guards
-    /// its write-back with <see cref="WriteFieldAliasGuardTry"/>: a parameter may be a field of a <c>ref</c> struct
-    /// argument (<see cref="WriteArgumentsBefore"/>).
+    /// its write-back with <see cref="WriteFieldAliasGuardTry"/>: a parameter may be a field of a <c>ref</c>, <c>in</c>
+    /// or <c>ref readonly</c> struct argument (<see cref="WriteArgumentsBefore"/>).
     /// </summary>
     public static bool GuardsFieldAliases(in KernelHostModel kernel, bool isDevicePtr) =>
         !isDevicePtr &&
@@ -610,8 +618,8 @@ internal static class ArrayReferenceWriteBack
         }
     }
 
-    // CudaException.ThrowIfError(cuMemAllocAsync(out __curius_slot_<n>, (IntPtr)<bytes>, hStream));
-    // <copy of the argument's CuriusArray (or Nullable of one) into the slot>
+    // LaunchDriverCalls.AllocateAndCopy(out __curius_slot_<n>, (IntPtr)<argument's CuriusArray (or Nullable of one)>,
+    //     (IntPtr)<bytes>, hStream);
     // __curius_kernel_params[<n>] = &__curius_slot_<n>;
     /// <summary>
     /// Writes the slot of a CUDA argument whose <c>CuriusArray</c> (or <c>Nullable</c> of one) is at
@@ -623,9 +631,7 @@ internal static class ArrayReferenceWriteBack
         var slot = KernelHostNames.GetLocal(LauncherLocal.ReferenceSlot, shape);
         var bytes = SlotBytes(shape).ToString(CultureInfo.InvariantCulture);
         writer.AppendLine($"// Pass ref/out array through a device slot: {shape.Identifier}");
-        KernelLaunchEmitter.WriteDeviceAllocation(writer, slot, bytes);
-        KernelLaunchEmitter.WriteSynchronizedCopy(writer, KernelLaunchEmitter.CopyDirection.HostToDevice, slot,
-            $"({IntPtrType}){argument}", bytes);
+        KernelLaunchEmitter.WriteAllocationAndCopy(writer, slot, $"({IntPtrType}){argument}", bytes);
         writer.AppendLine($"{KernelLaunchEmitter.KernelParams}[{paramIndex}] = &{slot};");
     }
 
@@ -742,7 +748,7 @@ internal static class ArrayReferenceWriteBack
     private static void WriteThrowFailure(SourceWriter writer, in KernelHostModel kernel) =>
         writer.AppendLineIf(HasSlots(kernel), $"if ({Failure} is not null) throw {Failure};");
 
-    // if (__curius_slot_<n> != IntPtr.Zero) cuMemFreeAsync(__curius_slot_<n>, hStream);
+    // if (__curius_slot_<n> != IntPtr.Zero) LaunchDriverCalls.Free(__curius_slot_<n>, hStream);
     /// <summary>Frees every slot of a CUDA launch.</summary>
     public static void WriteCudaFree(SourceWriter writer, in KernelHostModel kernel)
     {
@@ -752,7 +758,7 @@ internal static class ArrayReferenceWriteBack
             {
                 var slot = KernelHostNames.GetLocal(LauncherLocal.ReferenceSlot, shape);
                 writer.AppendLine(
-                    $"if ({slot} != {IntPtrType}.Zero) {HostTypeNames.CudaDriverApi}.cuMemFreeAsync({slot}, hStream);");
+                    $"if ({slot} != {IntPtrType}.Zero) {HostTypeNames.LaunchDriverCalls}.Free({slot}, hStream);");
             }
         }
     }
@@ -824,6 +830,16 @@ internal static class ArrayReferenceWriteBack
     // which is the device layout
     private static string CudaFieldSlot(KernelParameterShape holder, string path)
     {
+        // [WHY] Only a struct the kernel receives by address has a device copy (__curius_d_<s>); an in struct has one
+        // only as an in reference. Without it the slot would be an offset from null, a device fault, so the generator
+        // stops instead (fail closed)
+        if (holder.RefKind != RefKind.Ref && !holder.IsInReference)
+        {
+            throw new InvalidOperationException(
+                $"Curius: the ref array slot of the field '{path}' needs the struct parameter '{holder.Identifier}' by " +
+                "address, but the launcher passes it by value.");
+        }
+
         var native = KernelHostNames.GetLocal(LauncherLocal.Native, holder);
         var device = KernelHostNames.GetLocal(LauncherLocal.DevicePointer, holder);
         return $"({IntPtrType})((byte*){device} + ((byte*)&{native}.{path} - (byte*)&{native}))";

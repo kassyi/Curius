@@ -4,7 +4,8 @@ namespace Kassyi.Curius.Compiler.Models;
 /// Where a <c>ref</c> local is declared that the CPU state machine would keep in its frame and CURI0039 does not report
 /// (<see cref="HeldRefLocal"/> without <see cref="HeldRefLocal.IsReportedLive"/>): the generator reports CURI0003 there
 /// on a CPU dialect build (#1640). Also where a span local carries a value from one state into another
-/// (<see cref="LoweredStateMachine.SpansAcrossStates"/>), which the generator reports as CURI0039
+/// (<see cref="LoweredStateMachine.SpansAcrossStates"/>) or a changed parameter loses its change at a split
+/// (<see cref="LoweredStateMachine.ParametersAcrossStates"/>), which the generator reports as CURI0039
 /// (<see cref="SpanName"/>). Also where a goto jumps to the inner label of chained labels from another state
 /// (<see cref="ChainedLabelJumpChecks.FindReported"/>), which the generator reports as CURI0121 (<see cref="Label"/>),
 /// from the generator alone: the analyzer does not report it, as an IDE would show the same diagnostic of both twice.
@@ -23,7 +24,9 @@ namespace Kassyi.Curius.Compiler.Models;
 /// </param>
 /// <param name="Span">The span of the declared identifier.</param>
 /// <param name="LineSpan">Its lines and columns.</param>
-/// <param name="SpanName">The name of the span local for CURI0039, or empty for a ref local (CURI0003).</param>
+/// <param name="SpanName">
+/// The name of the span local or parameter for CURI0039, or empty for a ref local (CURI0003).
+/// </param>
 /// <param name="Label">The inner label that the goto names, for CURI0121; empty otherwise.</param>
 /// <param name="OuterLabel">The first label of the chain, for CURI0121; empty otherwise.</param>
 internal readonly record struct HeldRefLocalSite(string Path, int TreeOrdinal, TextSpan Span, LinePositionSpan LineSpan,
@@ -34,14 +37,15 @@ internal readonly record struct HeldRefLocalSite(string Path, int TreeOrdinal, T
 
     /// <summary>
     /// The sites of the held ref locals of <paramref name="lowered"/> that CURI0039 does not report, in the order of the
-    /// frame, then the span locals across states and the gotos of CURI0121; empty for a body without a state machine.
+    /// frame, then the span locals and parameters across states and the gotos of CURI0121; empty for a body without a
+    /// state machine.
     /// </summary>
     public static EquatableArray<HeldRefLocalSite> Collect(LoweredStateMachine? lowered, SemanticModel semanticModel,
         MethodDeclarationSyntax declaration)
     {
         if (lowered is null ||
             (lowered.HeldRefLocals.IsEmpty && lowered.SpansAcrossStates.IsEmpty &&
-             lowered.GotosToChainedLabelsAcrossStates.IsEmpty))
+             lowered.ParametersAcrossStates.IsEmpty && lowered.GotosToChainedLabelsAcrossStates.IsEmpty))
         {
             return default;
         }
@@ -49,8 +53,8 @@ internal readonly record struct HeldRefLocalSite(string Path, int TreeOrdinal, T
         var sites = ImmutableArray.CreateBuilder<HeldRefLocalSite>();
         foreach (var finding in StateMachineOnlyFormFinder.FindHeldRefForms(lowered, semanticModel))
         {
-            // A finding of the lowering always has its node (HeldRefLocal: the ref local; HeldRefStruct: the span).
-            // Skipping one without it would drop a site without a diagnostic, so it is an internal error
+            // A finding of the lowering always has its node (HeldRefLocal: the ref local; HeldRefStruct: the span or the
+            // parameter). Skipping one without it would drop a site without a diagnostic, so it is an internal error
             if (finding.Node is not { } node)
             {
                 throw new InvalidOperationException(
@@ -91,11 +95,7 @@ internal readonly record struct HeldRefLocalSite(string Path, int TreeOrdinal, T
     public Diagnostic CreateDiagnostic(Compilation compilation,
         string refStructReasonTail = StackOnlyExecution.DefaultRefStructReason)
     {
-        var location = FindTree(compilation) is { } tree
-            ? Location.Create(tree, Span)
-            : Path.Length > 0
-                ? Location.Create(Path, Span, LineSpan)
-                : Location.None;
+        var location = SourceSiteLocations.Create(compilation, Path, TreeOrdinal, Span, LineSpan);
         return IsChainedLabelGoto
             ? Diagnostic.Create(CuriusDiagnostics.GotoToChainedLabelAcrossStates, location, Label, OuterLabel)
             : SpanName.Length > 0
@@ -112,7 +112,7 @@ internal readonly record struct HeldRefLocalSite(string Path, int TreeOrdinal, T
         [NotNullWhen(true)] out MethodDeclarationSyntax? declaration,
         [NotNullWhen(true)] out SemanticModel? semanticModel)
     {
-        if (FindTree(compilation) is { } tree &&
+        if (SourceSiteLocations.FindTree(compilation, Path, TreeOrdinal) is { } tree &&
             tree.GetRoot().FindNode(Span, getInnermostNodeForTie: true)
                 .FirstAncestorOrSelf<MethodDeclarationSyntax>() is { } foundDecl)
         {
@@ -132,22 +132,6 @@ internal readonly record struct HeldRefLocalSite(string Path, int TreeOrdinal, T
         return false;
     }
 
-    // The tree with the site's path, or at its ordinal when it has no path
-    private SyntaxTree? FindTree(Compilation compilation)
-    {
-        var trees = SemanticModelExtensions.GetSyntaxTrees(compilation);
-        if (Path.Length == 0)
-        {
-            return TreeOrdinal >= 0 && TreeOrdinal < trees.Length && trees[TreeOrdinal].FilePath.Length == 0
-                ? trees[TreeOrdinal]
-                : null;
-        }
-
-        return trees
-            .AsStackEnumerable()
-            .FirstOrDefault(Path, static (tree, path) => tree.FilePath == path);
-    }
-
     /// <summary>
     /// Where CURI0003 or CURI0039 is reported for the declarator <paramref name="declarator"/> of a lowered body: the
     /// identifier it declares, in the user's source (<see cref="SemanticModelExtensions.GetReportLocation"/>).
@@ -165,6 +149,7 @@ internal readonly record struct HeldRefLocalSite(string Path, int TreeOrdinal, T
         {
             VariableDeclaratorSyntax declarator => declarator.Identifier.Span,
             ForEachStatementSyntax forEach => forEach.Identifier.Span,
+            ParameterSyntax parameter => parameter.Identifier.Span,
             _ => span
         };
 

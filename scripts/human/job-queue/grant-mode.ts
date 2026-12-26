@@ -2,10 +2,8 @@
 // this machine's record says the jobs take, "fixed" lets a fixed number of them run. While that share is still being
 // learned, auto runs the fixed number too. Kept in grant-mode.json of the state directory and not in the state file of
 // the jobs, which an idle scheduler leaves behind and a later one may not read.
-import * as fs from "node:fs";
-import * as path from "node:path";
 import { DefaultFixedJobs } from "./constants.ts";
-import { errorMessage, replaceFile } from "./history.ts";
+import { readStateFile, saveStateFile } from "./state-file.ts";
 
 export type GrantModeName = "auto" | "fixed";
 
@@ -13,6 +11,8 @@ export interface GrantMode {
   mode: GrantModeName;
   /** The jobs that take memory and run at once in fixed mode, and in auto mode while the share is being learned. */
   fixedJobs: number;
+  /** Fixed mode whose number tune sets (job-tuner.ts), a step at a time; absent when a person named it. */
+  tuned?: true;
 }
 
 /** What status and mode show: the mode, and in auto mode what was learned or how far the learning is. */
@@ -30,53 +30,28 @@ export const isFixedJobs = (value: unknown): value is number =>
 
 /** The kept mode, or auto with the default number when there is none or the file is damaged (logged). */
 export function readGrantMode(file: string, log: (text: string) => void): GrantMode {
-  const standard: GrantMode = { mode: "auto", fixedJobs: DefaultFixedJobs };
-  let text: string;
-  try {
-    text = fs.readFileSync(file, "utf8");
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
-      log(`could not read ${file}: ${errorMessage(error)}; the mode is auto`);
-    }
-    return standard;
-  }
-  try {
-    const { mode, fixedJobs } = JSON.parse(text) as { mode?: unknown; fixedJobs?: unknown };
+  const parse = (value: unknown): GrantMode => {
+    const { mode, fixedJobs, tuned } = value as { mode?: unknown; fixedJobs?: unknown; tuned?: unknown };
     if (!isGrantModeName(mode) || !isFixedJobs(fixedJobs)) {
       throw new Error("not { mode: auto or fixed, fixedJobs: a positive integer }");
     }
-    return { mode, fixedJobs };
-  } catch (error) {
-    log(`${file} is damaged (${errorMessage(error)}); the mode is auto`);
-    return standard;
-  }
+    // An older scheduler leaves `tuned` out and runs the last number as a fixed one
+    return { mode, fixedJobs, ...(mode === "fixed" && tuned === true ? { tuned } : {}) };
+  };
+  return readStateFile(file, { mode: "auto", fixedJobs: DefaultFixedJobs }, parse, log);
 }
 
 /** Keeps the mode for the next scheduler; false when it could not be written (logged): it then holds for this one. */
-export function saveGrantMode(file: string, { mode, fixedJobs }: GrantMode, log: (text: string) => void): boolean {
-  const temporary = `${file}.${process.pid}.tmp`;
-  try {
-    // A mode can come before the first save of the jobs has made the state directory
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(temporary, JSON.stringify({ mode, fixedJobs }));
-    replaceFile(temporary, file);
-    return true;
-  } catch (error) {
-    log(`could not write ${file}: ${errorMessage(error)}`);
-    try {
-      fs.rmSync(temporary, { force: true });
-    } catch (cleanupError) {
-      log(`could not remove ${temporary}: ${errorMessage(cleanupError)}`);
-    }
-    return false;
-  }
+export function saveGrantMode(file: string, mode: GrantMode, log: (text: string) => void): boolean {
+  const { fixedJobs, tuned } = mode;
+  return saveStateFile(file, { mode: mode.mode, fixedJobs, ...(tuned === true ? { tuned } : {}) }, log);
 }
 
 /** One line for people: what decides how many jobs that take memory run at once. */
 export function describeGrantMode(status: GrantModeStatus): string {
   const fixed = `at most ${status.fixedJobs} jobs that take memory at once`;
   if (status.mode === "fixed") {
-    return `fixed: ${fixed}`;
+    return `${status.tuned === true ? "tuned" : "fixed"}: ${fixed}`;
   }
   if (status.learning !== undefined) {
     return `auto, still learning (${status.learning.measured}/${status.learning.needed}): ${fixed} until then`;

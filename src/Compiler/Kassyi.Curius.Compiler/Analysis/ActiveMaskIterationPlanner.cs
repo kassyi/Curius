@@ -51,7 +51,7 @@ internal static class ActiveMaskIterationPlanner
 
         var callSet = new HashSet<InvocationExpressionSyntax>(activeMaskCalls);
         bool HoldsSplitPoint(StatementSyntax statement) =>
-            statement.DescendantNodesAndSelf(static n => !IsNestedCallable(n))
+            statement.DescendantNodesAndSelf(static n => !CallableSyntax.IsNestedCallable(n))
                 .AsStackEnumerable()
                 .Any(callSet, static (node, set) =>
                     node is InvocationExpressionSyntax invocation && set.Contains(invocation));
@@ -291,7 +291,7 @@ internal static class ActiveMaskIterationPlanner
         foreach (var node in RemovedCalls.DescendantNodesThatRun(
                      body,
                      semanticModel,
-                     static (n, _) => IsNestedCallable(n)))
+                     static (n, _) => CallableSyntax.IsNestedCallable(n)))
         {
             if (node is GotoStatementSyntax gotoStmt &&
                 gotoStmt.IsKind(SyntaxKind.GotoStatement) &&
@@ -316,12 +316,12 @@ internal static class ActiveMaskIterationPlanner
         foreach (var node in RemovedCalls.DescendantNodesThatRun(
                      body,
                      semanticModel,
-                     static (n, _) => IsNestedCallable(n)))
+                     static (n, _) => CallableSyntax.IsNestedCallable(n)))
         {
             if (node is InvocationExpressionSyntax invocation &&
                 semanticModel.GetSymbol(invocation) is IMethodSymbol callee &&
                 (SyncIntrinsicClassifier.IsScopedActiveMask(callee) ||
-                 IterationMaskParameters.Takes(callee, dialect, semanticModel.Compilation)))
+                 IterationMaskParameters.TakesAtCall(invocation, callee, semanticModel, dialect)))
             {
                 calls.Add(invocation);
             }
@@ -340,7 +340,7 @@ internal static class ActiveMaskIterationPlanner
         foreach (var node in RemovedCalls.DescendantNodesThatRun(
                      body,
                      semanticModel,
-                     static (n, _) => IsNestedCallable(n)))
+                     static (n, _) => CallableSyntax.IsNestedCallable(n)))
         {
             if (node is InvocationExpressionSyntax invocation &&
                 semanticModel.GetSymbol(invocation) is IMethodSymbol callee &&
@@ -354,9 +354,6 @@ internal static class ActiveMaskIterationPlanner
 
         return calls.ToImmutable();
     }
-
-    internal static bool IsNestedCallable(SyntaxNode node) =>
-        node is AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax;
 
     private static UniformityAnalysis? TryGetUniformity(
         MethodDeclarationSyntax declaration,
@@ -631,15 +628,10 @@ internal static class ActiveMaskIterationPlanner
                     loops);
                 break;
             case CommonForEachStatementSyntax forEachStatement:
-                if (IteratorTypeResolver.TryResolveIteratorSource(
-                        forEachStatement.Expression,
-                        semanticModel,
-                        out _,
-                        out _))
-                {
-                    return;
-                }
-
+                // [WHY] A foreach over a device iterator is a loop like any other: one pass is one element, and the loops
+                // written in its body are keyed by iteration. Its copies in the expansion are found by span
+                // (ActiveMaskIterationPlan.TryGetPlanned), and each copy counts its element
+                // (ActiveMaskIterationPlan.TryGetElementCounter)
                 AddStructuredLoopIfNatural(forEachStatement, forEachStatement.Statement, cyclePlan, loops);
                 CollectFromStatement(
                     forEachStatement.Statement,
@@ -762,7 +754,7 @@ internal static class ActiveMaskIterationPlanner
     {
         for (var current = node.Parent; current != null; current = current.Parent)
         {
-            if (IsNestedCallable(current))
+            if (CallableSyntax.IsNestedCallable(current))
             {
                 return null;
             }

@@ -45,14 +45,14 @@ internal static class SpanAcrossStates
         }
 
         var candidates = FindCandidates(lowered, semanticModel, method?.Identifier.ValueText ?? "");
-        if (candidates.Count == 0)
+        if (candidates.IsEmpty)
         {
             return ImmutableArray<VariableDeclaratorSyntax>.Empty;
         }
 
         var states = ReadStates(body, candidates, semanticModel);
         var entries = FindResumeEntries(body);
-        var carried = ImmutableArray.CreateBuilder<VariableDeclaratorSyntax>();
+        var carried = ImmutableArray.CreateBuilder<VariableDeclaratorSyntax>(candidates.Length);
         foreach (var (key, field) in candidates)
         {
             if (IsCarriedIntoAnEntry(key, states, entries))
@@ -65,12 +65,14 @@ internal static class SpanAcrossStates
     }
 
     // The hoisted locals that are redeclared on every resume and are ref structs (not ref locals or pointers)
-    private static List<(DeclarationKey Key, VariableDeclaratorSyntax Field)> FindCandidates(
+    private static ImmutableArray<(DeclarationKey Key, VariableDeclaratorSyntax Field)> FindCandidates(
         LoweredStateMachine lowered,
         SemanticModel semanticModel,
         string kernelName)
     {
-        var candidates = new List<(DeclarationKey, VariableDeclaratorSyntax)>();
+        // At most one candidate for each context field
+        var candidates = ImmutableArray.CreateBuilder<(DeclarationKey Key, VariableDeclaratorSyntax Field)>(
+            lowered.ContextFields.Count);
         foreach (var field in lowered.ContextFields)
         {
             if (field.Parent is VariableDeclarationSyntax declaration && RefLocalLiveness.IsRefType(declaration.Type))
@@ -85,7 +87,7 @@ internal static class SpanAcrossStates
             }
         }
 
-        return candidates;
+        return candidates.ToImmutable();
     }
 
     // The states that some resume enters: the numbers that the state function stores before it returns
@@ -109,7 +111,7 @@ internal static class SpanAcrossStates
 
     // What each state does with each candidate, in the order it runs
     private static Dictionary<int, StateEvents> ReadStates(SwitchStatementSyntax body,
-        List<(DeclarationKey Key, VariableDeclaratorSyntax Field)> candidates, SemanticModel semanticModel)
+        ImmutableArray<(DeclarationKey Key, VariableDeclaratorSyntax Field)> candidates, SemanticModel semanticModel)
     {
         var keys = new HashSet<DeclarationKey>();
         foreach (var (key, _) in candidates)
@@ -172,7 +174,7 @@ internal static class SpanAcrossStates
 
         var (symbols, analyzed) = CollectTrackedLocals(carried, semanticModel);
         var reported = FindReportedByAnalyzer(graph, liveness, symbols, analyzed);
-        var remaining = ImmutableArray.CreateBuilder<VariableDeclaratorSyntax>();
+        var remaining = ImmutableArray.CreateBuilder<VariableDeclaratorSyntax>(carried.Count);
         foreach (var field in carried)
         {
             if (!reported.Contains(field))
@@ -185,11 +187,12 @@ internal static class SpanAcrossStates
     }
 
     // The carried spans that the analyzer tracks (a local of a declaration statement), with their symbols
-    private static (List<ISymbol> Symbols, List<VariableDeclaratorSyntax> Fields) CollectTrackedLocals(
-        ImmutableArray<VariableDeclaratorSyntax>.Builder carried, SemanticModel semanticModel)
+    private static (ImmutableArray<ISymbol>.Builder Symbols, ImmutableArray<VariableDeclaratorSyntax>.Builder Fields)
+        CollectTrackedLocals(ImmutableArray<VariableDeclaratorSyntax>.Builder carried, SemanticModel semanticModel)
     {
-        var symbols = new List<ISymbol>();
-        var fields = new List<VariableDeclaratorSyntax>();
+        // At most one tracked local for each carried field; the two lists stay in step for FindLiveAcrossSplit
+        var symbols = ImmutableArray.CreateBuilder<ISymbol>(carried.Count);
+        var fields = ImmutableArray.CreateBuilder<VariableDeclaratorSyntax>(carried.Count);
         foreach (var field in carried)
         {
             if (LoweringIdentity.ForDeclaration(field, semanticModel).Symbol is ILocalSymbol
@@ -207,7 +210,8 @@ internal static class SpanAcrossStates
 
     // The fields whose symbol is live after a split of the flow graph: the ones that CURI0039 of the analyzer reports
     private static HashSet<VariableDeclaratorSyntax> FindReportedByAnalyzer(SplicedFlowGraph graph,
-        LivenessRecorder liveness, List<ISymbol> symbols, List<VariableDeclaratorSyntax> fields)
+        LivenessRecorder liveness, ImmutableArray<ISymbol>.Builder symbols,
+        ImmutableArray<VariableDeclaratorSyntax>.Builder fields)
     {
         var reported = new HashSet<VariableDeclaratorSyntax>();
         if (symbols.Count == 0)
@@ -231,24 +235,31 @@ internal static class SpanAcrossStates
     // that the writes before it can be told from the writes after it
     private sealed class StateEvents
     {
-        private readonly List<(DeclarationKey Key, bool IsWrite)> _accesses = [];
-        private readonly List<(int Target, int AccessCount)> _jumps = [];
+        // Created by the first access or jump: most states have none of one of the two
+        private ImmutableArray<(DeclarationKey Key, bool IsWrite)>.Builder? _accesses;
+        private ImmutableArray<(int Target, int AccessCount)>.Builder? _jumps;
 
-        public void AddAccess(DeclarationKey key, bool isWrite) => _accesses.Add((key, isWrite));
+        public void AddAccess(DeclarationKey key, bool isWrite) =>
+            (_accesses ??= ImmutableArray.CreateBuilder<(DeclarationKey Key, bool IsWrite)>()).Add((key, isWrite));
 
-        public void AddJump(int target) => _jumps.Add((target, _accesses.Count));
+        public void AddJump(int target) =>
+            (_jumps ??= ImmutableArray.CreateBuilder<(int Target, int AccessCount)>())
+                .Add((target, _accesses?.Count ?? 0));
 
         // Whether entering the state with the local unset reaches a read of it before a write: its own read comes
         // first, or a goto case that no write precedes leads to a state that is live
         public bool IsLiveIn(DeclarationKey key, HashSet<int> live)
         {
+            var accesses = _accesses;
+            var jumps = _jumps;
+            var accessCount = accesses?.Count ?? 0;
             var written = false;
             var next = 0;
-            for (var i = 0; i <= _accesses.Count; i++)
+            for (var i = 0; i <= accessCount; i++)
             {
-                while (next < _jumps.Count && _jumps[next].AccessCount == i)
+                while (jumps is not null && next < jumps.Count && jumps[next].AccessCount == i)
                 {
-                    if (!written && live.Contains(_jumps[next].Target))
+                    if (!written && live.Contains(jumps[next].Target))
                     {
                         return true;
                     }
@@ -256,12 +267,12 @@ internal static class SpanAcrossStates
                     next++;
                 }
 
-                if (i == _accesses.Count || !_accesses[i].Key.Equals(key))
+                if (accesses is null || i == accessCount || !accesses[i].Key.Equals(key))
                 {
                     continue;
                 }
 
-                if (!_accesses[i].IsWrite)
+                if (!accesses[i].IsWrite)
                 {
                     return !written;
                 }
@@ -274,10 +285,8 @@ internal static class SpanAcrossStates
     }
 
     private sealed class EventWalker(HashSet<DeclarationKey> keys, SemanticModel semanticModel, StateEvents events)
-        : CSharpSyntaxWalker
+        : LoweredStateWalker(semanticModel)
     {
-        private int _suspendingCallDepth;
-
         // The statements after a jump or a return never run: lowering leaves a goto case behind the jump that ends a
         // state
         public override void VisitBlock(BlockSyntax node)
@@ -303,17 +312,6 @@ internal static class SpanAcrossStates
             base.VisitGotoStatement(node);
         }
 
-        public override void VisitInvocationExpression(InvocationExpressionSyntax node)
-        {
-            var suspends = node.Expression is IdentifierNameSyntax
-            {
-                Identifier.ValueText: CuriusInternalNames.SuspendingCall.ResumeCall
-            };
-            _suspendingCallDepth += suspends ? 1 : 0;
-            base.VisitInvocationExpression(node);
-            _suspendingCallDepth -= suspends ? 1 : 0;
-        }
-
         // The value is evaluated before the local is written
         public override void VisitAssignmentExpression(AssignmentExpressionSyntax node)
         {
@@ -331,7 +329,7 @@ internal static class SpanAcrossStates
         {
             if (node.RefKindKeyword.IsKind(SyntaxKind.OutKeyword) && TryGetKey(node.Expression) is { } key)
             {
-                if (_suspendingCallDepth == 0 || !OutParameterSplit.IsWrittenBeforeASplit(node, semanticModel))
+                if (KeepsOutValue(node))
                 {
                     events.AddAccess(key, isWrite: true);
                 }
@@ -362,7 +360,7 @@ internal static class SpanAcrossStates
                 return null;
             }
 
-            var key = LoweringIdentity.ForReference(access.Name, semanticModel);
+            var key = LoweringIdentity.ForReference(access.Name, SemanticModel);
             return key.Symbol != null && keys.Contains(key) ? key : null;
         }
     }

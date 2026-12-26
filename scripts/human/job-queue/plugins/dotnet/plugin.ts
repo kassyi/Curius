@@ -3,6 +3,7 @@
 
 import {
   dropShortWords,
+  MachineResource,
   PluginApiVersion,
   type Classification,
   type ClientContext,
@@ -16,6 +17,7 @@ import {
   type StepKeys,
 } from "../../plugin-api.ts";
 import { compilesCommand, planBuildStep } from "./build-split.ts";
+import { largeProjectsOf, scriptBuilds } from "./script-builds.ts";
 import { dotnetKeys } from "./estimate-keys.ts";
 import { limitMsbuildNodes } from "./msbuild-nodes.ts";
 import { dotnetRemoteOffload } from "./remote.ts";
@@ -73,7 +75,7 @@ const plugin = {
   },
 
   splitBeforeTurn(command: string, resource: ResourceRequest, context: ClientContext): SplitPlan | undefined {
-    if (resource.name !== "gpu") {
+    if (resource.name !== "gpu" && resource.name !== MachineResource) {
       return undefined;
     }
     const plan = planBuildStep(command, context.shell);
@@ -83,8 +85,9 @@ const plugin = {
     return {
       before: plan.build,
       after: plan.tests,
-      beforeRole: "build, no GPU",
-      afterRole: "tests, GPU turn",
+      ...(resource.name === "gpu"
+        ? { beforeRole: "build, no GPU", afterRole: "tests, GPU turn" }
+        : { beforeRole: "build", afterRole: "tests, exclusive" }),
     };
   },
 
@@ -114,6 +117,10 @@ const plugin = {
 
   compiles(command: string): boolean | undefined {
     return compilesCommand(command);
+  },
+
+  largeBuild(command: string, context: ClientContext): boolean | undefined {
+    return scriptBuilds(command, context.cwd, largeProjectsOf(context.options));
   },
 
   shortName(command: string, short: string): string | undefined {

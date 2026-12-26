@@ -9,13 +9,14 @@ import type { RunOptions } from "../../client.ts";
 import { loadConfig, type QueueConfig } from "../../config.ts";
 import { commandKeys } from "../../estimate-key.ts";
 import { resolvePlaces } from "../../path-places.ts";
-import type { AssertModule } from "../../plugin-api.ts";
+import { MachineResource, type AssertModule } from "../../plugin-api.ts";
 import { PluginHost, type BaseClientContext } from "../../plugin-host.ts";
 import { FakeHost, FakeScheduler, quietly, until } from "../../self-test-client.ts";
 import { resolveWorktree } from "../../system.ts";
 import { shortCommand } from "../../view.ts";
 import { loadHolders } from "../../memory-watch.ts";
 import { compilesCommand } from "./build-split.ts";
+import { checkScriptBuilds } from "./script-builds-checks.ts";
 import { checkCharacterization, checkDotnetEstimateAndPlaces } from "./characterization-checks.ts";
 import { compilerServerIdentity } from "./memory-holder.ts";
 import {
@@ -251,6 +252,11 @@ function checkSplitBeforeTurn(assert: AssertModule, host: PluginHost): void {
     undefined,
     "non-gpu resource is not split",
   );
+  const machine = { name: MachineResource, forcedExclusive: true };
+  const alone = host.splitBeforeTurn(`dotnet test ${CudaFull}`, machine, clientContext("bash"));
+  const turn = host.splitBeforeTurn(`dotnet test ${CudaFull}`, gpu, clientContext("bash"));
+  assert.deepStrictEqual([alone?.before, alone?.after], [turn?.before, turn?.after], "an exclusive run is split alike");
+  assert.strictEqual(alone?.afterRole, "tests, exclusive");
 }
 
 /** Moved from self-test.ts (10 limitMsbuildNodes assertions) through PluginHost.prepareCommand. */
@@ -655,6 +661,7 @@ export async function checks(assert: AssertModule): Promise<void> {
   await quietly(() => checkQueuedRunKeysAndEscape(assert, host));
   checkClassifyShortNameAndApi(assert);
   checkCompiles(assert);
+  checkScriptBuilds(assert);
   await checkCompilerServerHolder(assert, loaded.config, loaded.configRoot);
   checkDotnetBuildRoot(assert);
   checkDotnetMayUseUnattributed(assert);

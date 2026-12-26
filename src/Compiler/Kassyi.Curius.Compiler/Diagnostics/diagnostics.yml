@@ -394,7 +394,7 @@
 - name: InternalCompilerError
   id: CURI0048
   title: "Source Generator Internal Error"
-  messageFormat: "Internal compiler error in Curius Transpiler: {0}"
+  messageFormat: "Internal compiler error in Curius Transpiler while compiling '{0}': {1}"
   category: CuriusCompiler
   defaultSeverity: Error
   isEnabledByDefault: true
@@ -891,8 +891,8 @@
 
 - name: GenericInstantiationDoesNotTerminate
   id: CURI0126
-  title: "A generic struct creates a larger construction of itself without end"
-  messageFormat: "'{0}' creates a larger construction of '{1}' each time it runs; Curius emits each construction of a generic type as a C++ type of its own and cannot emit an unbounded set of them"
+  title: "A generic struct needs larger constructions of itself without end"
+  messageFormat: "'{0}' needs a larger construction of '{1}' for each of its constructions; Curius emits each construction of a generic type as a C++ type of its own and cannot emit an unbounded set of them"
   category: CuriusTranspiler
   defaultSeverity: Error
   isEnabledByDefault: true
@@ -935,6 +935,46 @@
   messageFormat: "The launch of '{0}' requests {1} bytes of shared memory per block ({2} dynamic plus {3} static), more than the {4} bytes of the target GPU {5} (CuriusTargetArchitectures); that GPU rejects the launch if the CUDA compiler keeps every static byte"
   category: CuriusTranspiler
   defaultSeverity: Warning
+  isEnabledByDefault: true
+
+- name: SharedSpanWrittenByEveryThread
+  id: CURI0132
+  title: "Every thread of a block writes the same elements of a shared span"
+  messageFormat: "'{0}' writes the same elements of '{1}' from every thread of the block that reaches it, which is a data race. Run it on one thread (Gpu.SingleThread runs it once per launch, a condition on ThreadIndex once per block), or give each thread its own slice."
+  category: CuriusTranspiler
+  defaultSeverity: Warning
+  isEnabledByDefault: true
+
+- name: InterceptedCallInGpuCode
+  id: CURI0133
+  title: "A call in GPU code is replaced by an interceptor"
+  messageFormat: "The call of '{0}' is replaced by the interceptor '{1}', which C# runs instead of '{0}'. Curius translates the method that the call names, so the GPU and the CPU paths would run another method than C#. Call the method that the interceptor runs, or move the call out of GPU code."
+  category: CuriusTranspiler
+  defaultSeverity: Error
+  isEnabledByDefault: true
+
+- name: CooperativeGridAboveTarget
+  id: CURI0135
+  title: "A cooperative launch has more blocks than a target GPU holds at once"
+  messageFormat: "The cooperative launch of '{0}' has at least {1} blocks, but at most {2} fit at once on a target GPU {3} with {4} multiprocessors (CuriusTargetArchitectures); that GPU rejects the launch"
+  category: CuriusTranspiler
+  defaultSeverity: Warning
+  isEnabledByDefault: true
+
+- name: CpuStateMachineCannotKeepKernel
+  id: CURI0136
+  title: "A kernel asks for the CPU state machine and has a form that it cannot keep"
+  messageFormat: "Kernel '{0}' specifies CpuExecutionModel.StateMachine, but the CPU state machine cannot keep {1} at {2}. Use CpuExecutionModel.Auto or CpuExecutionModel.Stack, or change that code."
+  category: CuriusTranspiler
+  defaultSeverity: Error
+  isEnabledByDefault: true
+
+- name: CpuStacksCannotRunKernel
+  id: CURI0137
+  title: "A kernel cannot run on CPU stacks"
+  messageFormat: "Kernel '{0}' {1}, but the {2} CPU path cannot run it on stacks: {3}"
+  category: CuriusTranspiler
+  defaultSeverity: Error
   isEnabledByDefault: true
 
 - name: StackLinqChainTooDeep

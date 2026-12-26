@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using Kassyi.Curius.Runtime.Aot;
 
 namespace Kassyi.Curius.Runtime.Interop;
 
@@ -48,10 +49,14 @@ public static class ArrayReferenceMatch
     /// <param name="stream">The stream of the launch.</param>
     /// <param name="kernel">The kernel as the user wrote it.</param>
     /// <param name="parameter">The parameter that the launcher reads back.</param>
-    /// <exception cref="InvalidOperationException">The stream is being captured.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// The stream is being captured, or it is the default stream and a blocking stream of the context is being captured.
+    /// </exception>
     public static void ThrowIfCapturing(IntPtr stream, string kernel, string parameter)
     {
-        CudaException.ThrowIfError(CudaDriverApi.cuStreamIsCapturing(stream, out var captureStatus));
+        CudaException.ThrowIfError(
+            LaunchDriverCalls.ThrowIfCapturing(stream, launcherWaits: false, kernel, out var captureStatus)
+        );
         if (captureStatus != CUstreamCaptureStatus.None)
         {
             throw new InvalidOperationException(
@@ -93,6 +98,18 @@ public static class ArrayReferenceMatch
     public static InvalidOperationException FieldNotAnArgument(string kernel, string field) =>
         new($"Curius: kernel '{kernel}' assigned to the field '{field}' of a struct argument an array that is not one of " +
             "the launch's arrays; the device cannot create an array for the caller.");
+
+    /// <summary>
+    /// Creates the exception of a kernel that assigned to a view field (<c>Memory&lt;T&gt;</c>,
+    /// <c>ArraySegment&lt;T&gt;</c>) of a struct argument a view other than <see langword="default"/>.
+    /// </summary>
+    /// <param name="kernel">The kernel as the user wrote it, or <see langword="null"/> when the caller has none.</param>
+    /// <param name="field">The field as the user wrote it.</param>
+    /// <returns>The exception to throw.</returns>
+    public static InvalidOperationException ViewFieldReassigned(string? kernel, string field) =>
+        new($"Curius: {(kernel is null ? "the kernel" : $"kernel '{kernel}'")} assigned to the view field '{field}' of " +
+            "a struct argument a view other than default; the device cannot create memory for the caller, so only " +
+            "default can be given back.");
 
     /// <summary>
     /// Creates the exception of an <c>Unmarshal_</c> call without the launch's arrays whose array field holds, after the

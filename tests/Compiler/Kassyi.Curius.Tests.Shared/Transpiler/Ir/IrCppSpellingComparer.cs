@@ -67,7 +67,8 @@ internal static class IrCppSpellingComparer
         var outputs = new IrEmissionOutputs(compilation, method.Name, null, [],
             ImmutableArray.CreateBuilder<INamedTypeSymbol>(), ImmutableArray.CreateBuilder<IMethodSymbol>());
         var context = new IrCppContext(new TranspilationCppEnvironment(visitor, profile), names, outputs, body,
-            IrCppReturnForm.DeviceFunction, IrCppParameterPointers.ByRefKind);
+            IrCppReturnForm.DeviceFunction, IrCppParameterPointers.ByRefKind,
+            IrCppMethodBodies.ImplicitThisOf(visitor.Context.Emitter.StructSelf));
 
         var where = method.ContainingType.Name + "." + method.Name;
         Walk(sequenced.Body, null, null, new Spelling(declaration.SyntaxTree.GetRoot(), visitor, context, profile, where,
@@ -150,6 +151,15 @@ internal static class IrCppSpellingComparer
         if (syntax is null)
         {
             spelling.Report.AddComparison(key, "<no syntax at the span>", "", spelling.Method);
+            return;
+        }
+
+        // The syntax route writes checked(x) and unchecked(x) as (x), which the IR does not spell: no method that holds
+        // one takes the IR route (the CheckedExpression key), so the text of an expression around one is not one that
+        // the IR writer gives
+        if (syntax.DescendantNodesAndSelf().Any(static node => node is CheckedExpressionSyntax))
+        {
+            spelling.Report.AddUnobservable(key);
             return;
         }
 

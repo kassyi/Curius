@@ -1,0 +1,26 @@
+# The provisional diagnostics: forms that will work one day but give a wrong result today, stopped until then. The build
+# turns each entry into a member of CuriusDiagnostics beside those of diagnostics.yml; edit it here, never in the
+# generated code. The list is empty while no form is stopped this way.
+#
+# Use one only for a form that is certain at compile time, that was reproduced giving a wrong result, and that an open
+# issue will make work. A form that stays unsupported is a normal diagnostic in diagnostics.yml. A form the analysis
+# only suspects is never an error.
+#
+# The ID is CTMP and the number of the issue (CTMP0969 for issue 969), so an issue has at most one entry. Remove the
+# entry in the pull request that closes the issue: review-gate fails when only one of the two happens. An issue that is
+# closed while its entry is still here is opened again.
+#
+# Every entry needs an input that shows its form, TestCases/Provisional/<ID>.cu.cs of the shared compiler tests, or
+# <ID>_<Form>.cu.cs for each of several forms: a test checks that the analyzers report it as an error and that the
+# generated source has its #error at the same place, in both dialects.
+#
+# Every key is required, one per line. Keep the entries in ascending order of issue.
+#
+#   name:       the CuriusDiagnostics member; a C# identifier, unique in both files
+#   issue:      the number of the open issue, 1 to 9999
+#   form:       the C# form that is stopped, as a noun phrase
+#   reason:     what goes wrong today, as a clause after "because"
+#   closesWhen: what must work before the entry is removed, as a clause after "when"
+#   added:      the day the entry was added, as yyyy-MM-dd
+#
+# The severity (Error), the category and the message are fixed by the generator.

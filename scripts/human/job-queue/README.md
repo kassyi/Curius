@@ -33,6 +33,14 @@ A split pane of 70 columns and 13 rows: a shorter timeline, and the jobs that do
 
 ![The live view, 70 columns](images/small.svg)
 
+`tune` asks how long a day the free memory may be low, and shows the number of jobs that follows for this machine:
+
+![The tune command](images/tune.svg)
+
+`status` shows the number, the last 24 hours against the budget, and what was measured:
+
+![The lines of tune in status](images/tune-status.svg)
+
 A job selected with the arrows: the line in reverse video and its details at the bottom (weight, memory, the holder it
 runs as, the full command):
 
@@ -63,6 +71,13 @@ started one by hand still goes after it. The screen below is the second after Sp
 The second after Space again: the queue runs, the play mark is on the screen and the header no longer says paused:
 
 ![The resumed queue, with the play mark](images/resumed.svg)
+
+While an exclusive job (`run --exclusive`) holds the queue, a line under the header says so: `draining` with the
+number of jobs that still run, or how long it has run, when it is expected to end, how many jobs wait, and who asked for
+it and why. The other jobs wait for `alone jnnnn`, except those that a remote worker
+takes. Space and `s` then change nothing and say why:
+
+![An exclusive job waits for the running jobs](images/exclusive.svg)
 
 Below the jobs, the agent chats that wait for an answer of the person (the files of
 `scripts/human/chat-status.js`, read every 2 s): one row per chat, first those that ask through a tool (`?`, a choice
@@ -111,17 +126,24 @@ only (no `enum`, `namespace` or parameter properties) and Node built-in modules 
 | `server.ts`                                                                                                            | `JobServer`, the scheduler process: the TCP server, the job records, outcomes, the settle step and the timers                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `memory-tracker.ts`, `memory-sampler.ts`, `memory-watch.ts` | The watch on the memory of build servers and test hosts, read by the memory headroom: `MemoryTracker` (pure) ties a holder to the worktree of the running job whose process tree started it (`ownerJob`) and keeps each job's growth, `MemorySampler` keeps one PowerShell child that writes a JSON line every 2 s (Windows), `MemoryWatch` loads the plugins' `memory-holder.ts` and wires them; `memory-checks.ts` checks them |
 | `grant-mode.ts` | The mode of the grants (`job-queue.js mode`): its file `grant-mode.json`, and the line `status` and `mode` print; checked in `realized-ratio-checks.ts` |
+| `large-build.ts` | The rule that large builds do not compile at once: the phase of a compile as a pure function (`nextPhase`) and the phases of the running jobs (`LargeBuildWatch`); checked in `large-build-checks.ts` |
+| `job-limit.ts` | `tune`: the number of jobs from the measured memory (convolution, resampled blocks) and the slowdown per job; pure; checked in `tune-checks.ts` |
+| `memory-use.ts` | `tune`: the record it reads (`MemoryUseRecord`, `memory-use.json`), blocks of 30 minutes with counts per 256 MB |
+| `job-tuner.ts` | `tune`: the budget (`tune.json`), the answer (`JobTuner`) and the text of `tune` and `status` |
 | `free-memory.ts` | The record of the machine's free memory (`FreeMemoryRecord`, `free-memory.json`) and the realized ratio of the memory headroom learned from it (`realizedRatios`, `learnedRatio`); `realized-ratio-checks.ts` checks them with the scheduler's use of the ratio |
 | `server-observe.ts`                                                                                                    | `DetachedObserver`: every 2 s, what the processes show of the records whose client is away, applied per epoch (`planObservation`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `server-connection.ts`                                                                                                 | `Connection`: one client connection, the dispatch of its messages to one handler per message type, and what its close means for the job                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `server-job-messages.ts`                                                                                               | The handlers of the messages about the client's own job: `request`, `adopt`, `started`, `done`, `report`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `server-job-state.ts`                                                                                                  | The decisions about one job record as pure functions: identity (`isSameClient`), `planRegistration`, `planClose`, `planObservation`, `planReport`, `outcomeOfEnd`, `cancelTargets`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `priority.ts` | The priorities of the chats (`job-queue.js priority`): how they share the queue, their file `priorities.json`, and the lines `status` and `priority` print; checked in `priority-checks.ts` |
+| `exclusive.ts` | The exclusive runs (`run --exclusive`): the field of the wire and the state file, and the lines that `status`, the live view and a refusal print; checked in `exclusive-checks.ts` and, with real clients, `self-test-exclusive.ts` |
+| `state-file.ts` | Reading and writing the small files that keep one setting each for the next scheduler (`grant-mode.json`, `priorities.json`, `tune.json`), and `memory-use.json` |
 | `server-control-messages.ts`                                                                                           | The handlers of the messages that act on the queue: `status`, `cancel`, `move`, `set-weight`, `start`, `pause`, `resume`, `await`, `stop`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `server-job.ts`                                                                                                        | The job record the server keeps (`ServerJob`), how `status` shows it, and the invariant of the records (`checkRecords`, for the self-test)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | `server-store.ts`                                                                                                      | `JobStore`: the state file `jobs-<port>.json`, written after every event and read when the scheduler starts, restoring every record as held                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | `scheduler.ts`                                                                                                         | The scheduling decisions, with no I/O: order, grants, backfilling, GPU turns, the memory pool, the forecast                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | `resources.ts`                                                                                                         | The turn resources, with no I/O: `ResourceSpec`, `resourceOf`, `usageOf` (the use of a resource counted from the running jobs) and `turnVerdict` (the grant rule)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `remote/spec.ts`, `remote/transport.ts`, `remote/config.ts`, `remote/rules.ts`                                         | Layer 4/3 remote offload foundation: `RemoteSpec` / `MandatorySshOptions` / `buildSshArgs` / scheduling helpers (`spec.ts`), `RemoteTransport` Port + `SshTransport` Adapter (`transport.ts`), `remotes.local.json` validation & SSH option guard (`config.ts`), and plugin `remoteOffload()` contribution merger (`rules.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `remote/spec.ts`, `remote/transport.ts`, `remote/config.ts`, `remote/rules.ts`                                         | Layer 4/3 remote offload foundation: `RemoteSpec` / `MandatorySshOptions` / `buildSshArgs` / scheduling helpers (`spec.ts`), `RemoteTransport` Port + `SshTransport` Adapter (`transport.ts`), `remotes.local.json` validation & SSH option guard (`config.ts`), what a worktree must hold (`requirements.ts`), and plugin `remoteOffload()` contribution merger (`rules.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `remote/syncer.ts`, `remote/artifact-collector.ts`, `remote/command-translator.ts`                                     | Layer 3 cohesive remote components: stat-cached SHA-256 manifest + `WorkspaceSyncer` (`syncer.ts`), `RemoteStreamSanitizer` + 1-pass frame parser + 6-gate Chain of Responsibility `ArtifactCollector` (`artifact-collector.ts`), and `ShellDialect` Strategy Map command translator (`command-translator.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `remote/runner.ts`, `remote/control.ts`, `remote/executor.ts`, `remote/checks.ts`                                      | Layer 2 orchestration: `RemoteRunner` Facade (`runner.ts`), plugin-driven `remote-reset` controller (`control.ts`), `JobExecutor` Strategy with local fallback (`executor.ts`), and unit + `FakeRemoteTransport` offline E2E checks (`checks.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `resource-checks.ts`                                                                                                   | Self-test checks of the turn resources (run through the unit checks)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
@@ -143,12 +165,13 @@ only (no `enum`, `namespace` or parameter properties) and Node built-in modules 
 | `plugin-api.ts`                                                                                                        | The plugin API contract (`PluginApiVersion = 1`, `QueuePlugin`, `AssertModule`, context/result/panel types, including optional `ShareAnswer.reason` and `Classification.shareReason`) and re-exported pure helpers                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `short-name.ts`                                                                                                        | `dropShortWords`, the word walk the `shortName` hooks of plugins share (re-exported by `plugin-api.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `plugin-host.ts`                                                                                                       | Client- and view-side `PluginHost` (synchronous hooks, and the asynchronous `contentDigest` and `checkShare`, which has a 180 s limit and takes the GPU exclusively with reason `timeout`/`error`/`invalid` on a time out, throw, or invalid value; `classify` sets `forced-exclusive` on `--gpu-exclusive`; `stillValid` of its answer has 30 s): `JOB_QUEUE_PLUGINS=0` opt-out, dynamic `plugin.ts` loading with 5 s timeout, hook composition, per-plugin exception isolation, slowness warnings, return validation, and dynamic `checks.ts` discovery for the self-test                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `plugins/dotnet/`                                                                                                      | Built-in `dotnet` plugin (`plugin.ts`, `memory-holder.ts` (the compiler servers the scheduler samples), `estimate-keys.ts`, `build-split.ts`, `msbuild-nodes.ts`, `remote.ts`, `checks.ts`, `hook-rules.js`, `hook-checks.js`): `dotnet` estimate keys, `planBuildStep` pre-turn build split, MSBuild `-m:<n>` node limits, `CURIUS_JOB_QUEUE_MSBUILD_ARGS` and the `RequestCores` bound (`MSBUILDCORELIMIT`, `MSBUILDNODECOREALLOCATIONWEIGHT`), `classify`, `shortName`, `api` (`isDotnetTest`, `selectsCategory`), `remoteOffload` (`remote.ts`: warm build servers, `--blame`, `*.received.*` failure artifacts, `Sequence_*.xml` crash attribution, and reset cleanup), and hook command rules / `splitForRewrite` / CPU-build rewrite                                                                                                                                                                                                                                                                                                                                                           |
+| `plugins/dotnet/`                                                                                                      | Built-in `dotnet` plugin (`plugin.ts`, `memory-holder.ts` (the compiler servers the scheduler samples), `estimate-keys.ts`, `build-split.ts`, `script-builds.ts` (whether a queued script builds a large project), `msbuild-nodes.ts`, `remote.ts`, `checks.ts`, `hook-rules.js`, `hook-checks.js`): `dotnet` estimate keys, `planBuildStep` pre-turn build split, MSBuild `-m:<n>` node limits, `CURIUS_JOB_QUEUE_MSBUILD_ARGS` and the `RequestCores` bound (`MSBUILDCORELIMIT`, `MSBUILDNODECOREALLOCATIONWEIGHT`), `classify`, `shortName`, `api` (`isDotnetTest`, `selectsCategory`), `remoteOffload` (`remote.ts`: warm build servers, `--blame`, `*.received.*` failure artifacts, `Sequence_*.xml` crash attribution, and reset cleanup), and hook command rules / `splitForRewrite` / CPU-build rewrite                                                                                                                                                                                                                                                                                                                                                           |
 | `plugins/just/`                                                                                                        | Built-in `just` plugin (`plugin.ts`, `checks.ts`, `hook-rules.js`, `justfile.js`, `hook-checks.js`): `just` recipe estimate keys (`stepKeys`), short command labels (`shortName`), and recipe hook rules (`options.hookRecipes` / `options.hookDryRunRecipes`) + `justfile` queue option lookup (`--gpu`, `--gpu-exclusive`, `--weight`, with a 5 s `just --dry-run` fallback for undecided `{{ if ... }}` recipes) |
 | `plugins/nvidia-gpu/`                                                                                                  | Built-in CJS-only `nvidia-gpu` `holderWatch` plugin (`holder-watch.js`, `holds.js`, `pools.js`, `fault-watch.js`, `checks.ts`, `hook-rules.js`, `hook-checks.js`, `README.md`): GPU hold sampling (`gpu-hold-log.tsv` with `mode` column) and Windows kernel pool / Event 153 watches (`gpu-pool-log.tsv`); the sanitizer and profiler runners of the PreToolUse hook (`hook-rules.js`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `plugins/git/`                                                                                                         | Built-in `git` plugin (`plugin.ts`, `checks.ts`): `contentDigest`, the tree `git write-tree` gives for what `git add -A` would stage, through a copy of the index and a temporary object directory with the worktree's objects as alternates, with the settings that write into .git turned off (split index, every configured clean filter such as Git LFS, file system monitor, automatic gc) and Verify's `*.received.*` files left out, so that the worktree's .git gains nothing (git only refreshes the time of an object it would write again); a process that exits during a digest removes its scratch folder and stops its git at exit; its checks run on throwaway repositories                                                                                                                                                                                                                                                                                                                                           |
 | `plugins/agents/`                                                                                                      | Built-in `agents` plugin: the chat `session` of a job (`plugin.ts`, from the `sessionEnv` variables of its options, which `volatileEnv` also names, so that the environment hash leaves them out), the chat panel of the live view (`panel.ts` loads the `chatStatus` module, `view-chats.ts` draws the chats that ask the person in order, one row each or one summary line, and the chat part of the help; pure), its checks (`checks.ts`, `self-test-chats.ts`), and PreToolUse payload parsing and denial/rewrite formatting for Claude Code and Antigravity (`hook-io.js`, `hook-checks.js`)                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `../job-queue-curius/`                                                                                                | Repository plugin (`plugin.ts`, `budgets.ts`, `command-language.ts`, `command-language-checks.ts`, `share-refusal.ts`, `share-rules.ts`, `name-filter.ts`, `name-filter-checks.ts`, `offload-probe.ts`, `target-dialect.js`, `checks.ts`, `offload-checks.ts`, `hook-rules.js`, `hook-checks.js`): test classification, allow-listed GPU share command language and refusal formatting (`command-language.ts`), the GPU share of a `--gpu` run (`share-rules.ts`; `name-filter.ts` for a filter of test names alone; options `exclusiveCategories`, `exclusiveEnv`, `sharedRecipes`), remote offload routing (`<CuriusRemoteOffload>local</CuriusRemoteOffload>` native-C++ project marking, whole-solution local routing, `checkOffload` async `Platform=Windows` `--list-tests` probe, and `just test-sanitized` local-by-default / `--remote` Linux ASan+UBSan opt-in), `tests/memory-budgets.yml` budgets (with single-project recipe resolution), `--gpu` `fuzz-diff` refusal, `long-checks` double-queue refusal, CPU-only project hints (`CuriusTargetDialect` Cpu), `Kassyi.Curius.` short-name trimming, hook `nodeScripts` / `legacyQueueScripts` / test-project GPU lookup / hook messages |
+| `../job-queue-remote-tests/` | Repository plugin (`plugin.ts`, `local-tests.ts`, `checks.ts`): lets the test runs of a project marked local go to a remote worker when they can select no test that needs this machine (options `project`, `auto`); see Remote offload routing |
 | `lib/main-checkout.js`                                                                                                 | Resolves the main checkout root directory (parent of git common-dir) for CJS and TS callers                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | `lib/process-liveness.js`                                                                                              | Windows process table query, parsing, `isGone`, and command process tree resolution                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `lib/config-file.js`                                                                                                   | Discovers `job-queue.config.json` via `JOB_QUEUE_CONFIG` (or explicit override) or upward from the entry script directory, and parses it                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
@@ -194,10 +217,29 @@ sequenceDiagram
     says that it is paused. Each waiting client is sent `paused` once (not the client of a started turn, which the
     pause does not hold), and a client that queues later has `paused` in its `queued`; both print one line. For the same
     reason `pause --until-idle` may return while a started turn still waits for its resource, which then starts later.
+-   **Exclusive runs** (`run --exclusive --reason "<why>"`, with `--gpu` a GPU turn): `Scheduler.exclusiveJob()` is the
+    exclusive job that runs, else the first waiting one that could run (by pin, then arrival); nothing about the hold is
+    stored, so it ends with the job, however that ends. `exclusiveHold(job)`, read through `isBlocked`, keeps every
+    other waiting job back from every kind of grant on this machine, and the exclusive one while anything runs here. The
+    remote workers are other machines: they go on taking jobs (`isUnready`), and the exclusive job does not wait
+    for theirs. Sending a job reads and hashes its changed files here for some seconds, and a probe of a worker with a
+    free slot runs ssh here (every 15 s while it is down), which a timing can notice. Not
+    kept back here is what the running jobs need to end, or the queue would deadlock: a job that a running job's command
+    registered (`turn`, `parent`), and a command that holds the GPU lock from outside the queue (the exclusive command may
+    wait for that lock). `Scheduler.companyOf` finds what then runs beside the exclusive job without being part of it, and
+    a job that registers late with a scheduler that did not know it; the client is told once (`not-alone`), and warns at
+    once and again at its end, as after a release. One that waits for its `--after` job holds nothing yet, and nor does any while the
+    queue is paused; one whose client is away holds the queue until it is back or counts as lost (`ClientGraceMs`).
+    It takes every slot, as does the command of an exclusive turn. The builds of its command run before, as a job of
+    their own that is not exclusive. While one holds the queue, `pause`, `resume`, `start` and `stop` are refused with
+    the code `exclusive`; `cancel` is not. `release-exclusive <id> --force` takes the mark off a running one and
+    leaves it one slot; its client warns at once (or once it is back) and again at its end. It is refused while another
+    exclusive job waits, which would hold the queue next. A job whose command waits (`wait <id>`) for a job
+    that is held never ends by itself: `status` shows `draining` with one job left; cancel either of them.
 -   **Dependencies grant on evidence**: a job `--after` another is granted only when that job has a recorded outcome
     that lets it run (`succeeded`, or any outcome with `--keep-if-failed`), never because the other job is gone.
 -   **Order**: response ratio (`hrrn`, the default), then two fairness rules (`fairOrder`): a job that has waited longer
-    than max(`OverdueMs`, its typical run time) goes ahead, oldest first, and the others are taken round-robin across
+    than max(`OverdueMs`, its typical run time) goes ahead (of the others of its priority), oldest first, and the others are taken round-robin across
     worktrees (one job per worktree per round, the worktree served longest ago first; the slots and the GPU turns keep
     separate rotations, in memory only). EASY backfilling reserves the start of the first job of that order; `move`
     and `--before` place jobs ahead of all of it. `backfill` and `fifo` keep arrival order without the fairness rules.
@@ -220,9 +262,10 @@ sequenceDiagram
     running shared turn has held the lock for `settleMs` (from the latest start of its holders, not from the grant; a
     turn whose command holds nothing yet has not settled). A holder counts on the resource of the turn that started it.
 -   **What a waiting job waits for**: `Scheduler.waitFor` answers by the rules of `grant()`, in its order: the
-    predecessor (`after`), the client (`away`), the startup grace (`restart`), the pause, a turn (`gpu`, or `gpu-memory`
+    predecessor (`after`), the client (`away`), the startup grace (`restart`), an exclusive job (`exclusive`, and `drain`
+    for that job itself), the pause, a turn (`gpu`, or `gpu-memory`
     when the first waiting turn of its resource waits for the probe, and `headroom` for a turn that compiles and does not fit
-    the machine's free memory), the slots, the memory pool, the machine's free memory (`headroom`, below), else the jobs ordered first (`in-line`). It goes out in every outlook (`queued`, `waiting`, `status`) with `latestEndAt`, the end at the
+    the machine's free memory), the slots, a large build that still compiles (`large-build`, below), the memory pool, the machine's free memory (`headroom`, below), else the jobs ordered first (`in-line`). It goes out in every outlook (`queued`, `waiting`, `status`) with `latestEndAt`, the end at the
     longest recorded run time. The scheduler tells every change of it; the client prints a new one at most every 30 s
     (`ReasonNoticeMs`), later if it still holds then. A job the next grant takes has none. The live view uses it and guesses from the totals only
     for an older scheduler.
@@ -275,8 +318,9 @@ sequenceDiagram
     command with none takes the median of its fallback group, else the largest learned value, else
     `compilerMemory.unknownMb` (3800). An older history without the field loads as it is. `status --json` shows `compileMb`
     and `compileFrom` for a local job whose value was learned (its own, or the median of a fallback group) and, when it was
-    not (the `largest` or `default` guess), only for a job with a positive test `memoryMb`; a remote job and a GPU turn
-    never show them. A local job also shows the running `compileGrowthMb` once a sample has measured it. The `grant` line
+    not (the `largest` or `default` guess), only for a job that compiles or has a positive test `memoryMb`; a remote job
+    and a GPU turn never show them. A local job also shows the running `compileGrowthMb` once a sample has measured
+    it. The `grant` line
     names the worktree's server in MB. The state file keeps the worktree of each live server and the growth per running
     job (`memory`, `MemoryTracker.snapshot`), written once more when the scheduler is told to stop: the next scheduler
     cannot walk from a server to its job again once the process that started it is gone, and would count the whole
@@ -342,8 +386,10 @@ not attributed`; later claims say `is ambiguous`). A build root read from a comm
     shows the learned charge as `testMb` when it is below that.
     The charge of a local job is its test memory plus, when it compiles, its learned compile memory
     (`RunHistory.compileMemory`: its own value, a similar command's, else the largest learned, else
-    `compilerMemory.unknownMb`); what a running job still owes (`outstanding`) is the test memory less what the test
-    hosts of the job hold now (`MemoryTracker.budgetTakenMb`), plus the compile memory less how far the compiler servers
+    `compilerMemory.unknownMb`; for a job that compiles, a command recorded to compile nothing is left
+    out, one similar only in kind counts when it is recorded to compile, since the kind does not tell `--no-build`, and
+    unless a command of the same work has a value the charge is `unknownMb` at least); what a running job still owes
+    (`outstanding`) is the test memory less what the test hosts of the job hold now (`MemoryTracker.budgetTakenMb`), plus the compile memory less how far the compiler servers
     of its worktree have grown (`MemoryTracker.creditedGrowthMb`; null, as for too few samples, counts as 0, so the
     whole learned value stays) and less what its own compilers hold now (`MemoryTracker.compileTakenMb`, counted as the
     test hosts are). Builds of one worktree share one compiler server, so its growth is credited once: to the
@@ -422,6 +468,87 @@ not attributed`; later claims say `is ambiguous`). A build root read from a comm
     turns will register, so builds behind a turn may start later than it says. The mode is in `grant-mode.json` of
     the state directory, not in `jobs-<port>.json`, so it outlives an idle exit; a damaged file is `auto` with 5, and is
     logged. `status` shows the mode and the learning; without a memory headroom `mode` is refused.
+-   **Large builds one after the other** (`compilerMemory.largeBuilds`, `large-build.ts`): a build of a large project
+    takes several GB for a minute or two and gives most of it back while the job runs on, so jobs that start together
+    reach their peaks together, and a pause of the queue comes too late for them. With this key in the configuration (an
+    empty object switches it on) a job whose charge has at least `mb` (3000) of compile memory is not granted while
+    `atOnce` (1) other jobs are in a large compile. It waits for `large-build` (`big build` in the live view)
+    and keeps its place in the order, but it is passed over, as a job whose predecessor still runs is: the jobs behind it
+    start as if it were not there, and nothing is reserved for it or drained, also when it had begun to drain the others
+    before it was held. (As the first job it would stop the grants, and backfilling starts nothing while a running job has
+    no recorded time.) A held job is logged once, with the jobs it waits for.
+    -   *How long at most* (`LargeBuildHoldMs`, 10 minutes). Scripts that build again and again would pass a held build
+        for ever, so after this time it waits as any other job does. One clock runs at a
+        time, from the moment at which the first build is held and not during a pause; the next one starts when that build
+        left the queue (or its client went away). With a clock for each, builds would be let go together, and their
+        compiles would overlap again. The clock does not wait for free slots or memory: nothing is reserved for a held
+        build, so the jobs that pass it could take them for ever. A build that is let go may still start beside one more
+        compile.
+    -   *When a compile ends* (`nextPhase`, a pure function of the readings, updated before each grant). A job of which a
+        large compile is expected counts as compiling from its grant, until its compile memory
+        (`MemoryTracker.compileHeldMb`: the growth of the build servers of its worktree and its own compilers) fell to
+        half of its peak, one of its test hosts runs, or `settleSeconds` (240) passed. The peak must have reached `mb` or
+        half of what was expected, so that a small project built first does not end it. The limit is for a compile whose
+        end is not seen: a server that keeps its memory, a failed reading, a build with nothing to do.
+    -   *A job that compiles later* (a script that builds several times, or that nobody expected to build) counts again
+        once its compile memory is at least `mb` and has risen by half of `mb` since its lowest point.
+    -   *Scripts.* `bash run.sh` does not tell what it starts. The dotnet plugin reads the script, and the shell scripts
+        that it starts, for a dotnet build without `--no-build` (`script-builds.ts`), and answers its `largeBuild` hook
+        with true when they or the command also name one of the plugin's `largeProjects`. The answer is a field of its own
+        in the request (`largeBuild`, not `compiles`): only this rule reads it, and the charge of a script in the memory
+        headroom stays what was learned for it. Most scripts build a small probe project: of 369
+        recorded script commands whose script still existed, 95 held 3 GB or more at some time. The text named 66 of
+        these, and 45 that stayed below; the other 29 are seen by their memory alone.
+    -   *What it does not do.* Two scripts that run already may still build at once: only starts are held. A GPU turn is
+        not held, since the GPU would idle, but the command that it runs counts. `start <id>` overrides the rule. The
+        forecast ignores it. Without the memory watch (another platform, `--no-memory-watch`) there is no rule, since the
+        end of a compile is never seen. The client reads the script, so a worktree with older queue scripts sends none.
+-   **The number for this machine** (`job-queue.js tune`, `mode tuned`; `job-limit.ts`, `memory-use.ts`, `job-tuner.ts`):
+    the more jobs run at once, the more memory Windows moves to the disk, until the keyboard stops responding and the
+    agents cannot be told to stop. A person therefore sets a budget, the minutes a day that the free memory may be below
+    the reserve (7 at first), and the queue works the number out. The budget is kept, not the number: another machine,
+    or more memory in this one, gives another number.
+    -   *Memory.* Every 30 s the scheduler records what each counted job holds (`MemoryTracker.holdsNowMb`) and what the
+        rest of the machine holds. The n-fold convolution of the first with the second gives the share of the time that n
+        jobs leave less than the reserve free. The largest n within the budget is the answer. No normal distribution is
+        assumed: one job's memory has a long tail (half of them below 1 GB, some at 6 to 7 GB). Two assumptions stay: the
+        jobs are independent of each other, and the queue is full all day.
+        The tracker sees test hosts, compilers and build servers. For `dotnet` itself, its MSBuild nodes and shells each
+        job is counted `UncountedMb` (320 MB) more: otherwise they look like the rest of the machine, which does not grow
+        with n. A job with other large processes (`nvcc`, `cl`) still holds more than is counted.
+    -   *CPU.* The slope of ln(run time) over the number of jobs beside it, each command compared with its own runs,
+        gives the slowdown `a` per extra job; n / (1 + a)^(n - 1) stops growing at some n, and more jobs are never run.
+        Until 100 runs tell it from no slowdown, the slots limit. It is an upper bound: it is measured near the number
+        of jobs that ran.
+    -   *When it counts.* From 400 jobs and 10 hours on; before, `tuned` runs 2 jobs and `tune` only shows the number.
+        200 times the blocks are drawn again at random (from a fixed sequence, so the same record gives the same
+        answer), and the number is the largest that 95 % of the draws allow: a record that is unsure between two
+        numbers gives the smaller one.
+    -   *In use.* Only after `mode tuned`, which starts at the number; every 30 minutes it moves by at most one job
+        towards a new one. `mode fixed <n>` ends it. In `grant-mode.json` it is a fixed mode with `tuned`, so an older
+        scheduler keeps running the last number.
+    -   The record needs the memory watch, which runs on Windows only; elsewhere nothing is measured, and `tune`,
+        `status` and `mode tuned` say so.
+    -   *Limits.* The answer is worked out in the scheduler's own thread, once per block: 0.2 s with 64 GB and 24 slots,
+        about 4 s with 512 GB and 128 slots. A machine that runs fewer than about 29 jobs a day never has 400 in the two
+        weeks that the record keeps, and stays at 2.
+-   **Priorities** (`priority.ts`, `job-queue.js priority`): a job belongs to the chat that queued it (its `session`), and
+    a person, or the chat that manages the others, gives a chat a priority; the queue cannot know what matters, and a
+    chat does not choose its own. A chat that takes over the work of another one gets the priority of that chat
+    (`--session <new> --from <old>`, which `chat-registry.js set --replace` runs), unless it has one.
+    Priority 1 goes first; a chat without an entry, and a job without a session, has the last.
+    The priorities share the run time (weighted fair queueing, `priorities.shares` of the configuration, 6:3:1 by
+    default): each grant adds its job's typical run time, divided by the share, to the clock of its priority, and the
+    priority whose clock is furthest behind goes next. No priority starves, however many jobs a higher one queues. The
+    order mixes the policy's own order, which holds within a priority, so the ratio, the round-robin and the bound on
+    the wait decide between jobs of the same priority alone. A priority that had nothing waiting starts where the
+    others are: it brings no credit, and one that had the queue alone owes nothing for it (a grant that no other
+    priority waited for, and everything once nothing waits or runs). The slots, the turns of each resource and the jobs
+    that only a remote worker takes (`--remote`, `remote-only`) have their own clocks. A manual place still goes first,
+    and its grant counts, and so does that of a job that backfills. What a GPU holder, a job of `start <id>` on slots
+    and a job of the slots that a remote worker took run is not counted. Running jobs are never stopped. The entries are in
+    `priorities.json` of the state directory (a damaged file is none, and logged), the clocks in memory only, as the
+    round-robin is. `server.log` has who set what. The names come from the plugins (`chats`).
 -   **A slot follows the command**: when a client dies while its command runs on, the scheduler keeps the slot and polls
     the processes until the command has exited.
 
@@ -610,7 +737,7 @@ save restores the granted job as waiting until its client adopts it.
 ## Remote offload artifact quarantine
 
 Files pulled back from a remote Linux CPU worker (`ArtifactCollector` in `remote/artifact-collector.ts`) are treated as
-untrusted external downloads and **never** written into the local worktree (so `*.received.cs` snapshots or scripts
+untrusted external downloads and, logs under `tmp/` aside, **never** written into the local worktree (so `*.received.cs` snapshots or scripts
 can never be compiled or executed by a subsequent local build):
 
 -   **Write target**: `<mainCheckout>/tmp/job-queue/remote-quarantine/<jobId>/<relPosix>` (uses the full numeric
@@ -619,6 +746,12 @@ can never be compiled or executed by a subsequent local build):
     validation gates; a folder that already exists under that `jobId` (an id reused after the state was reset) is
     emptied first, removing links inside it without following them. There is intentionally no automatic restore
     command; inspect diffs manually and copy verified changes by hand if desired.
+-   **Logs written by redirection** (`remote/log-writeback.ts`): the one kind of file that also reaches the path the
+    command names. `> tmp/run.log` (`.log` or `.txt` below `tmp/`) is overwritten with one line when the remote run
+    starts, so a log of an earlier run is never read as this one's, and receives the text that passed the gates when it
+    ends. The worker's own old log is removed before the run. A log that cannot be copied leaves one line with the
+    reason and turns exit code 0 into 1; a step that never ran leaves "did not write this log". Any other target, `>>`
+    to a log the command did not begin, or two spellings of one path keep the job local.
 -   **`--results-directory` redirection**: Commands specifying `--results-directory <dir>` write to `<dir>` on the
     remote worker and pull results into the quarantine directory, not local `<dir>`. The 1-line end-of-job stderr summary
     and `status <id>` (`--json` too, for ended remote jobs with quarantine metadata) report the quarantine path, file
@@ -643,6 +776,19 @@ can never be compiled or executed by a subsequent local build):
 
 ## Remote offload routing and Windows-only tests
 
+-   **What a worktree must hold (`remoteRequires`)**: every worktree builds in the same workspace of a worker, so a
+    build that leaves wrong output behind harms the next job too. `remoteRequires` in `job-queue.config.json` lists
+    files of the worktree and a text each must contain (`{ "file": "Directory.Build.targets", "text": "..." }`). What
+    counts is the worktree whose files the worker would get, which the command may choose (`cd <other> && ...`): the
+    client names it (`syncWorktree`). When it does not meet all of them the job stays local, and `--remote` is refused
+    with the reason. The scheduler decides, from the configuration of the main checkout and when it grants (an answer is
+    kept for one second): the client is the copy of the job's own worktree, which may not know the requirement. A client
+    that names no worktree (an older one) meets none, and so does a file that cannot be read. With a missing or invalid
+    configuration file the scheduler has no workers. A grant that its client did not receive is decided again. A
+    `--remote` job whose worktree loses the text while it waits goes on waiting; when its client registers again (after
+    a restart of the scheduler) it is refused. The self-test checks that this repository meets its own list, so a change
+    that renames the text must change the list too. Remove an entry when no branch without it is left.
+
 -   **Local-marked projects (`<CuriusRemoteOffload>local</CuriusRemoteOffload>`)**: Test `.csproj` files that compile
     native C++ (`Kassyi.Curius.Tests.Cpu`, `Kassyi.Curius.Stdlib.GpuMath.Tests`, `Kassyi.Curius.Tests.Integration`) are
     marked `<CuriusRemoteOffload>local</CuriusRemoteOffload>` and read without building (`target-dialect.js`). Any command
@@ -652,6 +798,23 @@ can never be compiled or executed by a subsequent local build):
     `auto` runs (`job-queue.js run -- just test-sanitized`) execute locally on Windows (MSVC ASan) with a 1-line reason.
     Passing `--remote` explicitly (as `long-checks.js` `sanitized-linux` does, without custom `--filter` or `--no-build`)
     is permitted by `checkOffload` to run Linux ASan+UBSan on the remote Ubuntu worker.
+-   **Test runs of one local-marked project (`../job-queue-remote-tests/`)**: A plugin of its own lets test runs of
+    `Kassyi.Curius.Tests.Cpu` go to a worker although the project is marked local. It answers for
+    `[dotnet build <project> &&] dotnet test <project>` alone, started in the repository root, with the options of a
+    closed list (`plugin.ts`); build and test must name the same configuration and variant properties, and
+    `--no-build` needs the build in the same command, since the worker's output may come from another worktree. It
+    leaves any other command to the plugins after it, so its entry stands before the Curius plugin in
+    `job-queue.config.json`. With `auto: true` such a run goes by itself; with `auto: false` only with `--remote`.
+    `local-tests.ts` reads the names of the tests that need this machine from the sources the project compiles, without
+    a build: a test marked `[Platform(TestPlatform.Windows)]`, and a test that skips itself unless its condition is one
+    of a closed list that a worker answers as this machine does (`SameOnWorker`, `SameTerm`). A worker has no GPU and no
+    CUDA Toolkit, so such a test is skipped there and the run still passes. A helper that skips
+    (`CudaCapability.EnsureGpuAvailable`) counts for the tests that call it. A run whose filter can select such a test
+    stays local with the name of that test, and so does every run when the sources cannot be read. A test that returns
+    early instead of skipping is not found.
+    The worker builds for itself: this worktree's `bin/` stays as it was, so a later `--no-build` run here needs a local
+    build first; its grant line warns when a source is newer than the built assemblies. Native tests run what g++ built
+    there; the Windows job of the CI runs what MSVC built.
 -   **Async `checkOffload` (`Platform=Windows` probe)**: For each remaining offload-eligible `dotnet test` step,
     `offload-sources.ts` first scans the project's `*.cs` (its folder without `bin/` and `obj/`, plus the files a
     `Directory.Build.*` between the folder and the repository root compiles in) for `TestPlatform.Windows`. With no
@@ -677,6 +840,12 @@ falls back where an older scheduler refuses (for example `run --gpu` takes the G
 optional, and send a higher version only on the messages that need it (`wireVersion` in `protocol.ts`). `pause` and
 `resume` are version 3 messages like `start`, with no new version: a scheduler of version 3 from an older checkout
 answers `unknown message type` (the client prints the hint to stop it), and ignores `paused` in the state file.
+
+`exclusive` in `request` and `adopt` must not be ignored: a scheduler that knows it answers with `exclusive` in
+`queued`, `granted` and `adopted`. A client that gets none before its command runs leaves the queue with the hint to stop
+the older scheduler; one whose command runs already (an older scheduler took over) goes on and warns that it may not be
+alone. `parent` is optional: without it (an older client) a `run --gpu` inside a queued job waits until the exclusive
+run is over, which waits for that job; cancel one of them.
 
 A shared GPU turn is the same kind of addition: `share`, `shareReason` and `resource` in `request` and `adopt`, `share` in `granted`,
 `resource`, `share`, `shareReason` and `turn` in a job of `status` and of the state file, and `resources` in `status`. All are
@@ -711,7 +880,10 @@ their old meaning.
    private ports with a private state directory and never touches the machine's queue. Run it on Windows (Git Bash and
    PowerShell) and Linux; CI runs it on both (`.github/workflows/script-types.yml`). A failure prints the check or the
    part that failed before the error. The ports are below 32768 (`firstTestPort`): Linux gives the ports from there up
-   to outgoing connections, and a scheduler cannot listen on a port one of them uses.
+   to outgoing connections, and a scheduler cannot listen on a port one of them uses. Before the run takes its
+   26 ports, it connects to each on 127.0.0.1 and draws again (up to 50 times, then fails naming the ports) unless
+   every connection is refused: on Windows a scheduler can listen on 127.0.0.1 at a port another program listens on
+   at 0.0.0.0, and that program then answers the test's clients.
 3. For a change to a scheduling decision, add a case to `scheduler-checks.ts` and show that a one-line mutant of the
    changed condition fails it.
 4. Wait on state, not on time, in the self-test (`waitFor`, `runningWith`, `jobsWith`, `until`, `stopAndWait` after a

@@ -36,8 +36,11 @@ public sealed class DeviceArrayRegions : ILaunchArrayRegions
     private Dictionary<object, Entry>? _byArray;
     // The first array recorded at each region, built only when a launch with many arrays looks a region up
     private Dictionary<IntPtr, object>? _byRegion;
-    private List<(IntPtr HostAddress, nint ByteLength, IntPtr Region)>? _sharedViews;
+    private SharedViewRegions? _sharedViews;
     private string? _unresolvedField;
+    private string? _reassignedViewField;
+    // The writable views recorded before the launch (RecordView), created on the first one
+    private LaunchViewRecords? _views;
     private int _emptyArrayCount;
 
     /// <summary>Gets the region already allocated for <paramref name="array"/> in this launch.</summary>
@@ -141,15 +144,8 @@ public sealed class DeviceArrayRegions : ILaunchArrayRegions
     /// <param name="hostAddress">The pinned start address of the view.</param>
     /// <param name="byteLength">The length of the view in bytes.</param>
     /// <param name="region">The device address of the view's first element.</param>
-    public void AddSharedView(IntPtr hostAddress, nint byteLength, IntPtr region)
-    {
-        _sharedViews ??= [];
-        var entry = (hostAddress, byteLength, region);
-        if (!_sharedViews.Contains(entry))
-        {
-            _sharedViews.Add(entry);
-        }
-    }
+    public void AddSharedView(IntPtr hostAddress, nint byteLength, IntPtr region) =>
+        (_sharedViews ??= new SharedViewRegions()).Add(hostAddress, byteLength, region);
 
     /// <summary>
     /// Gets the shared group region recorded for <paramref name="view"/> by its pinned host address and byte length.
@@ -158,30 +154,15 @@ public sealed class DeviceArrayRegions : ILaunchArrayRegions
     /// <param name="region">The device region of the view, or <see cref="IntPtr.Zero"/>.</param>
     /// <typeparam name="T">The element type of the view.</typeparam>
     /// <returns>Whether <paramref name="view"/> has a shared group region.</returns>
-    public unsafe bool TryGetViewRegion<T>(ReadOnlySpan<T> view, out IntPtr region)
+    public bool TryGetViewRegion<T>(ReadOnlySpan<T> view, out IntPtr region)
     {
-        if (_sharedViews is null || view.IsEmpty || RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+        if (_sharedViews is null)
         {
             region = IntPtr.Zero;
             return false;
         }
 
-        fixed (byte* ptr = &Unsafe.As<T, byte>(ref MemoryMarshal.GetReference(view)))
-        {
-            var hostAddress = (IntPtr)ptr;
-            var byteLength = (nint)view.Length * Unsafe.SizeOf<T>();
-            foreach (var entry in _sharedViews)
-            {
-                if (entry.HostAddress == hostAddress && entry.ByteLength == byteLength)
-                {
-                    region = entry.Region;
-                    return true;
-                }
-            }
-        }
-
-        region = IntPtr.Zero;
-        return false;
+        return _sharedViews.TryGet(view, out region);
     }
 
     /// <summary>
@@ -318,7 +299,26 @@ public sealed class DeviceArrayRegions : ILaunchArrayRegions
     }
 
     /// <inheritdoc />
+    public void RecordView(object owner, int start, int length, IntPtr data) =>
+        (_views ??= new LaunchViewRecords()).Record(owner, start, length, data);
+
+    /// <inheritdoc />
+    public bool TryGetViewData(object owner, int start, int length, IntPtr preferred, out IntPtr data)
+    {
+        if (_views is null)
+        {
+            data = IntPtr.Zero;
+            return false;
+        }
+
+        return _views.TryGet(owner, start, length, preferred, out data);
+    }
+
+    /// <inheritdoc />
     public void MarkUnresolved(string field) => _unresolvedField ??= field;
+
+    /// <inheritdoc />
+    public void MarkViewReassigned(string field) => _reassignedViewField ??= field;
 
     /// <inheritdoc />
     public void ThrowIfUnresolved(string kernel)
@@ -326,6 +326,11 @@ public sealed class DeviceArrayRegions : ILaunchArrayRegions
         if (_unresolvedField is { } field)
         {
             throw ArrayReferenceMatch.FieldNotAnArgument(kernel, field);
+        }
+
+        if (_reassignedViewField is { } viewField)
+        {
+            throw ArrayReferenceMatch.ViewFieldReassigned(kernel, viewField);
         }
     }
 
@@ -338,7 +343,7 @@ public sealed class DeviceArrayRegions : ILaunchArrayRegions
             foreach (var region in _regions)
             {
                 // [WHY] Runs in the launcher's finally block: a failed free must not hide the launch's own exception
-                _ = CudaDriverApi.cuMemFreeAsync(region, hStream);
+                _ = RelaxedDriverCalls.MemFreeAsync(region, hStream);
             }
 
             _regions.Clear();
@@ -349,7 +354,9 @@ public sealed class DeviceArrayRegions : ILaunchArrayRegions
         // is dropped anyway, so that a table used after Free finds only what it records afterwards
         _byRegion = null;
         _sharedViews?.Clear();
+        _views?.Clear();
         _unresolvedField = null;
+        _reassignedViewField = null;
         _emptyArrayCount = 0;
     }
 

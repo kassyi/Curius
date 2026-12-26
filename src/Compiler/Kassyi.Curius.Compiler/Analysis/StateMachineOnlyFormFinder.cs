@@ -27,8 +27,7 @@ namespace Kassyi.Curius.Compiler.Analysis;
 /// </param>
 /// <param name="Node">
 /// For a form found after the lowering, the node of the lowered body that the finding stands for: the declarator of a
-/// held ref local or span local, the creation of an array in the frame; <see langword="null"/> for a form of the
-/// source.
+/// held ref local or span local; <see langword="null"/> for a form of the source.
 /// </param>
 internal readonly record struct StateMachineOnlyFinding(
     StateMachineOnlyForm Form,
@@ -58,7 +57,7 @@ internal readonly record struct StateMachineOnlySourceContext(
 
 /// <summary>
 /// Finds the forms that only the CPU state machine cannot keep and that a stack form keeps, in one method, as data: the
-/// eight rows of <see cref="StateMachineOnlyForms"/> whose <see cref="StateMachineOnlyFormInfo.LiftedOnStacks"/> is
+/// seven rows of <see cref="StateMachineOnlyForms"/> whose <see cref="StateMachineOnlyFormInfo.LiftedOnStacks"/> is
 /// true. The report of each form reads what is found here; whether it is reported (the model of the method,
 /// <see cref="CpuModelChoice"/>) is decided where it was.
 /// </summary>
@@ -101,35 +100,54 @@ internal static class StateMachineOnlyFormFinder
     public static ImmutableArray<StateMachineOnlyForm> LoweringForms { get; } =
     [
         StateMachineOnlyForm.HeldRefStruct,
-        StateMachineOnlyForm.HeldRefLocal,
-        StateMachineOnlyForm.StackArrayAcrossBarrier
+        StateMachineOnlyForm.HeldRefLocal
     ];
 
     /// <summary>
-    /// The forms of <see cref="SourceForms"/> in <paramref name="declaration"/>, a kernel or a device function: the
-    /// held ref structs and stack pointers first, then the captured copies, the stack-only imports, and the two
-    /// suspending call forms, each group in source order.
+    /// The forms of <see cref="SourceForms"/> in <paramref name="member"/>, a kernel, a device function or another
+    /// member that is GPU code: the held ref structs and stack pointers first, then the captured copies, the stack-only
+    /// imports, and the two suspending call forms, each group in source order.
     /// </summary>
+    /// <param name="member">
+    /// A method, an operator, an accessor, an expression-bodied property or indexer, or a finalizer. Only a method has
+    /// a state machine, so only a method has held locals and captured copies.
+    /// </param>
+    /// <param name="model">The semantic model of <paramref name="member"/>.</param>
+    /// <param name="context">What the project builds, which decides whether some forms exist.</param>
+    /// <exception cref="InvalidOperationException">A member of another kind.</exception>
     public static ImmutableArray<StateMachineOnlyFinding> FindInSource(
-        MethodDeclarationSyntax declaration,
+        SyntaxNode member,
         SemanticModel model,
         in StateMachineOnlySourceContext context)
     {
         var found = ImmutableArray.CreateBuilder<StateMachineOnlyFinding>();
-        found.AddRange(FindHeldLocals(declaration, model));
-        if (declaration.GetBodyNode() is { } body)
+        switch (member)
         {
-            var plans = LambdaCaptureEscapes.Analyze(body, model.Compilation);
-            found.AddRange(FindCapturedCopies(declaration, plans, model));
+            case MethodDeclarationSyntax method:
+                found.AddRange(FindHeldLocals(method, model));
+                if (method.GetBodyNode() is { } body)
+                {
+                    var plans = LambdaCaptureEscapes.Analyze(body, model.Compilation);
+                    found.AddRange(FindCapturedCopies(method, plans, model));
+                }
+
+                break;
+            case OperatorDeclarationSyntax or ConversionOperatorDeclarationSyntax or AccessorDeclarationSyntax
+                or PropertyDeclarationSyntax { ExpressionBody: not null }
+                or IndexerDeclarationSyntax { ExpressionBody: not null }
+                or DestructorDeclarationSyntax:
+                break;
+            default:
+                throw new InvalidOperationException($"Not a member that holds GPU code: {member.Kind()}");
         }
 
         foreach (var use in ImportedDeviceCodeRule.FindStackOnlyUses(
-                     declaration, model, context.IsCuda, context.NeedsManagedStateMachines))
+                     member, model, context.IsCuda, context.NeedsManagedStateMachines))
         {
             found.Add(StackOnlyImportOf(use));
         }
 
-        foreach (var node in declaration.DescendantNodes())
+        foreach (var node in member.DescendantNodes())
         {
             switch (node)
             {
@@ -286,36 +304,23 @@ internal static class StateMachineOnlyFormFinder
 
     /// <summary>
     /// The forms of <see cref="LoweringForms"/> in <paramref name="lowered"/>, the state machine of one method: the
-    /// held ref locals and spans first (<see cref="FindHeldRefForms"/>), then the arrays in the
-    /// frame.
+    /// held ref locals and spans (<see cref="FindHeldRefForms"/>). An array that lives across a barrier is not one of
+    /// them: the frame holds its elements (<c>FrameSlotKind.StackStorage</c>).
     /// </summary>
     /// <param name="lowered">The method lowered to a state machine.</param>
     /// <param name="model">The semantic model that maps the lowered body to the user's source.</param>
     public static ImmutableArray<StateMachineOnlyFinding> FindAfterLowering(
         LoweredStateMachine lowered,
-        SemanticModel model)
-    {
-        var found = ImmutableArray.CreateBuilder<StateMachineOnlyFinding>();
-        found.AddRange(FindHeldRefForms(lowered, model));
-        foreach (var node in lowered.LoweredBody.DescendantNodes())
-        {
-            if (node is ArrayCreationExpressionSyntax creation &&
-                GpuCodeConstraints.IsStackArrayAcrossBarrier(creation, model))
-            {
-                found.Add(new StateMachineOnlyFinding(
-                    StateMachineOnlyForm.StackArrayAcrossBarrier, model.GetReportLocation(creation), Node: creation));
-            }
-        }
-
-        return found.ToImmutable();
-    }
+        SemanticModel model) =>
+        FindHeldRefForms(lowered, model);
 
     /// <summary>
     /// The ref locals that <paramref name="lowered"/> keeps in its frame and that the analyzer does not report as
     /// CURI0039 (<see cref="StateMachineOnlyForm.HeldRefLocal"/>, CURI0003: rebound with <c>= ref</c>, used in another
     /// state, or a <c>ref</c> foreach variable that holds no split), then the span locals that a state reads before it
     /// writes them (<see cref="StateMachineOnlyForm.HeldRefStruct"/>, CURI0039 of the generator), in the order of the
-    /// frame. The name of a span is its identifier.
+    /// frame, then the parameters whose change a split loses (the same form). The name of a span or a parameter is its
+    /// identifier.
     /// </summary>
     internal static ImmutableArray<StateMachineOnlyFinding> FindHeldRefForms(
         LoweredStateMachine lowered,
@@ -337,6 +342,13 @@ internal static class StateMachineOnlyFormFinder
             found.Add(new StateMachineOnlyFinding(
                 StateMachineOnlyForm.HeldRefStruct, HeldRefLocalSite.IdentifierLocation(span, model),
                 span.Identifier.ValueText, Node: span));
+        }
+
+        foreach (var parameter in lowered.ParametersAcrossStates)
+        {
+            found.Add(new StateMachineOnlyFinding(
+                StateMachineOnlyForm.HeldRefStruct, HeldRefLocalSite.IdentifierLocation(parameter, model),
+                parameter.Identifier.ValueText, Node: parameter));
         }
 
         return found.ToImmutable();

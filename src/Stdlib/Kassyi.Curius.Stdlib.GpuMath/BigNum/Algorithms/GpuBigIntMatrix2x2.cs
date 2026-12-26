@@ -135,15 +135,18 @@ public class GpuBigIntMatrix2x2 : IDisposable
     /// <remarks>
     /// <para><b>Lifecycle:</b> The caller is responsible for disposing the returned matrix to release allocated GPU device memory.</para>
     /// </remarks>
-    public static GpuBigIntMatrix2x2 Identity(GpuWorkspace workspace, int numWords)
+    public static GpuBigIntMatrix2x2 Identity(GpuWorkspace workspace, int numWords) =>
+        CaptureGate.Run(workspace, workspace, numWords, IdentityCore);
+
+    private static GpuBigIntMatrix2x2 IdentityCore(GpuWorkspace workspace, int numWords)
     {
         var mat = new GpuBigIntMatrix2x2(workspace, numWords, false);
 
         mat.M00.Clear();
-        workspace.Provider.WriteWord(mat.M00.DevicePointer, 0, 1u, workspace.Stream);
+        workspace.Provider.WriteWord(mat.M00.DevicePointer, 0, 1u, workspace.OperationStream);
 
         mat.M11.Clear();
-        workspace.Provider.WriteWord(mat.M11.DevicePointer, 0, 1u, workspace.Stream);
+        workspace.Provider.WriteWord(mat.M11.DevicePointer, 0, 1u, workspace.OperationStream);
 
         // [WHY] Explicitly initialize off-diagonal elements to 0 on the GPU to ensure deterministic state regardless of driver-level allocation zeroing.
         mat.M01.Clear();
@@ -179,17 +182,20 @@ public class GpuBigIntMatrix2x2 : IDisposable
     /// </para>
     /// <para><b>Lifecycle:</b> The caller is responsible for disposing the returned matrix.</para>
     /// </remarks>
+    /// <exception cref="ArgumentException"><paramref name="v"/> and <paramref name="u"/> do not belong to one <see cref="GpuWorkspace"/>.</exception>
     public static GpuBigIntMatrix2x2 Multiply(GpuBigIntMatrix2x2 v, GpuBigIntMatrix2x2 u)
     {
         ArgumentNullException.ThrowIfNull(v);
         ArgumentNullException.ThrowIfNull(u);
+        return CaptureGate.Run(v.Workspace, v, u, MultiplyCore);
+    }
+
+    private static GpuBigIntMatrix2x2 MultiplyCore(GpuBigIntMatrix2x2 v, GpuBigIntMatrix2x2 u)
+    {
         ObjectDisposedException.ThrowIf(v._disposed, v);
         ObjectDisposedException.ThrowIf(u._disposed, u);
 
-        if (v.Workspace != u.Workspace)
-        {
-            throw new ArgumentException("Matrices must belong to the same GPU workspace.", nameof(u));
-        }
+        WorkspaceChecks.ThrowIfDifferent(v.Workspace, nameof(v), u.Workspace, nameof(u));
 
         var workspace = v.Workspace;
         var prodWords = v.M00.NumWords + u.M00.NumWords;
@@ -271,15 +277,17 @@ public class GpuBigIntMatrix2x2 : IDisposable
     /// Destination buffers <paramref name="outA"/> and <paramref name="outB"/> are zero-cleared prior to copying the lower limbs of the calculated results.
     /// </para>
     /// </remarks>
-    public void Apply(GpuBigUInt a, GpuBigUInt b, GpuBigUInt outA, GpuBigUInt outB)
+    /// <exception cref="ArgumentException">The matrix, <paramref name="a"/>, <paramref name="b"/>, <paramref name="outA"/> and <paramref name="outB"/> do not belong to one <see cref="GpuWorkspace"/>.</exception>
+    public void Apply(GpuBigUInt a, GpuBigUInt b, GpuBigUInt outA, GpuBigUInt outB) =>
+        CaptureGate.Run(Workspace, this, a, b, outA, outB,
+            static (self, a, b, outA, outB) => self.ApplyCore(a, b, outA, outB));
+
+    private void ApplyCore(GpuBigUInt a, GpuBigUInt b, GpuBigUInt outA, GpuBigUInt outB)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
 
-        if (a.Workspace != Workspace || b.Workspace != Workspace || outA.Workspace != Workspace ||
-            outB.Workspace != Workspace)
-        {
-            throw new ArgumentException("All operands must belong to the same GPU workspace as the matrix.");
-        }
+        WorkspaceChecks.ThrowIfDifferent(Workspace, "this", a.Workspace, nameof(a), b.Workspace, nameof(b),
+            outA.Workspace, nameof(outA), outB.Workspace, nameof(outB));
 
         var workspace = Workspace;
         var wordsA = M00.NumWords + a.NumWords;

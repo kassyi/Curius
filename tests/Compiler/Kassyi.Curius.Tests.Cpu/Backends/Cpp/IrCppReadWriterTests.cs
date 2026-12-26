@@ -59,7 +59,7 @@ public class IrCppReadWriterTests
     [Theory]
     [MemberData(nameof(ReceiverForms))]
     [Scenario(TestScenario.HappyPath)]
-    public void WriteField_ThreeReceiverForms_FollowTheEnvironment(string form, string thisText, bool qualifies,
+    public void WriteField_ThreeReceiverForms_FollowThePlan(string form, string thisText, bool qualifies,
         string implicitPrefix, string explicitPrefix)
     {
         var member = MemberText(CounterType, "Total");
@@ -68,8 +68,8 @@ public class IrCppReadWriterTests
         Assert.Equal((form, explicitPrefix + member), (form, WriteFirstField("ExplicitField", thisText, qualifies)));
     }
 
-    // The adapter over a running transpilation writes the receiver the syntax route writes for this, and qualifies a
-    // member read without this. exactly where the syntax route does
+    // The adapter over a running transpilation writes the receiver the syntax route writes for this, and the plan of
+    // the body writes the receiver of a member read without this. exactly where the syntax route does
     [Theory]
     [InlineData("ReceiverParameter", true, true)]
     [InlineData("ConstructorSelf", true, true)]
@@ -108,7 +108,8 @@ public class IrCppReadWriterTests
         };
         Assert.Equal(expected, syntaxWriter.ToString());
         Assert.Equal(expected, irWriter.ToString());
-        Assert.Equal(qualifies, environment.QualifiesImplicitThis);
+        Assert.Equal(qualifies ? IrCppImplicitThis.Written : IrCppImplicitThis.Omitted,
+            IrCppMethodBodies.ImplicitThisOf(visitor.Context.Emitter.StructSelf));
     }
 
     [Fact]
@@ -119,8 +120,8 @@ public class IrCppReadWriterTests
         var field = IrNodeChildren.DescendantsAndSelf(body.Sequenced.Body).OfType<IrFieldReference>().Single();
         var self = Assert.IsType<IrVariableReference>(field.Receiver);
         Assert.True(self.Source.Synthesized);
-        using var environment = new RecordingCppEnvironment(s_plain) { QualifiesImplicitThis = true };
-        var context = ContextOf(environment, body);
+        using var environment = new RecordingCppEnvironment(s_plain);
+        var context = ContextOf(environment, body, IrCppImplicitThis.Written);
 
         Assert.Throws<InvalidOperationException>(() => IrCppLeafWriter.WriteVariable(self, in context));
         Assert.Equal("", environment.Text);
@@ -176,22 +177,20 @@ public class IrCppReadWriterTests
     {
         var body = SequencedBody(CounterType, method);
         var field = IrNodeChildren.DescendantsAndSelf(body.Sequenced.Body).OfType<IrFieldReference>().Single();
-        using var environment = new RecordingCppEnvironment(s_plain)
-        {
-            ThisText = thisText,
-            QualifiesImplicitThis = qualifies
-        };
-        var context = ContextOf(environment, body);
+        using var environment = new RecordingCppEnvironment(s_plain) { ThisText = thisText };
+        var context = ContextOf(environment, body,
+            qualifies ? IrCppImplicitThis.Written : IrCppImplicitThis.Omitted);
         IrCppExpressionWriter.Write(field, in context);
         return environment.Text;
     }
 
-    private static IrCppContext ContextOf(RecordingCppEnvironment environment, IrBody body)
+    private static IrCppContext ContextOf(RecordingCppEnvironment environment, IrBody body,
+        IrCppImplicitThis implicitThis)
     {
         var outputs = new IrEmissionOutputs(IrTestCases.Compile(ReadCases), "Method", null, [],
             ImmutableArray.CreateBuilder<INamedTypeSymbol>(), ImmutableArray.CreateBuilder<IMethodSymbol>());
         return new IrCppContext(environment, IrCppNames.Create(body, new TranspilerCppNameSource()), outputs, body,
-            IrCppReturnForm.DeviceFunction, IrCppParameterPointers.ByRefKind);
+            IrCppReturnForm.DeviceFunction, IrCppParameterPointers.ByRefKind, implicitThis);
     }
 
     // The body of a method with its decisions and sequences, as TryLower builds it before the support check

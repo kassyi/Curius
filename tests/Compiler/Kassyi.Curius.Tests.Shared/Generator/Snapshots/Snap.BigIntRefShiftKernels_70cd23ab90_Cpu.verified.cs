@@ -28,20 +28,20 @@ struct __curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Algorithms__OperandC
 struct __curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Algorithms__GpuBigIntContext;
 inline void __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__ExecuteShiftRight_o1(__curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Algorithms__GpuBigIntContext* __curius_id_0_ctx, CuriusArray<unsigned int> __curius_id_1_result, CuriusArray<unsigned int> __curius_id_2_left, int __curius_id_3_shiftBits);
 
-inline void __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__ShiftWordsLeft(CuriusArray<unsigned int> __curius_id_0_result, CuriusArray<const unsigned int> __curius_id_1_left, int __curius_id_2_wordShift, int __curius_id_3_bitShift, int __curius_id_4_numWords);
+inline void __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__ShiftWordsLeft(CuriusArray<unsigned int> __curius_id_0_result, CuriusArray<unsigned int> __curius_id_1_left, int __curius_id_2_wordShift, int __curius_id_3_bitShift, int __curius_id_4_numWords);
 
-inline void __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__ShiftWordsRight(CuriusArray<unsigned int> __curius_id_0_result, CuriusArray<const unsigned int> __curius_id_1_left, int __curius_id_2_wordShift, int __curius_id_3_bitShift, int __curius_id_4_numWords);
+inline void __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__ShiftWordsRight(CuriusArray<unsigned int> __curius_id_0_result, CuriusArray<unsigned int> __curius_id_1_left, int __curius_id_2_wordShift, int __curius_id_3_bitShift, int __curius_id_4_numWords);
 
-__forceinline__ unsigned int __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__ShiftedLeftWord(CuriusArray<const unsigned int> __curius_id_0_dA, int __curius_id_1_i, int __curius_id_2_wordShift, int __curius_id_3_bitShift, int __curius_id_4_numWords);
+__forceinline__ unsigned int __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__ShiftedLeftWord(CuriusArray<unsigned int> __curius_id_0_dA, int __curius_id_1_i, int __curius_id_2_wordShift, int __curius_id_3_bitShift, int __curius_id_4_numWords);
 
-__forceinline__ unsigned int __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__ShiftedRightWord(CuriusArray<const unsigned int> __curius_id_0_dA, int __curius_id_1_i, int __curius_id_2_wordShift, int __curius_id_3_bitShift, int __curius_id_4_numWords);
+__forceinline__ unsigned int __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__ShiftedRightWord(CuriusArray<unsigned int> __curius_id_0_dA, int __curius_id_1_i, int __curius_id_2_wordShift, int __curius_id_3_bitShift, int __curius_id_4_numWords);
 
 #ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Algorithms__OperandContext__
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Algorithms__OperandContext__
 struct __curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Algorithms__OperandContext
 {
-CuriusArray<const unsigned int> __curius_mb_LeftOperand;
-CuriusArray<const unsigned int> __curius_mb_RightOperand;
+CuriusArray<unsigned int> __curius_mb_LeftOperand;
+CuriusArray<unsigned int> __curius_mb_RightOperand;
 CuriusArray<unsigned int> __curius_mb_TargetOperand;
 CuriusArray<unsigned int> __curius_mb_ResultBuffer;
 CuriusArray<unsigned int> __curius_mb_Constant;
@@ -77,7 +77,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Algo
 struct __curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__GpuBigIntRef
 {
 CuriusArray<unsigned int> __curius_mb_Data;
-__device__ inline __curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__GpuBigIntRef() {}
+__curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__GpuBigIntRef() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__GpuBigIntRef(CuriusArray<unsigned int> v);
 __device__ inline operator CuriusArray<unsigned int>() const;
 }
@@ -119,21 +119,21 @@ return;
 __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__ShiftWordsRight(__curius_id_1_result,__curius_id_2_left,(int)(__curius_id_4_amount/32),(int)(__curius_id_4_amount%32),(*__curius_id_0_ctx).__curius_mb_NumberOfWords);
 }
 
-inline void __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__ShiftWordsLeft(CuriusArray<unsigned int> __curius_id_0_result, CuriusArray<const unsigned int> __curius_id_1_left, int __curius_id_2_wordShift, int __curius_id_3_bitShift, int __curius_id_4_numWords){
+inline void __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__ShiftWordsLeft(CuriusArray<unsigned int> __curius_id_0_result, CuriusArray<unsigned int> __curius_id_1_left, int __curius_id_2_wordShift, int __curius_id_3_bitShift, int __curius_id_4_numWords){
 for(int __curius_id_5_i = __curius_sub_i32(__curius_id_4_numWords,1);__curius_id_5_i>=0;__curius_id_5_i--)
 {
 __curius_id_0_result[__curius_id_5_i]=__curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__ShiftedLeftWord(__curius_id_1_left,__curius_id_5_i,__curius_id_2_wordShift,__curius_id_3_bitShift,__curius_id_4_numWords);
 }
 }
 
-inline void __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__ShiftWordsRight(CuriusArray<unsigned int> __curius_id_0_result, CuriusArray<const unsigned int> __curius_id_1_left, int __curius_id_2_wordShift, int __curius_id_3_bitShift, int __curius_id_4_numWords){
+inline void __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__ShiftWordsRight(CuriusArray<unsigned int> __curius_id_0_result, CuriusArray<unsigned int> __curius_id_1_left, int __curius_id_2_wordShift, int __curius_id_3_bitShift, int __curius_id_4_numWords){
 for(int __curius_id_5_i = 0;__curius_id_5_i<__curius_id_4_numWords;__curius_id_5_i++)
 {
 __curius_id_0_result[__curius_id_5_i]=__curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__ShiftedRightWord(__curius_id_1_left,__curius_id_5_i,__curius_id_2_wordShift,__curius_id_3_bitShift,__curius_id_4_numWords);
 }
 }
 
-__forceinline__ unsigned int __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__ShiftedLeftWord(CuriusArray<const unsigned int> __curius_id_0_dA, int __curius_id_1_i, int __curius_id_2_wordShift, int __curius_id_3_bitShift, int __curius_id_4_numWords){
+__forceinline__ unsigned int __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__ShiftedLeftWord(CuriusArray<unsigned int> __curius_id_0_dA, int __curius_id_1_i, int __curius_id_2_wordShift, int __curius_id_3_bitShift, int __curius_id_4_numWords){
 auto __curius_id_5_srcIdx0 = __curius_sub_i32(__curius_id_1_i,__curius_id_2_wordShift);
 auto __curius_id_6_srcIdx1 = __curius_sub_i32(__curius_id_5_srcIdx0,1);
 auto __curius_id_7_safeIdx0 = (__curius_id_5_srcIdx0<0?0:((__curius_id_5_srcIdx0>=__curius_id_4_numWords?__curius_sub_i32(__curius_id_4_numWords,1):__curius_id_5_srcIdx0)));
@@ -148,7 +148,7 @@ auto __curius_id_13_shiftMask = (__curius_id_3_bitShift==0?0u:0xFFFFFFFFu);
 return (__curius_id_9_w0<<(__curius_id_3_bitShift&31))|((__curius_id_10_w1>>(__curius_sub_i32(32,__curius_id_3_bitShift)&31))&__curius_id_13_shiftMask);
 }
 
-__forceinline__ unsigned int __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__ShiftedRightWord(CuriusArray<const unsigned int> __curius_id_0_dA, int __curius_id_1_i, int __curius_id_2_wordShift, int __curius_id_3_bitShift, int __curius_id_4_numWords){
+__forceinline__ unsigned int __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__ShiftedRightWord(CuriusArray<unsigned int> __curius_id_0_dA, int __curius_id_1_i, int __curius_id_2_wordShift, int __curius_id_3_bitShift, int __curius_id_4_numWords){
 auto __curius_id_5_srcIdx0 = __curius_add_i32(__curius_id_1_i,__curius_id_2_wordShift);
 auto __curius_id_6_srcIdx1 = __curius_add_i32(__curius_id_5_srcIdx0,1);
 auto __curius_id_7_safeIdx0 = (__curius_id_5_srcIdx0<0?0:((__curius_id_5_srcIdx0>=__curius_id_4_numWords?__curius_sub_i32(__curius_id_4_numWords,1):__curius_id_5_srcIdx0)));
@@ -196,8 +196,8 @@ public const string ShiftKernel_Source = @"#ifndef __CURIUS_STRUCT___curius_ty_K
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Algorithms__OperandContext__
 struct __curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Algorithms__OperandContext
 {
-CuriusArray<const unsigned int> __curius_mb_LeftOperand;
-CuriusArray<const unsigned int> __curius_mb_RightOperand;
+CuriusArray<unsigned int> __curius_mb_LeftOperand;
+CuriusArray<unsigned int> __curius_mb_RightOperand;
 CuriusArray<unsigned int> __curius_mb_TargetOperand;
 CuriusArray<unsigned int> __curius_mb_ResultBuffer;
 CuriusArray<unsigned int> __curius_mb_Constant;
@@ -395,14 +395,8 @@ long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.Ch
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("BigIntRefShiftKernels.ShiftKernel", "it reaches an operator macro ([GpuOperatorMacro]), which only the generated code expands");
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-int __curius_context_count = global::Kassyi.Curius.Runtime.LaunchLimits.GetManagedContextCount(__curius_launch_block_count, blockDimX, blockDimY, blockDimZ, "BigIntRefShiftKernels.ShiftKernel");
-int __curius_total_blocks = (int)__curius_launch_block_count;
 int __curius_threads_per_block = (int)(blockDimX * blockDimY * blockDimZ);
-__curius_context_Kassyi__Curius__Tests__TestCases__Emission__BigIntRefShiftKernels__ShiftKernel[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__TestCases__Emission__BigIntRefShiftKernels__ShiftKernel[__curius_context_count];
-for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
-{
-__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__TestCases__Emission__BigIntRefShiftKernels__ShiftKernel();
-}
+__curius_context_Kassyi__Curius__Tests__TestCases__Emission__BigIntRefShiftKernels__ShiftKernel[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__TestCases__Emission__BigIntRefShiftKernels__ShiftKernel[__curius_threads_per_block];
 bool[] __curius_thread_at_block_barrier = new bool[__curius_contexts.Length];
 fixed (global::System.UInt32* __curius_race_pin_0 = input)
 fixed (global::System.UInt32* __curius_race_pin_1 = shiftedLeft)
@@ -414,19 +408,18 @@ new((global::System.IntPtr)__curius_race_pin_0, (global::System.IntPtr)(input?.L
 new((global::System.IntPtr)__curius_race_pin_1, (global::System.IntPtr)(shiftedLeft?.Length ?? 0) * sizeof(global::System.UInt32), sizeof(global::System.UInt32), "shiftedLeft"),
 new((global::System.IntPtr)__curius_race_pin_2, (global::System.IntPtr)(shiftedRight?.Length ?? 0) * sizeof(global::System.UInt32), sizeof(global::System.UInt32), "shiftedRight")
 ];
-global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_total_blocks, sharedMemBytes, false, __curius_race_ranges);
+global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_launch_block_count, sharedMemBytes, false, __curius_race_ranges);
 global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __curius_first_failure = null;
-bool __curius_any_grid_active = true;
 try
 {
-while (__curius_any_grid_active)
+for (long __curius_block_index = 0; __curius_block_index < __curius_launch_block_count; __curius_block_index++)
 {
-__curius_any_grid_active = false;
-for (int __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
+(int __curius_bx, int __curius_by, int __curius_bz) = global::Kassyi.Curius.Runtime.LaunchLimits.GetBlockIndex(__curius_block_index, gridDimX, gridDimY);
+for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
 {
-int __curius_bx = __curius_block_index % (int)gridDimX;
-int __curius_by = (__curius_block_index / (int)gridDimX) % (int)gridDimY;
-int __curius_bz = __curius_block_index / (int)(gridDimX * gridDimY);
+__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__TestCases__Emission__BigIntRefShiftKernels__ShiftKernel();
+}
+global::System.Array.Clear(__curius_thread_at_block_barrier);
 global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = true;
 try
 {
@@ -453,32 +446,30 @@ int __curius_tz = __curius_thread_index / (int)(blockDimX * blockDimY);
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxX = __curius_tx;
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxY = __curius_ty;
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxZ = __curius_tz;
-int __curius_linear_tid = __curius_block_index * __curius_threads_per_block + __curius_thread_index;
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_contexts[__curius_thread_index].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_thread_index])
 {
-__curius_any_grid_active = true;
 try
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested = false;
 global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested = false;
-__curius_statemachine_Kassyi__Curius__Tests__TestCases__Emission__BigIntRefShiftKernels__ShiftKernel(input, shiftedLeft, shiftedRight, __curius_contexts[__curius_linear_tid]);
+__curius_statemachine_Kassyi__Curius__Tests__TestCases__Emission__BigIntRefShiftKernels__ShiftKernel(input, shiftedLeft, shiftedRight, __curius_contexts[__curius_thread_index]);
 if (global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested)
 {
 throw global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncInKernelThatIsNotCooperative("BigIntRefShiftKernels.ShiftKernel");
 }
 if (global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested)
 {
-__curius_thread_at_block_barrier[__curius_linear_tid] = true;
+__curius_thread_at_block_barrier[__curius_thread_index] = true;
 }
 }
 catch (global::System.Exception __curius_failure)
 {
 __curius_first_failure ??= global::System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(__curius_failure);
 global::Kassyi.Curius.Core.ManagedGpuContext.ResetTypeKeyScope();
-__curius_contexts[__curius_linear_tid].__curius_state = -1;
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_contexts[__curius_thread_index].__curius_state = -1;
+__curius_thread_at_block_barrier[__curius_thread_index] = false;
 }
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_contexts[__curius_thread_index].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_thread_index])
 {
 __curius_any_block_active = true;
 }
@@ -486,11 +477,11 @@ __curius_any_block_active = true;
 }
 if (!__curius_any_block_active)
 {
-for (int __curius_linear_tid = __curius_block_index * __curius_threads_per_block; __curius_linear_tid < (__curius_block_index + 1) * __curius_threads_per_block; __curius_linear_tid++)
+for (int __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
 {
-if (__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_thread_at_block_barrier[__curius_thread_index])
 {
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_thread_at_block_barrier[__curius_thread_index] = false;
 __curius_any_block_active = true;
 }
 }
@@ -504,7 +495,6 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_barrier();
 finally
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = false;
-}
 }
 }
 }

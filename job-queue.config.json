@@ -5,6 +5,13 @@
   "sharedRoot": "git-main-checkout",
   "plugins": [
     {
+      "name": "./scripts/human/job-queue-remote-tests",
+      "options": {
+        "project": "tests/Compiler/Kassyi.Curius.Tests.Cpu",
+        "auto": true
+      }
+    },
+    {
       "name": "./scripts/human/job-queue-curius",
       "options": {
         "exclusiveCategories": ["Stress", "Benchmark", "GpuTrap"],
@@ -12,7 +19,12 @@
         "sharedRecipes": ["test", "test-differential-cuda"]
       }
     },
-    { "name": "dotnet" },
+    {
+      "name": "dotnet",
+      "options": {
+        "largeProjects": ["Tests.Cpu", "Tests.Cuda", "Curius.slnx"]
+      }
+    },
     {
       "name": "just",
       "options": {
@@ -36,6 +48,9 @@
     "memoryShare": 0.5,
     "defaultTestMemoryMb": 0
   },
+  "compilerMemory": {
+    "largeBuilds": {}
+  },
   "resources": {
     "gpu": {
       "slots": 2,
@@ -51,6 +66,8 @@
       "holderWatch": ["scripts/human/job-queue/plugins/nvidia-gpu/holder-watch.js"]
     }
   },
+  "remoteRequires": [{ "file": "Directory.Build.targets", "text": "_CuriusAnalyzerInputs" }],
+  "priorities": { "shares": [6, 3, 1] },
   "legacyClients": {
     "testPattern": "\\bdotnet(\\.exe)?\"?\\s+(test|vstest)\\b|\\bjust\\b[^;&|\\n]*?\\s(test[\\w-]*|coverage-diff|mutate)(\\s|$)",
     "testMemoryMb": 2880

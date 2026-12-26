@@ -570,9 +570,9 @@ public static class Ir
 
     public static void Loop(int[] data)
     {
-        for (var i = 0; i < data.Length; i++)
+        foreach (long value in data)
         {
-            data[i] = i;
+            data[0] = (int)value;
         }
     }
 

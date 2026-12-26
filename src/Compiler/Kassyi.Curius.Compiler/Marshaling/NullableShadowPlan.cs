@@ -34,6 +34,10 @@ internal enum NullableValueForm
 /// </remarks>
 /// <param name="NullableTypeName">The <c>global::</c>-qualified C# type of the <c>Nullable&lt;T&gt;</c>.</param>
 /// <param name="ValueTypeName">The <c>global::</c>-qualified C# type of <c>T</c>.</param>
+/// <param name="DisplayName">
+/// The <c>Nullable&lt;T&gt;</c> as the user writes it (<c>System.Memory&lt;int&gt;?</c>), for a run-time report: the shadow
+/// is shared by every field and parameter of the type, so no field name is known.
+/// </param>
 /// <param name="ShadowName">The name of the shadow struct in <c>AotContexts</c>.</param>
 /// <param name="ShadowPath">The <c>AotContexts</c> path of the shadow struct.</param>
 /// <param name="MarshalMethodName">The <c>Marshal_</c> method of the shadow.</param>
@@ -70,6 +74,7 @@ internal enum NullableValueForm
 internal sealed record NullableShadowPlan(
     string NullableTypeName,
     string ValueTypeName,
+    string DisplayName,
     string ShadowName,
     string ShadowPath,
     string MarshalMethodName,
@@ -120,6 +125,7 @@ internal sealed record NullableShadowPlan(
         return new NullableShadowPlan(
             nullableType.GetFullyQualifiedCsharpName(),
             value.GetFullyQualifiedCsharpName(),
+            TypeLayoutCalculator.FormatTypeName(nullableType),
             AotHostNames.GetNativeStructName(nullableType, names),
             AotHostNames.GetAotStructPath(nullableType, names),
             AotHostNames.GetMarshalMethodName(nullableType, names),
@@ -152,13 +158,8 @@ internal sealed record NullableShadowPlan(
         if (type is IArrayTypeSymbol arrayType)
         {
             var element = arrayType.ElementType;
-            var alignment = element.IsReferenceType
-                ? 0
-                : TypeLayoutCalculator.GetDeviceLayout(element, dialect).Alignment;
-            var converted = KernelParameterShape.IsConverted(element, dialect);
-            var cuda = StructArrayHelperEmitter.HeldCudaAlignment(element, dialect);
             var child = StructArrayHelperEmitter.HoldsArrays(element) ? PlanHeldValue(element, dialect, names) : null;
-            return new NullableHeldArray(alignment, cuda, converted, child);
+            return new NullableHeldArray(HeldElementPlan.Create(element, dialect, names), child);
         }
 
         if (type.IsArrayLikeType())
@@ -169,13 +170,8 @@ internal sealed record NullableShadowPlan(
             }
 
             var view = ArrayFieldView.Create(type, dialect, names);
-            var alignment = element.IsReferenceType
-                ? 0
-                : TypeLayoutCalculator.GetDeviceLayout(element, dialect).Alignment;
-            var converted = KernelParameterShape.IsConverted(element, dialect);
-            var cuda = StructArrayHelperEmitter.HeldCudaAlignment(element, dialect);
             var child = StructArrayHelperEmitter.HoldsArrays(element) ? PlanHeldValue(element, dialect, names) : null;
-            return new NullableHeldView(view, alignment, cuda, converted, child);
+            return new NullableHeldView(view, HeldElementPlan.Create(element, dialect, names), child);
         }
 
         if (HostShadowStructs.HoldsArrayFields(type) || type.IsNullableArrayLike())
@@ -212,31 +208,17 @@ internal sealed record NullableHeldArrays(string MethodName, NullableHeldValue V
 internal abstract record NullableHeldValue;
 
 /// <summary>An array (<c>T[]</c>) element inside a <c>Nullable&lt;T&gt;</c> view.</summary>
-/// <param name="ElementAlignment">The device alignment of the element.</param>
-/// <param name="ElementCudaAlignment">
-/// The CUDA alignment of the element on a CPU launcher (<see cref="StructArrayHelperEmitter.HeldCudaAlignment"/>).
-/// </param>
-/// <param name="ElementIsConverted">Whether the element is converted on the dialect's device.</param>
+/// <param name="ElementPlan">What the launcher tells the held arrays about the element.</param>
 /// <param name="Element">The walk for each element when it holds arrays or views, otherwise <see langword="null"/>.</param>
-internal sealed record NullableHeldArray(
-    int ElementAlignment,
-    int ElementCudaAlignment,
-    bool ElementIsConverted,
-    NullableHeldValue? Element) : NullableHeldValue;
+internal sealed record NullableHeldArray(HeldElementPlan ElementPlan, NullableHeldValue? Element) : NullableHeldValue;
 
 /// <summary>A non-array view (<c>Memory&lt;T&gt;</c>, etc.) inside a <c>Nullable&lt;T&gt;</c>.</summary>
 /// <param name="View">The view access plan.</param>
-/// <param name="ElementAlignment">The device alignment of the element.</param>
-/// <param name="ElementCudaAlignment">
-/// The CUDA alignment of the element on a CPU launcher (<see cref="StructArrayHelperEmitter.HeldCudaAlignment"/>).
-/// </param>
-/// <param name="ElementIsConverted">Whether the element is converted on the dialect's device.</param>
+/// <param name="ElementPlan">What the launcher tells the held arrays about the element.</param>
 /// <param name="Element">The walk for each element when it holds arrays or views, otherwise <see langword="null"/>.</param>
 internal sealed record NullableHeldView(
     ArrayFieldView View,
-    int ElementAlignment,
-    int ElementCudaAlignment,
-    bool ElementIsConverted,
+    HeldElementPlan ElementPlan,
     NullableHeldValue? Element) : NullableHeldValue;
 
 /// <summary>A struct or <c>Nullable&lt;T&gt;</c> whose own <c>AliasHeldArrays_</c> method collects its arrays/views.</summary>

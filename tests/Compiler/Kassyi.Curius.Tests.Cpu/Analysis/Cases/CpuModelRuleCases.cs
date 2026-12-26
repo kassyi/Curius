@@ -1,0 +1,132 @@
+using Kassyi.Curius.Core;
+
+namespace CpuModelRuleCases
+{
+    public partial struct Cell
+    {
+        public int Value;
+
+        // A barrier in a struct member has no stack form
+        public void WaitThenAdd(int amount)
+        {
+            Gpu.SyncThreads();
+            Value += amount;
+        }
+    }
+
+    // One kernel for each pair of "the state machine keeps it" and "the stack forms run it"
+    [SkipSnapshotConsistency("Input for CpuModelRuleTests")]
+    public static partial class RuleKernels
+    {
+        [GpuKernel]
+        public static void KeptRunsKernel(int[] data)
+        {
+            Gpu.SyncThreads();
+            data[ThreadIndex.X] += 1;
+        }
+
+        [GpuKernel]
+        public static void KeptCannotRunKernel(int[] data)
+        {
+            var cell = new Cell { Value = data[ThreadIndex.X] };
+            cell.WaitThenAdd(1);
+            data[ThreadIndex.X] = cell.Value;
+        }
+
+        [GpuKernel]
+        public static void HeldRunsKernel(int[] data)
+        {
+            ref var element = ref data[ThreadIndex.X];
+            Gpu.SyncThreads();
+            element += 1;
+        }
+
+        [GpuKernel]
+        public static void HeldCannotRunKernel(int[] data)
+        {
+            ref var element = ref data[ThreadIndex.X];
+            var cell = new Cell { Value = 1 };
+            cell.WaitThenAdd(1);
+            element += cell.Value;
+        }
+    }
+
+    // The forms that only the lowered state machine shows
+    [SkipSnapshotConsistency("Input for CpuModelRuleTests")]
+    public static partial class LoweredFormKernels
+    {
+        [GpuKernel]
+        public static void ReboundRefLocalKernel(int[] output)
+        {
+            int t = ThreadIndex.X;
+            int x = t;
+            int y = t + 1;
+            ref int alias = ref x;
+            alias = ref y;
+            alias += 1;
+            Gpu.SyncThreads();
+            output[t] = (x * 100) + y;
+        }
+
+        [GpuKernel]
+        public static void ArrayAcrossBarrierKernel(int[] output)
+        {
+            int[] buffer = new int[4];
+            buffer[0] = ThreadIndex.X;
+            Gpu.SyncThreads();
+            output[ThreadIndex.X] = buffer[0];
+        }
+    }
+
+    // A device function that a kernel on stacks and a kernel on the state machine share
+    [SkipSnapshotConsistency("Input for CpuModelRuleTests")]
+    public static partial class SharedStepKernels
+    {
+        [GpuDeviceFunction]
+        public static void HeldStep(int[] data)
+        {
+            ref var element = ref data[ThreadIndex.X];
+            Gpu.SyncThreads();
+            element += 1;
+        }
+
+        [GpuKernel(CpuExecutionModel.Stack)]
+        public static void StackStepKernel(int[] data) => HeldStep(data);
+
+        [GpuKernel(CpuExecutionModel.StateMachine)]
+        public static void MachineStepKernel(int[] data) => HeldStep(data);
+    }
+
+    // Only a device function two calls below the kernel holds the ref local
+    [SkipSnapshotConsistency("Input for CpuModelRuleTests")]
+    public static partial class CalleeKernels
+    {
+        [GpuDeviceFunction]
+        public static void InnerStep(int[] data)
+        {
+            ref var element = ref data[ThreadIndex.X];
+            Gpu.SyncThreads();
+            element += 1;
+        }
+
+        [GpuDeviceFunction]
+        public static void OuterStep(int[] data) => InnerStep(data);
+
+        [GpuKernel]
+        public static void HeldInCalleeKernel(int[] data) => OuterStep(data);
+    }
+
+    // A kernel of a file-local class has stack forms in the eligibility rules, but the managed path runs the user's
+    // method instead of a copy, so nothing starts one
+    [SkipSnapshotConsistency("Input for CpuModelRuleTests")]
+    file static partial class FileLocalRuleKernels
+    {
+        [GpuKernel]
+        public static void HeldFileLocalKernel(int[] data)
+        {
+            ref var element = ref data[ThreadIndex.X];
+            Gpu.SyncThreads();
+            element += 1;
+        }
+    }
+}

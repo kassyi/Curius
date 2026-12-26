@@ -1,4 +1,6 @@
 
+using System.Runtime.ExceptionServices;
+
 namespace Kassyi.Curius.Runtime.Interop;
 
 /// <summary>
@@ -42,8 +44,10 @@ internal sealed unsafe class PinnedStagingBuffer : IStreamCompletionHook, IDispo
     /// <exception cref="CudaException">The driver could not allocate page-locked memory.</exception>
     public static PinnedStagingBuffer Allocate()
     {
-        using var scope = new GpuKernelLoader.CudaContextScope(GpuKernelLoader.GlobalContext);
-        CudaException.ThrowIfError(CudaDriverApi.cuMemHostAlloc(out var pointer, Size, PortableFlag));
+        // The buffer outlives the context of the copy that needs it first. The lifetime, unlike the handle, makes the
+        // shared context current also when the thread is in CPU fallback mode.
+        using var scope = new GpuKernelLoader.CudaContextScope(GpuKernelLoader.GlobalLifetime);
+        CudaException.ThrowIfError(RelaxedDriverCalls.MemHostAlloc(out var pointer, Size, PortableFlag));
         return new PinnedStagingBuffer(pointer);
     }
 
@@ -85,9 +89,12 @@ internal sealed unsafe class PinnedStagingBuffer : IStreamCompletionHook, IDispo
     /// </summary>
     /// <remarks>
     /// <c>cuMemFreeHost</c> waits for all work on every stream of the device, so this must never run on a caller's thread
-    /// or on the driver's host-function thread.
+    /// or on the driver's host-function thread. After a reset of the primary context nothing is freed: the reset already
+    /// freed the page-locked memory.
     /// </remarks>
     /// <exception cref="CudaException">The driver failed to free the memory.</exception>
+    /// <exception cref="NotSupportedException">The driver is older than the CUDA 13.0 driver.</exception>
+    /// <exception cref="InvalidOperationException">The global context could not be made current.</exception>
     public void Dispose()
     {
         var pointer = Interlocked.Exchange(ref _pointer, IntPtr.Zero);
@@ -96,7 +103,20 @@ internal sealed unsafe class PinnedStagingBuffer : IStreamCompletionHook, IDispo
             return;
         }
 
-        using var scope = new GpuKernelLoader.CudaContextScope(GpuKernelLoader.GlobalContext);
-        CudaException.ThrowIfError(CudaDriverApi.cuMemFreeHost(pointer));
+        var entry = GpuKernelLoader.TryEnterForTeardown(GpuKernelLoader.GlobalContext, out var scope, out var failure);
+        if (entry == TeardownEntry.GlobalContextReset)
+        {
+            return;
+        }
+
+        if (failure is not null)
+        {
+            ExceptionDispatchInfo.Throw(failure);
+        }
+
+        using (scope)
+        {
+            CudaException.ThrowIfError(RelaxedDriverCalls.MemFreeHost(pointer));
+        }
     }
 }

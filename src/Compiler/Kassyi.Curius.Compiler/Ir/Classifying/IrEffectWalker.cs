@@ -64,7 +64,7 @@ internal sealed class IrEffectWalker(Compilation compilation)
             case IrConstant or IrDefaultValue or IrDiscard or IrInitializedObject:
                 return;
             case IrVariableReference reference:
-                ReadRoot(RootOf(reference.Variable));
+                ReadRoot(AddLocation(reference));
                 return;
             case IrFieldReference or IrElementReference:
                 ReadRoot(AddLocation(expression));
@@ -137,6 +137,11 @@ internal sealed class IrEffectWalker(Compilation compilation)
             case IrDiscard:
                 return null;
             case IrVariableReference reference:
+                if (GetReboundVariable(reference) is { } binding)
+                {
+                    _reads.Add(binding);
+                }
+
                 return RootOf(reference.Variable);
             case IrFieldReference field:
                 return IrMemberEffects.AddFieldLocation(this, field);
@@ -203,6 +208,10 @@ internal sealed class IrEffectWalker(Compilation compilation)
         {
             // A ref assignment names its value's location, which the reference then reads through
             ReadRoot(AddLocation(assignment.Value));
+            if (GetReboundVariable(assignment.Target) is { } binding)
+            {
+                _writes.Add(binding);
+            }
         }
         else
         {
@@ -310,6 +319,14 @@ internal sealed class IrEffectWalker(Compilation compilation)
         IsUnaliased(variable, compilation)
             ? new EffectRoot((object?)variable.Symbol ?? variable)
             : new EffectRoot(null);
+
+    // The ref variable that expression names when an expression of the method binds it to another variable: its uses as
+    // a location read the binding, and the ref assignment writes it (RefBindings)
+    private ISymbol? GetReboundVariable(IrExpression expression) =>
+        expression is IrVariableReference { Variable.Symbol: { } symbol } &&
+        RefBindings.IsReboundInExpression(symbol, compilation)
+            ? symbol
+            : null;
 
     private static EffectRoot? Combine(EffectRoot? whenTrue, EffectRoot? whenFalse) =>
         (whenTrue, whenFalse) switch

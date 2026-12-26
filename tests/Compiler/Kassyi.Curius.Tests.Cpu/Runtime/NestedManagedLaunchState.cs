@@ -137,3 +137,18 @@ public static partial class NestedThirdLevelHelper
         }
     }
 }
+
+/// <summary>The static constructor that launches the kernel of its own class.</summary>
+public static partial class NestedCSharpConstructorKernels
+{
+    public const int Count = 4;
+
+    public static readonly int[] FromConstructor;
+
+    static NestedCSharpConstructorKernels()
+    {
+        var values = new int[Count];
+        LaunchCountKernel(values, blockDimX: Count);
+        FromConstructor = values;
+    }
+}

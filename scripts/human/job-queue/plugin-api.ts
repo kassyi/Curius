@@ -76,9 +76,12 @@ export interface ClientContext {
   log(text: string): void;
 }
 
+/** The resource name of an exclusive run without the GPU (run --exclusive), for splitBeforeTurn alone. */
+export const MachineResource = "machine";
+
 /** Resource requested by the user (e.g. run --gpu). */
 export interface ResourceRequest {
-  /** Resource name (e.g. "gpu"). */
+  /** Resource name (e.g. "gpu", or MachineResource). */
   readonly name: string;
   /** True when --gpu-exclusive was requested; overrides plugin share answers. */
   readonly forcedExclusive: boolean;
@@ -157,6 +160,13 @@ export interface ViewPanel {
 export interface ContentDigest {
   digest: string;
   ms: number;
+}
+
+/** An agent chat by the name people use for it. */
+export interface NamedChat {
+  readonly name: string;
+  /** What `session` returns for the jobs of that chat. */
+  readonly session: string;
 }
 
 export interface PanelJob {
@@ -264,6 +274,11 @@ export interface RemoteOffloadContribution {
   readonly ignoredEnv?: readonly string[];
   /** Name prefixes (case-insensitive) of caller variables that neither forward nor force local. */
   readonly ignoredEnvPrefixes?: readonly string[];
+  /**
+   * Absolute folders outside the worktree where a remote command may write a `.log` or `.txt` by redirection, as it
+   * may below `tmp/` of the worktree.
+   */
+  readonly logFolders?: readonly string[];
   /** Additional worktree-relative POSIX directory prefixes excluded from remote source sync. */
   readonly syncExcludePrefixes?: readonly string[];
   /** Additional `find -name` glob patterns excluded from remote source sync (e.g. ["*.received.*", "*.user"]). */
@@ -396,8 +411,18 @@ export interface QueuePlugin {
    */
   compiles?(command: string, shell: ShellName): boolean | undefined;
 
+  /**
+   * [any] True when the command is a script that is seen to build a large project (`compilerMemory.largeBuilds`). Asked
+   * only of a command for which no plugin answers `compiles`. It says when the job may start beside other large builds,
+   * and changes nothing in the memory headroom.
+   */
+  largeBuild?(command: string, context: ClientContext): boolean | undefined;
+
   /** [first] Returns the agent chat session id for the job. */
   session?(context: ClientContext): string | undefined;
+
+  /** [all] Returns the chats a person can name, for `priority "<name>" <n>`; undefined when they cannot be read. */
+  chats?(context: ClientContext): readonly NamedChat[] | undefined;
 
   /** [sequential] Rewrites the command, injects env vars, and adds grant-line notes. */
   prepareCommand?(command: string, grant: GrantInfo, context: ClientContext): PreparedCommand | undefined;

@@ -38,7 +38,38 @@ public static IntPtr GlobalContext { get; }
 
 The global context is the primary context of device 0 (`cuDevicePrimaryCtxRetain`), retained until the process ends. It is the context the CUDA Runtime and the libraries built on it (cuBLAS, cuFFT) use, so their streams and events can be passed to Curius directly (device memory could already be shared across contexts of the same device). A library that resets the device (`cudaDeviceReset`, `cuDevicePrimaryCtxReset`) destroys it as well, with the device memory, modules and page-locked memory of Curius. Curius records the context ID (`cuCtxGetId`) when it initializes the context and checks it whenever it makes the global context current; after a reset every such call throws `InvalidOperationException`, also once the CUDA Runtime has initialized the primary context again under the same handle.
 
-A potentially unsafe driver call (an allocation, a free, an event query) made while a stream captures in `CUstreamCaptureMode.Global` or `CUstreamCaptureMode.ThreadLocal` fails in this context with `CudaException` (`CudaErrorStreamCaptureUnsupported`) and invalidates the capture. In a context created with `cuCtxCreate`, such as the one of an isolated `GpuWorkspace`, the driver currently ends the process with an access violation instead (NVIDIA bug 7081224, driver 621.14 on Windows).
+The driver calls that Curius makes for itself (an allocation, a free, a wait for its own stream, the instantiation of a graph, and those of a generated launch method) are made in relaxed capture mode, so they succeed while any stream captures in `CUstreamCaptureMode.Global` or `CUstreamCaptureMode.ThreadLocal`, in every context, and the capture stays valid. A direct call of `CudaDriverApi` is the driver itself: a potentially unsafe call (an allocation, a free, an event query) made while a stream captures fails with `CudaException` (`CudaErrorStreamCaptureUnsupported`) and invalidates the capture.
+
+While at least one context created with `cuCtxCreate` is alive in the process, such as the one of an isolated `GpuWorkspace`, the driver currently ends the process with an access violation instead of returning that error (NVIDIA bug 7081224, driver 621.14 on Windows). This holds for a call in any context, the global one included. The error is returned again once the last such context is destroyed.
+
+`CudaStream.Synchronize`, `CudaEventTimer.Synchronize` and `CudaEventTimer.SynchronizeAsync` are calls of the user. `CudaStream.Synchronize` throws `NotSupportedException` for a stream that is capturing. The timer throws it when `Stop` recorded its end event while the stream captured (the event was never recorded, so ending the capture does not help: call `Stop` again outside a capture); `SynchronizeAsync` also needs the stream of `Stop` alive until the wait completes, because it enqueues a host function on it. Otherwise they are the driver call, so they are refused while another stream captures in global mode.
+
+The first load of a module writes the globals of the module on a stream of its own, so a module can load while another stream captures.
+
+A generated launch method can also be called while another stream captures. The launch runs at once and is not part of the graph: only a launch on the captured stream itself is recorded, so pass that stream as `hStream` to record a launch.
+
+```csharp
+CudaDriverApi.cuStreamBeginCapture(captured.Handle, CUstreamCaptureMode.Global);
+MyKernels.LaunchAddPtr(data.ToProxy(), hStream: captured.Handle); // ✅ recorded into the graph
+MyKernels.LaunchAdd(values, hStream: other.Handle);               // ✅ runs now, not recorded
+MyKernels.LaunchAdd(values, hStream: captured.Handle);            // ❌ InvalidOperationException
+MyKernels.LaunchAdd(values);                                      // ❌ if `captured` is a blocking stream
+CudaDriverApi.cuStreamEndCapture(captured.Handle, out var graph);
+```
+
+A launch that conflicts with the capture throws `InvalidOperationException` before the kernel runs, and the capture stays valid:
+
+| Launch | Conflict |
+| :--- | :--- |
+| On the captured stream, by a launch method that waits: every launch method without the `Ptr` suffix, and one with a returned value or a `ref` / `out` array | The capture cannot record the wait. |
+| On the default stream (`hStream` is zero), while a blocking stream of the same context captures | The default stream waits for the blocking streams of its context. |
+| By a method of `[CudaImport]` or a YAML binding that copies a value back, while a blocking stream of the same context captures | The copy uses the default stream. |
+
+In a checked build, a launch method without the `Ptr` suffix waits only when it copies something: a non-empty array, a `ref` / `out` value, or arguments that overlap in memory. Otherwise it is recorded. An array that a struct argument holds is copied without a wait, so such a launch is recorded too; do not replay it, because the graph keeps the address of the array, which the launch pins only until it returns.
+
+One conflict is not detected beforehand. A method of `[CudaImport]` or a YAML binding without a stream parameter waits for its whole context. While a non-blocking stream of that context captures, it throws `CudaException` (`CudaErrorStreamCaptureUnsupported`), and the capture is invalidated. Give the method a stream parameter to avoid it.
+
+A graph does not own the buffers it uses. A device buffer that a captured operation reads or writes must stay alive until the graph and every executable graph instantiated from it are destroyed: releasing it earlier, also in relaxed mode, leaves the graph with an address that the driver may give to another allocation.
 
 ## ForceCpuFallback
 
@@ -47,6 +78,9 @@ Gets or sets a value indicating whether to forcibly emulate the GPU runtime on C
 ```csharp
 public static bool ForceCpuFallback { get; set; }
 ```
+
+A `GpuWorkspace` belongs to the mode it was created in. Using the workspace or its numbers in the other mode throws
+`InvalidOperationException`; disposing them works in either mode.
 
 ## IsCpuFallbackMode
 
@@ -231,12 +265,34 @@ A context created with `cuCtxCreate`. It must not be used after this call.
 #### Exceptions
 
 [CudaException](../01_diagnostics_and_exceptions.md#cudaexception)<br>
-`cuCtxDestroy` failed.
+`cuCtxDestroy` failed. A context that the driver refused to destroy (one that `cuCtxCreate` did not make) stays usable. Destroying the same context twice, also on two threads at once, is not defined: the second call may throw this exception (error 709, `CUDA_ERROR_CONTEXT_IS_DESTROYED`) or end the process.
 
 `TimeoutException`<br>
 A watchdog tick did not leave the driver in time; the context was not destroyed.
 
+If `context` is the active context of the calling thread (an open `CudaContextScope` of the thread holds it), the shared context becomes current on the thread before the destroy, also when `context` was already current before the scope opened.
+
 The awaiters of the faulted waits observe an `ObjectDisposedException`. The GPU work they were waiting for is not canceled; it is drained or torn down together with the context.
+
+#### What the objects of the context do afterwards
+
+The method marks the context as destroyed, under a lock that a `CudaContextScope` and the release of a `GpuBuffer<T>` take for their one driver call, and then calls `cuCtxDestroy`. The driver gives the address of a destroyed context to a later one and ends the process when it is given a destroyed handle, so the objects that Curius made in the context never pass its handle to the driver again. A handle that your code passes again does reach the driver:
+
+| Object or call | After `DestroyContext(context)` |
+| --- | --- |
+| `GpuBuffer<T>` created in `context`: `CopyToDevice`, `CopyToHost` | Throws `ObjectDisposedException`. |
+| `GpuBuffer<T>` created in `context`: `Dispose`, finalizer | Does nothing and succeeds: the driver released the memory and the transfer stream with the context. |
+| `CudaContextScope` open on another thread | Stays open and the thread keeps working. Its default context is the shared context from then on, and closing the scope makes the shared context current in the place of the destroyed one. |
+| A scope that is opened on `context` | Throws `CudaException` when the driver answers that it has no context at the handle. The driver does not define a call with a destroyed handle: it may end the process instead of answering, more likely some time after the destroy than right after it. |
+| A second `DestroyContext(context)` | Not defined: the driver does not define a call with a destroyed handle. |
+
+A context that was destroyed with `cuCtxDestroy` directly is not known to Curius. The release of a `GpuBuffer<T>` asks the driver for the context ID and does nothing when the driver answers that the context is gone. This is best effort: the driver does not define a call with a destroyed handle, and it may end the process instead of answering, more likely some time after the destroy than right after it. Destroy contexts with `DestroyContext`.
+
+A `CudaContextScope` on a handle does not ask the driver, so a handle of a context destroyed this way reaches `cuCtxSetCurrent` and the driver may end the process. When the driver has created a new context at the same address, a `GpuBuffer<T>` created in the scope asks once and belongs to the new context. From then on Curius treats the old context as destroyed, and the scope counts as a scope on the new one.
+
+#### Operations in progress
+
+The caller must make sure that no other thread is inside an operation on the context while it calls this method: a launch, a copy, a synchronization, a read or write of a buffer, or the dispose of one of its objects. `cuCtxDestroy` requires the same; a call that is in progress finds its stream and memory gone and can end the process. The method does not wait for such an operation and does not protect against it. This includes `GpuWorkspace.Dispose` of an isolated workspace that another thread still uses.
 
 <a id="registererrorsitesreadonlyspanbyte-readonlyspancuriuserrorsite"></a>
 
@@ -326,7 +382,27 @@ public readonly struct CudaContextScope : IDisposable
 }
 ```
 
-`CudaContextScope` is a scoped RAII structure that activates a CUDA context on the current thread (`cuCtxSetCurrent`) and restores the previous context upon disposal. When `IsCpuFallbackMode` is active, it operates as a zero-overhead no-op.
+`CudaContextScope` is a scoped RAII structure that activates a CUDA context on the current thread (`cuCtxSetCurrent`) and restores the previous context upon disposal. When `IsCpuFallbackMode` is active, it operates as a zero-overhead no-op. A `GpuBuffer<T>` that was created on the GPU can still be read and written in that mode.
+
+The scope keeps the context it restores as an object that knows whether [DestroyContext](#destroycontextintptr) destroyed the context, not as a handle. It checks that, and calls `cuCtxSetCurrent`, under the lock that `DestroyContext` takes before it destroys the context; so a thread never makes a context current while another thread destroys it. When the context to restore was destroyed meanwhile, closing the scope makes the shared context current in its place. A scope opened on a context that `DestroyContext` destroyed throws (see [DestroyContext](#destroycontextintptr)).
+
+A scope on an isolated context checks that the primary context was not reset. A scope inside an open scope of the same context relies on the check of the outer scope: it does not find a reset that another component made while the outer scope was open. Scopes that follow one another check every time.
+
+Close a scope on the thread that opened it, in the reverse order of opening. A scope that is closed on another thread, or before a scope opened inside it, leaves its context as the default of the thread although no scope is open. Later scopes without a context then use that context, and later scopes on it do not check for a reset.
+
+```csharp
+// ✅ Closed in the reverse order, on the same thread
+using (workspace.ActivateContext())
+{
+    Compute(workspace);
+}
+
+// ❌ The code after an await may run, and close the scope, on another thread
+using (workspace.ActivateContext())
+{
+    await ComputeAsync(workspace);
+}
+```
 
 ## See also
 

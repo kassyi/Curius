@@ -1,16 +1,27 @@
 namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
-internal class GpuBigIntVectorLeafExpression(GpuBigIntArray array) : IGpuBigIntVectorExpression
+internal class GpuBigIntVectorLeafExpression(GpuBigIntArray array) : IGpuBigIntVectorExpression, IGpuMathExpressionNode
 {
     public int Length => array.Length;
+
+    /// <summary>Gets the workspace of the array.</summary>
+    internal GpuWorkspace Workspace => array.Values.Workspace;
     public int WordsPerElement => array.WordsPerElement;
 
     // The signs, kept when a target overwrites the input's own signs (#864); allocated only then
     private readonly VectorResultCache _cache = new();
 
     public GpuBigIntArrayView Evaluate(GpuWorkspace workspace, int elementOffset = 0, int? elementCount = null,
-        GpuBigUIntArrayView targetResult = default)
+        GpuBigUIntArrayView targetResult = default) =>
+        CaptureGate.Run(workspace, this, workspace, elementOffset, elementCount, targetResult,
+            static (self, workspace, elementOffset, elementCount, targetResult) =>
+                self.EvaluateCore(workspace, elementOffset, elementCount, targetResult));
+
+    private GpuBigIntArrayView EvaluateCore(GpuWorkspace workspace, int elementOffset, int? elementCount,
+        GpuBigUIntArrayView targetResult)
     {
+        WorkspaceChecks.ThrowIfDifferent(workspace, nameof(workspace), array.Values.Workspace, "array",
+            targetResult.Workspace, nameof(targetResult));
         DeviceCounted.ThrowIfCpuFallback(workspace);
         var count = elementCount ?? (Length - elementOffset);
 

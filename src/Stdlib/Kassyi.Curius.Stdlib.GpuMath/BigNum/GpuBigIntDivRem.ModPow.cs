@@ -12,22 +12,25 @@ public static partial class GpuBigIntDivRem
     /// <exception cref="ArgumentException">Thrown when <paramref name="baseVal"/>, <paramref name="mod"/>, and <paramref name="resultBuffer"/> have mismatched word lengths.</exception>
     /// <exception cref="DivideByZeroException">Thrown when <paramref name="mod"/> is zero.</exception>
     /// <exception cref="NotSupportedException">Thrown when the workspace stream is capturing a CUDA graph.</exception>
+    /// <exception cref="ArgumentException"><paramref name="baseVal"/>, <paramref name="exp"/>, <paramref name="mod"/> and <paramref name="resultBuffer"/> do not all belong to one <see cref="GpuWorkspace"/>; nothing is queued.</exception>
     public static void ModPow(
         scoped GpuBigUIntView baseVal,
         scoped GpuBigUIntView exp,
         scoped GpuBigUIntView mod,
         scoped GpuBigUIntView resultBuffer
     ) =>
-        ModPowCore(
-            baseVal.AsBorrowedBigUInt(),
-            exp.AsBorrowedBigUInt(),
-            mod.AsBorrowedBigUInt(),
-            resultBuffer.AsBorrowedBigUInt()
-        );
+        CaptureGate.Run(baseVal.Workspace, baseVal.AsBorrowedBigUInt(), exp.AsBorrowedBigUInt(),
+            mod.AsBorrowedBigUInt(), resultBuffer.AsBorrowedBigUInt(), ModPowCore);
 
     // ModPow on the owned type; the public method above takes views and borrows them
     private static void ModPowCore(GpuBigUInt baseVal, GpuBigUInt exp, GpuBigUInt mod, GpuBigUInt resultBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            baseVal.Workspace, nameof(baseVal),
+            exp.Workspace, nameof(exp),
+            mod.Workspace, nameof(mod),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         ThrowIfSizeMismatch(baseVal, mod, resultBuffer);
 
         if (GpuKernelLoader.IsCpuFallbackMode)
@@ -36,8 +39,6 @@ public static partial class GpuBigIntDivRem
             CSharpCpuBigIntProvider.Instance.ModPow(baseVal, exp, mod, resultBuffer);
             return;
         }
-
-        CaptureChecks.ThrowIfCapturing(baseVal.Workspace, "The bit length of the modulus and the exponent");
 
         var bitLength = baseVal.NumWords * 32;
 

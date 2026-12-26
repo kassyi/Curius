@@ -18,7 +18,8 @@ public sealed class SpanMemberTranspilerRule : IInvocationTranspilerRule
         ExpressionSyntax Expression,
         bool IsSpanOrArray,
         ITypeSymbol? ValueType = null,
-        bool RequiresRank1Array = false);
+        bool RequiresRank1Array = false,
+        bool IsByReferenceReceiver = false);
 
     public bool TryTranspile(InvocationExpressionSyntax node, ref TranspileContext context, IMethodSymbol symbol)
     {
@@ -162,7 +163,8 @@ public sealed class SpanMemberTranspilerRule : IInvocationTranspilerRule
         }
 
         var rank1 = descriptor.IsSystemArray;
-        operands[0] = new Operand(receiver ?? arguments[0].Expression, IsSpanOrArray: true, RequiresRank1Array: rank1);
+        operands[0] = new Operand(receiver ?? arguments[0].Expression, IsSpanOrArray: true, RequiresRank1Array: rank1,
+            IsByReferenceReceiver: receiver is not null && IsReceiverPassedByReference(symbol));
         for (var i = 1; i < descriptor.OperandCount; i++)
         {
             var isSpan = i == descriptor.SecondarySpanIndex;
@@ -178,6 +180,19 @@ public sealed class SpanMemberTranspilerRule : IInvocationTranspilerRule
         return true;
     }
 
+    // A member of a span (a struct) is called on the variable itself, and so is an extension method whose this parameter
+    // is ref or in: C# reads the variable when the call runs, after the arguments. Any other receiver is passed by value
+    private static bool IsReceiverPassedByReference(IMethodSymbol symbol) =>
+        symbol.ReducedFrom is { } extension
+            ? extension.Parameters.Length > 0 &&
+              extension.Parameters[0].RefKind is RefKind.Ref or RefKind.In or RefKind.RefReadOnlyParameter
+            : !symbol.IsStatic && symbol.ContainingType.IsValueType;
+
+    // The receiver that C# reads at the call: a variable that the call receives by reference. A value (the result of a
+    // call, a conditional expression) is taken before the arguments
+    private static bool IsLocationReceiver(Operand operand, SemanticModel model) =>
+        operand.IsByReferenceReceiver && model.GetSafeOperation(operand.Expression.UnwrapParentheses()).IsVariable();
+
     private static void EmitCall(InvocationExpressionSyntax node, SpanMemberKind kind, ReadOnlySpan<Operand> operands, ref TranspileContext context)
     {
         var count = operands.Length;
@@ -192,10 +207,13 @@ public sealed class SpanMemberTranspilerRule : IInvocationTranspilerRule
         {
             for (var i = 0; i < count; i++)
             {
-                effects[i] = ExpressionEffects.Of(operands[i].Expression, model);
+                // The location of a receiver that the call reads after the arguments: evaluating it reads nothing
+                effects[i] = i == 0 && IsLocationReceiver(operands[0], model)
+                    ? ExpressionEffects.OfLocation(operands[0].Expression, model)
+                    : ExpressionEffects.Of(operands[i].Expression, model);
             }
 
-            var last = count >= 2 ? EvaluationOrder.LastSpilledOperand(effects.AsSpan(0, count)) : -1;
+            var last = count >= 2 ? EvaluationOrder.LastSequencedOperand(effects.AsSpan(0, count)) : -1;
 
             // Array.Fill(a, v, start, count) emits a.AsSpan(start, count).Fill(v), which reorders v after start/count.
             if (kind == SpanMemberKind.ArrayFill4 &&
@@ -204,7 +222,7 @@ public sealed class SpanMemberTranspilerRule : IInvocationTranspilerRule
                 last = Math.Max(last, 3);
             }
 
-            last = Math.Max(last, LastSystemArrayWrite(kind, effects.AsSpan(1, count - 1)));
+            last = Math.Max(last, LastSystemArrayOperand(kind, effects.AsSpan(1, count - 1)));
 
             // Array.Copy(..., length) emits length in both source and destination AsSpan(..., length) calls.
             var spillRepeatedLength = kind is SpanMemberKind.ArrayCopy3 or SpanMemberKind.ArrayCopy5 &&
@@ -226,7 +244,8 @@ public sealed class SpanMemberTranspilerRule : IInvocationTranspilerRule
 
                     if (operands[i].IsSpanOrArray)
                     {
-                        temps[i] = DeclareSpanTemp(operands[i].Expression, ref context);
+                        temps[i] = DeclareSpanTemp(operands[i].Expression,
+                            byReference: i == 0 && IsLocationReceiver(operands[0], model), ref context);
                     }
                     else
                     {
@@ -250,9 +269,9 @@ public sealed class SpanMemberTranspilerRule : IInvocationTranspilerRule
     }
 
     // A System.Array call checks its arrays for null before it runs (WriteArrayOperand), after C# has evaluated every
-    // argument: the index of the last operand after the first that writes, which is then evaluated first, into a
-    // temporary (-1 for another call, or when none writes)
-    private static int LastSystemArrayWrite(SpanMemberKind kind, ReadOnlySpan<ExpressionEffects> rest)
+    // argument: the index of the last operand after the first that writes or runs a check of its own, which is then
+    // evaluated first, into a temporary (-1 for another call, or when there is none)
+    private static int LastSystemArrayOperand(SpanMemberKind kind, ReadOnlySpan<ExpressionEffects> rest)
     {
         if (!GetDescriptor(kind).IsSystemArray)
         {
@@ -261,7 +280,7 @@ public sealed class SpanMemberTranspilerRule : IInvocationTranspilerRule
 
         for (var i = rest.Length - 1; i >= 0; i--)
         {
-            if (!rest[i].Writes.IsEmpty)
+            if (!rest[i].Writes.IsEmpty || rest[i].EmitsCheck)
             {
                 return i + 1;
             }
@@ -301,10 +320,11 @@ public sealed class SpanMemberTranspilerRule : IInvocationTranspilerRule
         }
     }
 
-    private static int DeclareSpanTemp(ExpressionSyntax expression, ref TranspileContext context)
+    // auto <temp> = <view>;, or auto&& <temp> = <view>; for the location of a receiver that the call reads by reference
+    private static int DeclareSpanTemp(ExpressionSyntax expression, bool byReference, ref TranspileContext context)
     {
         var writer = context.Emitter.Writer;
-        writer.Append("auto");
+        writer.Append(byReference ? "auto&&" : "auto");
         var temp = context.Emitter.SequenceTempCounter++;
         writer.Append(' ');
         EvaluationOrder.AppendTempName(writer, temp);

@@ -365,6 +365,146 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
         Assert.Empty(await RunAsync("Analyzers/BarrierUsage/WarpExchangeInScopeKernels.cu.cs", "Cuda"));
     }
 
+    // Gpu.SyncGrid splits the CPU state machine too, and the lowering does not flatten a using or fixed statement or
+    // the scope of a using declaration, so the call there is not split: the native build fails on the unsplit call,
+    // and the managed build throws. A goto across the barrier, a barrier before the declaration, in a body or in a
+    // lambda (CURI0037) is not reported
+    // mutant: leaving GridBarrier out of the using / fixed cases of FindUnsupportedContext reports nothing
+    private const string GridBarrierInScopeKernels = "Analyzers/BarrierUsage/GridBarrierInScopeKernels.cu.cs";
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task GridBarrierInScope_CpuDialect_ReportsCURI0062()
+    {
+        var actual = await RunReportedAsync(GridBarrierInScopeKernels, "Cpu");
+
+        Assert.Equal(
+            [
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 25, 13, 25, 27),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 35, 9, 35, 23),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 45, 13, 45, 27),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 56, 13, 56, 44),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 67, 13, 67, 57),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 77, 13, 77, 27),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 164, 9, 164, 23)
+            ],
+            actual);
+
+        var messages = (await GeneratorTestRunner
+                .TestAnalyzer(GridBarrierInScopeKernels, s_analyzer)
+                .WithDialect("Cpu")
+                .GetDiagnosticsAsync())
+            .Where(static d => d.Id == CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id)
+            .OrderBy(static d => d.Location.SourceSpan.Start)
+            .Select(static d => d.GetMessage(CultureInfo.InvariantCulture))
+            .ToArray();
+        Assert.Contains("in a using statement", messages[0], StringComparison.Ordinal);
+        Assert.Contains("in the scope of a using declaration", messages[1], StringComparison.Ordinal);
+        Assert.Contains("in a fixed statement", messages[2], StringComparison.Ordinal);
+        Assert.All(messages, static message => Assert.Contains("is a grid barrier", message, StringComparison.Ordinal));
+    }
+
+    // CUDA runs the barrier where it stands, as it does a warp shuffle
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public async Task GridBarrierInScope_CudaDialect_ProducesNoCURI0062()
+    {
+        Assert.Empty(await RunReportedAsync(GridBarrierInScopeKernels, "Cuda"));
+    }
+
+    // A lambda or local function that holds Gpu.SyncGrid is CURI0037 in every dialect, so CURI0062 does not repeat it
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.Boundary)]
+    public async Task GridBarrierInLambda_UsingAround_ReportsCURI0037Only(string dialect)
+    {
+        var all = await RunAsync(GridBarrierInScopeKernels, dialect);
+
+        Assert.Contains(all, static d => d.Id == CuriusDiagnostics.DivergentBarrierProhibited.Id && d.StartLine == 139);
+        Assert.DoesNotContain(all, static d =>
+            d.Id == CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id && d.StartLine is >= 134 and <= 142);
+    }
+
+    // mutant: FindUnsupportedContext returns the scope before it looks for the function around it (CURI0062 as well)
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.Boundary)]
+    public async Task GridBarrierInLambda_ScopeInside_ReportsCURI0037Only(string dialect)
+    {
+        var all = await RunAsync(GridBarrierInScopeKernels, dialect);
+
+        Assert.Equal(
+            [184, 190, 199],
+            all.Where(static d => d.Id == CuriusDiagnostics.DivergentBarrierProhibited.Id && d.StartLine >= 178)
+                .Select(static d => d.StartLine)
+                .Order());
+        Assert.DoesNotContain(all, static d =>
+            d.Id == CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id && d.StartLine >= 178);
+    }
+
+    // The same kernels with both CPU paths on stacks: a cooperative kernel still runs as a state machine on the
+    // native path until its cooperative launch runs on stacks, so the build fails the same way
+    // mutant: asking only whether both models are Stack, not whether the kernel is stack-only, reports 0
+    [Theory]
+    [InlineData("", "", 1)]
+    [InlineData("Stack", "", 1)]
+    [InlineData("", "Stack", 1)]
+    [InlineData("Stack", "Stack", 1)]
+    [Scenario(TestScenario.Boundary)]
+    public async Task GridBarrierInUsing_CooperativeKernelOnBothStackModels_IsStillReported(
+        string nativeModel,
+        string managedModel,
+        int expectedCount)
+    {
+        const string Source = """
+            using System;
+            using Kassyi.Curius.Core;
+
+            namespace GridBarrierStackOnly;
+
+            public struct Scope : IDisposable
+            {
+                public void Dispose()
+                {
+                }
+            }
+
+            public static partial class Kernels
+            {
+                [GpuKernel(Cooperative = true)]
+                public static void Sync(int[] data)
+                {
+                    using (var scope = new Scope())
+                    {
+                        Gpu.SyncGrid();
+                        data[ThreadIndex.X] = 1;
+                    }
+                }
+            }
+            """;
+
+        var compilation = RoslynTestUtility.CreateCompilation(Source);
+        var options = new Dictionary<string, string>();
+        if (nativeModel.Length > 0)
+        {
+            options["build_property.CuriusNativeBarrierModel"] = nativeModel;
+        }
+
+        if (managedModel.Length > 0)
+        {
+            options["build_property.CuriusManagedBarrierModel"] = managedModel;
+        }
+
+        var diagnostics = await compilation
+            .WithAnalyzers([s_analyzer], new AnalyzerOptions([], new TestAnalyzerConfigOptionsProvider("Cpu", options)))
+            .GetAnalyzerDiagnosticsAsync();
+
+        Assert.Equal(expectedCount,
+            diagnostics.Count(static d => d.Id == CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id));
+    }
+
     // CUDA runs a warp shuffle where it stands, so a project built only for CUDA has no CPU path to split and accepts
     // every shuffle of the same kernels
     [Fact]
@@ -1367,11 +1507,13 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
     }
 
     // A kernel that both CPU paths run on stacks keeps the reference and the span on the thread's stack, so only the
-    // device function, which a kernel that falls back may run as a state machine, is reported then
+    // device function, which a kernel that falls back may run as a state machine, is reported then. An unset switch of
+    // one path lets that path move the kernel to stacks too; the compilation has no native stacks unless asked for
     // mutant: reporting without the eligibility of the kernel keeps 4 reports with both models set to Stack
     [Theory]
     [InlineData("", "", 4)]
-    [InlineData("Stack", "", 4)]
+    [InlineData("Stack", "", 2)]
+    [InlineData("Stack", "StateMachine", 4)]
     [InlineData("", "Stack", 4)]
     [InlineData("Stack", "Stack", 2)]
     [Scenario(TestScenario.Boundary)]
@@ -1571,6 +1713,53 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
         Assert.Equal(expectedCount, curi0062.Length);
     }
 
+    // The structured passes bind the target of a deconstruction before a split in its value, so it is accepted; a split
+    // on one branch of an operator is moved in front of the statement before the target is bound, so it stays reported
+    // mutant: exempting every deconstruction whose targets are bound reports none of the conditional values
+    [Theory]
+    [InlineData("Suspender(a)", 0)]
+    [InlineData("(a[0] > 0 ? 1 : 2) + Suspender(a)", 0)]
+    [InlineData("Suspender(a) > 0 ? 1 : 2", 0)]
+    [InlineData("a[0] > 0 ? Suspender(a) : 0", 1)]
+    [InlineData("a[0] > 0 ? 0 : Suspender(a)", 1)]
+    [InlineData("(a[0] > 0 && Suspender(a) > 0) ? 1 : 2", 1)]
+    [InlineData("(a[0] > 0 || Suspender(a) > 0) ? 1 : 2", 1)]
+    [Scenario(TestScenario.SadPath)]
+    public async Task FrameUnholdableSplit_DeconstructionInAStackKernelWithTheMask_IsReportedForAConditionalSplit(
+        string value, int expectedCount)
+    {
+        var source = RoslynTestUtility.ReadTestCase("Analyzers/BarrierUsage/StackDeconstructionValueKernels.cu.cs")
+            .Replace("= (Suspender(a), 1);", "= (" + value + ", 1);", StringComparison.Ordinal);
+
+        var curi0062 = await GetCuri0062OnBothStacksAsync(source);
+
+        Assert.Equal(expectedCount, curi0062.Length);
+    }
+
+    // A device function that only kernels on stacks reach follows the same rule, as no kernel falls back to a state
+    // machine while no project switch is set
+    // mutant: asking for the attribute of a kernel reports the value without a condition too
+    [Theory]
+    [InlineData("Suspender(a)", 0)]
+    [InlineData("a[0] > 0 ? Suspender(a) : 0", 1)]
+    [Scenario(TestScenario.SadPath)]
+    public async Task FrameUnholdableSplit_DeconstructionInAStackDeviceFunctionWithTheMask_FollowsTheKernelRule(
+        string value, int expectedCount)
+    {
+        const string Kernel = "    [GpuKernel]";
+        var source = RoslynTestUtility.ReadTestCase("Analyzers/BarrierUsage/StackDeconstructionValueKernels.cu.cs");
+        Assert.Contains(Kernel, source, StringComparison.Ordinal);
+        source = source
+            .Replace("= (Suspender(a), 1);", "= (" + value + ", 1);", StringComparison.Ordinal)
+            .Replace(Kernel, "    [GpuKernel] public static void Run(int[] a, int[] b) => Pick(a, b);\n" +
+                             "    [GpuDeviceFunction]", StringComparison.Ordinal);
+
+        var curi0062 = await GetCuri0062Async(source,
+            new Dictionary<string, string> { ["build_property.CuriusNativeStacksAvailable"] = "true" });
+
+        Assert.Equal(expectedCount, curi0062.Length);
+    }
+
     // A target selected by reference and a span that the value makes before the same split are reported once, at the
     // target, which C# selects first
     // mutant: reporting the held span without asking for the assignment reports the split twice
@@ -1627,15 +1816,16 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
         Assert.Equal(["Slot(a, ThreadIndex.X)", "a.AsSpan(1)"], reported);
     }
 
-    private static async Task<Diagnostic[]> GetCuri0062OnBothStacksAsync(string source)
-    {
-        var compilation = RoslynTestUtility.CreateCompilation(source);
-        var options = new Dictionary<string, string>
+    private static Task<Diagnostic[]> GetCuri0062OnBothStacksAsync(string source) =>
+        GetCuri0062Async(source, new Dictionary<string, string>
         {
             ["build_property.CuriusNativeBarrierModel"] = "Stack",
             ["build_property.CuriusManagedBarrierModel"] = "Stack"
-        };
+        });
 
+    private static async Task<Diagnostic[]> GetCuri0062Async(string source, Dictionary<string, string> options)
+    {
+        var compilation = RoslynTestUtility.CreateCompilation(source);
         var diagnostics = await compilation
             .WithAnalyzers([s_analyzer], new AnalyzerOptions([], new TestAnalyzerConfigOptionsProvider("Cpu", options)))
             .GetAnalyzerDiagnosticsAsync();

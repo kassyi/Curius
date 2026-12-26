@@ -296,6 +296,65 @@ public class SharedMemoryRegionManagedTests : TranspilerTestBase
         });
     }
 
+    // Block 2^32 of a grid of (2^20, 4096, 2) blocks is not block 0: the index of a block that is counted in 32 bits
+    // wraps to 0, and the block would find the dynamic shared memory of block 0 in use instead of an empty array
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Allocate_BlockTwoToThe32OfALargeGrid_IsNotTheFirstBlock()
+    {
+        RunOnFreshThread(() =>
+        {
+            try
+            {
+                ManagedGpuContext.InitializeGrid(2, 64u, blocksRunInPhases: false);
+                ManagedThreadContext.Set(new GpuThreadContext(0, 0, 0, 0, 0, 0, 1, 1, 1, 1 << 20, 4096, 2));
+                ManagedGpuContext.AllocateDynamicSharedMemory<int>(1UL, 16, "first")[0] = 1;
+                ManagedThreadContext.Set(new GpuThreadContext(0, 0, 0, 0, 0, 1, 1, 1, 1, 1 << 20, 4096, 2));
+
+                // The 64 bytes of the launch are free again for the second block
+                var second = ManagedGpuContext.AllocateDynamicSharedMemory<int>(2UL, 16, "second");
+                second[0] = 2;
+                Assert.Equal(2, second[0]);
+            }
+            finally
+            {
+                ManagedGpuContext.EndGrid();
+                ManagedThreadContext.Clear();
+            }
+        });
+    }
+
+    // A launch that begins inside a block (a static constructor that launches) has its own block, so the region of the
+    // block that is running is the one it finds again when the inner launch ends
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Allocate_NestedGrid_KeepsItsOwnBlockSlot()
+    {
+        RunOnFreshThread(() =>
+        {
+            try
+            {
+                ManagedGpuContext.InitializeGrid(2, 0u, blocksRunInPhases: false);
+                ManagedThreadContext.Set(new GpuThreadContext(0, 0, 0, 1, 0, 0, 1, 1, 1, 2, 1, 1));
+                ManagedGpuContext.AllocateSharedMemory<int>(1UL, 4)[0] = 42;
+
+                ManagedGpuContext.InitializeGrid(1, 0u, blocksRunInPhases: false);
+                ManagedThreadContext.Set(new GpuThreadContext(0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1));
+                var inner = ManagedGpuContext.AllocateSharedMemory<int>(1UL, 4);
+                Assert.Equal(0, inner[0]);
+                inner[0] = 7;
+                ManagedGpuContext.EndGrid();
+
+                Assert.Equal(42, ManagedGpuContext.AllocateSharedMemory<int>(1UL, 4)[0]);
+            }
+            finally
+            {
+                ManagedGpuContext.EndGrid();
+                ManagedThreadContext.Clear();
+            }
+        });
+    }
+
     private static void WithBlock(Action body) => RunOnFreshThread(() =>
     {
         try

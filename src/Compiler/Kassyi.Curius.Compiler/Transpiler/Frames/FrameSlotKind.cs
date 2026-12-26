@@ -30,5 +30,13 @@ internal enum FrameSlotKind
     /// A <c>ref</c> local: a field of the native frame (which holds a copy of the target); no member of the managed
     /// frame, whose state machine only throws.
     /// </summary>
-    HeldRef
+    HeldRef,
+
+    /// <summary>
+    /// The elements of an array value that the native state machine creates (a collection expression, a
+    /// <c>stackalloc</c>, an array creation outside a declaration): an array member of the native frame, which outlives
+    /// the state that fills it (<see cref="FrameSlot.StorageKey"/>, <see cref="FrameSlot.ElementType"/>,
+    /// <see cref="FrameSlot.Length"/>). It belongs to no hoisted local, so it follows them in the frame.
+    /// </summary>
+    StackStorage
 }

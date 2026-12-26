@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
+using Kassyi.Curius.Compiler.Targets;
 using Kassyi.Curius.Generated;
 using Kassyi.Curius.Runtime.Aot;
 using Kassyi.Curius.Runtime.Interop;
@@ -387,12 +388,59 @@ public sealed class GridBarrierTests
         Assert.All(result, static value => Assert.Equal(Untouched, value));
     }
 
-    private static IntPtr ManyRegistersFunction()
+    private static IntPtr ManyRegistersFunction() =>
+        KernelFunction("CooperativeRegisterKernels__ManyRegistersKernel");
+
+    private static IntPtr KernelFunction(string kernel)
     {
         using var scope = new GpuKernelLoader.CudaContextScope();
         var module = CuriusModuleContext_Kassyi_x00002eCurius_x00002eTests_x00002eCuda.GetOrLoadModule();
-        return GpuKernelLoader.GetFunction(module,
-            "__curius_k_Kassyi__Curius__Tests__Shared__Runtime__CooperativeRegisterKernels__ManyRegistersKernel");
+        return GpuKernelLoader.GetFunction(module, "__curius_k_Kassyi__Curius__Tests__Shared__Runtime__" + kernel);
+    }
+
+    // The table that the CPU launch check and CURI0135 read, against the driver of the machine: a capacity below the
+    // driver's would reject a grid that the GPU runs. The kernel uses few registers, so small blocks reach the capacity
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void CooperativeCapacity_EveryBlock_IsNeverBelowTheDriver()
+    {
+        Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+        var major = DeviceAttribute(CudaDriverApi.CuDeviceAttribute.ComputeCapabilityMajor);
+        var minor = DeviceAttribute(CudaDriverApi.CuDeviceAttribute.ComputeCapabilityMinor);
+        var capacity = GpuArchitectureLimits.Table
+            .FirstOrDefault(row => row.Major == major && row.Minor == minor)
+            .Cooperative;
+        Skip.If(capacity.MaxMultiprocessors == 0, $"The table has no cooperative capacity for {major}.{minor}.");
+        Assert.InRange(MultiprocessorCount(), Math.Max(1, capacity.MinMultiprocessors), capacity.MaxMultiprocessors);
+        Assert.Equal(DeviceAttribute(CudaDriverApi.CuDeviceAttribute.MaxSharedMemoryPerMultiprocessor),
+            capacity.SharedMemory);
+
+        var hfunc = KernelFunction("GridBarrierKernels__CrossBlockVisibilityKernel");
+        var reached = 0;
+        using var scope = new GpuKernelLoader.CudaContextScope();
+        for (var threads = 1; threads <= 1024; threads++)
+        {
+            foreach (var shared in (uint[])[0, 1024, 6400, 6401, 20000, 40000])
+            {
+                CudaException.ThrowIfError(CudaDriverApi.cuOccupancyMaxActiveBlocksPerMultiprocessor(out var driver,
+                    hfunc, threads, shared));
+                var computed = capacity.GetBlocksPerMultiprocessor(threads, shared);
+                Assert.True(driver <= computed,
+                    $"{threads} threads, {shared} bytes: the driver allows {driver}, the table {computed}");
+                reached += driver == computed ? 1 : 0;
+            }
+        }
+
+        // A table far above the driver would pass the comparison without saying anything
+        Assert.True(reached > 1024, $"Only {reached} of 6144 blocks reach the capacity.");
+    }
+
+    private static int DeviceAttribute(CudaDriverApi.CuDeviceAttribute attribute)
+    {
+        using var scope = new GpuKernelLoader.CudaContextScope();
+        CudaException.ThrowIfError(CudaDriverApi.cuCtxGetDevice(out var device));
+        CudaException.ThrowIfError(CudaDriverApi.cuDeviceGetAttribute(out var value, attribute, device));
+        return value;
     }
 
     private static int ManyRegistersBlocksPerMultiprocessor(uint threadsPerBlock, uint sharedMemBytes)

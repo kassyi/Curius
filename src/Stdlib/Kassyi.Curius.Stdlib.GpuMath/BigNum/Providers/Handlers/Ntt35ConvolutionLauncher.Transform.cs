@@ -8,7 +8,7 @@ internal static partial class Ntt35ConvolutionLauncher
     // The grid rows of a launch: one per prime.
     private const uint PrimeRows = 3;
 
-    private static void LaunchTablelessNttHost(
+    internal static void LaunchTablelessNttHost(
         GpuWorkspace workspace,
         GpuBigUInt[] buffers,
         GpuBigUInt[] tempBuffers,
@@ -24,7 +24,7 @@ internal static partial class Ntt35ConvolutionLauncher
                 BuildRowResidues(buffers, buffers, m, m, maxBlocks: 1, isInverse, applyTwiddleAfter: false),
                 gridDimX: 1, gridDimY: PrimeRows, blockDimX: blockDim,
                 sharedMemBytes: (uint)((padLen + m) * 4),
-                hStream: workspace.Stream);
+                hStream: workspace.OperationStream);
             return;
         }
 
@@ -40,7 +40,7 @@ internal static partial class Ntt35ConvolutionLauncher
             isInverse, applyTwiddleAfter: false);
     }
 
-    private static void LaunchTablelessSharedRow(
+    internal static void LaunchTablelessSharedRow(
         GpuWorkspace workspace,
         GpuBigUInt[] input,
         GpuBigUInt[] output,
@@ -48,19 +48,66 @@ internal static partial class Ntt35ConvolutionLauncher
         int maxBlocks,
         int currentL,
         bool isInverse,
-        bool applyTwiddleAfter)
+        bool applyTwiddleAfter) =>
+        LaunchTablelessSharedRowRange(workspace, input, output, transformLength, 0, maxBlocks, currentL, isInverse,
+            applyTwiddleAfter, rowsPerTransform: 0);
+
+    // The rows [rowStart, rowEnd) of a launch that may hold several transforms of rowsPerTransform rows each (0: one
+    // transform, the twiddle after a row follows the row index of the launch). A range may start and end anywhere,
+    // inside a transform included: the twiddle state of a row comes from its absolute row index, never from an
+    // earlier launch, so a pass split into ranges gives the words of the unsplit pass.
+    internal static void LaunchTablelessSharedRowRange(
+        GpuWorkspace workspace,
+        GpuBigUInt[] input,
+        GpuBigUInt[] output,
+        int transformLength,
+        int rowStart,
+        int rowEnd,
+        int currentL,
+        bool isInverse,
+        bool applyTwiddleAfter,
+        int rowsPerTransform)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(rowStart);
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(rowEnd, rowStart);
         var threadsNeeded = currentL / 2;
         var blockDim = (uint)Math.Min(512, Math.Max(256, threadsNeeded));
+        if (currentL == transformLength && currentL <= 512)
+        {
+            // the single-row transform of LaunchTablelessNttHost
+            blockDim = (uint)Math.Max(32, currentL / 2);
+        }
+
         var persistentBlocks = RowGridBlocks(workspace, currentL);
-        var gridDim = Math.Min(persistentBlocks, (uint)maxBlocks);
+        var gridDim = Math.Min(persistentBlocks, (uint)(rowEnd - rowStart));
         var padLen = currentL + (currentL >> 5);
 
+        var context = BuildRowResidues(input, output, transformLength, currentL, rowEnd, isInverse, applyTwiddleAfter);
+        context.RowOffset = rowStart;
+        context.RowsPerTransform = rowsPerTransform;
         Ntt35TablelessKernels.LaunchMultiplyNttTablelessSharedRowResiduesKernelPtr(
-            BuildRowResidues(input, output, transformLength, currentL, maxBlocks, isInverse, applyTwiddleAfter),
+            context,
             gridDimX: gridDim, gridDimY: PrimeRows, blockDimX: blockDim,
             sharedMemBytes: (uint)((padLen + currentL) * 4),
-            hStream: workspace.Stream);
+            hStream: workspace.OperationStream);
+    }
+
+    // One launch per prime, each of the matrixCount matrices stored back to back transposed by its own tiles.
+    internal static void LaunchTransposeBatches(
+        GpuWorkspace workspace,
+        GpuBigUInt[] input,
+        GpuBigUInt[] output,
+        int width,
+        int height,
+        int matrixCount)
+    {
+        var tiles = (uint)(((width + 31) / 32) * ((height + 31) / 32) * matrixCount);
+        for (var i = 0; i < input.Length; i++)
+        {
+            Ntt35TablelessKernels.LaunchTransposeBatchesKernelPtr(
+                input[i].ToProxy(), output[i].ToProxy(), width, height, matrixCount,
+                gridDimX: tiles, blockDimX: 256, hStream: workspace.OperationStream);
+        }
     }
 
     private static void LaunchFusedSquareNttHost(
@@ -147,7 +194,7 @@ internal static partial class Ntt35ConvolutionLauncher
                 BuildFusedMiddleSquareResidues(
                     input, output, transformLength, currentL, maxBlocks, applyTwiddleAfter),
                 gridDimX: gridDimX, gridDimY: PrimeRows, blockDimX: blockDim,
-                sharedMemBytes: sharedMemBytes, hStream: workspace.Stream);
+                sharedMemBytes: sharedMemBytes, hStream: workspace.OperationStream);
             return;
         }
 
@@ -155,7 +202,7 @@ internal static partial class Ntt35ConvolutionLauncher
             BuildFusedMiddleMultiplyResidues(
                 input, output, rightTransformed, transformLength, currentL, maxBlocks, applyTwiddleAfter),
             gridDimX: gridDimX, gridDimY: PrimeRows, blockDimX: blockDim,
-            sharedMemBytes: sharedMemBytes, hStream: workspace.Stream);
+            sharedMemBytes: sharedMemBytes, hStream: workspace.OperationStream);
     }
 
     // The blocks of one grid row. The launch has three rows, so the whole grid is PrimeRows times this count: a
@@ -168,7 +215,7 @@ internal static partial class Ntt35ConvolutionLauncher
 
     // One launch per prime: the three 32 x 32 tile transposes of a batched launch took far longer than three launches
     // of one matrix each.
-    private static void LaunchTransposeResidues(
+    internal static void LaunchTransposeResidues(
         GpuWorkspace workspace,
         GpuBigUInt[] input,
         GpuBigUInt[] output,

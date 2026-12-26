@@ -116,6 +116,8 @@ RaceAccess:
     # C# order), report it to an entry and hand it back
     Load: { Value: __curius_race_load, Managed: ManagedGpuContext.RaceAccess.cs }
     ReadReference: { Value: __curius_race_read_ref, Managed: ManagedGpuContext.RaceAccess.cs }
+    # The receiver of a library method that may change it: the call runs on the location
+    ReadWritable: { Value: __curius_race_read_writable, Managed: ManagedGpuContext.RaceAccess.cs }
     WriteReference: { Value: __curius_race_write_ref, Managed: ManagedGpuContext.RaceAccess.cs }
     UpdateReference: { Value: __curius_race_update_ref, Managed: ManagedGpuContext.RaceAccess.cs }
     # The write to an out parameter, which may not be assigned yet and so cannot be passed by ref
@@ -209,7 +211,7 @@ Lowering:
     # Per-iteration 64-bit counter of a keyed loop on CUDA, reset in front of the loop and incremented in its body or after its label:
     # unsigned long long __curius_iteration_<n> = 0ull;
     IterationCounterPrefix: __curius_iteration_
-    # The hidden last parameter of a CUDA device function that reaches Warp.ActiveMask(), and the argument that fills it: the lanes of the
+    # The hidden last parameter of a CUDA device function, local function or direct lambda that reaches Warp.ActiveMask(), and the argument that fills it: the lanes of the
     # caller that are in the same iteration of its loops (0u where no loop of the caller tells iterations apart, as from a kernel).
     # Warp.ActiveMask() in the function keeps the lanes that were passed the same set (Prelude.SameIteration):
     # unsigned int __curius_iteration_mask
@@ -221,6 +223,9 @@ Lowering:
     # for(int __curius_foreach_s_<n> = 0; ...) { char c = __curius_string_char(u"...", __curius_foreach_s_<n>); ... }
     ForEachStringIndexPrefix: __curius_foreach_s_
     UnrollIndexPrefix: __curius_unroll_
+    # The counter of a loop made of a Gpu.ForUnroll whose body takes a reference to its loop variable, which is then
+    # a copy: for (int __curius_unrolln_<n> = 0; ...) { int __curius_unroll_<n> = __curius_unrolln_<n>; ... }
+    UnrollCounterPrefix: __curius_unrolln_
     # The unsigned index of a Gpu.GridStrideLoop and its count and step, each read once before the loop (__curius_gsl_<n>,
     # __curius_gsl_n_<n>, __curius_gsl_s_<n>); the C++ emitter and the managed rewrite both spell them
     GridStrideIndexPrefix: __curius_gsl_
@@ -306,7 +311,7 @@ Launcher:
     Error: __curius_launch_error
     TotalBlocks: __curius_total_blocks
     # The number of blocks of the launch, counted in 64 bits by the managed wrapper (LaunchLimits.CheckLaunch) and
-    # passed to the native launcher, and the number of thread contexts of the managed path
+    # passed to the native launcher, and the number of thread contexts of a cooperative kernel on the managed path
     GridBlockCount: __curius_launch_block_count
     ContextCount: __curius_context_count
     ThreadsPerBlock: __curius_threads_per_block
@@ -341,6 +346,10 @@ Launcher:
     AliasCopyPrefix: __curius_alias_copy_
     AliasStartPrefix: __curius_alias_start_
     AliasReferencePrefix: __curius_alias_ref_
+    # The variable that the managed kernel gets for a ref / out array that may be a field of such a struct, and its array
+    # before the kernel runs
+    ManagedReferencePrefix: __curius_managed_ref_
+    ManagedReferenceBeforePrefix: __curius_managed_before_
     # A ref / out array parameter that the kernel may assign (KernelParameterKind.ArrayReference): the slot that holds
     # its CuriusArray during the launch (a device allocation on CUDA, a local on the CPU), the copy that the CUDA
     # launcher reads back into, the value it resolves to, and the element offset of a candidate argument; the slot that
@@ -358,9 +367,11 @@ Launcher:
     # True from the clearing of the out arrays until the launcher gives the caller what the kernel left: a failure while it
     # is true (before the kernel ran) gives each out variable the value it had
     ReferenceOutPending: __curius_out_pending
-    # A group of converted elements (HostAliasStaging): the loop over the groups, the host elements and their device
-    # layout of one group, the loop over its elements, and the handles that the CPU Marshal_ calls pin
-    AliasGroup: __curius_alias_group
+    # The groups of converted elements (HostAliasStaging): the loop over the runs of elements, the loop over the held
+    # arrays and views, the host elements and their device layout of one run, the loop over its elements, and the handles
+    # that the CPU Marshal_ calls pin
+    AliasRun: __curius_alias_run
+    AliasEntry: __curius_alias_entry
     AliasHost: __curius_alias_host
     AliasNative: __curius_alias_native
     AliasIndex: __curius_alias_index
@@ -521,7 +532,7 @@ Prelude:
     DelegateIsNull: { Value: __curius_delegate_is_null, Prelude: ErrorChannel.hpp }
     DelegateCopy: { Value: __curius_delegate_copy, Prelude: ErrorChannel.hpp }
     NullDelegate: { Value: __curius_null_delegate, Prelude: ../Prelude.cu }
-    # Warp.ActiveMask() in a device function or local function that takes the hidden iteration mask: the lanes of __activemask() that
+    # Warp.ActiveMask() in a function or lambda that takes the hidden iteration mask: the lanes of __activemask() that
     # were passed the same set as the calling lane, or all of them when the set is 0 (no loop of the callers); and the set that a
     # call in a loop passes, which is never 0
     SameIteration: { Value: __curius_same_iteration, Prelude: ../Prelude.cu }
@@ -538,6 +549,9 @@ Prelude:
     # The index of an element of a stack array or an [InlineArray]: IndexOutOfRangeException outside the array;
     # checked on the native CPU build and the checked CUDA build
     ElementIndex: { Value: __curius_element_index, Prelude: ErrorChannel.hpp }
+    # The Value of a Nullable that the C# reads or casts to T: InvalidOperationException without a value; checked on the
+    # native CPU build and the checked CUDA build
+    NullableValue: { Value: __curius_nullable_value, Prelude: ErrorChannel.hpp }
     # The checked conversion of a ulong array index to long before the array is checked for null or bounds (#1988)
     ArrayIndexU64: { Value: __curius_array_index_u64, Prelude: Types.hpp }
     # The array of a Gpu.NotNull call: a null array fails with NullReferenceException, a null kernel argument included
@@ -546,6 +560,8 @@ Prelude:
     StructRef: { Value: __curius_struct_ref, Prelude: ErrorChannel.hpp }
     ConsumeLastError: { Value: __curius_consume_last_error, Prelude: ErrorChannel.hpp }
     ConsumeLastErrorDetails: { Value: __curius_consume_last_error_details, Prelude: ErrorChannel.hpp }
+    # The name of the C++ compiler that built a native module, read by the differential harness
+    NativeCompiler: { Value: __curius_native_compiler, Prelude: Platform.hpp }
     TrapSite: { Value: __curius_trap_site, Prelude: ErrorChannel.hpp }
     # A failed check inside the scope of a using on CUDA: records, disposes the guards the check leaves, ends the thread
     TrapUnwind: { Value: __curius_trap_unwind, Prelude: ../Prelude.cu }
@@ -788,6 +804,40 @@ IntegerSemantics:
     RemainderInt64: { Value: __curius_rem_i64, Prelude: IntegerDivision.hpp, Managed: ManagedGpuContext.IntegerDivision.cs }
     RemainderUInt32: { Value: __curius_rem_u32, Prelude: IntegerDivision.hpp }
     RemainderUInt64: { Value: __curius_rem_u64, Prelude: IntegerDivision.hpp }
+    # Integer arithmetic and conversions in a checked context (checked(...), checked { }, CheckForOverflowUnderflow):
+    # OverflowException on every build, the release CUDA build included. The division forms take the place of the divisor
+    # check and of the overflow (DivideChecked, RemainderChecked) or of the overflow alone (DivideOverflow, RemainderOverflow)
+    AddCheckedInt32: { Value: __curius_add_checked_i32, Prelude: CheckedArithmetic.hpp }
+    AddCheckedInt64: { Value: __curius_add_checked_i64, Prelude: CheckedArithmetic.hpp }
+    AddCheckedUInt32: { Value: __curius_add_checked_u32, Prelude: CheckedArithmetic.hpp }
+    AddCheckedUInt64: { Value: __curius_add_checked_u64, Prelude: CheckedArithmetic.hpp }
+    SubtractCheckedInt32: { Value: __curius_sub_checked_i32, Prelude: CheckedArithmetic.hpp }
+    SubtractCheckedInt64: { Value: __curius_sub_checked_i64, Prelude: CheckedArithmetic.hpp }
+    SubtractCheckedUInt32: { Value: __curius_sub_checked_u32, Prelude: CheckedArithmetic.hpp }
+    SubtractCheckedUInt64: { Value: __curius_sub_checked_u64, Prelude: CheckedArithmetic.hpp }
+    MultiplyCheckedInt32: { Value: __curius_mul_checked_i32, Prelude: CheckedArithmetic.hpp }
+    MultiplyCheckedInt64: { Value: __curius_mul_checked_i64, Prelude: CheckedArithmetic.hpp }
+    MultiplyCheckedUInt32: { Value: __curius_mul_checked_u32, Prelude: CheckedArithmetic.hpp }
+    MultiplyCheckedUInt64: { Value: __curius_mul_checked_u64, Prelude: CheckedArithmetic.hpp }
+    NegateCheckedInt32: { Value: __curius_neg_checked_i32, Prelude: CheckedArithmetic.hpp }
+    NegateCheckedInt64: { Value: __curius_neg_checked_i64, Prelude: CheckedArithmetic.hpp }
+    DivideCheckedInt32: { Value: __curius_div_checked_i32, Prelude: CheckedArithmetic.hpp }
+    DivideOverflowInt32: { Value: __curius_div_overflow_i32, Prelude: CheckedArithmetic.hpp }
+    DivideCheckedInt64: { Value: __curius_div_checked_i64, Prelude: CheckedArithmetic.hpp }
+    DivideOverflowInt64: { Value: __curius_div_overflow_i64, Prelude: CheckedArithmetic.hpp }
+    RemainderCheckedInt32: { Value: __curius_rem_checked_i32, Prelude: CheckedArithmetic.hpp }
+    RemainderOverflowInt32: { Value: __curius_rem_overflow_i32, Prelude: CheckedArithmetic.hpp }
+    RemainderCheckedInt64: { Value: __curius_rem_checked_i64, Prelude: CheckedArithmetic.hpp }
+    RemainderOverflowInt64: { Value: __curius_rem_overflow_i64, Prelude: CheckedArithmetic.hpp }
+    NarrowChecked: { Value: __curius_narrow_checked, Prelude: CheckedArithmetic.hpp }
+    ConvertToCheckedSByte: { Value: __curius_to_checked_i8, Prelude: CheckedArithmetic.hpp }
+    ConvertToCheckedByte: { Value: __curius_to_checked_u8, Prelude: CheckedArithmetic.hpp }
+    ConvertToCheckedInt16: { Value: __curius_to_checked_i16, Prelude: CheckedArithmetic.hpp }
+    ConvertToCheckedUInt16: { Value: __curius_to_checked_u16, Prelude: CheckedArithmetic.hpp }
+    ConvertToCheckedInt32: { Value: __curius_to_checked_i32, Prelude: CheckedArithmetic.hpp }
+    ConvertToCheckedUInt32: { Value: __curius_to_checked_u32, Prelude: CheckedArithmetic.hpp }
+    ConvertToCheckedInt64: { Value: __curius_to_checked_i64, Prelude: CheckedArithmetic.hpp }
+    ConvertToCheckedUInt64: { Value: __curius_to_checked_u64, Prelude: CheckedArithmetic.hpp }
     # Math.Abs of a signed integer: OverflowException for the minimum value on every build (#947)
     AbsInt32: { Value: __curius_abs_i32, Prelude: IntegerDivision.hpp }
     AbsInt64: { Value: __curius_abs_i64, Prelude: IntegerDivision.hpp }

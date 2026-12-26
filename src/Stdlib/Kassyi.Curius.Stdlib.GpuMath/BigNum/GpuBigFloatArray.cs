@@ -43,23 +43,22 @@ public readonly struct GpuBigFloatArray : IDisposable, IEquatable<GpuBigFloatArr
     /// <param name="wordsPerElement">The number of 32-bit significand words per element.</param>
     public GpuBigFloatArray(GpuWorkspace workspace, int length, int wordsPerElement)
     {
-        Significands = new GpuBigUIntArray(workspace, length, wordsPerElement);
+        this = CaptureGate.Run(workspace, workspace, length, wordsPerElement, Allocate, "new GpuBigFloatArray");
+    }
+
+    private static GpuBigFloatArray Allocate(GpuWorkspace workspace, int length, int wordsPerElement)
+    {
+        var significands = new GpuBigUIntArray(workspace, length, wordsPerElement);
+        GpuBigUIntArray exponents = default;
         try
         {
-            Exponents = new GpuBigUIntArray(workspace, length, 1);
-            try
-            {
-                Signs = new GpuBigUIntArray(workspace, length, 1);
-            }
-            catch
-            {
-                Exponents.Dispose();
-                throw;
-            }
+            exponents = new GpuBigUIntArray(workspace, length, 1);
+            return new GpuBigFloatArray(significands, exponents, new GpuBigUIntArray(workspace, length, 1));
         }
         catch
         {
-            Significands.Dispose();
+            exponents.Dispose();
+            significands.Dispose();
             throw;
         }
     }
@@ -104,15 +103,21 @@ public readonly struct GpuBigFloatArray : IDisposable, IEquatable<GpuBigFloatArr
     /// the top of the element, the bits below the element are dropped and the exponent grows by the same shift; zero is
     /// stored as positive zero. Storing a wide value reads its bit length back to the host once.
     /// </remarks>
-    public void SetElement(int index, scoped GpuBigFloatView value)
+    /// <exception cref="ArgumentException"><paramref name="value"/> and this array do not belong to one <see cref="GpuWorkspace"/>.</exception>
+    public void SetElement(int index, scoped GpuBigFloatView value) =>
+        CaptureGate.Run(Workspace, this, index, value,
+            static (self, index, value) => self.SetElementCore(index, value));
+
+    private void SetElementCore(int index, scoped GpuBigFloatView value)
     {
+        WorkspaceChecks.ThrowIfDifferent(Workspace, "this", value.Significand.Workspace, nameof(value));
         var destSig = Significands.GetElement(index);
         var destExp = Exponents.GetElement(index);
         var destSign = Signs.GetElement(index);
 
         var workspace = Workspace;
         var provider = workspace.Provider;
-        var stream = workspace.Stream;
+        var stream = workspace.OperationStream;
         var valueWords = value.Significand.NumWords;
 
         int exponent;

@@ -26,6 +26,8 @@ public class EvaluationOrderAnalysisTests
     [InlineData("CapturingLambdaCall", 1)]
     [InlineData("WriteThenRefRead", 1)]
     [InlineData("RefLocalAlias", 1)]
+    [InlineData("ReboundRefLocal", 1)]
+    [InlineData("ReboundRefParameter", 1)]
     [InlineData("PointerAlias", 1)]
     [InlineData("CapturedAlias", 1)]
     [InlineData("RefReturnAlias", 1)]
@@ -59,6 +61,7 @@ public class EvaluationOrderAnalysisTests
     [InlineData("MathWithOneSideEffect")]
     [InlineData("LambdaIsNotEvaluated")]
     [InlineData("RefArgumentsOnly")]
+    [InlineData("RefLocalReboundInAStatement")]
     [InlineData("PureLambdaCall")]
     [InlineData("ArrayLengthAndElement")]
     [InlineData("StructPureGetterAndConstant")]
@@ -171,11 +174,15 @@ public class EvaluationOrderAnalysisTests
     [InlineData("ElementThenDivision")]
     [InlineData("DivisionThenElement")]
     [InlineData("CallPlusCall")]
+    [InlineData("NullableValuePlusElement")]
+    [InlineData("NullableConversionPlusElement")]
+    [InlineData("ParenthesizedNullableValuePlusElement")]
     public void LastSequencedOperand_BothOperandsRunACheck_SpillsBoth(string method)
     {
         var operands = GetOperandEffects(method);
 
-        // mutant: removing "|| CheckInterferesWith" from LastSequencedOperand leaves both operands in place
+        // mutant: removing "|| CheckInterferesWith" from LastSequencedOperand leaves both operands in place;
+        // ExpressionTraps.IsUnchecked true for Nullable<T>.Value or its conversion does so in the Nullable rows
         Assert.True(operands[0].EmitsCheck);
         Assert.True(operands[1].EmitsCheck);
         Assert.False(operands[0].DataInterferesWith(operands[1]));
@@ -196,20 +203,15 @@ public class EvaluationOrderAnalysisTests
         Assert.Equal(-1, EvaluationOrder.LastSequencedOperand(operands));
     }
 
-    [Theory]
+    [Fact]
     [Scenario(TestScenario.Boundary)]
-    [InlineData("ElementPlusLocal", true)]
-    [InlineData("NullableValuePlusElement", false)]
-    [InlineData("NullableConversionPlusElement", false)]
-    [InlineData("ParenthesizedNullableValuePlusElement", false)]
-    public void LastSequencedOperand_OnlyOneOperandRunsACheck_IsNone(string method, bool leftEmitsCheck)
+    public void LastSequencedOperand_CheckThenLocal_IsNone()
     {
-        var operands = GetOperandEffects(method);
+        var operands = GetOperandEffects("ElementPlusLocal");
 
-        // mutant: ExpressionTraps.IsUnchecked always false, or CheckInterferesWith reading MayThrow, turns the
-        // Nullable rows to 1; the parenthesized row also fails when MayTrapUnresolved drops "written"
-        Assert.Equal(leftEmitsCheck, operands[0].EmitsCheck);
-        Assert.True(operands[0].MayThrow);
+        // mutant: CheckInterferesWith asking only the first operand turns this to 1
+        Assert.True(operands[0].EmitsCheck);
+        Assert.False(operands[1].EmitsCheck);
         Assert.Equal(-1, EvaluationOrder.LastSequencedOperand(operands));
     }
 
@@ -228,17 +230,17 @@ public class EvaluationOrderAnalysisTests
 
     [Theory]
     [Scenario(TestScenario.Boundary)]
-    [InlineData("NullableValueRead")]
-    [InlineData("NullableConversionRead")]
-    [InlineData("NullableHasValueRead")]
-    public void EffectsOf_NullableMember_EmitsNoCheck(string method)
+    [InlineData("NullableValueRead", true)]
+    [InlineData("NullableConversionRead", true)]
+    [InlineData("NullableHasValueRead", false)]
+    public void EffectsOf_NullableMember_EmitsTheCheckOfTheValueOnly(string method, bool emitsCheck)
     {
         var effects = GetEffects(method);
 
-        // mutant: removing the property line (or the conversion line) of ExpressionTraps.IsUnchecked makes EmitsCheck
-        // true here; MayThrow of HasValue is asserted as it is
+        // mutant: ExpressionTraps.IsUnchecked without its HasValue line, or true for every member of Nullable<T>;
+        // MayThrow of HasValue is asserted as it is
         Assert.True(effects.MayThrow);
-        Assert.False(effects.EmitsCheck);
+        Assert.Equal(emitsCheck, effects.EmitsCheck);
     }
 
     // The access through a pointer and the index of a SharedMemory<T> may fail in C#, and no writer checks them yet
@@ -260,12 +262,16 @@ public class EvaluationOrderAnalysisTests
     [Theory]
     [Scenario(TestScenario.Boundary)]
     [InlineData("PointerReadPlusElement")]
+    [InlineData("ParenthesizedPointerReadPlusElement")]
     [InlineData("SharedMemoryElementPlusElement")]
     public void LastSequencedOperand_UncheckedAccessThenElement_IsNone(string method)
     {
         var operands = GetOperandEffects(method);
 
-        // mutant: removing the pointer line or the SharedMemory line of ExpressionTraps.IsUnchecked turns this to 1
+        // mutant: removing the pointer line or the SharedMemory line of ExpressionTraps.IsUnchecked, or
+        // CheckInterferesWith reading MayThrow, turns this to 1; the parenthesized row also fails when
+        // MayTrapUnresolved drops "written"
+        Assert.True(operands[0].MayThrow);
         Assert.False(operands[0].EmitsCheck);
         Assert.True(operands[1].EmitsCheck);
         Assert.Equal(-1, EvaluationOrder.LastSequencedOperand(operands));
@@ -283,11 +289,46 @@ public class EvaluationOrderAnalysisTests
     [Scenario(TestScenario.Boundary)]
     public void WithThrow_AddedToAnUncheckedError_EmitsACheck()
     {
-        var effects = GetEffects("NullableValueRead");
+        var effects = GetEffects("PointerRead");
 
         // mutant: WithThrow(bool) testing "mayThrow && !MayThrow" leaves EmitsCheck false
         Assert.True(effects.WithThrow(true).EmitsCheck);
         Assert.False(effects.WithThrow(false).EmitsCheck);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void MustSequenceArguments_CheckBesideAnotherCheckOrANullCheckOfTheCall_IsTrue()
+    {
+        var plain = default(ExpressionEffects);
+        var check = new ExpressionEffects(default, default, mayThrow: true);
+        var passed = plain.WithCallCheck(true);
+
+        Assert.False(passed.EmitsCheck);
+        Assert.True(OperandEvaluationOrder.MustSequenceArguments([check, plain, check], receiver: null));
+        // mutant: ArgumentCheckInterferesWith without one of its two ChecksInCall operands
+        Assert.True(OperandEvaluationOrder.MustSequenceArguments([check, passed], receiver: null));
+        Assert.True(OperandEvaluationOrder.MustSequenceArguments([passed, check], receiver: null));
+        // mutant: WithCallCheck setting EmitsCheck, which would sequence every call that passes two arrays
+        Assert.False(OperandEvaluationOrder.MustSequenceArguments([passed, passed], receiver: null));
+        Assert.False(OperandEvaluationOrder.MustSequenceArguments([check, plain], receiver: null));
+        Assert.False(OperandEvaluationOrder.MustSequenceArguments([check], receiver: null));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void MustSequenceArguments_ReceiverThatChecks_KeepsItsPlaceBeforeTheArguments()
+    {
+        var check = new ExpressionEffects(default, default, mayThrow: true);
+        var write = new ExpressionEffects(default, new VariableSet { Memory = true });
+        var read = new ExpressionEffects(new VariableSet { Memory = true }, default);
+
+        // mutant: passing withChecks: false for the order of two checks
+        Assert.False(OperandEvaluationOrder.MustSequenceArguments([check, check], check));
+        Assert.True(OperandEvaluationOrder.MustSequenceArguments([check, check], default(ExpressionEffects)));
+        // Arguments that change what another reads still move when only their data matters
+        Assert.True(OperandEvaluationOrder.MustSequenceArguments([write, read], default(ExpressionEffects)));
+        Assert.False(OperandEvaluationOrder.MustSequenceArguments([write, read], read));
     }
 
     [Fact]
@@ -543,6 +584,69 @@ public class EvaluationOrderAnalysisTests
 
         Assert.True(effects.Writes.AllLocals);
         Assert.True(effects.Writes.Memory);
+    }
+
+    // x += G() reads x before the call of G, whose sibling writes x: the read of x is moved into a temporary
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void CompoundAssignment_SiblingLocalFunctionWritesTarget_SpillsTarget()
+    {
+        var operands = GetOperandEffects("SiblingLocalFunctionWritesTarget");
+
+        // mutant: restoring "if (callee.MethodKind == MethodKind.LocalFunction) return None" in ClassifyCall
+        Assert.Equal(1, EvaluationOrder.LastSpilledOperand(operands));
+        Assert.True(operands[1].Writes.AllLocals);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void CompoundAssignment_LambdaCallsLocalFunctionWritingTarget_SpillsTarget()
+    {
+        var operands = GetOperandEffects("LambdaCallsLocalFunctionWritingTarget");
+
+        // mutant: restoring the local function shortcut of ClassifyCall
+        Assert.Equal(1, EvaluationOrder.LastSpilledOperand(operands));
+        Assert.True(operands[1].Writes.AllLocals);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void LastSpilledOperand_SiblingLocalFunctionThatOnlyReads_IsNone() =>
+        Assert.Equal(-1, EvaluationOrder.LastSpilledOperand(GetOperandEffects("SiblingLocalFunctionReadsTarget")));
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void DelegateCall_AfterDeconstructionReplacesLambda_HasUnknownEffects()
+    {
+        var effects = GetOperandEffects("DelegateReplacedByDeconstruction")[1];
+
+        // mutant: TryGetLambda returning the lambda without the VariableWrites.IsWritten check
+        Assert.True(effects.Writes.AllLocals);
+        Assert.True(effects.Writes.Memory);
+        Assert.Equal(1, EvaluationOrder.LastSpilledOperand(GetOperandEffects("DelegateReplacedByDeconstruction")));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void DelegateCall_AfterRefAliasWrite_HasUnknownEffects()
+    {
+        var effects = GetOperandEffects("DelegateReplacedThroughRefAlias")[1];
+
+        // mutant: TryGetLambda returning the lambda without the VariableWrites.IsWritten check
+        Assert.True(effects.Writes.AllLocals);
+        Assert.True(effects.Writes.Memory);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void DelegateCall_NeverWritten_TakesLambdaBody()
+    {
+        var effects = GetOperandEffects("DelegateNeverWritten")[1];
+
+        // mutant: TryGetLambda returning null always
+        Assert.False(effects.Writes.AllLocals);
+        Assert.False(effects.Writes.Memory);
+        Assert.Equal(-1, EvaluationOrder.LastSpilledOperand(GetOperandEffects("DelegateNeverWritten")));
     }
 
     // The operands of the result expression in the C# order: the arguments of a call (the location of a ref argument),

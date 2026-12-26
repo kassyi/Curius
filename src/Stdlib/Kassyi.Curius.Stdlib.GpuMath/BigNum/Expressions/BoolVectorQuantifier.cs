@@ -27,7 +27,10 @@ internal static class BoolVectorQuantifier
     /// <param name="all">Whether the quantifier is All.</param>
     /// <param name="defers">The value of <see cref="Defers"/> for <paramref name="source"/>.</param>
     /// <returns>The result, as System.Linq.</returns>
-    public static bool Evaluate(GpuWorkspace workspace, IGpuBoolVectorExpression source, bool all, bool defers)
+    public static bool Evaluate(GpuWorkspace workspace, IGpuBoolVectorExpression source, bool all, bool defers) =>
+        CaptureGate.Run(workspace, workspace, source, all, defers, EvaluateCore);
+
+    private static bool EvaluateCore(GpuWorkspace workspace, IGpuBoolVectorExpression source, bool all, bool defers)
     {
         DeviceCounted.ThrowIfCpuFallback(workspace);
         if (source.Capacity == 0)
@@ -77,7 +80,7 @@ internal static class BoolVectorQuantifier
         var flags = DeviceCounted.Evaluate(source, workspace);
         using var result = new GpuBigUIntArray(workspace, 1, 1);
         var initial = decidingIndex ? uint.MaxValue : all ? 1u : 0u;
-        workspace.Provider.WriteWord(result.DevicePointer, 0, initial, workspace.Stream);
+        workspace.Provider.WriteWord(result.DevicePointer, 0, initial, workspace.OperationStream);
 
         var ctx = new GpuBigIntVectorKernels.AotContexts.VectorBoolReduction
         {
@@ -87,7 +90,7 @@ internal static class BoolVectorQuantifier
         };
 
         var gridDimX = (uint)((flags.Count.Capacity + 255) / 256);
-        var stream = workspace.Stream;
+        var stream = workspace.OperationStream;
         switch (decidingIndex, all)
         {
             case (true, true):
@@ -148,6 +151,8 @@ internal static class BoolVectorQuantifier
     // can throw (inputs of different lengths)
     private static bool EvaluateEmpty(GpuWorkspace workspace, IGpuBoolVectorExpression source, bool all)
     {
+        // An empty vector may evaluate no node, so nothing else checks its workspaces
+        VectorWorkspaceChecks.ThrowIfOther(source, workspace);
         DeviceCounted.EvaluateIfMayThrow(source, workspace);
         return all;
     }

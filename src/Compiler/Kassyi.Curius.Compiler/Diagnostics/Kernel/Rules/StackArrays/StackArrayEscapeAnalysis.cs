@@ -28,6 +28,8 @@ internal sealed class StackArrayEscapeAnalysis
     // The storages that each ref local initialized with a ref expression points into (StorageGatherer)
     private readonly Dictionary<ISymbol, ImmutableArray<Storage>.Builder> _places = new(SymbolEqualityComparer.Default);
     private readonly StorageGatherer _gatherer;
+    private readonly DelegateTargets _delegateTargets;
+    private readonly CertainReferences _certainReferences;
 
     // The functions that capture each local or parameter, and the locals whose reference or address is taken: a
     // delegate kept in one of them is not known to stay where it is
@@ -40,10 +42,15 @@ internal sealed class StackArrayEscapeAnalysis
     private readonly ImmutableArray<InvocationExpressionSyntax>.Builder _calls = ImmutableArray.CreateBuilder<InvocationExpressionSyntax>();
     private readonly ImmutableArray<ExpressionSyntax>.Builder _returns = ImmutableArray.CreateBuilder<ExpressionSyntax>();
 
+    // The function that SpreadDelegates followed each call of a delegate to
+    private readonly Dictionary<InvocationExpressionSyntax, IMethodSymbol> _followed = new();
+
     public StackArrayEscapeAnalysis(SemanticModel model)
     {
         _model = model;
         _gatherer = new StorageGatherer(model, _held, _places);
+        _delegateTargets = new DelegateTargets(model);
+        _certainReferences = new CertainReferences(model.Compilation);
     }
 
     /// <summary>What each lambda or local function of the analyzed body captures.</summary>
@@ -75,6 +82,7 @@ internal sealed class StackArrayEscapeAnalysis
     {
         _root = body;
         Collect(body);
+        FollowDelegates();
         Propagate();
 
         var findings = ImmutableArray.CreateBuilder<Finding>();
@@ -91,13 +99,22 @@ internal sealed class StackArrayEscapeAnalysis
         foreach (var value in _returns)
         {
             var storages = _gatherer.StorageOf(value);
+            var isReported = false;
             foreach (var stackArray in storages)
             {
-                if (!stackArray.IsCaptured && (!stackArray.ViaClosure || ReturnLeavesStackArray(value, stackArray)))
+                if (!stackArray.IsCaptured && !IsOwnArgument(value, stackArray) &&
+                    (!stackArray.ViaClosure || ReturnLeavesStackArray(value, stackArray)))
                 {
                     findings.Add(new Finding(value, stackArray.Name, StackArrayEscapeRule.Returned));
+                    isReported = true;
                     break;
                 }
+            }
+
+            // The storages leave out what a call takes by reference without a keyword (a[0].Self())
+            if (!isReported && _certainReferences.FindReturnedStackArray(value) is { } returned)
+            {
+                findings.Add(new Finding(value, returned.Name, StackArrayEscapeRule.Returned));
             }
 
             foreach (var captured in storages)
@@ -191,6 +208,112 @@ internal sealed class StackArrayEscapeAnalysis
         }
     }
 
+    // Finds the function that each delegate runs. It ends before the storages are spread: a call that is followed at
+    // first and turns out to be unknown would leave its arguments in the parameters
+    private void FollowDelegates()
+    {
+        SpreadDelegates();
+        _delegateTargets.Settle();
+        SpreadDelegates();
+    }
+
+    // Spreads the delegates through the locals, parameters and returned values until nothing changes
+    private void SpreadDelegates()
+    {
+        bool changed;
+        do
+        {
+            changed = false;
+            foreach (var declarator in _declarations)
+            {
+                if (_model.GetDeclaredSymbol(declarator) is ILocalSymbol local &&
+                    declarator.Initializer is { } initializer)
+                {
+                    changed |= _delegateTargets.Add(local, initializer.Value);
+                }
+            }
+
+            foreach (var assignment in _assignments)
+            {
+                foreach (var (target, value) in AssignmentPairs.Pairs(assignment))
+                {
+                    if (RootLocal(target) is { } local)
+                    {
+                        changed |= _delegateTargets.Add(local, value);
+                    }
+                }
+            }
+
+            foreach (var invocation in _calls)
+            {
+                if (_delegateTargets.CalleeOf(invocation) is { } callee)
+                {
+                    _followed[invocation] = callee;
+                    changed |= SpreadDelegateArguments(invocation, callee);
+                }
+                else if (_followed.TryGetValue(invocation, out var former))
+                {
+                    changed |= ForgetDelegateArguments(former);
+                }
+            }
+
+            foreach (var value in _returns)
+            {
+                if (FunctionAround(value) is { } function && SymbolOf(function) is { } symbol)
+                {
+                    changed |= _delegateTargets.Add(symbol, value);
+                }
+            }
+        }
+        while (changed);
+    }
+
+    private bool SpreadDelegateArguments(InvocationExpressionSyntax invocation, IMethodSymbol callee)
+    {
+        var changed = false;
+        var arguments = invocation.ArgumentList.Arguments;
+        foreach (var parameter in callee.Parameters)
+        {
+            if (parameter is not { RefKind: RefKind.None, Type.TypeKind: TypeKind.Delegate })
+            {
+                continue;
+            }
+
+            // An argument that is left out has no expression
+            ExpressionSyntax? passed = null;
+            for (var i = 0; i < arguments.Count && passed == null; i++)
+            {
+                if (SymbolEqualityComparer.Default.Equals(
+                        _delegateTargets.ParameterOf(invocation, callee, i), parameter))
+                {
+                    passed = arguments[i].Expression;
+                }
+            }
+
+            changed |= _delegateTargets.Add(parameter, passed);
+        }
+
+        return changed;
+    }
+
+    // The delegate of a call that was followed to callee turned out to be unknown: what the call passed may never reach
+    // the parameters, and a target cannot be taken back, so they become unknown as well
+    private bool ForgetDelegateArguments(IMethodSymbol callee)
+    {
+        var changed = false;
+        foreach (var parameter in callee.Parameters)
+        {
+            changed |= _delegateTargets.Add(parameter, value: null);
+        }
+
+        return changed;
+    }
+
+    // The symbol of a lambda or local function
+    private ISymbol? SymbolOf(SyntaxNode function) => function is LocalFunctionStatementSyntax
+        ? _model.GetDeclaredSymbol(function)
+        : _model.GetSymbol(function);
+
     // Spreads the storages through the locals until no local gets a new one
     private void Propagate()
     {
@@ -223,7 +346,7 @@ internal sealed class StackArrayEscapeAnalysis
             // so that a write to a captured variable in its body is checked like one in the method
             foreach (var invocation in _calls)
             {
-                if (_gatherer.CalleeOfLocalCode(invocation) is not { } callee)
+                if (_delegateTargets.CalleeOf(invocation) is not { } callee)
                 {
                     continue;
                 }
@@ -231,7 +354,8 @@ internal sealed class StackArrayEscapeAnalysis
                 var arguments = invocation.ArgumentList.Arguments;
                 for (var i = 0; i < arguments.Count; i++)
                 {
-                    if (callee.FindParameter(arguments, i) is { RefKind: RefKind.None } parameter)
+                    if (_delegateTargets.ParameterOf(invocation, callee, i) is
+                        { RefKind: RefKind.None } parameter)
                     {
                         changed |= AddHeld(parameter, _gatherer.StorageOf(arguments[i].Expression), argumentOf: callee);
                     }
@@ -519,6 +643,13 @@ internal sealed class StackArrayEscapeAnalysis
 
         return true;
     }
+
+    // Whether the function around a returned value got the storage as its own argument: its caller holds the array, and
+    // the call adds the argument to what it returns (StorageGatherer.AddArguments)
+    private bool IsOwnArgument(ExpressionSyntax value, Storage storage) =>
+        storage.ArgumentOf != null &&
+        FunctionAround(value) is { } function &&
+        SymbolEqualityComparer.Default.Equals(storage.ArgumentOf, SymbolOf(function));
 
     // Whether a value returned from the function around it hands out the captured variable of storage: a variable of
     // the method itself, or one the returning lambda or local function declares. A variable declared outside a

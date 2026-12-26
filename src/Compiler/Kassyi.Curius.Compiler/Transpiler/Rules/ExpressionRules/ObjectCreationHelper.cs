@@ -34,7 +34,8 @@ internal static class ObjectCreationHelper
                 return;
             }
 
-            if (SharedMemoryCreationLift.TryAppend(node, ref context))
+            if (SharedMemorySiteKey.TryFailOutsideBody(node, ref context) ||
+                SharedMemoryCreationLift.TryAppend(node, ref context))
             {
                 return;
             }
@@ -52,6 +53,13 @@ internal static class ObjectCreationHelper
             context.Query.SemanticModel.GetSymbol(node) as IMethodSymbol ??
             FindSubstitutedParameterlessConstructor(node, typeSymbol, ref context));
 
+        if (argumentList is not null && constructor is not null &&
+            TryFailExpandedParams(node, argumentList, constructor, ref context))
+        {
+            context.Visitor.AppendUnsupportedPlaceholder(node);
+            return;
+        }
+
         // IsSupportedObjectCreation leaves only a struct here
         if (initializer != null)
         {
@@ -62,6 +70,28 @@ internal static class ObjectCreationHelper
         {
             AppendStructCreation(node, typeSymbol, constructor, argumentList, ref context);
         }
+    }
+
+    /// <summary>
+    /// Reports CURI0034 when <paramref name="call"/> (an object creation or <c>: this(...)</c>) writes the arguments of
+    /// a <c>params</c> parameter of <paramref name="constructor"/> one by one, and returns whether it did.
+    /// </summary>
+    /// <remarks>
+    /// Such a call has no array to pass. The declaration of the parameter is CURI0034 too, which the analyzer reports
+    /// only for the code that the kernel reaches.
+    /// </remarks>
+    internal static bool TryFailExpandedParams(SyntaxNode call, ArgumentListSyntax argumentList,
+        IMethodSymbol constructor, ref TranspileContext context)
+    {
+        if (ArgumentMatchingHelper.FindExpandedParamsArgument(argumentList.Arguments, constructor, call,
+                context.Query.SemanticModel) is not { } expanded)
+        {
+            return false;
+        }
+
+        context.Reporter.Fail(CuriusDiagnostics.ParamsModifierNotSupported, expanded,
+            constructor.Parameters[constructor.Parameters.Length - 1].Name, constructor.ContainingType.Name);
+        return true;
     }
 
     /// <summary>

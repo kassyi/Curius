@@ -31,6 +31,26 @@ Every value has a variance:
 | `Grid` | The same within a block, may differ between blocks (`BlockIndex`) |
 | `Block` | May differ between the threads of a block (`ThreadIndex`) |
 
+### What a write changes
+
+A write changes the variance of the locals and parameters it names. Every target form is listed; one the analysis cannot resolve to a variable makes it fail closed.
+
+| Target | What is written |
+| :--- | :--- |
+| Local, parameter, `this` of a struct | The variable, replaced (added to inside a branch or a lambda body) |
+| Field or property of a struct variable | The struct variable, added to |
+| Target captured before the value branches (`k = c ? a : b;`, `k += c ? a : b;`, `(k, j) = c ? (a, b) : (b, a);`) | The variable the capture was taken from, with the row of its form |
+| Ref local (`ref int r = ref k; r = v;`) | The ref local and every variable it is bound to, added to, since the binding is not followed in order; a read of `r` reads them all |
+| By-reference parameter that the function binds to another variable (`x = ref y; x = v;`) | The parameter and every variable whose address the function takes, added to; a read of `x` reads them all |
+| Ref conditional (`(c ? ref k : ref j) = v;`) | Both variables, added to |
+| Call that returns by reference (`Pick(ref k) = v;`) | The variables passed by `ref`, `out` or `in`, and the receiver, added to |
+| Pattern that declares a local (`x is int m`, `x is var m`, `x is { Y: var m }`, `case int m:`, an arm of a switch expression) | The declared local, with the variance of the value the pattern tests; thread-variant when it reads a member through a body (a property with a body, a `Deconstruct` method, a list element) |
+| Call that is given an address (`M(&k)`, a pointer argument or receiver, a struct that holds a pointer) | Every local and parameter whose address the method takes, as for the next row: the callee may write through the address |
+| Pointer, address-of, or any other form not listed | Every local and parameter whose address the method takes (`&`, `ref`, `out`, `in`, `ref` binding), added to: they become thread-variant |
+| Array or span element, static field, field of a class | Not a value of the analysis: elements are memory (5.2), the others are not followed |
+
+A read of a local that no write recorded is thread-variant, since C# definite assignment means a form of the table above was missed.
+
 A branch whose condition varies makes the code it decides (its influence region, up to its immediate post-dominator) reached by only some threads, and the values written there differ where the paths meet again (LLVM's sync dependence). A barrier in such a region is divergent. `UniformityRecorder` records what each node writes and evaluates, `UniformitySolver` solves the values and the regions together, `BarrierClassifier` judges the barriers.
 
 ## 5.2 Memory (C9)

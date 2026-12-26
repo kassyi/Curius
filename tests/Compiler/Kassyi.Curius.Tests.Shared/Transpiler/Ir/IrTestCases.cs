@@ -11,6 +11,10 @@ internal static class IrTestCases
     public const string BuilderCases = "Ir/IrBuilderCases.cs";
     public const string OrderCases = "Transpiler/EvaluationOrderCases.cs";
     public const string WhileCases = "Ir/IrWhileCases.cs";
+    public const string LoopCases = "Ir/IrLoopCases.cs";
+    public const string JumpCases = "Ir/IrJumpCases.cs";
+    public const string LoopsType = "IrLoopCases.Loops";
+    public const string JumpsType = "IrJumpCases.Jumps";
     public const string NamedArgumentCases = "DefaultAndNamedArguments.cu.cs";
 
     private static readonly ConcurrentDictionary<string, Compilation> s_compilations = new(StringComparer.Ordinal);
@@ -34,6 +38,10 @@ internal static class IrTestCases
     }
 
     public static IrMethod BuildCase(string name) => Build(BuilderCases, "IrCases.Ir", name);
+
+    public static IrMethod BuildLoop(string name) => Build(LoopCases, LoopsType, name);
+
+    public static IrMethod BuildJump(string name) => Build(JumpCases, JumpsType, name);
 
     /// <summary>
     /// Builds all ordinary methods with IR in <paramref name="type"/> of <paramref name="testCase"/>.

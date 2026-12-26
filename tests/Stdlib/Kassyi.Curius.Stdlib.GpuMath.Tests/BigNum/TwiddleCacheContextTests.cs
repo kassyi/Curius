@@ -65,6 +65,9 @@ public class TwiddleCacheContextTests
     [Scenario(TestScenario.HappyPath)]
     public void GetOrCreate_KeepsOneSetPerContextAndExecutionMode()
     {
+        // The entries of an isolated context are forgotten when its workspace is disposed (the count after Dispose).
+        // mutant: GpuWorkspace.cs:ReleaseDeviceObjects `DisposeEngineResources(exceptions)` removed
+        // mutant: GpuWorkspace.cs:DisposeEngineResources `_stream == IntPtr.Zero` -> `_stream != IntPtr.Zero`
         CudaCapability.EnsureGpuAvailable();
         var handler = CuriusKernelProvider.Instance.KernelAdvancedMath;
 
@@ -91,7 +94,10 @@ public class TwiddleCacheContextTests
         GpuKernelLoader.ForceCpuFallback = true;
         try
         {
-            Assert.NotSame(inShared, handler.Twiddles.GetOrCreate(shared, TransformLength, Columns));
+            using var onCpu = new GpuWorkspace(64);
+            var inCpuFallback = handler.Twiddles.GetOrCreate(onCpu, TransformLength, Columns);
+            Assert.NotSame(inShared, inCpuFallback);
+            Assert.Same(inCpuFallback, handler.Twiddles.GetOrCreate(onCpu, TransformLength, Columns));
         }
         finally
         {

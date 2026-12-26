@@ -13,8 +13,8 @@ namespace Kassyi.Curius.Tests.Infrastructure;
 /// <see cref="DumpVariable"/> chooses the kind: <c>gcdump</c> (default) writes a managed heap snapshot with
 /// <c>dotnet-gcdump collect</c> and its <c>dotnet-gcdump report</c> (types by size) next to it; <c>full</c> writes a
 /// full process dump with <c>dotnet-dump collect --type Full</c>; <c>none</c> writes nothing. Output goes to a
-/// directory <c>&lt;assembly&gt;-&lt;time&gt;-&lt;pid&gt;</c> under <c>test-memory</c> in the repository's scratch
-/// directory, which CI uploads when a job fails.
+/// directory <c>&lt;assembly&gt;-&lt;time&gt;-&lt;pid&gt;</c> under <see cref="OutputDirectory"/>, which CI uploads when
+/// a job fails.
 /// </remarks>
 public static class MemoryDump
 {
@@ -27,6 +27,12 @@ public static class MemoryDump
     /// The version of <c>dotnet-gcdump</c> and <c>dotnet-dump</c> that <c>dotnet dnx</c> runs.
     /// </summary>
     public const string ToolVersion = "10.0.750501";
+
+    /// <summary>
+    /// The directory of all snapshots, relative to the repository root. The artifact paths of
+    /// <c>.github/workflows/gpu-tests.yml</c> name the same directory.
+    /// </summary>
+    public const string OutputDirectory = "tmp/tool-owned/test-memory";
 
     /// <summary>
     /// The longest a snapshot (tool download included) may take before it is abandoned.
@@ -55,11 +61,10 @@ public static class MemoryDump
         }
 
         int pid = Environment.ProcessId;
-        string directory = RepositoryPaths.Combine(
-            "tmp",
-            "test-memory",
+        string directory = Path.GetFullPath(RepositoryPaths.Combine(
+            OutputDirectory,
             $"{assemblyName}-{DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture)}-{pid}"
-        );
+        ));
         Directory.CreateDirectory(directory);
         string pidText = pid.ToString(CultureInfo.InvariantCulture);
         if (kind == "full")
@@ -113,8 +118,6 @@ public static class MemoryDump
         startInfo.Environment["DOTNET_CLI_UI_LANGUAGE"] = "en-US";
         var text = new StringBuilder();
         using var process = new Process { StartInfo = startInfo };
-        process.OutputDataReceived += (_, e) => Append(text, e.Data);
-        process.ErrorDataReceived += (_, e) => Append(text, e.Data);
         try
         {
             process.Start();
@@ -125,8 +128,8 @@ public static class MemoryDump
             return $"could not start dotnet ({ex.Message}).";
         }
 
-        process.BeginOutputReadLine();
-        process.BeginErrorReadLine();
+        // Threads of their own: BeginOutputReadLine reads on the pool, which blocked tests can hold
+        Task[] readers = [ReadLines(process.StandardOutput, text), ReadLines(process.StandardError, text)];
         if (!process.WaitForExit(timeout))
         {
             process.Kill(entireProcessTree: true);
@@ -134,23 +137,42 @@ public static class MemoryDump
             return $"{tool} did not finish in {timeout.TotalSeconds:0} s.";
         }
 
-        process.WaitForExit();
+        bool outputEnded;
+        try
+        {
+            outputEnded = Task.WaitAll(readers, timeout);
+        }
+        catch (AggregateException ex)
+        {
+            output = Snapshot(text);
+            return $"reading the output of {tool} failed: {ex.InnerException?.Message ?? ex.Message}";
+        }
+
         output = Snapshot(text);
+        if (!outputEnded)
+        {
+            return $"{tool} exited with {process.ExitCode}, but its output did not end in {timeout.TotalSeconds:0} s.";
+        }
+
         return process.ExitCode == 0 ? null : $"{tool} exited with {process.ExitCode}: {LastLines(output)}";
     }
 
-    private static void Append(StringBuilder text, string? line)
-    {
-        if (line is null)
-        {
-            return;
-        }
-
-        lock (text)
-        {
-            text.AppendLine(line);
-        }
-    }
+    private static Task ReadLines(StreamReader reader, StringBuilder text) =>
+        Task.Factory.StartNew(
+            () =>
+            {
+                while (reader.ReadLine() is { } line)
+                {
+                    lock (text)
+                    {
+                        text.AppendLine(line);
+                    }
+                }
+            },
+            CancellationToken.None,
+            TaskCreationOptions.LongRunning,
+            TaskScheduler.Default
+        );
 
     private static string Snapshot(StringBuilder text)
     {

@@ -91,12 +91,14 @@ The elements the kernel wrote go back to the array that the field held before th
 
 On CUDA an empty array has an address but no memory. When the launcher resolves such an assignment or the kernel has several array parameters or a `ref` or `out` one, each empty array of the launch gets an address of its own, so the field gets the empty array the kernel assigned. Past 32,768 empty arrays in one launch the rest share one address, and a field assigned one of them gets an empty array, not necessarily that one.
 
-A field of another array-like type (`Memory<T>`, `ArraySegment<T>`, ...) that the kernel assigns is not written back yet.
+A field of another writable array-like type (`Memory<T>`, `ArraySegment<T>`, also as `Memory<T>?`) of a `ref` struct, or of an element of an array of structs, that the kernel assigns `default` holds `default` afterwards; any other view the kernel assigns makes the launcher throw `InvalidOperationException` naming the kernel and the field, after the launch's own error and after every other argument went back, as the device cannot create memory for the caller. The elements the kernel wrote through the view reach the caller's memory even when the kernel then sets the struct, the element, or a `Nullable` of it, to `default` or `null`.
+
+A field of a read-only view type (`ReadOnlyMemory<T>`, `ImmutableArray<T>`) that the kernel assigns is not written back to the caller yet.
 
 The launcher records and resolves the launch's arrays only when such an assignment can reach the caller:
 
-- a `ref` / `out` struct (or `Nullable` of one) that holds a `T[]`;
-- an array, span or memory of such structs (not a `ReadOnlySpan<T>`, `ReadOnlyMemory<T>` or `ImmutableArray<T>`, whose elements the kernel cannot write);
+- a `ref` / `out` struct (or `Nullable` of one) that holds a `T[]` or a `Memory<T>` / `ArraySegment<T>`;
+- an array, span or memory of such structs, or of structs that hold a `Memory<T>` / `ArraySegment<T>`, whatever its elements hold (not a `ReadOnlySpan<T>`, `ReadOnlyMemory<T>` or `ImmutableArray<T>`, whose elements the kernel cannot write);
 - a struct that holds such an array;
 - a `ref` / `out` array parameter of the element type a struct argument holds.
 
@@ -125,19 +127,30 @@ The CPU paths pass the caller's array directly whenever a write-back holder shar
 
 Overlapping views are grouped by address range into one device region addressed by offset. This covers slices (`Span<T>`, `ReadOnlySpan<T>`, `Memory<T>`, `ArraySegment<T>`, `ImmutableArray<T>`), an element `ref` beside its array, one variable passed to two `ref` parameters, and views in struct fields or elements. A group copies in if any member copies in, and copies back if any member copies back.
 
-Views with different element types share raw bytes, as on the host. Overlapping members whose host and device layouts differ are converted element by element into one device-layout buffer addressed by element offset. Launches without overlap allocate and copy normally.
+Views with different element types share raw bytes, as on the host. Elements whose host and device layouts differ (any element that holds a reference counts as such) are converted one by one into one buffer in the device layout, also when only struct arguments hold them. Launches without overlap allocate and copy normally.
+
+An argument may also be a part of such an element: one field, an inner struct, or a view that starts at another field. Each field that two arguments share gets one device address, so a write through one is read through the other:
+
+```csharp
+// K(Holder h, ref int tag, [Out] int[] observed), where h.Bags is the array 'bags' and Bag holds an int[] and an int
+// Writes through 'tag' are visible through 'h.Bags[0].Tag', and the caller's element receives them.
+Kernels.LaunchK(new Holder { Bags = bags }, ref bags[0].Tag, observed, blockDimX: 1);
+```
 
 Arguments that the kernel only reads (`ReadOnlySpan<T>`, `ReadOnlyMemory<T>`, `ImmutableArray<T>`, `in` parameters) never join a group with each other. Each is copied apart, so overlapping read-only views work whatever their element types, offsets and layouts, and the kernel reads the same values as C#. They join a group only through an argument the kernel can write (`Span<T>`, `Memory<T>`, `[In]` arrays and views, `ref`, `out`). An argument that the kernel pins (`fixed (int* p = span)`), takes the address of, passes on (to a device function, as a slice or through `MemoryMarshal`), or reaches through a property, indexer or `GetEnumerator` that you wrote (their bodies may pin and write; auto-properties and the members of `System` types do not count) is treated as writable, because a pointer or a reference can write the memory; it joins a group with every argument it overlaps, as a writable one does.
 
-Three overlapping forms that include a writable argument cannot share one device region and throw `NotSupportedException` naming the offending arguments. Read-only arguments are copied apart only from each other: a writable argument that overlaps them takes them into its group. So pass the arguments that the kernel only reads as `ReadOnlySpan<T>`, and copy a writable argument that overlaps them yourself:
+Some overlapping forms that include a writable argument cannot share one device region. They throw `NotSupportedException` naming the arguments and the reason. Read-only arguments are copied apart only from each other: a writable argument that overlaps them takes them into its group. So pass the arguments that the kernel only reads as `ReadOnlySpan<T>`, and copy a writable argument that overlaps them yourself:
 
 | Overlapping Form | Reason | Mitigation |
 | :--- | :--- | :--- |
-| Converted members of different element types, or a converted member overlapping a raw-byte member | Host-to-device layouts differ incompatibly. | Use an element type whose device layout matches its host layout, or copy one argument. |
-| Converted members that do not start at each other's element boundaries | Element-wise conversion cannot align both views. | Use an element type whose device layout matches its host layout, or copy one argument. |
+| Bytes or integers that lie on an array or view field of an element | A reference has another form on the device, so its bits have no defined value there. | Pass a view of the fields that hold values. |
+| An array or view field that lies on a field of another type (`Unsafe.As`) | Neither C# nor the device defines the result. | Use the type that the memory holds. |
+| Shared fields that the device layout spaces differently, such as two `MemoryMarshal.Cast` views of a padded struct that start one `float` apart | One variable would need two device addresses. | Use an element type whose device layout matches its host layout, or copy one argument. |
 | Members overlapping at offsets no device address can align for all element types (by device alignment, not size) | C# leaves misaligned views (`MemoryMarshal.Cast`) platform-defined; throws on CUDA and CPU paths alike. | Pass views whose offsets differ by a multiple of the element alignment, or copy one view. |
 
-On CPU paths, an all-`[In]` overlapping group receives one shared copy: `Span<T>` / `ReadOnlySpan<T>` reinterprets bytes, `Memory<T>` / `ReadOnlyMemory<T>` views them through `MemoryManager<T>`, and same-size arrays (`int[]` as `uint[]`) share the copy. The copy is typed by array-backed members (`T[]`, `ArraySegment<T>`, `ImmutableArray<T>`), which must agree on element size and never reinterpret reference-holding elements; otherwise CPU paths throw `NotSupportedException`.
+On CPU paths, an all-`[In]` overlapping group receives one shared copy: `Span<T>` / `ReadOnlySpan<T>` reinterprets bytes, `Memory<T>` / `ReadOnlyMemory<T>` views them through `MemoryManager<T>`, and same-size arrays (`int[]` as `uint[]`) share the copy. The copy is typed by array-backed members (`T[]`, `ArraySegment<T>`, `ImmutableArray<T>`), which must agree on element size; otherwise CPU paths throw `NotSupportedException`.
+
+To compare a view that a struct argument holds, the launcher keeps its memory in place until the launch ends, also when nothing overlaps. A view from a `MemoryManager<T>` whose `Pin` throws is kept in place as well.
 
 ### `in` / `ref readonly` Parameters Beside Writable Arguments
 
@@ -158,7 +171,7 @@ A kernel can receive an `in` / `ref readonly` parameter by address. It does so w
 
 The launcher decides at run time. It compares the `in` argument against the other by-reference arguments and copies it in only. It runs the by-address kernel form only when an overlap exists; without an alias, it runs the by-value form.
 
-Writes through an `in` struct to arrays it holds reach the caller's arrays. The struct itself is not written back.
+Writes through an `in` struct to arrays it holds reach the caller's arrays. The struct itself is not written back. This also holds when the struct is an element of an `[In]` array argument: the arrays of that one element are the caller's, and the other elements hold copies. A read-only view of the same array in a struct argument also keeps the arrays of the elements it covers as the caller's.
 
 On the launcher, every `in` / `ref readonly` kernel parameter that is not an array or a `ref struct` is emitted as `in T`, whatever the other parameters are. Callers may omit `in`, which passes a copy for literals, conversions, or properties. But method groups of such launchers do not convert to delegates without `in`.
 

@@ -91,8 +91,8 @@ public static partial class StructIndexerUnsupported
         public int this[int x, int y] => 10 * x + y;
     }
 
-    // The arguments interfere with each other and with the receiver, which C++ evaluates before their temporaries; a
-    // receiver that reads nothing they write is sequenced as usual
+    // Not reported: the arguments interfere with each other and with the receiver, which is the first operand of their
+    // sequence
     [GpuKernel]
     public static void ReceiverInterferenceKernel(int[] output, Grid[] grids)
     {
@@ -115,5 +115,16 @@ public static partial class StructIndexerUnsupported
         packed->Inner[0] = 2;
         output[1] = aligned->Inner[1];
         aligned->Inner[0] = 2;
+    }
+
+    // Not reported: the value binds the receiver to another variable, and the store is written out in the order of C#
+    [GpuKernel]
+    public static void ReboundReceiverKernel(int[] output)
+    {
+        var p = new Cell { A = 1 };
+        var q = new Cell { A = 2 };
+        ref var r = ref q;
+        r[0] = (r = ref p).A;
+        output[0] = q.A;
     }
 }

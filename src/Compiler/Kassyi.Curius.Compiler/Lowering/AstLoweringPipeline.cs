@@ -49,7 +49,7 @@ public static class AstLoweringPipeline
         var names = new LoweringTempNames();
         var irPass = CreateIrPass(bodyModel, owner, body, names, IrSpillForm.Stack);
         var structuredBody = RunStructuredPasses(body, ReturnsValue(method), bodyModel, names, irPass, reconvergence,
-            new UsingDeclarationScopes());
+            new UsingDeclarationScopes(), IrSpillForm.Stack);
         // [WHY] PrepareBody detached the labels of the targets that hold a split point (LabeledStatementSplitter), so a
         // labeled break or continue to them finds its target only by the mark; the state machine turns those into plain
         // jumps and gotos right after the regions, and so does the stack body
@@ -84,11 +84,11 @@ public static class AstLoweringPipeline
     // The prepared body after the passes that keep the structure of the source (CreateStructuredPasses)
     private static BlockSyntax RunStructuredPasses(CSharpSyntaxNode body, bool returnsValue, SemanticModel bodyModel,
         LoweringTempNames names, IrSplitLoweringPass? irPass, ReconvergenceInserter? reconvergence,
-        IBlockLoweringPass? beforeRegions = null)
+        IBlockLoweringPass? beforeRegions = null, IrSpillForm form = IrSpillForm.Frame)
     {
         var structuredBody = PrepareBody(body, returnsValue, bodyModel);
-        var passes = CreateStructuredPasses(new ConditionalEvaluationRewriter(names, bodyModel),
-            new WarpInstructionRewriter(bodyModel, names), reconvergence, irPass, beforeRegions);
+        var passes = CreateStructuredPasses(new ConditionalEvaluationRewriter(names, bodyModel) { Form = form },
+            new WarpInstructionRewriter(bodyModel, names) { Form = form }, reconvergence, irPass, beforeRegions);
         foreach (var pass in passes)
         {
             structuredBody = pass.Rewrite(structuredBody);
@@ -180,6 +180,8 @@ public static class AstLoweringPipeline
         return lowered with
         {
             SpansAcrossStates = SpanAcrossStates.Find(lowered, bodyModel, body.Parent as MethodDeclarationSyntax),
+            ParametersAcrossStates =
+                ParameterAcrossStates.Find(lowered, bodyModel, body.Parent as MethodDeclarationSyntax),
             GotosToChainedLabelsAcrossStates = statePlan.GotosToChainedLabelsAcrossStates
         };
     }
@@ -300,7 +302,8 @@ public static class AstLoweringPipeline
         var bodyModel = ResolveBodyModel(body, semanticModel) ?? semanticModel;
         var names = new LoweringTempNames();
         var irPass = new IrSplitLoweringPass(bodyModel, owner, body, names, form);
-        var hoisted = RunStructuredPasses(body, returnsValue, bodyModel, names, irPass, reconvergence: null);
+        var hoisted = RunStructuredPasses(body, returnsValue, bodyModel, names, irPass, reconvergence: null,
+            form: form);
         outcomes = irPass.Outcomes;
         return hoisted;
     }
@@ -396,7 +399,8 @@ public static class AstLoweringPipeline
                 ClassifySplitPoint(callee, bodyModel.Compilation) is { } annotation)
             {
                 if (annotation.Kind != LoweringAnnotations.SuspendingCallAnnotationKind ||
-                    SplitPointPlacement.FindUnsupportedContext(invocation, bodyModel, isWarpShuffle: false) == null)
+                    SplitPointPlacement.FindUnsupportedContext(
+                        invocation, bodyModel, SplitPointKind.SuspendingCall) == null)
                 {
                     splitPoints[invocation.Span] = annotation;
                 }

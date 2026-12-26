@@ -163,7 +163,7 @@ A segment may carry markers after the name:
 | :--- | :--- |
 | `_a{n}` | Generic arity (`G<T>` and `G<T, U>` differ) |
 | `_f{n}` | A `file` type: its position among same-named `file` types, ordered by file path |
-| `_o{n}` | An overloaded method: its position in declaration order among the methods with that name in the type |
+| `_o{n}` | An overloaded method: its position in declaration order among the methods with that name in the type. On a type segment: a type of the source whose full name an extern-aliased reference also declares; it is numbered after those types (`_o1` for one), so that the two never share a C++ name |
 
 Each overload therefore has its own C++ name, and the overload that C# selected is the one that runs. C++ overload resolution, which differs from C# (an `int` argument is ambiguous between `long` and `double`), never applies.
 
@@ -257,7 +257,7 @@ Before any work, every launcher (CUDA, native CPU, managed, and `[CudaImport]` /
 | `blockDimY` | 1 | 1024 |  |
 | `blockDimZ` | 1 | 64 | Total threads per block (`X * Y * Z`) must be at most 1024 |
 
-The managed path stores per-thread contexts in one array, so a launch with more threads than `Array.MaxLength` throws `NotSupportedException` there (#1443).
+The managed path (state machine and stack form) runs the blocks of a kernel one after the other and stores the contexts of one block, so the memory of the contexts does not depend on the grid. A cooperative kernel is the exception: its blocks all wait for each other at `Gpu.SyncGrid`, so the managed path stores the contexts of all threads of the grid in one array, which holds at most `Array.MaxLength` of them. The check of the cooperative capacity below rejects a grid of that size first when a target GPU is known; without one, the managed path throws `NotSupportedException`.
 
 #### Dynamic Shared Memory Opt-In
 
@@ -267,6 +267,19 @@ The CPU paths check against the target GPUs instead (`LaunchLimits.CheckTargetSh
 
 With `AllowOversizedSharedMemory`, the CPU check uses each target GPU's oversized limit when available (334848 bytes on compute capability 10.7). It raises the CPU constant only when every target GPU supports it. Kernels without the property keep the standard limit, and name the property in the error message whenever the two limits differ.
 
+#### Cooperative Capacity
+
+Every block of a cooperative grid is resident until the launch ends, so a GPU accepts only as many blocks as it holds at once. On the CUDA path the driver decides, and `CooperativeLaunchLimit` names the number that fits.
+
+The CPU paths call `LaunchLimits.CheckCooperativeLaunch` with the largest GPU of each target architecture (§1.5.1). The blocks that fit are the multiprocessors of that GPU times the smallest of four numbers:
+
+- the resident blocks per multiprocessor;
+- the resident warps per multiprocessor, divided by the warps of a block;
+- the resident threads per multiprocessor, divided by the threads of a block;
+- the shared memory per multiprocessor, divided by `sharedMemBytes`.
+
+A larger grid throws `ArgumentOutOfRangeException` (`ParamName: gridDimX`) before any thread runs. Registers and static shared memory are not counted, because only the CUDA compiler knows them. The number is therefore never below that of the driver, and the GPU may still reject a grid that the CPU paths run.
+
 ### 1.4.2 Ahead-Of-Time (AOT) Fatbin Loading
 
 The generated launcher method does **not** dynamically construct or compile C++ strings at runtime. Instead, it uses an Ahead-Of-Time (AOT) loading strategy: the launcher invokes `GpuKernelLoader.LoadAotKernel` to load a pre-compiled `.fatbin` or `.dll` payload directly from disk. The `macros` argument in the launcher signature (intended for dynamic `#define` injections) is unused in the current AOT implementation.
@@ -275,7 +288,11 @@ The generated launcher method does **not** dynamically construct or compile C++ 
 
 The launcher generates `unsafe` memory marshaling code to construct the kernel parameters array. To achieve zero-allocation kernel dispatch, the launcher allocates the parameter array on the stack using `stackalloc void*[N]`, completely bypassing the garbage collector (GC) and eliminating heap allocation overhead.
 
-If a parameter is an array, the launcher computes its byte size, allocates GPU memory (`cuMemAlloc_v2`), pins the host array (`GCHandle.Alloc`), and copies the data Host-to-Device (`cuMemcpyHtoD_v2`).
+If a parameter is an array, the launcher computes its byte size, pins the host array (`fixed`), allocates GPU memory and copies the data Host-to-Device (`LaunchDriverCalls.AllocateAndCopy`). When it converts the elements, or pins the `Span` of a `Memory<T>`, which may run code of the user, it allocates before that work (`Allocate`, then `CopyToDevice`), so that a failed allocation throws first.
+
+The launcher allocates, waits and frees through `LaunchDriverCalls` only, which makes these driver calls in relaxed stream capture mode. A launch while another stream is being captured into a CUDA graph therefore leaves the capture valid. `LaunchErrorRecords.NextLaunchEpoch` refuses a launch that conflicts with a capture, with the one `cuStreamIsCapturing` query that every launch makes; the launcher passes it whether it waits. In a checked build, the launcher learns only from the arguments whether some overlap and share a copy that waits: it then queries again, before that copy and before an epoch that adds a node to the graph. A launcher of an external module has no epoch and calls `LaunchDriverCalls.ThrowIfCapturing`.
+
+The kernel launch itself keeps the capture mode of the caller, with one exception. The release `Launch{Kernel}Ptr` launcher of a cooperative kernel with an `AsParallel()` grid aggregate has nothing to do between the launch and the release of the aggregate's scratch. It makes the allocation, the launch and the release with one call (`LaunchDriverCalls.LaunchCooperativeWithScratch`), which changes the capture mode once (`ScratchLaunchPlan`). The call returns a failure instead of throwing it, so an exception filter of the user runs in the mode of the caller.
 
 ### 1.4.4 Deep Struct Marshaling & `AotContexts` Architecture
 
@@ -311,7 +328,7 @@ namespace UserNamespace
 
 Each converted struct is emitted as a `LayoutKind.Explicit` shadow struct (`AotContexts.<Name>`). The name is that of the C# struct with any trailing `Context` suffix and the namespace stripped. A constructed generic struct, or a struct nested in a constructed class, appends the key of each type argument, so that constructions get shadows of their own: `Box<int>` is `AotContexts.Box_Int32`, `Box<long>` is `AotContexts.Box_Int64`, and `Pair<Q<int>, int>` is `AotContexts.Pair_Q1_Int32_Int32` (a type argument that is itself constructed names its arity). A struct nested in a constructed generic struct is nested in that struct's shadow: `P<int>.Inner` is `AotContexts.P_Int32.Inner`. A struct nested in a class inside a generic struct is not, so the type arguments of the struct are part of its name: `S<long>.C.Leaf` is `AotContexts.Leaf_Int64`. A name that is also the name of a member of the shadow (a field or its `DebugName_{field}` constant), of the shadow around it or of a member of that shadow gets a trailing `_` until it is none of them: the shadow of `Box<int>` gets one when `Box<T>` has a field `Box_Int32`. These readable names carry no namespace, so two structs of one kernel class can share one: `N1.Pair` and `N2.Pair`, `FooContext` and `Foo`, `Box<N1.S>` and `Box<N2.S>`. Each of them then takes the name of its C++ type instead, which spells the whole C# path (`AotContexts.__curius_ty_N1__Pair`), and so does a shadow that would have the name of a helper of another struct (`Marshal_Box<int>` next to `Box<int>`, whose helper is `Marshal_Box_Int32`). The kernels of a class decide the names together, also across the files of a partial class. Two structs with the same C# path in two assemblies report [CURI0058](../03_bcl_api/diagnostics/CURI0058.md). Every `T[]` field becomes a 16-byte `CuriusArrayProxy` (device pointer, length, and flags) on the host and a 16-byte `CuriusArray<T>` in emitted C++.
 
-On CUDA, `Marshal_<Key>` tracks host arrays by reference in the launch's `DeviceArrayRegions` table, so aliased fields across struct members or arguments share one device buffer. It allocates via `cuMemAllocAsync` and pins each host array with `GCHandle.Alloc(..., GCHandleType.Pinned)` around `cuMemcpyHtoDAsync_v2` (and `cuMemcpyDtoHAsync_v2` in `Unmarshal_<Key>`). It frees all device regions in the launcher's `finally` block via `DeviceArrayRegions.Free`. Arrays of structs containing array fields warn [CURI0081](../03_bcl_api/diagnostics/CURI0081.md).
+On CUDA, `Marshal_<Key>` tracks host arrays by reference in the launch's `DeviceArrayRegions` table, so aliased fields across struct members or arguments share one device buffer. It allocates via `LaunchDriverCalls.Allocate` (`cuMemAllocAsync`) and pins each host array with `GCHandle.Alloc(..., GCHandleType.Pinned)` around `cuMemcpyHtoDAsync_v2` (and `cuMemcpyDtoHAsync_v2` in `Unmarshal_<Key>`). It frees all device regions in the launcher's `finally` block via `DeviceArrayRegions.Free`. Arrays of structs containing array fields warn [CURI0081](../03_bcl_api/diagnostics/CURI0081.md).
 
 On the native CPU path, `Marshal_<Key>` pins each non-null host array (or converted element shadow array) with `GCHandle.Alloc(..., GCHandleType.Pinned)`. It records the handle in a per-argument `List<IntPtr>`, passes the pinned address in place, and frees every handle in `finally`.
 
@@ -354,7 +371,7 @@ For execution and cleanup, the launcher runs these steps:
 
 1. Invoke `CpuKernelLoader.LoadAotKernel` or `GpuKernelLoader.LoadAotKernel`.
 2. Dispatch the kernel (e.g., `cuLaunchKernel`).
-3. Copy mutated arrays back Device-to-Host (`cuMemcpyDtoH_v2`).
+3. Copy mutated arrays back Device-to-Host (`LaunchDriverCalls.CopyToHost`).
 4. Free allocated device memory.
 
 ### 1.4.5 CPU Launcher Generation (`WriteCpuLauncher`)
@@ -441,6 +458,21 @@ From `CuriusTargetArchitectures`, the generator finds every compute capability i
 | 9.0, 10.0, 10.3, 10.7, 11.0 | 227 KB (232448 bytes; on 10.7, the 327 KB oversized mode requires a kernel marker) |
 | 12.0, 12.1 | 99 KB (101376 bytes) |
 
+The same table holds the cooperative capacity (§1.4.1). The multiprocessors are those of the full chip, which no product exceeds, and of the smallest product:
+
+| Compute capability | Multiprocessors, largest | Multiprocessors, smallest | Blocks / warps / threads per multiprocessor | Shared memory per multiprocessor |
+| :--- | :--- | :--- | :--- | :--- |
+| 7.5 | 72 (TU102) | 6 (T400) | 16 / 32 / 1024 | 64 KB |
+| 8.0 | 128 (GA100) | not confirmed | 32 / 64 / 2048 | 164 KB |
+| 8.6 | 84 (GA102) | 6 (RTX A400) | 16 / 48 / 1536 | 100 KB |
+| 8.9 | 144 (AD102) | not confirmed | 24 / 48 / 1536 | 100 KB |
+| 9.0 | 144 (GH100) | not confirmed | 32 / 64 / 2048 | 228 KB |
+| 10.3 | 160 (Blackwell Ultra) | not confirmed | 32 / 64 / 2048 | 228 KB |
+| 12.0 | 192 (GB202) | not confirmed | 24 / 48 / 1536 | 100 KB |
+| 12.1 | 48 (GB10) | 40 (RTX Spark N1X, 5120 cores) | 24 / 48 / 1536 | 100 KB |
+
+An architecture without a confirmed number (8.7, 10.0, 10.7 and 11.0 have none) is not checked. With the default setting, a grid of one-thread blocks may have 1152 blocks (`sm_121`).
+
 When `CuriusTargetArchitectures` names a compute capability that is not in the table, the generator reports warning [CURI0114](../03_bcl_api/diagnostics/CURI0114.md) once per project with kernels. If no known compute capability is reached, only the fixed dimension limits (`LaunchLimits.CheckLaunch`) are emitted.
 
 ### 1.5.2 Native Sources and the Artifact Manifest
@@ -512,6 +544,9 @@ A value that is not in the list (`Gcc`, `v2`) is an error on every operating sys
 | `CURI5007` | error | `CuriusNativeCompiler=ClangCl`, but no usable clang-cl was found; the message lists each place probed and why it was rejected. Also when the installed Visual Studio needs a newer Clang (error `STL1000`): update LLVM |
 | `CURI5008` | warning | clang-cl needs Visual Studio (`vswhere.exe`, `vcvarsall.bat`), which was not found; native kernel compilation is skipped and execution falls back to the managed C# runner |
 | `CURI5009` | warning | `CuriusNativeCompiler=ClangCl` on a non-Windows build; the GCC/Clang toolchain is used |
+| `CURI5010` | warning | `Freestanding` with `MissingCompilerIsWarning`, and no usable clang-cl (or `lld-link`) was found; the native module is not built and the build goes on |
+
+`Freestanding` is a property of the `CompileCppToNativeTask` task for a module that needs neither the C runtime nor OpenMP (for example a module of a few exported functions that a managed library loads): the source is compiled with `-ffreestanding` and linked with `lld-link /NOENTRY /NODEFAULTLIB` (Windows, only `clang-cl.exe` and `lld-link.exe` from LLVM, no Visual Studio environment) or with `-nostdlib` (GCC / Clang elsewhere). It needs `CuriusNativeCompiler=ClangCl` on Windows and `CuriusNativeInstructionSet=x86-64`; it is an error with `CuriusNativeSanitizers`. With `MissingCompilerIsWarning`, a missing compiler is warning `CURI5010` and the module is skipped instead of error `CURI5007`.
 
 clang-cl uses LLVM's OpenMP runtime, not `vcomp140.dll`. The build copies `libomp.dll` next to the native module (the output folder, so a `ProjectReference` consumer gets it too), and `dotnet publish` writes it once for all projects built with the same LLVM; projects built with two LLVM installations stop the publish with `NETSDK1152`. A different `libomp.dll` that the process loaded earlier (another LLVM, or a package such as PyTorch) is used in its place; with Intel's OpenMP runtime in the same process, `OMP: Error #15` can stop the process. `libomp.dll` is not signed with the Curius key. Use one compiler for all projects of an application: two OpenMP runtimes in one process each start their own thread pool.
 

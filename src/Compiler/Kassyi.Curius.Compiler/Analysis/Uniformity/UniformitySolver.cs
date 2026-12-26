@@ -99,6 +99,26 @@ internal sealed class UniformitySolver(UniformityState state)
         }
     }
 
+    /// <summary>
+    /// The variance that the flow observed for <paramref name="expression"/> itself, unwrapping parentheses; false when
+    /// the flow did not evaluate it (<see cref="GetObservedVariance"/> then takes the evaluated parts it has, or uniform).
+    /// </summary>
+    public bool TryGetObservedVariance(SyntaxNode expression, out ThreadVariance variance)
+    {
+        if (state.Observed == null)
+        {
+            Observe();
+        }
+
+        if (expression is ParenthesizedExpressionSyntax parenthesized)
+        {
+            expression = parenthesized.UnwrapParentheses();
+        }
+
+        variance = ThreadVariance.Uniform;
+        return state.Observed != null && state.Observed.TryGetValue(expression, out variance);
+    }
+
     /// <summary>The observed variance of <paramref name="expression"/>, unwrapping parentheses.</summary>
     public ThreadVariance GetObservedVariance(SyntaxNode expression)
     {
@@ -236,13 +256,39 @@ internal sealed class UniformitySolver(UniformityState state)
             case IIncrementOrDecrementOperation increment: WriteIncrement(increment, graph, current, opaque); break;
             case IInvocationOperation invocation: WriteArguments(invocation, graph, current, opaque); break;
             case IObjectCreationOperation creation: WriteCreationArguments(creation, graph, current, opaque); break;
+            case IIsPatternOperation pattern: WritePattern(pattern, graph, current, opaque); break;
+        }
+    }
+
+    // The locals that a pattern declares hold the value it tests (a pattern that reads a member through a body adds what
+    // the body may read). A pattern in a lambda body reads the parameters of the lambda as uniform, as an assignment to a
+    // local the body declares does (EvaluateAssigned)
+    private void WritePattern(IIsPatternOperation pattern, ControlFlowGraph graph, ThreadVariance[] current,
+        SyntaxNode? opaque)
+    {
+        var locals = UniformityPatterns.GetDesignations(pattern.Pattern, out var readsThroughCall);
+        var variance = opaque != null && state.Recorder.GetLambdaParameters(opaque) is { IsEmpty: false } parameters
+            ? state.Reader.EvaluateWithUniformParameters(parameters, pattern.Value, graph, current)
+            : state.Reader.Evaluate(pattern.Value, graph, current);
+        if (readsThroughCall)
+        {
+            variance |= ThreadVariance.Block;
+        }
+
+        foreach (var local in locals)
+        {
+            if (state.Recorder.TryGetValue(local, out var index))
+            {
+                current[index] |= variance;
+            }
         }
     }
 
     private void WriteCapture(IFlowCaptureOperation capture, ControlFlowGraph graph, ThreadVariance[] current) =>
         current[state.Recorder.ValueOf(graph, capture.Id)] = state.Reader.Evaluate(capture.Value, graph, current);
 
-    // Assigning through a ref local writes the variable it refers to, which is not followed
+    // Assigning through a ref local writes the variable it refers to, and every variable the ref local is bound to
+    // (UniformityWriteTargets)
     private void WriteSimple(ISimpleAssignmentOperation assignment, ControlFlowGraph graph, ThreadVariance[] current,
         SyntaxNode? opaque)
     {
@@ -253,18 +299,18 @@ internal sealed class UniformitySolver(UniformityState state)
             ? capturedProperty
             : assignment.Target;
         var assigned = EvaluateAssigned(target, assignment.Value, graph, current, opaque);
-        Assign(target, assigned, rebinds, current, opaque);
+        Assign(target, assigned, rebinds, current, opaque, graph, assignment.IsRef);
     }
 
     private void WriteCompound(ICompoundAssignmentOperation compound, ControlFlowGraph graph, ThreadVariance[] current,
         SyntaxNode? opaque) =>
         Assign(compound.Target, EvaluateAssigned(compound.Target, compound, graph, current, opaque), strong: true,
-            current, opaque);
+            current, opaque, graph);
 
     private void WriteIncrement(IIncrementOrDecrementOperation increment, ControlFlowGraph graph,
         ThreadVariance[] current, SyntaxNode? opaque) =>
         Assign(increment.Target, EvaluateAssigned(increment.Target, increment, graph, current, opaque),
-            strong: true, current, opaque);
+            strong: true, current, opaque, graph);
 
     // The value assigned to a local that a lambda body declares is read with the parameters of the lambda, and of the
     // lambdas that enclose it, as uniform, as the result of the lambda is: the call that takes the lambda decides what
@@ -274,7 +320,8 @@ internal sealed class UniformitySolver(UniformityState state)
         ThreadVariance[] current, SyntaxNode? opaque)
     {
         if (opaque != null &&
-            target is ILocalReferenceOperation { Local: var local } &&
+            state.Recorder.GetWriteTarget(target, graph, isRebind: false) is { Symbols: { Length: 1 } symbols } &&
+            symbols[0] is ILocalSymbol local &&
             IsDeclaredIn(local, opaque) &&
             state.Recorder.GetLambdaParameters(opaque) is { IsEmpty: false } parameters)
         {
@@ -296,7 +343,7 @@ internal sealed class UniformitySolver(UniformityState state)
 
         if (target is not ITupleOperation targets)
         {
-            Assign(target, state.Reader.Evaluate(value, graph, current), strong: true, current, opaque);
+            Assign(target, state.Reader.Evaluate(value, graph, current), strong: true, current, opaque, graph);
             return;
         }
 
@@ -313,14 +360,14 @@ internal sealed class UniformitySolver(UniformityState state)
         var variance = state.Reader.Evaluate(value, graph, current);
         foreach (var element in targets.Elements)
         {
-            AssignAll(element, variance, current, opaque);
+            AssignAll(element, variance, graph, current, opaque);
         }
     }
 
     // The parameter of a spliced body holds what the call leaves in its argument; a call whose body is not spliced (a
     // recursive call) may leave anything
-    private void WriteLocalFunctionArguments(IInvocationOperation invocation, ThreadVariance[] current,
-        SyntaxNode? opaque)
+    private void WriteLocalFunctionArguments(IInvocationOperation invocation, ControlFlowGraph graph,
+        ThreadVariance[] current, SyntaxNode? opaque)
     {
         var recorder = state.Recorder;
         var spliced = recorder.TryGetResult(invocation.Syntax, out _);
@@ -337,24 +384,25 @@ internal sealed class UniformitySolver(UniformityState state)
                 : ThreadVariance.Block;
             var target =
                 argument.Value is IDeclarationExpressionOperation declared ? declared.Expression : argument.Value;
-            Assign(target, written, strong: parameter.RefKind == RefKind.Out, current, opaque);
+            Assign(target, written, strong: parameter.RefKind == RefKind.Out, current, opaque, graph);
         }
     }
 
-    private void AssignAll(IOperation target, ThreadVariance variance, ThreadVariance[] current, SyntaxNode? opaque)
+    private void AssignAll(IOperation target, ThreadVariance variance, ControlFlowGraph graph, ThreadVariance[] current,
+        SyntaxNode? opaque)
     {
         target = target is IDeclarationExpressionOperation declaration ? declaration.Expression : target;
         if (target is ITupleOperation tuple)
         {
             foreach (var element in tuple.Elements)
             {
-                AssignAll(element, variance, current, opaque);
+                AssignAll(element, variance, graph, current, opaque);
             }
 
             return;
         }
 
-        Assign(target, variance, strong: true, current, opaque);
+        Assign(target, variance, strong: true, current, opaque, graph);
     }
 
     // M(ref x), M(out y): what the callee writes through them, thread-variant when its summary says so (a device
@@ -364,9 +412,10 @@ internal sealed class UniformitySolver(UniformityState state)
     private void WriteArguments(IInvocationOperation invocation, ControlFlowGraph graph, ThreadVariance[] current,
         SyntaxNode? opaque)
     {
+        WriteThroughAddress(invocation, current);
         if (invocation.TargetMethod.MethodKind == MethodKind.LocalFunction)
         {
-            WriteLocalFunctionArguments(invocation, current, opaque);
+            WriteLocalFunctionArguments(invocation, graph, current, opaque);
             return;
         }
 
@@ -383,7 +432,7 @@ internal sealed class UniformitySolver(UniformityState state)
         // A member of a struct writes its receiver through this: the receiver keeps what the member did not write
         if (summary is { } called && UniformityWrites.WritesReceiver(invocation) && invocation.Instance is { } receiver)
         {
-            Assign(receiver, called.This, strong: false, current, opaque);
+            Assign(receiver, called.This, strong: false, current, opaque, graph);
         }
 
         foreach (var argument in invocation.Arguments)
@@ -393,7 +442,7 @@ internal sealed class UniformitySolver(UniformityState state)
                 var target = argument.Value is IDeclarationExpressionOperation declared
                     ? declared.Expression
                     : argument.Value;
-                Assign(target, written, strong: argument.Parameter.RefKind == RefKind.Out, current, opaque);
+                Assign(target, written, strong: argument.Parameter.RefKind == RefKind.Out, current, opaque, graph);
             }
         }
     }
@@ -401,6 +450,7 @@ internal sealed class UniformitySolver(UniformityState state)
     private void WriteCreationArguments(IObjectCreationOperation creation, ControlFlowGraph graph,
         ThreadVariance[] current, SyntaxNode? opaque)
     {
+        WriteThroughAddress(creation, current);
         if (creation.Constructor is not { } constructor)
         {
             return;
@@ -418,7 +468,26 @@ internal sealed class UniformitySolver(UniformityState state)
                 var target = argument.Value is IDeclarationExpressionOperation declared
                     ? declared.Expression
                     : argument.Value;
-                Assign(target, written, strong: argument.Parameter.RefKind == RefKind.Out, current, opaque);
+                Assign(target, written, strong: argument.Parameter.RefKind == RefKind.Out, current, opaque, graph);
+            }
+        }
+    }
+
+    // M(&k): the callee may write through the address, which no summary follows, so what it writes is thread-variant
+    // in every variable whose address the method takes
+    private void WriteThroughAddress(IOperation call, ThreadVariance[] current)
+    {
+        var recorder = state.Recorder;
+        if (!recorder.WritesThroughAddress(call))
+        {
+            return;
+        }
+
+        foreach (var symbol in recorder.AddressExposed)
+        {
+            if (recorder.TryGetValue(symbol, out var index))
+            {
+                current[index] |= ThreadVariance.Block;
             }
         }
     }
@@ -438,45 +507,52 @@ internal sealed class UniformitySolver(UniformityState state)
         return variance;
     }
 
-    // A write to a local or parameter: replaces its variance, or adds to it for a write that may not happen (through a
-    // ref local, by ref, or in a lambda or local function to a local declared outside it)
+    // A write to a target: replaces the variance of the one variable it certainly writes, or adds to the variance of each
+    // it may write (through a ref local, by ref, to a member of a struct, in a lambda or local function to a local
+    // declared outside it). Which variables a target writes is the table of UniformityWriteTargets; a target it cannot
+    // resolve adds to every variable whose address the method takes
     private void Assign(IOperation target, ThreadVariance variance, bool strong, ThreadVariance[] current,
-        SyntaxNode? opaque)
+        SyntaxNode? opaque, ControlFlowGraph graph, bool isRebind = false)
     {
-        ISymbol? symbol = target switch
-        {
-            ILocalReferenceOperation local => local.Local,
-            IParameterReferenceOperation parameter => parameter.Parameter,
-            IInstanceReferenceOperation { Type: { } self } => self,
-            _ => null
-        };
+        var recorder = state.Recorder;
+        var written = recorder.GetWriteTarget(target, graph, isRebind);
 
-        // A field or property of a struct local, parameter or flow capture: the struct keeps its other members, so the
-        // write only adds to its variance
-        if (symbol == null && UniformityWrites.GetStructRoot(target) is { } root)
+        // A member of a flow capture of a struct keeps the capture itself, which a read of the struct through the
+        // capture sees
+        if (target is IFieldReferenceOperation or IPropertyReferenceOperation &&
+            UniformityWrites.GetStructRoot(target) is IFlowCaptureReferenceOperation capture)
         {
-            if (root is IFlowCaptureReferenceOperation capture)
-            {
-                AddToCaptureRoot(capture, variance, current);
-                return;
-            }
-
-            symbol = UniformityWrites.GetRootSymbol(root);
-            strong = false;
+            AddToCaptureRoot(capture, variance, current);
         }
 
-        if (symbol == null || !state.Recorder.TryGetValue(symbol, out var index))
+        foreach (var symbol in written.Symbols)
+        {
+            if (!recorder.TryGetValue(symbol, out var index))
+            {
+                continue;
+            }
+
+            if (strong && written.Strong && (opaque == null || IsDeclaredIn(symbol, opaque)))
+            {
+                current[index] = variance;
+            }
+            else
+            {
+                current[index] |= variance;
+            }
+        }
+
+        if (!written.Unresolved)
         {
             return;
         }
 
-        if (strong && (opaque == null || IsDeclaredIn(symbol, opaque)))
+        foreach (var symbol in recorder.AddressExposed)
         {
-            current[index] = variance;
-        }
-        else
-        {
-            current[index] |= variance;
+            if (recorder.TryGetValue(symbol, out var index))
+            {
+                current[index] |= variance;
+            }
         }
     }
 }

@@ -1,3 +1,5 @@
+using Kassyi.Curius.Compiler.Transpiler;
+
 namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
@@ -34,12 +36,32 @@ internal static class ForUnrollExpansion
 
         var id = expansionCounter++;
         var indexName = $"{CuriusInternalNames.Lowering.UnrollIndexPrefix}{id}";
+        var needsVariable = MacroLoopVariableUses.NeedsVariable(loop.Lambda, loop.LoopParameter, semanticModel);
+        if (semanticModel != null)
+        {
+            loop = loop with { Lambda = ManagedShadowedLocals.RenameMacroBody(invocation, loop.Lambda, semanticModel) };
+        }
+
         var annotations = MacroExpansionSyntax.GetOriginalSpans(node);
         var bodyBlock = MacroExpansionSyntax.SubstituteBody(loop, semanticModel, indexName, annotations);
-        return CreateLoop(indexName, startExpr, boundExpr, bodyBlock, annotations);
+        if (!needsVariable)
+        {
+            return CreateLoop(indexName, startExpr, boundExpr, bodyBlock, annotations);
+        }
+
+        // { int __curius_unroll_<id> = __curius_unrolln_<id>; <body> }: the body may change its copy, not the counter
+        var counterName = $"{CuriusInternalNames.Lowering.UnrollCounterPrefix}{id}";
+        var copy = MacroExpansionSyntax.DeclareLocal(
+            SyntaxKind.IntKeyword,
+            indexName,
+            SyntaxFactory.IdentifierName(counterName),
+            annotations
+        );
+        var body = SyntaxFactory.Block(bodyBlock.Statements.Insert(0, copy)).WithAdditionalAnnotations(annotations);
+        return CreateLoop(counterName, startExpr, boundExpr, body, annotations);
     }
 
-    // for (int __curius_unroll_<id> = <startExpr>; __curius_unroll_<id> < <boundExpr>; __curius_unroll_<id>++)
+    // for (int <indexName> = <startExpr>; <indexName> < <boundExpr>; <indexName>++)
     //     <bodyBlock>
     private static ForStatementSyntax CreateLoop(
         string indexName,

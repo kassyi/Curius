@@ -17,7 +17,7 @@ namespace Kassyi.Curius.Compiler.Marshaling;
 /// </remarks>
 internal static class KernelHostNames
 {
-    private const string LaunchPrefix = "Launch";
+    internal const string LaunchPrefix = "Launch";
     private const string PointerSuffix = "Ptr";
     private const string WarmupPrefix = "WarmupFunctionPointer";
 
@@ -260,6 +260,8 @@ internal static class KernelHostNames
         LauncherLocal.ArgumentBefore => CuriusInternalNames.Launcher.ArgumentBeforePrefix,
         LauncherLocal.AliasStart => CuriusInternalNames.Launcher.AliasStartPrefix,
         LauncherLocal.AliasReference => CuriusInternalNames.Launcher.AliasReferencePrefix,
+        LauncherLocal.ManagedReference => CuriusInternalNames.Launcher.ManagedReferencePrefix,
+        LauncherLocal.ManagedReferenceBefore => CuriusInternalNames.Launcher.ManagedReferenceBeforePrefix,
         LauncherLocal.ReferenceSlot => CuriusInternalNames.Launcher.ReferenceSlotPrefix,
         LauncherLocal.SharedReferenceSlot => CuriusInternalNames.Launcher.ReferenceSlotSharedPrefix,
         LauncherLocal.ReferenceReadBack => CuriusInternalNames.Launcher.ReferenceReadBackPrefix,

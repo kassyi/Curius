@@ -44,6 +44,9 @@ public static void Warmup()
 // Force load the module first
 GetOrLoadModule();
 global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.WarmupFunctionPointerFiniteGrowthKernel();
+global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.WarmupFunctionPointerSingleConstructionKernel();
+global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.WarmupFunctionPointerSecondConstructionKernel();
+global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.WarmupFunctionPointerTwoFieldsKernel();
 }}}
 
 
@@ -86,18 +89,184 @@ internal static readonly global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[] Tab
 {
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1840605771u, "FiniteGrowthKernels.cs", 28, 9, "FiniteGrowthKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(785134212u, "FiniteGrowthKernels.cs", 16, 12, "FiniteGrowthKernel", "Insufficient stack to continue executing the program."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(913621678u, "FiniteGrowthKernels.cs", 37, 13, "SingleConstructionKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(149062954u, "FiniteGrowthKernels.cs", 38, 13, "SingleConstructionKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1352358502u, "FiniteGrowthKernels.cs", 39, 13, "SingleConstructionKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(850165090u, "FiniteGrowthKernels.cs", 52, 13, "SecondConstructionKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2093244898u, "FiniteGrowthKernels.cs", 53, 13, "SecondConstructionKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(257301770u, "FiniteGrowthKernels.cs", 54, 13, "SecondConstructionKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1809003125u, "FiniteGrowthKernels.cs", 63, 13, "TwoFieldsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(257252953u, "FiniteGrowthKernels.cs", 64, 13, "TwoFieldsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1711377857u, "FiniteGrowthKernels.cs", 65, 13, "TwoFieldsKernel", "Curius: a null array is read"),
 };
 }
 internal static partial class __curius_functions
 {
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_FiniteGrowthKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Layout__FiniteGrowthKernels__FiniteGrowthKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.RecursionNote __curius_recursion_FiniteGrowthKernel = new global::Kassyi.Curius.Runtime.Aot.RecursionNote("FiniteGrowthKernels.FiniteGrowthKernel", "Fin at FiniteGrowthKernels.cs(16,12)");
+internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_SingleConstructionKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Layout__FiniteGrowthKernels__SingleConstructionKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_SingleConstructionKernel__curius_by_address = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Layout__FiniteGrowthKernels__SingleConstructionKernel__curius_in_by_address", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_SecondConstructionKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Layout__FiniteGrowthKernels__SecondConstructionKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_SecondConstructionKernel__curius_by_address = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Layout__FiniteGrowthKernels__SecondConstructionKernel__curius_in_by_address", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_TwoFieldsKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Layout__FiniteGrowthKernels__TwoFieldsKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_TwoFieldsKernel__curius_by_address = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Layout__FiniteGrowthKernels__TwoFieldsKernel__curius_in_by_address", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 }
 }
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static partial class AotContexts
 {
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.Runtime.InteropServices.StructLayout(global::System.Runtime.InteropServices.LayoutKind.Explicit, Size = 16)]
+public unsafe partial struct GrowthSelf_Array_Int32
+{
+public const string DebugName_Leaf = "global::System.Int32[]";
+[global::System.Runtime.InteropServices.FieldOffset(0)]
+public global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy Leaf;
+}
+public static unsafe void Marshal_GrowthSelf_Array_Int32(ref global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32[]> host, ref AotContexts.GrowthSelf_Array_Int32 native, global::Kassyi.Curius.Runtime.Interop.DeviceArrayRegions? deviceArrays, global::System.IntPtr hStream = default)
+{
+native = default;
+if (host.Leaf != null)
+{
+int size = checked(host.Leaf.Length * sizeof(global::System.Int32));
+if (size > 0)
+{
+if (deviceArrays != null && deviceArrays.TryGetRegion(host.Leaf, out global::System.IntPtr region))
+{
+native.Leaf.Data = region;
+}
+else
+{
+global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.Allocate(out native.Leaf.Data, (global::System.IntPtr)size, hStream);
+deviceArrays?.Add(host.Leaf, native.Leaf.Data);
+global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Leaf, global::System.Runtime.InteropServices.GCHandleType.Pinned);
+try
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(native.Leaf.Data, handle.AddrOfPinnedObject(), (global::System.IntPtr)size, hStream));
+}
+finally
+{
+handle.Free();
+}
+}
+}
+else
+{
+native.Leaf.Data = deviceArrays?.ShareEmptyArray(host.Leaf, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData) ?? global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+}
+native.Leaf.Length = host.Leaf.Length;
+}
+}
+public static unsafe void Unmarshal_GrowthSelf_Array_Int32(ref global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32[]> host, ref AotContexts.GrowthSelf_Array_Int32 native, global::System.IntPtr hStream = default)
+{
+if (native.Leaf.Data == global::System.IntPtr.Zero)
+{
+host.Leaf = default;
+}
+else if (host.Leaf != null)
+{
+int size = checked(host.Leaf.Length * sizeof(global::System.Int32));
+if (size > 0)
+{
+global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Leaf, global::System.Runtime.InteropServices.GCHandleType.Pinned);
+try
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2(handle.AddrOfPinnedObject(), native.Leaf.Data, (global::System.IntPtr)size, hStream));
+}
+finally
+{
+handle.Free();
+}
+}
+}
+}
+public static unsafe void UnmarshalArrays_GrowthSelf_Array_Int32(in global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32[]> host, ref AotContexts.GrowthSelf_Array_Int32 native, global::System.IntPtr hStream = default)
+{
+if (native.Leaf.Data != global::System.IntPtr.Zero && host.Leaf != null)
+{
+int size = checked(host.Leaf.Length * sizeof(global::System.Int32));
+if (size > 0)
+{
+global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Leaf, global::System.Runtime.InteropServices.GCHandleType.Pinned);
+try
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2(handle.AddrOfPinnedObject(), native.Leaf.Data, (global::System.IntPtr)size, hStream));
+}
+finally
+{
+handle.Free();
+}
+}
+}
+}
+public static void AliasHeldArrays_GrowthSelf_Array_Int32(ref global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32[]> host, global::Kassyi.Curius.Runtime.Interop.HostAliasHeldArrays held)
+{
+if (host.Leaf != null)
+{
+held.Add(host.Leaf, 4, 0, false);
+}
+}
+[global::System.Runtime.InteropServices.StructLayout(global::System.Runtime.InteropServices.LayoutKind.Explicit, Size = 4)]
+public unsafe partial struct GrowthTag_GrowthSelf1_Array_Int32
+{
+public const string DebugName_X = "global::System.Int32";
+[global::System.Runtime.InteropServices.FieldOffset(0)]
+public global::System.Int32 X;
+}
+public static unsafe void Marshal_GrowthTag_GrowthSelf1_Array_Int32(ref global::Kassyi.Curius.Tests.Shared.Layout.GrowthTag<global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32[]>> host, ref AotContexts.GrowthTag_GrowthSelf1_Array_Int32 native, global::Kassyi.Curius.Runtime.Interop.DeviceArrayRegions? deviceArrays, global::System.IntPtr hStream = default)
+{
+native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Layout.GrowthTag<global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32[]>>, AotContexts.GrowthTag_GrowthSelf1_Array_Int32>(ref host);
+}
+public static unsafe void Unmarshal_GrowthTag_GrowthSelf1_Array_Int32(ref global::Kassyi.Curius.Tests.Shared.Layout.GrowthTag<global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32[]>> host, ref AotContexts.GrowthTag_GrowthSelf1_Array_Int32 native, global::System.IntPtr hStream = default)
+{
+host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.GrowthTag_GrowthSelf1_Array_Int32, global::Kassyi.Curius.Tests.Shared.Layout.GrowthTag<global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32[]>>>(ref native);
+}
+[global::System.Runtime.InteropServices.StructLayout(global::System.Runtime.InteropServices.LayoutKind.Explicit, Size = 24)]
+public unsafe partial struct GrowthPair
+{
+public const string DebugName_First = "global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32>";
+[global::System.Runtime.InteropServices.FieldOffset(0)]
+public AotContexts.GrowthSelf_Int32 First;
+public const string DebugName_Second = "global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32[]>";
+[global::System.Runtime.InteropServices.FieldOffset(8)]
+public AotContexts.GrowthSelf_Array_Int32 Second;
+}
+public static unsafe void Marshal_GrowthPair(ref global::Kassyi.Curius.Tests.Shared.Layout.GrowthPair host, ref AotContexts.GrowthPair native, global::Kassyi.Curius.Runtime.Interop.DeviceArrayRegions? deviceArrays, global::System.IntPtr hStream = default)
+{
+native = default;
+Marshal_GrowthSelf_Int32(ref host.First, ref native.First, deviceArrays, hStream);
+Marshal_GrowthSelf_Array_Int32(ref host.Second, ref native.Second, deviceArrays, hStream);
+}
+public static unsafe void Unmarshal_GrowthPair(ref global::Kassyi.Curius.Tests.Shared.Layout.GrowthPair host, ref AotContexts.GrowthPair native, global::System.IntPtr hStream = default)
+{
+Unmarshal_GrowthSelf_Int32(ref host.First, ref native.First, hStream);
+Unmarshal_GrowthSelf_Array_Int32(ref host.Second, ref native.Second, hStream);
+}
+public static unsafe void UnmarshalArrays_GrowthPair(in global::Kassyi.Curius.Tests.Shared.Layout.GrowthPair host, ref AotContexts.GrowthPair native, global::System.IntPtr hStream = default)
+{
+UnmarshalArrays_GrowthSelf_Array_Int32(in host.Second, ref native.Second, hStream);
+}
+public static void AliasHeldArrays_GrowthPair(ref global::Kassyi.Curius.Tests.Shared.Layout.GrowthPair host, global::Kassyi.Curius.Runtime.Interop.HostAliasHeldArrays held)
+{
+AliasHeldArrays_GrowthSelf_Array_Int32(ref host.Second, held);
+}
+[global::System.Runtime.InteropServices.StructLayout(global::System.Runtime.InteropServices.LayoutKind.Explicit, Size = 4)]
+public unsafe partial struct GrowthSelf_Int32
+{
+public const string DebugName_Leaf = "global::System.Int32";
+[global::System.Runtime.InteropServices.FieldOffset(0)]
+public global::System.Int32 Leaf;
+}
+public static unsafe void Marshal_GrowthSelf_Int32(ref global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32> host, ref AotContexts.GrowthSelf_Int32 native, global::Kassyi.Curius.Runtime.Interop.DeviceArrayRegions? deviceArrays, global::System.IntPtr hStream = default)
+{
+native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32>, AotContexts.GrowthSelf_Int32>(ref host);
+}
+public static unsafe void Unmarshal_GrowthSelf_Int32(ref global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32> host, ref AotContexts.GrowthSelf_Int32 native, global::System.IntPtr hStream = default)
+{
+host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.GrowthSelf_Int32, global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32>>(ref native);
+}
+#pragma warning restore CS8500
 }
 public const string FiniteGrowthKernel_Source = @"#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__Box_g1_bSystem__Int32_e__
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__Box_g1_bSystem__Int32_e__
@@ -169,7 +338,7 @@ using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curi
 global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.__curius_host.__curius_functions.__curius_hfunc_FiniteGrowthKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.__curius_host.__curius_sites.Table);
 global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "FiniteGrowthKernels.FiniteGrowthKernel");
 global::System.IntPtr __curius_d_0 = global::System.IntPtr.Zero;
-uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true, true, "FiniteGrowthKernels.FiniteGrowthKernel");
 try
 {
 void** __curius_kernel_params = stackalloc void*[2];
@@ -181,11 +350,9 @@ __curius_proxy_0[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(
 ((int*)(__curius_proxy_0 + 1))[1] = 0;
 if (__curius_size_0 > 0)
 {
-global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __curius_d_0, (global::System.IntPtr)__curius_size_0, hStream));
 fixed (global::System.Int32* __curius_p_0 = data)
 {
-global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__curius_d_0, (global::System.IntPtr)__curius_p_0, (global::System.IntPtr)__curius_size_0, hStream));
-global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.AllocateAndCopy(out __curius_d_0, (global::System.IntPtr)__curius_p_0, (global::System.IntPtr)__curius_size_0, hStream);
 }
 __curius_proxy_0[0] = __curius_d_0;
 }
@@ -206,17 +373,16 @@ if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
 {
 fixed (global::System.Int32* __curius_p_0 = data)
 {
-global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__curius_p_0, __curius_d_0, (global::System.IntPtr)__curius_size_0, hStream));
-global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.CopyToHost((global::System.IntPtr)__curius_p_0, __curius_d_0, (global::System.IntPtr)__curius_size_0, hStream);
 }
 }
-global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.Wait(hStream);
 global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__curius_epoch);
 }
 finally
 {
 global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__curius_epoch);
-if (__curius_d_0 != global::System.IntPtr.Zero) global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__curius_d_0, hStream);
+if (__curius_d_0 != global::System.IntPtr.Zero) global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.Free(__curius_d_0, hStream);
 }
 }
 }
@@ -233,7 +399,7 @@ using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curi
 {
 global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.__curius_host.__curius_functions.__curius_hfunc_FiniteGrowthKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.__curius_host.__curius_sites.Table);
 global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "FiniteGrowthKernels.FiniteGrowthKernel");
-uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false, false, "FiniteGrowthKernels.FiniteGrowthKernel");
 try
 {
 void** __curius_kernel_params = stackalloc void*[2];
@@ -254,6 +420,714 @@ __curius_kernel_params,
 global::System.IntPtr.Zero // Extra
 ));
 global::Kassyi.Curius.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.__curius_host.__curius_functions.__curius_recursion_FiniteGrowthKernel);
+}
+finally
+{
+}
+}
+}
+#pragma warning restore CS8500
+public const string SingleConstructionKernel_Source = @"#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_r1_e__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_r1_e__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_r1_e
+{
+CuriusArray<int> __curius_mb_Leaf;
+__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_r1_e __curius_mb_Me() const {
+return (*this);
+}
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_r1_e)==16,""Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<System.Int32[]>: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_r1_e)==8,""Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<System.Int32[]>: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_r1_e,__curius_mb_Leaf)==0,""Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<System.Int32[]>.Leaf: offset"");
+#endif
+extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Layout__FiniteGrowthKernels__SingleConstructionKernel(int __curius_id_0_head, __curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_r1_e __curius_id_1_b, unsigned int __curius_epoch){
+__curius_launch_epoch = __curius_epoch;
+if((int)threadIdx.x==0)
+{
+__curius_array_at(__curius_id_1_b.__curius_mb_Leaf, 1, 913621678u)=__curius_id_0_head;
+__curius_array_at(__curius_id_1_b.__curius_mb_Leaf, 0, 149062954u)=__curius_add_i32(__curius_array_at(__curius_id_1_b.__curius_mb_Leaf, 0, 149062954u),10);
+__curius_array_at(__curius_id_1_b.__curius_mb_Leaf, 2, 1352358502u)=__curius_id_0_head;
+}
+}
+extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Layout__FiniteGrowthKernels__SingleConstructionKernel__curius_in_by_address(const int* __curius_id_0_head, __curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_r1_e __curius_id_1_b, unsigned int __curius_epoch){
+__curius_launch_epoch = __curius_epoch;
+if((int)threadIdx.x==0)
+{
+__curius_array_at(__curius_id_1_b.__curius_mb_Leaf, 1, 913621678u)=(*__curius_id_0_head);
+__curius_array_at(__curius_id_1_b.__curius_mb_Leaf, 0, 149062954u)=__curius_add_i32(__curius_array_at(__curius_id_1_b.__curius_mb_Leaf, 0, 149062954u),10);
+__curius_array_at(__curius_id_1_b.__curius_mb_Leaf, 2, 1352358502u)=(*__curius_id_0_head);
+}
+}
+";
+/// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
+public static void WarmupFunctionPointerSingleConstructionKernel() => global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.__curius_host.__curius_functions.__curius_hfunc_SingleConstructionKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.__curius_host.__curius_sites.Table);
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchSingleConstructionKernel(in global::System.Int32 head, global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32[]> b, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "FiniteGrowthKernels.SingleConstructionKernel");
+if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
+{
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckTargetSharedMemory(sharedMemBytes, 0, 101376, "sm_86", "FiniteGrowthKernels.SingleConstructionKernel");
+global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32[]> __curius_csharp_arg_1 = b;
+fixed (global::System.Int32* __curius_csharp_pin_0 = &head)
+{
+global::System.Int32* __curius_csharp_arg_0 = __curius_csharp_pin_0;
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.SingleConstructionKernel(in *__curius_csharp_arg_0, __curius_csharp_arg_1));
+}
+return;
+}
+using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
+{
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.__curius_host.__curius_functions.__curius_hfunc_SingleConstructionKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "FiniteGrowthKernels.SingleConstructionKernel");
+global::Kassyi.Curius.Runtime.Interop.DeviceArrayRegions __curius_device_arrays = new();
+global::Kassyi.Curius.Runtime.Interop.HostAliasGroups? __curius_aliases = null;
+global::Kassyi.Curius.Runtime.Interop.HostAliasHeldArrays? __curius_alias_held = null;
+global::System.IntPtr __curius_d_0 = global::System.IntPtr.Zero;
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true, true, "FiniteGrowthKernels.SingleConstructionKernel");
+try
+{
+void** __curius_kernel_params = stackalloc void*[3];
+// Find the arguments that overlap and give each group one device region
+__curius_alias_held = new();
+__curius_alias_held.CopiesBack = true;
+global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.AotContexts.AliasHeldArrays_GrowthSelf_Array_Int32(ref b, __curius_alias_held);
+__curius_alias_held.Pin();
+fixed (byte* __curius_alias_pin_0 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in head)))
+{
+global::System.IntPtr* __curius_alias_ranges = stackalloc global::System.IntPtr[6];
+__curius_alias_ranges[0] = (global::System.IntPtr)__curius_alias_pin_0;
+__curius_alias_ranges[1] = sizeof(global::System.Int32);
+__curius_alias_ranges[2] = sizeof(global::System.Int32);
+__curius_alias_ranges[3] = sizeof(global::System.Int32);
+__curius_alias_ranges[4] = 4;
+__curius_alias_ranges[5] = 0;
+__curius_aliases = global::Kassyi.Curius.Runtime.Interop.HostAliasGroups.Find(__curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 6)), __curius_alias_held.Combine(new byte[] {5}), __curius_alias_held.Combine("head"));
+if (__curius_aliases != null)
+{
+__curius_aliases.CopyToDevice(__curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 6)), hStream);
+__curius_alias_held.AddRegions(__curius_aliases, 1, __curius_device_arrays);
+}
+}
+bool __curius_in_aliased = __curius_aliases?.IsMember(0) == true;
+if (__curius_in_aliased)
+{
+__curius_hfunc = global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.__curius_host.__curius_functions.__curius_hfunc_SingleConstructionKernel__curius_by_address.Resolve(global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.__curius_host.__curius_sites.Table);
+}
+global::System.Int32 __curius_in_val_0 = head;
+if (__curius_in_aliased)
+{
+// Marshal ref/out scalar: head
+int __curius_size_0 = sizeof(global::System.Int32);
+if (__curius_aliases?.IsMember(0) == true)
+{
+__curius_d_0 = __curius_aliases.GetDevicePointer(0);
+}
+else
+{
+// Fast zero-allocation copy to device
+fixed (global::System.Int32* __curius_p_temp_0 = &head)
+{
+global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.AllocateAndCopy(out __curius_d_0, (global::System.IntPtr)__curius_p_temp_0, (global::System.IntPtr)__curius_size_0, hStream);
+}
+}
+__curius_kernel_params[0] = &__curius_d_0;
+}
+else
+{
+// Marshal scalar: head
+__curius_kernel_params[0] = &__curius_in_val_0;
+}
+global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.AotContexts.GrowthSelf_Array_Int32 __curius_native_1 = default;
+global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.AotContexts.Marshal_GrowthSelf_Array_Int32(ref b, ref __curius_native_1, __curius_device_arrays, hStream);
+// Marshal scalar struct: b
+__curius_kernel_params[1] = &__curius_native_1;
+__curius_kernel_params[2] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__curius_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__curius_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+if (__curius_aliases != null)
+{
+fixed (byte* __curius_alias_pin_0 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in head)))
+{
+global::System.IntPtr* __curius_alias_ranges = stackalloc global::System.IntPtr[6];
+__curius_alias_ranges[0] = (global::System.IntPtr)__curius_alias_pin_0;
+__curius_alias_ranges[1] = sizeof(global::System.Int32);
+__curius_alias_ranges[2] = sizeof(global::System.Int32);
+__curius_alias_ranges[3] = sizeof(global::System.Int32);
+__curius_alias_ranges[4] = 4;
+__curius_alias_ranges[5] = 0;
+__curius_aliases.CopyToHost(__curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 6)), hStream);
+}
+}
+global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.AotContexts.Unmarshal_GrowthSelf_Array_Int32(ref b, ref __curius_native_1, hStream);
+global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.Wait(hStream);
+global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__curius_epoch);
+}
+finally
+{
+global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__curius_epoch);
+if (__curius_d_0 != global::System.IntPtr.Zero && !(__curius_aliases?.IsMember(0) == true)) global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.Free(__curius_d_0, hStream);
+__curius_device_arrays.Free(hStream);
+__curius_aliases?.FreeDevice(hStream);
+__curius_alias_held?.Free();
+}
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchSingleConstructionKernelPtr(global::System.Int32 head, global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.AotContexts.GrowthSelf_Array_Int32 b, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "FiniteGrowthKernels.SingleConstructionKernel");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("FiniteGrowthKernels.SingleConstructionKernel", "LaunchSingleConstructionKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchSingleConstructionKernel");
+using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
+{
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.__curius_host.__curius_functions.__curius_hfunc_SingleConstructionKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "FiniteGrowthKernels.SingleConstructionKernel");
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false, false, "FiniteGrowthKernels.SingleConstructionKernel");
+try
+{
+void** __curius_kernel_params = stackalloc void*[3];
+// Marshal scalar: head
+__curius_kernel_params[0] = &head;
+// Marshal device struct: b
+__curius_kernel_params[1] = &b;
+__curius_kernel_params[2] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__curius_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__curius_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+}
+finally
+{
+}
+}
+}
+#pragma warning restore CS8500
+public const string SecondConstructionKernel_Source = @"#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_r1_e__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_r1_e__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_r1_e
+{
+CuriusArray<int> __curius_mb_Leaf;
+__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_r1_e __curius_mb_Me() const {
+return (*this);
+}
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_r1_e)==16,""Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<System.Int32[]>: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_r1_e)==8,""Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<System.Int32[]>: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_r1_e,__curius_mb_Leaf)==0,""Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<System.Int32[]>.Leaf: offset"");
+#endif
+#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthTag_g1_bKassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_r1_e_e__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthTag_g1_bKassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_r1_e_e__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthTag_g1_bKassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_r1_e_e
+{
+int __curius_mb_X;
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthTag_g1_bKassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_r1_e_e)==4,""Kassyi.Curius.Tests.Shared.Layout.GrowthTag<Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<System.Int32[]>>: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthTag_g1_bKassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_r1_e_e)==4,""Kassyi.Curius.Tests.Shared.Layout.GrowthTag<Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<System.Int32[]>>: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthTag_g1_bKassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_r1_e_e,__curius_mb_X)==0,""Kassyi.Curius.Tests.Shared.Layout.GrowthTag<Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<System.Int32[]>>.X: offset"");
+#endif
+#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_e__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_e__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_e
+{
+int __curius_mb_Leaf;
+__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_e __curius_mb_Me() const {
+return (*this);
+}
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_e)==4,""Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<System.Int32>: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_e)==4,""Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<System.Int32>: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_e,__curius_mb_Leaf)==0,""Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<System.Int32>.Leaf: offset"");
+#endif
+extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Layout__FiniteGrowthKernels__SecondConstructionKernel(int __curius_id_0_head, __curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthTag_g1_bKassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_r1_e_e __curius_id_1_tag, CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_e> __curius_id_2_first, __curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_r1_e __curius_id_3_second, unsigned int __curius_epoch){
+__curius_launch_epoch = __curius_epoch;
+if((int)threadIdx.x==0)
+{
+__curius_array_at(__curius_id_3_second.__curius_mb_Leaf, 1, 850165090u)=__curius_id_0_head;
+__curius_array_at(__curius_id_3_second.__curius_mb_Leaf, 0, 2093244898u)=__curius_add_i32(__curius_array_at(__curius_id_3_second.__curius_mb_Leaf, 0, 2093244898u),10);
+__curius_array_at(__curius_id_3_second.__curius_mb_Leaf, 2, 257301770u)=__curius_id_0_head;
+}
+}
+extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Layout__FiniteGrowthKernels__SecondConstructionKernel__curius_in_by_address(const int* __curius_id_0_head, __curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthTag_g1_bKassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_r1_e_e __curius_id_1_tag, CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_e> __curius_id_2_first, __curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_r1_e __curius_id_3_second, unsigned int __curius_epoch){
+__curius_launch_epoch = __curius_epoch;
+if((int)threadIdx.x==0)
+{
+__curius_array_at(__curius_id_3_second.__curius_mb_Leaf, 1, 850165090u)=(*__curius_id_0_head);
+__curius_array_at(__curius_id_3_second.__curius_mb_Leaf, 0, 2093244898u)=__curius_add_i32(__curius_array_at(__curius_id_3_second.__curius_mb_Leaf, 0, 2093244898u),10);
+__curius_array_at(__curius_id_3_second.__curius_mb_Leaf, 2, 257301770u)=(*__curius_id_0_head);
+}
+}
+";
+private static bool __curius_layout_checked_SecondConstructionKernel;
+/// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
+public static void WarmupFunctionPointerSecondConstructionKernel() => global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.__curius_host.__curius_functions.__curius_hfunc_SecondConstructionKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.__curius_host.__curius_sites.Table);
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchSecondConstructionKernel(in global::System.Int32 head, global::Kassyi.Curius.Tests.Shared.Layout.GrowthTag<global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32[]>> tag, global::System.ReadOnlySpan<global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32>> first, global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32[]> second, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+if (!__curius_layout_checked_SecondConstructionKernel)
+{
+if (global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.Curius.Tests.Shared.Layout.GrowthTag<global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32[]>>>() != 4) global::Kassyi.Curius.Runtime.Interop.LayoutGuard.ThrowSizeMismatch("Kassyi.Curius.Tests.Shared.Layout.GrowthTag<Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<System.Int32[]>>", 4, global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.Curius.Tests.Shared.Layout.GrowthTag<global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32[]>>>());
+{
+global::Kassyi.Curius.Tests.Shared.Layout.GrowthTag<global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32[]>> __curius_layout_probe = default;
+if (global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Layout.GrowthTag<global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32[]>>, byte>(ref __curius_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::System.Int32, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __curius_layout_probe.X))) != 0) global::Kassyi.Curius.Runtime.Interop.LayoutGuard.ThrowFieldOffsetMismatch("Kassyi.Curius.Tests.Shared.Layout.GrowthTag<Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<System.Int32[]>>", "X", 0, (long)global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Layout.GrowthTag<global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32[]>>, byte>(ref __curius_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::System.Int32, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __curius_layout_probe.X))));
+}
+if (global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32>>() != 4) global::Kassyi.Curius.Runtime.Interop.LayoutGuard.ThrowSizeMismatch("Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<System.Int32>", 4, global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32>>());
+{
+global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32> __curius_layout_probe = default;
+if (global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32>, byte>(ref __curius_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::System.Int32, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __curius_layout_probe.Leaf))) != 0) global::Kassyi.Curius.Runtime.Interop.LayoutGuard.ThrowFieldOffsetMismatch("Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<System.Int32>", "Leaf", 0, (long)global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32>, byte>(ref __curius_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::System.Int32, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __curius_layout_probe.Leaf))));
+}
+__curius_layout_checked_SecondConstructionKernel = true;
+}
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "FiniteGrowthKernels.SecondConstructionKernel");
+if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
+{
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckTargetSharedMemory(sharedMemBytes, 0, 101376, "sm_86", "FiniteGrowthKernels.SecondConstructionKernel");
+global::Kassyi.Curius.Tests.Shared.Layout.GrowthTag<global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32[]>> __curius_csharp_arg_1 = tag;
+global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32[]> __curius_csharp_arg_3 = second;
+fixed (global::System.Int32* __curius_csharp_pin_0 = &head)
+fixed (global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32>* __curius_csharp_pin_2 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(first))
+{
+global::System.Int32* __curius_csharp_arg_0 = __curius_csharp_pin_0;
+global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32>* __curius_csharp_arg_2 = __curius_csharp_pin_2;
+int __curius_csharp_len_2 = first.Length;
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.SecondConstructionKernel(in *__curius_csharp_arg_0, __curius_csharp_arg_1, global::System.Runtime.InteropServices.MemoryMarshal.CreateReadOnlySpan(ref *__curius_csharp_arg_2, __curius_csharp_len_2), __curius_csharp_arg_3));
+}
+return;
+}
+using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
+{
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.__curius_host.__curius_functions.__curius_hfunc_SecondConstructionKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "FiniteGrowthKernels.SecondConstructionKernel");
+global::Kassyi.Curius.Runtime.Interop.DeviceArrayRegions __curius_device_arrays = new();
+global::Kassyi.Curius.Runtime.Interop.HostAliasGroups? __curius_aliases = null;
+global::Kassyi.Curius.Runtime.Interop.HostAliasHeldArrays? __curius_alias_held = null;
+global::System.IntPtr __curius_d_0 = global::System.IntPtr.Zero;
+global::System.IntPtr __curius_d_2 = global::System.IntPtr.Zero;
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true, true, "FiniteGrowthKernels.SecondConstructionKernel");
+try
+{
+void** __curius_kernel_params = stackalloc void*[5];
+// Find the arguments that overlap and give each group one device region
+__curius_alias_held = new();
+__curius_alias_held.CopiesBack = true;
+global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.AotContexts.AliasHeldArrays_GrowthSelf_Array_Int32(ref second, __curius_alias_held);
+__curius_alias_held.Pin();
+fixed (byte* __curius_alias_pin_0 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in head)), __curius_alias_pin_2 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(first))
+{
+global::System.IntPtr* __curius_alias_ranges = stackalloc global::System.IntPtr[12];
+__curius_alias_ranges[0] = (global::System.IntPtr)__curius_alias_pin_0;
+__curius_alias_ranges[1] = sizeof(global::System.Int32);
+__curius_alias_ranges[2] = sizeof(global::System.Int32);
+__curius_alias_ranges[3] = sizeof(global::System.Int32);
+__curius_alias_ranges[4] = 4;
+__curius_alias_ranges[5] = 0;
+__curius_alias_ranges[6] = (global::System.IntPtr)__curius_alias_pin_2;
+__curius_alias_ranges[7] = (global::System.IntPtr)first.Length * sizeof(global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32>);
+__curius_alias_ranges[8] = sizeof(global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32>);
+__curius_alias_ranges[9] = sizeof(global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32>);
+__curius_alias_ranges[10] = 4;
+__curius_alias_ranges[11] = 0;
+__curius_aliases = global::Kassyi.Curius.Runtime.Interop.HostAliasGroups.Find(__curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12)), __curius_alias_held.Combine(new byte[] {5, 5}), __curius_alias_held.Combine("head,first"));
+if (__curius_aliases != null)
+{
+__curius_aliases.CopyToDevice(__curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12)), hStream);
+__curius_alias_held.AddRegions(__curius_aliases, 2, __curius_device_arrays);
+}
+}
+bool __curius_in_aliased = __curius_aliases?.IsMember(0) == true;
+if (__curius_in_aliased)
+{
+__curius_hfunc = global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.__curius_host.__curius_functions.__curius_hfunc_SecondConstructionKernel__curius_by_address.Resolve(global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.__curius_host.__curius_sites.Table);
+}
+global::System.Int32 __curius_in_val_0 = head;
+if (__curius_in_aliased)
+{
+// Marshal ref/out scalar: head
+int __curius_size_0 = sizeof(global::System.Int32);
+if (__curius_aliases?.IsMember(0) == true)
+{
+__curius_d_0 = __curius_aliases.GetDevicePointer(0);
+}
+else
+{
+// Fast zero-allocation copy to device
+fixed (global::System.Int32* __curius_p_temp_0 = &head)
+{
+global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.AllocateAndCopy(out __curius_d_0, (global::System.IntPtr)__curius_p_temp_0, (global::System.IntPtr)__curius_size_0, hStream);
+}
+}
+__curius_kernel_params[0] = &__curius_d_0;
+}
+else
+{
+// Marshal scalar: head
+__curius_kernel_params[0] = &__curius_in_val_0;
+}
+// Marshal scalar struct: tag
+__curius_kernel_params[1] = &tag;
+// Marshal array: first
+int __curius_size_2 = checked(first.Length * sizeof(global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32>));
+global::System.IntPtr* __curius_proxy_2 = stackalloc global::System.IntPtr[2];
+__curius_proxy_2[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(first) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+((int*)(__curius_proxy_2 + 1))[0] = first.Length;
+((int*)(__curius_proxy_2 + 1))[1] = 0;
+if (__curius_size_2 > 0)
+{
+if (__curius_aliases?.IsMember(1) == true)
+{
+__curius_d_2 = __curius_aliases.GetDevicePointer(1);
+}
+else
+{
+fixed (global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32>* __curius_p_2 = first)
+{
+global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.AllocateAndCopy(out __curius_d_2, (global::System.IntPtr)__curius_p_2, (global::System.IntPtr)__curius_size_2, hStream);
+}
+}
+__curius_proxy_2[0] = __curius_d_2;
+}
+__curius_kernel_params[2] = __curius_proxy_2;
+global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.AotContexts.GrowthSelf_Array_Int32 __curius_native_3 = default;
+global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.AotContexts.Marshal_GrowthSelf_Array_Int32(ref second, ref __curius_native_3, __curius_device_arrays, hStream);
+// Marshal scalar struct: second
+__curius_kernel_params[3] = &__curius_native_3;
+__curius_kernel_params[4] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__curius_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__curius_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+if (__curius_aliases != null)
+{
+fixed (byte* __curius_alias_pin_0 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in head)), __curius_alias_pin_2 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(first))
+{
+global::System.IntPtr* __curius_alias_ranges = stackalloc global::System.IntPtr[12];
+__curius_alias_ranges[0] = (global::System.IntPtr)__curius_alias_pin_0;
+__curius_alias_ranges[1] = sizeof(global::System.Int32);
+__curius_alias_ranges[2] = sizeof(global::System.Int32);
+__curius_alias_ranges[3] = sizeof(global::System.Int32);
+__curius_alias_ranges[4] = 4;
+__curius_alias_ranges[5] = 0;
+__curius_alias_ranges[6] = (global::System.IntPtr)__curius_alias_pin_2;
+__curius_alias_ranges[7] = (global::System.IntPtr)first.Length * sizeof(global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32>);
+__curius_alias_ranges[8] = sizeof(global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32>);
+__curius_alias_ranges[9] = sizeof(global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32>);
+__curius_alias_ranges[10] = 4;
+__curius_alias_ranges[11] = 0;
+__curius_aliases.CopyToHost(__curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12)), hStream);
+}
+}
+// Skip DtoH copy for [In] array: first
+global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.AotContexts.Unmarshal_GrowthSelf_Array_Int32(ref second, ref __curius_native_3, hStream);
+global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.Wait(hStream);
+global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__curius_epoch);
+}
+finally
+{
+global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__curius_epoch);
+if (__curius_d_0 != global::System.IntPtr.Zero && !(__curius_aliases?.IsMember(0) == true)) global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.Free(__curius_d_0, hStream);
+if (__curius_d_2 != global::System.IntPtr.Zero && !(__curius_aliases?.IsMember(1) == true)) global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.Free(__curius_d_2, hStream);
+__curius_device_arrays.Free(hStream);
+__curius_aliases?.FreeDevice(hStream);
+__curius_alias_held?.Free();
+}
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchSecondConstructionKernelPtr(global::System.Int32 head, global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.AotContexts.GrowthTag_GrowthSelf1_Array_Int32 tag, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy first, global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.AotContexts.GrowthSelf_Array_Int32 second, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(first, "first");
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "FiniteGrowthKernels.SecondConstructionKernel");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("FiniteGrowthKernels.SecondConstructionKernel", "LaunchSecondConstructionKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchSecondConstructionKernel");
+using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
+{
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.__curius_host.__curius_functions.__curius_hfunc_SecondConstructionKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "FiniteGrowthKernels.SecondConstructionKernel");
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false, false, "FiniteGrowthKernels.SecondConstructionKernel");
+try
+{
+void** __curius_kernel_params = stackalloc void*[5];
+// Marshal scalar: head
+__curius_kernel_params[0] = &head;
+// Marshal device struct: tag
+__curius_kernel_params[1] = &tag;
+// Marshal device array: first
+global::System.IntPtr* __curius_proxy_2 = stackalloc global::System.IntPtr[2];
+__curius_proxy_2[0] = first.Data;
+((int*)(__curius_proxy_2 + 1))[0] = first.Length;
+((int*)(__curius_proxy_2 + 1))[1] = 0;
+__curius_kernel_params[2] = __curius_proxy_2;
+// Marshal device struct: second
+__curius_kernel_params[3] = &second;
+__curius_kernel_params[4] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__curius_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__curius_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+}
+finally
+{
+}
+}
+}
+#pragma warning restore CS8500
+public const string TwoFieldsKernel_Source = @"#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_e__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_e__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_e
+{
+int __curius_mb_Leaf;
+__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_e __curius_mb_Me() const {
+return (*this);
+}
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_e)==4,""Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<System.Int32>: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_e)==4,""Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<System.Int32>: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_e,__curius_mb_Leaf)==0,""Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<System.Int32>.Leaf: offset"");
+#endif
+#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_r1_e__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_r1_e__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_r1_e
+{
+CuriusArray<int> __curius_mb_Leaf;
+__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_r1_e __curius_mb_Me() const {
+return (*this);
+}
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_r1_e)==16,""Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<System.Int32[]>: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_r1_e)==8,""Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<System.Int32[]>: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_r1_e,__curius_mb_Leaf)==0,""Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<System.Int32[]>.Leaf: offset"");
+#endif
+#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthPair__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthPair__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthPair
+{
+__curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_e __curius_mb_First;
+__curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthSelf_g1_bSystem__Int32_r1_e __curius_mb_Second;
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthPair)==24,""Kassyi.Curius.Tests.Shared.Layout.GrowthPair: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthPair)==8,""Kassyi.Curius.Tests.Shared.Layout.GrowthPair: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthPair,__curius_mb_First)==0,""Kassyi.Curius.Tests.Shared.Layout.GrowthPair.First: offset"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthPair,__curius_mb_Second)==8,""Kassyi.Curius.Tests.Shared.Layout.GrowthPair.Second: offset"");
+#endif
+extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Layout__FiniteGrowthKernels__TwoFieldsKernel(int __curius_id_0_head, __curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthPair __curius_id_1_pair, unsigned int __curius_epoch){
+__curius_launch_epoch = __curius_epoch;
+if((int)threadIdx.x==0)
+{
+__curius_array_at(__curius_id_1_pair.__curius_mb_Second.__curius_mb_Leaf, 1, 1809003125u)=__curius_id_0_head;
+__curius_array_at(__curius_id_1_pair.__curius_mb_Second.__curius_mb_Leaf, 0, 257252953u)=__curius_add_i32(__curius_array_at(__curius_id_1_pair.__curius_mb_Second.__curius_mb_Leaf, 0, 257252953u),10);
+__curius_array_at(__curius_id_1_pair.__curius_mb_Second.__curius_mb_Leaf, 2, 1711377857u)=__curius_id_0_head;
+}
+}
+extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Layout__FiniteGrowthKernels__TwoFieldsKernel__curius_in_by_address(const int* __curius_id_0_head, __curius_ty_Kassyi__Curius__Tests__Shared__Layout__GrowthPair __curius_id_1_pair, unsigned int __curius_epoch){
+__curius_launch_epoch = __curius_epoch;
+if((int)threadIdx.x==0)
+{
+__curius_array_at(__curius_id_1_pair.__curius_mb_Second.__curius_mb_Leaf, 1, 1809003125u)=(*__curius_id_0_head);
+__curius_array_at(__curius_id_1_pair.__curius_mb_Second.__curius_mb_Leaf, 0, 257252953u)=__curius_add_i32(__curius_array_at(__curius_id_1_pair.__curius_mb_Second.__curius_mb_Leaf, 0, 257252953u),10);
+__curius_array_at(__curius_id_1_pair.__curius_mb_Second.__curius_mb_Leaf, 2, 1711377857u)=(*__curius_id_0_head);
+}
+}
+";
+private static bool __curius_layout_checked_TwoFieldsKernel;
+/// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
+public static void WarmupFunctionPointerTwoFieldsKernel() => global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.__curius_host.__curius_functions.__curius_hfunc_TwoFieldsKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.__curius_host.__curius_sites.Table);
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchTwoFieldsKernel(in global::System.Int32 head, global::Kassyi.Curius.Tests.Shared.Layout.GrowthPair pair, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+if (!__curius_layout_checked_TwoFieldsKernel)
+{
+if (global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32>>() != 4) global::Kassyi.Curius.Runtime.Interop.LayoutGuard.ThrowSizeMismatch("Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<System.Int32>", 4, global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32>>());
+{
+global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32> __curius_layout_probe = default;
+if (global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32>, byte>(ref __curius_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::System.Int32, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __curius_layout_probe.Leaf))) != 0) global::Kassyi.Curius.Runtime.Interop.LayoutGuard.ThrowFieldOffsetMismatch("Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<System.Int32>", "Leaf", 0, (long)global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Layout.GrowthSelf<global::System.Int32>, byte>(ref __curius_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::System.Int32, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __curius_layout_probe.Leaf))));
+}
+__curius_layout_checked_TwoFieldsKernel = true;
+}
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "FiniteGrowthKernels.TwoFieldsKernel");
+if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
+{
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckTargetSharedMemory(sharedMemBytes, 0, 101376, "sm_86", "FiniteGrowthKernels.TwoFieldsKernel");
+global::Kassyi.Curius.Tests.Shared.Layout.GrowthPair __curius_csharp_arg_1 = pair;
+fixed (global::System.Int32* __curius_csharp_pin_0 = &head)
+{
+global::System.Int32* __curius_csharp_arg_0 = __curius_csharp_pin_0;
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.TwoFieldsKernel(in *__curius_csharp_arg_0, __curius_csharp_arg_1));
+}
+return;
+}
+using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
+{
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.__curius_host.__curius_functions.__curius_hfunc_TwoFieldsKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "FiniteGrowthKernels.TwoFieldsKernel");
+global::Kassyi.Curius.Runtime.Interop.DeviceArrayRegions __curius_device_arrays = new();
+global::Kassyi.Curius.Runtime.Interop.HostAliasGroups? __curius_aliases = null;
+global::Kassyi.Curius.Runtime.Interop.HostAliasHeldArrays? __curius_alias_held = null;
+global::System.IntPtr __curius_d_0 = global::System.IntPtr.Zero;
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true, true, "FiniteGrowthKernels.TwoFieldsKernel");
+try
+{
+void** __curius_kernel_params = stackalloc void*[3];
+// Find the arguments that overlap and give each group one device region
+__curius_alias_held = new();
+__curius_alias_held.CopiesBack = true;
+global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.AotContexts.AliasHeldArrays_GrowthPair(ref pair, __curius_alias_held);
+__curius_alias_held.Pin();
+fixed (byte* __curius_alias_pin_0 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in head)))
+{
+global::System.IntPtr* __curius_alias_ranges = stackalloc global::System.IntPtr[6];
+__curius_alias_ranges[0] = (global::System.IntPtr)__curius_alias_pin_0;
+__curius_alias_ranges[1] = sizeof(global::System.Int32);
+__curius_alias_ranges[2] = sizeof(global::System.Int32);
+__curius_alias_ranges[3] = sizeof(global::System.Int32);
+__curius_alias_ranges[4] = 4;
+__curius_alias_ranges[5] = 0;
+__curius_aliases = global::Kassyi.Curius.Runtime.Interop.HostAliasGroups.Find(__curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 6)), __curius_alias_held.Combine(new byte[] {5}), __curius_alias_held.Combine("head"));
+if (__curius_aliases != null)
+{
+__curius_aliases.CopyToDevice(__curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 6)), hStream);
+__curius_alias_held.AddRegions(__curius_aliases, 1, __curius_device_arrays);
+}
+}
+bool __curius_in_aliased = __curius_aliases?.IsMember(0) == true;
+if (__curius_in_aliased)
+{
+__curius_hfunc = global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.__curius_host.__curius_functions.__curius_hfunc_TwoFieldsKernel__curius_by_address.Resolve(global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.__curius_host.__curius_sites.Table);
+}
+global::System.Int32 __curius_in_val_0 = head;
+if (__curius_in_aliased)
+{
+// Marshal ref/out scalar: head
+int __curius_size_0 = sizeof(global::System.Int32);
+if (__curius_aliases?.IsMember(0) == true)
+{
+__curius_d_0 = __curius_aliases.GetDevicePointer(0);
+}
+else
+{
+// Fast zero-allocation copy to device
+fixed (global::System.Int32* __curius_p_temp_0 = &head)
+{
+global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.AllocateAndCopy(out __curius_d_0, (global::System.IntPtr)__curius_p_temp_0, (global::System.IntPtr)__curius_size_0, hStream);
+}
+}
+__curius_kernel_params[0] = &__curius_d_0;
+}
+else
+{
+// Marshal scalar: head
+__curius_kernel_params[0] = &__curius_in_val_0;
+}
+global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.AotContexts.GrowthPair __curius_native_1 = default;
+global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.AotContexts.Marshal_GrowthPair(ref pair, ref __curius_native_1, __curius_device_arrays, hStream);
+// Marshal scalar struct: pair
+__curius_kernel_params[1] = &__curius_native_1;
+__curius_kernel_params[2] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__curius_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__curius_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+if (__curius_aliases != null)
+{
+fixed (byte* __curius_alias_pin_0 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in head)))
+{
+global::System.IntPtr* __curius_alias_ranges = stackalloc global::System.IntPtr[6];
+__curius_alias_ranges[0] = (global::System.IntPtr)__curius_alias_pin_0;
+__curius_alias_ranges[1] = sizeof(global::System.Int32);
+__curius_alias_ranges[2] = sizeof(global::System.Int32);
+__curius_alias_ranges[3] = sizeof(global::System.Int32);
+__curius_alias_ranges[4] = 4;
+__curius_alias_ranges[5] = 0;
+__curius_aliases.CopyToHost(__curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 6)), hStream);
+}
+}
+global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.AotContexts.Unmarshal_GrowthPair(ref pair, ref __curius_native_1, hStream);
+global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.Wait(hStream);
+global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__curius_epoch);
+}
+finally
+{
+global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__curius_epoch);
+if (__curius_d_0 != global::System.IntPtr.Zero && !(__curius_aliases?.IsMember(0) == true)) global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.Free(__curius_d_0, hStream);
+__curius_device_arrays.Free(hStream);
+__curius_aliases?.FreeDevice(hStream);
+__curius_alias_held?.Free();
+}
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchTwoFieldsKernelPtr(global::System.Int32 head, global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.AotContexts.GrowthPair pair, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "FiniteGrowthKernels.TwoFieldsKernel");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("FiniteGrowthKernels.TwoFieldsKernel", "LaunchTwoFieldsKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchTwoFieldsKernel");
+using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
+{
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.__curius_host.__curius_functions.__curius_hfunc_TwoFieldsKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "FiniteGrowthKernels.TwoFieldsKernel");
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false, false, "FiniteGrowthKernels.TwoFieldsKernel");
+try
+{
+void** __curius_kernel_params = stackalloc void*[3];
+// Marshal scalar: head
+__curius_kernel_params[0] = &head;
+// Marshal device struct: pair
+__curius_kernel_params[1] = &pair;
+__curius_kernel_params[2] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__curius_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__curius_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
 }
 finally
 {

@@ -19,7 +19,8 @@
 // ratio, (waited + typical run time) / typical run time: a short job goes first, and a long one rises the longer it
 // waits, so that none starves; then a job that has waited longer than max(10 minutes, its typical run time) goes ahead,
 // oldest first, and the others are taken worktree by worktree in turn (the root of each job's directory), one per
-// round, for the CPU slots and the GPU turns alike. A later job may start in free slots when it does not delay the
+// round, for the CPU slots and the GPU turns alike. The priorities of the chats (`priority "<chat>" <n>`, 1 first) then
+// share the run time 6:3:1 (priorities.shares), and the rules above hold within a priority. A later job may start in free slots when it does not delay the
 // first job (backfilling): it ends before the first job could start, counting every running job at its longest recorded
 // time, or it fits in the slots the first job leaves free. `backfill` keeps arrival order with backfilling; `fifo`
 // keeps arrival order without it (neither has the round-robin or the bound). `move <id> --first` / `--before <id>` put
@@ -30,6 +31,8 @@
 // so it survives a restart, and `pause --until-idle` waits until no job runs. `mode fixed <n>` runs at most n jobs that
 // take memory at once; `mode auto` (the default) lets the free memory decide by what this machine's jobs were measured
 // to take, and runs the fixed number until enough is measured (grant-mode.json, kept across restarts).
+// `tune` works a fixed number out from this machine's record and a budget (minutes a day below the memory reserve,
+// tune.json); `mode tuned` runs that number.
 //
 // Shared GPU turns: a turn that asks to share (`share: "shared"`) runs beside other shared turns, up to `serve
 // --gpu-slots <n>` (default config resources.gpu.slots, 1). A second one starts only after the probe of

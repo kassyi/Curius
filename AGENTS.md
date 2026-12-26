@@ -43,6 +43,7 @@ Only the rules marked *always loaded* are in your context from the start. Read e
 - [Test Architecture & TDD Methodology](.agents/rules/test-architecture.md): before writing or changing a test. Tiers, snapshots (`.verified.cs`), attributes and names, the test analyzers.
 - [Test Execution (`just`)](.agents/rules/test-execution.md): before running tests, fuzzing or mutation testing, or acting on a pull request (CI, review labels, merging).
 - [Chat Registry and Calls](.agents/rules/chat-registry.md): when starting a Claude chat or calling another chat ("call <name>"). The registry in tmp/status, the topic confirmation, resolving a call name before SendMessage.
+- [Manager Charter](.agents/rules/manager-charter.md): when you are the manager chat, when the manager sends a plan back, or before asking the user a question that a rule, a decision or evidence may already answer. Duties and authority of the manager, what goes to the user.
 - [Agent Scripts](.agents/rules/agent-scripts.md): before writing or changing a script or a `justfile` recipe. Node built-ins only (no `.sh` / `.ps1`), compiler-owned logic in a `Kassyi.Curius.Compiler.Generators` mode, the script catalog.
 - [Issue Priority (Milestones)](.agents/rules/issue-milestones.md): before filing or triaging an issue, choosing a milestone, or picking what to work on next.
 - [Label Colors](.agents/rules/issue-labels.md): before creating or recoloring a GitHub label.
@@ -63,6 +64,7 @@ You **MUST** load and read the corresponding skill using `view_file` when perfor
 - [Form Coverage Matrix](.agents/skills/form-coverage-matrix/SKILL.md): Before adding or fixing a per-form rule in `src/Compiler` (analyzer check, lowering rule, predicate, diagnostic) and before a second fix of one issue: a closed form table, a fail-closed default, one predicate shared by the analyzer and the generator.
 - [Cross-Path Parity](.agents/skills/cross-path-parity/SKILL.md): Before changing behavior implemented in more than one place (CUDA / native / managed, analyzer / generator, IR / syntax route, preludes, mirror methods): the path pairs that drifted and how to find the twin.
 - [C# to C++/CUDA Divergence](.agents/skills/csharp-cpp-divergence/SKILL.md): Before emitting C++ or CUDA for a C# construct, folding constants, mapping a BCL member or reading operand order from Roslyn: where C++, the toolchains and Roslyn differ from C#, and the oracle-first procedure.
+- [Patrol](.agents/skills/patrol/SKILL.md): Searching the whole code base for the bugs agents leave behind: splits it into areas, sends read-only subagents to area x method cells, reproduces and files what they find. `/patrol` asks for the number of subagents first, `/patrol skipinterview` scans with the defaults of `.agents/patrol.json`.
 - [Tooling State and Command Parsing](.agents/skills/tooling-state-and-command-parsing/SKILL.md): Before changing the job queue, a hook, or a Node script that parses commands, tracks processes, holds locks or retries: allow-list grammars, hook failure modes, process identity, simulated interleavings.
 
 ### Symbol Mapping & Demangling Tools (`*.csym.json`)
