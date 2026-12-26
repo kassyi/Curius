@@ -763,6 +763,8 @@ __builtin_unreachable();
 // pointer here (ErrorChannel.hpp)
 template <typename TSite>
 __device__ __forceinline__ void __curius_ensure_stack(TSite) {}
+template <typename TSite>
+__device__ __forceinline__ void __curius_ensure_stack(TSite, unsigned long long) {}
 
 template <CuriusErrorCode ErrorCode>
 __device__ inline const char* __curius_range_message() {
