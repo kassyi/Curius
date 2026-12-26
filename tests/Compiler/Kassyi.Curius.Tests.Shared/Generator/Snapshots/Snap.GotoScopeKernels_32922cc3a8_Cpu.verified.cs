@@ -3990,8 +3990,8 @@ if(__curius_id_1_flag==0)
 {
 goto __curius_id_3_skip;
 }
-int* __curius_id_2_shared;
-__curius_id_2_shared = (int*)__curius_allocate_smem_static(0xae0ec87360686853ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_2_shared;
+__curius_id_2_shared = __curius_new_smem_static<int>(0xae0ec87360686853ull, 4);
 __curius_id_2_shared[0]=__curius_add_i32(__curius_id_1_flag,3);
 __curius_array_at(__curius_id_0_data, 0, 1229245119u)=__curius_id_2_shared[0];
 __curius_id_3_skip:
@@ -4294,12 +4294,12 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-int* __curius_id_2_shared = (int*)__curius_allocate_smem_static(0x2921596240efed17ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_2_shared = __curius_new_smem_static<int>(0x2921596240efed17ull, 4);
 if(__curius_id_1_flag==0)
 {
 goto __curius_id_4_skip;
 }
-int* __curius_id_3_alias;
+__curius_shared_memory<int> __curius_id_3_alias;
 __curius_id_3_alias = __curius_id_2_shared;
 __curius_id_3_alias[0]=__curius_add_i32(__curius_id_1_flag,3);
 __curius_array_at(__curius_id_0_data, 0, 656673535u)=__curius_id_3_alias[0];

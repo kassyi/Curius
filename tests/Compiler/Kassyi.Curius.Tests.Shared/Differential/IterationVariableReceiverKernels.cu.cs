@@ -22,6 +22,23 @@ public partial struct IterVarCounter
     }
 
     public int Next => AddGet(1);
+
+    public int this[int v] => AddGet(v);
+}
+
+/// <summary>A struct whose getter returns a reference to the next element of an array.</summary>
+public struct IterVarCursor
+{
+    public int[] Data;
+    public int At;
+
+    public ref int Next => ref Data[At++];
+}
+
+/// <summary>A struct whose field has a ref-returning getter that changes it.</summary>
+public struct IterVarCursorHolder
+{
+    public IterVarCursor Cursor;
 }
 
 /// <summary>A disposable struct resource for <see langword="using"/> variables.</summary>
@@ -40,6 +57,22 @@ public partial struct IterVarResource : IDisposable
         X += v;
         return X;
     }
+
+    public void Dispose()
+    {
+    }
+}
+
+/// <summary>A struct whose field has a mutating method: the field of a readonly variable is called on a copy.</summary>
+public struct IterVarOuter
+{
+    public IterVarCounter Inner;
+}
+
+/// <summary>A disposable struct that holds a struct with a mutating method.</summary>
+public partial struct IterVarOuterResource : IDisposable
+{
+    public IterVarCounter Inner;
 
     public void Dispose()
     {
@@ -196,6 +229,163 @@ public static partial class IterationVariableReceiverKernels
             sum += c.X;
         }
         r[t * 2] = sum;
+        r[t * 2 + 1] = ret;
+    }
+
+    // A field of a foreach or using variable is a value in C#: the method is called on a copy of the field.
+    [GpuKernel]
+    public static void ForeachFieldMethodKernel(int[] data, IterVarOuter[] items, int[] r)
+    {
+        int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (t >= data.Length) { return; }
+        int sum = 0;
+        int ret = 0;
+        foreach (var c in items)
+        {
+            ret += c.Inner.AddGet(5);
+            sum += c.Inner.X;
+        }
+        r[t * 2] = sum;
+        r[t * 2 + 1] = ret;
+    }
+
+    [GpuKernel]
+    public static void ForeachFieldGetterKernel(int[] data, IterVarOuter[] items, int[] r)
+    {
+        int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (t >= data.Length) { return; }
+        int sum = 0;
+        int ret = 0;
+        foreach (var c in items)
+        {
+            ret += c.Inner.Next;
+            sum += c.Inner.X;
+        }
+        r[t * 2] = sum;
+        r[t * 2 + 1] = ret;
+    }
+
+    // The state machines keep the variable in an ordinary local or context field, which C# would not copy.
+    [GpuKernel]
+    public static void ForeachFieldAcrossBarrierKernel(int[] data, IterVarOuter[] items, int[] r)
+    {
+        int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        int sum = 0;
+        int ret = 0;
+        foreach (var c in items)
+        {
+            ret += c.Inner.AddGet(5);
+            Gpu.SyncThreads();
+            sum += c.Inner.X;
+        }
+        r[t * 2] = sum;
+        r[t * 2 + 1] = ret;
+    }
+
+    [GpuKernel]
+    public static void UsingFieldMethodKernel(int[] data, IterVarOuter[] items, int[] r)
+    {
+        int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (t >= data.Length) { return; }
+        int ret;
+        int x;
+        using (var d = new IterVarOuterResource { Inner = new IterVarCounter(3) })
+        {
+            ret = d.Inner.AddGet(5);
+            x = d.Inner.X;
+        }
+        r[t * 2] = x;
+        r[t * 2 + 1] = ret;
+    }
+
+    // An in parameter that a frame holds across the barrier stays readonly: 8 in the return value, 3 in the variable.
+    [GpuKernel]
+    public static void InParameterFieldAcrossBarrierKernel(int[] data, IterVarOuter[] items, int[] r)
+    {
+        int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        var source = new IterVarOuter { Inner = new IterVarCounter(3) };
+        int both = AddAcrossBarrier(in source);
+        r[t * 2] = both % 100;
+        r[t * 2 + 1] = both / 100;
+    }
+
+    [GpuDeviceFunction]
+    private static int AddAcrossBarrier(in IterVarOuter c)
+    {
+        int ret = (c.Inner).AddGet(5);
+        Gpu.SyncThreads();
+        return ret * 100 + c.Inner.X;
+    }
+
+    // The result of the getter is assigned: the getter still runs on a copy, so both writes reach the same element.
+    [GpuKernel]
+    public static void InParameterRefGetterAcrossBarrierKernel(int[] data, IterVarOuter[] items, int[] r)
+    {
+        int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        var source = new IterVarCursorHolder { Cursor = new IterVarCursor { Data = r, At = t * 2 } };
+        r[t * 2] = 0;
+        r[t * 2 + 1] = 0;
+        int moved = WriteTwiceAcrossBarrier(in source) - t * 2;
+        r[t * 2 + 1] += moved;
+    }
+
+    [GpuDeviceFunction]
+    private static int WriteTwiceAcrossBarrier(in IterVarCursorHolder c)
+    {
+        c.Cursor.Next += 7;
+        c.Cursor.Next += 7;
+        Gpu.SyncThreads();
+        return c.Cursor.At;
+    }
+
+    [GpuKernel]
+    public static void ForeachFieldAccessorsAcrossBarrierKernel(int[] data, IterVarOuter[] items, int[] r)
+    {
+        int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        int sum = 0;
+        int ret = 0;
+        foreach (var c in items)
+        {
+            ret += (c.Inner).Next + c.Inner[5];
+            Gpu.SyncThreads();
+            sum += c.Inner.X;
+        }
+        r[t * 2] = sum;
+        r[t * 2 + 1] = ret;
+    }
+
+    // The opposite side: a ref foreach variable and a pattern variable are variables, and so are their fields.
+    [GpuKernel]
+    public static void ForeachRefFieldMethodKernel(int[] data, IterVarOuter[] items, int[] r)
+    {
+        int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (t >= data.Length) { return; }
+        var seg = items.AsSpan(t * 3, 3);
+        int sum = 0;
+        int ret = 0;
+        foreach (ref var c in seg)
+        {
+            ret += c.Inner.AddGet(5);
+            sum += c.Inner.X;
+        }
+        r[t * 2] = sum;
+        r[t * 2 + 1] = ret;
+    }
+
+    [GpuKernel]
+    public static void PatternFieldMethodKernel(int[] data, IterVarOuter[] items, int[] r)
+    {
+        int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (t >= data.Length) { return; }
+        var source = new IterVarOuter { Inner = new IterVarCounter(3) };
+        int ret = 0;
+        int x = 0;
+        if (source is IterVarOuter p)
+        {
+            ret = p.Inner.AddGet(5);
+            x = p.Inner.X;
+        }
+        r[t * 2] = x;
         r[t * 2 + 1] = ret;
     }
 }

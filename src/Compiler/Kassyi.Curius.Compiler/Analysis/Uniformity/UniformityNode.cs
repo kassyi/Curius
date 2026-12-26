@@ -15,4 +15,9 @@ internal sealed class UniformityNode
 
     /// <summary>The values that the events of the node write.</summary>
     public ImmutableArray<int>.Builder Written { get; } = ImmutableArray.CreateBuilder<int>();
+
+    /// <summary>
+    /// The values that the events of the node write only through the context parameter of a <c>Gpu.ForUnroll</c> body.
+    /// </summary>
+    public ImmutableArray<int>.Builder ContextWritten { get; } = ImmutableArray.CreateBuilder<int>();
 }

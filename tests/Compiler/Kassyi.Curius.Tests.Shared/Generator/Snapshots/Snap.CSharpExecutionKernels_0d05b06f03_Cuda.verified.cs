@@ -2075,7 +2075,11 @@ finally
 public const string SharedMemoryKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Runtime__CSharpExecutionKernels__SharedMemoryKernel(CuriusArray<int> __curius_id_0_data, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 __shared__ int __curius_id_1_tile[32];
-__curius_id_1_tile[(int)threadIdx.x]=__curius_array_at(__curius_id_0_data, (int)threadIdx.x, 597053405u);
+([&]() {
+auto&& __curius_seq_0 = __curius_id_1_tile[(int)threadIdx.x];
+int __curius_seq_1 = __curius_array_at(__curius_id_0_data, (int)threadIdx.x, 597053405u);
+return __curius_seq_0 = __curius_seq_1;
+}());
 __curius_array_at(__curius_id_0_data, (int)threadIdx.x, 1346481842u)=__curius_add_i32(__curius_id_1_tile[(int)threadIdx.x],1);
 }
 ";

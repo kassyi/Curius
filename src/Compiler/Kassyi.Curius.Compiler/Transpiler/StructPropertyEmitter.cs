@@ -47,11 +47,10 @@ internal static class StructPropertyEmitter
         if ((property.ReturnsByRef || property.ReturnsByRefReadonly) &&
             property.Type is INamedTypeSymbol { TypeArguments.Length: 1 } sharedMemory && sharedMemory.IsSharedMemoryType())
         {
-            // A reference to a SharedMemory<T> is a reference to the T* that a field is (StructMemberEmitter), as for a
-            // ref-returning method (MethodSignatureTranspiler): T*& or, readonly on the handle and not on the elements,
-            // T* const&
-            context.Emitter.Dialect.AppendType(ref context, sharedMemory.TypeArguments[0]);
-            context.Emitter.Writer.Append('*');
+            // A reference to a SharedMemory<T> is a reference to the handle that a field is (StructMemberEmitter), as for a
+            // ref-returning method (MethodSignatureTranspiler). On CUDA it is T*& or, readonly on the handle and not on
+            // the elements, T* const&
+            context.Emitter.Dialect.AppendType(ref context, sharedMemory);
             context.Emitter.Writer.AppendIf(property.ReturnsByRefReadonly, " const");
         }
         else

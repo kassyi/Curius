@@ -172,6 +172,15 @@ internal static class IrMemberEffects
                 continue;
             }
 
+            // A getter whose value an in parameter takes is called here, before the later arguments
+            if (argument.Value is IrPropertyReference { Property: { RefKind: RefKind.None } property } &&
+                MemberEffects.IsUserAccessorProperty(property))
+            {
+                walker.AddValue(argument.Value);
+                walker.ReadMemory();
+                continue;
+            }
+
             var root = walker.AddLocation(argument.Value);
 
             // The callee reads through a ref / in / ref readonly parameter, as part of this call

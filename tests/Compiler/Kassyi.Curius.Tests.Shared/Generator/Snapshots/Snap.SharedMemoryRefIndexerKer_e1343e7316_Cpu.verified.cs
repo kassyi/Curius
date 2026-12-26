@@ -67,7 +67,7 @@ bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_tid;
-int* __curius_id_2_counter;
+__curius_shared_memory<int> __curius_id_2_counter;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefIndexerKernels__AtomicAddSharedMemoryKernel(const CuriusArray<int>& __curius_in___curius_id_0_output, __curius_context_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefIndexerKernels__AtomicAddSharedMemoryKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
@@ -83,7 +83,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_1_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_2_counter={ (int*)__curius_allocate_smem_static(0x1bd02f9116528034ull, (1) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_2_counter={ __curius_new_smem_static<int>(0x1bd02f9116528034ull, 1) };
 if(__curius_ctx->__curius_id_1_tid==0)
 {
 __curius_ctx->__curius_id_2_counter[0]=0;
@@ -415,8 +415,8 @@ bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_tid;
-unsigned long long* __curius_id_2_bar;
-int* __curius_id_3_data;
+__curius_shared_memory<unsigned long long> __curius_id_2_bar;
+__curius_shared_memory<int> __curius_id_3_data;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefIndexerKernels__MBarrierSharedMemoryKernel(const CuriusArray<int>& __curius_in___curius_id_0_output, __curius_context_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefIndexerKernels__MBarrierSharedMemoryKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
@@ -432,8 +432,8 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_1_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_2_bar={ (unsigned long long*)__curius_allocate_smem_static(0xce87adafb88aab82ull, (1) * sizeof(unsigned long long), alignof(unsigned long long)) };
-__curius_ctx->__curius_id_3_data={ (int*)__curius_allocate_smem_static(0xce87aeafb88aad35ull, (32) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_2_bar={ __curius_new_smem_static<unsigned long long>(0xce87adafb88aab82ull, 1) };
+__curius_ctx->__curius_id_3_data={ __curius_new_smem_static<int>(0xce87aeafb88aad35ull, 32) };
 if(__curius_ctx->__curius_id_1_tid==0)
 {
 (static_cast<void>(&__curius_ctx->__curius_id_2_bar[0]),static_cast<void>(32),__curius_unsupported(""Gpu.MBarrierInit is not implemented by the StandardCppDialect dialect""));

@@ -2589,7 +2589,15 @@ __syncthreads();
 __curius_array_at(__curius_id_1_threadOutput, __curius_id_4_gid, 1925691957u)=__curius_id_5_sU64[__curius_id_3_localTid&3];
 if(__curius_id_3_localTid==0)
 {
-unsigned long long __curius_id_7_blockU64Xor = __curius_id_5_sU64[0]^__curius_id_5_sU64[1]^__curius_id_5_sU64[2]^__curius_id_5_sU64[3];
+unsigned long long __curius_id_7_blockU64Xor = ([&]() {
+auto __curius_seq_0 = __curius_id_5_sU64[0];
+auto __curius_seq_1 = __curius_id_5_sU64[1];
+auto __curius_seq_2 = __curius_seq_0^__curius_seq_1;
+auto __curius_seq_3 = __curius_id_5_sU64[2];
+auto __curius_seq_4 = __curius_seq_2^__curius_seq_3;
+auto __curius_seq_5 = __curius_id_5_sU64[3];
+return __curius_seq_4^__curius_seq_5;
+}());
 atomicXor(&__curius_array_at(__curius_id_2_globalSummary, 0, 1861195111u),__curius_id_7_blockU64Xor);
 }
 }
@@ -2801,7 +2809,15 @@ __curius_atomicCAS(&__curius_id_7_sInterlocked[0],1000,(-999999));
 __syncthreads();
 if(__curius_id_5_localTid==0)
 {
-int __curius_id_13_blockSharedSum = __curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_id_7_sInterlocked[0],__curius_id_7_sInterlocked[1]),__curius_id_7_sInterlocked[2]),__curius_id_7_sInterlocked[3]);
+int __curius_id_13_blockSharedSum = ([&]() {
+auto __curius_seq_0 = __curius_id_7_sInterlocked[0];
+auto __curius_seq_1 = __curius_id_7_sInterlocked[1];
+auto __curius_seq_2 = __curius_add_i32(__curius_seq_0,__curius_seq_1);
+auto __curius_seq_3 = __curius_id_7_sInterlocked[2];
+auto __curius_seq_4 = __curius_add_i32(__curius_seq_2,__curius_seq_3);
+auto __curius_seq_5 = __curius_id_7_sInterlocked[3];
+return __curius_add_i32(__curius_seq_4,__curius_seq_5);
+}());
 __curius_atomicAdd(&__curius_array_at(__curius_id_3_contendedState, 2, 1796078136u),__curius_id_13_blockSharedSum);
 }
 __curius_atomicAdd(&__curius_array_at(__curius_id_3_contendedState, 0, 845054873u),__curius_id_6_v);
@@ -4127,8 +4143,24 @@ __curius_array_at(__curius_id_7_oldExchOut, __curius_id_10_gid, 1169435814u)=__c
 __syncthreads();
 if(__curius_id_9_localTid==0)
 {
-float __curius_id_16_blockStaticSum = __curius_id_11_sStatic[0]+__curius_id_11_sStatic[1]+__curius_id_11_sStatic[2]+__curius_id_11_sStatic[3];
-float __curius_id_17_blockDynSum = __curius_id_12_sDyn[0]+__curius_id_12_sDyn[1]+__curius_id_12_sDyn[2]+__curius_id_12_sDyn[3];
+float __curius_id_16_blockStaticSum = ([&]() {
+auto __curius_seq_0 = __curius_id_11_sStatic[0];
+auto __curius_seq_1 = __curius_id_11_sStatic[1];
+auto __curius_seq_2 = __curius_seq_0+__curius_seq_1;
+auto __curius_seq_3 = __curius_id_11_sStatic[2];
+auto __curius_seq_4 = __curius_seq_2+__curius_seq_3;
+auto __curius_seq_5 = __curius_id_11_sStatic[3];
+return __curius_seq_4+__curius_seq_5;
+}());
+float __curius_id_17_blockDynSum = ([&]() {
+auto __curius_seq_6 = __curius_id_12_sDyn[0];
+auto __curius_seq_7 = __curius_id_12_sDyn[1];
+auto __curius_seq_8 = __curius_seq_6+__curius_seq_7;
+auto __curius_seq_9 = __curius_id_12_sDyn[2];
+auto __curius_seq_10 = __curius_seq_8+__curius_seq_9;
+auto __curius_seq_11 = __curius_id_12_sDyn[3];
+return __curius_seq_10+__curius_seq_11;
+}());
 atomicAdd(&__curius_array_at(__curius_id_3_summaryFloats, 2, 1989992121u),__curius_id_16_blockStaticSum);
 atomicAdd(&__curius_array_at(__curius_id_3_summaryFloats, 3, 517040353u),__curius_id_17_blockDynSum);
 }
@@ -4252,7 +4284,15 @@ atomicAdd(&__curius_id_5_sBlock[__curius_id_2_localTid&3],__curius_id_4_x);
 __syncthreads();
 if(__curius_id_2_localTid==0)
 {
-float __curius_id_6_blockTotal = (__curius_id_5_sBlock[0]+__curius_id_5_sBlock[1])+(__curius_id_5_sBlock[2]+__curius_id_5_sBlock[3]);
+float __curius_id_6_blockTotal = ([&]() {
+auto __curius_seq_0 = __curius_id_5_sBlock[0];
+auto __curius_seq_1 = __curius_id_5_sBlock[1];
+auto __curius_seq_2 = __curius_seq_0+__curius_seq_1;
+auto __curius_seq_3 = __curius_id_5_sBlock[2];
+auto __curius_seq_4 = __curius_id_5_sBlock[3];
+auto __curius_seq_5 = __curius_seq_3+__curius_seq_4;
+return __curius_seq_2+__curius_seq_5;
+}());
 atomicAdd(&__curius_array_at(__curius_id_1_accumulators, 2, 2141727850u),__curius_id_6_blockTotal);
 }
 }

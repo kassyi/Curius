@@ -217,9 +217,9 @@ int __curius_id_16_gdimX;
 int __curius_id_17_gdimY;
 int __curius_id_18_gdimZ;
 int __curius_id_19_tid;
-int* __curius_id_20_staticCache;
-float* __curius_id_21_dynamicCache;
-int* __curius_id_22_targetTypedCache;
+__curius_shared_memory<int> __curius_id_20_staticCache;
+__curius_shared_memory<float> __curius_id_21_dynamicCache;
+__curius_shared_memory<int> __curius_id_22_targetTypedCache;
 __curius_ty_DebugReduc__PhysicsVector __curius_id_23_p;
 __curius_ty_DebugReduc__SpecTypes __curius_id_24_types;
 __curius_ty_DebugReduc__Point __curius_id_25_origin;
@@ -259,9 +259,9 @@ __curius_ctx->__curius_id_16_gdimX=(int)gridDim.x;
 __curius_ctx->__curius_id_17_gdimY=(int)gridDim.y;
 __curius_ctx->__curius_id_18_gdimZ=(int)gridDim.z;
 __curius_ctx->__curius_id_19_tid=__curius_add_i32(__curius_ctx->__curius_id_7_tx,__curius_mul_i32(__curius_ctx->__curius_id_10_bx,__curius_ctx->__curius_id_13_bdimX));
-__curius_ctx->__curius_id_20_staticCache={ (int*)__curius_allocate_smem_static(0xe20e17017ad9529aull, (10000) * sizeof(int), alignof(int)) };
-__curius_ctx->__curius_id_21_dynamicCache={ (float*)__curius_allocate_smem_dynamic(0xe20e18017ad9544dull, (long long)(__curius_ctx->__curius_id_4_particleCount), sizeof(float), alignof(float), ""an unknown place"") };
-__curius_ctx->__curius_id_22_targetTypedCache={ (int*)__curius_allocate_smem_static(0xe20e15017ad94f34ull, (256) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_20_staticCache={ __curius_new_smem_static<int>(0xe20e17017ad9529aull, 10000) };
+__curius_ctx->__curius_id_21_dynamicCache={ __curius_new_smem_dynamic<float>(0xe20e18017ad9544dull, __curius_ctx->__curius_id_4_particleCount, ""an unknown place"") };
+__curius_ctx->__curius_id_22_targetTypedCache={ __curius_new_smem_static<int>(0xe20e15017ad94f34ull, 256) };
 if(!(__curius_ctx->__curius_id_19_tid<__curius_ctx->__curius_id_4_particleCount))
 {
 goto __curius_switch_1_state_2;

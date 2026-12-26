@@ -1501,7 +1501,11 @@ __shared__ int __curius_id_4_shared[64];
 int __curius_id_5_result = (-1);
 if(__curius_id_3_lane<16)
 {
-__curius_id_4_shared[__curius_id_2_t]=__curius_mul_i32(__curius_array_at(__curius_id_0_input, __curius_id_2_t, 1727002922u),2);
+([&]() {
+auto&& __curius_seq_0 = __curius_id_4_shared[__curius_id_2_t];
+int __curius_seq_1 = __curius_mul_i32(__curius_array_at(__curius_id_0_input, __curius_id_2_t, 1727002922u),2);
+return __curius_seq_0 = __curius_seq_1;
+}());
 __syncwarp(0x0000FFFFu);
 __curius_id_5_result=__curius_id_4_shared[__curius_id_2_t^1];
 }

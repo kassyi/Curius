@@ -77,7 +77,11 @@ return __curius_add_i32(__curius_id_1_m[__curius_id_3_i],__curius_id_2_b);
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Differential__SharedCountOrderDifferentialKernels__Pair(int* __curius_id_0_a, int* __curius_id_1_b, int __curius_id_2_i){
 __curius_id_0_a[__curius_id_2_i]=1;
 __curius_id_1_b[__curius_id_2_i]=2;
-return __curius_add_i32(__curius_mul_i32(__curius_id_0_a[__curius_id_2_i],100),__curius_id_1_b[__curius_id_2_i]);
+return ([&]() {
+auto __curius_seq_0 = __curius_mul_i32(__curius_id_0_a[__curius_id_2_i],100);
+auto __curius_seq_1 = __curius_id_1_b[__curius_id_2_i];
+return __curius_add_i32(__curius_seq_0,__curius_seq_1);
+}());
 }
 
 ";

@@ -305,6 +305,32 @@ inline void* __curius_allocate_smem_dynamic(unsigned long long siteKey, long lon
     return arena.dynamic_buffer() + region->offset;
 }
 
+// A SharedMemory<T>: the memory of its declaration and the count it was created with. C# throws IndexOutOfRangeException
+// for an index outside [0, length) when it takes the element, whoever holds the handle (a device function, a struct), so
+// the count travels with it. The elements of a readonly handle can be written, as in C#. A trivial type: a goto may jump
+// past the declaration of one
+template <typename T>
+struct __curius_shared_memory {
+    T* data;
+    int length;
+    T& operator[](int index) const {
+        if (static_cast<unsigned int>(index) >= static_cast<unsigned int>(length)) {
+            __curius_trap_abort(CuriusErrorCode::IndexOutOfRange, __curius_range_message<CuriusErrorCode::IndexOutOfRange>());
+        }
+        return data[index];
+    }
+};
+
+template <typename T>
+inline __curius_shared_memory<T> __curius_new_smem_static(unsigned long long siteKey, int count) {
+    return {static_cast<T*>(__curius_allocate_smem_static(siteKey, static_cast<size_t>(count) * sizeof(T), alignof(T))), count};
+}
+
+template <typename T>
+inline __curius_shared_memory<T> __curius_new_smem_dynamic(unsigned long long siteKey, int count, const char* place) {
+    return {static_cast<T*>(__curius_allocate_smem_dynamic(siteKey, count, sizeof(T), alignof(T), place)), count};
+}
+
 // --- Grid syncs of cooperative kernels (#664) ---
 // [WHY] The native launcher of a cooperative kernel runs the grid in phases: in each phase every block runs until all of
 // its threads have reached Gpu.SyncGrid or finished, and the next phase starts when every block has reached the grid

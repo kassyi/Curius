@@ -205,7 +205,11 @@ __curius_array_at(__curius_id_0_buffer, __curius_id_5_tid, 1428883215u)=__curius
 __curius_grid_sync();
 int __curius_id_7_next = __curius_array_at(__curius_id_0_buffer, __curius_rem_i32(__curius_add_i32(__curius_id_5_tid,(int)blockDim.x),__curius_mul_i32((int)gridDim.x,(int)blockDim.x),513708000u), 59976150u);
 __curius_grid_sync();
-__curius_array_at(__curius_id_1_output, __curius_id_5_tid, 2137500311u)=__curius_add_i32(__curius_add_i32(__curius_id_7_next,__curius_id_3_staticCopy[(__curius_add_i32(__curius_id_6_local,1))%(int)blockDim.x]),__curius_id_4_dynamicCopy[(__curius_add_i32(__curius_id_6_local,2))%(int)blockDim.x]);
+__curius_array_at(__curius_id_1_output, __curius_id_5_tid, 2137500311u)=([&]() {
+auto __curius_seq_0 = __curius_add_i32(__curius_id_7_next,__curius_id_3_staticCopy[(__curius_add_i32(__curius_id_6_local,1))%(int)blockDim.x]);
+auto __curius_seq_1 = __curius_id_4_dynamicCopy[(__curius_add_i32(__curius_id_6_local,2))%(int)blockDim.x];
+return __curius_add_i32(__curius_seq_0,__curius_seq_1);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

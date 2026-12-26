@@ -82,9 +82,9 @@ bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_intOutput;
 CuriusArray<float> __curius_id_1_floatOutput;
 CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__CustomPoint> __curius_id_2_pointOutput;
-int* __curius_id_3_intSmem;
-float* __curius_id_4_floatSmem;
-__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__CustomPoint* __curius_id_5_pointSmem;
+__curius_shared_memory<int> __curius_id_3_intSmem;
+__curius_shared_memory<float> __curius_id_4_floatSmem;
+__curius_shared_memory<__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__CustomPoint> __curius_id_5_pointSmem;
 int __curius_id_6_tid;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__MemoryAndFixedArraysKernels__SharedMemoryStaticKernel(const CuriusArray<int>& __curius_in___curius_id_0_intOutput, const CuriusArray<float>& __curius_in___curius_id_1_floatOutput, const CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__CustomPoint>& __curius_in___curius_id_2_pointOutput, __curius_context_Kassyi__Curius__Tests__Shared__Syntax__MemoryAndFixedArraysKernels__SharedMemoryStaticKernel* __curius_ctx){
@@ -102,9 +102,9 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-__curius_ctx->__curius_id_3_intSmem={ (int*)__curius_allocate_smem_static(0x23e9e6f412e76294ull, (256) * sizeof(int), alignof(int)) };
-__curius_ctx->__curius_id_4_floatSmem={ (float*)__curius_allocate_smem_static(0x23e9e7f412e76447ull, (256) * sizeof(float), alignof(float)) };
-__curius_ctx->__curius_id_5_pointSmem={ (__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__CustomPoint*)__curius_allocate_smem_static(0x23e9e8f412e765faull, (64) * sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__CustomPoint), alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__CustomPoint)) };
+__curius_ctx->__curius_id_3_intSmem={ __curius_new_smem_static<int>(0x23e9e6f412e76294ull, 256) };
+__curius_ctx->__curius_id_4_floatSmem={ __curius_new_smem_static<float>(0x23e9e7f412e76447ull, 256) };
+__curius_ctx->__curius_id_5_pointSmem={ __curius_new_smem_static<__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__CustomPoint>(0x23e9e8f412e765faull, 64) };
 __curius_ctx->__curius_id_6_tid=(int)threadIdx.x;
 if(__curius_ctx->__curius_id_6_tid<256)
 {
@@ -113,9 +113,13 @@ __curius_ctx->__curius_id_4_floatSmem[__curius_ctx->__curius_id_6_tid]=__curius_
 }
 if(__curius_ctx->__curius_id_6_tid<64)
 {
-__curius_ctx->__curius_id_5_pointSmem[__curius_ctx->__curius_id_6_tid]=([&]() {
+([&]() {
+auto&& __curius_seq_0 = __curius_ctx->__curius_id_5_pointSmem[__curius_ctx->__curius_id_6_tid];
+__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__CustomPoint __curius_seq_1 = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__CustomPoint __curius_tmp{}; __curius_tmp.__curius_mb_X = __curius_ctx->__curius_id_6_tid*1.0f; __curius_tmp.__curius_mb_Y = __curius_ctx->__curius_id_6_tid*2.0f; return __curius_tmp; }
 ());
+return __curius_seq_0 = __curius_seq_1;
+}());
 }
 __curius_yielded_for_block_barrier=true;
 __curius_state=1;

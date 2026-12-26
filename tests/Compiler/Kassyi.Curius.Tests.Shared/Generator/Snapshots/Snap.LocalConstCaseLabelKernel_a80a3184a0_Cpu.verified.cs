@@ -1978,7 +1978,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_2_tid = (int)threadIdx.x;
-int* __curius_id_3_s = (int*)__curius_allocate_smem_static(0x61270dd163bc4ef3ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_3_s = __curius_new_smem_static<int>(0x61270dd163bc4ef3ull, 4);
 __curius_id_3_s[__curius_id_2_tid]=__curius_id_2_tid;
 __curius_array_at(__curius_id_0_result, __curius_id_2_tid, 1409060319u)=__curius_id_3_s[__curius_id_2_tid];
 __curius_state=-1;

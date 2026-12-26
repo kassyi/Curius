@@ -165,8 +165,8 @@ bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_buffer;
 CuriusArray<int> __curius_id_1_output;
 int __curius_id_2_n;
-int* __curius_id_3_staticCopy;
-int* __curius_id_4_dynamicCopy;
+__curius_shared_memory<int> __curius_id_3_staticCopy;
+__curius_shared_memory<int> __curius_id_4_dynamicCopy;
 int __curius_id_5_tid;
 int __curius_id_6_local;
 int __curius_id_7_next;
@@ -186,8 +186,8 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-__curius_ctx->__curius_id_3_staticCopy={ (int*)__curius_allocate_smem_static(0xdba9222925f64d08ull, (32) * sizeof(int), alignof(int)) };
-__curius_ctx->__curius_id_4_dynamicCopy={ (int*)__curius_allocate_smem_dynamic(0xdba9232925f64ebbull, (long long)(__curius_ctx->__curius_id_2_n), sizeof(int), alignof(int), ""GridSyncPhaseKernels.cs(20,27)"") };
+__curius_ctx->__curius_id_3_staticCopy={ __curius_new_smem_static<int>(0xdba9222925f64d08ull, 32) };
+__curius_ctx->__curius_id_4_dynamicCopy={ __curius_new_smem_dynamic<int>(0xdba9232925f64ebbull, __curius_ctx->__curius_id_2_n, ""GridSyncPhaseKernels.cs(20,27)"") };
 __curius_ctx->__curius_id_5_tid=__curius_add_i32(__curius_mul_i32((int)blockIdx.x,(int)blockDim.x),(int)threadIdx.x);
 __curius_ctx->__curius_id_6_local=(int)threadIdx.x;
 __curius_ctx->__curius_id_3_staticCopy[__curius_ctx->__curius_id_6_local]=__curius_add_i32(__curius_mul_i32(1000,(int)blockIdx.x),__curius_ctx->__curius_id_6_local);
@@ -208,7 +208,11 @@ return;
 case 2:
 __curius_switch_1_state_2:
 {
-__curius_array_at(__curius_ctx->__curius_id_1_output, __curius_ctx->__curius_id_5_tid, 2137500311u)=__curius_add_i32(__curius_add_i32(__curius_ctx->__curius_id_7_next,__curius_ctx->__curius_id_3_staticCopy[(__curius_add_i32(__curius_ctx->__curius_id_6_local,1))%(int)blockDim.x]),__curius_ctx->__curius_id_4_dynamicCopy[(__curius_add_i32(__curius_ctx->__curius_id_6_local,2))%(int)blockDim.x]);
+__curius_array_at(__curius_ctx->__curius_id_1_output, __curius_ctx->__curius_id_5_tid, 2137500311u)=([&]() {
+auto __curius_seq_0 = __curius_add_i32(__curius_ctx->__curius_id_7_next,__curius_ctx->__curius_id_3_staticCopy[(__curius_add_i32(__curius_ctx->__curius_id_6_local,1))%(int)blockDim.x]);
+auto __curius_seq_1 = __curius_ctx->__curius_id_4_dynamicCopy[(__curius_add_i32(__curius_ctx->__curius_id_6_local,2))%(int)blockDim.x];
+return __curius_add_i32(__curius_seq_0,__curius_seq_1);
+}());
 __curius_state=-1;
 return;
 }

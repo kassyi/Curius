@@ -66,12 +66,12 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryAccessors
 int __curius_mb_Base;
 int __curius_mb_Stored;
 __device__ inline int __curius_mb_Read() {
-int* __curius_id_0_memory = (int*)__curius_allocate_smem_static(0x1ac9ae764fe4ea59ull, (32) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_0_memory = __curius_new_smem_static<int>(0x1ac9ae764fe4ea59ull, 32);
 __curius_id_0_memory[(int)threadIdx.x]=__curius_add_i32(__curius_mb_Base,(int)threadIdx.x);
 return __curius_id_0_memory[(int)threadIdx.x];
 }
 __device__ inline void __curius_mb_Write(int __curius_id_value) {
-int* __curius_id_0_memory = (int*)__curius_allocate_smem_static(0x9483bc527c6e9e64ull, (32) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_0_memory = __curius_new_smem_static<int>(0x9483bc527c6e9e64ull, 32);
 __curius_id_0_memory[(int)threadIdx.x]=__curius_add_i32(__curius_id_value,1);
 __curius_mb_Stored=__curius_id_0_memory[(int)threadIdx.x];
 }

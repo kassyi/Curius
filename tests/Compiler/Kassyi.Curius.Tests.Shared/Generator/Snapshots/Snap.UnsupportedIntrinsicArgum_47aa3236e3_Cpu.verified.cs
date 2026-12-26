@@ -128,7 +128,7 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-unsigned long long* __curius_id_1_bar = (unsigned long long*)__curius_allocate_smem_static(0xfa67676fcec40e3bull, (1) * sizeof(unsigned long long), alignof(unsigned long long));
+__curius_shared_memory<unsigned long long> __curius_id_1_bar = __curius_new_smem_static<unsigned long long>(0xfa67676fcec40e3bull, 1);
 (static_cast<void>(&__curius_id_1_bar[0]),static_cast<void>((unsigned int)(__curius_add_i32(__curius_sub_i32((__curius_array_at(__curius_id_0_data, 1, 11542565u)=__curius_add_i32(__curius_array_at(__curius_id_0_data, 1, 11542565u),1)),1),100))),__curius_unsupported(""Gpu.MBarrierInit is not implemented by the StandardCppDialect dialect""));
 __curius_array_at(__curius_id_0_data, 2, 94726398u)=7;
 __curius_state=-1;
@@ -417,7 +417,7 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-unsigned long long* __curius_id_1_bar = (unsigned long long*)__curius_allocate_smem_static(0x407b60fb2015d18full, (8) * sizeof(unsigned long long), alignof(unsigned long long));
+__curius_shared_memory<unsigned long long> __curius_id_1_bar = __curius_new_smem_static<unsigned long long>(0x407b60fb2015d18full, 8);
 (static_cast<void>(&__curius_id_1_bar[__curius_fn_Kassyi__Curius__Tests__Shared__Core__UnsupportedIntrinsicArgumentKernels__Tick(__curius_array_ref(__curius_id_0_data, 1178446935u),1)]),static_cast<void>((unsigned int)__curius_fn_Kassyi__Curius__Tests__Shared__Core__UnsupportedIntrinsicArgumentKernels__Tick(__curius_array_ref(__curius_id_0_data, 207472550u),2)),__curius_unsupported(""Gpu.MBarrierInit is not implemented by the StandardCppDialect dialect""));
 __curius_array_at(__curius_id_0_data, 3, 137229342u)=7;
 __curius_state=-1;
@@ -1286,7 +1286,7 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-unsigned long long* __curius_id_1_bar = (unsigned long long*)__curius_allocate_smem_static(0xffa46caf297c9472ull, (1) * sizeof(unsigned long long), alignof(unsigned long long));
+__curius_shared_memory<unsigned long long> __curius_id_1_bar = __curius_new_smem_static<unsigned long long>(0xffa46caf297c9472ull, 1);
 (static_cast<void>(&__curius_id_1_bar[0]),static_cast<void>((unsigned int)(__curius_div_i32(100,__curius_array_at(__curius_id_0_data, 0, 1789484461u),790237519u))),__curius_unsupported(""Gpu.MBarrierInit is not implemented by the StandardCppDialect dialect""));
 __curius_array_at(__curius_id_0_data, 3, 171789984u)=7;
 __curius_state=-1;

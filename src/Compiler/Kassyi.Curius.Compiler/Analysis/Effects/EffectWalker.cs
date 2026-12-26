@@ -214,6 +214,8 @@ internal struct EffectWalker(SemanticModel model)
             LocationEffects.AddConditional(ref this, conditional),
         // A local of the state machine that lives in its frame: the local itself
         MemberAccessExpressionSyntax frame when MemberEffects.IsFrameAccess(frame) => AddLocation(frame.Name),
+        // The getter of a ref-returning property or indexer runs to find the location, which is memory
+        _ when MemberEffects.IsRefGetterCall(expression, model) => LocationEffects.AddValue(ref this, expression),
         DeclarationExpressionSyntax { Designation: SingleVariableDesignationSyntax designation } =>
             LocationEffects.AddDeclaration(ref this, designation),
         IdentifierNameSyntax identifier => LocationEffects.AddIdentifier(ref this, identifier),

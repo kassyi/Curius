@@ -491,6 +491,7 @@
 - {file: "Differential/DefaultValueDifferentialKernels.cu.cs", method: "DefaultValueDifferentialKernels.AddOmittedInConstant", unsupported: "Managed:IrBinary/-", count: 1}
 - {file: "Differential/DefaultValueDifferentialKernels.cu.cs", method: "DefaultValueDifferentialKernels.AddOmittedInConstant", unsupported: "Managed:IrConversion/Transparent", count: 1}
 - {file: "Differential/DefaultValueDifferentialKernels.cu.cs", method: "DefaultValueDifferentialKernels.AddOmittedInConstant", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "Gate.Run", reason: "OpaqueNode", detail: "UnsupportedShape/InvocationExpression", count: 1}
 - {file: "Differential/DelegateReviewKernels.cu.cs", method: "DelegateEmissionDifferentialKernels.ApplyIn", reason: "OpaqueNode", detail: "UnsupportedShape/InvocationExpression", count: 1}
 - {file: "Differential/DelegateReviewKernels.cu.cs", method: "DelegateEmissionDifferentialKernels.ReadAfterChange", reason: "OpaqueNode", detail: "UnsupportedShape/InvocationExpression", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.AliasedArrays", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
@@ -813,6 +814,39 @@
 - {file: "Differential/GenericPhantomDifferentialKernels.cu.cs", method: "GenericPhantomDifferentialKernels.Phantom", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
 - {file: "Differential/GenericPhantomDifferentialKernels.cu.cs", method: "GenericPhantomDifferentialKernels.PhantomForward", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
 - {file: "Differential/GenericPhantomDifferentialKernels.cu.cs", method: "GenericPhantomDifferentialKernels.PhantomForward", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.AddCells", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.AddCells", unsupported: "Managed:IrAssignment/-", count: 2}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.AddCells", unsupported: "Managed:IrBinary/-", count: 3}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.AddCells", unsupported: "Managed:IrFieldReference/-", count: 6}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.AddCells", unsupported: "Managed:IrVariableReference/ByReference", count: 6}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.Bump", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.Bump", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.Bump", unsupported: "Managed:IrFieldReference/-", count: 2}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.Bump", unsupported: "Managed:IrVariableReference/ByReference", count: 2}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.Peek", reason: "UnsupportedForm", detail: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.Peek", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.ReadFirst", reason: "UnsupportedForm", detail: "Managed:IrBinary/-", count: 1}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.ReadFirst", unsupported: "Managed:IrBinary/-", count: 2}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.ReadFirst", unsupported: "Managed:IrConstant/Named", count: 1}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.ReadFirst", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.Reset", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.Reset", unsupported: "Managed:IrAssignment/-", count: 3}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.Reset", unsupported: "Managed:IrBinary/-", count: 2}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.Reset", unsupported: "Managed:IrElementReference/NullChecked", count: 2}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.Reset", unsupported: "Managed:IrFieldReference/-", count: 3}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.Reset", unsupported: "Managed:IrVariableReference/ByReference", count: 3}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.Store", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.Store", unsupported: "Managed:IrAssignment/-", count: 3}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.Store", unsupported: "Managed:IrBinary/-", count: 4}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.Store", unsupported: "Managed:IrElementReference/None", count: 3}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.Store", unsupported: "Managed:IrElementReference/NullChecked", count: 2}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.Store", unsupported: "Managed:IrFieldReference/-", count: 3}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.Store", unsupported: "Managed:IrVariableReference/ByReference", count: 3}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.TakeCell", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.TakeCell", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.TakeCell", unsupported: "Managed:IrFieldReference/-", count: 2}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.TakeCell", unsupported: "Managed:IrStructCreation/-", count: 1}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.TakeCell", unsupported: "Managed:IrVariableReference/ByReference", count: 2}
 - {file: "Differential/GridSyncAndSingleThreadDifferentialKernels.cu.cs", method: "GridSyncAndSingleThreadDifferentialKernels.TryComputeOut", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
 - {file: "Differential/GridSyncAndSingleThreadDifferentialKernels.cu.cs", method: "GridSyncAndSingleThreadDifferentialKernels.TryComputeOut", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "Differential/GridSyncAndSingleThreadDifferentialKernels.cu.cs", method: "GridSyncAndSingleThreadDifferentialKernels.TryComputeOut", unsupported: "Managed:IrBinary/-", count: 2}
@@ -1595,6 +1629,33 @@
 - {file: "Differential/ReferenceFormGetterKernels.cu.cs", method: "ReferenceFormCounter.Bump", unsupported: "Managed:IrFieldReference/-", count: 1}
 - {file: "Differential/ReferenceFormGetterKernels.cu.cs", method: "ReferenceFormCounter.Bump", unsupported: "Managed:IrIncrement/-", count: 1}
 - {file: "Differential/ReferenceFormGetterKernels.cu.cs", method: "ReferenceFormCounter.Bump", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "OperandCell.AddToThis", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "OperandCell.AddToThis", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "OperandCell.AddToThis", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "OperandCell.AddToThis", unsupported: "Managed:IrVariableReference/This", count: 2}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "OperandPair.AddToFirst", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "OperandPair.AddToFirst", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "OperandPair.AddToFirst", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "OperandPair.AddToFirst", unsupported: "Managed:IrFieldReference/-", count: 2}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "OperandPair.AddToFirst", unsupported: "Managed:IrVariableReference/This", count: 2}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.AddAndReadLeft", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.AddAndReadLeft", unsupported: "Managed:IrAssignment/-", count: 2}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.AddAndReadLeft", unsupported: "Managed:IrBinary/-", count: 3}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.AddAndReadLeft", unsupported: "Managed:IrFieldReference/-", count: 6}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.AddAndReadLeft", unsupported: "Managed:IrVariableReference/ByReference", count: 6}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.ReadAfterWrite", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.ReadAfterWrite", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.ReadAfterWrite", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.ReadAfterWrite", unsupported: "Managed:IrVariableReference/ByReference", count: 3}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.ReadCounted", reason: "UnsupportedForm", detail: "Managed:IrBinary/-", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.ReadCounted", unsupported: "Managed:IrBinary/-", count: 2}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.ReadCounted", unsupported: "Managed:IrFieldReference/-", count: 3}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.ReadCounted", unsupported: "Managed:IrPropertyReference/Getter", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.ReadCounted", unsupported: "Managed:IrVariableReference/ByReference", count: 2}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.ReadOnlyAfterWrite", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.ReadOnlyAfterWrite", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.ReadOnlyAfterWrite", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.ReadOnlyAfterWrite", unsupported: "Managed:IrVariableReference/ByReference", count: 3}
 - {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReferenceWithoutKeywordExtensions.AddressIn", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
 - {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReferenceWithoutKeywordExtensions.Inc", reason: "UnsupportedForm", detail: "Managed:IrIncrement/-", count: 1}
 - {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReferenceWithoutKeywordExtensions.Inc", unsupported: "Managed:IrIncrement/-", count: 1}
@@ -1741,6 +1802,21 @@
 - {file: "Differential/SharedCountOrderDifferentialKernels.cu.cs", method: "SharedCountOrderDifferentialKernels.Sum", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "Differential/SharedCountOrderDifferentialKernels.cu.cs", method: "SharedCountOrderDifferentialKernels.Sum", unsupported: "Managed:IrBinary/-", count: 3}
 - {file: "Differential/SharedCountOrderDifferentialKernels.cu.cs", method: "SharedCountOrderDifferentialKernels.Sum", unsupported: "Managed:IrPropertyReference/Other", count: 2}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Fill", reason: "UnsupportedForm", detail: "Managed:IrFor/-", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Fill", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Fill", unsupported: "Managed:IrBinary/-", count: 3}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Fill", unsupported: "Managed:IrConstant/Named", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Fill", unsupported: "Managed:IrFor/-", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Fill", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Fill", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Note", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Note", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Note", unsupported: "Managed:IrElementReference/None", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Read", reason: "UnsupportedForm", detail: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Read", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.ReadThroughRef", reason: "UnsupportedForm", detail: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.ReadThroughRef", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.ReadThroughRef", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
 - {file: "Differential/SpanReceiverDifferentialKernels.cu.cs", method: "SpanReceiverDifferentialKernels.SliceOfParameter", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
 - {file: "Differential/SpanReceiverDifferentialKernels.cu.cs", method: "SpanReceiverDifferentialKernels.SliceOfParameter", unsupported: "Managed:IrAssignment/-", count: 2}
 - {file: "Differential/SpanReceiverDifferentialKernels.cu.cs", method: "SpanReceiverDifferentialKernels.SliceOfParameter", unsupported: "Managed:IrBinary/-", count: 1}
@@ -3167,6 +3243,21 @@
 - {file: "Syntax/OperatorMacroRoutingKernels.cu.cs", method: "RouteOps.Add", unsupported: "Managed:IrBinary/-", count: 2}
 - {file: "Syntax/OperatorMacroRoutingKernels.cu.cs", method: "RouteOps.Add", unsupported: "Managed:IrFieldReference/-", count: 5}
 - {file: "Syntax/OperatorMacroRoutingKernels.cu.cs", method: "RouteOps.Add", unsupported: "Managed:IrVariableReference/ByReference", count: 3}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.Add", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.Add", unsupported: "Managed:IrAssignment/-", count: 2}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.Add", unsupported: "Managed:IrBinary/-", count: 3}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.Add", unsupported: "Managed:IrFieldReference/-", count: 6}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.Add", unsupported: "Managed:IrVariableReference/ByReference", count: 6}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.And", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.And", unsupported: "Managed:IrAssignment/-", count: 2}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.And", unsupported: "Managed:IrBinary/-", count: 4}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.And", unsupported: "Managed:IrFieldReference/-", count: 6}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.And", unsupported: "Managed:IrVariableReference/ByReference", count: 6}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.AndReadOnly", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.AndReadOnly", unsupported: "Managed:IrAssignment/-", count: 2}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.AndReadOnly", unsupported: "Managed:IrBinary/-", count: 4}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.AndReadOnly", unsupported: "Managed:IrFieldReference/-", count: 6}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.AndReadOnly", unsupported: "Managed:IrVariableReference/ByReference", count: 6}
 - {file: "Syntax/PartialMethodKernels.cu.cs", method: "PartialMethodKernels.Bump", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "Syntax/PartialMethodKernels.cu.cs", method: "PartialMethodKernels.Bump", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "Syntax/PartialMethodKernels.cu.cs", method: "PartialMethodKernels.Bump", unsupported: "Managed:IrElementReference/NullChecked", count: 2}
@@ -3548,6 +3639,8 @@
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructParameterKernels.cu.cs", method: "CrossBarrierRefStructParameterKernels.AdvanceWithoutBarrier", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructParameterKernels.cu.cs", method: "CrossBarrierRefStructParameterKernels.AdvanceWithoutBarrier", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructParameterKernels.cu.cs", method: "CrossBarrierRefStructParameterKernels.AdvanceWithoutBarrier", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.AddIndices", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.AddLanes", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.AliasFirstToSecond", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.AliasFirstToSecond", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.AliasFirstToSecond", unsupported: "Managed:IrFieldReference/-", count: 2}

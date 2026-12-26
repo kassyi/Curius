@@ -23,7 +23,7 @@ internal static class CuriusSharedCpuDeviceCode
 public const string Source = @"inline int __curius_fn_Kassyi__Curius__Tests__DeviceLibrary__LibMath__StaticTile(int __curius_id_0_tid);
 
 inline int __curius_fn_Kassyi__Curius__Tests__DeviceLibrary__LibMath__StaticTile(int __curius_id_0_tid){
-int* __curius_id_1_tile = (int*)__curius_allocate_smem_static(0x24b111d6743206e7ull, (64) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_1_tile = __curius_new_smem_static<int>(0x24b111d6743206e7ull, 64);
 __curius_id_1_tile[__curius_id_0_tid]=__curius_add_i32(__curius_id_0_tid,1);
 return __curius_id_1_tile[__curius_id_0_tid];
 }
@@ -3776,8 +3776,12 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-int* __curius_id_1_tile = (int*)__curius_allocate_smem_static(0x6ff2ca592f62b908ull, (32) * sizeof(int), alignof(int));
-__curius_id_1_tile[(int)threadIdx.x]=__curius_array_at(__curius_id_0_data, (int)threadIdx.x, 597053405u);
+__curius_shared_memory<int> __curius_id_1_tile = __curius_new_smem_static<int>(0x6ff2ca592f62b908ull, 32);
+([&]() {
+auto&& __curius_seq_0 = __curius_id_1_tile[(int)threadIdx.x];
+int __curius_seq_1 = __curius_array_at(__curius_id_0_data, (int)threadIdx.x, 597053405u);
+return __curius_seq_0 = __curius_seq_1;
+}());
 __curius_array_at(__curius_id_0_data, (int)threadIdx.x, 1346481842u)=__curius_add_i32(__curius_id_1_tile[(int)threadIdx.x],1);
 __curius_state=-1;
 return;

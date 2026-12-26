@@ -4725,7 +4725,7 @@ bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_values;
 CuriusArray<int> __curius_id_1_o;
-System_ValueTuple<int, int>* __curius_id_2_shared;
+__curius_shared_memory<System_ValueTuple<int, int>> __curius_id_2_shared;
 int __curius_id_3_i;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Differential__TupleShapeDifferentialKernels__SharedTupleKernel(const CuriusArray<int>& __curius_in___curius_id_0_values, const CuriusArray<int>& __curius_in___curius_id_1_o, __curius_context_Kassyi__Curius__Tests__Shared__Differential__TupleShapeDifferentialKernels__SharedTupleKernel* __curius_ctx){
@@ -4742,13 +4742,21 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-__curius_ctx->__curius_id_2_shared={ (System_ValueTuple<int, int>*)__curius_allocate_smem_static(0x8513cec2d5f8ed22ull, (32) * sizeof(System_ValueTuple<int, int>), alignof(System_ValueTuple<int, int>)) };
+__curius_ctx->__curius_id_2_shared={ __curius_new_smem_static<System_ValueTuple<int, int>>(0x8513cec2d5f8ed22ull, 32) };
 __curius_ctx->__curius_id_3_i=(int)threadIdx.x;
-__curius_ctx->__curius_id_2_shared[__curius_ctx->__curius_id_3_i].Item1=__curius_array_at(__curius_ctx->__curius_id_0_values, __curius_ctx->__curius_id_3_i, 1559018847u);
-__curius_ctx->__curius_id_2_shared[__curius_ctx->__curius_id_3_i].Item2=([&]() {
-auto __curius_seq_0 = __curius_array_at(__curius_ctx->__curius_id_0_values, __curius_ctx->__curius_id_3_i, 957610823u);
-auto __curius_seq_1 = __curius_array_at(__curius_ctx->__curius_id_0_values, __curius_ctx->__curius_id_3_i, 174218032u);
-return __curius_mul_i32(__curius_seq_0,__curius_seq_1);
+([&]() {
+auto&& __curius_seq_0 = __curius_ctx->__curius_id_2_shared[__curius_ctx->__curius_id_3_i].Item1;
+int __curius_seq_1 = __curius_array_at(__curius_ctx->__curius_id_0_values, __curius_ctx->__curius_id_3_i, 1559018847u);
+return __curius_seq_0 = __curius_seq_1;
+}());
+([&]() {
+auto&& __curius_seq_2 = __curius_ctx->__curius_id_2_shared[__curius_ctx->__curius_id_3_i].Item2;
+int __curius_seq_3 = ([&]() {
+auto __curius_seq_4 = __curius_array_at(__curius_ctx->__curius_id_0_values, __curius_ctx->__curius_id_3_i, 957610823u);
+auto __curius_seq_5 = __curius_array_at(__curius_ctx->__curius_id_0_values, __curius_ctx->__curius_id_3_i, 174218032u);
+return __curius_mul_i32(__curius_seq_4,__curius_seq_5);
+}());
+return __curius_seq_2 = __curius_seq_3;
 }());
 __curius_yielded_for_block_barrier=true;
 __curius_state=1;
@@ -4757,7 +4765,11 @@ return;
 case 1:
 __curius_switch_1_state_1:
 {
-__curius_array_at(__curius_ctx->__curius_id_1_o, __curius_ctx->__curius_id_3_i, 69069112u)=__curius_add_i32(__curius_ctx->__curius_id_2_shared[__curius_sub_i32(31,__curius_ctx->__curius_id_3_i)].Item1,__curius_ctx->__curius_id_2_shared[__curius_sub_i32(31,__curius_ctx->__curius_id_3_i)].Item2);
+__curius_array_at(__curius_ctx->__curius_id_1_o, __curius_ctx->__curius_id_3_i, 69069112u)=([&]() {
+auto __curius_seq_6 = __curius_ctx->__curius_id_2_shared[__curius_sub_i32(31,__curius_ctx->__curius_id_3_i)].Item1;
+auto __curius_seq_7 = __curius_ctx->__curius_id_2_shared[__curius_sub_i32(31,__curius_ctx->__curius_id_3_i)].Item2;
+return __curius_add_i32(__curius_seq_6,__curius_seq_7);
+}());
 __curius_state=-1;
 return;
 }

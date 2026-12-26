@@ -36,14 +36,15 @@ internal static class IrReadOnlyReceivers
     /// Whether <paramref name="location"/> is a variable C# does not let a member write: an <see langword="in"/> or
     /// <see langword="ref readonly"/> parameter or local, <see langword="this"/> of a <see langword="readonly"/>
     /// member, a <see langword="readonly"/> field (except one of the struct read through <see langword="this"/> in a
-    /// constructor of that struct, which the constructor may write), a field of such a struct variable, a reference
+    /// constructor of that struct, which the constructor may write), a field of such a struct variable or of a local C#
+    /// does not let the body assign (<see cref="ReadOnlyReceivers.IsUnassignableLocal"/>), a reference
     /// returned as <see langword="ref readonly"/>, or a <see langword="ref"/> conditional with a readonly branch.
     /// </summary>
     /// <remarks>
-    /// A <see langword="foreach"/> or <see langword="using"/> local and a pattern variable have <see cref="RefKind.None"/>
-    /// and are not read-only here: C# forbids assigning them or passing them as <see langword="ref"/>, but a method called
-    /// on them receives the variable itself, not a copy. A <c>foreach (ref readonly ...)</c> variable is a
-    /// <see cref="RefKind.RefReadOnly"/> local and is included.
+    /// A <see langword="foreach"/> or <see langword="using"/> local has <see cref="RefKind.None"/> and is not read-only
+    /// here: C# forbids assigning it or passing it as <see langword="ref"/>, but a method called on it receives the
+    /// variable itself, not a copy. A field of one is a value in C#, so a method called on it receives a copy. A
+    /// <c>foreach (ref readonly ...)</c> variable is a <see cref="RefKind.RefReadOnly"/> local and is included.
     /// </remarks>
     /// <param name="location">The location read.</param>
     /// <param name="enclosing">
@@ -54,7 +55,10 @@ internal static class IrReadOnlyReceivers
     {
         IrVariableReference { Variable.RefKind: RefKind.In or RefKind.RefReadOnlyParameter or RefKind.RefReadOnly } => true,
         IrFieldReference { Field.IsReadOnly: true } field => !IsWrittenInConstructor(field, enclosing),
-        IrFieldReference { Receiver: { Type.IsValueType: true } receiver } => IsReadOnlyVariable(receiver, enclosing),
+        IrFieldReference { Receiver: { Type.IsValueType: true } receiver } =>
+            receiver is IrVariableReference { Variable.Symbol: ILocalSymbol local } &&
+            ReadOnlyReceivers.IsUnassignableLocal(local) ||
+            IsReadOnlyVariable(receiver, enclosing),
         IrCall { Method.ReturnsByRefReadonly: true } => true,
         IrPropertyReference { Property.ReturnsByRefReadonly: true } => true,
         IrConditional { IsRef: true } conditional => conditional.Condition.ConstantValue switch

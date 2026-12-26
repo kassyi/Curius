@@ -103,7 +103,7 @@ internal static class PropertyAccessorCall
     /// </param>
     /// <remarks>
     /// A <c>using</c> or <c>foreach</c> variable is not copied: C# calls on the variable itself, as a struct enumerator
-    /// in a <c>using</c> relies on.
+    /// in a <c>using</c> relies on. A field of such a variable is copied.
     /// </remarks>
     public static INamedTypeSymbol? PlanCopyType(SyntaxNode node, ISymbol? symbol, SemanticModel model,
         ITranspilerDialect dialect, INamedTypeSymbol? currentStruct)

@@ -1546,6 +1546,56 @@
 - {file: "Differential/DelegateAnonymousMethodKernels.cu.cs", method: "DelegateEmissionDifferentialKernels.AnonymousMethodWithoutParameterListDeviceFunction", reason: "OpaqueNode", detail: "UnsupportedOperation/AnonymousMethodExpression", count: 1}
 - {file: "Differential/DelegateAnonymousMethodKernels.cu.cs", method: "DelegateEmissionDifferentialKernels.AnonymousMethodWithoutParameterListDeviceFunctionKernel", kind: "Kernel", count: 1}
 - {file: "Differential/DelegateAnonymousMethodKernels.cu.cs", method: "DelegateEmissionDifferentialKernels.AnonymousMethodWithoutParameterListKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.BranchInBodyKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.CalledAfterUniformWriteKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.CalledByPartOfBlockKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.CalledInBranchKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.CalledInLoopKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.CalledPerIterationKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.CalledThroughCopyKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.ConditionalContextKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.ContextPerIterationKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.DelegateCallsDelegateKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.DeviceFunctionPredicateKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.GetterContextKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.IsAboveOwnIndex", kind: "DeviceFunction", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.IsAboveOwnIndex", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.IsAboveOwnIndex", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.LambdaCallsLocalFunctionKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.Lane", kind: "DeviceFunction", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.Lane", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.Lane", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.LaterArgumentContextKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.LocalFunctionCalledTwiceKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.LocalFunctionMethodGroupKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.LocalFunctionPredicateKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.NestedUnrolledContextKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.PassedToDeviceFunctionKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.PointerReadContextKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.PredicateCallCountKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.PredicateReadsLaterWriteKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.ReadsVariantValueAtCallKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.ReceiverDecidesKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.RecursiveWriteContextKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.RecursiveWriteKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.RefLocalContextKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.ReferenceParameterContextKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.Run", kind: "DeviceFunction", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.Run", reason: "OpaqueNode", detail: "UnsupportedShape/InvocationExpression", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.RunAboveThree", kind: "DeviceFunction", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.RunAboveThree", reason: "OpaqueNode", detail: "UnsupportedShape/InvocationExpression", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.RunWrapped", kind: "DeviceFunction", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.RunWrapped", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.SelectorCallCountKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.SwapContextKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.SwapKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.UniformUnrolledContextKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.UniformWriteAfterCallKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.UnrolledContextKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.VariableContextKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.WrappedInDeviceFunctionKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "Gate.Run", kind: "DeviceFunction", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "Gate.Run", reason: "OpaqueNode", detail: "UnsupportedShape/InvocationExpression", count: 1}
 - {file: "Differential/DelegateInvokeCallKernels.cu.cs", method: "DelegateEmissionDifferentialKernels.InvokeCallDeviceFunction", kind: "DeviceFunction", count: 1}
 - {file: "Differential/DelegateInvokeCallKernels.cu.cs", method: "DelegateEmissionDifferentialKernels.InvokeCallDeviceFunction", reason: "OpaqueNode", detail: "UnsupportedOperation/IdentifierName", count: 1}
 - {file: "Differential/DelegateInvokeCallKernels.cu.cs", method: "DelegateEmissionDifferentialKernels.InvokeCallDeviceFunctionKernel", kind: "Kernel", count: 1}
@@ -2175,6 +2225,30 @@
 - {file: "Differential/GenericPhantomDifferentialKernels.cu.cs", method: "GenericPhantomDifferentialKernels.PhantomForward", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
 - {file: "Differential/GenericPhantomDifferentialKernels.cu.cs", method: "GenericPhantomDifferentialKernels.PhantomKernel", kind: "Kernel", count: 1}
 - {file: "Differential/GenericPhantomDifferentialKernels.cu.cs", method: "GenericPhantomDifferentialKernels.PhantomSync", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.AddCells", kind: "DeviceFunction", count: 1}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.AddCells", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.AddCells", unsupported: "NativePlain:IrAssignment/-", count: 2}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.Bump", kind: "DeviceFunction", count: 1}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.Bump", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.Bump", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.InGetterArgumentKernel", kind: "Kernel", count: 1}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.MacroGetterOperandKernel", kind: "Kernel", count: 1}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.Peek", kind: "DeviceFunction", count: 1}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.Peek", reason: "None", count: 1}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.ReadAfterBarrier", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.ReadFirst", kind: "DeviceFunction", count: 1}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.ReadFirst", reason: "None", count: 1}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.RefGetterTargetKernel", kind: "Kernel", count: 1}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.Reset", kind: "DeviceFunction", count: 1}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.Reset", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.Reset", unsupported: "NativePlain:IrAssignment/-", count: 3}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.Store", kind: "DeviceFunction", count: 1}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.Store", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.Store", unsupported: "NativePlain:IrAssignment/-", count: 3}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.TakeCell", kind: "DeviceFunction", count: 1}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.TakeCell", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.TakeCell", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.TakeCell", unsupported: "NativePlain:IrStructCreation/-", count: 1}
 - {file: "Differential/GridSyncAndSingleThreadDifferentialKernels.cu.cs", method: "GridSyncAndSingleThreadDifferentialKernels.ComputeLeaderSeed", kind: "DeviceFunction", count: 1}
 - {file: "Differential/GridSyncAndSingleThreadDifferentialKernels.cu.cs", method: "GridSyncAndSingleThreadDifferentialKernels.ComputeLeaderSeed", reason: "None", count: 1}
 - {file: "Differential/GridSyncAndSingleThreadDifferentialKernels.cu.cs", method: "GridSyncAndSingleThreadDifferentialKernels.CooperativeMultiPhaseReduceNormalizeKernel", kind: "Kernel", count: 1}
@@ -2689,15 +2763,26 @@
 - {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterVarResource.AddGet", kind: "DeviceFunction", count: 1}
 - {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterVarResource.AddGet", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterVarResource.AddGet", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.AddAcrossBarrier", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.ForeachAcrossBarrierKernel", kind: "Kernel", count: 1}
+- {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.ForeachFieldAccessorsAcrossBarrierKernel", kind: "Kernel", count: 1}
+- {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.ForeachFieldAcrossBarrierKernel", kind: "Kernel", count: 1}
+- {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.ForeachFieldGetterKernel", kind: "Kernel", count: 1}
+- {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.ForeachFieldMethodKernel", kind: "Kernel", count: 1}
 - {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.ForeachGetterKernel", kind: "Kernel", count: 1}
 - {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.ForeachMethodKernel", kind: "Kernel", count: 1}
+- {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.ForeachRefFieldMethodKernel", kind: "Kernel", count: 1}
 - {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.ForeachRefReadonlyVariableKernel", kind: "Kernel", count: 1}
 - {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.ForeachRefVariableKernel", kind: "Kernel", count: 1}
 - {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.ForeachSpanVariableKernel", kind: "Kernel", count: 1}
+- {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.InParameterFieldAcrossBarrierKernel", kind: "Kernel", count: 1}
+- {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.InParameterRefGetterAcrossBarrierKernel", kind: "Kernel", count: 1}
+- {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.PatternFieldMethodKernel", kind: "Kernel", count: 1}
 - {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.PatternVariableKernel", kind: "Kernel", count: 1}
+- {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.UsingFieldMethodKernel", kind: "Kernel", count: 1}
 - {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.UsingStatementKernel", kind: "Kernel", count: 1}
 - {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.UsingVariableKernel", kind: "Kernel", count: 1}
+- {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.WriteTwiceAcrossBarrier", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "Differential/LabeledJumpDifferentialKernels.cu.cs", method: "LabeledJumpDifferentialKernels.ActiveMaskAfterALabeledBreak", kind: "Kernel", count: 1}
 - {file: "Differential/LabeledJumpDifferentialKernels.cu.cs", method: "LabeledJumpDifferentialKernels.BarrierInTheOuterBodyOnly", kind: "Kernel", count: 1}
 - {file: "Differential/LabeledJumpDifferentialKernels.cu.cs", method: "LabeledJumpDifferentialKernels.BarrierLabeledKernel", kind: "Kernel", count: 1}
@@ -4042,6 +4127,31 @@
 - {file: "Differential/ReferenceFormGetterKernels.cu.cs", method: "ReferenceFormGetterKernels.ChangingElementsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ReferenceFormGetterKernels.cu.cs", method: "ReferenceFormGetterKernels.ChangingReferencesKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ReferenceFormGetterKernels.cu.cs", method: "ReferenceFormGetterKernels.ReadingKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "OperandCell.AddToThis", kind: "DeviceFunction", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "OperandCell.AddToThis", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "OperandCell.AddToThis", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "OperandCell.AddToThis", unsupported: "NativePlain:IrBinary/UserDefined", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "OperandPair.AddToFirst", kind: "DeviceFunction", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "OperandPair.AddToFirst", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "OperandPair.AddToFirst", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "OperandPair.AddToFirst", unsupported: "NativePlain:IrBinary/UserDefined", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.AddAndReadLeft", kind: "DeviceFunction", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.AddAndReadLeft", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.AddAndReadLeft", unsupported: "NativePlain:IrAssignment/-", count: 2}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.InArgumentKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.MacroOperandKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.ReadAfterWrite", kind: "DeviceFunction", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.ReadAfterWrite", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.ReadAfterWrite", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.ReadCounted", kind: "DeviceFunction", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.ReadCounted", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/Getter", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.ReadCounted", unsupported: "NativePlain:IrPropertyReference/Getter", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.ReadOnlyAfterWrite", kind: "DeviceFunction", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.ReadOnlyAfterWrite", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.ReadOnlyAfterWrite", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.Same", kind: "DeviceFunction", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.Same", reason: "None", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.SuppressedReceiverKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReferenceWithoutKeywordExtensions.AddressIn", kind: "DeviceFunction", count: 1}
 - {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReferenceWithoutKeywordExtensions.AddressIn", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
 - {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReferenceWithoutKeywordExtensions.Inc", kind: "DeviceFunction", count: 1}
@@ -4248,6 +4358,33 @@
 - {file: "Differential/SharedCountOrderDifferentialKernels.cu.cs", method: "SharedCountOrderDifferentialKernels.Sum", unsupported: "NativePlain:IrAssignment/-", count: 1}
 - {file: "Differential/SharedCountOrderDifferentialKernels.cu.cs", method: "SharedCountOrderDifferentialKernels.Sum", unsupported: "NativePlain:IrPropertyReference/Other", count: 2}
 - {file: "Differential/SharedCountOrderDifferentialKernels.cu.cs", method: "SharedCountOrderDifferentialKernels.TwoCountsInArgumentsKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.CompoundKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.DynamicReadKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.FieldReadKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Fill", kind: "DeviceFunction", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Fill", reason: "UnsupportedForm", detail: "NativePlain:IrFor/-", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Fill", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Fill", unsupported: "NativePlain:IrFor/-", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Fill", unsupported: "NativePlain:IrIncrement/-", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Fill", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Note", kind: "DeviceFunction", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Note", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Note", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.ParameterReadKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Read", kind: "DeviceFunction", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Read", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Read", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.ReadKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.ReadThroughRef", kind: "DeviceFunction", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.ReadThroughRef", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.ReadThroughRef", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.RefElementKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.RefParameterReadKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.ReturnedReadKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Same", kind: "DeviceFunction", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Same", reason: "None", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.SmallerAgainKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.StoreThenCallKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SpanReceiverDifferentialKernels.cu.cs", method: "SpanReceiverDifferentialKernels.ArrayReceiverKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SpanReceiverDifferentialKernels.cu.cs", method: "SpanReceiverDifferentialKernels.ConditionalValueReceiverKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SpanReceiverDifferentialKernels.cu.cs", method: "SpanReceiverDifferentialKernels.LocalReceiverKernel", kind: "Kernel", count: 1}
@@ -8882,6 +9019,21 @@
 - {file: "Syntax/OperatorMacroRoutingKernels.cu.cs", method: "RouteOps.Add", kind: "DeviceFunction", count: 1}
 - {file: "Syntax/OperatorMacroRoutingKernels.cu.cs", method: "RouteOps.Add", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
 - {file: "Syntax/OperatorMacroRoutingKernels.cu.cs", method: "RouteOps.Add", unsupported: "NativePlain:IrAssignment/-", count: 2}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.Add", kind: "DeviceFunction", count: 1}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.Add", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.Add", unsupported: "NativePlain:IrAssignment/-", count: 2}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.And", kind: "DeviceFunction", count: 1}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.And", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.And", unsupported: "NativePlain:IrAssignment/-", count: 2}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.AndReadOnly", kind: "DeviceFunction", count: 1}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.AndReadOnly", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.AndReadOnly", unsupported: "NativePlain:IrAssignment/-", count: 2}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.CheckedIndexFieldKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.CheckedIndexLeftKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.CheckedIndexRightKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.CheckedIndexTargetKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.LeftOperandKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.RightOperandKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/OptionalArrayKernels.cu.cs", method: "OptionalArrayKernels.EqualsNullBiasKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/OptionalArrayKernels.cu.cs", method: "OptionalArrayKernels.ImmutableAddKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/OptionalArrayKernels.cu.cs", method: "OptionalArrayKernels.InOutOptionalKernel", kind: "Kernel", count: 1}
@@ -10502,6 +10654,64 @@
 - {file: "TestCases/Analyzers/BarrierUsage/CrossSuspendingCallRefStructKernels.cu.cs", method: "CrossSuspendingCallRefStructKernels.Broadcast", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossSuspendingCallRefStructKernels.cu.cs", method: "CrossSuspendingCallRefStructKernels.BroadcastIntoSpan", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossSuspendingCallRefStructKernels.cu.cs", method: "CrossSuspendingCallRefStructKernels.CallerKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.AddIndices", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.AddIndices", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.AddLanes", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.AddLanes", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.AddOwnIndex", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.AddOwnIndex", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.AddOwnIndex", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.BranchInBodyKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.CalledByPartOfBlockKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.CalledByWholeBlockKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.ConditionalContextKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.ConditionalContextLeavesMemoryKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.DeviceParameterContextKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.ElementContextKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.GetOwnIndex", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.GetOwnIndex", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.GetOwnIndex", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.GetterContextKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.GridStrideContextKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.Lane", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.Lane", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.Lane", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.MethodGroupResultKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.MethodGroupSelectorKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.NestedContextKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.OtherDelegateCalledKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.PointerContextKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.PointerContextWriteKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.ReadsValueAtCallKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.RecursiveReadKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.RecursiveWriteKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.RefLocalContextKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.ReferenceParameterContextKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.RunInBranchOfBody", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.RunInBranchOfBody", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.RunWhen", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.RunWhen", reason: "OpaqueNode", detail: "UnsupportedShape/InvocationExpression", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.RunsInBranchOfBodyKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.SelectorCallCountKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.SetterRunsCombinedValueKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.SetterRunsConditionalValueKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.SetterRunsDeconstructedValueKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.SetterRunsValueKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.SwapKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.SwapUniformKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.UniformAfterCallKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.UniformBodyKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.UniformBranchContextKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.UniformConditionalContextKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.UniformParameterContextKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.UniformRefLocalContextKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.UniformUnrolledContextKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.UnrolledContextKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.VariableContextKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.VariantBranchContextKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.VariantDeviceParameterContextKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.WritesArgumentKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.WrittenByCallKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/DelegateVarianceKernels.cu.cs", method: "DelegateVarianceKernels.Apply", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/DelegateVarianceKernels.cu.cs", method: "DelegateVarianceKernels.Apply", reason: "OpaqueNode", detail: "UnsupportedShape/InvocationExpression", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/DelegateVarianceKernels.cu.cs", method: "DelegateVarianceKernels.DeviceFunctionKernel", kind: "Kernel", count: 1}

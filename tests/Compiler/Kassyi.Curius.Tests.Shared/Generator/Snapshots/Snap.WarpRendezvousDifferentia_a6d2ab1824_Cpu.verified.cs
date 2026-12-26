@@ -3459,7 +3459,7 @@ CuriusArray<int> __curius_id_0_input;
 CuriusArray<int> __curius_id_1_output;
 int __curius_id_2_t;
 int __curius_id_3_lane;
-int* __curius_id_4_shared;
+__curius_shared_memory<int> __curius_id_4_shared;
 int __curius_id_5_result;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Differential__WarpRendezvousDifferentialKernels__SyncWarpExchangeKernel(const CuriusArray<int>& __curius_in___curius_id_0_input, const CuriusArray<int>& __curius_in___curius_id_1_output, __curius_context_Kassyi__Curius__Tests__Shared__Differential__WarpRendezvousDifferentialKernels__SyncWarpExchangeKernel* __curius_ctx){
@@ -3478,13 +3478,17 @@ __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_2_t=(int)threadIdx.x;
 __curius_ctx->__curius_id_3_lane=__curius_ctx->__curius_id_2_t&31;
-__curius_ctx->__curius_id_4_shared={ (int*)__curius_allocate_smem_static(0x81ba8da5fd882293ull, (64) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_4_shared={ __curius_new_smem_static<int>(0x81ba8da5fd882293ull, 64) };
 __curius_ctx->__curius_id_5_result=(-1);
 if(!(__curius_ctx->__curius_id_3_lane<16))
 {
 goto __curius_switch_1_state_2;
 }
-__curius_ctx->__curius_id_4_shared[__curius_ctx->__curius_id_2_t]=__curius_mul_i32(__curius_array_at(__curius_ctx->__curius_id_0_input, __curius_ctx->__curius_id_2_t, 1727002922u),2);
+([&]() {
+auto&& __curius_seq_0 = __curius_ctx->__curius_id_4_shared[__curius_ctx->__curius_id_2_t];
+int __curius_seq_1 = __curius_mul_i32(__curius_array_at(__curius_ctx->__curius_id_0_input, __curius_ctx->__curius_id_2_t, 1727002922u),2);
+return __curius_seq_0 = __curius_seq_1;
+}());
 __curius_warp_publish(__curius_root,__curius_ctx,0,0x0000FFFFu,0,""Gpu.SyncWarp"",""WarpRendezvousDifferentialKernels.cs(146,13)"");
 __curius_state=1;
 return;

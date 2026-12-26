@@ -23,7 +23,7 @@ internal static class CuriusSharedCpuDeviceCode
 public const string Source = @"inline int __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryZeroSizeKernels__EmptyInDeviceFunction(int __curius_id_0_tid);
 
 inline int __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryZeroSizeKernels__EmptyInDeviceFunction(int __curius_id_0_tid){
-long long* __curius_id_1_empty = (long long*)__curius_allocate_smem_static(0x0b786b40a4243166ull, (0) * sizeof(long long), alignof(long long));
+__curius_shared_memory<long long> __curius_id_1_empty = __curius_new_smem_static<long long>(0x0b786b40a4243166ull, 0);
 return __curius_id_0_tid;
 }
 
@@ -74,9 +74,9 @@ bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_tid;
-int* __curius_id_2_empty;
-double* __curius_id_3_emptyDoubles;
-int* __curius_id_4_data;
+__curius_shared_memory<int> __curius_id_2_empty;
+__curius_shared_memory<double> __curius_id_3_emptyDoubles;
+__curius_shared_memory<int> __curius_id_4_data;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__SharedMemoryZeroSizeKernels__EmptyBesideUsedKernel(const CuriusArray<int>& __curius_in___curius_id_0_output, __curius_context_Kassyi__Curius__Tests__Shared__Core__SharedMemoryZeroSizeKernels__EmptyBesideUsedKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
@@ -92,9 +92,9 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_1_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_2_empty={ (int*)__curius_allocate_smem_static(0xf023cfce3255d621ull, (0) * sizeof(int), alignof(int)) };
-__curius_ctx->__curius_id_3_emptyDoubles={ (double*)__curius_allocate_smem_static(0xf023cece3255d46eull, (0) * sizeof(double), alignof(double)) };
-__curius_ctx->__curius_id_4_data={ (int*)__curius_allocate_smem_static(0xf023cdce3255d2bbull, (4) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_2_empty={ __curius_new_smem_static<int>(0xf023cfce3255d621ull, 0) };
+__curius_ctx->__curius_id_3_emptyDoubles={ __curius_new_smem_static<double>(0xf023cece3255d46eull, 0) };
+__curius_ctx->__curius_id_4_data={ __curius_new_smem_static<int>(0xf023cdce3255d2bbull, 4) };
 __curius_ctx->__curius_id_4_data[__curius_ctx->__curius_id_1_tid]=__curius_mul_i32(10,__curius_add_i32(__curius_ctx->__curius_id_1_tid,1));
 __curius_yielded_for_block_barrier=true;
 __curius_state=1;
@@ -410,7 +410,7 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-int* __curius_id_1_empty = (int*)__curius_allocate_smem_static(0x140a62e426fb439eull, (0) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_1_empty = __curius_new_smem_static<int>(0x140a62e426fb439eull, 0);
 __curius_array_at(__curius_id_0_output, 0, 1724591270u)=__curius_id_1_empty[0];
 __curius_state=-1;
 return;

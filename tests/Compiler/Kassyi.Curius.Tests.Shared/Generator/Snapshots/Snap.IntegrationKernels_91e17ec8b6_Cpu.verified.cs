@@ -397,7 +397,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Tier1CustomStruct __curius_id
 CuriusArray<float> __curius_id_7_results;
 CuriusArray<unsigned long long> __curius_id_8_globalCounter;
 int __curius_id_32_t;
-float* __curius_id_33_dynamicSharedMem;
+__curius_shared_memory<float> __curius_id_33_dynamicSharedMem;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__Tier1IntegrationKernels__AllInOneKernel(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Tier1IntegrationInputs __curius_in___curius_id_0_inputs, __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Tier1IntegrationOutputs __curius_in___curius_id_1_outputs, int __curius_in___curius_id_2_count, int __curius_in___curius_id_3_dynamicSharedSize, __curius_context_Kassyi__Curius__Tests__Shared__Syntax__Tier1IntegrationKernels__AllInOneKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
@@ -531,10 +531,14 @@ __curius_array_at(__curius_ctx->__curius_id_7_results, __curius_id_9_tid, 114240
 }
 }
 __curius_ctx->__curius_id_32_t=(int)threadIdx.x;
-__curius_ctx->__curius_id_33_dynamicSharedMem={ (float*)__curius_allocate_smem_dynamic(0x4e638e5c4e4994efull, (long long)(__curius_ctx->__curius_id_3_dynamicSharedSize), sizeof(float), alignof(float), ""Tier1_IntegrationKernels.cs(181,48)"") };
+__curius_ctx->__curius_id_33_dynamicSharedMem={ __curius_new_smem_dynamic<float>(0x4e638e5c4e4994efull, __curius_ctx->__curius_id_3_dynamicSharedSize, ""Tier1_IntegrationKernels.cs(181,48)"") };
 if(__curius_ctx->__curius_id_32_t<__curius_ctx->__curius_id_2_count)
 {
-__curius_ctx->__curius_id_33_dynamicSharedMem[__curius_ctx->__curius_id_32_t]=__curius_array_at(__curius_ctx->__curius_id_7_results, __curius_ctx->__curius_id_32_t, 256409802u);
+([&]() {
+auto&& __curius_seq_0 = __curius_ctx->__curius_id_33_dynamicSharedMem[__curius_ctx->__curius_id_32_t];
+float __curius_seq_1 = __curius_array_at(__curius_ctx->__curius_id_7_results, __curius_ctx->__curius_id_32_t, 256409802u);
+return __curius_seq_0 = __curius_seq_1;
+}());
 }
 __curius_yielded_for_block_barrier=true;
 __curius_state=1;

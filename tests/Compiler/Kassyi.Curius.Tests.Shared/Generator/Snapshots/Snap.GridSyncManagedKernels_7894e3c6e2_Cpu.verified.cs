@@ -499,7 +499,7 @@ CuriusArray<int> __curius_id_1_blockSums;
 CuriusArray<int> __curius_id_2_totalSum;
 int __curius_id_3_tid;
 int __curius_id_4_myVal;
-int* __curius_id_5_shared;
+__curius_shared_memory<int> __curius_id_5_shared;
 int __curius_id_6_localTid;
 int __curius_id_7_stride;
 };
@@ -520,7 +520,7 @@ __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_3_tid=__curius_add_i32(__curius_mul_i32((int)blockIdx.x,(int)blockDim.x),(int)threadIdx.x);
 __curius_ctx->__curius_id_4_myVal=__curius_array_at(__curius_ctx->__curius_id_0_input, __curius_ctx->__curius_id_3_tid, 1931366523u);
-__curius_ctx->__curius_id_5_shared={ (int*)__curius_allocate_smem_static(0x19f3f009bd8bed7eull, (256) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_5_shared={ __curius_new_smem_static<int>(0x19f3f009bd8bed7eull, 256) };
 __curius_ctx->__curius_id_6_localTid=(int)threadIdx.x;
 __curius_ctx->__curius_id_5_shared[__curius_ctx->__curius_id_6_localTid]=__curius_ctx->__curius_id_4_myVal;
 __curius_yielded_for_block_barrier=true;
@@ -542,7 +542,11 @@ goto __curius_switch_1_state_5;
 }
 if(__curius_ctx->__curius_id_6_localTid<__curius_ctx->__curius_id_7_stride)
 {
-__curius_ctx->__curius_id_5_shared[__curius_ctx->__curius_id_6_localTid]=__curius_add_i32(__curius_ctx->__curius_id_5_shared[__curius_ctx->__curius_id_6_localTid],__curius_ctx->__curius_id_5_shared[__curius_add_i32(__curius_ctx->__curius_id_6_localTid,__curius_ctx->__curius_id_7_stride)]);
+([&]() {
+auto&& __curius_seq_0 = __curius_ctx->__curius_id_5_shared[__curius_ctx->__curius_id_6_localTid];
+auto __curius_seq_1 = __curius_ctx->__curius_id_5_shared[__curius_add_i32(__curius_ctx->__curius_id_6_localTid,__curius_ctx->__curius_id_7_stride)];
+return __curius_seq_0 = (int)__curius_add_i32(__curius_seq_0,__curius_seq_1);
+}());
 }
 __curius_yielded_for_block_barrier=true;
 __curius_state=3;

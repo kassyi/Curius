@@ -370,6 +370,11 @@ internal sealed partial class ManagedExecutionRewriter(
         }
 
         var visited = base.VisitMemberAccessExpression(node);
+        if (visited is MemberAccessExpressionSyntax onReceiver && NeedsReceiverCopy(node, node.Expression))
+        {
+            visited = onReceiver.WithExpression(CopyReceiver(node.Expression, onReceiver.Expression));
+        }
+
         if (TryRouteMemberAccess(node, visited) is { } routed)
         {
             return routed;
@@ -396,6 +401,47 @@ internal sealed partial class ManagedExecutionRewriter(
             memberAccess.Expression,
             memberAccess.Name).WithTriviaFrom(memberAccess);
     }
+
+    public override SyntaxNode? VisitElementAccessExpression(ElementAccessExpressionSyntax node)
+    {
+        var visited = base.VisitElementAccessExpression(node);
+        return visited is ElementAccessExpressionSyntax element && NeedsReceiverCopy(node, node.Expression)
+            ? element.WithExpression(CopyReceiver(node.Expression, element.Expression))
+            : visited;
+    }
+
+    // Whether C# calls the member that access names on a copy of receiver and the generated code would not.
+    // [WHY] A state machine keeps the user's variables in fields of its context. A field is an ordinary variable, so C#
+    // no longer makes the copy that protects a readonly variable of the source (an in parameter, a field of a foreach
+    // variable) from a member that is not readonly. A body copied as written keeps its variables and their copies.
+    // A chain after ?. starts at a temporary or at an object, never at such a variable: C# still makes its copy
+    private bool NeedsReceiverCopy(ExpressionSyntax access, ExpressionSyntax receiver) =>
+        bodyKind is ManagedBodyKind.Kernel or ManagedBodyKind.SuspendingDeviceFunction &&
+        !access.IsKind(SyntaxKind.PointerMemberAccessExpression) &&
+        !ManagedConditionalAccess.StartsWithBinding(receiver) &&
+        semanticModel.GetSymbol(access) switch
+        {
+            IMethodSymbol method => method is { IsStatic: false, IsReadOnly: false, ReducedFrom: null },
+            // Assigning to a property that returns by reference runs its getter, not a setter
+            IPropertySymbol property => property is { IsStatic: false, GetMethod.IsReadOnly: false } &&
+                                        (property.ReturnsByRef || !PropertyAccessorCall.IsAssignmentTarget(access)),
+            _ => false
+        } &&
+        semanticModel.GetTypeSymbol(receiver) is { IsValueType: true } &&
+        // (x) and x! have no operation of their own and are the variable x
+        semanticModel.GetSafeOperation(receiver.UnwrapParenthesesAndNullForgiving()) is { } operation &&
+        ReadOnlyReceivers.IsReadOnlyVariable(operation);
+
+    // ((<type>)<receiver>): the value of a cast, on which C# calls a member as on any temporary
+    private ParenthesizedExpressionSyntax CopyReceiver(ExpressionSyntax receiver, ExpressionSyntax visited) =>
+        SyntaxFactory.ParenthesizedExpression(
+            SyntaxFactory.CastExpression(
+                (semanticModel.GetTypeSymbol(receiver) ?? throw new InvalidOperationException(
+                    "Curius: internal error: a copied receiver without a type (please report this Curius bug)."))
+                .ToCsharpTypeSyntax(),
+                SyntaxFactory.ParenthesizedExpression(visited.WithoutTrivia())
+            )
+        ).WithTriviaFrom(visited);
 
     public override SyntaxNode? VisitIdentifierName(IdentifierNameSyntax node)
     {
@@ -466,7 +512,7 @@ internal sealed partial class ManagedExecutionRewriter(
     // the innermost node
     private bool IsVariableToRefReadOnlyWithoutKeyword(ArgumentSyntax node) =>
         node.RefKindKeyword.IsKind(SyntaxKind.None) &&
-        semanticModel.GetSafeOperation(node.Expression) is
+        semanticModel.GetSafeOperation(node.Expression.UnwrapParenthesesAndNullForgiving()) is
         {
             Parent: IArgumentOperation { Parameter: { } parameter }
         } value &&

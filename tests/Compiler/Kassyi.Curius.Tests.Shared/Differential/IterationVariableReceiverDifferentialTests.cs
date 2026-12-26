@@ -6,7 +6,8 @@ namespace Kassyi.Curius.Tests.Shared.Differential;
 /// <summary>
 /// Differential tests for a mutating struct method or getter called on a <see langword="foreach"/>, <see langword="using"/>
 /// or pattern variable: C# passes the variable itself (no defensive copy), and managed, native and CUDA agree. Only
-/// <see langword="in"/>, <see langword="ref readonly"/> and <see langword="readonly"/> variables are copied.
+/// <see langword="in"/>, <see langword="ref readonly"/> and <see langword="readonly"/> variables, and the fields of a
+/// <see langword="foreach"/> or <see langword="using"/> variable, are copied.
 /// </summary>
 public class IterationVariableReceiverDifferentialTests
 {
@@ -208,4 +209,152 @@ public class IterationVariableReceiverDifferentialTests
                 Assert.Equal(21, r[1]);
                 Assert.Equal(1, items[0].X);
             }));
+
+    private static DifferentialCase CreateFieldCase(
+        DiffLaunch<int[], IterVarOuter[], int[]> launch,
+        int sum,
+        int ret,
+        int firstItem,
+        Action<DiffBuffers, LaunchShape>? reference = null,
+        [CallerArgumentExpression(nameof(launch))] string launchExpression = "") =>
+        new(DiffKernelNames.FromLaunchExpression(launchExpression, paramName: nameof(launch)))
+        {
+            Shape = LaunchShape.ForRows(ThreadCount, blockX: ThreadCount),
+            Seeds = [0],
+            Inputs = (_, _) => new DiffBuffers()
+                .In("data", SequentialData(), OutputPolicy.Exact)
+                .In("items", Array.ConvertAll(SequentialCounters(), static c => new IterVarOuter { Inner = c }))
+                .Out<int>("r", ThreadCount * 2, OutputPolicy.Exact),
+            OracleIsLaunch = reference is null,
+            Reference = reference,
+            Launch = (b, s) => launch(
+                b.Get<int>("data"),
+                b.Get<IterVarOuter>("items"),
+                b.Get<int>("r"),
+                s.GridX, s.GridY, s.GridZ, s.BlockX, s.BlockY, s.BlockZ, 0, default, default),
+            Verify = (actual, _) =>
+            {
+                Assert.Equal(sum, actual.Get<int>("r")[0]);
+                Assert.Equal(ret, actual.Get<int>("r")[1]);
+                Assert.Equal(firstItem, actual.Get<IterVarOuter>("items")[0].Inner.X);
+                return PropertyResult.Passed;
+            },
+        };
+
+    private static Action<DiffBuffers, LaunchShape> SameInEveryThread(int sum, int ret) => (b, _) =>
+    {
+        var r = b.Get<int>("r");
+        for (var t = 0; t < ThreadCount; t++)
+        {
+            r[t * 2] = sum;
+            r[t * 2 + 1] = ret;
+        }
+    };
+
+    // Items 1..12: each call returns x + 5 (138), and the field of the variable keeps x (78).
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.HappyPath)]
+    public void ForeachVariableField_MutatingMethod_ChangesCopy_MatchesOracle() =>
+        DifferentialRunner.Run(CreateFieldCase(
+            IterationVariableReceiverKernels.LaunchForeachFieldMethodKernel,
+            sum: 78,
+            ret: 138,
+            firstItem: 1));
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.HappyPath)]
+    public void ForeachVariableField_MutatingGetter_ChangesCopy_MatchesOracle() =>
+        DifferentialRunner.Run(CreateFieldCase(
+            IterationVariableReceiverKernels.LaunchForeachFieldGetterKernel,
+            sum: 78,
+            ret: 90,
+            firstItem: 1));
+
+    // C# cannot run a kernel with a barrier as the oracle: the reference is the result of the kernel above.
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void ForeachVariableFieldAcrossBarrier_MutatingMethod_ChangesCopy_MatchesOracle() =>
+        DifferentialRunner.Run(CreateFieldCase(
+            IterationVariableReceiverKernels.LaunchForeachFieldAcrossBarrierKernel,
+            sum: 78,
+            ret: 138,
+            firstItem: 1,
+            reference: SameInEveryThread(78, 138)));
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.HappyPath)]
+    public void UsingVariableField_MutatingMethod_ChangesCopy_MatchesOracle() =>
+        DifferentialRunner.Run(CreateFieldCase(
+            IterationVariableReceiverKernels.LaunchUsingFieldMethodKernel,
+            sum: 3,
+            ret: 8,
+            firstItem: 1));
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void InParameterFieldAcrossBarrier_MutatingMethod_ChangesCopy_MatchesOracle() =>
+        DifferentialRunner.Run(CreateFieldCase(
+            IterationVariableReceiverKernels.LaunchInParameterFieldAcrossBarrierKernel,
+            sum: 3,
+            ret: 8,
+            firstItem: 1,
+            reference: SameInEveryThread(3, 8)));
+
+    // Two writes of 7 to the first element; a getter called on the variable itself gives 7 and 7 + 2.
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void InParameterFieldAcrossBarrier_AssignedRefGetter_ChangesCopy_MatchesOracle() =>
+        DifferentialRunner.Run(CreateFieldCase(
+            IterationVariableReceiverKernels.LaunchInParameterRefGetterAcrossBarrierKernel,
+            sum: 14,
+            ret: 0,
+            firstItem: 1,
+            reference: SameInEveryThread(14, 0)));
+
+    // Next adds 1 and the indexer 5, each on a copy: sum of (x + 1) + (x + 5) = 228.
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void ForeachVariableFieldAcrossBarrier_MutatingAccessors_ChangeCopies_MatchesOracle() =>
+        DifferentialRunner.Run(CreateFieldCase(
+            IterationVariableReceiverKernels.LaunchForeachFieldAccessorsAcrossBarrierKernel,
+            sum: 78,
+            ret: 228,
+            firstItem: 1,
+            reference: SameInEveryThread(78, 228)));
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void ForeachRefVariableField_MutatingMethod_WritesThroughToSpan_MatchesOracle() =>
+        DifferentialRunner.Run(CreateFieldCase(
+            IterationVariableReceiverKernels.LaunchForeachRefFieldMethodKernel,
+            sum: 21,
+            ret: 21,
+            firstItem: 6));
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void PatternVariableField_MutatingMethod_ChangesVariable_MatchesOracle() =>
+        DifferentialRunner.Run(CreateFieldCase(
+            IterationVariableReceiverKernels.LaunchPatternFieldMethodKernel,
+            sum: 8,
+            ret: 8,
+            firstItem: 1));
 }

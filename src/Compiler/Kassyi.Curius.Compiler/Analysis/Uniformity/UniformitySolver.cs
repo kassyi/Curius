@@ -15,8 +15,51 @@ internal sealed class UniformitySolver(UniformityState state)
     // The values fixed as uniform during EvaluateWithUniformParameters
     private HashSet<int>? _uniformValues;
 
-    /// <summary>The forward data flow and the influence regions, alternately until the regions stop growing; both only grow.</summary>
+    private UniformityDelegateReplay? _replay;
+
+    // The state at the start of each node when every context parameter is followed (Solve); null in a method without one
+    private ThreadVariance[][]? _followedIn;
+
+    // The state of _followedIn inside the node that RunNode runs
+    private ThreadVariance[] _followed = [];
+
+    private UniformityDelegateReplay Replay => _replay ??= new UniformityDelegateReplay(state, this, _regions);
+
+    /// <summary>Whether the value <paramref name="index"/> is fixed as uniform (<see cref="EvaluateWithUniformParameters"/>).</summary>
+    public bool IsFixedAsUniform(int index) => _uniformValues != null && _uniformValues.Contains(index);
+
+    /// <summary>Solves the values and the regions of the graph.</summary>
+    /// <remarks>
+    /// The body of <c>Gpu.ForUnroll(ref sum, 0, 4, (ref s, i) =&gt; s += i)</c> names <c>sum</c> by its context parameter
+    /// <c>s</c>. Everything reads the parameter as thread-variant, so a write to <c>sum</c> that the analysis misses has no
+    /// effect on what is read through <c>s</c>. That alone would make <c>sum</c> thread-variant after <c>s += i</c>. So the
+    /// graph is solved first with each context parameter read as the variables it names, and the result adds to those
+    /// variables only.
+    /// </remarks>
     public void Solve()
+    {
+        _followedIn = null;
+        if (state.Recorder.HasContexts)
+        {
+            state.Reader.FollowsContexts = true;
+            try
+            {
+                SolveFlow();
+            }
+            finally
+            {
+                state.Reader.FollowsContexts = false;
+            }
+
+            _followedIn = state.In;
+            _followed = new ThreadVariance[state.Recorder.ValueCount];
+        }
+
+        SolveFlow();
+    }
+
+    // The forward data flow and the influence regions, alternately until the regions stop growing; both only grow
+    private void SolveFlow()
     {
         var count = state.NodeCount;
         var values = state.Recorder.ValueCount;
@@ -41,46 +84,130 @@ internal sealed class UniformitySolver(UniformityState state)
     public void RunNode(int node, ThreadVariance[] current)
     {
         state.In[node].AsSpan().CopyTo(current);
+        if (_followedIn is not { } followedIn)
+        {
+            RunEvents(node, current, isReplay: false);
+            return;
+        }
+
+        followedIn[node].AsSpan().CopyTo(_followed);
+        AddContextTargets(current);
         foreach (var flowEvent in state.NodeAt(node).Events)
         {
-            switch (flowEvent)
+            RunEvent(flowEvent, node, current, isReplay: false);
+            RunFollowed(flowEvent, node);
+            AddContextTargets(current);
+        }
+    }
+
+    // The event on the followed state; it records nothing, as the solution of the graph is the other one
+    private void RunFollowed(in UniformityEvent flowEvent, int node)
+    {
+        var (observed, siteMasks) = (state.Observed, state.SiteMasks);
+        (state.Observed, state.SiteMasks) = (null, null);
+        state.Reader.FollowsContexts = true;
+        try
+        {
+            RunEvent(flowEvent, node, _followed, isReplay: false);
+        }
+        finally
+        {
+            state.Reader.FollowsContexts = false;
+            (state.Observed, state.SiteMasks) = (observed, siteMasks);
+        }
+    }
+
+    // The variables that the context parameters name are also as variant as the followed state says
+    private void AddContextTargets(ThreadVariance[] current)
+    {
+        foreach (var value in state.Recorder.ContextTargets)
+        {
+            current[value] |= _followed[value];
+        }
+    }
+
+    /// <summary>
+    /// What the events of <paramref name="node"/> do to <paramref name="current"/>; while the bodies of a delegate call
+    /// are run again (<paramref name="isReplay"/>), a delegate call in them adds nothing but the results, as its bodies
+    /// are run with them, and the barrier sites and the memory are left alone.
+    /// </summary>
+    public void RunEvents(int node, ThreadVariance[] current, bool isReplay)
+    {
+        foreach (var flowEvent in state.NodeAt(node).Events)
+        {
+            RunEvent(flowEvent, node, current, isReplay);
+        }
+    }
+
+    private void RunEvent(in UniformityEvent flowEvent, int node, ThreadVariance[] current, bool isReplay)
+    {
+        switch (flowEvent)
+        {
+            case { Kind: UniformityEventKind.Define }:
+                current[flowEvent.Value] = IsFixedAsUniform(flowEvent.Value)
+                    ? ThreadVariance.Uniform
+                    : flowEvent.Variance;
+                break;
+            case { Kind: UniformityEventKind.Bind, Operation: { } bound, Graph: { } boundGraph }:
+                current[flowEvent.Value] = state.Reader.Evaluate(bound, boundGraph, current);
+                break;
+            case
             {
-                case { Kind: UniformityEventKind.Define }:
-                    current[flowEvent.Value] = _uniformValues != null && _uniformValues.Contains(flowEvent.Value)
-                        ? ThreadVariance.Uniform
-                        : flowEvent.Variance;
-                    break;
-                case { Kind: UniformityEventKind.Bind, Operation: { } bound, Graph: { } boundGraph }:
-                    current[flowEvent.Value] = state.Reader.Evaluate(bound, boundGraph, current);
-                    break;
-                case
-                {
-                    Kind: UniformityEventKind.BindLambdaResult, Operation: { } returned, Graph: { } returnedGraph,
-                    Opaque: { } lambda
-                }:
-                    current[flowEvent.Value] = state.Reader.EvaluateWithUniformParameters(
-                        state.Recorder.GetLambdaParameters(lambda),
-                        returned,
-                        returnedGraph,
-                        current
-                    );
-                    break;
-                case { Kind: UniformityEventKind.Write, Operation: { } operation, Graph: { } graph }:
-                    ApplyWrite(operation, graph, current, flowEvent.Opaque);
-                    break;
-                case { Kind: UniformityEventKind.Observe, Operation: { } observed, Graph: { } observedGraph }
-                    when state.Observed != null:
-                    state.Reader.Evaluate(observed, observedGraph, current);
-                    break;
-                case { Kind: UniformityEventKind.Site, Operation: { } callOperation, Graph: { } callGraph }
-                    when state.SiteMasks != null:
-                    state.Barriers.RecordSiteMasks(callOperation, callGraph, current,
-                        flowEvent.Site ?? callOperation.Syntax);
-                    break;
-                case { Kind: UniformityEventKind.MemoryWrite or UniformityEventKind.MemorySync or UniformityEventKind.MemoryCall }:
-                    state.Recorder.Memory.Apply(flowEvent, current, state.Reader, state.Model.Compilation);
-                    break;
-            }
+                Kind: UniformityEventKind.BindLambdaResult, Operation: { } returned, Graph: { } returnedGraph,
+                Opaque: { } lambda
+            }:
+                current[flowEvent.Value] = state.Reader.EvaluateWithUniformParameters(
+                    state.Recorder.GetResultParameters(lambda),
+                    returned,
+                    returnedGraph,
+                    current
+                );
+                break;
+            case { Kind: UniformityEventKind.Write, Operation: { } operation, Graph: { } graph }:
+                ApplyWrite(operation, graph, current, flowEvent.Opaque);
+                break;
+            case { Kind: UniformityEventKind.Observe, Operation: { } observed, Graph: { } observedGraph }
+                when state.Observed != null:
+                state.Reader.Evaluate(observed, observedGraph, current);
+                break;
+            case
+            {
+                Kind: UniformityEventKind.DelegateCall, Operation: { } delegateCall, Graph: { } delegateGraph
+            }:
+                RunDelegateCall(delegateCall, delegateGraph, node, current, isReplay);
+                break;
+            case { Kind: UniformityEventKind.Site, Operation: { } callOperation, Graph: { } callGraph }
+                when state.SiteMasks != null && !isReplay:
+                state.Barriers.RecordSiteMasks(callOperation, callGraph, current,
+                    flowEvent.Site ?? callOperation.Syntax);
+                break;
+            case { Kind: UniformityEventKind.MemoryWrite or UniformityEventKind.MemorySync or UniformityEventKind.MemoryCall }
+                when !isReplay:
+                state.Recorder.Memory.Apply(flowEvent, current, state.Reader, state.Model.Compilation);
+                break;
+        }
+    }
+
+    private void RunDelegateCall(IOperation operation, ControlFlowGraph graph, int node, ThreadVariance[] current,
+        bool isReplay)
+    {
+        state.Recorder.DelegateCalls.TryGet(operation, out var call);
+        if (call != null && isReplay)
+        {
+            UniformityDelegateReplay.AddToCarriers(call, current);
+        }
+        else if (call != null)
+        {
+            Replay.Run(call, current);
+        }
+
+        // After the bodies ran: what a predicate returns here decides how many elements a StackLinq terminal reads. The
+        // callers of this method need the reach also of a delegate that has no body here (a parameter)
+        var reach = state.Reader.GetDelegateReach(operation, graph, current);
+        state.DelegateReach |= reach | state.Region[node];
+        if (call != null)
+        {
+            UniformityDelegateReplay.AddReach(call, reach, current);
         }
     }
 
@@ -168,6 +295,7 @@ internal sealed class UniformitySolver(UniformityState state)
         }
 
         var (savedIn, savedRegion, savedBranch, savedObserved) = (state.In, state.Region, state.Branch, state.Observed);
+        var savedFollowedIn = _followedIn;
         _uniformValues = uniformValues;
         try
         {
@@ -178,6 +306,7 @@ internal sealed class UniformitySolver(UniformityState state)
         finally
         {
             _uniformValues = null;
+            _followedIn = savedFollowedIn;
             (state.In, state.Region, state.Branch, state.Observed) = (savedIn, savedRegion, savedBranch, savedObserved);
         }
     }
@@ -227,8 +356,8 @@ internal sealed class UniformitySolver(UniformityState state)
         } while (changed);
     }
 
-    // target |= values; whether target changed
-    private static bool Merge(ThreadVariance[] target, ThreadVariance[] values)
+    /// <summary>Adds <paramref name="values"/> to <paramref name="target"/>; whether <paramref name="target"/> changed.</summary>
+    public static bool Merge(ThreadVariance[] target, ThreadVariance[] values)
     {
         var changed = false;
         for (var value = 0; value < values.Length; value++)
@@ -331,9 +460,21 @@ internal sealed class UniformitySolver(UniformityState state)
         return state.Reader.Evaluate(value, graph, current);
     }
 
-    // (a, b) = (x, y): each element from its own value when both sides are tuples, from the whole value otherwise
+    // (a, b) = (x, y): each element from its own value when both sides are tuples, from the whole value otherwise. C#
+    // reads every value before it writes the first target, which (a, b) = (b, a) depends on
     private void Deconstruct(IOperation target, IOperation value, ControlFlowGraph graph, ThreadVariance[] current,
         SyntaxNode? opaque)
+    {
+        var writes = ImmutableArray.CreateBuilder<(IOperation Target, ThreadVariance Variance)>();
+        CollectDeconstructed(target, value, graph, current, writes);
+        foreach (var (written, variance) in writes)
+        {
+            AssignAll(written, variance, graph, current, opaque);
+        }
+    }
+
+    private void CollectDeconstructed(IOperation target, IOperation value, ControlFlowGraph graph,
+        ThreadVariance[] current, ImmutableArray<(IOperation Target, ThreadVariance Variance)>.Builder writes)
     {
         target = target is IDeclarationExpressionOperation declaration ? declaration.Expression : target;
         while (value is IConversionOperation conversion)
@@ -341,27 +482,18 @@ internal sealed class UniformitySolver(UniformityState state)
             value = conversion.Operand;
         }
 
-        if (target is not ITupleOperation targets)
-        {
-            Assign(target, state.Reader.Evaluate(value, graph, current), strong: true, current, opaque, graph);
-            return;
-        }
-
-        if (value is ITupleOperation values && values.Elements.Length == targets.Elements.Length)
+        if (target is ITupleOperation targets && value is ITupleOperation values &&
+            values.Elements.Length == targets.Elements.Length)
         {
             for (var i = 0; i < targets.Elements.Length; i++)
             {
-                Deconstruct(targets.Elements[i], values.Elements[i], graph, current, opaque);
+                CollectDeconstructed(targets.Elements[i], values.Elements[i], graph, current, writes);
             }
 
             return;
         }
 
-        var variance = state.Reader.Evaluate(value, graph, current);
-        foreach (var element in targets.Elements)
-        {
-            AssignAll(element, variance, graph, current, opaque);
-        }
+        writes.Add((target, state.Reader.Evaluate(value, graph, current)));
     }
 
     // The parameter of a spliced body holds what the call leaves in its argument; a call whose body is not spliced (a
@@ -406,9 +538,9 @@ internal sealed class UniformitySolver(UniformityState state)
     }
 
     // M(ref x), M(out y): what the callee writes through them, thread-variant when its summary says so (a device
-    // function), when the intrinsic returns a thread-variant value (an atomic) or the call goes through a delegate, or
-    // when any argument is (any other method); what a local function body spliced at the call left in its parameters;
-    // an out argument is always written
+    // function), when the intrinsic returns a thread-variant value (an atomic), the call goes through a delegate or the
+    // method runs a delegate of its own accord (the context of Gpu.GridStrideLoop), or when any argument is (any other
+    // method); what a local function body spliced at the call left in its parameters; an out argument is always written
     private void WriteArguments(IInvocationOperation invocation, ControlFlowGraph graph, ThreadVariance[] current,
         SyntaxNode? opaque)
     {
@@ -427,7 +559,8 @@ internal sealed class UniformitySolver(UniformityState state)
         var written = summary?.ByReference ??
                       (UniformityValueReader.IsThreadVariantCall(invocation.TargetMethod)
                           ? ThreadVariance.Block
-                          : reader.EvaluateOperands(invocation, graph, current));
+                          : reader.EvaluateOperands(invocation, graph, current) |
+                            reader.GetDelegateReach(invocation, graph, current));
 
         // A member of a struct writes its receiver through this: the receiver keeps what the member did not write
         if (summary is { } called && UniformityWrites.WritesReceiver(invocation) && invocation.Instance is { } receiver)
@@ -516,6 +649,16 @@ internal sealed class UniformitySolver(UniformityState state)
     {
         var recorder = state.Recorder;
         var written = recorder.GetWriteTarget(target, graph, isRebind);
+        if (state.Reader.FollowsContexts)
+        {
+            foreach (var symbol in written.ContextUnresolved ? recorder.AddressExposed : written.ContextSymbols)
+            {
+                if (recorder.TryGetValue(symbol, out var index))
+                {
+                    current[index] |= variance;
+                }
+            }
+        }
 
         // A member of a flow capture of a struct keeps the capture itself, which a read of the struct through the
         // capture sees

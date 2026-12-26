@@ -40,8 +40,6 @@ public sealed class LocalDeclarationStatementTranspilerRule : SyntaxNodeTranspil
     private static void ProcessSharedMemoryDeclaration(LocalDeclarationStatementSyntax node,
         INamedTypeSymbol typeSymbol, ref TranspileContext context)
     {
-        var typeArg = typeSymbol.TypeArguments[0];
-
         for (var i = 0; i < node.Declaration.Variables.Count; i++)
         {
             var variable = node.Declaration.Variables[i];
@@ -50,7 +48,7 @@ public sealed class LocalDeclarationStatementTranspilerRule : SyntaxNodeTranspil
                 // A copy of another local or the result of a call is a handle to memory that is already declared
                 if (variable.Initializer is { } initializer)
                 {
-                    WriteSharedMemoryHandle(variable, initializer, typeArg, node, ref context);
+                    WriteSharedMemoryHandle(variable, initializer, typeSymbol, node, ref context);
                     AppendLineBetween(node, i, ref context);
                 }
 
@@ -58,7 +56,7 @@ public sealed class LocalDeclarationStatementTranspilerRule : SyntaxNodeTranspil
             }
 
             var lengthBefore = context.Emitter.Writer.Length;
-            SharedMemoryDeclarationWriter.Write(SharedMemoryName.Of(variable), creation, typeArg,
+            SharedMemoryDeclarationWriter.Write(SharedMemoryName.Of(variable), creation, typeSymbol,
                 GotoJumpAnalysis.MayBeJumpedOver(node), ref context);
             if (context.Emitter.Writer.Length > lengthBefore)
             {
@@ -75,18 +73,18 @@ public sealed class LocalDeclarationStatementTranspilerRule : SyntaxNodeTranspil
         }
     }
 
-    // <T>* <name> = <initializer>;
+    // <type> <name> = <initializer>;
     // A goto may jump past the declaration, and C++ forbids that jump past an initialization:
-    // <T>* <name>;
+    // <type> <name>;
     // <name> = <initializer>;
     private static void WriteSharedMemoryHandle(VariableDeclaratorSyntax declarator,
-        EqualsValueClauseSyntax initializer, ITypeSymbol elementType, LocalDeclarationStatementSyntax node,
+        EqualsValueClauseSyntax initializer, INamedTypeSymbol type, LocalDeclarationStatementSyntax node,
         ref TranspileContext context)
     {
         // The memory of a creation inside the initializer ('c ? new ... : new ...', a call argument) is declared first
         StatementPrelude.Emit(initializer, ref context);
-        context.Emitter.Dialect.AppendType(ref context, elementType);
-        context.Emitter.Writer.Append("* ");
+        context.Emitter.Dialect.AppendType(ref context, type);
+        context.Emitter.Writer.Append(' ');
         CppNameResolver.AppendDeclaredName(declarator, declarator.Identifier, ref context);
         if (GotoJumpAnalysis.MayBeJumpedOver(node))
         {

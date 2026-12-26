@@ -196,7 +196,7 @@ internal static class EvaluationOrder
     {
         if (!reference && type is not { TypeKind: TypeKind.Enum } && TypeMapping.HasDirectCppType(type))
         {
-            // A SharedMemory<T> temporary is the T* that a local holds, not the CPU wrapper type (#2295)
+            // A SharedMemory<T> temporary has the type of a local, the handle (#2295)
             context.Emitter.Dialect.AppendType(ref context, type);
         }
         else
@@ -669,7 +669,7 @@ internal static class EvaluationOrder
     }
 
     // static_cast<<type>>( ... ), or nothing for a type that the operand deduces: a CUDA delegate has no name to cast to,
-    // and a SharedMemory<T> parameter is the pointer to the memory (T*), whatever the argument spells
+    // and a SharedMemory<T> parameter is the handle, whatever the argument spells
     private static SourceWriterInlineScope ConvertedTo(ITypeSymbol? type, ref TranspileContext context)
     {
         if (type is null or IPointerTypeSymbol ||
@@ -730,7 +730,7 @@ internal static class EvaluationOrder
         {
             writer.Append("auto&&");
         }
-        // A SharedMemory<T> parameter is the pointer to the memory (T*), which auto keeps whatever the argument spells
+        // A SharedMemory<T> parameter is the handle, which auto keeps whatever the argument spells
         else if (parameter == null || parameter.Type is IPointerTypeSymbol ||
                  !TypeMapping.HasDirectCppType(parameter.Type) || parameter.Type.IsSharedMemoryType())
         {
@@ -744,7 +744,7 @@ internal static class EvaluationOrder
         var temp = AppendDeclaredName(ref context);
         if (IsByReference(argument, parameter))
         {
-            // A SharedMemory<T> field is the T* itself, the location that the call takes the address of
+            // A SharedMemory<T> field is the handle itself, the location that the call takes the address of
             // (RefSyntaxHelper.TranspileAsByRefArgument)
             context.Visitor.Visit(argument.Expression);
         }
@@ -770,6 +770,7 @@ internal static class EvaluationOrder
     private static bool IsPassedAsLocation(ArgumentSyntax argument, IParameterSymbol? parameter, SemanticModel model) =>
         IsByReference(argument, parameter) &&
         !NeedsConversion(argument.Expression, model) &&
+        !MemberEffects.IsValueGetterCall(argument.Expression, model) &&
         !RefSyntaxHelper.NeedsTemporaryValueCopy(argument.Expression, model);
 
     private static bool NeedsConversion(ExpressionSyntax expression, SemanticModel model)
