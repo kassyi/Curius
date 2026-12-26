@@ -139,7 +139,6 @@ function selfTest(createEngine) {
       "cat > tmp/a.md <<'EOF'\nnot a command\nEOF\nbuildtool test",
       'Set-Location x; buildtool test',
       'buildtool \\\n  test --filter X',
-      'buildtool `\r\n  build x',
       'powershell -NoProfile -Command "buildtool test"',
       'pwsh -NoProfile -c "buildtool build"',
       'bash -lc "buildtool test"',
@@ -239,6 +238,7 @@ function selfTest(createEngine) {
     }
 
     const deniedPowerShell = [
+      'buildtool `\r\n  build x',
       'Set-Location "tmp\\"; buildtool test',
       'Remove-Item -Recurse -Force "obj\\"; buildtool build',
       'Write-Output "it\'s starting"; Write-Output "$(buildtool test)"',
@@ -290,6 +290,7 @@ function selfTest(createEngine) {
 
   require('./self-test-rewrite.js').checkRewrites(assert, createEngine);
   checkReaderIsolation(assert);
+  checkContinuationsAndHeredocs(assert);
   checkPluginValidationAndIsolation(assert, createEngine);
   checkZeroPluginEngine(assert, createEngine);
   checkTolerantAndStrictModes(assert, createEngine);
@@ -456,6 +457,55 @@ function checkReaderIsolation(assert) {
   assert.strictEqual(bash.dialect, 'bash');
   assert.strictEqual(pwsh.dialect, 'pwsh');
   assert.strictEqual(cmd.dialect, 'cmd');
+}
+
+/**
+ * Which lines are commands after a line end that may continue the line, and after a << that may open a heredoc. Each
+ * bash row was run in Git Bash, and each cmd row in a batch file: RUN stands for a line that the shell runs, and DATA
+ * for one that it does not run.
+ */
+function checkContinuationsAndHeredocs(assert) {
+  const rows = {
+    bash: [
+      'echo `date`\nRUN',
+      'echo `date`\r\nRUN',
+      'echo `echo a \\\nDATA`\nRUN',
+      'echo a \\\nDATA',
+      'x=$(( (1<<n) | (1<<k) ))\nRUN\nn\nRUN\nk\nRUN',
+      'x=$(( (1<<n) & 3 ))\nRUN\nn\nRUN',
+      '(( x = 1<<n ))\nRUN\nn\nRUN',
+      'for ((i=0; i<(1<<n); i+=9)); do :; done\nRUN\nn\nRUN',
+      'x=$(( 1 |\n (1<<n) ))\nRUN\nn\nRUN',
+      'x=$((1|2)); cat <<E\nDATA\nE\nRUN',
+      'x=$((cat <<E\nDATA\nE\n) | cat)\nRUN',
+      'x=$((cat <<E; echo a) | cat\nDATA\nE\n)\nRUN',
+      '( (cat <<E\nDATA\nE\n) | cat)\nRUN',
+      'a[1<<n]=1\nRUN',
+      'echo $[1<<n]\nRUN',
+      'echo ${s:1<<n}\nRUN',
+      'cat <<E-1.x\nDATA\nE-1.x\nRUN',
+      "cat <<'E'x\nDATA\nEx\nRUN",
+      'cat <<"E F"\nDATA\nE F\nRUN',
+      'cat <<a\\ b\nDATA\na b\nRUN',
+      'cat <<2\nDATA\n2\nRUN',
+      "cat <<''\nDATA\n\nRUN",
+      'cat <<-E\n\tDATA\n\tE\nRUN',
+      'cat <<E\nDATA\n E\nDATA\nE\nRUN',
+      'cat <<A; cat <<B\nDATA\nA\nDATA\nB\nRUN',
+    ],
+    pwsh: ['echo a `\nDATA', 'echo a `\r\nDATA', 'echo a\\\nRUN'],
+    cmd: ['echo A \\\r\nRUN', 'echo B `\r\nRUN', 'echo C ^\r\nDATA'],
+  };
+  for (const [dialect, commands] of Object.entries(rows)) {
+    for (const command of commands) {
+      const segments = shellReader.createReader(dialect).splitSegments(command).map((segment) => segment.trim());
+      const runs = segments.filter((segment) => segment === 'RUN').length;
+      assert.strictEqual(runs, command.split('RUN').length - 1, `lines run in ${dialect}: ${command}`);
+      assert.ok(!segments.includes('DATA'), `data read as a command in ${dialect}: ${command}`);
+    }
+  }
+  // Without its closing line, a << may be a shift in a form that the reader does not know: the next line is checked
+  assert.deepStrictEqual(shellReader.createReader('bash').splitSegments('cat <<E\nx'), ['cat <<E', 'x']);
 }
 
 function checkPluginValidationAndIsolation(assert, createEngine) {
