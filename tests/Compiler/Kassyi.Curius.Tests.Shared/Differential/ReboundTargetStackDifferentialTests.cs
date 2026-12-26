@@ -26,6 +26,10 @@ public class ReboundTargetStackDifferentialTests
     {
         ["LaterTarget"] = Case(nameof(K.LaterTargetKernel),
             static (r, c) => K.LaunchLaterTargetKernel(r, gridDimX: c.GridX, blockDimX: c.BlockX), 520),
+        ["ParameterTarget"] = Case(nameof(K.ParameterTargetKernel),
+            static (r, c) => K.LaunchParameterTargetKernel(r, gridDimX: c.GridX, blockDimX: c.BlockX), 520),
+        ["ParameterSetterTarget"] = Case(nameof(K.ParameterSetterTargetKernel),
+            static (r, c) => K.LaunchParameterSetterTargetKernel(r, gridDimX: c.GridX, blockDimX: c.BlockX), 500),
         ["ThreeTargets"] = Case(nameof(K.ThreeTargetsKernel),
             static (r, c) => K.LaunchThreeTargetsKernel(r, gridDimX: c.GridX, blockDimX: c.BlockX), 523),
         ["SecondTarget"] = Case(nameof(K.SecondTargetKernel),

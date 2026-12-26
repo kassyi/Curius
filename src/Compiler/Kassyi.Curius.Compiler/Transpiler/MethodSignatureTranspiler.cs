@@ -327,7 +327,7 @@ internal static class MethodSignatureTranspiler
                 continue;
             }
 
-            WriteParameter(parameters[i], isDevice, ref context, copiedParameters);
+            WriteParameter(parameters[i], isDevice, ref context, copiedParameters, isEntry: true);
             if (i < parameters.Count - 1)
             {
                 context.Emitter.Writer.Append(", ");
@@ -335,9 +335,13 @@ internal static class MethodSignatureTranspiler
         }
     }
 
-    /// <summary>Writes one parameter of <see cref="WriteParameters"/>: <c>&lt;type&gt; &lt;name&gt;</c>.</summary>
+    /// <summary>
+    /// Writes one parameter of <see cref="WriteParameters"/>: <c>&lt;type&gt; &lt;name&gt;</c>. In the signature that the
+    /// body belongs to (<paramref name="isEntry"/>), the value that a pointer of the body starts at gets the
+    /// <c>__curius_in_</c> prefix (<see cref="ParameterPointers.IsPointerToValue"/>).
+    /// </summary>
     internal static void WriteParameter(ParameterSyntax p, bool isDevice, ref TranspileContext context,
-        IReadOnlyCollection<string>? copiedParameters = null)
+        IReadOnlyCollection<string>? copiedParameters = null, bool isEntry = false)
     {
         if (p.Type == null)
         {
@@ -358,7 +362,8 @@ internal static class MethodSignatureTranspiler
             PassesIncomingArrayByConstReference(typeSymbol, paramSymbol, isCopied, ref context));
 
         context.Emitter.Writer.Append(' ');
-        if (isCopied)
+        if (isCopied ||
+            (isEntry && paramSymbol is not null && ParameterPointers.IsPointerToValue(paramSymbol, ref context)))
         {
             context.Emitter.Writer.Append(CuriusInternalNames.StateMachine.CopiedParameterPrefix);
         }

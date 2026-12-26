@@ -92,6 +92,10 @@ internal sealed class MemoryUniformity(UniformityRecorder recorder)
             }:
                 MemoryRecording.Bind(_values, _references, refLocal, assignment.Value);
                 return;
+            // The parameter x of x = ref y (or the capture of it) reaches any memory from here on (MemoryResolver)
+            case ISimpleAssignmentOperation { IsRef: true }:
+                _values.DefineUnfollowed();
+                return;
             case ISimpleAssignmentOperation when target is ILocalReferenceOperation { Local: { IsRef: false } local } &&
                                                  IsMemoryType(local.Type):
                 MemoryRecording.Hold(_values, _references, local, assignment.Value);

@@ -109,9 +109,9 @@ internal static class RelaxedDriverCalls
         }
     }
 
-    // A scratch allocation, the cooperative launch that uses it and its release, in one relaxed scope; the launch does not
-    // run when the allocation failed, and the scratch is released once whatever the launch returned. The result is the
-    // first failure of the allocation and the launch; that of the release is dropped, as for every launcher.
+    // A scratch allocation, the cooperative launch that uses it and its release, in one relaxed scope; the launch does
+    // not run when the allocation failed, and the scratch is released once whatever the launch returned. The result is
+    // the first failure of the allocation and the launch; that of the release is dropped, as for every launcher.
     // [WHY] The failure is returned and not thrown: the exception filters of the callers and the handlers of
     // AppDomain.FirstChanceException run before a finally block restores the mode, so an exception thrown in the scope
     // would run code of the user in relaxed mode, where the driver no longer reports its unsafe calls

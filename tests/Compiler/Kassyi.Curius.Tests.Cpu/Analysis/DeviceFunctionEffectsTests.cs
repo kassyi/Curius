@@ -40,9 +40,11 @@ public class DeviceFunctionEffectsTests
     public void Classify_WritesThroughRefParameters_IsRefParameters(string name) =>
         Assert.Equal(DeviceFunctionEffect.RefParameters, Classify("EffectCases.Effects", name));
 
+    // mutant: DeviceFunctionBodyWrites without RefBindings.IsRebound (WriteBoundElement is RefParameters)
     [Theory]
     [Scenario(TestScenario.SadPath)]
     [InlineData("WriteElement")]
+    [InlineData("WriteBoundElement")]
     [InlineData("WriteStatic")]
     [InlineData("UsesSharedMemory")]
     [InlineData("Barrier")]

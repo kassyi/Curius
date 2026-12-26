@@ -4,7 +4,8 @@ namespace Kassyi.Curius.Compiler.Models;
 /// Where a <c>ref</c> local is declared that the CPU state machine would keep in its frame and CURI0039 does not report
 /// (<see cref="HeldRefLocal"/> without <see cref="HeldRefLocal.IsReportedLive"/>): the generator reports CURI0003 there
 /// on a CPU dialect build (#1640). Also where a span local carries a value from one state into another
-/// (<see cref="LoweredStateMachine.SpansAcrossStates"/>), which the generator reports as CURI0039
+/// (<see cref="LoweredStateMachine.SpansAcrossStates"/>) or a changed parameter loses its change at a split
+/// (<see cref="LoweredStateMachine.ParametersAcrossStates"/>), which the generator reports as CURI0039
 /// (<see cref="SpanName"/>). Also where a call splits the state machine but no pass split its statement
 /// (<see cref="LoweredStateMachine.UnsplitPoints"/>), which the generator reports as CURI0062
 /// (<see cref="SplitCallee"/>). Also where a goto jumps to the inner label of chained labels from another state
@@ -25,7 +26,9 @@ namespace Kassyi.Curius.Compiler.Models;
 /// </param>
 /// <param name="Span">The span of the declared identifier.</param>
 /// <param name="LineSpan">Its lines and columns.</param>
-/// <param name="SpanName">The name of the span local for CURI0039, or empty for a ref local (CURI0003).</param>
+/// <param name="SpanName">
+/// The name of the span local or parameter for CURI0039, or empty for a ref local (CURI0003).
+/// </param>
 /// <param name="Label">The inner label that the goto names, for CURI0121; empty otherwise.</param>
 /// <param name="OuterLabel">The first label of the chain, for CURI0121; empty otherwise.</param>
 /// <param name="SplitCallee">The name of the call that is not split, for CURI0062; empty otherwise.</param>
@@ -38,15 +41,16 @@ internal readonly record struct HeldRefLocalSite(string Path, int TreeOrdinal, T
 
     /// <summary>
     /// The sites of the held ref locals of <paramref name="lowered"/> that CURI0039 does not report, in the order of the
-    /// frame, then the span locals across states, the calls that are not split and that the analyzer does not report,
-    /// and the gotos of CURI0121; empty for a body without a state machine.
+    /// frame, then the span locals and parameters across states, the calls that are not split and that the analyzer does
+    /// not report, and the gotos of CURI0121; empty for a body without a state machine.
     /// </summary>
     public static EquatableArray<HeldRefLocalSite> Collect(LoweredStateMachine? lowered, SemanticModel semanticModel,
         MethodDeclarationSyntax declaration)
     {
         if (lowered is null ||
             (lowered.HeldRefLocals.IsEmpty && lowered.SpansAcrossStates.IsEmpty &&
-             lowered.UnsplitPoints.IsEmpty && lowered.GotosToChainedLabelsAcrossStates.IsEmpty))
+             lowered.ParametersAcrossStates.IsEmpty && lowered.UnsplitPoints.IsEmpty &&
+             lowered.GotosToChainedLabelsAcrossStates.IsEmpty))
         {
             return default;
         }
@@ -54,8 +58,8 @@ internal readonly record struct HeldRefLocalSite(string Path, int TreeOrdinal, T
         var sites = ImmutableArray.CreateBuilder<HeldRefLocalSite>();
         foreach (var finding in StateMachineOnlyFormFinder.FindHeldRefForms(lowered, semanticModel))
         {
-            // A finding of the lowering always has its node (HeldRefLocal: the ref local; HeldRefStruct: the span).
-            // Skipping one without it would drop a site without a diagnostic, so it is an internal error
+            // A finding of the lowering always has its node (HeldRefLocal: the ref local; HeldRefStruct: the span or the
+            // parameter). Skipping one without it would drop a site without a diagnostic, so it is an internal error
             if (finding.Node is not { } node)
             {
                 throw new InvalidOperationException(
@@ -177,6 +181,7 @@ internal readonly record struct HeldRefLocalSite(string Path, int TreeOrdinal, T
         {
             VariableDeclaratorSyntax declarator => declarator.Identifier.Span,
             ForEachStatementSyntax forEach => forEach.Identifier.Span,
+            ParameterSyntax parameter => parameter.Identifier.Span,
             _ => span
         };
 

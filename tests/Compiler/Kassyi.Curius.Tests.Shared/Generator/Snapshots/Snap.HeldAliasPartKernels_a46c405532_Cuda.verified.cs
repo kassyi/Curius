@@ -203,13 +203,21 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(326165001u, "HeldAliasPart
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1142177665u, "HeldAliasPartKernels.cs", 341, 13, "TwoViewHoldersKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2039823895u, "HeldAliasPartKernels.cs", 351, 13, "InnerValueViewsKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(557382019u, "HeldAliasPartKernels.cs", 353, 13, "InnerValueViewsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2111313024u, "HeldAliasPartKernels.cs", 362, 13, "OptionalValueViewsKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(537688173u, "HeldAliasPartKernels.cs", 363, 13, "OptionalValueViewsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(718357728u, "HeldAliasPartKernels.cs", 363, 27, "OptionalValueViewsKernel", "Nullable object must have a value."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(415174119u, "HeldAliasPartKernels.cs", 364, 13, "OptionalValueViewsKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(105621977u, "HeldAliasPartKernels.cs", 365, 13, "OptionalValueViewsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(794671519u, "HeldAliasPartKernels.cs", 365, 27, "OptionalValueViewsKernel", "Nullable object must have a value."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(454674000u, "HeldAliasPartKernels.cs", 374, 13, "ValueViewRowsKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1528889694u, "HeldAliasPartKernels.cs", 374, 13, "ValueViewRowsKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(157389899u, "HeldAliasPartKernels.cs", 375, 13, "ValueViewRowsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(826159951u, "HeldAliasPartKernels.cs", 375, 27, "ValueViewRowsKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1478451533u, "HeldAliasPartKernels.cs", 375, 27, "ValueViewRowsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1272963392u, "HeldAliasPartKernels.cs", 376, 13, "ValueViewRowsKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1195283822u, "HeldAliasPartKernels.cs", 376, 13, "ValueViewRowsKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1984365023u, "HeldAliasPartKernels.cs", 377, 13, "ValueViewRowsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(566135815u, "HeldAliasPartKernels.cs", 377, 27, "ValueViewRowsKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1080608021u, "HeldAliasPartKernels.cs", 377, 27, "ValueViewRowsKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(740836133u, "HeldAliasPartKernels.cs", 387, 13, "ValueViewArgumentsKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1943153417u, "HeldAliasPartKernels.cs", 389, 13, "ValueViewArgumentsKernel", "Curius: a null array is read"),
@@ -8797,10 +8805,10 @@ extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Different
 __curius_launch_epoch = __curius_epoch;
 if((int)threadIdx.x==0)
 {
-__curius_id_0_h.__curius_mb_First.Value[1]=__curius_add_i32(__curius_id_0_h.__curius_mb_First.Value[1],10);
-__curius_array_at(__curius_id_1_observed, 0, 537688173u)=__curius_id_0_h.__curius_mb_Second.Value[0];
-__curius_id_0_h.__curius_mb_Second.Value[1]=__curius_add_i32(__curius_id_0_h.__curius_mb_Second.Value[1],100);
-__curius_array_at(__curius_id_1_observed, 1, 105621977u)=__curius_id_0_h.__curius_mb_First.Value[2];
+__curius_nullable_value(__curius_id_0_h.__curius_mb_First, 2111313024u)[1]=__curius_add_i32(__curius_nullable_value(__curius_id_0_h.__curius_mb_First, 2111313024u)[1],10);
+__curius_array_at(__curius_id_1_observed, 0, 537688173u)=__curius_nullable_value(__curius_id_0_h.__curius_mb_Second, 718357728u)[0];
+__curius_nullable_value(__curius_id_0_h.__curius_mb_Second, 415174119u)[1]=__curius_add_i32(__curius_nullable_value(__curius_id_0_h.__curius_mb_Second, 415174119u)[1],100);
+__curius_array_at(__curius_id_1_observed, 1, 105621977u)=__curius_nullable_value(__curius_id_0_h.__curius_mb_First, 794671519u)[2];
 }
 }
 ";
@@ -8985,10 +8993,10 @@ extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Different
 __curius_launch_epoch = __curius_epoch;
 if((int)threadIdx.x==0)
 {
-__curius_array_at(__curius_id_0_h.__curius_mb_Rows, 0, 1528889694u).Value[1]=__curius_add_i32(__curius_array_at(__curius_id_0_h.__curius_mb_Rows, 0, 1528889694u).Value[1],10);
-__curius_array_at(__curius_id_1_observed, 0, 157389899u)=__curius_array_at(__curius_id_0_h.__curius_mb_Rows, 1, 1478451533u).Value[0];
-__curius_array_at(__curius_id_0_h.__curius_mb_Rows, 1, 1195283822u).Value[1]=__curius_add_i32(__curius_array_at(__curius_id_0_h.__curius_mb_Rows, 1, 1195283822u).Value[1],100);
-__curius_array_at(__curius_id_1_observed, 1, 1984365023u)=__curius_array_at(__curius_id_0_h.__curius_mb_Rows, 0, 1080608021u).Value[2];
+__curius_nullable_value(__curius_array_at(__curius_id_0_h.__curius_mb_Rows, 0, 1528889694u), 454674000u)[1]=__curius_add_i32(__curius_nullable_value(__curius_array_at(__curius_id_0_h.__curius_mb_Rows, 0, 1528889694u), 454674000u)[1],10);
+__curius_array_at(__curius_id_1_observed, 0, 157389899u)=__curius_nullable_value(__curius_array_at(__curius_id_0_h.__curius_mb_Rows, 1, 1478451533u), 826159951u)[0];
+__curius_nullable_value(__curius_array_at(__curius_id_0_h.__curius_mb_Rows, 1, 1195283822u), 1272963392u)[1]=__curius_add_i32(__curius_nullable_value(__curius_array_at(__curius_id_0_h.__curius_mb_Rows, 1, 1195283822u), 1272963392u)[1],100);
+__curius_array_at(__curius_id_1_observed, 1, 1984365023u)=__curius_nullable_value(__curius_array_at(__curius_id_0_h.__curius_mb_Rows, 0, 1080608021u), 566135815u)[2];
 }
 }
 ";

@@ -162,7 +162,7 @@ static_assert(offsetof(__curius_ty_TestNamespace__DummyContext,__curius_mb_State
 struct __curius_ty_TestNamespace__DummyRef
 {
 CuriusArray<unsigned int> __curius_mb_Data;
-__device__ inline __curius_ty_TestNamespace__DummyRef() {}
+__curius_ty_TestNamespace__DummyRef() = default;
 __device__ inline __curius_ty_TestNamespace__DummyRef(CuriusArray<unsigned int> v);
 __device__ inline operator CuriusArray<unsigned int>() const;
 }

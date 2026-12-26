@@ -128,25 +128,27 @@ public class UnalignedValueReadSourceTests
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]
-    public void GenerateCudaSource_ValueOfANullableAtAnOddOffset_IsCopiedWithTheValueInThePath()
+    public void GenerateCudaSource_ValueOfANullableAtAnOddOffset_ChecksACopyOfTheNullable()
     {
-        // mutant: Nullable.Value ends the path of members
+        // mutant: the helper takes a reference to the field at the odd offset
         var text = Generate("ValueOfPair", isKernel: false);
 
         Assert.Matches(
-            @"__curius_unaligned_copy<\w*OddPair>\(static_cast<const void\*>\(&.*\.__curius_mb_P\.Value\)\)",
+            @"__curius_nullable_value\(__curius_unaligned_copy<System_Nullable<\w*OddPair>>" +
+            @"\(static_cast<const void\*>\(&[^;]*__curius_mb_P\)\),",
             text);
     }
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]
-    public void GenerateCudaSource_ArrayInTheValueOfANullableAtAnOddOffset_IsCopiedFromItsAddress()
+    public void GenerateCudaSource_ArrayInTheValueOfANullableAtAnOddOffset_IsReadFromTheCheckedCopy()
     {
-        // mutant: Nullable.Value ends the path of members, or is written as a member of the native layout
+        // mutant: Nullable.Value is a member of the path, or is written as a member of the native layout
         var text = Generate("BagKernel");
 
         Assert.Matches(
-            @"__curius_unaligned_copy<CuriusArray<int>>\(static_cast<const void\*>\(&.*\.__curius_mb_Bag\.Value\.__curius_mb_Data\)\)",
+            @"__curius_nullable_value\(__curius_unaligned_copy<System_Nullable<\w*OddBag>>" +
+            @"\(static_cast<const void\*>\(&[^;]*__curius_mb_Bag\)\), ""[^""]*""\)\.__curius_mb_Data",
             text);
     }
 

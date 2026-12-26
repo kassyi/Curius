@@ -29,6 +29,7 @@ internal sealed class StackArrayEscapeAnalysis
     private readonly Dictionary<ISymbol, ImmutableArray<Storage>.Builder> _places = new(SymbolEqualityComparer.Default);
     private readonly StorageGatherer _gatherer;
     private readonly DelegateTargets _delegateTargets;
+    private readonly CertainReferences _certainReferences;
 
     // The functions that capture each local or parameter, and the locals whose reference or address is taken: a
     // delegate kept in one of them is not known to stay where it is
@@ -49,6 +50,7 @@ internal sealed class StackArrayEscapeAnalysis
         _model = model;
         _gatherer = new StorageGatherer(model, _held, _places);
         _delegateTargets = new DelegateTargets(model);
+        _certainReferences = new CertainReferences(model.Compilation);
     }
 
     /// <summary>What each lambda or local function of the analyzed body captures.</summary>
@@ -97,14 +99,22 @@ internal sealed class StackArrayEscapeAnalysis
         foreach (var value in _returns)
         {
             var storages = _gatherer.StorageOf(value);
+            var isReported = false;
             foreach (var stackArray in storages)
             {
                 if (!stackArray.IsCaptured && !IsOwnArgument(value, stackArray) &&
                     (!stackArray.ViaClosure || ReturnLeavesStackArray(value, stackArray)))
                 {
                     findings.Add(new Finding(value, stackArray.Name, StackArrayEscapeRule.Returned));
+                    isReported = true;
                     break;
                 }
+            }
+
+            // The storages leave out what a call takes by reference without a keyword (a[0].Self())
+            if (!isReported && _certainReferences.FindReturnedStackArray(value) is { } returned)
+            {
+                findings.Add(new Finding(value, returned.Name, StackArrayEscapeRule.Returned));
             }
 
             foreach (var captured in storages)

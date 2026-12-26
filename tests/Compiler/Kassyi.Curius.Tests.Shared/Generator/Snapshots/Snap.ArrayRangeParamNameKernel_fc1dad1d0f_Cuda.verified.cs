@@ -112,7 +112,11 @@ break;
 case 8:
 __curius_switch_1_state_8:
 {
-__curius_id_0_a.AsSpan().CopyTo(__curius_id_1_s.AsSpan());
+([&]() {
+auto __curius_seq_0 = __curius_id_0_a.AsSpan();
+auto __curius_seq_1 = __curius_id_1_s.AsSpan();
+return __curius_seq_0.CopyTo(__curius_seq_1);
+}());
 break;
 }
 case 9:
@@ -125,10 +129,10 @@ case 10:
 __curius_switch_1_state_10:
 {
 ([&]() {
-auto __curius_seq_0 = __curius_id_0_a;
-auto __curius_seq_1 = __curius_id_1_s;
-int __curius_seq_2 = (-1);
-return __curius_copy_arguments(__curius_seq_0,__curius_seq_1).CopySlice(0,__curius_seq_2, ""length must be a non-negative value. (Parameter 'length')"", ""sourceIndex must be greater than or equal to '0'. (Parameter 'sourceIndex')"", ""Source array was not long enough. Check the source index, length, and the array's lower bounds. (Parameter 'sourceArray')"").CopyTo(__curius_seq_1.CopySlice(0,__curius_seq_2, ""length must be a non-negative value. (Parameter 'length')"", ""destinationIndex must be greater than or equal to '0'. (Parameter 'destinationIndex')"", ""Destination array was not long enough. Check the destination index, length, and the array's lower bounds. (Parameter 'destinationArray')""));
+auto __curius_seq_2 = __curius_id_0_a;
+auto __curius_seq_3 = __curius_id_1_s;
+int __curius_seq_4 = (-1);
+return __curius_copy_arguments(__curius_seq_2,__curius_seq_3).CopySlice(0,__curius_seq_4, ""length must be a non-negative value. (Parameter 'length')"", ""sourceIndex must be greater than or equal to '0'. (Parameter 'sourceIndex')"", ""Source array was not long enough. Check the source index, length, and the array's lower bounds. (Parameter 'sourceArray')"").CopyTo(__curius_seq_3.CopySlice(0,__curius_seq_4, ""length must be a non-negative value. (Parameter 'length')"", ""destinationIndex must be greater than or equal to '0'. (Parameter 'destinationIndex')"", ""Destination array was not long enough. Check the destination index, length, and the array's lower bounds. (Parameter 'destinationArray')""));
 }());
 break;
 }
@@ -160,10 +164,10 @@ case 15:
 __curius_switch_1_state_15:
 {
 ([&]() {
-auto __curius_seq_3 = __curius_id_0_a;
-auto __curius_seq_4 = __curius_id_1_s;
-int __curius_seq_5 = (-1);
-return __curius_copy_arguments(__curius_seq_3,__curius_seq_4).CopySlice((-1),__curius_seq_5, ""length must be a non-negative value. (Parameter 'length')"", ""sourceIndex must be greater than or equal to '0'. (Parameter 'sourceIndex')"", ""Source array was not long enough. Check the source index, length, and the array's lower bounds. (Parameter 'sourceArray')"").CopyTo(__curius_seq_4.CopySlice(0,__curius_seq_5, ""length must be a non-negative value. (Parameter 'length')"", ""destinationIndex must be greater than or equal to '0'. (Parameter 'destinationIndex')"", ""Destination array was not long enough. Check the destination index, length, and the array's lower bounds. (Parameter 'destinationArray')""));
+auto __curius_seq_5 = __curius_id_0_a;
+auto __curius_seq_6 = __curius_id_1_s;
+int __curius_seq_7 = (-1);
+return __curius_copy_arguments(__curius_seq_5,__curius_seq_6).CopySlice((-1),__curius_seq_7, ""length must be a non-negative value. (Parameter 'length')"", ""sourceIndex must be greater than or equal to '0'. (Parameter 'sourceIndex')"", ""Source array was not long enough. Check the source index, length, and the array's lower bounds. (Parameter 'sourceArray')"").CopyTo(__curius_seq_6.CopySlice(0,__curius_seq_7, ""length must be a non-negative value. (Parameter 'length')"", ""destinationIndex must be greater than or equal to '0'. (Parameter 'destinationIndex')"", ""Destination array was not long enough. Check the destination index, length, and the array's lower bounds. (Parameter 'destinationArray')""));
 }());
 break;
 }
@@ -476,7 +480,11 @@ break;
 case 8:
 __curius_switch_1_state_8:
 {
-__curius_id_0_a.AsSpan().CopyTo(__curius_id_1_s.AsSpan());
+([&]() {
+auto __curius_seq_0 = __curius_id_0_a.AsSpan();
+auto __curius_seq_1 = __curius_id_1_s.AsSpan();
+return __curius_seq_0.CopyTo(__curius_seq_1);
+}());
 break;
 }
 case 9:
@@ -489,10 +497,10 @@ case 10:
 __curius_switch_1_state_10:
 {
 ([&]() {
-auto __curius_seq_0 = __curius_id_0_a;
-auto __curius_seq_1 = __curius_id_1_s;
-int __curius_seq_2 = (-1);
-return __curius_copy_arguments(__curius_seq_0,__curius_seq_1).CopySlice(0,__curius_seq_2, 1266805822u, 51488813u, 810640135u).CopyTo(__curius_seq_1.CopySlice(0,__curius_seq_2, 1266805822u, 160175394u, 259341566u));
+auto __curius_seq_2 = __curius_id_0_a;
+auto __curius_seq_3 = __curius_id_1_s;
+int __curius_seq_4 = (-1);
+return __curius_copy_arguments(__curius_seq_2,__curius_seq_3).CopySlice(0,__curius_seq_4, 1266805822u, 51488813u, 810640135u).CopyTo(__curius_seq_3.CopySlice(0,__curius_seq_4, 1266805822u, 160175394u, 259341566u));
 }());
 break;
 }
@@ -524,10 +532,10 @@ case 15:
 __curius_switch_1_state_15:
 {
 ([&]() {
-auto __curius_seq_3 = __curius_id_0_a;
-auto __curius_seq_4 = __curius_id_1_s;
-int __curius_seq_5 = (-1);
-return __curius_copy_arguments(__curius_seq_3,__curius_seq_4).CopySlice((-1),__curius_seq_5, 1274069872u, 1671509343u, 1510581065u).CopyTo(__curius_seq_4.CopySlice(0,__curius_seq_5, 1274069872u, 2139556168u, 389875564u));
+auto __curius_seq_5 = __curius_id_0_a;
+auto __curius_seq_6 = __curius_id_1_s;
+int __curius_seq_7 = (-1);
+return __curius_copy_arguments(__curius_seq_5,__curius_seq_6).CopySlice((-1),__curius_seq_7, 1274069872u, 1671509343u, 1510581065u).CopyTo(__curius_seq_6.CopySlice(0,__curius_seq_7, 1274069872u, 2139556168u, 389875564u));
 }());
 break;
 }

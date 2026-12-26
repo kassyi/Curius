@@ -4,6 +4,7 @@ namespace Kassyi.Curius.Compiler.Transpiler.Rules.MacroRules;
 
 /// <summary>
 /// Transpiles <c>Gpu.ForUnroll</c> macro loops by expanding them at compile-time and substituting the induction variable with constant literals.
+/// A body that takes a reference to the variable (<c>i.Inc()</c>) gets a variable of its own in each iteration instead.
 /// </summary>
 internal sealed class ForUnrollMacroRule : IMacroTranspilerRule
 {
@@ -43,6 +44,11 @@ internal sealed class ForUnrollMacroRule : IMacroTranspilerRule
 
         using var scopeDisposer = macroScope;
 
+        var variable = GpuCodeConstraints.GetMacroLoopParameter(lambdaExpr, call.HasContext) is { } loopParameter &&
+                       MacroLoopVariableUses.NeedsVariable(lambdaExpr, loopParameter, context.Query.SemanticModel)
+            ? loopParameter
+            : null;
+
         context.Emitter.Writer.AppendLine($"// [GpuUnroll] start={start}, count={count}");
 
         // [WHY] Unrolls the loop at C# source transpilation time by substituting the loop induction variable with literal constants, eliminating runtime branching in the GPU kernel.
@@ -52,18 +58,21 @@ internal sealed class ForUnrollMacroRule : IMacroTranspilerRule
             // A negative index is parenthesized ((-2)), and its labels spell the sign as a letter (_Unroll_m2). In a nested
             // Gpu.ForUnroll the suffix is added after the outer one (_Unroll_1_Unroll_0), so each copy of the inner body has
             // a label of its own in the function-scoped C++ labels
-            var iterationCookie = context.Emitter.PushOverrideScope(
-                macroScope.ParamName,
-                new OverrideValue(ConstexprLiteral.FormatCppConstant(intType, i)),
-                macroScope.ParamSymbol
-            );
+            var index = ConstexprLiteral.FormatCppConstant(intType, i);
+            var iterationCookie = context.Emitter.LocalVariableOverrides.Count;
+            if (variable == null)
+            {
+                context.Emitter.PushOverrideScope(
+                    macroScope.ParamName, new OverrideValue(index), macroScope.ParamSymbol);
+            }
+
             var oldSuffix = context.Emitter.LabelSuffix;
             context.Emitter.LabelSuffix = oldSuffix + (i < 0
                 ? "_Unroll_m" + (-(long)i).ToString(CultureInfo.InvariantCulture)
                 : "_Unroll_" + i.ToString(CultureInfo.InvariantCulture));
             try
             {
-                MacroTranspilerHelper.EmitUnrolledBody(ref context, lambdaExpr.Body);
+                EmitIteration(variable, index, lambdaExpr.Body, ref context);
             }
             finally
             {
@@ -73,6 +82,26 @@ internal sealed class ForUnrollMacroRule : IMacroTranspilerRule
         }
 
         return true;
+    }
+
+    // <body>, or { int <variable> = <index>; <body> }
+    private static void EmitIteration(ParameterSyntax? variable, string index, SyntaxNode body,
+        ref TranspileContext context)
+    {
+        if (variable == null)
+        {
+            MacroTranspilerHelper.EmitUnrolledBody(ref context, body);
+            return;
+        }
+
+        var writer = context.Emitter.Writer;
+        using (writer.Scope())
+        {
+            writer.Append("int ");
+            CppNameResolver.AppendDeclaredName(variable, variable.Identifier, ref context);
+            writer.AppendLine($" = {index};");
+            MacroTranspilerHelper.EmitUnrolledBody(ref context, body);
+        }
     }
 
     private static void FailIfNotConstant(bool isConstant, ExpressionSyntax argument, string parameterName,

@@ -205,15 +205,15 @@ public class IrTrapsTests
     [Scenario(TestScenario.Boundary)]
     [InlineData("NullableValue")]
     [InlineData("UnwrapNullable")]
-    public void EmitsCheck_NullableValueOrUnwrap_ReturnsFalse(string method)
+    public void EmitsCheck_NullableValueOrUnwrap_ReturnsTrue(string method)
     {
         var (irMethod, _, _, compilation) = GetMethod(method);
         var result = IrTestCases.Result(irMethod);
 
-        // mutant: removing the matching line of IrTraps.IsUnchecked makes EmitsCheck true here
+        // mutant: IrTraps.IsUnchecked true for every property of Nullable<T>, or for the conversion that unwraps one
         Assert.True(IrTraps.MayTrap(result));
-        Assert.False(IrTraps.EmitsCheck(result, IrTrapReading.Undecided));
-        Assert.False(IrEffects.Of(result, compilation).EmitsCheck);
+        Assert.True(IrTraps.EmitsCheck(result, IrTrapReading.Undecided));
+        Assert.True(IrEffects.Of(result, compilation).EmitsCheck);
     }
 
     [Theory]

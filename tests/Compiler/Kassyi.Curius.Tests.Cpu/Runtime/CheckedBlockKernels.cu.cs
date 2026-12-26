@@ -290,6 +290,28 @@ internal static partial class CheckedBlockKernels
         }
     }
 
+    // A parameter that the block changes before and after its barrier, read behind another one
+    [GpuDeviceFunction]
+    private static int RaiseInBlock(int n)
+    {
+        checked
+        {
+            n += 1;
+            Gpu.SyncThreads();
+            n *= 10;
+        }
+
+        Gpu.SyncThreads();
+        return n + 1;
+    }
+
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void ParameterAcrossBlockKernel(int[] data, int[] source, int x)
+    {
+        int t = ThreadIndex.X;
+        data[t] = RaiseInBlock(x + t);
+    }
+
     // A statement that declares a variable, next to a local named _
     [GpuKernel(CpuExecutionModel.StateMachine)]
     public static void LocalNamedUnderscoreKernel(int[] data, int[] source, int x)

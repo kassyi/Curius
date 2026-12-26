@@ -24,8 +24,8 @@ internal static class LivenessAssignments
                 when flowCaptures.TryGetWholeLocal(target) is { } local:
                 log.AddAssigned(local, target.Syntax, node, replaces: simple.IsRef || !local.IsRef);
                 break;
-            case ISimpleAssignmentOperation { Target: var target }
-                when flowCaptures.IndexOfWholeParameter(target, log.Index) is var index and >= 0:
+            case ISimpleAssignmentOperation { Target: var target } simple
+                when flowCaptures.IndexOfWholeParameter(target, simple.IsRef, log.Index) is var index and >= 0:
                 log.AddParameterAssigned(index, target.Syntax, node);
                 break;
             case IDeconstructionAssignmentOperation deconstruction:
@@ -34,9 +34,13 @@ internal static class LivenessAssignments
         }
     }
 
-    /// <summary>Whether <paramref name="reference"/> is the whole target of an assignment or deconstruction.</summary>
+    /// <summary>
+    /// Whether <paramref name="reference"/> is the whole target of an assignment or deconstruction; for a by-reference
+    /// parameter, whose binding is followed, of a ref assignment.
+    /// </summary>
     public static bool IsWrittenWhole(IParameterReferenceOperation reference) => reference.Parent switch
     {
+        _ when reference.Parameter.RefKind != RefKind.None => IsRefAssignmentLeft(reference),
         ISimpleAssignmentOperation assignment => assignment.Target == reference,
         ITupleOperation tuple => ParameterChanges.IsDeconstructionTarget(tuple),
         _ => IsCapturedSimpleAssignmentLeft(reference)
@@ -52,6 +56,13 @@ internal static class LivenessAssignments
             RawKind: (int)SyntaxKind.SimpleAssignmentExpression
         } assignment &&
         assignment.Left == reference.Syntax;
+
+    // The target of x = ref y, also when the graph captures it before a conditional value (x = ref c ? ref y : ref z)
+    private static bool IsRefAssignmentLeft(IParameterReferenceOperation reference) =>
+        (reference.Parent is ISimpleAssignmentOperation { IsRef: true } assignment && assignment.Target == reference) ||
+        (reference.Parent is IFlowCaptureOperation &&
+         reference.Syntax.FirstAncestorOrSelf<AssignmentExpressionSyntax>() is { Right: RefExpressionSyntax } written &&
+         written.Left.UnwrapParentheses() == reference.Syntax);
 
     // The elements of a deconstruction target, nested tuples included
     private static void RecordDeconstructed(LivenessEventLog log, FlowCaptureTable flowCaptures, IOperation target,
@@ -72,7 +83,7 @@ internal static class LivenessAssignments
             case var _ when flowCaptures.TryGetWholeLocal(target) is { IsRef: false } capturedLocal:
                 log.AddAssigned(capturedLocal, target.Syntax, node, replaces: true);
                 break;
-            case var _ when flowCaptures.IndexOfWholeParameter(target, log.Index) is var index and >= 0:
+            case var _ when flowCaptures.IndexOfWholeParameter(target, isRefAssignment: false, log.Index) is var index and >= 0:
                 log.AddParameterAssigned(index, target.Syntax, node);
                 break;
         }

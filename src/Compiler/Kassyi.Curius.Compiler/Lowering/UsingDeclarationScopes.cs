@@ -1,3 +1,5 @@
+using Kassyi.Curius.Compiler.Ir.Splitting;
+
 namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>

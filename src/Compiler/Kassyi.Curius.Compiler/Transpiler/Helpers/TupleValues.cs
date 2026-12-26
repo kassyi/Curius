@@ -73,7 +73,7 @@ internal static class TupleValues
             if (TupleElementConversion.ConvertsElements(operandType, type))
             {
                 TupleConversions.Append(operandType, type, (ref TranspileContext ctx) => ctx.Visitor.Visit(operand),
-                    ref context, checkedAt);
+                    ref context, conversionOperand, checkedAt);
                 return;
             }
 

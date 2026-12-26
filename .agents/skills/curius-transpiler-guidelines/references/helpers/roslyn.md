@@ -36,6 +36,7 @@ Roslyn-only queries with no Curius meaning: node to symbol or type, original-spa
 | Node or token is one of 2-3 kinds | `.IsKind` (`node.IsKind(a, b)`) | `IsKind(a) \|\| IsKind(b)` |
 | Strip outer parentheses from an expression | `.UnwrapParentheses` (`expr.UnwrapParentheses()`) | walking `ParenthesizedExpressionSyntax` in a loop |
 | Strip outer parentheses and null-forgiving `!` (no cast) from an expression | `.UnwrapParenthesesAndNullForgiving` | a loop over `ParenthesizedExpressionSyntax` and `!` written again |
+| Find the variable or value that an expression names, without `(x)`, `x!`, `checked(x)` and `unchecked(x)`, which have no operation of their own (`GetOperation` answers null for them) | `.UnwrapValueWrappers` | `.UnwrapParenthesesAndNullForgiving` before asking whether an argument or a target is a variable or an element: it stops at `checked(x)` |
 | Does a variable declarator declare the resource of a `using` statement or declaration? | `.IsUsingResource` (`declarator.IsUsingResource()`) | `declarator.Parent?.Parent?.Parent is IUsingOperation ...` written again |
 | Is an expression a discard (`_` with no variable of that name in scope, `var _`, `int _`)? | `.IsDiscard` | `Identifier.ValueText == "_"` alone (a local may be named `_`) |
 | Walk a tree on a hot path | derive from `PooledWalker` and rent it (see `GpuKernelValidationWalker`) | `new MyWalker()` per call |

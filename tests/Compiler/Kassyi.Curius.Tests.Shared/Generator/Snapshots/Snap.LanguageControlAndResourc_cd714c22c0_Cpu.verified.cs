@@ -8573,7 +8573,7 @@ __curius_state = -1;return;
 }
 short __curius_id_4_sEnum[4]={ (short)42, (short)-9, (short)15, (short)0 };
 __curius_sort(__curius_id_4_sEnum);
-__curius_array_at(__curius_id_2_r, __curius_id_3_tid, 41288989u)=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__LanguageControlAndResourceDifferentialKernels__Encode4_o1((int)__curius_id_4_sEnum[0],(int)__curius_id_4_sEnum[1],(int)__curius_id_4_sEnum[2],(int)__curius_id_4_sEnum[3]);
+__curius_array_at(__curius_id_2_r, __curius_id_3_tid, 41288989u)=(__curius_args{static_cast<int>((int)__curius_id_4_sEnum[0]), static_cast<int>((int)__curius_id_4_sEnum[1]), static_cast<int>((int)__curius_id_4_sEnum[2]), static_cast<int>((int)__curius_id_4_sEnum[3])}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1, auto&& __curius_seq_2, auto&& __curius_seq_3) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__LanguageControlAndResourceDifferentialKernels__Encode4_o1(__curius_seq_0,__curius_seq_1,__curius_seq_2,__curius_seq_3); }));
 __curius_state=-1;
 return;
 }
@@ -8940,7 +8940,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Differential__DiffComparableItem __cu
 return __curius_seq_6 = __curius_seq_7;
 }());
 __curius_sort_comparable(__curius_id_4_sComp,[](auto& __curius_left, auto& __curius_right) {return __curius_left.__curius_compare_to(__curius_right);});
-__curius_array_at(__curius_id_2_r, __curius_id_3_tid, 1274433021u)=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__LanguageControlAndResourceDifferentialKernels__Encode4_o1(__curius_id_4_sComp[0].__curius_mb_Payload,__curius_id_4_sComp[1].__curius_mb_Payload,__curius_id_4_sComp[2].__curius_mb_Payload,__curius_id_4_sComp[3].__curius_mb_Payload);
+__curius_array_at(__curius_id_2_r, __curius_id_3_tid, 1274433021u)=(__curius_args{static_cast<int>(__curius_id_4_sComp[0].__curius_mb_Payload), static_cast<int>(__curius_id_4_sComp[1].__curius_mb_Payload), static_cast<int>(__curius_id_4_sComp[2].__curius_mb_Payload), static_cast<int>(__curius_id_4_sComp[3].__curius_mb_Payload)}.call([&](auto&& __curius_seq_8, auto&& __curius_seq_9, auto&& __curius_seq_10, auto&& __curius_seq_11) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__LanguageControlAndResourceDifferentialKernels__Encode4_o1(__curius_seq_8,__curius_seq_9,__curius_seq_10,__curius_seq_11); }));
 __curius_state=-1;
 return;
 }

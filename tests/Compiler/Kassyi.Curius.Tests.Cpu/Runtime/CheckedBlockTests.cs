@@ -46,6 +46,7 @@ public class CheckedBlockTests
         ["SwitchOperand"] = static (data, source, x) => CheckedBlockKernels.LaunchSwitchOperandKernel(data, source, x, blockDimX: 2),
         ["UncheckedSwitchOperand"] = static (data, source, x) => CheckedBlockKernels.LaunchUncheckedSwitchOperandKernel(data, source, x, blockDimX: 2),
         ["LocalNamedUnderscore"] = static (data, source, x) => CheckedBlockKernels.LaunchLocalNamedUnderscoreKernel(data, source, x, blockDimX: 2),
+        ["ParameterAcrossBlock"] = static (data, source, x) => CheckedBlockKernels.LaunchParameterAcrossBlockKernel(data, source, x, blockDimX: 2),
         ["Exchange"] = static (data, source, x) => CheckedBlockKernels.LaunchExchangeKernel(data, source, x, blockDimX: 2),
         ["Shuffle"] = static (data, source, x) => CheckedBlockKernels.LaunchShuffleKernel(data, source, x, blockDimX: 2),
         ["UncheckedShuffle"] = static (data, source, x) => CheckedBlockKernels.LaunchUncheckedShuffleKernel(data, source, x, blockDimX: 2),
@@ -194,6 +195,13 @@ public class CheckedBlockTests
     [Scenario(TestScenario.Boundary)]
     public void DeclaringStatement_NextToALocalNamedUnderscore_LeavesTheLocalAlone(bool managed) =>
         Assert.Equal([507, 507], Run("LocalNamedUnderscore", managed, 3));
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [Scenario(TestScenario.Boundary)]
+    public void Parameter_ChangedInTheBlockAcrossItsBarrier_KeepsTheChanges(bool managed) =>
+        Assert.Equal([41, 51], Run("ParameterAcrossBlock", managed, 3));
 
     private static int[] Run(string form, bool managed, int x)
     {

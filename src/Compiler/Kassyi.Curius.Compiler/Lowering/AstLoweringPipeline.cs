@@ -84,7 +84,7 @@ public static class AstLoweringPipeline
     // The prepared body after the passes that keep the structure of the source (CreateStructuredPasses)
     private static BlockSyntax RunStructuredPasses(CSharpSyntaxNode body, bool returnsValue, SemanticModel bodyModel,
         LoweringTempNames names, IrSplitLoweringPass? irPass, ReconvergenceInserter? reconvergence,
-        IrSpillForm form = IrSpillForm.Frame)
+        IrSpillForm form)
     {
         var structuredBody = PrepareBody(body, returnsValue, bodyModel);
         var passes = CreateStructuredPasses(new ConditionalEvaluationRewriter(names, bodyModel) { Form = form },
@@ -183,6 +183,8 @@ public static class AstLoweringPipeline
             UnsplitPoints = lowerer.UnsplitPoints,
             FlattensOverflowContext = branchRewriter.FlattensOverflowContext,
             SpansAcrossStates = SpanAcrossStates.Find(lowered, bodyModel, body.Parent as MethodDeclarationSyntax),
+            ParametersAcrossStates =
+                ParameterAcrossStates.Find(lowered, bodyModel, body.Parent as MethodDeclarationSyntax),
             GotosToChainedLabelsAcrossStates = statePlan.GotosToChainedLabelsAcrossStates
         };
     }
@@ -301,8 +303,11 @@ public static class AstLoweringPipeline
         var bodyModel = ResolveBodyModel(body, semanticModel) ?? semanticModel;
         var names = new LoweringTempNames();
         var irPass = new IrSplitLoweringPass(bodyModel, owner, body, names, form);
-        var hoisted = RunStructuredPasses(body, returnsValue, bodyModel, names, irPass, reconvergence: null,
-            form: form);
+        // [WHY] Not RunStructuredPasses: its later passes move statements into using scopes and regions, which would hide
+        // the comparison with HoistSplitPoints
+        var written = irPass.Rewrite(PrepareBody(body, returnsValue, bodyModel));
+        var conditionalsLowered = new ConditionalEvaluationRewriter(names, bodyModel) { Form = form }.Rewrite(written);
+        var hoisted = new WarpInstructionRewriter(bodyModel, names) { Form = form }.Rewrite(conditionalsLowered);
         outcomes = irPass.Outcomes;
         return hoisted;
     }

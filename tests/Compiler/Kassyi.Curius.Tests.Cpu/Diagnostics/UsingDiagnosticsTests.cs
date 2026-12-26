@@ -31,17 +31,18 @@ public class UsingDiagnosticsTests
             diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "barrier in the scope of a using"));
     }
 
-    // Line 87: the branch whose lanes meet again after it, in the scope of the using declaration
+    // The branch whose lanes meet again after it, in the scope of the using declaration
     [Theory]
     [InlineData("Cpu", 1)]
     [InlineData("Cuda", 0)]
     [Scenario(TestScenario.SadPath)]
     public async Task ReconvergenceInScopeOfUsing_ExplicitStateMachine_ReportsCuri0062(string dialect, int expected)
     {
-        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(
+            "Diagnostics/ReconvergenceInUsingScope.cu.cs", dialect);
 
-        var ranges = diagnostics.Ranges(CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id);
-        Assert.Equal(expected, ranges.Count(static range => range.StartLine is >= 79 and <= 93));
+        Assert.Equal(expected, diagnostics.Ranges(CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id).Count);
+        Assert.Single(diagnostics.Ranges(CuriusDiagnostics.CpuStateMachineCannotKeepKernel.Id));
     }
 
     // Line 64: the class cannot be created (CURI0001), and the using has no struct to dispose (CURI0003, at 'var')

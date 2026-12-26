@@ -233,7 +233,8 @@ internal static class LoopStatementTranspilers
                 else if (sourceType is not null && targetType is not null &&
                     CheckedConversionEmitter.IsTuple(sourceType, targetType, out _, out _))
                 {
-                    TupleConversions.Append(sourceType, targetType, writeElement, ref context, node.Expression);
+                    TupleConversions.Append(sourceType, targetType, writeElement, ref context, node.Expression,
+                        node.Expression);
                 }
                 else
                 {
