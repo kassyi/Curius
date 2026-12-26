@@ -32,6 +32,8 @@ export interface CompilePhase {
   peakMb: number;
   /** The compile memory expected of the job at its grant, in MB. */
   expectedMb: number;
+  /** True once the limit ended a compile whose end was not seen: it may still take the rest of what is expected. */
+  unseenEnd?: boolean;
 }
 
 /** What one reading says about a running job. */
@@ -66,7 +68,11 @@ export function nextPhase(
     const fell = heldMb !== undefined && rose && heldMb <= peakMb / 2;
     const ended = fell || testing || now - phase.since >= rule.settleMs;
     // peakMb of a settled job is the lowest it held since: the next compile is a rise above that
-    return ended ? { ...phase, compiling: false, peakMb: heldMb ?? peakMb } : { ...phase, peakMb };
+    const unseenEnd = ended && !fell && !testing;
+    return ended ? { ...phase, compiling: false, peakMb: heldMb ?? peakMb, unseenEnd } : { ...phase, peakMb };
+  }
+  if (testing && phase.unseenEnd === true) {
+    phase = { ...phase, unseenEnd: false };
   }
   if (heldMb === undefined) {
     return phase;
@@ -119,15 +125,22 @@ export class LargeBuildWatch<J extends { grantedAt: number }> {
 
   /**
    * What the compile of a running job is still to take, in MB: 0 for a job that does not compile, all that is expected
-   * while no reading tells what it holds. Undefined when nobody expected the compile to be large: its peak is not known.
+   * while no reading tells what it holds. A compile that only the limit ended still owes its rest. Undefined when nobody
+   * expected the compile to be large: its peak is not known.
    */
   compileOwedMb(job: J, now: number): number | undefined {
-    if (!this.isCompiling(job)) {
+    const phase = this.phases.get(job);
+    const compiling = this.isCompiling(job);
+    if (!compiling && phase?.unseenEnd !== true) {
       return 0;
     }
     // What its phase began with: what other runs teach meanwhile does not change what this compile takes
-    const expectedMb = this.phases.get(job)?.expectedMb ?? this.source.expectedMb(job);
-    return expectedMb >= this.rule.mb ? Math.max(0, expectedMb - (this.source.read(job, now).heldMb ?? 0)) : undefined;
+    const expectedMb = phase?.expectedMb ?? this.source.expectedMb(job);
+    return expectedMb >= this.rule.mb
+      ? Math.max(0, expectedMb - (this.source.read(job, now).heldMb ?? 0))
+      : compiling
+        ? undefined
+        : 0;
   }
 
   /** Takes what is known now of the running jobs, and forgets the ones that no longer run. */

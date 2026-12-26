@@ -722,26 +722,40 @@ export class Scheduler<J extends SchedulerJob> {
    * would stop the pass, and backfilling starts nothing while a running job has no recorded time.) Asked only of the
    * jobs that take slots: a GPU turn is not held, since the GPU would idle, and the command that it runs is the job that
    * counts as compiling. No longer true once the job was passed over for LargeBuildHoldMs (noteLargeBuildHold): it then
-   * waits as any other job does. One more than that number may compile while the free memory allows it (fitsBeside);
+   * waits as any other job does, but with `spareMb` starts beside more than atOnce only after twice that time. The first
+   * large build in the order may be one more than that number while the free memory allows it (fitsBeside);
    * `availableMb` is that of the pass, when there is one: its grants all see the same free memory.
    */
   private heldByLargeBuild(job: J, now: number, availableMb?: number, chosen: readonly J[] = []): boolean {
     const large = this.headroom?.largeBuilds;
-    if (large === undefined || !large.isLarge(job) || now - (this.passedSince.get(job) ?? now) >= LargeBuildHoldMs) {
+    if (large === undefined || !large.isLarge(job)) {
+      return false;
+    }
+    const passedMs = now - (this.passedSince.get(job) ?? now);
+    const letGo = passedMs >= LargeBuildHoldMs;
+    if (passedMs >= (large.spareMb === undefined ? 1 : 2) * LargeBuildHoldMs) {
       return false;
     }
     const compiling = this.running.filter(
       (other) => other.gpuTurn !== true && this.takesLocalMemory(other) && large.isCompiling(other),
     ).length;
     const others = compiling + chosen.filter((other) => large.isLarge(other)).length;
-    return others >= large.atOnce && (others > large.atOnce || !this.fitsBeside(job, now, chosen, availableMb));
+    if (others !== large.atOnce) {
+      return others > large.atOnce;
+    }
+    // Only the first large build may be the one more: smaller ones that fit would pass a big one again and again
+    const first = this.waiting.find(
+      (other) => this.mayTakeSlots(other, now) && large.isLarge(other) && !chosen.includes(other),
+    );
+    return !letGo && (first !== job || !this.fitsBeside(job, now, chosen, availableMb));
   }
 
   /**
    * True when a large build may compile beside the ones that do: `spareMb` stays free once the running jobs, the
    * jobs of this pass (`chosen`) and the job took all that is expected of them. The share that the headroom learned
    * does not count here, as builds that start together reach their peaks together. The charge of a script is only what
-   * was learned for it, so what this rule expects of it counts when that is more. False when a value is not known.
+   * was learned for it, so what this rule expects of it counts when that is more. The command of a GPU turn counts, and
+   * the turn itself only until that command registered. False when a value is not known.
    */
   private fitsBeside(job: J, now: number, chosen: readonly J[], availableMb = this.headroom?.availableMb()): boolean {
     const { headroom } = this;
@@ -752,11 +766,12 @@ export class Scheduler<J extends SchedulerJob> {
     const wholeOf = (other: J): number => Math.max(this.chargeOf(other), large.expectedMb(other));
     let owedMb = chosen.reduce((sum, other) => sum + wholeOf(other), wholeOf(job));
     for (const other of this.running.filter((one) => this.takesLocalMemory(one))) {
-      const compileMb = other.gpuTurn === true ? 0 : large.compileOwedMb(other, now);
+      const registered = other.gpuTurn === true && this.running.some((one) => one.turn === other.id);
+      const compileMb = registered ? 0 : large.compileOwedMb(other, now);
       owedMb += compileMb === undefined ? NaN : Math.max(headroom.outstandingMb(other), compileMb);
     }
     // An unknown part makes the sum NaN, and the comparison false
-    return (availableMb as number) - owedMb >= large.spareMb;
+    return (availableMb as number) - owedMb >= Math.max(large.spareMb, headroom.reserveMb);
   }
 
   /**

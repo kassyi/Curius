@@ -401,6 +401,156 @@ export function checkLargeBuildBeside(assert: AssertModule): void {
   }
 }
 
+/** The one more is the first large build in the order, and a third one starts only after twice LargeBuildHoldMs. */
+export function checkLargeBuildBesideOrder(assert: AssertModule): void {
+  const big = watched({ spareMb: 4000 });
+  big.state.availableMb = 13_000;
+  big.scheduler.add(built(1, 4000));
+  assert.deepStrictEqual(big.settle(0), [1]);
+  big.scheduler.add(built(2, 9000));
+  big.scheduler.add(built(3, 4000));
+  assert.deepStrictEqual(big.settle(1000), [], "a smaller one that would fit does not pass the big one");
+  assert.strictEqual(big.scheduler.waitFor(big.scheduler.waiting[1] as Built, 1000), "large-build");
+  big.scheduler.detach(big.scheduler.running[0] as Built);
+  assert.deepStrictEqual(big.settle(2000), [2], "it starts at the end of the compile, alone");
+
+  // A first one that cannot start anyway holds nothing back
+  const away = watched({ spareMb: 4000 });
+  away.scheduler.add(built(1, 4000));
+  assert.deepStrictEqual(away.settle(0), [1]);
+  away.scheduler.add(Object.assign(built(2, 9000), { detached: true }));
+  away.scheduler.add(built(3, 4000));
+  assert.deepStrictEqual(away.settle(1000), [3]);
+
+  const start = () => {
+    const three = watched({ spareMb: 4000, settleMs: 100 * LargeBuildHoldMs });
+    for (const id of [1, 2, 3]) {
+      three.scheduler.add(built(id, 5000));
+    }
+    assert.deepStrictEqual(three.settle(0), [1, 2]);
+    assert.deepStrictEqual(three.settle(1000), []);
+    assert.deepStrictEqual(three.settle(1000 + LargeBuildHoldMs), [], "let go, but two compile");
+    return three;
+  };
+  const beside = start();
+  beside.scheduler.detach(beside.scheduler.running[0] as Built);
+  beside.state.availableMb = 7000;
+  assert.deepStrictEqual(beside.settle(2000 + LargeBuildHoldMs), [3], "beside one, as without spareMb");
+  const last = start();
+  assert.deepStrictEqual(last.settle(1000 + 2 * LargeBuildHoldMs - 1), [], "within the second limit");
+  assert.deepStrictEqual(last.settle(1000 + 2 * LargeBuildHoldMs), [3], "it never waits without a limit");
+}
+
+/** What the sum of a build beside another one counts, and what it leaves out. */
+export function checkLargeBuildBesideSum(assert: AssertModule): void {
+  /** The least free memory with which a build of 4000 MB starts beside the running jobs, to the MB. */
+  const needed = (
+    rule: Partial<LargeBuildRule>,
+    running: Built[],
+    prepare?: (state: Map<number, CompileReading>) => void,
+  ) => {
+    const at = (availableMb: number): boolean => {
+      const { state, scheduler, settle } = watched({ spareMb: 4000, ...rule });
+      running.forEach((other) => scheduler.adopt({ ...other, grantedAt: 1 }, 1));
+      settle(1);
+      prepare?.(state.readings);
+      settle(300_000);
+      state.availableMb = availableMb;
+      scheduler.add(built(90, 4000));
+      return settle(300_001).length > 0;
+    };
+    let [low, high] = [0, 60_000];
+    assert.strictEqual(at(high), true);
+    while (high - low > 1) {
+      const middle = Math.floor((low + high) / 2);
+      [low, high] = at(middle) ? [low, middle] : [middle, high];
+    }
+    return high;
+  };
+  const long = { settleMs: 1e9 };
+  const compiles = built(1, 5000);
+  assert.strictEqual(needed(long, [compiles]), 13_000);
+  const remote = Object.assign(built(2, 6000), { remote: "worker" });
+  assert.strictEqual(needed(long, [compiles, remote]), 13_000, "a remote job takes nothing here");
+  const turn = Object.assign(built(3, 0, 0), { gpuTurn: true, resource: "gpu", expects: 6000 });
+  assert.strictEqual(needed(long, [compiles, turn]), 19_000, "a turn whose command has not registered");
+  const holder = Object.assign(built(4, 0, 0), { gpu: true, turn: 3, expects: 6000 });
+  assert.strictEqual(needed(long, [holder, turn]), 14_000, "a turn and its command are one compile");
+  assert.strictEqual(needed({ ...long, spareMb: 500 }, [compiles]), 10_000, "never less than the reserve");
+
+  // The limit ended a compile whose end nobody saw: it holds no other build back alone, but still owes its rest
+  const cases: [string, [number, CompileReading][], number][] = [
+    ["nothing was seen", [[Rule.settleMs, { heldMb: 500, testing: false }]], 18_500],
+    [
+      "its memory fell",
+      [
+        [1000, { heldMb: 4000, testing: false }],
+        [2000, { heldMb: 1500, testing: false }],
+      ],
+      13_000,
+    ],
+    [
+      "its tests ended it",
+      [
+        [1000, { heldMb: 500, testing: true }],
+        [2000, { heldMb: 500, testing: false }],
+      ],
+      13_000,
+    ],
+    [
+      "its tests began after the limit",
+      [
+        [Rule.settleMs, { heldMb: 500, testing: false }],
+        [Rule.settleMs + 1, { heldMb: 500, testing: true }],
+        [Rule.settleMs + 2, { heldMb: 500, testing: false }],
+      ],
+      13_000,
+    ],
+  ];
+  for (const [name, readings, neededMb] of cases) {
+    for (const availableMb of [neededMb - 1, neededMb]) {
+      const { state, scheduler, settle } = watched({ spareMb: 4000 });
+      scheduler.add(Object.assign(built(5, 0), { expects: 6000 }));
+      assert.deepStrictEqual(settle(0), [5]);
+      for (const [at, reading] of readings) {
+        state.readings.set(5, reading);
+        settle(at);
+      }
+      const later = Rule.settleMs + 10;
+      scheduler.add(built(6, 5000));
+      assert.deepStrictEqual(settle(later), [6], name);
+      state.availableMb = availableMb;
+      scheduler.add(built(7, 4000));
+      assert.deepStrictEqual(settle(later + 1), availableMb === neededMb ? [7] : [], `${name}: ${availableMb} MB`);
+    }
+  }
+
+  // A script that nobody expected to build, ended by the limit: what it may still take is not known, and counts nothing
+  const script = watched({ spareMb: 4000 });
+  script.scheduler.add(built(5, 0));
+  assert.deepStrictEqual(script.settle(0), [5]);
+  script.state.readings.set(5, { heldMb: 4000, testing: false });
+  script.settle(1000);
+  script.settle(1000 + Rule.settleMs);
+  script.scheduler.add(built(6, 5000));
+  assert.deepStrictEqual(script.settle(2000 + Rule.settleMs), [6]);
+  script.state.availableMb = 13_000;
+  script.scheduler.add(built(7, 4000));
+  assert.deepStrictEqual(script.settle(3000 + Rule.settleMs), [7]);
+
+  // One reading for the whole pass, and a script of the pass in full
+  const pass = watched({ spareMb: 4000 });
+  pass.scheduler.add(built(1, 0, 6));
+  assert.deepStrictEqual(pass.settle(0), [1]);
+  pass.scheduler.add(built(2, 0, 4));
+  pass.scheduler.add(Object.assign(built(3, 100), { expects: 6000, estimate: times(10, 20) }));
+  pass.scheduler.add(Object.assign(built(4, 5000), { estimate: times(10, 20) }));
+  let reads = 0;
+  Object.defineProperty(pass.state, "availableMb", { get: () => (reads++ === 0 ? 14_999 : 100_000) });
+  assert.deepStrictEqual(pass.settle(1000), [3]);
+  assert.ok(reads > 0);
+}
+
 /** What the rule leaves alone: GPU turns, jobs started by hand; what counts: the holder of a turn. Nothing drains. */
 export function checkLargeBuildExceptions(assert: AssertModule): void {
   const { scheduler: s, settle } = watched();
@@ -641,6 +791,8 @@ export const LargeBuildChecks: Record<string, (assert: AssertModule) => void | P
   checkLargeBuildPassed,
   checkLargeBuildCounts,
   checkLargeBuildBeside,
+  checkLargeBuildBesideOrder,
+  checkLargeBuildBesideSum,
   checkLargeBuildOwnsNoDrain,
   checkLargeBuildHoldEnds,
   checkLargeBuildExceptions,

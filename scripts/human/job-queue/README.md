@@ -471,7 +471,8 @@ not attributed`; later claims say `is ambiguous`). A build root read from a comm
         left the queue (or its client went away). With a clock for each, builds would be let go together, and their
         compiles would overlap again. The clock does not wait for free slots or memory: nothing is reserved for a held
         build, so the jobs that pass it could take them for ever. A build that is let go may still start beside one more
-        compile.
+        compile. With `spareMb` it starts beside more than that only after twice the time (20 minutes), so that the
+        compiles rarely overlap but no build waits without a limit.
     -   *When a compile ends* (`nextPhase`, a pure function of the readings, updated before each grant). A job of which a
         large compile is expected counts as compiling from its grant, until its compile memory
         (`MemoryTracker.compileHeldMb`: the growth of the build servers of its worktree and its own compilers) fell to
@@ -483,6 +484,9 @@ not attributed`; later claims say `is ambiguous`). A build root read from a comm
         free memory, less what every running job is still to take and less the whole of the new build, leaves
         `spareMb`. The learned share `r` does not count here, since builds that start together reach their peaks
         together. A compile that nobody expected to be large, or a free memory that cannot be read, lets none start.
+        Only the first large build in the order may be the one more, so that smaller ones do not pass a big one again and
+        again. A build that fits is no longer passed over: like any other job it then holds back the ones behind it while
+        it waits for a slot. At least `reserveMb` is kept, also with a smaller `spareMb`.
     -   *A job that compiles later* (a script that builds several times, or that nobody expected to build) counts again
         once its compile memory is at least `mb` and has risen by half of `mb` since its lowest point.
     -   *Scripts.* `bash run.sh` does not tell what it starts. The dotnet plugin reads the script, and the shell scripts
