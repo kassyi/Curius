@@ -110,8 +110,14 @@ internal static class MemberEffects
     /// an <c>ArraySegment&lt;T&gt;</c> lives in memory, not in the struct).
     /// </summary>
     public static bool IsGetterCall(ExpressionSyntax expression, SemanticModel model) =>
-        FindGetterProperty(expression, model) is { } property &&
-        (IsUserAccessorProperty(property) || property is { IsIndexer: true, RefKind: RefKind.None });
+        FindGetterProperty(expression, model) is { } property && CallsGetter(property);
+
+    /// <summary>
+    /// Whether naming <paramref name="property"/> calls a getter, as <see cref="IsGetterCall"/> says: the syntax and the
+    /// IR effects share this rule.
+    /// </summary>
+    public static bool CallsGetter(IPropertySymbol property) =>
+        IsUserAccessorProperty(property) || property is { IsIndexer: true, RefKind: RefKind.None };
 
     /// <summary>
     /// Whether naming <paramref name="expression"/> as a location calls the getter of a property or an indexer of a user
