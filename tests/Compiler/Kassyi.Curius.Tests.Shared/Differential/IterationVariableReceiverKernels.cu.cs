@@ -317,6 +317,42 @@ public static partial class IterationVariableReceiverKernels
         return ret * 100 + c.Inner.X;
     }
 
+    // checked(x) and unchecked(x) are the variable x: a readonly field behind them is still called on a copy.
+    // A copy gives 8 + 4 * 10 + 8 * 100 = 848 and keeps 3 in the variable.
+    [GpuKernel]
+    public static void InParameterWrappedFieldAcrossBarrierKernel(int[] data, IterVarOuter[] items, int[] r)
+    {
+        int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        var source = new IterVarOuter { Inner = new IterVarCounter(3) };
+        int both = AddWrappedAcrossBarrier(in source);
+        r[t * 2] = both % 100;
+        r[t * 2 + 1] = both / 100;
+    }
+
+    [GpuDeviceFunction]
+    private static int AddWrappedAcrossBarrier(in IterVarOuter c)
+    {
+        int ret = checked(c.Inner).AddGet(5) + unchecked(c.Inner).Next * 10 + checked(c).Inner[5] * 100;
+        Gpu.SyncThreads();
+        return ret * 100 + c.Inner.X;
+    }
+
+    [GpuKernel]
+    public static void ForeachWrappedFieldAcrossBarrierKernel(int[] data, IterVarOuter[] items, int[] r)
+    {
+        int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        int sum = 0;
+        int ret = 0;
+        foreach (var c in items)
+        {
+            ret += checked(c.Inner).AddGet(5) + unchecked(c.Inner).Next + checked(c).Inner[5];
+            Gpu.SyncThreads();
+            sum += c.Inner.X;
+        }
+        r[t * 2] = sum;
+        r[t * 2 + 1] = ret;
+    }
+
     // The result of the getter is assigned: the getter still runs on a copy, so both writes reach the same element.
     [GpuKernel]
     public static void InParameterRefGetterAcrossBarrierKernel(int[] data, IterVarOuter[] items, int[] r)

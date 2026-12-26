@@ -428,8 +428,8 @@ internal sealed partial class ManagedExecutionRewriter(
             _ => false
         } &&
         semanticModel.GetTypeSymbol(receiver) is { IsValueType: true } &&
-        // (x) and x! have no operation of their own and are the variable x
-        semanticModel.GetSafeOperation(receiver.UnwrapParenthesesAndNullForgiving()) is { } operation &&
+        // (x), x!, checked(x) and unchecked(x) have no operation of their own and are the variable x
+        semanticModel.GetSafeOperation(receiver.UnwrapValueWrappers()) is { } operation &&
         ReadOnlyReceivers.IsReadOnlyVariable(operation);
 
     // ((<type>)<receiver>): the value of a cast, on which C# calls a member as on any temporary

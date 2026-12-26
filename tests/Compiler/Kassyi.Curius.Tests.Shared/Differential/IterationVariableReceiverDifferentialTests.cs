@@ -298,6 +298,32 @@ public class IterationVariableReceiverDifferentialTests
             ret: 8,
             firstItem: 1));
 
+    // checked(x) and unchecked(x) around a readonly field, its receiver or its root: C# still calls on a copy
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void InParameterWrappedFieldAcrossBarrier_MutatingMembers_ChangeCopies_MatchesOracle() =>
+        DifferentialRunner.Run(CreateFieldCase(
+            IterationVariableReceiverKernels.LaunchInParameterWrappedFieldAcrossBarrierKernel,
+            sum: 3,
+            ret: 848,
+            firstItem: 1,
+            reference: SameInEveryThread(3, 848)));
+
+    // Items 1..12: each item returns (x + 5) + (x + 1) + (x + 5) = 3x + 11, in all 3 * 78 + 11 * 12 = 366
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void ForeachWrappedFieldAcrossBarrier_MutatingMembers_ChangeCopies_MatchesOracle() =>
+        DifferentialRunner.Run(CreateFieldCase(
+            IterationVariableReceiverKernels.LaunchForeachWrappedFieldAcrossBarrierKernel,
+            sum: 78,
+            ret: 366,
+            firstItem: 1,
+            reference: SameInEveryThread(78, 366)));
+
     [SkippableFact]
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Differential)]
