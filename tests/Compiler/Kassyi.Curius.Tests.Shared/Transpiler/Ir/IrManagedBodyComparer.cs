@@ -92,7 +92,8 @@ internal static class IrManagedBodyComparer
     public static LegacyBody WriteLegacy(MethodDeclarationSyntax declaration, SemanticModel model,
         IMethodSymbol method)
     {
-        var accessors = new ManagedAccessorSet(method, model.Compilation);
+        var accessors = new ManagedAccessorSet(method, model.Compilation,
+            inHolder: ManagedHolder.IsHeld(method));
         var rewriter = new ManagedExecutionRewriter(model, ManagedBodyKind.ManagedVersion, accessors)
         {
             RaceFirstSiteName = ManagedRaceSiteNames.Create(ManagedRaceSiteNames.ManagedVersionTag, method).FirstSite
