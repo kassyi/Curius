@@ -3243,6 +3243,21 @@
 - {file: "Syntax/OperatorMacroRoutingKernels.cu.cs", method: "RouteOps.Add", unsupported: "Managed:IrBinary/-", count: 2}
 - {file: "Syntax/OperatorMacroRoutingKernels.cu.cs", method: "RouteOps.Add", unsupported: "Managed:IrFieldReference/-", count: 5}
 - {file: "Syntax/OperatorMacroRoutingKernels.cu.cs", method: "RouteOps.Add", unsupported: "Managed:IrVariableReference/ByReference", count: 3}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.Add", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.Add", unsupported: "Managed:IrAssignment/-", count: 2}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.Add", unsupported: "Managed:IrBinary/-", count: 3}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.Add", unsupported: "Managed:IrFieldReference/-", count: 6}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.Add", unsupported: "Managed:IrVariableReference/ByReference", count: 6}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.And", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.And", unsupported: "Managed:IrAssignment/-", count: 2}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.And", unsupported: "Managed:IrBinary/-", count: 4}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.And", unsupported: "Managed:IrFieldReference/-", count: 6}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.And", unsupported: "Managed:IrVariableReference/ByReference", count: 6}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.AndReadOnly", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.AndReadOnly", unsupported: "Managed:IrAssignment/-", count: 2}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.AndReadOnly", unsupported: "Managed:IrBinary/-", count: 4}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.AndReadOnly", unsupported: "Managed:IrFieldReference/-", count: 6}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.AndReadOnly", unsupported: "Managed:IrVariableReference/ByReference", count: 6}
 - {file: "Syntax/PartialMethodKernels.cu.cs", method: "PartialMethodKernels.Bump", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "Syntax/PartialMethodKernels.cu.cs", method: "PartialMethodKernels.Bump", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "Syntax/PartialMethodKernels.cu.cs", method: "PartialMethodKernels.Bump", unsupported: "Managed:IrElementReference/NullChecked", count: 2}
