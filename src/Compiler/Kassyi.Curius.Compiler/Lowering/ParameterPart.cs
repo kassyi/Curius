@@ -1,3 +1,5 @@
+using Kassyi.Curius.Compiler.Analysis;
+
 namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>A parameter, or a field in it, of <see cref="ParameterParts"/>.</summary>
@@ -9,6 +11,7 @@ namespace Kassyi.Curius.Compiler.Lowering;
 internal sealed class ParameterPart(string name, bool isReference)
 {
     private readonly ImmutableArray<ParameterPart>.Builder _members = ImmutableArray.CreateBuilder<ParameterPart>();
+    private bool _isKept;
 
     /// <summary>Whether it refers to another variable, which is not part of the parameter.</summary>
     public bool IsReference { get; } = isReference;
@@ -46,6 +49,19 @@ internal sealed class ParameterPart(string name, bool isReference)
 
         return EndKey = key;
     }
+
+    /// <summary>
+    /// Says that the frame keeps the part with all the parts in it, so that a split loses no change of them.
+    /// </summary>
+    public void Keep() => _isKept = true;
+
+    /// <summary>Whether <paramref name="keys"/> holds a key of the part that the frame does not keep.</summary>
+    public bool IsLostIn(ulong[] keys) =>
+        !_isKept &&
+        (SplitLiveness.IsSet(keys, FirstKey) ||
+         _members
+             .AsStackEnumerable()
+             .Any(keys, static (member, lost) => member.IsLostIn(lost)));
 
     private bool HasName(string other) => string.Equals(name, other, StringComparison.Ordinal);
 }

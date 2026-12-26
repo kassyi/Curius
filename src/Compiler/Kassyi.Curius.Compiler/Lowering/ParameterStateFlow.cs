@@ -7,14 +7,16 @@ namespace Kassyi.Curius.Compiler.Lowering;
 /// again, field by field (<see cref="ParameterParts"/>).
 /// </summary>
 /// <param name="parameters">The parameters to follow.</param>
+/// <param name="kept">The parameters of which the frame keeps parts.</param>
 /// <param name="body">The state switch of the lowered state machine.</param>
 /// <param name="semanticModel">The semantic model of the tree that declares the kernel or device function.</param>
 internal sealed class ParameterStateFlow(
     ImmutableArray<IParameterSymbol> parameters,
+    ImmutableArray<KeptParameter> kept,
     SwitchStatementSyntax body,
     SemanticModel semanticModel) : LoweredStateFlow(semanticModel)
 {
-    private readonly ParameterParts _parts = new(parameters, body, semanticModel);
+    private readonly ParameterParts _parts = new(parameters, kept, body, semanticModel);
 
     // The parts that the call around the visited arguments writes, and whether it leaves the value there
     private ImmutableArray<(ParameterPart Part, bool KeepsValue)>.Builder _outArguments =
@@ -22,7 +24,7 @@ internal sealed class ParameterStateFlow(
 
     /// <summary>
     /// The parameters with a part whose change reaches a split and that some path from the next state reads before it
-    /// replaces it.
+    /// replaces it, without the parts that the frame keeps.
     /// </summary>
     public ImmutableArray<ISymbol>.Builder FindLostChanges()
     {
@@ -31,13 +33,9 @@ internal sealed class ParameterStateFlow(
         var lost = ImmutableArray.CreateBuilder<ISymbol>();
         for (var i = 0; i < parameters.Length; i++)
         {
-            for (var key = _parts[i].FirstKey; key < _parts[i].EndKey; key++)
+            if (_parts[i].IsLostIn(lostKeys))
             {
-                if (SplitLiveness.IsSet(lostKeys, key))
-                {
-                    lost.Add(parameters[i]);
-                    break;
-                }
+                lost.Add(parameters[i]);
             }
         }
 

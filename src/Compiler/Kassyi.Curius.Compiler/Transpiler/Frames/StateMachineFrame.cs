@@ -1,3 +1,5 @@
+using Kassyi.Curius.Compiler.Analysis;
+
 namespace Kassyi.Curius.Compiler.Transpiler.Frames;
 
 /// <summary>The frame of a CPU state machine, decided before the native or managed writer spells it.</summary>
@@ -11,6 +13,9 @@ internal sealed record StateMachineFrame(
     ImmutableArray<IMethodSymbol> CallFrameCallees,
     int WarpSiteCount)
 {
+    /// <summary>The by-value ref struct parameters that the frame keeps across a split.</summary>
+    public ImmutableArray<KeptParameter> KeptParameters { get; init; } = ImmutableArray<KeptParameter>.Empty;
+
     /// <summary>The member that holds the elements of each array value of the frame (<see cref="FrameSlotKind.StackStorage"/>).</summary>
     public Dictionary<StackStorageKey, string> GetStackStorageMembers()
     {

@@ -22,6 +22,8 @@
 - "ManagedVersionAnalysis (Analysis/ManagedVersionAnalysis.cs) -> ImportedDeviceRecord (Transpiler/ImportedDeviceRecord.cs)"
 - "ManagedVersionAnalysis (Analysis/ManagedVersionAnalysis.cs) -> ManagedRewriteClassifier (Transpiler/Managed/ManagedRewriteClassifier.cs)"
 - "ManagedVersionAnalysis (Analysis/ManagedVersionAnalysis.cs) -> ManagedStateMachineAvailability (Transpiler/Managed/ManagedStateMachineAvailability.cs)"
+- "ReferenceWrites (Analysis/ReferenceWrites.cs) -> DeviceExportTable (Transpiler/DeviceExportTable.cs)"
+- "ReferenceWrites (Analysis/ReferenceWrites.cs) -> ImportedDeviceRecord (Transpiler/ImportedDeviceRecord.cs)"
 - "SemanticModelExtensions (Extensions/SemanticModelExtensions.cs) -> LoweringAnnotations (Lowering/LoweringAnnotations.cs)"
 - "SpanWriteClassifier (Analysis/SpanWriteClassifier.cs) -> Query (Transpiler/Query.cs)"
 - "SpanWriteClassifier (Analysis/SpanWriteClassifier.cs) -> Reporter (Transpiler/Reporter.cs)"

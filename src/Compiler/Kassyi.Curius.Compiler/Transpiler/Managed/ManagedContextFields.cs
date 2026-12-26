@@ -89,11 +89,8 @@ internal static class ManagedContextFields
 
             contextField = RenameIfTheBodyDeclares(contextField, key, bodyNames, renamedLocals);
             var resumeLocal = CreateResumeLocal(contextField, semanticModel);
-            if (key.Symbol != null || IsCallTemp(field))
-            {
-                unhoistedLocals[key] = resumeLocal;
-            }
-
+            // A temporary of the lowering has no symbol, and its key is its name
+            unhoistedLocals[key] = resumeLocal;
             localInits.Add(resumeLocal);
 
             FrameSlotKind slotKind;
@@ -140,9 +137,13 @@ internal static class ManagedContextFields
     }
 
     // The type as written, for the managed writer; null for var, which it spells from the resolved type. Without
-    // trivia: a comment above the original declaration would otherwise land inside the emitted one
-    private static string? GetWrittenType(TypeSyntax declaredType) =>
-        declaredType.IsVar ? null : ManagedStateMachineEmitter.ToSource(declaredType.WithoutTrivia());
+    // trivia: a comment above the original declaration would otherwise land inside the emitted one. Without scoped,
+    // which the writer adds to every ref struct that it declares again
+    private static string? GetWrittenType(TypeSyntax declaredType)
+    {
+        var type = declaredType is ScopedTypeSyntax scoped ? scoped.Type : declaredType;
+        return type.IsVar ? null : ManagedStateMachineEmitter.ToSource(type.WithoutTrivia());
+    }
 
     // Whether the written type holds a pointer anywhere (int*[] included), which makes the frame unsafe
     private static bool NamesPointer(TypeSyntax declaredType) =>

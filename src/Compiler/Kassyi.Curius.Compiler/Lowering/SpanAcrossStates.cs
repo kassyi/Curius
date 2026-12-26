@@ -351,7 +351,8 @@ internal static class SpanAcrossStates
             base.VisitMemberAccessExpression(node);
         }
 
-        // <ctx>-><local> when <local> is a candidate
+        // <ctx>-><local> when <local> is a candidate: a local of the source, or a temporary of the lowering, which has no
+        // symbol and is known by its name
         private DeclarationKey? TryGetKey(ExpressionSyntax expression)
         {
             if (expression is not MemberAccessExpressionSyntax access ||
@@ -361,7 +362,7 @@ internal static class SpanAcrossStates
             }
 
             var key = LoweringIdentity.ForReference(access.Name, SemanticModel);
-            return key.Symbol != null && keys.Contains(key) ? key : null;
+            return keys.Contains(key) ? key : null;
         }
     }
 }

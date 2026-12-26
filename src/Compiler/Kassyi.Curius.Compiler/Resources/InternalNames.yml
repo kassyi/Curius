@@ -25,6 +25,11 @@ StateMachine:
     YieldedForBlockBarrier: __curius_yielded_for_block_barrier
     # The incoming value of a by-value parameter that the body writes; the state machine reads the copy in its context
     CopiedParameterPrefix: __curius_in_
+    # The bytes of a changed by-value ref struct parameter, which the managed frame cannot hold itself: a field per part,
+    # and the entries that write it when the function suspends and read it when it resumes
+    KeptParameterPrefix: __curius_kept_
+    KeepParameter: { Value: __curius_keep, Managed: ManagedGpuContext.KeptParameters.cs }
+    RestoreParameter: { Value: __curius_restore, Managed: ManagedGpuContext.KeptParameters.cs }
     AllContexts: { Value: __curius_all_contexts, Prelude: WarpAndHints.hpp }
     # The warp collectives of a thread (#1468): the two values it published last, which slot it writes next, the round
     # of the launcher it runs in, and whether it waits for the lanes of a mask

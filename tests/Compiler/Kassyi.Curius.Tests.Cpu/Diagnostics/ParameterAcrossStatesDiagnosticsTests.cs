@@ -13,11 +13,13 @@ public class ParameterAcrossStatesDiagnosticsTests
 
     private static string Curi0039 => CuriusDiagnostics.CrossBarrierRefStructProhibited.Id;
 
-    // The eight functions marked "Reported" in the test case and none of the others
+    // The eight functions marked "Reported" in the test case and none of the others, then the three spans that the
+    // kernel makes in an argument of a suspending call, which the state machine cannot hold either
     // mutant: LoweredStateFlow.AddSplit without the edge to the next state -> ReadBehindABranch is lost
     // mutant: LoweredStateFlow.VisitBinaryExpression without VisitCondition -> BoundAgainInAnArm is lost
     // mutant: ParameterStateFlow.AddReplacement without the write -> BoundAgain and ReplacedWhole are reported
     // mutant: ParameterStateFlow.VisitIdentifierName always adding a change -> OnlyRead is reported
+    // mutant: ParameterPartChanges.Find with IsTrackedParameter -> ElementWrittenBeforeBound is reported
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public async Task Parameter_ChangedBeforeASplitAndReadAfterIt_ReportsCuri0039FromTheGeneratorAtTheParameter()
@@ -33,7 +35,10 @@ public class ParameterAcrossStatesDiagnosticsTests
                 (DiagnosticOrigin.Generator, 58, 48, 58, 49),
                 (DiagnosticOrigin.Generator, 72, 53, 72, 54),
                 (DiagnosticOrigin.Generator, 85, 51, 85, 52),
-                (DiagnosticOrigin.Generator, 94, 51, 94, 52)
+                (DiagnosticOrigin.Generator, 94, 51, 94, 52),
+                (DiagnosticOrigin.Generator, 172, 31, 172, 45),
+                (DiagnosticOrigin.Generator, 180, 25, 180, 39),
+                (DiagnosticOrigin.Generator, 181, 30, 181, 44)
             ],
             diagnostics.Ranges(Curi0039));
     }
@@ -69,6 +74,8 @@ public class ParameterAcrossStatesDiagnosticsTests
     // mutant: StructParts.HasSeparateFields without the layout -> OverlappingField is lost
     // mutant: ParameterStateFlow.VisitIdentifierName reading only the first key -> OuterField is lost
     // mutant: ReceiverParts.Walk.Enqueue without the push -> ChangedByMethod is lost
+    // mutant: ParameterPart.IsLostIn without _isKept -> ValueBesideAReplacedField is reported
+    // mutant: ParameterAcrossStates.Find without IsKeptWithEveryChange -> ValueOfAnOverlappingStruct is reported
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public async Task ParameterField_ChangedBeforeASplitAndReadAfterIt_ReportsCuri0039OnlyForTheSameField()
@@ -78,14 +85,14 @@ public class ParameterAcrossStatesDiagnosticsTests
 
         Assert.Equal(
             [
-                (DiagnosticOrigin.Generator, 81, 40, 81, 41),
-                (DiagnosticOrigin.Generator, 85, 46, 85, 47),
-                (DiagnosticOrigin.Generator, 89, 41, 89, 42),
-                (DiagnosticOrigin.Generator, 93, 43, 93, 44),
-                (DiagnosticOrigin.Generator, 97, 46, 97, 47),
-                (DiagnosticOrigin.Generator, 101, 51, 101, 52),
-                (DiagnosticOrigin.Generator, 105, 47, 105, 48),
-                (DiagnosticOrigin.Generator, 109, 53, 109, 54)
+                (DiagnosticOrigin.Generator, 87, 40, 87, 41),
+                (DiagnosticOrigin.Generator, 91, 46, 91, 47),
+                (DiagnosticOrigin.Generator, 95, 41, 95, 42),
+                (DiagnosticOrigin.Generator, 99, 43, 99, 44),
+                (DiagnosticOrigin.Generator, 103, 46, 103, 47),
+                (DiagnosticOrigin.Generator, 107, 51, 107, 52),
+                (DiagnosticOrigin.Generator, 111, 47, 111, 48),
+                (DiagnosticOrigin.Generator, 115, 53, 115, 54)
             ],
             diagnostics.Ranges(Curi0039));
     }

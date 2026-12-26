@@ -85,6 +85,6 @@ internal static class LoweredFrameBuilder
 
         slots.AddRange(StackStorageSlots.Create(lowered.LoweredBody, semanticModel, resumeLocalKinds));
         return new StateMachineFrame(copiedParameters, slots.ToImmutable(), callFrameCallees.MoveToImmutable(),
-            warpSiteCount);
+            warpSiteCount) { KeptParameters = lowered.KeptParameters };
     }
 }

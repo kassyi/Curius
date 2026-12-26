@@ -1505,6 +1505,25 @@ public class CrossAssemblyDiagnosticsTests
         Assert.Equal(expected, diagnostics.Ranges(CuriusDiagnostics.SyncGridRequiresCooperativeKernel.Id).Count);
     }
 
+    // The record of a library function says that it writes through reference parameters; an in parameter is only read
+    // mutant: every parameter that is not by value counts as written (WritesParameter): ReadPart is reported too
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task PartOfRefStructParameter_LibraryFunctions_ReportsCuri0039OnlyForTheOneThatWrites(string dialect)
+    {
+        var library = DeviceLibraryBuilder.Build("XasmLib", null,
+            RoslynTestUtility.ReadTestCase(Folder + "PartWriteLibrary.cs"));
+
+        var diagnostics = await RunAsync(dialect, RoslynTestUtility.ReadTestCase(Folder + "PartWriteConsumer.cs"),
+            library);
+
+        var reported = Assert.Single(diagnostics,
+            static d => d.Id == CuriusDiagnostics.CrossBarrierRefStructProhibited.Id);
+        Assert.Contains("'changed'", reported.Message, StringComparison.Ordinal);
+    }
+
     private static Task<ImmutableArray<ReportedDiagnostic>> RunAsync(string dialect, string consumer,
         Dictionary<string, string>? options, params MetadataReference[] libraries) =>
         RunAsync(dialect, DeviceLibraryBuilder.CreateConsumer(consumer, libraries), options);

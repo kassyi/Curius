@@ -179,6 +179,26 @@ public static partial class ParameterAcrossStatesKernels
         sum += BoundAfterCall(ref a.X, ref b.X);
         sum += OnlyRead(r.AsSpan(4, 2), r);
         sum += ReplacedWhole(r.AsSpan(4, 2), r, 1);
+        var first = new Cells();
+        var second = new Cells();
+        sum += ElementWrittenBeforeBound(ref first, ref second);
         r[ThreadIndex.X] = sum + a.X + b.X;
+    }
+
+    [System.Runtime.CompilerServices.InlineArray(2)]
+    public struct Cells
+    {
+        private int _element;
+    }
+
+    // Not reported: the write changes the variable of the caller, and the parameter is bound after the split
+    [GpuDeviceFunction]
+    private static int ElementWrittenBeforeBound(ref Cells x, ref Cells y)
+    {
+        x[0] = 1;
+        Gpu.SyncThreads();
+        int before = x[0];
+        x = ref y;
+        return before + x[0];
     }
 }

@@ -23,10 +23,12 @@ internal sealed class ParameterParts
 
     /// <summary>Collects the parts that <paramref name="body"/> names.</summary>
     /// <param name="parameters">The parameters to follow.</param>
+    /// <param name="kept">The parameters of which the frame keeps parts.</param>
     /// <param name="body">The state switch of the lowered state machine.</param>
     /// <param name="semanticModel">The semantic model of the tree that declares the parameters.</param>
     public ParameterParts(
-        ImmutableArray<IParameterSymbol> parameters, SwitchStatementSyntax body, SemanticModel semanticModel)
+        ImmutableArray<IParameterSymbol> parameters, ImmutableArray<KeptParameter> kept, SwitchStatementSyntax body,
+        SemanticModel semanticModel)
     {
         _parameters = parameters;
         _semanticModel = semanticModel;
@@ -51,6 +53,12 @@ internal sealed class ParameterParts
             {
                 AddMemberUse(name);
             }
+        }
+
+        // Each kept part gets keys of its own, so that the key of the part around it stands for what is not kept
+        foreach (var parameter in kept)
+        {
+            KeepParts(parameter);
         }
 
         foreach (var root in _roots)
@@ -101,6 +109,28 @@ internal sealed class ParameterParts
             ReceiverParts.OfCallOn(receiver, _semanticModel.Compilation) is { } parts)
         {
             _memberUses.Add(name, new MemberUse(GetParts(part, parts.Reads), GetParts(part, parts.Changes)));
+        }
+    }
+
+    private void KeepParts(KeptParameter kept)
+    {
+        for (var i = 0; i < _roots.Length; i++)
+        {
+            if (_parameters[i].Ordinal != kept.Parameter.Ordinal)
+            {
+                continue;
+            }
+
+            foreach (var path in kept.Values)
+            {
+                var part = _roots[i];
+                foreach (var member in path)
+                {
+                    part = part.GetOrAdd(member.Name, isReference: false);
+                }
+
+                part.Keep();
+            }
         }
     }
 

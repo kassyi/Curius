@@ -1078,6 +1078,50 @@
 - {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterVarResource.AddGet", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterVarResource.AddGet", unsupported: "Managed:IrFieldReference/-", count: 2}
 - {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterVarResource.AddGet", unsupported: "Managed:IrVariableReference/This", count: 2}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptCounter.Bump", reason: "UnsupportedForm", detail: "Managed:IrIncrement/-", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptCounter.Bump", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptCounter.Bump", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptCounter.Bump", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterAliasKernels.Inc", reason: "UnsupportedForm", detail: "Managed:IrIncrement/-", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterAliasKernels.Inc", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterAliasKernels.Inc", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.Inc", reason: "UnsupportedForm", detail: "Managed:IrIncrement/-", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.Inc", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.Inc", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.Inc2", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.Inc2", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.Inc2", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.IncVia", reason: "UnsupportedForm", detail: "Managed:IrLocalDeclaration/Ref", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.IncVia", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.IncVia", unsupported: "Managed:IrLocalDeclaration/Ref", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.IncVia", unsupported: "Managed:IrVariableReference/ByReference", count: 2}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.Set", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.Set", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.Set", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterMixedKernels.Add", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterMixedKernels.Add", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterMixedKernels.Add", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterMixedKernels.AdvanceByReference", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterMixedKernels.AdvanceByReference", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterMixedKernels.AdvanceByReference", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterPointerKernels.ByPtr", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterPointerKernels.Inc", reason: "UnsupportedForm", detail: "Managed:IrIncrement/-", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterPointerKernels.Inc", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterPointerKernels.Inc", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptReader.Advance", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptReader.Sum", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Differential/KeptParameterOperandKernels.cu.cs", method: "KeptOperandParts.Reset", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/KeptParameterOperandKernels.cu.cs", method: "KeptOperandParts.Reset", unsupported: "Managed:IrAssignment/-", count: 2}
+- {file: "Differential/KeptParameterOperandKernels.cu.cs", method: "KeptOperandParts.Reset", unsupported: "Managed:IrConversion/Transparent", count: 1}
+- {file: "Differential/KeptParameterOperandKernels.cu.cs", method: "KeptOperandParts.Reset", unsupported: "Managed:IrDefaultValue/Default", count: 1}
+- {file: "Differential/KeptParameterOperandKernels.cu.cs", method: "KeptOperandParts.Reset", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/KeptParameterOperandKernels.cu.cs", method: "KeptOperandParts.Reset", unsupported: "Managed:IrVariableReference/This", count: 2}
+- {file: "Differential/KeptParameterOperandKernels.cu.cs", method: "KeptOperandParts.SkipOne", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/KeptParameterOperandKernels.cu.cs", method: "KeptOperandParts.SkipOne", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/KeptParameterOperandKernels.cu.cs", method: "KeptOperandParts.SkipOne", unsupported: "Managed:IrCall/TargetNull", count: 1}
+- {file: "Differential/KeptParameterOperandKernels.cu.cs", method: "KeptOperandParts.SkipOne", unsupported: "Managed:IrFieldReference/-", count: 3}
+- {file: "Differential/KeptParameterOperandKernels.cu.cs", method: "KeptOperandParts.SkipOne", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "Differential/KeptParameterOperandKernels.cu.cs", method: "KeptOperandParts.SkipOne", unsupported: "Managed:IrVariableReference/This", count: 3}
 - {file: "Differential/LanguageControlAndResourceDifferentialKernels.cu.cs", method: "LanguageControlAndResourceDifferentialKernels.Encode4", reason: "UnsupportedForm", detail: "Managed:IrBinary/-", count: 1}
 - {file: "Differential/LanguageControlAndResourceDifferentialKernels.cu.cs", method: "LanguageControlAndResourceDifferentialKernels.Encode4", unsupported: "Managed:IrBinary/-", count: 6}
 - {file: "Differential/LanguageControlAndResourceDifferentialKernels.cu.cs", method: "LanguageControlAndResourceDifferentialKernels.Encode4", unsupported: "Managed:IrPropertyReference/Other", count: 4}
@@ -1178,11 +1222,59 @@
 - {file: "Differential/NullableValueDifferentialKernels.cu.cs", method: "NullableValuePair.TakeX", unsupported: "Managed:IrFieldReference/-", count: 2}
 - {file: "Differential/NullableValueDifferentialKernels.cu.cs", method: "NullableValuePair.TakeX", unsupported: "Managed:IrUnary/-", count: 1}
 - {file: "Differential/NullableValueDifferentialKernels.cu.cs", method: "NullableValuePair.TakeX", unsupported: "Managed:IrVariableReference/This", count: 2}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.Add", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.Add", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.Add", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.Next", reason: "UnsupportedForm", detail: "Managed:IrIncrement/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.Next", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyChangeKernels.Next", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyExtensions.Move", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyExtensions.Move", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyExtensions.Move", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyExtensions.Move", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyInner.Add", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyInner.Add", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyInner.Add", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyInner.Add", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyInner.Sum", reason: "UnsupportedForm", detail: "Managed:IrBinary/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyInner.Sum", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyInner.Sum", unsupported: "Managed:IrFieldReference/-", count: 2}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyInner.Sum", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyInner.Sum", unsupported: "Managed:IrVariableReference/This", count: 2}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyOuter.Move", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyOuter.Move", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyOuter.Move", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyOuter.Move", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyOuter.Sum", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyOuter.Sum", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyOuter.Sum", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyOuter.Sum", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.AddToFirst", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.AddToFirst", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.AddToFirst", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPointerKernels.Write", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "Differential/ParameterOwnCopyKernels.cu.cs", method: "OwnCopyPrimary.Sum", reason: "OpaqueNode", detail: "UnsupportedShape/IdentifierName", count: 1}
 - {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "Parts.AddToX", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "Parts.AddToX", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "Parts.AddToX", unsupported: "Managed:IrFieldReference/-", count: 2}
 - {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "Parts.AddToX", unsupported: "Managed:IrPropertyReference/Other", count: 1}
 - {file: "Differential/ParameterReplacedAfterBarrierDifferentialKernels.cu.cs", method: "Parts.AddToX", unsupported: "Managed:IrVariableReference/This", count: 3}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "HiddenBufferCursor.Hidden", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "HiddenSpanCursor.Hidden", reason: "UnsupportedForm", detail: "Managed:IrBinary/-", count: 1}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "HiddenSpanCursor.Hidden", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "HiddenSpanCursor.Hidden", unsupported: "Managed:IrFieldReference/-", count: 4}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "HiddenSpanCursor.Hidden", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "HiddenSpanCursor.Hidden", unsupported: "Managed:IrVariableReference/This", count: 2}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "HiddenTypeCursor.Change", reason: "UnsupportedForm", detail: "Managed:IrIncrement/-", count: 1}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "HiddenTypeCursor.Change", unsupported: "Managed:IrFieldReference/-", count: 2}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "HiddenTypeCursor.Change", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "HiddenTypeCursor.Change", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "HiddenTypeCursor.Hidden", reason: "UnsupportedForm", detail: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "HiddenTypeCursor.Hidden", unsupported: "Managed:IrFieldReference/-", count: 2}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "HiddenTypeCursor.Hidden", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "HiddenTypeCursor.Twice", reason: "UnsupportedForm", detail: "Managed:IrBinary/-", count: 1}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "HiddenTypeCursor.Twice", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "Differential/PassedAgainParameterKernels.cu.cs", method: "HiddenTypeCursor.Twice", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
 - {file: "Differential/PendingBugsDifferentialKernels.cu.cs", method: "PendingBugsDifferentialKernels.AllocateDynamicInNonSuspendingHelper", reason: "SharedMemoryLocal", count: 1}
 - {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.DigitsIn", reason: "UnsupportedForm", detail: "Managed:IrBinary/-", count: 1}
 - {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.DigitsIn", unsupported: "Managed:IrBinary/-", count: 2}
@@ -3545,9 +3637,77 @@
 - {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Functions.TwoLevels", unsupported: "Managed:IrBinary/-", count: 1}
 - {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Functions.TwoLevels", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Functions.TwoLevels", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartCounter.Add", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartCounter.Add", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartCounter.Add", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartCounter.Add", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartCounter.Bump", reason: "UnsupportedForm", detail: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartCounter.Bump", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartCounter.Bump", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartCounter.Bump", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartCounter.Get", reason: "UnsupportedForm", detail: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartCounter.Get", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartCounter.Get", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartCounter.GetPlain", reason: "UnsupportedForm", detail: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartCounter.GetPlain", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartCounter.GetPlain", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartFunctions.IncExt", reason: "UnsupportedForm", detail: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartFunctions.IncExt", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartFunctions.IncExt", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.ByPtr", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Inc", reason: "UnsupportedForm", detail: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Inc", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Inc", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Inc2", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Inc2", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Inc2", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.IncVia", reason: "UnsupportedForm", detail: "Managed:IrLocalDeclaration/Ref", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.IncVia", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.IncVia", unsupported: "Managed:IrLocalDeclaration/Ref", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.IncVia", unsupported: "Managed:IrVariableReference/ByReference", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Into", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Into", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Into", unsupported: "Managed:IrPropertyReference/Other", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Peek", reason: "UnsupportedForm", detail: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Peek", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.PeekDeep", reason: "UnsupportedForm", detail: "Managed:IrConditional/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.PeekDeep", unsupported: "Managed:IrBinary/-", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.PeekDeep", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.PeekDeep", unsupported: "Managed:IrConditional/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.PeekDeep", unsupported: "Managed:IrVariableReference/ByReference", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.PeekPtr", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.PeekRef", reason: "UnsupportedForm", detail: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.PeekRef", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.PeekVia", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.PeekVia", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.PeekVia", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Set", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Set", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Set", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Step", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Step", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Step", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.SumRos", reason: "UnsupportedForm", detail: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.SumRos", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.SumSpan", reason: "UnsupportedForm", detail: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.SumSpan", unsupported: "Managed:IrPropertyReference/Other", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructParameterKernels.cu.cs", method: "CrossBarrierRefStructParameterKernels.AdvanceWithoutBarrier", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructParameterKernels.cu.cs", method: "CrossBarrierRefStructParameterKernels.AdvanceWithoutBarrier", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructParameterKernels.cu.cs", method: "CrossBarrierRefStructParameterKernels.AdvanceWithoutBarrier", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "SpanCursor.Move", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "SpanCursor.Move", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "SpanCursor.Move", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "SpanCursor.Move", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "SpanCursor.MoveAndConsume", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "SpanCursor.MoveAndConsume", unsupported: "Managed:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "SpanCursor.MoveAndConsume", unsupported: "Managed:IrVariableReference/This", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "SpanCursorFunctions.ConsumeCopy", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "SpanCursorFunctions.ConsumeCopy", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "SpanCursorFunctions.ConsumeCopy", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "SpanCursorFunctions.ConsumeCopy", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "SpanCursorFunctions.MoveByReference", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "SpanCursorFunctions.MoveByReference", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "SpanCursorFunctions.MoveByReference", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.AliasFirstToSecond", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.AliasFirstToSecond", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.AliasFirstToSecond", unsupported: "Managed:IrFieldReference/-", count: 2}
@@ -3909,6 +4069,19 @@
 - {file: "TestCases/Analyzers/BarrierUsage/SuspendingCallInCollectionInitializerKernels.cu.cs", method: "SplitBagExtensions.Add", unsupported: "Managed:IrCompoundAssignment/-", count: 3}
 - {file: "TestCases/Analyzers/BarrierUsage/SuspendingCallInCollectionInitializerKernels.cu.cs", method: "SplitBagExtensions.Add", unsupported: "Managed:IrFieldReference/-", count: 5}
 - {file: "TestCases/Analyzers/BarrierUsage/SuspendingCallInCollectionInitializerKernels.cu.cs", method: "SplitBagExtensions.Add", unsupported: "Managed:IrVariableReference/ByReference", count: 3}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "CapturedArrayCursor.Current", reason: "OpaqueNode", detail: "UnsupportedShape/IdentifierName", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.AddTo", reason: "UnsupportedForm", detail: "Managed:IrBinary/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.AddTo", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.AddTo", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.Change", reason: "UnsupportedForm", detail: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.Change", unsupported: "Managed:IrFieldReference/-", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.Change", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "HiddenPartCursor.Change", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "UnkeptArgumentFunctions.ReadAtOnce", reason: "UnsupportedForm", detail: "Managed:IrBinary/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "UnkeptArgumentFunctions.ReadAtOnce", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "UnkeptArgumentFunctions.ReadAtOnce", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "UnkeptArgumentFunctions.ReadAtOnce", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs", method: "UnkeptArgumentFunctions.ReadAtOnce", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
 - {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "CURI_58_CppKeywordIdentifier_HappyPath.GetValue", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "CURI_58_CppKeywordIdentifier_HappyPath.GetValue", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "CURI_58_CppKeywordIdentifier_HappyPath.GetValue", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
@@ -4241,6 +4414,13 @@
 - {file: "TestCases/Diagnostics/ConditionalAccessUnsupported.cu.cs", method: "ConditionalIndexedExtensions.Bump", unsupported: "Managed:IrFieldReference/-", count: 1}
 - {file: "TestCases/Diagnostics/ConditionalAccessUnsupported.cu.cs", method: "ConditionalIndexedExtensions.Bump", unsupported: "Managed:IrIncrement/-", count: 1}
 - {file: "TestCases/Diagnostics/ConditionalAccessUnsupported.cu.cs", method: "ConditionalIndexedExtensions.Bump", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/PartWriteLibrary.cs", method: "LibParts.AddFirst", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/PartWriteLibrary.cs", method: "LibParts.AddFirst", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/PartWriteLibrary.cs", method: "LibParts.AddFirst", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/PartWriteLibrary.cs", method: "LibParts.AddFirst", unsupported: "Managed:IrVariableReference/ByReference", count: 2}
+- {file: "TestCases/Diagnostics/CrossAssembly/PartWriteLibrary.cs", method: "LibParts.Increment", reason: "UnsupportedForm", detail: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/PartWriteLibrary.cs", method: "LibParts.Increment", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/PartWriteLibrary.cs", method: "LibParts.Increment", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/SpreadConversionConsumer.cs", method: "MetersBag.Add", reason: "OpaqueNode", detail: "Invalid/AddAssignmentExpression", count: 1}
 - {file: "TestCases/Diagnostics/DelegateRepresentation.cu.cs", method: "DelegateRepresentationKernels.SetTo", reason: "OpaqueNode", detail: "UnsupportedOperation/IdentifierName", count: 1}
 - {file: "TestCases/Diagnostics/DelegateRepresentationForms.cu.cs", method: "DelegateRepresentationFormsKernels.Fill", reason: "OpaqueNode", detail: "UnsupportedOperation/IdentifierName", count: 1}
@@ -4443,19 +4623,26 @@
 - {file: "TestCases/Diagnostics/OperatorMacroUnsupportedForms.cu.cs", method: "OperatorMacroUnsupportedFormKernels.AddInto", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroUnsupportedForms.cu.cs", method: "OperatorMacroUnsupportedFormKernels.AddInto", unsupported: "Managed:IrBinary/-", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroUnsupportedForms.cu.cs", method: "OperatorMacroUnsupportedFormKernels.AddInto", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.Read", reason: "UnsupportedForm", detail: "Managed:IrBinary/-", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.Read", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.Read", unsupported: "Managed:IrFieldReference/-", count: 2}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "ParameterFieldAcrossStatesKernels.Read", unsupported: "Managed:IrPropertyReference/Other", count: 2}
 - {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.CountDown", reason: "UnsupportedForm", detail: "Managed:IrConditional/-", count: 1}
 - {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.CountDown", unsupported: "Managed:IrBinary/-", count: 2}
 - {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.CountDown", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.CountDown", unsupported: "Managed:IrConditional/-", count: 1}
-- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.CountDown", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.CountDown", unsupported: "Managed:IrPropertyReference/Other", count: 2}
 - {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.CountDown", unsupported: "Managed:IrVariableReference/This", count: 2}
-- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.Next", reason: "UnsupportedForm", detail: "Managed:IrIncrement/-", count: 1}
-- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.Next", unsupported: "Managed:IrFieldReference/-", count: 1}
-- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.Next", unsupported: "Managed:IrIncrement/-", count: 1}
-- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.Next", unsupported: "Managed:IrVariableReference/This", count: 1}
-- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.NextByY", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
-- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.NextByY", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.Next", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.Next", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.Next", unsupported: "Managed:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.Next", unsupported: "Managed:IrFieldReference/-", count: 3}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.Next", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.Next", unsupported: "Managed:IrVariableReference/This", count: 3}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.NextByY", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.NextByY", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.NextByY", unsupported: "Managed:IrFieldReference/-", count: 3}
+- {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.NextByY", unsupported: "Managed:IrPropertyReference/Other", count: 1}
 - {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.NextByY", unsupported: "Managed:IrVariableReference/This", count: 3}
 - {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.NextTwice", reason: "UnsupportedForm", detail: "Managed:IrBinary/-", count: 1}
 - {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.NextTwice", unsupported: "Managed:IrBinary/-", count: 1}

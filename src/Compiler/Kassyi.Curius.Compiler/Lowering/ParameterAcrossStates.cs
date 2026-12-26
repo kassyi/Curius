@@ -23,6 +23,10 @@ namespace Kassyi.Curius.Compiler.Lowering;
 /// branch replaces is not found, nor is one that is changed only in a branch that returns. The fields of a parameter
 /// are followed one by one: a change of <c>c.Y</c> does not lose <c>c.X</c> (<see cref="ParameterParts"/>).
 /// </para>
+/// <para>
+/// The frame keeps the values of a by-value parameter (<see cref="KeptParameters"/>), so only a change of a part that
+/// every resume passes again is lost: a span inside the parameter, a <c>ref</c> field, a field out of reach.
+/// </para>
 /// </remarks>
 internal static class ParameterAcrossStates
 {
@@ -49,17 +53,27 @@ internal static class ParameterAcrossStates
         symbol.Parameters
             .AsStackEnumerable()
             .Where(LivenessRecorder.IsTrackedParameter)
-            .AddTo(tracked);
+            .Where((lowered.KeptParameters, semanticModel.Compilation), static (parameter, s) =>
+                !IsKeptWithEveryChange(parameter, s.KeptParameters, s.Compilation)
+            ).AddTo(tracked);
         if (tracked.Count == 0)
         {
             return ImmutableArray<ParameterSyntax>.Empty;
         }
 
-        var lost = new ParameterStateFlow(tracked.ToImmutable(), body, semanticModel).FindLostChanges();
+        var lost = new ParameterStateFlow(tracked.ToImmutable(), lowered.KeptParameters, body, semanticModel)
+            .FindLostChanges();
         return lost.Count == 0
             ? ImmutableArray<ParameterSyntax>.Empty
             : RemoveReportedByAnalyzer(lost, semanticModel, method);
     }
+
+    private static bool IsKeptWithEveryChange(
+        IParameterSymbol parameter, ImmutableArray<KeptParameter> keptParameters, Compilation compilation) =>
+        keptParameters
+            .AsStackEnumerable()
+            .Any(parameter, static (kept, p) => kept.Parameter.Ordinal == p.Ordinal) &&
+        KeptParameters.KeepsChanges(parameter, compilation);
 
     private static ImmutableArray<ParameterSyntax> RemoveReportedByAnalyzer(
         ImmutableArray<ISymbol>.Builder lost, SemanticModel semanticModel, MethodDeclarationSyntax method)

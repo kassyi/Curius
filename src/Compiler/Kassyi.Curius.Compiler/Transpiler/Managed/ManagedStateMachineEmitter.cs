@@ -135,6 +135,8 @@ internal static class ManagedStateMachineEmitter
                 writer.AppendLine($" {parameter.Name.ToCSharpIdentifier()};");
             }
 
+            ManagedKeptParameters.AppendFields(writer, members, frame.KeptParameters);
+
             foreach (var slot in frame.Slots)
             {
                 if (slot.Kind == FrameSlotKind.Field)
@@ -154,7 +156,8 @@ internal static class ManagedStateMachineEmitter
     }
 
     // Each call that may suspend keeps the callee's frame, which is declared in the callee's class:
-    // internal <frame type> __curius_call_frame_<i>[ = new()];  or  internal object? __curius_call_frame_<i>;
+    // internal <frame type> __curius_call_frame_<i>[ = new()];  or  internal object? __curius_call_frame_<i>;  or
+    // internal <frame type>? __curius_call_frame_<i>; for a class that an unsafe struct creates on first use
     private static void EmitCallFrameFields(SourceWriter writer, ImmutableArray<ManagedCallFrame> callFrames,
         bool isUnsafe)
     {
@@ -170,6 +173,7 @@ internal static class ManagedStateMachineEmitter
             writer.Append("internal ");
             AppendDeviceFunctionMember(writer, callFrames[i].Callee,
                 CuriusInternalNames.SuspendingCall.FrameTypePrefix);
+            writer.AppendIf(callFrames[i].CreatedOnUse, "?");
             writer.AppendLine(isUnsafe ? $" {frameField};" : $" {frameField} = new();");
         }
     }
@@ -212,7 +216,8 @@ internal static class ManagedStateMachineEmitter
                 var frameField = CuriusInternalNames.SuspendingCall.CallFramePrefix + i;
                 if (!callFrames[i].ThroughEntry)
                 {
-                    writer.AppendLine($"next = {frameField}.{number}(next);");
+                    var callFrame = callFrames[i].CreatedOnUse ? $"({frameField} ??= new())" : frameField;
+                    writer.AppendLine($"next = {callFrame}.{number}(next);");
                     continue;
                 }
 
@@ -249,7 +254,8 @@ internal static class ManagedStateMachineEmitter
         StateMachineFrame frame,
         string bodySource,
         Accessibility accessibility,
-        bool isUnsafe)
+        bool isUnsafe,
+        ManagedKeptParameters keptParameters)
     {
         // An unsafe frame is taken by pointer (ManagedPointerWarning.PinnedContext)
         using (writer.WarningSuppressed(ManagedPointerWarning.Id, ManagedPointerWarning.PinnedContext, isUnsafe))
@@ -270,9 +276,12 @@ internal static class ManagedStateMachineEmitter
                 }
 
                 AppendCopiedParameterInitialization(writer, frame.CopiedParameters, isUnsafe);
-                writer.AppendLine(bodySource);
-                writer.AppendLine("throw new global::System.InvalidOperationException(" +
-                                  "\"The device function state machine reached an unknown state.\");");
+                using (keptParameters.Scope(writer, isUnsafe))
+                {
+                    writer.AppendLine(bodySource);
+                    writer.AppendLine("throw new global::System.InvalidOperationException(" +
+                                      "\"The device function state machine reached an unknown state.\");");
+                }
             }
         }
 
@@ -280,9 +289,9 @@ internal static class ManagedStateMachineEmitter
     }
 
     /// <summary>
-    /// Writes the entries of a device function whose frame is private to its class
-    /// (<see cref="ManagedStateMachineAvailability.HasEntries"/>), through which a caller of another class holds the
-    /// frame as an <see cref="object"/>: one creates the frame when it is missing and numbers it for the warp
+    /// Writes the entries of a device function whose frame is private to its class or unsafe
+    /// (<see cref="ManagedStateMachineAvailability.EmitsEntries"/>), through which a caller that cannot name or hold the
+    /// frame keeps it as an <see cref="object"/>: one creates the frame when it is missing and numbers it for the warp
     /// collectives, the other creates it when it is missing and runs the state machine on it.
     /// </summary>
     /// <param name="writer">The writer.</param>
@@ -291,8 +300,7 @@ internal static class ManagedStateMachineEmitter
     /// <param name="methodSymbol">The device function.</param>
     /// <param name="copiedParameters">The parameters that the frame keeps.</param>
     /// <param name="accessibility">
-    /// The entries' accessibility: the function's declared one (public, internal, protected, protected internal or
-    /// private protected).
+    /// The entries' accessibility: the function's declared one.
     /// </param>
     /// <param name="isUnsafe">
     /// Whether the frame is an unsafe struct, which the entries keep in a one-element array on the pinned object heap
@@ -379,8 +387,8 @@ internal static class ManagedStateMachineEmitter
         Accessibility.Protected => "protected",
         Accessibility.ProtectedOrInternal => "protected internal",
         Accessibility.ProtectedAndInternal => "private protected",
-        _ => throw new ArgumentOutOfRangeException(nameof(accessibility), accessibility,
-            "The entries of a frame belong to a function that is not private.")
+        Accessibility.Private => "private",
+        _ => throw new ArgumentOutOfRangeException(nameof(accessibility), accessibility, null)
     };
 
     private const string PinnedArray = "global::System.GC.AllocateArray";

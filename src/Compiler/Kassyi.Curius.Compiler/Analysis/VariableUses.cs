@@ -27,8 +27,8 @@ internal enum VariableUse
     Stored,
 
     /// <summary>
-    /// The parent makes another span over the variable from this one (a slice, a conditional value). A caller that follows
-    /// spans goes on with the parent.
+    /// The parent makes another span or pointer to the variable from this one (a slice, a conditional value, pointer
+    /// arithmetic). A caller that follows them goes on with the parent, as a value that refers to the variable.
     /// </summary>
     Sliced,
 
@@ -44,7 +44,9 @@ internal enum VariableUse
 /// <remarks>
 /// A use is a variable (an instance, a field that is a value, an element of an inline array or a fixed-size buffer, a
 /// <c>ref</c> conditional) or a value that refers to one: a writable <c>Span&lt;T&gt;</c> made from an inline array, or a
-/// local that holds one, and the name of a fixed-size buffer, which Roslyn gives as a pointer.
+/// local that holds one, and the name of a fixed-size buffer, which Roslyn gives as a pointer. Any other span or
+/// pointer (a parameter, a local that holds a pointer) stands for itself, unless the caller says that it refers to the
+/// variable.
 /// </remarks>
 internal static class VariableUses
 {
@@ -57,12 +59,16 @@ internal static class VariableUses
     /// Whether an accessor that is not <c>readonly</c> changes the struct it runs on.
     /// </param>
     /// <param name="use">The last operation that stands for the variable, whose parent gave the answer.</param>
-    public static VariableUse Follow(IOperation reference, Func<IMethodSymbol, bool> accessorChanges, out IOperation use)
+    /// <param name="refersToVariable">
+    /// Whether <paramref name="reference"/> is a span or a pointer whose value refers to the variable.
+    /// </param>
+    public static VariableUse Follow(IOperation reference, Func<IMethodSymbol, bool> accessorChanges,
+        out IOperation use, bool refersToVariable = false)
     {
         use = reference;
         while (true)
         {
-            var outcome = Classify(use, accessorChanges);
+            var outcome = Classify(use, accessorChanges, refersToVariable && use == reference);
             if (outcome != VariableUse.PassedOn || use.Parent is not { } parent)
             {
                 return outcome;
@@ -73,7 +79,8 @@ internal static class VariableUses
     }
 
     /// <summary>What the parent of <paramref name="use"/> does with it.</summary>
-    public static VariableUse Classify(IOperation use, Func<IMethodSymbol, bool> accessorChanges)
+    public static VariableUse Classify(IOperation use, Func<IMethodSymbol, bool> accessorChanges,
+        bool refersToVariable = false)
     {
         if (use.Parent is not { } parent)
         {
@@ -85,21 +92,72 @@ internal static class VariableUses
             return VariableUse.Read;
         }
 
-        if (use is IFieldReferenceOperation { Field.IsFixedSizeBuffer: true })
+        if (use is IFieldReferenceOperation { Field.IsFixedSizeBuffer: true } ||
+            (refersToVariable && use.Type is IPointerTypeSymbol))
         {
-            return ClassifyBuffer(use, parent);
+            return ClassifyPointer(use, parent);
         }
 
-        return IsSpanOverVariable(use) ? ClassifySpan(use, parent) : ClassifyVariable(use, parent, accessorChanges);
+        return IsSpanOverVariable(use) || (refersToVariable && SpanWriteClassifier.IsWritableSpan(use.Type))
+            ? ClassifySpan(use, parent)
+            : ClassifyVariable(use, parent, accessorChanges);
     }
 
-    // F[i] and *F name an element; anything else takes the pointer to the buffer (fixed (int* p = F))
-    private static VariableUse ClassifyBuffer(IOperation use, IOperation parent) =>
-        parent is { Kind: OperationKind.None, Syntax: var syntax } &&
-        (syntax is PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.PointerIndirectionExpression } ||
-         syntax is ElementAccessExpressionSyntax element && element.Expression.Span.Contains(use.Syntax.Span))
-            ? VariableUse.PassedOn
-            : VariableUse.Taken;
+    /// <summary>
+    /// The local that keeps the reference that <paramref name="use"/> stands for, where <see cref="Classify"/> answers
+    /// <see cref="VariableUse.Stored"/>.
+    /// </summary>
+    public static ILocalSymbol? GetStore(IOperation use) => use.Parent switch
+    {
+        IVariableInitializerOperation { Parent: IVariableDeclaratorOperation declarator } => declarator.Symbol,
+        ISimpleAssignmentOperation { Target: ILocalReferenceOperation target } => target.Local,
+        IForEachLoopOperation { LoopControlVariable: IVariableDeclaratorOperation variable } => variable.Symbol,
+        _ => null
+    };
+
+    // F[i], *F and p->M name what the pointer points to; arithmetic, a cast and a conditional value make another
+    // pointer
+    private static VariableUse ClassifyPointer(IOperation use, IOperation parent)
+    {
+        switch (parent)
+        {
+            case { Kind: OperationKind.None, Syntax: var syntax } when NamesTarget(use, syntax):
+                return VariableUse.PassedOn;
+            case IParenthesizedOperation or IConditionalOperation:
+                return VariableUse.Sliced;
+            case IConversionOperation:
+                return parent.Type is IPointerTypeSymbol ? VariableUse.Sliced : VariableUse.Taken;
+            // p + 1 is a pointer; p - q, p == q and p < q are values
+            case IBinaryOperation:
+                return parent.Type is IPointerTypeSymbol ? VariableUse.Sliced : VariableUse.Read;
+            case IVariableInitializerOperation { Parent: IVariableDeclaratorOperation }:
+                return VariableUse.Stored;
+            // p = q makes the local hold another pointer; the value of p += 1 and p++ still points to the variable
+            case ISimpleAssignmentOperation assignment when assignment.Target == use:
+                return VariableUse.Read;
+            case ICompoundAssignmentOperation or IIncrementOrDecrementOperation:
+                return IsStatement(parent) ? VariableUse.Read : VariableUse.Sliced;
+            case ISimpleAssignmentOperation { Target: ILocalReferenceOperation }:
+                return ClassifyStore(parent);
+            // Passed, or stored elsewhere: whoever holds the pointer can write through it
+            default:
+                return VariableUse.Taken;
+        }
+    }
+
+    // *(p = q) = 1: the local keeps the reference, and the value of the assignment is a second one that nobody follows
+    private static VariableUse ClassifyStore(IOperation assignment) =>
+        IsStatement(assignment) ? VariableUse.Stored : VariableUse.Taken;
+
+    private static bool IsStatement(IOperation operation) => operation.Parent is IExpressionStatementOperation;
+
+    // Roslyn gives the indirection of p->M the syntax of p, the left side of the arrow
+    private static bool NamesTarget(IOperation use, SyntaxNode syntax) =>
+        syntax is PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.PointerIndirectionExpression } ||
+        (syntax is ElementAccessExpressionSyntax element && element.Expression.Span.Contains(use.Syntax.Span)) ||
+        (syntax.Parent is MemberAccessExpressionSyntax
+             { RawKind: (int)SyntaxKind.PointerMemberAccessExpression } arrow &&
+         arrow.Expression == syntax);
 
     // A writable Span over an inline array: (Span<T>)a, a[1..], a slice or a choice of these, and a local that holds one
     private static bool IsSpanOverVariable(IOperation use) =>
@@ -125,7 +183,7 @@ internal static class VariableUses
         IVariableInitializerOperation { Parent: IVariableDeclaratorOperation } => VariableUse.Stored,
         // s = other makes the local hold another span
         ISimpleAssignmentOperation assignment when assignment.Target == use => VariableUse.Read,
-        ISimpleAssignmentOperation { Target: ILocalReferenceOperation } => VariableUse.Stored,
+        ISimpleAssignmentOperation { Target: ILocalReferenceOperation } => ClassifyStore(parent),
         // Passed, or stored elsewhere: whoever holds the span can write through it
         _ => VariableUse.Taken
     };
@@ -147,7 +205,8 @@ internal static class VariableUses
             // Roslyn wraps the collection of a foreach in a conversion to its own type, which copies nothing
             case IConversionOperation { IsImplicit: true, Parent: IForEachLoopOperation } collection
                 when collection.Conversion.IsIdentity:
-                return VariableUse.PassedOn;
+                // A span that the variable holds refers to other memory, which the loop walks
+                return SpanWriteClassifier.IsWritableSpan(use.Type) ? VariableUse.Read : VariableUse.PassedOn;
             case IConversionOperation conversion:
                 return conversion.OperatorMethod is null && IsInlineArray(use.Type) &&
                        SpanWriteClassifier.IsWritableSpan(conversion.Type)

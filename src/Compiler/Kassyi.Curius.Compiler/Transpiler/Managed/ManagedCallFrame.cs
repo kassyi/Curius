@@ -7,6 +7,9 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// <param name="Callee">The device function called.</param>
 /// <param name="ThroughEntry">
 /// Whether the frame is an <see cref="object"/> run through the callee's entries
-/// (<see cref="SuspendingCallForm.Entry"/>) rather than a field of the frame's type.
+/// (<see cref="SuspendingCallForm.Entry"/>, or an unsafe frame in a class) rather than a field of the frame's type.
 /// </param>
-internal readonly record struct ManagedCallFrame(IMethodSymbol Callee, bool ThroughEntry);
+/// <param name="CreatedOnUse">
+/// Whether the frame is a class held by an unsafe struct, which has no constructor to create it: the first use does.
+/// </param>
+internal readonly record struct ManagedCallFrame(IMethodSymbol Callee, bool ThroughEntry, bool CreatedOnUse = false);

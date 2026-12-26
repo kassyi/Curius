@@ -47,13 +47,14 @@ internal readonly record struct DeviceFunctionForms(
             managedSource = MethodTranspiler.GenerateManagedVersionSource(in plan);
         }
 
-        // A frame narrower than external callers is run from other assemblies through its entries, which have the
-        // accessibility of the function (#1884, #1991, #1845)
+        // A frame narrower than external callers, or an unsafe one, is run from other assemblies through its entries,
+        // which have the accessibility of the function (#1884, #1991, #1845)
         var hasStateMachine = suspends && managedSource.Length > 0;
         var privateFrame = hasStateMachine &&
-                           ManagedStateMachineAvailability.HasEntries(
+                           ManagedStateMachineAvailability.EmitsEntries(
                                method,
-                               ManagedStateMachineAvailability.GetFrameAccessibility(method, compilation));
+                               ManagedStateMachineAvailability.GetFrameAccessibility(method, compilation),
+                               compilation);
         var managed = new ExportedManagedForms(
             StateMachine: hasStateMachine,
             PrivateFrame: privateFrame,

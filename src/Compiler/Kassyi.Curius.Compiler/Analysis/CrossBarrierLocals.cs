@@ -82,7 +82,7 @@ internal static class CrossBarrierLocals
         AddRefForEachAroundSplit(method, semanticModel, results);
         StackPointerProvenance.CollectStackPointerLocals(method, semanticModel, pointerLocals, trackedLocals);
 
-        // The tracked locals, then the tracked parameters
+        // The tracked locals, then the tracked parameters, of which the frame keeps some
         var variables = ImmutableArray.CreateBuilder<ISymbol>(trackedLocals.Count);
         foreach (var local in trackedLocals)
         {
@@ -98,7 +98,9 @@ internal static class CrossBarrierLocals
         var liveAcrossSplit = CrossBarrierLiveness.FindLiveAcrossSplit(graph, liveness, variables);
         for (var i = trackedLocals.Count; i < variables.Count; i++)
         {
-            if (liveAcrossSplit[i])
+            if (liveAcrossSplit[i] &&
+                !(variables[i] is IParameterSymbol parameter &&
+                  KeptParameters.KeepsChanges(parameter, semanticModel.Compilation)))
             {
                 results.Add(new CrossBarrierLocal(
                     variables[i].Locations[0],
