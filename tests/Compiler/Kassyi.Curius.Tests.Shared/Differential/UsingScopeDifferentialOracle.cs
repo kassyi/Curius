@@ -201,6 +201,21 @@ internal static class UsingScopeDifferentialOracle
         log[t] = (log[t] * 10) + 9;
     }
 
+    public static void DeclaratorReadsEarlierOne(int t, long[] log, int[] ones)
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            log[t] = (log[t] * 10) + Four();
+            using UsingScopeRecorder a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 },
+                b = new UsingScopeRecorder { Log = log, Slot = t, Id = a.Id + 1 };
+            int Four() => 4;
+            int Next() => b.Id + 3;
+            log[t] = (log[t] * 10) + Next();
+        }
+
+        log[t] = (log[t] * 10) + 9;
+    }
+
     public static void LabeledDeclaration(int t, long[] log, int[] ones)
     {
         int i = 0;

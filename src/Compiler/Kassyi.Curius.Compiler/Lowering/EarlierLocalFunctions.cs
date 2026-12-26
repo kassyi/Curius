@@ -79,6 +79,10 @@ internal static class EarlierLocalFunctions
     /// Whether a function that a statement up to <paramref name="declaration"/> calls reads
     /// <paramref name="resource"/>, one of its variables.
     /// </summary>
+    /// <remarks>
+    /// [WHY] The initializer of a later variable of the declaration may read an earlier one itself, as C# has assigned
+    /// it by then: <c>using T a = e, b = F(a);</c>. Only the body of a called function counts.
+    /// </remarks>
     public static bool ReadResource(LocalDeclarationStatementSyntax declaration, VariableDeclaratorSyntax resource,
         SemanticModel model)
     {
@@ -95,7 +99,17 @@ internal static class EarlierLocalFunctions
 
         var functions = FindFunctions(statements, model);
         var called = FindCalled(functions, statements, statements.IndexOf(statement), model);
-        return called.Contains(LoweringIdentity.ForDeclaration(resource, model));
+        var key = LoweringIdentity.ForDeclaration(resource, model);
+        foreach (var function in functions)
+        {
+            if (called.Contains(function.Key) &&
+                StateMachineLocalFunctions.FindReferences(function.Value, model).Contains(key))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>The statement behind the labels of <paramref name="statement"/>.</summary>

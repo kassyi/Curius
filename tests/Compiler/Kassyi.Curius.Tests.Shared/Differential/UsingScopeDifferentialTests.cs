@@ -139,6 +139,15 @@ public class UsingScopeDifferentialTests
 
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
+    public void Using_DeclaratorReadsEarlierOne_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, meet, ones) =>
+                UsingScopeDifferentialKernels.LaunchDeclaratorReadsEarlierOneKernel(
+                    log, meet, ones, blockDimX: Lanes),
+            UsingScopeDifferentialOracle.DeclaratorReadsEarlierOne);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
     public void Using_LabeledDeclaration_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, meet, ones) =>

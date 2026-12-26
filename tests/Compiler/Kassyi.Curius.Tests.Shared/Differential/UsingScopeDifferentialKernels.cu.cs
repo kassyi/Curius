@@ -342,6 +342,25 @@ public static partial class UsingScopeDifferentialKernels
     }
 
     [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void DeclaratorReadsEarlierOneKernel(long[] log, int[] meet, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        for (int i = 0; i < 2; i++)
+        {
+            Gpu.SyncThreads();
+            log[t] = (log[t] * 10) + Four();
+            using UsingScopeRecorder a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 },
+                b = new UsingScopeRecorder { Log = log, Slot = t, Id = a.Id + 1 };
+            int Four() => 4;
+            int Next() => b.Id + 3;
+            log[t] = (log[t] * 10) + Next();
+        }
+
+        Gpu.SyncThreads();
+        log[t] = (log[t] * 10) + 9;
+    }
+
+    [GpuKernel(CpuExecutionModel.StateMachine)]
     public static void LabeledDeclarationKernel(long[] log, int[] meet, int[] ones)
     {
         int t = ThreadIndex.X;
