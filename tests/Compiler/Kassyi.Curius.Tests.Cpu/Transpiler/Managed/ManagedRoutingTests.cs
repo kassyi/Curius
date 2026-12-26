@@ -5,6 +5,7 @@ using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Compiler.Analysis;
 using Kassyi.Curius.Compiler.Extensions;
 using Kassyi.Curius.Compiler.Transpiler;
 using Kassyi.Curius.Tests.Shared;
@@ -209,6 +210,24 @@ public class ManagedRoutingTests
                 [GpuDeviceFunction]
                 public static int Stat() => 3;
             }
+
+            public static partial class C
+            {
+                public static int Seen;
+
+                static C() => Seen = 1;
+
+                [GpuDeviceFunction]
+                public static int Stat() => 4;
+            }
+
+            public static partial class I
+            {
+                public static readonly int[] Values = new int[1];
+
+                [GpuDeviceFunction]
+                public static int Stat() => 5;
+            }
             """;
         var compilation = RoslynTestUtility.CreateCompilation(source);
         var type = compilation.GetTypeByMetadataName("SpellCalleeCases.S")
@@ -216,14 +235,22 @@ public class ManagedRoutingTests
         var inst = type.GetMembers("Inst").OfType<IMethodSymbol>().Single();
         var instGen = type.GetMembers("InstGen").OfType<IMethodSymbol>().Single();
         var stat = type.GetMembers("Stat").OfType<IMethodSymbol>().Single();
+        var withConstructor = compilation.GetTypeByMetadataName("SpellCalleeCases.C")
+            ?? throw new InvalidOperationException("SpellCalleeCases.C not found.");
+        var constructorStat = withConstructor.GetMembers("Stat").OfType<IMethodSymbol>().Single();
+
+        var withInitializer = compilation.GetTypeByMetadataName("SpellCalleeCases.I")
+            ?? throw new InvalidOperationException("SpellCalleeCases.I not found.");
+        var initializerStat = withInitializer.GetMembers("Stat").OfType<IMethodSymbol>().Single();
 
         const string prefix = CuriusInternalNames.ManagedVersion.MethodPrefix;
         var expectedInstName = GlobalCppNames.GetKernelDerivedName(prefix, inst);
         var expectedInstGenName = GlobalCppNames.GetKernelDerivedName(prefix, instGen);
         var expectedStatName = GlobalCppNames.GetKernelDerivedName(prefix, stat);
+        var expectedConstructorStatName = GlobalCppNames.GetKernelDerivedName(prefix, constructorStat);
 
         var receiverExpr = SyntaxFactory.ParseExpression("s");
-        var explicitReceiver = ManagedExecutionRewriter.SpellCallee(inst, null, prefix, receiverExpr);
+        var explicitReceiver = ManagedExecutionRewriter.SpellCallee(inst, null, prefix, type, receiverExpr);
         SyntaxAssert.Equivalent($"s.{expectedInstName}", explicitReceiver);
 
         var typeArgs = SyntaxFactory.TypeArgumentList(
@@ -233,15 +260,149 @@ public class ManagedRoutingTests
             instGen,
             typeArgs,
             prefix,
+            type,
             SyntaxFactory.ParseExpression("p"),
             SyntaxKind.PointerMemberAccessExpression);
         SyntaxAssert.Equivalent($"p->{expectedInstGenName}<int>", pointerReceiver);
 
-        var implicitThis = ManagedExecutionRewriter.SpellCallee(inst, null, prefix, receiver: null);
+        var implicitThis = ManagedExecutionRewriter.SpellCallee(inst, null, prefix, type, receiver: null);
         SyntaxAssert.Equivalent(expectedInstName, implicitThis);
 
-        var staticCallee = ManagedExecutionRewriter.SpellCallee(stat, null, prefix, receiver: receiverExpr);
+        // The copy of a static method of a type without static initialization is a member of the type
+        var staticCallee = ManagedExecutionRewriter.SpellCallee(stat, null, prefix, type, receiver: receiverExpr);
         SyntaxAssert.Equivalent($"global::SpellCalleeCases.S.{expectedStatName}", staticCallee);
+
+        // A type with static initializers only: the copy is a member of the holder, for the code of every type
+        var expectedInitializerStat =
+            $"global::SpellCalleeCases.I.__curius_holder_public.{GlobalCppNames.GetKernelDerivedName(prefix, initializerStat)}";
+        SyntaxAssert.Equivalent(expectedInitializerStat,
+            ManagedExecutionRewriter.SpellCallee(initializerStat, null, prefix, withInitializer, receiver: null));
+        SyntaxAssert.Equivalent(expectedInitializerStat,
+            ManagedExecutionRewriter.SpellCallee(initializerStat, null, prefix, type, receiver: null));
+
+        // A type with a static constructor: its own code calls the copy in the holder, the code of another type calls the
+        // forwarding method of the type, which starts the type's initialization as a call of the user's method does
+        var constructorFromItself =
+            ManagedExecutionRewriter.SpellCallee(constructorStat, null, prefix, withConstructor, receiver: null);
+        SyntaxAssert.Equivalent($"global::SpellCalleeCases.C.__curius_holder_public.{expectedConstructorStatName}",
+            constructorFromItself);
+        var constructorFromOtherType =
+            ManagedExecutionRewriter.SpellCallee(constructorStat, null, prefix, type, receiver: null);
+        SyntaxAssert.Equivalent($"global::SpellCalleeCases.C.{expectedConstructorStatName}", constructorFromOtherType);
+    }
+
+    // Only a type that runs code to initialize itself has a holder: every other type keeps its copies as members
+    [Theory]
+    [InlineData("Constructor", true)]
+    [InlineData("Field", true)]
+    [InlineData("Property", true)]
+    [InlineData("OtherDeclaration", true)]
+    [InlineData("None", false)]
+    [InlineData("WithoutInitializer", false)]
+    [Scenario(TestScenario.HappyPath)]
+    public void IsHeld_StaticFunction_IsTrueWhenItsTypeHasStaticInitialization(string type, bool expected)
+    {
+        const string source = """
+            using Kassyi.Curius.Core;
+
+            namespace InitializationCases;
+
+            public static partial class Constructor
+            {
+                static Constructor() { }
+
+                [GpuDeviceFunction]
+                public static int Next(int x) => x + 1;
+            }
+
+            public static partial class Field
+            {
+                private static readonly int[] s_values = new int[1];
+
+                [GpuDeviceFunction]
+                public static int Next(int x) => x + 1;
+            }
+
+            public static partial class Property
+            {
+                public static int[] Values { get; } = new int[1];
+
+                [GpuDeviceFunction]
+                public static int Next(int x) => x + 1;
+            }
+
+            public static partial class OtherDeclaration
+            {
+                [GpuDeviceFunction]
+                public static int Next(int x) => x + 1;
+            }
+
+            public static partial class OtherDeclaration
+            {
+                private static readonly int[] s_values = new int[1];
+            }
+
+            public static partial class None
+            {
+                [GpuDeviceFunction]
+                public static int Next(int x) => x + 1;
+            }
+
+            public static partial class WithoutInitializer
+            {
+                public const int Count = 4;
+
+                public static int Total;
+
+                [GpuDeviceFunction]
+                public static int Next(int x) => x + 1;
+            }
+            """;
+        var compilation = RoslynTestUtility.CreateCompilation(source);
+        var declaring = compilation.GetTypeByMetadataName("InitializationCases." + type)
+            ?? throw new InvalidOperationException($"{type} not found.");
+        var method = declaring.GetMembers("Next").OfType<IMethodSymbol>().Single();
+
+        Assert.Equal(expected, ManagedHolder.IsHeld(method));
+    }
+
+    // An interface with a variant type parameter cannot declare a class (CS8427), so it has no holder, and no copy is made
+    // of a function that would need one only for the holder
+    [Theory]
+    [InlineData("IProducer`1", false)]
+    [InlineData("IPlain`1", true)]
+    [Scenario(TestScenario.Boundary)]
+    public void IsHeld_StaticFunctionOfAnInterfaceWithAStaticConstructor_IsFalseWhenATypeParameterIsVariant(
+        string type, bool expected)
+    {
+        const string source = """
+            using Kassyi.Curius.Core;
+
+            namespace VariantCases;
+
+            public partial interface IProducer<out T>
+            {
+                static IProducer() { }
+
+                [GpuDeviceFunction]
+                static int Next(int x) => x + 1;
+            }
+
+            public partial interface IPlain<T>
+            {
+                static IPlain() { }
+
+                [GpuDeviceFunction]
+                static int Next(int x) => x + 1;
+            }
+            """;
+        var compilation = RoslynTestUtility.CreateCompilation(source);
+        var declaring = compilation.GetTypeByMetadataName("VariantCases." + type)
+            ?? throw new InvalidOperationException($"{type} not found.");
+        var method = declaring.GetMembers("Next").OfType<IMethodSymbol>().Single();
+
+        Assert.Equal(expected, ManagedHolder.IsHeld(method));
+        Assert.Equal(expected, ManagedVersionAnalysis.NeedsInitializationCopy(method, compilation));
     }
 
     private static IMethodSymbol GetMethod(string type, string name) =>

@@ -649,6 +649,8 @@ For the managed fallback, the library emits a managed state machine for each sus
 
 A state machine is omitted if a containing type is non-`partial`, a file-local type appears in the body or frame, or a suspending callee lacks one. Consumers that need it then report [CURI0089](../03_bcl_api/diagnostics/CURI0089.md). Non-suspending functions that expand an operator macro emit `__curius_managed_{path}` (`ManagedVersion`) for managed callers.
 
+In a type with a static constructor or static initializers, the managed versions and stack forms of static functions are members of a nested class, `__curius_holder_{accessibility}`. It has no static constructor, so a worker thread of the stack model can run them while the declaring type is being initialized. A type with an explicit static constructor also keeps a method of the same name, which calls the nested one: code of other types calls that method, so the type is initialized where C# initializes it.
+
 ## 1.8 Build Properties (`CuriusCheckedBuild`)
 
 The MSBuild property `<CuriusCheckedBuild>true</CuriusCheckedBuild>` configures the transpiler and launcher stubs for synchronized device assertion and exception checking.

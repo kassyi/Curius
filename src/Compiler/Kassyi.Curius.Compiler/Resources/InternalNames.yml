@@ -82,6 +82,12 @@ ManagedVersion:
     # cannot name (ManagedAccessorSet): followed by the body of the body's function name and a counter
     # (__curius_accessor_<path>_<n>).
     AccessorPrefix: __curius_accessor_
+    # The nested classes of a type with static initialization that hold the managed versions and stack forms of its static
+    # methods, with their race site tables and accessor stubs (ManagedHolder): followed by the accessibility of the method
+    # (__curius_holder_public, __curius_holder_privateprotected). They have no static constructor, so a GPU thread that
+    # runs on a worker thread never starts the initialization of the user's type, which a launch from the type's static
+    # constructor would wait for (#2849).
+    HolderPrefix: __curius_holder_
     # Binds the receiver of a reduced extension method group to its managed version at the time the delegate is created
     # (__curius_bind(receiver, global::Type.__curius_managed_F), #940).
     Bind: { Value: __curius_bind, Managed: ManagedGpuContext.Bind.cs }

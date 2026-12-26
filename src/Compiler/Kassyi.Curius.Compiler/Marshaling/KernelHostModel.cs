@@ -27,7 +27,11 @@ internal readonly record struct KernelHostModel
     /// <summary>The managed fallback's state machine method.</summary>
     public string StateMachineName { get; init; }
 
-    /// <summary>The managed stack model's unlowered method.</summary>
+    /// <summary>
+    /// The managed stack model's unlowered method, qualified by the nested class that holds it when its class has static
+    /// initialization
+    /// (<c>__curius_holder_public.__curius_stackmodel_...</c>, <see cref="ManagedHolder"/>).
+    /// </summary>
     public string StackFormName { get; init; }
 
     /// <summary>The CPU export of the launcher.</summary>
@@ -229,7 +233,8 @@ internal readonly record struct KernelHostModel
             KernelName = GlobalCppNames.GetKernelName(kernel),
             ContextName = GlobalCppNames.GetKernelDerivedName(CuriusInternalNames.Kernel.ContextPrefix, kernel),
             StateMachineName = GlobalCppNames.GetKernelDerivedName(CuriusInternalNames.Kernel.StateMachinePrefix, kernel),
-            StackFormName = GlobalCppNames.GetKernelDerivedName(CuriusInternalNames.StackModel.MethodPrefix, kernel),
+            StackFormName = (ManagedHolder.IsHeld(kernel) ? ManagedHolder.GetName(kernel) + "." : string.Empty) +
+                            GlobalCppNames.GetKernelDerivedName(CuriusInternalNames.StackModel.MethodPrefix, kernel),
             LaunchExportName = GlobalCppNames.GetKernelDerivedName(CuriusInternalNames.Kernel.LaunchExportPrefix, kernel),
             LauncherAccessibility = GeneratedMemberAccessibility.OfSignature(kernel).ChooseIn(kernel.ContainingType),
             WarmupRelayName =

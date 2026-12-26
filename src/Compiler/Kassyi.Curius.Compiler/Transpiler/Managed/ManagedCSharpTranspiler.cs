@@ -210,8 +210,9 @@ internal static class ManagedCSharpTranspiler
     }
 
     /// <summary>
-    /// Emits the managed version of a device function that does not suspend (#711): a static method with the same
-    /// parameters, type parameters and accessibility, named <c>__curius_managed_&lt;function path&gt;</c>, whose body is
+    /// Emits the managed version of a device function that does not suspend (#711): a method with the same
+    /// parameters, type parameters and accessibility (in a nested class of a type with static
+    /// initialization, <see cref="ManagedHolder"/>), named <c>__curius_managed_&lt;function path&gt;</c>, whose body is
     /// the user's body after the managed rewrites (<see cref="ManagedExecutionRewriter"/>). The body is not lowered: it
     /// runs as one call, as the user's method does.
     /// </summary>
@@ -257,8 +258,11 @@ internal static class ManagedCSharpTranspiler
     {
         var declaration = plan.Declaration;
         var semanticModel = plan.SemanticModel;
+        // The copy of a static method of a type with static initialization goes into the nested class that holds the
+        // copies of the type with the method's accessibility (ManagedHolder), and is public there
+        var inHolder = ManagedHolder.IsHeld(methodSymbol);
         var accessors = new ManagedAccessorSet(methodSymbol, semanticModel.Compilation,
-            isStackForm: bodyKind == ManagedBodyKind.StackBody);
+            isStackForm: bodyKind == ManagedBodyKind.StackBody, inHolder: inHolder);
         var isKernel = methodSymbol.HasAttribute(KnownAttributes.GpuKernel);
         var warpLayout = bodyKind == ManagedBodyKind.StackBody
             ? ManagedStackWarpLayout.Create(methodSymbol, declaration, semanticModel.Compilation, isKernel)
@@ -285,7 +289,7 @@ internal static class ManagedCSharpTranspiler
         // function) and without 'this'
         var method = declaration
             .WithAttributeLists(default)
-            .WithModifiers(GetManagedVersionModifiers(declaration, methodSymbol))
+            .WithModifiers(GetManagedVersionModifiers(declaration, methodSymbol, inHolder))
             .WithReturnType(ManagedNameQualifier.Qualify(declaration.ReturnType, semanticModel))
             .WithExplicitInterfaceSpecifier(null)
             .WithIdentifier(SyntaxFactory.Identifier(
@@ -314,13 +318,96 @@ internal static class ManagedCSharpTranspiler
         method = method.WithoutTrivia();
 
         using var writer = new SourceWriter();
-        writer.AppendLine(ManagedStateMachineEmitter.EditorBrowsableNever);
-        writer.AppendLine(ManagedStateMachineEmitter.ToSource(method));
-        writer.AppendLine();
-        ManagedRaceSiteTable.Write(writer, raceNames, rewriter.RaceSites, declaration.Identifier.ValueText);
-        accessors.WriteTo(writer);
+        // Each form declares its own part of the holder, with its race site table and its stubs
+        using (writer.Scope(
+                   inHolder ? ManagedHolder.GetDeclaration(methodSymbol) : string.Empty,
+                   inHolder ? "}" : string.Empty))
+        {
+            writer.AppendLine(ManagedStateMachineEmitter.EditorBrowsableNever);
+            writer.AppendLine(ManagedStateMachineEmitter.ToSource(method));
+            writer.AppendLine();
+            ManagedRaceSiteTable.Write(writer, raceNames, rewriter.RaceSites, declaration.Identifier.ValueText);
+            accessors.WriteTo(writer);
+        }
+
+        // The code of other types calls the copy through the declaring type, which starts the type's initialization as a
+        // call of the user's method does (ManagedHolder.HasForwarder). A kernel is called only by its launcher, which is a
+        // member of its own type
+        if (!isKernel && ManagedHolder.HasForwarder(methodSymbol))
+        {
+            writer.AppendLine(ManagedStateMachineEmitter.EditorBrowsableNever);
+            writer.AppendLine(ManagedStateMachineEmitter.ToSource(CreateForwarder(method, declaration, methodSymbol)));
+        }
+
         ManagedWarningRestore.Append(writer, ManagedWarningRestore.Create(plan.Declaration));
         return writer.ToString();
+    }
+
+    // <user's modifiers> <copy's signature> => [ref] <holder>.<copy's name>[<type parameters>](<arguments>);
+    private static MethodDeclarationSyntax CreateForwarder(MethodDeclarationSyntax copy,
+        MethodDeclarationSyntax declaration, IMethodSymbol method)
+    {
+        var arguments = SyntaxFactory.SeparatedList<ArgumentSyntax>();
+        foreach (var parameter in copy.ParameterList.Parameters)
+        {
+            arguments = arguments.Add(SyntaxFactory.Argument(SyntaxFactory.IdentifierName(parameter.Identifier.WithoutTrivia()))
+                .WithRefKindKeyword(GetArgumentRefKind(parameter.Modifiers)));
+        }
+
+        using var callee = new SourceWriter();
+        callee.Append($"{ManagedHolder.GetName(method)}.{copy.Identifier.ValueText}");
+        if (copy.TypeParameterList is { } typeParameters)
+        {
+            callee.Append("<");
+            for (var i = 0; i < typeParameters.Parameters.Count; i++)
+            {
+                callee.AppendIf(i > 0, ", ");
+                callee.Append(typeParameters.Parameters[i].Identifier.Text);
+            }
+
+            callee.Append(">");
+        }
+
+        ExpressionSyntax call = SyntaxFactory.InvocationExpression(
+            SyntaxFactory.ParseExpression(callee.ToString()),
+            SyntaxFactory.ArgumentList(arguments));
+        if (copy.ReturnType is RefTypeSyntax)
+        {
+            call = SyntaxFactory.RefExpression(call);
+        }
+
+        return copy
+            .WithModifiers(GetManagedVersionModifiers(declaration, method, inHolder: false))
+            .WithBody(null)
+            .WithExpressionBody(SyntaxFactory.ArrowExpressionClause(call))
+            .WithSemicolonToken(SyntaxFactory.Token(SyntaxKind.SemicolonToken));
+    }
+
+    // The keyword that passes a parameter on: ref, out, in (also for 'ref readonly'), or none
+    private static SyntaxToken GetArgumentRefKind(SyntaxTokenList modifiers)
+    {
+        var isRef = false;
+        var isReadOnly = false;
+        foreach (var modifier in modifiers)
+        {
+            switch (modifier.Kind())
+            {
+                case SyntaxKind.OutKeyword:
+                    return SyntaxFactory.Token(SyntaxKind.OutKeyword);
+                case SyntaxKind.InKeyword:
+                    return SyntaxFactory.Token(SyntaxKind.InKeyword);
+                case SyntaxKind.RefKeyword:
+                    isRef = true;
+                    break;
+                case SyntaxKind.ReadOnlyKeyword:
+                    isReadOnly = true;
+                    break;
+            }
+        }
+
+        return isRef
+            ? SyntaxFactory.Token(isReadOnly ? SyntaxKind.InKeyword : SyntaxKind.RefKeyword)
+            : default;
     }
 
     // [WHY] The lanes of a method that reaches Warp.ActiveMask() wait for each other where a thread-dependent branch
@@ -369,15 +456,20 @@ internal static class ManagedCSharpTranspiler
             ?? throw new InvalidOperationException("Managed execution rewriting removed the device function body.");
     }
 
-    // The user's accessibility, static, readonly, and unsafe when the version needs it (the partial declaration that
-    // holds it is not inside the user's unsafe type); nothing else (partial, extern, new)
-    private static SyntaxTokenList GetManagedVersionModifiers(MethodDeclarationSyntax declaration, IMethodSymbol method)
+    // The user's accessibility (public in a holder, which has the user's accessibility instead), static, readonly, and
+    // unsafe when the version needs it (the partial declaration that holds it is not inside the user's unsafe type);
+    // nothing else (partial, extern, new)
+    private static SyntaxTokenList GetManagedVersionModifiers(MethodDeclarationSyntax declaration, IMethodSymbol method,
+        bool inHolder)
     {
-        var modifiers = SyntaxFactory.TokenList();
+        var modifiers = inHolder
+            ? SyntaxFactory.TokenList(SyntaxFactory.Token(SyntaxKind.PublicKeyword))
+            : SyntaxFactory.TokenList();
         foreach (var modifier in declaration.Modifiers)
         {
-            if (modifier.Kind() is SyntaxKind.PublicKeyword or SyntaxKind.InternalKeyword or SyntaxKind.PrivateKeyword
-                or SyntaxKind.ProtectedKeyword or SyntaxKind.StaticKeyword or SyntaxKind.ReadOnlyKeyword)
+            if (modifier.Kind() is SyntaxKind.StaticKeyword or SyntaxKind.ReadOnlyKeyword ||
+                (!inHolder && modifier.Kind() is SyntaxKind.PublicKeyword or SyntaxKind.InternalKeyword
+                    or SyntaxKind.PrivateKeyword or SyntaxKind.ProtectedKeyword))
             {
                 modifiers = modifiers.Add(modifier.WithoutTrivia());
             }

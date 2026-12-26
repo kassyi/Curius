@@ -26,7 +26,7 @@ internal sealed partial class ManagedExecutionRewriter
         var prefix = GetTargetPrefix(callee);
         if (accessors.IsAccessible(callee))
         {
-            return SpellCallee(callee, typeArguments: null, prefix);
+            return SpellCallee(callee, typeArguments: null, prefix, accessors.CallerType);
         }
 
         return accessors.Spell(callee, ManagedRouting.GetAccessorName(callee, prefix));
@@ -42,6 +42,7 @@ internal sealed partial class ManagedExecutionRewriter
         IMethodSymbol callee,
         TypeArgumentListSyntax? typeArguments,
         string? prefix,
+        INamedTypeSymbol? within,
         ExpressionSyntax? receiver = null,
         SyntaxKind memberAccessKind = SyntaxKind.SimpleMemberAccessExpression)
     {
@@ -51,9 +52,15 @@ internal sealed partial class ManagedExecutionRewriter
             : SyntaxFactory.GenericName(identifier, typeArguments);
         if (callee.IsStatic)
         {
+            // The managed version and the stack form of a static method of a type with static initialization are members
+            // of a nested class of the type, which the code of another type reaches through a forwarding method when the
+            // type has a static constructor (ManagedHolder)
+            var containingType = callee.ContainingType.GetFullyQualifiedCsharpName();
             return SyntaxFactory.MemberAccessExpression(
                 SyntaxKind.SimpleMemberAccessExpression,
-                SyntaxFactory.ParseExpression(callee.ContainingType.GetFullyQualifiedCsharpName()),
+                SyntaxFactory.ParseExpression(ManagedHolder.Holds(callee, prefix, within)
+                    ? containingType + "." + ManagedHolder.GetName(callee)
+                    : containingType),
                 name
             );
         }
@@ -76,7 +83,7 @@ internal sealed partial class ManagedExecutionRewriter
         {
             if (TryGetRoutedMethod(node, out var method, out var prefix))
             {
-                return SpellCallee(method, (visited as GenericNameSyntax)?.TypeArgumentList, prefix)
+                return SpellCallee(method, (visited as GenericNameSyntax)?.TypeArgumentList, prefix, accessors.CallerType)
                     .WithTriviaFrom(node);
             }
         }
@@ -99,7 +106,7 @@ internal sealed partial class ManagedExecutionRewriter
         if (TryGetRoutedMethod(node, out var method, out var prefix))
         {
             var receiver = (visited as MemberAccessExpressionSyntax)?.Expression ?? node.Expression;
-            return SpellCallee(method, typeArguments, prefix, receiver, node.Kind()).WithTriviaFrom(node);
+            return SpellCallee(method, typeArguments, prefix, accessors.CallerType, receiver, node.Kind()).WithTriviaFrom(node);
         }
 
         if (node.IsKind(SyntaxKind.SimpleMemberAccessExpression) &&
@@ -119,7 +126,7 @@ internal sealed partial class ManagedExecutionRewriter
     }
 
     // global::Kassyi.Curius.Core.ManagedGpuContext.__curius_bind<<receiver type>, <parameter types>[, <return type>]>(<receiver>, <callee>)
-    private static ExpressionSyntax SpellBindCall(
+    private ExpressionSyntax SpellBindCall(
         ExpressionSyntax receiver,
         IMethodSymbol reduced,
         IMethodSymbol extension,
@@ -140,7 +147,7 @@ internal sealed partial class ManagedExecutionRewriter
         }
 
         writer.Append('>');
-        var callee = SpellCallee(extension, typeArguments, prefix);
+        var callee = SpellCallee(extension, typeArguments, prefix, accessors.CallerType);
         var arguments = SyntaxFactory.SeparatedList<ArgumentSyntax>()
             .Add(SyntaxFactory.Argument(receiver.WithoutTrivia()))
             .Add(SyntaxFactory.Argument(callee));
@@ -164,7 +171,7 @@ internal sealed partial class ManagedExecutionRewriter
         var typeArguments = (call.Expression as QualifiedNameSyntax)?.Right is GenericNameSyntax generic
             ? generic.TypeArgumentList
             : null;
-        return call.WithExpression(SpellCallee(extension, typeArguments, prefix));
+        return call.WithExpression(SpellCallee(extension, typeArguments, prefix, accessors.CallerType));
     }
 
     // A reduced extension method is routed with its call only (RouteExtensionCall).
