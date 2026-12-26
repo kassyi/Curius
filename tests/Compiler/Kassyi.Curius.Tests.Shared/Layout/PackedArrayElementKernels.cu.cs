@@ -5,8 +5,8 @@ using Kassyi.Curius.Core;
 namespace Kassyi.Curius.Tests.Shared.Layout;
 
 /// <summary>
-/// Kernels that write the elements of an array, or refer to them, where the array is a field at an odd offset of a packed
-/// struct: the reference to the array lies at the odd offset, the elements in an array of their own.
+/// Kernels that write the elements of an array, or refer to them, where the array is a field of a packed struct at an
+/// offset that 8 does not divide: the reference to the array lies there, the elements in an array of their own.
 /// </summary>
 public static partial class PackedArrayElementKernels
 {

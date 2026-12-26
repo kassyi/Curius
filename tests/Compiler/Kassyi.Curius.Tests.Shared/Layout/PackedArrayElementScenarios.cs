@@ -14,18 +14,23 @@ internal static class PackedArrayElementScenarios
 {
     private const uint Threads = 4;
 
-    /// <summary>The names of the scenarios.</summary>
+    /// <summary>The names of the common forms.</summary>
     public static TheoryData<string> Names =>
     [
         nameof(Update),
         nameof(Deconstruction),
-        nameof(ReplacedByTheValue),
-        nameof(ReplacedByTheIndex),
         nameof(ReferenceArgument),
         nameof(Atomic),
         nameof(RefParameter),
         nameof(RefLocal),
         nameof(Local),
+    ];
+
+    /// <summary>The names of the boundary forms: a replaced array field, a nested struct and <c>Pack = 4</c>.</summary>
+    public static TheoryData<string> BoundaryNames =>
+    [
+        nameof(ReplacedByTheValue),
+        nameof(ReplacedByTheIndex),
         nameof(Nested),
         nameof(PackFour),
     ];
@@ -80,6 +85,15 @@ internal static class PackedArrayElementScenarios
         Assert.Equal([[1, 0, 2], [1, 10, 2], [1, 20, 2], [1, 30, 2]], ArraysOf(p));
     }
 
+    // The kernel put the arrays of expected into the fields of actual: the same arrays, not equal copies
+    private static void AssertSameArrays(PackedViewArray[] expected, PackedViewArray[] actual)
+    {
+        for (var k = 0; k < expected.Length; k++)
+        {
+            Assert.Same(expected[k].A, actual[k].A);
+        }
+    }
+
     internal static void ReplacedByTheValue(Action<Action> run)
     {
         var p = PackedViewFieldScenarios.NewArrays();
@@ -92,6 +106,7 @@ internal static class PackedArrayElementScenarios
         Assert.Equal([50, 51, 52, 53], o);
         Assert.Equal([[7, 1, 2], [17, 1, 2], [27, 1, 2], [37, 1, 2]], found);
         Assert.Equal([[50, 60, 70], [51, 61, 71], [52, 62, 72], [53, 63, 73]], ArraysOf(q));
+        AssertSameArrays(q, p);
     }
 
     internal static void ReplacedByTheIndex(Action<Action> run)
@@ -106,6 +121,7 @@ internal static class PackedArrayElementScenarios
         Assert.Equal([60, 61, 62, 63], o);
         Assert.Equal([[0, 5, 2], [10, 5, 2], [20, 5, 2], [30, 5, 2]], found);
         Assert.Equal([[50, 60, 70], [51, 61, 71], [52, 62, 72], [53, 63, 73]], ArraysOf(q));
+        AssertSameArrays(q, p);
     }
 
     internal static void ReferenceArgument(Action<Action> run)

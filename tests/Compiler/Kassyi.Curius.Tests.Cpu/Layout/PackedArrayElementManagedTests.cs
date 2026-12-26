@@ -17,4 +17,10 @@ public class PackedArrayElementManagedTests
     [MemberData(nameof(PackedArrayElementScenarios.Names), MemberType = typeof(PackedArrayElementScenarios))]
     public void PackedArrayElement_ManagedExecution_GivesTheCSharpValues(string scenario) =>
         PackedArrayElementScenarios.Run(scenario, ManagedKernelRun.Run);
+
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [MemberData(nameof(PackedArrayElementScenarios.BoundaryNames), MemberType = typeof(PackedArrayElementScenarios))]
+    public void PackedArrayElement_ManagedExecutionOfABoundaryForm_GivesTheCSharpValues(string scenario) =>
+        PackedArrayElementScenarios.Run(scenario, ManagedKernelRun.Run);
 }
