@@ -1780,6 +1780,20 @@ __curius_inline_trap(CuriusErrorCode::NullReference, __curius_inline_site(site))
 }
 return static_cast<A&&>(array);
 }
+// n.Value and (T)n of a C# Nullable: C# throws InvalidOperationException for a Nullable without a value. The value is
+// returned as a copy, as the C# property returns it. Only the checked build checks, as for __curius_element_index. The
+// place is as for __curius_array_ref
+template <typename T, typename S>
+__device__ __forceinline__ T __curius_nullable_value(const System_Nullable<T>& nullable, S site)
+{
+#ifdef CURIUS_CHECKED
+if (!nullable.HasValue)
+{
+__curius_inline_trap(CuriusErrorCode::InvalidOperation, __curius_inline_site(site));
+}
+#endif
+return nullable.Value;
+}
 // A by-value struct argument of a device function whose parameter reaches non-nullable array fields (#1409, #2044):
 // each check tests one field with its own site as __curius_array_ref checks an array, at the call, and the struct
 // is passed on

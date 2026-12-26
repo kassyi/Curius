@@ -86,7 +86,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Operat
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroContextValue
 {
 CuriusArray<unsigned int> __curius_mb_Data;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroContextValue() {}
+__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroContextValue() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroContextValue(CuriusArray<unsigned int> v);
 __device__ inline operator CuriusArray<unsigned int>() const;
 }
@@ -318,7 +318,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Operat
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroContextValue
 {
 CuriusArray<unsigned int> __curius_mb_Data;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroContextValue() {}
+__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroContextValue() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroContextValue(CuriusArray<unsigned int> v);
 __device__ inline operator CuriusArray<unsigned int>() const;
 }
@@ -686,7 +686,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Operat
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroContextValue
 {
 CuriusArray<unsigned int> __curius_mb_Data;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroContextValue() {}
+__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroContextValue() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroContextValue(CuriusArray<unsigned int> v);
 __device__ inline operator CuriusArray<unsigned int>() const;
 }
@@ -1386,7 +1386,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Operat
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroContextValue
 {
 CuriusArray<unsigned int> __curius_mb_Data;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroContextValue() {}
+__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroContextValue() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroContextValue(CuriusArray<unsigned int> v);
 __device__ inline operator CuriusArray<unsigned int>() const;
 }

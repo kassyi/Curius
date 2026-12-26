@@ -66,7 +66,7 @@ internal sealed class LivenessRecorder : IFlowRecorder
     public bool HasPins => _log.HasPins;
 
     /// <summary>The events of each node, by node index.</summary>
-    public ImmutableArray<LivenessEvent>.Builder EventsOf(int node) => _log.EventsOf(node);
+    public IReadOnlyList<ImmutableArray<LivenessEvent>.Builder> Events => _log.Events;
 
     /// <summary>
     /// For each carrier that receives a delegate with captures, by index, the indices of the captured locals.
@@ -85,18 +85,24 @@ internal sealed class LivenessRecorder : IFlowRecorder
     public bool HasChanges => _log.HasChanges;
 
     /// <summary>
-    /// Whether the liveness follows <paramref name="parameter"/>: a by-value parameter of a ref struct type of the
-    /// analyzed method (<c>Span&lt;T&gt;</c>, <c>ReadOnlySpan&lt;T&gt;</c>, a user ref struct; not
-    /// <c>SharedMemory&lt;T&gt;</c>, which the CPU dialects keep per declaration). The state machine cannot keep it in
-    /// the thread's frame (CURI0039, #965).
+    /// Whether the liveness follows <paramref name="parameter"/> of the analyzed method: a by-value parameter of a ref
+    /// struct type (<c>Span&lt;T&gt;</c>, <c>ReadOnlySpan&lt;T&gt;</c>, a user ref struct; not
+    /// <c>SharedMemory&lt;T&gt;</c>, which the CPU dialects keep per declaration), or a by-reference parameter that the
+    /// method binds to another variable (<c>x = ref y</c>). The state machine cannot keep the struct or the binding in
+    /// the thread's frame, and a resume passes the argument again (CURI0039, #965).
     /// </summary>
+    /// <remarks>
+    /// Of a by-reference parameter the binding is followed, not the value: only a ref assignment writes it, and
+    /// <c>x = 1</c> reads it.
+    /// </remarks>
     public static bool IsTrackedParameter(IParameterSymbol parameter) =>
-        parameter is { RefKind: RefKind.None, Type.IsRefLikeType: true } &&
         parameter.ContainingSymbol is IMethodSymbol
         {
             MethodKind: not (MethodKind.AnonymousFunction or MethodKind.LocalFunction)
         } &&
-        !parameter.Type.IsSharedMemoryType();
+        (parameter.RefKind == RefKind.None
+            ? parameter.Type.IsRefLikeType && !parameter.Type.IsSharedMemoryType()
+            : RefBindings.IsRebound(parameter));
 
     /// <summary>Records a read of the local variable unless it is captured on the left of a simple assignment.</summary>
     public void OnLocalReference(ILocalReferenceOperation reference, int node)
@@ -118,7 +124,7 @@ internal sealed class LivenessRecorder : IFlowRecorder
         }
 
         _log.AddRead(reference.Parameter, reference.Syntax, node);
-        if (ParameterChanges.MayChange(reference))
+        if (reference.Parameter.RefKind == RefKind.None && ParameterChanges.MayChange(reference))
         {
             _log.AddChange(_log.Index(reference.Parameter), reference.Syntax, node);
         }
@@ -196,7 +202,7 @@ internal sealed class LivenessRecorder : IFlowRecorder
             return;
         }
 
-        _log.EventsOf(node).Add(LivenessEvent.Split);
+        _log.Events[node].Add(LivenessEvent.Split);
     }
 
     /// <summary>
@@ -230,7 +236,8 @@ internal sealed class LivenessRecorder : IFlowRecorder
                 case ILocalReferenceOperation { Local: { IsRef: false } local }:
                     _log.AddAssigned(local, syntax, node, replaces: true);
                     break;
-                case IParameterReferenceOperation { Parameter: var parameter } when IsTrackedParameter(parameter):
+                case IParameterReferenceOperation { Parameter: { RefKind: RefKind.None } parameter }
+                    when IsTrackedParameter(parameter):
                     _log.AddParameterAssigned(_log.Index(parameter), syntax, node);
                     break;
             }
