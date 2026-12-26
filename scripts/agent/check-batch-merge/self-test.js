@@ -165,7 +165,10 @@ const commandCases = [
     [`bash <<'E'\\\n -s\n${merge} 3\nE`, ['3']],
     [`bash <<A\n${merge} 3`, ['3']],
     [`bash <<A\n${merge} 3\n\tA\n`, ['3']],
-    [`bash x.sh $((1<<n))\nbash <<A\n${merge} 3\nA`, ['3', '3']], // read twice: after the shift, and as a heredoc
+    // Many lines with a << that no line closes: the merge is read once per line, not twice as often with each line
+    [`${'bash x.sh $((1<<n))\n'.repeat(12)}${merge} 3`, Array(13).fill('3')],
+    [`${'bash <<A\n'.repeat(12)}${merge} 3`, ['3']],
+    [`bash x.sh $((1<<n))\nbash <<A\n${merge} 3\nA`, ['3']],
     [`bash <<E-1.x\n${merge} 3\nE-1.x`, ['3']],
     [`((cat <<E\n${merge} 3\nE\n) | cat)`, ['3']], // bash runs the lines
     [`gh pr create --body "$(cat <<EOF\n${merge} 3\n1) one\nEOF\n)"`, []],
@@ -267,6 +270,14 @@ function hookCases({ hookAnswer, fileLog, readOpen, deadlineMs }) {
         'every merge of a command is judged': async () => {
             const open = [{ ...small(3, 10), base: 'feature' }, ...pair];
             assert.match(reasonOf(await answer(bash(`${merge} 3 && ${merge} 1`), open)), /^#1 /);
+        },
+        'a merge that is found many times is looked up once': async () => {
+            let lookups = 0;
+            const originRepo = () => { lookups++; return 'o/n'; };
+            const env = () => ({ repo: 'o/n', originRepo, readOpen: async () => pair, log: { read: () => [] } });
+            const command = `${'bash x.sh $((1<<n))\n'.repeat(12)}${merge} 1`;
+            assert.match(reasonOf(await answer(bash(command), pair, { env })), /^#1 /);
+            assert.strictEqual(lookups, 1);
         },
         'a merge without its number is denied before GitHub is read': async () => {
             assert.match(reasonOf(await answer(bash(`${merge} $n`), new Error('must not be read'))), /does not write out/);

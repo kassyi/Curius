@@ -191,7 +191,7 @@ function mergesFromElsewhere(words, command) {
         : /^[$@]/.test(args[0] || '') && /\bpr\b[\s\S]*\bmerge\b/.test(command);
 }
 
-// The scripts a bash command writes to a script file or feeds to a shell as a heredoc: [{ body, dialect }].
+// The scripts a bash command writes to a script file or feeds to a shell as a heredoc: [{ body, dialect, closed }].
 function heredocScripts(command) {
     const scripts = [];
     const openers = /(?<!<)<<(?!<)/g;
@@ -209,13 +209,15 @@ function heredocScripts(command) {
         const before = command.slice(command.lastIndexOf('\n', match.index) + 1, match.index);
         const line = before.split(/[;|]|(?<!>)&(?!>)/).pop() + first.split(/;|&&|\|\|/)[0];
         const script = /\.(sh|bash|ps1)\b/.exec(line) || /(?:^|\s)(bash|sh|zsh|pwsh|powershell)\b/.exec(line);
-        if (script !== null) scripts.push({ body, dialect: /^p/.test(script[1]) ? 'pwsh' : 'bash' });
+        if (script !== null) scripts.push({ body, dialect: /^p/.test(script[1]) ? 'pwsh' : 'bash', closed: closing >= 0 });
     }
     return scripts;
 }
 
-// Every merge a command line runs, with the directory it runs in.
-function mergesIn(command, dialect, cwd) {
+// Every merge a command line runs, with the directory it runs in. Without `readsScripts` the heredocs in it are left
+// out: heredocScripts searches the rest of the command after a heredoc without a closing line, so reading those again
+// inside its body would double the work with each such line.
+function mergesIn(command, dialect, cwd, readsScripts = true) {
     if (!mayMerge(command)) return [];
     const merges = [];
     const collect = (words, dir) => {
@@ -236,8 +238,8 @@ function mergesIn(command, dialect, cwd) {
         });
         return null;
     }, cwd);
-    const scripts = dialect === 'bash' ? heredocScripts(command) : [];
-    return [...merges, ...scripts.flatMap(script => mergesIn(script.body, script.dialect, cwd))];
+    const scripts = dialect === 'bash' && readsScripts ? heredocScripts(command) : [];
+    return [...merges, ...scripts.flatMap(script => mergesIn(script.body, script.dialect, cwd, script.closed))];
 }
 
 // Whether a text can hold a merge at all: the cheap test that lets every other command through.
