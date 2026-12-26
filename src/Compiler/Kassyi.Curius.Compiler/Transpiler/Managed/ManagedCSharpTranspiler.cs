@@ -529,6 +529,11 @@ internal static class ManagedCSharpTranspiler
 
         var body = RewriteResumeLocals(lowered.LoweredBody, unhoistedLocals, renamedLocals, semanticModel, methodName,
             zeroFill);
+        if (lowered.FlattensOverflowContext)
+        {
+            body = ManagedOverflowContexts.Restore(body, semanticModel);
+        }
+
         return RewriteAndNormalizeBody(body, rewriter);
     }
 

@@ -68,6 +68,34 @@ namespace CpuModelRuleCases
             output[t] = (x * 100) + y;
         }
 
+        // The state machine does not dispatch on a Nullable, so the barrier stays in the switch
+        [GpuKernel]
+        public static void NullableSwitchKernel(int[] data)
+        {
+            int t = ThreadIndex.X;
+            int? value = data.Length > 1 ? 1 : null;
+            switch (value)
+            {
+                case null:
+                    data[t] = -1;
+                    break;
+                default:
+                    Gpu.SyncThreads();
+                    data[t] += 1;
+                    break;
+            }
+        }
+
+        [GpuKernel]
+        public static void CheckedBlockKernel(int[] data)
+        {
+            checked
+            {
+                Gpu.SyncThreads();
+                data[ThreadIndex.X] += 1;
+            }
+        }
+
         [GpuKernel]
         public static void ArrayAcrossBarrierKernel(int[] output)
         {

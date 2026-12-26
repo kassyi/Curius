@@ -13,6 +13,8 @@ internal static class SplitPointPlacement
     /// <summary>The CURI0062 callee description for <c>Gpu.SyncGrid</c>.</summary>
     public const string GridBarrierCallee = "is a grid barrier";
 
+    private const string BlockBarrierCallee = "is a block barrier";
+
     private const string WarpShuffleCallee = "is a warp shuffle";
 
     private const string WarpVoteCallee = "is a warp vote or reduction";
@@ -30,6 +32,14 @@ internal static class SplitPointPlacement
             _ when IsVoteOrReduction(kind) => WarpVoteCallee,
             _ => WarpShuffleCallee
         };
+
+    /// <summary>The CURI0062 callee description for a split point of a lowered body, by its annotations.</summary>
+    public static string DescribeCallee(InvocationExpressionSyntax splitPoint) =>
+        BarrierHelper.IsSuspendingCall(splitPoint) ? SuspendingDeviceFunctionCallee
+        : BarrierHelper.IsReconvergence(splitPoint) ? WarpActiveMaskCallee
+        : BarrierHelper.TryGetWarpShuffle(splitPoint, out var kind) ? GetWarpCallee(kind)
+        : BarrierHelper.IsGridBarrier(splitPoint) ? GridBarrierCallee
+        : BlockBarrierCallee;
 
     private static bool IsVoteOrReduction(WarpShuffleKind kind) =>
         kind is WarpShuffleKind.Ballot or WarpShuffleKind.All or WarpShuffleKind.Any or WarpShuffleKind.ReduceAdd
@@ -98,6 +108,65 @@ internal static class SplitPointPlacement
         return null;
     }
 
+    /// <summary>
+    /// Whether the analyzer already reports the split point <paramref name="splitPoint"/> of a lowered body where it
+    /// stands in the user's source: CURI0062 by <see cref="FindUnsupportedContext"/>, or CURI0003 / CURI0043 for a block
+    /// barrier or a call that suspends in a scope that the lowering does not flatten (<see cref="IsUsingScope"/>).
+    /// </summary>
+    /// <param name="splitPoint">The split point, with its annotations.</param>
+    /// <param name="semanticModel">The semantic model of the method.</param>
+    /// <returns>
+    /// <see langword="false"/> also for a call that the lowering made, which has no call in the source to report.
+    /// </returns>
+    public static bool IsReportedInSource(InvocationExpressionSyntax splitPoint, SemanticModel semanticModel)
+    {
+        if (BarrierHelper.IsReconvergence(splitPoint) ||
+            semanticModel.GetCompilationNode(splitPoint) is not InvocationExpressionSyntax written)
+        {
+            return false;
+        }
+
+        var model = semanticModel.Compilation.GetCachedSemanticModel(written.SyntaxTree);
+        if (!BarrierHelper.IsSuspendingCall(splitPoint))
+        {
+            if (BarrierHelper.TryGetWarpShuffle(splitPoint, out _))
+            {
+                return FindUnsupportedContext(written, model, SplitPointKind.WarpShuffle) != null;
+            }
+
+            if (BarrierHelper.IsGridBarrier(splitPoint))
+            {
+                return FindUnsupportedContext(written, model, SplitPointKind.GridBarrier) != null;
+            }
+        }
+
+        return FindUnsupportedContext(written, model, SplitPointKind.SuspendingCall) != null ||
+               IsInUnflattenedScope(written);
+    }
+
+    private static bool IsInUnflattenedScope(InvocationExpressionSyntax barrier)
+    {
+        for (var ancestor = barrier.Parent;
+             ancestor is not (null or MemberDeclarationSyntax);
+             ancestor = ancestor.Parent)
+        {
+            if (ancestor is FixedStatementSyntax || IsUsingScope(ancestor, barrier))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Whether <paramref name="ancestor"/> of <paramref name="barrier"/> is a <c>using</c> statement, or a block with a
+    /// <c>using</c> declaration whose scope holds it (<see cref="IsInUsingDeclarationScope"/>).
+    /// </summary>
+    public static bool IsUsingScope(SyntaxNode ancestor, SyntaxNode barrier) =>
+        ancestor is UsingStatementSyntax ||
+        (ancestor is BlockSyntax block && IsInUsingDeclarationScope(block, barrier));
+
     // Whether a local function, or a lambda that is not the inlined body of a macro, holds node
     private static bool IsInFunctionOfItsOwn(SyntaxNode node, SemanticModel semanticModel)
     {
@@ -123,17 +192,14 @@ internal static class SplitPointPlacement
 
     /// <summary>
     /// Whether <paramref name="barrier"/> in <paramref name="block"/> is in the scope of a <c>using</c> declaration of
-    /// the block: one declared before it, or any one when the block is a nested block, whose statements the lowering
-    /// moves into the enclosing block (<c>BranchRewriter</c>, <c>LoopRewriter</c>) so that its scope would end there.
+    /// the block: one declared before it. For one declared after it, the lowering keeps the scope when it moves the
+    /// statements of the block into the enclosing one (<see cref="SplitPointBlockRewriter"/>).
     /// </summary>
-    public static bool IsInUsingDeclarationScope(BlockSyntax block, SyntaxNode barrier)
-    {
-        var isNested = block.Parent is BlockSyntax;
-        return block.Statements
+    public static bool IsInUsingDeclarationScope(BlockSyntax block, SyntaxNode barrier) =>
+        block.Statements
             .AsStackEnumerable()
-            .Any((barrier, isNested), static (statement, state) =>
+            .Any(barrier, static (statement, barrier) =>
                 UsingTranspiler.IsUsingDeclaration(statement) &&
-                !statement.Span.Contains(state.barrier.Span) &&
-                (state.isNested || statement.SpanStart < state.barrier.SpanStart));
-    }
+                !statement.Span.Contains(barrier.Span) &&
+                statement.SpanStart < barrier.SpanStart);
 }

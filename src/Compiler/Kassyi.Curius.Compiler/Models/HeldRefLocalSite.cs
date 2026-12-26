@@ -5,7 +5,9 @@ namespace Kassyi.Curius.Compiler.Models;
 /// (<see cref="HeldRefLocal"/> without <see cref="HeldRefLocal.IsReportedLive"/>): the generator reports CURI0003 there
 /// on a CPU dialect build (#1640). Also where a span local carries a value from one state into another
 /// (<see cref="LoweredStateMachine.SpansAcrossStates"/>), which the generator reports as CURI0039
-/// (<see cref="SpanName"/>). Also where a goto jumps to the inner label of chained labels from another state
+/// (<see cref="SpanName"/>). Also where a call splits the state machine but no pass split its statement
+/// (<see cref="LoweredStateMachine.UnsplitPoints"/>), which the generator reports as CURI0062
+/// (<see cref="SplitCallee"/>). Also where a goto jumps to the inner label of chained labels from another state
 /// (<see cref="ChainedLabelJumpChecks.FindReported"/>), which the generator reports as CURI0121 (<see cref="Label"/>),
 /// from the generator alone: the analyzer does not report it, as an IDE would show the same diagnostic of both twice.
 /// A goto across a barrier is not a site: CURI0040 is the analyzer's alone.
@@ -26,22 +28,25 @@ namespace Kassyi.Curius.Compiler.Models;
 /// <param name="SpanName">The name of the span local for CURI0039, or empty for a ref local (CURI0003).</param>
 /// <param name="Label">The inner label that the goto names, for CURI0121; empty otherwise.</param>
 /// <param name="OuterLabel">The first label of the chain, for CURI0121; empty otherwise.</param>
+/// <param name="SplitCallee">The name of the call that is not split, for CURI0062; empty otherwise.</param>
+/// <param name="SplitCalleeKind">What CURI0062 says of that call; empty otherwise.</param>
 internal readonly record struct HeldRefLocalSite(string Path, int TreeOrdinal, TextSpan Span, LinePositionSpan LineSpan,
-    string SpanName = "", string Label = "", string OuterLabel = "")
+    string SpanName = "", string Label = "", string OuterLabel = "", string SplitCallee = "", string SplitCalleeKind = "")
 {
     /// <summary>Whether this is a goto of CURI0121, which the managed state machines of exported device code need too.</summary>
     public bool IsChainedLabelGoto => Label.Length > 0;
 
     /// <summary>
     /// The sites of the held ref locals of <paramref name="lowered"/> that CURI0039 does not report, in the order of the
-    /// frame, then the span locals across states and the gotos of CURI0121; empty for a body without a state machine.
+    /// frame, then the span locals across states, the calls that are not split and that the analyzer does not report,
+    /// and the gotos of CURI0121; empty for a body without a state machine.
     /// </summary>
     public static EquatableArray<HeldRefLocalSite> Collect(LoweredStateMachine? lowered, SemanticModel semanticModel,
         MethodDeclarationSyntax declaration)
     {
         if (lowered is null ||
             (lowered.HeldRefLocals.IsEmpty && lowered.SpansAcrossStates.IsEmpty &&
-             lowered.GotosToChainedLabelsAcrossStates.IsEmpty))
+             lowered.UnsplitPoints.IsEmpty && lowered.GotosToChainedLabelsAcrossStates.IsEmpty))
         {
             return default;
         }
@@ -62,6 +67,28 @@ internal readonly record struct HeldRefLocalSite(string Path, int TreeOrdinal, T
                 : Create(node, semanticModel));
         }
 
+        // [WHY] One diagnostic for one mistake: a split point that the analyzer reports where it is written is not
+        // reported again. The end of a branch is reported only when no call is left unsplit, as it is a consequence
+        // of the same statement
+        var hasUnsplitCall = lowered.UnsplitPoints
+            .AsStackEnumerable()
+            .Any(static call => !BarrierHelper.IsReconvergence(call));
+        foreach (var finding in StateMachineOnlyFormFinder.FindUnsplitPoints(lowered, semanticModel))
+        {
+            if (finding.Node is InvocationExpressionSyntax call &&
+                ((hasUnsplitCall && BarrierHelper.IsReconvergence(call)) ||
+                 SplitPointPlacement.IsReportedInSource(call, semanticModel)))
+            {
+                continue;
+            }
+
+            sites.Add(Create(finding.Location, semanticModel.Compilation) with
+            {
+                SplitCallee = finding.Name,
+                SplitCalleeKind = finding.Detail
+            });
+        }
+
         foreach (var (location, jump) in
                  ChainedLabelJumpChecks.FindReported(declaration, semanticModel, lowered))
         {
@@ -76,17 +103,18 @@ internal readonly record struct HeldRefLocalSite(string Path, int TreeOrdinal, T
     }
 
     /// <summary>
-    /// Reports CURI0003 (<see cref="GpuCodeConstraints.RefLocalHeldByCpuStateMachine"/>), CURI0039 for a span local, or
-    /// CURI0121 for a goto, at this site: in the syntax tree of <paramref name="compilation"/> that holds it, so that the
-    /// editor marks it.
+    /// Reports CURI0003 (<see cref="GpuCodeConstraints.RefLocalHeldByCpuStateMachine"/>), CURI0039 for a span local,
+    /// CURI0062 for a call that is not split, or CURI0121 for a goto, at this site: in the syntax tree of
+    /// <paramref name="compilation"/> that holds it, so that the editor marks it.
     /// </summary>
     public void Report(SourceProductionContext context, Compilation compilation,
         string refStructReasonTail = StackOnlyExecution.DefaultRefStructReason) =>
         context.ReportDiagnostic(CreateDiagnostic(compilation, refStructReasonTail));
 
     /// <summary>
-    /// Creates CURI0003 (<see cref="GpuCodeConstraints.RefLocalHeldByCpuStateMachine"/>), CURI0039 for a span local, or
-    /// CURI0121 for a goto, at this site: in the syntax tree of <paramref name="compilation"/> that holds it.
+    /// Creates CURI0003 (<see cref="GpuCodeConstraints.RefLocalHeldByCpuStateMachine"/>), CURI0039 for a span local,
+    /// CURI0062 for a call that is not split, or CURI0121 for a goto, at this site: in the syntax tree of
+    /// <paramref name="compilation"/> that holds it.
     /// </summary>
     public Diagnostic CreateDiagnostic(Compilation compilation,
         string refStructReasonTail = StackOnlyExecution.DefaultRefStructReason)
@@ -97,8 +125,12 @@ internal readonly record struct HeldRefLocalSite(string Path, int TreeOrdinal, T
             : SpanName.Length > 0
                 ? Diagnostic.Create(CuriusDiagnostics.CrossBarrierRefStructProhibited, location, SpanName,
                     refStructReasonTail)
-                : Diagnostic.Create(CuriusDiagnostics.UnsupportedSyntax, location,
-                    GpuCodeConstraints.RefLocalHeldByCpuStateMachine);
+                : SplitCallee.Length > 0
+                    ? Diagnostic.Create(CuriusDiagnostics.SuspendingCallInUnsupportedContext, location, SplitCallee,
+                        StateMachineOnlyForms.ContextOf(StateMachineOnlyForm.SplitPointInUnsplitStatement),
+                        SplitCalleeKind)
+                    : Diagnostic.Create(CuriusDiagnostics.UnsupportedSyntax, location,
+                        GpuCodeConstraints.RefLocalHeldByCpuStateMachine);
     }
 
     /// <summary>Resolves the method declaration and symbol enclosing this site in <paramref name="compilation"/>.</summary>

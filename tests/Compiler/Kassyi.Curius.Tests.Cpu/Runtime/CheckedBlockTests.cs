@@ -1,0 +1,168 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using Kassyi.Curius.Tests.Shared.Differential;
+using Xunit;
+
+namespace Kassyi.Curius.Tests.Cpu.Runtime;
+
+/// <summary>
+/// The overflow context of the operators in a <c>checked</c> or <c>unchecked</c> block that the state machine splits
+/// (<see cref="CheckedBlockKernels"/>), native and managed.
+/// </summary>
+[Category(TestCategory.Differential)]
+[TestTarget(ExecutionTarget.CpuExecution)]
+public class CheckedBlockTests
+{
+    private delegate void Launch(int[] data, int[] source, int x);
+
+    private static readonly Dictionary<string, Launch> s_kernels = new()
+    {
+        ["Value"] = static (data, source, x) => CheckedBlockKernels.LaunchValueKernel(data, source, x, blockDimX: 2),
+        ["Index"] = static (data, source, x) => CheckedBlockKernels.LaunchIndexKernel(data, source, x, blockDimX: 2),
+        ["Compound"] = static (data, source, x) => CheckedBlockKernels.LaunchCompoundKernel(data, source, x, blockDimX: 2),
+        ["Increment"] = static (data, source, x) => CheckedBlockKernels.LaunchIncrementKernel(data, source, x, blockDimX: 2),
+        ["Initializer"] = static (data, source, x) => CheckedBlockKernels.LaunchInitializerKernel(data, source, x, blockDimX: 2),
+        ["Argument"] = static (data, source, x) => CheckedBlockKernels.LaunchArgumentKernel(data, source, x, blockDimX: 2),
+        ["Conversion"] = static (data, source, x) => CheckedBlockKernels.LaunchConversionKernel(data, source, x, blockDimX: 2),
+        ["Condition"] = static (data, source, x) => CheckedBlockKernels.LaunchConditionKernel(data, source, x, blockDimX: 2),
+        ["LoopCondition"] = static (data, source, x) => CheckedBlockKernels.LaunchLoopConditionKernel(data, source, x, blockDimX: 2),
+        ["Incrementor"] = static (data, source, x) => CheckedBlockKernels.LaunchIncrementorKernel(data, source, x, blockDimX: 2),
+        ["ElementOfSplitLoop"] = static (data, source, x) => CheckedBlockKernels.LaunchElementOfSplitLoopKernel(data, source, x, blockDimX: 2),
+        ["ElementOfLoop"] = static (data, source, x) => CheckedBlockKernels.LaunchElementOfLoopKernel(data, source, x, blockDimX: 2),
+        ["LocalFunction"] = static (data, source, x) => CheckedBlockKernels.LaunchLocalFunctionKernel(data, source, x, blockDimX: 2),
+        ["UncheckedInside"] = static (data, source, x) => CheckedBlockKernels.LaunchUncheckedInsideKernel(data, source, x, blockDimX: 2),
+        ["UsingAfterBarrier"] = static (data, source, x) => CheckedBlockKernels.LaunchUsingAfterBarrierKernel(data, source, x, blockDimX: 2),
+        ["UsingInPlainBlock"] = static (data, source, x) => CheckedBlockKernels.LaunchUsingInPlainBlockKernel(data, source, x, blockDimX: 2),
+        ["UsingAfterGridBarrier"] = static (data, source, x) => CheckedBlockKernels.LaunchUsingAfterGridBarrierKernel(data, source, x, blockDimX: 2),
+        ["UsingAfterActiveMask"] = static (data, source, x) => CheckedBlockKernels.LaunchUsingAfterActiveMaskKernel(data, source, x, blockDimX: 2),
+        ["UsingAfterSuspendingCall"] = static (data, source, x) => CheckedBlockKernels.LaunchUsingAfterSuspendingCallKernel(data, source, x, blockDimX: 2),
+        ["UsingInUnsafe"] = static (data, source, x) => CheckedBlockKernels.LaunchUsingInUnsafeKernel(data, source, x, blockDimX: 2),
+        ["AfterBlock"] = static (data, source, x) => CheckedBlockKernels.LaunchAfterBlockKernel(data, source, x, blockDimX: 2),
+        ["UncheckedConstant"] = static (data, source, x) => CheckedBlockKernels.LaunchUncheckedConstantKernel(data, source, x, blockDimX: 2),
+        ["UncheckedCompound"] = static (data, source, x) => CheckedBlockKernels.LaunchUncheckedCompoundKernel(data, source, x, blockDimX: 2),
+    };
+
+    // The kernels whose operator overflows in a checked context
+    public static TheoryData<string, bool> CheckedForms
+    {
+        get
+        {
+            var forms = new TheoryData<string, bool>();
+            foreach (var form in new[]
+                     {
+                         "Value", "Index", "Compound", "Increment",
+                         "Initializer", "Argument", "Conversion", "Condition",
+                         "LoopCondition", "Incrementor", "ElementOfSplitLoop", "ElementOfLoop",
+                         "LocalFunction",
+                     })
+            {
+                forms.Add(form, false);
+                forms.Add(form, true);
+            }
+
+            return forms;
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(CheckedForms))]
+    [Scenario(TestScenario.SadPath)]
+    public void CheckedBlock_OperatorOverflowsAfterBarrier_Throws(string form, bool managed)
+    {
+        var failure = Record.Exception(() => Run(form, managed, int.MaxValue));
+
+        while (failure is not null and not OverflowException && failure.InnerException is { } inner)
+        {
+            failure = inner;
+        }
+
+        Assert.IsType<OverflowException>(failure);
+    }
+
+    [Theory]
+    [MemberData(nameof(CheckedForms))]
+    [Scenario(TestScenario.HappyPath)]
+    public void CheckedBlock_NoOverflow_RunsToTheEnd(string form, bool managed) =>
+        Assert.Equal(form switch
+        {
+            "Value" or "Argument" or "LocalFunction" or "Increment" => [4, 4],
+            "Index" => [0, 1],
+            "Initializer" or "Compound" => [6, 6],
+            "Conversion" or "ElementOfSplitLoop" or "ElementOfLoop" => [3, 3],
+            "Incrementor" => [0, 0],
+            _ => new[] { 7, 7 }
+        }, Run(form, managed, 3));
+
+    [Theory]
+    [InlineData("UncheckedInside", false)]
+    [InlineData("UncheckedInside", true)]
+    [InlineData("AfterBlock", false)]
+    [InlineData("AfterBlock", true)]
+    [InlineData("UncheckedConstant", false)]
+    [InlineData("UncheckedConstant", true)]
+    [InlineData("UncheckedCompound", false)]
+    [InlineData("UncheckedCompound", true)]
+    [Scenario(TestScenario.Boundary)]
+    public void UncheckedOperator_AroundCheckedBlock_WrapsAround(string form, bool managed) =>
+        Assert.Equal([int.MinValue, int.MinValue], Run(form, managed, int.MaxValue));
+
+    [Theory]
+    [InlineData(1e20f, false, int.MaxValue)]
+    [InlineData(1e20f, true, int.MaxValue)]
+    [InlineData(float.NaN, false, 0)]
+    [InlineData(float.NaN, true, 0)]
+    [InlineData(-2.5f, false, -2)]
+    [InlineData(-2.5f, true, -2)]
+    [Scenario(TestScenario.Boundary)]
+    public void SplitForEach_FloatElementAsInt_ConvertsAsDotNet(float element, bool managed, int expected)
+    {
+        var data = new int[2];
+        float[] source = [element];
+        void Launch() => CheckedBlockKernels.LaunchSaturatingElementKernel(data, source, blockDimX: 2);
+
+        if (managed)
+        {
+            ManagedKernelRun.Run(Launch);
+        }
+        else
+        {
+            Launch();
+        }
+
+        Assert.Equal([expected, expected], data);
+    }
+
+    [Theory]
+    [InlineData("UsingAfterBarrier", false)]
+    [InlineData("UsingAfterBarrier", true)]
+    [InlineData("UsingInPlainBlock", false)]
+    [InlineData("UsingInPlainBlock", true)]
+    [InlineData("UsingAfterGridBarrier", false)]
+    [InlineData("UsingAfterGridBarrier", true)]
+    [InlineData("UsingAfterActiveMask", false)]
+    [InlineData("UsingAfterActiveMask", true)]
+    [InlineData("UsingAfterSuspendingCall", false)]
+    [InlineData("UsingAfterSuspendingCall", true)]
+    [InlineData("UsingInUnsafe", false)]
+    [InlineData("UsingInUnsafe", true)]
+    [Scenario(TestScenario.Boundary)]
+    public void UsingDeclaration_AfterTheBarrierOfABlock_DisposesAtItsEnd(string form, bool managed) =>
+        Assert.Equal([312, 312], Run(form, managed, 3));
+
+    private static int[] Run(string form, bool managed, int x)
+    {
+        var data = new int[2];
+        int[] source = [x];
+        if (managed)
+        {
+            ManagedKernelRun.Run(() => s_kernels[form](data, source, x));
+        }
+        else
+        {
+            s_kernels[form](data, source, x);
+        }
+
+        return data;
+    }
+}

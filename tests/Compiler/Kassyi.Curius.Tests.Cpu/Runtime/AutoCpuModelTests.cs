@@ -29,6 +29,14 @@ public class AutoCpuModelTests
             static o => AutoCpuModelKernels.LaunchStackOnlyImportKernel(o, blockDimX: Threads),
             static t => (t + 5) * 10);
 
+    // Each thread reads the element of the other thread of its pair after the barrier in its section
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void NullableSwitchKernel_EveryPath_GivesTheValuesOfTheCSharp() =>
+        AssertEveryPath(
+            static o => AutoCpuModelKernels.LaunchNullableSwitchKernel(o, blockDimX: Threads),
+            static t => t % 2 == 0 ? t + 101 : 1 - t);
+
     private static void AssertEveryPath(Action<int[]> launch, Func<int, int> expected)
     {
         var paths = DiffPaths.Available;

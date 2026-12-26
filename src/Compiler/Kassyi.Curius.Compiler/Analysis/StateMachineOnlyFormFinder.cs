@@ -100,7 +100,8 @@ internal static class StateMachineOnlyFormFinder
     public static ImmutableArray<StateMachineOnlyForm> LoweringForms { get; } =
     [
         StateMachineOnlyForm.HeldRefStruct,
-        StateMachineOnlyForm.HeldRefLocal
+        StateMachineOnlyForm.HeldRefLocal,
+        StateMachineOnlyForm.SplitPointInUnsplitStatement
     ];
 
     /// <summary>
@@ -304,7 +305,8 @@ internal static class StateMachineOnlyFormFinder
 
     /// <summary>
     /// The forms of <see cref="LoweringForms"/> in <paramref name="lowered"/>, the state machine of one method: the
-    /// held ref locals and spans (<see cref="FindHeldRefForms"/>). An array that lives across a barrier is not one of
+    /// held ref locals and spans (<see cref="FindHeldRefForms"/>), then the split points that no state boundary was made
+    /// for (<see cref="FindUnsplitPoints"/>). An array that lives across a barrier is not one of
     /// them: the frame holds its elements (<c>FrameSlotKind.StackStorage</c>).
     /// </summary>
     /// <param name="lowered">The method lowered to a state machine.</param>
@@ -312,7 +314,40 @@ internal static class StateMachineOnlyFormFinder
     public static ImmutableArray<StateMachineOnlyFinding> FindAfterLowering(
         LoweredStateMachine lowered,
         SemanticModel model) =>
-        FindHeldRefForms(lowered, model);
+        FindHeldRefForms(lowered, model).AddRange(FindUnsplitPoints(lowered, model));
+
+    /// <summary>
+    /// The split points that <paramref name="lowered"/> holds in a statement it does not split
+    /// (<see cref="StateMachineOnlyForm.SplitPointInUnsplitStatement"/>, CURI0062). The location is the call; the end
+    /// of a branch, where the lanes of a warp meet again, is found at the branch as the
+    /// <c>Warp.ActiveMask()</c> it is for.
+    /// </summary>
+    internal static ImmutableArray<StateMachineOnlyFinding> FindUnsplitPoints(
+        LoweredStateMachine lowered,
+        SemanticModel model)
+    {
+        var found = ImmutableArray.CreateBuilder<StateMachineOnlyFinding>(lowered.UnsplitPoints.Length);
+        foreach (var call in lowered.UnsplitPoints)
+        {
+            var isReconvergence = BarrierHelper.IsReconvergence(call);
+            found.Add(new StateMachineOnlyFinding(
+                StateMachineOnlyForm.SplitPointInUnsplitStatement,
+                model.GetReportLocation(call),
+                isReconvergence ? TypeConstants.ActiveMaskMethod : CalleeName(call),
+                SplitPointPlacement.DescribeCallee(call),
+                call));
+        }
+
+        return found.MoveToImmutable();
+    }
+
+    // <name>(...), <receiver>.<name>(...)
+    private static string CalleeName(InvocationExpressionSyntax call) => call.Expression switch
+    {
+        MemberAccessExpressionSyntax access => access.Name.Identifier.ValueText,
+        SimpleNameSyntax name => name.Identifier.ValueText,
+        _ => call.Expression.ToString()
+    };
 
     /// <summary>
     /// The ref locals that <paramref name="lowered"/> keeps in its frame and that the analyzer does not report as

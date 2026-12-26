@@ -1,0 +1,378 @@
+#nullable enable
+using System;
+using Kassyi.Curius.Core;
+
+namespace Kassyi.Curius.Tests.Cpu.Runtime;
+
+/// <summary>Appends the digit 1 to an element when it is disposed.</summary>
+internal struct AppendOneGuard : IDisposable
+{
+    public int[] Target;
+    public int Index;
+
+    public void Dispose() => Target[Index] = Target[Index] * 10 + 1;
+}
+
+/// <summary>
+/// Kernels on the state machine whose <c>checked</c> or <c>unchecked</c> block holds a barrier, so that the lowering takes
+/// the block away (#3150). The operator after the barrier overflows for the largest <c>x</c>, one kernel per place that an
+/// operator can stand in.
+/// </summary>
+[SkipSnapshotConsistency("Run by CheckedBlockTests, which checks the values and the overflows")]
+internal static partial class CheckedBlockKernels
+{
+    // A using declaration after the barrier: its resource is disposed at the end of the block, before the statement
+    // after it
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void UsingAfterBarrierKernel(int[] data, int[] source, int x)
+    {
+        int t = ThreadIndex.X;
+        checked
+        {
+            Gpu.SyncThreads();
+            using var guard = new AppendOneGuard { Target = data, Index = t };
+            data[t] = x;
+        }
+
+        data[t] = data[t] * 10 + 2;
+    }
+
+    // The same in a block without a keyword
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void UsingInPlainBlockKernel(int[] data, int[] source, int x)
+    {
+        int t = ThreadIndex.X;
+        {
+            Gpu.SyncThreads();
+            using var guard = new AppendOneGuard { Target = data, Index = t };
+            data[t] = x;
+        }
+
+        data[t] = data[t] * 10 + 2;
+    }
+
+    // The other calls that split the state machine, in place of the barrier
+    [GpuKernel(CpuExecutionModel.StateMachine, Cooperative = true)]
+    public static void UsingAfterGridBarrierKernel(int[] data, int[] source, int x)
+    {
+        int t = ThreadIndex.X;
+        {
+            Gpu.SyncGrid();
+            using var guard = new AppendOneGuard { Target = data, Index = t };
+            data[t] = x;
+        }
+
+        data[t] = data[t] * 10 + 2;
+    }
+
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void UsingAfterActiveMaskKernel(int[] data, int[] source, int x)
+    {
+        int t = ThreadIndex.X;
+        {
+            data[t] = (int)Warp.ActiveMask();
+            using var guard = new AppendOneGuard { Target = data, Index = t };
+            data[t] = x;
+        }
+
+        data[t] = data[t] * 10 + 2;
+    }
+
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void UsingAfterSuspendingCallKernel(int[] data, int[] source, int x)
+    {
+        int t = ThreadIndex.X;
+        {
+            Wait();
+            using var guard = new AppendOneGuard { Target = data, Index = t };
+            data[t] = x;
+        }
+
+        data[t] = data[t] * 10 + 2;
+    }
+
+    [GpuDeviceFunction]
+    private static void Wait() => Gpu.SyncThreads();
+
+    // The same in an unsafe block inside the checked one, with a barrier after them
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static unsafe void UsingInUnsafeKernel(int[] data, int[] source, int x)
+    {
+        int t = ThreadIndex.X;
+        checked
+        {
+            unsafe
+            {
+                Gpu.SyncThreads();
+                using var guard = new AppendOneGuard { Target = data, Index = t };
+                data[t] = x;
+            }
+
+            data[t] = data[t] * 10 + 2;
+            Gpu.SyncThreads();
+        }
+    }
+
+    [GpuDeviceFunction]
+    private static void Store(ref int target, int value) => target = value;
+
+    // An assigned value
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void ValueKernel(int[] data, int[] source, int x)
+    {
+        int t = ThreadIndex.X;
+        int y = x;
+        checked
+        {
+            Gpu.SyncThreads();
+            data[t] = x + 1;
+        }
+    }
+
+    // The index of the assigned element
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void IndexKernel(int[] data, int[] source, int x)
+    {
+        int t = ThreadIndex.X;
+        int y = x;
+        checked
+        {
+            Gpu.SyncThreads();
+            data[(x + 1 + t) & 1] = t;
+        }
+    }
+
+    // A compound assignment, which is a statement
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void CompoundKernel(int[] data, int[] source, int x)
+    {
+        int t = ThreadIndex.X;
+        int y = x;
+        checked
+        {
+            Gpu.SyncThreads();
+            data[t] = x;
+            data[t] += x;
+        }
+    }
+
+    // An increment, which is a statement
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void IncrementKernel(int[] data, int[] source, int x)
+    {
+        int t = ThreadIndex.X;
+        int y = x;
+        checked
+        {
+            Gpu.SyncThreads();
+            y++;
+            data[t] = y;
+        }
+    }
+
+    // The initializer of a local declared in the block
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void InitializerKernel(int[] data, int[] source, int x)
+    {
+        int t = ThreadIndex.X;
+        int y = x;
+        checked
+        {
+            Gpu.SyncThreads();
+            int z = y * 2;
+            data[t] = z;
+        }
+    }
+
+    // An argument of a call
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void ArgumentKernel(int[] data, int[] source, int x)
+    {
+        int t = ThreadIndex.X;
+        int y = x;
+        checked
+        {
+            Gpu.SyncThreads();
+            Store(ref data[t], y + 1);
+        }
+    }
+
+    // An explicit conversion
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void ConversionKernel(int[] data, int[] source, int x)
+    {
+        int t = ThreadIndex.X;
+        int y = x;
+        checked
+        {
+            Gpu.SyncThreads();
+            data[t] = (byte)x;
+        }
+    }
+
+    // The condition of an if that splits
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void ConditionKernel(int[] data, int[] source, int x)
+    {
+        int t = ThreadIndex.X;
+        int y = x;
+        checked
+        {
+            Gpu.SyncThreads();
+            if (x + 1 > 0)
+            {
+                Gpu.SyncThreads();
+                data[t] = 7;
+            }
+        }
+    }
+
+    // The condition of a loop that splits
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void LoopConditionKernel(int[] data, int[] source, int x)
+    {
+        int t = ThreadIndex.X;
+        int y = x;
+        checked
+        {
+            Gpu.SyncThreads();
+            for (int k = 0; x + k + 1 > 0 && k < 1; k++)
+            {
+                Gpu.SyncThreads();
+                data[t] = 7;
+            }
+        }
+    }
+
+    // The incrementor of a loop that does not split
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void IncrementorKernel(int[] data, int[] source, int x)
+    {
+        int t = ThreadIndex.X;
+        int y = x;
+        checked
+        {
+            Gpu.SyncThreads();
+            for (int k = 0; k < 1; k++, y++)
+            {
+                data[t] = k;
+            }
+        }
+    }
+
+    // The element conversion of a loop that splits
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void ElementOfSplitLoopKernel(int[] data, int[] source, int x)
+    {
+        int t = ThreadIndex.X;
+        int y = x;
+        checked
+        {
+            Gpu.SyncThreads();
+            foreach (byte item in source)
+            {
+                Gpu.SyncThreads();
+                data[t] = item;
+            }
+        }
+    }
+
+    // The element conversion of a loop that does not split
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void ElementOfLoopKernel(int[] data, int[] source, int x)
+    {
+        int t = ThreadIndex.X;
+        int y = x;
+        checked
+        {
+            Gpu.SyncThreads();
+            foreach (byte item in source)
+            {
+                data[t] = item;
+            }
+        }
+    }
+
+    // The body of a local function declared in the block
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void LocalFunctionKernel(int[] data, int[] source, int x)
+    {
+        int t = ThreadIndex.X;
+        int y = x;
+        checked
+        {
+            Gpu.SyncThreads();
+            int Next(int value) => value + 1;
+            data[t] = Next(x);
+        }
+    }
+
+    // An unchecked block inside the block
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void UncheckedInsideKernel(int[] data, int[] source, int x)
+    {
+        int t = ThreadIndex.X;
+        checked
+        {
+            Gpu.SyncThreads();
+            unchecked
+            {
+                Gpu.SyncThreads();
+                data[t] = x + 1;
+            }
+        }
+    }
+
+    // The statement after the block
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void AfterBlockKernel(int[] data, int[] source, int x)
+    {
+        int t = ThreadIndex.X;
+        checked
+        {
+            Gpu.SyncThreads();
+        }
+
+        data[t] = x + 1;
+    }
+
+    // The element conversion of a loop that splits, outside a checked context: .NET saturates
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void SaturatingElementKernel(int[] data, float[] source)
+    {
+        foreach (int item in source)
+        {
+            Gpu.SyncThreads();
+            data[ThreadIndex.X] = item;
+        }
+    }
+
+    // A constant that C# accepts only in an unchecked context (CS0220)
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void UncheckedConstantKernel(int[] data, int[] source, int x)
+    {
+        int t = ThreadIndex.X;
+        unchecked
+        {
+            Gpu.SyncThreads();
+            data[t] = int.MaxValue + 1;
+        }
+    }
+
+    // A compound assignment in an unchecked block inside the block
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void UncheckedCompoundKernel(int[] data, int[] source, int x)
+    {
+        int t = ThreadIndex.X;
+        data[t] = 1;
+        checked
+        {
+            Gpu.SyncThreads();
+            unchecked
+            {
+                Gpu.SyncThreads();
+                data[t] += x;
+            }
+        }
+    }
+}

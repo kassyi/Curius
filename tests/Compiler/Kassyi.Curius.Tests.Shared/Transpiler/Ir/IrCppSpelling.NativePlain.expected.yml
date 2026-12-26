@@ -15741,6 +15741,9 @@
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 3}
 "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs":
+  "SplitOperandOrderNestedDifferentialKernels.CheckedWithMaskKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
   "SplitOperandOrderNestedDifferentialKernels.Combine":
     "IrBinary/Helper": {matched: 2}
     "IrConstant/Literal": {matched: 1}
@@ -15998,6 +16001,9 @@
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 1}
   "SplitOperandOrderNestedDifferentialKernels.SyncGridBodyWithMaskKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+  "SplitOperandOrderNestedDifferentialKernels.UncheckedWithMaskKernel":
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 1}
   "SplitOperandOrderNestedDifferentialKernels.UnsafeKernel":

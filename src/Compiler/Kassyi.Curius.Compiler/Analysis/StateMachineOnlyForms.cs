@@ -54,6 +54,11 @@ internal enum StateMachineOnlyForm
     /// <summary>A <c>goto</c> to an inner label of chained labels, from another state (CURI0121).</summary>
     GotoToChainedLabelAcrossStates,
 
+    /// <summary>
+    /// A split point in a statement that no lowering pass brought to the top level of the state machine (CURI0062).
+    /// </summary>
+    SplitPointInUnsplitStatement,
+
     SuspendingCallInLambda,
     SuspendingCallInLocalFunction,
     SuspendingCallInSwitchExpressionArm,
@@ -212,6 +217,12 @@ internal static class StateMachineOnlyForms
         StateMachineOnlyForm.BarrierInUsingScope => Unrun(UnsupportedSyntaxId),
         StateMachineOnlyForm.GotoAcrossBarrier => Unrun(CrossBarrierGotoId),
         StateMachineOnlyForm.GotoToChainedLabelAcrossStates => Unrun(ChainedLabelGotoId),
+
+        // What the lowering leaves unsplit, found in its output. Tests:
+        // AutoCpuModelTests.NullableSwitchKernel_EveryPath_GivesTheValuesOfTheCSharp; no test runs it on CUDA
+        StateMachineOnlyForm.SplitPointInUnsplitStatement => new(SuspendingCallId,
+            "in this statement, which the state machine does not split", true,
+            FormSupport.Runs, FormSupport.Runs, FormSupport.Unknown),
 
         // CURI0062 where the placement of a split is the problem. Reported on every model, also on stacks; no test runs
         // them
