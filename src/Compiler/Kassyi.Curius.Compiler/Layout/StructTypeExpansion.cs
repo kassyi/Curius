@@ -16,6 +16,20 @@ internal static class StructTypeExpansion
 {
     private static readonly ConditionalWeakTable<INamedTypeSymbol, Answer> s_answers = new();
     private static readonly ConditionalWeakTable<INamedTypeSymbol, Answer> s_answersWithTypeArguments = new();
+    private static readonly ConditionalWeakTable<INamedTypeSymbol, Answer> s_answersThroughInterfaces = new();
+
+    // What the walk whose end is asked about follows from a struct
+    private enum WalkKind
+    {
+        // The types of its members, with the type arguments that a member uses
+        UsedMembers,
+
+        // The types of its members, with every type argument
+        EveryArgument,
+
+        // The structs in the type arguments of its interfaces
+        Interfaces
+    }
 
     private sealed record Answer(ISymbol? Member);
 
@@ -31,12 +45,41 @@ internal static class StructTypeExpansion
     /// </summary>
     public static bool IsEndlessThroughTypeArguments(INamedTypeSymbol definition) =>
         s_answersWithTypeArguments.GetValue(definition.OriginalDefinition,
-            static d => new Answer(new Graph(everyArgument: true).Find(d))).Member is not null;
+            static d => new Answer(new Graph(WalkKind.EveryArgument).Find(d))).Member is not null;
+
+    /// <summary>
+    /// Whether <paramref name="type"/> is, or names in its type arguments (those of structs at any depth), a struct whose
+    /// interfaces name larger and larger constructions of it: <c>W&lt;T&gt; : I&lt;W&lt;W&lt;T&gt;&gt;&gt;</c>. .NET
+    /// refuses to load such a struct (ECMA-335 II.9.2). A walk from a type to the structs in its type arguments and to
+    /// their interfaces ends when it stops at these types, and only a walk without an end meets one.
+    /// </summary>
+    public static bool NamesEndlessThroughInterfaces(INamedTypeSymbol type)
+    {
+        if (type.TypeKind == TypeKind.Struct &&
+            s_answersThroughInterfaces.GetValue(type.OriginalDefinition,
+                static d => new Answer(new Graph(WalkKind.Interfaces).Find(d))).Member is not null)
+        {
+            return true;
+        }
+
+        for (var current = type; current != null; current = current.ContainingType)
+        {
+            foreach (var argument in current.TypeArguments)
+            {
+                if (argument is INamedTypeSymbol { TypeKind: TypeKind.Struct } named && NamesEndlessThroughInterfaces(named))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
 
     /// <summary>The member whose type makes the larger construction, or <see langword="null"/> when they end.</summary>
     public static ISymbol? FindMember(INamedTypeSymbol definition) =>
         s_answers.GetValue(definition.OriginalDefinition,
-            static d => new Answer(new Graph(everyArgument: false).Find(d))).Member;
+            static d => new Answer(new Graph(WalkKind.UsedMembers).Find(d))).Member;
 
     /// <summary>
     /// Whether <paramref name="type"/> is, or holds at any depth, a construction of a struct whose constructions never
@@ -93,7 +136,13 @@ internal static class StructTypeExpansion
 
     private readonly record struct Edge(ITypeParameterSymbol From, ITypeParameterSymbol To, bool IsExpansive, ISymbol Member);
 
-    private sealed class Graph(bool everyArgument)
+    // The closed walks through one type parameter: what it reaches, and what reaches it
+    private readonly record struct Cycles(HashSet<ITypeParameterSymbol> After, HashSet<ITypeParameterSymbol> Before)
+    {
+        public bool Contains(Edge edge) => After.Contains(edge.From) && Before.Contains(edge.To);
+    }
+
+    private sealed class Graph(WalkKind walk)
     {
         private readonly ImmutableArray<Edge>.Builder _edges = ImmutableArray.CreateBuilder<Edge>();
         private readonly HashSet<INamedTypeSymbol> _searched = new(SymbolEqualityComparer.Default);
@@ -121,9 +170,20 @@ internal static class StructTypeExpansion
 
             Collect(definition);
             ISymbol? found = null;
+            var cycles = ImmutableArray<Cycles>.Empty;
             foreach (var edge in _edges)
             {
-                if (edge.IsExpansive && IsOnCycleOf(own, edge))
+                if (!edge.IsExpansive)
+                {
+                    continue;
+                }
+
+                if (cycles.IsEmpty)
+                {
+                    cycles = FindCycles(own);
+                }
+
+                if (cycles.AsStackEnumerable().Any(edge, static (through, on) => through.Contains(on)))
                 {
                     if (SymbolEqualityComparer.Default.Equals(edge.Member.ContainingType, definition))
                     {
@@ -137,30 +197,61 @@ internal static class StructTypeExpansion
             return found;
         }
 
-        // A closed walk through a type parameter of the definition and the edge
-        private bool IsOnCycleOf(ImmutableArray<ITypeParameterSymbol> own, Edge edge)
+        // The closed walks through each type parameter of the definition
+        // [WHY] Two searches for each of them, and none for each edge: a long chain of definitions has many edges, and
+        // the question is asked about each definition of it
+        private ImmutableArray<Cycles> FindCycles(ImmutableArray<ITypeParameterSymbol> own)
         {
-            var after = Reach(edge.To);
-            return after.Contains(edge.From) &&
-                   own
-                       .AsStackEnumerable()
-                       .Any((Graph: this, After: after, edge.From), static (parameter, state) =>
-                           state.After.Contains(parameter) && state.Graph.Reach(parameter).Contains(state.From));
+            var next = new Dictionary<ITypeParameterSymbol, ImmutableArray<ITypeParameterSymbol>.Builder>(
+                SymbolEqualityComparer.Default);
+            var previous = new Dictionary<ITypeParameterSymbol, ImmutableArray<ITypeParameterSymbol>.Builder>(
+                SymbolEqualityComparer.Default);
+            foreach (var edge in _edges)
+            {
+                AddNeighbor(next, edge.From, edge.To);
+                AddNeighbor(previous, edge.To, edge.From);
+            }
+
+            var cycles = ImmutableArray.CreateBuilder<Cycles>(own.Length);
+            foreach (var parameter in own)
+            {
+                cycles.Add(new Cycles(Reach(parameter, next), Reach(parameter, previous)));
+            }
+
+            return cycles.MoveToImmutable();
         }
 
-        private HashSet<ITypeParameterSymbol> Reach(ITypeParameterSymbol start)
+        private static void AddNeighbor(
+            Dictionary<ITypeParameterSymbol, ImmutableArray<ITypeParameterSymbol>.Builder> neighbors,
+            ITypeParameterSymbol parameter, ITypeParameterSymbol neighbor)
+        {
+            if (!neighbors.TryGetValue(parameter, out var ofParameter))
+            {
+                ofParameter = ImmutableArray.CreateBuilder<ITypeParameterSymbol>();
+                neighbors.Add(parameter, ofParameter);
+            }
+
+            ofParameter.Add(neighbor);
+        }
+
+        private static HashSet<ITypeParameterSymbol> Reach(ITypeParameterSymbol start,
+            Dictionary<ITypeParameterSymbol, ImmutableArray<ITypeParameterSymbol>.Builder> neighbors)
         {
             var reached = new HashSet<ITypeParameterSymbol>(SymbolEqualityComparer.Default) { start };
             var pending = new Stack<ITypeParameterSymbol>();
             pending.Push(start);
             while (pending.Count > 0)
             {
-                var node = pending.Pop();
-                foreach (var edge in _edges)
+                if (!neighbors.TryGetValue(pending.Pop(), out var ofNode))
                 {
-                    if (SymbolEqualityComparer.Default.Equals(edge.From, node) && reached.Add(edge.To))
+                    continue;
+                }
+
+                foreach (var neighbor in ofNode)
+                {
+                    if (reached.Add(neighbor))
                     {
-                        pending.Push(edge.To);
+                        pending.Push(neighbor);
                     }
                 }
             }
@@ -174,7 +265,18 @@ internal static class StructTypeExpansion
             _pending.Enqueue(definition);
             while (_pending.Count > 0)
             {
-                foreach (var member in _pending.Dequeue().GetMembers())
+                var next = _pending.Dequeue();
+                if (walk == WalkKind.Interfaces)
+                {
+                    foreach (var implemented in next.AllInterfaces)
+                    {
+                        AddNamed(implemented, implemented);
+                    }
+
+                    continue;
+                }
+
+                foreach (var member in next.GetMembers())
                 {
                     switch (member)
                     {
@@ -182,7 +284,7 @@ internal static class StructTypeExpansion
                             AddType(field.Type, field.AssociatedSymbol ?? field);
                             break;
                         case IPropertySymbol { IsStatic: false } property
-                            when everyArgument || StructAbiMembers.HasAccessorFunctions(property) ||
+                            when walk == WalkKind.EveryArgument || StructAbiMembers.HasAccessorFunctions(property) ||
                                  IndexerAccessorCall.HasAccessorFunctions(property):
                             AddType(property.Type, property);
                             foreach (var parameter in property.Parameters)
@@ -200,7 +302,7 @@ internal static class StructTypeExpansion
         {
             switch (type)
             {
-                case IArrayTypeSymbol array:
+                case IArrayTypeSymbol array when walk != WalkKind.Interfaces:
                     AddType(array.ElementType, member);
                     break;
                 case IPointerTypeSymbol pointer:
@@ -218,7 +320,7 @@ internal static class StructTypeExpansion
 
                     break;
                 // A walk over every type argument also enters those of a delegate or a class
-                case INamedTypeSymbol named when everyArgument || named.TypeKind == TypeKind.Struct:
+                case INamedTypeSymbol named when walk == WalkKind.EveryArgument || named.TypeKind == TypeKind.Struct:
                     AddNamed(named, member);
                     break;
             }
@@ -235,7 +337,7 @@ internal static class StructTypeExpansion
                     var parameter = current.OriginalDefinition.TypeParameters[i];
                     AddEdges(argument, parameter, member);
                     // A BCL struct (Memory<T>, Nullable<T>, a tuple) holds what its type arguments name
-                    if (everyArgument || isSystem || _used.Contains(parameter))
+                    if (walk != WalkKind.UsedMembers || isSystem || _used.Contains(parameter))
                     {
                         AddType(argument, member);
                     }
@@ -252,7 +354,7 @@ internal static class StructTypeExpansion
                 }
             }
 
-            if (!isSystem && named.TypeKind == TypeKind.Struct && _searched.Add(named.OriginalDefinition))
+            if ((!isSystem || walk == WalkKind.Interfaces) && named.TypeKind == TypeKind.Struct && _searched.Add(named.OriginalDefinition))
             {
                 _pending.Enqueue(named.OriginalDefinition);
             }

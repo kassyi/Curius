@@ -14,6 +14,18 @@ internal sealed partial class ManagedExecutionRewriter
         ConditionalAccessWriter.TryVisitAccess(node) ??
         ManagedConditionalAccess.CheckBindings(node, base.VisitConditionalAccessExpression(node));
 
+    // ?.F(a) or ?.F<int>(a) with an instance device function F that is routed becomes ?.<prefix>F(a); an extension
+    // method is routed with its call (RouteExtensionCall)
+    public override SyntaxNode? VisitMemberBindingExpression(MemberBindingExpressionSyntax node)
+    {
+        var visited = base.VisitMemberBindingExpression(node);
+        return visited is MemberBindingExpressionSyntax binding &&
+               TryGetRoutedMethod(node, out var method, out var prefix)
+            ? binding.WithName(SpellRoutedName(method, (binding.Name as GenericNameSyntax)?.TypeArgumentList, prefix)
+                .WithTriviaFrom(binding.Name))
+            : visited;
+    }
+
     /// <summary>
     /// The block body of a void method whose expression body is a null-conditional access that calls an extension
     /// method on a binding, or <see langword="null"/>; the managed copy writes it in place of the expression body.

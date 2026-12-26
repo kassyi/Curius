@@ -68,7 +68,7 @@ internal static class ManagedFallbackEmitter
             // [WHY] The managed kernel assigns the caller's variable itself, as in C#: an out array that it never
             // assigns keeps the value it had
             ArrayReferenceWriteBack.WriteOutArraysRestored(writer, kernel);
-            if (kernel.ManagedMode == ManagedKernelMode.Unavailable)
+            if (kernel.ManagedMode is ManagedKernelMode.Unavailable or ManagedKernelMode.Stopped)
             {
                 writer.AppendLine(
                     $"throw new global::System.NotSupportedException({Literal(kernel.ManagedUnavailableReason)});");
