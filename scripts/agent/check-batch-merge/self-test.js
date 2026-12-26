@@ -1,0 +1,278 @@
+'use strict';
+
+// The self-test of check-batch-merge.js: the rules on recorded pull requests (recorded.json: number, title, head, commits
+// and files as GitHub gave them; files without counted lines are cut to two), and the hook with GitHub, the chat registry
+// and the log of exceptions replaced. It merges nothing and needs no network.
+
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { spawnSync } = require('child_process');
+const rules = require('./rules.js');
+
+const recorded = new Map(JSON.parse(fs.readFileSync(path.join(__dirname, 'recorded.json'), 'utf8')).map(p => [p.number, p]));
+const ready = { draft: false, mergeable: 'MERGEABLE', base: 'main', reviewed: true };
+// A recorded pull request as it stands when it is ready, with `change` applied
+const pr = (number, change = {}) => ({ ...ready, ...recorded.get(number), ...change });
+const small = (number, lines, file = 'src/Compiler/A.cs') =>
+    ({ ...ready, number, title: `change ${number}`, head: `h${number}`, commits: [`h${number}`], files: [[file, lines]] });
+
+// Split, so that this file and a command that prints it hold no merge command
+const merge = ['gh', 'pr', 'merge'].join(' ');
+const api = ['gh', 'api'].join(' ');
+
+const ruleCases = {
+    'recorded batch #3308 goes through by the three heads it contains': () => {
+        const verdict = rules.judgeMerge(3308, [3308, 3248, 3212, 3301, 3353].map(n => pr(n)));
+        assert.strictEqual(verdict.allow, true);
+        assert.match(verdict.why, /^a batch of #3248, #3212, #3301$/);
+        assert.strictEqual(rules.countedLines(pr(3308)), 9730); // the same count as git diff --no-renames
+    },
+    'recorded #3351, one line of documents, goes through beside ready pull requests': () => {
+        assert.strictEqual(rules.judgeMerge(3351, [pr(3351), pr(3353), pr(3325)]).allow, true);
+    },
+    'recorded #3307 fills a batch by itself': () => {
+        assert.match(rules.judgeMerge(3307, [pr(3307), pr(3353)]).why, /5493 lines fill a batch/);
+    },
+    'a pull request with partners is denied, the most shared files first': () => {
+        const verdict = rules.judgeMerge(3325, [3353, 3325, 3219].map(n => pr(n)));
+        assert.strictEqual(verdict.allow, false);
+        assert.deepStrictEqual(verdict.partners.map(p => p.pr.number), [3219, 3353]);
+        assert.match(rules.describePartner(pr(3325), verdict.partners[0]), /3211 lines, 4518 together; shares \d+ file/);
+    },
+    'one contained head is not a batch, two are': () => {
+        const [a, b, c] = [small(1, 10), small(2, 10), small(3, 10)];
+        const target = small(9, 100);
+        const judge = commits => rules.judgeMerge(9, [{ ...target, commits }, a, b, c]).allow;
+        assert.strictEqual(judge(['h9', 'h1']), false);
+        assert.strictEqual(judge(['h9', 'h1', 'h2']), true);
+    },
+    'a pull request that carries one other ready one goes through when nothing else fits': () => {
+        const carrier = { ...small(9, 100), commits: ['h1', 'h9'] };
+        assert.strictEqual(rules.judgeMerge(9, [carrier, small(1, 10)]).allow, true);
+        assert.strictEqual(rules.judgeMerge(2, [small(2, 10), carrier, small(1, 10)]).partners.length, 2);
+    },
+    'a pull request whose head moved after the batch took it no longer counts': () => {
+        const batch = { ...small(9, 100), commits: ['h1', 'h2', 'h9'] };
+        const open = [batch, small(1, 10), { ...small(2, 10), head: 'moved' }, small(3, 10)];
+        assert.strictEqual(rules.judgeMerge(9, open).allow, false);
+    },
+    'who counts as a partner': () => {
+        const denied = other => !rules.judgeMerge(1, [small(1, 100), other]).allow;
+        assert.strictEqual(denied(small(2, 100)), true);
+        assert.strictEqual(denied({ ...small(2, 100), draft: true }), false);
+        assert.strictEqual(denied({ ...small(2, 100), reviewed: false }), false);
+        assert.strictEqual(denied({ ...small(2, 100), base: 'feature' }), false);
+        assert.strictEqual(denied({ ...small(2, 100), mergeable: 'CONFLICTING' }), false);
+        assert.strictEqual(denied({ ...small(2, 100), mergeable: 'UNKNOWN' }), true);
+        assert.strictEqual(denied(small(2, 100, 'docs/a.md')), false);
+        assert.strictEqual(denied(small(2, 501, 'scripts/a.js')), false); // another area
+        assert.strictEqual(denied(small(2, 100, 'src/Stdlib/G/a.cs')), false);
+    },
+    'an open batch and what it contains are no partners': () => {
+        const batch = { ...small(9, 100), commits: ['h2', 'h3', 'h9'] };
+        assert.strictEqual(rules.judgeMerge(1, [small(1, 10), batch, small(2, 10), small(3, 10)]).allow, true);
+    },
+    'the limits: 500 for scripts, 5,000 alone, 6,000 together': () => {
+        const alone = (lines, file, other = small(2, 1)) => rules.judgeMerge(1, [small(1, lines, file), other]).allow;
+        const script = small(2, 600, 'scripts/b.js');
+        assert.strictEqual(alone(500, 'scripts/a.js', script), true);
+        assert.strictEqual(alone(501, 'scripts/a.js', script), false);
+        assert.strictEqual(alone(501, 'scripts/a.js', small(2, 500, 'scripts/b.js')), true); // small ones go alone
+        assert.strictEqual(alone(5000), false);
+        assert.strictEqual(alone(5001), true);
+        assert.strictEqual(alone(3000, 'src/a.cs', small(2, 3000)), false);
+        assert.strictEqual(alone(3000, 'src/a.cs', small(2, 3001)), true);
+    },
+    'generated files are not counted, but a source file ends the exemption of documents': () => {
+        const files = [['a/X.verified.cs', 9000], ['a/X.g.cu', 9000], ['a/b.json', 9000], ['tests/m.yml', 9000]];
+        assert.strictEqual(rules.countedLines({ files }), 0);
+        const target = { ...small(1, 1, 'docs/a.md'), files: [['docs/a.md', 1], ['src/a.cs', 1]] };
+        assert.strictEqual(rules.judgeMerge(1, [target, small(2, 1)]).allow, false);
+    },
+    'a file that many pull requests change is no shared concern': () => {
+        const open = [1, 2, 3, 4].map(n => small(n, 10, 'src/Hub.cs'));
+        assert.strictEqual(rules.judgeMerge(1, open).partners[0].shared.length, 0);
+        assert.strictEqual(rules.judgeMerge(1, open.slice(0, 3)).partners[0].shared.length, 1);
+        const mixed = [small(1, 10, 'src/A.cs'), small(2, 10, 'src/B.cs'), small(3, 10, 'src/A.cs')];
+        assert.deepStrictEqual(rules.judgeMerge(1, mixed).partners.map(p => p.pr.number), [3, 2]);
+    },
+    'not open is denied; a base other than main goes through': () => {
+        assert.strictEqual(rules.judgeMerge(7, [small(1, 1)]).allow, false);
+        assert.strictEqual(rules.judgeMerge(1, [{ ...small(1, 1), base: 'feature' }, small(2, 1)]).allow, true);
+    },
+};
+
+const oid = '7e3bee9fd0d0ec4f2a8e7ebbd949a6d45b12c708';
+// [command, the merges it runs as "number" or "repo number" ("?" when not written out)]; the first ones as past sessions
+// ran them
+const commandCases = [
+    [`cd p:/Projects/X && ${merge} 3351 -R o/n --merge --match-head-commit ${oid}; echo "exit $?"`, ['o/n 3351']],
+    [`cd /p/X; ${merge} 3285 --merge --match-head-commit $(git rev-parse merge/batch); echo exit $?`, ['3285']],
+    [`H=${oid}\n${merge} 3275 -R $R --merge --match-head-commit $H || exit 1`, ['3275']],
+    [`for n in 3208 3262; do echo $n; done; ${merge} 3208 --merge 2>&1 | tail -3`, ['3208']],
+    [`for n in 1 2; do ${merge} $n --merge; done`, ['?']],
+    [`${merge} --merge`, ['?']],
+    [`${merge} feat/x --merge`, ['?']],
+    [`echo 5 | xargs ${merge}`, ['?']],
+    [`${merge} 1 && ${merge} #2`, ['1', '?']], // bash reads #2 as a comment
+    [`${merge} "#2" -b "text 9" --auto`, ['2']],
+    [`${merge} --match-head-commit 123 5`, ['5']],
+    [`gh -R $OWNER/n pr merge 4`, ['4']],
+    [`gh -R o/n pr merge 4`, ['o/n 4']],
+    [`gh pr -Ro/n merge 4`, ['o/n 4']],
+    [`gh.exe pr merge https://github.com/o/n/pull/7 --squash`, ['o/n 7']],
+    [`bash -c "${merge} 8"`, ['8']],
+    [`x=$(${merge} 8)`, ['8']],
+    [`${api} -X PUT repos/o/n/pulls/9/merge`, ['o/n 9']],
+    [`${api} --method=PUT /repos/{owner}/{repo}/pulls/9/merge -f merge_method=merge`, ['9']],
+    [`${api} -XPUT repos/o/n/pulls/$n/merge`, ['o/n ?']],
+    [`${api} -X $M repos/o/n/pulls/9/merge`, ['o/n 9']],
+    [`${api} repos/o/n/pulls/9/merge`, []], // asks whether it is merged
+    [`${api} graphql -f query='mutation{mergePullRequest(input:{pullRequestId:"x"}){clientMutationId}}'`, ['?']],
+    [`${api} graphql -f query='{repository{pullRequest(number:1){mergeable}}}'`, []],
+    [`${merge} 3 --disable-auto`, []],
+    [`${merge} --help`, []],
+    ['gh pr view 3 --json mergeCommit', []],
+    [`rg -l '${merge}|pulls/[0-9]+/merge' . | head`, []],
+    [`git commit -m "deny ${merge} 3 without a batch"`, []],
+    [`echo ${merge} 3`, []],
+    [`ls # ${merge} 3`, []],
+    [`cat > a.js <<'EOF'\n${merge} 3\nEOF\nnode a.js`, []],
+    [`gh pr comment 3 --body "$(cat <<'EOF'\n${merge} 3\nEOF\n)"`, []],
+    [`$n = 3; & gh pr merge 3 --merge`, ['3'], 'pwsh'],
+    [`if ($ok) { ${merge} 3 }`, ['3'], 'pwsh'],
+    [`$t = @'\n${merge} 3\n'@\nSet-Content a $t`, [], 'pwsh'],
+];
+
+// The hook with everything outside replaced: `open` is what GitHub gives (an Error is thrown, null never answers)
+function hookCases(hookAnswer, fileLog) {
+    const answer = async (payload, open, { log = { read: () => [], add: () => {} }, signal, manager = true, env } = {}) => {
+        const create = env || (() => ({
+            repo: 'o/n',
+            originRepo: () => 'o/n',
+            readOpen: () => (open === null ? new Promise(() => {})
+                : open instanceof Error ? Promise.reject(open) : Promise.resolve(open)),
+            isManager: session => manager && session === 's',
+            log,
+            processCwd: '.',
+        }));
+        const text = typeof payload === 'string' ? payload : JSON.stringify(payload);
+        return hookAnswer(text, create, signal || new AbortController().signal);
+    };
+    const bash = command => ({ tool_name: 'Bash', session_id: 's', cwd: '.', tool_input: { command } });
+    const send = message => ({ tool_name: 'SendMessage', session_id: 's', tool_input: { to: 'x', message } });
+    const reasonOf = a => (a === null ? null : a.reason || a.hookSpecificOutput.permissionDecisionReason);
+    const context = a => a.hookSpecificOutput.additionalContext;
+    const pair = [small(1, 10), small(2, 20)];
+    return {
+        'a single merge is denied with the pull requests that fit': async () => {
+            const a = await answer(bash(`${merge} 1 --merge`), pair);
+            assert.strictEqual(a.hookSpecificOutput.permissionDecision, 'deny');
+            assert.match(reasonOf(a), /#2 \(change 2\): 20 lines, 30 together/);
+        },
+        'Antigravity gets its own form of the denial': async () => {
+            const payload = { toolCall: { name: 'run_command', args: { CommandLine: `${merge} 1` } } };
+            assert.strictEqual((await answer(payload, pair)).decision, 'deny');
+        },
+        'the command is read in the dialect of its tool': async () => {
+            const command = `$t = @'\ndon't\n${merge} 1\n'@`; // bash would end the quote in don't
+            const payload = { tool_name: 'PowerShell', cwd: '.', tool_input: { command } };
+            assert.strictEqual(await answer(payload, pair), null);
+        },
+        'an allowed merge and another repository print nothing': async () => {
+            assert.strictEqual(await answer(bash(`${merge} 1`), [small(1, 10)]), null);
+            assert.strictEqual(await answer(bash(`${merge} 1 -R other/repo`), new Error('must not be read')), null);
+        },
+        'every merge of a command is judged': async () => {
+            const open = [{ ...small(3, 10), base: 'feature' }, ...pair];
+            assert.match(reasonOf(await answer(bash(`${merge} 3 && ${merge} 1`), open)), /^#1 /);
+        },
+        'a merge without its number is denied before GitHub is read': async () => {
+            assert.match(reasonOf(await answer(bash(`${merge} $n`), new Error('must not be read'))), /does not write out/);
+        },
+        'a merge is denied when GitHub fails, does not answer, or the environment fails': async () => {
+            assert.match(reasonOf(await answer(bash(`${merge} 1`), new Error('HTTP 502'))), /HTTP 502/);
+            const slow = answer(bash(`${merge} 1`), null, { signal: AbortSignal.abort() });
+            assert.match(reasonOf(await slow), /in time/);
+            const env = () => { throw new Error('no origin'); };
+            assert.match(reasonOf(await answer(bash(`${merge} 1`), pair, { env })), /no origin/);
+        },
+        'a broken payload is denied only when it may hold a merge': async () => {
+            assert.match(reasonOf(await answer(`{"command":"${merge} 1`, pair)), /stopped/);
+            assert.strictEqual(await answer('{"command":"git status', pair), null);
+        },
+        'other commands never create the environment': async () => {
+            const env = () => { throw new Error('must not run'); };
+            assert.strictEqual(await answer(bash('git merge --no-ff x'), pair, { env }), null);
+            assert.strictEqual(await answer(bash(`rg '${merge}' .`), pair, { env: () => ({ processCwd: '.' }) }), null);
+        },
+        'an exception lets its own head through and its use is recorded': async () => {
+            const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'check-batch-merge-'));
+            try {
+                const log = fileLog(path.join(dir, 'new', 'log.jsonl'));
+                log.add({ event: 'allow', number: 1, head: 'older', kind: 'urgent', reason: 'main is red' });
+                assert.notStrictEqual(await answer(bash(`${merge} 1`), pair, { log }), null);
+                log.add({ event: 'allow', number: 1, head: 'h1', kind: 'urgent', reason: 'main is red' });
+                assert.strictEqual(await answer(bash(`${merge} 1`), pair, { log }), null);
+                const last = log.read().pop();
+                assert.deepStrictEqual([last.event, last.number, last.head, last.session, last.reason],
+                    ['used', 1, 'h1', 's', 'main is red']);
+            } finally {
+                fs.rmSync(dir, { recursive: true, force: true });
+            }
+        },
+        'a message of the manager gets a note with the lines and is never denied': async () => {
+            const a = await answer(send('Merge #1 first, then #2.'), pair);
+            assert.match(context(a), /30 lines in all[\s\S]*#1 \(change 1\): 10 lines[\s\S]*#2 \(change 2\): 20 lines/);
+            assert.strictEqual(a.hookSpecificOutput.permissionDecision, undefined);
+            const failed = await answer(send('#1 and #2'), new Error('HTTP 502'));
+            assert.match(context(failed), /not checked/);
+            assert.strictEqual(failed.hookSpecificOutput.permissionDecision, undefined);
+        },
+        'a message gets no note from another chat, for one pull request, or for ones that do not fit': async () => {
+            assert.strictEqual(await answer(send('#1 and #2'), pair, { manager: false }), null);
+            assert.strictEqual(await answer(send('#1 and #1'), new Error('must not be read')), null);
+            assert.strictEqual(await answer(send('#1 and #2'), [small(1, 10), small(2, 600, 'scripts/a.js')]), null);
+            assert.strictEqual(await answer(send('#1 and #2'), [small(1, 3000), small(2, 3001)]), null);
+        },
+        'a hook with nothing left to wait for denies by its exit code': () => {
+            const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'check-batch-merge-'));
+            try {
+                const preload = path.join(dir, 'silent.js'); // gh never answers and the deadline never comes
+                fs.writeFileSync(preload, "require('child_process').execFile = () => {};\n"
+                    + 'AbortSignal.timeout = () => new AbortController().signal;\n');
+                const hook = path.join(__dirname, '..', 'check-batch-merge.js');
+                const { status } = spawnSync(process.execPath, ['--require', preload, hook, '--hook'],
+                    { input: JSON.stringify({ ...bash(`${merge} 1`), cwd: __dirname }) });
+                assert.strictEqual(status, 2);
+            } finally {
+                fs.rmSync(dir, { recursive: true, force: true });
+            }
+        },
+    };
+}
+
+async function run({ hookAnswer, fileLog }) {
+    const cases = { ...ruleCases, ...hookCases(hookAnswer, fileLog) };
+    commandCases.forEach(([command, expected, dialect = 'bash'], i) => {
+        cases[`command ${i + 1}: ${command.split('\n')[0].slice(0, 70)}`] = () => {
+            const found = rules.mergesIn(command, dialect, '.').map(m => `${m.repo === null ? '' : `${m.repo} `}${m.number || '?'}`);
+            assert.deepStrictEqual(found, expected);
+        };
+    });
+    let failed = 0;
+    for (const [name, body] of Object.entries(cases)) {
+        try {
+            await body();
+        } catch (error) {
+            failed++;
+            console.error(`FAILED ${name}\n  ${error.message.split('\n').join('\n  ')}`);
+        }
+    }
+    console.log(`check-batch-merge self-test: ${Object.keys(cases).length - failed} passed, ${failed} failed`);
+    return failed === 0 ? 0 : 1;
+}
+
+module.exports = { run };
