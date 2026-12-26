@@ -659,14 +659,24 @@ internal sealed partial class ManagedExecutionRewriter(
     {
         var visited = ConditionalAccessWriter.VisitCallable(node, callable =>
             VisitNestedCallable((LocalFunctionStatementSyntax)callable, base.VisitLocalFunctionStatement));
-        return visited is LocalFunctionStatementSyntax function &&
-               SuspensionAnalysis.GetRecursiveDeclaration(node, semanticModel) is { } original
-            ? ManagedStackCheck.Add(
+        if (visited is not LocalFunctionStatementSyntax function)
+        {
+            return visited;
+        }
+
+        if (SuspensionAnalysis.GetRecursiveDeclaration(node, semanticModel) is { } original)
+        {
+            function = ManagedStackCheck.Add(
                 function,
                 original.Identifier.ValueText,
                 SourcePlace.Format(RecursionStackCheck.GetPlace(semanticModel, original, original.Identifier)),
-                RecursionStackCheck.GetLocalFunctionReserve(node, semanticModel).Managed)
-            : visited;
+                RecursionStackCheck.GetLocalFunctionReserve(node, semanticModel).Managed);
+        }
+
+        return semanticModel.GetDeclaredSymbol<IMethodSymbol>(node) is { } symbol &&
+               RecursionCycles.LocalFunctionKeepsOwnManagedFrame(symbol, semanticModel.Compilation)
+            ? ManagedStackCheck.KeepOwnFrame(function)
+            : function;
     }
 
     public override SyntaxNode? VisitSimpleLambdaExpression(SimpleLambdaExpressionSyntax node) =>

@@ -378,6 +378,7 @@ public partial class RecursionStackTests
     [InlineData("OperatorTemporary")]
     [InlineData("Siblings")]
     [InlineData("LocalFunctionOverLargeLeaf")]
+    [InlineData("LocalFunctionBesideUnused")] // the check must not ask for frames that no call reaches
     public void Recursion_FramesLargerThanTheMargin_ThrowsInsufficientExecutionStackWithoutCrash(string form)
     {
         SkipOnCuda();
@@ -421,6 +422,9 @@ public partial class RecursionStackTests
                 break;
             case "Siblings":
                 RecursionStackKernels.LaunchOverSiblingsKernel(depths, result, blockDimX: 1);
+                break;
+            case "LocalFunctionBesideUnused":
+                RecursionStackKernels.LaunchLocalFunctionBesideUnusedKernel(depths, result, blockDimX: 1);
                 break;
             case "LargePair":
                 RecursionStackKernels.LaunchLargePairKernel(depths, result, blockDimX: 1);

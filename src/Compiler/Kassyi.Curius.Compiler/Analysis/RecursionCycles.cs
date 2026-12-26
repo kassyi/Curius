@@ -46,15 +46,43 @@ internal static class RecursionCycles
     /// </summary>
     public static RecursionStackReserve GetReserve(IMethodSymbol method, Compilation compilation)
     {
-        var (frame, below, _) = GetStackUse(method, compilation);
-        return RecursionStackReserve.Create(below + frame.AfterCheck);
+        return RecursionStackReserve.Create(GetGraph(compilation).GetBytesAfterCheck(ToNode(method), null));
     }
 
     /// <summary>
     /// The stack that the check of the local function <paramref name="function"/>, which can call itself, asks for
-    /// beyond its margin. Its frame and calls are part of those of the member that declares it.
+    /// beyond its margin. Only what its calls lead to counts, not the other local functions of the member.
     /// </summary>
     public static RecursionStackReserve GetLocalFunctionReserve(IMethodSymbol function, Compilation compilation)
+    {
+        return GetMember(function) is { } method
+            ? RecursionStackReserve.Create(GetGraph(compilation).GetBytesAfterCheck(ToNode(method), function))
+            : default;
+    }
+
+    /// <summary>
+    /// Whether the managed copy of <paramref name="method"/>, a device function, has to keep a frame of its own: the
+    /// .NET JIT would otherwise inline large functions into one frame, which no stack check asks for.
+    /// </summary>
+    public static bool KeepsOwnManagedFrame(IMethodSymbol method, Compilation compilation) =>
+        GetGraph(compilation).GetStack(ToNode(method)).Function.IsLarge;
+
+    /// <summary>
+    /// Whether the local function <paramref name="function"/> has to keep a frame of its own on the managed path.
+    /// </summary>
+    public static bool LocalFunctionKeepsOwnManagedFrame(IMethodSymbol function, Compilation compilation) =>
+        GetMember(function) is { } method &&
+        GetGraph(compilation).GetStack(ToNode(method)).Find(function) is { IsLarge: true };
+
+    /// <summary>
+    /// Whether <paramref name="method"/> or a local function in it has to keep a frame of its own on the managed path, so
+    /// that the managed path needs a copy of it.
+    /// </summary>
+    public static bool HasLargeManagedFrame(IMethodSymbol method, Compilation compilation) =>
+        GetGraph(compilation).GetStack(ToNode(method)).HasLargePart;
+
+    // The method, constructor or accessor that declares the local function
+    private static IMethodSymbol? GetMember(IMethodSymbol function)
     {
         ISymbol? member = function;
         while (member is IMethodSymbol { MethodKind: MethodKind.LocalFunction or MethodKind.AnonymousFunction })
@@ -62,14 +90,7 @@ internal static class RecursionCycles
             member = member.ContainingSymbol;
         }
 
-        if (member is not IMethodSymbol method)
-        {
-            return default;
-        }
-
-        var (frame, below, _) = GetStackUse(method, compilation);
-        // The other local functions of the member have no node of their own, so their frames and calls add up
-        return RecursionStackReserve.Create(frame.Bytes + below);
+        return member as IMethodSymbol;
     }
 
     /// <summary>
@@ -77,7 +98,7 @@ internal static class RecursionCycles
     /// function that another assembly calls.
     /// </summary>
     public static int GetEntryStackBytes(IMethodSymbol method, Compilation compilation) =>
-        (int)Math.Min(GetStackUse(method, compilation).Entry.Native, int.MaxValue);
+        (int)Math.Min(GetGraph(compilation).GetEntryBytes(ToNode(method)).Native, int.MaxValue);
 
     /// <summary>
     /// Whether <paramref name="body"/> declares a local function that calls itself, directly or through other local
@@ -162,22 +183,21 @@ internal static class RecursionCycles
 
     private static RecursionGraph GetGraph(Compilation compilation) =>
         s_graphs.GetValue(compilation,
-            static c => new RecursionGraph(c, m => GetCallees(m, c), m => GetFrameSize(m, c)));
+            static c => new RecursionGraph(c, m => GetCallees(m, c), m => GetStack(m, c)));
 
-    private static (StackFrameSize Frame, StackBytes Below, StackBytes Entry) GetStackUse(IMethodSymbol method,
-        Compilation compilation) =>
-        GetGraph(compilation).GetStackUse(
-            SuspensionAnalysis.ToCanonicalDefinitionPart(method.GetConstructedReducedFrom() ?? method));
+    private static IMethodSymbol ToNode(IMethodSymbol method) =>
+        SuspensionAnalysis.ToCanonicalDefinitionPart(method.GetConstructedReducedFrom() ?? method);
 
     // The frame of a function of another assembly stands for all that it uses, as its assembly recorded it
-    private static StackFrameSize GetFrameSize(IMethodSymbol method, Compilation compilation) =>
+    private static FunctionStack GetStack(IMethodSymbol method, Compilation compilation) =>
         SuspensionAnalysis.TryGetReachableBodies(method, alsoKernels: true, compilation, out var bodies)
-            ? StackFrameSize.Of(bodies, TypeArgumentMap.Of(method), compilation)
-            : DeviceExportTable.TryFind(method, out var imported) ||
-              DirectCallees.TryFindImportedStruct(method, out imported)
-                ? new StackFrameSize(
-                    new StackBytes(imported.Record.Traits.StackBytes, imported.Record.Traits.StackBytes), default, 0)
-                : default;
+            ? FunctionStack.Of(bodies, FindCalleeSites(method, bodies, compilation), TypeArgumentMap.Of(method),
+                compilation)
+            : FunctionStack.OfImported(
+                DeviceExportTable.TryFind(method, out var imported) ||
+                DirectCallees.TryFindImportedStruct(method, out imported)
+                    ? imported.Record.Traits.StackBytes
+                    : 0);
 
     private static ImmutableArray<IMethodSymbol> GetCallees(IMethodSymbol method, Compilation compilation)
     {
@@ -201,19 +221,34 @@ internal static class RecursionCycles
 
         var callees = ImmutableArray.CreateBuilder<IMethodSymbol>();
         var added = new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default);
-        foreach (var site in DirectCallees.Of(bodies, TypeArgumentMap.Of(method), compilation))
+        foreach (var (callee, _) in FindCalleeSites(method, bodies, compilation))
         {
-            var callee = SuspensionAnalysis.ToCanonicalDefinitionPart(site.Callee.GetConstructedReducedFrom() ?? site.Callee);
-            var definition = DeviceFunctionEffects.GetDefinition(callee);
-            if (callee.MethodKind != MethodKind.LocalFunction &&
-                !DeviceFunctionBodies.IsDefaultStructConstructor(definition) &&
-                !SuspensionAnalysis.IsAutoPropertyAccessor(definition) &&
-                added.Add(callee))
+            if (added.Add(callee))
             {
                 callees.Add(callee);
             }
         }
 
         return callees.ToImmutable();
+    }
+
+    // The nodes of the graph that the bodies call, each with the place of the call
+    private static ImmutableArray<CalleeSite> FindCalleeSites(IMethodSymbol method, ImmutableArray<SyntaxNode> bodies,
+        Compilation compilation)
+    {
+        var sites = ImmutableArray.CreateBuilder<CalleeSite>();
+        foreach (var site in DirectCallees.Of(bodies, TypeArgumentMap.Of(method), compilation))
+        {
+            var callee = ToNode(site.Callee);
+            var definition = DeviceFunctionEffects.GetDefinition(callee);
+            if (callee.MethodKind != MethodKind.LocalFunction &&
+                !DeviceFunctionBodies.IsDefaultStructConstructor(definition) &&
+                !SuspensionAnalysis.IsAutoPropertyAccessor(definition))
+            {
+                sites.Add(new CalleeSite(callee, site.Site));
+            }
+        }
+
+        return sites.ToImmutable();
     }
 }

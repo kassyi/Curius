@@ -463,6 +463,35 @@ public static partial class RecursionStackKernels
         result[tid] = Down(depths[tid]);
     }
 
+    // Two local functions that no call reaches, each with 700 KiB: together more than the stack of a thread has
+    private const int UnusedLength = 180_000;
+
+    [GpuKernel]
+    public static void LocalFunctionBesideUnusedKernel(int[] depths, int[] result)
+    {
+        int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        int Down(int n) => n == 0 ? 1 : 1 + Down(n - 1);
+
+// The local functions are here for the frames that must not count
+#pragma warning disable CS8321
+        int FirstUnused(int n)
+        {
+            System.Span<int> scratch = stackalloc int[UnusedLength];
+            scratch[n % UnusedLength] = n;
+            return scratch[n % UnusedLength];
+        }
+
+        int SecondUnused(int n)
+        {
+            System.Span<int> scratch = stackalloc int[UnusedLength];
+            scratch[n % UnusedLength] = n + 1;
+            return scratch[n % UnusedLength];
+        }
+#pragma warning restore CS8321
+
+        result[tid] = Down(depths[tid]);
+    }
+
     // About 60 KiB of locals: just under the 64 KiB that are half of the margin of a check
     private const int NearLimitLength = 15_000;
 

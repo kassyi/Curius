@@ -162,7 +162,7 @@ public class RecursionCyclesTests
     [InlineData("OverOperator", 120_012, 120_012)] // the operand of a user-defined conversion
     [InlineData("OverChoice", 160_016, 160_016)] // both values, the result of ?: and its copy
     [InlineData("OverReadOnly", 40_004, 40_004)] // the copy for a member that may write to a read-only place
-    [InlineData("WithLocalFunction", 80_000, 80_000)] // the frame of a local function and the next level
+    [InlineData("WithLocalFunction", 40_000, 40_000)] // the frame of a local function, once
     public void GetReserve_FramesUntilTheNextCheck_AddsTheDeepestChain(string name, long native, long managed)
     {
         const string Source = """
@@ -243,6 +243,106 @@ public class RecursionCyclesTests
         var method = compilation.GetSymbolsWithName(name, SymbolFilter.Member).OfType<IMethodSymbol>().Single();
 
         var reserve = RecursionCycles.GetReserve(method, compilation);
+
+        Assert.Equal((native, managed), (reserve.Native, reserve.Managed));
+    }
+
+    // Only the local functions that a call reaches count. A C++ compiler can inline several into the frame of their
+    // caller, so the native check asks for all of them; on the managed path one runs after the other
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("BesideLarge", null, 80_000, 40_000)] // two local functions side by side
+    [InlineData("BesideLarge", "Small", 0, 0)] // calls neither of them
+    [InlineData("LocalChain", "Down", 80_000, 80_000)] // two frames in a row
+    [InlineData("LocalPair", "Ping", 40_000, 40_000)] // the other function of its cycle, once
+    [InlineData("LocalPair", "Pong", 40_000, 40_000)]
+    [InlineData("BackToMember", null, 40_000, 40_000)] // the local function beside the way back
+    [InlineData("BackToMember", "Back", 40_000, 0)] // the member, whose native frame can hold its local function
+    [InlineData("OnlyOneCallsLeaf", "Small", 0, 0)] // the call of another local function
+    [InlineData("OnlyOneCallsLeaf", "Large", 40_000, 40_000)]
+    [InlineData("InLambda", "Down", 80_000, 80_000)] // the lambda of this level and the frame of the next one
+    [InlineData("ByReference", "Down", 40_000, 40_000)] // a local function that a delegate calls
+    public void GetReserve_LocalFunctions_AddsTheReachedOnes(string name, string? local, long native, long managed)
+    {
+        const string Source = """
+            using System; using Kassyi.Curius.Core;
+            namespace P;
+            [System.Runtime.CompilerServices.InlineArray(10_000)] public struct Big { public int E; }
+            public static class C
+            {
+                [GpuDeviceFunction]
+                static int Leaf(int n) { Big b = default; return b[n]; }
+                [GpuDeviceFunction]
+                static int BesideLarge(int n)
+                {
+                    int Small(int k) => k == 0 ? 0 : Small(k - 1);
+                    int A(int k) { Big b = default; return b[k]; }
+                    int B(int k) { Big b = default; return b[k + 1]; }
+                    return n == 0 ? Small(n) : A(n) + B(n) + BesideLarge(n - 1);
+                }
+                [GpuDeviceFunction]
+                static int LocalChain(int n)
+                {
+                    int End(int k) { Big b = default; return b[k]; }
+                    int Middle(int k) { Big b = default; return b[k] + End(k); }
+                    int Down(int k) => k == 0 ? 0 : Middle(k) + Down(k - 1);
+                    return Down(n);
+                }
+                [GpuDeviceFunction]
+                static int LocalPair(int n)
+                {
+                    int Ping(int k) => k == 0 ? 0 : Pong(k - 1);
+                    int Pong(int k) { Big b = default; return k == 0 ? b[k] : Ping(k - 1); }
+                    return Ping(n);
+                }
+                [GpuDeviceFunction]
+                static int BackToMember(int n)
+                {
+                    int Large(int k) { Big b = default; return b[k]; }
+                    int Back(int k) => BackToMember(k - 1);
+                    return n == 0 ? 0 : Large(n) + Back(n);
+                }
+                [GpuDeviceFunction]
+                static int OnlyOneCallsLeaf(int n)
+                {
+                    int Small(int k) => k == 0 ? 0 : Small(k - 1);
+                    int Large(int k) => k == 0 ? 0 : Leaf(k) + Large(k - 1);
+                    return Small(n) + Large(n);
+                }
+                [GpuDeviceFunction]
+                static int InLambda(int n)
+                {
+                    int Down(int k)
+                    {
+                        Func<int, int> read = i => { Big b = default; return b[i]; };
+                        return k == 0 ? 0 : read(k) + Down(k - 1);
+                    }
+                    return Down(n);
+                }
+                [GpuDeviceFunction]
+                static int ByReference(int n)
+                {
+                    int Read(int k) { Big b = default; return b[k]; }
+                    int Down(int k) { Func<int, int> read = Read; return k == 0 ? 0 : read(k) + Down(k - 1); }
+                    return Down(n);
+                }
+            }
+            """;
+        var compilation = RoslynTestUtility.CreateCompilation(Source);
+        var method = compilation.GetSymbolsWithName(name, SymbolFilter.Member).OfType<IMethodSymbol>().Single();
+
+        RecursionStackReserve reserve;
+        if (local is null)
+        {
+            reserve = RecursionCycles.GetReserve(method, compilation);
+        }
+        else
+        {
+            var declaration = method.DeclaringSyntaxReferences.Single().GetSyntax().DescendantNodes()
+                .OfType<LocalFunctionStatementSyntax>().Single(f => f.Identifier.Text == local);
+            var symbol = compilation.GetSemanticModel(declaration.SyntaxTree).GetDeclaredSymbol(declaration);
+            reserve = RecursionCycles.GetLocalFunctionReserve(Assert.IsAssignableFrom<IMethodSymbol>(symbol), compilation);
+        }
 
         Assert.Equal((native, managed), (reserve.Native, reserve.Managed));
     }

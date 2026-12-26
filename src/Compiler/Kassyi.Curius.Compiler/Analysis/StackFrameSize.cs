@@ -5,14 +5,14 @@ using Microsoft.CodeAnalysis.Operations;
 namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
-/// An estimate of the stack that one function uses on the CPU paths, from its locals, its constant stack arrays and the
-/// struct values it passes, returns and creates. Registers, spills and return addresses are left to the margin of the
-/// stack check (<see cref="RecursionStackReserve"/>).
+/// An estimate of the frame of one function or local function on the CPU paths, from its locals, its constant stack
+/// arrays and the struct values it passes, returns and creates. Registers, spills and return addresses are left to the
+/// margin of the stack check (<see cref="RecursionStackReserve"/>).
 /// </summary>
-/// <param name="Bytes">The bytes of the whole frame, the lambdas and local functions in it included.</param>
+/// <param name="Bytes">The bytes of the whole frame, the lambdas in it included.</param>
 /// <param name="Nested">
-/// The part of <paramref name="Bytes"/> in lambdas and local functions, whose frames come after the stack check at the
-/// start of the body, without the <c>stackalloc</c> of the managed path.
+/// The part of <paramref name="Bytes"/> in lambdas, whose frames come after the stack check at the start of the body,
+/// without the <c>stackalloc</c> of the managed path.
 /// </param>
 /// <param name="ManagedInBody">
 /// The part of the managed frame that is allocated while the body runs (<c>stackalloc</c>): the stack check at the start
@@ -30,67 +30,15 @@ internal readonly record struct StackFrameSize(StackBytes Bytes, StackBytes Nest
     public StackBytes AfterCheck => Nested with { Managed = Nested.Managed + ManagedInBody };
 
     /// <summary>
-    /// The frame of the function with the bodies <paramref name="bodies"/>, lambdas and local functions included.
+    /// This frame with <paramref name="bytes"/> more, which a lambda uses when <paramref name="isInLambda"/>, and with
+    /// <paramref name="managedInBody"/> more that the managed path allocates while the body runs.
     /// </summary>
-    public static StackFrameSize Of(ImmutableArray<SyntaxNode> bodies, TypeArgumentMap typeArguments,
-        Compilation compilation)
-    {
-        var frame = default(StackBytes);
-        var nested = default(StackBytes);
-        long stackAllocs = 0;
-        foreach (var body in bodies)
-        {
-            if (!compilation.ContainsSyntaxTree(body.SyntaxTree))
-            {
-                continue;
-            }
+    public StackFrameSize Add(StackBytes bytes, bool isInLambda, long managedInBody) =>
+        new(Bytes + bytes + new StackBytes(0, managedInBody), isInLambda ? Nested + bytes : Nested,
+            ManagedInBody + managedInBody);
 
-            var model = compilation.GetCachedSemanticModel(body.SyntaxTree);
-            foreach (var node in RemovedCalls.DescendantNodesThatRun(body, model))
-            {
-                var bytes = GetStackArrayBytes(node, model, typeArguments);
-                // new T[N] is an array on the heap of the managed path
-                if (node is not (ArrayCreationExpressionSyntax or ImplicitArrayCreationExpressionSyntax))
-                {
-                    stackAllocs += bytes;
-                }
-
-                Add(node, body, new StackBytes(bytes, 0), ref frame, ref nested);
-            }
-
-            if (model.GetOperation(body) is { } operation)
-            {
-                foreach (var node in operation.DescendantsAndSelf())
-                {
-                    var bytes = GetValueBytes(node, typeArguments);
-                    Add(node.Syntax, body, new StackBytes(bytes, bytes), ref frame, ref nested);
-                }
-            }
-        }
-
-        return new StackFrameSize(frame + new StackBytes(0, stackAllocs), nested, stackAllocs);
-    }
-
-    private static void Add(SyntaxNode node, SyntaxNode body, StackBytes bytes, ref StackBytes frame,
-        ref StackBytes nested)
-    {
-        if (bytes == default)
-        {
-            return;
-        }
-
-        frame += bytes;
-        for (var parent = node.Parent; parent is not null && parent != body; parent = parent.Parent)
-        {
-            if (parent is LocalFunctionStatementSyntax or AnonymousFunctionExpressionSyntax)
-            {
-                nested += bytes;
-                return;
-            }
-        }
-    }
-
-    private static long GetStackArrayBytes(SyntaxNode node, SemanticModel model, TypeArgumentMap typeArguments) =>
+    /// <summary>The bytes of the constant stack array that <paramref name="node"/> creates; 0 for another node.</summary>
+    public static long GetStackArrayBytes(SyntaxNode node, SemanticModel model, TypeArgumentMap typeArguments) =>
         (IsStackAlloc(node) || node is ArrayCreationExpressionSyntax or ImplicitArrayCreationExpressionSyntax
             or CollectionExpressionSyntax) &&
         StackArrayClassifier.TryClassify(node, model, out var array, out _, out _)
@@ -100,12 +48,16 @@ internal readonly record struct StackFrameSize(StackBytes Bytes, StackBytes Nest
     private static bool IsStackAlloc(SyntaxNode node) =>
         node is StackAllocArrayCreationExpressionSyntax or ImplicitStackAllocArrayCreationExpressionSyntax;
 
-    // The local that the operation declares, or the places of the struct value that it makes: one for the value unless
-    // it initializes a local, one for the copy that a parameter passed by value or a call on a read-only place takes, and
-    // one for the value that the operation is copied from.
-    // [WHY] These are the copies that MSVC keeps with the options of the native build, which do not include /Og; g++,
-    // clang and the .NET JIT keep fewer
-    private static long GetValueBytes(IOperation node, TypeArgumentMap typeArguments)
+    /// <summary>
+    /// The bytes of the local that <paramref name="node"/> declares, or of the places of the struct value that it makes:
+    /// one for the value unless it initializes a local, one for the copy that a parameter passed by value or a call on a
+    /// read-only place takes, and one for the value that the operation is copied from.
+    /// </summary>
+    /// <remarks>
+    /// [WHY] These are the copies that MSVC keeps with the options of the native build, which do not include /Og; g++,
+    /// clang and the .NET JIT keep fewer.
+    /// </remarks>
+    public static long GetValueBytes(IOperation node, TypeArgumentMap typeArguments)
     {
         var declared = node switch
         {

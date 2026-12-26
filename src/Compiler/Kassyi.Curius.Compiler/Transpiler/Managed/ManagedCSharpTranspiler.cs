@@ -316,6 +316,11 @@ internal static class ManagedCSharpTranspiler
 
         using var writer = new SourceWriter();
         writer.AppendLine(ManagedStateMachineEmitter.EditorBrowsableNever);
+        if (!isKernel && RecursionCycles.KeepsOwnManagedFrame(methodSymbol, semanticModel.Compilation))
+        {
+            writer.AppendLine($"[{ManagedStackCheck.MethodImplName}({ManagedStackCheck.NoInlining})]");
+        }
+
         writer.AppendLine(ManagedStateMachineEmitter.ToSource(method));
         writer.AppendLine();
         ManagedRaceSiteTable.Write(writer, raceNames, rewriter.RaceSites, declaration.Identifier.ValueText);

@@ -7,6 +7,10 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// </summary>
 internal static class ManagedStackCheck
 {
+    public const string MethodImplName = "global::System.Runtime.CompilerServices.MethodImpl";
+
+    public const string NoInlining = "global::System.Runtime.CompilerServices.MethodImplOptions.NoInlining";
+
     /// <summary>
     /// Adds the check to the start of <paramref name="method"/>, whose expression body becomes a block.
     /// <paramref name="memberName"/> is the name the user wrote, and <paramref name="reserveBytes"/> the stack that the
@@ -28,6 +32,45 @@ internal static class ManagedStackCheck
             IsVoid(function.ReturnType));
         return function.WithExpressionBody(null).WithSemicolonToken(default).WithBody(body);
     }
+
+    /// <summary>
+    /// Keeps the .NET JIT from inlining <paramref name="function"/>, whose large frame would then be a part of the frame
+    /// of its caller (<see cref="Analysis.RecursionCycles.LocalFunctionKeepsOwnManagedFrame"/>). A <c>MethodImpl</c> of
+    /// the user makes room, since a function has one.
+    /// </summary>
+    public static LocalFunctionStatementSyntax KeepOwnFrame(LocalFunctionStatementSyntax function)
+    {
+        var lists = SyntaxFactory.List<AttributeListSyntax>();
+        foreach (var list in function.AttributeLists)
+        {
+            var kept = list.Attributes;
+            for (var i = kept.Count - 1; i >= 0; i--)
+            {
+                if (GetLastName(kept[i].Name) is "MethodImpl" or "MethodImplAttribute")
+                {
+                    kept = kept.RemoveAt(i);
+                }
+            }
+
+            if (kept.Count > 0)
+            {
+                lists = lists.Add(list.WithAttributes(kept));
+            }
+        }
+
+        var attribute = SyntaxFactory.Attribute(SyntaxFactory.ParseName(MethodImplName))
+            .AddArgumentListArguments(SyntaxFactory.AttributeArgument(SyntaxFactory.ParseExpression(NoInlining)));
+        return function.WithAttributeLists(lists.Insert(0,
+            SyntaxFactory.AttributeList(SyntaxFactory.SingletonSeparatedList(attribute))));
+    }
+
+    private static string GetLastName(NameSyntax name) => name switch
+    {
+        QualifiedNameSyntax qualified => qualified.Right.Identifier.ValueText,
+        AliasQualifiedNameSyntax alias => alias.Name.Identifier.ValueText,
+        SimpleNameSyntax simple => simple.Identifier.ValueText,
+        _ => ""
+    };
 
     private static bool IsVoid(TypeSyntax type) =>
         type is PredefinedTypeSyntax { Keyword.RawKind: (int)SyntaxKind.VoidKeyword };
