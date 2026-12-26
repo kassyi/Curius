@@ -70,6 +70,7 @@ internal static class ConvertedArrayEmitter
     // for (...) { Unmarshal_<E>(ref __curius_host_<ord>[__curius_index_<ord>], ref __curius_native_<ord>[__curius_index_<ord>], [<launch arrays>, ]hStream); },
     // through the spans of WriteShadowAndHostSpans; <launch arrays> is the launcher's ILaunchArrayRegions, or the text
     // null, for the overload that resolves the arrays the kernel assigned; none (null) for the other one
+    // for (...) { UnmarshalArrays_<E>(in <the same>); }   (KernelParameterShape.ReturnsElementArrays)
     internal static void WriteElementUnmarshalLoop(SourceWriter writer, in KernelParameterShape shape,
         in ParameterTransfer transfer, string? launchArrays)
     {
@@ -79,8 +80,11 @@ internal static class ConvertedArrayEmitter
         WriteElementLoopHeader(writer, shape);
         using (writer.Scope())
         {
+            var (method, modifier) = shape.ReturnsElementArrays
+                ? (transfer.ConvertedElementUnmarshalArraysMethodName, "in")
+                : (transfer.ConvertedElementUnmarshalMethodName, "ref");
             writer.AppendLine(
-                $"{transfer.ConvertedElementUnmarshalMethodName}(ref {host}[{index}], " +
+                $"{method}({modifier} {host}[{index}], " +
                 $"ref {native}[{index}], {HeldArrayWriteBack.UnmarshalTail(launchArrays)});");
         }
     }

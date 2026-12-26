@@ -23,9 +23,11 @@ namespace Kassyi.Curius.Compiler.Marshaling;
 /// <param name="Traits">The <c>HostAliasGroups</c> traits (<see cref="LaunchAliasPlan.CopiesIn"/>, ...).</param>
 /// <param name="Name">The parameter name as metadata spells it.</param>
 /// <param name="UnmarshalArraysMethod">
-/// The <c>UnmarshalArrays_</c> method of an <c>in</c> struct that holds arrays, otherwise <see langword="null"/>: the
-/// struct is not copied back, but its arrays are the caller's and get the kernel's writes.
+/// The <c>UnmarshalArrays_</c> method of an <c>in</c> struct that holds arrays, or of the elements of a read-only container
+/// (<see cref="KernelParameterShape.ReturnsElementArrays"/>), otherwise <see langword="null"/>: the elements are not copied
+/// back, but their arrays are the caller's and get the kernel's writes.
 /// </param>
+/// <param name="IsArray">Whether the argument is array-like, not one value passed by reference.</param>
 internal readonly record struct AliasRange(
     string Pinned,
     string PinCall,
@@ -37,13 +39,15 @@ internal readonly record struct AliasRange(
     int ConversionKey,
     byte Traits,
     string Name,
-    string? UnmarshalArraysMethod = null)
+    string? UnmarshalArraysMethod = null,
+    bool IsArray = false)
 {
     /// <summary>The range of an array-like argument: <c>Start(&lt;span&gt;)</c>, length times element size.</summary>
     public static AliasRange ForArray(string pinned, string span, string count, in AliasElement element,
-        byte traits, string name) =>
+        byte traits, string name, string? unmarshalArraysMethod = null) =>
         new(pinned, $"Start({span})", $"({HostTypeNames.IntPtr}){count} * sizeof({element.HostType})", element.HostType,
-            element.DeviceType, element.Alignment, element.DeviceAlignment, element.ConversionKey, traits, name);
+            element.DeviceType, element.Alignment, element.DeviceAlignment, element.ConversionKey, traits, name,
+            unmarshalArraysMethod, IsArray: true);
 
     /// <summary>The range of a value passed by reference: <c>StartOf(ref &lt;value&gt;)</c>, one element.</summary>
     public static AliasRange ForReference(string pinned, string reference, in AliasElement element, byte traits,

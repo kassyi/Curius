@@ -469,7 +469,8 @@ internal static class CpuHostLaunchEmitter
         var shape = sharing.Parameters[index];
         var member = AliasGroupEmitter.CpuBufferPointer(sharing.Aliases, index);
         var unmarshals = shape.IsCpuConvertedStruct ||
-            shape is { IsCpuConvertedArray: true, IsCopiedOut: true, IsReadOnlyContainer: false };
+            shape is { IsCpuConvertedArray: true, IsCopiedOut: true, IsReadOnlyContainer: false } or
+                { IsCpuConvertedArray: true, ReturnsElementArrays: true };
         writer.AppendLineIf(member is not null && unmarshals, $"if (!({member?.Member}))");
         using var notMember = member is not null && unmarshals ? writer.Scope() : default;
         switch (shape)
@@ -490,6 +491,7 @@ internal static class CpuHostLaunchEmitter
                     $"{unmarshalArrays}(in {shape.Identifier}, ref {nativeArrays}, {HeldArrayWriteBack.UnmarshalTail(regions)});");
                 break;
             case { IsCpuConvertedArray: true, IsCopiedOut: true, IsReadOnlyContainer: false }:
+            case { IsCpuConvertedArray: true, ReturnsElementArrays: true }:
                 // The spans of the marshaling are in its own scope for a member of a group
                 if (member is not null)
                 {

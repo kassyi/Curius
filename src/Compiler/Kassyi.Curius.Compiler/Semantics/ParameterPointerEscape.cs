@@ -26,11 +26,35 @@ internal static class ParameterPointerEscape
     /// Whether <paramref name="parameter"/> of a kernel escapes (see the type remarks). Without a semantic model, or
     /// without the kernel's source, every parameter escapes.
     /// </summary>
-    public static bool Escapes(IParameterSymbol parameter, SemanticModel? model)
+    public static bool Escapes(IParameterSymbol parameter, SemanticModel? model) =>
+        !EveryUse(parameter, model, static (name, model) => TryGetReadEnd(name, model, out _));
+
+    /// <summary>
+    /// Whether the kernel may write memory that it reaches through <paramref name="parameter"/>, also an array that an
+    /// element of a read-only view holds: the parameter escapes, or a chain of accesses that starts at it is written.
+    /// </summary>
+    public static bool MayWriteThrough(IParameterSymbol parameter, SemanticModel? model) =>
+        !EveryUse(parameter, model,
+            static (name, model) => TryGetReadEnd(name, model, out var end) && !IsWritten(end));
+
+    // <end> = ..., <end> += ..., <end>++, --<end> (a deconstruction names its targets in arguments, which TryGetReadEnd rejects)
+    private static bool IsWritten(SyntaxNode end) => end.Parent switch
+    {
+        AssignmentExpressionSyntax assignment => ReferenceEquals(assignment.Left, end),
+        PrefixUnaryExpressionSyntax prefix =>
+            prefix.Kind() is SyntaxKind.PreIncrementExpression or SyntaxKind.PreDecrementExpression,
+        PostfixUnaryExpressionSyntax postfix =>
+            postfix.Kind() is SyntaxKind.PostIncrementExpression or SyntaxKind.PostDecrementExpression,
+        _ => false
+    };
+
+    // Whether <isHarmless> holds for every use of the parameter in the kernel; false without a model or the source
+    private static bool EveryUse(IParameterSymbol parameter, SemanticModel? model,
+        Func<IdentifierNameSyntax, SemanticModel, bool> isHarmless)
     {
         if (model is null || parameter.ContainingSymbol is not IMethodSymbol method)
         {
-            return true;
+            return false;
         }
 
         // The attribute of a partial kernel may be on the defining part, which has no body. The body of the
@@ -43,7 +67,7 @@ internal static class ParameterPointerEscape
 
         if (method.DeclaringSyntaxReferences.IsEmpty)
         {
-            return true;
+            return false;
         }
 
         foreach (var reference in method.DeclaringSyntaxReferences)
@@ -58,14 +82,14 @@ internal static class ParameterPointerEscape
                 if (node is IdentifierNameSyntax name &&
                     name.Identifier.ValueText == parameter.Name &&
                     IsParameter(name, parameter, treeModel) &&
-                    !IsOnlyRead(name, treeModel))
+                    !isHarmless(name, treeModel))
                 {
-                    return true;
+                    return false;
                 }
             }
         }
 
-        return false;
+        return true;
     }
 
     // An unresolved name counts as the parameter: a wrong "not it" would be a silent miss
@@ -73,10 +97,10 @@ internal static class ParameterPointerEscape
         model.GetSymbolInfo(name).Symbol is not { } symbol || SymbolEqualityComparer.Default.Equals(symbol, parameter);
 
     // The use is the start of a chain of element and member accesses (a[i], s.X, bag.Data.Span[i], a.Length) whose end
-    // is a plain value that is read, or the expression of a foreach
-    private static bool IsOnlyRead(IdentifierNameSyntax name, SemanticModel model)
+    // is a plain value that is used as a value (or assigned), or the expression of a foreach
+    private static bool TryGetReadEnd(IdentifierNameSyntax name, SemanticModel model, out SyntaxNode end)
     {
-        SyntaxNode end = name;
+        end = name;
         while (true)
         {
             var parent = end.Parent;

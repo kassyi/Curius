@@ -20,8 +20,7 @@ internal static class ArrayViewFieldEmitter
 
     /// <summary>Writes the copy of the view <paramref name="host"/> into the proxy <paramref name="native"/>.</summary>
     /// <remarks>
-    /// With <paramref name="resolves"/> and a writable view, the address the kernel sees for the view is recorded in the
-    /// launch's arrays (<see cref="WriteRecordView"/>), so that <see cref="WriteUnmarshal"/> copies back from it.
+    /// With <paramref name="resolves"/>, the address the kernel sees for the view is recorded in the launch's arrays (<see cref="WriteRecordView"/>), so that <see cref="WriteUnmarshal"/> copies back from it.
     /// </remarks>
     public static void WriteMarshal(SourceWriter writer, ArrayFieldView view, string host, string native,
         ITranspilerDialect dialect, bool resolves)
@@ -40,12 +39,12 @@ internal static class ArrayViewFieldEmitter
     }
 
     /// <summary>
-    /// Writes the copy of the device's writes back into the view <paramref name="host"/>; nothing for a read-only view,
-    /// and on the CPU nothing for elements the kernel wrote in place.
+    /// Writes the copy of the device's writes back into the view <paramref name="host"/>: only the arrays that the
+    /// elements hold for a read-only view, and on the CPU nothing for elements the kernel wrote in place.
     /// </summary>
     /// <remarks>
     /// With <paramref name="resolves"/>, the elements' <c>Unmarshal_</c> gets the launch's arrays
-    /// (<see cref="StructMarshalingEmitter.UnmarshalTail"/>), and a writable view is copied back from the address
+    /// (<see cref="StructMarshalingEmitter.UnmarshalTail"/>), and a view is copied back from the address
     /// recorded before the launch (<c>HeldArrayResolution.ViewDataBefore</c>): the kernel may have cleared the struct that
     /// holds the view, which clears its address. With a <paramref name="field"/> (the view field of a struct that the
     /// kernel may assign), a view the kernel assigned is taken back as well: <c>default</c> is written to the host
@@ -56,7 +55,10 @@ internal static class ArrayViewFieldEmitter
         ITranspilerDialect dialect, bool resolves, string? field = null, string? assigned = null)
     {
         var checksAssignment = resolves && field is not null;
-        if (view.IsReadOnly || (!dialect.IsCuda && !view.IsConverted && !checksAssignment))
+        var copiesBack = view.IsReadOnly
+            ? view.ElementUnmarshalArraysMethodName is not null
+            : dialect.IsCuda || view.IsConverted;
+        if (!copiesBack && !checksAssignment)
         {
             return;
         }
@@ -73,7 +75,7 @@ internal static class ArrayViewFieldEmitter
                     $"{StructMarshalingEmitter.LaunchArraysParameter}, {view.MemoryExpression(host)}, {native}.Data);");
             }
 
-            if (dialect.IsCuda || view.IsConverted)
+            if (copiesBack)
             {
                 writer.AppendLine($"if (!{ArrayPinning}.IsNull({View}) && {data} != {HostTypeNames.IntPtr}.Zero)");
                 using (writer.Scope())
@@ -133,14 +135,9 @@ internal static class ArrayViewFieldEmitter
     // [WHY] The kernel may clear the struct that holds the view and with it the address in the native value; the copy
     // back reads this record (HeldArrayResolution.ViewDataBefore) and not the native value
     private static void WriteRecordView(SourceWriter writer, ArrayFieldView view, string host, string native,
-        string arrays)
-    {
-        if (!view.IsReadOnly)
-        {
-            writer.AppendLine(
-                $"{HostTypeNames.HeldArrayResolution}.RecordView({arrays}, {view.MemoryExpression(host)}, {native}.Data);");
-        }
-    }
+        string arrays) =>
+        writer.AppendLine(
+            $"{HostTypeNames.HeldArrayResolution}.RecordView({arrays}, {view.MemoryExpression(host)}, {native}.Data);");
 
     // _ = copies.CopyView(ref <value>); (when elements hold no arrays or views)
     // or if (copies.CopyView(ref <value>)) { <span> view = <span of value>; for (...) <element step>; }
@@ -194,7 +191,7 @@ internal static class ArrayViewFieldEmitter
     // { if (deviceArrays != null && deviceArrays.TryGetViewRegion(view, out IntPtr region)) { <native>.Data = region; }
     //   else { LaunchDriverCalls.Allocate(out <native>.Data, size, hStream); deviceArrays?.AddOwned(<native>.Data); <copy> } }
     // else { <native>.Data = CuriusArrayProxy.EmptyArrayData; } <native>.Length = view.Length; }
-    // (with resolves and a writable view, HeldArrayResolution.RecordView(deviceArrays, <memory>, <native>.Data); after the
+    // (with resolves, HeldArrayResolution.RecordView(deviceArrays, <memory>, <native>.Data); after the
     // if / else of the size > 0 block)
     private static void WriteCudaMarshal(SourceWriter writer, ArrayFieldView view, string host, string native,
         bool resolves)
@@ -249,7 +246,7 @@ internal static class ArrayViewFieldEmitter
         }
     }
 
-    // int size = ...; if (size > 0) { <copy back the span, or the shadow array and Unmarshal_ each element> }
+    // int size = ...; if (size > 0) { <copy back the span, or the shadow array and WriteElementUnmarshal each element> }
     // <data> is the address the kernel saw for the view: <native>.Data, or the address recorded before the launch
     private static void WriteCudaCopyBack(SourceWriter writer, ArrayFieldView view, string data, bool resolves)
     {
@@ -268,7 +265,7 @@ internal static class ArrayViewFieldEmitter
             writer.AppendLine($"for (int i = 0; i < {View}.Length; i++)");
             using (writer.Scope())
             {
-                writer.AppendLine($"{view.ElementUnmarshalMethodName}(ref {View}[i], ref tempArray[i], {StructMarshalingEmitter.UnmarshalTail(resolves)});");
+                WriteElementUnmarshal(writer, view, "tempArray", resolves);
             }
         }
     }
@@ -278,7 +275,7 @@ internal static class ArrayViewFieldEmitter
     // or, for converted elements, a pinned shadow array of the span's elements (with resolves, the buffer of the view's
     // group when it overlaps an argument: if (allocatedPtrs is HostArrayRegions regions &&
     // regions.TryGetViewRegion(view, out IntPtr region)) { <native>.Data = region; } else { <the shadow array> })
-    // (with resolves and a writable view, HeldArrayResolution.RecordView(allocatedPtrs as HostArrayRegions, <memory>,
+    // (with resolves, HeldArrayResolution.RecordView(allocatedPtrs as HostArrayRegions, <memory>,
     // <native>.Data); after the address is known, also for a view that the kernel writes in place, so that a view the
     // kernel assigned is recognized)
     private static void WriteCpuMarshal(SourceWriter writer, ArrayFieldView view, string host, string native,
@@ -338,16 +335,25 @@ internal static class ArrayViewFieldEmitter
         }
     }
 
-    // <shadow>* shadow = (<shadow>*)<native>.Data; for (...) Unmarshal_<E>(ref view[i], ref shadow[i], hStream);
+    // <shadow>* shadow = (<shadow>*)<native>.Data; for (...) <WriteElementUnmarshal>
     private static void WriteCpuShadowCopyBack(SourceWriter writer, ArrayFieldView view, string data, bool resolves)
     {
         writer.AppendLine($"{view.ElementShadowPath}* shadow = ({view.ElementShadowPath}*){data};");
         writer.AppendLine($"for (int i = 0; i < {View}.Length; i++)");
         using (writer.Scope())
         {
-            writer.AppendLine($"{view.ElementUnmarshalMethodName}(ref {View}[i], ref shadow[i], {StructMarshalingEmitter.UnmarshalTail(resolves)});");
+            WriteElementUnmarshal(writer, view, "shadow", resolves);
         }
     }
+
+    // Unmarshal_<E>(ref view[i], ref <shadows>[i], [launchArrays, ]hStream);
+    // UnmarshalArrays_<E>(in view[i], ref <shadows>[i], [launchArrays, ]hStream);   (read-only view)
+    // [WHY] The kernel cannot write the elements of a read-only view, but it can write the arrays that they hold, and it
+    // can replace an array inside those: they are the caller's, as the arrays of an in struct are
+    private static void WriteElementUnmarshal(SourceWriter writer, ArrayFieldView view, string shadows, bool resolves) =>
+        writer.AppendLine(view.IsReadOnly
+            ? $"{view.ElementUnmarshalArraysMethodName}(in {View}[i], ref {shadows}[i], {StructMarshalingEmitter.UnmarshalTail(resolves)});"
+            : $"{view.ElementUnmarshalMethodName}(ref {View}[i], ref {shadows}[i], {StructMarshalingEmitter.UnmarshalTail(resolves)});");
 
     // <shadow>[] <local> = new <shadow>[view.Length];
     // for (...) { Marshal_<E>(ref view[i], ref <local>[i], <arrays>, hStream); }

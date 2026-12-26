@@ -414,21 +414,79 @@ global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Bags.Data = handle.AddrOfPinnedObject();
 }
+global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.RecordView(allocatedPtrs as global::Kassyi.Curius.Runtime.Interop.HostArrayRegions, host.Bags, native.Bags.Data);
 native.Bags.Length = view.Length;
 }
 }
 }
 public static unsafe void Unmarshal_HeldRefBagReadOnlyMemory(ref global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBagReadOnlyMemory host, ref AotContexts.HeldRefBagReadOnlyMemory native, global::System.IntPtr hStream = default)
 {
+{
+global::System.ReadOnlySpan<global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag> view = host.Bags.Span;
+if (!global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(view) && native.Bags.Data != global::System.IntPtr.Zero)
+{
+AotContexts.HeldRefBag* shadow = (AotContexts.HeldRefBag*)native.Bags.Data;
+for (int i = 0; i < view.Length; i++)
+{
+UnmarshalArrays_HeldRefBag(in view[i], ref shadow[i], hStream);
+}
+}
+}
 }
 public static unsafe void UnmarshalArrays_HeldRefBagReadOnlyMemory(in global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBagReadOnlyMemory host, ref AotContexts.HeldRefBagReadOnlyMemory native, global::System.IntPtr hStream = default)
 {
+{
+global::System.ReadOnlySpan<global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag> view = host.Bags.Span;
+if (!global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(view) && native.Bags.Data != global::System.IntPtr.Zero)
+{
+AotContexts.HeldRefBag* shadow = (AotContexts.HeldRefBag*)native.Bags.Data;
+for (int i = 0; i < view.Length; i++)
+{
+UnmarshalArrays_HeldRefBag(in view[i], ref shadow[i], hStream);
+}
+}
+}
 }
 public static unsafe void Unmarshal_HeldRefBagReadOnlyMemory(ref global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBagReadOnlyMemory host, ref AotContexts.HeldRefBagReadOnlyMemory native, global::Kassyi.Curius.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
+{
+global::System.ReadOnlySpan<global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag> view = host.Bags.Span;
+global::System.IntPtr viewBefore = global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.ViewDataBefore(launchArrays, host.Bags, native.Bags.Data);
+if (!global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(view) && viewBefore != global::System.IntPtr.Zero)
+{
+AotContexts.HeldRefBag* shadow = (AotContexts.HeldRefBag*)viewBefore;
+for (int i = 0; i < view.Length; i++)
+{
+UnmarshalArrays_HeldRefBag(in view[i], ref shadow[i], launchArrays, hStream);
+}
+}
+if (native.Bags.Length != view.Length || native.Bags.Data != viewBefore || (global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(view) && native.Bags.Data != global::System.IntPtr.Zero))
+{
+if (native.Bags.Data == global::System.IntPtr.Zero && native.Bags.Length == 0)
+{
+host.Bags = default;
+}
+else
+{
+global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.MarkViewReassigned(launchArrays, "HeldRefBagReadOnlyMemory.Bags");
+}
+}
+}
 }
 public static unsafe void UnmarshalArrays_HeldRefBagReadOnlyMemory(in global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBagReadOnlyMemory host, ref AotContexts.HeldRefBagReadOnlyMemory native, global::Kassyi.Curius.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
+{
+global::System.ReadOnlySpan<global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag> view = host.Bags.Span;
+global::System.IntPtr viewBefore = global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.ViewDataBefore(launchArrays, host.Bags, native.Bags.Data);
+if (!global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(view) && viewBefore != global::System.IntPtr.Zero)
+{
+AotContexts.HeldRefBag* shadow = (AotContexts.HeldRefBag*)viewBefore;
+for (int i = 0; i < view.Length; i++)
+{
+UnmarshalArrays_HeldRefBag(in view[i], ref shadow[i], launchArrays, hStream);
+}
+}
+}
 }
 public static void AliasHeldArrays_HeldRefBagReadOnlyMemory(ref global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBagReadOnlyMemory host, global::Kassyi.Curius.Runtime.Interop.HostAliasHeldArrays held)
 {
@@ -549,6 +607,7 @@ global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Leaves.Data = handle.AddrOfPinnedObject();
 }
+global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.RecordView(allocatedPtrs as global::Kassyi.Curius.Runtime.Interop.HostArrayRegions, host.Leaves, native.Leaves.Data);
 native.Leaves.Length = view.Length;
 }
 }
@@ -561,6 +620,21 @@ public static unsafe void UnmarshalArrays_HeldAutoLeafReadOnlyMemory(in global::
 }
 public static unsafe void Unmarshal_HeldAutoLeafReadOnlyMemory(ref global::Kassyi.Curius.Tests.Shared.Differential.HeldAutoLeafReadOnlyMemory host, ref AotContexts.HeldAutoLeafReadOnlyMemory native, global::Kassyi.Curius.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
+{
+global::System.ReadOnlySpan<global::Kassyi.Curius.Tests.Shared.Differential.HeldAutoLeaf> view = host.Leaves.Span;
+global::System.IntPtr viewBefore = global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.ViewDataBefore(launchArrays, host.Leaves, native.Leaves.Data);
+if (native.Leaves.Length != view.Length || native.Leaves.Data != viewBefore || (global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(view) && native.Leaves.Data != global::System.IntPtr.Zero))
+{
+if (native.Leaves.Data == global::System.IntPtr.Zero && native.Leaves.Length == 0)
+{
+host.Leaves = default;
+}
+else
+{
+global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.MarkViewReassigned(launchArrays, "HeldAutoLeafReadOnlyMemory.Leaves");
+}
+}
+}
 }
 public static unsafe void UnmarshalArrays_HeldAutoLeafReadOnlyMemory(in global::Kassyi.Curius.Tests.Shared.Differential.HeldAutoLeafReadOnlyMemory host, ref AotContexts.HeldAutoLeafReadOnlyMemory native, global::Kassyi.Curius.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {

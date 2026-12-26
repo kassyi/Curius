@@ -12,6 +12,9 @@ namespace Kassyi.Curius.Compiler.Marshaling;
 /// </param>
 /// <param name="ConvertedElementMarshalMethodName"><c>AotContexts.Marshal_{key}</c> of that element, otherwise <see langword="null"/>.</param>
 /// <param name="ConvertedElementUnmarshalMethodName"><c>AotContexts.Unmarshal_{key}</c> of that element, otherwise <see langword="null"/>.</param>
+/// <param name="ConvertedElementUnmarshalArraysMethodName">
+/// <c>AotContexts.UnmarshalArrays_{key}</c> of that element when it has array fields, otherwise <see langword="null"/>.
+/// </param>
 /// <param name="ConvertedElementHasArrayFields">
 /// Whether the converted element has array fields (<see cref="TransferClassifier.TryFindArrayField"/>), which
 /// <c>Marshal_</c> handles even for an <c>[Out]</c> array.
@@ -25,6 +28,7 @@ internal readonly record struct ParameterTransfer(
     string? ConvertedElementAotStructPath,
     string? ConvertedElementMarshalMethodName,
     string? ConvertedElementUnmarshalMethodName,
+    string? ConvertedElementUnmarshalArraysMethodName,
     bool ConvertedElementHasArrayFields,
     string? ConvertedElementCopyArraysMethodName)
 {
@@ -39,6 +43,7 @@ internal readonly record struct ParameterTransfer(
         {
             return new ParameterTransfer(
                 !HostShadowStructs.IsConverted(marshaledType, dialect),
+                null,
                 null,
                 null,
                 null,
@@ -77,6 +82,7 @@ internal readonly record struct ParameterTransfer(
             AotHostNames.GetAotStructPath(element, kernelClass),
             AotHostNames.GetQualifiedMarshalMethodName(element, kernelClass),
             AotHostNames.GetQualifiedUnmarshalMethodName(element, kernelClass),
+            hasArrayFields ? AotHostNames.GetQualifiedUnmarshalArraysMethodName(element, kernelClass) : null,
             hasArrayFields,
             hasArrayFields && !dialect.IsCuda ? AotHostNames.GetQualifiedCopyArraysMethodName(element, kernelClass) : null);
     }

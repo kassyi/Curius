@@ -263,7 +263,8 @@ internal readonly struct LaunchAliasPlan
             if (shape.IsArray)
             {
                 _ranges.Add(AliasRange.ForArray(pinned, shape.SpanExpression, shape.LengthExpression, element, traits,
-                    shape.Name));
+                    shape.Name,
+                    shape.ReturnsElementArrays ? shape.Cuda.ConvertedElementUnmarshalArraysMethodName : null));
                 return;
             }
 
