@@ -54,7 +54,6 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
     private readonly Lock _gate = new();
     private readonly Lock _disposeGate = new();
     private readonly SemaphoreSlim _request = new(0);
-    private readonly SemaphoreSlim _done = new(0);
     private readonly Thread? _thread;
     private IntPtr _upload;
     private IntPtr _download;
@@ -160,10 +159,18 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
         }
     }
 
-    /// <summary>One call of <see cref="RunBlock"/> and its own result, so that no later call can overwrite it; the
-    /// semaphores order the writes and the reads.</summary>
+    /// <summary>One call of <see cref="RunBlock"/>, its own result and its own end, so that no later call can overwrite
+    /// or take either; the lock of <see cref="Complete"/> and <see cref="WaitThroughInterrupts"/> orders the writes
+    /// before the reads.</summary>
     private sealed class BlockRequest(long delta, IDivstepBackground? background)
     {
+        // A plain monitor object: Monitor.Wait needs one, System.Threading.Lock has no condition wait
+        private readonly object _sync = new();
+
+        // Set once by the driver thread when this block ended, never reset and never shared with another block: a state,
+        // not a count, so an interrupt of the waiting caller cannot leave a stale wake-up for the next block
+        private bool _completed;
+
         public long Delta { get; } = delta;
 
         public IDivstepBackground? Background { get; } = background;
@@ -171,6 +178,45 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
         public long Result { get; set; }
 
         public Exception? Error { get; set; }
+
+        /// <summary>Marks the block ended and wakes its caller; called once, by the driver thread.</summary>
+        public void Complete()
+        {
+            lock (_sync)
+            {
+                _completed = true;
+                Monitor.PulseAll(_sync);
+            }
+        }
+
+        /// <summary>
+        /// Waits until the block ended, also when the thread is interrupted during the wait or while it takes the lock;
+        /// returns whether it was. Each pass reads the state again, so an interrupt at any point only repeats the wait.
+        /// </summary>
+        public bool WaitThroughInterrupts()
+        {
+            var interrupted = false;
+            while (true)
+            {
+                try
+                {
+                    lock (_sync)
+                    {
+                        while (!_completed)
+                        {
+                            Monitor.Wait(_sync);
+                        }
+                    }
+
+                    return interrupted;
+                }
+                catch (ThreadInterruptedException)
+                {
+                    // Kept, not dropped: the caller sets the interrupt again on its thread once the wait is over
+                    interrupted = true;
+                }
+            }
+        }
     }
 
     /// <summary>A hook of the tests on the pinned upload of a turn: the descriptor word, then the four
@@ -203,6 +249,9 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
 
     /// <summary>Gets whether a <see cref="Dispose"/> told the driver thread to stop; for the tests.</summary>
     internal bool IsAborting => Volatile.Read(ref _abort) != 0;
+
+    /// <summary>Gets whether the driver thread has ended, or never started; for the tests.</summary>
+    internal bool ThreadEnded => _thread is not { IsAlive: true };
 
     /// <summary>
     /// Gets or sets the hook of the tests that takes over each free of a pinned buffer: it receives the buffer's name
@@ -244,6 +293,9 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
     /// usable.</exception>
     /// <exception cref="NotSupportedException">The user captures the workspace stream; the driver stays usable when the
     /// capture is seen before the hand-over.</exception>
+    /// <exception cref="ThreadInterruptedException">The calling thread was interrupted before the block was handed over;
+    /// no block ran. An interrupt after the hand-over does not end the call: it returns or throws as the block ended,
+    /// and the interrupt is set again on the calling thread, so its next blocking wait throws it.</exception>
     public long RunBlock(long delta, IDivstepBackground? background = null)
     {
         if (_thread is { } own && Thread.CurrentThread == own)
@@ -287,24 +339,16 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
             _request.Release();
         }
 
-        // The release of _done belongs to this block: leaving before it came would hand it to the next call, which would
-        // then return before its own block ran. An interrupt is kept and thrown once the block has ended
-        ExceptionDispatchInfo? interrupted = null;
-        while (true)
+        // The caller leaves only after its own block ended: leaving earlier would let the next call start while this block
+        // still runs. An interrupt during the wait is kept and set again on this thread afterwards, so that neither the
+        // block's result or failure nor the interrupt is lost
+        var interrupted = request.WaitThroughInterrupts();
+        Interlocked.Decrement(ref _waiting);
+        if (interrupted)
         {
-            try
-            {
-                _done.Wait();
-                break;
-            }
-            catch (ThreadInterruptedException interrupt)
-            {
-                interrupted ??= ExceptionDispatchInfo.Capture(interrupt);
-            }
+            Thread.CurrentThread.Interrupt();
         }
 
-        Interlocked.Decrement(ref _waiting);
-        interrupted?.Throw();
         if (request.Error is { } error)
         {
             ExceptionDispatchInfo.Throw(error);
@@ -366,7 +410,7 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
                 _blockIndex++;
             }
 
-            _done.Release();
+            request.Complete();
             BlockEnded?.Invoke();
         }
     }
@@ -665,6 +709,10 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
     /// call during another <see cref="Dispose"/> returns after that one ended. Between blocks, the free may wait for
     /// work the caller has on the workspace's streams.
     /// </summary>
+    /// <remarks>
+    /// An interrupt of the calling thread does not end the call early: it returns or throws only after the driver thread
+    /// ended and the free ran, and the interrupt is set again on the calling thread, so its next blocking wait throws it.
+    /// </remarks>
     /// <exception cref="InvalidOperationException">Called on the driver thread (from a background callback): the
     /// driver cannot wait for its own thread.</exception>
     public void Dispose()
@@ -675,30 +723,85 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
                 "The block driver cannot be disposed on its own thread (from a background callback).");
         }
 
-        // A second Dispose returns only after the first freed everything: its caller may dispose the workspace next
-        lock (_disposeGate)
+        var interrupted = false;
+        try
         {
-            lock (_gate)
+            // A second Dispose returns only after the first freed everything: its caller may dispose the workspace next
+            interrupted |= EnterThroughInterrupts(_disposeGate);
+            try
             {
-                if (_disposed != 0)
+                interrupted |= EnterThroughInterrupts(_gate);
+                try
                 {
-                    return;
+                    if (_disposed != 0)
+                    {
+                        return;
+                    }
+
+                    _disposed = 1;
+                }
+                finally
+                {
+                    _gate.Exit();
                 }
 
-                _disposed = 1;
+                StopAndRelease(ref interrupted);
             }
-
-            StopAndRelease();
+            finally
+            {
+                _disposeGate.Exit();
+            }
+        }
+        finally
+        {
+            if (interrupted)
+            {
+                Thread.CurrentThread.Interrupt();
+            }
         }
     }
 
-    private void StopAndRelease()
+    // Enters the lock, also when the thread is interrupted while it waits for it; returns whether it was
+    private static bool EnterThroughInterrupts(Lock gate)
+    {
+        var interrupted = false;
+        while (true)
+        {
+            try
+            {
+                gate.Enter();
+                return interrupted;
+            }
+            catch (ThreadInterruptedException)
+            {
+                // Kept, not dropped: Dispose sets the interrupt again on its thread at the end
+                interrupted = true;
+            }
+        }
+    }
+
+    private void StopAndRelease(ref bool interrupted)
     {
         Volatile.Write(ref _abort, 1);
         _request.Release();
-        _thread?.Join();
 
-        // The driver thread released a waiting RunBlock before it ended; that RunBlock leaves the semaphore at once
+        // An interrupt must not leave the join: the frees below would then never run, and a second Dispose returns at
+        // once because _disposed is set
+        while (_thread is { } thread)
+        {
+            try
+            {
+                thread.Join();
+                break;
+            }
+            catch (ThreadInterruptedException)
+            {
+                // Kept, not dropped: Dispose sets the interrupt again on its thread at the end
+                interrupted = true;
+            }
+        }
+
+        // The driver thread completed a waiting RunBlock before it ended; that RunBlock leaves its wait at once
         var spin = default(SpinWait);
         while (Volatile.Read(ref _waiting) != 0)
         {
@@ -706,7 +809,6 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
         }
 
         _request.Dispose();
-        _done.Dispose();
         if (ReleaseResources() is { } failure)
         {
             ExceptionDispatchInfo.Throw(failure);

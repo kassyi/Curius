@@ -377,11 +377,48 @@ public class DivstepBlockDriverTests(ITestOutputHelper output)
         RunChecked(rig, -1, f, g, "after the refused call");
     });
 
-    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DivstepBlockDriver.cs:RunBlock `catch (ThreadInterruptedException interrupt)` -> `finally` (the interrupt leaves the wait: the caller leaves before its block ended and the next call is refused)
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DivstepBlockDriver.cs:WaitThroughInterrupts `interrupted = true;` -> `throw;` (the interrupt leaves the wait before the block ended)
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DivstepBlockDriver.cs:RunBlock `Thread.CurrentThread.Interrupt();` removed (the interrupt is lost)
+    // input: (64, 2^14, 2^7); the caller interrupts itself before RunBlock, so its first wait for the block's end throws at once
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void RunBlock_InterruptPendingAtTheCall_ReturnsTheBlockAndKeepsTheInterrupt() => AssertEnds(() =>
+    {
+        CudaCapability.EnsureGpuAvailable();
+        var random = new Random(Seed + 25);
+        using var rig = new Rig(s_small);
+        var f = RandomTwosComplement(random, s_small.BlockSteps) | 1;
+        var g = RandomTwosComplement(random, s_small.BlockSteps);
+        rig.UploadStart(f, g);
+        Exception? thrown = null;
+        var got = 0L;
+        var endedAtReturn = -1;
+        var kept = false;
+        var caller = new Thread(() =>
+        {
+            thrown = Record.Exception(() =>
+            {
+                Thread.CurrentThread.Interrupt();
+                got = rig.Driver.RunBlock(1);
+                endedAtReturn = rig.Ended;
+                kept = NextWaitIsInterrupted();
+            });
+        });
+        caller.Start();
+        Assert.True(caller.Join(s_watchdog), "The interrupted caller did not end.");
+
+        Assert.Null(thrown);
+        Assert.Equal(s_small.BlockSteps / s_small.SubtreeSteps, endedAtReturn);
+        Assert.Equal(ReferenceChain(rig.Tree.Shape, 1, f, g).Delta, got);
+        Assert.True(kept, "The interrupt was lost.");
+        RunChecked(rig, -1, f, g, "after the interrupted call");
+    });
+
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DivstepBlockDriver.cs:WaitThroughInterrupts `interrupted = true;` -> `throw;` (the interrupt leaves the wait: the caller leaves before its block ended)
     // input: (256, 2^16, 2^9); Thread.Interrupt of the caller while it waits and the first product task of its block is held
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
-    public void RunBlock_CallerInterruptedDuringABlock_ThrowsAfterTheBlockAndTheNextRuns() => AssertEnds(() =>
+    public void RunBlock_CallerInterruptedDuringABlock_ReturnsAfterTheBlockAndKeepsTheInterrupt() => AssertEnds(() =>
     {
         CudaCapability.EnsureGpuAvailable();
         var random = new Random(Seed + 24);
@@ -403,18 +440,17 @@ public class DivstepBlockDriverTests(ITestOutputHelper output)
         var g = RandomTwosComplement(random, s_wide.BlockSteps);
         rig.UploadStart(f, g);
         Exception? thrown = null;
-        var endedAtThrow = -1;
+        var got = 0L;
+        var endedAtReturn = -1;
+        var kept = false;
         var caller = new Thread(() =>
         {
-            try
+            thrown = Record.Exception(() =>
             {
-                rig.Driver.RunBlock(1);
-            }
-            catch (ThreadInterruptedException interrupt)
-            {
-                thrown = interrupt;
-                endedAtThrow = rig.Ended;
-            }
+                got = rig.Driver.RunBlock(1);
+                endedAtReturn = rig.Ended;
+                kept = NextWaitIsInterrupted();
+            });
         });
         caller.Start();
         try
@@ -435,10 +471,26 @@ public class DivstepBlockDriverTests(ITestOutputHelper output)
 
         Assert.True(caller.Join(s_watchdog), "The interrupted caller did not end.");
 
-        Assert.IsType<ThreadInterruptedException>(thrown);
-        Assert.Equal(s_wide.BlockSteps / s_wide.SubtreeSteps, endedAtThrow);
+        Assert.Null(thrown);
+        Assert.Equal(s_wide.BlockSteps / s_wide.SubtreeSteps, endedAtReturn);
+        Assert.Equal(ReferenceChain(rig.Tree.Shape, 1, f, g).Delta, got);
+        Assert.True(kept, "The interrupt was lost.");
         RunChecked(rig, -1, f, g, "after the interrupted block");
     });
+
+    /// <summary>Gets whether a blocking wait of the calling thread throws at once: an interrupt was set on it.</summary>
+    private static bool NextWaitIsInterrupted()
+    {
+        try
+        {
+            Thread.Sleep(s_watchdog);
+            return false;
+        }
+        catch (ThreadInterruptedException)
+        {
+            return true;
+        }
+    }
 
     // input: (64, 2^14, 2^7); the second window's low S bits differ from the first's
     [SkippableFact]
@@ -614,7 +666,7 @@ public class DivstepBlockDriverTests(ITestOutputHelper output)
         AssertFreedWhileIdle(frees);
     });
 
-    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DivstepBlockDriver.cs:StopAndRelease `_thread?.Join();` removed (frees while the subtree runs)
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DivstepBlockDriver.cs:StopAndRelease `thread.Join();` removed (the loop breaks at once: Dispose returns while the driver thread still runs)
     // input: (256, 2^16, 2^9); Dispose from the test thread while the subtree of turn 7 runs
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
@@ -639,13 +691,85 @@ public class DivstepBlockDriverTests(ITestOutputHelper output)
         });
         rig.UploadStart(
             RandomTwosComplement(random, s_wide.BlockSteps) | 1, RandomTwosComplement(random, s_wide.BlockSteps));
+        // The driver thread stays alive a while after it released the caller, so a Dispose that does not join it
+        // returns while it still runs
+        rig.Driver.BlockEnded = () => Thread.Sleep(200);
         var block = Task.Run(() => rig.Driver.RunBlock(1));
         Assert.True(signalled.Wait(s_watchdog), "The subtree of turn 7 did not start.");
         rig.Driver.Dispose();
+        Assert.True(rig.Driver.ThreadEnded, "Dispose returned before the driver thread ended.");
         var thrown = Assert.ThrowsAny<Exception>(() => block.Wait(s_watchdog));
         Assert.IsType<ObjectDisposedException>(Assert.IsType<AggregateException>(thrown).InnerException);
         AssertFreedWhileIdle(frees);
         Assert.Throws<ObjectDisposedException>(() => rig.Driver.RunBlock(1));
+    });
+
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DivstepBlockDriver.cs:StopAndRelease `interrupted = true;` -> `throw;` (the interrupt leaves the join: nothing is freed, and a second Dispose returns at once)
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DivstepBlockDriver.cs:Dispose `Thread.CurrentThread.Interrupt();` removed (the interrupt is lost)
+    // input: (256, 2^16, 2^9); the disposing thread interrupts itself first, while the first product task of the block is held
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void Dispose_InterruptPendingDuringABlock_FreesAfterTheThreadEndedAndKeepsTheInterrupt() => AssertEnds(() =>
+    {
+        CudaCapability.EnsureGpuAvailable();
+        var random = new Random(Seed + 26);
+        using var rig = new Rig(s_wide);
+        var frees = new List<(string Name, bool Busy)>();
+        rig.Driver.PinnedFreeTaken = (name, busy) => frees.Add((name, busy));
+        using var started = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        var once = 0;
+        rig.OnTask(() =>
+        {
+            if (Interlocked.Exchange(ref once, 1) == 0)
+            {
+                started.Set();
+
+                // Keep the block running until the disposing thread waits in its join
+                release.Wait(s_watchdog);
+            }
+        });
+        rig.UploadStart(
+            RandomTwosComplement(random, s_wide.BlockSteps) | 1, RandomTwosComplement(random, s_wide.BlockSteps));
+        var block = Task.Run(() => rig.Driver.RunBlock(1));
+        Exception? thrown = null;
+        var kept = false;
+        var threadEnded = false;
+        var disposer = new Thread(() =>
+        {
+            thrown = Record.Exception(() =>
+            {
+                Thread.CurrentThread.Interrupt();
+                rig.Driver.Dispose();
+                threadEnded = rig.Driver.ThreadEnded;
+                kept = NextWaitIsInterrupted();
+            });
+        });
+        try
+        {
+            Assert.True(started.Wait(s_watchdog), "The first product task did not start.");
+            disposer.Start();
+
+            // The pending interrupt throws at the first wait, the join; a wait seen now is the join taken again
+            Assert.True(
+                SpinWait.SpinUntil(
+                    () => (disposer.ThreadState & ThreadState.WaitSleepJoin) != 0 || !disposer.IsAlive, s_watchdog),
+                "The disposing thread neither waited nor ended.");
+        }
+        finally
+        {
+            // Also after a failed assertion, so that the held task does not keep the block running
+            release.Set();
+        }
+
+        Assert.True(disposer.Join(s_watchdog), "The disposing thread did not end.");
+        var blockFailure = Assert.ThrowsAny<Exception>(() => block.Wait(s_watchdog));
+
+        Assert.Null(thrown);
+        Assert.True(threadEnded, "Dispose returned before the driver thread ended.");
+        Assert.True(kept, "The interrupt was lost.");
+        AssertFreedWhileIdle(frees);
+        Assert.IsType<ObjectDisposedException>(Assert.IsType<AggregateException>(blockFailure).InnerException);
     });
 
     /// <summary>A piece that disposes the driver from its own thread at one turn and keeps what it threw.</summary>
