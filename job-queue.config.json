@@ -49,7 +49,7 @@
     "defaultTestMemoryMb": 0
   },
   "compilerMemory": {
-    "largeBuilds": {}
+    "largeBuilds": { "spareMb": 4096 }
   },
   "resources": {
     "gpu": {

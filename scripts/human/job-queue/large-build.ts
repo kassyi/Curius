@@ -15,6 +15,11 @@ export interface LargeBuildRule {
    * (a server that keeps it, a reading that fails, a build with nothing to do) must not hold the others for ever.
    */
   settleMs: number;
+  /**
+   * One large build more than `atOnce` may compile while this much memory stays free, in MB, once every running job and
+   * the new one took all that is expected of them. Undefined: never more than `atOnce`.
+   */
+  spareMb?: number;
 }
 
 /** Where a running job is in its compile. */
@@ -102,6 +107,26 @@ export class LargeBuildWatch<J extends { grantedAt: number }> {
 
   get atOnce(): number {
     return this.rule.atOnce;
+  }
+
+  get spareMb(): number | undefined {
+    return this.rule.spareMb;
+  }
+
+  expectedMb(job: J): number {
+    return this.source.expectedMb(job);
+  }
+
+  /**
+   * What the compile of a running job is still to take, in MB: 0 for a job that does not compile, all that is expected
+   * while no reading tells what it holds. Undefined when nobody expected the compile to be large: its peak is not known.
+   */
+  compileOwedMb(job: J, now: number): number | undefined {
+    if (!this.isCompiling(job)) {
+      return 0;
+    }
+    const expectedMb = this.source.expectedMb(job);
+    return expectedMb >= this.rule.mb ? Math.max(0, expectedMb - (this.source.read(job, now).heldMb ?? 0)) : undefined;
   }
 
   /** Takes what is known now of the running jobs, and forgets the ones that no longer run. */

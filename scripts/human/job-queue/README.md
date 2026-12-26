@@ -478,6 +478,11 @@ not attributed`; later claims say `is ambiguous`). A build root read from a comm
         half of its peak, one of its test hosts runs, or `settleSeconds` (240) passed. The peak must have reached `mb` or
         half of what was expected, so that a small project built first does not end it. The limit is for a compile whose
         end is not seen: a server that keeps its memory, a failed reading, a build with nothing to do.
+    -   *One more while memory allows* (`spareMb`, absent by default; 4096 here). A queue that holds large builds alone
+        leaves slots empty, since there is no small job to pass them. One build more than `atOnce` then starts when the
+        free memory, less what every running job is still to take and less the whole of the new build, leaves
+        `spareMb`. The learned share `r` does not count here, since builds that start together reach their peaks
+        together. A compile that nobody expected to be large, or a free memory that cannot be read, lets none start.
     -   *A job that compiles later* (a script that builds several times, or that nobody expected to build) counts again
         once its compile memory is at least `mb` and has risen by half of `mb` since its lowest point.
     -   *Scripts.* `bash run.sh` does not tell what it starts. The dotnet plugin reads the script, and the shell scripts
