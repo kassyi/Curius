@@ -30,6 +30,7 @@ internal static class ManagedStateMachineEmitter
     // The storage of a local declared again on every resume (ResumeLocals), before the state switch:
     // <type> <name> <initializer>;                                   (a SharedMemory<T>)
     // scoped <type> <name> = default;                                (assigned where it is declared)
+    // scoped <type> <name> = <parameter>;                            (a copy of a parameter for an argument)
     // Span<E> __curius_resume_storage_<name> = stackalloc E[<length>];
     // scoped <type> <name> = default;                                (a stackalloc span, bound where it is declared)
     // E* __curius_resume_storage_<name> = stackalloc E[<length>];
@@ -75,7 +76,7 @@ internal static class ManagedStateMachineEmitter
 
         writer.AppendIf(slot.Type.IsRefLikeType, "scoped ");
         AppendFieldType(writer, slot);
-        writer.AppendLine($" {slot.Name} = default;");
+        writer.AppendLine($" {slot.Name} {spelling.Initializer ?? "= default"};");
     }
 
     /// <summary>Writes the field type: a written type as written, <c>var</c> as the resolved type.</summary>
@@ -136,6 +137,7 @@ internal static class ManagedStateMachineEmitter
             }
 
             ManagedKeptParameters.AppendFields(writer, members, frame.KeptParameters);
+            ManagedKeptArguments.AppendFields(writer, members, frame.KeptArguments);
 
             foreach (var slot in frame.Slots)
             {

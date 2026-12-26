@@ -25,43 +25,88 @@ namespace Kassyi.Curius.Compiler.Lowering;
 /// after the resume. A span that the analyzer reports as CURI0039 is left out
 /// (<see cref="HeldRefLocal.IsReportedLive"/> makes the same split for <c>ref</c> locals).
 /// </para>
+/// <para>
+/// [WHY] The copy that the lowering takes of a parameter for a by-value argument (<c>Read(c, c.Position = 9)</c>) needs
+/// no value from an earlier state when only the resumes of that call read it again: the frame of the callee or of the
+/// caller has the values that the call was made with, and the references in the parameter are the same as then
+/// (<see cref="Analysis.KeptParameters.KeepsChanges"/>). The managed state machine takes it from the parameter again
+/// (<see cref="LoweredStateMachine.ParameterCopies"/>). A resume that comes before the call would take the changes of the
+/// arguments in between, so such a copy is reported.
+/// </para>
 /// </remarks>
 internal static class SpanAcrossStates
 {
     /// <summary>
-    /// The declarators among <paramref name="lowered"/>'s context fields that carry a span from one state into another.
+    /// The declarators among <paramref name="lowered"/>'s context fields that carry a span from one state into another,
+    /// and those that a resume takes from their parameter again instead.
     /// </summary>
     /// <param name="lowered">The lowered state machine.</param>
     /// <param name="semanticModel">The semantic model of the tree that declares <paramref name="method"/>.</param>
     /// <param name="method">The kernel or device function, or <see langword="null"/> when it is not known.</param>
-    public static ImmutableArray<VariableDeclaratorSyntax> Find(
+    public static (ImmutableArray<VariableDeclaratorSyntax> Carried,
+        ImmutableArray<VariableDeclaratorSyntax> ParameterCopies) Find(
         LoweredStateMachine lowered,
         SemanticModel? semanticModel,
         MethodDeclarationSyntax? method)
     {
         if (semanticModel is null || lowered.LoweredBody.Statements.LastOrDefault() is not SwitchStatementSyntax body)
         {
-            return ImmutableArray<VariableDeclaratorSyntax>.Empty;
+            return (ImmutableArray<VariableDeclaratorSyntax>.Empty, ImmutableArray<VariableDeclaratorSyntax>.Empty);
         }
 
         var candidates = FindCandidates(lowered, semanticModel, method?.Identifier.ValueText ?? "");
         if (candidates.IsEmpty)
         {
-            return ImmutableArray<VariableDeclaratorSyntax>.Empty;
+            return (ImmutableArray<VariableDeclaratorSyntax>.Empty, ImmutableArray<VariableDeclaratorSyntax>.Empty);
         }
 
         var states = ReadStates(body, candidates, semanticModel);
         var entries = FindResumeEntries(body);
         var carried = ImmutableArray.CreateBuilder<VariableDeclaratorSyntax>(candidates.Length);
+        var copies = ImmutableArray.CreateBuilder<VariableDeclaratorSyntax>();
         foreach (var (key, field) in candidates)
         {
-            if (IsCarriedIntoAnEntry(key, states, entries))
+            var live = FindLiveStates(key, states);
+            live.IntersectWith(entries);
+            if (live.Count == 0)
             {
-                carried.Add(field);
+                continue;
+            }
+
+            var isCopy = IsCopyOfKeptParameter(field, semanticModel) && IsReadOnlyByOneCall(key, states, live);
+            (isCopy ? copies : carried).Add(field);
+        }
+
+        return (RemoveReportedByAnalyzer(carried, semanticModel, method), copies.ToImmutable());
+    }
+
+    // Whether the lowering made the local as a copy of a parameter that has every change of it after a split
+    private static bool IsCopyOfKeptParameter(VariableDeclaratorSyntax field, SemanticModel semanticModel) =>
+        field.HasAnnotations(LoweringAnnotations.ArgumentTempAnnotationKind) &&
+        field.Initializer?.Value is IdentifierNameSyntax source &&
+        semanticModel.GetSymbol(source) is IParameterSymbol { RefKind: RefKind.None } parameter &&
+        KeptParameters.KeepsChanges(parameter, semanticModel.Compilation);
+
+    // Whether every read of the local is a by-value argument of the suspending call of one state, the only one of the
+    // states that a resume enters from which the local is read. The call has that state for itself, so only its own
+    // resumes enter it
+    private static bool IsReadOnlyByOneCall(DeclarationKey key, Dictionary<int, StateEvents> states,
+        HashSet<int> liveEntries)
+    {
+        if (liveEntries.Count != 1)
+        {
+            return false;
+        }
+
+        foreach (var pair in states)
+        {
+            if (!pair.Value.IsReadOnlyAsArgument(key, isCallState: liveEntries.Contains(pair.Key)))
+            {
+                return false;
             }
         }
 
-        return RemoveReportedByAnalyzer(carried, semanticModel, method);
+        return true;
     }
 
     // The hoisted locals that are redeclared on every resume and are ref structs (not ref locals or pointers)
@@ -136,11 +181,8 @@ internal static class SpanAcrossStates
         return states;
     }
 
-    // Whether a state that a resume enters reads the local before writing it, directly or through goto case
-    private static bool IsCarriedIntoAnEntry(
-        DeclarationKey key,
-        Dictionary<int, StateEvents> states,
-        HashSet<int> entries)
+    // The states that read the local before writing it, directly or through goto case
+    private static HashSet<int> FindLiveStates(DeclarationKey key, Dictionary<int, StateEvents> states)
     {
         var live = new HashSet<int>();
         var changed = true;
@@ -157,7 +199,7 @@ internal static class SpanAcrossStates
             }
         }
 
-        return entries.Overlaps(live);
+        return live;
     }
 
     // Leaves out the spans that the analyzer reports as CURI0039 itself: a local of a declaration statement that is live
@@ -231,20 +273,48 @@ internal static class SpanAcrossStates
         return reported;
     }
 
+    private enum LocalAccess
+    {
+        Read,
+        PassedToSuspendingCall,
+        Write
+    }
+
     // The reads, writes and jumps of one state, in the order they run: a jump records how many accesses precede it, so
     // that the writes before it can be told from the writes after it
     private sealed class StateEvents
     {
         // Created by the first access or jump: most states have none of one of the two
-        private ImmutableArray<(DeclarationKey Key, bool IsWrite)>.Builder? _accesses;
+        private ImmutableArray<(DeclarationKey Key, LocalAccess Access)>.Builder? _accesses;
         private ImmutableArray<(int Target, int AccessCount)>.Builder? _jumps;
 
-        public void AddAccess(DeclarationKey key, bool isWrite) =>
-            (_accesses ??= ImmutableArray.CreateBuilder<(DeclarationKey Key, bool IsWrite)>()).Add((key, isWrite));
+        public void AddAccess(DeclarationKey key, LocalAccess access) =>
+            (_accesses ??= ImmutableArray.CreateBuilder<(DeclarationKey Key, LocalAccess Access)>()).Add((key, access));
 
         public void AddJump(int target) =>
             (_jumps ??= ImmutableArray.CreateBuilder<(int Target, int AccessCount)>())
                 .Add((target, _accesses?.Count ?? 0));
+
+        // Whether the state reads the local only as a by-value argument of its suspending call, or not at all when it is
+        // not the state of the call
+        public bool IsReadOnlyAsArgument(DeclarationKey key, bool isCallState)
+        {
+            if (_accesses is null)
+            {
+                return true;
+            }
+
+            foreach (var (accessed, access) in _accesses)
+            {
+                if (accessed.Equals(key) && access != LocalAccess.Write &&
+                    !(isCallState && access == LocalAccess.PassedToSuspendingCall))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
 
         // Whether entering the state with the local unset reaches a read of it before a write: its own read comes
         // first, or a goto case that no write precedes leads to a state that is live
@@ -272,7 +342,7 @@ internal static class SpanAcrossStates
                     continue;
                 }
 
-                if (!accesses[i].IsWrite)
+                if (accesses[i].Access != LocalAccess.Write)
                 {
                     return !written;
                 }
@@ -318,7 +388,7 @@ internal static class SpanAcrossStates
             if (node.IsKind(SyntaxKind.SimpleAssignmentExpression) && TryGetKey(node.Left) is { } key)
             {
                 Visit(node.Right);
-                events.AddAccess(key, isWrite: true);
+                events.AddAccess(key, LocalAccess.Write);
                 return;
             }
 
@@ -331,9 +401,16 @@ internal static class SpanAcrossStates
             {
                 if (KeepsOutValue(node))
                 {
-                    events.AddAccess(key, isWrite: true);
+                    events.AddAccess(key, LocalAccess.Write);
                 }
 
+                return;
+            }
+
+            if (IsArgumentOfSuspendingCall(node) && node.RefKindKeyword.IsKind(SyntaxKind.None) &&
+                TryGetKey(node.Expression) is { } passed)
+            {
+                events.AddAccess(passed, LocalAccess.PassedToSuspendingCall);
                 return;
             }
 
@@ -344,7 +421,7 @@ internal static class SpanAcrossStates
         {
             if (TryGetKey(node) is { } key)
             {
-                events.AddAccess(key, isWrite: false);
+                events.AddAccess(key, LocalAccess.Read);
                 return;
             }
 

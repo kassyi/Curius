@@ -15,8 +15,9 @@ namespace Kassyi.Curius.Compiler.Analysis;
 /// <param name="PassedAgain">
 /// The fields that the managed code can neither name nor reach through a stub (a field of a type it cannot name, a
 /// <c>ref</c> field, a volatile field, a fixed buffer outside an unsafe build), which every resume of the managed state
-/// machine passes again as they were passed; the body must not change them. The native frame passes again those with a
-/// reference and keeps the others.
+/// machine passes again as they were passed; the body must not change them. The frame of a caller that reaches them keeps
+/// their values for the call (<see cref="KeptArgument"/>). The native frame keeps them all, except for the references
+/// inside them.
 /// </param>
 public sealed record KeptParameter(
     IParameterSymbol Parameter,

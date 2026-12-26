@@ -1180,6 +1180,8 @@ internal uint __curius_warp_path;
 internal byte[]? __curius_kept_0;
 internal byte[]? __curius_kept_1;
 internal byte[]? __curius_kept_2;
+internal bool __curius_suspended_0;
+internal byte[]? __curius_argument_0_0_0;
 internal int twice;
 internal int __curius_arg_temp_0;
 internal int __curius_call_temp_1;
@@ -1212,7 +1214,7 @@ goto case 1;
 
 case 1:
 {
-if (!global::Kassyi.Curius.Tests.Shared.Differential.PassedAgainParameterKernels.__curius_enter_Kassyi__Curius__Tests__Shared__Differential__PassedAgainParameterKernels__ReadHidden(c, __curius_ctx.__curius_arg_temp_0, ref __curius_ctx.__curius_call_frame_0, ref __curius_ctx.__curius_call_temp_1))
+if (!global::Kassyi.Curius.Core.ManagedGpuContext.__curius_end_call(global::Kassyi.Curius.Tests.Shared.Differential.PassedAgainParameterKernels.__curius_enter_Kassyi__Curius__Tests__Shared__Differential__PassedAgainParameterKernels__ReadHidden(global::Kassyi.Curius.Tests.Shared.Differential.HiddenTypeCursor.__curius_keep_argument_Kassyi__Curius__Tests__Shared__Differential__HiddenTypeCursor__ChangedBeforeTheCall_0_0(c, __curius_ctx.__curius_suspended_0, ref __curius_ctx.__curius_argument_0_0_0), __curius_ctx.__curius_arg_temp_0, ref __curius_ctx.__curius_call_frame_0, ref __curius_ctx.__curius_call_temp_1), ref __curius_ctx.__curius_suspended_0))
 {
 __curius_ctx.__curius_state = 1;
 return false;
@@ -1240,6 +1242,16 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_keep(ref __curius_ctx.__cu
 public static uint __curius_number_frame_Kassyi__Curius__Tests__Shared__Differential__HiddenTypeCursor__ChangedBeforeTheCall(ref object? __curius_ctx, uint next) => ((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__HiddenTypeCursor__ChangedBeforeTheCall)(__curius_ctx ??= new __curius_frame_Kassyi__Curius__Tests__Shared__Differential__HiddenTypeCursor__ChangedBeforeTheCall())).__curius_number_warp_paths(next);
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static bool __curius_enter_Kassyi__Curius__Tests__Shared__Differential__HiddenTypeCursor__ChangedBeforeTheCall(global::Kassyi.Curius.Tests.Shared.Differential.HiddenTypeCursor c, ref object? __curius_ctx, ref int __curius_result) => __curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__HiddenTypeCursor__ChangedBeforeTheCall(c, ((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__HiddenTypeCursor__ChangedBeforeTheCall)(__curius_ctx ??= new __curius_frame_Kassyi__Curius__Tests__Shared__Differential__HiddenTypeCursor__ChangedBeforeTheCall())), ref __curius_result);
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+private static global::Kassyi.Curius.Tests.Shared.Differential.HiddenTypeCursor __curius_keep_argument_Kassyi__Curius__Tests__Shared__Differential__HiddenTypeCursor__ChangedBeforeTheCall_0_0(global::Kassyi.Curius.Tests.Shared.Differential.HiddenTypeCursor value, bool suspended, scoped ref byte[]? kept0) {
+if (suspended) {
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_restore(kept0, ref value._hidden, 1);
+}
+else {
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_keep(ref kept0, ref value._hidden, 1);
+}
+return value;
+}
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__HiddenTypeCursor__ChangedBeforeTheCall = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
 new global::Kassyi.Curius.Core.ManagedRaceSite("PassedAgainParameterKernels.cs", 73, 58, "ChangedBeforeTheCall", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),

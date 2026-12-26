@@ -150,6 +150,11 @@ internal sealed partial class ManagedExecutionRewriter
             throw new InvalidOperationException("A lowered resume call does not wrap a call to a device function.");
         }
 
+        var callFrame = frameIndex.Token.Value is int index && index < _callFrames.Length
+            ? _callFrames[index]
+            : throw new InvalidOperationException(
+                $"A resume call names frame {frameIndex.Token.ValueText}, which the context does not hold.");
+
         var callArguments = SyntaxFactory.SeparatedList<ArgumentSyntax>();
         var written = call.ArgumentList.Arguments;
 
@@ -178,15 +183,17 @@ internal sealed partial class ManagedExecutionRewriter
 
             // The frame and the result follow the user's arguments, so every argument is passed by position
             var visited = (Visit(argument) as ArgumentSyntax ?? argument).WithNameColon(null);
+            if (KeptArguments is not null)
+            {
+                visited = visited.WithExpression(
+                    KeptArguments.Wrap(index, callee.Parameters[i], visited.Expression));
+            }
+
             callArguments = callArguments.Add(visited.RefKindKeyword.IsKind(SyntaxKind.OutKeyword)
                 ? visited.WithRefKindKeyword(SyntaxFactory.Token(SyntaxKind.RefKeyword))
                 : visited);
         }
 
-        var callFrame = frameIndex.Token.Value is int index && index < _callFrames.Length
-            ? _callFrames[index]
-            : throw new InvalidOperationException(
-                $"A resume call names frame {frameIndex.Token.ValueText}, which the context does not hold.");
         callArguments = callArguments.Add(CreateFrameArgument(frameIndex.Token.ValueText, callFrame));
 
         if (arguments.Count > 2)
@@ -199,9 +206,10 @@ internal sealed partial class ManagedExecutionRewriter
         var prefix = callFrame.ThroughEntry
             ? CuriusInternalNames.SuspendingCall.EnterPrefix
             : CuriusInternalNames.Kernel.StateMachinePrefix;
-        return SyntaxFactory.InvocationExpression(
+        var stateMachine = SyntaxFactory.InvocationExpression(
             SyntaxFactory.ParseExpression(ManagedStateMachineEmitter.GetDeviceFunctionMember(callee, prefix)),
             SyntaxFactory.ArgumentList(callArguments));
+        return KeptArguments?.WrapCall(index, stateMachine) ?? stateMachine;
     }
 
     // The arguments that the expanded params parameter at paramsOrdinal receives, and the others; all of them are

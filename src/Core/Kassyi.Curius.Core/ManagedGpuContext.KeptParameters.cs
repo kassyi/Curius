@@ -56,4 +56,18 @@ public static partial class ManagedGpuContext
             ref MemoryMarshal.GetArrayDataReference(kept),
             (uint)size);
     }
+
+    /// <summary>
+    /// Records whether a call of a device function is suspended, so that the caller passes the same arguments when it
+    /// goes on with the call, and new ones when it calls again.
+    /// </summary>
+    /// <param name="completed">Whether the call completed.</param>
+    /// <param name="suspended">What the frame of the caller holds for the call.</param>
+    /// <returns><paramref name="completed"/>.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static bool __curius_end_call(bool completed, ref bool suspended)
+    {
+        suspended = !completed;
+        return completed;
+    }
 }

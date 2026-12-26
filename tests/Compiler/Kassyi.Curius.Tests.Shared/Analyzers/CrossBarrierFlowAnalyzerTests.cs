@@ -229,6 +229,8 @@ public class CrossBarrierFlowAnalyzerTests : TranspilerTestBase
         // mutant: UnkeptArguments.Exist always false -> the Lost functions of HiddenPartCursor are lost
         // mutant: UnkeptArguments without the way through a reference -> LostBehindAReference is lost
         // mutant: UnkeptArguments without the parts of ReferenceEscapes -> the functions that store an address are lost
+        // mutant: ReferencePartChanges.MayChange always false -> LostToALaterWrite and LostToALaterWriteOfAnAlias are lost
+        // mutant: KeptParameters.GetKeptByCaller that keeps nothing -> the Kept functions of HiddenPartCursor are reported
         // mutant: ReferenceWrites.IsReferenceTo without the captured parameter -> LostCapturedArray is lost
         const string TestCase = "Analyzers/BarrierUsage/UnkeptArgumentKernels.cu.cs";
         var (compilation, _, _) = RoslynTestUtility.GetTestCaseContext(TestCase);
@@ -242,7 +244,7 @@ public class CrossBarrierFlowAnalyzerTests : TranspilerTestBase
         Assert.Equal(
             [
                 "LostBehindAReference(c)", "LostBesideAReference(c)", "LostCapturedArray(c)", "LostInACallee(c)",
-                "LostThroughARefField(c)", "LostToALaterWrite(c)", "LostToALaterWriteOfAnAlias(c)",
+                "LostThroughARefField(c)", "LostToALaterConstructor(c)", "LostToALaterWrite(c)", "LostToALaterWriteOfAnAlias(c)",
                 "LostToASavedAddress(c)", "LostToAnEarlierNumber(c)", "LostToAnEarlierPointer(c)"
             ],
             diagnostics

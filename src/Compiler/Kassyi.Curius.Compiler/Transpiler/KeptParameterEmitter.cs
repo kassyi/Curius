@@ -52,7 +52,13 @@ internal static class KeptParameterEmitter
                 WriteAssignment(name, ImmutableArray<StructAbiMember>.Empty, ref context);
             }
 
-            if (kept.References.IsEmpty && !kept.PassedAgain.AsStackEnumerable().Any(IsPassedAgainByNative))
+            var references = kept.References.ToBuilder();
+            foreach (var path in kept.PassedAgain)
+            {
+                KeptParameters.AddReferences(path, references);
+            }
+
+            if (references.Count == 0)
             {
                 continue;
             }
@@ -60,28 +66,12 @@ internal static class KeptParameterEmitter
             writer.Append("else");
             using (writer.Scope())
             {
-                foreach (var path in kept.References)
+                foreach (var path in references)
                 {
                     WriteAssignment(name, path, ref context);
                 }
-
-                foreach (var path in kept.PassedAgain)
-                {
-                    if (IsPassedAgainByNative(path))
-                    {
-                        WriteAssignment(name, path, ref context);
-                    }
-                }
             }
         }
-    }
-
-    // A field that the managed code passes again, which the native frame passes again as well when it holds a reference
-    // (a ref field among them), so that both paths see the same part; it keeps the others
-    private static bool IsPassedAgainByNative(ImmutableArray<StructAbiMember> path)
-    {
-        var last = path[path.Length - 1];
-        return last.StorageField is not { RefKind: RefKind.None } || KeptParameters.HoldsReference(last.Type);
     }
 
     // <name>.<path>=__curius_in_<name>.<path>;

@@ -29,7 +29,8 @@ internal static class ManagedContextFields
     /// </summary>
     /// <remarks>
     /// Declarations are keyed by <see cref="DeclarationKey"/> (symbol and region), so the copies of one declaration
-    /// that an expansion stamped with different regions get fields of their own.
+    /// that an expansion stamped with different regions get fields of their own. The
+    /// <paramref name="parameterCopies"/> (<see cref="LoweredStateMachine.ParameterCopies"/>) start as their parameter.
     /// </remarks>
     public static (ImmutableArray<ManagedContextField> LocalInits, ImmutableArray<ManagedContextField> RegularFields,
         Dictionary<DeclarationKey, ManagedContextField> UnhoistedLocals,
@@ -38,7 +39,8 @@ internal static class ManagedContextFields
             IReadOnlyList<VariableDeclaratorSyntax>? contextFields,
             SemanticModel semanticModel,
             string kernelName,
-            SyntaxNode loweredBody)
+            SyntaxNode loweredBody,
+            ImmutableArray<VariableDeclaratorSyntax> parameterCopies = default)
     {
         var regularFields = ImmutableArray.CreateBuilder<ManagedContextField>();
         var localInits = ImmutableArray.CreateBuilder<ManagedContextField>();
@@ -115,6 +117,11 @@ internal static class ManagedContextFields
                         break;
                     case ResumeLocalKind.Bound:
                         slotKind = FrameSlotKind.Redeclared;
+                        // The parameter that the temporary is a copy of (LoweredStateMachine.ParameterCopies)
+                        slotInitializer = !parameterCopies.IsDefaultOrEmpty && parameterCopies.Contains(field) &&
+                                          field.Initializer is { } copied
+                            ? ManagedStateMachineEmitter.ToSource(copied.WithoutTrivia())
+                            : null;
                         break;
                     case ResumeLocalKind.Unsupported:
                         slotKind = FrameSlotKind.Unsupported;

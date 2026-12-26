@@ -16,6 +16,11 @@ internal sealed record StateMachineFrame(
     /// <summary>The by-value ref struct parameters that the frame keeps across a split.</summary>
     public ImmutableArray<KeptParameter> KeptParameters { get; init; } = ImmutableArray<KeptParameter>.Empty;
 
+    /// <summary>
+    /// The by-value arguments of the suspending calls that the managed frame keeps for a callee that cannot reach them.
+    /// </summary>
+    public ImmutableArray<ManagedKeptArgument> KeptArguments { get; init; } = ImmutableArray<ManagedKeptArgument>.Empty;
+
     /// <summary>The member that holds the elements of each array value of the frame (<see cref="FrameSlotKind.StackStorage"/>).</summary>
     public Dictionary<StackStorageKey, string> GetStackStorageMembers()
     {

@@ -4,14 +4,20 @@ using Microsoft.CodeAnalysis.Operations;
 namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
-/// Whether a function passes the value of a ref struct parameter on to a suspending function whose own frame cannot keep
-/// it, while something else may change the variable, for <see cref="KeptParameters"/>.
+/// Whether a function passes the value of a ref struct parameter on to a suspending function while something else may
+/// change the variable, and neither of the two frames can keep the value, for <see cref="KeptParameters"/>.
 /// </summary>
 /// <remarks>
 /// <para>
 /// [WHY] Every resume of such a callee passes the argument again, so the callee sees each change that the variable of the
-/// caller got after the call began (<c>Read(c, ref c.Position)</c>). Which of the two frames can keep the value depends
-/// on the fields that each function reaches, so that a caller that keeps its own variable says nothing about the callee.
+/// caller got after the call began (<c>Read(c, ref c.Position)</c>), unless a frame keeps the value of the argument: that
+/// of the callee, or that of the caller for the parts that only the caller reaches
+/// (<see cref="KeptParameters.GetKeptByCaller"/>).
+/// </para>
+/// <para>
+/// A later argument that writes such a part is not looked for here (<c>Read(c, c.Hidden = 1)</c>). Its write is a change
+/// of the parameter, which <see cref="KeptParameters.KeepsChanges"/> finds, and the copy that the lowering takes of a
+/// variable passed by reference is reported by <see cref="Lowering.SpanAcrossStates"/>.
 /// </para>
 /// <para>
 /// A function that takes the variable by reference passes on the same variable and is followed, with the parts of it that
@@ -96,11 +102,19 @@ internal sealed class UnkeptArguments
         }
 
         var passed = GetPath(argument.Value, variable);
-        foreach (var part in Rebase(GetChangeable(argument, variable, exposed), passed))
+        var unkept = KeptParameters.GetKeptByCaller(target, variable.ContainingSymbol.ContainingType, _compilation).Unkept;
+        return Overlap(GetChangeable(argument, variable, exposed), passed, unkept);
+    }
+
+    // Whether one of the changed parts of the variable is, inside the part at <passed>, one of <parts>
+    private static bool Overlap(ImmutableArray<FieldPath> changed, in FieldPath passed,
+        ImmutableArray<ImmutableArray<StructAbiMember>> parts)
+    {
+        foreach (var part in Rebase(changed, passed))
         {
-            foreach (var again in kept.PassedAgain)
+            foreach (var other in parts)
             {
-                if (part.Overlaps(GetPath(again)))
+                if (part.Overlaps(GetPath(other)))
                 {
                     return true;
                 }
@@ -132,12 +146,7 @@ internal sealed class UnkeptArguments
     private ImmutableArray<FieldPath> GetChangeable(IArgumentOperation passed, IParameterSymbol variable,
         ImmutableArray<FieldPath> exposed)
     {
-        if (!_escapes.TryGetValue(variable, out var escapes))
-        {
-            escapes = ReferenceEscapes.Find((IMethodSymbol)variable.ContainingSymbol, variable, _compilation);
-            _escapes.Add(variable, escapes);
-        }
-
+        var escapes = GetEscapes(variable);
         var parts = ImmutableArray.CreateBuilder<FieldPath>();
         parts.AddRange(exposed);
         parts.AddRange(escapes.Parts);
@@ -147,38 +156,48 @@ internal sealed class UnkeptArguments
             return parts.ToImmutable();
         }
 
-        // A by-value argument is read before the arguments after it run
-        var byValue = passed.Parameter?.RefKind == RefKind.None;
-        var after = false;
         foreach (var child in call.ChildOperations)
         {
-            if (child == passed)
+            if (child != passed && IsByReference(child))
             {
-                after = byValue;
-                continue;
+                var value = GetValue(child);
+                AddNamed(value, variable, escapes, parts);
             }
-
-            var isReceiver = child is not IArgumentOperation;
-            var value = child is IArgumentOperation other ? other.Value : child;
-            var byReference = isReceiver ||
-                              child is IArgumentOperation { Parameter.RefKind: RefKind.Ref or RefKind.Out };
-            AddChangedBy(value, byReference, after, variable, escapes, parts);
         }
 
         return parts.ToImmutable();
     }
 
-    // An argument passed by reference may change the part that it refers to while the callee runs; one evaluated after
-    // the value was read changes what it writes
-    private static void AddChangedBy(IOperation value, bool byReference, bool after, IParameterSymbol variable,
-        ReferenceEscapes escapes, ImmutableArray<FieldPath>.Builder parts)
+    private ReferenceEscapes GetEscapes(IParameterSymbol variable)
+    {
+        if (!_escapes.TryGetValue(variable, out var escapes))
+        {
+            escapes = ReferenceEscapes.Find((IMethodSymbol)variable.ContainingSymbol, variable, _compilation);
+            _escapes.Add(variable, escapes);
+        }
+
+        return escapes;
+    }
+
+    // An operand of a call: an argument, or the receiver
+    private static IOperation GetValue(IOperation operand) => operand is IArgumentOperation argument
+        ? argument.Value
+        : operand;
+
+    // Whether the callee may write the operand
+    private static bool IsByReference(IOperation operand) =>
+        operand is not IArgumentOperation { Parameter.RefKind: not (RefKind.Ref or RefKind.Out) };
+
+    // The parts to which <value> refers: the named one of the variable, and those of a ref local to a part of it
+    private static void AddNamed(IOperation value, IParameterSymbol variable, ReferenceEscapes escapes,
+        ImmutableArray<FieldPath>.Builder parts)
     {
         foreach (var operation in value.DescendantsAndSelf())
         {
             ImmutableArray<FieldPath> named;
             if (ReferenceWrites.IsReferenceTo(operation, variable))
             {
-                named = ImmutableArray.Create(byReference ? GetPath(value, variable) : FieldPath.Unknown);
+                named = ImmutableArray.Create(GetNamedPath(operation));
             }
             else if (operation is not ILocalReferenceOperation { Local: var local } ||
                      !escapes.Aliases.TryGetValue(local, out named))
@@ -186,12 +205,21 @@ internal sealed class UnkeptArguments
                 continue;
             }
 
-            if (byReference ||
-                (after && VariableUses.Follow(operation, static _ => true, out _) != VariableUse.Read))
-            {
-                parts.AddRange(named);
-            }
+            parts.AddRange(named);
         }
+    }
+
+    // The fields that the expression names from the variable at <use>: v.A.B of v.A.B[i] or v.A.B.Call()
+    private static FieldPath GetNamedPath(IOperation use)
+    {
+        var path = FieldPath.Root;
+        while (use.Parent is IFieldReferenceOperation { Field.RefKind: RefKind.None } field && field.Instance == use)
+        {
+            path = path.Add(field.Field);
+            use = field;
+        }
+
+        return path;
     }
 
     // The parts as seen from the part at <start>, without those that lie outside it

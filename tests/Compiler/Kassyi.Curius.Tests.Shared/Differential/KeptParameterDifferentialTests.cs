@@ -136,4 +136,42 @@ public sealed class KeptParameterDifferentialTests
                 .ToArray(),
             static o => PassedAgainParameterKernels.LaunchPassedAgainKernel(
                 Enumerable.Range(0, Threads).Select(static t => t * 10).ToArray(), o, blockDimX: Threads));
+
+    // mutant: ManagedGpuContext.__curius_end_call leaves <suspended> false -> the callee reads the value of the variable
+    // mutant: __curius_end_call never sets it back -> EveryTurnOfALoop and AfterATurnWithoutTheCall read an old value
+    // mutant: KeptParameters.TryCreate only with a part in Values -> every form reads the later value on the native path
+    // mutant: KeptParameterEmitter passes the whole hidden part again -> ValueBesideASpan reads 9 on the native path
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void HiddenPart_ChangedDuringTheCall_StaysAsPassed() =>
+        Check(Enumerable.Range(0, Threads)
+                .SelectMany(static t => new[]
+                {
+                    562,
+                    562,
+                    566676,
+                    5666,
+                    5623,
+                    5616,
+                    561616,
+                    79,
+                    79,
+                    77,
+                    1272,
+                    (7 + t) * 10 + 9,
+                    (t * 10 + 3) * 10 + 9
+                })
+                .ToArray(),
+            static o => KeptArgumentKernels.LaunchKeptArgumentKernel(
+                Enumerable.Range(0, Threads).Select(static t => t * 10).ToArray(), o, blockDimX: Threads));
+
+    // mutant: a copy of a parameter starts as default on a resume -> the span is empty after the barrier (managed)
+    // mutant: LocationEffects takes an element of a fixed-size buffer as memory -> WrittenElement passes the 9
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void LaterArgument_WritesTheVariable_TheEarlierValueStaysAsRead() =>
+        Check(Enumerable.Repeat(new[] { 7474, 7474, 7474, 747495, 7495, 7474 + 8484 + 9494 }, Threads)
+                .SelectMany(static forms => forms)
+                .ToArray(),
+            static o => KeptArgumentKernels.LaunchLaterArgumentKernel(new int[Threads], o, blockDimX: Threads));
 }

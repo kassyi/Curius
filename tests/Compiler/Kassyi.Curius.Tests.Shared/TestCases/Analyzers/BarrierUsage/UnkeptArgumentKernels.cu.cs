@@ -1,6 +1,8 @@
 using System;
 using Kassyi.Curius.Core;
 
+#pragma warning disable CS0420 // A reference to a volatile field: the point of these functions
+
 namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage;
 
 public ref struct PairOfSpans
@@ -33,6 +35,7 @@ public unsafe ref partial struct HiddenPartCursor
     public PairOfSpans Pair;
     public int Position;
     private Hidden _hidden;
+    private volatile int _flag;
 
     private struct Hidden
     {
@@ -48,24 +51,24 @@ public unsafe ref partial struct HiddenPartCursor
     }
 
     [GpuDeviceFunction]
-    private static int PassOn(ref HiddenPartCursor x) => UnkeptArgumentFunctions.Read(x, ref x._hidden.Value);
+    private static int PassOn(ref HiddenPartCursor x) => UnkeptArgumentFunctions.Read(x, ref x._flag);
 
     [GpuDeviceFunction]
     private static int PassOnPosition(ref HiddenPartCursor x) => UnkeptArgumentFunctions.Read(x, ref x.Position);
 
-    // Reported: the callee cannot name the type of _hidden, so every resume passes it again from the variable, which
-    // the other argument changes
+    // Reported: neither frame can hold a volatile field, so every resume passes it again from the variable, which the
+    // other argument changes
     [GpuDeviceFunction]
     public static int LostInACallee(HiddenPartCursor c) =>
-        UnkeptArgumentFunctions.Read(c, ref c._hidden.Value);
+        UnkeptArgumentFunctions.Read(c, ref c._flag);
 
     [GpuDeviceFunction]
     public static int LostBehindAReference(HiddenPartCursor c) => PassOn(ref c);
 
-    // Reported: the other argument, passed by value, points at _hidden, and the callee writes through it
+    // Reported: the other argument, passed by value, points at _flag, and the callee writes through it
     [GpuDeviceFunction]
     public static int LostThroughARefField(HiddenPartCursor c) =>
-        UnkeptArgumentFunctions.ReadThrough(c, new CellReference(ref c._hidden.Value));
+        UnkeptArgumentFunctions.ReadThrough(c, new CellReference(ref c._flag));
 
     [GpuDeviceFunction]
     private static int PassOnBeside(ref HiddenPartCursor x, ref int p) => UnkeptArgumentFunctions.Read(x, ref p);
@@ -73,7 +76,7 @@ public unsafe ref partial struct HiddenPartCursor
     [GpuDeviceFunction]
     private static void Save(ref HiddenPartCursor x, ref CellAddress cell)
     {
-        fixed (int* p = &x._hidden.Value)
+        fixed (int* p = &x._flag)
         {
             cell.Target = p;
         }
@@ -94,15 +97,15 @@ public unsafe ref partial struct HiddenPartCursor
     [GpuDeviceFunction]
     private static void Change(ref HiddenPartCursor x) => x._hidden.Value++;
 
-    // Reported: the address of _hidden goes to the callee before the parameter, as a pointer, in a struct or as a number,
+    // Reported: the address of _flag goes to the callee before the parameter, as a pointer, in a struct or as a number,
     // or a function that gets the parameter by reference stores it
     [GpuDeviceFunction]
     public static int LostToAnEarlierPointer(HiddenPartCursor c) =>
-        UnkeptArgumentFunctions.ReadAddress(&c._hidden.Value, c);
+        UnkeptArgumentFunctions.ReadAddress(&c._flag, c);
 
     [GpuDeviceFunction]
     public static int LostToAnEarlierNumber(HiddenPartCursor c) =>
-        UnkeptArgumentFunctions.ReadNumber((long)&c._hidden.Value, c);
+        UnkeptArgumentFunctions.ReadNumber((long)&c._flag, c);
 
     [GpuDeviceFunction]
     public static int LostToASavedAddress(HiddenPartCursor c)
@@ -112,17 +115,74 @@ public unsafe ref partial struct HiddenPartCursor
         return UnkeptArgumentFunctions.ReadCell(cell, c);
     }
 
-    // Reported: the function between gets _hidden also by another name, which it passes on
+    // Reported: the function between gets _flag also by another name, which it passes on
     [GpuDeviceFunction]
-    public static int LostBesideAReference(HiddenPartCursor c) => PassOnBeside(ref c, ref c._hidden.Value);
+    public static int LostBesideAReference(HiddenPartCursor c) => PassOnBeside(ref c, ref c._flag);
 
-    // Reported: the write of the later argument runs after the callee's copy was made
+    // Not reported: the callee cannot name the type of _hidden either, but this function can, so that its frame keeps the
+    // value for the call
+    [GpuDeviceFunction]
+    private static int PassOnHidden(ref HiddenPartCursor x) => UnkeptArgumentFunctions.Read(x, ref x._hidden.Value);
+
+    [GpuDeviceFunction]
+    public static int KeptInACallee(HiddenPartCursor c) =>
+        UnkeptArgumentFunctions.Read(c, ref c._hidden.Value);
+
+    [GpuDeviceFunction]
+    public static int KeptBehindAReference(HiddenPartCursor c) => PassOnHidden(ref c);
+
+    [GpuDeviceFunction]
+    private static void SaveHidden(ref HiddenPartCursor x, ref CellAddress cell)
+    {
+        fixed (int* p = &x._hidden.Value)
+        {
+            cell.Target = p;
+        }
+    }
+
+    [GpuDeviceFunction]
+    public static int KeptDespiteAnEarlierPointer(HiddenPartCursor c) =>
+        UnkeptArgumentFunctions.ReadAddress(&c._hidden.Value, c);
+
+    [GpuDeviceFunction]
+    public static int KeptDespiteAnEarlierNumber(HiddenPartCursor c) =>
+        UnkeptArgumentFunctions.ReadNumber((long)&c._hidden.Value, c);
+
+    [GpuDeviceFunction]
+    public static int KeptDespiteASavedAddress(HiddenPartCursor c)
+    {
+        CellAddress cell = default;
+        SaveHidden(ref c, ref cell);
+        return UnkeptArgumentFunctions.ReadCell(cell, c);
+    }
+
+    [GpuDeviceFunction]
+    public static int KeptBesideAReference(HiddenPartCursor c) => PassOnBeside(ref c, ref c._hidden.Value);
+
+    // Reported: the later argument holds a reference, which no frame can keep
+    [GpuDeviceFunction]
+    public static int LostToALaterConstructor(HiddenPartCursor c) =>
+        UnkeptArgumentFunctions.ReadThrough(c, new CellReference(ref c._hidden.Value));
+
+    // Reported: C# reads the value before the later argument writes it, and a resume reads it after
     [GpuDeviceFunction]
     public static int LostToALaterWrite(HiddenPartCursor c) =>
-        UnkeptArgumentFunctions.ReadValue(c, c._hidden.Value = 9) + c.Position;
+        UnkeptArgumentFunctions.ReadValue(c, c._flag = 9) + c.Position;
 
     [GpuDeviceFunction]
     public static int LostToALaterWriteOfAnAlias(HiddenPartCursor c)
+    {
+        ref int value = ref c._flag;
+        return UnkeptArgumentFunctions.ReadValue(c, value = 9) + c.Position;
+    }
+
+    // Not reported: the caller keeps the value that it read before the later argument
+    [GpuDeviceFunction]
+    public static int KeptBeforeALaterWrite(HiddenPartCursor c) =>
+        UnkeptArgumentFunctions.ReadValue(c, c._hidden.Value = 9) + c.Position;
+
+    [GpuDeviceFunction]
+    public static int KeptBeforeALaterWriteOfAnAlias(HiddenPartCursor c)
     {
         ref int value = ref c._hidden.Value;
         return UnkeptArgumentFunctions.ReadValue(c, value = 9) + c.Position;

@@ -166,12 +166,13 @@ internal static class ManagedCSharpTranspiler
 
         var (localInits, regularFields, unhoistedLocals, renamedLocals, slots) =
             ManagedContextFields.ProcessContextFields(
-                lowered.ContextFields, semanticModel, functionName, lowered.LoweredBody);
+                lowered.ContextFields, semanticModel, functionName, lowered.LoweredBody, lowered.ParameterCopies);
         var copiedParameters = plan.GetCopiedParameters(lowered);
         var callees = GetCallees(lowered.CallSites, semanticModel);
         var frame = new StateMachineFrame(copiedParameters, slots, callees, lowered.WarpSiteCount)
         {
-            KeptParameters = lowered.KeptParameters
+            KeptParameters = lowered.KeptParameters,
+            KeptArguments = ManagedKeptArguments.Plan(callees, methodSymbol, semanticModel.Compilation)
         };
 
         var isUnsafe = ManagedStateMachineAvailability.NeedsUnsafe(methodSymbol, methodDecl) ||
@@ -184,8 +185,14 @@ internal static class ManagedCSharpTranspiler
                          ?? throw new InvalidOperationException(
                              $"The managed state machine of '{functionName}' calls a function without a frame.");
         var raceNames = ManagedRaceSiteNames.Create(ManagedRaceSiteNames.StateMachineTag, methodSymbol);
+        var keptArguments = ManagedKeptArguments.Create(frame.KeptArguments, methodSymbol, isUnsafe);
         var rewriter = new ManagedExecutionRewriter(semanticModel, ManagedBodyKind.SuspendingDeviceFunction, accessors,
-            isUnsafe, callFrames) { RaceFirstSiteName = raceNames.FirstSite, FailureNode = plan.FailureNode };
+            isUnsafe, callFrames)
+        {
+            RaceFirstSiteName = raceNames.FirstSite,
+            FailureNode = plan.FailureNode,
+            KeptArguments = keptArguments
+        };
         var bodySource = CreateBody(lowered, unhoistedLocals, renamedLocals, semanticModel, functionName,
             methodSymbol.AreLocalsZeroed(), rewriter);
         var keptParameters = ManagedKeptParameters.Create(frame.KeptParameters, accessors, methodSymbol, compilation);
@@ -207,6 +214,7 @@ internal static class ManagedCSharpTranspiler
             ManagedStateMachineEmitter.EmitFrameEntries(writer, frameName, stateMachineName, methodSymbol,
                 frame.CopiedParameters, methodSymbol.DeclaredAccessibility, isUnsafe);
         }
+        keptArguments.WriteMethods(writer, accessors, compilation);
         ManagedRaceSiteTable.Write(writer, raceNames, rewriter.RaceSites, functionName);
         accessors.WriteTo(writer);
         ManagedWarningRestore.Append(writer, ManagedWarningRestore.Create(plan.Declaration));

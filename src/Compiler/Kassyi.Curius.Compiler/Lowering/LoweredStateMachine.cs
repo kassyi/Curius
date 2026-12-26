@@ -55,6 +55,14 @@ public sealed record LoweredStateMachine(
         ImmutableArray<VariableDeclaratorSyntax>.Empty;
 
     /// <summary>
+    /// The temporaries among <see cref="ContextFields"/> that hold a copy of a ref struct parameter for a by-value argument
+    /// of a call that may suspend, and that the managed state machine takes from the parameter again on every resume
+    /// (<see cref="SpanAcrossStates"/>).
+    /// </summary>
+    public ImmutableArray<VariableDeclaratorSyntax> ParameterCopies { get; init; } =
+        ImmutableArray<VariableDeclaratorSyntax>.Empty;
+
+    /// <summary>
     /// The parameters that a state changes and that a state after a split reads, although the resume passes the argument
     /// again (<see cref="ParameterAcrossStates"/>), without the ones that the analyzer reports. Each one is CURI0039 from
     /// the generator.

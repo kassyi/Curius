@@ -43,6 +43,12 @@ internal sealed partial class ManagedExecutionRewriter(
     /// </summary>
     internal FailureNode? FailureNode { get; init; }
 
+    /// <summary>
+    /// The arguments that the frame keeps for the callees of its suspending calls; <see langword="null"/> for a body
+    /// whose frame keeps none.
+    /// </summary>
+    internal ManagedKeptArguments? KeptArguments { get; init; }
+
     private readonly ImmutableArray<ManagedCallFrame> _callFrames =
         callFrames.IsDefault ? ImmutableArray<ManagedCallFrame>.Empty : callFrames;
 

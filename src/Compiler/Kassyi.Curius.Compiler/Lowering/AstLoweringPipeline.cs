@@ -181,9 +181,12 @@ public static class AstLoweringPipeline
                 ? KeptParameters.Find(owner, bodyModel.Compilation)
                 : ImmutableArray<KeptParameter>.Empty
         };
+        var (spans, parameterCopies) =
+            SpanAcrossStates.Find(lowered, bodyModel, body.Parent as MethodDeclarationSyntax);
         return lowered with
         {
-            SpansAcrossStates = SpanAcrossStates.Find(lowered, bodyModel, body.Parent as MethodDeclarationSyntax),
+            SpansAcrossStates = spans,
+            ParameterCopies = parameterCopies,
             ParametersAcrossStates =
                 ParameterAcrossStates.Find(lowered, bodyModel, body.Parent as MethodDeclarationSyntax),
             GotosToChainedLabelsAcrossStates = statePlan.GotosToChainedLabelsAcrossStates

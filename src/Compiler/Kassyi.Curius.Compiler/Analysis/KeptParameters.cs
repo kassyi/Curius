@@ -86,6 +86,60 @@ internal static class KeptParameters
     }
 
     /// <summary>
+    /// What the managed frame of a function of <paramref name="caller"/> keeps of the argument that it passes by value to
+    /// <paramref name="parameter"/> of a suspending function: the parts that the callee cannot keep itself
+    /// (<see cref="LosesValues"/>).
+    /// </summary>
+    /// <remarks>
+    /// [WHY] Which fields a frame can keep depends on the type that declares its function. A field of a private type, or
+    /// a private pointer or fixed buffer, is out of reach of a callee of another class, but the function that refers to
+    /// it in the same call reaches it. A span inside such a field is not a value, as in <see cref="LosesValues"/>.
+    /// </remarks>
+    public static KeptArgument GetKeptByCaller(IParameterSymbol parameter, INamedTypeSymbol caller,
+        Compilation compilation)
+    {
+        if (!LosesValues(parameter, compilation, out var kept))
+        {
+            return KeptArgument.None;
+        }
+
+        // The type of the argument, with its type arguments: the frame of the caller names them
+        var parts = new PartCollector(caller, compilation);
+        if (kept is null || !parts.TryAdd(parameter.Type, ImmutableArray<StructAbiMember>.Empty))
+        {
+            return KeptArgument.Lost;
+        }
+
+        var values = ImmutableArray.CreateBuilder<ImmutableArray<StructAbiMember>>();
+        var unkept = ImmutableArray.CreateBuilder<ImmutableArray<StructAbiMember>>();
+        foreach (var part in kept.PassedAgain)
+        {
+            foreach (var value in parts.Values)
+            {
+                if (StartsWith(value, part))
+                {
+                    values.Add(value);
+                }
+            }
+
+            foreach (var again in parts.PassedAgain)
+            {
+                // The one inside the other
+                if (StartsWith(again, part))
+                {
+                    unkept.Add(again);
+                }
+                else if (StartsWith(part, again))
+                {
+                    unkept.Add(part);
+                }
+            }
+        }
+
+        return new KeptArgument(values.ToImmutable(), unkept.ToImmutable());
+    }
+
+    /// <summary>
     /// Whether the part at <paramref name="fields"/> (from the variable down) lies inside one of <paramref name="parts"/>.
     /// </summary>
     /// <remarks>
@@ -104,6 +158,25 @@ internal static class KeptParameters
         return false;
     }
 
+    private static bool StartsWith(ImmutableArray<StructAbiMember> path, ImmutableArray<StructAbiMember> prefix)
+    {
+        if (path.Length < prefix.Length)
+        {
+            return false;
+        }
+
+        for (var i = 0; i < prefix.Length; i++)
+        {
+            if (!SymbolEqualityComparer.Default.Equals(path[i].StorageField?.OriginalDefinition,
+                    prefix[i].StorageField?.OriginalDefinition))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     private static bool StartsWith(ImmutableArray<IFieldSymbol> fields, ImmutableArray<StructAbiMember> prefix)
     {
         for (var i = 0; i < prefix.Length; i++)
@@ -118,11 +191,13 @@ internal static class KeptParameters
         return true;
     }
 
-    // The parts of the parameter, when the frame can hold those without a reference and there is one
+    // The parts of the parameter, when the frame can hold those without a reference and there is one. [WHY] Also when the
+    // managed code reaches none of them: the native frame holds the whole parameter
     private static bool TryCreate(IParameterSymbol parameter, Compilation compilation,
         [NotNullWhen(true)] out KeptParameter? kept)
     {
-        kept = TryCollect(parameter, compilation, out var parts) && parts.Values.Count > 0
+        kept = TryCollect(parameter, compilation, out var parts) &&
+               (parts.Values.Count > 0 || parts.PassedAgain.Count > 0)
             ? new KeptParameter(parameter, parts.Values.ToImmutable(), parts.References.ToImmutable(),
                 parts.PassedAgain.ToImmutable())
             : null;
@@ -178,6 +253,34 @@ internal static class KeptParameters
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// Adds to <paramref name="references"/> the references in the part at <paramref name="path"/>, which the native code
+    /// passes again although the managed code cannot reach the part: a span, a <c>ref</c> field or a managed object. The
+    /// values beside them stay in the native frame, which holds the whole parameter.
+    /// </summary>
+    public static void AddReferences(ImmutableArray<StructAbiMember> path,
+        ImmutableArray<ImmutableArray<StructAbiMember>>.Builder references)
+    {
+        var last = path[path.Length - 1];
+        if (last.StorageField is { RefKind: RefKind.None } && !HoldsReference(last.Type))
+        {
+            return;
+        }
+
+        if (last is { StorageField.RefKind: RefKind.None, Type: INamedTypeSymbol { IsValueType: true } named } &&
+            !named.IsSpanOrReadOnlySpan() && IsListed(named))
+        {
+            foreach (var member in StructAbiMembers.Get(named))
+            {
+                AddReferences(path.Add(member), references);
+            }
+
+            return;
+        }
+
+        references.Add(path);
     }
 
     // Whether the compilation lists every field of the struct
