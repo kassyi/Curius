@@ -97,6 +97,25 @@ public class HoistingTests : StateMachineTestBase
         Assert.Single(rewritten.DescendantNodes().OfType<UsingStatementSyntax>());
     }
 
+    // The managed copy declares the constant where the tree has it, so the function in front of the scope needs it
+    // there too; the C++ writes its value, and a run cannot tell the difference
+    [Fact]
+    [Category(TestCategory.Compiler)]
+    [Scenario(TestScenario.Boundary)]
+    public void Rewrite_LabeledConstantOfFunctionCalledBeforeUsing_DeclaresItInFrontOfTheScope()
+    {
+        var block = TestSyncAnnotator.Annotate((BlockSyntax)SyntaxFactory.ParseStatement(
+            "{ Gpu.SyncThreads(); Read(); using var a = Open(); if (More()) goto Next; Work(); " +
+            "Next: const int Digit = 6; void Read() { Use(Digit); } }"));
+
+        var rewritten = new UsingDeclarationScopes(null, movesFunctions: true, new LoweringTempNames()).Rewrite(block);
+
+        var scope = Assert.Single(rewritten.DescendantNodes().OfType<UsingStatementSyntax>());
+        Assert.Single(rewritten.Statements.OfType<LocalDeclarationStatementSyntax>(), static s => s.IsConst);
+        Assert.IsType<EmptyStatementSyntax>(
+            Assert.Single(scope.DescendantNodes().OfType<LabeledStatementSyntax>()).Statement);
+    }
+
     private static BlockSyntax ParseSharedLocal(string barrier) =>
         TestSyncAnnotator.Annotate((BlockSyntax)SyntaxFactory.ParseStatement(
             "{ while (More()) { " + barrier + "Read(Next()); using var a = Open(); int p = Next(); Use(p); " +
