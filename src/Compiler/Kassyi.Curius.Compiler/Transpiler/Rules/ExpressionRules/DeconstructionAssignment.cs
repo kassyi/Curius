@@ -348,7 +348,7 @@ internal static class DeconstructionAssignment
             TupleElementConversion.ConvertsElements(valueType, slotType))
         {
             TupleConversions.Append(valueType, slotType, (ref TranspileContext ctx) => ctx.Visitor.Visit(expression),
-                ref context);
+                ref context, expression);
             return;
         }
 
@@ -389,7 +389,7 @@ internal static class DeconstructionAssignment
             // The cast is explicit: in a checked context each element that may not fit is tested
             var checkedAt = GetCheckedPlace(conversion, ref context);
             writePath = (ref TranspileContext ctx) =>
-                TupleConversions.Append(source, castType, readPath, ref ctx, checkedAt);
+                TupleConversions.Append(source, castType, readPath, ref ctx, conversion.Origin, checkedAt);
             current = castType;
         }
 
@@ -399,7 +399,8 @@ internal static class DeconstructionAssignment
             {
                 var from = current;
                 var readValue = writePath;
-                writePath = (ref TranspileContext ctx) => TupleConversions.Append(from, common, readValue, ref ctx);
+                writePath = (ref TranspileContext ctx) =>
+                    TupleConversions.Append(from, common, readValue, ref ctx, conversion.Origin);
                 current = common;
             }
         }
@@ -408,7 +409,7 @@ internal static class DeconstructionAssignment
         {
             // A user-defined conversion is a call of its function, a tuple (or a Nullable tuple) one is built element
             // by element; TupleConversions.Append makes both
-            TupleConversions.Append(current, conversion.Target, writePath, ref context);
+            TupleConversions.Append(current, conversion.Target, writePath, ref context, conversion.Origin);
             return;
         }
 

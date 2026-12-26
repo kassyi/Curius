@@ -105,6 +105,7 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(331985631u, "TypeTestDiffe
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1412276733u, "TypeTestDifferentialKernels.cs", 79, 9, "NullTypeTestKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(638691633u, "TypeTestDifferentialKernels.cs", 79, 20, "NullTypeTestKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(267978259u, "TypeTestDifferentialKernels.cs", 81, 9, "NullTypeTestKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(553694336u, "TypeTestDifferentialKernels.cs", 81, 37, "NullTypeTestKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(24236841u, "TypeTestDifferentialKernels.cs", 82, 9, "NullTypeTestKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1061361955u, "TypeTestDifferentialKernels.cs", 85, 9, "NullTypeTestKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(476939545u, "TypeTestDifferentialKernels.cs", 85, 74, "NullTypeTestKernel", "Curius: a null array is read"),
@@ -512,7 +513,7 @@ __curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,3), 69054685
 __curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,4), 331985631u)=((__curius_id_0_inputs.data == nullptr)?1:0);
 __curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,5), 1412276733u)=(__curius_array_ref((__curius_id_0_inputs), 638691633u).length>0?1:0);
 System_Nullable<int> __curius_id_6_same = __curius_id_4_maybe;
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,6), 267978259u)=(__curius_id_6_same.HasValue?(__curius_add_i32(__curius_id_6_same.Value,1)):(-1));
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,6), 267978259u)=(__curius_id_6_same.HasValue?(__curius_add_i32(__curius_nullable_value(__curius_id_6_same, 553694336u),1)):(-1));
 __curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,7), 24236841u)=(((void)(__curius_id_4_maybe),false)?1:0);
 int __curius_id_7_k = 0;
 CuriusArray<int> __curius_id_8_seen;

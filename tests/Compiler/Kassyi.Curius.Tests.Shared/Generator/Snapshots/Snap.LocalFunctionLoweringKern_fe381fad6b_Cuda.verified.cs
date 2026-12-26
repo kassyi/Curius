@@ -609,7 +609,7 @@ return __curius_id_8_maxVal;
 return __curius_id_9_sum;
 }
 ;
-__curius_array_at(__curius_id_2_result, __curius_id_3_tid, 1619274149u)=__curius_id_4_ClampAdd(__curius_array_at(__curius_id_0_a, __curius_id_3_tid, 1672201061u),__curius_array_at(__curius_id_1_b, __curius_id_3_tid, 1804973101u),0,100);
+__curius_array_at(__curius_id_2_result, __curius_id_3_tid, 1619274149u)=(__curius_args{static_cast<int>(__curius_array_at(__curius_id_0_a, __curius_id_3_tid, 1672201061u)), static_cast<int>(__curius_array_at(__curius_id_1_b, __curius_id_3_tid, 1804973101u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_id_4_ClampAdd(__curius_seq_0,__curius_seq_1,0,100); }));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

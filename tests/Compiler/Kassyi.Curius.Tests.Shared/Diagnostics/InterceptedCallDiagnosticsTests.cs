@@ -22,7 +22,8 @@ public class InterceptedCallDiagnosticsTests
     private const string TripleInterceptor = "public static int {0}(int a) => a;";
 
     private const string AsStackEnumerableInterceptor =
-        "public static Kassyi.ZeroAlloc.Linq.StackEnumerable<Kassyi.ZeroAlloc.Linq.ArrayEnumerator<int>, int> {0}(this int[] source) => default;";
+        "public static Kassyi.ZeroAlloc.Linq.StackEnumerable<Kassyi.ZeroAlloc.Linq.ArrayEnumerator<int>, int> " +
+        "{0}(this int[] source) => default;";
 
     private const string TraceInterceptor = "public static void {0}(int a) { }";
 

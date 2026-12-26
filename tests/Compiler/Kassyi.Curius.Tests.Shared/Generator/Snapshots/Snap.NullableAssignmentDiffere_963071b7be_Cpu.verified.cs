@@ -27,11 +27,11 @@ inline int __curius_fn_Kassyi__Curius__Tests__Shared__Differential__NullableAssi
 inline System_Nullable<int> __curius_fn_Kassyi__Curius__Tests__Shared__Differential__NullableAssignmentDifferentialKernels__ChangeTarget(System_Nullable<int>* __curius_id_0_target);
 
 inline int __curius_fn_Kassyi__Curius__Tests__Shared__Differential__NullableAssignmentDifferentialKernels__Code(System_Nullable<int> __curius_id_0_value){
-return (__curius_id_0_value.HasValue?__curius_id_0_value.Value:(-2147483647-1));
+return (__curius_id_0_value.HasValue?__curius_nullable_value(__curius_id_0_value, ""Nullable object must have a value. at NullableAssignmentDifferentialKernels.cs(13,64)""):(-2147483647-1));
 }
 
 inline int __curius_fn_Kassyi__Curius__Tests__Shared__Differential__NullableAssignmentDifferentialKernels__BoolCode(System_Nullable<bool> __curius_id_0_value){
-return (__curius_id_0_value.HasValue?((__curius_id_0_value.Value?1:0)):2);
+return (__curius_id_0_value.HasValue?((__curius_nullable_value(__curius_id_0_value, ""Nullable object must have a value. at NullableAssignmentDifferentialKernels.cs(16,70)"")?1:0)):2);
 }
 
 inline System_Nullable<int> __curius_fn_Kassyi__Curius__Tests__Shared__Differential__NullableAssignmentDifferentialKernels__ChangeTarget(System_Nullable<int>* __curius_id_0_target){
@@ -104,6 +104,7 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1366464650u, "NullableAssi
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1579644462u, "NullableAssignmentDifferentialKernels.cs", 45, 13, "LiftedUnaryKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(154127894u, "NullableAssignmentDifferentialKernels.cs", 46, 13, "LiftedUnaryKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1699373634u, "NullableAssignmentDifferentialKernels.cs", 47, 13, "LiftedUnaryKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1987949258u, "NullableAssignmentDifferentialKernels.cs", 47, 46, "LiftedUnaryKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(799001778u, "NullableAssignmentDifferentialKernels.cs", 48, 13, "LiftedUnaryKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1839131388u, "NullableAssignmentDifferentialKernels.cs", 61, 21, "LiftedIncrementKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(259238574u, "NullableAssignmentDifferentialKernels.cs", 74, 13, "LiftedIncrementKernel", "Curius: a null array is read"),
@@ -129,6 +130,7 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(510907766u, "NullableAssig
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(714087304u, "NullableAssignmentDifferentialKernels.cs", 136, 13, "LiftedCompoundAssignmentKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(43881518u, "NullableAssignmentDifferentialKernels.cs", 137, 13, "LiftedCompoundAssignmentKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1511832868u, "NullableAssignmentDifferentialKernels.cs", 138, 13, "LiftedCompoundAssignmentKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1063461558u, "NullableAssignmentDifferentialKernels.cs", 138, 51, "LiftedCompoundAssignmentKernel", "Nullable object must have a value."),
 };
 }
 }
@@ -185,10 +187,10 @@ __curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_10_col,4), 154
 System_Nullable<int> __curius_seq_4 = __curius_id_6_sp;
 return __curius_seq_4.HasValue ? System_Nullable<int>(__curius_neg_i32(__curius_seq_4.Value)) : System_Nullable<int>();
 }()));
-__curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_10_col,5), 1699373634u)=(__curius_id_9_d.HasValue?__curius_to_i32((([&]() {
+__curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_10_col,5), 1699373634u)=(__curius_id_9_d.HasValue?__curius_to_i32(__curius_nullable_value((([&]() {
 System_Nullable<double> __curius_seq_5 = __curius_id_9_d;
 return __curius_seq_5.HasValue ? System_Nullable<double>(-__curius_seq_5.Value) : System_Nullable<double>();
-}())).Value):(-2147483647-1));
+}())), 1987949258u)):(-2147483647-1));
 __curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_10_col,6), 799001778u)=((([&]() {
 System_Nullable<long long> __curius_seq_6 = __curius_id_7_up;
 return __curius_seq_6.HasValue ? System_Nullable<long long>(__curius_neg_i64(__curius_seq_6.Value)) : System_Nullable<long long>();
@@ -1043,7 +1045,7 @@ auto __curius_seq_44 = __curius_mul_i32(__curius_fn_Kassyi__Curius__Tests__Share
 auto __curius_seq_45 = __curius_fn_Kassyi__Curius__Tests__Shared__Differential__NullableAssignmentDifferentialKernels__BoolCode(__curius_id_19_disjunction);
 return __curius_add_i32(__curius_seq_44,__curius_seq_45);
 }());
-__curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_21_col,11), 1511832868u)=(__curius_id_20_real.HasValue?__curius_to_i32(__curius_id_20_real.Value*2):(-2147483647-1));
+__curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_21_col,11), 1511832868u)=(__curius_id_20_real.HasValue?__curius_to_i32(__curius_nullable_value(__curius_id_20_real, 1063461558u)*2):(-2147483647-1));
 __curius_state=-1;
 return;
 }

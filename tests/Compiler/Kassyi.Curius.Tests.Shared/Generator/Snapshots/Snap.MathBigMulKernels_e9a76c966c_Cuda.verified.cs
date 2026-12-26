@@ -138,7 +138,7 @@ public const string BigMulInt64Kernel_Source = @"extern ""C"" __global__ void __
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_4_i = (int)threadIdx.x;
 long long __curius_id_5_lo;
-__curius_array_at(__curius_id_2_high, __curius_id_4_i, 609959811u)=__curius_bigmul_i64(__curius_array_at(__curius_id_0_a, __curius_id_4_i, 682007859u),__curius_array_at(__curius_id_1_b, __curius_id_4_i, 1939332695u),&__curius_id_5_lo);
+__curius_array_at(__curius_id_2_high, __curius_id_4_i, 609959811u)=(__curius_args{static_cast<long long>(__curius_array_at(__curius_id_0_a, __curius_id_4_i, 682007859u)), static_cast<long long>(__curius_array_at(__curius_id_1_b, __curius_id_4_i, 1939332695u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_bigmul_i64(__curius_seq_0,__curius_seq_1,&__curius_id_5_lo); }));
 __curius_array_at(__curius_id_3_low, __curius_id_4_i, 349834058u)=__curius_id_5_lo;
 }
 ";
@@ -391,7 +391,7 @@ public const string BigMulUInt64Kernel_Source = @"extern ""C"" __global__ void _
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_4_i = (int)threadIdx.x;
 unsigned long long __curius_id_5_lo;
-__curius_array_at(__curius_id_2_high, __curius_id_4_i, 1142044409u)=__curius_bigmul_u64(__curius_array_at(__curius_id_0_a, __curius_id_4_i, 1251258303u),__curius_array_at(__curius_id_1_b, __curius_id_4_i, 1086446395u),&__curius_id_5_lo);
+__curius_array_at(__curius_id_2_high, __curius_id_4_i, 1142044409u)=(__curius_args{static_cast<unsigned long long>(__curius_array_at(__curius_id_0_a, __curius_id_4_i, 1251258303u)), static_cast<unsigned long long>(__curius_array_at(__curius_id_1_b, __curius_id_4_i, 1086446395u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_bigmul_u64(__curius_seq_0,__curius_seq_1,&__curius_id_5_lo); }));
 __curius_array_at(__curius_id_3_low, __curius_id_4_i, 1040040852u)=__curius_id_5_lo;
 }
 ";
@@ -643,8 +643,8 @@ finally
 public const string BigMulInt32Kernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Runtime__MathBigMulKernels__BigMulInt32Kernel(CuriusArray<int> __curius_id_0_a, CuriusArray<int> __curius_id_1_b, CuriusArray<long long> __curius_id_2_product, CuriusArray<long long> __curius_id_3_aliasProduct, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_4_i = (int)threadIdx.x;
-__curius_array_at(__curius_id_2_product, __curius_id_4_i, 1751008932u)=__curius_bigmul_i32(__curius_array_at(__curius_id_0_a, __curius_id_4_i, 697410665u),__curius_array_at(__curius_id_1_b, __curius_id_4_i, 301638529u));
-__curius_array_at(__curius_id_3_aliasProduct, __curius_id_4_i, 774746680u)=__curius_bigmul_i32(__curius_array_at(__curius_id_0_a, __curius_id_4_i, 1095730581u),__curius_array_at(__curius_id_1_b, __curius_id_4_i, 423450253u));
+__curius_array_at(__curius_id_2_product, __curius_id_4_i, 1751008932u)=(__curius_args{static_cast<int>(__curius_array_at(__curius_id_0_a, __curius_id_4_i, 697410665u)), static_cast<int>(__curius_array_at(__curius_id_1_b, __curius_id_4_i, 301638529u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_bigmul_i32(__curius_seq_0,__curius_seq_1); }));
+__curius_array_at(__curius_id_3_aliasProduct, __curius_id_4_i, 774746680u)=(__curius_args{static_cast<int>(__curius_array_at(__curius_id_0_a, __curius_id_4_i, 1095730581u)), static_cast<int>(__curius_array_at(__curius_id_1_b, __curius_id_4_i, 423450253u))}.call([&](auto&& __curius_seq_2, auto&& __curius_seq_3) { return __curius_bigmul_i32(__curius_seq_2,__curius_seq_3); }));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -895,8 +895,8 @@ finally
 public const string BigMulUInt32Kernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Runtime__MathBigMulKernels__BigMulUInt32Kernel(CuriusArray<unsigned int> __curius_id_0_a, CuriusArray<unsigned int> __curius_id_1_b, CuriusArray<unsigned long long> __curius_id_2_product, CuriusArray<unsigned long long> __curius_id_3_aliasProduct, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_4_i = (int)threadIdx.x;
-__curius_array_at(__curius_id_2_product, __curius_id_4_i, 1671495716u)=__curius_bigmul_u32(__curius_array_at(__curius_id_0_a, __curius_id_4_i, 2130195561u),__curius_array_at(__curius_id_1_b, __curius_id_4_i, 678387809u));
-__curius_array_at(__curius_id_3_aliasProduct, __curius_id_4_i, 193142552u)=__curius_bigmul_u32(__curius_array_at(__curius_id_0_a, __curius_id_4_i, 2025005242u),__curius_array_at(__curius_id_1_b, __curius_id_4_i, 308973643u));
+__curius_array_at(__curius_id_2_product, __curius_id_4_i, 1671495716u)=(__curius_args{static_cast<unsigned int>(__curius_array_at(__curius_id_0_a, __curius_id_4_i, 2130195561u)), static_cast<unsigned int>(__curius_array_at(__curius_id_1_b, __curius_id_4_i, 678387809u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_bigmul_u32(__curius_seq_0,__curius_seq_1); }));
+__curius_array_at(__curius_id_3_aliasProduct, __curius_id_4_i, 193142552u)=(__curius_args{static_cast<unsigned int>(__curius_array_at(__curius_id_0_a, __curius_id_4_i, 2025005242u)), static_cast<unsigned int>(__curius_array_at(__curius_id_1_b, __curius_id_4_i, 308973643u))}.call([&](auto&& __curius_seq_2, auto&& __curius_seq_3) { return __curius_bigmul_u32(__curius_seq_2,__curius_seq_3); }));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -1148,7 +1148,7 @@ public const string BigMulNativeIntKernel_Source = @"extern ""C"" __global__ voi
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_4_i = (int)threadIdx.x;
 long long __curius_id_6_lo;
-long long __curius_id_5_hi = __curius_bigmul_i64((long long)__curius_array_at(__curius_id_0_a, __curius_id_4_i, 103057475u),(long long)__curius_array_at(__curius_id_1_b, __curius_id_4_i, 49424408u),&__curius_id_6_lo);
+long long __curius_id_5_hi = (__curius_args{static_cast<long long>((long long)__curius_array_at(__curius_id_0_a, __curius_id_4_i, 103057475u)), static_cast<long long>((long long)__curius_array_at(__curius_id_1_b, __curius_id_4_i, 49424408u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_bigmul_i64(__curius_seq_0,__curius_seq_1,&__curius_id_6_lo); }));
 __curius_array_at(__curius_id_2_high, __curius_id_4_i, 551079003u)=__curius_id_5_hi;
 __curius_array_at(__curius_id_3_low, __curius_id_4_i, 743899274u)=__curius_id_6_lo;
 }
@@ -1402,7 +1402,7 @@ public const string BigMulNativeUIntKernel_Source = @"extern ""C"" __global__ vo
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_4_i = (int)threadIdx.x;
 unsigned long long __curius_id_6_lo;
-unsigned long long __curius_id_5_hi = __curius_bigmul_u64((unsigned long long)__curius_array_at(__curius_id_0_a, __curius_id_4_i, 1145593237u),(unsigned long long)__curius_array_at(__curius_id_1_b, __curius_id_4_i, 1105146767u),&__curius_id_6_lo);
+unsigned long long __curius_id_5_hi = (__curius_args{static_cast<unsigned long long>((unsigned long long)__curius_array_at(__curius_id_0_a, __curius_id_4_i, 1145593237u)), static_cast<unsigned long long>((unsigned long long)__curius_array_at(__curius_id_1_b, __curius_id_4_i, 1105146767u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_bigmul_u64(__curius_seq_0,__curius_seq_1,&__curius_id_6_lo); }));
 __curius_array_at(__curius_id_2_high, __curius_id_4_i, 993279691u)=__curius_id_5_hi;
 __curius_array_at(__curius_id_3_low, __curius_id_4_i, 1546473310u)=__curius_id_6_lo;
 }

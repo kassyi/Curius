@@ -140,7 +140,9 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(644592235u, "ArrayArgument
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(356525330u, "ArrayArgumentNullEmptyDifferentialKernels.SpanLike.cs", 156, 35, "ImmutableKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(40676183u, "ArrayArgumentNullEmptyDifferentialKernels.SpanLike.cs", 158, 21, "ImmutableKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1473626389u, "ArrayArgumentNullEmptyDifferentialKernels.SpanLike.cs", 176, 17, "NullableMemoryKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1634077899u, "ArrayArgumentNullEmptyDifferentialKernels.SpanLike.cs", 176, 62, "NullableMemoryKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1041332359u, "ArrayArgumentNullEmptyDifferentialKernels.SpanLike.cs", 179, 17, "NullableMemoryKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1653539218u, "ArrayArgumentNullEmptyDifferentialKernels.SpanLike.cs", 179, 37, "NullableMemoryKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1734235675u, "ArrayArgumentNullEmptyDifferentialKernels.SpanLike.cs", 195, 17, "ReadOnlySpanKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(795010513u, "ArrayArgumentNullEmptyDifferentialKernels.SpanLike.cs", 198, 17, "ReadOnlySpanKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(815672871u, "ArrayArgumentNullEmptyDifferentialKernels.SpanLike.cs", 201, 17, "ReadOnlySpanKernel", "Curius: a null array is read"),
@@ -150,9 +152,13 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(378488007u, "ArrayArgument
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1839874725u, "ArrayArgumentNullEmptyDifferentialKernels.SpanLike.cs", 228, 17, "ReadOnlyMemoryKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1136872061u, "ArrayArgumentNullEmptyDifferentialKernels.SpanLike.cs", 231, 17, "ReadOnlyMemoryKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1589219376u, "ArrayArgumentNullEmptyDifferentialKernels.SpanLike.cs", 245, 9, "NullableSegmentKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(446852186u, "ArrayArgumentNullEmptyDifferentialKernels.SpanLike.cs", 245, 29, "NullableSegmentKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(40968028u, "ArrayArgumentNullEmptyDifferentialKernels.SpanLike.cs", 257, 9, "NullableImmutableKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(26859810u, "ArrayArgumentNullEmptyDifferentialKernels.SpanLike.cs", 257, 30, "NullableImmutableKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(827076496u, "ArrayArgumentNullEmptyDifferentialKernels.SpanLike.cs", 257, 30, "NullableImmutableKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1358603328u, "ArrayArgumentNullEmptyDifferentialKernels.SpanLike.cs", 269, 9, "TwoNullableMemoryKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1063445103u, "ArrayArgumentNullEmptyDifferentialKernels.SpanLike.cs", 269, 30, "TwoNullableMemoryKernel", "Nullable object must have a value."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1781070111u, "ArrayArgumentNullEmptyDifferentialKernels.SpanLike.cs", 269, 72, "TwoNullableMemoryKernel", "Nullable object must have a value."),
 };
 }
 internal static partial class __curius_functions
@@ -1752,13 +1758,13 @@ switch(__curius_id_1_mode)
 case 0:
 __curius_switch_1_state_0:
 {
-__curius_array_at(__curius_id_2_o, 0, 1473626389u)=__curius_add_i32((__curius_id_0_m.HasValue?1:0),(__curius_id_0_m.HasValue&&(__curius_id_0_m.Value.data == nullptr)?2:0));
+__curius_array_at(__curius_id_2_o, 0, 1473626389u)=__curius_add_i32((__curius_id_0_m.HasValue?1:0),(__curius_id_0_m.HasValue&&(__curius_nullable_value(__curius_id_0_m, 1634077899u).data == nullptr)?2:0));
 break;
 }
 case 1:
 __curius_switch_1_state_1:
 {
-__curius_array_at(__curius_id_2_o, 0, 1041332359u)=(__curius_id_0_m.HasValue?__curius_id_0_m.Value.length:(-1));
+__curius_array_at(__curius_id_2_o, 0, 1041332359u)=(__curius_id_0_m.HasValue?__curius_nullable_value(__curius_id_0_m, 1653539218u).length:(-1));
 break;
 }
 }
@@ -2443,7 +2449,7 @@ if((int)threadIdx.x!=0)
 {
 return;
 }
-__curius_array_at(__curius_id_1_o, 0, 1589219376u)=(__curius_id_0_g.HasValue?__curius_id_0_g.Value.length:(-1));
+__curius_array_at(__curius_id_1_o, 0, 1589219376u)=(__curius_id_0_g.HasValue?__curius_nullable_value(__curius_id_0_g, 446852186u).length:(-1));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -2654,7 +2660,7 @@ if((int)threadIdx.x!=0)
 {
 return;
 }
-__curius_array_at(__curius_id_1_o, 0, 40968028u)=(__curius_id_0_ia.HasValue?__curius_array_ref(__curius_id_0_ia.Value, 26859810u).length:(-1));
+__curius_array_at(__curius_id_1_o, 0, 40968028u)=(__curius_id_0_ia.HasValue?__curius_array_ref(__curius_nullable_value(__curius_id_0_ia, 827076496u), 26859810u).length:(-1));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -2859,8 +2865,8 @@ if((int)threadIdx.x!=0)
 return;
 }
 __curius_array_at(__curius_id_2_o, 0, 1358603328u)=([&]() {
-auto __curius_seq_0 = __curius_mul_i32((__curius_id_0_a.HasValue?__curius_id_0_a.Value.length:(-1)),10);
-auto __curius_seq_1 = ((__curius_id_1_b.HasValue?__curius_id_1_b.Value.length:(-1)));
+auto __curius_seq_0 = __curius_mul_i32((__curius_id_0_a.HasValue?__curius_nullable_value(__curius_id_0_a, 1063445103u).length:(-1)),10);
+auto __curius_seq_1 = ((__curius_id_1_b.HasValue?__curius_nullable_value(__curius_id_1_b, 1781070111u).length:(-1)));
 return __curius_add_i32(__curius_seq_0,__curius_seq_1);
 }());
 }
