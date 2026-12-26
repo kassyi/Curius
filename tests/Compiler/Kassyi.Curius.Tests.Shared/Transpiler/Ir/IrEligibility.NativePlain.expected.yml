@@ -9028,6 +9028,10 @@
 - {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.AndReadOnly", kind: "DeviceFunction", count: 1}
 - {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.AndReadOnly", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
 - {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.AndReadOnly", unsupported: "NativePlain:IrAssignment/-", count: 2}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.CheckedIndexFieldKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.CheckedIndexLeftKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.CheckedIndexRightKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.CheckedIndexTargetKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.LeftOperandKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/OperatorMacroWrappedOperandKernels.cu.cs", method: "OperatorMacroWrappedOperandKernels.RightOperandKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/OptionalArrayKernels.cu.cs", method: "OptionalArrayKernels.EqualsNullBiasKernel", kind: "Kernel", count: 1}

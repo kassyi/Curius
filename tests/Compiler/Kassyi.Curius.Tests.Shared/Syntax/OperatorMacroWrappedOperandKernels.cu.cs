@@ -169,4 +169,35 @@ public static partial class OperatorMacroWrappedOperandKernels
         a[0] = checked(a[k]) + ten;
         o[3] = a[0].V;
     }
+
+    // checked(x) sets the overflow context of the index inside it: with k = 1, k + int.MaxValue overflows and throws
+    // before the element is read, on every path. o[0] is written only when nothing throws
+    [GpuKernel]
+    public static void CheckedIndexRightKernel(WrappedValue[] a, int[] o, int k)
+    {
+        a[0] = new WrappedValue(1) && checked(a[(k + int.MaxValue) & 0]);
+        o[0] = a[0].V;
+    }
+
+    [GpuKernel]
+    public static void CheckedIndexLeftKernel(WrappedValue[] a, int[] o, int k)
+    {
+        a[0] = checked(a[(k + int.MaxValue) & 0]) + new WrappedValue(10);
+        o[0] = a[0].V;
+    }
+
+    [GpuKernel]
+    public static void CheckedIndexFieldKernel(WrappedHolder[] b, int[] o, int k)
+    {
+        b[0].F = new WrappedValue(1) && checked(b[(k + int.MaxValue) & 0].F);
+        o[0] = b[0].F.V;
+    }
+
+    // The element that receives the result, with the overflowing index inside checked(...)
+    [GpuKernel]
+    public static void CheckedIndexTargetKernel(WrappedValue[] a, int[] o, int k)
+    {
+        checked(a[(k + int.MaxValue) & 0]) = new WrappedValue(1) && new WrappedValue(2);
+        o[0] = a[0].V;
+    }
 }

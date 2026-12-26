@@ -3836,10 +3836,10 @@ case 0:
 {
 global::Kassyi.Curius.Tests.Shared.Syntax.AliasValue y = new global::Kassyi.Curius.Tests.Shared.Syntax.AliasValue(10);
 global::Kassyi.Curius.Tests.Shared.Syntax.AliasValue x = new global::Kassyi.Curius.Tests.Shared.Syntax.AliasValue(1);
-global::Kassyi.Curius.Tests.Shared.Syntax.ArgumentOps.__curius_managed_Kassyi__Curius__Tests__Shared__Syntax__ArgumentOps__AddAlias(ref x, checked(x), in y);
+global::Kassyi.Curius.Tests.Shared.Syntax.ArgumentOps.__curius_managed_Kassyi__Curius__Tests__Shared__Syntax__ArgumentOps__AddAlias(ref x, in checked(x), in y);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref result[0], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroArgumentKernels__CheckedOperandKernel) = x.V;
 x = new global::Kassyi.Curius.Tests.Shared.Syntax.AliasValue(1);
-global::Kassyi.Curius.Tests.Shared.Syntax.ArgumentOps.__curius_managed_Kassyi__Curius__Tests__Shared__Syntax__ArgumentOps__AddAlias(ref x, unchecked((checked(x))), in y);
+global::Kassyi.Curius.Tests.Shared.Syntax.ArgumentOps.__curius_managed_Kassyi__Curius__Tests__Shared__Syntax__ArgumentOps__AddAlias(ref x, in unchecked(checked(x)), in y);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref result[1], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroArgumentKernels__CheckedOperandKernel + 1) = x.V;
 x = new global::Kassyi.Curius.Tests.Shared.Syntax.AliasValue(1);
 global::Kassyi.Curius.Tests.Shared.Syntax.ArgumentOps.__curius_managed_Kassyi__Curius__Tests__Shared__Syntax__ArgumentOps__AddAlias(ref x, checked(c > 0 ? x : y), in y);

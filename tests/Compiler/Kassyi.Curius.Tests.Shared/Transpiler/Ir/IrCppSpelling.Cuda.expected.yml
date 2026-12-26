@@ -34246,6 +34246,30 @@
     "IrConstant/Literal": {matched: 2}
     "IrFieldReference/Field": {matched: 6}
     "IrVariableReference/RefParameter": {matched: 6}
+  "OperatorMacroWrappedOperandKernels.CheckedIndexFieldKernel":
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {matched: 3}
+    "IrFieldReference/Field": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 3}
+  "OperatorMacroWrappedOperandKernels.CheckedIndexLeftKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrConstant/Value": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 3, unobservable: 1}
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 5}
+  "OperatorMacroWrappedOperandKernels.CheckedIndexRightKernel":
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {matched: 2, unobservable: 1}
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "OperatorMacroWrappedOperandKernels.CheckedIndexTargetKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrConstant/Value": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 2, unobservable: 1}
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 4}
   "OperatorMacroWrappedOperandKernels.LeftOperandKernel":
     "IrConstant/Literal": {matched: 21}
     "IrElementReference/NullChecked": {matched: 20}

@@ -1,3 +1,4 @@
+using System;
 using Kassyi.Curius.Tests.Shared.Helpers;
 using Xunit;
 
@@ -34,5 +35,22 @@ public class OperatorMacroWrappedOperandManagedTests : TranspilerTestBase
             OperatorMacroWrappedOperandKernels.LaunchLeftOperandKernel(new WrappedValue[1], o, 0, blockDimX: 1));
 
         Assert.Equal(OperatorMacroWrappedOperandCases.Left, o);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void Expand_ManagedOverflowingIndexInCheckedOperand_Throws()
+    {
+        var o = new int[1];
+
+        Assert.Throws<OverflowException>(() => ManagedKernelRun.Run(() =>
+            OperatorMacroWrappedOperandKernels.LaunchCheckedIndexRightKernel(new WrappedValue[1], o, 1, blockDimX: 1)));
+        Assert.Throws<OverflowException>(() => ManagedKernelRun.Run(() =>
+            OperatorMacroWrappedOperandKernels.LaunchCheckedIndexLeftKernel(new WrappedValue[1], o, 1, blockDimX: 1)));
+        Assert.Throws<OverflowException>(() => ManagedKernelRun.Run(() =>
+            OperatorMacroWrappedOperandKernels.LaunchCheckedIndexFieldKernel(new WrappedHolder[1], o, 1, blockDimX: 1)));
+        Assert.Throws<OverflowException>(() => ManagedKernelRun.Run(() =>
+            OperatorMacroWrappedOperandKernels.LaunchCheckedIndexTargetKernel(new WrappedValue[1], o, 1, blockDimX: 1)));
+        Assert.Equal([0], o);
     }
 }
