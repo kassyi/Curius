@@ -342,6 +342,9 @@
 - {file: "Differential/CallerInfoDifferentialKernels.cu.cs", method: "CallerInfoDifferentialKernels.LineWithSum", unsupported: "Managed:IrBinary/-", count: 2}
 - {file: "Differential/CallerInfoDifferentialKernels.cu.cs", method: "CallerInfoDifferentialKernels.LineWithSum", unsupported: "Managed:IrCall/TargetNull", count: 2}
 - {file: "Differential/CallerInfoDifferentialKernels.cu.cs", method: "CallerInfoDifferentialKernels.LineWithSum", unsupported: "Managed:IrConversion/FloatToInteger", count: 1}
+- {file: "Differential/CheckedVariableOrderDifferentialKernels.cu.cs", method: "CheckedVariableOrderDifferentialKernels.Bump", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/CheckedVariableOrderDifferentialKernels.cu.cs", method: "CheckedVariableOrderDifferentialKernels.Bump", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/CheckedVariableOrderDifferentialKernels.cu.cs", method: "CheckedVariableOrderDifferentialKernels.Bump", unsupported: "Managed:IrVariableReference/ByReference", count: 2}
 - {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddAcc.Add", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddAcc.Add", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddAcc.Add", unsupported: "Managed:IrBinary/-", count: 4}

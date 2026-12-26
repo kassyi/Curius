@@ -209,6 +209,8 @@ internal struct EffectWalker(SemanticModel model)
         // x! is the variable x in C# as well: ref x! writes x
         PostfixUnaryExpressionSyntax suppressed when suppressed.IsKind(SyntaxKind.SuppressNullableWarningExpression) =>
             AddLocation(suppressed.Operand),
+        // checked(x) and unchecked(x) are the variable x too
+        CheckedExpressionSyntax @checked => AddLocation(@checked.Expression),
         RefExpressionSyntax refExpression => AddLocation(refExpression.Expression),
         ConditionalExpressionSyntax conditional when IsRefConditional(conditional) =>
             LocationEffects.AddConditional(ref this, conditional),

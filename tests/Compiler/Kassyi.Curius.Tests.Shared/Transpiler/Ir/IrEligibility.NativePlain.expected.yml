@@ -1303,6 +1303,16 @@
 - {file: "Differential/ChainedLabelGotoDifferentialKernels.cu.cs", method: "ChainedLabelGotoDifferentialKernels.ChainedSameStateInnerKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ChainedLabelGotoDifferentialKernels.cu.cs", method: "ChainedLabelGotoDifferentialKernels.ChainedShuffleBackOuterKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ChainedLabelGotoDifferentialKernels.cu.cs", method: "ChainedLabelGotoDifferentialKernels.SplitShuffleBackInnerKernel", kind: "Kernel", count: 1}
+- {file: "Differential/CheckedVariableOrderDifferentialKernels.cu.cs", method: "CheckedVariableOrderDifferentialKernels.AliasBoundThroughCheckedKernel", kind: "Kernel", count: 1}
+- {file: "Differential/CheckedVariableOrderDifferentialKernels.cu.cs", method: "CheckedVariableOrderDifferentialKernels.Bump", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CheckedVariableOrderDifferentialKernels.cu.cs", method: "CheckedVariableOrderDifferentialKernels.Bump", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/CheckedVariableOrderDifferentialKernels.cu.cs", method: "CheckedVariableOrderDifferentialKernels.Bump", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/CheckedVariableOrderDifferentialKernels.cu.cs", method: "CheckedVariableOrderDifferentialKernels.Choose", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CheckedVariableOrderDifferentialKernels.cu.cs", method: "CheckedVariableOrderDifferentialKernels.Choose", reason: "None", count: 1}
+- {file: "Differential/CheckedVariableOrderDifferentialKernels.cu.cs", method: "CheckedVariableOrderDifferentialKernels.GetterInsideCheckedKernel", kind: "Kernel", count: 1}
+- {file: "Differential/CheckedVariableOrderDifferentialKernels.cu.cs", method: "CheckedVariableOrderDifferentialKernels.Join", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CheckedVariableOrderDifferentialKernels.cu.cs", method: "CheckedVariableOrderDifferentialKernels.Join", reason: "None", count: 1}
+- {file: "Differential/CheckedVariableOrderDifferentialKernels.cu.cs", method: "CheckedVariableOrderDifferentialKernels.WriteThroughCheckedKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ClearedNullableDifferentialKernels.cu.cs", method: "ClearedNullableDifferentialKernels.ClearKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ClearedNullableDifferentialKernels.cu.cs", method: "ClearedNullableDifferentialKernels.WriteArrayThenClearKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ClearedNullableDifferentialKernels.cu.cs", method: "ClearedNullableDifferentialKernels.WriteConvertedViewThenClearKernel", kind: "Kernel", count: 1}
@@ -2764,6 +2774,7 @@
 - {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterVarResource.AddGet", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterVarResource.AddGet", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.AddAcrossBarrier", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.AddWrappedAcrossBarrier", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.ForeachAcrossBarrierKernel", kind: "Kernel", count: 1}
 - {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.ForeachFieldAccessorsAcrossBarrierKernel", kind: "Kernel", count: 1}
 - {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.ForeachFieldAcrossBarrierKernel", kind: "Kernel", count: 1}
@@ -2775,8 +2786,10 @@
 - {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.ForeachRefReadonlyVariableKernel", kind: "Kernel", count: 1}
 - {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.ForeachRefVariableKernel", kind: "Kernel", count: 1}
 - {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.ForeachSpanVariableKernel", kind: "Kernel", count: 1}
+- {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.ForeachWrappedFieldAcrossBarrierKernel", kind: "Kernel", count: 1}
 - {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.InParameterFieldAcrossBarrierKernel", kind: "Kernel", count: 1}
 - {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.InParameterRefGetterAcrossBarrierKernel", kind: "Kernel", count: 1}
+- {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.InParameterWrappedFieldAcrossBarrierKernel", kind: "Kernel", count: 1}
 - {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.PatternFieldMethodKernel", kind: "Kernel", count: 1}
 - {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.PatternVariableKernel", kind: "Kernel", count: 1}
 - {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.UsingFieldMethodKernel", kind: "Kernel", count: 1}

@@ -5731,6 +5731,41 @@
     "IrElementReference/NullChecked": {matched: 1}
     "IrVariableReference/Local": {matched: 7}
     "IrVariableReference/Parameter": {matched: 1}
+"Differential/CheckedVariableOrderDifferentialKernels.cu.cs":
+  "CheckedVariableOrderDifferentialKernels.AliasBoundThroughCheckedKernel":
+    "IrBinary/Helper": {matched: 15, unobservable: 5}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 19}
+    "IrElementReference/NullChecked": {matched: 9}
+    "IrFieldReference/Field": {matched: 1, unobservable: 1}
+    "IrSequence/Plain": {unobservable: 2}
+    "IrVariableReference/Local": {matched: 35}
+    "IrVariableReference/Parameter": {matched: 9}
+  "CheckedVariableOrderDifferentialKernels.Bump":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 2}
+  "CheckedVariableOrderDifferentialKernels.Choose":
+    "IrVariableReference/RefParameter": {matched: 1}
+  "CheckedVariableOrderDifferentialKernels.GetterInsideCheckedKernel":
+    "IrBinary/Helper": {matched: 3, unobservable: 2}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 4}
+    "IrElementReference/NullChecked": {matched: 3}
+    "IrFieldReference/Field": {matched: 3, unobservable: 2}
+    "IrVariableReference/Local": {matched: 10}
+    "IrVariableReference/Parameter": {matched: 3}
+  "CheckedVariableOrderDifferentialKernels.Join":
+    "IrBinary/Helper": {matched: 2}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "CheckedVariableOrderDifferentialKernels.WriteThroughCheckedKernel":
+    "IrBinary/Helper": {matched: 13, unobservable: 6}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 16}
+    "IrElementReference/NullChecked": {matched: 7}
+    "IrSequence/Plain": {unobservable: 4}
+    "IrVariableReference/Local": {matched: 30}
+    "IrVariableReference/Parameter": {matched: 7}
 "Differential/ClearedNullableDifferentialKernels.cu.cs":
   "ClearedNullableDifferentialKernels.ClearKernel":
     "IrBinary/Plain": {unobservable: 1}
@@ -10953,6 +10988,13 @@
     "IrFieldReference/Field": {matched: 3}
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/RefParameter": {matched: 2}
+  "IterationVariableReceiverKernels.AddWrappedAcrossBarrier":
+    "IrBinary/Helper": {matched: 2, unobservable: 4}
+    "IrConstant/Literal": {matched: 5}
+    "IrFieldReference/Field": {matched: 4, unobservable: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 4}
   "IterationVariableReceiverKernels.ForeachAcrossBarrierKernel":
     "IrBinary/Helper": {matched: 3, unobservable: 2}
     "IrConstant/Literal": {matched: 6}
@@ -11047,6 +11089,14 @@
     "IrPropertyReference/CheckedArrayLength": {matched: 1}
     "IrVariableReference/Local": {matched: 10}
     "IrVariableReference/Parameter": {matched: 4}
+  "IterationVariableReceiverKernels.ForeachWrappedFieldAcrossBarrierKernel":
+    "IrBinary/Helper": {matched: 3, unobservable: 4}
+    "IrConstant/Literal": {matched: 7}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrFieldReference/Field": {matched: 4, unobservable: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 10}
+    "IrVariableReference/Parameter": {matched: 3}
   "IterationVariableReceiverKernels.InParameterFieldAcrossBarrierKernel":
     "IrBinary/Helper": {matched: 3, unobservable: 2}
     "IrBinary/Plain": {matched: 2}
@@ -11060,6 +11110,13 @@
     "IrElementReference/NullChecked": {matched: 3}
     "IrVariableReference/Local": {matched: 7}
     "IrVariableReference/Parameter": {matched: 4}
+  "IterationVariableReceiverKernels.InParameterWrappedFieldAcrossBarrierKernel":
+    "IrBinary/Helper": {matched: 3, unobservable: 2}
+    "IrBinary/Plain": {matched: 2}
+    "IrConstant/Literal": {matched: 6}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrVariableReference/Local": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 2}
   "IterationVariableReceiverKernels.PatternFieldMethodKernel":
     "IrBinary/Helper": {matched: 3, unobservable: 2}
     "IrBinary/Plain": {matched: 1}

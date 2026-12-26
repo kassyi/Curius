@@ -138,16 +138,15 @@ internal static class AliasedVariables
                 reference.SyntaxTree == f.SyntaxTree && f.Span.Contains(reference.Span)
             );
 
-    // The local or parameter that a location starts at: x, x.Field, x.Inline[i] (a struct holds its fields)
+    // The local or parameter that a location starts at: x, x.Field, x.Inline[i] (a struct holds its fields), each also
+    // in parentheses, checked or unchecked, or with !
     private static void AddRoot(ExpressionSyntax expression, SemanticModel model, HashSet<TextSpan> aliased)
     {
         while (true)
         {
+            expression = expression.UnwrapValueWrappers();
             switch (expression)
             {
-                case ParenthesizedExpressionSyntax parenthesized:
-                    expression = parenthesized.Expression;
-                    continue;
                 case MemberAccessExpressionSyntax access when access.IsKind(SyntaxKind.SimpleMemberAccessExpression) &&
                                                               model.GetTypeInfo(access.Expression).Type is
                                                                   { IsValueType: true }:
@@ -158,16 +157,36 @@ internal static class AliasedVariables
                     expression = element.Expression;
                     continue;
                 case IdentifierNameSyntax identifier:
-                    if (model.GetSymbolInfo(identifier).Symbol is { } variable &&
-                        variable is ILocalSymbol or IParameterSymbol { RefKind: RefKind.None })
+                    AddVariable(identifier, model, aliased);
+                    return;
+                // Memory: a member or an element of a class, an array or a pointer, *p, this
+                case MemberAccessExpressionSyntax or ElementAccessExpressionSyntax or ThisExpressionSyntax:
+                case PrefixUnaryExpressionSyntax indirection
+                    when indirection.IsKind(SyntaxKind.PointerIndirectionExpression):
+                // Collect reads the ref branches of a ref conditional and the ref arguments of a call by themselves
+                case ConditionalExpressionSyntax or RefExpressionSyntax or InvocationExpressionSyntax:
+                    return;
+                // A form not listed: every variable it names may be the location
+                default:
+                    foreach (var node in expression.DescendantNodesAndSelf())
                     {
-                        AddDeclaration(variable, aliased);
+                        if (node is IdentifierNameSyntax named)
+                        {
+                            AddVariable(named, model, aliased);
+                        }
                     }
 
                     return;
-                default:
-                    return;
             }
+        }
+    }
+
+    private static void AddVariable(IdentifierNameSyntax name, SemanticModel model, HashSet<TextSpan> aliased)
+    {
+        if (model.GetSymbolInfo(name).Symbol is { } variable &&
+            variable is ILocalSymbol or IParameterSymbol { RefKind: RefKind.None })
+        {
+            AddDeclaration(variable, aliased);
         }
     }
 }

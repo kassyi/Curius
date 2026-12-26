@@ -129,10 +129,10 @@ internal static class MemberEffects
     public static bool IsValueGetterCall(ExpressionSyntax expression, SemanticModel model) =>
         IsGetterCall(expression, model) && FindGetterProperty(expression, model) is { RefKind: RefKind.None };
 
-    // The property or the indexer that expression names, in parentheses or with ! as well
+    // The property or the indexer that expression names, in parentheses, checked or unchecked, or with ! as well
     private static IPropertySymbol? FindGetterProperty(ExpressionSyntax expression, SemanticModel model)
     {
-        expression = expression.UnwrapParenthesesAndNullForgiving();
+        expression = expression.UnwrapValueWrappers();
         return expression is IdentifierNameSyntax or MemberAccessExpressionSyntax or ElementAccessExpressionSyntax
             ? model.GetSymbol(expression) as IPropertySymbol
             : null;
