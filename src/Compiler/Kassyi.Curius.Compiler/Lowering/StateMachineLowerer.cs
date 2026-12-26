@@ -53,6 +53,12 @@ public class StateMachineLowerer(bool isDeviceFunction = false, SemanticModel? s
     /// </summary>
     public int WarpSiteCount { get; private set; }
 
+    private readonly ImmutableArray<InvocationExpressionSyntax>.Builder _unsplitPoints =
+        ImmutableArray.CreateBuilder<InvocationExpressionSyntax>();
+
+    /// <summary>The split points that no state boundary was made for (see <see cref="LoweredStateMachine.UnsplitPoints"/>).</summary>
+    internal ImmutableArray<InvocationExpressionSyntax> UnsplitPoints => _unsplitPoints.ToImmutable();
+
     /// <summary>
     /// Reserves the first <paramref name="count"/> warp sites of the frame for the branches that
     /// <see cref="ReconvergenceInserter"/> numbered; the warp collectives are numbered after them.
@@ -84,11 +90,13 @@ public class StateMachineLowerer(bool isDeviceFunction = false, SemanticModel? s
                 stmt = remainder;
             }
 
+            var splitPoint = BarrierHelper.GetPhaseBarrierInvocation(stmt);
+            CollectUnsplitPoints(stmt, splitPoint);
             if (stmt is LabeledStatementSyntax labeled && plan.StartsState(labeled))
             {
                 LowerStateLabel(labeled, plan.LabelStates, labelsReachedFromSwitch, sections);
             }
-            else if (BarrierHelper.GetPhaseBarrierInvocation(stmt) is { } splitPoint)
+            else if (splitPoint is not null)
             {
                 LowerSplitPoint(stmt, splitPoint, plan.LabelStates, sections);
             }
@@ -114,6 +122,18 @@ public class StateMachineLowerer(bool isDeviceFunction = false, SemanticModel? s
         functions.Add(sections.ToSwitch());
         return SyntaxFactory.Block(functions);
     }
+
+    // [WHY] Asks the same predicate as the split itself, so a split point is either split or found here, whatever kind of
+    // statement or expression no earlier pass brought to the top level. A lambda or a local function left in the body is
+    // not entered: its split points have diagnostics of their own on every model (CURI0037, CURI0062), and the body of a
+    // Gpu.ForUnroll whose bound exceeds int stays a lambda that never runs
+    private void CollectUnsplitPoints(StatementSyntax statement, InvocationExpressionSyntax? splitPoint) =>
+        statement.DescendantNodesAndSelf(static node =>
+                node is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax))
+            .AsStackEnumerable()
+            .OfType<InvocationExpressionSyntax>()
+            .Where(splitPoint, static (call, split) => call != split && BarrierHelper.IsPhaseBarrier(call))
+            .AddTo(_unsplitPoints);
 
     private void LowerStateLabel(LabeledStatementSyntax labeled, IReadOnlyDictionary<DeclarationKey, int> labelStates,
         HashSet<DeclarationKey> labelsReachedFromSwitch, SectionBuilder sections)

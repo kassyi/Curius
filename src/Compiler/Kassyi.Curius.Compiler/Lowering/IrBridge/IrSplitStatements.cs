@@ -61,8 +61,8 @@ internal sealed class IrSplitStatements
     }
 
     // Classifies and plans the statements of method, and those inside the statements it keeps opaque (the sections of
-    // a switch, the lambda of a macro that PreLoweringExpander expands): the plan of a statement needs nothing of the
-    // statement around it
+    // a switch, a checked block, the lambda of a macro that PreLoweringExpander expands): the plan of a statement needs
+    // nothing of the statement around it
     private void AddPlanned(IrMethod method, Compilation compilation, IrSpillForm form)
     {
         // [WHY] The plans refer to the statements of the classified method, a new tree

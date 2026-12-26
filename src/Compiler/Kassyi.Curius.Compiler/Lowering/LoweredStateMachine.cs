@@ -46,6 +46,20 @@ public sealed record LoweredStateMachine(
         ImmutableArray<VariableDeclaratorSyntax>.Empty;
 
     /// <summary>
+    /// The split points of the body that <see cref="StateMachineLowerer"/> made no state boundary for, because no pass
+    /// brought them to the top level of the body. The thread would run such a call without a stop. Empty for a body that
+    /// the state machine keeps.
+    /// </summary>
+    public ImmutableArray<InvocationExpressionSyntax> UnsplitPoints { get; init; } =
+        ImmutableArray<InvocationExpressionSyntax>.Empty;
+
+    /// <summary>
+    /// Whether a <c>checked { }</c> or <c>unchecked { }</c> block of the source is gone from the body, because it held a
+    /// split point: a text that takes the context from the body has to write it again.
+    /// </summary>
+    public bool FlattensOverflowContext { get; init; }
+
+    /// <summary>
     /// The gotos to an inner label of chained labels from another state (<see cref="StatePlan"/>), which
     /// <see cref="StateMachineLowerer"/> leaves as gotos into another case block. The generator reports
     /// each one that does not cross a barrier, as CURI0121 (<see cref="ChainedLabelJumpChecks.FindReported"/>; CURI0040 is

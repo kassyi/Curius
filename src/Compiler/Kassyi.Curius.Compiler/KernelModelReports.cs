@@ -117,6 +117,8 @@ internal static class KernelModelReports
             $"the reference that an assignment selects before the call of '{finding.Name}'",
         StateMachineOnlyForm.SuspendingCallAfterRefStructValue =>
             $"a ref struct value across the call of '{finding.Name}'",
+        StateMachineOnlyForm.SplitPointInUnsplitStatement =>
+            $"the place of the thread at the call of '{finding.Name}', in a statement that it does not split,",
         _ => throw new ArgumentOutOfRangeException(nameof(finding), finding.Form, null)
     };
 }

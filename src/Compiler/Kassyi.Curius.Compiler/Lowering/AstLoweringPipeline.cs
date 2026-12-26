@@ -137,8 +137,9 @@ public static class AstLoweringPipeline
         var reconvergence = ReconvergenceInserter.TryCreate(bodyModel, owner, isDeviceFunction);
         var names = new LoweringTempNames();
         var irPass = CreateIrPass(bodyModel, owner, body, names, IrSpillForm.Frame);
+        var branchRewriter = new BranchRewriter(bodyModel);
         var hoistedBody = annotatedBody;
-        foreach (var pass in CreatePasses(bodyModel, reconvergence, names, irPass))
+        foreach (var pass in CreatePasses(bodyModel, reconvergence, names, irPass, branchRewriter))
         {
             hoistedBody = pass.Rewrite(hoistedBody);
         }
@@ -179,6 +180,8 @@ public static class AstLoweringPipeline
         };
         return lowered with
         {
+            UnsplitPoints = lowerer.UnsplitPoints,
+            FlattensOverflowContext = branchRewriter.FlattensOverflowContext,
             SpansAcrossStates = SpanAcrossStates.Find(lowered, bodyModel, body.Parent as MethodDeclarationSyntax),
             GotosToChainedLabelsAcrossStates = statePlan.GotosToChainedLabelsAcrossStates
         };
@@ -192,11 +195,11 @@ public static class AstLoweringPipeline
     // and loops are flattened. The split pass of the IR writes out the statements it plans first; the syntax passes
     // leave those alone and hoist the split points of the rest.
     private static ImmutableArray<IBlockLoweringPass> CreatePasses(SemanticModel? bodyModel,
-        ReconvergenceInserter? reconvergence, LoweringTempNames names, IrSplitLoweringPass? irPass)
+        ReconvergenceInserter? reconvergence, LoweringTempNames names, IrSplitLoweringPass? irPass,
+        BranchRewriter branchRewriter)
     {
         var conditionalRewriter = new ConditionalEvaluationRewriter(names, bodyModel);
         var warpRewriter = new WarpInstructionRewriter(bodyModel, names);
-        var branchRewriter = new BranchRewriter(bodyModel);
         var passes = ImmutableArray.CreateBuilder<IBlockLoweringPass>(12);
         passes.AddRange(CreateStructuredPasses(conditionalRewriter, warpRewriter, reconvergence, irPass));
 

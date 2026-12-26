@@ -26,7 +26,10 @@ public abstract class SplitPointBlockRewriter : CSharpSyntaxRewriter, IBlockLowe
             if (visited is BlockSyntax nestedBlock &&
                 (statement is not BlockSyntax || BarrierHelper.ContainsPhaseBarrier(statement)))
             {
-                newStatements.AddRange(nestedBlock.Statements);
+                newStatements.AddRange(
+                    statement is BlockSyntax or CheckedStatementSyntax or UnsafeStatementSyntax
+                        ? KeepUsingScope(nestedBlock.Statements)
+                        : nestedBlock.Statements);
             }
             else
             {
@@ -35,6 +38,33 @@ public abstract class SplitPointBlockRewriter : CSharpSyntaxRewriter, IBlockLowe
         }
 
         return SyntaxFactory.Block(newStatements);
+    }
+
+    // { <statements> using var x = ...; <rest> } -> <statements> { using var x = ...; <rest> }
+    // [WHY] The scope of a using declaration ends with its block, where Dispose runs. A lowered if or loop ends with a
+    // label, which ends the scope; a block of the source has nothing there. With a split point in <rest> the scope
+    // cannot be kept, and the analyzer reports it (SplitPointPlacement.IsUsingScope)
+    private static SyntaxList<StatementSyntax> KeepUsingScope(SyntaxList<StatementSyntax> statements)
+    {
+        var start = statements
+            .AsStackEnumerable()
+            .IndexOf(UsingTranspiler.IsUsingDeclaration);
+        if (start < 0)
+        {
+            return statements;
+        }
+
+        var scope = SyntaxFactory.Block(statements
+            .AsStackEnumerable()
+            .Skip(start)
+            .ToArray());
+        return BarrierHelper.ContainsPhaseBarrier(scope)
+            ? statements
+            : SyntaxFactory.List(statements
+                .AsStackEnumerable()
+                .Take(start)
+                .ToArray()
+            ).Add(scope);
     }
 
     /// <summary>

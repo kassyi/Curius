@@ -33,5 +33,29 @@ public static partial class AutoCpuModelKernels
         int t = ThreadIndex.X;
         output[t] = LibStackOnly.ReadBackAfterBarrier(output, t);
     }
+
+    // A switch on a Nullable that holds a barrier, which the state machine does not split
+    [GpuKernel]
+    public static void NullableSwitchKernel(int[] output)
+    {
+        int t = ThreadIndex.X;
+        int? value = t % 2 == 0 ? t : null;
+        output[t] = t;
+        int other = 0;
+        switch (value)
+        {
+            case null:
+                Gpu.SyncThreads();
+                other = -output[t ^ 1];
+                break;
+            default:
+                Gpu.SyncThreads();
+                other = output[t ^ 1] + 100;
+                break;
+        }
+
+        Gpu.SyncThreads();
+        output[t] = other;
+    }
 #endif
 }

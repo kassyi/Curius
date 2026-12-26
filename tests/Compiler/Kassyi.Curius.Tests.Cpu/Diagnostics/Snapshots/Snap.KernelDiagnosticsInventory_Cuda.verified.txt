@@ -55,7 +55,7 @@
 ## Diagnostics/UsingBarrierScope.cu.cs
 (30,13)-(30,30) CURI0003 analyzer: The syntax 'barrier in the scope of a using' is not supported in Curius GPU kernels
 (34,9)-(34,26) CURI0003 analyzer: The syntax 'barrier in the scope of a using' is not supported in Curius GPU kernels
-(41,13)-(41,30) CURI0003 analyzer: The syntax 'barrier in the scope of a using' is not supported in Curius GPU kernels
+(42,13)-(42,30) CURI0003 analyzer: The syntax 'barrier in the scope of a using' is not supported in Curius GPU kernels
 (64,16)-(64,19) CURI0003 analyzer: The syntax 'using of a resource that is not a user struct' is not supported in Curius GPU kernels
 (64,31)-(64,55) CURI0001 analyzer: Object creation ('new') is not supported in GPU kernels. Only struct instantiation, SharedMemory<T> and an array of a constant size that initializes a local variable are allowed; use stackalloc for a temporary array.
 
