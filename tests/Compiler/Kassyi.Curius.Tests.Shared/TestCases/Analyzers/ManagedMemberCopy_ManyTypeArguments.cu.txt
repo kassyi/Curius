@@ -52,6 +52,11 @@ public partial struct Pair<T0, T1> where T0 : struct where T1 : struct
     public int V;
 }
 
+public partial struct ArrayPair<T0, T1>
+{
+    public int V;
+}
+
 public interface INames<T> : IMark where T : struct, IMark
 {
     int IMark.K => 3;
@@ -92,6 +97,36 @@ public partial struct Level25<T, TEnd> : INames<Level26<Pair<T, T>, TEnd>> where
 public partial struct Level26<T, TEnd> : INames<Level27<Pair<T, T>, TEnd>> where T : struct where TEnd : struct, IMark { public int V; }
 public partial struct Level27<T, TEnd> : INames<TEnd> where T : struct where TEnd : struct, IMark { public int V; }
 
+// As above, with the long names inside arrays
+public partial struct ArrayLevel0<T, TEnd> : INames<ArrayLevel1<ArrayPair<T[], T[]>, TEnd>> where TEnd : struct, IMark { public int V; }
+public partial struct ArrayLevel1<T, TEnd> : INames<ArrayLevel2<ArrayPair<T[], T[]>, TEnd>> where TEnd : struct, IMark { public int V; }
+public partial struct ArrayLevel2<T, TEnd> : INames<ArrayLevel3<ArrayPair<T[], T[]>, TEnd>> where TEnd : struct, IMark { public int V; }
+public partial struct ArrayLevel3<T, TEnd> : INames<ArrayLevel4<ArrayPair<T[], T[]>, TEnd>> where TEnd : struct, IMark { public int V; }
+public partial struct ArrayLevel4<T, TEnd> : INames<ArrayLevel5<ArrayPair<T[], T[]>, TEnd>> where TEnd : struct, IMark { public int V; }
+public partial struct ArrayLevel5<T, TEnd> : INames<ArrayLevel6<ArrayPair<T[], T[]>, TEnd>> where TEnd : struct, IMark { public int V; }
+public partial struct ArrayLevel6<T, TEnd> : INames<ArrayLevel7<ArrayPair<T[], T[]>, TEnd>> where TEnd : struct, IMark { public int V; }
+public partial struct ArrayLevel7<T, TEnd> : INames<ArrayLevel8<ArrayPair<T[], T[]>, TEnd>> where TEnd : struct, IMark { public int V; }
+public partial struct ArrayLevel8<T, TEnd> : INames<ArrayLevel9<ArrayPair<T[], T[]>, TEnd>> where TEnd : struct, IMark { public int V; }
+public partial struct ArrayLevel9<T, TEnd> : INames<ArrayLevel10<ArrayPair<T[], T[]>, TEnd>> where TEnd : struct, IMark { public int V; }
+public partial struct ArrayLevel10<T, TEnd> : INames<ArrayLevel11<ArrayPair<T[], T[]>, TEnd>> where TEnd : struct, IMark { public int V; }
+public partial struct ArrayLevel11<T, TEnd> : INames<ArrayLevel12<ArrayPair<T[], T[]>, TEnd>> where TEnd : struct, IMark { public int V; }
+public partial struct ArrayLevel12<T, TEnd> : INames<ArrayLevel13<ArrayPair<T[], T[]>, TEnd>> where TEnd : struct, IMark { public int V; }
+public partial struct ArrayLevel13<T, TEnd> : INames<ArrayLevel14<ArrayPair<T[], T[]>, TEnd>> where TEnd : struct, IMark { public int V; }
+public partial struct ArrayLevel14<T, TEnd> : INames<ArrayLevel15<ArrayPair<T[], T[]>, TEnd>> where TEnd : struct, IMark { public int V; }
+public partial struct ArrayLevel15<T, TEnd> : INames<ArrayLevel16<ArrayPair<T[], T[]>, TEnd>> where TEnd : struct, IMark { public int V; }
+public partial struct ArrayLevel16<T, TEnd> : INames<ArrayLevel17<ArrayPair<T[], T[]>, TEnd>> where TEnd : struct, IMark { public int V; }
+public partial struct ArrayLevel17<T, TEnd> : INames<ArrayLevel18<ArrayPair<T[], T[]>, TEnd>> where TEnd : struct, IMark { public int V; }
+public partial struct ArrayLevel18<T, TEnd> : INames<ArrayLevel19<ArrayPair<T[], T[]>, TEnd>> where TEnd : struct, IMark { public int V; }
+public partial struct ArrayLevel19<T, TEnd> : INames<ArrayLevel20<ArrayPair<T[], T[]>, TEnd>> where TEnd : struct, IMark { public int V; }
+public partial struct ArrayLevel20<T, TEnd> : INames<ArrayLevel21<ArrayPair<T[], T[]>, TEnd>> where TEnd : struct, IMark { public int V; }
+public partial struct ArrayLevel21<T, TEnd> : INames<ArrayLevel22<ArrayPair<T[], T[]>, TEnd>> where TEnd : struct, IMark { public int V; }
+public partial struct ArrayLevel22<T, TEnd> : INames<ArrayLevel23<ArrayPair<T[], T[]>, TEnd>> where TEnd : struct, IMark { public int V; }
+public partial struct ArrayLevel23<T, TEnd> : INames<ArrayLevel24<ArrayPair<T[], T[]>, TEnd>> where TEnd : struct, IMark { public int V; }
+public partial struct ArrayLevel24<T, TEnd> : INames<ArrayLevel25<ArrayPair<T[], T[]>, TEnd>> where TEnd : struct, IMark { public int V; }
+public partial struct ArrayLevel25<T, TEnd> : INames<ArrayLevel26<ArrayPair<T[], T[]>, TEnd>> where TEnd : struct, IMark { public int V; }
+public partial struct ArrayLevel26<T, TEnd> : INames<ArrayLevel27<ArrayPair<T[], T[]>, TEnd>> where TEnd : struct, IMark { public int V; }
+public partial struct ArrayLevel27<T, TEnd> : INames<TEnd> where TEnd : struct, IMark { public int V; }
+
 // One type with 9! = 362880 constructions: every order of its type arguments
 public partial struct Orders<T0, T1, T2, T3, T4, T5, T6, T7, T8, TEnd>
     : INames<Orders<T1, T2, T3, T4, T5, T6, T7, T8, T0, TEnd>, Orders<T1, T0, T2, T3, T4, T5, T6, T7, T8, TEnd>, TEnd>
@@ -116,6 +151,13 @@ public static partial class Kernels
 
     [GpuKernel]
     public static void LongNamesToMacro(int[] result) => result[0] = default(Holder<Level0<int, Loud<int>>>).Next;
+
+    [GpuKernel]
+    public static void LongArrayNames(int[] result) => result[0] = default(Holder<ArrayLevel0<int, Quiet>>).Next;
+
+    [GpuKernel]
+    public static void LongArrayNamesToMacro(int[] result) =>
+        result[0] = default(Holder<ArrayLevel0<int, Loud<int>>>).Next;
 
     [GpuKernel]
     public static void ManyOrders(int[] result) =>

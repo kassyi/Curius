@@ -136,6 +136,12 @@ internal static class StructTypeExpansion
 
     private readonly record struct Edge(ITypeParameterSymbol From, ITypeParameterSymbol To, bool IsExpansive, ISymbol Member);
 
+    // The closed walks through one type parameter: what it reaches, and what reaches it
+    private readonly record struct Cycles(HashSet<ITypeParameterSymbol> After, HashSet<ITypeParameterSymbol> Before)
+    {
+        public bool Contains(Edge edge) => After.Contains(edge.From) && Before.Contains(edge.To);
+    }
+
     private sealed class Graph(WalkKind walk)
     {
         private readonly ImmutableArray<Edge>.Builder _edges = ImmutableArray.CreateBuilder<Edge>();
@@ -164,9 +170,20 @@ internal static class StructTypeExpansion
 
             Collect(definition);
             ISymbol? found = null;
+            var cycles = ImmutableArray<Cycles>.Empty;
             foreach (var edge in _edges)
             {
-                if (edge.IsExpansive && IsOnCycleOf(own, edge))
+                if (!edge.IsExpansive)
+                {
+                    continue;
+                }
+
+                if (cycles.IsEmpty)
+                {
+                    cycles = FindCycles(own);
+                }
+
+                if (cycles.AsStackEnumerable().Any(edge, static (through, on) => through.Contains(on)))
                 {
                     if (SymbolEqualityComparer.Default.Equals(edge.Member.ContainingType, definition))
                     {
@@ -180,30 +197,61 @@ internal static class StructTypeExpansion
             return found;
         }
 
-        // A closed walk through a type parameter of the definition and the edge
-        private bool IsOnCycleOf(ImmutableArray<ITypeParameterSymbol> own, Edge edge)
+        // The closed walks through each type parameter of the definition
+        // [WHY] Two searches for each of them, and none for each edge: a long chain of definitions has many edges, and
+        // the question is asked about each definition of it
+        private ImmutableArray<Cycles> FindCycles(ImmutableArray<ITypeParameterSymbol> own)
         {
-            var after = Reach(edge.To);
-            return after.Contains(edge.From) &&
-                   own
-                       .AsStackEnumerable()
-                       .Any((Graph: this, After: after, edge.From), static (parameter, state) =>
-                           state.After.Contains(parameter) && state.Graph.Reach(parameter).Contains(state.From));
+            var next = new Dictionary<ITypeParameterSymbol, ImmutableArray<ITypeParameterSymbol>.Builder>(
+                SymbolEqualityComparer.Default);
+            var previous = new Dictionary<ITypeParameterSymbol, ImmutableArray<ITypeParameterSymbol>.Builder>(
+                SymbolEqualityComparer.Default);
+            foreach (var edge in _edges)
+            {
+                AddNeighbor(next, edge.From, edge.To);
+                AddNeighbor(previous, edge.To, edge.From);
+            }
+
+            var cycles = ImmutableArray.CreateBuilder<Cycles>(own.Length);
+            foreach (var parameter in own)
+            {
+                cycles.Add(new Cycles(Reach(parameter, next), Reach(parameter, previous)));
+            }
+
+            return cycles.MoveToImmutable();
         }
 
-        private HashSet<ITypeParameterSymbol> Reach(ITypeParameterSymbol start)
+        private static void AddNeighbor(
+            Dictionary<ITypeParameterSymbol, ImmutableArray<ITypeParameterSymbol>.Builder> neighbors,
+            ITypeParameterSymbol parameter, ITypeParameterSymbol neighbor)
+        {
+            if (!neighbors.TryGetValue(parameter, out var ofParameter))
+            {
+                ofParameter = ImmutableArray.CreateBuilder<ITypeParameterSymbol>();
+                neighbors.Add(parameter, ofParameter);
+            }
+
+            ofParameter.Add(neighbor);
+        }
+
+        private static HashSet<ITypeParameterSymbol> Reach(ITypeParameterSymbol start,
+            Dictionary<ITypeParameterSymbol, ImmutableArray<ITypeParameterSymbol>.Builder> neighbors)
         {
             var reached = new HashSet<ITypeParameterSymbol>(SymbolEqualityComparer.Default) { start };
             var pending = new Stack<ITypeParameterSymbol>();
             pending.Push(start);
             while (pending.Count > 0)
             {
-                var node = pending.Pop();
-                foreach (var edge in _edges)
+                if (!neighbors.TryGetValue(pending.Pop(), out var ofNode))
                 {
-                    if (SymbolEqualityComparer.Default.Equals(edge.From, node) && reached.Add(edge.To))
+                    continue;
+                }
+
+                foreach (var neighbor in ofNode)
+                {
+                    if (reached.Add(neighbor))
                     {
-                        pending.Push(edge.To);
+                        pending.Push(neighbor);
                     }
                 }
             }

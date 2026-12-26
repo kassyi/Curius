@@ -85,4 +85,52 @@ public class StructTypeExpansionTests
     [InlineData("FiniteStatic`1")]
     public void IsEndlessThroughTypeArguments_FiniteDefinition_IsFalse(string metadataName) =>
         Assert.False(StructTypeExpansion.IsEndlessThroughTypeArguments(Definition(metadataName)));
+
+    // There<T> names the same There<Pair<int>> whatever its T is: the way back grows, but no type parameter goes there
+    // mutant: Cycles.Contains without After
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void NamesEndlessThroughInterfaces_ConstantOnTheWayThere_IsFalse()
+    {
+        var compilation = RoslynTestUtility.CreateCompilation("""
+            interface INames<T>;
+            struct Pair<T>;
+            struct There<T> : INames<Back<int>>;
+            struct Back<T> : INames<There<Pair<T>>>;
+            """);
+
+        foreach (var name in (string[])["There`1", "Back`1"])
+        {
+            var definition = compilation.GetTypeByMetadataName(name);
+            Assert.NotNull(definition);
+            Assert.False(StructTypeExpansion.NamesEndlessThroughInterfaces(definition));
+        }
+    }
+
+    // A chain of definitions, each of which names a larger construction of the next. Only the one whose end leads back is
+    // endless. The length is far beyond what a search for each edge can do
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("int", false)]
+    [InlineData("Level0<Pair<T>>", true)]
+    public void NamesEndlessThroughInterfaces_LongChain_AnswersForEachDefinition(string end, bool isEndless)
+    {
+        // mutant: Cycles.Contains without Before
+        const int Length = 300;
+        var source = new System.Text.StringBuilder("interface INames<T>; struct Pair<T>;\n");
+        for (var i = 0; i < Length; i++)
+        {
+            var next = i + 1 < Length ? $"Level{i + 1}<Pair<T>>" : end;
+            source.Append($"struct Level{i}<T> : INames<{next}>;\n");
+        }
+
+        var compilation = RoslynTestUtility.CreateCompilation(source.ToString());
+
+        for (var i = 0; i < Length; i++)
+        {
+            var definition = compilation.GetTypeByMetadataName($"Level{i}`1");
+            Assert.NotNull(definition);
+            Assert.Equal(isEndless, StructTypeExpansion.NamesEndlessThroughInterfaces(definition));
+        }
+    }
 }

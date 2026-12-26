@@ -203,7 +203,7 @@ public class ManagedMemberCopyDiagnosticsTests
         var (_, output, _) = GeneratorTestRunner.RunGenerator(source, "Cpu");
 
         var lines = source.Split('\n');
-        Assert.Equal(["LongNamesToMacro", "ManyOrdersToMacro"], diagnostics.Select(diagnostic =>
+        Assert.Equal(["LongNamesToMacro", "LongArrayNamesToMacro", "ManyOrdersToMacro"], diagnostics.Select(diagnostic =>
         {
             Assert.Equal(s_id, diagnostic.Id);
             Assert.Contains("'MemberCopyMany.Loud<T>.K'", diagnostic.Message, StringComparison.Ordinal);

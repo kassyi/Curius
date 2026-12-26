@@ -17,11 +17,16 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// Whether a member needs a copy depends on its definition, so the second walk misses none. It can add one that no
 /// construction runs, because it does not know which type arguments come together.
 /// </para>
+/// <para>
+/// The invariant: whatever the forms of its type arguments, a body makes <see cref="ConstructionWalk"/> look at no more
+/// names and members than its budget. Each type that the walk finds is counted at one place, before anything reads it.
+/// </para>
 /// </remarks>
 internal static class TypeArgumentMembers
 {
-    // The names in all the constructions that the walk of one body looks at. Ordinary bodies need a few thousand
-    private const int ConstructionBudget = 1 << 16;
+    // The names and members that the walk over the constructions of one body looks at. Ordinary bodies need a few
+    // thousand
+    internal const int ConstructionBudget = 1 << 16;
 
     /// <summary>
     /// Adds the members to <paramref name="uses"/>, which holds the uses that the body names or that C# runs for it.
@@ -72,35 +77,101 @@ internal static class TypeArgumentMembers
                 : ManagedMemberUseKind.Other,
             site);
 
+    /// <summary>
+    /// The names in <paramref name="type"/> as C# writes it, or any number from <paramref name="limit"/> on when there
+    /// are at least that many.
+    /// </summary>
+    internal static int CountNames(ITypeSymbol type, int limit)
+    {
+        var count = 1;
+        switch (type)
+        {
+            case IArrayTypeSymbol array:
+                return count + CountNames(array.ElementType, limit - count);
+            case IPointerTypeSymbol pointer:
+                return count + CountNames(pointer.PointedAtType, limit - count);
+            case IFunctionPointerTypeSymbol { Signature: var signature }:
+                count += CountNames(signature.ReturnType, limit - count);
+                for (var i = 0; i < signature.Parameters.Length && count <= limit; i++)
+                {
+                    count += CountNames(signature.Parameters[i].Type, limit - count);
+                }
+
+                return count;
+            case INamedTypeSymbol named:
+                for (var i = 0; i < named.TypeArguments.Length && count <= limit; i++)
+                {
+                    count += CountNames(named.TypeArguments[i], limit - count);
+                }
+
+                return named.ContainingType is { } containing && count <= limit
+                    ? count + CountNames(containing, limit - count)
+                    : count;
+            case ITypeParameterSymbol or IDynamicTypeSymbol:
+                return count;
+            // [WHY] A kind that nobody counted could hide any length. The walk over the definitions needs no count
+            default:
+                return Math.Max(count, limit);
+        }
+    }
+
+    // The symbols that are found at each site already
+    private sealed class SymbolsBySite
+    {
+        private readonly Dictionary<SyntaxNode, HashSet<ISymbol>> _symbols = new();
+
+        public static SymbolsBySite Of(ImmutableArray<ManagedMemberUse>.Builder uses)
+        {
+            var symbols = new SymbolsBySite();
+            foreach (var use in uses)
+            {
+                symbols.At(use.Site).Add(use.Member);
+            }
+
+            return symbols;
+        }
+
+        public HashSet<ISymbol> At(SyntaxNode site)
+        {
+            if (!_symbols.TryGetValue(site, out var symbols))
+            {
+                symbols = new HashSet<ISymbol>(ConstructedSymbolComparer.Instance);
+                _symbols.Add(site, symbols);
+            }
+
+            return symbols;
+        }
+    }
+
     private sealed class ConstructionWalk(ImmutableArray<ManagedMemberUse>.Builder uses, Compilation compilation,
         int budget)
     {
-        // The members found at a site, and the types that contain them
-        private readonly Dictionary<SyntaxNode, HashSet<ISymbol>> _known = new();
+        // [WHY] A Sort has the interface of its key or comparer as a constraint, and its comparison is a use already
+        private readonly SymbolsBySite _known = SymbolsBySite.Of(uses);
+
+        // The types whose type arguments the walk has looked at: the members of one type lead to the same ones
+        private readonly SymbolsBySite _walked = new();
         private int _left = budget;
 
         public bool TryAddOf(ImmutableArray<(IMethodSymbol Callee, SyntaxNode Site)>.Builder roots)
         {
-            // [WHY] A Sort has the interface of its key or comparer as a constraint, and its comparison is a use already
-            foreach (var use in uses)
-            {
-                KnownAt(use.Site).Add(use.Member);
-            }
-
             var own = uses.Count;
             foreach (var (callee, site) in roots)
             {
-                if (!TryAddOf(callee, site))
+                if (!TryAddOfGeneric(callee, site) || !TryAddOfTypes(callee.ContainingType, site))
                 {
                     return false;
                 }
             }
 
-            // The list grows while it is read: a member of a type argument can belong to a generic struct or interface of
-            // its own. An Endless use is not followed, and every walk without an end reaches one
+            // The list grows while it is read: a member of a type argument can belong to a generic struct or interface
+            // of its own. An Endless use is not followed, and every walk without an end reaches one
             for (var i = own; i < uses.Count; i++)
             {
-                if (uses[i].Kind != ManagedMemberUseKind.Endless && !TryAddOf(uses[i].Member, uses[i].Site))
+                var (member, kind, site) = uses[i];
+                if (kind != ManagedMemberUseKind.Endless &&
+                    (!TryAddOfGeneric(member, site) ||
+                     (_walked.At(site).Add(member.ContainingType) && !TryAddOfTypes(member.ContainingType, site))))
                 {
                     return false;
                 }
@@ -109,16 +180,11 @@ internal static class TypeArgumentMembers
             return true;
         }
 
-        private bool TryAddOf(IMethodSymbol callee, SyntaxNode site)
+        private bool TryAddOfTypes(INamedTypeSymbol? type, SyntaxNode site)
         {
-            if (!TryAddOfGeneric(callee, site))
+            for (var current = type; current is not null; current = current.ContainingType)
             {
-                return false;
-            }
-
-            for (var type = callee.ContainingType; type is not null; type = type.ContainingType)
-            {
-                if (!TryAddOfGeneric(type, site))
+                if (!TryAddOfGeneric(current, site))
                 {
                     return false;
                 }
@@ -129,21 +195,22 @@ internal static class TypeArgumentMembers
 
         private bool TryAddOfGeneric(ISymbol generic, SyntaxNode site)
         {
-            var known = KnownAt(site);
+            var known = _known.At(site);
+            INamedTypeSymbol? counted = null;
             foreach (var member in HiddenMemberCalls.OfTypeArguments(generic, site, compilation))
             {
-                // [WHY] Before anything else looks at the type: its hash code, a comparison, the search for an endless row and
-                // the ID that finds the record of another assembly read every name in it
-                var type = member.ContainingType;
-                var names = CountNames(type, _left);
-                if (names > _left)
+                // [WHY] Before anything else looks at the type: its hash code, a comparison, the search for an endless
+                // row and the ID that finds the record of another assembly read every name in it
+                if (!ReferenceEquals(member.ContainingType, counted))
                 {
-                    return false;
+                    counted = member.ContainingType;
+                    _left -= CountNames(counted, _left);
                 }
 
-                if (known.Add(type))
+                _left--;
+                if (_left < 0)
                 {
-                    _left -= names;
+                    return false;
                 }
 
                 if (known.Add(member))
@@ -154,79 +221,46 @@ internal static class TypeArgumentMembers
 
             return true;
         }
-
-        private HashSet<ISymbol> KnownAt(SyntaxNode site)
-        {
-            if (!_known.TryGetValue(site, out var known))
-            {
-                known = new HashSet<ISymbol>(ConstructedSymbolComparer.Instance);
-                _known.Add(site, known);
-            }
-
-            return known;
-        }
-
-        // The names in the type as C# writes it, or more than <limit> when there are more
-        private static int CountNames(INamedTypeSymbol type, int limit)
-        {
-            var count = 0;
-            for (var current = type; current is not null && count <= limit; current = current.ContainingType)
-            {
-                count++;
-                foreach (var argument in current.TypeArguments)
-                {
-                    if (count > limit)
-                    {
-                        break;
-                    }
-
-                    count += argument is INamedTypeSymbol named ? CountNames(named, limit - count) : 1;
-                }
-            }
-
-            return count;
-        }
     }
 
     // One walk over the definitions for each callee, as the uses are reported at its site
     private sealed class DefinitionWalks(ImmutableArray<ManagedMemberUse>.Builder uses, Compilation compilation)
     {
-        private readonly Dictionary<SyntaxNode, HashSet<ISymbol>> _known = new();
+        private readonly SymbolsBySite _known = SymbolsBySite.Of(uses);
+
+        // [WHY] What a callee can run does not depend on the site, and a body can call it at many
+        private readonly Dictionary<IMethodSymbol, ImmutableArray<ManagedMemberUse>> _found =
+            new(ConstructedSymbolComparer.Instance);
 
         public void AddOf(IMethodSymbol callee, SyntaxNode site)
         {
-            if (!_known.TryGetValue(site, out var known))
+            if (!_found.TryGetValue(callee, out var found))
             {
-                known = new HashSet<ISymbol>(SymbolEqualityComparer.Default);
-                foreach (var use in uses)
+                found = new DefinitionWalk(site, compilation).Find(callee);
+                _found.Add(callee, found);
+            }
+
+            var known = _known.At(site);
+            foreach (var use in found)
+            {
+                if (known.Add(use.Member))
                 {
-                    if (use.Site == site)
-                    {
-                        known.Add(use.Member);
-                    }
+                    uses.Add(use with { Site = site });
                 }
-
-                _known.Add(site, known);
             }
-
-            var walk = new DefinitionWalk(uses, known, site, compilation);
-            // The type arguments of the callee itself are written in the body, so its own members are exact
-            foreach (var member in HiddenMemberCalls.OfTypeArguments(callee, site, compilation))
-            {
-                walk.Add(member);
-            }
-
-            walk.Follow(callee.ContainingType);
-            walk.Run();
         }
     }
 
     // Which struct definitions each type parameter can stand for. A type C<P<T>> in the members or interfaces of a
     // reached type puts P into the parameter of C, and all that T stands for into the parameter of P. The walk ends: there
     // are finitely many pairs of a type parameter and a definition
-    private sealed class DefinitionWalk(ImmutableArray<ManagedMemberUse>.Builder uses, HashSet<ISymbol> known,
-        SyntaxNode site, Compilation compilation)
+    private sealed class DefinitionWalk(SyntaxNode site, Compilation compilation)
     {
+        private readonly ImmutableArray<ManagedMemberUse>.Builder _uses =
+            ImmutableArray.CreateBuilder<ManagedMemberUse>();
+
+        private readonly HashSet<ISymbol> _known = new(ConstructedSymbolComparer.Instance);
+
         // The generic definitions that contain a reached member: only they run members of their type arguments
         private readonly HashSet<INamedTypeSymbol> _reached = new(SymbolEqualityComparer.Default);
         private readonly Dictionary<ITypeParameterSymbol, HashSet<INamedTypeSymbol>> _structs =
@@ -237,22 +271,36 @@ internal static class TypeArgumentMembers
         private readonly Queue<(ITypeParameterSymbol Parameter, INamedTypeSymbol Struct)> _pending = new();
         private readonly Queue<(ITypeParameterSymbol Parameter, INamedTypeSymbol Struct)> _runs = new();
 
-        public void Add(IMethodSymbol member)
+        public ImmutableArray<ManagedMemberUse> Find(IMethodSymbol callee)
         {
-            var use = CreateUse(member, site);
-            if (known.Add(member))
+            // The type arguments of the callee itself are written in the body, so its own members are exact
+            foreach (var member in HiddenMemberCalls.OfTypeArguments(callee, site, compilation))
             {
-                uses.Add(use);
+                Add(member);
             }
 
+            Follow(callee.ContainingType);
+            Run();
+            return _uses.ToImmutable();
+        }
+
+        private void Add(IMethodSymbol member)
+        {
+            if (!_known.Add(member))
+            {
+                return;
+            }
+
+            var use = CreateUse(member, site);
+            _uses.Add(use);
             if (use.Kind != ManagedMemberUseKind.Endless)
             {
                 Follow(member.ContainingType);
             }
         }
 
-        /// <summary>A member of <paramref name="type"/> is reached.</summary>
-        public void Follow(INamedTypeSymbol? type)
+        // A member of the type is reached
+        private void Follow(INamedTypeSymbol? type)
         {
             if (type is null)
             {
@@ -277,7 +325,7 @@ internal static class TypeArgumentMembers
             }
         }
 
-        public void Run()
+        private void Run()
         {
             while (true)
             {

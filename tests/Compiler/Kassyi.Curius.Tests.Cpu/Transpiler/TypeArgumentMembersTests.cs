@@ -1,3 +1,5 @@
+using System.Text;
+using System.Text.RegularExpressions;
 using Kassyi.Curius.Compiler.Analysis;
 using Kassyi.Curius.Compiler.Transpiler;
 using Kassyi.Curius.Tests.Shared.Helpers;
@@ -11,8 +13,11 @@ namespace Kassyi.Curius.Tests.Shared.Transpiler;
 [Category(TestCategory.Compiler)]
 public class TypeArgumentMembersTests
 {
-    private static HashSet<string> Find(BlockSyntax? block, ArrowExpressionClauseSyntax? arrow, Compilation compilation,
-        int budget)
+    // The walks below need at most 50 MB. One that writes out the names of a type needs gigabytes
+    private const long MaxAllocated = 128 * 1024 * 1024;
+
+    private static (ImmutableArray<ManagedMemberUse>.Builder Uses, ImmutableArray<CalleeSite>.Builder Calls) ListOwnUses(
+        BlockSyntax? block, ArrowExpressionClauseSyntax? arrow, Compilation compilation)
     {
         SyntaxNode? body = block is null ? arrow?.Expression : block;
         Assert.NotNull(body);
@@ -28,6 +33,13 @@ public class TypeArgumentMembersTests
             }
         }
 
+        return (uses, calls);
+    }
+
+    private static HashSet<string> Find(BlockSyntax? block, ArrowExpressionClauseSyntax? arrow, Compilation compilation,
+        int budget)
+    {
+        var (uses, calls) = ListOwnUses(block, arrow, compilation);
         var own = uses.Count;
         TypeArgumentMembers.AddTo(uses, calls, compilation, budget);
         return uses.Skip(own)
@@ -68,6 +80,156 @@ public class TypeArgumentMembersTests
 
         // The case reaches the walks at all
         Assert.True(found > 0);
+    }
+
+    // Each level doubles the length of its type argument, so the names of the last one have 2^depth parts
+    // [WHY] A generated source, not a file: CodeQL would not end on it (ManagedMemberCopy_ManyTypeArguments.cu.txt)
+    private static string CreateChain(string argument, string constraint, int depth)
+    {
+        var source = new StringBuilder("""
+            using Kassyi.Curius.Core;
+            public interface IMark { int K { get; } }
+            public interface INames<T> : IMark where T : struct, IMark { int IMark.K => 3; }
+            public struct Last : IMark { public int K => 4; }
+            public struct Holder<T> where T : struct, IMark { public int Next => 5; }
+            public struct Both<T0, T1> { public int V; }
+            public struct Outer<T> { public struct Inner { public int V; } }
+
+            """);
+        for (var i = 0; i < depth; i++)
+        {
+            var next = i + 1 < depth ? $"Level{i + 1}<Both<{argument}, {argument}>>" : "Last";
+            source.Append($"public unsafe struct Level{i}<T> : INames<{next}> {constraint} {{ public int V; }}\n");
+        }
+
+        return source.Append("public static class C { public static int M() => default(Holder<Level0<int>>).Next; }")
+            .ToString();
+    }
+
+    public static TheoryData<string, int> FormsAndDepths()
+    {
+        var data = new TheoryData<string, int>();
+        foreach (var argument in (string[])["T", "T[]", "T[,]", "T[][]", "T*[]", "delegate*<T, T>[]", "(T, T)", "T?",
+                     "Both<T, T>", "Outer<T>.Inner"])
+        {
+            foreach (var depth in (int[])[4, 12, 22])
+            {
+                data.Add(argument, depth);
+            }
+        }
+
+        return data;
+    }
+
+    // Every kind of type argument that can hide a long name, below the budget and far beyond it. The last member of the
+    // chain is found in each case, and the memory shows that the length of the names does not count
+    // mutant: TypeArgumentMembers.cs:CountNames counts one name for an array
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [MemberData(nameof(FormsAndDepths))]
+    public void AddTo_EachFormOfTypeArgument_IsBoundedByTheDefinitions(string argument, int depth)
+    {
+        var compilation = RoslynTestUtility.CreateCompilation(CreateChain(argument,
+            argument switch
+            {
+                "T*[]" => "where T : unmanaged",
+                "T?" => "where T : struct",
+                _ => ""
+            }, depth));
+        Assert.DoesNotContain(compilation.GetDiagnostics(), static d => d.Severity == DiagnosticSeverity.Error);
+        var method = compilation.SyntaxTrees.First().GetRoot().DescendantNodes()
+            .OfType<MethodDeclarationSyntax>().Single();
+
+        var (found, allocated) = Measure(method, compilation);
+
+        Assert.Contains(found, static member => member.Contains("Last.K", StringComparison.Ordinal));
+        Assert.InRange(allocated, 0, MaxAllocated);
+    }
+
+    // 6! = 720 constructions of one type, all inside the budget, and an interface with 10 members: a walk that looks at a
+    // type again for each member that it found there does 10 times the work, more than the budget
+    // mutant: TypeArgumentMembers.cs:TryAddOf does not remember the types that it has walked
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void AddTo_InterfaceWithManyMembers_LooksAtEachTypeOnce()
+    {
+        var members = Enumerable.Range(0, 10).ToArray();
+        var compilation = RoslynTestUtility.CreateCompilation($$"""
+            public interface IMany { {{string.Concat(members.Select(static i => $"int K{i} {{ get; }} "))}} }
+            public interface IOrders<T0, T1> : IMany where T0 : struct, IMany where T1 : struct, IMany
+            {
+                {{string.Concat(members.Select(static i => $"int IMany.K{i} => {i}; "))}}
+            }
+            public struct Orders<A, B, C, D, E, F> : IOrders<Orders<B, C, D, E, F, A>, Orders<B, A, C, D, E, F>>;
+            public struct Holder<T> where T : struct, IMany { public int Next => 5; }
+            public static class Body
+            {
+                public static int M() => default(Holder<Orders<int, byte, short, long, uint, ushort>>).Next;
+            }
+            """);
+        Assert.DoesNotContain(compilation.GetDiagnostics(), static d => d.Severity == DiagnosticSeverity.Error);
+        var method = compilation.SyntaxTrees.First().GetRoot().DescendantNodes()
+            .OfType<MethodDeclarationSyntax>().Single();
+
+        // 11: the 10 members, and the constructor that the constraint to struct lets the holder run. When the budget runs
+        // out, the walk over the definitions finds each of them once
+        Assert.Equal(720 * 11, CountUses(method, compilation));
+    }
+
+    // The names of a type argument count whatever form holds them: one more level at least doubles them
+    // mutant: TypeArgumentMembers.cs:CountNames counts one name for an array, a pointer or a function pointer
+    // mutant: TypeArgumentMembers.cs:CountNames without the containing type
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("T")]
+    [InlineData("T[]")]
+    [InlineData("T[,]")]
+    [InlineData("T[][]")]
+    [InlineData("T*[]")]
+    [InlineData("delegate*<T, void>[]")]
+    [InlineData("delegate*<T>[]")]
+    [InlineData("(T, T)")]
+    [InlineData("T?")]
+    [InlineData("Outer<T>.Inner")]
+    public void CountNames_EachFormOfTypeArgument_CountsTheNamesInside(string argument)
+    {
+        const int Depth = 10;
+        var type = "int";
+        for (var i = 0; i < Depth; i++)
+        {
+            var inner = Regex.Replace(argument, @"\bT\b", type);
+            type = $"Both<{inner}, {inner}>";
+        }
+
+        var compilation = RoslynTestUtility.CreateCompilation($$"""
+            public struct Both<T0, T1> { public int V; }
+            public struct Outer<T> { public struct Inner { public int V; } }
+            public static unsafe class Body { public static {{type}}[] Field; }
+            """);
+        Assert.DoesNotContain(compilation.GetDiagnostics(), static d => d.Severity == DiagnosticSeverity.Error);
+        var field = Assert.IsAssignableFrom<IFieldSymbol>(
+            compilation.GetTypeByMetadataName("Body")?.GetMembers("Field").Single());
+
+        Assert.InRange(TypeArgumentMembers.CountNames(field.Type, int.MaxValue), 1 << Depth, int.MaxValue);
+        Assert.InRange(TypeArgumentMembers.CountNames(field.Type, 100), 100, int.MaxValue);
+    }
+
+    private static int CountUses(MethodDeclarationSyntax method, Compilation compilation)
+    {
+        var (uses, calls) = ListOwnUses(method.Body, method.ExpressionBody, compilation);
+        var own = uses.Count;
+        TypeArgumentMembers.AddTo(uses, calls, compilation);
+        return uses.Count - own;
+    }
+
+    // [WHY] Not the time, which depends on what else the machine runs
+    private static (HashSet<string> Found, long Allocated) Measure(MethodDeclarationSyntax method,
+        Compilation compilation)
+    {
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        var found = Find(method.Body, method.ExpressionBody, compilation, TypeArgumentMembers.ConstructionBudget);
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        return (found, allocated);
     }
 
     // A struct in the type arguments counts only where a constraint lets its member run
