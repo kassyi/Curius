@@ -36,7 +36,7 @@ internal static class ExpressionTraps
 
     /// <summary>
     /// Whether evaluating <paramref name="expression"/> runs a check that the emitted C++ writes: <see cref="MayTrap"/>
-    /// without the errors that no writer checks yet (the index of a <c>SharedMemory&lt;T&gt;</c>).
+    /// without the errors that no writer checks yet (the access through a pointer).
     /// </summary>
     public static bool EmitsCheck(ExpressionSyntax expression, SemanticModel model) =>
         MayTrap(expression, model, written: true);

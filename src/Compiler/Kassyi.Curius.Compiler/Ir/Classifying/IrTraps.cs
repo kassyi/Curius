@@ -42,8 +42,8 @@ internal static class IrTraps
 
     /// <summary>
     /// Whether evaluating <paramref name="expression"/> runs a check that the emitted C++ writes:
-    /// <see cref="MayTrap(IrExpression, IrTrapReading)"/> without the errors that no writer checks yet (the index of
-    /// a <c>SharedMemory&lt;T&gt;</c>), as <see cref="ExpressionTraps.EmitsCheck"/> over the IR.
+    /// <see cref="MayTrap(IrExpression, IrTrapReading)"/> without the errors that no writer checks yet (the access
+    /// through a pointer), as <see cref="ExpressionTraps.EmitsCheck"/> over the IR.
     /// </summary>
     public static bool EmitsCheck(IrExpression expression, IrTrapReading reading) =>
         reading == IrTrapReading.Decided
