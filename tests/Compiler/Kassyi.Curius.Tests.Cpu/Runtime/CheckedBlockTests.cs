@@ -38,6 +38,9 @@ public class CheckedBlockTests
         ["UsingAfterActiveMask"] = static (data, source, x) => CheckedBlockKernels.LaunchUsingAfterActiveMaskKernel(data, source, x, blockDimX: 2),
         ["UsingAfterSuspendingCall"] = static (data, source, x) => CheckedBlockKernels.LaunchUsingAfterSuspendingCallKernel(data, source, x, blockDimX: 2),
         ["UsingInUnsafe"] = static (data, source, x) => CheckedBlockKernels.LaunchUsingInUnsafeKernel(data, source, x, blockDimX: 2),
+        ["Exchange"] = static (data, source, x) => CheckedBlockKernels.LaunchExchangeKernel(data, source, x, blockDimX: 2),
+        ["Shuffle"] = static (data, source, x) => CheckedBlockKernels.LaunchShuffleKernel(data, source, x, blockDimX: 2),
+        ["UncheckedShuffle"] = static (data, source, x) => CheckedBlockKernels.LaunchUncheckedShuffleKernel(data, source, x, blockDimX: 2),
         ["AfterBlock"] = static (data, source, x) => CheckedBlockKernels.LaunchAfterBlockKernel(data, source, x, blockDimX: 2),
         ["UncheckedConstant"] = static (data, source, x) => CheckedBlockKernels.LaunchUncheckedConstantKernel(data, source, x, blockDimX: 2),
         ["UncheckedCompound"] = static (data, source, x) => CheckedBlockKernels.LaunchUncheckedCompoundKernel(data, source, x, blockDimX: 2),
@@ -54,7 +57,7 @@ public class CheckedBlockTests
                          "Value", "Index", "Compound", "Increment",
                          "Initializer", "Argument", "Conversion", "Condition",
                          "LoopCondition", "Incrementor", "ElementOfSplitLoop", "ElementOfLoop",
-                         "LocalFunction",
+                         "LocalFunction", "Shuffle",
                      })
             {
                 forms.Add(form, false);
@@ -86,7 +89,7 @@ public class CheckedBlockTests
     public void CheckedBlock_NoOverflow_RunsToTheEnd(string form, bool managed) =>
         Assert.Equal(form switch
         {
-            "Value" or "Argument" or "LocalFunction" or "Increment" => [4, 4],
+            "Value" or "Shuffle" or "Argument" or "LocalFunction" or "Increment" => [4, 4],
             "Index" => [0, 1],
             "Initializer" or "Compound" => [6, 6],
             "Conversion" or "ElementOfSplitLoop" or "ElementOfLoop" => [3, 3],
@@ -97,6 +100,8 @@ public class CheckedBlockTests
     [Theory]
     [InlineData("UncheckedInside", false)]
     [InlineData("UncheckedInside", true)]
+    [InlineData("UncheckedShuffle", false)]
+    [InlineData("UncheckedShuffle", true)]
     [InlineData("AfterBlock", false)]
     [InlineData("AfterBlock", true)]
     [InlineData("UncheckedConstant", false)]
@@ -149,6 +154,13 @@ public class CheckedBlockTests
     [Scenario(TestScenario.Boundary)]
     public void UsingDeclaration_AfterTheBarrierOfABlock_DisposesAtItsEnd(string form, bool managed) =>
         Assert.Equal([312, 312], Run(form, managed, 3));
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [Scenario(TestScenario.HappyPath)]
+    public void CheckedBlock_ReadsWhatTheOtherThreadWrote_SeesItAfterTheBarrier(bool managed) =>
+        Assert.Equal([4, 3], Run("Exchange", managed, 3));
 
     private static int[] Run(string form, bool managed, int x)
     {

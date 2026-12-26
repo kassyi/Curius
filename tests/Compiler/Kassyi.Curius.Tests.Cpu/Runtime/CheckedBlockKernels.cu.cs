@@ -21,6 +21,43 @@ internal struct AppendOneGuard : IDisposable
 [SkipSnapshotConsistency("Run by CheckedBlockTests, which checks the values and the overflows")]
 internal static partial class CheckedBlockKernels
 {
+    // What the other thread wrote before the barrier
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void ExchangeKernel(int[] data, int[] source, int x)
+    {
+        int t = ThreadIndex.X;
+        checked
+        {
+            data[t] = x + t;
+            Gpu.SyncThreads();
+            int other = data[t ^ 1];
+            Gpu.SyncThreads();
+            data[t] = other;
+        }
+    }
+
+    // A warp shuffle in place of the barrier
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void ShuffleKernel(int[] data, int[] source, int x)
+    {
+        int t = ThreadIndex.X;
+        checked
+        {
+            data[t] = Warp.ShuffleSync(0xFFFFFFFFu, x, t) + 1;
+        }
+    }
+
+    // An unchecked operator around a shuffle, inside the checked block
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void UncheckedShuffleKernel(int[] data, int[] source, int x)
+    {
+        int t = ThreadIndex.X;
+        checked
+        {
+            data[t] = unchecked(x + 1 + Warp.ShuffleSync(0xFFFFFFFFu, 0, t));
+        }
+    }
+
     // A using declaration after the barrier: its resource is disposed at the end of the block, before the statement
     // after it
     [GpuKernel(CpuExecutionModel.StateMachine)]
