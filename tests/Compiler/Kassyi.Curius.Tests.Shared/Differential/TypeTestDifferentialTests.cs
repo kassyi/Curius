@@ -58,6 +58,29 @@ public class TypeTestDifferentialTests
             }
         });
 
+    internal static readonly DifferentialCase s_assignedPatternVariable = DiffCases.Create(
+        TypeTestDifferentialKernels.LaunchAssignedPatternVariableKernel,
+        inputs: static (rng, rows) => new DiffBuffers()
+            .In("inputs", DiffValues.Int32(rng, rows))
+            .Out<int>("r", rows, TypeTestDifferentialKernels.AssignedColumns, OutputPolicy.Exact),
+        shape: LaunchShape.ForRows(Rows, blockX: 64),
+        inputName: "inputs",
+        outputName: "r",
+        // The reference is the value that C# gives each row: the one assigned first where the test fails
+        reference: static (b, _) =>
+        {
+            var inputs = b.Get<int>("inputs");
+            var r = b.Get<int>("r");
+            for (int tid = 0; tid < inputs.Length; tid++)
+            {
+                int v = inputs[tid] % 1000;
+                r[tid * 4] = v % 2 == 0 ? 1 : 0;
+                r[(tid * 4) + 1] = v % 2 == 0 ? v : 2000;
+                r[(tid * 4) + 2] = v % 2 == 0 ? 0 : 1;
+                r[(tid * 4) + 3] = v % 2 == 0 ? v : 2001;
+            }
+        });
+
     [SkippableFact]
     public void TypeTest_ValueOperand_MatchesTheOracleOnEveryPath() => DifferentialRunner.Run(s_typeTest);
 
@@ -68,4 +91,8 @@ public class TypeTestDifferentialTests
     [SkippableFact]
     public void PatternVariable_IsNotAssignedAndInSwitchSection_MatchesTheReferenceOnEveryPath() =>
         DifferentialRunner.Run(s_patternScope);
+
+    [SkippableFact]
+    public void PatternVariable_AssignedBeforeAFailedTest_KeepsItsValueOnEveryPath() =>
+        DifferentialRunner.Run(s_assignedPatternVariable);
 }

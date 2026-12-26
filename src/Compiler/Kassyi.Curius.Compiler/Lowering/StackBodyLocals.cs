@@ -45,27 +45,14 @@ internal static class StackBodyLocals
                 break;
             }
 
-            moved = new MoveRewriter(plan).Visit(moved) as BlockSyntax
-                    ?? throw new InvalidOperationException("Moving the locals of a stack body removed the body.");
+            moved = LocalDeclarationMover.Rewrite(moved, plan);
         }
 
         return new InitializerRewriter(bodyModel).Visit(moved) as BlockSyntax
                ?? throw new InvalidOperationException("Initializing the locals of a stack body removed the body.");
     }
 
-    // One local or local function to move: its declaration (a declarator of a local declaration statement, the
-    // designation of an out argument, or a local function statement), its symbol, its declared type (null for a local
-    // function), and the statement of the target scope it goes in front of
-    private sealed record Move(SyntaxNode Declaration, ISymbol Symbol, TypeSyntax? Type, StatementSyntax Anchor);
-
-    private sealed class MovePlan
-    {
-        public Dictionary<SyntaxNode, Move> ByDeclaration { get; } = [];
-
-        public Dictionary<StatementSyntax, ImmutableArray<Move>.Builder> ByAnchor { get; } = [];
-    }
-
-    private static MovePlan PlanMoves(BlockSyntax body, SemanticModel bodyModel)
+    private static LocalMovePlan PlanMoves(BlockSyntax body, SemanticModel bodyModel)
     {
         var uses = new Dictionary<ISymbol, ImmutableArray<SyntaxNode>.Builder>(SymbolEqualityComparer.Default);
 
@@ -111,7 +98,7 @@ internal static class StackBodyLocals
             }
         }
 
-        var plan = new MovePlan();
+        var plan = new LocalMovePlan();
         if (declarations is null)
         {
             return plan;
@@ -158,15 +145,7 @@ internal static class StackBodyLocals
             }
 
             ThrowIfNameTaken(ScopeOf(target), symbol, bodyModel);
-            var move = new Move(declaration, symbol, type, anchor);
-            plan.ByDeclaration.Add(declaration, move);
-            if (!plan.ByAnchor.TryGetValue(move.Anchor, out var atAnchor))
-            {
-                atAnchor = ImmutableArray.CreateBuilder<Move>();
-                plan.ByAnchor.Add(move.Anchor, atAnchor);
-            }
-
-            atAnchor.Add(move);
+            plan.Add(new LocalMove(declaration, symbol, type, anchor));
         }
 
         return plan;
@@ -366,161 +345,6 @@ internal static class StackBodyLocals
         }
     }
 
-    // The type of a local written out: the declared type, or for var the type of the local, spelled in full and mapped
-    // to the source of var so that the outputs find its symbol. The display format spells nint as nint and drops the
-    // annotation of a nullable reference type, which ToCsharpTypeSyntax writes as global::System.IntPtr and with its ?
-    private static TypeSyntax WrittenType(TypeSyntax declared, ILocalSymbol local) =>
-        declared is IdentifierNameSyntax { IsVar: true } && local.Type.Name != "var"
-            ? SyntaxFactory.ParseTypeName(local.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat))
-                .WithOriginalSpanFrom(declared)
-            : declared.WithoutTrivia();
-
-    // The name token of a declarator or of the designation of an out argument, as the source wrote it
-    private static SyntaxToken DeclaredIdentifier(SyntaxNode declaration) => declaration switch
-    {
-        VariableDeclaratorSyntax declarator => declarator.Identifier.WithoutTrivia(),
-        SingleVariableDesignationSyntax designation => designation.Identifier.WithoutTrivia(),
-        _ => throw new InvalidOperationException("A moved local of a stack body has no name.")
-    };
-
-    // default(<type>), typed for the outputs through the source of the type. [WHY] scoped belongs to the local, not to
-    // its type: default(scoped Span<T>) does not parse (CS1026), so the default names the type alone
-    private static DefaultExpressionSyntax DefaultOf(TypeSyntax type)
-    {
-        var valueType = type is ScopedTypeSyntax { Type: var scopedType } ? scopedType : type;
-        return SyntaxFactory.DefaultExpression(valueType).WithSpilledTypeSpanFrom(valueType);
-    }
-
-    // <type> <name> = default(<type>);
-    private static LocalDeclarationStatementSyntax DeclareWithDefault(Move move)
-    {
-        if (move.Type is not { } declaredType || move.Symbol is not ILocalSymbol local)
-        {
-            throw new InvalidOperationException("A moved local of a stack body has no local symbol or type.");
-        }
-
-        var type = WrittenType(declaredType, local);
-        var declarator = SyntaxFactory.VariableDeclarator(DeclaredIdentifier(move.Declaration))
-            .WithInitializer(SyntaxFactory.EqualsValueClause(DefaultOf(type)))
-            .WithOriginalSpanFrom(move.Declaration);
-        return SyntaxFactory.LocalDeclarationStatement(
-            SyntaxFactory.VariableDeclaration(type, SyntaxFactory.SingletonSeparatedList(declarator))
-        ).NormalizeWhitespace();
-    }
-
-    // Writes the moves: each moved local is declared with its default in front of its anchor; its old declarator becomes
-    // an assignment of its value (or goes away without one), and its out argument names it
-    private sealed class MoveRewriter(MovePlan plan) : CSharpSyntaxRewriter
-    {
-        public override SyntaxNode? VisitBlock(BlockSyntax node) =>
-            node.WithStatements(RewriteStatements(node.Statements));
-
-        public override SyntaxNode? VisitSwitchSection(SwitchSectionSyntax node) =>
-            node.WithLabels(VisitList(node.Labels)).WithStatements(RewriteStatements(node.Statements));
-
-        // out <type> <name> becomes out <name> when the local moves
-        public override SyntaxNode? VisitDeclarationExpression(DeclarationExpressionSyntax node) =>
-            node.Designation is SingleVariableDesignationSyntax designation &&
-            plan.ByDeclaration.ContainsKey(designation)
-                ? SyntaxFactory.IdentifierName(designation.Identifier.WithoutTrivia())
-                    .WithOriginalSpanFrom(designation)
-                    .WithTriviaFrom(node)
-                : base.VisitDeclarationExpression(node);
-
-        private SyntaxList<StatementSyntax> RewriteStatements(SyntaxList<StatementSyntax> statements)
-        {
-            var result = ImmutableArray.CreateBuilder<StatementSyntax>(statements.Count);
-            foreach (var statement in statements)
-            {
-                if (plan.ByAnchor.TryGetValue(statement, out var moves))
-                {
-                    for (var m = 0; m < moves.Count; m++)
-                    {
-                        result.Add(moves[m].Declaration is LocalFunctionStatementSyntax function
-                            ? Visit(function) as LocalFunctionStatementSyntax ?? function
-                            : DeclareWithDefault(moves[m]));
-                    }
-                }
-
-                if (StateMachineLocalFunctions.GetMoved(statement) is { } movedFunction &&
-                    plan.ByDeclaration.ContainsKey(movedFunction))
-                {
-                    if (StateMachineLocalFunctions.WithoutFunction(statement) is { } remainder)
-                    {
-                        result.Add(Visit(remainder) as StatementSyntax ?? remainder);
-                    }
-
-                    continue;
-                }
-
-                if (statement is LocalDeclarationStatementSyntax declaration &&
-                    declaration.Declaration.Variables
-                        .AsStackEnumerable()
-                        .Any(plan, static (v, p) => p.ByDeclaration.ContainsKey(v)))
-                {
-                    AddWithoutMovedLocals(declaration, result);
-                    continue;
-                }
-
-                result.Add(Visit(statement) as StatementSyntax ?? statement);
-            }
-
-            return SyntaxFactory.List(result);
-        }
-
-        // The declaration without its moved declarators; a moved one with a value becomes <name> = <value>;
-        private void AddWithoutMovedLocals(LocalDeclarationStatementSyntax declaration,
-            ImmutableArray<StatementSyntax>.Builder result)
-        {
-            // Each declarator is kept, becomes an assignment, or goes away, so the declarators are an upper bound
-            var kept = ImmutableArray.CreateBuilder<VariableDeclaratorSyntax>(declaration.Declaration.Variables.Count);
-            var assignments = ImmutableArray.CreateBuilder<StatementSyntax>(declaration.Declaration.Variables.Count);
-            foreach (var variable in declaration.Declaration.Variables)
-            {
-                if (!plan.ByDeclaration.ContainsKey(variable))
-                {
-                    kept.Add(Visit(variable) as VariableDeclaratorSyntax ?? variable);
-                    continue;
-                }
-
-                if (variable.Initializer is { Value: var value })
-                {
-                    // <name> = <value>;
-                    var target = SyntaxFactory.IdentifierName(variable.Identifier.WithoutTrivia())
-                        .WithOriginalSpanFrom(variable);
-                    assignments.Add(SyntaxFactory.ExpressionStatement(
-                        SyntaxFactory.AssignmentExpression(
-                            SyntaxKind.SimpleAssignmentExpression,
-                            target,
-                            Visit(value) as ExpressionSyntax ?? value
-                        )
-                    ));
-                }
-            }
-
-            // [WHY] The declarators that stay are declared before the values of the moved ones, as C# evaluates a
-            // declaration with several declarators from left to right; one that stays after a moved one with a value
-            // would change that order
-            if (kept.Count > 0 && assignments.Count > 0)
-            {
-                throw new InvalidOperationException(
-                    "Curius: internal error: a declaration of a stack body keeps some of its locals and moves others " +
-                    "with a value (please report this Curius bug).");
-            }
-
-            if (kept.Count > 0)
-            {
-                result.Add(declaration.WithDeclaration(
-                    declaration.Declaration.WithVariables(SyntaxFactory.SeparatedList(kept))));
-            }
-
-            for (var i = 0; i < assignments.Count; i++)
-            {
-                result.Add(assignments[i]);
-            }
-        }
-    }
-
     // Gives every local declared without a value default(<type>), and var its type: the body runs as written, where C#
     // no longer sees that a local is assigned before it is read once the operands of && and || are statements
     private sealed class InitializerRewriter(SemanticModel bodyModel) : CSharpSyntaxRewriter
@@ -541,7 +365,7 @@ internal static class StackBodyLocals
             {
                 var first = declaration.Variables[0];
                 type = bodyModel.GetSymbol(first) is ILocalSymbol local
-                    ? WrittenType(type, local)
+                    ? LocalDeclarationMover.WrittenType(type, local)
                     : throw new InvalidOperationException(
                         "Curius: internal error: the type of an implicitly typed local of a stack body is not known " +
                         "(please report this Curius bug).");
@@ -552,7 +376,7 @@ internal static class StackBodyLocals
             {
                 var variable = declaration.Variables[i];
                 variables[i] = variable.Initializer is null
-                    ? variable.WithInitializer(SyntaxFactory.EqualsValueClause(DefaultOf(type)))
+                    ? variable.WithInitializer(SyntaxFactory.EqualsValueClause(LocalDeclarationMover.DefaultOf(type)))
                     : variable;
             }
 

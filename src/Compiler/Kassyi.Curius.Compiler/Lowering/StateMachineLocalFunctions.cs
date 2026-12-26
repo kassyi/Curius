@@ -98,18 +98,20 @@ internal static class StateMachineLocalFunctions
         return new MovedLocalFunctions(functions, captured);
     }
 
-    // The keys of the names the function reads or writes in a value position
-    private static HashSet<DeclarationKey> FindReferences(
-        LocalFunctionStatementSyntax function,
-        SemanticModel? semanticModel)
+    /// <summary>
+    /// The keys of the names that <paramref name="node"/> reads, writes or calls in a value position, those of generic
+    /// functions included.
+    /// </summary>
+    public static HashSet<DeclarationKey> FindReferences(SyntaxNode node, SemanticModel? semanticModel)
     {
         var references = new HashSet<DeclarationKey>();
-        foreach (var node in function.DescendantNodes())
+        foreach (var descendant in node.DescendantNodes())
         {
-            if (node is IdentifierNameSyntax identifier &&
-                !HoistedVariableAnalysis.IsNonValueIdentifierPosition(identifier))
+            if (descendant is SimpleNameSyntax name &&
+                !(name is IdentifierNameSyntax identifier &&
+                  HoistedVariableAnalysis.IsNonValueIdentifierPosition(identifier)))
             {
-                references.Add(LoweringIdentity.ForReference(identifier, semanticModel));
+                references.Add(LoweringIdentity.ForReference(name, semanticModel));
             }
         }
 

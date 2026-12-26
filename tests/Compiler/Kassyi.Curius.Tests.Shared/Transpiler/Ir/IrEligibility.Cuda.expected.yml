@@ -2177,6 +2177,12 @@
 - {file: "Differential/UniformityWriteFormsDifferentialKernels.cu.cs", method: "UniformityWriteFormsDifferentialKernels.SetThroughPointer", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
 - {file: "Differential/UsingIteratorExitDifferentialKernels.cu.cs", method: "UsingIteratorExitDifferentialKernels.ComputeWithNestedUsingReturn", reason: "OpaqueNode", detail: "UnsupportedOperation/UsingStatement", count: 1}
 - {file: "Differential/UsingIteratorExitDifferentialKernels.cu.cs", method: "UsingIteratorExitDifferentialKernels.ComputeWithUsingStatementReturn", reason: "OpaqueNode", detail: "UnsupportedOperation/UsingStatement", count: 1}
+- {file: "Differential/UsingScopeDifferentialKernels.cu.cs", method: "UsingScopeCalls.Pick", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/UsingScopeDifferentialKernels.cu.cs", method: "UsingScopeCalls.Pick", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/UsingScopeDifferentialKernels.cu.cs", method: "UsingScopeDifferentialKernels.Meet", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
+- {file: "Differential/UsingScopeDifferentialKernels.cu.cs", method: "UsingScopeDifferentialKernels.Meet", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/UsingScopeDifferentialKernels.cu.cs", method: "UsingScopeDifferentialKernels.Meet", unsupported: "Cuda:IrIncrement/-", count: 1}
+- {file: "Differential/UsingScopeDifferentialKernels.cu.cs", method: "UsingScopeDifferentialKernels.Open", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
 - {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverCounter.Add", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverCounter.Add", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.CallMethodOnCast", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
@@ -6106,6 +6112,13 @@
 - {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Increment", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
 - {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Increment", unsupported: "Cuda:IrIncrement/-", count: 1}
 - {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Peek", reason: "None", count: 1}
+- {file: "TestCases/Diagnostics/CapturedOutVariableAhead.cu.cs", method: "CapturedOutVariableAheadDiagnosticKernels.Pick", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CapturedOutVariableAhead.cu.cs", method: "CapturedOutVariableAheadDiagnosticKernels.Pick", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CapturedOutVariableAhead.cu.cs", method: "CapturedOutVariableAheadDiagnosticKernels.View", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CapturedOutVariableAhead.cu.cs", method: "CapturedOutVariableAheadDiagnosticKernels.View", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "TestCases/Diagnostics/CapturedOutVariableAhead.cu.cs", method: "CapturedOutVariableAheadDiagnosticKernels.View", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 1}
+- {file: "TestCases/Diagnostics/CapturedOutVariableAhead.cu.cs", method: "CapturedOutVariableAheadDiagnosticKernels.View", unsupported: "Cuda:IrInitializedObject/-", count: 1}
+- {file: "TestCases/Diagnostics/CapturedOutVariableAhead.cu.cs", method: "CapturedOutVariableAheadDiagnosticKernels.View", unsupported: "Cuda:IrStructCreation/-", count: 1}
 - {file: "TestCases/Diagnostics/CheckedPointerOperand.cu.cs", method: "CheckedPointerOperandKernels.Advance", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
 - {file: "TestCases/Diagnostics/CheckedPointerOperand.cu.cs", method: "CheckedPointerOperandKernels.Advance", unsupported: "Cuda:IrIncrement/-", count: 1}
 - {file: "TestCases/Diagnostics/CheckedPointerOperand.cu.cs", method: "CheckedPointerOperandKernels.Advance", unsupported: "Cuda:IrVariableReference/Type:Pointer", count: 1}

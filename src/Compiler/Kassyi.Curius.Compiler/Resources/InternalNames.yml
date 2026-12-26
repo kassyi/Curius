@@ -186,6 +186,8 @@ Lowering:
     # The operands of a call after the first seven, which go into a nested __curius_args (SequencedOperands)
     SequenceRest: __curius_seq_rest
     ConditionTempPrefix: __curius_cond_temp_
+    # The variable of x is T v when v is declared elsewhere and takes the value after a match (LocalDeclarationMover)
+    PatternTempPrefix: __curius_pattern_temp_
     # Marks the operator false or true test of a lowered user-defined && or ||: __curius_truth_test(<left temporary>).
     TruthTest: __curius_truth_test
     # The receiver of a null-conditional access that the managed copy writes as a pattern variable, so that an extension
@@ -244,6 +246,9 @@ Lowering:
     ReconvergeContinueLabelPrefix: __curius_ReconvergeContinue_
     # The rendezvous point at a forward goto target (__curius_ReconvergeJoin_<site>)
     ReconvergeJoinLabelPrefix: __curius_ReconvergeJoin_
+    # The place after a using or fixed statement where the lanes that jump out of it wait before they jump on, and the
+    # end of those places (__curius_ReconvergeExit_<n>, state machine only)
+    ReconvergeExitLabelPrefix: __curius_ReconvergeExit_
     # The continue and break targets that the emitter writes for a labeled loop or switch that a labeled break or
     # continue jumps to (__curius_LabeledContinue_<id>_<name>, __curius_LabeledBreak_<id>_<name>, #1990)
     LabeledBreakLabelPrefix: __curius_LabeledBreak_

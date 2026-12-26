@@ -8,6 +8,7 @@ namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 public class CapturedLocalAheadDiagnosticsTests
 {
     private const string Cases = "Diagnostics/CapturedLocalAhead.cu.cs";
+    private const string OutVariableCases = "Diagnostics/CapturedOutVariableAhead.cu.cs";
 
     [Theory]
     [InlineData("Cpu")]
@@ -18,7 +19,29 @@ public class CapturedLocalAheadDiagnosticsTests
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(Cases, dialect);
 
         Assert.Equal(
-            [(DiagnosticOrigin.Analyzer, 32, 19, 32, 69)],
+            [
+                (DiagnosticOrigin.Analyzer, 32, 19, 32, 69),
+                (DiagnosticOrigin.Analyzer, 45, 19, 45, 90),
+                (DiagnosticOrigin.Analyzer, 64, 19, 64, 69)
+            ],
+            diagnostics.Ranges(
+                CuriusDiagnostics.UnsupportedSyntax.Id,
+                "local that a local function captures and uses above its declaration"));
+        Assert.Equal(3, diagnostics.Length);
+    }
+
+    // The out variable of the initializer is captured, not the using variable: only the form C++ cannot declare is
+    // refused
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task OutVariableOfUsing_CapturedByAFunctionUsedAbove_ReportsOnlyTheRefStruct(string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(OutVariableCases, dialect);
+
+        Assert.Equal(
+            [(DiagnosticOrigin.Analyzer, 46, 19, 46, 83)],
             diagnostics.Ranges(
                 CuriusDiagnostics.UnsupportedSyntax.Id,
                 "local that a local function captures and uses above its declaration"));

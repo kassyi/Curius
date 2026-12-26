@@ -139,7 +139,7 @@ return true;
 int __curius_id_11_m;
 __curius_ctx->__curius_id_10_nullableValue=(([&]() {
 auto __curius_seq_1 = __curius_ctx->__curius_id_4_n;
-__curius_id_11_m = __curius_seq_1.Value;
+if (__curius_seq_1.HasValue) __curius_id_11_m = __curius_seq_1.Value;
 return __curius_seq_1.HasValue;
 }())?__curius_id_11_m:(-99));
 __curius_ctx->__curius_id_10_nullableValue=__curius_add_i32(__curius_ctx->__curius_id_10_nullableValue,((!__curius_ctx->__curius_id_4_n.HasValue)?1000:0));
@@ -187,13 +187,13 @@ return true;
 long long __curius_id_25_ml;
 __curius_ctx->__curius_id_24_nullableLong=(([&]() {
 auto __curius_seq_8 = __curius_ctx->__curius_id_6_maybeLong;
-__curius_id_25_ml = __curius_seq_8.Value;
+if (__curius_seq_8.HasValue) __curius_id_25_ml = __curius_seq_8.Value;
 return __curius_seq_8.HasValue;
 }())?(int)__curius_id_25_ml:(-7));
 __curius_ty_Kassyi__Curius__Tests__Shared__LanguageFeatures__PatternPoint __curius_id_27_mp;
 __curius_ctx->__curius_id_26_nullablePoint=(([&]() {
 auto __curius_seq_9 = __curius_ctx->__curius_id_7_maybePoint;
-__curius_id_27_mp = __curius_seq_9.Value;
+if (__curius_seq_9.HasValue) __curius_id_27_mp = __curius_seq_9.Value;
 return __curius_seq_9.HasValue;
 }())?__curius_add_i32(__curius_id_27_mp.__curius_mb_X,1):(-8));
 __curius_yielded_for_block_barrier=true;

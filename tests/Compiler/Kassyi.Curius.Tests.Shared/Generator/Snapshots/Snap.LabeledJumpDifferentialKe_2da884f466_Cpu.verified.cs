@@ -4372,20 +4372,26 @@ int acc = 0;
 outer:
 for (int i = 0; i < 3; i++)
 {
-using var a = new global::Kassyi.Curius.Tests.Shared.Differential.LabeledJumpLifoRecorder
+using (var a = new global::Kassyi.Curius.Tests.Shared.Differential.LabeledJumpLifoRecorder
 {
 Log = r,
 Slot = slot,
 Id = 1
-};
+}
+
+)
+{
 for (int j = 0; j < 2; j++)
 {
-using var b = new global::Kassyi.Curius.Tests.Shared.Differential.LabeledJumpLifoRecorder
+using (var b = new global::Kassyi.Curius.Tests.Shared.Differential.LabeledJumpLifoRecorder
 {
 Log = r,
 Slot = slot,
 Id = 2
-};
+}
+
+)
+{
 if (j == 0 && ((x + i) & 1) == 0)
 {
 acc += 10 + i;
@@ -4400,8 +4406,10 @@ break outer;
 
 acc += i + j + 1;
 }
+}
 
 acc += 30;
+}
 }
 
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref r[slot + 1], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__LabeledJumpDifferentialKernels__UsingInsideTheLabeledLoop + 2) = acc;
