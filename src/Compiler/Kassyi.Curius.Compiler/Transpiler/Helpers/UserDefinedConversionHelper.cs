@@ -103,6 +103,7 @@ internal static class UserDefinedConversionHelper
             (ref TranspileContext ctx) => ctx.Visitor.Visit(operand),
             targetType,
             ref context,
+            checkedAt ?? operand,
             checkedAt);
 
     /// <summary>Writes the operand of a conversion call, which has no expression of its own to visit.</summary>
@@ -112,6 +113,9 @@ internal static class UserDefinedConversionHelper
     /// Emits a call to <paramref name="conversion"/> on the value that <paramref name="writeOperand"/> writes (a tuple
     /// element read from a temporary has no expression to visit), which has the type <paramref name="operandType"/>.
     /// </summary>
+    /// <param name="site">
+    /// Where the failure of a <c>Nullable</c> without a value is reported, when the conversion reads its value.
+    /// </param>
     /// <param name="checkedAt">
     /// The expression of an explicit conversion in a checked context, or null. The standard conversions around the
     /// operator (the operand to its parameter, its result to the target) are explicit then, and each one that may not
@@ -124,6 +128,7 @@ internal static class UserDefinedConversionHelper
         WriteOperand writeOperand,
         ITypeSymbol? targetType,
         ref TranspileContext context,
+        SyntaxNode site,
         ExpressionSyntax? checkedAt = null)
     {
         var compilation = context.Query.SemanticModel.Compilation;
@@ -166,7 +171,13 @@ internal static class UserDefinedConversionHelper
                        !nullableOperand.IsEqualTo(paramType) &&
                        nullableOperand.TypeArguments[0].IsEqualTo(paramType);
 
-        if (isLifted)
+        if (isLifted && targetType is not null and not IErrorTypeSymbol && !IsNullable(targetType))
+        {
+            // (T)n of a Nullable<S> without a value throws in C#: only a conversion to a Nullable is lifted
+            var writeNullable = writeOperand;
+            writeOperand = (ref TranspileContext ctx) => NullableValueEmitter.Append(site, writeNullable, ref ctx);
+        }
+        else if (isLifted)
         {
             const string temp = CuriusInternalNames.Lowering.CoalesceTemp;
             using (context.Emitter.Writer.ImmediatelyInvokedLambda())
@@ -285,12 +296,13 @@ internal static class UserDefinedConversionHelper
         var callOperandType = before ? parameterType : operandType;
         if (!after)
         {
-            AppendConversionCall(conversion, callOperandType, operand, targetType, ref context);
+            AppendConversionCall(conversion, callOperandType, operand, targetType, ref context, checkedAt);
             return true;
         }
 
         CheckedConversionEmitter.TryAppend(returnType, targetType, null, checkedAt,
-            (ref TranspileContext ctx) => AppendConversionCall(conversion, callOperandType, operand, returnType, ref ctx),
+            (ref TranspileContext ctx) => AppendConversionCall(
+                conversion, callOperandType, operand, returnType, ref ctx, checkedAt),
             ref context);
         return true;
     }

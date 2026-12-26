@@ -77,7 +77,15 @@ internal static class UniformityWriteTargets
                 return true;
             case IParameterReferenceOperation parameter:
                 walk.Add(parameter.Parameter);
-                return true;
+                if (!RefBindings.IsRebound(parameter.Parameter))
+                {
+                    return true;
+                }
+
+                // x = ref y; x = v; writes y, one of the variables whose address the method takes. Nothing replaces the
+                // value of the parameter, which also stands for the variable that the caller passed
+                walk.Unresolved |= !isRebind;
+                return false;
             case IInstanceReferenceOperation { Type: { } self }:
                 walk.Add(self);
                 return true;

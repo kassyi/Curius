@@ -152,7 +152,7 @@ __curius_switch_1_state_0:
 {
 int __curius_id_4_i = (int)threadIdx.x;
 int __curius_id_5_r;
-__curius_array_at(__curius_id_2_quotient, __curius_id_4_i, 1593358432u)=__curius_divrem_out_i32(__curius_array_at(__curius_id_0_a, __curius_id_4_i, 1697117734u),__curius_array_at(__curius_id_1_b, __curius_id_4_i, 1810051826u),&__curius_id_5_r,1506388146u);
+__curius_array_at(__curius_id_2_quotient, __curius_id_4_i, 1593358432u)=(__curius_args{static_cast<int>(__curius_array_at(__curius_id_0_a, __curius_id_4_i, 1697117734u)), static_cast<int>(__curius_array_at(__curius_id_1_b, __curius_id_4_i, 1810051826u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_divrem_out_i32(__curius_seq_0,__curius_seq_1,&__curius_id_5_r,1506388146u); }));
 __curius_array_at(__curius_id_3_remainder, __curius_id_4_i, 465194551u)=__curius_id_5_r;
 __curius_state=-1;
 return;
@@ -464,7 +464,7 @@ __curius_switch_1_state_0:
 {
 int __curius_id_4_i = (int)threadIdx.x;
 long long __curius_id_5_r;
-__curius_array_at(__curius_id_2_quotient, __curius_id_4_i, 754648898u)=__curius_divrem_out_i64(__curius_array_at(__curius_id_0_a, __curius_id_4_i, 108662146u),__curius_array_at(__curius_id_1_b, __curius_id_4_i, 310224386u),&__curius_id_5_r,656765545u);
+__curius_array_at(__curius_id_2_quotient, __curius_id_4_i, 754648898u)=(__curius_args{static_cast<long long>(__curius_array_at(__curius_id_0_a, __curius_id_4_i, 108662146u)), static_cast<long long>(__curius_array_at(__curius_id_1_b, __curius_id_4_i, 310224386u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_divrem_out_i64(__curius_seq_0,__curius_seq_1,&__curius_id_5_r,656765545u); }));
 __curius_array_at(__curius_id_3_remainder, __curius_id_4_i, 1083331385u)=__curius_id_5_r;
 __curius_state=-1;
 return;
@@ -1081,7 +1081,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_3_i = (int)threadIdx.x;
-__curius_array_at(__curius_id_2_quotient, __curius_id_3_i, 1510925898u)=__curius_divrem_out_i32(__curius_array_at(__curius_id_0_a, __curius_id_3_i, 1621832262u),__curius_array_at(__curius_id_1_b, __curius_id_3_i, 1403628810u),&__curius_array_at(__curius_id_0_a, __curius_id_3_i, 1672869658u),1719293067u);
+__curius_array_at(__curius_id_2_quotient, __curius_id_3_i, 1510925898u)=(__curius_args{static_cast<int>(__curius_array_at(__curius_id_0_a, __curius_id_3_i, 1621832262u)), static_cast<int>(__curius_array_at(__curius_id_1_b, __curius_id_3_i, 1403628810u)), &__curius_array_at(__curius_id_0_a, __curius_id_3_i, 1672869658u)}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1, auto&& __curius_seq_2) { return __curius_divrem_out_i32(__curius_seq_0,__curius_seq_1,__curius_seq_2,1719293067u); }));
 __curius_state=-1;
 return;
 }

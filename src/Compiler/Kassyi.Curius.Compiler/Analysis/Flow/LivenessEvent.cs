@@ -1,6 +1,6 @@
 namespace Kassyi.Curius.Compiler.Analysis;
 
-/// <summary>An event of a node of the graph of <see cref="CrossBarrierLiveness"/>.</summary>
+/// <summary>An event of a node of the graph that <see cref="SplitLiveness"/> solves.</summary>
 internal readonly struct LivenessEvent(LivenessEventKind kind, int local)
 {
     public static readonly LivenessEvent Split = new(LivenessEventKind.Split, -1);

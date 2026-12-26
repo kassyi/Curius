@@ -18,7 +18,7 @@ internal static class LivenessSplitPlacement
         IMethodSymbol? target, int node)
     {
         var statement = log.Statement;
-        var events = log.EventsOf(node);
+        var events = log.Events[node];
         var after = ImmutableArray.CreateBuilder<LivenessEvent>();
         var kept = 0;
         for (var i = 0; i < statement.Count; i++)

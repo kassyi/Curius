@@ -226,7 +226,7 @@ inline void __curius_fn_Kassyi__Curius__Tests__Shared__Differential__Conditional
 ([&]() {
 auto __curius_seq_0 = __curius_id_0_q;
 if((__curius_seq_0.data != nullptr)){
-__curius_fn_Kassyi__Curius__Tests__Shared__Differential__ConditionalAccessExtensionMethods__ConditionalAccessExtensions__AddX(&__curius_array_at(__curius_seq_0, __curius_id_1_t, ""Curius: a null array is read at ConditionalAccessDifferentialKernels.cs(541,89)""),__curius_div_i32(__curius_id_2_a,__curius_id_3_d,""Attempted to divide by zero. at ConditionalAccessDifferentialKernels.cs(541,98)""));
+(__curius_args{&__curius_array_at(__curius_seq_0, __curius_id_1_t, ""Curius: a null array is read at ConditionalAccessDifferentialKernels.cs(541,89)""), static_cast<int>(__curius_div_i32(__curius_id_2_a,__curius_id_3_d,""Attempted to divide by zero. at ConditionalAccessDifferentialKernels.cs(541,98)""))}.call([&](auto&& __curius_seq_1, auto&& __curius_seq_2) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__ConditionalAccessExtensionMethods__ConditionalAccessExtensions__AddX(__curius_seq_1,__curius_seq_2); }));
 }
 ;
 }());
@@ -8997,16 +8997,16 @@ case 1:
 __curius_switch_1_state_1:
 {
 __curius_fn_Kassyi__Curius__Tests__Shared__Differential__ConditionalAccessDifferentialKernels__IncrementElement(((__curius_array_at(__curius_ctx->__curius_id_3_a, __curius_ctx->__curius_id_9_t, 1818780258u)&1)==0?CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__ConditionalPoint>():__curius_ctx->__curius_id_4_ps1),__curius_ctx->__curius_id_9_t);
-__curius_fn_Kassyi__Curius__Tests__Shared__Differential__ConditionalAccessDifferentialKernels__AddQuotient(((__curius_array_at(__curius_ctx->__curius_id_3_a, __curius_ctx->__curius_id_9_t, 300626142u)&2)==0?CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__ConditionalPoint>():__curius_ctx->__curius_id_5_ps2),__curius_ctx->__curius_id_9_t,__curius_mul_i32(__curius_ctx->__curius_id_9_t,10),__curius_add_i32(__curius_array_at(__curius_ctx->__curius_id_3_a, __curius_ctx->__curius_id_9_t, 361399722u)&7,1));
+(__curius_args{static_cast<CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__ConditionalPoint>>(((__curius_array_at(__curius_ctx->__curius_id_3_a, __curius_ctx->__curius_id_9_t, 300626142u)&2)==0?CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__ConditionalPoint>():__curius_ctx->__curius_id_5_ps2)), static_cast<int>(__curius_ctx->__curius_id_9_t), static_cast<int>(__curius_mul_i32(__curius_ctx->__curius_id_9_t,10)), static_cast<int>(__curius_add_i32(__curius_array_at(__curius_ctx->__curius_id_3_a, __curius_ctx->__curius_id_9_t, 361399722u)&7,1))}.call([&](auto&& __curius_seq_1, auto&& __curius_seq_2, auto&& __curius_seq_3, auto&& __curius_seq_4) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__ConditionalAccessDifferentialKernels__AddQuotient(__curius_seq_1,__curius_seq_2,__curius_seq_3,__curius_seq_4); }));
 __curius_ctx->__curius_id_10_q3=((__curius_array_at(__curius_ctx->__curius_id_3_a, __curius_ctx->__curius_id_9_t, 943502415u)&4)==0?CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__ConditionalPoint>():__curius_ctx->__curius_id_6_ps3);
 __curius_id_11_IncrementOwn();
 __curius_ctx->__curius_id_12_q4=((__curius_array_at(__curius_ctx->__curius_id_3_a, __curius_ctx->__curius_id_9_t, 194596729u)&8)==0?CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__ConditionalPoint>():__curius_ctx->__curius_id_7_ps4);
 if((threadIdx.x|threadIdx.y|threadIdx.z|blockIdx.x|blockIdx.y|blockIdx.z)==0)
 {
 ([&]() {
-auto __curius_seq_1 = __curius_ctx->__curius_id_12_q4;
-if((__curius_seq_1.data != nullptr)){
-__curius_fn_Kassyi__Curius__Tests__Shared__Differential__ConditionalAccessExtensionMethods__ConditionalAccessExtensions__IncrementX(&__curius_array_at(__curius_seq_1, __curius_ctx->__curius_id_9_t, 18893261u));
+auto __curius_seq_5 = __curius_ctx->__curius_id_12_q4;
+if((__curius_seq_5.data != nullptr)){
+__curius_fn_Kassyi__Curius__Tests__Shared__Differential__ConditionalAccessExtensionMethods__ConditionalAccessExtensions__IncrementX(&__curius_array_at(__curius_seq_5, __curius_ctx->__curius_id_9_t, 18893261u));
 }
 ;
 }());

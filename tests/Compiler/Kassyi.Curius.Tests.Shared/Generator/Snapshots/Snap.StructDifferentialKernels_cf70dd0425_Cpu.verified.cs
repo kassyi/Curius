@@ -304,6 +304,7 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(167806116u, "StructDiffere
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1019369425u, "StructDifferentialKernels.cs", 470, 64, "StructLiftedUserDefinedConversion", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1447584790u, "StructDifferentialKernels.cs", 474, 9, "StructLiftedUserDefinedConversion", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1631592298u, "StructDifferentialKernels.cs", 475, 9, "StructLiftedUserDefinedConversion", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(170089479u, "StructDifferentialKernels.cs", 475, 34, "StructLiftedUserDefinedConversion", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(824073023u, "StructDifferentialKernels.cs", 489, 20, "DefaultOfConvertingStructReproKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(504215092u, "StructDifferentialKernels.cs", 498, 9, "DefaultOfConvertingStructReproKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1856823612u, "StructDifferentialKernels.cs", 499, 9, "DefaultOfConvertingStructReproKernel", "Curius: a null array is read"),
@@ -2797,7 +2798,7 @@ return __curius_coalesce_tmp.HasValue ? System_Nullable<__curius_ty_Kassyi__Curi
 }());
 int __curius_id_6_o = __curius_mul_i32(__curius_id_3_tid,2);
 __curius_array_at(__curius_id_2_r, __curius_id_6_o+0, 1447584790u)=((!__curius_id_5_wa.HasValue)?1:0);
-__curius_array_at(__curius_id_2_r, __curius_add_i32(__curius_id_6_o,1), 1631592298u)=(__curius_id_5_wa.HasValue?__curius_id_5_wa.Value.__curius_mb_V:(-1));
+__curius_array_at(__curius_id_2_r, __curius_add_i32(__curius_id_6_o,1), 1631592298u)=(__curius_id_5_wa.HasValue?__curius_nullable_value(__curius_id_5_wa, 170089479u).__curius_mb_V:(-1));
 __curius_state=-1;
 return;
 }

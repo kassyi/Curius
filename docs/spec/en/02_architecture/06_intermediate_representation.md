@@ -115,7 +115,7 @@ This pass keeps the C# order of evaluation in the C++ output. C# evaluates opera
 
 For example, `a[i++] = f(i);` must run `a`, then `i++`, then `f(i)` (which sees the new `i`), then the store. The target writes `i` and the value reads it. So the pass evaluates the operands that would otherwise run out of order into temporaries, in C# order, and then stores. `a[i] = f(j);` has no interference and is untouched.
 
-The pass reads a decided tree and makes no decision of its own. Whether two operands interfere comes from the effects of the original operands. It uses the rule of the syntax path (`OperandEvaluationOrder.LastSpilledOperand`, reached through `IrSequenceGate`), so the IR holds no second copy of it.
+The pass reads a decided tree and makes no decision of its own. Whether two operands interfere comes from the effects of the original operands. It uses the rule of the syntax path (`OperandEvaluationOrder.MustSequenceArguments` for the arguments of a call, `OperandEvaluationOrder.LastSequencedOperand` through `IrSequenceGate` for other operands), so the IR holds no second copy of it.
 
 The check is `IrSequenceInvariants.Verify`: each temporary is declared once, in order, with the type of its initializer, and the tree has the shapes a writer reads.
 

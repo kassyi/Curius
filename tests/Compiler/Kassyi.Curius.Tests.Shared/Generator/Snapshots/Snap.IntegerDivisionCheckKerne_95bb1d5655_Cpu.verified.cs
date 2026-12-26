@@ -582,7 +582,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_3_i = (int)(int)threadIdx.x;
-__curius_array_at(__curius_id_2_o, __curius_id_3_i, 431016817u)=__curius_fn_Kassyi__Curius__Tests__Shared__Runtime__IntegerDivisionCheckKernels__Remainder(__curius_array_at(__curius_id_0_a, __curius_id_3_i, 1133612296u),__curius_array_at(__curius_id_1_d, __curius_id_3_i, 1436499260u));
+__curius_array_at(__curius_id_2_o, __curius_id_3_i, 431016817u)=(__curius_args{static_cast<long long>(__curius_array_at(__curius_id_0_a, __curius_id_3_i, 1133612296u)), static_cast<long long>(__curius_array_at(__curius_id_1_d, __curius_id_3_i, 1436499260u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Runtime__IntegerDivisionCheckKernels__Remainder(__curius_seq_0,__curius_seq_1); }));
 __curius_state=-1;
 return;
 }
@@ -2157,7 +2157,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_3_i = (int)(int)threadIdx.x;
-__curius_array_at(__curius_id_2_o, __curius_id_3_i, 1616528319u)=__curius_fn_Kassyi__Curius__Tests__Shared__Runtime__DivisionHolder__Quotient(__curius_array_at(__curius_id_0_a, __curius_id_3_i, 365491276u),__curius_array_at(__curius_id_1_d, __curius_id_3_i, 1301975064u));
+__curius_array_at(__curius_id_2_o, __curius_id_3_i, 1616528319u)=(__curius_args{static_cast<int>(__curius_array_at(__curius_id_0_a, __curius_id_3_i, 365491276u)), static_cast<int>(__curius_array_at(__curius_id_1_d, __curius_id_3_i, 1301975064u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Runtime__DivisionHolder__Quotient(__curius_seq_0,__curius_seq_1); }));
 __curius_state=-1;
 return;
 }
@@ -2459,10 +2459,10 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-__curius_array_at(__curius_id_2_o, 0, 1108125117u)=__curius_fn_Kassyi__Curius__Tests__Shared__Runtime__DivisionGenericHolder_a1__Quotient(__curius_array_at(__curius_id_0_a, 0, 1507487550u),__curius_array_at(__curius_id_1_d, 0, 306470279u));
-__curius_array_at(__curius_id_2_o, 1, 1452535951u)=__curius_fn_Kassyi__Curius__Tests__Shared__Runtime__DivisionReadonlyHolder__Quotient(__curius_array_at(__curius_id_0_a, 0, 339246460u),__curius_array_at(__curius_id_1_d, 0, 417389032u));
-__curius_array_at(__curius_id_2_o, 2, 1270754781u)=__curius_fn_Kassyi__Curius__Tests__Shared__Runtime__DivisionRefHolder__Quotient(__curius_array_at(__curius_id_0_a, 0, 712735854u),__curius_array_at(__curius_id_1_d, 0, 1295563181u));
-__curius_array_at(__curius_id_2_o, 3, 1713234705u)=__curius_fn_Kassyi__Curius__Tests__Shared__Runtime__DivisionOuterHolder__Inner__Quotient(__curius_array_at(__curius_id_0_a, 0, 961188630u),__curius_array_at(__curius_id_1_d, 0, 1452573802u));
+__curius_array_at(__curius_id_2_o, 0, 1108125117u)=(__curius_args{static_cast<int>(__curius_array_at(__curius_id_0_a, 0, 1507487550u)), static_cast<int>(__curius_array_at(__curius_id_1_d, 0, 306470279u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Runtime__DivisionGenericHolder_a1__Quotient(__curius_seq_0,__curius_seq_1); }));
+__curius_array_at(__curius_id_2_o, 1, 1452535951u)=(__curius_args{static_cast<int>(__curius_array_at(__curius_id_0_a, 0, 339246460u)), static_cast<int>(__curius_array_at(__curius_id_1_d, 0, 417389032u))}.call([&](auto&& __curius_seq_2, auto&& __curius_seq_3) { return __curius_fn_Kassyi__Curius__Tests__Shared__Runtime__DivisionReadonlyHolder__Quotient(__curius_seq_2,__curius_seq_3); }));
+__curius_array_at(__curius_id_2_o, 2, 1270754781u)=(__curius_args{static_cast<int>(__curius_array_at(__curius_id_0_a, 0, 712735854u)), static_cast<int>(__curius_array_at(__curius_id_1_d, 0, 1295563181u))}.call([&](auto&& __curius_seq_4, auto&& __curius_seq_5) { return __curius_fn_Kassyi__Curius__Tests__Shared__Runtime__DivisionRefHolder__Quotient(__curius_seq_4,__curius_seq_5); }));
+__curius_array_at(__curius_id_2_o, 3, 1713234705u)=(__curius_args{static_cast<int>(__curius_array_at(__curius_id_0_a, 0, 961188630u)), static_cast<int>(__curius_array_at(__curius_id_1_d, 0, 1452573802u))}.call([&](auto&& __curius_seq_6, auto&& __curius_seq_7) { return __curius_fn_Kassyi__Curius__Tests__Shared__Runtime__DivisionOuterHolder__Inner__Quotient(__curius_seq_6,__curius_seq_7); }));
 __curius_state=-1;
 return;
 }

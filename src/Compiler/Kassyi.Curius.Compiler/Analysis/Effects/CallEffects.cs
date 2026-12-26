@@ -138,12 +138,14 @@ internal static class CallEffects
         for (var i = 0; i < arguments.Count; i++)
         {
             var argument = arguments[i];
-            var refKind = argument.RefKindKeyword.Kind() switch
+            // The parameter decides, not the keyword: f(ref v) may pass v to an in or a ref readonly parameter, which the
+            // callee does not write through
+            var refKind = method.FindParameter(arguments, i)?.RefKind ?? argument.RefKindKeyword.Kind() switch
             {
                 SyntaxKind.RefKeyword => RefKind.Ref,
                 SyntaxKind.OutKeyword => RefKind.Out,
                 SyntaxKind.InKeyword => RefKind.In,
-                _ => method.FindParameter(arguments, i)?.RefKind ?? RefKind.None
+                _ => RefKind.None
             };
             if (refKind == RefKind.None)
             {
