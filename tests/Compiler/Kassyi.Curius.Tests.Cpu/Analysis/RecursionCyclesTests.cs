@@ -203,6 +203,59 @@ public class RecursionCyclesTests
         Assert.Equal((native, managed), (reserve.Native, reserve.Managed));
     }
 
+    // The bodies of another assembly are not there to measure: the library records what a call of its function uses, and
+    // in the record of a struct what a member without a record of its own (a constructor) uses
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("OverSmall", 0)]
+    [InlineData("OverFunction", 40_016)]
+    [InlineData("OverMember", 40_016)]
+    [InlineData("OverConstructor", 40_016)]
+    public void GetReserve_FunctionOfAnotherAssembly_AddsTheBytesOfItsRecord(string name, long bytes)
+    {
+        var library = DeviceLibraryBuilder.Build("RecursionLibrary", null, """
+            using System; using Kassyi.Curius.Core;
+            namespace L;
+            public partial struct Reader
+            {
+                public int Seed;
+                public Reader(int n) { Span<int> b = stackalloc int[10_000]; Seed = b[n]; }
+                [GpuDeviceFunction]
+                public int Read(int n) { Span<int> b = stackalloc int[10_000]; return b[n] + Seed; }
+            }
+            public static partial class Lib
+            {
+                [GpuDeviceFunction]
+                public static int Small(int n) => n + 1;
+                [GpuDeviceFunction]
+                public static int Large(int n) { Span<int> b = stackalloc int[10_000]; return b[n]; }
+                [GpuDeviceFunction]
+                public static int Use(Reader reader, int n) => reader.Read(n);
+            }
+            """);
+        var compilation = DeviceLibraryBuilder.CreateConsumer("""
+            using Kassyi.Curius.Core;
+            namespace P;
+            public static partial class C
+            {
+                [GpuDeviceFunction]
+                static int OverSmall(int n) => n == 0 ? 0 : L.Lib.Small(n) + OverSmall(n - 1);
+                [GpuDeviceFunction]
+                static int OverFunction(int n) => n == 0 ? 0 : L.Lib.Large(n) + OverFunction(n - 1);
+                [GpuDeviceFunction]
+                static int OverMember(ref L.Reader reader, int n) =>
+                    n == 0 ? 0 : reader.Read(n) + OverMember(ref reader, n - 1);
+                [GpuDeviceFunction]
+                static int OverConstructor(int n) => n == 0 ? 0 : new L.Reader(n).Seed + OverConstructor(n - 1);
+            }
+            """, library);
+        var method = compilation.GetSymbolsWithName(name, SymbolFilter.Member).OfType<IMethodSymbol>().Single();
+
+        var reserve = RecursionCycles.GetReserve(method, compilation);
+
+        Assert.Equal((bytes, bytes), (reserve.Native, reserve.Managed));
+    }
+
     private static IMethodSymbol Method(string name) =>
         s_compilation.GetSymbolsWithName(name, SymbolFilter.Member).OfType<IMethodSymbol>().Single();
 
