@@ -265,6 +265,60 @@ public class UsingScopeDifferentialTests
 
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
+    public void Using_FunctionNamedLikeLocalOfEarlierCall_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, meet, ones) =>
+                UsingScopeDifferentialKernels.LaunchFunctionNamedLikeLocalOfEarlierCallKernel(
+                    log, meet, ones, blockDimX: Lanes),
+            UsingScopeDifferentialOracle.FunctionNamedLikeLocalOfEarlierCall);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_FunctionNamedLikeLocalWithoutBarrierInBlock_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, meet, ones) =>
+                UsingScopeDifferentialKernels.LaunchFunctionNamedLikeLocalWithoutBarrierInBlockKernel(
+                    log, meet, ones, blockDimX: Lanes),
+            UsingScopeDifferentialOracle.FunctionNamedLikeLocalWithoutBarrierInBlock);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_FunctionNamedLikeNestedFunctionOfEarlierCall_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, meet, ones) =>
+                UsingScopeDifferentialKernels.LaunchFunctionNamedLikeNestedFunctionOfEarlierCallKernel(
+                    log, meet, ones, blockDimX: Lanes),
+            UsingScopeDifferentialOracle.FunctionNamedLikeNestedFunctionOfEarlierCall);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_FunctionNamedLikeParameterOfEarlierCall_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, meet, ones) =>
+                UsingScopeDifferentialKernels.LaunchFunctionNamedLikeParameterOfEarlierCallKernel(
+                    log, meet, ones, blockDimX: Lanes),
+            UsingScopeDifferentialOracle.FunctionNamedLikeParameterOfEarlierCall);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_FunctionNamedLikeTypeUsedEarlier_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, meet, ones) =>
+                UsingScopeDifferentialKernels.LaunchFunctionNamedLikeTypeUsedEarlierKernel(
+                    log, meet, ones, blockDimX: Lanes),
+            UsingScopeDifferentialOracle.FunctionNamedLikeTypeUsedEarlier);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_SharedMixedDeconstruction_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, meet, ones) =>
+                UsingScopeDifferentialKernels.LaunchSharedMixedDeconstructionKernel(
+                    log, meet, ones, blockDimX: Lanes),
+            UsingScopeDifferentialOracle.SharedMixedDeconstruction);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
     public void Using_SharedLabeledLocal_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, meet, ones) =>

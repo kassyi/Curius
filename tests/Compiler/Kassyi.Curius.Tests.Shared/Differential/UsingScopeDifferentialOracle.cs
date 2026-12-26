@@ -476,6 +476,116 @@ internal static class UsingScopeDifferentialOracle
         log[t] = (log[t] * 10) + 9;
     }
 
+    public static void FunctionNamedLikeLocalOfEarlierCall(int t, long[] log, int[] ones)
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            Keep(3);
+            using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 };
+            int kept;
+            void Keep(int value)
+            {
+                int sum = value + 1;
+                kept = sum;
+            }
+
+            int sum() => a.Id + kept;
+            log[t] = (log[t] * 10) + kept;
+            log[t] = (log[t] * 10) + sum();
+        }
+
+        log[t] = (log[t] * 10) + 9;
+    }
+
+    public static void FunctionNamedLikeLocalWithoutBarrierInBlock(int t, long[] log, int[] ones)
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            Keep(3);
+            using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 };
+            int kept;
+            void Keep(int value)
+            {
+                int sum = value + 1;
+                kept = sum;
+            }
+
+            int sum() => a.Id + kept;
+            log[t] = (log[t] * 10) + kept;
+            log[t] = (log[t] * 10) + sum();
+        }
+
+        log[t] = (log[t] * 10) + 9;
+    }
+
+    public static void FunctionNamedLikeNestedFunctionOfEarlierCall(int t, long[] log, int[] ones)
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            Keep(3);
+            using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 };
+            int kept;
+            void Keep(int value)
+            {
+                int Next() => value + 1;
+                kept = Next();
+            }
+
+            int Next() => a.Id + kept;
+            log[t] = (log[t] * 10) + kept;
+            log[t] = (log[t] * 10) + Next();
+        }
+
+        log[t] = (log[t] * 10) + 9;
+    }
+
+    public static void FunctionNamedLikeParameterOfEarlierCall(int t, long[] log, int[] ones)
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            log[t] = (log[t] * 10) + Next(2);
+            using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 };
+            int kept = 2;
+            static int Next(int other) => other + 1;
+            int other() => a.Id + kept;
+            log[t] = (log[t] * 10) + other();
+        }
+
+        log[t] = (log[t] * 10) + 9;
+    }
+
+    public static void FunctionNamedLikeTypeUsedEarlier(int t, long[] log, int[] ones)
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            UsingScopePair pair = default;
+            pair.Left = 4;
+            log[t] = (log[t] * 10) + pair.Left;
+            using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 };
+            int kept = 2;
+            int UsingScopePair() => a.Id + kept;
+            log[t] = (log[t] * 10) + UsingScopePair();
+        }
+
+        log[t] = (log[t] * 10) + 9;
+    }
+
+    public static void SharedMixedDeconstruction(int t, long[] log, int[] ones)
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            Keep(7);
+            using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 };
+            log[t] = (log[t] * 10) + 4;
+            (int first, var (picked, _)) = (1, (2, 3));
+            void Keep(int value) => picked = value;
+            log[t] = (log[t] * 10) + first;
+            log[t] = (log[t] * 10) + picked;
+        }
+
+        log[t] = (log[t] * 10) + 9;
+    }
+
     public static void SharedLabeledLocal(int t, long[] log, int[] ones)
     {
         for (int i = 0; i < 2; i++)

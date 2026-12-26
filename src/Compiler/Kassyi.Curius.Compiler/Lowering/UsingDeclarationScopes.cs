@@ -101,7 +101,8 @@ internal sealed class UsingDeclarationScopes(SemanticModel? semanticModel, bool 
     // F(7); using var x = e; G(out var z); void F(int v) { z = v; }
     // -> T z = default(T); F(7); void F(int v) { z = v; } using (var x = e) { G(out z); }
     private SharedLocals MoveSharedLocalsOut(BlockSyntax block, int index,
-        Dictionary<string, LocalFunctionStatementSyntax> functions, HashSet<string> called, out BlockSyntax moved)
+        Dictionary<DeclarationKey, LocalFunctionStatementSyntax> functions, HashSet<DeclarationKey> called,
+        out BlockSyntax moved)
     {
         moved = block;
         var shared = new HashSet<DeclarationKey>();
@@ -109,7 +110,7 @@ internal sealed class UsingDeclarationScopes(SemanticModel? semanticModel, bool 
         {
             if (called.Contains(function.Key))
             {
-                shared.UnionWith(StateMachineLocalFunctions.FindReferences(function.Value, semanticModel));
+                shared.UnionWith(FindReferences(function.Value));
             }
         }
 
@@ -201,8 +202,8 @@ internal sealed class UsingDeclarationScopes(SemanticModel? semanticModel, bool 
         }
     }
 
-    // var (a, (b, c)) = e: all the variables move, as the declaration becomes one assignment. No syntax names the type
-    // of one of them, so the written type takes it from the variable
+    // var (a, (b, c)) = e and (int a, var (b, c)) = e: the variables of one var move together, as the var becomes a
+    // tuple of targets. No syntax names the type of one of them, so the written type takes it from the variable
     private bool TryAddDeconstruction(SyntaxNode node, StatementSyntax anchor, LocalMovePlan plan)
     {
         var declared = node;
@@ -211,7 +212,10 @@ internal sealed class UsingDeclarationScopes(SemanticModel? semanticModel, bool 
             declared = outer;
         }
 
-        if (declared.Parent is not DeclarationExpressionSyntax { Parent: AssignmentExpressionSyntax })
+        if (declared.Parent is not DeclarationExpressionSyntax
+            {
+                Parent: AssignmentExpressionSyntax or ArgumentSyntax
+            })
         {
             return false;
         }
@@ -266,22 +270,22 @@ internal sealed class UsingDeclarationScopes(SemanticModel? semanticModel, bool 
     // constants, which are outside, and the functions: one that a statement up to the declaration calls is outside
     // (MoveSharedLocalsOut has moved the variables it uses), one that reads the resource or another variable of the
     // scope, or calls such a function, is inside, and any other is outside.
-    private static void Distribute(
+    private void Distribute(
         SyntaxList<StatementSyntax> statements,
         int index,
         LocalDeclarationStatementSyntax declaration,
-        Dictionary<string, LocalFunctionStatementSyntax> functions,
-        HashSet<string> called,
+        Dictionary<DeclarationKey, LocalFunctionStatementSyntax> functions,
+        HashSet<DeclarationKey> called,
         ImmutableArray<StatementSyntax>.Builder outside,
         ImmutableArray<StatementSyntax>.Builder inside)
     {
-        var variables = new HashSet<string>(StringComparer.Ordinal);
-        AddDeclaredNames(declaration, variables);
+        var variables = new HashSet<DeclarationKey>();
+        AddDeclared(declaration, variables);
         for (var k = index + 1; k < statements.Count; k++)
         {
             if (StateMachineLocalFunctions.GetMoved(statements[k]) is null && !IsConstant(Unlabel(statements[k])))
             {
-                AddDeclaredNames(statements[k], variables);
+                AddDeclared(statements[k], variables);
             }
         }
 
@@ -300,7 +304,7 @@ internal sealed class UsingDeclarationScopes(SemanticModel? semanticModel, bool 
             ImmutableArray<StatementSyntax>.Builder target;
             if (declared is LocalFunctionStatementSyntax function && functions.Count > 0)
             {
-                target = scoped.Contains(function.Identifier.ValueText) ? inside : outside;
+                target = scoped.Contains(LoweringIdentity.ForDeclaration(function, semanticModel)) ? inside : outside;
             }
             else
             {
@@ -332,27 +336,27 @@ internal sealed class UsingDeclarationScopes(SemanticModel? semanticModel, bool 
         return statement;
     }
 
-    private static Dictionary<string, LocalFunctionStatementSyntax> FindFunctions(
+    private Dictionary<DeclarationKey, LocalFunctionStatementSyntax> FindFunctions(
         SyntaxList<StatementSyntax> statements)
     {
-        var functions = new Dictionary<string, LocalFunctionStatementSyntax>(StringComparer.Ordinal);
+        var functions = new Dictionary<DeclarationKey, LocalFunctionStatementSyntax>();
         foreach (var statement in statements)
         {
             if (Unlabel(statement) is LocalFunctionStatementSyntax function)
             {
-                functions[function.Identifier.ValueText] = function;
+                functions[LoweringIdentity.ForDeclaration(function, semanticModel)] = function;
             }
         }
 
         return functions;
     }
 
-    // The names that the statements up to statements[index] read, with those of the functions they call. The body of a
+    // The keys that the statements up to statements[index] read, with those of the functions they call. The body of a
     // function runs only where it is called, so its declaration reads nothing
-    private static HashSet<string> FindCalled(Dictionary<string, LocalFunctionStatementSyntax> functions,
+    private HashSet<DeclarationKey> FindCalled(Dictionary<DeclarationKey, LocalFunctionStatementSyntax> functions,
         SyntaxList<StatementSyntax> statements, int index)
     {
-        var called = new HashSet<string>(StringComparer.Ordinal);
+        var called = new HashSet<DeclarationKey>();
         if (functions.Count == 0)
         {
             return called;
@@ -362,7 +366,7 @@ internal sealed class UsingDeclarationScopes(SemanticModel? semanticModel, bool 
         {
             if (Unlabel(statements[k]) is not LocalFunctionStatementSyntax)
             {
-                called.UnionWith(FindReadNames(statements[k]));
+                called.UnionWith(FindReferences(statements[k]));
             }
         }
 
@@ -371,7 +375,8 @@ internal sealed class UsingDeclarationScopes(SemanticModel? semanticModel, bool 
     }
 
     // Adds the functions that a called function calls to called
-    private static void AddCallees(Dictionary<string, LocalFunctionStatementSyntax> functions, HashSet<string> called)
+    private void AddCallees(Dictionary<DeclarationKey, LocalFunctionStatementSyntax> functions,
+        HashSet<DeclarationKey> called)
     {
         int count;
         do
@@ -381,18 +386,20 @@ internal sealed class UsingDeclarationScopes(SemanticModel? semanticModel, bool 
             {
                 if (called.Contains(function.Key))
                 {
-                    called.UnionWith(FindReadNames(function.Value));
+                    called.UnionWith(FindReferences(function.Value));
                 }
             }
         }
         while (called.Count != count);
     }
 
-    // The functions that read a name of variables or call such a function, without those of called
-    private static HashSet<string> FindScopedFunctions(Dictionary<string, LocalFunctionStatementSyntax> functions,
-        HashSet<string> variables, HashSet<string> called)
+    // The functions that read one of variables or call such a function, without those of called
+    private HashSet<DeclarationKey> FindScopedFunctions(
+        Dictionary<DeclarationKey, LocalFunctionStatementSyntax> functions,
+        HashSet<DeclarationKey> variables,
+        HashSet<DeclarationKey> called)
     {
-        var scoped = new HashSet<string>(StringComparer.Ordinal);
+        var scoped = new HashSet<DeclarationKey>();
         int count;
         do
         {
@@ -404,8 +411,8 @@ internal sealed class UsingDeclarationScopes(SemanticModel? semanticModel, bool 
                     continue;
                 }
 
-                var names = FindReadNames(function.Value);
-                if (names.Overlaps(variables) || names.Overlaps(scoped))
+                var references = FindReferences(function.Value);
+                if (references.Overlaps(variables) || references.Overlaps(scoped))
                 {
                     scoped.Add(function.Key);
                 }
@@ -424,38 +431,18 @@ internal sealed class UsingDeclarationScopes(SemanticModel? semanticModel, bool 
     private static bool IsNestedFunction(SyntaxNode node) =>
         node is LocalFunctionStatementSyntax or AnonymousFunctionExpressionSyntax;
 
-    private static HashSet<string> FindReadNames(SyntaxNode node)
-    {
-        var names = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var descendant in node.DescendantNodes())
-        {
-            switch (descendant)
-            {
-                case IdentifierNameSyntax identifier
-                    when !HoistedVariableAnalysis.IsNonValueIdentifierPosition(identifier):
-                    names.Add(identifier.Identifier.ValueText);
-                    break;
-                case GenericNameSyntax generic:
-                    names.Add(generic.Identifier.ValueText);
-                    break;
-            }
-        }
+    // [WHY] A name does not tell a function apart: a type, a parameter or a local of another function may share it. A
+    // function taken for one that is called early would leave the using statement and read a resource nobody assigned
+    private HashSet<DeclarationKey> FindReferences(SyntaxNode node) =>
+        StateMachineLocalFunctions.FindReferences(node, semanticModel);
 
-        return names;
-    }
-
-    private static void AddDeclaredNames(StatementSyntax statement, HashSet<string> names)
+    private void AddDeclared(StatementSyntax statement, HashSet<DeclarationKey> keys)
     {
         foreach (var node in statement.DescendantNodes())
         {
-            switch (node)
+            if (node is VariableDeclaratorSyntax or SingleVariableDesignationSyntax)
             {
-                case VariableDeclaratorSyntax variable:
-                    names.Add(variable.Identifier.ValueText);
-                    break;
-                case SingleVariableDesignationSyntax designation:
-                    names.Add(designation.Identifier.ValueText);
-                    break;
+                keys.Add(LoweringIdentity.ForDeclaration(node, semanticModel));
             }
         }
     }

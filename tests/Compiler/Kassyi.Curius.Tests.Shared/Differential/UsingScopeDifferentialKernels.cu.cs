@@ -43,6 +43,13 @@ public ref struct UsingScopeRefRecorder
     }
 }
 
+/// <summary>A type whose name a local function may share.</summary>
+public struct UsingScopePair
+{
+    public int Left;
+    public int Right;
+}
+
 /// <summary>The device functions that the kernels and their oracle both call.</summary>
 public static class UsingScopeCalls
 {
@@ -655,6 +662,139 @@ public static partial class UsingScopeDifferentialKernels
             void Keep(int value) => picked = value;
             log[t] = (log[t] * 10) + picked;
             log[t] = (log[t] * 10) + other;
+        }
+
+        Gpu.SyncThreads();
+        log[t] = (log[t] * 10) + 9;
+    }
+
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void FunctionNamedLikeLocalOfEarlierCallKernel(long[] log, int[] meet, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        for (int i = 0; i < 2; i++)
+        {
+            Gpu.SyncThreads();
+            Keep(3);
+            using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 };
+            int kept;
+            void Keep(int value)
+            {
+                int sum = value + 1;
+                kept = sum;
+            }
+
+            int sum() => a.Id + kept;
+            log[t] = (log[t] * 10) + kept;
+            log[t] = (log[t] * 10) + sum();
+        }
+
+        Gpu.SyncThreads();
+        log[t] = (log[t] * 10) + 9;
+    }
+
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void FunctionNamedLikeLocalWithoutBarrierInBlockKernel(long[] log, int[] meet, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        for (int i = 0; i < 2; i++)
+        {
+            Keep(3);
+            using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 };
+            int kept;
+            void Keep(int value)
+            {
+                int sum = value + 1;
+                kept = sum;
+            }
+
+            int sum() => a.Id + kept;
+            log[t] = (log[t] * 10) + kept;
+            log[t] = (log[t] * 10) + sum();
+        }
+
+        Gpu.SyncThreads();
+        log[t] = (log[t] * 10) + 9;
+    }
+
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void FunctionNamedLikeNestedFunctionOfEarlierCallKernel(long[] log, int[] meet, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        for (int i = 0; i < 2; i++)
+        {
+            Gpu.SyncThreads();
+            Keep(3);
+            using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 };
+            int kept;
+            void Keep(int value)
+            {
+                int Next() => value + 1;
+                kept = Next();
+            }
+
+            int Next() => a.Id + kept;
+            log[t] = (log[t] * 10) + kept;
+            log[t] = (log[t] * 10) + Next();
+        }
+
+        Gpu.SyncThreads();
+        log[t] = (log[t] * 10) + 9;
+    }
+
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void FunctionNamedLikeParameterOfEarlierCallKernel(long[] log, int[] meet, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        for (int i = 0; i < 2; i++)
+        {
+            Gpu.SyncThreads();
+            log[t] = (log[t] * 10) + Next(2);
+            using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 };
+            int kept = 2;
+            static int Next(int other) => other + 1;
+            int other() => a.Id + kept;
+            log[t] = (log[t] * 10) + other();
+        }
+
+        Gpu.SyncThreads();
+        log[t] = (log[t] * 10) + 9;
+    }
+
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void FunctionNamedLikeTypeUsedEarlierKernel(long[] log, int[] meet, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        for (int i = 0; i < 2; i++)
+        {
+            Gpu.SyncThreads();
+            UsingScopePair pair = default;
+            pair.Left = 4;
+            log[t] = (log[t] * 10) + pair.Left;
+            using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 };
+            int kept = 2;
+            int UsingScopePair() => a.Id + kept;
+            log[t] = (log[t] * 10) + UsingScopePair();
+        }
+
+        Gpu.SyncThreads();
+        log[t] = (log[t] * 10) + 9;
+    }
+
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void SharedMixedDeconstructionKernel(long[] log, int[] meet, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        for (int i = 0; i < 2; i++)
+        {
+            Gpu.SyncThreads();
+            Keep(7);
+            using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 };
+            log[t] = (log[t] * 10) + 4;
+            (int first, var (picked, _)) = (1, (2, 3));
+            void Keep(int value) => picked = value;
+            log[t] = (log[t] * 10) + first;
+            log[t] = (log[t] * 10) + picked;
         }
 
         Gpu.SyncThreads();

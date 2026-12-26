@@ -4683,6 +4683,11 @@
 - {file: "Differential/UsingScopeDifferentialKernels.cu.cs", method: "UsingScopeDifferentialKernels.ForwardGotoWithinScopeKernel", kind: "Kernel", count: 1}
 - {file: "Differential/UsingScopeDifferentialKernels.cu.cs", method: "UsingScopeDifferentialKernels.ForwardGotoWithinScopeOutOfGotoLoopKernel", kind: "Kernel", count: 1}
 - {file: "Differential/UsingScopeDifferentialKernels.cu.cs", method: "UsingScopeDifferentialKernels.FunctionBeforeDeclarationCalledAfterKernel", kind: "Kernel", count: 1}
+- {file: "Differential/UsingScopeDifferentialKernels.cu.cs", method: "UsingScopeDifferentialKernels.FunctionNamedLikeLocalOfEarlierCallKernel", kind: "Kernel", count: 1}
+- {file: "Differential/UsingScopeDifferentialKernels.cu.cs", method: "UsingScopeDifferentialKernels.FunctionNamedLikeLocalWithoutBarrierInBlockKernel", kind: "Kernel", count: 1}
+- {file: "Differential/UsingScopeDifferentialKernels.cu.cs", method: "UsingScopeDifferentialKernels.FunctionNamedLikeNestedFunctionOfEarlierCallKernel", kind: "Kernel", count: 1}
+- {file: "Differential/UsingScopeDifferentialKernels.cu.cs", method: "UsingScopeDifferentialKernels.FunctionNamedLikeParameterOfEarlierCallKernel", kind: "Kernel", count: 1}
+- {file: "Differential/UsingScopeDifferentialKernels.cu.cs", method: "UsingScopeDifferentialKernels.FunctionNamedLikeTypeUsedEarlierKernel", kind: "Kernel", count: 1}
 - {file: "Differential/UsingScopeDifferentialKernels.cu.cs", method: "UsingScopeDifferentialKernels.IfElseBranchesKernel", kind: "Kernel", count: 1}
 - {file: "Differential/UsingScopeDifferentialKernels.cu.cs", method: "UsingScopeDifferentialKernels.LabeledConstantOfEarlierCallKernel", kind: "Kernel", count: 1}
 - {file: "Differential/UsingScopeDifferentialKernels.cu.cs", method: "UsingScopeDifferentialKernels.LabeledDeclarationKernel", kind: "Kernel", count: 1}
@@ -4708,6 +4713,7 @@
 - {file: "Differential/UsingScopeDifferentialKernels.cu.cs", method: "UsingScopeDifferentialKernels.SharedLocalsAcrossTwoDeclarationsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/UsingScopeDifferentialKernels.cu.cs", method: "UsingScopeDifferentialKernels.SharedLocalsOfEarlierCallKernel", kind: "Kernel", count: 1}
 - {file: "Differential/UsingScopeDifferentialKernels.cu.cs", method: "UsingScopeDifferentialKernels.SharedLocalsWithoutBarrierInBlockKernel", kind: "Kernel", count: 1}
+- {file: "Differential/UsingScopeDifferentialKernels.cu.cs", method: "UsingScopeDifferentialKernels.SharedMixedDeconstructionKernel", kind: "Kernel", count: 1}
 - {file: "Differential/UsingScopeDifferentialKernels.cu.cs", method: "UsingScopeDifferentialKernels.SharedNotPatternVariableKernel", kind: "Kernel", count: 1}
 - {file: "Differential/UsingScopeDifferentialKernels.cu.cs", method: "UsingScopeDifferentialKernels.SharedNullablePatternVariableKernel", kind: "Kernel", count: 1}
 - {file: "Differential/UsingScopeDifferentialKernels.cu.cs", method: "UsingScopeDifferentialKernels.SharedPatternVariableKernel", kind: "Kernel", count: 1}
