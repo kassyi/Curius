@@ -373,9 +373,14 @@ internal static class SemanticModelExtensions
     /// <summary>
     /// Gets the resolved type symbol for the specified syntax node, or null if unresolvable.
     /// </summary>
+    /// <remarks>
+    /// [WHY] Roslyn has no type for the <c>scoped var</c> or <c>scoped S</c> of a declaration, which only adds a
+    /// modifier of the variable to the type inside it.
+    /// </remarks>
     public static ITypeSymbol? GetTypeSymbol(this SemanticModel semanticModel, SyntaxNode node,
         CancellationToken cancellationToken = default)
     {
+        node = node is ScopedTypeSyntax scoped ? scoped.Type : node;
         if (IsInSameTree(semanticModel, node))
         {
             return semanticModel.GetTypeInfo(node, cancellationToken).Type;

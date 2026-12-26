@@ -28,14 +28,15 @@ internal static class ManagedWarningRestore
     /// <summary>
     /// Creates a restore plan by scanning descendant directive trivia within the original method declaration.
     /// </summary>
-    internal static ManagedWarningRestorePlan Create(MethodDeclarationSyntax declaration)
-    {
-        if (declaration is null)
-        {
-            return default;
-        }
+    internal static ManagedWarningRestorePlan Create(MethodDeclarationSyntax declaration) =>
+        CreateOfBody((SyntaxNode?)declaration?.Body ?? declaration?.ExpressionBody);
 
-        SyntaxNode? bodyNode = (SyntaxNode?)declaration.Body ?? declaration.ExpressionBody;
+    /// <summary>The restore plan of the accessors of <paramref name="declaration"/>.</summary>
+    internal static ManagedWarningRestorePlan Create(PropertyDeclarationSyntax declaration) =>
+        CreateOfBody((SyntaxNode?)declaration.AccessorList ?? declaration.ExpressionBody);
+
+    private static ManagedWarningRestorePlan CreateOfBody(SyntaxNode? bodyNode)
+    {
         if (bodyNode is null)
         {
             return default;

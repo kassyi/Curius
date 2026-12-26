@@ -136,6 +136,7 @@ Some forms are stopped only until Curius supports them. They are reported as `CT
 | [CURI0135](CURI0135.md) | Warning | A cooperative launch has more blocks than a target GPU holds at once |
 | [CURI0136](CURI0136.md) | Error | A kernel asks for the CPU state machine and has a form that it cannot keep |
 | [CURI0137](CURI0137.md) | Error | A kernel cannot run on CPU stacks |
+| [CURI0138](CURI0138.md) | Warning | The managed path cannot run a member that needs a rewrite |
 | [SLQ0001](SLQ0001.md) | Error | StackLinq method chain is too deep |
 | [RS0030](RS0030.md) | Error | Banned API used (Curius repository builds only) |
 

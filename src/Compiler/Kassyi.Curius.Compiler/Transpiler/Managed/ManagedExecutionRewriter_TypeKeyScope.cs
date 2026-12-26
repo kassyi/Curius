@@ -177,54 +177,48 @@ internal sealed partial class ManagedExecutionRewriter
     //   using <disposal> <e> = <context>.EndTypeKeyScopeAfterDispose();
     //   using <struct> <variable>;
     //   using <disposal> <b> = <context>.BeginTypeKeyScopeBeforeDispose<<struct>>();
-    // after the labels of the declaration
-    public override SyntaxNode? VisitBlock(BlockSyntax node)
+    // after the labels of the declaration (VisitBlock)
+    private void ScopeDeclaration(ImmutableArray<StatementSyntax>.Builder statements, StatementSyntax declaration,
+        INamedTypeSymbol closedStruct)
     {
-        var hasScope = node.Statements
-            .AsStackEnumerable()
-            .Any(semanticModel, static (statement, model) => FindDisposeStruct(statement, model) is not null);
-        if (!hasScope)
+        statements.Add(DeclareDisposal(EndTypeKeyScopeAfterDispose()));
+        var rewritten = Visit(declaration) as LocalDeclarationStatementSyntax ??
+                        throw new InvalidOperationException(
+                            "The rewrite of a using declaration is no declaration.");
+        for (var i = 0; i < rewritten.Declaration.Variables.Count; i++)
         {
-            return base.VisitBlock(node);
+            statements.Add(rewritten.WithDeclaration(WithVariable(rewritten.Declaration, i)));
+            statements.Add(DeclareDisposal(BeginTypeKeyScopeBeforeDispose(closedStruct)));
         }
-
-        var statements = ImmutableArray.CreateBuilder<StatementSyntax>();
-        foreach (var statement in node.Statements)
-        {
-            if (FindDisposeStruct(statement, semanticModel) is not { } closedStruct)
-            {
-                if (Visit(statement) is StatementSyntax visited)
-                {
-                    statements.Add(visited);
-                }
-
-                continue;
-            }
-
-            var declaration = statement;
-            for (; declaration is LabeledStatementSyntax labeled; declaration = labeled.Statement)
-            {
-                statements.Add(LoweringSyntax.EmptyLabel(labeled.Identifier.Text));
-            }
-
-            statements.Add(DeclareDisposal(EndTypeKeyScopeAfterDispose()));
-            var rewritten = Visit(declaration) as LocalDeclarationStatementSyntax ??
-                            throw new InvalidOperationException(
-                                "The rewrite of a using declaration is no declaration.");
-            for (var i = 0; i < rewritten.Declaration.Variables.Count; i++)
-            {
-                statements.Add(rewritten.WithDeclaration(WithVariable(rewritten.Declaration, i)));
-                statements.Add(DeclareDisposal(BeginTypeKeyScopeBeforeDispose(closedStruct)));
-            }
-        }
-
-        return node.WithStatements(SyntaxFactory.List(statements.ToImmutable()));
     }
 
-    private static INamedTypeSymbol? FindDisposeStruct(StatementSyntax statement, SemanticModel model) =>
+    private INamedTypeSymbol? FindDisposeStruct(StatementSyntax statement) =>
         UsingCpuEmitter.TryGetUsingDeclaration(statement, out var declaration)
-            ? ManagedTypeKeyedMembers.FindDisposeStruct(declaration, model, out _)
+            ? ManagedTypeKeyedMembers.FindDisposeStruct(declaration, semanticModel, out _)
             : null;
+
+    // new SharedMemory<T>(<n>, <key>) of a member that runs in the type-key scope of its closed struct (the copy of a
+    // Dispose or of a property, ManagedMemberCopies) becomes
+    //   new SharedMemory<T>(<n>, <context>.SaltSiteKey(<key>))
+    // [WHY] The user's own declaration is told apart by its caller info (SharedMemory<T>, IsTypeKeyedSite), which the
+    // key in a copy replaces: without the salt, all closed types would share the buffer of the copy
+    private ExpressionSyntax SaltTypeKeyedSite(BaseObjectCreationExpressionSyntax node, ExpressionSyntax keyed)
+    {
+        if (bodyKind != ManagedBodyKind.ManagedVersion ||
+            keyed is not BaseObjectCreationExpressionSyntax { ArgumentList: { Arguments.Count: > 1 } list } creation ||
+            !semanticModel.TryGetOriginalNode(node, out var original, out var model) ||
+            original is not BaseObjectCreationExpressionSyntax source ||
+            !Managed.TypeKeyedSharedMemoryCollector.IsTypeKeyed(source, model))
+        {
+            return keyed;
+        }
+
+        var key = list.Arguments[1];
+        return creation.WithArgumentList(list.WithArguments(list.Arguments.Replace(key,
+            SyntaxFactory.Argument(SyntaxFactory.InvocationExpression(
+                ManagedNames.CreateMemberAccess("SaltSiteKey"),
+                SyntaxFactory.ArgumentList(SyntaxFactory.SingletonSeparatedList(key)))))));
+    }
 
     // using <context>.TypeKeyDisposal __curius_using_resource_<n> = <value>;
     private LocalDeclarationStatementSyntax DeclareDisposal(ExpressionSyntax value) =>

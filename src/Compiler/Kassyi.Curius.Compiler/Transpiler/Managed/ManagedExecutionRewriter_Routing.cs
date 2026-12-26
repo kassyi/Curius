@@ -45,10 +45,7 @@ internal sealed partial class ManagedExecutionRewriter
         ExpressionSyntax? receiver = null,
         SyntaxKind memberAccessKind = SyntaxKind.SimpleMemberAccessExpression)
     {
-        var identifier = SyntaxFactory.Identifier(ManagedRouting.GetMemberName(callee, prefix));
-        SimpleNameSyntax name = typeArguments is null
-            ? SyntaxFactory.IdentifierName(identifier)
-            : SyntaxFactory.GenericName(identifier, typeArguments);
+        var name = SpellRoutedName(callee, typeArguments, prefix);
         if (callee.IsStatic)
         {
             return SyntaxFactory.MemberAccessExpression(
@@ -66,9 +63,19 @@ internal sealed partial class ManagedExecutionRewriter
         return SyntaxFactory.MemberAccessExpression(memberAccessKind, receiver.WithoutTrivia(), name);
     }
 
+    // <member> or <member>[<type arguments>]
+    private static SimpleNameSyntax SpellRoutedName(IMethodSymbol callee, TypeArgumentListSyntax? typeArguments,
+        string? prefix)
+    {
+        var identifier = SyntaxFactory.Identifier(ManagedRouting.GetMemberName(callee, prefix));
+        return typeArguments is null
+            ? SyntaxFactory.IdentifierName(identifier)
+            : SyntaxFactory.GenericName(identifier, typeArguments);
+    }
+
     // A simple name (F, F<int>) that calls or names a routed device function becomes its target form; any other name
     // is qualified (ManagedNameQualifier). The name of a member access or member binding is routed with its access
-    // (TryRouteMemberAccess)
+    // (TryRouteMemberAccess, VisitMemberBindingExpression)
     private SyntaxNode? RouteOrQualify(SimpleNameSyntax node, SyntaxNode? visited)
     {
         if (node.Parent is not MemberBindingExpressionSyntax &&
