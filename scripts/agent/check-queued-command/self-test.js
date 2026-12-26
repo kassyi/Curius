@@ -500,6 +500,13 @@ function checkContinuationsAndHeredocs(assert) {
       "cat <<$'a'\nDATA\na\nRUN",
       'cat <<a$(b)\nDATA\na$(b)\nRUN',
       'cat <<E\nDATA',
+      "cat <<'E'\\\n  > /dev/null\nDATA\nE\nRUN",
+      'cat <<E\\\n | cat\nDATA\nE\nRUN',
+      'cat <<E\\\r\n | cat\r\nDATA\r\nE\r\nRUN',
+      'cat <<E\\\nF\nDATA\nEF\nRUN',
+      'cat << \\\nE\nDATA\nE\nRUN',
+      'cat << \\\n  E\nDATA\nE\nRUN',
+      'echo ${x:-$(cat <<-E\n\tDATA\n\tE\n)}\nRUN',
       'cat <<E-1.x\nDATA\nE-1.x\nRUN',
       "cat <<'E'x\nDATA\nEx\nRUN",
       'cat <<"E F"\nDATA\nE F\nRUN',
@@ -520,6 +527,11 @@ function checkContinuationsAndHeredocs(assert) {
       assert.strictEqual(runs, command.split('RUN').length - 1, `lines run in ${dialect}: ${command}`);
       assert.ok(!segments.includes('DATA'), `data read as a command in ${dialect}: ${command}`);
     }
+  }
+  // A delimiter with escapes that the reader does not know hides nothing: the body is checked too
+  for (const command of ["cat <<$'\\x45'\nt\nE\nRUN", "cat <<$'a\\'b'\nt\na'b\nRUN"]) {
+    const segments = shellReader.createReader('bash').splitSegments(command);
+    assert.ok(segments.includes('RUN'), `line hidden in bash: ${command}`);
   }
 }
 

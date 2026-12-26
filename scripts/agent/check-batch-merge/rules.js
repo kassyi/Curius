@@ -201,9 +201,10 @@ function heredocScripts(command) {
         const [first, ...lines] = command.slice(match.index + opener.length).split('\n');
         const isClosing = line => (opener.stripTabs ? line.replace(/^\t+/, '') : line).replace(/\r$/, '') === opener.word;
         const closing = lines.findIndex(isClosing);
-        if (closing < 0) continue;
-        const body = lines.slice(0, closing).map(line => line + '\n').join('');
-        openers.lastIndex = match.index + opener.length + first.length + 1 + body.length;
+        // bash ends a heredoc without its closing line at the end of the command, with a warning. The << may also be a
+        // shift, so the search goes on after it
+        const body = (closing < 0 ? lines : lines.slice(0, closing)).map(line => line + '\n').join('');
+        if (closing >= 0) openers.lastIndex = match.index + opener.length + first.length + 1 + body.length;
         // The command the heredoc belongs to, with what it pipes into; the & of 2>&1 and &> separates nothing
         const before = command.slice(command.lastIndexOf('\n', match.index) + 1, match.index);
         const line = before.split(/[;|]|(?<!>)&(?!>)/).pop() + first.split(/;|&&|\|\|/)[0];

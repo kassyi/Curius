@@ -72,18 +72,19 @@ function shiftsAt(command, index) {
 
 /**
  * The heredoc opener at the start of `text`: its length, its delimiter with the quotes removed as bash does, and
- * whether <<- strips the tabs before the closing line. Null when `text` starts with none. The delimiter is a whole
- * shell word: E-1.x, 'E'x, "a\$b", 2.
+ * whether <<- strips the tabs before the closing line. Null when `text` starts with none that can be read. The delimiter is a whole
+ * shell word: E-1.x, 'E'x, "a\$b", 2. A line continued before, in or after the word adds nothing to it.
  */
 function heredocOpener(text) {
   const match =
-    /^<<(-?)[ \t]*((?:\$?'[^']*'|\$?"(?:[^"\\]|\\[\s\S])*"|\\[\s\S]|\$\([^()\n]*\)|[^\s'"\\|&;()<>`])+)/.exec(text);
-  if (match === null) {
+    /^<<(-?)(?:[ \t]|\\\r?\n)*((?:\\\r?\n|\$?'[^']*'|\$?"(?:[^"\\]|\\[\s\S])*"|\\[\s\S]|\$\([^()\n]*\)|[^\s'"\\|&;()<>`])+)/.exec(text);
+  // The escapes of $'a\tb' are not read: without an opener the lines of the body are checked as commands
+  if (match === null || /\$'[^']*\\/.test(match[2])) {
     return null;
   }
   const word = match[2].replace(
-    /\$?'([^']*)'|\$?"((?:[^"\\]|\\[\s\S])*)"|\\([\s\S])/g,
-    (_, single, double, escaped) => single ?? double?.replace(/\\([$`"\\])/g, '$1') ?? escaped,
+    /\\\r?\n|\$?'([^']*)'|\$?"((?:[^"\\]|\\[\s\S])*)"|\\([\s\S])/g,
+    (_, single, double, escaped) => single ?? double?.replace(/\\([$`"\\])/g, '$1') ?? escaped ?? '',
   );
   return { length: match[0].length, word, stripTabs: match[1] === '-' };
 }
