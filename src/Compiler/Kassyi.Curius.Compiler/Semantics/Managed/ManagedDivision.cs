@@ -85,7 +85,8 @@ internal static class ManagedDivision
     /// </summary>
     public static ManagedDivisionPlan? PlanDivRemMethodGroup(SyntaxNode node, SemanticModel model)
     {
-        if (!MethodGroupReference.Is(node, model) ||
+        if (!MayNameDivRem(node) ||
+            !MethodGroupReference.Is(node, model) ||
             model.GetSymbol(node) is not IMethodSymbol method ||
             !InvocationRuleClaims.ClaimsMathDivRem(method) ||
             IntegerSemantics.Canonical(method.Parameters[0].Type.SpecialType) is not
@@ -97,6 +98,16 @@ internal static class ManagedDivision
         return new ManagedDivisionPlan(type == SpecialType.System_Int32 ? Names.DivRemOutInt32 : Names.DivRemOutInt64,
             ManagedDivisionForm.Call);
     }
+
+    // [WHY] Every node of a body is asked about, and the written name rules out most of them without the semantic
+    // model. An expression of a form that is not listed may stand for the method
+    private static bool MayNameDivRem(SyntaxNode node) => node switch
+    {
+        SimpleNameSyntax name => name.Identifier.ValueText == nameof(Math.DivRem),
+        MemberAccessExpressionSyntax access => access.Name.Identifier.ValueText == nameof(Math.DivRem),
+        LiteralExpressionSyntax or BinaryExpressionSyntax or AssignmentExpressionSyntax => false,
+        _ => node is ExpressionSyntax
+    };
 
     private static ManagedDivisionPlan? PlanBinary(BinaryExpressionSyntax node, SemanticModel model)
     {

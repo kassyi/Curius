@@ -67,7 +67,7 @@ internal static class ImportedStructMembers
     /// </remarks>
     public static bool HasImportedTruthOperators(Compilation compilation) =>
         AnyReferenceDeclares(compilation, s_hasTruthOperatorsByAssembly, static assembly =>
-            !IsFrameworkOrCore(assembly.Identity.Name) &&
+            !IsFrameworkOrCore(assembly) &&
             DeclaresTruthOperator(assembly));
 
     private static bool AnyReferenceDeclares(Compilation compilation,
@@ -156,8 +156,14 @@ internal static class ImportedStructMembers
         return false;
     }
 
-    private static bool IsFrameworkOrCore(string name) =>
-        string.Equals(name, TypeConstants.CoreNamespace, StringComparison.Ordinal) ||
+    /// <summary>Whether <paramref name="assembly"/> is one of .NET or <c>Kassyi.Curius.Core</c>.</summary>
+    // [WHY] A user can name an assembly Microsoft.X or System.X as well. Device code needs Core, which .NET never
+    // references, so an assembly that does is the user's (the one being compiled included)
+    public static bool IsFrameworkOrCore(IAssemblySymbol assembly) =>
+        string.Equals(assembly.Identity.Name, TypeConstants.CoreNamespace, StringComparison.Ordinal) ||
+        (HasFrameworkName(assembly.Identity.Name) && !ReferencesCore(assembly));
+
+    private static bool HasFrameworkName(string name) =>
         string.Equals(name, "mscorlib", StringComparison.Ordinal) ||
         string.Equals(name, "netstandard", StringComparison.Ordinal) ||
         string.Equals(name, "System", StringComparison.Ordinal) ||

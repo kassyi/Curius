@@ -47,6 +47,7 @@ internal sealed partial class ManagedExecutionRewriter
                 ManagedNameQualifier.TryRewriteInvocation(node, this, semanticModel) is { } rewritten
                     ? RouteExtensionCall(node, rewritten)
                     : base.VisitInvocationExpression(node)));
+            result = RouteSort(node, result);
             return ManagedRewriteClassifier.IsSequentialSum(node, semanticModel) &&
                    result is InvocationExpressionSyntax sumCall
                 ? RewriteSequentialSum(sumCall)
