@@ -12,7 +12,7 @@ public class UsingDiagnosticsTests
     private const string TestCase = "Diagnostics/UsingBarrierScope.cu.cs";
 
     // Line 30: in a using statement; line 34: after a using declaration of the body; line 42: after one of a nested
-    // block. BarrierOutsideUsingKernel (lines 48 to 58) is not reported.
+    // block; line 76: after a labeled one. BarrierOutsideUsingKernel (lines 48 to 58) is not reported.
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
@@ -25,9 +25,23 @@ public class UsingDiagnosticsTests
             [
                 (Analyzer, 30, 13, 30, 30),
                 (Analyzer, 34, 9, 34, 26),
-                (Analyzer, 42, 13, 42, 30)
+                (Analyzer, 42, 13, 42, 30),
+                (Analyzer, 76, 9, 76, 26)
             ],
             diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "barrier in the scope of a using"));
+    }
+
+    // Line 87: the branch whose lanes meet again after it, in the scope of the using declaration
+    [Theory]
+    [InlineData("Cpu", 1)]
+    [InlineData("Cuda", 0)]
+    [Scenario(TestScenario.SadPath)]
+    public async Task ReconvergenceInScopeOfUsing_ExplicitStateMachine_ReportsCuri0062(string dialect, int expected)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
+
+        var ranges = diagnostics.Ranges(CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id);
+        Assert.Equal(expected, ranges.Count(static range => range.StartLine is >= 79 and <= 93));
     }
 
     // Line 64: the class cannot be created (CURI0001), and the using has no struct to dispose (CURI0003, at 'var')

@@ -38,9 +38,15 @@ internal static class UsingTranspiler
     /// <summary>The CURI0003 text for <c>await using</c>.</summary>
     public const string AwaitUsing = "await using";
 
-    /// <summary>Whether <paramref name="statement"/> is a <c>using</c> declaration (<c>using var x = ...;</c>).</summary>
+    /// <summary>
+    /// Whether <paramref name="statement"/> is a <c>using</c> declaration (<c>using var x = ...;</c>), also under a
+    /// label.
+    /// </summary>
     public static bool IsUsingDeclaration(StatementSyntax statement) =>
-        statement is LocalDeclarationStatementSyntax { UsingKeyword.RawKind: (int)SyntaxKind.UsingKeyword };
+        Unlabeled(statement) is LocalDeclarationStatementSyntax
+        {
+            UsingKeyword.RawKind: (int)SyntaxKind.UsingKeyword
+        };
 
     /// <summary>
     /// Whether <paramref name="block"/> declares a resource with a <c>using</c> declaration of its own, also under a
@@ -49,7 +55,7 @@ internal static class UsingTranspiler
     public static bool DeclaresUsing(BlockSyntax block) =>
         block.Statements
             .AsStackEnumerable()
-            .Any(static statement => IsUsingDeclaration(Unlabeled(statement)));
+            .Any(IsUsingDeclaration);
 
     // The statement under the labels of a labeled statement
     private static StatementSyntax Unlabeled(StatementSyntax statement)

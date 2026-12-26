@@ -192,8 +192,8 @@ internal static class SplitPointPlacement
 
     /// <summary>
     /// Whether <paramref name="barrier"/> in <paramref name="block"/> is in the scope of a <c>using</c> declaration of
-    /// the block: one declared before it. For one declared after it, the lowering keeps the scope when it moves the
-    /// statements of the block into the enclosing one (<see cref="SplitPointBlockRewriter"/>).
+    /// the block: one declared before it. For one declared after it, the lowering keeps the scope
+    /// (<see cref="UsingDeclarationScopes"/>).
     /// </summary>
     public static bool IsInUsingDeclarationScope(BlockSyntax block, SyntaxNode barrier) =>
         block.Statements

@@ -49,7 +49,7 @@ public static class AstLoweringPipeline
         var names = new LoweringTempNames();
         var irPass = CreateIrPass(bodyModel, owner, body, names, IrSpillForm.Stack);
         var structuredBody = RunStructuredPasses(body, ReturnsValue(method), bodyModel, names, irPass, reconvergence,
-            new UsingDeclarationScopes(), IrSpillForm.Stack);
+            IrSpillForm.Stack);
         // [WHY] PrepareBody detached the labels of the targets that hold a split point (LabeledStatementSplitter), so a
         // labeled break or continue to them finds its target only by the mark; the state machine turns those into plain
         // jumps and gotos right after the regions, and so does the stack body
@@ -84,11 +84,11 @@ public static class AstLoweringPipeline
     // The prepared body after the passes that keep the structure of the source (CreateStructuredPasses)
     private static BlockSyntax RunStructuredPasses(CSharpSyntaxNode body, bool returnsValue, SemanticModel bodyModel,
         LoweringTempNames names, IrSplitLoweringPass? irPass, ReconvergenceInserter? reconvergence,
-        IBlockLoweringPass? beforeRegions = null, IrSpillForm form = IrSpillForm.Frame)
+        IrSpillForm form = IrSpillForm.Frame)
     {
         var structuredBody = PrepareBody(body, returnsValue, bodyModel);
         var passes = CreateStructuredPasses(new ConditionalEvaluationRewriter(names, bodyModel) { Form = form },
-            new WarpInstructionRewriter(bodyModel, names) { Form = form }, reconvergence, irPass, beforeRegions);
+            new WarpInstructionRewriter(bodyModel, names) { Form = form }, reconvergence, irPass);
         foreach (var pass in passes)
         {
             structuredBody = pass.Rewrite(structuredBody);
@@ -218,8 +218,7 @@ public static class AstLoweringPipeline
     // (LowerForStack) both start with them, so the regions fall in the same places.
     private static ImmutableArray<IBlockLoweringPass> CreateStructuredPasses(
         ConditionalEvaluationRewriter conditionalRewriter, WarpInstructionRewriter warpRewriter,
-        ReconvergenceInserter? reconvergence, IrSplitLoweringPass? irPass,
-        IBlockLoweringPass? beforeRegions = null)
+        ReconvergenceInserter? reconvergence, IrSplitLoweringPass? irPass)
     {
         var passes = ImmutableArray.CreateBuilder<IBlockLoweringPass>(5);
         if (irPass != null)
@@ -229,11 +228,10 @@ public static class AstLoweringPipeline
 
         passes.Add(conditionalRewriter);
         passes.Add(warpRewriter);
-        if (beforeRegions != null)
-        {
-            passes.Add(beforeRegions);
-        }
-
+        // [WHY] The passes that flatten a block into the statements around it leave a using statement as it is, so its
+        // Dispose stays where the scope ends. A split point that the regions add in its body is then left unsplit and
+        // reported (StateMachineLowerer.UnsplitPoints)
+        passes.Add(new UsingDeclarationScopes { Form = conditionalRewriter.Form });
         if (reconvergence != null)
         {
             passes.Add(reconvergence);

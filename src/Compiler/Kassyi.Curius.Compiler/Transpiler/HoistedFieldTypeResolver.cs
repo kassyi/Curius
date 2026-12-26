@@ -64,6 +64,12 @@ internal static class HoistedFieldTypeResolver
     private static ITypeSymbol? GetInitializerType(VariableDeclaratorSyntax field, ExpressionSyntax initializer,
         SemanticModel semanticModel)
     {
+        // checked(e) has the type of e. One that the compiler wrote (ManagedOverflowContexts) is unknown to the model
+        while (initializer is CheckedExpressionSyntax context && semanticModel.GetCompilationNode(context) is null)
+        {
+            initializer = context.Expression;
+        }
+
         if (field.HasAnnotations(LoweringAnnotations.ArgumentTempAnnotationKind) &&
             semanticModel.GetConvertedTypeSymbol(initializer) is { } argumentConvertedType &&
             IsAcceptable(argumentConvertedType))

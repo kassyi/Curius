@@ -43,9 +43,10 @@ namespace Kassyi.Curius.Compiler.Lowering;
 /// <para>
 /// Runs after <see cref="ConditionalEvaluationRewriter"/> and <see cref="WarpInstructionRewriter"/> have turned the
 /// operands of <c>&amp;&amp;</c>, <c>||</c> and <c>?:</c> into statements, and before <see cref="BranchRewriter"/> and
-/// <see cref="LoopRewriter"/> flatten the branches and loops: the regions follow the structure of the C# source. In the
-/// stack form (<c>stackForm: true</c>), it also enters <c>using</c> and <c>fixed</c> statements so that branches and
-/// jumps inside their bodies keep their reconvergence regions.
+/// <see cref="LoopRewriter"/> flatten the branches and loops: the regions follow the structure of the C# source. It also
+/// enters <c>using</c> and <c>fixed</c> statements, so that a jump out of their bodies leaves the regions around them. The
+/// state machine cannot stop a lane in such a body: a region that ends there is a split point it leaves unsplit, which is
+/// reported (<see cref="LoweredStateMachine.UnsplitPoints"/>).
 /// </para>
 /// </remarks>
 internal sealed class ReconvergenceInserter : IBlockLoweringPass
@@ -139,7 +140,7 @@ internal sealed class ReconvergenceInserter : IBlockLoweringPass
             BarrierHelper.ContainsPhaseBarrier,
             condition => _model.GetConstantCondition(condition),
             _model,
-            _stackForm);
+            enterScopedStatements: true);
         return LabeledStatementSplitter.Split(
             block.WithStatements(RewriteList(block.Statements, isKernelBody: !_isDeviceFunction)));
     }
@@ -679,13 +680,13 @@ internal sealed class ReconvergenceInserter : IBlockLoweringPass
             case CheckedStatementSyntax checkedStatement:
                 return checkedStatement.WithBlock(
                     checkedStatement.Block.WithStatements(RewriteList(checkedStatement.Block.Statements, isKernelBody: false)));
-            case UsingStatementSyntax usingStatement when _stackForm:
+            case UsingStatementSyntax usingStatement:
                 return RewriteScopedStatement(
                     usingStatement,
                     (SyntaxNode?)usingStatement.Declaration ?? usingStatement.Expression,
                     usingStatement.Statement,
                     static (u, body) => u.WithStatement(body));
-            case FixedStatementSyntax fixedStatement when _stackForm:
+            case FixedStatementSyntax fixedStatement:
                 return RewriteScopedStatement(
                     fixedStatement,
                     fixedStatement.Declaration,
@@ -702,7 +703,12 @@ internal sealed class ReconvergenceInserter : IBlockLoweringPass
         StatementSyntax body,
         Func<T, StatementSyntax, T> withBody) where T : StatementSyntax
     {
-        GuardScopedHeader(header);
+        // The state machine reports a split point that it leaves in the header; the stack models have no such check
+        if (_stackForm)
+        {
+            GuardScopedHeader(header);
+        }
+
         var rewrittenBody = body is BlockSyntax block
             ? block.WithStatements(RewriteList(block.Statements, isKernelBody: false))
             : RewriteEmbedded(body);
@@ -810,7 +816,7 @@ internal sealed class ReconvergenceInserter : IBlockLoweringPass
     }
 
     private bool ReachesEnd(StatementSyntax statement) =>
-        StatementFlow.ReachesEnd(statement, condition => _model.GetConstantCondition(condition), _stackForm);
+        StatementFlow.ReachesEnd(statement, condition => _model.GetConstantCondition(condition), enterScopedStatements: true);
 
     private ImmutableArray<Region> SliceOpen(int count)
     {

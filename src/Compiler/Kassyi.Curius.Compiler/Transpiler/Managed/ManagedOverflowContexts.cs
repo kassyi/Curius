@@ -56,7 +56,8 @@ internal sealed class ManagedOverflowContexts : CSharpSyntaxRewriter
         node.WithBlock((BlockSyntax)VisitIn(node.IsKind(SyntaxKind.CheckedStatement), node.Block));
 
     // x += y; -> checked { x += y; }
-    // x += F(out var z); -> _ = checked(x += F(out var z));, which keeps z in the scope of the statements that follow
+    // x += F(out var z); -> if (checked(x += F(out var z)) is var _) { }, which keeps z in the scope of the statements
+    // that follow. [WHY] Not _ = checked(...): it assigns a local that the user named _
     public override SyntaxNode? VisitExpressionStatement(ExpressionStatementSyntax node)
     {
         if (!NeedsContext(node.Expression, out var isChecked))
@@ -70,11 +71,10 @@ internal sealed class ManagedOverflowContexts : CSharpSyntaxRewriter
         }
 
         // Visiting the expression wraps it
-        return node.WithExpression(SyntaxFactory.AssignmentExpression(
-            SyntaxKind.SimpleAssignmentExpression,
-            SyntaxFactory.IdentifierName("_"),
-            (ExpressionSyntax)(Visit(node.Expression.WithoutTrivia()) ?? node.Expression)
-        ).NormalizeWhitespace());
+        var wrapped = (ExpressionSyntax)(Visit(node.Expression.WithoutTrivia()) ?? node.Expression);
+        var discard = SyntaxFactory.VarPattern(SyntaxFactory.DiscardDesignation());
+        return SyntaxFactory.IfStatement(SyntaxFactory.IsPatternExpression(wrapped, discard), SyntaxFactory.Block())
+            .NormalizeWhitespace();
     }
 
     // The initializers and incrementors of a for loop are statements that cannot be a checked expression

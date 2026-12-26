@@ -38,6 +38,14 @@ public class CheckedBlockTests
         ["UsingAfterActiveMask"] = static (data, source, x) => CheckedBlockKernels.LaunchUsingAfterActiveMaskKernel(data, source, x, blockDimX: 2),
         ["UsingAfterSuspendingCall"] = static (data, source, x) => CheckedBlockKernels.LaunchUsingAfterSuspendingCallKernel(data, source, x, blockDimX: 2),
         ["UsingInUnsafe"] = static (data, source, x) => CheckedBlockKernels.LaunchUsingInUnsafeKernel(data, source, x, blockDimX: 2),
+        ["UsingInIf"] = static (data, source, x) => CheckedBlockKernels.LaunchUsingInIfKernel(data, source, x, blockDimX: 2),
+        ["UsingInElse"] = static (data, source, x) => CheckedBlockKernels.LaunchUsingInElseKernel(data, source, x, blockDimX: 2),
+        ["UsingInLoop"] = static (data, source, x) => CheckedBlockKernels.LaunchUsingInLoopKernel(data, source, x, blockDimX: 2),
+        ["LabeledUsing"] = static (data, source, x) => CheckedBlockKernels.LaunchLabeledUsingKernel(data, source, x, blockDimX: 2),
+        ["UsingWithReconvergence"] = static (data, source, x) => CheckedBlockKernels.LaunchUsingWithReconvergenceKernel(data, source, x, blockDimX: 2),
+        ["SwitchOperand"] = static (data, source, x) => CheckedBlockKernels.LaunchSwitchOperandKernel(data, source, x, blockDimX: 2),
+        ["UncheckedSwitchOperand"] = static (data, source, x) => CheckedBlockKernels.LaunchUncheckedSwitchOperandKernel(data, source, x, blockDimX: 2),
+        ["LocalNamedUnderscore"] = static (data, source, x) => CheckedBlockKernels.LaunchLocalNamedUnderscoreKernel(data, source, x, blockDimX: 2),
         ["Exchange"] = static (data, source, x) => CheckedBlockKernels.LaunchExchangeKernel(data, source, x, blockDimX: 2),
         ["Shuffle"] = static (data, source, x) => CheckedBlockKernels.LaunchShuffleKernel(data, source, x, blockDimX: 2),
         ["UncheckedShuffle"] = static (data, source, x) => CheckedBlockKernels.LaunchUncheckedShuffleKernel(data, source, x, blockDimX: 2),
@@ -57,7 +65,7 @@ public class CheckedBlockTests
                          "Value", "Index", "Compound", "Increment",
                          "Initializer", "Argument", "Conversion", "Condition",
                          "LoopCondition", "Incrementor", "ElementOfSplitLoop", "ElementOfLoop",
-                         "LocalFunction", "Shuffle",
+                         "LocalFunction", "Shuffle", "SwitchOperand",
                      })
             {
                 forms.Add(form, false);
@@ -108,6 +116,8 @@ public class CheckedBlockTests
     [InlineData("UncheckedConstant", true)]
     [InlineData("UncheckedCompound", false)]
     [InlineData("UncheckedCompound", true)]
+    [InlineData("UncheckedSwitchOperand", false)]
+    [InlineData("UncheckedSwitchOperand", true)]
     [Scenario(TestScenario.Boundary)]
     public void UncheckedOperator_AroundCheckedBlock_WrapsAround(string form, bool managed) =>
         Assert.Equal([int.MinValue, int.MinValue], Run(form, managed, int.MaxValue));
@@ -151,6 +161,14 @@ public class CheckedBlockTests
     [InlineData("UsingAfterSuspendingCall", true)]
     [InlineData("UsingInUnsafe", false)]
     [InlineData("UsingInUnsafe", true)]
+    [InlineData("UsingInIf", false)]
+    [InlineData("UsingInIf", true)]
+    [InlineData("UsingInElse", false)]
+    [InlineData("UsingInElse", true)]
+    [InlineData("UsingInLoop", false)]
+    [InlineData("UsingInLoop", true)]
+    [InlineData("LabeledUsing", false)]
+    [InlineData("LabeledUsing", true)]
     [Scenario(TestScenario.Boundary)]
     public void UsingDeclaration_AfterTheBarrierOfABlock_DisposesAtItsEnd(string form, bool managed) =>
         Assert.Equal([312, 312], Run(form, managed, 3));
@@ -161,6 +179,21 @@ public class CheckedBlockTests
     [Scenario(TestScenario.HappyPath)]
     public void CheckedBlock_ReadsWhatTheOtherThreadWrote_SeesItAfterTheBarrier(bool managed) =>
         Assert.Equal([4, 3], Run("Exchange", managed, 3));
+
+    // The second thread disposes once more, where it continues
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [Scenario(TestScenario.Boundary)]
+    public void UsingDeclaration_AroundTheEndOfABranch_DisposesInEveryIteration(bool managed) =>
+        Assert.Equal([312, 1312], Run("UsingWithReconvergence", managed, 3));
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [Scenario(TestScenario.Boundary)]
+    public void DeclaringStatement_NextToALocalNamedUnderscore_LeavesTheLocalAlone(bool managed) =>
+        Assert.Equal([507, 507], Run("LocalNamedUnderscore", managed, 3));
 
     private static int[] Run(string form, bool managed, int x)
     {

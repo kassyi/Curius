@@ -150,6 +150,168 @@ internal static partial class CheckedBlockKernels
         }
     }
 
+    // The body of a branch, with a barrier after the branch
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void UsingInIfKernel(int[] data, int[] source, int x)
+    {
+        int t = ThreadIndex.X;
+        if (x > 1)
+        {
+            Gpu.SyncThreads();
+            using var guard = new AppendOneGuard { Target = data, Index = t };
+            data[t] = x;
+        }
+
+        Gpu.SyncThreads();
+        data[t] = data[t] * 10 + 2;
+    }
+
+    // The else branch
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void UsingInElseKernel(int[] data, int[] source, int x)
+    {
+        int t = ThreadIndex.X;
+        if (x < 1)
+        {
+            Gpu.SyncThreads();
+        }
+        else
+            checked
+            {
+                Gpu.SyncThreads();
+                using var guard = new AppendOneGuard { Target = data, Index = t };
+                data[t] = x;
+            }
+
+        Gpu.SyncThreads();
+        data[t] = data[t] * 10 + 2;
+    }
+
+    // The body of a loop
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void UsingInLoopKernel(int[] data, int[] source, int x)
+    {
+        int t = ThreadIndex.X;
+        for (int k = 0; k < 2; k++)
+        {
+            Gpu.SyncThreads();
+            using var guard = new AppendOneGuard { Target = data, Index = t };
+            data[t] = x;
+        }
+
+        Gpu.SyncThreads();
+        data[t] = data[t] * 10 + 2;
+    }
+
+    // A label on the declaration
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void LabeledUsingKernel(int[] data, int[] source, int x)
+    {
+        int t = ThreadIndex.X;
+        checked
+        {
+            Gpu.SyncThreads();
+#pragma warning disable CS0164 // Nothing jumps to the label: C# allows no goto to it from the scope it starts
+            labeled: using var guard = new AppendOneGuard { Target = data, Index = t };
+#pragma warning restore CS0164
+            data[t] = x;
+        }
+
+        data[t] = data[t] * 10 + 2;
+    }
+
+    // The lanes meet again inside the scope, where the continue skips to: the automatic model takes the stack
+    [GpuKernel]
+    public static void UsingWithReconvergenceKernel(int[] data, int[] source, int x)
+    {
+        int t = ThreadIndex.X;
+        int n = 0;
+        while (true)
+        {
+            {
+                int mask = (int)Warp.ActiveMask();
+                n++;
+                using var guard = new AppendOneGuard { Target = data, Index = t };
+                if (n <= t)
+                {
+                    continue;
+                }
+
+                data[t] = data[t] * 10 + x;
+                break;
+            }
+        }
+
+        data[t] = data[t] * 10 + 2;
+    }
+
+    // The operand of a switch that splits
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void SwitchOperandKernel(int[] data, int[] source, int x)
+    {
+        int t = ThreadIndex.X;
+        checked
+        {
+            switch (x + 1)
+            {
+                case 4:
+                    Gpu.SyncThreads();
+                    data[t] = 7;
+                    break;
+                default:
+                    Gpu.SyncThreads();
+                    data[t] = 9;
+                    break;
+            }
+        }
+    }
+
+    // The same in an unchecked block inside the block
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void UncheckedSwitchOperandKernel(int[] data, int[] source, int x)
+    {
+        int t = ThreadIndex.X;
+        checked
+        {
+            unchecked
+            {
+                switch (x + 1)
+                {
+                    case int.MinValue:
+                        Gpu.SyncThreads();
+                        data[t] = int.MinValue;
+                        break;
+                    default:
+                        Gpu.SyncThreads();
+                        data[t] = 9;
+                        break;
+                }
+            }
+        }
+    }
+
+    // A statement that declares a variable, next to a local named _
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void LocalNamedUnderscoreKernel(int[] data, int[] source, int x)
+    {
+        int t = ThreadIndex.X;
+        checked
+        {
+            Gpu.SyncThreads();
+            int _ = 5;
+            data[t] = 1;
+            data[t] += Copy(x, out var copy);
+            data[t] += _ * 100 + copy;
+        }
+    }
+
+    [GpuDeviceFunction]
+    private static int Copy(int value, out int copy)
+    {
+        copy = value;
+        return value;
+    }
+
     [GpuDeviceFunction]
     private static void Store(ref int target, int value) => target = value;
 

@@ -66,4 +66,33 @@ public static partial class UsingBarrierScopeKernels
             log[0] = 1;
         }
     }
+
+    // The declaration has a label
+    [GpuKernel]
+    public static void BarrierAfterLabeledUsingKernel(int[] log)
+    {
+        labeled:
+        using var declaration = new BarrierScopeResource { Log = log };
+        Gpu.SyncThreads();
+    }
+
+    // CURI0062: the lanes that the branch separates meet again in the scope, and the state machine cannot stop them there
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void ReconvergenceInUsingScopeKernel(int[] log)
+    {
+        int i = 0;
+        while (true)
+        {
+            log[1] = (int)Warp.ActiveMask();
+            i++;
+            using var declaration = new BarrierScopeResource { Log = log };
+            if (i <= ThreadIndex.X)
+            {
+                continue;
+            }
+
+            log[2] = i;
+            break;
+        }
+    }
 }
