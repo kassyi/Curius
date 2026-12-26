@@ -727,16 +727,34 @@ export class MemoryTracker {
     if (now - this.sampledAtMs >= HeldHandleTrustMs) {
       return undefined;
     }
+    const grown = (this.creditedGrowthMb(jobId) ?? 0) > 0 ? this.grownNowMb(jobId) : 0;
+    return grown + this.budgetTakenMb(jobId, now) + this.compileTakenMb(jobId, now);
+  }
+
+  /**
+   * What the compile of the job holds now, in MB: its own compilers and the growth of the holders of its worktree, without
+   * its test hosts. Not credited to one job of the worktree, unlike holdsNowMb: each of them that builds waits for the
+   * same server. Undefined when the last sample is too old to tell.
+   */
+  compileHeldMb(jobId: number, now = Date.now()): number | undefined {
+    if (now - this.sampledAtMs >= HeldHandleTrustMs) {
+      return undefined;
+    }
+    return this.grownNowMb(jobId) + this.compileTakenMb(jobId, now);
+  }
+
+  /** How far the holders of the job's worktree are above where they were at its start, in MB. */
+  private grownNowMb(jobId: number): number {
     let grown = 0;
     const track = this.tracks.get(jobId);
-    if (track !== undefined && (this.creditedGrowthMb(jobId) ?? 0) > 0) {
+    if (track !== undefined) {
       for (const [id, holder] of track.holders) {
         if (this.measuredGrowth(holder, track)) {
           grown += Math.max(0, (this.live.get(id)?.privateMb ?? 0) - holder.start);
         }
       }
     }
-    return grown + this.budgetTakenMb(jobId, now) + this.compileTakenMb(jobId, now);
+    return grown;
   }
 
   /**

@@ -8,6 +8,9 @@ import * as path from "node:path";
 import {
   DefaultCompilerReserveMb,
   DefaultCompilerUnknownMb,
+  DefaultLargeBuildMb,
+  DefaultLargeBuildSettleSeconds,
+  DefaultLargeBuildsAtOnce,
   DefaultRealizedRatioMin,
   DefaultRealizedRatioQuantile,
   FreeMemorySampleMs,
@@ -44,6 +47,7 @@ import {
   placesField,
   quarantineField,
   remoteField,
+  syncWorktreeField,
   resourceField,
   send,
   shareField,
@@ -56,7 +60,9 @@ import {
 } from "./protocol.ts";
 import { exclusiveField, type ExclusiveStatus } from "./exclusive.ts";
 import { MachineProfile } from "./machine.ts";
+import { LargeBuildWatch } from "./large-build.ts";
 import { MemoryWatch } from "./memory-watch.ts";
+import { WorktreeRequirements } from "./remote/requirements.ts";
 import { remoteSpecsFromConfig } from "./remote/spec.ts";
 import { resourceOf, specsFromConfig, usageOf } from "./resources.ts";
 import { Scheduler, type Estimate, type Expected, type MemoryHeadroom } from "./scheduler.ts";
@@ -175,6 +181,8 @@ export class JobServer {
   readonly probes = new ProbeRunner();
   /** Watches the build servers and test hosts (memory-watch.ts) for the headroom; runs as long as the scheduler. */
   readonly memory: MemoryWatch;
+  /** Which running jobs are in a large compile (compilerMemory.largeBuilds); undefined without that rule. */
+  readonly largeBuilds: LargeBuildWatch<ServerJob> | undefined;
 
   constructor(options: ServeOptions) {
     this.options = options;
@@ -211,6 +219,7 @@ export class JobServer {
     // nothing is granted before listening (see listen)
     const resources = specsFromConfig(this.config, options.gpuSlots ?? 0);
     const remotes = remoteSpecsFromConfig(this.config);
+    this.largeBuilds = this.largeBuildWatch();
     this.scheduler = new Scheduler<ServerJob>(
       slots,
       Infinity,
@@ -220,6 +229,10 @@ export class JobServer {
       remotes,
       this.memoryHeadroom(),
     );
+    const requirements = new WorktreeRequirements(this.config.remoteRequires ?? []);
+    for (const state of this.scheduler.remoteStates()) {
+      state.worktreeProblem = (worktree) => requirements.problemOf(worktree);
+    }
     this.grantModePath = path.join(stateDirectory, "grant-mode.json");
     const { mode, fixedJobs, tuned } = readGrantMode(this.grantModePath, this.log);
     this.tuned = tuned === true;
@@ -349,11 +362,11 @@ export class JobServer {
     };
   }
 
-  /** How many jobs run beside this one; a GPU turn and the command it started are one job. */
+  /** How many jobs run beside this one on this machine; a GPU turn and the command it started are one job. */
   private runningBeside(job: ServerJob): number {
     const { running } = this.scheduler;
     const started = (other: ServerJob): boolean => other.gpu && running.some((turn) => turn.id === other.turn);
-    return running.filter((other) => other !== job && !started(other)).length;
+    return running.filter((other) => other !== job && other.remote === undefined && !started(other)).length;
   }
 
   /** The exclusive job that holds the queue now, as status shows it; undefined without one. */
@@ -409,6 +422,9 @@ export class JobServer {
         if (view.waitFor === "headroom" && job.lastWaitFor !== "headroom") {
           this.logHeld(job);
         }
+        if (view.waitFor === "large-build" && job.lastWaitFor !== "large-build") {
+          this.logHeldByBuild(job);
+        }
         job.lastPosition = index;
         job.lastStartAt = view.startAt;
         job.lastWaitFor = view.waitFor;
@@ -428,6 +444,15 @@ export class JobServer {
           `reserve ${Math.round(reading.reserveMb)} MB)`
         : "";
     this.log(`held ${formatJobId(job.id)} for memory headroom: charge ${Math.round(charge)} MB${left}: ${job.command}`);
+  }
+
+  /** Logs that a large build is held, and the jobs whose compile it waits for. */
+  private logHeldByBuild(job: ServerJob): void {
+    const large = this.scheduler.headroom?.largeBuilds;
+    const compiling = this.scheduler.running
+      .filter((other) => other.gpuTurn !== true && large?.isCompiling(other) === true)
+      .map((other) => formatJobId(other.id));
+    this.log(`held ${formatJobId(job.id)} for the large builds that compile (${compiling.join(", ")}): ${job.command}`);
   }
 
   /** Returns the dedicated RunHistory for remote worker `name`, separate from local history.json / accuracy.json. */
@@ -470,10 +495,10 @@ export class JobServer {
   }
 
   /** The compile memory of the job's command in MB and where it came from (RunHistory.compileMemory). */
-  private compileMemoryOf(job: ServerJob): CompileMemory {
+  private compileMemoryOf(job: ServerJob, compiles = job.compiles): CompileMemory {
     const unknownMb = this.config.compilerMemory?.unknownMb ?? DefaultCompilerUnknownMb;
     const context = { cwd: job.cwd, worktree: job.worktree, places: job.places };
-    return this.history.compileMemory(job.command, context, unknownMb, job.keys, job.compiles);
+    return this.history.compileMemory(job.command, context, unknownMb, job.keys, compiles);
   }
 
   /**
@@ -521,7 +546,33 @@ export class JobServer {
       reserveMb: compilerMemory?.reserveMb ?? DefaultCompilerReserveMb,
       // The share of the owed memory comes from this machine's own record of free memory
       ratio: () => this.learnedRatio(),
+      ...(this.largeBuilds !== undefined ? { largeBuilds: this.largeBuilds } : {}),
     };
+  }
+
+  /** The watch on the large builds; undefined without compilerMemory.largeBuilds in the configuration. */
+  private largeBuildWatch(): LargeBuildWatch<ServerJob> | undefined {
+    const config = this.config.compilerMemory?.largeBuilds;
+    if (config === undefined) {
+      return undefined;
+    }
+    const rule = {
+      mb: config.mb ?? DefaultLargeBuildMb,
+      atOnce: config.atOnce ?? DefaultLargeBuildsAtOnce,
+      settleMs: (config.settleSeconds ?? DefaultLargeBuildSettleSeconds) * 1000,
+    };
+    return new LargeBuildWatch(rule, {
+      // A script seen to build a large project counts as one; its charge in the headroom stays what was learned
+      expectedMb: (job) =>
+        job.largeBuild === true && job.remote === undefined
+          ? this.compileMemoryOf(job, true).mb
+          : this.compileChargeMb(job),
+      read: (job, now) => ({
+        heldMb: job.remote === undefined ? this.memory.tracker.compileHeldMb(job.id, now) : 0,
+        testing: this.memory.tracker.budgetTakenMb(job.id, now) > 0,
+      }),
+      watching: () => this.memory.watching,
+    });
   }
 
   private learnedRatio(): number | undefined {
@@ -730,6 +781,7 @@ export class JobServer {
     const shareReason = gpuTurn ? shareReasonField(message, share) : undefined;
     const offload = exclusive !== undefined ? "never" : offloadField(message);
     const remote = remoteField(message);
+    const syncWorktree = syncWorktreeField(message);
     const quarantine = quarantineField(message);
     const remoteEstimates = new Map<string, Estimate | null>();
     for (const state of this.scheduler.remoteStates()) {
@@ -762,6 +814,7 @@ export class JobServer {
       ...(places !== undefined ? { places } : {}),
       ...(keys !== undefined ? { keys } : {}),
       ...(compiles !== undefined ? { compiles } : {}),
+      ...(message.largeBuild === true ? { largeBuild: true as const } : {}),
       ...(resource !== undefined ? { resource } : {}),
       ...(share !== undefined ? { share } : {}),
       ...(shareReason !== undefined ? { shareReason } : {}),
@@ -769,6 +822,7 @@ export class JobServer {
       ...(exclusive !== undefined ? { exclusive } : {}),
       ...(company !== null ? { company } : {}),
       ...(offload !== undefined ? { offload } : {}),
+      ...(syncWorktree !== undefined ? { syncWorktree } : {}),
       ...(remote !== undefined ? { remote } : {}),
       ...(remoteEstimates.size > 0 ? { remoteEstimates } : {}),
       session: typeof message.session === "string" && message.session !== "" ? message.session : undefined,
@@ -939,6 +993,7 @@ export class JobServer {
         }
       }
     }
+    this.largeBuilds?.update(scheduler.running, Date.now());
     this.announce(scheduler.grant());
     this.noteCompany();
     this.store.persist();

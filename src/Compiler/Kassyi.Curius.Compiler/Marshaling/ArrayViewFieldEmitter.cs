@@ -189,7 +189,7 @@ internal static class ArrayViewFieldEmitter
 
     // <span> view = <span of host>; if (!ArrayPinning.IsNull(view)) { int size = ...; if (size > 0)
     // { if (deviceArrays != null && deviceArrays.TryGetViewRegion(view, out IntPtr region)) { <native>.Data = region; }
-    //   else { cuMemAllocAsync(out <native>.Data, size, hStream); deviceArrays?.AddOwned(<native>.Data); <copy> } }
+    //   else { LaunchDriverCalls.Allocate(out <native>.Data, size, hStream); deviceArrays?.AddOwned(<native>.Data); <copy> } }
     // else { <native>.Data = CuriusArrayProxy.EmptyArrayData; } <native>.Length = view.Length; }
     // (with resolves, HeldArrayResolution.RecordView(deviceArrays, <memory>, <native>.Data); after the
     // if / else of the size > 0 block)
@@ -215,9 +215,7 @@ internal static class ArrayViewFieldEmitter
                 writer.AppendLine("else");
                 using (writer.Scope())
                 {
-                    writer.AppendLine(
-                        $"{HostTypeNames.CudaException}.ThrowIfError({HostTypeNames.CudaDriverApi}.cuMemAllocAsync(" +
-                        $"out {native}.Data, (global::System.IntPtr){Size}, hStream));");
+                    DeviceAllocationEmitter.Write(writer, $"{native}.Data", Size);
                     writer.AppendLine($"{CudaArrays}?.AddOwned({native}.Data);");
                     if (view.IsConverted)
                     {

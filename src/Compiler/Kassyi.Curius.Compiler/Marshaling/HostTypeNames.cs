@@ -12,6 +12,7 @@ internal static class HostTypeNames
     public const string CudaContextScope = GpuKernelLoader + ".CudaContextScope";
     public const string GpuBuffer = "global::Kassyi.Curius.Runtime.GpuBuffer";
     public const string LaunchErrorRecords = "global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords";
+    public const string LaunchDriverCalls = "global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls";
     public const string RecursiveLaunchNote = "global::Kassyi.Curius.Runtime.Aot.RecursiveLaunchNote";
     public const string IntPtr = "global::System.IntPtr";
     public const string ArgumentNullException = "global::System.ArgumentNullException";

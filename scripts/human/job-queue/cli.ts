@@ -90,7 +90,7 @@ const Usage = [
   "                                   is refused unless --exclusive-reason names why the GPU is needed alone.",
   "            --exclusive-reason <w> With --gpu-exclusive: the word (a-z, 0-9, _, -; for example timing) for the log.",
   "            --exclusive            Run with no other job on this machine, on every slot (a timing of the CPU; with",
-  "                                   --gpu, of the GPU on a quiet machine). Nothing new starts from the moment it is",
+  "                                   --gpu, of the GPU on a quiet machine). Nothing new starts here from the moment it is",
   "                                   queued; it runs once the running jobs have ended, and the queue goes on by",
   "                                   itself after it, whatever its outcome. Several run one after the other.",
   "            --reason <text>        With --exclusive: why, on one short line; everybody who waits sees it.",
