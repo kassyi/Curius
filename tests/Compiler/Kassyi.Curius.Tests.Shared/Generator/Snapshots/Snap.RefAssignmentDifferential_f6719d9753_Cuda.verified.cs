@@ -980,13 +980,13 @@ System_Nullable<int>* __curius_id_3_r = &__curius_id_2_q;
 auto& __curius_coalesce_target = (*__curius_id_3_r);
 return !__curius_coalesce_target.HasValue ? (__curius_coalesce_target = ((*(__curius_id_3_r=&__curius_id_1_p)))) : __curius_coalesce_target;
 }());
-return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__RefAssignmentDifferentialKernels__Pack(0,([&]() {
+return (__curius_args{static_cast<int>(([&]() {
 auto __curius_coalesce_tmp = __curius_id_2_q;
 return __curius_coalesce_tmp.HasValue ? __curius_coalesce_tmp.Value : 9;
-}()),([&]() {
+}())), static_cast<int>(([&]() {
 auto __curius_coalesce_tmp = __curius_id_1_p;
 return __curius_coalesce_tmp.HasValue ? __curius_coalesce_tmp.Value : 9;
-}()));
+}()))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__RefAssignmentDifferentialKernels__Pack(0,__curius_seq_0,__curius_seq_1); }));
 }
 
 #ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__RefAssignmentCounter__
@@ -1372,7 +1372,7 @@ auto&& __curius_seq_0 = (*__curius_id_3_r);
 auto __curius_seq_1 = ((*(__curius_id_3_r=&__curius_id_1_p)))[0];
 return __curius_seq_0[__curius_element_index(__curius_seq_1, 4, ""Index was outside the bounds of the array. at RefAssignmentDifferentialKernels.cs(481,9)"")];
 }())=7;
-return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__RefAssignmentDifferentialKernels__Pack(0,__curius_id_2_q[__curius_element_index(__curius_add_i32(__curius_id_0_t%3,1), 4, ""Index was outside the bounds of the array. at RefAssignmentDifferentialKernels.cs(482,24)"")],__curius_id_1_p[__curius_element_index(__curius_add_i32(__curius_id_0_t%3,1), 4, ""Index was outside the bounds of the array. at RefAssignmentDifferentialKernels.cs(482,38)"")]);
+return (__curius_args{static_cast<int>(__curius_id_2_q[__curius_element_index(__curius_add_i32(__curius_id_0_t%3,1), 4, ""Index was outside the bounds of the array. at RefAssignmentDifferentialKernels.cs(482,24)"")]), static_cast<int>(__curius_id_1_p[__curius_element_index(__curius_add_i32(__curius_id_0_t%3,1), 4, ""Index was outside the bounds of the array. at RefAssignmentDifferentialKernels.cs(482,38)"")])}.call([&](auto&& __curius_seq_2, auto&& __curius_seq_3) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__RefAssignmentDifferentialKernels__Pack(0,__curius_seq_2,__curius_seq_3); }));
 }
 
 #ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__RefAssignmentBuffer__
@@ -1411,7 +1411,7 @@ auto&& __curius_seq_0 = (*__curius_id_3_r);
 auto __curius_seq_1 = ((*(__curius_id_3_r=&__curius_id_1_p)))[0];
 return __curius_seq_0[__curius_element_index(__curius_seq_1, 4, ""Index was outside the bounds of the array. at RefAssignmentDifferentialKernels.cs(499,17)"")];
 }());
-return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__RefAssignmentDifferentialKernels__Pack(__curius_id_4_a,(*__curius_id_3_r)[0],__curius_id_1_p[0]);
+return (__curius_args{static_cast<int>(__curius_id_4_a), static_cast<int>((*__curius_id_3_r)[0]), static_cast<int>(__curius_id_1_p[0])}.call([&](auto&& __curius_seq_2, auto&& __curius_seq_3, auto&& __curius_seq_4) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__RefAssignmentDifferentialKernels__Pack(__curius_seq_2,__curius_seq_3,__curius_seq_4); }));
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Differential__RefAssignmentDifferentialKernels__OrderSpanTarget(int __curius_id_0_t){
@@ -1427,7 +1427,7 @@ auto&& __curius_seq_0 = (*__curius_id_5_r);
 auto __curius_seq_1 = ((*(__curius_id_5_r=&__curius_id_3_p)))[0];
 return __curius_seq_0[__curius_seq_1];
 }())=7;
-return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__RefAssignmentDifferentialKernels__Pack(0,__curius_id_4_q[__curius_add_i32(__curius_id_0_t%3,1)],__curius_id_3_p[__curius_add_i32(__curius_id_0_t%3,1)]);
+return (__curius_args{static_cast<int>(__curius_id_4_q[__curius_add_i32(__curius_id_0_t%3,1)]), static_cast<int>(__curius_id_3_p[__curius_add_i32(__curius_id_0_t%3,1)])}.call([&](auto&& __curius_seq_2, auto&& __curius_seq_3) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__RefAssignmentDifferentialKernels__Pack(0,__curius_seq_2,__curius_seq_3); }));
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Differential__RefAssignmentDifferentialKernels__OrderSpanRead(int __curius_id_0_t){
@@ -1446,7 +1446,7 @@ auto&& __curius_seq_0 = (*__curius_id_5_r);
 auto __curius_seq_1 = ((*(__curius_id_5_r=&__curius_id_3_p)))[0];
 return __curius_seq_0[__curius_seq_1];
 }());
-return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__RefAssignmentDifferentialKernels__Pack(__curius_id_6_a,(*__curius_id_5_r)[0],__curius_id_3_p[0]);
+return (__curius_args{static_cast<int>(__curius_id_6_a), static_cast<int>((*__curius_id_5_r)[0]), static_cast<int>(__curius_id_3_p[0])}.call([&](auto&& __curius_seq_2, auto&& __curius_seq_3, auto&& __curius_seq_4) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__RefAssignmentDifferentialKernels__Pack(__curius_seq_2,__curius_seq_3,__curius_seq_4); }));
 }
 
 #ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__RefAssignmentBuffer__
@@ -1510,7 +1510,7 @@ auto&& __curius_seq_0 = __curius_fn_Kassyi__Curius__Tests__Shared__Differential_
 auto __curius_seq_1 = ((*(__curius_id_3_r=&__curius_id_1_p)))[0];
 return __curius_seq_0[__curius_element_index(__curius_seq_1, 4, ""Index was outside the bounds of the array. at RefAssignmentDifferentialKernels.cs(557,17)"")];
 }());
-return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__RefAssignmentDifferentialKernels__Pack(__curius_id_4_a,__curius_id_2_q[1],__curius_id_1_p[0]);
+return (__curius_args{static_cast<int>(__curius_id_4_a), static_cast<int>(__curius_id_2_q[1]), static_cast<int>(__curius_id_1_p[0])}.call([&](auto&& __curius_seq_2, auto&& __curius_seq_3, auto&& __curius_seq_4) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__RefAssignmentDifferentialKernels__Pack(__curius_seq_2,__curius_seq_3,__curius_seq_4); }));
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Differential__RefAssignmentDifferentialKernels__OrderPointerRead(int __curius_id_0_t){
@@ -6116,7 +6116,7 @@ auto&& __curius_seq_0 = (*__curius_id_4_r);
 auto __curius_seq_1 = ((*(__curius_id_4_r=&__curius_id_2_p)))[0];
 return __curius_seq_0[__curius_element_index(__curius_seq_1, 4, 418493397u)];
 }());
-__curius_array_at(__curius_id_0_result, __curius_id_1_t, 1033284044u)=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__RefAssignmentDifferentialKernels__Pack(__curius_id_5_a,__curius_id_3_q[1],(*__curius_id_4_r)[0]);
+__curius_array_at(__curius_id_0_result, __curius_id_1_t, 1033284044u)=(__curius_args{static_cast<int>(__curius_id_5_a), static_cast<int>(__curius_id_3_q[1]), static_cast<int>((*__curius_id_4_r)[0])}.call([&](auto&& __curius_seq_2, auto&& __curius_seq_3, auto&& __curius_seq_4) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__RefAssignmentDifferentialKernels__Pack(__curius_seq_2,__curius_seq_3,__curius_seq_4); }));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

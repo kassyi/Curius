@@ -213,7 +213,7 @@ public sealed class SpanMemberTranspilerRule : IInvocationTranspilerRule
                     : ExpressionEffects.Of(operands[i].Expression, model);
             }
 
-            var last = count >= 2 ? EvaluationOrder.LastSpilledOperand(effects.AsSpan(0, count)) : -1;
+            var last = count >= 2 ? EvaluationOrder.LastSequencedOperand(effects.AsSpan(0, count)) : -1;
 
             // Array.Fill(a, v, start, count) emits a.AsSpan(start, count).Fill(v), which reorders v after start/count.
             if (kind == SpanMemberKind.ArrayFill4 &&
@@ -222,7 +222,7 @@ public sealed class SpanMemberTranspilerRule : IInvocationTranspilerRule
                 last = Math.Max(last, 3);
             }
 
-            last = Math.Max(last, LastSystemArrayWrite(kind, effects.AsSpan(1, count - 1)));
+            last = Math.Max(last, LastSystemArrayOperand(kind, effects.AsSpan(1, count - 1)));
 
             // Array.Copy(..., length) emits length in both source and destination AsSpan(..., length) calls.
             var spillRepeatedLength = kind is SpanMemberKind.ArrayCopy3 or SpanMemberKind.ArrayCopy5 &&
@@ -269,9 +269,9 @@ public sealed class SpanMemberTranspilerRule : IInvocationTranspilerRule
     }
 
     // A System.Array call checks its arrays for null before it runs (WriteArrayOperand), after C# has evaluated every
-    // argument: the index of the last operand after the first that writes, which is then evaluated first, into a
-    // temporary (-1 for another call, or when none writes)
-    private static int LastSystemArrayWrite(SpanMemberKind kind, ReadOnlySpan<ExpressionEffects> rest)
+    // argument: the index of the last operand after the first that writes or runs a check of its own, which is then
+    // evaluated first, into a temporary (-1 for another call, or when there is none)
+    private static int LastSystemArrayOperand(SpanMemberKind kind, ReadOnlySpan<ExpressionEffects> rest)
     {
         if (!GetDescriptor(kind).IsSystemArray)
         {
@@ -280,7 +280,7 @@ public sealed class SpanMemberTranspilerRule : IInvocationTranspilerRule
 
         for (var i = rest.Length - 1; i >= 0; i--)
         {
-            if (!rest[i].Writes.IsEmpty)
+            if (!rest[i].Writes.IsEmpty || rest[i].EmitsCheck)
             {
                 return i + 1;
             }

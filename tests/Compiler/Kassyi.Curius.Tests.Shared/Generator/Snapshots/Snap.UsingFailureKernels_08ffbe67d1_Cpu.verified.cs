@@ -68,7 +68,11 @@ __curius_array_at(__curius_mb_Log, 0, ""Curius: a null array is read at UsingFai
 __curius_array_at(__curius_mb_Log, __curius_array_at(__curius_mb_Log, 0, ""Curius: a null array is read at UsingFailureKernels.cs(24,13)""), ""Curius: a null array is read at UsingFailureKernels.cs(24,9)"")=__curius_mb_Id;
 if(__curius_mb_Fail==1)
 {
-__curius_mb_Source.AsSpan().CopyTo(__curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __curius_seq_0 = __curius_mb_Source.AsSpan();
+auto __curius_seq_1 = __curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __curius_seq_0.CopyTo(__curius_seq_1);
+}());
 }
 if(__curius_mb_Fail==2)
 {
@@ -171,7 +175,11 @@ __curius_array_at(__curius_mb_Log, 0, ""Curius: a null array is read at UsingFai
 __curius_array_at(__curius_mb_Log, __curius_array_at(__curius_mb_Log, 0, ""Curius: a null array is read at UsingFailureKernels.cs(24,13)""), ""Curius: a null array is read at UsingFailureKernels.cs(24,9)"")=__curius_mb_Id;
 if(__curius_mb_Fail==1)
 {
-__curius_mb_Source.AsSpan().CopyTo(__curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __curius_seq_0 = __curius_mb_Source.AsSpan();
+auto __curius_seq_1 = __curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __curius_seq_0.CopyTo(__curius_seq_1);
+}());
 }
 if(__curius_mb_Fail==2)
 {
@@ -687,7 +695,11 @@ __curius_array_at(__curius_mb_Log, 0, 1700108108u)=__curius_add_i32(__curius_arr
 __curius_array_at(__curius_mb_Log, __curius_array_at(__curius_mb_Log, 0, 650956481u), 425228194u)=__curius_mb_Id;
 if(__curius_mb_Fail==1)
 {
-__curius_mb_Source.AsSpan().CopyTo(__curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __curius_seq_0 = __curius_mb_Source.AsSpan();
+auto __curius_seq_1 = __curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __curius_seq_0.CopyTo(__curius_seq_1);
+}());
 }
 if(__curius_mb_Fail==2)
 {
@@ -1086,7 +1098,11 @@ __curius_array_at(__curius_mb_Log, 0, 1700108108u)=__curius_add_i32(__curius_arr
 __curius_array_at(__curius_mb_Log, __curius_array_at(__curius_mb_Log, 0, 650956481u), 425228194u)=__curius_mb_Id;
 if(__curius_mb_Fail==1)
 {
-__curius_mb_Source.AsSpan().CopyTo(__curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __curius_seq_0 = __curius_mb_Source.AsSpan();
+auto __curius_seq_1 = __curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __curius_seq_0.CopyTo(__curius_seq_1);
+}());
 }
 if(__curius_mb_Fail==2)
 {
@@ -1894,7 +1910,11 @@ __curius_array_at(__curius_mb_Log, 0, 1700108108u)=__curius_add_i32(__curius_arr
 __curius_array_at(__curius_mb_Log, __curius_array_at(__curius_mb_Log, 0, 650956481u), 425228194u)=__curius_mb_Id;
 if(__curius_mb_Fail==1)
 {
-__curius_mb_Source.AsSpan().CopyTo(__curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __curius_seq_0 = __curius_mb_Source.AsSpan();
+auto __curius_seq_1 = __curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __curius_seq_0.CopyTo(__curius_seq_1);
+}());
 }
 if(__curius_mb_Fail==2)
 {
@@ -2368,7 +2388,11 @@ __curius_array_at(__curius_mb_Log, 0, 1700108108u)=__curius_add_i32(__curius_arr
 __curius_array_at(__curius_mb_Log, __curius_array_at(__curius_mb_Log, 0, 650956481u), 425228194u)=__curius_mb_Id;
 if(__curius_mb_Fail==1)
 {
-__curius_mb_Source.AsSpan().CopyTo(__curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __curius_seq_0 = __curius_mb_Source.AsSpan();
+auto __curius_seq_1 = __curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __curius_seq_0.CopyTo(__curius_seq_1);
+}());
 }
 if(__curius_mb_Fail==2)
 {
@@ -2811,7 +2835,11 @@ __curius_array_at(__curius_mb_Log, 0, 1700108108u)=__curius_add_i32(__curius_arr
 __curius_array_at(__curius_mb_Log, __curius_array_at(__curius_mb_Log, 0, 650956481u), 425228194u)=__curius_mb_Id;
 if(__curius_mb_Fail==1)
 {
-__curius_mb_Source.AsSpan().CopyTo(__curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __curius_seq_0 = __curius_mb_Source.AsSpan();
+auto __curius_seq_1 = __curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __curius_seq_0.CopyTo(__curius_seq_1);
+}());
 }
 if(__curius_mb_Fail==2)
 {
@@ -3208,7 +3236,11 @@ __curius_array_at(__curius_mb_Log, 0, 1700108108u)=__curius_add_i32(__curius_arr
 __curius_array_at(__curius_mb_Log, __curius_array_at(__curius_mb_Log, 0, 650956481u), 425228194u)=__curius_mb_Id;
 if(__curius_mb_Fail==1)
 {
-__curius_mb_Source.AsSpan().CopyTo(__curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __curius_seq_0 = __curius_mb_Source.AsSpan();
+auto __curius_seq_1 = __curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __curius_seq_0.CopyTo(__curius_seq_1);
+}());
 }
 if(__curius_mb_Fail==2)
 {
@@ -3622,7 +3654,11 @@ __curius_array_at(__curius_mb_Log, 0, 1700108108u)=__curius_add_i32(__curius_arr
 __curius_array_at(__curius_mb_Log, __curius_array_at(__curius_mb_Log, 0, 650956481u), 425228194u)=__curius_mb_Id;
 if(__curius_mb_Fail==1)
 {
-__curius_mb_Source.AsSpan().CopyTo(__curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __curius_seq_0 = __curius_mb_Source.AsSpan();
+auto __curius_seq_1 = __curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __curius_seq_0.CopyTo(__curius_seq_1);
+}());
 }
 if(__curius_mb_Fail==2)
 {
@@ -4171,7 +4207,11 @@ __curius_array_at(__curius_mb_Log, 0, 1700108108u)=__curius_add_i32(__curius_arr
 __curius_array_at(__curius_mb_Log, __curius_array_at(__curius_mb_Log, 0, 650956481u), 425228194u)=__curius_mb_Id;
 if(__curius_mb_Fail==1)
 {
-__curius_mb_Source.AsSpan().CopyTo(__curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __curius_seq_0 = __curius_mb_Source.AsSpan();
+auto __curius_seq_1 = __curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __curius_seq_0.CopyTo(__curius_seq_1);
+}());
 }
 if(__curius_mb_Fail==2)
 {
@@ -4661,7 +4701,11 @@ __curius_array_at(__curius_mb_Log, 0, 1700108108u)=__curius_add_i32(__curius_arr
 __curius_array_at(__curius_mb_Log, __curius_array_at(__curius_mb_Log, 0, 650956481u), 425228194u)=__curius_mb_Id;
 if(__curius_mb_Fail==1)
 {
-__curius_mb_Source.AsSpan().CopyTo(__curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __curius_seq_0 = __curius_mb_Source.AsSpan();
+auto __curius_seq_1 = __curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __curius_seq_0.CopyTo(__curius_seq_1);
+}());
 }
 if(__curius_mb_Fail==2)
 {
@@ -5464,7 +5508,11 @@ __curius_array_at(__curius_mb_Log, 0, 1700108108u)=__curius_add_i32(__curius_arr
 __curius_array_at(__curius_mb_Log, __curius_array_at(__curius_mb_Log, 0, 650956481u), 425228194u)=__curius_mb_Id;
 if(__curius_mb_Fail==1)
 {
-__curius_mb_Source.AsSpan().CopyTo(__curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __curius_seq_3 = __curius_mb_Source.AsSpan();
+auto __curius_seq_4 = __curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __curius_seq_3.CopyTo(__curius_seq_4);
+}());
 }
 if(__curius_mb_Fail==2)
 {
@@ -5929,7 +5977,11 @@ __curius_array_at(__curius_mb_Log, 0, 1700108108u)=__curius_add_i32(__curius_arr
 __curius_array_at(__curius_mb_Log, __curius_array_at(__curius_mb_Log, 0, 650956481u), 425228194u)=__curius_mb_Id;
 if(__curius_mb_Fail==1)
 {
-__curius_mb_Source.AsSpan().CopyTo(__curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __curius_seq_0 = __curius_mb_Source.AsSpan();
+auto __curius_seq_1 = __curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __curius_seq_0.CopyTo(__curius_seq_1);
+}());
 }
 if(__curius_mb_Fail==2)
 {
@@ -6320,7 +6372,11 @@ __curius_array_at(__curius_mb_Log, 0, 1700108108u)=__curius_add_i32(__curius_arr
 __curius_array_at(__curius_mb_Log, __curius_array_at(__curius_mb_Log, 0, 650956481u), 425228194u)=__curius_mb_Id;
 if(__curius_mb_Fail==1)
 {
-__curius_mb_Source.AsSpan().CopyTo(__curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __curius_seq_0 = __curius_mb_Source.AsSpan();
+auto __curius_seq_1 = __curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __curius_seq_0.CopyTo(__curius_seq_1);
+}());
 }
 if(__curius_mb_Fail==2)
 {
@@ -6780,7 +6836,11 @@ __curius_array_at(__curius_mb_Log, 0, 1700108108u)=__curius_add_i32(__curius_arr
 __curius_array_at(__curius_mb_Log, __curius_array_at(__curius_mb_Log, 0, 650956481u), 425228194u)=__curius_mb_Id;
 if(__curius_mb_Fail==1)
 {
-__curius_mb_Source.AsSpan().CopyTo(__curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __curius_seq_0 = __curius_mb_Source.AsSpan();
+auto __curius_seq_1 = __curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __curius_seq_0.CopyTo(__curius_seq_1);
+}());
 }
 if(__curius_mb_Fail==2)
 {
@@ -7167,7 +7227,11 @@ __curius_array_at(__curius_mb_Log, 0, 1700108108u)=__curius_add_i32(__curius_arr
 __curius_array_at(__curius_mb_Log, __curius_array_at(__curius_mb_Log, 0, 650956481u), 425228194u)=__curius_mb_Id;
 if(__curius_mb_Fail==1)
 {
-__curius_mb_Source.AsSpan().CopyTo(__curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __curius_seq_0 = __curius_mb_Source.AsSpan();
+auto __curius_seq_1 = __curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __curius_seq_0.CopyTo(__curius_seq_1);
+}());
 }
 if(__curius_mb_Fail==2)
 {
@@ -7678,7 +7742,11 @@ __curius_array_at(__curius_mb_Log, 0, 1700108108u)=__curius_add_i32(__curius_arr
 __curius_array_at(__curius_mb_Log, __curius_array_at(__curius_mb_Log, 0, 650956481u), 425228194u)=__curius_mb_Id;
 if(__curius_mb_Fail==1)
 {
-__curius_mb_Source.AsSpan().CopyTo(__curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __curius_seq_0 = __curius_mb_Source.AsSpan();
+auto __curius_seq_1 = __curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __curius_seq_0.CopyTo(__curius_seq_1);
+}());
 }
 if(__curius_mb_Fail==2)
 {
@@ -8506,7 +8574,11 @@ __curius_array_at(__curius_mb_Log, 0, 1700108108u)=__curius_add_i32(__curius_arr
 __curius_array_at(__curius_mb_Log, __curius_array_at(__curius_mb_Log, 0, 650956481u), 425228194u)=__curius_mb_Id;
 if(__curius_mb_Fail==1)
 {
-__curius_mb_Source.AsSpan().CopyTo(__curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __curius_seq_0 = __curius_mb_Source.AsSpan();
+auto __curius_seq_1 = __curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __curius_seq_0.CopyTo(__curius_seq_1);
+}());
 }
 if(__curius_mb_Fail==2)
 {
@@ -8883,7 +8955,11 @@ __curius_array_at(__curius_mb_Log, 0, 1700108108u)=__curius_add_i32(__curius_arr
 __curius_array_at(__curius_mb_Log, __curius_array_at(__curius_mb_Log, 0, 650956481u), 425228194u)=__curius_mb_Id;
 if(__curius_mb_Fail==1)
 {
-__curius_mb_Source.AsSpan().CopyTo(__curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __curius_seq_0 = __curius_mb_Source.AsSpan();
+auto __curius_seq_1 = __curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __curius_seq_0.CopyTo(__curius_seq_1);
+}());
 }
 if(__curius_mb_Fail==2)
 {
@@ -9261,7 +9337,11 @@ __curius_array_at(__curius_mb_Log, 0, 1700108108u)=__curius_add_i32(__curius_arr
 __curius_array_at(__curius_mb_Log, __curius_array_at(__curius_mb_Log, 0, 650956481u), 425228194u)=__curius_mb_Id;
 if(__curius_mb_Fail==1)
 {
-__curius_mb_Source.AsSpan().CopyTo(__curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __curius_seq_0 = __curius_mb_Source.AsSpan();
+auto __curius_seq_1 = __curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __curius_seq_0.CopyTo(__curius_seq_1);
+}());
 }
 if(__curius_mb_Fail==2)
 {
@@ -9639,7 +9719,11 @@ __curius_array_at(__curius_mb_Log, 0, 1700108108u)=__curius_add_i32(__curius_arr
 __curius_array_at(__curius_mb_Log, __curius_array_at(__curius_mb_Log, 0, 650956481u), 425228194u)=__curius_mb_Id;
 if(__curius_mb_Fail==1)
 {
-__curius_mb_Source.AsSpan().CopyTo(__curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __curius_seq_0 = __curius_mb_Source.AsSpan();
+auto __curius_seq_1 = __curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __curius_seq_0.CopyTo(__curius_seq_1);
+}());
 }
 if(__curius_mb_Fail==2)
 {
@@ -10051,7 +10135,11 @@ __curius_array_at(__curius_mb_Log, 0, 1700108108u)=__curius_add_i32(__curius_arr
 __curius_array_at(__curius_mb_Log, __curius_array_at(__curius_mb_Log, 0, 650956481u), 425228194u)=__curius_mb_Id;
 if(__curius_mb_Fail==1)
 {
-__curius_mb_Source.AsSpan().CopyTo(__curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __curius_seq_0 = __curius_mb_Source.AsSpan();
+auto __curius_seq_1 = __curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __curius_seq_0.CopyTo(__curius_seq_1);
+}());
 }
 if(__curius_mb_Fail==2)
 {
@@ -10452,7 +10540,11 @@ __curius_array_at(__curius_mb_Log, 0, 1700108108u)=__curius_add_i32(__curius_arr
 __curius_array_at(__curius_mb_Log, __curius_array_at(__curius_mb_Log, 0, 650956481u), 425228194u)=__curius_mb_Id;
 if(__curius_mb_Fail==1)
 {
-__curius_mb_Source.AsSpan().CopyTo(__curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __curius_seq_0 = __curius_mb_Source.AsSpan();
+auto __curius_seq_1 = __curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __curius_seq_0.CopyTo(__curius_seq_1);
+}());
 }
 if(__curius_mb_Fail==2)
 {
@@ -10826,7 +10918,11 @@ __curius_array_at(__curius_mb_Log, 0, 1700108108u)=__curius_add_i32(__curius_arr
 __curius_array_at(__curius_mb_Log, __curius_array_at(__curius_mb_Log, 0, 650956481u), 425228194u)=__curius_mb_Id;
 if(__curius_mb_Fail==1)
 {
-__curius_mb_Source.AsSpan().CopyTo(__curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __curius_seq_0 = __curius_mb_Source.AsSpan();
+auto __curius_seq_1 = __curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __curius_seq_0.CopyTo(__curius_seq_1);
+}());
 }
 if(__curius_mb_Fail==2)
 {
@@ -11218,7 +11314,11 @@ __curius_array_at(__curius_mb_Log, 0, 1700108108u)=__curius_add_i32(__curius_arr
 __curius_array_at(__curius_mb_Log, __curius_array_at(__curius_mb_Log, 0, 650956481u), 425228194u)=__curius_mb_Id;
 if(__curius_mb_Fail==1)
 {
-__curius_mb_Source.AsSpan().CopyTo(__curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __curius_seq_0 = __curius_mb_Source.AsSpan();
+auto __curius_seq_1 = __curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __curius_seq_0.CopyTo(__curius_seq_1);
+}());
 }
 if(__curius_mb_Fail==2)
 {
@@ -11600,7 +11700,11 @@ __curius_array_at(__curius_mb_Log, 0, 1700108108u)=__curius_add_i32(__curius_arr
 __curius_array_at(__curius_mb_Log, __curius_array_at(__curius_mb_Log, 0, 650956481u), 425228194u)=__curius_mb_Id;
 if(__curius_mb_Fail==1)
 {
-__curius_mb_Source.AsSpan().CopyTo(__curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __curius_seq_0 = __curius_mb_Source.AsSpan();
+auto __curius_seq_1 = __curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __curius_seq_0.CopyTo(__curius_seq_1);
+}());
 }
 if(__curius_mb_Fail==2)
 {
@@ -11995,7 +12099,11 @@ __curius_array_at(__curius_mb_Log, 0, 1700108108u)=__curius_add_i32(__curius_arr
 __curius_array_at(__curius_mb_Log, __curius_array_at(__curius_mb_Log, 0, 650956481u), 425228194u)=__curius_mb_Id;
 if(__curius_mb_Fail==1)
 {
-__curius_mb_Source.AsSpan().CopyTo(__curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __curius_seq_0 = __curius_mb_Source.AsSpan();
+auto __curius_seq_1 = __curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __curius_seq_0.CopyTo(__curius_seq_1);
+}());
 }
 if(__curius_mb_Fail==2)
 {
@@ -12392,7 +12500,11 @@ __curius_array_at(__curius_mb_Log, 0, 1700108108u)=__curius_add_i32(__curius_arr
 __curius_array_at(__curius_mb_Log, __curius_array_at(__curius_mb_Log, 0, 650956481u), 425228194u)=__curius_mb_Id;
 if(__curius_mb_Fail==1)
 {
-__curius_mb_Source.AsSpan().CopyTo(__curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __curius_seq_0 = __curius_mb_Source.AsSpan();
+auto __curius_seq_1 = __curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __curius_seq_0.CopyTo(__curius_seq_1);
+}());
 }
 if(__curius_mb_Fail==2)
 {
@@ -12788,7 +12900,11 @@ __curius_array_at(__curius_mb_Log, 0, 1700108108u)=__curius_add_i32(__curius_arr
 __curius_array_at(__curius_mb_Log, __curius_array_at(__curius_mb_Log, 0, 650956481u), 425228194u)=__curius_mb_Id;
 if(__curius_mb_Fail==1)
 {
-__curius_mb_Source.AsSpan().CopyTo(__curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __curius_seq_0 = __curius_mb_Source.AsSpan();
+auto __curius_seq_1 = __curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __curius_seq_0.CopyTo(__curius_seq_1);
+}());
 }
 if(__curius_mb_Fail==2)
 {
@@ -13197,7 +13313,11 @@ __curius_array_at(__curius_mb_Log, 0, 1700108108u)=__curius_add_i32(__curius_arr
 __curius_array_at(__curius_mb_Log, __curius_array_at(__curius_mb_Log, 0, 650956481u), 425228194u)=__curius_mb_Id;
 if(__curius_mb_Fail==1)
 {
-__curius_mb_Source.AsSpan().CopyTo(__curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __curius_seq_0 = __curius_mb_Source.AsSpan();
+auto __curius_seq_1 = __curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __curius_seq_0.CopyTo(__curius_seq_1);
+}());
 }
 if(__curius_mb_Fail==2)
 {
@@ -13628,7 +13748,11 @@ __curius_array_at(__curius_mb_Log, 0, 1700108108u)=__curius_add_i32(__curius_arr
 __curius_array_at(__curius_mb_Log, __curius_array_at(__curius_mb_Log, 0, 650956481u), 425228194u)=__curius_mb_Id;
 if(__curius_mb_Fail==1)
 {
-__curius_mb_Source.AsSpan().CopyTo(__curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __curius_seq_3 = __curius_mb_Source.AsSpan();
+auto __curius_seq_4 = __curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __curius_seq_3.CopyTo(__curius_seq_4);
+}());
 }
 if(__curius_mb_Fail==2)
 {

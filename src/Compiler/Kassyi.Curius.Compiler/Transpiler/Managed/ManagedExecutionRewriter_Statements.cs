@@ -321,6 +321,11 @@ internal sealed partial class ManagedExecutionRewriter
     // file, for an assignment to the variable that the user's source already reports
     public override SyntaxNode? VisitUsingStatement(UsingStatementSyntax node)
     {
+        if (RewriteCopiedUsing(node) is { } copied)
+        {
+            return copied.WithTriviaFrom(node);
+        }
+
         if (base.VisitUsingStatement(node) is not UsingStatementSyntax visited)
         {
             return null;
@@ -371,10 +376,20 @@ internal sealed partial class ManagedExecutionRewriter
         var countArg = count.WithoutTrivia();
         var startExpr = Visit(startArg) as ExpressionSyntax ?? startArg;
         var countExpr = Visit(countArg) as ExpressionSyntax ?? countArg;
-        var indexName = NextLoopVariableName();
+        var number = _nextUnrollId;
+        var variableName = NextLoopVariableName();
 
-        var substituter = CreateSubstituter(call.GetContext(arguments), lambda, loopParameter, indexName);
+        var substituter = CreateSubstituter(call.GetContext(arguments), lambda, loopParameter, variableName);
         var body = VisitLoopBody(lambda, substituter, namesInScope);
+
+        // A body that takes a reference to the loop variable may change it: { int <variable> = <counter>; <body> }
+        var indexName = variableName;
+        if (MacroLoopVariableUses.NeedsVariable(lambda, loopParameter, semanticModel))
+        {
+            indexName = $"{CuriusInternalNames.Lowering.UnrollCounterPrefix}{number}";
+            body = body.WithStatements(body.Statements.Insert(
+                0, DeclareLocal(SyntaxKind.IntKeyword, variableName, SyntaxFactory.IdentifierName(indexName))));
+        }
 
         var declaration = DeclareVariable(SyntaxKind.IntKeyword, indexName, startExpr);
 

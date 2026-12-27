@@ -248,8 +248,8 @@ inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Differential__V
 System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__ValueReceiverCounter> __curius_id_1_opt = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__ValueReceiverCounter __curius_tmp{}; __curius_tmp.__curius_mb_X = __curius_id_0_t; return __curius_tmp; }
 ());
-int __curius_id_2_a = __curius_ty_Kassyi__Curius__Tests__Shared__Differential__ValueReceiverCounter(__curius_id_1_opt.Value).__curius_mb_Counted();
-return __curius_add_i32(__curius_mul_i32(__curius_id_2_a,100),__curius_id_1_opt.Value.__curius_mb_X);
+int __curius_id_2_a = __curius_ty_Kassyi__Curius__Tests__Shared__Differential__ValueReceiverCounter(__curius_nullable_value(__curius_id_1_opt, ""Nullable object must have a value. at ValueReceiverGetterDifferentialKernels.cs(87,17)"")).__curius_mb_Counted();
+return __curius_add_i32(__curius_mul_i32(__curius_id_2_a,100),__curius_nullable_value(__curius_id_1_opt, ""Nullable object must have a value. at ValueReceiverGetterDifferentialKernels.cs(88,26)"").__curius_mb_X);
 }
 
 #ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__ValueReceiverCounter__

@@ -577,6 +577,7 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1797221278u, "CollectionEx
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(596348994u, "CollectionExpressionAddDifferentialKernels.cs", 83, 9, "CollectionExpressionAddKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1802290598u, "CollectionExpressionAddDifferentialKernels.cs", 85, 9, "CollectionExpressionAddKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1351673490u, "CollectionExpressionAddDifferentialKernels.cs", 87, 9, "CollectionExpressionAddKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(514587549u, "CollectionExpressionAddDifferentialKernels.cs", 87, 21, "CollectionExpressionAddKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1079603524u, "CollectionExpressionAddDifferentialKernels.cs", 95, 9, "CollectionExpressionAddKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1017407106u, "CollectionExpressionAddDifferentialKernels.cs", 96, 9, "CollectionExpressionAddKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(614182776u, "CollectionExpressionAddDifferentialKernels.cs", 97, 9, "CollectionExpressionAddKernel", "Curius: a null array is read"),
@@ -864,7 +865,7 @@ __curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,20), 1802290
 System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddAcc> __curius_id_26_nullable = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddAcc __curius_tmp{}; int __curius_seq_32 = __curius_id_3_x; __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddAcc__Add(&__curius_tmp,__curius_seq_32); int __curius_seq_33 = 1; __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddAcc__Add(&__curius_tmp,__curius_seq_33); return __curius_tmp; }
 ());
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,21), 1351673490u)=__curius_id_26_nullable.Value.__curius_mb_Sum;
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,21), 1351673490u)=__curius_nullable_value(__curius_id_26_nullable, 514587549u).__curius_mb_Sum;
 short __curius_id_27_shorts[2]={ (short)__curius_id_3_x, 4 };
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddWidthBag __curius_id_28_widths = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddWidthBag __curius_tmp{}; for(auto __curius_foreach_e_3 : __curius_id_19_local) {

@@ -242,6 +242,7 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1212084711u, "CSharp1And2K
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1445591349u, "CSharp1And2KernelShapesKernels.cs", 56, 31, "FixedFieldDeclaratorsKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(709916072u, "CSharp1And2KernelShapesKernels.cs", 63, 22, "NullableParameterKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1276865339u, "CSharp1And2KernelShapesKernels.cs", 64, 13, "NullableParameterKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1062656300u, "CSharp1And2KernelShapesKernels.cs", 64, 34, "NullableParameterKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(322588255u, "CSharp1And2KernelShapesKernels.cs", 82, 13, "StructArrayParameterKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1668739719u, "CSharp1And2KernelShapesKernels.cs", 82, 32, "StructArrayParameterKernel", "Curius: a null array is passed to the non-nullable parameter 'vs' of ElementBody. Curius checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (global::Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2.AccumulatorElement[]?) to keep the C# behavior."),
 };
@@ -685,10 +686,14 @@ extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__LanguageF
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_3_t = (int)threadIdx.x;
 System_Nullable<int> __curius_id_4_v = __curius_array_at(__curius_id_0_xs, __curius_id_3_t, 709916072u);
-__curius_array_at(__curius_id_2_o, __curius_id_3_t, 1276865339u)=__curius_add_i32((__curius_id_4_v.HasValue?__curius_id_4_v.Value:(-1)),([&]() {
+__curius_array_at(__curius_id_2_o, __curius_id_3_t, 1276865339u)=([&]() {
+auto __curius_seq_0 = ((__curius_id_4_v.HasValue?__curius_nullable_value(__curius_id_4_v, 1062656300u):(-1)));
+auto __curius_seq_1 = (([&]() {
 auto __curius_coalesce_tmp = __curius_id_1_scalar;
 return __curius_coalesce_tmp.HasValue ? __curius_coalesce_tmp.Value : 1000;
 }()));
+return __curius_add_i32(__curius_seq_0,__curius_seq_1);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

@@ -36,20 +36,65 @@ internal static class DeviceFunctionBodies
         if (method.TryGetDeclaringSyntax<SyntaxNode>(out var syntax) && compilation.ContainsSyntaxTree(syntax.SyntaxTree) &&
             IsFunctionWithBody(method, syntax))
         {
-            AddNonNull(builder, syntax switch
-            {
-                LocalFunctionStatementSyntax local => (SyntaxNode?)local.Body ?? local.ExpressionBody,
-                BaseMethodDeclarationSyntax declaration => (SyntaxNode?)declaration.Body ?? declaration.ExpressionBody,
-                AccessorDeclarationSyntax accessor => (SyntaxNode?)accessor.Body ?? accessor.ExpressionBody,
-                ArrowExpressionClauseSyntax arrow => arrow,
-                _ => null
-            });
+            AddNonNull(builder, GetBody(syntax));
             bodies = builder.ToImmutable();
             return bodies.Length > 0;
         }
 
         bodies = default;
         return false;
+    }
+
+    /// <summary>
+    /// The block or expression body of <paramref name="declaration"/>, the declaring syntax of a method, an accessor or a
+    /// local function, or <see langword="null"/>.
+    /// </summary>
+    internal static SyntaxNode? GetBody(SyntaxNode declaration) => declaration switch
+    {
+        LocalFunctionStatementSyntax local => (SyntaxNode?)local.Body ?? local.ExpressionBody,
+        BaseMethodDeclarationSyntax method => (SyntaxNode?)method.Body ?? method.ExpressionBody,
+        AccessorDeclarationSyntax accessor => (SyntaxNode?)accessor.Body ?? accessor.ExpressionBody,
+        ArrowExpressionClauseSyntax arrow => arrow,
+        _ => null
+    };
+
+    /// <summary>
+    /// The operations of the syntax that runs when <paramref name="method"/> is called; <see langword="false"/> when the
+    /// compilation does not have it.
+    /// </summary>
+    internal static bool TryGetOperations(IMethodSymbol method, Compilation compilation,
+        out ImmutableArray<IOperation> roots)
+    {
+        roots = ImmutableArray<IOperation>.Empty;
+        if (!TryGet(method, compilation, out var bodies))
+        {
+            return false;
+        }
+
+        var builder = ImmutableArray.CreateBuilder<IOperation>(bodies.Length);
+        foreach (var body in bodies)
+        {
+            var syntax = body is ArrowExpressionClauseSyntax arrow ? arrow.Expression : body;
+            if (compilation.GetCachedSemanticModel(syntax.SyntaxTree).GetOperation(syntax) is not { } root)
+            {
+                return false;
+            }
+
+            builder.Add(root);
+        }
+
+        roots = builder.ToImmutable();
+        return true;
+    }
+
+    /// <summary>The definition of <paramref name="method"/> whose parameters its body names.</summary>
+    /// <remarks>
+    /// [WHY] The parts of a partial method have parameters of their own, and the body names those of its part.
+    /// </remarks>
+    internal static IMethodSymbol GetMethodWithBody(IMethodSymbol method)
+    {
+        var definition = (method.ReducedFrom ?? method).OriginalDefinition;
+        return definition.PartialImplementationPart ?? definition;
     }
 
     // A [GpuDeviceFunction], a member of a struct that Curius defines on the device, or a local function

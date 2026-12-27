@@ -19,17 +19,19 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// state machine keeps in its context is a field there.
 /// </para>
 /// <para>
-/// A C# call evaluates its arguments from left to right, which is the order of the operator (result, then operands).
+/// A C# call evaluates its arguments from left to right, which is the order of the operator (result, then operands),
+/// except that a result argument checks an array element that the operator checks when it stores the value: the
+/// operands that check or write are evaluated into temporaries first (<see cref="LastOperandBeforeStoreCheck"/>).
 /// An inner operator macro is computed into a temporary before the outer call, so the operands before it that
 /// interfere with it are evaluated into temporaries first, in the C# order, as the C++ emitter does
-/// (<see cref="EvaluationOrder.LastSpilledOperand"/>).
+/// (<see cref="LastSequencedOperand"/>).
 /// </para>
 /// <para>
 /// An operand passed by reference is passed as the storage it names, as the C++ emitter passes its address: a variable,
-/// an element or a call that returns by reference, a field of one, and an auto-property, which the device stores as a
-/// field (its backing field, through an <c>[UnsafeAccessor]</c> stub of <see cref="ManagedAccessorSet"/>). An operand
-/// without storage (a field or an auto-property of a value) passes to an <c>in</c> parameter as a value, for which C#
-/// makes a temporary.
+/// an element or a call that returns by reference, a field of one or of <c>this</c>, and an auto-property, which the
+/// device stores as a field (its backing field, through an <c>[UnsafeAccessor]</c> stub of
+/// <see cref="ManagedAccessorSet"/>). An operand without storage (a field or an auto-property of a value) passes to an
+/// <c>in</c> parameter as a value, for which C# makes a temporary.
 /// </para>
 /// </remarks>
 internal static class ManagedOperatorMacroExpander
@@ -120,17 +122,20 @@ internal static class ManagedOperatorMacroExpander
                 return false;
             }
 
-            var plan = PlanConditional(call, macro, GetOperandEffects(call, macro, site, semanticModel));
-            var arguments = PlanArguments(call, macro, null, -1, semanticModel);
-            var resultArgument = PrepareTarget(result, resultTemp, resultParameter, plan, FindResult(arguments),
-                out var target);
+            var effects = GetOperandEffects(call, macro, site, semanticModel);
+            var plan = PlanConditional(call, macro, effects, semanticModel);
+            var last = plan.SpillsRight ? (int)MacroOperandRole.Right : -1;
+            var arguments = PlanArguments(call, macro, effects, last, semanticModel);
+            var resultPlan = FindResult(arguments);
+            var resultArgument = PrepareTarget(result, resultTemp, resultParameter, plan, resultPlan, out var target);
 
             // The left operand: an operator macro computed into its temporary, or its value as the operand type
             var leftTemp = macro.TryGetNested(left, out var innerLeft)
                 ? ComputeNested(innerLeft)
                 : DeclareValue(left, macro.ResultType);
+            var readFirst = plan.SpillsTarget && !StoresResult(resultParameter) ? target : null;
             if (resultArgument is null || leftTemp is null ||
-                CreateTargetCall(call, arguments, resultArgument, leftTemp) is not { } otherwise)
+                CreateTargetCall(call, arguments, resultArgument, leftTemp, readFirst, resultPlan) is not { } otherwise)
             {
                 return false;
             }
@@ -165,6 +170,12 @@ internal static class ManagedOperatorMacroExpander
                 return CreateArgument(target, parameter, isVariable: true, conversion: null);
             }
 
+            if (plan.SpillsTarget && TryDeclareElementTarget(result) is { } element)
+            {
+                target = element;
+                return CreateArgument(target, parameter, isVariable: true, conversion: null);
+            }
+
             if (plan.SpillsTarget && TryCreateReference(result) is { } reference)
             {
                 // ref <target type> <temp> = ref <target>;
@@ -185,16 +196,24 @@ internal static class ManagedOperatorMacroExpander
                 .AsStackEnumerable()
                 .First(static argument => argument.Role == MacroOperandRole.Result);
 
-        // { <right temporaries> <target method>(<context>, <result>, <left temporary>, <right>); }: the call of the
-        // target when the test of a && or || fails, after the statements that compute an operator macro among the right
-        // operands; null when an operand cannot be expanded
+        // { [<result>] <right temporaries> <target method>(<context>, <result>, <left temporary>, <right>); }: the call
+        // of the target when the test of a && or || fails, after the statements that compute an operator macro among the
+        // right operands; null when an operand cannot be expanded. <readFirst>, a result passed by value or as in, is an
+        // argument that C# evaluates before the right operand, so its value or its location goes into a temporary before
+        // those statements, as GpuOperatorMacroTranspiler.DeclareTargetArgument writes it
         private BlockSyntax? CreateTargetCall(in MacroCall call, ImmutableArray<MacroArgument> plan,
-            ArgumentSyntax resultArgument, string leftTemp)
+            ArgumentSyntax resultArgument, string leftTemp, ExpressionSyntax? readFirst, in MacroArgument resultPlan)
         {
             var outer = Statements;
             Statements = ImmutableArray.CreateBuilder<StatementSyntax>();
             try
             {
+                if (readFirst is not null)
+                {
+                    resultArgument = Spill(readFirst, resultPlan,
+                        isVariable: !resultArgument.RefKindKeyword.IsKind(SyntaxKind.None));
+                }
+
                 if (CreateTargetArguments(call, plan, resultArgument, leftTemp) is not { } arguments)
                 {
                     return null;
@@ -287,13 +306,21 @@ internal static class ManagedOperatorMacroExpander
                 return null;
             }
 
-            // Only an inner operator macro moves a computation in front of the call
+            // An inner operator macro moves a computation in front of the call, and an array element that receives the
+            // result is checked after the operands
             var last = -1;
             ExpressionEffects[]? effects = null;
             if (!macro.Nested.IsDefaultOrEmpty)
             {
                 effects = GetOperandEffects(call, macro, site, semanticModel);
-                last = EvaluationOrder.LastSpilledOperand(effects);
+                last = LastSequencedOperand(call, effects, semanticModel);
+            }
+            else if (result?.UnwrapValueWrappers() is ElementAccessExpressionSyntax)
+            {
+                effects = GetOperandEffects(call, macro, site, semanticModel);
+                last = LastOperandBeforeStoreCheck(call, effects, semanticModel) >= 0
+                    ? LastSequencedOperand(call, effects, semanticModel)
+                    : -1;
             }
 
             var plan = PlanArguments(call, macro, effects, last, semanticModel);
@@ -330,6 +357,9 @@ internal static class ManagedOperatorMacroExpander
                     return ComputeNested(inner) is { } temp
                         ? CreateArgument(Temp(temp), parameter, isVariable: true, conversion: null)
                         : null;
+                case { Role: MacroOperandRole.Result, Spills: true, Operand: { } target }
+                    when StoresResult(parameter) && TryDeclareElementTarget(target) is { } element:
+                    return CreateArgument(element, parameter, isVariable: true, conversion: null);
                 case { Operand: { } operand }:
                     var reference = IsPassedByReference(parameter) &&
                                     (parameter.RefKind is RefKind.Ref or RefKind.Out ||
@@ -346,6 +376,35 @@ internal static class ManagedOperatorMacroExpander
                     // result
                     return CreateArgument(Temp(resultTemp), parameter, isVariable: true, conversion: null);
             }
+        }
+
+        // The element of an array that receives the result through ref or out (StoresResult), when the result is
+        // evaluated first: C# checks the element when it stores the value, after the operands, so its array and its
+        // index are evaluated now and the element is named only in the call, as GpuOperatorMacroTranspiler.DeclareTarget
+        // writes it:
+        // <array type> <t0> = <array>; int <t1> = <index>;   and the argument   ref <t0>[<t1>]
+        // null for any other target, and for an index of another type, whose conversion C# makes when it evaluates it
+        private ExpressionSyntax? TryDeclareElementTarget(ExpressionSyntax result)
+        {
+            if (result.UnwrapValueWrappers() is not ElementAccessExpressionSyntax element ||
+                !ArrayNullCheck.IsArrayElement(element, semanticModel) ||
+                element.ArgumentList.Arguments[0].Expression is not { } index ||
+                semanticModel.GetTypeSymbol(index) is not { SpecialType: SpecialType.System_Int32 } indexType)
+            {
+                return null;
+            }
+
+            var arrayTemp = NextTemp();
+            Statements.Add(DeclareLocal(semanticModel.GetTypeSymbol(element.Expression), arrayTemp,
+                Visit(element.Expression)));
+            var indexTemp = NextTemp();
+            Statements.Add(DeclareLocal(indexType, indexTemp, Visit(index)));
+            return SyntaxFactory.ElementAccessExpression(
+                Temp(arrayTemp),
+                SyntaxFactory.BracketedArgumentList(SyntaxFactory.SingletonSeparatedList(
+                    SyntaxFactory.Argument(Temp(indexTemp))
+                ))
+            );
         }
 
         // The operand evaluated into a temporary now, in the C# order, as the C++ emitter does (EvaluationOrder.DeclareTemp:
@@ -416,8 +475,8 @@ internal static class ManagedOperatorMacroExpander
         }
 
         // The storage that <operand> names, spelled for a by-reference argument, or null when it names none (a value):
-        // a local, a parameter, an array element, a call or property that returns by reference, a field of a class or
-        // of storage, and an auto-property of storage (its backing field, which the device uses for it)
+        // a local, a parameter, an array element, a call or property that returns by reference, a field of a class, of
+        // 'this' or of storage, and an auto-property of storage (its backing field, which the device uses for it)
         private ExpressionSyntax? TryCreateReference(ExpressionSyntax operand)
         {
             switch (semanticModel.GetSafeOperation(operand))
@@ -425,12 +484,12 @@ internal static class ManagedOperatorMacroExpander
                 case ILocalReferenceOperation or IParameterReferenceOperation or IArrayElementReferenceOperation
                     or IInvocationOperation { TargetMethod.RefKind: not RefKind.None }
                     or IPropertyReferenceOperation { Property.RefKind: not RefKind.None }:
-                case IFieldReferenceOperation { Instance: null or { Type.IsValueType: false } }:
+                case IFieldReferenceOperation
+                    { Instance: null or { Type.IsValueType: false } or IInstanceReferenceOperation }:
                     return VisitStorage(operand);
-                case IFieldReferenceOperation { Field: var field }
-                    when operand is MemberAccessExpressionSyntax { Expression: var receiver }:
+                case IFieldReferenceOperation { Field: var field } when operand is MemberAccessExpressionSyntax access:
                     // <receiver storage>.<field>
-                    return TryCreateReference(receiver) is { } receiverReference
+                    return TryCreateReceiver(access) is { } receiverReference
                         ? SyntaxFactory.MemberAccessExpression(
                             SyntaxKind.SimpleMemberAccessExpression,
                             receiverReference,
@@ -438,15 +497,39 @@ internal static class ManagedOperatorMacroExpander
                         )
                         : null;
                 case IPropertyReferenceOperation { Property: var property, Instance.Type.IsValueType: true }
-                    when StructAbiMembers.IsAutoProperty(property) &&
-                         operand is MemberAccessExpressionSyntax { Expression: var receiver }:
-                    // <accessor>(in <receiver storage>)
-                    return TryCreateReference(receiver) is { } structReference
+                    when StructAbiMembers.IsAutoProperty(property):
+                    // <accessor>(in <receiver storage>), of 'this' when the property is named alone
+                    return (operand is MemberAccessExpressionSyntax propertyAccess
+                        ? TryCreateReceiver(propertyAccess)
+                        : SyntaxFactory.ThisExpression()) is { } structReference
                         ? accessors.SpellBackingField(property, structReference)
                         : null;
                 default:
                     return null;
             }
+        }
+
+        // The storage of the struct whose member <access> names: *<pointer> of <pointer>->, 'this',
+        // or the storage that the receiver names (TryCreateReference)
+        private ExpressionSyntax? TryCreateReceiver(MemberAccessExpressionSyntax access)
+        {
+            var receiver = access.Expression.UnwrapParentheses();
+            if (access.IsKind(SyntaxKind.PointerMemberAccessExpression))
+            {
+                // (*<pointer>)
+                return SyntaxFactory.ParenthesizedExpression(
+                    SyntaxFactory.PrefixUnaryExpression(
+                        SyntaxKind.PointerIndirectionExpression,
+                        SyntaxFactory.ParenthesizedExpression(Visit(receiver))
+                    )
+                );
+            }
+
+            return semanticModel.GetSafeOperation(receiver) switch
+            {
+                IInstanceReferenceOperation { Type.IsValueType: true } => SyntaxFactory.ThisExpression(),
+                _ => TryCreateReference(receiver)
+            };
         }
 
         // The operand passed by reference, which the function that uses it reports (ManagedExecutionRewriter.VisitAsReference)

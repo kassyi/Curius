@@ -119,6 +119,8 @@ public sealed class GpuOperatorMacroAttribute : Attribute
 
 An assignment `c = a + b` expands to `TargetMethod(c, a, b)`, or `TargetMethod(ctx, c, a, b)` when the target takes a value-type context parameter first (matching the single parameter or local of that type in scope).
 
+The arguments are evaluated in the C# order, `c` first. A target that takes the result as `ref` or `out` stores into `c`, so an array element `c` is checked when it is stored, after `a` and `b`, as in a C# assignment. A target that takes the result by value (a handle that it writes through) reads `c` as its first argument: `c` is read, and an array element checked, before `a` and `b` run, even when they change `c`. A target that takes the result as `in` gets the location of `c` at the same moment, so it sees a value that `a` or `b` stores there. In `c = a && b` and `c = a || b`, the call runs only after `a` and its test, so `c` is evaluated there: after `a`, before `b`.
+
 ```csharp
 // ✅ Expanded as the right side of an assignment statement
 c = a + b;
@@ -163,6 +165,8 @@ Unless the target takes the result as `out`, the assignment target must already 
 #### Managed CPU Execution and Accessibility
 
 The managed path expands each operator macro into the C# call to the chosen overload, casting value operands to match. A non-suspending `[GpuDeviceFunction]` that expands an operator macro, or calls one that does, gets a hidden managed version that managed kernels invoke. Direct host calls still run your original method and throw `GpuOnlyException`.
+
+The same holds for the struct members that C# runs itself. The `Dispose` of a `using`, the `CompareTo` or `Compare` of a `Sort`, and a property get a hidden copy in the struct when they expand an operator macro. The struct and the types around it must be `partial` for that. A member that needs a copy and cannot have one, such as a constructor, is reported as [CURI0138](../diagnostics/CURI0138.md), and the managed launch of a kernel that reaches it throws `NotSupportedException`.
 
 Target methods need not be accessible at the call site: the managed path calls inaccessible targets through a generated `[UnsafeAccessor]` stub. The runtime supports this only for inaccessible `class` types, not `struct` types. So if the declaring `struct` itself is inaccessible, Curius reports [CURI0003](../diagnostics/CURI0003.md) on the CPU dialect and in libraries exporting device code.
 

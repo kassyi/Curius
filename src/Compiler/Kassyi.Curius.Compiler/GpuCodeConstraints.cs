@@ -571,10 +571,10 @@ internal static class GpuCodeConstraints
         "assignment to a struct indexer whose arguments and value read or write the same variable (C++ does not fix their order; assign the index to a local first)";
 
     /// <summary>
-    /// The CURI0003 text for the read of a struct indexer whose arguments interfere with each other and with the receiver.
+    /// The CURI0003 text for an element at an Index or a Range that binds the receiver to another variable.
     /// </summary>
-    public const string StructIndexerReceiverInterference =
-        "read of a struct indexer whose arguments read or write the same variable as each other and as the receiver (C++ does not fix their order; assign the receiver or an index to a local first)";
+    public const string ReboundReceiverIndex =
+        "element access by an Index or a Range that binds the receiver to another variable (assign the receiver or the index to a local first)";
 
     /// <summary>
     /// The CURI0003 text for an array of length zero: C# gives a non-null empty array, which the Curius representation of a

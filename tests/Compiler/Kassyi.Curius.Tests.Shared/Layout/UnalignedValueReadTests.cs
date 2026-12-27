@@ -79,8 +79,9 @@ public class UnalignedValueReadTests
     [InlineData("NullableMethodReceiver", "O", 0)]
     [InlineData("NullableCoalesce", "O", 0)]
     [InlineData("AssignmentValue", "A", 1)]
-    [InlineData("NullableStructValue", "Value", 0)]
-    [InlineData("NullableBagData", "Data", 0)]
+    [InlineData("NullableStructValue", "O", 0)]
+    [InlineData("NullableValueField", "O", 0)]
+    [InlineData("NullableBagData", "Bag", 0)]
     public void TryPlan_ValueRead_IsPlanned(string name, string field, int occurrence)
     {
         // mutant: IsReadAsValue is always false
@@ -103,15 +104,18 @@ public class UnalignedValueReadTests
 
     [Theory]
     [Scenario(TestScenario.HappyPath)]
-    [InlineData("NullableStructValue", "Value", new[] { "O", "Value" })]
-    [InlineData("NullableBagData", "Data", new[] { "Bag", "Value", "Data" })]
-    public void TryPlan_NullableValue_IsAMemberOfThePath(string name, string field, string[] members)
+    [InlineData("NullableStructValue", "O", "Value")]
+    [InlineData("NullableBagData", "Bag", "Data")]
+    public void TryPlan_MemberOfNullableValue_CopiesTheNullableOnly(string name, string nullable, string member)
     {
-        // mutant: Nullable.Value ends the chain of members
-        var (model, node) = Find(name, field);
+        // The checked read of Value returns a copy, so the whole Nullable is copied before it and nothing after it
+        // mutant: Nullable.Value is a member of the path
+        var (model, node) = Find(name, nullable);
+        var (_, selected) = Find(name, member);
 
         Assert.True(UnalignedValueRead.TryPlan(node, model, s_cudaDialect, out var path), name);
-        Assert.Equal(members, path.Members.Select(static member => member.Name));
+        Assert.Equal([nullable], path.Members.Select(static m => m.Name));
+        Assert.False(UnalignedValueRead.TryPlan(selected, model, s_cudaDialect, out _), name);
     }
 
     [Theory]
@@ -168,7 +172,6 @@ public class UnalignedValueReadTests
     [InlineData("UserStructAutoPropertyReceiver", "V")]
     [InlineData("InlineArrayElement", "Arr")]
     [InlineData("NullableHasValue", "O")]
-    [InlineData("NullableValueField", "O")]
     [InlineData("NullableConditionalAccess", "O")]
     [InlineData("InlineArrayForEach", "Arr")]
     public void TryPlan_StructSelectedOrCalled_IsNotPlanned(string name, string field)

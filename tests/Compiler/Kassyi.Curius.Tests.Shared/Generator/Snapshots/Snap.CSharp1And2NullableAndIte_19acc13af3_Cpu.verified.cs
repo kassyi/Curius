@@ -158,8 +158,8 @@ System_Nullable<int> __curius_id_2_p = (__curius_id_0_t%2==0?System_Nullable<int
 System_Nullable<long long> __curius_id_3_l = __curius_id_2_p;
 System_Nullable<double> __curius_id_4_d = __curius_id_2_p;
 System_Nullable<int> __curius_id_5_back = (System_Nullable<int>)__curius_id_3_l;
-double __curius_id_6_r = (__curius_id_3_l.HasValue?__curius_id_3_l.Value:(-1LL));
-__curius_id_6_r+=(__curius_id_4_d.HasValue?__curius_id_4_d.Value*2:(-2.0));
+double __curius_id_6_r = (__curius_id_3_l.HasValue?__curius_nullable_value(__curius_id_3_l, ""Nullable object must have a value. at CSharp1And2NullableAndIteratorsKernels.cs(67,37)""):(-1LL));
+__curius_id_6_r+=(__curius_id_4_d.HasValue?__curius_nullable_value(__curius_id_4_d, ""Nullable object must have a value. at CSharp1And2NullableAndIteratorsKernels.cs(68,31)"")*2:(-2.0));
 __curius_id_6_r+=(__curius_id_5_back.HasValue?__curius_id_5_back.Value:(-3));
 return __curius_id_6_r;
 }
@@ -194,8 +194,8 @@ __curius_switch_1_state_1:
 System_Nullable<long long> __curius_id_3_l = __curius_ctx->__curius_id_2_p;
 System_Nullable<double> __curius_id_4_d = __curius_ctx->__curius_id_2_p;
 System_Nullable<int> __curius_id_5_back = (System_Nullable<int>)__curius_id_3_l;
-double __curius_id_6_r = (__curius_id_3_l.HasValue?__curius_id_3_l.Value:(-1LL));
-__curius_id_6_r+=(__curius_id_4_d.HasValue?__curius_id_4_d.Value*2:(-2.0));
+double __curius_id_6_r = (__curius_id_3_l.HasValue?__curius_nullable_value(__curius_id_3_l, ""Nullable object must have a value. at CSharp1And2NullableAndIteratorsKernels.cs(96,37)""):(-1LL));
+__curius_id_6_r+=(__curius_id_4_d.HasValue?__curius_nullable_value(__curius_id_4_d, ""Nullable object must have a value. at CSharp1And2NullableAndIteratorsKernels.cs(97,31)"")*2:(-2.0));
 __curius_id_6_r+=(__curius_id_5_back.HasValue?__curius_id_5_back.Value:(-3));
 *__curius_result = __curius_id_6_r;
 __curius_state = 0;return true;
@@ -211,7 +211,7 @@ return false;
 inline int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__NullableExplicitTypeKernels__NullableExplicitType(int __curius_id_0_t, CuriusArray<int> __curius_id_1_a){
 System_Nullable<int> __curius_id_2_n = System_Nullable<int>{__curius_id_0_t};
 System_Nullable<int> __curius_id_3_e = __curius_type<System_Nullable<int>>();
-int __curius_id_4_r = __curius_add_i32(__curius_add_i32(__curius_id_2_n.Value,(__curius_id_3_e.HasValue?1000:0)),(__curius_id_2_n.HasValue?100:0));
+int __curius_id_4_r = __curius_add_i32(__curius_add_i32(__curius_nullable_value(__curius_id_2_n, ""Nullable object must have a value. at CSharp1And2NullableAndIteratorsKernels.cs(120,21)""),(__curius_id_3_e.HasValue?1000:0)),(__curius_id_2_n.HasValue?100:0));
 return __curius_id_4_r;
 }
 
@@ -244,7 +244,7 @@ return false;
 case 1:
 __curius_switch_1_state_1:
 {
-int __curius_id_4_r = __curius_add_i32(__curius_add_i32(__curius_ctx->__curius_id_2_n.Value,(__curius_ctx->__curius_id_3_e.HasValue?1000:0)),(__curius_ctx->__curius_id_2_n.HasValue?100:0));
+int __curius_id_4_r = __curius_add_i32(__curius_add_i32(__curius_nullable_value(__curius_ctx->__curius_id_2_n, ""Nullable object must have a value. at CSharp1And2NullableAndIteratorsKernels.cs(141,21)""),(__curius_ctx->__curius_id_3_e.HasValue?1000:0)),(__curius_ctx->__curius_id_2_n.HasValue?100:0));
 *__curius_result = __curius_id_4_r;
 __curius_state = 0;return true;
 __curius_state = 0;return true;
@@ -274,7 +274,7 @@ return __curius_self;
 #endif
 inline int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__NullableStructValueKernels__NullableStructValue(int __curius_id_0_t, CuriusArray<int> __curius_id_1_a){
 System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__Nv> __curius_id_2_v = (__curius_id_0_t%2==0?System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__Nv>(__curius_ctor_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__Nv(__curius_id_0_t)):(System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__Nv>)nullptr);
-int __curius_id_3_r = (__curius_id_2_v.HasValue?__curius_id_2_v.Value.__curius_mb_X:(-1));
+int __curius_id_3_r = (__curius_id_2_v.HasValue?__curius_nullable_value(__curius_id_2_v, ""Nullable object must have a value. at CSharp1And2NullableAndIteratorsKernels.cs(164,34)"").__curius_mb_X:(-1));
 __curius_id_3_r=__curius_add_i32(__curius_id_3_r,(([&]() {
 auto __curius_coalesce_tmp = __curius_id_2_v;
 return __curius_coalesce_tmp.HasValue ? __curius_coalesce_tmp.Value : __curius_ctor_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__Nv(100);
@@ -325,7 +325,7 @@ return false;
 case 1:
 __curius_switch_1_state_1:
 {
-int __curius_id_3_r = (__curius_ctx->__curius_id_2_v.HasValue?__curius_ctx->__curius_id_2_v.Value.__curius_mb_X:(-1));
+int __curius_id_3_r = (__curius_ctx->__curius_id_2_v.HasValue?__curius_nullable_value(__curius_ctx->__curius_id_2_v, ""Nullable object must have a value. at CSharp1And2NullableAndIteratorsKernels.cs(185,34)"").__curius_mb_X:(-1));
 __curius_id_3_r=__curius_add_i32(__curius_id_3_r,(([&]() {
 auto __curius_coalesce_tmp = __curius_ctx->__curius_id_2_v;
 return __curius_coalesce_tmp.HasValue ? __curius_coalesce_tmp.Value : __curius_ctor_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__Nv(100);
@@ -3896,6 +3896,8 @@ internal static class __curius_sites
 {
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[] Table = new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[]
 {
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(692479852u, "CSharp1And2NullableAndIteratorsKernels.cs", 82, 37, "NullableConversionsKernel", "Nullable object must have a value."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(659237205u, "CSharp1And2NullableAndIteratorsKernels.cs", 83, 31, "NullableConversionsKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(432105757u, "CSharp1And2NullableAndIteratorsKernels.cs", 85, 13, "NullableConversionsKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1362843333u, "CSharp1And2NullableAndIteratorsKernels.cs", 106, 13, "NullableConversionsAfterBarrierKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(839877242u, "CSharp1And2NullableAndIteratorsKernels.cs", 106, 55, "NullableConversionsAfterBarrierKernel", "Curius: a null array is passed to the non-nullable parameter 'a' of NullableConversionsAfterBarrier. Curius checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (int[]?) to keep the C# behavior."),
@@ -3928,8 +3930,8 @@ System_Nullable<int> __curius_id_3_p = (__curius_id_2_t%2==0?System_Nullable<int
 System_Nullable<long long> __curius_id_4_l = __curius_id_3_p;
 System_Nullable<double> __curius_id_5_d = __curius_id_3_p;
 System_Nullable<int> __curius_id_6_back = (System_Nullable<int>)__curius_id_4_l;
-double __curius_id_7_r = (__curius_id_4_l.HasValue?__curius_id_4_l.Value:(-1LL));
-__curius_id_7_r+=(__curius_id_5_d.HasValue?__curius_id_5_d.Value*2:(-2.0));
+double __curius_id_7_r = (__curius_id_4_l.HasValue?__curius_nullable_value(__curius_id_4_l, 692479852u):(-1LL));
+__curius_id_7_r+=(__curius_id_5_d.HasValue?__curius_nullable_value(__curius_id_5_d, 659237205u)*2:(-2.0));
 __curius_id_7_r+=(__curius_id_6_back.HasValue?__curius_id_6_back.Value:(-3));
 __curius_array_at(__curius_id_0_o, __curius_id_2_t, 432105757u)=__curius_id_7_r;
 __curius_state=-1;
@@ -5283,6 +5285,7 @@ internal static class __curius_sites
 {
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[] Table = new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[]
 {
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(352756663u, "CSharp1And2NullableAndIteratorsKernels.cs", 131, 21, "NullableExplicitTypeKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(653761459u, "CSharp1And2NullableAndIteratorsKernels.cs", 132, 13, "NullableExplicitTypeKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(784902511u, "CSharp1And2NullableAndIteratorsKernels.cs", 149, 13, "NullableExplicitTypeAfterBarrierKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(66280828u, "CSharp1And2NullableAndIteratorsKernels.cs", 149, 56, "NullableExplicitTypeAfterBarrierKernel", "Curius: a null array is passed to the non-nullable parameter 'a' of NullableExplicitTypeAfterBarrier. Curius checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (int[]?) to keep the C# behavior."),
@@ -5313,7 +5316,7 @@ __curius_switch_1_state_0:
 int __curius_id_2_t = (int)threadIdx.x;
 System_Nullable<int> __curius_id_3_n = System_Nullable<int>{__curius_id_2_t};
 System_Nullable<int> __curius_id_4_e = __curius_type<System_Nullable<int>>();
-int __curius_id_5_r = __curius_add_i32(__curius_add_i32(__curius_id_3_n.Value,(__curius_id_4_e.HasValue?1000:0)),(__curius_id_3_n.HasValue?100:0));
+int __curius_id_5_r = __curius_add_i32(__curius_add_i32(__curius_nullable_value(__curius_id_3_n, 352756663u),(__curius_id_4_e.HasValue?1000:0)),(__curius_id_3_n.HasValue?100:0));
 __curius_array_at(__curius_id_0_o, __curius_id_2_t, 653761459u)=__curius_id_5_r;
 __curius_state=-1;
 return;
@@ -6025,6 +6028,7 @@ internal static class __curius_sites
 {
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[] Table = new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[]
 {
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1290248u, "CSharp1And2NullableAndIteratorsKernels.cs", 175, 34, "NullableStructValueKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1358295569u, "CSharp1And2NullableAndIteratorsKernels.cs", 177, 13, "NullableStructValueKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(650134143u, "CSharp1And2NullableAndIteratorsKernels.cs", 194, 13, "NullableStructValueAfterBarrierKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1100385884u, "CSharp1And2NullableAndIteratorsKernels.cs", 194, 55, "NullableStructValueAfterBarrierKernel", "Curius: a null array is passed to the non-nullable parameter 'a' of NullableStructValueAfterBarrier. Curius checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (int[]?) to keep the C# behavior."),
@@ -6070,7 +6074,7 @@ __curius_switch_1_state_0:
 {
 int __curius_id_2_t = (int)threadIdx.x;
 System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__Nv> __curius_id_3_v = (__curius_id_2_t%2==0?System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__Nv>(__curius_ctor_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__Nv(__curius_id_2_t)):(System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__Nv>)nullptr);
-int __curius_id_4_r = (__curius_id_3_v.HasValue?__curius_id_3_v.Value.__curius_mb_X:(-1));
+int __curius_id_4_r = (__curius_id_3_v.HasValue?__curius_nullable_value(__curius_id_3_v, 1290248u).__curius_mb_X:(-1));
 __curius_id_4_r=__curius_add_i32(__curius_id_4_r,(([&]() {
 auto __curius_coalesce_tmp = __curius_id_3_v;
 return __curius_coalesce_tmp.HasValue ? __curius_coalesce_tmp.Value : __curius_ctor_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__Nv(100);

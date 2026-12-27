@@ -102,6 +102,10 @@ internal static class MemoryResolver
                 all |= references.HasUnknownTarget(refLocal);
                 CollectSources(values, references, refLocal, memories, visited, isLocation: true, ref all);
                 break;
+            // x = ref y: the parameter may name any variable or memory that the method can reach
+            case IParameterReferenceOperation { Parameter: var rebound } when RefBindings.IsRebound(rebound):
+                all = true;
+                break;
             case IParameterReferenceOperation { Parameter: var parameter }
                 when values.TryGetIndex(parameter, out var index):
                 memories.Add(index);
@@ -175,6 +179,11 @@ internal static class MemoryResolver
         if (values.TryGetIndex(name, out var index))
         {
             memories.Add(index);
+        }
+
+        if (name is IParameterSymbol parameter && RefBindings.IsRebound(parameter))
+        {
+            all = true;
         }
 
         if (name is ILocalSymbol local)

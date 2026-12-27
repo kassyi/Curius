@@ -1451,7 +1451,7 @@ __curius_launch_epoch = __curius_epoch;
 int __curius_id_3_tid = (int)threadIdx.x;
 int __curius_id_4_x = __curius_array_at(__curius_id_0_a, __curius_id_3_tid, 1106086707u);
 __curius_array_at(__curius_id_2_result, 0, 1950571945u)=__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__EvaluationOrderKernels__Combine(__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__EvaluationOrderKernels__Pure(__curius_id_4_x),__curius_array_at(__curius_id_0_a, __curius_id_3_tid, 1015574581u));
-__curius_array_at(__curius_id_2_result, 1, 1883055325u)=__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__EvaluationOrderKernels__Combine(__curius_array_at(__curius_id_0_a, __curius_id_3_tid, 1241670382u),__curius_array_at(__curius_id_1_b, __curius_id_3_tid, 460946187u));
+__curius_array_at(__curius_id_2_result, 1, 1883055325u)=(__curius_args{static_cast<int>(__curius_array_at(__curius_id_0_a, __curius_id_3_tid, 1241670382u)), static_cast<int>(__curius_array_at(__curius_id_1_b, __curius_id_3_tid, 460946187u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__EvaluationOrderKernels__Combine(__curius_seq_0,__curius_seq_1); }));
 int __curius_id_5_i = 0;
 __curius_array_at(__curius_id_2_result, 2, 1705939085u)=max(__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__EvaluationOrderKernels__Next(&__curius_id_5_i),5);
 }

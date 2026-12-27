@@ -350,6 +350,13 @@ internal static class SymbolExtensions
     public static bool IsPartialWithoutImplementation([NotNullWhen(true)] this IMethodSymbol? method) =>
         method is { IsPartialDefinition: true, PartialImplementationPart: null };
 
+    /// <summary>Whether a declaration of <paramref name="type"/> in this compilation is <c>partial</c>.</summary>
+    public static bool IsDeclaredPartial(this INamedTypeSymbol type) =>
+        type.DeclaringSyntaxReferences
+            .AsStackEnumerable()
+            .Any(static reference => reference.GetSyntax() is TypeDeclarationSyntax declaration &&
+                                     declaration.Modifiers.Any(SyntaxKind.PartialKeyword));
+
     /// <summary>
     /// Whether <paramref name="constructor"/> is the primary constructor of its type (<c>struct S(int a)</c>,
     /// <c>record struct R(int X)</c>), declared in source by the parameter list of the type declaration.

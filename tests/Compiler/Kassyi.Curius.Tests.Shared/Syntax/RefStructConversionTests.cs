@@ -43,6 +43,20 @@ public partial class RefStructConversionTests : TranspilerTestBase
 
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
+    public void RefStructWithAConversion_FieldsThatNothingAssigns_AreZero() =>
+        OnEveryPath(static () =>
+        {
+            int[] input = [3, 1000];
+            int[] rest = new int[input.Length * 4];
+            Array.Fill(rest, -1);
+
+            RefStructConversionKernels.LaunchUnassignedRefStructFieldsKernel(input, rest, blockDimX: 2);
+
+            Assert.Equal(new int[rest.Length], rest);
+        });
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
     public void RefStructToRefStructConversion_ValidInputValues_RunsBodyAndComputesPadsAndConversions() =>
         OnEveryPath(static () =>
         {

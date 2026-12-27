@@ -117,9 +117,11 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1075699668u, "OptionalArra
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1400638278u, "OptionalArrayKernels.cs", 89, 23, "ImmutableAddKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1634038542u, "OptionalArrayKernels.cs", 98, 13, "OptionalMemoryKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1218725668u, "OptionalArrayKernels.cs", 98, 20, "OptionalMemoryKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(611834648u, "OptionalArrayKernels.cs", 98, 27, "OptionalMemoryKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(247601666u, "OptionalArrayKernels.cs", 108, 13, "OptionalSegmentKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1765075708u, "OptionalArrayKernels.cs", 108, 20, "OptionalSegmentKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1460982493u, "OptionalArrayKernels.cs", 108, 27, "OptionalSegmentKernel", "Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(360237134u, "OptionalArrayKernels.cs", 108, 27, "OptionalSegmentKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(92306758u, "OptionalArrayKernels.cs", 115, 16, "ScaleKernel", "Curius: a null array is read"),
 };
 }
@@ -1623,7 +1625,7 @@ if(__curius_id_1_bias.HasValue)
 {
 __curius_array_at(__curius_id_0_x, __curius_id_2_i, 1634038542u)=([&]() {
 auto __curius_seq_0 = __curius_array_at(__curius_id_0_x, __curius_id_2_i, 1218725668u);
-auto __curius_seq_1 = __curius_id_1_bias.Value[__curius_id_2_i];
+auto __curius_seq_1 = __curius_nullable_value(__curius_id_1_bias, 611834648u)[__curius_id_2_i];
 return __curius_seq_0+__curius_seq_1;
 }());
 }
@@ -1839,7 +1841,7 @@ if((__curius_id_1_bias.HasValue))
 {
 __curius_array_at(__curius_id_0_x, __curius_id_2_i, 247601666u)=([&]() {
 auto __curius_seq_0 = __curius_array_at(__curius_id_0_x, __curius_id_2_i, 1765075708u);
-auto __curius_seq_1 = __curius_segment_at(__curius_id_1_bias.Value, __curius_id_2_i, 1460982493u);
+auto __curius_seq_1 = __curius_segment_at(__curius_nullable_value(__curius_id_1_bias, 360237134u), __curius_id_2_i, 1460982493u);
 return __curius_seq_0+__curius_seq_1;
 }());
 }

@@ -319,7 +319,8 @@ internal static class StateMachineOnlyFormFinder
     /// CURI0039 (<see cref="StateMachineOnlyForm.HeldRefLocal"/>, CURI0003: rebound with <c>= ref</c>, used in another
     /// state, or a <c>ref</c> foreach variable that holds no split), then the span locals that a state reads before it
     /// writes them (<see cref="StateMachineOnlyForm.HeldRefStruct"/>, CURI0039 of the generator), in the order of the
-    /// frame. The name of a span is its identifier.
+    /// frame, then the parameters whose change a split loses (the same form). The name of a span or a parameter is its
+    /// identifier.
     /// </summary>
     internal static ImmutableArray<StateMachineOnlyFinding> FindHeldRefForms(
         LoweredStateMachine lowered,
@@ -341,6 +342,13 @@ internal static class StateMachineOnlyFormFinder
             found.Add(new StateMachineOnlyFinding(
                 StateMachineOnlyForm.HeldRefStruct, HeldRefLocalSite.IdentifierLocation(span, model),
                 span.Identifier.ValueText, Node: span));
+        }
+
+        foreach (var parameter in lowered.ParametersAcrossStates)
+        {
+            found.Add(new StateMachineOnlyFinding(
+                StateMachineOnlyForm.HeldRefStruct, HeldRefLocalSite.IdentifierLocation(parameter, model),
+                parameter.Identifier.ValueText, Node: parameter));
         }
 
         return found.ToImmutable();

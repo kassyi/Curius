@@ -261,35 +261,6 @@ internal static class EvaluationOrder
         BeginCallCore(ref context, call, default, arguments, callee, spillAll, isCall, instanceReceiver: receiver);
 
     /// <summary>
-    /// Whether <see cref="BeginCall"/> would leave the arguments of an instance call on <paramref name="receiver"/> in the
-    /// order C++ picks: two arguments interfere, and an argument, moved into a temporary or not, interferes with the
-    /// receiver, which the call evaluates after the temporaries and nvcc not always before the rest. A call on a copy of
-    /// its receiver has no such limit: the copy is the first temporary (<see cref="BeginReceiverCall"/> with
-    /// <see cref="ReceiverForm.Copy"/>).
-    /// </summary>
-    public static bool LeavesArgumentsUnsequenced(ExpressionSyntax receiver,
-        SeparatedSyntaxList<ArgumentSyntax> arguments, IMethodSymbol? callee, SemanticModel model)
-    {
-        if (arguments.Count < 2)
-        {
-            return false;
-        }
-
-        var effects = ArrayPool<ExpressionEffects>.Shared.Rent(arguments.Count);
-        try
-        {
-            var effectsSpan = effects.AsSpan(0, arguments.Count);
-            CollectCallEffects(default, arguments, callee, model, effectsSpan);
-            var last = LastSpilledOperand(effectsSpan);
-            return last >= 0 && InterferesWithReceiver(receiver, effectsSpan, arguments.Count - 1, model);
-        }
-        finally
-        {
-            ArrayPool<ExpressionEffects>.Shared.Return(effects, clearArray: true);
-        }
-    }
-
-    /// <summary>
     /// Starts a call in reduced extension form (<c>receiver.M(arguments)</c>) that C++ emits as a static call
     /// (<c>M(receiver, arguments)</c>): when the receiver and arguments (or two arguments) interfere, writes them
     /// in the C# evaluation order (receiver first, then arguments left-to-right) and the start of the lambda that passes them.
@@ -439,7 +410,7 @@ internal static class EvaluationOrder
 
             // The null check of a non-nullable array argument (ArgumentNullCheckEmitter.PlanArgument) is written around the
             // argument in the call, after every argument is evaluated
-            effects[i + offset] = argument.WithThrow(
+            effects[i + offset] = argument.WithCallCheck(
                 parameter != null && ArgumentNullCheck.ChecksArgument(arguments[i].Expression, parameter, model));
         }
     }
@@ -448,17 +419,9 @@ internal static class EvaluationOrder
         ReadOnlySpan<ExpressionEffects> effects,
         ExpressionSyntax? instanceReceiver,
         bool spillAll,
-        SemanticModel model)
-    {
-        if (spillAll)
-        {
-            return true;
-        }
-
-        var last = LastSpilledOperand(effects);
-        return last >= 0 &&
-               (instanceReceiver == null || !InterferesWithReceiver(instanceReceiver, effects, last, model));
-    }
+        SemanticModel model) =>
+        spillAll || OperandEvaluationOrder.MustSequenceArguments(effects,
+            instanceReceiver == null ? null : ExpressionEffects.OfLocation(instanceReceiver, model));
 
     // Writes the operands and the start of the call over them. Every operand is moved, also one after the last that
     // interferes: the temporaries of an operand that stays in the lambda would end with it, before a reference that the
@@ -752,23 +715,6 @@ internal static class EvaluationOrder
         }
 
         return current is MemberAccessExpressionSyntax or ElementAccessExpressionSyntax;
-    }
-
-    // Whether an argument up to last interferes with the location of the receiver, which the lambda would evaluate
-    // after it
-    private static bool InterferesWithReceiver(ExpressionSyntax receiver, ReadOnlySpan<ExpressionEffects> effects, int last,
-        SemanticModel model)
-    {
-        var receiverEffects = ExpressionEffects.OfLocation(receiver, model);
-        for (var i = 0; i <= last && i < effects.Length; i++)
-        {
-            if (!effects[i].IsEmpty && receiverEffects.InterferesWith(effects[i]))
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     // <P> __curius_seq_<n> = <argument>; where <P> is the parameter type (a value is converted when it is evaluated, as

@@ -14465,9 +14465,9 @@ unsigned char __curius_mb_A;
 __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner __curius_mb_Inner;
 __device__ inline int __curius_mb_OwnTwice() const {
 return ([&]() {
-auto&& __curius_seq_0 = (*this);
-auto __curius_seq_1 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_0.__curius_mb_Inner));
-return __curius_seq_1.__curius_mb_Twice();
+auto&& __curius_seq_4 = (*this);
+auto __curius_seq_5 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_4.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_4.__curius_mb_Inner));
+return __curius_seq_5.__curius_mb_Twice();
 }());
 }
 }
@@ -14494,8 +14494,8 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-__curius_array_at(__curius_id_1_r, 0, 2112357444u)=__curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__BumpAndAddThrough(&__curius_array_at(__curius_id_0_d, 0, 846272775u).__curius_mb_Inner,&__curius_array_at(__curius_id_0_d, 0, 433964998u).__curius_mb_Inner.__curius_mb_X);
-__curius_array_at(__curius_id_1_r, 1, 1538372564u)=__curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__BumpAndAddThrough(&__curius_array_at(__curius_id_0_d, 0, 2048587369u).__curius_mb_Inner,&__curius_array_at(__curius_id_0_d, 0, 993483173u).__curius_mb_Inner.__curius_mb_X);
+__curius_array_at(__curius_id_1_r, 0, 2112357444u)=(__curius_args{&__curius_array_at(__curius_id_0_d, 0, 846272775u).__curius_mb_Inner, &__curius_array_at(__curius_id_0_d, 0, 433964998u).__curius_mb_Inner.__curius_mb_X}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__BumpAndAddThrough(__curius_seq_0,__curius_seq_1); }));
+__curius_array_at(__curius_id_1_r, 1, 1538372564u)=(__curius_args{&__curius_array_at(__curius_id_0_d, 0, 2048587369u).__curius_mb_Inner, &__curius_array_at(__curius_id_0_d, 0, 993483173u).__curius_mb_Inner.__curius_mb_X}.call([&](auto&& __curius_seq_2, auto&& __curius_seq_3) { return __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__BumpAndAddThrough(__curius_seq_2,__curius_seq_3); }));
 __curius_state=-1;
 return;
 }
@@ -16089,9 +16089,9 @@ unsigned char __curius_mb_A;
 __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner __curius_mb_Inner;
 __device__ inline int __curius_mb_OwnTwice() const {
 return ([&]() {
-auto&& __curius_seq_0 = (*this);
-auto __curius_seq_1 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_0.__curius_mb_Inner));
-return __curius_seq_1.__curius_mb_Twice();
+auto&& __curius_seq_4 = (*this);
+auto __curius_seq_5 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_4.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_4.__curius_mb_Inner));
+return __curius_seq_5.__curius_mb_Twice();
 }());
 }
 }
@@ -16118,7 +16118,7 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-__curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__AddXToSelected(&__curius_array_at(__curius_id_0_d, 0, 1275659671u),&__curius_array_at(__curius_id_1_r, 0, 1756632537u),&__curius_array_at(__curius_id_1_r, 1, 1273612459u),__curius_array_at(__curius_id_1_r, 2, 1709821889u)==1);
+(__curius_args{&__curius_array_at(__curius_id_0_d, 0, 1275659671u), &__curius_array_at(__curius_id_1_r, 0, 1756632537u), &__curius_array_at(__curius_id_1_r, 1, 1273612459u), static_cast<bool>(__curius_array_at(__curius_id_1_r, 2, 1709821889u)==1)}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1, auto&& __curius_seq_2, auto&& __curius_seq_3) { return __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__AddXToSelected(__curius_seq_0,__curius_seq_1,__curius_seq_2,__curius_seq_3); }));
 __curius_state=-1;
 return;
 }

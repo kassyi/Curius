@@ -66,9 +66,11 @@ internal static class IrArgumentSequencing
                 : EffectsOfArgument(argument, context);
         }
 
-        var last = spillAll ? total - 1 : OperandEvaluationOrder.LastSpilledOperand(effects);
-        if (last < 0 || (instanceReceiver is not null && !spillAll &&
-                         InterferesWithReceiver(instanceReceiver, effects, last, context)))
+        // No call reaches the receiver yet: the calls the pass sequences with an instance receiver are written by other
+        // rules, and the BCL mappings are static
+        if (!spillAll && !OperandEvaluationOrder.MustSequenceArguments(effects, instanceReceiver is null
+                ? null
+                : IrEffects.OfLocation(instanceReceiver, context.Compilation, false, IrTrapReading.Decided)))
         {
             return IrSequencePlan.None;
         }
@@ -307,13 +309,13 @@ internal static class IrArgumentSequencing
             _ => throw new InvalidOperationException($"A receiver has no temporary of kind {kind}.")
         };
 
-    // An argument, which may throw for the null check of its parameter
+    // An argument, which the call may check for null
     private static ExpressionEffects EffectsOfArgument(IrArgument argument, IrSequenceContext context)
     {
         var effects = IsLocation(argument.Value)
             ? IrEffects.OfLocation(argument.Value, context.Compilation, false, IrTrapReading.Decided)
             : IrEffects.Of(argument.Value, context.Compilation, IrTrapReading.Decided);
-        return effects.WithThrow(ChecksArgument(argument, context.Decisions));
+        return effects.WithCallCheck(ChecksArgument(argument, context.Decisions));
     }
 
     // Whether the call checks the argument for null: the parameter asks for it and the argument is not proven
@@ -325,24 +327,6 @@ internal static class IrArgumentSequencing
             ArgumentCheckKind.Array => !IrNonNullProof.IsProvenNonNull(argument.Value, context),
             _ => !IrNonNullProof.IsProvenStruct(argument.Value, context)
         };
-
-    // Whether an argument up to last interferes with the receiver, which the sequence would evaluate after it. As in
-    // EvaluationOrder.InterferesWithReceiver; no call reaches it yet: the calls the pass sequences with an instance
-    // receiver are written by other rules, and the BCL mappings are static
-    private static bool InterferesWithReceiver(IrExpression receiver, ExpressionEffects[] effects, int last,
-        IrSequenceContext context)
-    {
-        var receiverEffects = IrEffects.OfLocation(receiver, context.Compilation, false, IrTrapReading.Decided);
-        for (var index = 0; index <= last; index++)
-        {
-            if (!effects[index].IsEmpty && IrSequenceGate.Interferes(receiverEffects, effects[index]))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
 
     // A receiver passed by reference unconverted, or a stack array, is bound by reference
     private static IrSequenceTempKind KindOfReceiver(IrArgument receiver) =>

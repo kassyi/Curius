@@ -248,6 +248,35 @@ internal sealed class ManagedAccessorSet(IMethodSymbol caller, Compilation compi
             $"Operator macro target '{declaringType.Name}.{target.Name}' is not accessible here and is declared in struct '{declaringType.Name}', which is not accessible either: the managed CPU path calls such a target through [UnsafeAccessor], which can name an inaccessible class but not an inaccessible struct; make '{declaringType.Name}' or the target accessible here";
     }
 
+    /// <summary>
+    /// Why the managed path cannot call the target of <paramref name="macro"/>, or of an operator macro nested in it, from
+    /// code in <paramref name="within"/>; <see langword="null"/> when it can.
+    /// </summary>
+    public static string? FindUnreachableTarget(OperatorMacroResolver.OperatorMacro macro,
+        INamedTypeSymbol within, Compilation compilation)
+    {
+        if (macro.TargetMethod is { } target &&
+            GetUnreachableTargetFailure(target, within, compilation) is { } failure)
+        {
+            return failure;
+        }
+
+        if (macro.Nested.IsDefaultOrEmpty)
+        {
+            return null;
+        }
+
+        foreach (var nested in macro.Nested)
+        {
+            if (FindUnreachableTarget(nested.Inner, within, compilation) is { } innerFailure)
+            {
+                return innerFailure;
+            }
+        }
+
+        return null;
+    }
+
     private static void AppendReturnType(SourceWriter writer, IMethodSymbol target)
     {
         if (target.ReturnsVoid)

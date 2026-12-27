@@ -74,7 +74,8 @@ internal static class IrNullAgreementComparer
             }
         }
         else if (irCheck && (d.Site is not { } site || site.TrapKind != ArrayNullCheck.TrapKind ||
-                             site.Message != ArrayNullCheck.SiteMessage || site.Source.Span != syntax.Expression.Span))
+                             site.Message != ArrayNullCheck.SiteMessage ||
+                             site.Source.Span != UnwrapChecked(syntax.Expression).Span))
         {
             counts.Mismatches.Add($"{label}: ElementSite mismatch IR {d.Site}");
         }
@@ -87,13 +88,28 @@ internal static class IrNullAgreementComparer
         }
     }
 
+    // Roslyn gives checked(a) no operation of its own, so the site of the IR starts at a
+    private static ExpressionSyntax UnwrapChecked(ExpressionSyntax expression)
+    {
+        while (expression is CheckedExpressionSyntax checkedExpression)
+        {
+            expression = checkedExpression.Expression;
+        }
+
+        return expression;
+    }
+
     private static void CompareAssignment(IrAssignment assignment, AssignmentExpressionSyntax syntax,
         SemanticModel model, HashSet<ISymbol> frameSymbols, string where, IrNullAgreementCounts counts)
     {
         var d = assignment.Decided;
         var label = $"{where}: {syntax.Kind()} {syntax.Span}";
-        // The sequenced assignment of the syntax route plans the store of (a[i]) like that of a[i]
-        var leftElem = syntax.Left.UnwrapParentheses() as ElementAccessExpressionSyntax;
+        // The sequenced assignment of the syntax route plans the store of (a[i]) like that of a[i], and an operator macro
+        // also that of checked(a[i])
+        var left = OperatorMacroResolver.TryResolve(syntax, model, out _)
+            ? syntax.Left.UnwrapValueWrappers()
+            : syntax.Left.UnwrapParentheses();
+        var leftElem = left as ElementAccessExpressionSyntax;
         var legacyIsArrayElem = !assignment.IsRef && leftElem is not null &&
                                 ArrayNullCheck.IsArrayElement(leftElem, model);
         if ((d.Store is not null) != legacyIsArrayElem)
@@ -124,7 +140,8 @@ internal static class IrNullAgreementComparer
         {
             counts.Mismatches.Add($"{label}: Store.Site syntax {legacyHasSite} IR {irHasSite}");
         }
-        else if (store.Site is { } site && legacyHasSite && site.Source.Span != leftElem.Expression.Span)
+        else if (store.Site is { } site && legacyHasSite &&
+                 site.Source.Span != UnwrapChecked(leftElem.Expression).Span)
         {
             counts.Mismatches.Add($"{label}: Store.Site span IR {site.Source.Span}");
         }

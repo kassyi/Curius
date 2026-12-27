@@ -180,6 +180,8 @@ public static class AstLoweringPipeline
         return lowered with
         {
             SpansAcrossStates = SpanAcrossStates.Find(lowered, bodyModel, body.Parent as MethodDeclarationSyntax),
+            ParametersAcrossStates =
+                ParameterAcrossStates.Find(lowered, bodyModel, body.Parent as MethodDeclarationSyntax),
             GotosToChainedLabelsAcrossStates = statePlan.GotosToChainedLabelsAcrossStates
         };
     }
@@ -263,7 +265,7 @@ public static class AstLoweringPipeline
                                     reference.GetSyntax() is ForEachStatementSyntax loop &&
                                     RefForEachSplit.HoldsSplitPoint(
                                         loop,
-                                        bodyModel.Compilation.GetSemanticModel(loop.SyntaxTree)
+                                        bodyModel.Compilation.GetCachedSemanticModel(loop.SyntaxTree)
                                     );
             held.Add(new HeldRefLocal(field, isReportedLive || isForEachVariable));
         }
@@ -356,7 +358,7 @@ public static class AstLoweringPipeline
             : semanticModel.SyntaxTree == body.SyntaxTree ||
               !semanticModel.Compilation.ContainsSyntaxTree(body.SyntaxTree)
                 ? semanticModel
-                : semanticModel.Compilation.GetSemanticModel(body.SyntaxTree);
+                : semanticModel.Compilation.GetCachedSemanticModel(body.SyntaxTree);
 
     private static BlockSyntax ToBlock(SyntaxNode body, bool returnsValue)
     {
