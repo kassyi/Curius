@@ -9,7 +9,9 @@ public static class LibStaticConstructorLog
     public static int Count;
 }
 
-/// <summary>A class with an explicit static constructor, whose device function kernels of another assembly call.</summary>
+/// <summary>
+/// A class with an explicit static constructor, whose device function kernels of another assembly call.
+/// </summary>
 public static partial class LibStaticConstructor
 {
     static LibStaticConstructor() => LibStaticConstructorLog.Count++;

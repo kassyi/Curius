@@ -28,8 +28,8 @@ internal readonly record struct KernelHostModel
     public string StateMachineName { get; init; }
 
     /// <summary>
-    /// The managed stack model's unlowered method, qualified by the nested class that holds it when its class has static
-    /// initialization
+    /// The managed stack model's unlowered method, qualified by the nested class that holds it when its class has
+    /// static initialization
     /// (<c>__curius_holder_public.__curius_stackmodel_...</c>, <see cref="ManagedHolder"/>).
     /// </summary>
     public string StackFormName { get; init; }

@@ -49,9 +49,9 @@ internal sealed partial class ManagedExecutionRewriter
         var name = SpellRoutedName(callee, typeArguments, prefix);
         if (callee.IsStatic)
         {
-            // The managed version and the stack form of a static method of a type with static initialization are members
-            // of a nested class of the type, which the code of another type reaches through a forwarding method when the
-            // type has a static constructor (ManagedHolder)
+            // The managed version and the stack form of a static method of a type with static initialization are
+            // members of a nested class of the type, which the code of another type reaches through a forwarding method
+            // when the type has a static constructor (ManagedHolder)
             var containingType = callee.ContainingType.GetFullyQualifiedCsharpName();
             return SyntaxFactory.MemberAccessExpression(
                 SyntaxKind.SimpleMemberAccessExpression,
@@ -90,7 +90,8 @@ internal sealed partial class ManagedExecutionRewriter
         {
             if (TryGetRoutedMethod(node, out var method, out var prefix))
             {
-                return SpellCallee(method, (visited as GenericNameSyntax)?.TypeArgumentList, prefix, accessors.CallerType)
+                return SpellCallee(
+                        method, (visited as GenericNameSyntax)?.TypeArgumentList, prefix, accessors.CallerType)
                     .WithTriviaFrom(node);
             }
         }
@@ -113,7 +114,8 @@ internal sealed partial class ManagedExecutionRewriter
         if (TryGetRoutedMethod(node, out var method, out var prefix))
         {
             var receiver = (visited as MemberAccessExpressionSyntax)?.Expression ?? node.Expression;
-            return SpellCallee(method, typeArguments, prefix, accessors.CallerType, receiver, node.Kind()).WithTriviaFrom(node);
+            return SpellCallee(method, typeArguments, prefix, accessors.CallerType, receiver, node.Kind())
+                .WithTriviaFrom(node);
         }
 
         if (node.IsKind(SyntaxKind.SimpleMemberAccessExpression) &&

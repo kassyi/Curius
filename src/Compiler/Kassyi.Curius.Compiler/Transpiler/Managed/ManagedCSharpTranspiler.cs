@@ -447,9 +447,9 @@ internal static class ManagedCSharpTranspiler
             accessors.WriteTo(writer);
         }
 
-        // The code of other types calls the copy through the declaring type, which starts the type's initialization as a
-        // call of the user's method does (ManagedHolder.HasForwarder). A kernel is called only by its launcher, which is a
-        // member of its own type
+        // The code of other types calls the copy through the declaring type, which starts the type's initialization as
+        // a call of the user's method does (ManagedHolder.HasForwarder). A kernel is called only by its launcher, which
+        // is a member of its own type
         if (!isKernel && ManagedHolder.HasForwarder(methodSymbol))
         {
             writer.AppendLine(ManagedStateMachineEmitter.EditorBrowsableNever);
@@ -467,7 +467,8 @@ internal static class ManagedCSharpTranspiler
         var arguments = SyntaxFactory.SeparatedList<ArgumentSyntax>();
         foreach (var parameter in copy.ParameterList.Parameters)
         {
-            arguments = arguments.Add(SyntaxFactory.Argument(SyntaxFactory.IdentifierName(parameter.Identifier.WithoutTrivia()))
+            var name = SyntaxFactory.IdentifierName(parameter.Identifier.WithoutTrivia());
+            arguments = arguments.Add(SyntaxFactory.Argument(name)
                 .WithRefKindKeyword(GetArgumentRefKind(parameter.Modifiers)));
         }
 

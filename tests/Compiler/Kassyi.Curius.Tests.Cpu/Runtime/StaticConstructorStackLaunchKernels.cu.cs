@@ -9,7 +9,9 @@ namespace Kassyi.Curius.Tests.Cpu.Runtime;
 // other test touches that class. Each kernel runs on the managed stack model: its GPU threads run on worker threads,
 // while the thread that started the initialization of the class waits for the launch to end
 
-/// <summary>A kernel that asks for the stack model, launched from the explicit static constructor of its class.</summary>
+/// <summary>
+/// A kernel that asks for the stack model, launched from the explicit static constructor of its class.
+/// </summary>
 [SkipSnapshotConsistency("Verified by StaticConstructorStackLaunchTests")]
 public static partial class StackConstructorKernels
 {
