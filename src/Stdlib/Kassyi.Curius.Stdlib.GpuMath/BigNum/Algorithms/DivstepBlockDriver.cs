@@ -864,13 +864,9 @@ internal sealed unsafe class DivstepBlockDriver : IDisposable
             }
         }
 
-        // The driver thread completed a waiting RunBlock before it ended; that RunBlock leaves its wait at once
-        var spin = default(SpinWait);
-        while (Volatile.Read(ref _waiting) != 0)
-        {
-            spin.SpinOnce();
-        }
-
+        // No wait for a RunBlock that is still leaving: the driver thread completed its request before it ended, and after
+        // that the caller reads only its own request, never what the free below releases. A wait here would be one more
+        // wait that an interrupt can end before the free
         if (ReleaseResources() is { } failure)
         {
             ExceptionDispatchInfo.Throw(failure);
