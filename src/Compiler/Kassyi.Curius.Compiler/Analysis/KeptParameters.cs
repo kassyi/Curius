@@ -234,6 +234,14 @@ internal static class KeptParameters
     /// </summary>
     public static bool HoldsReference(ITypeSymbol type)
     {
+        using var visits = StructVisits.Start();
+        return HoldsReference(type, visits);
+    }
+
+    // [WHY] Each struct is searched once (visits), also one that holds itself (CS0523), which the IDE analyzes while it is
+    // being typed
+    private static bool HoldsReference(ITypeSymbol type, StructVisits visits)
+    {
         // Pointers, enums, numbers and the structs made only of these
         if (type.IsUnmanagedType)
         {
@@ -245,9 +253,14 @@ internal static class KeptParameters
             return true;
         }
 
+        if (!visits.TryVisit(named))
+        {
+            return false;
+        }
+
         foreach (var member in StructAbiMembers.Get(named))
         {
-            if (member.StorageField is not { RefKind: RefKind.None } || HoldsReference(member.Type))
+            if (member.StorageField is not { RefKind: RefKind.None } || HoldsReference(member.Type, visits))
             {
                 return true;
             }
@@ -263,7 +276,11 @@ internal static class KeptParameters
     /// its elements is one part.
     /// </summary>
     public static void AddReferences(ImmutableArray<StructAbiMember> path,
-        ImmutableArray<ImmutableArray<StructAbiMember>>.Builder references)
+        ImmutableArray<ImmutableArray<StructAbiMember>>.Builder references) =>
+        AddReferences(path, references, structs: null);
+
+    private static void AddReferences(ImmutableArray<StructAbiMember> path,
+        ImmutableArray<ImmutableArray<StructAbiMember>>.Builder references, StructPath? structs)
     {
         var last = path[path.Length - 1];
         if (last.StorageField is { RefKind: RefKind.None } && !HoldsReference(last.Type))
@@ -274,9 +291,15 @@ internal static class KeptParameters
         if (last is { StorageField.RefKind: RefKind.None, Type: INamedTypeSymbol { IsValueType: true } named } &&
             !named.IsSpanOrReadOnlySpan() && IsListed(named) && !VariableUses.IsInlineArray(named))
         {
+            using var step = StructPath.Enter(structs, named);
+            if (step.IsCycle)
+            {
+                return;
+            }
+
             foreach (var member in StructAbiMembers.Get(named))
             {
-                AddReferences(path.Add(member), references);
+                AddReferences(path.Add(member), references, step.Path);
             }
 
             return;
@@ -311,7 +334,9 @@ internal static class KeptParameters
         public ImmutableArray<ImmutableArray<StructAbiMember>>.Builder PassedAgain { get; } =
             ImmutableArray.CreateBuilder<ImmutableArray<StructAbiMember>>();
 
-        public bool TryAdd(ITypeSymbol type, ImmutableArray<StructAbiMember> path)
+        public bool TryAdd(ITypeSymbol type, ImmutableArray<StructAbiMember> path) => TryAdd(type, path, structs: null);
+
+        private bool TryAdd(ITypeSymbol type, ImmutableArray<StructAbiMember> path, StructPath? structs)
         {
             if (!HoldsReference(type))
             {
@@ -345,6 +370,13 @@ internal static class KeptParameters
                 return true;
             }
 
+            // A struct that holds itself (CS0523) has no last part
+            using var step = StructPath.Enter(structs, named);
+            if (step.IsCycle)
+            {
+                return false;
+            }
+
             foreach (var member in StructAbiMembers.Get(named))
             {
                 // A member without a field of its own has no bytes that anything could keep or pass again
@@ -357,7 +389,7 @@ internal static class KeptParameters
                 {
                     PassedAgain.Add(path.Add(member));
                 }
-                else if (!TryAdd(member.Type, path.Add(member)))
+                else if (!TryAdd(member.Type, path.Add(member), step.Path))
                 {
                     return false;
                 }

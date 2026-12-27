@@ -144,6 +144,13 @@ internal sealed class ReferenceEscapes
     // A number, or a struct made only of numbers
     private static bool HoldsNoAddress(ITypeSymbol type)
     {
+        using var visits = StructVisits.Start();
+        return HoldsNoAddress(type, visits);
+    }
+
+    // [WHY] Each struct is searched once (visits), also one that holds itself (CS0523)
+    private static bool HoldsNoAddress(ITypeSymbol type, StructVisits visits)
+    {
         if (type is { TypeKind: TypeKind.Enum } or
             {
                 IsValueType: true,
@@ -153,11 +160,25 @@ internal sealed class ReferenceEscapes
             return true;
         }
 
-        return type is INamedTypeSymbol { IsUnmanagedType: true, SpecialType: SpecialType.None } &&
-               type.GetMembers()
-                   .AsStackEnumerable()
-                   .OfType<IFieldSymbol>()
-                   .All(static field => field.IsStatic || HoldsNoAddress(field.Type));
+        if (type is not INamedTypeSymbol { IsUnmanagedType: true, SpecialType: SpecialType.None })
+        {
+            return false;
+        }
+
+        if (!visits.TryVisit(type))
+        {
+            return true;
+        }
+
+        foreach (var member in type.GetMembers())
+        {
+            if (member is IFieldSymbol { IsStatic: false } field && !HoldsNoAddress(field.Type, visits))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     // What becomes of the reference to the part at <path> that <use> stands for

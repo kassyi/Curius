@@ -17161,9 +17161,25 @@
 - {file: "TestCases/Layout/CyclicStructs/CycleReasons.cu.cs", method: "CycleReasons.NullableKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Layout/CyclicStructs/CycleReasons.cu.cs", method: "CycleReasons.RingKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Layout/CyclicStructs/CyclicExplicitUnion.cu.cs", method: "CyclicExplicitUnion.UnionKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/CyclicRefStructParameters.cu.cs", method: "CyclicRefStructParameters.CyclicParametersKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/CyclicRefStructParameters.cu.cs", method: "CyclicRefStructParameters.PassNumbers", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/CyclicRefStructParameters.cu.cs", method: "CyclicRefStructParameters.ReadGrowing", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/CyclicRefStructParameters.cu.cs", method: "CyclicRefStructParameters.ReadHidden", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/CyclicRefStructParameters.cu.cs", method: "CyclicRefStructParameters.ReadMutual", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/CyclicRefStructParameters.cu.cs", method: "CyclicRefStructParameters.ReadNumbers", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/CyclicRefStructParameters.cu.cs", method: "CyclicRefStructParameters.ReadSelf", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/CyclicRefStructParameters.cu.cs", method: "Hidden.Get", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/CyclicRefStructParameters.cu.cs", method: "Hidden.Get", reason: "None", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/CyclicRefStructParameters.cu.cs", method: "Numbers.Clear", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/CyclicRefStructParameters.cu.cs", method: "Numbers.Clear", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/CyclicRefStructParameters.cu.cs", method: "Numbers.Clear", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/CyclicRefStructParameters.cu.cs", method: "Numbers.Clear", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Layout/CyclicStructs/CyclicStructDeviceFunction.cu.cs", method: "CyclicStructDeviceFunction.DeviceFunctionKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Layout/CyclicStructs/CyclicStructDeviceFunction.cu.cs", method: "CyclicStructDeviceFunction.Read", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Layout/CyclicStructs/CyclicStructDeviceFunction.cu.cs", method: "CyclicStructDeviceFunction.Read", reason: "None", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/CyclicStructFromExternFunction.cu.cs", method: "CyclicStructFromExternFunction.ExternFunctionKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/CyclicStructFromExternFunction.cu.cs", method: "CyclicStructFromExternFunction.Pass", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/CyclicStructFromExternFunction.cu.cs", method: "CyclicStructFromExternFunction.Read", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Layout/CyclicStructs/CyclicStructLocal.cu.cs", method: "CyclicStructLocal.LocalKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Layout/CyclicStructs/CyclicStructLocal.cu.cs", method: "CyclicStructLocal.Make", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Layout/CyclicStructs/CyclicStructLocal.cu.cs", method: "CyclicStructLocal.Make", reason: "UnsupportedForm", detail: "NativePlain:IrDefaultValue/Default", count: 1}
@@ -17179,6 +17195,8 @@
 - {file: "TestCases/Layout/CyclicStructs/NullableArgumentCycle.cu.cs", method: "NullableArgumentCycle.NullableArgumentKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Layout/CyclicStructs/NullableCyclicStruct.cu.cs", method: "NullableCyclicStruct.NullableKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Layout/CyclicStructs/NullableSwapCycle.cu.cs", method: "NullableSwapCycle.SwapKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/RefStructArraysOfOwnType.cu.cs", method: "RefStructArraysOfOwnType.ArraysOfOwnTypeKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/RefStructArraysOfOwnType.cu.cs", method: "RefStructArraysOfOwnType.Read", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Layout/CyclicStructs/SecondConstructionInaccessible.cu.cs", method: "SecondConstructionInaccessible.SecondConstructionKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Layout/CyclicStructs/SecondConstructionMultidimensional.cu.cs", method: "SecondConstructionMultidimensional.SecondConstructionKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Layout/CyclicStructs/SecondConstructionReservedName.cu.cs", method: "SecondConstructionReservedName.SecondConstructionKernel", kind: "Kernel", count: 1}

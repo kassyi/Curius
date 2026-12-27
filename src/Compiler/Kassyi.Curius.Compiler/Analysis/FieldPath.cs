@@ -34,7 +34,20 @@ internal readonly record struct FieldPath(ImmutableArray<IFieldSymbol> Fields, b
     }
 
     /// <summary>The part <paramref name="field"/> of this part.</summary>
-    public FieldPath Add(IFieldSymbol field) => IsKnown ? this with { Fields = Fields.Add(field) } : this;
+    /// <remarks>
+    /// [WHY] A second time through a field of a struct that holds itself (CS0523, which the IDE analyzes while it is being
+    /// typed) no field stands for the part: a member that runs itself on that field would make the path longer without end.
+    /// </remarks>
+    public FieldPath Add(IFieldSymbol field) =>
+        !IsKnown ? this : Repeats(field) ? Unknown : this with { Fields = Fields.Add(field) };
+
+    // Box<Box<int>>.Value.Value also names one definition twice, but Box does not hold itself
+    private bool Repeats(IFieldSymbol field) =>
+        Fields
+            .AsStackEnumerable()
+            .Any(field, static (earlier, added) =>
+                SymbolEqualityComparer.Default.Equals(earlier.OriginalDefinition, added.OriginalDefinition)) &&
+        GrowingGenericStructs.HoldsItselfByValue(field.ContainingType.OriginalDefinition);
 
     /// <summary>
     /// This part as seen from the part at <paramref name="start"/>, which it overlaps: the whole of that one when it lies

@@ -9299,10 +9299,34 @@
 - {file: "TestCases/Ir/IrTrapCases.cs", method: "Traps.Divide", reason: "None", count: 1}
 - {file: "TestCases/Ir/IrTrapCases.cs", method: "Traps.IgnoresArray", reason: "None", count: 1}
 - {file: "TestCases/Ir/IrTrapCases.cs", method: "Traps.Quiet", reason: "None", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/CyclicRefStructParameters.cu.cs", method: "CyclicRefStructParameters.PassNumbers", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/CyclicRefStructParameters.cu.cs", method: "CyclicRefStructParameters.PassNumbers", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Layout/CyclicStructs/CyclicRefStructParameters.cu.cs", method: "CyclicRefStructParameters.ReadGrowing", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/CyclicRefStructParameters.cu.cs", method: "CyclicRefStructParameters.ReadGrowing", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/CyclicRefStructParameters.cu.cs", method: "CyclicRefStructParameters.ReadHidden", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/CyclicRefStructParameters.cu.cs", method: "CyclicRefStructParameters.ReadHidden", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/CyclicRefStructParameters.cu.cs", method: "CyclicRefStructParameters.ReadHidden", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/CyclicRefStructParameters.cu.cs", method: "CyclicRefStructParameters.ReadMutual", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/CyclicRefStructParameters.cu.cs", method: "CyclicRefStructParameters.ReadMutual", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/CyclicRefStructParameters.cu.cs", method: "CyclicRefStructParameters.ReadNumbers", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/CyclicRefStructParameters.cu.cs", method: "CyclicRefStructParameters.ReadNumbers", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/CyclicRefStructParameters.cu.cs", method: "CyclicRefStructParameters.ReadSelf", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/CyclicRefStructParameters.cu.cs", method: "CyclicRefStructParameters.ReadSelf", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/CyclicRefStructParameters.cu.cs", method: "Hidden.Get", reason: "None", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/CyclicRefStructParameters.cu.cs", method: "Numbers.Clear", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/CyclicRefStructParameters.cu.cs", method: "Numbers.Clear", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/CyclicRefStructParameters.cu.cs", method: "Numbers.Clear", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Layout/CyclicStructs/CyclicStructDeviceFunction.cu.cs", method: "CyclicStructDeviceFunction.Read", reason: "None", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/CyclicStructFromExternFunction.cu.cs", method: "CyclicStructFromExternFunction.Pass", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/CyclicStructFromExternFunction.cu.cs", method: "CyclicStructFromExternFunction.Pass", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/CyclicStructFromExternFunction.cu.cs", method: "CyclicStructFromExternFunction.Pass", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/CyclicStructFromExternFunction.cu.cs", method: "CyclicStructFromExternFunction.Pass", unsupported: "Cuda:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/CyclicStructFromExternFunction.cu.cs", method: "CyclicStructFromExternFunction.Read", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/CyclicStructFromExternFunction.cu.cs", method: "CyclicStructFromExternFunction.Read", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Layout/CyclicStructs/CyclicStructLocal.cu.cs", method: "CyclicStructLocal.Make", reason: "UnsupportedForm", detail: "Cuda:IrDefaultValue/Default", count: 1}
 - {file: "TestCases/Layout/CyclicStructs/CyclicStructLocal.cu.cs", method: "CyclicStructLocal.Make", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Layout/CyclicStructs/CyclicStructLocal.cu.cs", method: "CyclicStructLocal.Make", unsupported: "Cuda:IrDefaultValue/Default", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/RefStructArraysOfOwnType.cu.cs", method: "RefStructArraysOfOwnType.Read", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
 - {file: "TestCases/Layout/UnalignedValueReadSource.cu.cs", method: "CopyKernels.ReadByValue", reason: "UnsupportedForm", detail: "Cuda:IrFieldReference/PackedLayout", count: 1}
 - {file: "TestCases/Layout/UnalignedValueReadSource.cu.cs", method: "CopyKernels.ReadByValue", unsupported: "Cuda:IrFieldReference/PackedLayout", count: 1}
 - {file: "TestCases/Layout/UnalignedValueReadSource.cu.cs", method: "CopyKernels.SumOfArr", reason: "UnsupportedForm", detail: "Cuda:IrForEach/-", count: 1}

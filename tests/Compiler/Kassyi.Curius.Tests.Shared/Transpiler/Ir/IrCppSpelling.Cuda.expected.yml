@@ -57737,12 +57737,56 @@
     "IrPropertyReference/CheckedArrayLength": {matched: 1}
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 3}
+"TestCases/Layout/CyclicStructs/CyclicRefStructParameters.cu.cs":
+  "CyclicRefStructParameters.CyclicParametersKernel":
+    "IrBinary/Helper": {unobservable: 4}
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "CyclicRefStructParameters.PassNumbers":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrFieldReference/Field": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 3}
+  "CyclicRefStructParameters.ReadGrowing":
+    "IrFieldReference/Field": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "CyclicRefStructParameters.ReadHidden":
+    "IrVariableReference/Parameter": {matched: 1}
+  "CyclicRefStructParameters.ReadMutual":
+    "IrFieldReference/Field": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "CyclicRefStructParameters.ReadNumbers":
+    "IrFieldReference/Field": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "CyclicRefStructParameters.ReadSelf":
+    "IrFieldReference/Field": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "Hidden.Get":
+    "IrFieldReference/Field": {matched: 2}
+  "Numbers.Clear":
+    "IrConstant/Literal": {matched: 1}
+    "IrFieldReference/Field": {matched: 2}
 "TestCases/Layout/CyclicStructs/CyclicStructDeviceFunction.cu.cs":
   "CyclicStructDeviceFunction.DeviceFunctionKernel":
     "IrConstant/Literal": {matched: 1}
     "IrElementReference/NullChecked": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
   "CyclicStructDeviceFunction.Read":
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+"TestCases/Layout/CyclicStructs/CyclicStructFromExternFunction.cu.cs":
+  "CyclicStructFromExternFunction.ExternFunctionKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "CyclicStructFromExternFunction.Pass":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrConstant/Literal": {matched: 1}
+    "IrFieldReference/Field": {matched: 4}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 4}
+  "CyclicStructFromExternFunction.Read":
     "IrFieldReference/Field": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Layout/CyclicStructs/CyclicStructLocal.cu.cs":
@@ -57822,6 +57866,16 @@
     "IrElementReference/NullChecked": {matched: 1}
     "IrPropertyReference/CheckedArrayLength": {matched: 1}
     "IrVariableReference/Parameter": {matched: 2}
+"TestCases/Layout/CyclicStructs/RefStructArraysOfOwnType.cu.cs":
+  "RefStructArraysOfOwnType.ArraysOfOwnTypeKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefStructArraysOfOwnType.Read":
+    "IrBinary/Helper": {matched: 2, unobservable: 1}
+    "IrFieldReference/Field": {matched: 10, unobservable: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 6}
 "TestCases/Layout/CyclicStructs/SecondConstructionInaccessible.cu.cs":
   "SecondConstructionInaccessible.SecondConstructionKernel":
     "IrConstant/Literal": {matched: 1}

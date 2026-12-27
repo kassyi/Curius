@@ -5010,6 +5010,14 @@
 - {file: "TestCases/Ir/IrSequenceCases.cs", method: "RefCell.Add", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "TestCases/Ir/IrSequenceCases.cs", method: "RefCell.Add", unsupported: "Managed:IrFieldReference/-", count: 2}
 - {file: "TestCases/Ir/IrSequenceCases.cs", method: "RefCell.Add", unsupported: "Managed:IrVariableReference/This", count: 2}
+- {file: "TestCases/Layout/CyclicStructs/CyclicRefStructParameters.cu.cs", method: "Hidden.Get", reason: "UnsupportedForm", detail: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/CyclicRefStructParameters.cu.cs", method: "Hidden.Get", unsupported: "Managed:IrFieldReference/-", count: 2}
+- {file: "TestCases/Layout/CyclicStructs/CyclicRefStructParameters.cu.cs", method: "Hidden.Get", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/CyclicRefStructParameters.cu.cs", method: "Numbers.Clear", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/CyclicRefStructParameters.cu.cs", method: "Numbers.Clear", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/CyclicRefStructParameters.cu.cs", method: "Numbers.Clear", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Layout/CyclicStructs/CyclicRefStructParameters.cu.cs", method: "Numbers.Clear", unsupported: "Managed:IrFieldReference/-", count: 2}
+- {file: "TestCases/Layout/CyclicStructs/CyclicRefStructParameters.cu.cs", method: "Numbers.Clear", unsupported: "Managed:IrVariableReference/This", count: 2}
 - {file: "TestCases/Layout/CyclicStructs/CyclicStructLocal.cu.cs", method: "CyclicStructLocal.Make", reason: "UnsupportedForm", detail: "Managed:IrConversion/Transparent", count: 1}
 - {file: "TestCases/Layout/CyclicStructs/CyclicStructLocal.cu.cs", method: "CyclicStructLocal.Make", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Layout/CyclicStructs/CyclicStructLocal.cu.cs", method: "CyclicStructLocal.Make", unsupported: "Managed:IrConversion/Transparent", count: 1}
