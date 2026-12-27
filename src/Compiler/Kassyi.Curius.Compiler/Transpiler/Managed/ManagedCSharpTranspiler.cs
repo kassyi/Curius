@@ -230,6 +230,123 @@ internal static class ManagedCSharpTranspiler
     }
 
     /// <summary>
+    /// Emits the copy of a struct member that C# itself runs (<see cref="ManagedMemberCopies"/>): the managed version of
+    /// a method that is no device function.
+    /// </summary>
+    /// <exception cref="ArgumentException">Thrown when <paramref name="plan"/> has no symbol.</exception>
+    public static string GenerateMemberCopy(in MethodEmissionPlan plan) =>
+        plan.Symbol is { } methodSymbol
+            ? GenerateCopy(in plan, methodSymbol, CuriusInternalNames.ManagedVersion.MethodPrefix,
+                ManagedBodyKind.ManagedVersion)
+            : throw new ArgumentException("A member copy requires a method symbol.", nameof(plan));
+
+    /// <summary>
+    /// Emits the copy of a property (<see cref="ManagedMemberCopies"/>) as a property named <paramref name="name"/>, whose
+    /// accessors are the user's after the managed rewrites (<see cref="ManagedExecutionRewriter"/>).
+    /// </summary>
+    /// <remarks>
+    /// [WHY] The copy is never public: <c>ToString</c> of a record struct prints its public properties, and a serializer
+    /// writes them.
+    /// </remarks>
+    /// <exception cref="ArgumentException">Thrown when <paramref name="property"/> has no accessor with a declaration.</exception>
+    public static string GenerateManagedProperty(IPropertySymbol property, string name, Compilation compilation)
+    {
+        if (!ManagedMemberCopies.TryGetDeclaration(property, out var declaration) ||
+            (property.GetMethod ?? property.SetMethod) is not { } accessor)
+        {
+            throw new ArgumentException($"'{property}' has no declaration to copy.", nameof(property));
+        }
+
+        var semanticModel = compilation.GetCachedSemanticModel(declaration.SyntaxTree);
+        var accessors = new ManagedAccessorSet(accessor, compilation, isStackForm: false);
+        var raceNames = ManagedRaceSiteNames.Create(ManagedRaceSiteNames.ManagedVersionTag, accessor);
+        var rewriter = new ManagedExecutionRewriter(semanticModel, ManagedBodyKind.ManagedVersion, accessors)
+        {
+            RaceFirstSiteName = raceNames.FirstSite
+        };
+
+        // <private|internal> [readonly] [unsafe] <type> <name> <accessors>
+        var copy = declaration
+            .WithAttributeLists(KeepUnscopedRef(declaration.AttributeLists, semanticModel))
+            .WithModifiers(GetPropertyCopyModifiers(declaration, accessor))
+            .WithType(ManagedNameQualifier.Qualify(declaration.Type, semanticModel))
+            .WithIdentifier(SyntaxFactory.Identifier(name))
+            .WithExpressionBody(declaration.ExpressionBody is { } body ? Rewrite(body) : null)
+            .WithAccessorList(
+                declaration.AccessorList is { } list
+                    ? WithAccessorModifiers(Rewrite(list), list, semanticModel)
+                    : null)
+            .WithoutTrivia();
+        using var writer = new SourceWriter();
+        writer.AppendLine(ManagedStateMachineEmitter.EditorBrowsableNever);
+        writer.AppendLine(ManagedStateMachineEmitter.ToSource(copy));
+        writer.AppendLine();
+        ManagedRaceSiteTable.Write(writer, raceNames, rewriter.RaceSites, property.Name);
+        accessors.WriteTo(writer);
+        ManagedWarningRestore.Append(writer, ManagedWarningRestore.Create(declaration));
+        return writer.ToString();
+
+        T Rewrite<T>(T node) where T : SyntaxNode =>
+            rewriter.Visit(MutantSwitchRemover.Remove(node, semanticModel)) as T
+            ?? throw new InvalidOperationException("Managed execution rewriting removed the property body.");
+    }
+
+    private static SyntaxTokenList GetPropertyCopyModifiers(PropertyDeclarationSyntax declaration, IMethodSymbol accessor)
+    {
+        var isPrivate = accessor.AssociatedSymbol is { DeclaredAccessibility: Accessibility.Private };
+        var modifiers = SyntaxFactory.TokenList(
+            SyntaxFactory.Token(isPrivate ? SyntaxKind.PrivateKeyword : SyntaxKind.InternalKeyword));
+        if (declaration.Modifiers.Any(SyntaxKind.ReadOnlyKeyword))
+        {
+            modifiers = modifiers.Add(SyntaxFactory.Token(SyntaxKind.ReadOnlyKeyword));
+        }
+
+        return ManagedStateMachineAvailability.NeedsUnsafe(accessor, declaration)
+            ? modifiers.Add(SyntaxFactory.Token(SyntaxKind.UnsafeKeyword))
+            : modifiers;
+    }
+
+    // [<attribute>, ...] ... becomes [global::System.Diagnostics.CodeAnalysis.UnscopedRef], or nothing without that one
+    // [WHY] It is the only attribute that C# reads in the body: 'return ref' of a field of 'this' is an error without
+    // it (CS8170)
+    private static SyntaxList<AttributeListSyntax> KeepUnscopedRef(SyntaxList<AttributeListSyntax> lists,
+        SemanticModel semanticModel) =>
+        lists
+            .AsStackEnumerable()
+            .Any(semanticModel, static (list, model) => list.Attributes
+                .AsStackEnumerable()
+                .Any(model, static (attribute, model) => PropertyAccessorCall.IsUnscopedRefAttribute(
+                    (model.GetSymbol(attribute) as IMethodSymbol)?.ContainingType))
+            )
+            ? s_unscopedRef
+            : default;
+
+    private static readonly SyntaxList<AttributeListSyntax> s_unscopedRef = SyntaxFactory.SingletonList(
+        SyntaxFactory.AttributeList(SyntaxFactory.SingletonSeparatedList(SyntaxFactory.Attribute(
+            SyntaxFactory.ParseName("global::System.Diagnostics.CodeAnalysis.UnscopedRef")))));
+
+    // <attributes> <accessibility> [readonly] get|set|init <body> becomes
+    // [UnscopedRef] [readonly] get|set|init <body>, with the attributes of the user's list (KeepUnscopedRef)
+    // [WHY] The generated code is the only caller, and an accessor must be less accessible than its property (CS0273),
+    // which it is not anymore when the copy of a public property is internal
+    private static AccessorListSyntax WithAccessorModifiers(AccessorListSyntax list, AccessorListSyntax original,
+        SemanticModel semanticModel)
+    {
+        var accessors = ImmutableArray.CreateBuilder<AccessorDeclarationSyntax>(list.Accessors.Count);
+        for (var i = 0; i < list.Accessors.Count; i++)
+        {
+            var accessor = list.Accessors[i];
+            accessors.Add(accessor
+                .WithAttributeLists(KeepUnscopedRef(original.Accessors[i].AttributeLists, semanticModel))
+                .WithModifiers(accessor.Modifiers.Any(SyntaxKind.ReadOnlyKeyword)
+                    ? SyntaxFactory.TokenList(SyntaxFactory.Token(SyntaxKind.ReadOnlyKeyword))
+                    : default));
+        }
+
+        return list.WithAccessors(SyntaxFactory.List(accessors.MoveToImmutable()));
+    }
+
+    /// <summary>
     /// Emits the stack form of a kernel or a device function that reaches a block barrier or a warp collective: a
     /// static method with the user's parameters, named <c>__curius_stackmodel_&lt;path&gt;</c>, whose body is the
     /// user's body after the managed rewrites (<see cref="ManagedExecutionRewriter"/>). The body is not flattened into

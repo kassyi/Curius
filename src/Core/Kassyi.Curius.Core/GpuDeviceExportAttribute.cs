@@ -282,6 +282,20 @@ public sealed class GpuDeviceExportAttribute : Attribute
     public string[] StaticSharedMemorySites { get; set; } = [];
 
     /// <summary>
+    /// Gets or sets the documentation comment IDs of the members of a struct that the managed path would have to run as
+    /// a copy (an operator macro in a constructor, for one) and that another assembly can call no copy of. A kernel that
+    /// uses one is warned about it (CURI0138), and its managed launch throws.
+    /// </summary>
+    public string[] MembersWithoutManagedCopy { get; set; } = [];
+
+    /// <summary>
+    /// Gets or sets whether the device function runs a member that the managed path would have to run as a copy and
+    /// that has none (CURI0138), directly or through the device functions it calls. The managed launch of a kernel that
+    /// calls it throws.
+    /// </summary>
+    public bool RunsMemberWithoutManagedCopy { get; set; }
+
+    /// <summary>
     /// Gets or sets the estimated bytes of CPU stack that a call of the function (of the struct member that uses the
     /// most, for a struct) uses before a stack check runs. A recursive function of another assembly that calls it asks
     /// for that much stack before the call.

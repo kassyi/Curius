@@ -1489,6 +1489,8 @@ public class CrossAssemblyDiagnosticsTests
     [Theory]
     [InlineData("Cpu", 10, 1)]
     [InlineData("Cuda", 10, 1)]
+    [InlineData("Cpu", 9, 0)]
+    [InlineData("Cuda", 9, 0)]
     [InlineData("Cpu", 8, 0)]
     [InlineData("Cuda", 8, 0)]
     [InlineData("Cpu", 7, 0)]

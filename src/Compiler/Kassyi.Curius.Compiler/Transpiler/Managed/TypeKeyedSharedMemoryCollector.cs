@@ -65,13 +65,8 @@ internal static class TypeKeyedSharedMemoryCollector
         foreach (var node in typeDecl.DescendantNodes(
                      descendant => descendant == typeDecl || descendant is not TypeDeclarationSyntax))
         {
-            // A dynamic declaration (a count that is not a C# constant) in an accessor is one region per declaration on
-            // CUDA, whichever closed struct runs it (the slot table has one slot per declaration), so it takes no type
-            // key here either; a constructor takes its key for a dynamic declaration too, as it always did
             if (node is BaseObjectCreationExpressionSyntax creation &&
-                model.GetTypeSymbol(creation).IsSharedMemoryType() &&
-                GetCallerMemberName(creation, model) is { } memberName &&
-                (memberName == CallerInfoSiteKey.ConstructorMemberName || !IsDynamic(creation, model)))
+                FindTypeKeyedMemberName(creation, model) is { } memberName)
             {
                 builder.Add(CallerInfoSiteKey.ComputeSiteKey(
                     creation.SyntaxTree,
@@ -83,6 +78,26 @@ internal static class TypeKeyedSharedMemoryCollector
 
         return builder.Count == 0 ? default : builder.ToImmutable().AsEquatableArray();
     }
+
+    /// <summary>
+    /// Whether <paramref name="creation"/>, a node of the user's source, declares one buffer for each closed type of a
+    /// generic struct: one that <see cref="Collect"/> finds.
+    /// </summary>
+    public static bool IsTypeKeyed(BaseObjectCreationExpressionSyntax creation, SemanticModel model) =>
+        creation.FirstAncestorOrSelf<TypeDeclarationSyntax>() is { } declaration &&
+        model.GetDeclaredSymbol(declaration) is INamedTypeSymbol { TypeKind: TypeKind.Struct, IsGenericType: true } &&
+        FindTypeKeyedMemberName(creation, model) is not null;
+
+    // The name of the member that a creation takes a type key in, or null when it takes none
+    // A dynamic declaration (a count that is not a C# constant) in an accessor is one region per declaration on CUDA,
+    // whichever closed struct runs it (the slot table has one slot per declaration), so it takes no type key here
+    // either; a constructor takes its key for a dynamic declaration too, as it always did
+    private static string? FindTypeKeyedMemberName(BaseObjectCreationExpressionSyntax creation, SemanticModel model) =>
+        model.GetTypeSymbol(creation).IsSharedMemoryType() &&
+        GetCallerMemberName(creation, model) is { } memberName &&
+        (memberName == CallerInfoSiteKey.ConstructorMemberName || !IsDynamic(creation, model))
+            ? memberName
+            : null;
 
     private static bool IsDynamic(BaseObjectCreationExpressionSyntax creation, SemanticModel model) =>
         DynamicSharedMemoryAnalysis.TryGetCount(creation, model, out _, out var constantCount) &&

@@ -85,6 +85,8 @@ internal readonly record struct DeviceExportRecord(
         bool StackOnly = false,
         bool MayThrow = true,
         EquatableArray<string> StaticSharedMemorySites = default,
+        EquatableArray<string> MembersWithoutManagedCopy = default,
+        bool RunsMemberWithoutManagedCopy = false,
         int StackBytes = 0)
     {
         /// <summary>

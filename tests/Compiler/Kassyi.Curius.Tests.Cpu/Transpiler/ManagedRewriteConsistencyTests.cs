@@ -51,9 +51,14 @@ public class ManagedRewriteConsistencyTests
                 ManagedVersionAnalysis.NeedsRaceReports(method, compilation))
             {
                 versions++;
-                if (isEquivalent)
+                // The rewriter has nothing to change in a function that needs a version only because it runs a member
+                // that cannot be copied; a managed launch that reaches it must throw then. A function with a large frame
+                // needs its version for the NoInlining on it, not for its body (ManagedLargeFrameGeneratorTests)
+                if (isEquivalent &&
+                    !RecursionCycles.KeepsOwnManagedFrame(method, compilation) &&
+                    ManagedMemberCopies.FindLaunchBlock(method, compilation) is null)
                 {
-                    violations.Add($"{method}: needs a managed version, but the rewriter changes nothing");
+                    violations.Add($"{method}: needs a managed version, but the rewriter changes nothing and no launch is stopped");
                 }
 
                 continue;
