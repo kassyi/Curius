@@ -156,9 +156,11 @@ async function isHere(merge, env, signal) {
     return same(name.split('/')[0], env.repo.split('/')[0]) && same(await env.currentName(name, signal), env.repo);
 }
 
-// The reason to deny a command that runs the merges `found`, or null. Throws when GitHub cannot be read; the caller
+// The reason to deny a command that runs the merges `all`, or null. Throws when GitHub cannot be read; the caller
 // denies then.
-async function mergeProblem(found, session, env, signal) {
+async function mergeProblem(all, session, env, signal) {
+    // The same merge can be found many times, and isHere may start git for each
+    const found = [...new Map(all.map(merge => [JSON.stringify([merge.number, merge.repo, merge.dir]), merge])).values()];
     const here = await Promise.all(found.map(merge => isHere(merge, env, signal)));
     const merges = found.filter((_, i) => here[i]);
     if (merges.length === 0) return null;

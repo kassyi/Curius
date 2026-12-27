@@ -5,15 +5,94 @@
 // The command is read in the dialect of the tool that runs it: bash for a bash tool, PowerShell for a PowerShell
 // tool (` escapes in double quotes, \ does not; '' in single quotes), and cmd inside cmd /c.
 // It is split into segments at &&, ||, ;, |, & and line breaks outside quotes, after joining continued lines
-// (\ or ` at the end of a line); comments, heredoc bodies and PowerShell here-strings are skipped, since their text is
-// data, and the bodies of command substitutions $( ... ) and PowerShell @( ... ) are returned to be checked as
-// commands. The words of a segment are read with their quotes; launch prefixes, assignments, Start-Process and shell
-// wrappers are taken apart here, and command-rules.js decides what the program found that way may do.
+// (\ in bash and ` in PowerShell at the end of a line); comments, heredoc bodies and PowerShell here-strings
+// are skipped, since their text is data, and the bodies of command substitutions $( ... ) and PowerShell @( ... ) are
+// returned to be checked as commands. The words of a segment are read with their quotes; launch prefixes, assignments,
+// Start-Process and shell wrappers are taken apart here, and command-rules.js decides what the program found that way
+// may do.
 //
 // Usage: require('./shell-reader.js').createReader(dialect) returns a reader bound to 'bash', 'pwsh' or 'cmd'.
 
 function escapeCharacter(dialect) {
   return dialect === 'bash' ? '\\' : dialect === 'pwsh' ? '`' : '';
+}
+
+/** The index after the bracket that closes the one at `index`, brackets in quotes left out, or -1. */
+function matchingEnd(command, index, close) {
+  const open = command[index];
+  let depth = 0;
+  let quote = '';
+  for (let i = index; i < command.length; i++) {
+    const ch = command[i];
+    if (ch === '\\' && quote !== "'") {
+      i++;
+    } else if (quote !== '') {
+      if (ch === quote) {
+        quote = '';
+      }
+    } else if (ch === "'" || ch === '"') {
+      quote = ch;
+    } else if (ch === open) {
+      depth++;
+    } else if (ch === close && --depth === 0) {
+      return i + 1;
+    }
+  }
+  return -1;
+}
+
+const NoShifts = { end: 0, holdsHeredocs: true };
+
+/**
+ * The part of a bash command that opens at `index` and in which << shifts, up to `end`: (( ... )), $(( ... )),
+ * $[ ... ], ${ ... }, the subscript of an assignment a[ ... ]= and of an array element ([ ... ]=. Everywhere else <<
+ * opens a heredoc. A substitution inside may still hold a whole heredoc, except when `holdsHeredocs` is false: bash
+ * tries ((cat <<E) | cat) as arithmetic first, and then runs the lines of the body as commands.
+ */
+function shiftsAt(command, index) {
+  const ch = command[index];
+  const before = command[index - 1] || '';
+  if (ch === '(' && command[index + 1] === '(') {
+    // As in bash, the two closing parentheses of an arithmetic touch: ((a) | b) is a subshell in a subshell
+    const inner = matchingEnd(command, index + 1, ')');
+    if (inner >= 0 && command[inner] === ')') {
+      return { end: inner + 1, holdsHeredocs: true };
+    }
+    return before === '$' ? NoShifts : { end: inner, holdsHeredocs: false };
+  }
+  if (before === '$' && (ch === '[' || ch === '{')) {
+    return { end: matchingEnd(command, index, ch === '[' ? ']' : '}'), holdsHeredocs: true };
+  }
+  if (ch === '[' && /[\w(\s]/.test(before)) {
+    const end = matchingEnd(command, index, ']');
+    return end >= 0 && /^\+?=/.test(command.slice(end, end + 2)) ? { end, holdsHeredocs: true } : NoShifts;
+  }
+  return NoShifts;
+}
+
+/**
+ * The heredoc opener at the start of `text`: its length, its delimiter with the quotes removed as bash does, and
+ * whether <<- strips the tabs before the closing line. Null when `text` starts with none that can be read. The delimiter is a whole
+ * shell word: E-1.x, 'E'x, "a\$b", 2. A line continued before, in or after the word adds nothing to it.
+ */
+function heredocOpener(text) {
+  const match =
+    /^<<(-?)(?:[ \t]|\\\r?\n)*((?:\\\r?\n|\$?'[^']*'|\$?"(?:[^"\\]|\\[\s\S])*"|\\[\s\S]|\$\([^()\n]*\)|[^\s'"\\|&;()<>`])+)/.exec(text);
+  // The escapes of $'a\tb' are not read: without an opener the lines of the body are checked as commands
+  if (match === null || /\$'[^']*\\/.test(match[2])) {
+    return null;
+  }
+  const word = match[2].replace(
+    /\\\r?\n|\$?'([^']*)'|\$?"((?:[^"\\]|\\[\s\S])*)"|\\([\s\S])/g,
+    (_, single, double, escaped) => single ?? double?.replace(/\\([$`"\\])/g, '$1') ?? escaped ?? '',
+  );
+  return { length: match[0].length, word, stripTabs: match[1] === '-' };
+}
+
+/** Whether a line after the one at `index`, and before `limit`, is the closing line of a heredoc. */
+function hasClosingLine(command, index, limit, { word, stripTabs }) {
+  const lines = command.slice(index, limit).split('\n').slice(1);
+  return lines.some((line) => (stripTabs ? line.replace(/^\t+/, '') : line).replace(/\r$/, '') === word);
 }
 
 /** Skips the lines of one heredoc body starting at `index`; returns the index after its closing line. */
@@ -44,11 +123,10 @@ function splitSegments(dialect, command, found = null) {
   const heredocs = [];
   let current = '';
   let quote = '';
-  let arithmetic = 0; // the open parentheses of a (( ... )) or $(( ... ))
+  let shifts = NoShifts; // the arithmetic being read; its own | ; and & split the command but do not end it
   const push = () => {
     segments.push(current);
     current = '';
-    arithmetic = 0;
   };
   const note = (kind, index) => {
     if (found !== null) {
@@ -88,8 +166,9 @@ function splitSegments(dialect, command, found = null) {
       i++;
       continue;
     }
-    // Line continuation (bash \, PowerShell `): the next line belongs to the same command
-    if ((ch === '\\' || ch === '`') && (next === '\n' || (next === '\r' && command[i + 2] === '\n'))) {
+    // Line continuation: the next line belongs to the same command. The ` that ends echo `date` in bash is none, and
+    // cmd has none here: cmd /c runs the first line of its text alone, also after a ^
+    if (ch === escapeCharacter(dialect) && (next === '\n' || (next === '\r' && command[i + 2] === '\n'))) {
       note('continuation', i);
       current += ' ';
       i += next === '\r' ? 3 : 2;
@@ -115,19 +194,19 @@ function splitSegments(dialect, command, found = null) {
       i += 3;
       continue;
     }
-    if (ch === '(' && (arithmetic > 0 || next === '(')) {
-      arithmetic++;
-    } else if (ch === ')' && arithmetic > 0) {
-      arithmetic--;
+    if (i >= shifts.end && (ch === '(' || ch === '[' || ch === '{')) {
+      shifts = shiftsAt(command, i);
     }
-    // Inside $(( ... )) and (( ... )) << shifts
-    if (ch === '<' && next === '<' && arithmetic === 0) {
-      const match = /^<<(-?)[ \t]*(?:'([^']*)'|"([^"]*)"|\\?([A-Za-z_][\w-]*))/.exec(command.slice(i));
-      if (match !== null) {
-        heredocs.push({ word: match[2] || match[3] || match[4], stripTabs: match[1] === '-' });
+    if (ch === '<' && next === '<') {
+      const opener = heredocOpener(command.slice(i));
+      const opens =
+        i >= shifts.end ||
+        (shifts.holdsHeredocs && opener !== null && hasClosingLine(command, i + opener.length, shifts.end, opener));
+      if (opener !== null && opens) {
+        heredocs.push(opener);
         note('heredoc', i);
         current += '<<heredoc';
-        i += match[0].length;
+        i += opener.length;
         continue;
       }
     }
@@ -472,6 +551,7 @@ function createReader(dialect = 'bash') {
 
 module.exports = {
   createReader,
+  heredocOpener,
   unquote,
   programName,
 };
