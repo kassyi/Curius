@@ -257,7 +257,11 @@ internal static class ParameterPointerEscape
     // (CS0523: G<T> holds G<G<T>>) never repeats a construction, so a set of the types seen does not end the walk
     private const int MaxNestingOfOneDefinition = 8;
 
-    private static bool IsPlainValue(ITypeSymbol type) =>
+    /// <summary>
+    /// Whether a copy of a value of <paramref name="type"/> reaches no memory: an unmanaged type that holds no pointer,
+    /// native integer or function pointer.
+    /// </summary>
+    public static bool IsPlainValue(ITypeSymbol type) =>
         IsPlainValue(type, new HashSet<ITypeSymbol>(SymbolEqualityComparer.Default),
             new Dictionary<ITypeSymbol, int>(SymbolEqualityComparer.Default));
 

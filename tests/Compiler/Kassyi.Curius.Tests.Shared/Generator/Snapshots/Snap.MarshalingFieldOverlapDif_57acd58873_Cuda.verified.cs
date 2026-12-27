@@ -5684,7 +5684,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.MarshalingFieldOverlapDifferenti
 global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.CopyBytesBack(__curius_aliases, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 18)));
 }
 }
-// Skip DtoH copy for [In] array: bags
+// The kernel writes nothing through bags: nothing to copy back
 // Copy back array: slice
 if (__curius_size_1 > 0 && __curius_d_1 != global::System.IntPtr.Zero && !(__curius_aliases?.IsMember(1) == true))
 {
@@ -6014,7 +6014,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.MarshalingFieldOverlapDifferenti
 global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.CopyBytesBack(__curius_aliases, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 18)));
 }
 }
-// Skip DtoH copy for [In] array: bags
+// The kernel writes nothing through bags: nothing to copy back
 // Copy back array: slice
 if (__curius_size_1 > 0 && __curius_d_1 != global::System.IntPtr.Zero && !(__curius_aliases?.IsMember(1) == true))
 {
@@ -6344,7 +6344,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.MarshalingFieldOverlapDifferenti
 global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.CopyBytesBack(__curius_aliases, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 18)));
 }
 }
-// Skip DtoH copy for [In] array: bags
+// The kernel writes nothing through bags: nothing to copy back
 // Copy back array: slice
 if (__curius_size_1 > 0 && __curius_d_1 != global::System.IntPtr.Zero && !(__curius_aliases?.IsMember(1) == true))
 {

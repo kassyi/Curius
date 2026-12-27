@@ -467,6 +467,11 @@ internal static class CpuHostLaunchEmitter
         string? regions)
     {
         var shape = sharing.Parameters[index];
+        if (shape.SkipsWriteBack)
+        {
+            return;
+        }
+
         var member = AliasGroupEmitter.CpuBufferPointer(sharing.Aliases, index);
         var unmarshals = shape.IsCpuConvertedStruct ||
             shape is { IsCpuConvertedArray: true, IsCopiedOut: true, IsReadOnlyContainer: false } or

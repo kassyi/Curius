@@ -347,7 +347,8 @@ internal static class KernelLaunchEmitter
     // the slot of a ref / out array or a by-ref struct is copied back in every launch, an array or the auto result only
     // when it is not empty.
     // [WHY] An in parameter that the kernel receives by address is read-only: a scalar is never copied back, and a
-    // struct only through the arrays it holds, which is nothing for an empty array. An array reference is never in
+    // struct only through the arrays it holds, which is nothing for an empty array. An array reference is never in. A
+    // struct whose write-back is skipped copies nothing
     private static bool CopyBackAlwaysSynchronizes(in KernelHostModel kernel) =>
         kernel.Parameters
             .AsStackEnumerable()
@@ -355,7 +356,7 @@ internal static class KernelLaunchEmitter
                 (!shape.IsInReference &&
                     (shape.Kind == KernelParameterKind.RefScalar ||
                         (shape.Kind == KernelParameterKind.CustomStruct && shape.IsByRef &&
-                            !shape.IsDirectCudaValueStruct))));
+                            !shape.IsDirectCudaValueStruct && !shape.SkipsWriteBack))));
 
     // void** __curius_kernel_params = stackalloc void*[<parameters>[ + auto result][ + grid scratch] + epoch];
     // Returns the number of slots.
@@ -1094,6 +1095,12 @@ internal static class KernelLaunchEmitter
         // An in parameter is read by the kernel and never copied back, except for the arrays that an in struct holds
         if (IsPassedThrough(shape, isDevicePtr))
         {
+            return;
+        }
+
+        if (shape.SkipsWriteBack)
+        {
+            writer.AppendLine($"// The kernel writes nothing through {shape.Identifier}: nothing to copy back");
             return;
         }
 

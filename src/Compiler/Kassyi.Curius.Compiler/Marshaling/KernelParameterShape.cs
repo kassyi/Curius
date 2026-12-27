@@ -299,6 +299,14 @@ internal readonly record struct KernelParameterShape
     /// </summary>
     public bool ReturnsElementArrays { get; init; }
 
+    /// <summary>
+    /// Whether the launchers write nothing of the argument back outside a group of overlapping arguments: a struct
+    /// that is not <c>out</c>, or an array of structs, whose read-only views hold elements with arrays
+    /// (<see cref="HostShadowStructs.HoldsArraysBehindReadOnlyViews"/>), and the kernel provably writes nothing that its
+    /// write-back would give back. The write-back walks every element of the views and copies every array behind them.
+    /// </summary>
+    public bool SkipsWriteBack { get; init; }
+
     /// <summary>The parameter type as a launch wrapper declares it: <see cref="TypeName"/> with <c>?</c> for a nullable reference.</summary>
     public string DeclaredTypeName => IsNullableReference ? TypeName + "?" : TypeName;
 
@@ -461,6 +469,15 @@ internal readonly record struct KernelParameterShape
             IsCopiedOut = copyOut
         };
 
+        // [WHY] Not an out argument: the caller gets the cleared value also when the kernel assigns nothing
+        shape = shape with
+        {
+            SkipsWriteBack = parameter.RefKind != RefKind.Out &&
+                HostShadowStructs.HoldsArraysBehindReadOnlyViews(marshaledType) &&
+                !ParameterPointerEscape.MayWriteThrough(parameter, model) &&
+                AllOthers(parameter, model, static (other, model) => GivesBackItsWrites(other, model))
+        };
+
         // A user struct or a Nullable<T> wins over by-reference: ref MyStruct goes through the native shadow struct as
         // well
         if (HostShadowStructs.Has(marshaledType))
@@ -488,25 +505,63 @@ internal readonly record struct KernelParameterShape
 
     // Whether an array that an element of the read-only container holds may be written as the caller's
     // [WHY] An [In] array that is one of these arrays shares its memory, which goes back because of this holder: beside an
-    // [In] array the kernel's writes through the other parameter count as well
-    private static bool MayWriteElementArrays(IParameterSymbol parameter, SemanticModel? model)
+    // [In] array the kernel's writes through the other parameter count as well. Any other parameter gives back the held
+    // arrays that it writes, so this holder does not copy them again (SkipsWriteBack asks more: it also drops the copy
+    // back of a holder's writable fields)
+    private static bool MayWriteElementArrays(IParameterSymbol parameter, SemanticModel? model) =>
+        ParameterPointerEscape.MayWriteThrough(parameter, model) ||
+        !AllOthers(parameter, model, static (other, _) =>
+            !(other.Type.UnwrapNullableArrayLike() ?? other.Type).IsArrayLikeType() ||
+            ArrayCopyDirection.Get(other).IsCopiedOut);
+
+    // Whether <matches> holds for every other parameter of the kernel; false without the kernel
+    private static bool AllOthers(IParameterSymbol parameter, SemanticModel? model,
+        Func<IParameterSymbol, SemanticModel?, bool> matches)
     {
-        if (ParameterPointerEscape.MayWriteThrough(parameter, model) ||
-            parameter.ContainingSymbol is not IMethodSymbol kernel)
+        if (parameter.ContainingSymbol is not IMethodSymbol kernel)
         {
-            return true;
+            return false;
         }
 
         foreach (var other in kernel.Parameters)
         {
-            var type = other.Type.UnwrapNullableArrayLike() ?? other.Type;
-            if (other.Ordinal != parameter.Ordinal && type.IsArrayLikeType() && !ArrayCopyDirection.Get(other).IsCopiedOut)
+            if (other.Ordinal != parameter.Ordinal && !matches(other, model))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    // Whether the kernel writes no array through the parameter that only another holder of the array gives back. Every
+    // form that is not listed counts as one that does
+    // [WHY] An [In] array that is an array of another argument shares its memory, which goes back because of that
+    // argument. A read-only container or view is not copied back though the kernel may write it through a pointer. A
+    // writable array gives back its elements and every array that they held at the launch, also one that the kernel
+    // replaced there (HeldArrayResolution.DataBefore)
+    private static bool GivesBackItsWrites(IParameterSymbol parameter, SemanticModel? model)
+    {
+        var type = parameter.Type.UnwrapNullableArrayLike() ?? parameter.Type;
+        if (type.TryGetArrayLikeElementType(out var element))
+        {
+            if (!ArrayCopyDirection.Get(parameter).IsCopiedOut)
+            {
+                return false;
+            }
+
+            if (parameter.RefKind == RefKind.None && !InParameterAliasing.IsReadOnlyContainer(type) &&
+                !HostShadowStructs.HoldsReadOnlyViewFields(element))
             {
                 return true;
             }
         }
+        else if (parameter.RefKind == RefKind.None && ParameterPointerEscape.IsPlainValue(type))
+        {
+            return true;
+        }
 
-        return false;
+        return !ParameterPointerEscape.MayWriteThrough(parameter, model);
     }
 
     private static EquatableArray<StructFieldAlias> GetStructFieldAliases(IParameterSymbol parameter,

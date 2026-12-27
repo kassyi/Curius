@@ -3922,7 +3922,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasDifferentialKernels.Aot
 }
 }
 }
-global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasDifferentialKernels.AotContexts.Unmarshal_HeldRefBagReadOnlyMemory(ref h, ref __curius_native_0, __curius_device_arrays, hStream);
+// The kernel writes nothing through h: nothing to copy back
 // Copy back array element by element: slice
 if (__curius_size_1 > 0 && __curius_d_1 != global::System.IntPtr.Zero && __curius_shadow_1 != null)
 {
