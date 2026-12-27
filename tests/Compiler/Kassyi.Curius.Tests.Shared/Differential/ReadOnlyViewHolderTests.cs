@@ -473,6 +473,42 @@ public sealed class ReadOnlyViewHolderTests
         RunWrite(static (l, o) =>
             K.LaunchReadBehindSpanBesideClearedElementsKernel(l, [.. l], o, blockDimX: 1));
 
+    // The kernel writes the second value of the array of the second element through a view that starts there
+    private static void RunWritePart(LeafLaunch launch) =>
+        HeldAliasRunner.Run("2,105,6", [105], seen =>
+        {
+            var leaves = NewLeaves();
+            leaves[1].Extra = [2, 5, 6];
+            launch(leaves, seen);
+            return HeldAliasRunner.Join(leaves[1].Extra);
+        });
+
+    [SkippableFact]
+    public void ReadHeldArray_ReadOnlyMemoryBesideAWrittenSpanOfAPart_SeesTheWrite() =>
+        RunWritePart(static (l, o) => K.LaunchReadBehindViewBesideWrittenSpanKernel(
+            new() { Leaves = l }, l[1].Extra.AsSpan(1), o, blockDimX: 1));
+
+    [SkippableFact]
+    public void ReadHeldArray_ReadOnlyMemoryBesideAWrittenMemoryOfAPart_SeesTheWrite() =>
+        RunWritePart(static (l, o) => K.LaunchReadBehindViewBesideWrittenMemoryKernel(
+            new() { Leaves = l }, l[1].Extra.AsMemory(1), o, blockDimX: 1));
+
+    [SkippableFact]
+    public void ReadHeldArray_ElementBesideAWrittenSpanOfAPart_SeesTheWrite() =>
+        RunWritePart(static (l, o) => K.LaunchReadBehindElementBesideWrittenSpanKernel(
+            [new() { Leaves = l }], l[1].Extra.AsSpan(1), o, blockDimX: 1));
+
+    // C# gives the caller the view that the kernel assigned; a launch that cannot do so has to say so
+    [SkippableFact]
+    public void AssignField_ReadOnlyMemoryOfOutStruct_IsGivenBackOrReported() =>
+        HeldAliasRunner.Run("True", [], static _ =>
+        {
+            int[] source = [7, 8];
+            ReadOnlyValues h = default;
+            var error = Record.Exception(() => K.LaunchAssignViewOfOutKernel(source, out h, blockDimX: 1));
+            return $"{(error is null ? h.Items.Equals(source) : error is InvalidOperationException)}";
+        });
+
     [SkippableFact]
     public void ReadHeldArrays_NestedAndSecondView_KeepsTheArrays() =>
         HeldAliasRunner.Run("1,2,3|1,2,3", [4], static seen =>

@@ -761,6 +761,50 @@ public static partial class ReadOnlyViewHolderKernels
     }
 
     [GpuKernel]
+    public static void ReadBehindViewBesideWrittenSpanKernel(ReadOnlyLeaves h, Span<int> part,
+        [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            part[0] += 100;
+            observed[0] = h.Leaves.Span[1].Extra[1];
+        }
+    }
+
+    [GpuKernel]
+    public static void ReadBehindViewBesideWrittenMemoryKernel(ReadOnlyLeaves h, Memory<int> part,
+        [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            part.Span[0] += 100;
+            observed[0] = h.Leaves.Span[1].Extra[1];
+        }
+    }
+
+    [GpuKernel]
+    public static void ReadBehindElementBesideWrittenSpanKernel(ReadOnlyLeaves[] holders, Span<int> part,
+        [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            part[0] += 100;
+            observed[0] = holders[0].Leaves.Span[1].Extra[1];
+        }
+    }
+
+    // The struct held nothing before the launch, and no other argument holds a view
+    [GpuKernel]
+    public static void AssignViewOfOutKernel(ReadOnlyMemory<int> source, out ReadOnlyValues h)
+    {
+        h = default;
+        if (ThreadIndex.X == 0)
+        {
+            h.Items = source;
+        }
+    }
+
+    [GpuKernel]
     public static void ReadBehindNestedViewsKernel(NestedReadOnlyLeaves h, [Out] int[] observed)
     {
         if (ThreadIndex.X == 0)
