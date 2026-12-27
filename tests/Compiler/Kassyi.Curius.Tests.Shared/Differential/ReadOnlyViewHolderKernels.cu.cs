@@ -3,6 +3,7 @@ using System;
 using System.Collections.Immutable;
 using System.Runtime.InteropServices;
 using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.DeviceLibrary;
 
 namespace Kassyi.Curius.Tests.Shared.Differential;
 
@@ -81,6 +82,13 @@ public struct OptionalReadOnlyLeaves
 public struct ReadOnlyBranches
 {
     public ReadOnlyMemory<ViewedBranch> Branches;
+}
+
+/// <summary>Two read-only views of elements that hold arrays, one of them in a nested struct.</summary>
+public struct NestedReadOnlyLeaves
+{
+    public ReadOnlyLeaves Inner;
+    public ReadOnlyMemory<ViewedLeaf> Second;
 }
 
 /// <summary>A writable view of elements that hold arrays.</summary>
@@ -536,5 +544,255 @@ public static partial class ReadOnlyViewHolderKernels
             leaves[1].Extra[0] += 100;
             observed[0] = same[1].Extra[0];
         }
+    }
+
+    [GpuKernel]
+    public static void ReadBehindViewKernel(ReadOnlyLeaves h, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            observed[0] = h.Leaves.Span[1].Extra[0];
+        }
+    }
+
+    [GpuKernel]
+    public static void ReadBehindViewOfInKernel(in ReadOnlyLeaves h, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            observed[0] = h.Leaves.Span[1].Extra[0];
+        }
+    }
+
+    [GpuKernel]
+    public static void ReadBehindElementKernel(ReadOnlyLeaves[] holders, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            observed[0] = holders[0].Leaves.Span[1].Extra[0];
+        }
+    }
+
+    [GpuKernel]
+    public static void ReadBehindViewBesideArrayKernel(ReadOnlyLeaves h, int[] extra, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            extra[0] += 100;
+            observed[0] = h.Leaves.Span[1].Extra[0];
+        }
+    }
+
+    [GpuKernel]
+    public static void ReadBehindViewBesideInArrayKernel(ReadOnlyLeaves h, [In] int[] extra, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            extra[0] += 100;
+            observed[0] = h.Leaves.Span[1].Extra[0];
+        }
+    }
+
+    [GpuKernel]
+    public static unsafe void ReadBehindViewBesidePinnedSpanKernel(ReadOnlyLeaves h, ReadOnlySpan<int> extra,
+        [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            fixed (int* p = extra)
+            {
+                p[0] += 100;
+            }
+
+            observed[0] = h.Leaves.Span[1].Extra[0];
+        }
+    }
+
+    [GpuKernel]
+    public static void ReadBehindViewBesideWrittenViewKernel(ReadOnlyLeaves h, ReadOnlyLeaves written,
+        [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            written.Leaves.Span[1].Extra[0] += 100;
+            observed[0] = h.Leaves.Span[1].Extra[0];
+        }
+    }
+
+    [GpuKernel]
+    public static void ReadBehindElementBesideWrittenElementKernel(ReadOnlyLeaves[] holders, ReadOnlyLeaves[] written,
+        [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            written[0].Leaves.Span[1].Extra[0] += 100;
+            observed[0] = holders[0].Leaves.Span[1].Extra[0];
+        }
+    }
+
+    [GpuKernel]
+    public static void WriteThroughLocalArrayKernel(ReadOnlyLeaves h, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            var extra = h.Leaves.Span[1].Extra;
+            extra[0] += 100;
+            observed[0] = h.Leaves.Span[1].Extra[0];
+        }
+    }
+
+    [GpuKernel]
+    public static void WriteThroughLocalSpanKernel(ReadOnlyLeaves h, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            var leaves = h.Leaves.Span;
+            leaves[1].Extra[0] += 100;
+            observed[0] = h.Leaves.Span[1].Extra[0];
+        }
+    }
+
+    [GpuKernel]
+    public static void WriteThroughForEachKernel(ReadOnlyLeaves h, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            foreach (var leaf in h.Leaves.Span)
+            {
+                if (leaf.Tag == 2)
+                {
+                    leaf.Extra[0] += 100;
+                }
+            }
+
+            observed[0] = h.Leaves.Span[1].Extra[0];
+        }
+    }
+
+    [GpuKernel]
+    public static void WriteThroughFunctionKernel(ReadOnlyLeaves h, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            AddToSecond(h);
+            observed[0] = h.Leaves.Span[1].Extra[0];
+        }
+    }
+
+    [GpuDeviceFunction]
+    private static void AddToSecond(ReadOnlyLeaves h) => h.Leaves.Span[1].Extra[0] += 100;
+
+    [GpuKernel]
+    public static void ReadBehindViewOfRefKernel(ref ReadOnlyLeaves h, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            observed[0] = h.Leaves.Span[1].Extra[0];
+        }
+    }
+
+    [GpuKernel]
+    public static void ReadBehindViewOfRefBesideWrittenRefKernel(ref ReadOnlyLeaves h, ref ReadOnlyLeaves written,
+        [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            written.Leaves.Span[1].Extra[0] += 100;
+            observed[0] = h.Leaves.Span[1].Extra[0];
+        }
+    }
+
+    // The view h starts one element before the view written
+    [GpuKernel]
+    public static void ReadBehindViewBesideWrittenSliceKernel(ReadOnlyLeaves h, ReadOnlyLeaves written,
+        [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            written.Leaves.Span[0].Extra[0] += 100;
+            observed[0] = h.Leaves.Span[1].Extra[0];
+        }
+    }
+
+    [GpuKernel]
+    public static void ReadBehindSpanBesideWrittenViewKernel(ReadOnlySpan<ViewedLeaf> leaves, ReadOnlyLeaves written,
+        [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            written.Leaves.Span[1].Extra[0] += 100;
+            observed[0] = leaves[1].Extra[0];
+        }
+    }
+
+    [GpuKernel]
+    public static void ReadBehindViewBesideWrittenElementsKernel(ReadOnlyLeaves h, ViewedLeaf[] written,
+        [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            written[1].Extra[0] += 100;
+            observed[0] = h.Leaves.Span[1].Extra[0];
+        }
+    }
+
+    [GpuKernel]
+    public static void ReadBehindViewBesideClearedElementsKernel(ReadOnlyLeaves h, ViewedLeaf[] written,
+        [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            written[1].Extra[0] += 100;
+            written[1] = default;
+            observed[0] = h.Leaves.Span[1].Extra[0];
+        }
+    }
+
+    [GpuKernel]
+    public static void ReadBehindSpanBesideClearedElementsKernel(ReadOnlySpan<ViewedLeaf> leaves, ViewedLeaf[] written,
+        [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            written[1].Extra[0] += 100;
+            written[1] = default;
+            observed[0] = leaves[1].Extra[0];
+        }
+    }
+
+    [GpuKernel]
+    public static void ReadBehindNestedViewsKernel(NestedReadOnlyLeaves h, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            observed[0] = h.Inner.Leaves.Span[1].Extra[0] + h.Second.Span[0].Extra[0];
+        }
+    }
+
+    [GpuKernel]
+    public static void WriteBehindInnerViewKernel(NestedReadOnlyLeaves h, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            h.Inner.Leaves.Span[1].Extra[0] += 100;
+            observed[0] = h.Second.Span[0].Extra[0];
+        }
+    }
+
+    [GpuKernel]
+    public static void WriteBehindSecondViewKernel(NestedReadOnlyLeaves h, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            h.Second.Span[0].Extra[0] += 100;
+            observed[0] = h.Inner.Leaves.Span[1].Extra[0];
+        }
+    }
+
+    [GpuKernel]
+    public static void WriteThroughLibraryFunctionKernel(ReadOnlyLeaves h, [Out] int[] observed)
+    {
+        LibMath.Exchange(h.Leaves.Span[1].Extra, ThreadIndex.X, 102);
+        observed[ThreadIndex.X] = h.Leaves.Span[1].Extra[0];
     }
 }

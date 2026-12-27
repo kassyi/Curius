@@ -22,6 +22,10 @@ public sealed class ReadOnlyViewHolderTests
     private static ViewedLeaf[] NewLeaves() =>
         [new() { Tag = 1, Extra = [1] }, new() { Tag = 2, Extra = [2] }, new() { Tag = 3, Extra = [3] }];
 
+    // The second view starts at the second element of the first one
+    private static NestedReadOnlyLeaves NewNested(ViewedLeaf[] leaves) =>
+        new() { Inner = new() { Leaves = leaves }, Second = leaves.AsMemory(1) };
+
     private static string Show(ViewedLeaf[] leaves) =>
         HeldAliasRunner.Join(leaves.Select(static l => l.Tag)) + "|" +
         HeldAliasRunner.Join(leaves.Select(static l => l.Extra[0]));
@@ -29,6 +33,15 @@ public sealed class ReadOnlyViewHolderTests
     // The kernel adds 100 to the array of the second element
     private static void RunWrite(LeafLaunch launch) =>
         HeldAliasRunner.Run("1,2,3|1,102,3", [102], seen =>
+        {
+            var leaves = NewLeaves();
+            launch(leaves, seen);
+            return Show(leaves);
+        });
+
+    // The kernel reads the array of the second element and writes nothing
+    private static void RunRead(LeafLaunch launch) =>
+        HeldAliasRunner.Run("1,2,3|1,2,3", [2], seen =>
         {
             var leaves = NewLeaves();
             launch(leaves, seen);
@@ -353,4 +366,160 @@ public sealed class ReadOnlyViewHolderTests
     [SkippableFact]
     public void WriteHeldArray_TwoReadOnlySpansOfTheLeaves_IsOneMemory() =>
         RunWrite(static (l, o) => K.LaunchWriteBehindSpanBesideSpanKernel(l, l, o, blockDimX: 1));
+
+    [SkippableFact]
+    public void ReadHeldArray_ReadOnlyMemory_KeepsTheArray() =>
+        RunRead(static (l, o) => K.LaunchReadBehindViewKernel(new ReadOnlyLeaves { Leaves = l }, o, blockDimX: 1));
+
+    [SkippableFact]
+    public void ReadHeldArray_ReadOnlyMemoryIn_KeepsTheArray() =>
+        RunRead(static (l, o) => K.LaunchReadBehindViewOfInKernel(new ReadOnlyLeaves { Leaves = l }, o, blockDimX: 1));
+
+    [SkippableFact]
+    public void ReadHeldArray_ReadOnlyMemoryOfElement_KeepsTheArray() =>
+        RunRead(static (l, o) => K.LaunchReadBehindElementKernel([new() { Leaves = l }], o, blockDimX: 1));
+
+    [SkippableFact]
+    public void ReadHeldArray_ReadOnlyMemoryBesideTheArray_SeesTheWrite() =>
+        RunWrite(static (l, o) =>
+            K.LaunchReadBehindViewBesideArrayKernel(new ReadOnlyLeaves { Leaves = l }, l[1].Extra, o, blockDimX: 1));
+
+    // The array is the caller's through the view, which the kernel only reads
+    [SkippableFact]
+    public void ReadHeldArray_ReadOnlyMemoryBesideTheInArray_SeesTheWrite() =>
+        RunWrite(static (l, o) =>
+            K.LaunchReadBehindViewBesideInArrayKernel(new ReadOnlyLeaves { Leaves = l }, l[1].Extra, o, blockDimX: 1));
+
+    [SkippableFact]
+    public void ReadHeldArray_ReadOnlyMemoryBesideASpanWrittenByPointer_SeesTheWrite() =>
+        RunWrite(static (l, o) =>
+            K.LaunchReadBehindViewBesidePinnedSpanKernel(new ReadOnlyLeaves { Leaves = l }, l[1].Extra, o, blockDimX: 1));
+
+    [SkippableFact]
+    public void ReadHeldArray_ReadOnlyMemoryBesideAWrittenOne_SeesTheWrite() =>
+        RunWrite(static (l, o) =>
+            K.LaunchReadBehindViewBesideWrittenViewKernel(new() { Leaves = l }, new() { Leaves = l }, o, blockDimX: 1));
+
+    // One array of holders passed twice: only one of the two is written, and the caller gets the write from it
+    [SkippableFact]
+    public void ReadHeldArray_ElementsBesideTheSameWrittenArray_SeesTheWrite() =>
+        RunWrite(static (l, o) =>
+        {
+            ReadOnlyLeaves[] holders = [new() { Leaves = l }];
+            K.LaunchReadBehindElementBesideWrittenElementKernel(holders, holders, o, blockDimX: 1);
+        });
+
+    [SkippableFact]
+    public void WriteHeldArray_ThroughALocalArray_ReachesTheCaller() =>
+        RunWrite(static (l, o) => K.LaunchWriteThroughLocalArrayKernel(new ReadOnlyLeaves { Leaves = l }, o, blockDimX: 1));
+
+    [SkippableFact]
+    public void WriteHeldArray_ThroughALocalSpan_ReachesTheCaller() =>
+        RunWrite(static (l, o) => K.LaunchWriteThroughLocalSpanKernel(new ReadOnlyLeaves { Leaves = l }, o, blockDimX: 1));
+
+    [SkippableFact]
+    public void WriteHeldArray_ThroughForEach_ReachesTheCaller() =>
+        RunWrite(static (l, o) => K.LaunchWriteThroughForEachKernel(new ReadOnlyLeaves { Leaves = l }, o, blockDimX: 1));
+
+    [SkippableFact]
+    public void WriteHeldArray_ThroughADeviceFunction_ReachesTheCaller() =>
+        RunWrite(static (l, o) => K.LaunchWriteThroughFunctionKernel(new ReadOnlyLeaves { Leaves = l }, o, blockDimX: 1));
+
+    [SkippableFact]
+    public void ReadHeldArray_ReadOnlyMemoryRef_KeepsTheArrayAndTheView() =>
+        RunRead(static (l, o) =>
+        {
+            var h = new ReadOnlyLeaves { Leaves = l };
+            K.LaunchReadBehindViewOfRefKernel(ref h, o, blockDimX: 1);
+            Assert.True(h.Leaves.Equals(l));
+        });
+
+    [SkippableTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ReadHeldArray_ReadOnlyMemoryRefBesideAWrittenOne_SeesTheWrite(bool sameVariable) =>
+        RunWrite((l, o) =>
+        {
+            var h = new ReadOnlyLeaves { Leaves = l };
+            var other = h;
+            K.LaunchReadBehindViewOfRefBesideWrittenRefKernel(ref h, ref sameVariable ? ref h : ref other, o,
+                blockDimX: 1);
+        });
+
+    [SkippableFact]
+    public void ReadHeldArray_ReadOnlyMemoryBesideAWrittenOverlappingSlice_SeesTheWrite() =>
+        RunWrite(static (l, o) =>
+            K.LaunchReadBehindViewBesideWrittenSliceKernel(new() { Leaves = l.AsMemory(0, 2) },
+                new() { Leaves = l.AsMemory(1, 2) }, o, blockDimX: 1));
+
+    [SkippableFact]
+    public void ReadHeldArray_ReadOnlySpanBesideAWrittenReadOnlyMemory_SeesTheWrite() =>
+        RunWrite(static (l, o) =>
+            K.LaunchReadBehindSpanBesideWrittenViewKernel(l, new() { Leaves = l }, o, blockDimX: 1));
+
+    // The written elements are copies that hold the same arrays as the elements behind the view
+    [SkippableFact]
+    public void ReadHeldArray_ReadOnlyMemoryBesideWrittenElements_SeesTheWrite() =>
+        RunWrite(static (l, o) =>
+            K.LaunchReadBehindViewBesideWrittenElementsKernel(new() { Leaves = l }, [.. l], o, blockDimX: 1));
+
+    [SkippableFact]
+    public void ReadHeldArray_ReadOnlyMemoryBesideElementsClearedAfterTheWrite_SeesTheWrite() =>
+        RunWrite(static (l, o) =>
+            K.LaunchReadBehindViewBesideClearedElementsKernel(new() { Leaves = l }, [.. l], o, blockDimX: 1));
+
+    [SkippableFact]
+    public void ReadHeldArray_ReadOnlySpanBesideElementsClearedAfterTheWrite_SeesTheWrite() =>
+        RunWrite(static (l, o) =>
+            K.LaunchReadBehindSpanBesideClearedElementsKernel(l, [.. l], o, blockDimX: 1));
+
+    [SkippableFact]
+    public void ReadHeldArrays_NestedAndSecondView_KeepsTheArrays() =>
+        HeldAliasRunner.Run("1,2,3|1,2,3", [4], static seen =>
+        {
+            var leaves = NewLeaves();
+            K.LaunchReadBehindNestedViewsKernel(NewNested(leaves), seen, blockDimX: 1);
+            return Show(leaves);
+        });
+
+    [SkippableFact]
+    public void WriteHeldArray_NestedViewOverlapsTheSecond_ReachesTheCaller() =>
+        RunWrite(static (l, o) => K.LaunchWriteBehindInnerViewKernel(NewNested(l), o, blockDimX: 1));
+
+    [SkippableFact]
+    public void WriteHeldArray_SecondViewOverlapsTheNestedOne_ReachesTheCaller() =>
+        RunWrite(static (l, o) => K.LaunchWriteBehindSecondViewKernel(NewNested(l), o, blockDimX: 1));
+
+    [SkippableFact]
+    public void WriteHeldArray_ThroughAFunctionOfAnotherAssembly_ReachesTheCaller() =>
+        RunWrite(static (l, o) =>
+            K.LaunchWriteThroughLibraryFunctionKernel(new ReadOnlyLeaves { Leaves = l }, o, blockDimX: 1));
+
+    // The second launch reads what the host wrote after the first one
+    [SkippableFact]
+    public void ReadHeldArray_HostWritesBetweenTwoLaunches_EachLaunchSeesTheHostValue() =>
+        HeldAliasRunner.Run("2|1,2,3|1,50,3", [50], static seen =>
+        {
+            var leaves = NewLeaves();
+            var h = new ReadOnlyLeaves { Leaves = leaves };
+            K.LaunchReadBehindViewKernel(h, seen, blockDimX: 1);
+            var first = seen[0];
+            leaves[1].Extra[0] = 50;
+            K.LaunchReadBehindViewKernel(h, seen, blockDimX: 1);
+            return $"{first}|{Show(leaves)}";
+        });
+
+    // The write of the first launch, then the one of the host, then the one of the second launch
+    [SkippableFact]
+    public void WriteHeldArray_HostWritesBetweenTwoLaunches_AddsToTheHostValue() =>
+        HeldAliasRunner.Run("102|1,2,3|1,150,3", [150], static seen =>
+        {
+            var leaves = NewLeaves();
+            var h = new ReadOnlyLeaves { Leaves = leaves };
+            K.LaunchWriteBehindViewKernel(h, seen, blockDimX: 1);
+            var first = leaves[1].Extra[0];
+            leaves[1].Extra[0] = 50;
+            K.LaunchWriteBehindViewKernel(h, seen, blockDimX: 1);
+            return $"{first}|{Show(leaves)}";
+        });
 }
