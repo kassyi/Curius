@@ -162,7 +162,7 @@ public class IrCppSupportTests
         var keys = IrCppSupport.Check(Decided(ReasonCases, ReasonType, "UnsupportedAssignment"), s_plain);
 
         Assert.NotEmpty(keys);
-        Assert.Equal("NativePlain:IrAssignment/-", keys[0].ToString());
+        Assert.Equal("NativePlain:IrAssignment/Property", keys[0].ToString());
     }
 
     [Fact]
@@ -219,8 +219,8 @@ public class IrCppSupportTests
 
         Assert.NotEmpty(stackKeys);
         Assert.NotEmpty(cudaKeys);
-        Assert.Equal("NativeStack:IrAssignment/-", stackKeys[0].ToString());
-        Assert.Equal("Cuda:IrAssignment/-", cudaKeys[0].ToString());
+        Assert.Equal("NativeStack:IrAssignment/Property", stackKeys[0].ToString());
+        Assert.Equal("Cuda:IrAssignment/Property", cudaKeys[0].ToString());
     }
 
     // CUDA writes a delegate type as auto, which names no type to declare or to make a null value of; the native

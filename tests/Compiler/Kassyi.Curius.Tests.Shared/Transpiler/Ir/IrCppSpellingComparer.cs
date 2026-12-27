@@ -108,6 +108,13 @@ internal static class IrCppSpellingComparer
             return;
         }
 
+        // A discard is written by the assignment around it, which has no text for it: nothing of its own to compare
+        if (expression is IrDiscard)
+        {
+            spelling.Report.AddUnobservable(key);
+            return;
+        }
+
         // The value of a sequence is the form the sequence was made of, at the span of the whole form: the syntax
         // route writes that span as the lambda around it, which the comparison of the sequence itself covers
         if (parent is IrSequence { Value: var value } && value == expression)
@@ -143,7 +150,15 @@ internal static class IrCppSpellingComparer
         if (expression is IrConstant { Value: null } nullConstant)
         {
             spelling.Report.AddComparison(key, SpellNullByType(nullConstant, spelling),
-                SpellFromIrOrMessage(expression, spelling), spelling.Method + " [null by type]");
+                SpellFromIrOrMessage(expression, parent, spelling), spelling.Method + " [null by type]");
+            return;
+        }
+
+        // An assignment of such a null holds the text that the two routes spell apart (NullSpelling)
+        if (expression is IrAssignment && IrNodeChildren.Exists(expression, static node =>
+                node is IrConstant { Value: null } constant && !constant.Type.IsArrayLikeType()))
+        {
+            spelling.Report.AddUnobservable(key);
             return;
         }
 
@@ -151,6 +166,14 @@ internal static class IrCppSpellingComparer
         if (syntax is null)
         {
             spelling.Report.AddComparison(key, "<no syntax at the span>", "", spelling.Method);
+            return;
+        }
+
+        // The syntax route takes the value of a discard that is a whole expression body as used and leaves out the
+        // cast to void (the DiscardCast difference of IrCppRouteTests, which compares the text of the whole method)
+        if (expression is IrAssignment { Target: IrDiscard } && syntax.Parent is ArrowExpressionClauseSyntax)
+        {
+            spelling.Report.AddUnobservable(key);
             return;
         }
 
@@ -200,7 +223,16 @@ internal static class IrCppSpellingComparer
             return;
         }
 
-        spelling.Report.AddComparison(key, legacy, SpellFromIrOrMessage(expression, spelling),
+        // The same over the operator inside an assignment
+        if (expression is IrAssignment && legacy.Contains(SequenceStart, StringComparison.Ordinal) &&
+            IrNodeChildren.DescendantsAndSelf(expression).OfType<IrBinary>().Any(inner =>
+                HoldsSizeOrName(inner.Left, spelling.Root) || HoldsSizeOrName(inner.Right, spelling.Root)))
+        {
+            spelling.Report.AddUnobservable(key);
+            return;
+        }
+
+        spelling.Report.AddComparison(key, legacy, SpellFromIrOrMessage(expression, parent, spelling),
             spelling.Method + " [" + Describe(expression, syntax) + "]");
     }
 
@@ -274,11 +306,11 @@ internal static class IrCppSpellingComparer
         return false;
     }
 
-    private static string SpellFromIrOrMessage(IrExpression expression, Spelling spelling)
+    private static string SpellFromIrOrMessage(IrExpression expression, IrNode? parent, Spelling spelling)
     {
         try
         {
-            return SpellFromIr(expression, spelling);
+            return SpellFromIr(expression, parent, spelling);
         }
         catch (InvalidOperationException exception)
         {
@@ -341,11 +373,13 @@ internal static class IrCppSpellingComparer
         return writer.ToString();
     }
 
-    private static string SpellFromIr(IrExpression expression, Spelling spelling)
+    // The use the writer passes at this place: only the expression of a statement is discarded
+    private static string SpellFromIr(IrExpression expression, IrNode? parent, Spelling spelling)
     {
         using var writer = new SourceWriter();
         spelling.Visitor.Context.Emitter.Writer = writer;
-        IrCppExpressionWriter.Write(expression, spelling.Context);
+        IrCppExpressionWriter.Write(expression,
+            parent is IrExpressionStatement ? IrCppUse.Discarded : IrCppUse.Used, spelling.Context);
         return writer.ToString();
     }
 }

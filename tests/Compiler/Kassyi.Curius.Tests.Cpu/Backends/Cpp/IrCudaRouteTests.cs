@@ -25,6 +25,7 @@ public class IrCudaRouteTests(ITestOutputHelper output)
     private const string DifferencesFile = "IrCppRouteDifferences.Cuda.expected.yml";
     private const int SampleSize = 5;
     private const string NullSpellingKind = "NullSpelling";
+    private const string DiscardCastKind = "DiscardCast";
     private const string SessionFailure = "// Curius Transpilation failed for ";
 
     private static readonly CppBodyProfile s_cuda = CppBodyProfile.For(new CuriusCudaDialect());
@@ -61,10 +62,11 @@ public class IrCudaRouteTests(ITestOutputHelper output)
             .Where(static result => result.Comparison?.Legacy.Source != result.Comparison?.Ir.Source)
             .ToArray();
 
-        // A difference fits a kind only when its method holds a null constant: the IR spells null, default and
-        // default(T) by the type, the syntax route by the shape of the syntax. Any other difference fits no kind
+        // A difference fits a kind only when its method holds a null constant (the IR spells null, default and
+        // default(T) by the type, the syntax route by the shape of the syntax) or when the whole text is the same
+        // but for the cast to void of a discard. Any other difference fits no kind
         var unlisted = differing
-            .Where(static result => !result.HoldsNull)
+            .Where(static result => !result.HoldsNull && !IsDiscardCast(result))
             .Select(static result => result.Method.ToString())
             .ToArray();
         Assert.Empty(unlisted);
@@ -75,7 +77,7 @@ public class IrCudaRouteTests(ITestOutputHelper output)
             .Select(static result => result.Method.File + " " + result.Method.Method));
 
         IrExpectedFiles.AssertMatches(DifferencesFile, RenderDifferences([.. differing.Select(static result =>
-            (NullSpellingKind, result.Method.File + " " + result.Method.Method,
+            (IsDiscardCast(result) ? DiscardCastKind : NullSpellingKind, result.Method.File + " " + result.Method.Method,
                 LinesDiffering(result.Comparison?.Legacy.Source ?? "", result.Comparison?.Ir.Source ?? "")))
             .OrderBy(static difference => difference.Item2, StringComparer.Ordinal)]), output);
     }
@@ -101,7 +103,8 @@ public class IrCudaRouteTests(ITestOutputHelper output)
         // The writer ran (observed at its Write stage) for each of them, but for a method whose return type the
         // session refuses: the generation stops before the body, in the syntax route as well. Ext.Missing (object) and
         // Ext.Stamp (DateTime) are extension block members of a case whose types are not device types on purpose, and
-        // ArrayAsEnumerable and NoYield (IEnumerable<int>) belong to diagnostic cases that return a sequence on purpose
+        // ArrayAsEnumerable and NoYield (IEnumerable<int>) belong to diagnostic cases that return a sequence on purpose;
+        // ReturnFirstAtSecond of an analyzer case returns a struct that holds arrays
         var stoppedBeforeTheBody = s_scan.Value.Methods
             .Where(static result => result.UsesIr &&
                                     result.Comparison?.Legacy.Source.StartsWith(SessionFailure,
@@ -110,7 +113,8 @@ public class IrCudaRouteTests(ITestOutputHelper output)
             .OrderBy(static method => method, StringComparer.Ordinal)
             .ToArray();
         Assert.Equal(["CSharp1And2Forms.ArrayAsEnumerable", "Ext.Missing", "Ext.Stamp",
-                "IteratorConsumptionSadPathKernels.NoYield", "SiteOracleKernels.Pick", "SiteOracleKernels.PickH"],
+                "IteratorConsumptionSadPathKernels.NoYield", "MemoryUniformityAliasKernels.ReturnFirstAtSecond",
+                "SiteOracleKernels.Pick", "SiteOracleKernels.PickH"],
             stoppedBeforeTheBody);
         Assert.All(s_scan.Value.Methods.Where(static result => result.UsesIr),
             result => Assert.True(
@@ -411,10 +415,15 @@ public class IrCudaRouteTests(ITestOutputHelper output)
         "#   NullSpelling: the IR holds null, default and default(T) as one constant and spells it by its type (the\n" +
         "#                 empty view for an array, the zero value for any other type); the syntax route spells\n" +
         "#                 each by the shape of the syntax. The value is the same.\n" +
+        "#   DiscardCast:  the IR casts the value of every discarded assignment to void; the syntax route leaves the\n" +
+        "#                 cast out where the discard is a whole expression body. Nothing else differs.\n" +
         "differences:" + (differences.Count == 0
             ? " []\n"
             : "\n" + string.Concat(differences.Select(static difference =>
                 $"  - {{kind: \"{difference.Kind}\", method: \"{difference.Method}\", lines: {difference.Lines}}}\n")));
+
+    private static bool IsDiscardCast(ScanResult result) =>
+        result.Comparison is { } comparison && IrCppRouteComparer.DiffersInDiscardCastOnly(comparison);
 
     private static CorpusScan ScanCorpus()
     {

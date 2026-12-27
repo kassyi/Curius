@@ -26,7 +26,7 @@ internal static class IrCppStatementWriter
                 WriteDeclaration(declaration, in context);
                 break;
             case IrExpressionStatement expression:
-                IrCppExpressionWriter.Write(expression.Expression, in context);
+                IrCppExpressionWriter.Write(expression.Expression, IrCppUse.Discarded, in context);
                 context.Environment.Writer.Append(';');
                 break;
             case IrIf conditional:
