@@ -28,10 +28,10 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// </para>
 /// <para>
 /// An operand passed by reference is passed as the storage it names, as the C++ emitter passes its address: a variable,
-/// an element or a call that returns by reference, a field of one, and an auto-property, which the device stores as a
-/// field (its backing field, through an <c>[UnsafeAccessor]</c> stub of <see cref="ManagedAccessorSet"/>). An operand
-/// without storage (a field or an auto-property of a value) passes to an <c>in</c> parameter as a value, for which C#
-/// makes a temporary.
+/// an element or a call that returns by reference, a field of one or of <c>this</c>, and an auto-property, which the
+/// device stores as a field (its backing field, through an <c>[UnsafeAccessor]</c> stub of
+/// <see cref="ManagedAccessorSet"/>). An operand without storage (a field or an auto-property of a value) passes to an
+/// <c>in</c> parameter as a value, for which C# makes a temporary.
 /// </para>
 /// </remarks>
 internal static class ManagedOperatorMacroExpander
@@ -491,9 +491,9 @@ internal static class ManagedOperatorMacroExpander
             switch (operation)
             {
                 case IFieldReferenceOperation { Field: { IsConst: false } field }
-                    when storage is MemberAccessExpressionSyntax { Expression: var receiver }:
+                    when storage is MemberAccessExpressionSyntax access:
                     // <receiver storage>.<field>
-                    return TryCreateReference(receiver) is { } receiverReference
+                    return TryCreateReceiver(access) is { } receiverReference
                         ? KeepOverflowContext(operand, SyntaxFactory.MemberAccessExpression(
                             SyntaxKind.SimpleMemberAccessExpression,
                             receiverReference,
@@ -501,10 +501,11 @@ internal static class ManagedOperatorMacroExpander
                         ))
                         : null;
                 case IPropertyReferenceOperation { Property: var property, Instance.Type.IsValueType: true }
-                    when StructAbiMembers.IsAutoProperty(property) &&
-                         storage is MemberAccessExpressionSyntax { Expression: var receiver }:
-                    // <accessor>(in <receiver storage>)
-                    return TryCreateReference(receiver) is { } structReference
+                    when StructAbiMembers.IsAutoProperty(property):
+                    // <accessor>(in <receiver storage>), of 'this' when the property is named alone
+                    return (storage is MemberAccessExpressionSyntax propertyAccess
+                        ? TryCreateReceiver(propertyAccess)
+                        : SyntaxFactory.ThisExpression()) is { } structReference
                         ? KeepOverflowContext(operand, accessors.SpellBackingField(property, structReference))
                         : null;
                 default:
@@ -521,6 +522,29 @@ internal static class ManagedOperatorMacroExpander
                 ? SyntaxFactory.CheckedExpression(wrapper.Kind(),
                     KeepOverflowContext(wrapper.Expression, reference))
                 : reference;
+
+        // The storage of the struct whose member <access> names: *<pointer> of <pointer>->, 'this',
+        // or the storage that the receiver names (TryCreateReference)
+        private ExpressionSyntax? TryCreateReceiver(MemberAccessExpressionSyntax access)
+        {
+            var receiver = access.Expression;
+            if (access.IsKind(SyntaxKind.PointerMemberAccessExpression))
+            {
+                // (*<pointer>)
+                return SyntaxFactory.ParenthesizedExpression(
+                    SyntaxFactory.PrefixUnaryExpression(
+                        SyntaxKind.PointerIndirectionExpression,
+                        SyntaxFactory.ParenthesizedExpression(Visit(receiver))
+                    )
+                );
+            }
+
+            return semanticModel.GetSafeOperation(receiver.UnwrapValueWrappers()) switch
+            {
+                IInstanceReferenceOperation { Type.IsValueType: true } => SyntaxFactory.ThisExpression(),
+                _ => TryCreateReference(receiver)
+            };
+        }
 
         // The operand passed by reference, which the function that uses it reports (ManagedExecutionRewriter.VisitAsReference)
         private ExpressionSyntax VisitStorage(ExpressionSyntax node) =>

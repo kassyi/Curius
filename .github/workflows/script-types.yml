@@ -114,6 +114,10 @@ jobs:
       - name: Job queue hook self-test
         run: node scripts/agent/check-queued-command.js --self-test
 
+      # The hook that stops single merges of pull requests that fit into a batch: recorded data, no network, no merge
+      - name: Batch merge hook self-test
+        run: node scripts/agent/check-batch-merge.js --self-test
+
       # The part of review-gate.yml that keeps the provisional diagnostics and their issues in step
       - name: Provisional diagnostics self-test
         run: node scripts/human/check-provisional-diagnostics.js --self-test

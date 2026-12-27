@@ -192,13 +192,15 @@ internal static class ManagedStackFormCollector
     {
         var (request, fromAttribute) = CpuModelChoice.GetRequest(method, models, CpuPath.Managed);
         // A CUDA-only project runs no CPU path, so only its project switch Stack asks for forms. Kernels whose
-        // ManagedMode is Unavailable (CURI0119) or UserMethod do not run a copy that a stack form could replace
+        // ManagedMode is Unavailable (CURI0119), Stopped (CURI0138) or UserMethod do not run a copy that a stack form
+        // could replace
         if (request == CpuModelRequest.StateMachine ||
             (!models.BuildsCpuPaths && (request != CpuModelRequest.Stack || fromAttribute)) ||
             !KernelDeclaration.IsLaunchable(method, compilation, cancellationToken) ||
             IsManagedCopyExcluded(method, compilation) ||
             !KernelCallClosure.GetKernels(compilation)
-                .TryGetValue(GlobalCppNames.GetKernelName(method), out var kernel))
+                .TryGetValue(GlobalCppNames.GetKernelName(method), out var kernel) ||
+            KernelHostModel.PlanManagedMode(method, kernel.Model).Mode == ManagedKernelMode.Stopped)
         {
             return;
         }

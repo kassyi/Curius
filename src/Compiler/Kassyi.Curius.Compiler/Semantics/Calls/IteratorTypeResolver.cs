@@ -242,7 +242,7 @@ internal static class IteratorTypeResolver
             return 0;
         }
 
-        var model = compilation.GetSemanticModel(decl.SyntaxTree);
+        var model = compilation.GetCachedSemanticModel(decl.SyntaxTree);
         var count = CountYieldReturnsInNode(decl.Body, model, compilation, visited);
         visited.Remove(current);
         return count;
@@ -296,7 +296,7 @@ internal static class IteratorTypeResolver
             return false;
         }
 
-        var model = compilation.GetSemanticModel(decl.SyntaxTree);
+        var model = compilation.GetCachedSemanticModel(decl.SyntaxTree);
         foreach (var node in decl.Body.DescendantNodes())
         {
             if (node is not InvocationExpressionSyntax invocation ||
