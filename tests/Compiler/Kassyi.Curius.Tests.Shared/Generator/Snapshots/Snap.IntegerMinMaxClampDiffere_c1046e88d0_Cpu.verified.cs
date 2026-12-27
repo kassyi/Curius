@@ -61,6 +61,8 @@ namespace Kassyi.Curius.Tests.Shared.Differential
 {
 public partial class IntegerMinMaxClampDifferentialKernels
 {
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_managed_Kassyi__Curius__Tests__Shared__Differential__IntegerMinMaxClampDifferentialKernels__IncrementByte(ref byte x) => global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_update_ref(ref x, __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__IntegerMinMaxClampDifferentialKernels__IncrementByte)++;
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__IntegerMinMaxClampDifferentialKernels__IncrementByte = new global::Kassyi.Curius.Core.ManagedRaceSite[]
@@ -68,7 +70,10 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("IntegerMinMaxClampDifferentialKernels.cs", 399, 53, "IncrementByte", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__IntegerMinMaxClampDifferentialKernels__IncrementByte = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__IntegerMinMaxClampDifferentialKernels__IncrementByte);
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_managed_Kassyi__Curius__Tests__Shared__Differential__IntegerMinMaxClampDifferentialKernels__IncrementSByte(ref sbyte x) => global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_update_ref(ref x, __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__IntegerMinMaxClampDifferentialKernels__IncrementSByte)++;
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__IntegerMinMaxClampDifferentialKernels__IncrementSByte = new global::Kassyi.Curius.Core.ManagedRaceSite[]
@@ -76,7 +81,10 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("IntegerMinMaxClampDifferentialKernels.cs", 402, 55, "IncrementSByte", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__IntegerMinMaxClampDifferentialKernels__IncrementSByte = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__IntegerMinMaxClampDifferentialKernels__IncrementSByte);
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_managed_Kassyi__Curius__Tests__Shared__Differential__IntegerMinMaxClampDifferentialKernels__IncrementInt16(ref short x) => global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_update_ref(ref x, __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__IntegerMinMaxClampDifferentialKernels__IncrementInt16)++;
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__IntegerMinMaxClampDifferentialKernels__IncrementInt16 = new global::Kassyi.Curius.Core.ManagedRaceSite[]
@@ -84,7 +92,10 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("IntegerMinMaxClampDifferentialKernels.cs", 405, 55, "IncrementInt16", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__IntegerMinMaxClampDifferentialKernels__IncrementInt16 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__IntegerMinMaxClampDifferentialKernels__IncrementInt16);
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_managed_Kassyi__Curius__Tests__Shared__Differential__IntegerMinMaxClampDifferentialKernels__IncrementUInt16(ref ushort x) => global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_update_ref(ref x, __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__IntegerMinMaxClampDifferentialKernels__IncrementUInt16)++;
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__IntegerMinMaxClampDifferentialKernels__IncrementUInt16 = new global::Kassyi.Curius.Core.ManagedRaceSite[]
@@ -92,6 +103,7 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("IntegerMinMaxClampDifferentialKernels.cs", 408, 57, "IncrementUInt16", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__IntegerMinMaxClampDifferentialKernels__IncrementUInt16 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__IntegerMinMaxClampDifferentialKernels__IncrementUInt16);
+}
 
 }
 }
@@ -8507,16 +8519,16 @@ var mn = global::System.Math.Min(global::Kassyi.Curius.Core.ManagedGpuContext.__
 mn++;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref r[o + 3], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__IntegerMinMaxClampDifferentialKernels__NarrowResultKernel + 7) = mn;
 var rb = global::System.Math.Max(global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in b[t], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__IntegerMinMaxClampDifferentialKernels__NarrowResultKernel + 8), (byte)254);
-global::Kassyi.Curius.Tests.Shared.Differential.IntegerMinMaxClampDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__IntegerMinMaxClampDifferentialKernels__IncrementByte(ref rb);
+global::Kassyi.Curius.Tests.Shared.Differential.IntegerMinMaxClampDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__IntegerMinMaxClampDifferentialKernels__IncrementByte(ref rb);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref r[o + 4], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__IntegerMinMaxClampDifferentialKernels__NarrowResultKernel + 9) = rb;
 var rs = global::System.Math.Min(global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in s[t], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__IntegerMinMaxClampDifferentialKernels__NarrowResultKernel + 10), (short)32767);
-global::Kassyi.Curius.Tests.Shared.Differential.IntegerMinMaxClampDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__IntegerMinMaxClampDifferentialKernels__IncrementInt16(ref rs);
+global::Kassyi.Curius.Tests.Shared.Differential.IntegerMinMaxClampDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__IntegerMinMaxClampDifferentialKernels__IncrementInt16(ref rs);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref r[o + 5], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__IntegerMinMaxClampDifferentialKernels__NarrowResultKernel + 11) = rs;
 var rsb = global::System.Math.Max(global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in sb[t], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__IntegerMinMaxClampDifferentialKernels__NarrowResultKernel + 12), (sbyte)0);
-global::Kassyi.Curius.Tests.Shared.Differential.IntegerMinMaxClampDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__IntegerMinMaxClampDifferentialKernels__IncrementSByte(ref rsb);
+global::Kassyi.Curius.Tests.Shared.Differential.IntegerMinMaxClampDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__IntegerMinMaxClampDifferentialKernels__IncrementSByte(ref rsb);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref r[o + 6], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__IntegerMinMaxClampDifferentialKernels__NarrowResultKernel + 13) = rsb;
 var rus = global::System.Math.Clamp(global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in us[t], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__IntegerMinMaxClampDifferentialKernels__NarrowResultKernel + 14), (ushort)0, (ushort)65535);
-global::Kassyi.Curius.Tests.Shared.Differential.IntegerMinMaxClampDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__IntegerMinMaxClampDifferentialKernels__IncrementUInt16(ref rus);
+global::Kassyi.Curius.Tests.Shared.Differential.IntegerMinMaxClampDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__IntegerMinMaxClampDifferentialKernels__IncrementUInt16(ref rus);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref r[o + 7], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__IntegerMinMaxClampDifferentialKernels__NarrowResultKernel + 15) = rus;
 __curius_ctx.__curius_state = -1;
 return;

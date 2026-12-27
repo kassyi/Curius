@@ -155,28 +155,40 @@ namespace Kassyi.Curius.Tests.Shared.Differential
 {
 public partial class StackLinqSumDifferentialKernels
 {
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static float __curius_managed_Kassyi__Curius__Tests__Shared__Differential__StackLinqSumDifferentialKernels__DeviceFloatSum(float[] data)
 {
 return global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.SumSequential(global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.AsStackEnumerable(data));
 }
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static float __curius_managed_Kassyi__Curius__Tests__Shared__Differential__StackLinqSumDifferentialKernels__DeviceFloatSumTransitive(float[] data)
 {
-return global::Kassyi.Curius.Tests.Shared.Differential.StackLinqSumDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__StackLinqSumDifferentialKernels__DeviceFloatSum(data) + global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.SumSequential(global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.AsStackEnumerable(data), x => x * 1.0f);
+return global::Kassyi.Curius.Tests.Shared.Differential.StackLinqSumDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__StackLinqSumDifferentialKernels__DeviceFloatSum(data) + global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.SumSequential(global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.AsStackEnumerable(data), x => x * 1.0f);
+}
 }
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static double __curius_managed_Kassyi__Curius__Tests__Shared__Differential__StackLinqSumDifferentialKernels__DeviceDoubleSum(double[] data)
 {
 return global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.SumSequential(global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.AsStackEnumerable(data));
 }
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static double __curius_managed_Kassyi__Curius__Tests__Shared__Differential__StackLinqSumDifferentialKernels__DeviceDoubleSumTransitive(double[] data)
 {
-return global::Kassyi.Curius.Tests.Shared.Differential.StackLinqSumDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__StackLinqSumDifferentialKernels__DeviceDoubleSum(data) + global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.SumSequential(global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.AsStackEnumerable(data), x => x * 1.0);
+return global::Kassyi.Curius.Tests.Shared.Differential.StackLinqSumDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__StackLinqSumDifferentialKernels__DeviceDoubleSum(data) + global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.SumSequential(global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.AsStackEnumerable(data), x => x * 1.0);
+}
 }
 
 }

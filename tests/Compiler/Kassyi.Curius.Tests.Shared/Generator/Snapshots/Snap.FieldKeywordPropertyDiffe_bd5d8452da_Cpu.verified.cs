@@ -160,6 +160,8 @@ namespace Kassyi.Curius.Tests.Shared.Differential
 {
 public partial class FieldKeywordPropertyDifferentialKernels
 {
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__FieldKeywordPropertyDifferentialKernels__ReadTwice(in global::Kassyi.Curius.Tests.Shared.Differential.DiffFieldKeywordCounting counting) => global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in counting, __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__FieldKeywordPropertyDifferentialKernels__ReadTwice).X + global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in counting, __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__FieldKeywordPropertyDifferentialKernels__ReadTwice + 1).X;
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__FieldKeywordPropertyDifferentialKernels__ReadTwice = new global::Kassyi.Curius.Core.ManagedRaceSite[]
@@ -168,6 +170,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("FieldKeywordPropertyDifferential
 new global::Kassyi.Curius.Core.ManagedRaceSite("FieldKeywordPropertyDifferentialKernels.cs", 247, 87, "ReadTwice", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read, global::Kassyi.Curius.Core.ManagedRaceSiteCheck.AccessorReceiver),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__FieldKeywordPropertyDifferentialKernels__ReadTwice = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__FieldKeywordPropertyDifferentialKernels__ReadTwice);
+}
 
 }
 }
@@ -3739,7 +3742,7 @@ var counting = new global::Kassyi.Curius.Tests.Shared.Differential.DiffFieldKeyw
 counting.X = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in inputs[tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__FieldKeywordPropertyDifferentialKernels__FieldKeywordMutatingGetter) % 1000;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(r, o, counting.X, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__FieldKeywordPropertyDifferentialKernels__FieldKeywordMutatingGetter + 1);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(r, o + 1, counting.X, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__FieldKeywordPropertyDifferentialKernels__FieldKeywordMutatingGetter + 2);
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(r, o + 2, global::Kassyi.Curius.Tests.Shared.Differential.FieldKeywordPropertyDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__FieldKeywordPropertyDifferentialKernels__ReadTwice(in counting), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__FieldKeywordPropertyDifferentialKernels__FieldKeywordMutatingGetter + 3);
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(r, o + 2, global::Kassyi.Curius.Tests.Shared.Differential.FieldKeywordPropertyDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__FieldKeywordPropertyDifferentialKernels__ReadTwice(in counting), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__FieldKeywordPropertyDifferentialKernels__FieldKeywordMutatingGetter + 3);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(r, o + 3, counting.X, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__FieldKeywordPropertyDifferentialKernels__FieldKeywordMutatingGetter + 4);
 __curius_ctx.__curius_state = -1;
 return;

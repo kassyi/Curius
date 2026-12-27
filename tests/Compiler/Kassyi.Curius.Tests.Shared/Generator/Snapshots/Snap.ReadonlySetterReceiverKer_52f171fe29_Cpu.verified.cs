@@ -417,8 +417,10 @@ namespace Kassyi.Curius.Tests.Shared.Differential
 {
 public partial class ReadonlySetterReceiverKernels
 {
+private static partial class __curius_holder_private
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-private static void __curius_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__AssignIn(in global::Kassyi.Curius.Tests.Shared.Differential.ReadonlySetterCell r, int v)
+public static void __curius_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__AssignIn(in global::Kassyi.Curius.Tests.Shared.Differential.ReadonlySetterCell r, int v)
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_read_ref(in r, __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__AssignIn).Value = v;
 }
@@ -427,9 +429,12 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("ReadonlySetterReceiverKernels.cs", 71, 9, "AssignIn", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read, global::Kassyi.Curius.Core.ManagedRaceSiteCheck.AccessorReceiver),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__AssignIn = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__AssignIn);
+}
 
+private static partial class __curius_holder_private
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-private static void __curius_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__AddIn(in global::Kassyi.Curius.Tests.Shared.Differential.ReadonlySetterCell r, int v)
+public static void __curius_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__AddIn(in global::Kassyi.Curius.Tests.Shared.Differential.ReadonlySetterCell r, int v)
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_read_ref(in r, __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__AddIn).Value += v;
 }
@@ -438,9 +443,12 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("ReadonlySetterReceiverKernels.cs", 77, 9, "AddIn", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read, global::Kassyi.Curius.Core.ManagedRaceSiteCheck.AccessorReceiver),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__AddIn = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__AddIn);
+}
 
+private static partial class __curius_holder_private
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-private static void __curius_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__IncrementIn(in global::Kassyi.Curius.Tests.Shared.Differential.ReadonlySetterCell r)
+public static void __curius_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__IncrementIn(in global::Kassyi.Curius.Tests.Shared.Differential.ReadonlySetterCell r)
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_read_ref(in r, __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__IncrementIn).Value++;
 }
@@ -449,9 +457,12 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("ReadonlySetterReceiverKernels.cs", 83, 9, "IncrementIn", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read, global::Kassyi.Curius.Core.ManagedRaceSiteCheck.AccessorReceiver),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__IncrementIn = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__IncrementIn);
+}
 
+private static partial class __curius_holder_private
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-private static void __curius_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__DivideIn(in global::Kassyi.Curius.Tests.Shared.Differential.ReadonlySetterCell r, int d)
+public static void __curius_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__DivideIn(in global::Kassyi.Curius.Tests.Shared.Differential.ReadonlySetterCell r, int d)
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_read_ref(in r, __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__DivideIn).Value = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_div_i32(global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_read_ref(in r, __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__DivideIn).Value, d);
 }
@@ -460,9 +471,12 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("ReadonlySetterReceiverKernels.cs", 89, 9, "DivideIn", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read, global::Kassyi.Curius.Core.ManagedRaceSiteCheck.AccessorReceiver),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__DivideIn = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__DivideIn);
+}
 
+private static partial class __curius_holder_private
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-private static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__DeconstructIn(in global::Kassyi.Curius.Tests.Shared.Differential.ReadonlySetterCell r)
+public static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__DeconstructIn(in global::Kassyi.Curius.Tests.Shared.Differential.ReadonlySetterCell r)
 {
 int other;
 (global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_read_ref(in r, __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__DeconstructIn).Value, other) = (3, 4);
@@ -473,9 +487,12 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("ReadonlySetterReceiverKernels.cs", 96, 10, "DeconstructIn", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read, global::Kassyi.Curius.Core.ManagedRaceSiteCheck.AccessorReceiver),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__DeconstructIn = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__DeconstructIn);
+}
 
+private static partial class __curius_holder_private
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-private static void __curius_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__AssignRefReadOnly(ref readonly global::Kassyi.Curius.Tests.Shared.Differential.ReadonlySetterCell r, int v)
+public static void __curius_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__AssignRefReadOnly(ref readonly global::Kassyi.Curius.Tests.Shared.Differential.ReadonlySetterCell r, int v)
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_read_ref(in r, __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__AssignRefReadOnly).Value = v;
 }
@@ -484,9 +501,12 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("ReadonlySetterReceiverKernels.cs", 103, 9, "AssignRefReadOnly", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read, global::Kassyi.Curius.Core.ManagedRaceSiteCheck.AccessorReceiver),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__AssignRefReadOnly = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__AssignRefReadOnly);
+}
 
+private static partial class __curius_holder_private
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-private static void __curius_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__AssignInHolder(in global::Kassyi.Curius.Tests.Shared.Differential.ReadonlySetterHolder h, int v)
+public static void __curius_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__AssignInHolder(in global::Kassyi.Curius.Tests.Shared.Differential.ReadonlySetterHolder h, int v)
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_read_ref(in h.Cell, __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__AssignInHolder).Value = v;
 }
@@ -495,6 +515,7 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("ReadonlySetterReceiverKernels.cs", 109, 9, "AssignInHolder", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read, global::Kassyi.Curius.Core.ManagedRaceSiteCheck.AccessorReceiver),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__AssignInHolder = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__AssignInHolder);
+}
 
 }
 }
@@ -853,13 +874,13 @@ for (int c = 0; c < global::Kassyi.Curius.Tests.Shared.Differential.ReadonlySett
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in cells[row + c].Data, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__InParameterKernel + 1), row + c, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in a[t], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__InParameterKernel + 2) % 1000 + c, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__InParameterKernel);
 }
 
-global::Kassyi.Curius.Tests.Shared.Differential.ReadonlySetterReceiverKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__AssignIn(in cells[row + 0], 77);
-global::Kassyi.Curius.Tests.Shared.Differential.ReadonlySetterReceiverKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__AddIn(in cells[row + 1], 5);
-global::Kassyi.Curius.Tests.Shared.Differential.ReadonlySetterReceiverKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__IncrementIn(in cells[row + 2]);
-global::Kassyi.Curius.Tests.Shared.Differential.ReadonlySetterReceiverKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__DivideIn(in cells[row + 3], 3);
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in cells[row + 5].Data, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__InParameterKernel + 4), row + 5, global::Kassyi.Curius.Tests.Shared.Differential.ReadonlySetterReceiverKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__DeconstructIn(in cells[row + 4]), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__InParameterKernel + 3);
-global::Kassyi.Curius.Tests.Shared.Differential.ReadonlySetterReceiverKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__AssignRefReadOnly(in cells[row + 6], 78);
-global::Kassyi.Curius.Tests.Shared.Differential.ReadonlySetterReceiverKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__AddIn(in cells[row + 7], -9);
+global::Kassyi.Curius.Tests.Shared.Differential.ReadonlySetterReceiverKernels.__curius_holder_private.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__AssignIn(in cells[row + 0], 77);
+global::Kassyi.Curius.Tests.Shared.Differential.ReadonlySetterReceiverKernels.__curius_holder_private.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__AddIn(in cells[row + 1], 5);
+global::Kassyi.Curius.Tests.Shared.Differential.ReadonlySetterReceiverKernels.__curius_holder_private.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__IncrementIn(in cells[row + 2]);
+global::Kassyi.Curius.Tests.Shared.Differential.ReadonlySetterReceiverKernels.__curius_holder_private.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__DivideIn(in cells[row + 3], 3);
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in cells[row + 5].Data, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__InParameterKernel + 4), row + 5, global::Kassyi.Curius.Tests.Shared.Differential.ReadonlySetterReceiverKernels.__curius_holder_private.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__DeconstructIn(in cells[row + 4]), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__InParameterKernel + 3);
+global::Kassyi.Curius.Tests.Shared.Differential.ReadonlySetterReceiverKernels.__curius_holder_private.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__AssignRefReadOnly(in cells[row + 6], 78);
+global::Kassyi.Curius.Tests.Shared.Differential.ReadonlySetterReceiverKernels.__curius_holder_private.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__AddIn(in cells[row + 7], -9);
 __curius_ctx.__curius_state = -1;
 return;
 }
@@ -1301,7 +1322,7 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_read_ref(in each, __c
 global::System.ReadOnlySpan<global::Kassyi.Curius.Tests.Shared.Differential.ReadonlySetterCell> span = global::System.MemoryExtensions.AsSpan(cells, row + 2, 1);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_read_ref(in span[0], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__EachReceiverKernel + 5).Value = 9;
 var holder = new global::Kassyi.Curius.Tests.Shared.Differential.ReadonlySetterHolder(global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in cells[row + 3], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__EachReceiverKernel + 6));
-global::Kassyi.Curius.Tests.Shared.Differential.ReadonlySetterReceiverKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__AssignInHolder(in holder, 10);
+global::Kassyi.Curius.Tests.Shared.Differential.ReadonlySetterReceiverKernels.__curius_holder_private.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__AssignInHolder(in holder, 10);
 cells[row + 4].__curius_managed_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterCell__SetThis(11);
 cells[row + 5].SetBare(12);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_read_ref(in cells[row + 6], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__ReadonlySetterReceiverKernels__EachReceiverKernel + 7).Value = 13;

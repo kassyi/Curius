@@ -73,6 +73,8 @@ namespace Kassyi.Curius.Tests.Shared.Differential
 {
 public partial class TupleLiteralDifferentialKernels
 {
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__Tick(ref int trace, int digit)
 {
@@ -85,6 +87,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("TupleLiteralDifferentialKernels.
 new global::Kassyi.Curius.Core.ManagedRaceSite("TupleLiteralDifferentialKernels.cs", 43, 17, "Tick", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__Tick = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__Tick);
+}
 
 }
 }
@@ -655,7 +658,7 @@ bool nullLiteralEqual = (a, 1) == (null, 1);
 bool nullLiteralNotEqual = (null, 1) != (a, 1);
 // Every element is evaluated even when the first pair already differs
 int trace = 0;
-bool order = (global::Kassyi.Curius.Tests.Shared.Differential.TupleLiteralDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__Tick(ref trace, 1), global::Kassyi.Curius.Tests.Shared.Differential.TupleLiteralDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__Tick(ref trace, 2)) == (global::Kassyi.Curius.Tests.Shared.Differential.TupleLiteralDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__Tick(ref trace, 3), global::Kassyi.Curius.Tests.Shared.Differential.TupleLiteralDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__Tick(ref trace, 4));
+bool order = (global::Kassyi.Curius.Tests.Shared.Differential.TupleLiteralDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__Tick(ref trace, 1), global::Kassyi.Curius.Tests.Shared.Differential.TupleLiteralDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__Tick(ref trace, 2)) == (global::Kassyi.Curius.Tests.Shared.Differential.TupleLiteralDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__Tick(ref trace, 3), global::Kassyi.Curius.Tests.Shared.Differential.TupleLiteralDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__Tick(ref trace, 4));
 // A value of a tuple type is evaluated once
 var left = (a, x);
 var right = (b, x);

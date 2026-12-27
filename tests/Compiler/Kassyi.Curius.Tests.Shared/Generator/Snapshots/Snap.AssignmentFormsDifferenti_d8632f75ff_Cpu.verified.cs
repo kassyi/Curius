@@ -114,6 +114,8 @@ namespace Kassyi.Curius.Tests.Shared.Differential
 {
 public partial class AssignmentFormsDifferentialKernels
 {
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static float __curius_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Halve(ref float v)
 {
@@ -127,7 +129,10 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("AssignmentFormsDifferentialKerne
 new global::Kassyi.Curius.Core.ManagedRaceSite("AssignmentFormsDifferentialKernels.cs", 211, 16, "Halve", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Halve = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Halve);
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Count(ref int calls)
 {
@@ -139,7 +144,10 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("AssignmentFormsDifferentialKernels.cs", 277, 9, "Count", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Count = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Count);
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Next(ref int k)
 {
@@ -152,7 +160,10 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("AssignmentFormsDifferentialKerne
 new global::Kassyi.Curius.Core.ManagedRaceSite("AssignmentFormsDifferentialKernels.cs", 353, 16, "Next", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Next = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Next);
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static bool __curius_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__TryHalf(int value, out int half)
 {
@@ -164,7 +175,10 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("AssignmentFormsDifferentialKernels.cs", 359, 9, "TryHalf", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__TryHalf = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__TryHalf);
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Bump(ref global::Kassyi.Curius.Tests.Shared.Differential.DiffScaled s)
 {
@@ -176,6 +190,7 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("AssignmentFormsDifferentialKernels.cs", 401, 9, "Bump", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write, global::Kassyi.Curius.Core.ManagedRaceSiteCheck.AccessorReceiver),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Bump = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Bump);
+}
 
 }
 }
@@ -1013,10 +1028,10 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref rf[o + 
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<float>(rf, o + 2, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in a[t], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__FloatRemainderKernel + 7) % 2.5f, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__FloatRemainderKernel + 6);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<float>(rf, o + 3, (t - 700) % global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in b[t], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__FloatRemainderKernel + 9), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__FloatRemainderKernel + 8);
 float acc = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in a[t], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__FloatRemainderKernel + 10);
-acc %= global::Kassyi.Curius.Tests.Shared.Differential.AssignmentFormsDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Halve(ref acc);
+acc %= global::Kassyi.Curius.Tests.Shared.Differential.AssignmentFormsDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Halve(ref acc);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref rf[o + 4], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__FloatRemainderKernel + 11) = acc;
 float acc2 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in a[t], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__FloatRemainderKernel + 12);
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref rf[o + 5], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__FloatRemainderKernel + 13) = global::Kassyi.Curius.Tests.Shared.Differential.AssignmentFormsDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Halve(ref acc2) % acc2;
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref rf[o + 5], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__FloatRemainderKernel + 13) = global::Kassyi.Curius.Tests.Shared.Differential.AssignmentFormsDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Halve(ref acc2) % acc2;
 float y = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in a[t], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__FloatRemainderKernel + 14);
 float z = (y %= global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in b[t], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__FloatRemainderKernel + 15));
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref rf[o + 6], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__FloatRemainderKernel + 16) = z + y;
@@ -1459,7 +1474,7 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(dst, o + 3
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(dst, o + 4, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in has[t], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__NullableConversionKernel + 13) != 0 ? (int)optFloat : 0, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__NullableConversionKernel + 12);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(dst, o + 5, optPair.GetValueOrDefault().Y, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__NullableConversionKernel + 14);
 int calls = 0;
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(dst, o + 6, optInt.GetValueOrDefault(global::Kassyi.Curius.Tests.Shared.Differential.AssignmentFormsDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Count(ref calls)) + calls * 1000, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__NullableConversionKernel + 15);
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(dst, o + 6, optInt.GetValueOrDefault(global::Kassyi.Curius.Tests.Shared.Differential.AssignmentFormsDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Count(ref calls)) + calls * 1000, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__NullableConversionKernel + 15);
 int? doubled = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in has[t], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__NullableConversionKernel + 16) == 0 ? null : global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in values[t], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__NullableConversionKernel + 17) * 2;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(dst, o + 7, doubled.GetValueOrDefault(-3), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__NullableConversionKernel + 18);
 short? narrow = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in has[t], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__NullableConversionKernel + 19) != 0 ? (short)global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in values[t], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__NullableConversionKernel + 20) : null;
@@ -2181,19 +2196,19 @@ return;
 
 int o = t * global::Kassyi.Curius.Tests.Shared.Differential.AssignmentFormsDifferentialKernels.DiscardCount;
 int k = 0;
-_ = global::Kassyi.Curius.Tests.Shared.Differential.AssignmentFormsDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Next(ref k);
+_ = global::Kassyi.Curius.Tests.Shared.Differential.AssignmentFormsDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Next(ref k);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref r[o], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__DiscardKernel) = k;
 int x = 0;
 (_, x) = (global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in a[t], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__DiscardKernel + 1), global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in b[t], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__DiscardKernel + 2));
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref r[o + 1], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__DiscardKernel + 3) = x;
 int x2 = 0;
-(_, x2, _) = (global::Kassyi.Curius.Tests.Shared.Differential.AssignmentFormsDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Next(ref k), global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in b[t], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__DiscardKernel + 4) + k, global::Kassyi.Curius.Tests.Shared.Differential.AssignmentFormsDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Next(ref k));
+(_, x2, _) = (global::Kassyi.Curius.Tests.Shared.Differential.AssignmentFormsDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Next(ref k), global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in b[t], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__DiscardKernel + 4) + k, global::Kassyi.Curius.Tests.Shared.Differential.AssignmentFormsDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Next(ref k));
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref r[o + 2], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__DiscardKernel + 5) = x2 * 100 + k;
-var(_, y) = (global::Kassyi.Curius.Tests.Shared.Differential.AssignmentFormsDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Next(ref k), global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in a[t], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__DiscardKernel + 6));
+var(_, y) = (global::Kassyi.Curius.Tests.Shared.Differential.AssignmentFormsDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Next(ref k), global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in a[t], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__DiscardKernel + 6));
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref r[o + 3], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__DiscardKernel + 7) = y + k;
-(int _, var z) = (global::Kassyi.Curius.Tests.Shared.Differential.AssignmentFormsDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Next(ref k), global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in b[t], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__DiscardKernel + 8));
+(int _, var z) = (global::Kassyi.Curius.Tests.Shared.Differential.AssignmentFormsDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Next(ref k), global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in b[t], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__DiscardKernel + 8));
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref r[o + 4], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__DiscardKernel + 9) = z - k;
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(r, o + 5, global::Kassyi.Curius.Tests.Shared.Differential.AssignmentFormsDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__TryHalf(global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in a[t], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__DiscardKernel + 11), out _) ? 1 : 2, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__DiscardKernel + 10);
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(r, o + 5, global::Kassyi.Curius.Tests.Shared.Differential.AssignmentFormsDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__TryHalf(global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in a[t], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__DiscardKernel + 11), out _) ? 1 : 2, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__DiscardKernel + 10);
 __curius_ctx.__curius_state = -1;
 return;
 }
@@ -2816,7 +2831,7 @@ twice.Twice = av;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(r, o + 13, twice.Value, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__ComputedPropertyKernel + 18);
 global::Kassyi.Curius.Tests.Shared.Differential.DiffScaled bumped = default;
 bumped.Value = 8;
-bumped.Value += global::Kassyi.Curius.Tests.Shared.Differential.AssignmentFormsDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Bump(ref bumped);
+bumped.Value += global::Kassyi.Curius.Tests.Shared.Differential.AssignmentFormsDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Bump(ref bumped);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(r, o + 14, bumped.Value, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__ComputedPropertyKernel + 19);
 global::Kassyi.Curius.Tests.Shared.Differential.DiffScaledHolder outer = default;
 outer.Inner.Value = bv;
@@ -3344,12 +3359,12 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref r[o + 6
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref r[o + 7], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__DeconstructionShapesKernel + 10) = c;
 int k = 0;
 int[] arr = new int[4];
-(global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref arr[k++], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__DeconstructionShapesKernel + 11), (global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref arr[k++], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__DeconstructionShapesKernel + 12), c)) = (global::Kassyi.Curius.Tests.Shared.Differential.AssignmentFormsDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Next(ref k), (k, k * 2));
+(global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref arr[k++], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__DeconstructionShapesKernel + 11), (global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref arr[k++], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__DeconstructionShapesKernel + 12), c)) = (global::Kassyi.Curius.Tests.Shared.Differential.AssignmentFormsDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Next(ref k), (k, k * 2));
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(r, o + 8, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in arr[0], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__DeconstructionShapesKernel + 14), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__DeconstructionShapesKernel + 13);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(r, o + 9, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in arr[1], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__DeconstructionShapesKernel + 16), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__DeconstructionShapesKernel + 15);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref r[o + 10], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__DeconstructionShapesKernel + 17) = c;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref r[o + 11], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__DeconstructionShapesKernel + 18) = k;
-(_, (b, _)) = (global::Kassyi.Curius.Tests.Shared.Differential.AssignmentFormsDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Next(ref k), (a + k, global::Kassyi.Curius.Tests.Shared.Differential.AssignmentFormsDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Next(ref k)));
+(_, (b, _)) = (global::Kassyi.Curius.Tests.Shared.Differential.AssignmentFormsDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Next(ref k), (a + k, global::Kassyi.Curius.Tests.Shared.Differential.AssignmentFormsDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Next(ref k)));
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref r[o + 12], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__DeconstructionShapesKernel + 19) = b;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref r[o + 13], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__DeconstructionShapesKernel + 20) = k;
 long wide = 0;

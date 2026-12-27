@@ -128,6 +128,8 @@ namespace Kassyi.Curius.Tests.Shared.Differential
 {
 public partial class AtomicsDifferentialKernels
 {
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__AtomicsDifferentialKernels__ForwardAtomicAddInt32(ref int target, int delta) => global::Kassyi.Curius.Core.Gpu.AtomicAdd(ref global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_atomic_stage(ref target, out var __curius_race_stage_0), global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_atomic_value<int>(__curius_race_stage_0, delta, 0, true, __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__AtomicsDifferentialKernels__ForwardAtomicAddInt32));
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__AtomicsDifferentialKernels__ForwardAtomicAddInt32 = new global::Kassyi.Curius.Core.ManagedRaceSite[]
@@ -135,7 +137,10 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("AtomicsDifferentialKernels.cs", 257, 9, "ForwardAtomicAddInt32", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Atomic),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__AtomicsDifferentialKernels__ForwardAtomicAddInt32 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__AtomicsDifferentialKernels__ForwardAtomicAddInt32);
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static uint __curius_managed_Kassyi__Curius__Tests__Shared__Differential__AtomicsDifferentialKernels__ForwardAtomicMinUInt32(ref uint target, uint candidate) => global::Kassyi.Curius.Core.Gpu.AtomicMin(ref global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_atomic_stage(ref target, out var __curius_race_stage_0), global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_atomic_value<uint>(__curius_race_stage_0, candidate, 13, true, __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__AtomicsDifferentialKernels__ForwardAtomicMinUInt32));
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__AtomicsDifferentialKernels__ForwardAtomicMinUInt32 = new global::Kassyi.Curius.Core.ManagedRaceSite[]
@@ -143,7 +148,10 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("AtomicsDifferentialKernels.cs", 261, 9, "ForwardAtomicMinUInt32", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Atomic),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__AtomicsDifferentialKernels__ForwardAtomicMinUInt32 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__AtomicsDifferentialKernels__ForwardAtomicMinUInt32);
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static ulong __curius_managed_Kassyi__Curius__Tests__Shared__Differential__AtomicsDifferentialKernels__ForwardAtomicXorUInt64(ref ulong target, ulong mask) => global::Kassyi.Curius.Core.Gpu.AtomicXor(ref global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_atomic_stage(ref target, out var __curius_race_stage_0), global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_atomic_value<ulong>(__curius_race_stage_0, mask, 4, true, __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__AtomicsDifferentialKernels__ForwardAtomicXorUInt64));
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__AtomicsDifferentialKernels__ForwardAtomicXorUInt64 = new global::Kassyi.Curius.Core.ManagedRaceSite[]
@@ -151,7 +159,10 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("AtomicsDifferentialKernels.cs", 265, 9, "ForwardAtomicXorUInt64", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Atomic),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__AtomicsDifferentialKernels__ForwardAtomicXorUInt64 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__AtomicsDifferentialKernels__ForwardAtomicXorUInt64);
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__AtomicsDifferentialKernels__ForwardPacketCounterAdd(ref global::Kassyi.Curius.Tests.Shared.Differential.DiffAtomicPacket packet, int delta) => global::Kassyi.Curius.Core.Gpu.AtomicAdd(ref global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_atomic_stage(ref packet.Counter, out var __curius_race_stage_0), global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_atomic_value<int>(__curius_race_stage_0, delta, 0, true, __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__AtomicsDifferentialKernels__ForwardPacketCounterAdd));
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__AtomicsDifferentialKernels__ForwardPacketCounterAdd = new global::Kassyi.Curius.Core.ManagedRaceSite[]
@@ -159,6 +170,7 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("AtomicsDifferentialKernels.cs", 269, 9, "ForwardPacketCounterAdd", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Atomic),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__AtomicsDifferentialKernels__ForwardPacketCounterAdd = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__AtomicsDifferentialKernels__ForwardPacketCounterAdd);
+}
 
 }
 }

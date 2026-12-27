@@ -120,8 +120,10 @@ namespace Kassyi.Curius.Tests.Shared.Differential
 {
 public partial class ConditionalAccessBindingKernels
 {
+private static partial class __curius_holder_private
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-private static void __curius_managed_Kassyi__Curius__Tests__Shared__Differential__ConditionalAccessBindingKernels__ArrowAssign(global::Kassyi.Curius.Tests.Shared.Differential.BindingOuter[]? items, int t)
+public static void __curius_managed_Kassyi__Curius__Tests__Shared__Differential__ConditionalAccessBindingKernels__ArrowAssign(global::Kassyi.Curius.Tests.Shared.Differential.BindingOuter[]? items, int t)
 {
 if ((items)is { } __curius_cond_receiver_0)
 {
@@ -133,6 +135,7 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("ConditionalAccessBindingKernels.cs", 66, 76, "ArrowAssign", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__ConditionalAccessBindingKernels__ArrowAssign = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__ConditionalAccessBindingKernels__ArrowAssign);
+}
 
 }
 }
@@ -2374,7 +2377,7 @@ return;
 }
 
 global::Kassyi.Curius.Tests.Shared.Differential.BindingOuter[]? q = (global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in a[t], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__ConditionalAccessBindingKernels__StatementFormsKernel) & 1) == 0 ? null : items;
-global::Kassyi.Curius.Tests.Shared.Differential.ConditionalAccessBindingKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__ConditionalAccessBindingKernels__ArrowAssign(q, t);
+global::Kassyi.Curius.Tests.Shared.Differential.ConditionalAccessBindingKernels.__curius_holder_private.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__ConditionalAccessBindingKernels__ArrowAssign(q, t);
 int col = t * 2;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(dst, col + 0, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in items[t].Tag, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__ConditionalAccessBindingKernels__StatementFormsKernel + 2), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__ConditionalAccessBindingKernels__StatementFormsKernel + 1);
 for (int i = 0; i < 2; i++, global::Kassyi.Curius.Core.ManagedGpuContext.Discard(((q)is { } __curius_cond_receiver_0 ? (global::System.Nullable<int>)(global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_update_ref(ref __curius_cond_receiver_0[t].Tag, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__ConditionalAccessBindingKernels__StatementFormsKernel + 3) += 1) : default(global::System.Nullable<int>))))

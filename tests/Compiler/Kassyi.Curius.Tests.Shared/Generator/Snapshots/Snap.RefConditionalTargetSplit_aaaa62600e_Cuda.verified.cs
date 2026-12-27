@@ -128,6 +128,8 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("RefConditionalTargetSplitDiffere
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__RefConditionalTargetSplitDifferentialKernels__SyncStore = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__RefConditionalTargetSplitDifferentialKernels__SyncStore);
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_stackmodel_Kassyi__Curius__Tests__Shared__Differential__RefConditionalTargetSplitDifferentialKernels__SyncStore(int[] log, int i)
 {
@@ -142,6 +144,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("RefConditionalTargetSplitDiffere
 new global::Kassyi.Curius.Core.ManagedRaceSite("RefConditionalTargetSplitDifferentialKernels.cs", 35, 16, "SyncStore", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Differential__RefConditionalTargetSplitDifferentialKernels__SyncStore = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_stack_Kassyi__Curius__Tests__Shared__Differential__RefConditionalTargetSplitDifferentialKernels__SyncStore);
+}
 
 }
 }

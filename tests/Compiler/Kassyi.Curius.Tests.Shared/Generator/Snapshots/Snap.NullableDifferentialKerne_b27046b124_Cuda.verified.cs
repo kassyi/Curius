@@ -307,6 +307,8 @@ namespace Kassyi.Curius.Tests.Shared.Differential
 {
 public partial class NullableDifferentialKernels
 {
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int? __curius_managed_Kassyi__Curius__Tests__Shared__Differential__NullableDifferentialKernels__ProduceNullableWithSideEffect(int hasVal, int val, ref int counter)
 {
@@ -324,7 +326,10 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("NullableDifferentialKernels.cs", 87, 9, "ProduceNullableWithSideEffect", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__NullableDifferentialKernels__ProduceNullableWithSideEffect = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__NullableDifferentialKernels__ProduceNullableWithSideEffect);
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__NullableDifferentialKernels__ProduceFallbackWithSideEffect(int fallback, ref int counter)
 {
@@ -336,6 +341,7 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("NullableDifferentialKernels.cs", 100, 9, "ProduceFallbackWithSideEffect", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__NullableDifferentialKernels__ProduceFallbackWithSideEffect = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__NullableDifferentialKernels__ProduceFallbackWithSideEffect);
+}
 
 }
 }
