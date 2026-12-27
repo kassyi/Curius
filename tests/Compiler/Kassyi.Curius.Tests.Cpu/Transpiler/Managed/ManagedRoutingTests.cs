@@ -273,15 +273,16 @@ public class ManagedRoutingTests
         SyntaxAssert.Equivalent($"global::SpellCalleeCases.S.{expectedStatName}", staticCallee);
 
         // A type with static initializers only: the copy is a member of the holder, for the code of every type
+        var expectedInitializerStatName = GlobalCppNames.GetKernelDerivedName(prefix, initializerStat);
         var expectedInitializerStat =
-            $"global::SpellCalleeCases.I.__curius_holder_public.{GlobalCppNames.GetKernelDerivedName(prefix, initializerStat)}";
+            $"global::SpellCalleeCases.I.__curius_holder_public.{expectedInitializerStatName}";
         SyntaxAssert.Equivalent(expectedInitializerStat,
             ManagedExecutionRewriter.SpellCallee(initializerStat, null, prefix, withInitializer, receiver: null));
         SyntaxAssert.Equivalent(expectedInitializerStat,
             ManagedExecutionRewriter.SpellCallee(initializerStat, null, prefix, type, receiver: null));
 
-        // A type with a static constructor: its own code calls the copy in the holder, the code of another type calls the
-        // forwarding method of the type, which starts the type's initialization as a call of the user's method does
+        // A type with a static constructor: its own code calls the copy in the holder, the code of another type calls
+        // the forwarding method of the type, which starts the type's initialization as a call of the user's method does
         var constructorFromItself =
             ManagedExecutionRewriter.SpellCallee(constructorStat, null, prefix, withConstructor, receiver: null);
         SyntaxAssert.Equivalent($"global::SpellCalleeCases.C.__curius_holder_public.{expectedConstructorStatName}",
@@ -289,6 +290,54 @@ public class ManagedRoutingTests
         var constructorFromOtherType =
             ManagedExecutionRewriter.SpellCallee(constructorStat, null, prefix, type, receiver: null);
         SyntaxAssert.Equivalent($"global::SpellCalleeCases.C.{expectedConstructorStatName}", constructorFromOtherType);
+    }
+
+    // A project reference in an IDE is a compilation: the library's types have declarations there, and the tables that
+    // its generated code declares look like static initializers. The members that the library emitted decide
+    [Theory]
+    [InlineData("", true)]
+    [InlineData("__curius_holder_public.", false)]
+    [Scenario(TestScenario.Boundary)]
+    public void SpellCallee_StaticFunctionOfAReferencedCompilation_NamesTheCopyWhereTheLibraryEmittedIt(
+        string expectedHolder, bool isMemberOfTheType)
+    {
+        const string prefix = CuriusInternalNames.ManagedVersion.MethodPrefix;
+        const string librarySource = """
+            using Kassyi.Curius.Core;
+
+            namespace ReferencedLibrary;
+
+            public static partial class L
+            {
+                [GpuDeviceFunction]
+                public static int Stat() => 4;
+            }
+            """;
+        var userLibrary = RoslynTestUtility.CreateCompilation(librarySource);
+        var name = GlobalCppNames.GetKernelDerivedName(prefix, GetStat(userLibrary));
+        var copy = $"public static int {name}() => s_sites.Length; private static readonly int[] s_sites = new int[1];";
+        var generated = isMemberOfTheType
+            ? copy
+            : $"public static partial class __curius_holder_public {{ {copy} }}";
+        var library = userLibrary
+            .AddSyntaxTrees(CSharpSyntaxTree.ParseText(
+                $"namespace ReferencedLibrary; public static partial class L {{ {generated} }}",
+                (CSharpParseOptions)userLibrary.SyntaxTrees[0].Options))
+            .WithAssemblyName("ReferencedLibrary");
+        var consumer = RoslynTestUtility.CreateCompilation("public static class Consumer { }")
+            .AddReferences(library.ToMetadataReference());
+        var within = consumer.GetTypeByMetadataName("Consumer")
+            ?? throw new InvalidOperationException("Consumer not found.");
+        var stat = GetStat(consumer);
+        Assert.NotEmpty(stat.DeclaringSyntaxReferences);
+
+        SyntaxAssert.Equivalent($"global::ReferencedLibrary.L.{expectedHolder}{name}",
+            ManagedExecutionRewriter.SpellCallee(stat, null, prefix, within, receiver: null));
+
+        static IMethodSymbol GetStat(Compilation compilation) =>
+            compilation.GetTypeByMetadataName("ReferencedLibrary.L")?.GetMembers("Stat")
+                .OfType<IMethodSymbol>().Single()
+            ?? throw new InvalidOperationException("ReferencedLibrary.L.Stat not found.");
     }
 
     // Only a type that runs code to initialize itself has a holder: every other type keeps its copies as members
@@ -366,8 +415,8 @@ public class ManagedRoutingTests
         Assert.Equal(expected, ManagedHolder.IsHeld(method));
     }
 
-    // An interface with a variant type parameter cannot declare a class (CS8427), so it has no holder, and no copy is made
-    // of a function that would need one only for the holder
+    // An interface with a variant type parameter cannot declare a class (CS8427), so it has no holder, and no copy is
+    // made of a function that would need one only for the holder
     [Theory]
     [InlineData("IProducer`1", false)]
     [InlineData("IPlain`1", true)]
