@@ -18,7 +18,7 @@ public static partial class OperatorMacroOps
     }
 }
 
-public struct DisposableWithMacro : IDisposable
+public partial struct DisposableWithMacro : IDisposable
 {
     public int[] Log;
     public int X;

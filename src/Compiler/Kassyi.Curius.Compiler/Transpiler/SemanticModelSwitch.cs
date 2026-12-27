@@ -34,7 +34,7 @@ internal readonly struct SemanticModelSwitch
     {
         var query = context.Query;
         var reporter = context.Reporter;
-        var model = query.SemanticModel.Compilation.GetSemanticModel(tree);
+        var model = query.SemanticModel.Compilation.GetCachedSemanticModel(tree);
         context.Query = new Query(model, query.BclIntrinsicMap, query.UsedStructs);
         context.Reporter = reporter.WithSemanticModel(model);
         return new SemanticModelSwitch(query, reporter, model);

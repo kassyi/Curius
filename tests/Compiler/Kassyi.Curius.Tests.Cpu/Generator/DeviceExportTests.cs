@@ -440,6 +440,33 @@ public class DeviceExportTests
         Assert.Equal(properties, constants);
     }
 
+    // A consumer reads a property that a record does not have as its default, so a library built before the property existed
+    // must be refused by its format version. The version and the hash of the properties stay on one line: two branches
+    // that take the same version for different properties then conflict in git instead of merging
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void CurrentFormatVersion_PropertiesOfTheRecord_ChangeTogether()
+    {
+        const string versionAndProperties = "9 241b0681cee3fae4";
+        var attribute = RoslynTestUtility.SharedCompilation
+                            .GetTypeByMetadataName("Kassyi.Curius.Core.GpuDeviceExportAttribute")
+                        ?? throw new InvalidOperationException("GpuDeviceExportAttribute symbol not found");
+        var properties = string.Join(", ", attribute
+            .GetMembers()
+            .OfType<IPropertySymbol>()
+            .Select(static p => p.Type is IArrayTypeSymbol array
+                ? $"{array.ElementType.Name}[] {p.Name}"
+                : $"{p.Type.Name} {p.Name}")
+            .Order(StringComparer.Ordinal));
+
+        var hash = Fnv1A64.Compute(properties).ToString("x16", CultureInfo.InvariantCulture);
+        var actual = $"{DeviceExportRecord.CurrentFormatVersion} {hash}";
+
+        Assert.True(actual == versionAndProperties,
+            $"The record changed: raise DeviceExportRecord.CurrentFormatVersion above every version on main, then write " +
+            $"the new pair here. Expected '{versionAndProperties}', actual '{actual}' for: {properties}");
+    }
+
     private static string[] GetDialectNames(DeviceExportAttributeNames.DialectNames names) =>
         [names.References, names.Signature, names.Body, names.Dispose, names.Includes, names.Failed];
 
