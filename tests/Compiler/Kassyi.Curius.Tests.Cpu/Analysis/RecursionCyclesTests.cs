@@ -247,6 +247,82 @@ public class RecursionCyclesTests
         Assert.Equal((native, managed), (reserve.Native, reserve.Managed));
     }
 
+    // The members that no call in the source names: the managed path can run a copy of them, which has the same frame
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("OverUsing")]
+    [InlineData("OverProperty")]
+    [InlineData("OverSort")]
+    [InlineData("OverComparerSort")]
+    [InlineData("OverGenericSort")]
+    public void GetReserve_MembersRunByCSharp_AddsTheirFrame(string name)
+    {
+        const string Source = """
+            using System; using Kassyi.Curius.Core;
+            namespace P;
+            [System.Runtime.CompilerServices.InlineArray(10_000)] public struct Big { public int E; }
+            public struct Member : IDisposable, IComparable<Member>
+            {
+                public int Seed;
+                public int Large { get { Big b = default; return b[Seed]; } }
+                public void Dispose() { Big b = default; Seed = b[Seed]; }
+                public int CompareTo(Member other) { Big b = default; return b[Seed] - other.Seed; }
+            }
+            public struct Descending : System.Collections.Generic.IComparer<int>
+            {
+                public int Compare(int x, int y) { Big b = default; return b[x & 1] + y - x; }
+            }
+            public static class C
+            {
+                [GpuDeviceFunction]
+                static int OverUsing(int n)
+                {
+                    if (n == 0) return 0;
+                    using (new Member { Seed = n }) { }
+                    return OverUsing(n - 1);
+                }
+                [GpuDeviceFunction]
+                static int OverProperty(int n) => n == 0 ? 0 : new Member { Seed = n }.Large + OverProperty(n - 1);
+                [GpuDeviceFunction]
+                static int OverSort(int n)
+                {
+                    if (n == 0) return 0;
+                    Span<Member> keys = stackalloc Member[2];
+                    keys.Sort();
+                    return OverSort(n - 1);
+                }
+                [GpuDeviceFunction]
+                static int OverComparerSort(int n)
+                {
+                    if (n == 0) return 0;
+                    Span<int> keys = stackalloc int[2];
+                    keys.Sort(new Descending());
+                    return OverComparerSort(n - 1);
+                }
+                [GpuDeviceFunction]
+                static int OverGenericSort(int n)
+                {
+                    if (n == 0) return 0;
+                    SortTwo<Member>();
+                    return OverGenericSort(n - 1);
+                }
+                [GpuDeviceFunction]
+                static void SortTwo<T>() where T : unmanaged, IComparable<T>
+                {
+                    Span<T> keys = stackalloc T[2];
+                    keys.Sort();
+                }
+            }
+            """;
+        var compilation = RoslynTestUtility.CreateCompilation(Source);
+        var method = compilation.GetSymbolsWithName(name, SymbolFilter.Member).OfType<IMethodSymbol>().Single();
+
+        var reserve = RecursionCycles.GetReserve(method, compilation);
+
+        Assert.InRange(reserve.Native, 40_000, 40_100);
+        Assert.InRange(reserve.Managed, 40_000, 40_100);
+    }
+
     // Only the local functions that a call reaches count. A C++ compiler can inline several into the frame of their
     // caller, so the native check asks for all of them; on the managed path one runs after the other
     [Theory]

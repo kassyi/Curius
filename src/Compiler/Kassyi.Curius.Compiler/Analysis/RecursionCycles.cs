@@ -237,7 +237,8 @@ internal static class RecursionCycles
         Compilation compilation)
     {
         var sites = ImmutableArray.CreateBuilder<CalleeSite>();
-        foreach (var site in DirectCallees.Of(bodies, TypeArgumentMap.Of(method), compilation))
+        var typeArguments = TypeArgumentMap.Of(method);
+        foreach (var site in DirectCallees.Of(bodies, typeArguments, compilation))
         {
             var callee = ToNode(site.Callee);
             var definition = DeviceFunctionEffects.GetDefinition(callee);
@@ -249,6 +250,32 @@ internal static class RecursionCycles
             }
         }
 
+        foreach (var body in bodies)
+        {
+            AddSortMembers(body, typeArguments, compilation, sites);
+        }
+
         return sites.ToImmutable();
+    }
+
+    // The Compare or CompareTo that MemoryExtensions.Sort calls for the elements of a user struct, which DirectCallees
+    // does not list: it runs on top of the frame of the caller
+    private static void AddSortMembers(SyntaxNode body, TypeArgumentMap typeArguments, Compilation compilation,
+        ImmutableArray<CalleeSite>.Builder sites)
+    {
+        if (!compilation.ContainsSyntaxTree(body.SyntaxTree))
+        {
+            return;
+        }
+
+        var model = compilation.GetCachedSemanticModel(body.SyntaxTree);
+        foreach (var node in RemovedCalls.DescendantNodesThatRun(body, model))
+        {
+            if (node is InvocationExpressionSyntax && model.GetSymbol(node) is IMethodSymbol called &&
+                ManagedMemberCopies.FindSortMember(typeArguments.Substitute(called), compilation) is { } member)
+            {
+                sites.Add(new CalleeSite(ToNode(member), node));
+            }
+        }
     }
 }

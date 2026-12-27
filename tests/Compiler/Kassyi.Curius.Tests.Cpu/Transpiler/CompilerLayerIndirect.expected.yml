@@ -25,6 +25,7 @@
 - "ManagedVersionAnalysis (Analysis/ManagedVersionAnalysis.cs) -> ManagedStateMachineAvailability (Transpiler/Managed/ManagedStateMachineAvailability.cs)"
 - "RecursionCycles (Analysis/RecursionCycles.cs) -> DeviceExportTable (Transpiler/DeviceExportTable.cs)"
 - "RecursionCycles (Analysis/RecursionCycles.cs) -> ImportedDeviceRecord (Transpiler/ImportedDeviceRecord.cs)"
+- "RecursionCycles (Analysis/RecursionCycles.cs) -> ManagedMemberCopies (Transpiler/Managed/ManagedMemberCopies.cs)"
 - "SemanticModelExtensions (Extensions/SemanticModelExtensions.cs) -> LoweringAnnotations (Lowering/LoweringAnnotations.cs)"
 - "SpanWriteClassifier (Analysis/SpanWriteClassifier.cs) -> Query (Transpiler/Query.cs)"
 - "SpanWriteClassifier (Analysis/SpanWriteClassifier.cs) -> Reporter (Transpiler/Reporter.cs)"
