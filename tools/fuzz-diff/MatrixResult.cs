@@ -1,0 +1,180 @@
+namespace Kassyi.Curius.Tools.FuzzDiff;
+
+/// <summary>What happened to a kernel of the matrix, from the best to the worst.</summary>
+internal enum MatrixOutcome
+{
+    /// <summary>Every path gave the value of the oracle.</summary>
+    Match,
+
+    /// <summary>A diagnostic that <c>matrix-expected.yml</c> lists.</summary>
+    ExpectedDiagnostic,
+
+    /// <summary>A path gave another value, threw, crashed or hung.</summary>
+    Mismatch,
+
+    /// <summary>A diagnostic that <c>matrix-expected.yml</c> does not list.</summary>
+    UnexpectedDiagnostic,
+
+    /// <summary>The native build failed without a diagnostic of the compiler.</summary>
+    NativeBuildFailure,
+
+    /// <summary>No result: the oracle failed, or the batch could not be built. Not one of the five categories, so the
+    /// sum check fails.</summary>
+    NotCompared,
+}
+
+/// <summary>The result of one kernel.</summary>
+/// <param name="Kernel">The kernel.</param>
+/// <param name="Outcome">The outcome.</param>
+/// <param name="Code">The failing paths of a mismatch, or the error code of a build failure.</param>
+/// <param name="Detail">The values or the message.</param>
+/// <param name="RanOnStack">Whether the kernel ran on a stack; for an <c>Auto</c> kernel this repeats the comparison of
+/// the <c>Stack</c> kernel of the same cell.</param>
+internal sealed record MatrixResult(
+    MatrixKernel Kernel,
+    MatrixOutcome Outcome,
+    string Code = "",
+    string Detail = "",
+    bool RanOnStack = false);
+
+/// <summary>An entry of <c>matrix-expected.yml</c>: cells that are known to fail.</summary>
+/// <param name="Kind">The outcome the cells have.</param>
+/// <param name="Code">The diagnostic ID or the error code, or empty for any.</param>
+/// <param name="Reference">The issue or the section of the specification.</param>
+/// <param name="Cells">The allowed values per axis; an axis that is not named allows every value.</param>
+internal sealed record MatrixExpectation(
+    MatrixOutcome Kind,
+    string Code,
+    string Reference,
+    IReadOnlyDictionary<int, HashSet<int>> Cells)
+{
+    /// <summary>Whether this entry accounts for <paramref name="result"/>.</summary>
+    internal bool Covers(MatrixResult result) =>
+        Normalize(result.Outcome) == Kind &&
+        (Code.Length == 0 || string.Equals(Code, result.Code, StringComparison.Ordinal)) &&
+        MatrixAxes.Matches(result.Kernel.Values, Cells);
+
+    // The file says "diagnostic"; whether one is expected is what the entry decides
+    private static MatrixOutcome Normalize(MatrixOutcome outcome) =>
+        outcome == MatrixOutcome.ExpectedDiagnostic ? MatrixOutcome.UnexpectedDiagnostic : outcome;
+}
+
+/// <summary>Counts the outcomes of a run and decides its exit code.</summary>
+internal sealed class MatrixTally
+{
+    private readonly SortedDictionary<int, MatrixOutcome> _cells = [];
+    private readonly IReadOnlyList<MatrixExpectation> _expectations;
+
+    /// <summary>Counts <paramref name="results"/>, the kernels of <paramref name="generatedCells"/> cells.</summary>
+    /// <param name="generatedCells">The number of generated cells.</param>
+    /// <param name="results">One result per kernel.</param>
+    /// <param name="expectations">The known failures.</param>
+    /// <param name="isWholeArray">Whether every cell of the array ran. A part may leave out the cells of a known failure
+    /// that fail, so it says nothing about a fix.</param>
+    internal MatrixTally(
+        int generatedCells,
+        IReadOnlyList<MatrixResult> results,
+        IReadOnlyList<MatrixExpectation> expectations,
+        bool isWholeArray = true)
+    {
+        GeneratedCells = generatedCells;
+        _expectations = expectations;
+        var resolved = new List<MatrixResult>(results.Count);
+        foreach (var result in results)
+        {
+            bool isKnown = IsKnown(result);
+            var final = isKnown && result.Outcome == MatrixOutcome.UnexpectedDiagnostic
+                ? result with { Outcome = MatrixOutcome.ExpectedDiagnostic }
+                : result;
+            resolved.Add(final);
+            if (final.Outcome != MatrixOutcome.Match && !isKnown)
+            {
+                NewFailures++;
+            }
+
+            int cell = result.Kernel.Cell;
+            _cells[cell] = _cells.TryGetValue(cell, out var worst) && worst > final.Outcome ? worst : final.Outcome;
+        }
+
+        Results = resolved;
+        foreach (var expectation in expectations)
+        {
+            if (isWholeArray && IsStale(expectation))
+            {
+                Stale.Add(expectation);
+            }
+        }
+    }
+
+    /// <summary>The number of generated cells.</summary>
+    internal int GeneratedCells { get; }
+
+    /// <summary>The results, with the listed diagnostics marked as expected.</summary>
+    internal IReadOnlyList<MatrixResult> Results { get; }
+
+    /// <summary>The failing kernels that no entry accounts for.</summary>
+    internal int NewFailures { get; }
+
+    /// <summary>The entries whose cells ran and no longer fail.</summary>
+    internal List<MatrixExpectation> Stale { get; } = [];
+
+    /// <summary>The cells that were compared with the oracle.</summary>
+    internal int ComparedCells => Count(MatrixOutcome.Match) + Count(MatrixOutcome.Mismatch);
+
+    /// <summary>The generated cells that are in none of the five categories.</summary>
+    internal int UnaccountedCells =>
+        GeneratedCells - ComparedCells - Count(MatrixOutcome.ExpectedDiagnostic) -
+        Count(MatrixOutcome.UnexpectedDiagnostic) - Count(MatrixOutcome.NativeBuildFailure);
+
+    /// <summary>
+    /// 0 when every generated cell is accounted for, at least one was compared, and every failure is a listed one that
+    /// still fails; otherwise 1.
+    /// </summary>
+    internal int ExitCode =>
+        ComparedCells == 0 || UnaccountedCells != 0 || NewFailures > 0 || Stale.Count > 0 ? 1 : 0;
+
+    /// <summary>Returns the number of cells whose worst kernel has <paramref name="outcome"/>.</summary>
+    internal int Count(MatrixOutcome outcome)
+    {
+        int count = 0;
+        foreach (var worst in _cells.Values)
+        {
+            count += worst == outcome ? 1 : 0;
+        }
+
+        return count;
+    }
+
+    /// <summary>Returns the entry that accounts for <paramref name="result"/>, or <see langword="null"/>.</summary>
+    internal MatrixExpectation? Find(MatrixResult result)
+    {
+        foreach (var expectation in _expectations)
+        {
+            if (expectation.Covers(result))
+            {
+                return expectation;
+            }
+        }
+
+        return null;
+    }
+
+    private bool IsKnown(MatrixResult result) => Find(result) is not null;
+
+    private bool IsStale(MatrixExpectation expectation)
+    {
+        bool ran = false;
+        foreach (var result in Results)
+        {
+            if (expectation.Covers(result))
+            {
+                return false;
+            }
+
+            ran |= result.Outcome != MatrixOutcome.NotCompared &&
+                MatrixAxes.Matches(result.Kernel.Values, expectation.Cells);
+        }
+
+        return ran;
+    }
+}

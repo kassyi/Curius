@@ -1,0 +1,21 @@
+# Known failures of the cells of "fuzz-diff matrix", read by MatrixCommand.LoadExpectations. A failing kernel that no
+# entry covers makes the run fail, and so does an entry whose cells ran and no longer fail: the pull request that fixes
+# an issue removes its entry.
+#
+#   kind:       diagnostic (the compiler refuses the kernel), native-build (the C++ compiler does) or mismatch
+#   code:       the diagnostic ID or the C++ error code; required for a diagnostic
+#   reference:  the issue, or the section of the specification that rules the form out
+#   cells:      the cells, written as for --only: "form=tuple+call,split=barrier-before"
+entries:
+  - kind: mismatch
+    reference: "#3321 (A setter in an object initializer or a with expression runs after the barrier of a later member's value)"
+    cells: form=setter-initializer+setter-with,split=shuffle-value+barrier-before+shuffle-after
+  - kind: mismatch
+    reference: "#3283 (A call before a suspending call runs after it in tuples and collection expressions)"
+    cells: form=tuple+collection+deconstruction+nested-deconstruction,first=log,split=shuffle-value+barrier-before+shuffle-after
+  - kind: mismatch
+    reference: "#3229 (A pointer element is selected after a split in the value or in a later argument)"
+    cells: form=compound,place=pointer,later=index,split=shuffle-after
+  - kind: mismatch
+    reference: "#3229 (A pointer element is selected after a split in the value or in a later argument)"
+    cells: form=call+named-arguments,place=pointer,first=in,later=index,split=shuffle-after
