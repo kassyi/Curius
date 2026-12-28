@@ -47,7 +47,8 @@ internal static class ManagedNames
     public const string BlockIdxZName = "BlockIdxZ";
 
     // global::Kassyi.Curius.Core.ManagedGpuContext, parsed once from the constant
-    private static readonly NameSyntax s_contextName = SyntaxFactory.ParseName(Context);
+    // [WHY] As an expression: a type name in front of a member access is not the tree that the emitted text parses into
+    private static readonly ExpressionSyntax s_contextName = SyntaxFactory.ParseExpression(Context);
 
     // global::Kassyi.Curius.Core.ManagedGpuContext.<memberName>
     public static MemberAccessExpressionSyntax CreateMemberAccess(string memberName) =>

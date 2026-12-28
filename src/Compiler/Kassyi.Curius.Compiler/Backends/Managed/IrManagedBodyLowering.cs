@@ -28,6 +28,10 @@ internal static class IrManagedBodyLowering
         using (IrBodyProbe.Measure(IrBodyStage.Support))
         {
             unsupported = IrManagedSupport.Check(decidedBody.Decided, profile);
+            if (IrManagedDroppedSyntax.Find(decidedBody.Decided, front.Compilation) is { } dropped)
+            {
+                unsupported = unsupported.Add(new IrSupportKey(profile.Route, "Syntax", dropped));
+            }
         }
 
         return unsupported.IsEmpty
