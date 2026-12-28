@@ -6,9 +6,9 @@ using Xunit;
 namespace Kassyi.Curius.Tests.Shared.Layout;
 
 /// <summary>
-/// The kernels of <see cref="PackedArrayElementKernels"/> with the values C# computes: each scenario launches its kernel
-/// through the runner it is given (the build's own path, or the managed fallback) and checks the result. The expected
-/// values are written out, so that a path that agrees with a wrong oracle still fails.
+/// The kernels of <see cref="PackedArrayElementKernels"/> with the values C# computes: each scenario launches its
+/// kernel through the runner it is given (the build's own path, or the managed fallback) and checks the result. The
+/// expected values are written out, so that a path that agrees with a wrong oracle still fails.
 /// </summary>
 internal static class PackedArrayElementScenarios
 {
@@ -189,7 +189,9 @@ internal static class PackedArrayElementScenarios
 
     internal static void PackFour(Action<Action> run)
     {
-        var p = Enumerable.Range(0, 4).Select(static k => new PackedViewPackFour { I = k, A = [10 * k, 1, 2] }).ToArray();
+        var p = Enumerable.Range(0, 4)
+            .Select(static k => new PackedViewPackFour { I = k, A = [10 * k, 1, 2] })
+            .ToArray();
 
         run(() => PackedArrayElementKernels.LaunchPackFourKernel(p, new int[Threads], blockDimX: Threads));
 

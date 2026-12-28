@@ -51,10 +51,10 @@ public class IrManagedOperatorFormTests(ITestOutputHelper output)
 
     private static readonly string[] s_header =
     [
-        "# What the managed writer does with each operator, conditional and conversion form of IrManagedOperatorCases.cs",
-        "# and of the source in IrManagedOperatorFormTests.",
-        "# IrManagedOperatorFormTests builds the lines again on every run, compares each written body with the body of the",
-        "# syntax route, and writes a received file on a difference (IrExpectedFiles.ReceivedPath).",
+        "# What the managed writer does with each operator, conditional and conversion form of",
+        "# IrManagedOperatorCases.cs and of the source in IrManagedOperatorFormTests.",
+        "# IrManagedOperatorFormTests builds the lines again on every run, compares each written body with the body of",
+        "# the syntax route, and writes a received file on a difference (IrExpectedFiles.ReceivedPath).",
         "#",
         "#   checked: the project has CheckForOverflowUnderflow",
         "#   written: the statements the IR writes",

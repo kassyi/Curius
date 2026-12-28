@@ -59,6 +59,46 @@ public class CyclicStructLayoutTests
             dialect,
             [("CS0523", 11, 23, 11, 28), ("CS0523", 17, 22, 17, 27)]);
 
+    // The analysis of the parameters that a frame keeps across a barrier looks for the references inside a ref struct,
+    // also below a field that the managed code cannot name, and follows a member that runs itself on a field of its struct
+    [Theory(Timeout = 120_000)]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    public Task Run_RefStructParametersThatHoldCyclicStructs_ReportsOnlyCs0523(string dialect) =>
+        AssertOnlyCSharpErrorsAsync(
+            CyclicStructs + "CyclicRefStructParameters.cu.cs",
+            dialect,
+            [
+                ("CS0523", 12, 20, 12, 25), ("CS0523", 19, 22, 19, 27), ("CS0523", 26, 21, 26, 26),
+                ("CS0523", 32, 24, 32, 29), ("CS0523", 60, 27, 60, 32), ("CS0523", 76, 24, 76, 29)
+            ]);
+
+    // Whether a function without a body can keep the reference it takes depends on what the struct that it returns holds.
+    // The function is not compiled for the GPU (CURI0107)
+    [Theory(Timeout = 120_000)]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    public async Task Run_ExternFunctionThatReturnsACyclicStruct_ReportsTheCycleAndTheCall(string dialect)
+    {
+        var (errors, reported) = await RunAsync(CyclicStructs + "CyclicStructFromExternFunction.cu.cs", dialect);
+
+        Assert.Equal([("CS0523", 14, 24, 14, 29)], errors);
+        Assert.Equal(
+            [(Analyzer, "CURI0107", 39, 20, 39, 35)],
+            reported.Select(static d => (d.Origin, d.Id, d.StartLine, d.StartColumn, d.EndLine, d.EndColumn)));
+    }
+
+    // Valid C#: the search for those references ends at an array, so arrays of the struct's own type are no cycle, and the
+    // changes of the values beside them are kept
+    [Theory(Timeout = 120_000)]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    public Task Run_RefStructParameterWithArraysOfTheirOwnType_ReportsNothing(string dialect) =>
+        AssertOnlyCSharpErrorsAsync(CyclicStructs + "RefStructArraysOfOwnType.cu.cs", dialect, []);
+
     // An array of structs whose host layout is not known is converted element by element (CURI0080), and on CUDA each
     // element copies its array field (CURI0081), as for any such struct; nothing else is added to CS0523. The reason
     // names the cycle, without the advice to reorder the fields, which cannot help

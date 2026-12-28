@@ -1,3 +1,5 @@
+using Kassyi.Curius.Compiler.Analysis;
+
 namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>A kernel or device function body lowered into a switch-based state machine, with the contents of its frame.</summary>
@@ -30,6 +32,13 @@ public sealed record LoweredStateMachine(
     int WarpSiteCount = 0)
 {
     /// <summary>
+    /// The by-value ref struct parameters whose values the frame keeps, changed or not
+    /// (<see cref="Analysis.KeptParameters"/>).
+    /// Empty when the body has no split point.
+    /// </summary>
+    public ImmutableArray<KeptParameter> KeptParameters { get; init; } = ImmutableArray<KeptParameter>.Empty;
+
+    /// <summary>
     /// The <c>ref</c> locals among <see cref="ContextFields"/>. Neither frame can hold one (a managed class has no ref
     /// fields, CS9059; the native frame would hold a copy of the target), so the managed state machine of such a body
     /// only throws, and each one is an error: CURI0039 from the analyzer when
@@ -43,6 +52,14 @@ public sealed record LoweredStateMachine(
     /// reports. Each one is CURI0039 from the generator.
     /// </summary>
     public ImmutableArray<VariableDeclaratorSyntax> SpansAcrossStates { get; init; } =
+        ImmutableArray<VariableDeclaratorSyntax>.Empty;
+
+    /// <summary>
+    /// The temporaries among <see cref="ContextFields"/> that hold a copy of a ref struct parameter for a by-value argument
+    /// of a call that may suspend, and that the managed state machine takes from the parameter again on every resume
+    /// (<see cref="SpanAcrossStates"/>).
+    /// </summary>
+    public ImmutableArray<VariableDeclaratorSyntax> ParameterCopies { get; init; } =
         ImmutableArray<VariableDeclaratorSyntax>.Empty;
 
     /// <summary>

@@ -85,6 +85,7 @@ dist-ssr/
 /.agents/skills/file-enumerator/
 /.agents/skills/gpu-code-review/
 /.agents/skills/grill-you.ja/
+/.agents/skills/hard-problem-packet/
 /.agents/skills/kickoff/
 /.agents/skills/make-pr/
 /.agents/skills/phased-session-manager/
@@ -131,6 +132,7 @@ dist-ssr/
 /.claude/skills/form-coverage-matrix/
 /.claude/skills/gpu-code-review/
 /.claude/skills/grill-you.ja/
+/.claude/skills/hard-problem-packet/
 /.claude/skills/kickoff/
 /.claude/skills/make-pr/
 /.claude/skills/patrol/

@@ -69,8 +69,8 @@ public class IrDecidedTrapsTests(ITestOutputHelper output)
         var source = IrTestCases.Result(method).Source;
         var operand = new IrVariableReference(method.Parameters[0], false, IrCategory.Value, default, source);
         var numeric = new IrOperator<IrConversionKind>(IrConversionKind.Numeric, null, IsChecked: true);
-        var conversion = new IrConversion(operand, numeric, isImplicit: true, compilation.GetSpecialType(target),
-            IrCategory.Value, default, source);
+        var conversion = new IrConversion(operand, numeric, isImplicit: true, existsImplicitly: !mayThrow,
+            compilation.GetSpecialType(target), IrCategory.Value, default, source);
 
         Assert.Equal(mayThrow, IrTraps.MayTrap(conversion));
         Assert.Equal(mayThrow, IrTraps.MayTrap(conversion, IrTrapReading.Decided));

@@ -25,6 +25,22 @@ internal abstract class LoweredStateWalker(SemanticModel semanticModel) : CSharp
         _suspendingCallDepth -= suspends ? 1 : 0;
     }
 
+    // Whether node is an argument of the call itself: __curius_resume(<callee>(<node>, ...), <frame index>)
+    protected static bool IsArgumentOfSuspendingCall(ArgumentSyntax node) =>
+        node.Parent?.Parent is InvocationExpressionSyntax
+        {
+            Parent: ArgumentSyntax
+            {
+                Parent.Parent: InvocationExpressionSyntax
+                {
+                    Expression: IdentifierNameSyntax
+                    {
+                        Identifier.ValueText: CuriusInternalNames.SuspendingCall.ResumeCall
+                    }
+                }
+            }
+        };
+
     /// <summary>
     /// Whether the call around the visited <c>out</c> argument <paramref name="node"/> leaves the value it wrote there. The
     /// callee of a suspending call may write it and then split (<see cref="OutParameterSplit"/>), which loses the value.
