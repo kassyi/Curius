@@ -2005,6 +2005,14 @@
 - {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadRefConditional", unsupported: "Managed:IrInitializedObject/-", count: 2}
 - {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadRefConditional", unsupported: "Managed:IrPropertyReference/Getter", count: 1}
 - {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadRefConditional", unsupported: "Managed:IrStructCreation/-", count: 2}
+- {file: "Differential/VariableAliasDifferentialKernels.cu.cs", method: "AliasSeed.ThroughReference", reason: "OpaqueNode", detail: "UnsupportedShape/IdentifierName", count: 1}
+- {file: "Differential/VariableAliasDifferentialKernels.cu.cs", method: "AliasSeed.ThroughReferenceChecked", reason: "OpaqueNode", detail: "UnsupportedShape/IdentifierName", count: 1}
+- {file: "Differential/VariableAliasDifferentialKernels.cu.cs", method: "AliasSeed.WrittenByReference", reason: "OpaqueNode", detail: "UnsupportedShape/IdentifierName", count: 1}
+- {file: "Differential/VariableAliasDifferentialKernels.cu.cs", method: "VariableAliasDifferentialKernels.Bump", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/VariableAliasDifferentialKernels.cu.cs", method: "VariableAliasDifferentialKernels.Bump", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/VariableAliasDifferentialKernels.cu.cs", method: "VariableAliasDifferentialKernels.Bump", unsupported: "Managed:IrVariableReference/ByReference", count: 2}
+- {file: "Differential/VariableAliasDifferentialKernels.cu.cs", method: "VariableAliasDifferentialKernels.JoinFixed", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Differential/VariableAliasDifferentialKernels.cu.cs", method: "VariableAliasDifferentialKernels.SetNine", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
 - {file: "LanguageFeatures/CSharp10To12SyntaxFeatureKernels.cu.cs", method: "CSharp10To12SyntaxFeatureKernels.CollectionExpressions", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
 - {file: "LanguageFeatures/CSharp10To12SyntaxFeatureKernels.cu.cs", method: "CSharp10To12SyntaxFeatureKernels.IncrementScoped", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "LanguageFeatures/CSharp10To12SyntaxFeatureKernels.cu.cs", method: "CSharp10To12SyntaxFeatureKernels.IncrementScoped", unsupported: "Managed:IrCompoundAssignment/-", count: 1}

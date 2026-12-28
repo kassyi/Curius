@@ -25,7 +25,7 @@ public class VariableAliasDifferentialTests
         shape: LaunchShape.ForRows(Rows, blockX: 32),
         inputName: "data",
         outputName: "r",
-        reference: static (b, _) => FillReference(b, 8, writtenColumn: 7));
+        reference: static (b, _) => FillReference(b, 9, writtenColumn: 7));
 
     internal static readonly DifferentialCase s_aliasOfMemberParameter = DiffCases.Create(
         VariableAliasDifferentialKernels.LaunchAliasOfMemberParameterKernel,
@@ -88,7 +88,8 @@ public class VariableAliasDifferentialTests
     public void AliasOfCall_NextToAWriteOfTheVariable_MatchesOracle() =>
         DifferentialRunner.Run(s_aliasOfCall);
 
-    // mutant: without the foreach arm or IsBufferAddress the native path reads the element after the write
+    // mutant: without the foreach arm, IsBufferAddress or the pointer in MayReturnReference the native path reads the
+    // element or the variable after the write
     [SkippableFact]
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Differential)]

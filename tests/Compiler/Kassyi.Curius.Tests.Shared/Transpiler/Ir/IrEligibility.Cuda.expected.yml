@@ -2317,6 +2317,23 @@
 - {file: "Differential/ValueReceiverGetterIrExcluded.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadPackedConditional", unsupported: "Cuda:IrInitializedObject/-", count: 6}
 - {file: "Differential/ValueReceiverGetterIrExcluded.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadPackedConditional", unsupported: "Cuda:IrPropertyReference/Getter", count: 1}
 - {file: "Differential/ValueReceiverGetterIrExcluded.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadPackedConditional", unsupported: "Cuda:IrStructCreation/-", count: 4}
+- {file: "Differential/VariableAliasDifferentialKernels.cu.cs", method: "AliasCell.GetReference", reason: "None", count: 1}
+- {file: "Differential/VariableAliasDifferentialKernels.cu.cs", method: "AliasCellExtensions.Self", reason: "None", count: 1}
+- {file: "Differential/VariableAliasDifferentialKernels.cu.cs", method: "AliasSeed.Bump", reason: "OpaqueNode", detail: "UnsupportedShape/IdentifierName", count: 1}
+- {file: "Differential/VariableAliasDifferentialKernels.cu.cs", method: "AliasSeed.Join", reason: "None", count: 1}
+- {file: "Differential/VariableAliasDifferentialKernels.cu.cs", method: "AliasSeed.ThroughMember", reason: "OpaqueNode", detail: "UnsupportedShape/IdentifierName", count: 1}
+- {file: "Differential/VariableAliasDifferentialKernels.cu.cs", method: "AliasSeed.ThroughReference", reason: "OpaqueNode", detail: "UnsupportedShape/IdentifierName", count: 1}
+- {file: "Differential/VariableAliasDifferentialKernels.cu.cs", method: "AliasSeed.ThroughReferenceChecked", reason: "OpaqueNode", detail: "UnsupportedShape/IdentifierName", count: 1}
+- {file: "Differential/VariableAliasDifferentialKernels.cu.cs", method: "AliasSeed.WrittenByReference", reason: "OpaqueNode", detail: "UnsupportedShape/IdentifierName", count: 1}
+- {file: "Differential/VariableAliasDifferentialKernels.cu.cs", method: "VariableAliasDifferentialKernels.AddressOf", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
+- {file: "Differential/VariableAliasDifferentialKernels.cu.cs", method: "VariableAliasDifferentialKernels.Bump", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/VariableAliasDifferentialKernels.cu.cs", method: "VariableAliasDifferentialKernels.Bump", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/VariableAliasDifferentialKernels.cu.cs", method: "VariableAliasDifferentialKernels.Join", reason: "None", count: 1}
+- {file: "Differential/VariableAliasDifferentialKernels.cu.cs", method: "VariableAliasDifferentialKernels.JoinFixed", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Differential/VariableAliasDifferentialKernels.cu.cs", method: "VariableAliasDifferentialKernels.JoinInline", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Differential/VariableAliasDifferentialKernels.cu.cs", method: "VariableAliasDifferentialKernels.JoinThree", reason: "None", count: 1}
+- {file: "Differential/VariableAliasDifferentialKernels.cu.cs", method: "VariableAliasDifferentialKernels.Pick", reason: "None", count: 1}
+- {file: "Differential/VariableAliasDifferentialKernels.cu.cs", method: "VariableAliasDifferentialKernels.SetNine", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
 - {file: "Differential/WarpActiveMaskDifferentialKernels.cu.cs", method: "ActiveMaskProbe.MaskOfLanes", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "Differential/WarpActiveMaskDifferentialKernels.cu.cs", method: "ActiveMaskProbe.MaskOfLanes", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "Differential/WarpActiveMaskDifferentialKernels.cu.cs", method: "WarpActiveMaskDifferentialKernels.BallotOfActiveMask", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}

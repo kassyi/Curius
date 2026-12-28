@@ -27,7 +27,7 @@ public partial struct AliasCell
     public ref int GetReference() => ref Value;
 }
 
-public static partial class AliasCellExtensions
+internal static partial class AliasCellExtensions
 {
     [GpuDeviceFunction]
     public static ref int Self(this ref int value) => ref value;
@@ -132,6 +132,7 @@ public static partial class VariableAliasDifferentialKernels
         "ref_property_checked",
         "fixed_buffer",
         "read_variable_write_pointer",
+        "returned_pointer",
     ];
 
     public static readonly string[] MemberColumns =
@@ -184,6 +185,15 @@ public static partial class VariableAliasDifferentialKernels
     [GpuDeviceFunction]
     private static ref readonly int Pick(in int a) => ref a;
 
+    [GpuDeviceFunction]
+    private static unsafe int* AddressOf(ref int x)
+    {
+        fixed (int* p = &x)
+        {
+            return p;
+        }
+    }
+
     [GpuKernel]
     public static void AliasOfCallKernel(int[] data, int[] r)
     {
@@ -221,34 +231,37 @@ public static partial class VariableAliasDifferentialKernels
         buffer[0] = x;
         foreach (ref int e in buffer)
         {
-            r[t * 8] = Join(e, buffer[0]++);
+            r[t * 9] = Join(e, buffer[0]++);
             break;
         }
 
         buffer[0] = x;
         foreach (ref int e in buffer)
         {
-            r[t * 8 + 1] = Join(e, checked(buffer[0])++);
+            r[t * 9 + 1] = Join(e, checked(buffer[0])++);
             break;
         }
 
         int v = x;
         int* address = &v;
-        r[t * 8 + 2] = Join(address[0], v++);
+        r[t * 9 + 2] = Join(address[0], v++);
         v = x;
-        r[t * 8 + 3] = Join(address[0], checked(v)++);
+        r[t * 9 + 3] = Join(address[0], checked(v)++);
         AliasCell cell = default;
         cell.Value = x;
         ref int p = ref cell.Reference;
-        r[t * 8 + 4] = Join(p, cell.Value++);
+        r[t * 9 + 4] = Join(p, cell.Value++);
         cell.Value = x;
-        r[t * 8 + 5] = Join(p, checked(cell.Value)++);
+        r[t * 9 + 5] = Join(p, checked(cell.Value)++);
         AliasFixedBuffer items = default;
         items.Items[0] = x;
         int* q = items.Items;
-        r[t * 8 + 6] = Join(q[0], items.Items[0]++);
+        r[t * 9 + 6] = Join(q[0], items.Items[0]++);
         v = x;
-        r[t * 8 + 7] = Join(v, Bump(ref address[0]));
+        r[t * 9 + 7] = Join(v, Bump(ref address[0]));
+        int w = x;
+        int* returned = AddressOf(ref w);
+        r[t * 9 + 8] = Join(returned[0], w++);
     }
 
     [GpuKernel]
