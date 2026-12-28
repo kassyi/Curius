@@ -3,7 +3,8 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// <summary>
 /// Adjusts the parentheses of a managed body just before it is printed, so that the text reads as the tree it was
 /// printed from: puts the operand of a prefix <c>+</c>, <c>-</c>, <c>++</c> or <c>--</c> in parentheses when it
-/// begins with the sign the operator ends in, and takes the parentheses off a name that a postfix operator follows.
+/// begins with the sign the operator ends in, takes the parentheses off a name that a postfix operator follows, and
+/// puts a name right of a <c>&lt;</c> in parentheses when a <c>&gt; (</c> follows it.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -71,6 +72,73 @@ internal sealed class ManagedPrintParenthesizer : CSharpSyntaxRewriter
             .AddRange(visited.CloseParenToken.TrailingTrivia);
         return visited.Expression.WithLeadingTrivia(leading).WithTrailingTrivia(trailing);
     }
+
+    // [WHY] The lowering puts the name of a temporary where a call was, also in M(a < Wait(), d > (e)): the text
+    // M(a < temp, d > (e)) is the call of a generic method a<temp, d>. In parentheses the name is no type argument.
+    // Text the user wrote was read as a comparison once, and gets the parentheses only when it looks the same
+    public override SyntaxNode? VisitBinaryExpression(BinaryExpressionSyntax node)
+    {
+        var visited = base.VisitBinaryExpression(node) as BinaryExpressionSyntax ?? node;
+        if (!node.IsKind(SyntaxKind.LessThanExpression) || !IsName(visited.Right) ||
+            !visited.Left.GetLastToken().IsKind(SyntaxKind.IdentifierToken) || !IsClosedAsTypeArguments(node))
+        {
+            return visited;
+        }
+
+        // <left> < (<name>)
+        var right = visited.Right;
+        return visited.WithRight(
+            SyntaxFactory.ParenthesizedExpression(right.WithoutTrivia()).WithTriviaFrom(right)
+        );
+    }
+
+    // Whether the name right of the < can end up in the type arguments of a call: a > or >> whose right operand begins
+    // with ( follows it, at once or in a later element of the same list with only types in between
+    private static bool IsClosedAsTypeArguments(BinaryExpressionSyntax lessThan)
+    {
+        var next = lessThan.Right.GetLastToken().GetNextToken();
+        if (!next.IsKind(SyntaxKind.CommaToken))
+        {
+            return ClosesBeforeParenthesis(next);
+        }
+
+        if (next.Parent is not { } list)
+        {
+            return false;
+        }
+
+        foreach (var token in list.DescendantTokens(TextSpan.FromBounds(next.Span.End, list.FullSpan.End)))
+        {
+            if (ClosesBeforeParenthesis(token))
+            {
+                return true;
+            }
+
+            if (!CanStandInAType(token))
+            {
+                return false;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool CanStandInAType(SyntaxToken token) => token.Kind() switch
+    {
+        SyntaxKind.IdentifierToken or SyntaxKind.DotToken or SyntaxKind.ColonColonToken or SyntaxKind.CommaToken or
+            SyntaxKind.LessThanToken or SyntaxKind.GreaterThanToken or SyntaxKind.GreaterThanGreaterThanToken or
+            SyntaxKind.QuestionToken or SyntaxKind.AsteriskToken or SyntaxKind.OpenBracketToken or
+            SyntaxKind.CloseBracketToken => true,
+        // (x, y) reads as a tuple type, (c).D does not
+        SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken => token.Parent is TupleExpressionSyntax,
+        var kind => SyntaxFacts.IsPredefinedType(kind)
+    };
+
+    private static bool ClosesBeforeParenthesis(SyntaxToken token) =>
+        token.Parent is BinaryExpressionSyntax &&
+        token.Kind() is SyntaxKind.GreaterThanToken or SyntaxKind.GreaterThanGreaterThanToken
+            or SyntaxKind.GreaterThanGreaterThanGreaterThanToken &&
+        token.GetNextToken().IsKind(SyntaxKind.OpenParenToken);
 
     private static bool BeginsWith(ExpressionSyntax operand, char sign)
     {

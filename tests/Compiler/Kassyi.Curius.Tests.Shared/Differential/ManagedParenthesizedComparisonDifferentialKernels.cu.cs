@@ -75,4 +75,27 @@ public static partial class ManagedParenthesizedComparisonDifferentialKernels
             r[tid] = picked;
         }
     }
+
+    /// <summary>A device function that waits at a barrier and returns its argument.</summary>
+    [GpuDeviceFunction]
+    public static int WaitValue(int c)
+    {
+        Gpu.SyncThreads();
+        return c;
+    }
+
+    // A call that waits without parentheses of its own: its temporary is a name, which could be a type argument
+    [GpuKernel]
+    public static void WaitingCallInComparison(int[] inputs, int[] r)
+    {
+        int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        int a = tid < inputs.Length ? inputs[tid] % 1000 : 0;
+        int d = a + 3;
+        int e = a + 2;
+        int picked = Pick(a < WaitValue(500), d > (e));
+        if (tid < inputs.Length)
+        {
+            r[tid] = picked;
+        }
+    }
 }

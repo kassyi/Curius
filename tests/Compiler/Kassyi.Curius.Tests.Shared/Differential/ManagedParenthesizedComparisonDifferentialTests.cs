@@ -33,6 +33,16 @@ public class ManagedParenthesizedComparisonDifferentialTests
     [Scenario(TestScenario.Boundary)]
     public void Comparison_ParenthesizedMemberAfterBarrier_ReadsAsTwoComparisons() => DifferentialRunner.Run(s_parenthesizedAfterBarrier);
 
+    internal static readonly DifferentialCase s_waitingCall = Case(
+        ManagedParenthesizedComparisonDifferentialKernels.LaunchWaitingCallInComparison,
+        static x => (x < 500 ? 1 : 0) + 2);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void Comparison_WaitingCall_ReadsAsTwoComparisons() => DifferentialRunner.Run(s_waitingCall);
+
     [SkippableFact]
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Differential)]
