@@ -7,7 +7,7 @@ namespace Kassyi.Curius.Tests.Cpu.Backends.Managed;
 
 /// <summary>
 /// The table of the operator, conditional and conversion forms of the managed writer: one method per form
-/// (<c>IrManagedOperatorCases.cs</c>, and two forms in a source of this class), in a project with and without overflow
+/// (<c>IrManagedOperatorCases.cs</c>, and the forms in a source of this class), in a project with and without overflow
 /// checks, with the C# the IR writes or the keys that keep the method on the syntax route
 /// (<c>IrManagedOperatorForms.expected.yml</c>).
 /// </summary>
@@ -16,12 +16,13 @@ public class IrManagedOperatorFormTests(ITestOutputHelper output)
 {
     private const string Cases = "Ir/IrManagedOperatorCases.cs";
     private const string Type = "IrManagedCases.IrManagedOperatorCases";
-    private const string KeptType = "IrManagedCases.IrManagedKeptCases";
+    private const string OtherType = "IrManagedCases.IrManagedOtherCases";
 
-    // Two forms whose C++ and effects differ between the routes, which the corpus tests of the C++ backend would report
-    // for a file of TestCases/: the IR drops the block of unsafe, which C++ has no use for, and the syntax walk misses
-    // the operator that (short)m calls before it narrows. The managed writer keeps both on the syntax route
-    private const string KeptSource = """
+    // Forms that a file of TestCases/ would bring into the corpus tests of the C++ backend. dynamic is no device type.
+    // The C++ and the effects of the other two differ between the routes: the IR drops the block of unsafe, which C++
+    // has no use for, and the syntax walk misses the operator that (short)m calls before it narrows. The managed writer
+    // keeps these two on the syntax route
+    private const string OtherSource = """
         using Kassyi.Curius.Core;
 
         namespace IrManagedCases;
@@ -33,8 +34,11 @@ public class IrManagedOperatorFormTests(ITestOutputHelper output)
             public static explicit operator int(Amount m) => 0;
         }
 
-        public static class IrManagedKeptCases
+        public static class IrManagedOtherCases
         {
+            [GpuDeviceFunction]
+            public static void DynamicCast(object x) { object y = (dynamic)x; dynamic z = x; }
+
             [GpuDeviceFunction]
             public static int UnsafeBlock(int x, int y) { unsafe { return x + y; } }
 
@@ -64,12 +68,12 @@ public class IrManagedOperatorFormTests(ITestOutputHelper output)
     public void Compare_EveryForm_IsWrittenAsTheSyntaxRouteOrKept()
     {
         var operators = IrTestCases.Compile(Cases);
-        var kept = RoslynTestUtility.CreateCompilation(KeptSource);
+        var others = RoslynTestUtility.CreateCompilation(OtherSource);
 
         IEnumerable<string> lines =
         [
             .. Rows(operators, Type, false), .. Rows(operators, Type, true),
-            .. Rows(kept, KeptType, false), .. Rows(kept, KeptType, true)
+            .. Rows(others, OtherType, false), .. Rows(others, OtherType, true)
         ];
 
         IrExpectedFiles.AssertMatches(ExpectedFile,

@@ -108,6 +108,8 @@
 - {form: "DivideWidened", checked: true, written: "return (long)x / y;"}
 - {form: "DoubleCast", checked: false, written: "return (byte)(sbyte)x;"}
 - {form: "DoubleCast", checked: true, written: "return (byte)(sbyte)x;"}
+- {form: "DynamicCast", checked: false, written: "object y = (dynamic)x; dynamic z = x;"}
+- {form: "DynamicCast", checked: true, written: "object y = (dynamic)x; dynamic z = x;"}
 - {form: "EnumMinus", checked: false, written: "return a - b;"}
 - {form: "EnumMinus", checked: true, written: "return a - b;"}
 - {form: "EnumNot", checked: false, written: "return ~a;"}
