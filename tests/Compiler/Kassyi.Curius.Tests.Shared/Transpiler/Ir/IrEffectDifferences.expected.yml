@@ -824,6 +824,19 @@
 - {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrCppReadCases.FieldLength", reason: "known, the IR does not prove an array non-null yet", count: 1}
 - {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrCppReadCases.Length", reason: "known, the IR does not prove an array non-null yet", count: 1}
 - {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrCppReadCases.LongLength", reason: "known, the IR does not prove an array non-null yet", count: 1}
+- {file: "TestCases/Ir/IrCppWriteCases.cs", method: "IrCppWriteCases.AssignDiscard", reason: "known, a discard is written by no one", count: 1}
+- {file: "TestCases/Ir/IrCppWriteCases.cs", method: "IrCppWriteCases.Discard", reason: "known, a discard is written by no one", count: 1}
+- {file: "TestCases/Ir/IrCppWriteCases.cs", method: "IrCppWriteCases.DiscardAssignment", reason: "known, a discard is written by no one", count: 1}
+- {file: "TestCases/Ir/IrCppWriteCases.cs", method: "IrCppWriteCases.DiscardCheckedElement", reason: "known, a discard is written by no one", count: 1}
+- {file: "TestCases/Ir/IrCppWriteCases.cs", method: "IrCppWriteCases.DiscardDivision", reason: "known, a discard is written by no one", count: 1}
+- {file: "TestCases/Ir/IrCppWriteCases.cs", method: "IrCppWriteCases.DiscardExpressionBody", reason: "known, a discard is written by no one", count: 1}
+- {file: "TestCases/Ir/IrCppWriteCases.cs", method: "IrCppWriteCases.DiscardInCast", reason: "known, a discard is written by no one", count: 1}
+- {file: "TestCases/Ir/IrCppWriteCases.cs", method: "IrCppWriteCases.DiscardInOperand", reason: "known, a discard is written by no one", count: 1}
+- {file: "TestCases/Ir/IrCppWriteCases.cs", method: "IrCppWriteCases.DiscardInShiftCount", reason: "known, a discard is written by no one", count: 1}
+- {file: "TestCases/Ir/IrCppWriteCases.cs", method: "IrCppWriteCases.DiscardNested", reason: "known, a discard is written by no one", count: 1}
+- {file: "TestCases/Ir/IrCppWriteCases.cs", method: "IrCppWriteCases.DiscardParenthesized", reason: "known, a discard is written by no one", count: 1}
+- {file: "TestCases/Ir/IrCppWriteCases.cs", method: "IrCppWriteCases.DiscardUsed", reason: "known, a discard is written by no one", count: 1}
+- {file: "TestCases/Ir/IrCppWriteCases.cs", method: "IrWriteCounter.ExplicitField", reason: "known, the location of this reads nothing", count: 1}
 - {file: "TestCases/Ir/IrDecisionNullCallCases.cu.cs", method: "DefaultCallSites.ElementOfObj", reason: "known, the IR does not prove an array non-null yet", count: 1}
 - {file: "TestCases/Ir/IrDecisionSiteOracleCases.cu.cs", method: "OracleHolderWrap.op_Implicit", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Ir/IrDecisionSiteOracleCases.cu.cs", method: "StackLengthOracleKernels.StackLengthKernel", reason: "known, the IR does not prove an array non-null yet", count: 1}

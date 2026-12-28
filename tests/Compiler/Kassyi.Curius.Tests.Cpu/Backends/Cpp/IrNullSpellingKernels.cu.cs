@@ -16,8 +16,8 @@ public delegate int IrNullByRefFn(ref int total, out int doubled, in int step);
 /// <remarks>
 /// A value can be returned only from a device function that returns an unmanaged type, so only the nullables are
 /// observed through the device functions. The locals of a delegate and of an array cannot be tested for null in a
-/// function the IR route writes (the comparison and the assignment of a flag have no row of the writer yet), so the
-/// kernel tests the same forms itself, by the syntax route.
+/// function the IR route writes (the comparison with null has no row of the writer yet), so the kernel tests the same
+/// forms itself, by the syntax route.
 /// </remarks>
 [SkipSnapshotConsistency("Covered by IrNullSpellingTests; runs the native build of null forms")]
 public static partial class IrNullSpellingKernels

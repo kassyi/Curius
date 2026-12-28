@@ -14,7 +14,16 @@ internal static class IrCppExpressionWriter
 {
     /// <summary>Writes <paramref name="expression"/> with as many parentheses around it as the source had.</summary>
     /// <exception cref="InvalidOperationException">The expression is one the writer does not spell.</exception>
-    public static void Write(IrExpression expression, in IrCppContext context)
+    public static void Write(IrExpression expression, in IrCppContext context) =>
+        Write(expression, IrCppUse.Used, in context);
+
+    /// <summary>
+    /// Writes <paramref name="expression"/> as <see cref="Write(IrExpression, in IrCppContext)"/> does, where
+    /// <paramref name="use"/> says whether its value is read. The use is that of the expression alone: every operand
+    /// below it is read.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The expression is one the writer does not spell.</exception>
+    public static void Write(IrExpression expression, IrCppUse use, in IrCppContext context)
     {
         var writer = context.Environment.Writer;
         for (var i = 0; i < expression.Parentheses; i++)
@@ -22,7 +31,7 @@ internal static class IrCppExpressionWriter
             writer.Append('(');
         }
 
-        WriteWithoutParentheses(expression, in context);
+        WriteWithoutParentheses(expression, use, in context);
 
         for (var i = 0; i < expression.Parentheses; i++)
         {
@@ -37,9 +46,9 @@ internal static class IrCppExpressionWriter
     /// </summary>
     /// <exception cref="InvalidOperationException">The expression is one the writer does not spell.</exception>
     public static void WriteUnwrapped(IrExpression expression, in IrCppContext context) =>
-        WriteWithoutParentheses(IrCppOperand.Unconverted(expression), in context);
+        WriteWithoutParentheses(IrCppOperand.Unconverted(expression), IrCppUse.Used, in context);
 
-    private static void WriteWithoutParentheses(IrExpression expression, in IrCppContext context)
+    private static void WriteWithoutParentheses(IrExpression expression, IrCppUse use, in IrCppContext context)
     {
         switch (expression)
         {
@@ -63,6 +72,9 @@ internal static class IrCppExpressionWriter
                 break;
             case IrConversion conversion:
                 IrCppConversionWriter.Write(conversion, in context);
+                break;
+            case IrAssignment assignment:
+                IrCppAssignmentWriter.Write(assignment, use, in context);
                 break;
             case IrSequence sequence:
                 IrCppSequenceWriter.Write(sequence, in context);
