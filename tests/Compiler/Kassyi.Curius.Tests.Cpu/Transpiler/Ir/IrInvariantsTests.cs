@@ -327,7 +327,8 @@ public class IrInvariantsTests
         var conversion = (IrConversion)IrTestCases.Result(method);
 
         AssertViolates("I18", WithResult(method, new IrConversion(conversion.Operand,
-            conversion.Conversion with { Kind = IrConversionKind.Identity }, true, true, conversion.Type, conversion.Category,
+            conversion.Conversion with { Kind = IrConversionKind.Identity }, true, true, conversion.Type,
+            conversion.Category,
             default, conversion.Source)));
     }
 

@@ -27,8 +27,8 @@ internal sealed class IrConversion(IrExpression operand, IrOperator<IrConversion
     /// <summary>
     /// Whether C# has the conversion without a cast. An inserted conversion usually does, but the elements of a tuple
     /// literal that is cast as a whole do not need to: <c>((byte, byte))(i, j)</c> narrows <c>i</c> with a conversion
-    /// that no one wrote and that has no implicit form. The conversion of an omitted argument counts as implicit, although
-    /// C# converts the default value of an enum parameter from its underlying type.
+    /// that no one wrote and that has no implicit form. The conversion of an omitted argument counts as implicit,
+    /// although C# converts the default value of an enum parameter from its underlying type.
     /// </summary>
     public bool ExistsImplicitly { get; } = existsImplicitly;
 

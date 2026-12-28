@@ -37,8 +37,8 @@ public class IrSpillPlannerTests
         Assert.Equal(expected, PrintLast(kernel));
     }
 
-    // mutant: IrExpressionBuilder.IsOfOmittedArgument returns false -> the omitted argument is spilled, and its syntax is
-    // the whole call
+    // mutant: IrExpressionBuilder.IsOfOmittedArgument returns false -> the omitted argument is spilled, and its syntax
+    // is the whole call
     [Theory]
     [Scenario(TestScenario.Boundary)]
     [InlineData("OmittedNullableEnum", "split(SuspendOnDay(x))")]
