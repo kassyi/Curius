@@ -175,11 +175,18 @@ public static class AstLoweringPipeline
         var lowered = new LoweredStateMachine(stateMachineBody, contextFields, lowerer.CallSites, copiedParameters,
             WarpSiteCount: lowerer.WarpSiteCount)
         {
-            HeldRefLocals = FindHeldRefLocals(contextFields, bodyModel, refLocals)
+            HeldRefLocals = FindHeldRefLocals(contextFields, bodyModel, refLocals),
+            KeptParameters = hoister.HasSplitPoint && isDeviceFunction && owner != null && bodyModel != null &&
+                             body.Parent is MethodDeclarationSyntax
+                ? KeptParameters.Find(owner, bodyModel.Compilation)
+                : ImmutableArray<KeptParameter>.Empty
         };
+        var (spans, parameterCopies) =
+            SpanAcrossStates.Find(lowered, bodyModel, body.Parent as MethodDeclarationSyntax);
         return lowered with
         {
-            SpansAcrossStates = SpanAcrossStates.Find(lowered, bodyModel, body.Parent as MethodDeclarationSyntax),
+            SpansAcrossStates = spans,
+            ParameterCopies = parameterCopies,
             ParametersAcrossStates =
                 ParameterAcrossStates.Find(lowered, bodyModel, body.Parent as MethodDeclarationSyntax),
             GotosToChainedLabelsAcrossStates = statePlan.GotosToChainedLabelsAcrossStates

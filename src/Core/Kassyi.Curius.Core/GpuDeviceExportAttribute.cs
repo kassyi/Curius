@@ -175,14 +175,14 @@ public sealed class GpuDeviceExportAttribute : Attribute
 
     /// <summary>
     /// Gets or sets whether the assembly holds the managed state machine of a suspending function (the frame struct,
-    /// or a <c>private</c> frame struct with <c>__curius_enter_</c> and <c>__curius_number_frame_</c> entries when
+    /// or a frame with <c>__curius_enter_</c> and <c>__curius_number_frame_</c> entries when
     /// <see cref="PrivateManagedFrame"/> is set).
     /// </summary>
     public bool ManagedStateMachine { get; set; }
 
     /// <summary>
-    /// Gets or sets whether the managed frame of a suspending function is <c>private</c> to its declaring type; a
-    /// consumer then holds the frame as <c>object?</c> and runs the function through its <c>__curius_enter_</c> and
+    /// Gets or sets whether the managed frame of a suspending function is <c>private</c> to its declaring type or an
+    /// unsafe struct, which must not move; a consumer then holds the frame as <c>object?</c> and runs the function through its <c>__curius_enter_</c> and
     /// <c>__curius_number_frame_</c> entries (#1991).
     /// </summary>
     public bool PrivateManagedFrame { get; set; }

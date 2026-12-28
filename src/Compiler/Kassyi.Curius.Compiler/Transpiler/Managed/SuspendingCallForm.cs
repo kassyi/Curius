@@ -11,7 +11,8 @@ internal enum SuspendingCallForm
 
     /// <summary>
     /// An <see cref="object"/> field, which the callee's entries create, number and run (<c>__curius_number_frame_</c>,
-    /// <c>__curius_enter_</c>): the frame is private to a class that does not contain the caller.
+    /// <c>__curius_enter_</c>): the frame is private to a class that does not contain the caller. The plan of the
+    /// caller (<see cref="ManagedStateMachineAvailability.PlanCallFrames"/>) also uses them for an unsafe frame.
     /// </summary>
     Entry,
 

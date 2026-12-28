@@ -62,12 +62,14 @@
 - {file: "Differential/ExtensionBlockDeviceFunctionDifferentialKernels.cu.cs", method: "ExtensionBlockDeviceFunctions.Twice", outcome: "Listed", differences: "ExpressionBody:1", count: 4}
 - {file: "Differential/ExtensionBlockDeviceFunctionDifferentialKernels.cu.cs", method: "ExtensionBlockDeviceFunctions.WeightedSum", outcome: "Listed", differences: "ExpressionBody:1", count: 1}
 - {file: "Differential/ExtensionBlockDeviceFunctionDifferentialKernels.cu.cs", method: "ExtensionBlockDeviceFunctions.class", outcome: "Listed", differences: "ExpressionBody:1", count: 1}
+- {file: "Differential/FixedBufferOrderKernels.cu.cs", method: "FixedBufferOrderKernels.Digits", outcome: "Listed", differences: "ExpressionBody:1", count: 1}
 - {file: "Differential/GridSyncAndSingleThreadDifferentialKernels.cu.cs", method: "GridSyncAndSingleThreadDifferentialKernels.ComputeLeaderSeed", outcome: "Listed", differences: "ExpressionBody:1", count: 1}
 - {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.IdPtr", outcome: "Listed", differences: "ExpressionBody:1", count: 1}
 - {file: "Differential/IntegerMinValueConstantKernels.cu.cs", method: "IntegerMinValueConstantKernels.Quotient32", outcome: "Equal", differences: "", count: 1}
 - {file: "Differential/IntegerMinValueConstantKernels.cu.cs", method: "IntegerMinValueConstantKernels.Quotient64", outcome: "Equal", differences: "", count: 1}
 - {file: "Differential/IntegerMinValueConstantKernels.cu.cs", method: "IntegerMinValueConstantKernels.Remainder32", outcome: "Equal", differences: "", count: 1}
 - {file: "Differential/IntegerMinValueConstantKernels.cu.cs", method: "IntegerMinValueConstantKernels.Remainder64", outcome: "Equal", differences: "", count: 1}
+- {file: "Differential/KeptParameterOperandKernels.cu.cs", method: "KeptParameterOperandKernels.Add", outcome: "Listed", differences: "ExpressionBody:1", count: 1}
 - {file: "Differential/LanguageControlAndResourceDifferentialKernels.cu.cs", method: "LanguageControlAndResourceDifferentialKernels.CompareAscendingStrict", outcome: "Listed", differences: "ExpressionBody:1", count: 1}
 - {file: "Differential/LanguageControlAndResourceDifferentialKernels.cu.cs", method: "LanguageControlAndResourceDifferentialKernels.Encode4", outcome: "Listed", differences: "ExpressionBody:1", count: 1}
 - {file: "Differential/LanguageControlAndResourceDifferentialKernels.cu.cs", method: "LanguageControlAndResourceDifferentialKernels.EvalNamedOrder", outcome: "Listed", differences: "ExpressionBody:1", count: 1}
