@@ -6,4 +6,9 @@
 #   NullSpelling: the IR holds null, default and default(T) as one constant and spells it by its type (the
 #                 empty view for an array, the zero value for any other type); the syntax route spells
 #                 each by the shape of the syntax. The value is the same.
-differences: []
+#   DiscardCast:  the IR casts the value of every discarded assignment to void; the syntax route leaves the
+#                 cast out where the discard is a whole expression body. Nothing else differs.
+differences:
+  - {kind: "NullSpelling", method: "Differential/RefArrayThrowDifferentialKernels.cu.cs RefArrayThrowDifferentialKernels.ClearNullable", lines: 1}
+  - {kind: "DiscardCast", method: "TestCases/Ir/IrCppWriteCases.cs IrCppWriteCases.DiscardExpressionBody", lines: 1}
+  - {kind: "NullSpelling", method: "TestCases/Ir/IrCppWriteCases.cs IrCppWriteCases.NullNullable", lines: 1}
