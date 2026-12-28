@@ -265,7 +265,7 @@ internal static class ManagedStateMachineAvailability
             .AsStackEnumerable()
             .Select(static p => p.Type)
             .AddTo(builder);
-        var model = compilation.GetSemanticModel(declaration.SyntaxTree);
+        var model = compilation.GetCachedSemanticModel(declaration.SyntaxTree);
         foreach (var node in bodyNode.DescendantNodesAndSelf())
         {
             switch (node)
@@ -371,10 +371,7 @@ internal static class ManagedStateMachineAvailability
         // The block of an extension member cannot be partial: the members that Curius adds go into the class around it
         for (var type = ExtensionBlocks.GetHostType(method); type != null; type = type.ContainingType)
         {
-            if (!type.DeclaringSyntaxReferences
-                    .AsStackEnumerable()
-                    .Any(static reference => reference.GetSyntax() is TypeDeclarationSyntax declaration &&
-                                             declaration.Modifiers.Any(SyntaxKind.PartialKeyword)))
+            if (!type.IsDeclaredPartial())
             {
                 return false;
             }

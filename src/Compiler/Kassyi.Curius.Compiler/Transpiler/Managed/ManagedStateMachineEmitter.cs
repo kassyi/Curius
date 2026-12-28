@@ -20,7 +20,7 @@ internal static class ManagedStateMachineEmitter
     // A copied body keeps the warnings of the file header disabled whatever the user restored in it
     internal static string ToSource(SyntaxNode node)
     {
-        var kept = ManagedWarningRestore.KeepHeaderWarningsDisabled(node);
+        var kept = ManagedWarningRestore.KeepHeaderWarningsDisabled(ManagedCopiedTrivia.RemoveLeftOut(node));
         return (new ManagedPrintParenthesizer().Visit(kept) ?? kept)
             .NormalizeWhitespace(indentation: "")
             .ToFullString();

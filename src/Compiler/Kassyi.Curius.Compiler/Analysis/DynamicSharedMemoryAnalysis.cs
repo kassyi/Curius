@@ -122,7 +122,7 @@ internal static class DynamicSharedMemoryAnalysis
     private static void CollectSites(MethodDeclarationSyntax declaration, Compilation compilation, SortedSet<ulong> sites,
         HashSet<IMethodSymbol> visited)
     {
-        var semanticModel = compilation.GetSemanticModel(declaration.SyntaxTree);
+        var semanticModel = compilation.GetCachedSemanticModel(declaration.SyntaxTree);
         declaration.DescendantNodes()
             .AsStackEnumerable()
             .OfType<BaseObjectCreationExpressionSyntax>()
@@ -174,7 +174,7 @@ internal static class DynamicSharedMemoryAnalysis
                    imported.Record.Traits.ReachesDynamicSharedMemory;
         }
 
-        var semanticModel = compilation.GetSemanticModel(declaration.SyntaxTree);
+        var semanticModel = compilation.GetCachedSemanticModel(declaration.SyntaxTree);
         var declaresDynamic = declaration.DescendantNodes()
             .AsStackEnumerable()
             .OfType<BaseObjectCreationExpressionSyntax>()
