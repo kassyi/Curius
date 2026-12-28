@@ -26,7 +26,8 @@ internal enum MatrixOutcome
 /// <summary>The result of one kernel.</summary>
 /// <param name="Kernel">The kernel.</param>
 /// <param name="Outcome">The outcome.</param>
-/// <param name="Code">The failing paths of a mismatch, or the error code of a build failure.</param>
+/// <param name="Code">The error code of a build failure; for a mismatch the failing paths and all wrong columns, such as
+/// <c>managed+native log+value</c>, or <c>crash</c> or <c>hang</c>.</param>
 /// <param name="Detail">The values or the message.</param>
 /// <param name="RanOnStack">Whether the kernel ran on a stack; for an <c>Auto</c> kernel this repeats the comparison of
 /// the <c>Stack</c> kernel of the same cell.</param>
@@ -39,20 +40,27 @@ internal sealed record MatrixResult(
 
 /// <summary>An entry of <c>matrix-expected.yml</c>: cells that are known to fail.</summary>
 /// <param name="Kind">The outcome the cells have.</param>
-/// <param name="Code">The diagnostic ID or the error code, or empty for any.</param>
+/// <param name="Code">The <see cref="MatrixResult.Code"/> the cells have, so that another failure of them is new.</param>
 /// <param name="Reference">The issue or the section of the specification.</param>
 /// <param name="Cells">The allowed values per axis; an axis that is not named allows every value.</param>
+/// <param name="OnStack">Whether only kernels that ran on a stack are known to fail, or only the others;
+/// <see langword="null"/> for both.</param>
 internal sealed record MatrixExpectation(
     MatrixOutcome Kind,
     string Code,
     string Reference,
-    IReadOnlyDictionary<int, HashSet<int>> Cells)
+    IReadOnlyDictionary<int, HashSet<int>> Cells,
+    bool? OnStack = null)
 {
     /// <summary>Whether this entry accounts for <paramref name="result"/>.</summary>
     internal bool Covers(MatrixResult result) =>
         Normalize(result.Outcome) == Kind &&
-        (Code.Length == 0 || string.Equals(Code, result.Code, StringComparison.Ordinal)) &&
-        MatrixAxes.Matches(result.Kernel.Values, Cells);
+        string.Equals(Code, result.Code, StringComparison.Ordinal) &&
+        IsAbout(result);
+
+    /// <summary>Whether <paramref name="result"/> is of a kernel this entry describes, whatever its outcome.</summary>
+    internal bool IsAbout(MatrixResult result) =>
+        (OnStack is null || OnStack == result.RanOnStack) && MatrixAxes.Matches(result.Kernel.Values, Cells);
 
     // The file says "diagnostic"; whether one is expected is what the entry decides
     private static MatrixOutcome Normalize(MatrixOutcome outcome) =>
@@ -67,17 +75,20 @@ internal sealed class MatrixTally
 
     /// <summary>Counts <paramref name="results"/>, the kernels of <paramref name="generatedCells"/> cells.</summary>
     /// <param name="generatedCells">The number of generated cells.</param>
+    /// <param name="generatedKernels">The number of generated kernels.</param>
     /// <param name="results">One result per kernel.</param>
     /// <param name="expectations">The known failures.</param>
     /// <param name="isWholeArray">Whether every cell of the array ran. A part may leave out the cells of a known failure
     /// that fail, so it says nothing about a fix.</param>
     internal MatrixTally(
         int generatedCells,
+        int generatedKernels,
         IReadOnlyList<MatrixResult> results,
         IReadOnlyList<MatrixExpectation> expectations,
         bool isWholeArray = true)
     {
         GeneratedCells = generatedCells;
+        LostKernels = generatedKernels - results.Count;
         _expectations = expectations;
         var resolved = new List<MatrixResult>(results.Count);
         foreach (var result in results)
@@ -109,6 +120,9 @@ internal sealed class MatrixTally
     /// <summary>The number of generated cells.</summary>
     internal int GeneratedCells { get; }
 
+    /// <summary>The generated kernels without a result.</summary>
+    internal int LostKernels { get; }
+
     /// <summary>The results, with the listed diagnostics marked as expected.</summary>
     internal IReadOnlyList<MatrixResult> Results { get; }
 
@@ -131,7 +145,7 @@ internal sealed class MatrixTally
     /// still fails; otherwise 1.
     /// </summary>
     internal int ExitCode =>
-        ComparedCells == 0 || UnaccountedCells != 0 || NewFailures > 0 || Stale.Count > 0 ? 1 : 0;
+        ComparedCells == 0 || UnaccountedCells != 0 || LostKernels != 0 || NewFailures > 0 || Stale.Count > 0 ? 1 : 0;
 
     /// <summary>Returns the number of cells whose worst kernel has <paramref name="outcome"/>.</summary>
     internal int Count(MatrixOutcome outcome)
@@ -172,7 +186,7 @@ internal sealed class MatrixTally
             }
 
             ran |= result.Outcome != MatrixOutcome.NotCompared &&
-                MatrixAxes.Matches(result.Kernel.Values, expectation.Cells);
+                expectation.IsAbout(result);
         }
 
         return ran;

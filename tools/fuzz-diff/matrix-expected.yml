@@ -3,19 +3,34 @@
 # an issue removes its entry.
 #
 #   kind:       diagnostic (the compiler refuses the kernel), native-build (the C++ compiler does) or mismatch
-#   code:       the diagnostic ID or the C++ error code; required for a diagnostic
+#   code:       the diagnostic ID, the C++ error code, or for a mismatch the paths and every wrong column as the report
+#               prints them: "managed+native log". Another set of wrong columns, a crash or a hang is a new failure
+#   lowering:   optional: state-machine or stack, when only the kernels lowered that way fail
 #   reference:  the issue, or the section of the specification that rules the form out
 #   cells:      the cells, written as for --only: "form=tuple+call,split=barrier-before"
 entries:
   - kind: mismatch
+    code: "managed+native log"
+    lowering: state-machine
     reference: "#3321 (A setter in an object initializer or a with expression runs after the barrier of a later member's value)"
     cells: form=setter-initializer+setter-with,split=shuffle-value+barrier-before+shuffle-after
   - kind: mismatch
+    code: "managed+native log"
+    lowering: state-machine
     reference: "#3283 (A call before a suspending call runs after it in tuples and collection expressions)"
     cells: form=tuple+collection+deconstruction+nested-deconstruction,first=log,split=shuffle-value+barrier-before+shuffle-after
   - kind: mismatch
+    code: "managed+native log+value"
+    lowering: state-machine
+    reference: "#3283 (A call before a suspending call runs after it in tuples and collection expressions)"
+    cells: form=tuple+collection+deconstruction+nested-deconstruction,first=log,split=shuffle-value+barrier-before+shuffle-after
+  - kind: mismatch
+    code: "managed+native value"
+    lowering: stack
     reference: "#3229 (A pointer element is selected after a split in the value or in a later argument)"
     cells: form=compound,place=pointer,later=index,split=shuffle-after
   - kind: mismatch
+    code: "managed+native value"
+    lowering: stack
     reference: "#3229 (A pointer element is selected after a split in the value or in a later argument)"
     cells: form=call+named-arguments,place=pointer,first=in,later=index,split=shuffle-after

@@ -78,7 +78,8 @@ internal static class MatrixCellEmitter
         string element = place.IsIndexed ? $"{storage}[{c.Local("at")}]" : storage;
         string x = c.Counted ? element + ".V" : element;
         // A stack kernel suspends in another way when it reads the mask, and only that way has shown order bugs; an Auto
-        // kernel without the read that runs on a stack covers the other way
+        // kernel without the read that runs on a stack covers the other way, though mostly for x in a pointer, a span or a
+        // ref local
         bool masked = kernel.IsStack || MatrixAxes.Value(cell, MatrixAxisId.Mask) == MatrixAxes.Yes;
 
         using var writer = new SourceWriter();

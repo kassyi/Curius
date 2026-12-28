@@ -52,28 +52,6 @@ internal static class MatrixBuildErrors
     }
 
     /// <summary>
-    /// Returns the first error of a project other than <paramref name="projectPath"/>, or <see langword="null"/>. After
-    /// such an error no batch may run: it would use the compiler or the runtime of an earlier build.
-    /// </summary>
-    internal static string? FindDependencyError(string output, string projectPath)
-    {
-        string projectName = Path.GetFileName(projectPath);
-        foreach (var line in output.AsSpan().EnumerateLines())
-        {
-            // MSBuild ends each error with its project: "[<path>.csproj]" or "[<path>.csproj::TargetFramework=...]"
-            int project = line.LastIndexOf('[');
-            if (project >= 0 && line.Contains(ErrorMark, StringComparison.Ordinal) &&
-                line[project..].Contains(".csproj", StringComparison.OrdinalIgnoreCase) &&
-                !line[project..].Contains(projectName, StringComparison.OrdinalIgnoreCase))
-            {
-                return line.Trim().ToString();
-            }
-        }
-
-        return null;
-    }
-
-    /// <summary>
     /// Returns the kernel whose <see cref="MatrixKernel.Id"/> stands on the line, or the one that stands both on the
     /// nearest line above and on the nearest line below. Between two kernels the answer is <see langword="null"/>: a
     /// guess would drop the wrong one.

@@ -21,7 +21,8 @@ public sealed class MatrixCommand : IFuzzCommand
                                    (a + joins values of an axis, a comma joins axes).
           --range <from>..<to>     Keep the cells with these numbers, the end excluded.
           --list                   Print the cells and stop.
-          --work-dir <dir>         Workspace directory (default: tmp/differential-fuzz/matrix).
+          --work-dir <dir>         Workspace directory (default: tmp/differential-fuzz/matrix); two runs at the same
+                                   time need two directories.
           --repo-root <dir>        Root of the working tree whose compiler is tested (default: current directory).
           --help, -h               Show this help.
 
@@ -75,8 +76,8 @@ public sealed class MatrixCommand : IFuzzCommand
 
     /// <summary>
     /// Builds the covering array of the matrix. At strength 3 it also holds every form with every indexed place and
-    /// every split point when the later operand moves the index (strength 4 holds them anyway): C# selects the element before it evaluates that operand,
-    /// and a path that breaks this rule shows it only when all four values meet.
+    /// every split point when the later operand moves the index (strength 4 holds them anyway): C# selects the element
+    /// before it evaluates that operand, and a path that breaks this rule shows it only when all four values meet.
     /// </summary>
     internal static CoveringArray BuildArray(int strength, ulong seed)
     {
@@ -114,10 +115,12 @@ public sealed class MatrixCommand : IFuzzCommand
         {
             if (node is not YamlMapping item ||
                 !item.TryGetScalar("kind", out var kindName) ||
+                !item.TryGetScalar("code", out var code) ||
                 !item.TryGetScalar("reference", out var reference) ||
                 !item.TryGetScalar("cells", out var cells))
             {
-                throw new InvalidDataException($"matrix-expected.yml({node.Line}): an entry needs kind, reference and cells.");
+                throw new InvalidDataException(
+                    $"matrix-expected.yml({node.Line}): an entry needs kind, code, reference and cells.");
             }
 
             var kind = kindName switch
@@ -127,11 +130,13 @@ public sealed class MatrixCommand : IFuzzCommand
                 "native-build" => MatrixOutcome.NativeBuildFailure,
                 _ => throw new InvalidDataException($"matrix-expected.yml({node.Line}): unknown kind '{kindName}'."),
             };
-            string code = item.TryGetScalar("code", out var codeText) ? codeText : string.Empty;
-            if (kind == MatrixOutcome.UnexpectedDiagnostic && code.Length == 0)
+            bool? onStack = !item.TryGetScalar("lowering", out var lowering) ? null : lowering switch
             {
-                throw new InvalidDataException($"matrix-expected.yml({node.Line}): a diagnostic entry needs its code.");
-            }
+                "stack" => true,
+                "state-machine" => false,
+                _ => throw new InvalidDataException(
+                    $"matrix-expected.yml({node.Line}): unknown lowering '{lowering}'."),
+            };
 
             var filter = new Dictionary<int, HashSet<int>>();
             if (MatrixAxes.TryParseFilter(cells, filter) is { } error)
@@ -139,7 +144,7 @@ public sealed class MatrixCommand : IFuzzCommand
                 throw new InvalidDataException($"matrix-expected.yml({node.Line}): {error}");
             }
 
-            expectations.Add(new MatrixExpectation(kind, code, reference, filter));
+            expectations.Add(new MatrixExpectation(kind, code, reference, filter, onStack));
         }
 
         return expectations;
@@ -190,7 +195,7 @@ public sealed class MatrixCommand : IFuzzCommand
 
         Directory.CreateDirectory(workDir);
         var runner = new MatrixRunner(repoRoot, workDir);
-        var tally = new MatrixTally(cells, runner.Run(kernels), expectations, cells == array.Rows.Count);
+        var tally = new MatrixTally(cells, kernels.Count, runner.Run(kernels), expectations, cells == array.Rows.Count);
         WriteResults(Path.Combine(workDir, "results.jsonl"), tally);
         string report = MatrixReport.Render(tally);
         File.WriteAllText(Path.Combine(workDir, "report.txt"), report, FuzzJson.Utf8NoBom);

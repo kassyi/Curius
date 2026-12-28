@@ -267,7 +267,8 @@ internal static class MatrixAxes
             }
         }
 
-        return null;
+        // An empty filter would cover every cell
+        return filter.Count == 0 ? $"'{text}' names no axis." : null;
     }
 
     /// <summary>Adds the value <paramref name="valueName"/> of the axis <paramref name="axisName"/>; returns an error

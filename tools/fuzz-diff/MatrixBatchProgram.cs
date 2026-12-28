@@ -40,12 +40,14 @@ internal static class MatrixBatchProgram
         bool stack = StackLaunches() > before;
         var first = report.Mismatches.FirstOrDefault();
         var paths = report.Mismatches.SelectMany(static m => m.Paths).Where(static p => p.Differs).Select(static p => p.Path)
-        .Concat(report.Failures.Select(static f => f.Path)).Distinct().Order().Select(static p => DiffPaths.Format(p)).ToArray();
+        .Concat(report.Failures.Select(static f => f.Path)).Distinct().Order().Select(static p => DiffPaths.Format(p));
+        var columns = report.Mismatches.Select(static m => m.ColumnName)
+        .Concat(report.Failures.Select(static _ => "exception")).Distinct().Order(StringComparer.Ordinal);
         return new
         {
         index,
         status = report.HasFailures ? "mismatch" : "match",
-        paths,
+        code = string.Join('+', paths) + ' ' + string.Join('+', columns),
         compared = report.Paths.Count,
         stack,
         column = first?.ColumnName,

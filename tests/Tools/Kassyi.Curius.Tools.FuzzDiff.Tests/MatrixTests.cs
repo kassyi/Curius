@@ -117,6 +117,8 @@ public sealed class MatrixTests
             """
             entries:
               - kind: mismatch
+                code: Native
+                lowering: state-machine
                 reference: "a known mismatch"
                 cells: form=tuple
               - kind: diagnostic
@@ -125,35 +127,42 @@ public sealed class MatrixTests
                 cells: form=with+call
             """);
 
-        Assert.Equal(0, new MatrixTally(1, [match], []).ExitCode);
-        Assert.Equal(0, new MatrixTally(3, [match, mismatch, diagnostic], known).ExitCode);
+        Assert.Equal(0, new MatrixTally(1, 1, [match], []).ExitCode);
+        Assert.Equal(0, new MatrixTally(3, 3, [match, mismatch, diagnostic], known).ExitCode);
 
+        // mutant: Covers() ignores the code or the lowering, so that another failure of a known cell passes
+        Assert.Equal(1, new MatrixTally(2, 2, [match, mismatch with { Code = "crash" }], known).ExitCode);
+        Assert.Equal(1, new MatrixTally(2, 2, [match, mismatch with { RanOnStack = true }], known).ExitCode);
         // mutant: ExitCode ignores new failures
-        Assert.Equal(1, new MatrixTally(2, [match, mismatch], []).ExitCode);
-        Assert.Equal(1, new MatrixTally(2, [match, diagnostic], []).ExitCode);
+        Assert.Equal(1, new MatrixTally(2, 2, [match, mismatch], []).ExitCode);
+        Assert.Equal(1, new MatrixTally(2, 2, [match, diagnostic], []).ExitCode);
         // mutant: ExitCode ignores a run that compared nothing
-        Assert.Equal(1, new MatrixTally(0, [], []).ExitCode);
-        Assert.Equal(1, new MatrixTally(1, [diagnostic], [known[1]]).ExitCode);
+        Assert.Equal(1, new MatrixTally(0, 0, [], []).ExitCode);
+        Assert.Equal(1, new MatrixTally(1, 1, [diagnostic], [known[1]]).ExitCode);
+        // mutant: a cell counts although one of its two kernels has no result
+        Assert.Equal(1, new MatrixTally(1, 2, [match], []).ExitCode);
         // mutant: UnaccountedCells is not checked, so that a lost cell passes
-        Assert.Equal(1, new MatrixTally(2, [match], []).ExitCode);
-        Assert.Equal(1, new MatrixTally(2, [match, Result(1, "form=call", MatrixOutcome.NotCompared)], []).ExitCode);
+        Assert.Equal(1, new MatrixTally(2, 2, [match], []).ExitCode);
+        Assert.Equal(1, new MatrixTally(2, 2, [match, Result(1, "form=call", MatrixOutcome.NotCompared)], []).ExitCode);
         // mutant: a fixed entry of matrix-expected.yml stays unnoticed
         MatrixResult[] isFixed = [match, Result(1, "form=tuple", MatrixOutcome.Match)];
-        Assert.Equal(1, new MatrixTally(2, isFixed, [known[0]]).ExitCode);
-        Assert.Equal(0, new MatrixTally(2, isFixed, [known[0]], isWholeArray: false).ExitCode);
+        Assert.Equal(1, new MatrixTally(2, 2, isFixed, [known[0]]).ExitCode);
+        Assert.Equal(0, new MatrixTally(2, 2, isFixed, [known[0]], isWholeArray: false).ExitCode);
     }
 
     [Theory]
-    [InlineData("entries:\n  - kind: mismatch\n    cells: form=tuple")]
-    [InlineData("entries:\n  - kind: diagnostic\n    reference: r\n    cells: form=tuple")]
-    [InlineData("entries:\n  - kind: mismatch\n    reference: r\n    cells: form=nothing")]
-    [InlineData("entries:\n  - kind: other\n    reference: r\n    cells: form=tuple")]
+    [InlineData("mismatch\n    code: c\n    cells: form=tuple")]
+    [InlineData("mismatch\n    reference: r\n    cells: form=tuple")]
+    [InlineData("mismatch\n    code: c\n    reference: r\n    cells: form=nothing")]
+    [InlineData("mismatch\n    code: c\n    reference: r\n    cells: \",\"")]
+    [InlineData("mismatch\n    code: c\n    reference: r\n    cells: form=tuple\n    lowering: other")]
+    [InlineData("other\n    code: c\n    reference: r\n    cells: form=tuple")]
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Category(TestCategory.Unit)]
     [Scenario(TestScenario.SadPath)]
     public void LoadExpectations_IncompleteOrUnknownEntry_Throws(string text) =>
-        // mutant: an unknown value name is skipped, so that the entry covers every cell
-        Assert.Throws<InvalidDataException>(() => MatrixCommand.LoadExpectations(text));
+        // mutant: an unknown or missing value is skipped, so that the entry covers every cell
+        Assert.Throws<InvalidDataException>(() => MatrixCommand.LoadExpectations("entries:\n  - kind: " + text));
 
     [Fact]
     [TestTarget(ExecutionTarget.CpuExecution)]
@@ -179,17 +188,59 @@ public sealed class MatrixTests
         Assert.Equal("CS0103: name", shared);
     }
 
-    [Theory]
-    [InlineData("k.cu.cs(4,1): error CS0103: name [w/FuzzBatch.Cpu.csproj]", false)]
-    [InlineData("a.cs(4,1): warning CS0168: unused [w/Compiler.csproj]", false)]
-    [InlineData("a.cs(4,1): error CS0037: null [w/Compiler.csproj]", true)]
-    [InlineData("CSC : error CS2012: locked [w/Core.csproj::TargetFramework=net10.0]", true)]
+    [Fact]
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Category(TestCategory.Unit)]
     [Scenario(TestScenario.SadPath)]
-    public void FindDependencyError_ErrorOfAnotherProject_IsFound(string line, bool isFound) =>
-        // mutant: the error is ignored, and the kernels are compared with the compiler of an earlier build
-        Assert.Equal(isFound, MatrixBuildErrors.FindDependencyError(line, "w/FuzzBatch.Cpu.csproj") is not null);
+    public void AddResults_LostAndForeignLines_KeepsEachResultWithItsKernel()
+    {
+        MatrixKernel[] kernels = [.. Enumerable.Range(0, 5).Select(static i => new MatrixKernel(i, Cell("form=binary"), true))];
+        var results = new List<MatrixResult>();
+
+        // The line of kernel 1 ran together with other output, and kernel 3 crashed
+        int next = MatrixRunner.AddResults(
+            kernels,
+            0,
+            """
+            {"index":0,"status":"match","compared":2,"stack":true}
+            noise {"index":1,"status":"match","compared":2}
+            {"message":"not a result"}
+            {"index":9,"status":"match","compared":2}
+            {"index":2,"status":"mismatch","code":"managed log","column":"log","expected":"1","actual":"2"}
+            """,
+            results);
+
+        // mutant: AddResults() gives each line to the next kernel, so that kernel 1 takes the result of kernel 2
+        Assert.Equal(3, next);
+        Assert.Equal([0, 1, 2], results.Select(static r => r.Kernel.Cell));
+        Assert.Equal(
+            [MatrixOutcome.Match, MatrixOutcome.NotCompared, MatrixOutcome.Mismatch],
+            results.Select(static r => r.Outcome));
+        Assert.Equal("managed log", results[2].Code);
+        // A match of one path alone is no comparison of both
+        Assert.Equal(4, MatrixRunner.AddResults(kernels, 3, """{"index":3,"status":"match","compared":1}""", results));
+        Assert.Equal(MatrixOutcome.NotCompared, results[3].Outcome);
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.Boundary)]
+    public void Render_AutoKernelUnlikeItsStackTwin_IsReported()
+    {
+        var auto = new MatrixKernel(0, Cell("form=tuple,mask=yes"), IsStack: false);
+        var stack = auto with { IsStack = true };
+        var failure = new MatrixResult(auto, MatrixOutcome.Mismatch, "managed log", "log: 1", RanOnStack: true);
+
+        // mutant: every Auto kernel that ran on a stack is left out of the groups
+        string differs = MatrixReport.Render(new MatrixTally(1, 2, [failure, new(stack, MatrixOutcome.Match, RanOnStack: true)], []));
+        Assert.Contains("Mismatch managed log, 1 kernels", differs, StringComparison.Ordinal);
+        Assert.Contains(auto.Name, differs, StringComparison.Ordinal);
+
+        string same = MatrixReport.Render(new MatrixTally(1, 2, [failure, failure with { Kernel = stack }], []));
+        Assert.Contains("Mismatch managed log, 1 kernels", same, StringComparison.Ordinal);
+        Assert.Contains("1 Auto kernels ran like", same, StringComparison.Ordinal);
+    }
 
     [Fact]
     [TestTarget(ExecutionTarget.CpuExecution)]

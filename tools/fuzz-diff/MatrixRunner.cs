@@ -18,7 +18,7 @@ internal sealed class MatrixRunner(string repoRoot, string workDir)
     private readonly Stopwatch _buildTime = new();
     private readonly Stopwatch _runTime = new();
     private readonly List<MatrixResult> _results = [];
-    private bool _dependenciesBuilt;
+    private bool _restored;
     private int _buildsLeft;
 
     /// <summary>The time of the builds.</summary>
@@ -30,6 +30,9 @@ internal sealed class MatrixRunner(string repoRoot, string workDir)
     /// <summary>Compares every kernel and returns one result for each.</summary>
     internal IReadOnlyList<MatrixResult> Run(IReadOnlyList<MatrixKernel> kernels)
     {
+        _buildTime.Start();
+        FuzzRunner.BuildPrerequisites(repoRoot);
+        _buildTime.Stop();
         var accepted = new List<MatrixKernel>(kernels.Count);
         foreach (var kernel in kernels)
         {
@@ -84,11 +87,6 @@ internal sealed class MatrixRunner(string repoRoot, string workDir)
                 return;
             }
 
-            if (MatrixBuildErrors.FindDependencyError(output, project.ProjectPath) is { } dependencyError)
-            {
-                throw new FuzzRunAbortException($"The compiler or the runtime does not build: {dependencyError}");
-            }
-
             var errors = MatrixBuildErrors.Locate(output, GeneratedFiles(project), kernels, out string? sharedError);
             if (sharedError is not null)
             {
@@ -139,16 +137,20 @@ internal sealed class MatrixRunner(string repoRoot, string workDir)
         RunBatch(kernels.GetRange(half, kernels.Count - half));
     }
 
-    // The first build also builds the compiler and the runtime of the working tree; the later ones reuse them
+    // The batch project uses the compiler and the runtime that BuildPrerequisites has just built
     private string Build(FuzzBatchProject project, out bool succeeded)
     {
-        string[] extra = _dependenciesBuilt ? ["--no-dependencies"] : [];
-        var arguments = FuzzBatchExecutor.BuildArguments(project.ProjectPath, _dependenciesBuilt, extra);
+        var arguments = FuzzBatchExecutor.BuildArguments(project.ProjectPath, _restored, "--no-dependencies");
         _buildTime.Start();
         var build = FuzzRunProcess.Run("dotnet", arguments, repoRoot, FuzzBatchExecutor.BuildTimeoutMs);
         _buildTime.Stop();
+        if (build.TimedOut)
+        {
+            throw new FuzzRunAbortException($"The build of {project.ProjectPath} did not end in time.");
+        }
+
         succeeded = build.Status == 0;
-        _dependenciesBuilt |= File.Exists(project.AssetsFile);
+        _restored |= File.Exists(project.AssetsFile);
         return build.Stdout + build.Stderr;
     }
 
@@ -164,23 +166,50 @@ internal sealed class MatrixRunner(string repoRoot, string workDir)
                 repoRoot,
                 FuzzBatchExecutor.RunTimeoutMs);
             _runTime.Stop();
-            foreach (var line in FuzzRunProcess.ParseJsonLines(run.Stdout))
-            {
-                _results.Add(ReadResult(kernels[next++], line));
-            }
-
+            string stderr = run.Stderr.AsSpan().Trim().ToString();
+            next = AddResults(kernels, next, run.Stdout, _results);
             if (next < kernels.Count)
             {
                 // The process ended inside this kernel; go on with the next one
-                string code = run.TimedOut ? "hang" : "crash";
-                string detail = string.Create(CultureInfo.InvariantCulture, $"exit code {run.Status}: ");
-                _results.Add(new MatrixResult(
-                    kernels[next++],
-                    MatrixOutcome.Mismatch,
-                    code,
-                    detail + run.Stderr.AsSpan().Trim().ToString()));
+                string detail = string.Create(CultureInfo.InvariantCulture, $"exit code {run.Status}: {stderr}");
+                _results.Add(run.Status == 0 && !run.TimedOut
+                    ? new MatrixResult(kernels[next++], MatrixOutcome.NotCompared, "no-output", detail)
+                    : new MatrixResult(
+                        kernels[next++], MatrixOutcome.Mismatch, run.TimedOut ? "hang" : "crash", detail));
             }
         }
+    }
+
+    /// <summary>
+    /// Adds the results that the batch program printed to <paramref name="results"/>, from the kernel
+    /// <paramref name="next"/> on, and returns the index of the first kernel without one. A line belongs to the kernel
+    /// it names, never to the next one in order; a kernel whose line is missing in between was not compared.
+    /// </summary>
+    internal static int AddResults(
+        IReadOnlyList<MatrixKernel> kernels,
+        int next,
+        string stdout,
+        List<MatrixResult> results)
+    {
+        foreach (var line in FuzzRunProcess.ParseJsonLines(stdout))
+        {
+            if (line["index"] is not JsonValue value ||
+                !value.TryGetValue(out int index) ||
+                index < next ||
+                index >= kernels.Count)
+            {
+                continue;
+            }
+
+            for (; next < index; next++)
+            {
+                results.Add(new MatrixResult(kernels[next], MatrixOutcome.NotCompared, "no-output"));
+            }
+
+            results.Add(ReadResult(kernels[next++], line));
+        }
+
+        return next;
     }
 
     private static MatrixResult ReadResult(MatrixKernel kernel, JsonObject line)
@@ -193,16 +222,10 @@ internal sealed class MatrixRunner(string repoRoot, string workDir)
             case "match" when line["compared"]?.GetValue<int>() == 2:
                 return new MatrixResult(kernel, MatrixOutcome.Match, RanOnStack: onStack);
             case "mismatch":
-                var paths = new List<string>();
-                foreach (var path in line["paths"] as JsonArray ?? [])
-                {
-                    paths.Add(path?.GetValue<string>() ?? string.Empty);
-                }
-
+                string code = FuzzRunProcess.GetString(line, "code") ?? string.Empty;
                 string detail = $"{FuzzRunProcess.GetString(line, "column")}: " +
                     $"expected {FuzzRunProcess.GetString(line, "expected")}, got {actual}";
-                return new MatrixResult(
-                    kernel, MatrixOutcome.Mismatch, string.Join("+", paths), detail, onStack);
+                return new MatrixResult(kernel, MatrixOutcome.Mismatch, code, detail, onStack);
             default:
                 return new MatrixResult(kernel, MatrixOutcome.NotCompared, "no-comparison", actual);
         }

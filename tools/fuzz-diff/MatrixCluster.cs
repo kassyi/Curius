@@ -13,8 +13,8 @@ internal static class MatrixCluster
 
     /// <summary>
     /// Returns combinations that cover every failing row, chosen greedily: the one that covers the most rows first, and
-    /// the one with fewer axes among equals. No passing row holds a returned combination. A failing row that shares each of its
-    /// combinations with a passing row comes back as a group of its own with all its values.
+    /// the one with fewer axes among equals. No passing row holds a returned combination. A failing row that shares each
+    /// of its combinations with a passing row comes back as a group of its own with all its values.
     /// </summary>
     /// <param name="rows">The rows, one value index per axis.</param>
     /// <param name="failed">Whether each row failed.</param>
