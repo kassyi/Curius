@@ -152,6 +152,7 @@ public static partial class VariableAliasDifferentialKernels
         "extension_receiver",
         "setter_value",
         "primary_constructor_reference",
+        "checked_receiver",
     ];
 
     [GpuDeviceFunction]
@@ -277,29 +278,31 @@ public static partial class VariableAliasDifferentialKernels
         AliasFixedBuffer items = default;
         items.Items[0] = x;
         int* p = items.Items;
-        r[t * 7] = JoinFixed(items, SetNine(p));
+        r[t * 8] = JoinFixed(items, SetNine(p));
         AliasCell cell = default;
         cell.Value = x;
         ref int a = ref cell.GetReference();
-        r[t * 7 + 1] = JoinThree(cell.Value, Bump(ref a), cell.Value);
+        r[t * 8 + 1] = JoinThree(cell.Value, Bump(ref a), cell.Value);
         int v = x;
         ref readonly int b = ref Pick(v);
-        r[t * 7 + 2] = JoinThree(b, Bump(ref v), b);
+        r[t * 8 + 2] = JoinThree(b, Bump(ref v), b);
         AliasInlineBuffer buffer = default;
         buffer[0] = x;
         foreach (ref int e in buffer)
         {
-            r[t * 7 + 3] = JoinInline(buffer, Bump(ref e));
+            r[t * 8 + 3] = JoinInline(buffer, Bump(ref e));
             break;
         }
 
         int w = x;
         ref int c = ref w.Self();
-        r[t * 7 + 4] = Join(w, c = 9);
+        r[t * 8 + 4] = Join(w, c = 9);
         AliasSetter s = default;
         s.WrittenByReference = x;
-        r[t * 7 + 5] = s.Sum;
+        r[t * 8 + 5] = s.Sum;
         var seed = new AliasSeed(x);
-        r[t * 7 + 6] = seed.WrittenByReference();
+        r[t * 8 + 6] = seed.WrittenByReference();
+        cell.Value = x;
+        r[t * 8 + 7] = Join(checked(cell).Value, Bump(ref a));
     }
 }

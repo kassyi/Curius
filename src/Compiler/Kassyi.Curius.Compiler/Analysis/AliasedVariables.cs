@@ -107,14 +107,16 @@ internal static class AliasedVariables
         if (method is { IsStatic: false } or { MethodKind: MethodKind.ReducedExtension } &&
             invocation.Expression is MemberAccessExpressionSyntax access &&
             model.GetTypeInfo(access.Expression).Type is { IsValueType: true } &&
-            MayReturnReceiver(method))
+            MayReturnReceiver(method) &&
+            IsVariable(access.Expression, model))
         {
             AddRoot(access.Expression, model, aliased);
         }
     }
 
     // A call that returns a reference may return one of its arguments: Choose(ref x, ref y), Pick(x) of an in parameter
-    // (Pick(x + 1) passes a temporary, not x). A call without a symbol (a function pointer) counts as one that does
+    // (Pick(x + 1), and Pick(x) of an in long parameter and an int x, pass a temporary, not x). A call without a symbol
+    // (a function pointer) counts as one that does
     private static void AddReferenceArguments(
         IMethodSymbol? method,
         SeparatedSyntaxList<ArgumentSyntax> arguments,
@@ -132,12 +134,17 @@ internal static class AliasedVariables
             var expression = arguments[i].Expression;
             if (arguments[i].RefKindKeyword.IsKind(SyntaxKind.RefKeyword, SyntaxKind.InKeyword) ||
                 (method?.FindParameter(arguments, i)?.RefKind is RefKind.In or RefKind.RefReadOnlyParameter &&
-                 model.GetSafeOperation(expression.UnwrapValueWrappers()).IsVariable()))
+                 model.GetConversion(expression).IsIdentity &&
+                 IsVariable(expression, model)))
             {
                 AddRoot(expression, model, aliased);
             }
         }
     }
+
+    // A form without an operation counts as a variable
+    private static bool IsVariable(ExpressionSyntax expression, SemanticModel model) =>
+        model.GetSafeOperation(expression.UnwrapValueWrappers()) is not { } operation || operation.IsVariable();
 
     // By its result or by an out parameter. A ref struct cannot carry the reference: device code has neither ref fields
     // (#2500) nor a span of a variable (#2502)
