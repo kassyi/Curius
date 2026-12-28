@@ -24,6 +24,7 @@ public class IrCppWriteRouteTests
     private const string DummyPath = "/__dummy__/IrCppWriteCases.cs";
 
     private const string NullNullable = "NullNullable";
+    private const string ArrayDefault = "ArrayDefault";
     private const string DiscardExpressionBody = "DiscardExpressionBody";
 
     // The methods the writer leaves to the syntax route; a method that joins this list is a row that stopped spelling
@@ -54,7 +55,7 @@ public class IrCppWriteRouteTests
             }
 
             AssertSameSideOutputs(comparison, method.Name);
-            if (method.Name is not (NullNullable or DiscardExpressionBody))
+            if (method.Name is not (NullNullable or ArrayDefault or DiscardExpressionBody))
             {
                 Assert.Equal((method.Name, comparison.Legacy.Source), (method.Name, comparison.Ir.Source));
             }
@@ -80,21 +81,23 @@ public class IrCppWriteRouteTests
         Assert.Contains("(void)(__curius_id_0_v);", comparison.Ir.Source, StringComparison.Ordinal);
     }
 
-    // null for a nullable value type is spelled by its type (the NullSpelling difference of IrCppRouteTests)
+    // null for a nullable value type and default for an array are spelled by their type (the NullSpelling difference
+    // of IrCppRouteTests); null for an array is the empty view on both routes
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
+    [InlineData(NullNullable, "=nullptr;", "=__curius_type<System_Nullable<int>>();", false)]
+    [InlineData(NullNullable, "=nullptr;", "=__curius_type<System_Nullable<int>>();", true)]
+    [InlineData(ArrayDefault, "={};", "=CuriusArray<int>();", false)]
+    [InlineData(ArrayDefault, "={};", "=CuriusArray<int>();", true)]
     [Scenario(TestScenario.Boundary)]
-    public void Route_NullToANullable_DiffersInTheNullOnly(bool onCuda)
+    public void Route_NullSpelledByItsType_DiffersInTheNullOnly(string name, string legacy, string ir, bool onCuda)
     {
         var compilation = Compile();
-        var method = IrTestCases.FindMethod(compilation, WriteType, NullNullable);
+        var method = IrTestCases.FindMethod(compilation, WriteType, name);
 
         var comparison = IrCppRouteComparer.Compare(compilation, method, DialectOf(onCuda));
 
         Assert.True(comparison.Ir.UsedIr);
-        Assert.Equal(comparison.Legacy.Source.Replace("=nullptr;", "=__curius_type<System_Nullable<int>>();",
-            StringComparison.Ordinal), comparison.Ir.Source);
+        Assert.Equal(comparison.Legacy.Source.Replace(legacy, ir, StringComparison.Ordinal), comparison.Ir.Source);
         Assert.NotEqual(comparison.Legacy.Source, comparison.Ir.Source);
     }
 

@@ -26,8 +26,7 @@ internal static class IrCppStatementWriter
                 WriteDeclaration(declaration, in context);
                 break;
             case IrExpressionStatement expression:
-                IrCppExpressionWriter.Write(expression.Expression, IrCppUse.Discarded, in context);
-                context.Environment.Writer.Append(';');
+                WriteExpressionStatement(expression, in context);
                 break;
             case IrIf conditional:
                 WriteIf(conditional, in context);
@@ -47,6 +46,13 @@ internal static class IrCppStatementWriter
                 throw new InvalidOperationException(
                     $"The writer does not spell the statement at offset {statement.Source.Start}.");
         }
+    }
+
+    // <expression>;  whose value nothing reads
+    private static void WriteExpressionStatement(IrExpressionStatement statement, in IrCppContext context)
+    {
+        IrCppExpressionWriter.Write(statement.Expression, IrCppUse.Discarded, in context);
+        context.Environment.Writer.Append(';');
     }
 
     // <type> <name> = <initializer>;  with auto for a deduced type, registering the struct it names

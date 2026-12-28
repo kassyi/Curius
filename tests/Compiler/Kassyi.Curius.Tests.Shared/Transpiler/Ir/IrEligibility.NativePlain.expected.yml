@@ -15631,6 +15631,8 @@
 - {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackShuffleOnly", kind: "Kernel", count: 1}
 - {file: "TestCases/Ir/IrCppStackPopulationCases.cs", method: "KernelInput.Entry", kind: "Kernel", count: 1}
 - {file: "TestCases/Ir/IrCppStackPopulationCases.cs", method: "StackPopulation.Both", kind: "Kernel", count: 1}
+- {file: "TestCases/Ir/IrCppWriteCases.cs", method: "IrCppWriteCases.ArrayDefault", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrCppWriteCases.cs", method: "IrCppWriteCases.ArrayDefault", reason: "None", count: 1}
 - {file: "TestCases/Ir/IrCppWriteCases.cs", method: "IrCppWriteCases.ArrayVariable", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Ir/IrCppWriteCases.cs", method: "IrCppWriteCases.ArrayVariable", reason: "None", count: 1}
 - {file: "TestCases/Ir/IrCppWriteCases.cs", method: "IrCppWriteCases.AssignDiscard", kind: "DeviceFunction", count: 1}

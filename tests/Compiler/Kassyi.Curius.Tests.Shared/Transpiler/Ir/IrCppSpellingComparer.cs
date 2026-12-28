@@ -98,47 +98,7 @@ internal static class IrCppSpellingComparer
     private static void CompareExpression(IrExpression expression, IrNode? parent, IrNode? grandparent,
         IrSupportKey key, Spelling spelling)
     {
-        // The syntax route spells a conversion around the operand it converts in the one text that writes the operand.
-        // While the writer has no row for the conversion, no body that holds it takes the IR route, and the text of
-        // the operand alone is not one the syntax route ever writes
-        if (parent is IrExpression { Source.Span: var parentSpan } &&
-            parentSpan == expression.Source.Span && !IrCppSupport.Of(parent, grandparent, spelling.Profile).IsSupported)
-        {
-            spelling.Report.AddUnobservable(key);
-            return;
-        }
-
-        // A discard is written by the assignment around it, which has no text for it: nothing of its own to compare
-        if (expression is IrDiscard)
-        {
-            spelling.Report.AddUnobservable(key);
-            return;
-        }
-
-        // The value of a sequence is the form the sequence was made of, at the span of the whole form: the syntax
-        // route writes that span as the lambda around it, which the comparison of the sequence itself covers
-        if (parent is IrSequence { Value: var value } && value == expression)
-        {
-            spelling.Report.AddUnobservable(key);
-            return;
-        }
-
-        // An expression inside a sequence that reads a temporary of it (the initializer of a temporary of a flattened
-        // operator, the target of an assignment whose array and index were stored first) has no text of its own on the
-        // syntax route, which writes the original operands only inside the lambda of the sequence. The comparison of
-        // the sequence covers it; a sequence nested below is compared on its own and is not looked into
-        if (expression is not IrSequence && ReadsTemporary(expression))
-        {
-            spelling.Report.AddUnobservable(key);
-            return;
-        }
-
-        // The syntax route spells an operand it has no row for as the whole text; the IR writer stops at it, so the
-        // text of the expression is not one that the IR writer can give until every operand below it has a row. A
-        // form written as its value does not write its operands (the comparison of two constant strings is the bool
-        // C# folds it to), so it is compared whatever its operands are
-        if (!IrCppSupport.Of(expression, parent, spelling.Profile).WritesNoOperands &&
-            HasUnspellableOperand(expression, spelling.Profile))
+        if (HasNoTextToCompare(expression, parent, grandparent, spelling))
         {
             spelling.Report.AddUnobservable(key);
             return;
@@ -155,8 +115,8 @@ internal static class IrCppSpellingComparer
         }
 
         // An assignment of such a null holds the text that the two routes spell apart (NullSpelling)
-        if (expression is IrAssignment && IrNodeChildren.Exists(expression, static node =>
-                node is IrConstant { Value: null } constant && !constant.Type.IsArrayLikeType()))
+        if (expression is IrAssignment && IrNodeChildren.Exists(expression, node =>
+                node is IrConstant { Value: null } constant && IsSpelledApart(constant, spelling.Root)))
         {
             spelling.Report.AddUnobservable(key);
             return;
@@ -213,20 +173,7 @@ internal static class IrCppSpellingComparer
             return;
         }
 
-        // The syntax walk takes sizeof and nameof as operations that may raise (the known effect difference "a nameof
-        // is a constant" of IrEffectDifferences). Over such a constant and an operand that runs a check, the syntax
-        // route keeps the order of an operator in a sequence, which the IR, holding the constant, does not need
-        if (expression is IrBinary binary && legacy.StartsWith(SequenceStart, StringComparison.Ordinal) &&
-            (HoldsSizeOrName(binary.Left, spelling.Root) || HoldsSizeOrName(binary.Right, spelling.Root)))
-        {
-            spelling.Report.AddUnobservable(key);
-            return;
-        }
-
-        // The same over the operator inside an assignment
-        if (expression is IrAssignment && legacy.Contains(SequenceStart, StringComparison.Ordinal) &&
-            IrNodeChildren.DescendantsAndSelf(expression).OfType<IrBinary>().Any(inner =>
-                HoldsSizeOrName(inner.Left, spelling.Root) || HoldsSizeOrName(inner.Right, spelling.Root)))
+        if (IsSequencedOverSizeOrName(expression, legacy, spelling.Root))
         {
             spelling.Report.AddUnobservable(key);
             return;
@@ -235,6 +182,75 @@ internal static class IrCppSpellingComparer
         spelling.Report.AddComparison(key, legacy, SpellFromIrOrMessage(expression, parent, spelling),
             spelling.Method + " [" + Describe(expression, syntax) + "]");
     }
+
+    // Whether the text of the expression alone is not one that both routes write: what holds it, or what it holds,
+    // decides the text
+    private static bool HasNoTextToCompare(IrExpression expression, IrNode? parent, IrNode? grandparent,
+        Spelling spelling)
+    {
+        // The syntax route spells a conversion around the operand it converts in the one text that writes the operand.
+        // While the writer has no row for the conversion, no body that holds it takes the IR route, and the text of
+        // the operand alone is not one the syntax route ever writes
+        if (parent is IrExpression { Source.Span: var parentSpan } &&
+            parentSpan == expression.Source.Span && !IrCppSupport.Of(parent, grandparent, spelling.Profile).IsSupported)
+        {
+            return true;
+        }
+
+        // A discard is written by the assignment around it, which has no text for it: nothing of its own to compare
+        if (expression is IrDiscard)
+        {
+            return true;
+        }
+
+        // The value of a sequence is the form the sequence was made of, at the span of the whole form: the syntax
+        // route writes that span as the lambda around it, which the comparison of the sequence itself covers
+        if (parent is IrSequence { Value: var value } && value == expression)
+        {
+            return true;
+        }
+
+        // An expression inside a sequence that reads a temporary of it (the initializer of a temporary of a flattened
+        // operator, the target of an assignment whose array and index were stored first) has no text of its own on the
+        // syntax route, which writes the original operands only inside the lambda of the sequence. The comparison of
+        // the sequence covers it; a sequence nested below is compared on its own and is not looked into
+        if (expression is not IrSequence && ReadsTemporary(expression))
+        {
+            return true;
+        }
+
+        // The syntax route spells an operand it has no row for as the whole text; the IR writer stops at it, so the
+        // text of the expression is not one that the IR writer can give until every operand below it has a row. A
+        // form written as its value does not write its operands (the comparison of two constant strings is the bool
+        // C# folds it to), so it is compared whatever its operands are
+        return !IrCppSupport.Of(expression, parent, spelling.Profile).WritesNoOperands &&
+               HasUnspellableOperand(expression, spelling.Profile);
+    }
+
+    // Whether the two routes spell the null constant apart: the syntax route writes the empty view for the null of an
+    // array as the IR does, and {} for its default
+    private static bool IsSpelledApart(IrConstant constant, SyntaxNode root) =>
+        !constant.Type.IsArrayLikeType() ||
+        SyntaxOf(constant, root)?.DescendantNodesAndSelf().Any(static node =>
+            node is DefaultExpressionSyntax || node.IsKind(SyntaxKind.DefaultLiteralExpression)) == true;
+
+    // The syntax walk takes sizeof and nameof as operations that may raise (the known effect difference "a nameof is a
+    // constant" of IrEffectDifferences). Over such a constant and an operand that runs a check, the syntax route keeps
+    // the order of an operator in a sequence, which the IR, holding the constant, does not need. The operator is the
+    // whole expression or stands inside an assignment
+    private static bool IsSequencedOverSizeOrName(IrExpression expression, string legacy, SyntaxNode root) =>
+        expression switch
+        {
+            IrBinary binary => legacy.StartsWith(SequenceStart, StringComparison.Ordinal) &&
+                               HoldsSizeOrNameOperand(binary, root),
+            IrAssignment => legacy.Contains(SequenceStart, StringComparison.Ordinal) &&
+                            IrNodeChildren.DescendantsAndSelf(expression).OfType<IrBinary>()
+                                .Any(inner => HoldsSizeOrNameOperand(inner, root)),
+            _ => false
+        };
+
+    private static bool HoldsSizeOrNameOperand(IrBinary binary, SyntaxNode root) =>
+        HoldsSizeOrName(binary.Left, root) || HoldsSizeOrName(binary.Right, root);
 
     // The number the IR plans for the first temporary of the sequences in the node, null when it holds none
     private static int? FirstTemporaryNumber(IrNode node, IrCppNamingState numbers)

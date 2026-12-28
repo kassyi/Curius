@@ -6,7 +6,13 @@ namespace IrCppCases;
 
 public struct IrWriteInner { public int Value; public int[] Data; }
 
-public struct IrWriteOuter { public IrWriteInner Inner; public int Count; public int[] Items; public int Auto { get; set; } }
+public struct IrWriteOuter
+{
+    public IrWriteInner Inner;
+    public int Count;
+    public int[] Items;
+    public int Auto { get; set; }
+}
 
 [StructLayout(LayoutKind.Sequential, Pack = 1)]
 public struct IrWritePacked { public byte Tag; public int Value; }
@@ -34,12 +40,14 @@ public static class IrCppWriteCases
     [GpuDeviceFunction] public static void CheckedU64Element(int[]? a, ulong i, int v) { a![i] = v; }
     [GpuDeviceFunction] public static void JaggedElement(int[][] a, int i, int j, int v) { a[i][j] = v; }
     [GpuDeviceFunction] public static int Field(IrWriteOuter o, int v) { o.Count = v; return o.Count; }
-    [GpuDeviceFunction] public static int NestedField(IrWriteOuter o, int v) { o.Inner.Value = v; return o.Inner.Value; }
+    [GpuDeviceFunction]
+    public static int NestedField(IrWriteOuter o, int v) { o.Inner.Value = v; return o.Inner.Value; }
     [GpuDeviceFunction] public static void ElementField(IrWriteOuter[] a, int i, int v) { a[i].Count = v; }
     [GpuDeviceFunction] public static void FieldElement(IrWriteOuter o, int i, int v) { o.Items[i] = v; }
     [GpuDeviceFunction] public static int StructCopy(IrWriteInner s, IrWriteInner t) { s = t; return s.Value; }
     [GpuDeviceFunction] public static int ArrayVariable(int[] a, int[] b) { a = b; return a[0]; }
     [GpuDeviceFunction] public static int NullArray(int[]? a) { a = null; return 0; }
+    [GpuDeviceFunction] public static int ArrayDefault(int[]? a) { a = default; return 0; }
     [GpuDeviceFunction] public static int Nullable(int? n, int v) { n = v; return 0; }
     [GpuDeviceFunction] public static int NullNullable(int? n) { n = null; return 0; }
     [GpuDeviceFunction] public static double Widened(double d, int v) { d = v; return d; }
@@ -91,7 +99,9 @@ public static class IrCppWriteCases
     [GpuDeviceFunction] public static int TupleField((int A, int B) t, int v) { t.A = v; return t.A; }
     [GpuDeviceFunction] public static int RefLocal(int x, int v) { ref int r = ref x; r = v; return x; }
     [GpuDeviceFunction] public static int RefRebind(int x, int y) { ref int r = ref x; r = ref y; return r; }
-    [GpuDeviceFunction] public static int RefConditional(bool c, int x, int y, int v) { (c ? ref x : ref y) = v; return x; }
-    [GpuDeviceFunction] public static int StackArrayElement(int v) { int[] s = new int[] { 1, 2 }; s[0] = v; return s[0]; }
+    [GpuDeviceFunction]
+    public static int RefConditional(bool c, int x, int y, int v) { (c ? ref x : ref y) = v; return x; }
+    [GpuDeviceFunction]
+    public static int StackArrayElement(int v) { int[] s = new int[] { 1, 2 }; s[0] = v; return s[0]; }
     [GpuDeviceFunction] public static int DefaultValue(int x) { x = default; return x; }
 }
