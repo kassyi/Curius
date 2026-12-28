@@ -428,7 +428,7 @@ internal sealed partial class ManagedExecutionRewriter
     }
 
     // A ref conditional is written in parentheses where it follows ref, in or out: ref (c ? ref a[i] : ref b[i])
-    private static ExpressionSyntax ParenthesizeConditional(ExpressionSyntax expression) =>
+    internal static ExpressionSyntax ParenthesizeConditional(ExpressionSyntax expression) =>
         expression is ConditionalExpressionSyntax ? SyntaxFactory.ParenthesizedExpression(expression) : expression;
 
     // The simple assignment <array>[<index>] = <value> whose value writes memory, written so that C# checks the element

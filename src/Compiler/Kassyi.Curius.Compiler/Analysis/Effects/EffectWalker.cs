@@ -209,11 +209,15 @@ internal struct EffectWalker(SemanticModel model)
         // x! is the variable x in C# as well: ref x! writes x
         PostfixUnaryExpressionSyntax suppressed when suppressed.IsKind(SyntaxKind.SuppressNullableWarningExpression) =>
             AddLocation(suppressed.Operand),
+        // checked(x) and unchecked(x) are the variable x too
+        CheckedExpressionSyntax @checked => AddLocation(@checked.Expression),
         RefExpressionSyntax refExpression => AddLocation(refExpression.Expression),
         ConditionalExpressionSyntax conditional when IsRefConditional(conditional) =>
             LocationEffects.AddConditional(ref this, conditional),
         // A local of the state machine that lives in its frame: the local itself
         MemberAccessExpressionSyntax frame when MemberEffects.IsFrameAccess(frame) => AddLocation(frame.Name),
+        // The getter of a ref-returning property or indexer runs to find the location, which is memory
+        _ when MemberEffects.IsRefGetterCall(expression, model) => LocationEffects.AddValue(ref this, expression),
         DeclarationExpressionSyntax { Designation: SingleVariableDesignationSyntax designation } =>
             LocationEffects.AddDeclaration(ref this, designation),
         IdentifierNameSyntax identifier => LocationEffects.AddIdentifier(ref this, identifier),

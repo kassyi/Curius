@@ -54,7 +54,7 @@ return __curius_add_i32(__curius_seq_0,__curius_seq_1);
 }
 
 template <typename __curius_tq_0> inline int __curius_fn_Kassyi__Curius__Tests__Shared__Differential__StackLinqParameterDifferentialKernels__SumInSharedMemory(__curius_tq_0 __curius_id_0_query, int __curius_id_1_count){
-int* __curius_id_2_shared = (int*)__curius_allocate_smem_dynamic(0x2d27a1c5fa53a948ull, (long long)(__curius_id_1_count), sizeof(int), alignof(int), ""StackLinqParameterDifferentialKernels.cs(37,22)"");
+__curius_shared_memory<int> __curius_id_2_shared = __curius_new_smem_dynamic<int>(0x2d27a1c5fa53a948ull, __curius_id_1_count, ""StackLinqParameterDifferentialKernels.cs(37,22)"");
 ([&]() {
 auto&& __curius_seq_0 = __curius_id_2_shared[0];
 int __curius_seq_1 = Kassyi::ZeroAlloc::Linq::StackLinq::Sum(__curius_id_0_query);

@@ -28,9 +28,15 @@ internal sealed class UniformityValueReader(UniformityState state)
                 recorder.Memory.Read(refLocal, current),
             ILocalReferenceOperation local =>
                 recorder.TryGetValue(local.Local, out var index) ? current[index] : ReadUnrecordedLocal(local.Local),
+            // x = ref y: the parameter may name any variable whose address the method takes, and a context among
+            // them still names its own variables
             IParameterReferenceOperation parameter when RefBindings.IsRebound(parameter.Parameter) =>
                 ReadParameter(parameter.Parameter, current) | ReadAddressExposed(current) |
-                recorder.Memory.Read(parameter, current),
+                recorder.Memory.Read(parameter, current) | ReadContext(parameter.Parameter, current),
+            // A followed context names variables only. The memory recorded for a ref parameter among them is left out, as
+            // in a read of the parameter itself (ReadParameter): any write to it makes that memory thread-variant
+            IParameterReferenceOperation { Parameter: var context }
+                when FollowsContexts && recorder.HasRefBinding(context) => ReadContext(context, current),
             IParameterReferenceOperation parameter => ReadParameter(parameter.Parameter, current),
             IFlowCaptureReferenceOperation capture =>
                 recorder.TryGetCapture(graph, capture.Id, out var captured) ? current[captured] : ThreadVariance.Uniform,
@@ -45,6 +51,7 @@ internal sealed class UniformityValueReader(UniformityState state)
                 recorder.TryGetResult(function.Syntax, out var lambdaResult)
                     ? current[lambdaResult]
                     : ThreadVariance.Uniform,
+            IMethodReferenceOperation reference => EvaluateMethodGroup(reference, graph, current),
             IInstanceReferenceOperation { Type: { } self } =>
                 recorder.TryGetValue(self, out var thisIndex) ? current[thisIndex] : ThreadVariance.Uniform,
             IPropertyReferenceOperation { Property.GetMethod: { } getter } read
@@ -84,12 +91,32 @@ internal sealed class UniformityValueReader(UniformityState state)
         return variance;
     }
 
-    // A ref local is a name for the variables it is bound to: a read of it reads them all
-    private ThreadVariance ReadAliases(ILocalSymbol refLocal, ThreadVariance[] current)
+    /// <summary>
+    /// Whether the context parameter of a <c>Gpu.ForUnroll</c> body reads as the variables it names, and not as
+    /// thread-variant (<see cref="UniformitySolver.Solve"/>).
+    /// </summary>
+    public bool FollowsContexts { get; set; }
+
+    // The variables that the context parameter of a Gpu.ForUnroll body names: thread-variant when the analysis does not
+    // follow that context, nothing for a parameter that is no context
+    private ThreadVariance ReadContext(IParameterSymbol parameter, ThreadVariance[] current) =>
+        !FollowsContexts || !state.Recorder.HasRefBinding(parameter) ? ThreadVariance.Uniform
+        : state.Recorder.IsFollowed(parameter) ? ReadAliases(parameter, current)
+        : ThreadVariance.Block;
+
+    // A ref local, or the context parameter of a Gpu.ForUnroll body, is a name for the variables it is bound to: a read
+    // of it reads them all
+    private ThreadVariance ReadAliases(ISymbol reference, ThreadVariance[] current)
     {
         var variance = ThreadVariance.Uniform;
-        foreach (var alias in state.Recorder.GetRefAliases(refLocal))
+        foreach (var alias in state.Recorder.GetRefAliases(reference))
         {
+            // A context that names another context names the variables of that one, which are in the list as well
+            if (FollowsContexts && alias is IParameterSymbol && state.Recorder.HasRefBinding(alias))
+            {
+                continue;
+            }
+
             if (state.Recorder.TryGetValue(alias, out var index))
             {
                 variance |= current[index];
@@ -297,8 +324,88 @@ internal sealed class UniformityValueReader(UniformityState state)
             state.Recorder.Memory.Summarize(state.Method, state.In[state.Graph.Exit], check);
         return new CalleeVariance(returned, byReference, state.Barriers.SummarizeBarriers(), memory, fieldMemory,
             otherFieldMemory, unfollowedMemory, repointsFields, check.StoresStructs, aliases, barrierOnEveryPath,
-            self);
+            self, state.DelegateReach);
     }
+
+    /// <summary>
+    /// How far the threads vary that run the delegates which the call <paramref name="operation"/> is given: a device
+    /// function may call them in only some threads. The branches around the call itself are not counted.
+    /// </summary>
+    public ThreadVariance GetDelegateReach(IOperation operation, ControlFlowGraph graph, ThreadVariance[] current) =>
+        operation switch
+        {
+            IInvocationOperation invocation => GetDelegateReach(invocation, graph, current),
+            IObjectCreationOperation { Constructor: { } constructor } creation =>
+                GetMemberReach(constructor, GetArgumentMasks(creation.Arguments, graph, current)),
+            IPropertyReferenceOperation { Property: var property } reference =>
+                GetAccessorReach(property, GetArgumentMasks(reference.Arguments, graph, current)) |
+                EvaluateReceiver(reference.Instance, graph, current),
+            IBinaryOperation { OperatorMethod: { } method } => GetMemberReach(method, ArgumentMasks.All),
+            IUnaryOperation { OperatorMethod: { } method } => GetMemberReach(method, ArgumentMasks.All),
+            IConversionOperation { OperatorMethod: { } method } => GetMemberReach(method, ArgumentMasks.All),
+            IIncrementOrDecrementOperation { OperatorMethod: { } method } => GetMemberReach(method, ArgumentMasks.All),
+            ICompoundAssignmentOperation { OperatorMethod: { } method } => GetMemberReach(method, ArgumentMasks.All),
+            _ => ThreadVariance.Block
+        };
+
+    // A call through a delegate runs it in every thread that makes the call, and the body of a local function is spliced
+    // at its call, where its own branches count (a recursive call has none). A StackLinq terminal runs its lambdas once
+    // per element it reads, which its operands decide. Any other method without a body here that takes a delegate may
+    // run it in some threads (Gpu.SingleThread) or a different number of times in each (Gpu.GridStrideLoop)
+    private ThreadVariance GetDelegateReach(IInvocationOperation invocation, ControlFlowGraph graph,
+        ThreadVariance[] current)
+    {
+        var method = invocation.TargetMethod;
+        if (method.MethodKind == MethodKind.DelegateInvoke)
+        {
+            return ThreadVariance.Uniform;
+        }
+
+        if (method.MethodKind == MethodKind.LocalFunction)
+        {
+            return state.Recorder.TryGetResult(invocation.Syntax, out _) ? ThreadVariance.Uniform : ThreadVariance.Block;
+        }
+
+        if (TryGetSummarizedCallee(method, out var callee, out var declaration))
+        {
+            // The member reads the fields of this as uniform, so its receiver may decide which threads make the call
+            return GetCallVariance(callee, declaration, invocation, graph, current).DelegateReach |
+                   EvaluateReceiver(invocation.Instance, graph, current);
+        }
+
+        return StackLinqSymbols.IsStackLinqMethod(method)
+            ? EvaluateOperands(invocation, graph, current)
+            : TakesDelegate(method)
+                ? ThreadVariance.Block
+                : ThreadVariance.Uniform;
+    }
+
+    private static bool TakesDelegate(IMethodSymbol method) =>
+        method.Parameters
+            .AsStackEnumerable()
+            .Any(static parameter => parameter.Type.TypeKind == TypeKind.Delegate);
+
+    private ThreadVariance GetAccessorReach(IPropertySymbol property, ArgumentMasks masks)
+    {
+        var reach = ThreadVariance.Uniform;
+        if (property.GetMethod is { } getter)
+        {
+            reach |= GetMemberReach(getter, masks);
+        }
+
+        if (property.SetMethod is { } setter)
+        {
+            reach |= GetMemberReach(setter, ArgumentMasks.All);
+        }
+
+        return reach;
+    }
+
+    // A member without a body to analyze (an auto property, a member of a span) only stores or returns a delegate
+    private ThreadVariance GetMemberReach(IMethodSymbol method, ArgumentMasks masks) =>
+        TryGetSummarizedCallee(method, out var callee, out var declaration)
+            ? GetCalleeSummary(callee, declaration, masks).DelegateReach
+            : ThreadVariance.Uniform;
 
     // A parameter of the analyzed method has a value from the start; one of a lambda or local function that is not
     // defined where it is spliced belongs to a body whose callers are not followed
@@ -345,6 +452,30 @@ internal sealed class UniformityValueReader(UniformityState state)
         return !method.ReturnsVoid && IsThreadVariantCall(method)
             ? ThreadVariance.Block
             : operands;
+    }
+
+    // A method converted to a delegate is what it returns for uniform arguments, as a lambda is: a local function by its
+    // body, spliced where it is converted; a device function by its summary; any other as a call of it is
+    private ThreadVariance EvaluateMethodGroup(IMethodReferenceOperation reference, ControlFlowGraph graph,
+        ThreadVariance[] current)
+    {
+        var method = reference.Method;
+        if (method.ReturnsVoid)
+        {
+            return ThreadVariance.Uniform;
+        }
+
+        if (DelegateCarrierScanner.GetDelegateBody(reference) is { } localFunction)
+        {
+            return state.Recorder.TryGetResult(localFunction, out var result) ? current[result] : ThreadVariance.Block;
+        }
+
+        return TryGetSummarizedCallee(method, out var callee, out var declaration)
+            ? GetCalleeSummary(callee, declaration, default).Return |
+              EvaluateReceiver(reference.Instance, graph, current)
+            : IsThreadVariantCall(method)
+                ? ThreadVariance.Block
+                : EvaluateReceiver(reference.Instance, graph, current);
     }
 
     // A method, operator, conversion, constructor (primary included) or accessor with a block or expression body, or

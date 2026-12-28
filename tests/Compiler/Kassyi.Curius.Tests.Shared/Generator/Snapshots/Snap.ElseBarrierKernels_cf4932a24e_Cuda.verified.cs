@@ -103,7 +103,11 @@ public const string ReverseWithElseBarrierKernel_Source = @"extern ""C"" __globa
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_3_tid = (int)threadIdx.x;
 __shared__ int __curius_id_4_shared[256];
-__curius_id_4_shared[__curius_id_3_tid]=__curius_array_at(__curius_id_0_input, __curius_id_3_tid, 100274591u);
+([&]() {
+auto&& __curius_seq_0 = __curius_id_4_shared[__curius_id_3_tid];
+int __curius_seq_1 = __curius_array_at(__curius_id_0_input, __curius_id_3_tid, 100274591u);
+return __curius_seq_0 = __curius_seq_1;
+}());
 if(__curius_id_2_length<0)
 {
 __curius_array_at(__curius_id_1_output, __curius_id_3_tid, 772300579u)=(-1);

@@ -12,8 +12,8 @@ namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>
 /// Verifies that a <c>SharedMemory&lt;T&gt;</c> storage declared by an <c>out</c> variable that
-/// <c>Gpu.SyncGrid(body)</c> moves in front of the body is a <c>T*</c> and never the CPU frame wrapper type in the
-/// CUDA output. The CPU dialect keeps such a variable in the state machine frame, which holds the wrapper type by design.
+/// <c>Gpu.SyncGrid(body)</c> moves in front of the body is a <c>T*</c> and never the CPU type in the
+/// CUDA output. The CPU dialect keeps such a variable in the state machine frame, as <c>__curius_shared_memory&lt;T&gt;</c>.
 /// </summary>
 [Category(TestCategory.Compiler)]
 [TestTarget(ExecutionTarget.CpuExecution)]
@@ -39,6 +39,6 @@ public class SharedMemoryStorageTranspilerTests
             source.Split('\n'),
             static line => line.StartsWith("int* __curius_id_", StringComparison.Ordinal) &&
                            line.TrimEnd().EndsWith("_o;", StringComparison.Ordinal));
-        Assert.DoesNotContain("Kassyi_Curius_Core_SharedMemory", source, StringComparison.Ordinal);
+        Assert.DoesNotContain("__curius_shared_memory", source, StringComparison.Ordinal);
     }
 }

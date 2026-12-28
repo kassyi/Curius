@@ -68,7 +68,7 @@ bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
 CuriusArray<unsigned int> __curius_id_0_output;
 int __curius_id_1_n;
-unsigned int* __curius_id_2_s;
+__curius_shared_memory<unsigned int> __curius_id_2_s;
 int __curius_id_3_tid;
 int __curius_id_4_i;
 };
@@ -86,7 +86,7 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-__curius_ctx->__curius_id_2_s={ (unsigned int*)__curius_allocate_smem_dynamic(0xc9720b60e777671dull, (long long)(__curius_ctx->__curius_id_1_n), sizeof(unsigned int), alignof(unsigned int), ""OversizedSharedMemoryKernels.cs(14,17)"") };
+__curius_ctx->__curius_id_2_s={ __curius_new_smem_dynamic<unsigned int>(0xc9720b60e777671dull, __curius_ctx->__curius_id_1_n, ""OversizedSharedMemoryKernels.cs(14,17)"") };
 __curius_ctx->__curius_id_3_tid=(int)threadIdx.x;
 for(__curius_ctx->__curius_id_4_i=__curius_ctx->__curius_id_3_tid;__curius_ctx->__curius_id_4_i<__curius_ctx->__curius_id_1_n;__curius_ctx->__curius_id_4_i=__curius_add_i32(__curius_ctx->__curius_id_4_i,(int)blockDim.x))
 {

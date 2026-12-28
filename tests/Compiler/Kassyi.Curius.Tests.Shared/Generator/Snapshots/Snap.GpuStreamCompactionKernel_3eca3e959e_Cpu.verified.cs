@@ -250,7 +250,7 @@ CuriusArray<unsigned int> __curius_id_3_blockSums;
 __curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntVectorKernels__ElementCountContext __curius_id_4_count;
 CuriusArray<unsigned int> __curius_id_5_total;
 bool __curius_id_6_flags;
-unsigned int* __curius_id_7_sharedMem;
+__curius_shared_memory<unsigned int> __curius_id_7_sharedMem;
 int __curius_id_8_tid;
 int __curius_id_9_bIdx;
 int __curius_id_10_elementsPerBlock;
@@ -288,7 +288,7 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-__curius_ctx->__curius_id_7_sharedMem={ (unsigned int*)__curius_allocate_smem_static(0xe786ab1f731b4145ull, (2176) * sizeof(unsigned int), alignof(unsigned int)) };
+__curius_ctx->__curius_id_7_sharedMem={ __curius_new_smem_static<unsigned int>(0xe786ab1f731b4145ull, 2176) };
 __curius_ctx->__curius_id_8_tid=(int)threadIdx.x;
 __curius_ctx->__curius_id_9_bIdx=(int)blockIdx.x;
 __curius_ctx->__curius_id_10_elementsPerBlock=(int)blockDim.x*2;
@@ -329,7 +329,11 @@ int __curius_id_24_ai = __curius_sub_i32(__curius_mul_i32(__curius_ctx->__curius
 int __curius_id_25_bi = __curius_sub_i32(__curius_mul_i32(__curius_ctx->__curius_id_13_stride,__curius_add_i32(__curius_mul_i32(2,__curius_ctx->__curius_id_8_tid),2)),1);
 __curius_id_24_ai=__curius_add_i32(__curius_id_24_ai,__curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__GetConflictFreeOffset(__curius_id_24_ai));
 __curius_id_25_bi=__curius_add_i32(__curius_id_25_bi,__curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__GetConflictFreeOffset(__curius_id_25_bi));
-__curius_ctx->__curius_id_7_sharedMem[__curius_id_25_bi]+=__curius_ctx->__curius_id_7_sharedMem[__curius_id_24_ai];
+([&]() {
+auto&& __curius_seq_0 = __curius_ctx->__curius_id_7_sharedMem[__curius_id_25_bi];
+auto __curius_seq_1 = __curius_ctx->__curius_id_7_sharedMem[__curius_id_24_ai];
+return __curius_seq_0 = (unsigned int)(__curius_seq_0+__curius_seq_1);
+}());
 }
 __curius_ctx->__curius_id_13_stride=__curius_mul_i32(__curius_ctx->__curius_id_13_stride,2);
 goto __curius_switch_1_state_3;
@@ -383,7 +387,11 @@ int __curius_id_30_bi = __curius_sub_i32(__curius_mul_i32(__curius_ctx->__curius
 __curius_id_29_ai=__curius_add_i32(__curius_id_29_ai,__curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__GetConflictFreeOffset(__curius_id_29_ai));
 __curius_id_30_bi=__curius_add_i32(__curius_id_30_bi,__curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__GetConflictFreeOffset(__curius_id_30_bi));
 unsigned int __curius_id_31_temp = __curius_ctx->__curius_id_7_sharedMem[__curius_id_29_ai];
-__curius_ctx->__curius_id_7_sharedMem[__curius_id_29_ai]=__curius_ctx->__curius_id_7_sharedMem[__curius_id_30_bi];
+([&]() {
+auto&& __curius_seq_2 = __curius_ctx->__curius_id_7_sharedMem[__curius_id_29_ai];
+unsigned int __curius_seq_3 = __curius_ctx->__curius_id_7_sharedMem[__curius_id_30_bi];
+return __curius_seq_2 = __curius_seq_3;
+}());
 __curius_ctx->__curius_id_7_sharedMem[__curius_id_30_bi]+=__curius_id_31_temp;
 }
 goto __curius_switch_1_state_7;

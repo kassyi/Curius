@@ -74,7 +74,7 @@ bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_input;
 CuriusArray<int> __curius_id_1_output;
 int __curius_id_2_tid;
-int* __curius_id_3_smem;
+__curius_shared_memory<int> __curius_id_3_smem;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__CopyAsyncKernels__CopyAsyncIntKernel(const CuriusArray<int>& __curius_in___curius_id_0_input, const CuriusArray<int>& __curius_in___curius_id_1_output, __curius_context_Kassyi__Curius__Tests__Shared__Core__CopyAsyncKernels__CopyAsyncIntKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
@@ -91,8 +91,8 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_2_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_3_smem={ (int*)__curius_allocate_smem_static(0x6a8fec033e578b64ull, (32) * sizeof(int), alignof(int)) };
-__curius_cp_async(&__curius_ctx->__curius_id_3_smem[__curius_ctx->__curius_id_2_tid],&__curius_array_at(__curius_ctx->__curius_id_0_input, __curius_ctx->__curius_id_2_tid, 923688764u));
+__curius_ctx->__curius_id_3_smem={ __curius_new_smem_static<int>(0x6a8fec033e578b64ull, 32) };
+(__curius_args{&__curius_ctx->__curius_id_3_smem[__curius_ctx->__curius_id_2_tid], &__curius_array_at(__curius_ctx->__curius_id_0_input, __curius_ctx->__curius_id_2_tid, 923688764u)}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_cp_async(__curius_seq_0,__curius_seq_1); }));
 __curius_cp_async_commit_group();
 __curius_cp_async_wait_group(0);
 __curius_yielded_for_block_barrier=true;
@@ -402,7 +402,7 @@ bool __curius_yielded_for_block_barrier = false;
 CuriusArray<float4> __curius_id_0_input;
 CuriusArray<float4> __curius_id_1_output;
 int __curius_id_2_tid;
-float4* __curius_id_3_smem;
+__curius_shared_memory<float4> __curius_id_3_smem;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__CopyAsyncKernels__CopyAsyncVector4Kernel(const CuriusArray<float4>& __curius_in___curius_id_0_input, const CuriusArray<float4>& __curius_in___curius_id_1_output, __curius_context_Kassyi__Curius__Tests__Shared__Core__CopyAsyncKernels__CopyAsyncVector4Kernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
@@ -419,8 +419,8 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_2_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_3_smem={ (float4*)__curius_allocate_smem_static(0x66c7033690ee228aull, (32) * sizeof(float4), alignof(float4)) };
-__curius_cp_async(&__curius_ctx->__curius_id_3_smem[__curius_ctx->__curius_id_2_tid],&__curius_array_at(__curius_ctx->__curius_id_0_input, __curius_ctx->__curius_id_2_tid, 297365736u));
+__curius_ctx->__curius_id_3_smem={ __curius_new_smem_static<float4>(0x66c7033690ee228aull, 32) };
+(__curius_args{&__curius_ctx->__curius_id_3_smem[__curius_ctx->__curius_id_2_tid], &__curius_array_at(__curius_ctx->__curius_id_0_input, __curius_ctx->__curius_id_2_tid, 297365736u)}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_cp_async(__curius_seq_0,__curius_seq_1); }));
 __curius_cp_async_commit_group();
 __curius_cp_async_wait_group(0);
 __curius_yielded_for_block_barrier=true;
@@ -730,7 +730,7 @@ bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_input;
 CuriusArray<int> __curius_id_1_output;
 int __curius_id_2_tid;
-int* __curius_id_3_smem;
+__curius_shared_memory<int> __curius_id_3_smem;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__CopyAsyncKernels__CopyAsyncTwoGroupsKernel(const CuriusArray<int>& __curius_in___curius_id_0_input, const CuriusArray<int>& __curius_in___curius_id_1_output, __curius_context_Kassyi__Curius__Tests__Shared__Core__CopyAsyncKernels__CopyAsyncTwoGroupsKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
@@ -747,15 +747,15 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_2_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_3_smem={ (int*)__curius_allocate_smem_static(0x7c7868413ca568e1ull, (32) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_3_smem={ __curius_new_smem_static<int>(0x7c7868413ca568e1ull, 32) };
 if(__curius_ctx->__curius_id_2_tid<16)
 {
-__curius_cp_async(&__curius_ctx->__curius_id_3_smem[__curius_ctx->__curius_id_2_tid],&__curius_array_at(__curius_ctx->__curius_id_0_input, __curius_ctx->__curius_id_2_tid, 1568010707u));
+(__curius_args{&__curius_ctx->__curius_id_3_smem[__curius_ctx->__curius_id_2_tid], &__curius_array_at(__curius_ctx->__curius_id_0_input, __curius_ctx->__curius_id_2_tid, 1568010707u)}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_cp_async(__curius_seq_0,__curius_seq_1); }));
 }
 __curius_cp_async_commit_group();
 if(__curius_ctx->__curius_id_2_tid<16)
 {
-__curius_cp_async(&__curius_ctx->__curius_id_3_smem[__curius_add_i32(__curius_ctx->__curius_id_2_tid,16)],&__curius_array_at(__curius_ctx->__curius_id_0_input, __curius_add_i32(__curius_ctx->__curius_id_2_tid,16), 1791199922u));
+(__curius_args{&__curius_ctx->__curius_id_3_smem[__curius_add_i32(__curius_ctx->__curius_id_2_tid,16)], &__curius_array_at(__curius_ctx->__curius_id_0_input, __curius_add_i32(__curius_ctx->__curius_id_2_tid,16), 1791199922u)}.call([&](auto&& __curius_seq_2, auto&& __curius_seq_3) { return __curius_cp_async(__curius_seq_2,__curius_seq_3); }));
 }
 __curius_cp_async_commit_group();
 __curius_cp_async_wait_group(1);
