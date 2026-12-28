@@ -5,9 +5,9 @@ using Kassyi.Curius.Compiler.Ir.Bodies;
 namespace Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 
 /// <summary>
-/// Generates the managed version of one device function twice, with the syntax route and with the managed IR route asked
-/// for, and compares all that each generation writes: the copy with <see cref="IrManagedTreeComparer"/>, and the members
-/// around it (race sites, accessor stubs) as they are.
+/// Generates the managed version of one device function twice, with the syntax route and with the managed IR route
+/// asked for, and compares all that each generation writes: the copy with <see cref="IrManagedTreeComparer"/>, and the
+/// members around it (race sites, accessor stubs) as they are.
 /// </summary>
 internal static class IrManagedRouteComparer
 {
@@ -81,5 +81,7 @@ internal sealed class IrWriteCounter : IrBodyObserver
 /// <param name="Legacy">The text generated without asking for the IR route.</param>
 /// <param name="Ir">The text generated with the managed IR route asked for.</param>
 /// <param name="UsedIr">Whether the IR writer ran: observed at its Write stage, not predicted from the plan.</param>
-/// <param name="Difference">What differs beyond the listed normalizations; <see langword="null"/> when nothing does.</param>
+/// <param name="Difference">
+/// What differs beyond the listed normalizations; <see langword="null"/> when nothing does.
+/// </param>
 internal sealed record IrManagedRouteComparison(string Legacy, string Ir, bool UsedIr, string? Difference);
