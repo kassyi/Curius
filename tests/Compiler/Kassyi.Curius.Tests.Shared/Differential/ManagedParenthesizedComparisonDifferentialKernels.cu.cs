@@ -98,4 +98,25 @@ public static partial class ManagedParenthesizedComparisonDifferentialKernels
             r[tid] = picked;
         }
     }
+
+    // The same in a tuple, where C# reads a < temp, d > e as the declaration of a variable e; a stack keeps the
+    // temporary in a local, whose name is a type argument
+    [GpuKernel]
+    public static void WaitingCallInComparisonOfATuple(int[] inputs, int[] r)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        int a = tid < inputs.Length ? inputs[tid] % 1000 : 0;
+        int d = a + 3;
+        int e = a + 2;
+        var pair = (a < WaitValue(500), d > e, 0);
+        if (tid < inputs.Length)
+        {
+            r[tid] = Pick(pair.Item1, pair.Item2) + pair.Item3;
+        }
+    }
 }

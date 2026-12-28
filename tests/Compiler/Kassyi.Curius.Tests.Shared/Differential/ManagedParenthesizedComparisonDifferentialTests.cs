@@ -43,6 +43,16 @@ public class ManagedParenthesizedComparisonDifferentialTests
     [Scenario(TestScenario.Boundary)]
     public void Comparison_WaitingCall_ReadsAsTwoComparisons() => DifferentialRunner.Run(s_waitingCall);
 
+    internal static readonly DifferentialCase s_waitingCallInTuple = Case(
+        ManagedParenthesizedComparisonDifferentialKernels.LaunchWaitingCallInComparisonOfATuple,
+        static x => (x < 500 ? 1 : 0) + 2);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void Comparison_WaitingCallInTuple_ReadsAsTwoComparisons() => DifferentialRunner.Run(s_waitingCallInTuple);
+
     [SkippableFact]
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Differential)]

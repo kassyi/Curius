@@ -4,7 +4,7 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// Adjusts the parentheses of a managed body just before it is printed, so that the text reads as the tree it was
 /// printed from: puts the operand of a prefix <c>+</c>, <c>-</c>, <c>++</c> or <c>--</c> in parentheses when it
 /// begins with the sign the operator ends in, takes the parentheses off a name that a postfix operator follows, and
-/// puts a name right of a <c>&lt;</c> in parentheses when a <c>&gt; (</c> follows it.
+/// puts a name right of a <c>&lt;</c> in parentheses when a <c>&gt;</c> follows it that would close type arguments.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -92,14 +92,14 @@ internal sealed class ManagedPrintParenthesizer : CSharpSyntaxRewriter
         );
     }
 
-    // Whether the name right of the < can end up in the type arguments of a call: a > or >> whose right operand begins
-    // with ( follows it, at once or in a later element of the same list with only types in between
+    // Whether the name right of the < can end up in the type arguments of a call or of a declaration in a tuple: a > or
+    // >> that closes them follows it, at once or in a later element of the same list with only types in between
     private static bool IsClosedAsTypeArguments(BinaryExpressionSyntax lessThan)
     {
         var next = lessThan.Right.GetLastToken().GetNextToken();
         if (!next.IsKind(SyntaxKind.CommaToken))
         {
-            return ClosesBeforeParenthesis(next);
+            return ClosesTypeArguments(next);
         }
 
         if (next.Parent is not { } list)
@@ -109,7 +109,7 @@ internal sealed class ManagedPrintParenthesizer : CSharpSyntaxRewriter
 
         foreach (var token in list.DescendantTokens(TextSpan.FromBounds(next.Span.End, list.FullSpan.End)))
         {
-            if (ClosesBeforeParenthesis(token))
+            if (ClosesTypeArguments(token))
             {
                 return true;
             }
@@ -134,11 +134,15 @@ internal sealed class ManagedPrintParenthesizer : CSharpSyntaxRewriter
         var kind => SyntaxFacts.IsPredefinedType(kind)
     };
 
-    private static bool ClosesBeforeParenthesis(SyntaxToken token) =>
-        token.Parent is BinaryExpressionSyntax &&
+    private static bool ClosesTypeArguments(SyntaxToken token) =>
+        token.Parent is BinaryExpressionSyntax comparison &&
         token.Kind() is SyntaxKind.GreaterThanToken or SyntaxKind.GreaterThanGreaterThanToken
             or SyntaxKind.GreaterThanGreaterThanGreaterThanToken &&
-        token.GetNextToken().IsKind(SyntaxKind.OpenParenToken);
+        (token.GetNextToken().IsKind(SyntaxKind.OpenParenToken) || IsReadAsADeclaration(comparison));
+
+    // (a < temp, d > e, 1) reads as a tuple whose first element declares e as a variable of type a<temp, d>
+    private static bool IsReadAsADeclaration(BinaryExpressionSyntax comparison) =>
+        comparison is { Right: IdentifierNameSyntax, Parent: ArgumentSyntax { Parent: TupleExpressionSyntax } };
 
     private static bool BeginsWith(ExpressionSyntax operand, char sign)
     {
