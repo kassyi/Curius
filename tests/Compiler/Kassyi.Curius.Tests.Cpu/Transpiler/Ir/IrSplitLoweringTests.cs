@@ -357,7 +357,7 @@ public class IrSplitLoweringTests
         var plan = PlanOfCase("EarlierArgumentOfACallThatDoesNotSplit");
         var spilled = (IrSpillValue)plan.Steps[0];
         var conversion = new IrConversion(spilled.Node,
-            new IrOperator<IrConversionKind>(IrConversionKind.Numeric, null, false), true, spilled.Node.Type,
+            new IrOperator<IrConversionKind>(IrConversionKind.Numeric, null, false), true, true, spilled.Node.Type,
             IrCategory.Value, default, spilled.Node.Source.AsSynthesized());
 
         var application = IrSpillRewriter.Apply(new IrStatementSpillPlan(plan.Statement, plan.Fallback,

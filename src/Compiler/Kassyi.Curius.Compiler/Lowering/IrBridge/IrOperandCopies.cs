@@ -19,13 +19,17 @@ internal static class IrOperandCopies
     public static IrSpillApplySkip Check(ImmutableArray<IrSpillStep> steps, SyntaxNode root,
         SemanticModel semanticModel)
     {
+        var readsOverflowContext = steps
+            .AsStackEnumerable()
+            .Any(root, static (step, root) => ReadsOverflowContext(SyntaxOf(step, root)));
         foreach (var step in steps)
         {
             var skip = step switch
             {
                 IrSpillValue or IrSpillCheck or IrSpillReference => Check(
-                    root.FindNode(step.Node.Source.Span, getInnermostNodeForTie: true),
+                    SyntaxOf(step, root),
                     step is IrSpillValue,
+                    readsOverflowContext,
                     semanticModel
                 ),
                 IrSpillConditional conditional => CheckBranches(conditional, root, semanticModel),
@@ -57,7 +61,8 @@ internal static class IrOperandCopies
 
     // An implicit conversion has the span of its operand, whose own type is what var gives the temporary; the
     // location of a check has the type of its element
-    private static IrSpillApplySkip Check(SyntaxNode syntax, bool needsType, SemanticModel semanticModel)
+    private static IrSpillApplySkip Check(SyntaxNode syntax, bool needsType, bool readsOverflowContext,
+        SemanticModel semanticModel)
     {
         if (syntax is not ExpressionSyntax expression ||
             (needsType && semanticModel.GetTypeInfo(expression).Type is null))
@@ -65,8 +70,29 @@ internal static class IrOperandCopies
             return IrSpillApplySkip.NoNaturalType;
         }
 
-        return expression.Ancestors().AsStackEnumerable().Any(static node => node is CheckedExpressionSyntax)
+        return readsOverflowContext &&
+               expression.Ancestors().AsStackEnumerable().Any(static node => node is CheckedExpressionSyntax)
             ? IrSpillApplySkip.OverflowContextOperand
             : IrSpillApplySkip.None;
     }
+
+    private static SyntaxNode SyntaxOf(IrSpillStep step, SyntaxNode root) =>
+        root.FindNode(step.Node.Source.Span, getInnermostNodeForTie: true);
+
+    // [WHY] A copy leaves the checked(...) around it behind, which changes only arithmetic and casts. What is listed has
+    // neither (a callee has a context of its own); every other form counts as arithmetic
+    private static bool ReadsOverflowContext(SyntaxNode syntax) => syntax switch
+    {
+        IdentifierNameSyntax or LiteralExpressionSyntax or PredefinedTypeSyntax => false,
+        ParenthesizedExpressionSyntax parenthesized => ReadsOverflowContext(parenthesized.Expression),
+        MemberAccessExpressionSyntax member => ReadsOverflowContext(member.Expression),
+        AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.SimpleAssignmentExpression } assignment =>
+            ReadsOverflowContext(assignment.Left) || ReadsOverflowContext(assignment.Right),
+        InvocationExpressionSyntax call =>
+            ReadsOverflowContext(call.Expression) ||
+            call.ArgumentList.Arguments
+                .AsStackEnumerable()
+                .Any(static argument => ReadsOverflowContext(argument.Expression)),
+        _ => true
+    };
 }

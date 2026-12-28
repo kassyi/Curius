@@ -114,6 +114,9 @@ internal sealed class IrEffectWalker(Compilation compilation)
             case IrArrayCreation array:
                 AddArrayCreation(array);
                 return;
+            case IrTuple tuple:
+                AddValues(tuple.Elements);
+                return;
             case IrSequence sequence:
                 AddSequence(sequence);
                 return;
@@ -264,9 +267,14 @@ internal sealed class IrEffectWalker(Compilation compilation)
     private void AddArrayCreation(IrArrayCreation array)
     {
         AddValue(array.Length);
-        foreach (var element in array.Elements)
+        AddValues(array.Elements);
+    }
+
+    private void AddValues(ImmutableArray<IrExpression> values)
+    {
+        foreach (var value in values)
         {
-            AddValue(element);
+            AddValue(value);
         }
     }
 
