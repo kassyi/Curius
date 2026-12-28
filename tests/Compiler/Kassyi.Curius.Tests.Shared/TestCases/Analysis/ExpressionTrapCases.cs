@@ -74,6 +74,14 @@ public static class Traps
 
     public static int CompoundAddition(int x) => x += 3;
 
+    public static (int, Pair) Tuple(int x, Pair p) => (x + 1, p);
+
+    // --- An element that traps ---
+
+    public static (int, int) TupleOfElement(int[] data, int x) => (x, data[0]);
+
+    public static (byte, byte) CheckedTupleCast(int x, int y) => checked(((byte, byte))(x, y));
+
     // Creating a lambda raises nothing, whatever its body does
     public static System.Func<int, int> Lambda(int x) => y => 10 / y;
 

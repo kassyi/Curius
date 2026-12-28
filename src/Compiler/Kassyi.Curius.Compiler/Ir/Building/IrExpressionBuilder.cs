@@ -368,7 +368,21 @@ internal static class IrExpressionBuilder
         var conversion = new IrOperator<IrConversionKind>(kind, operation.OperatorMethod,
             IntegerOperationFacts.IsChecked(operation));
         return new IrConversion(BuildRead(operand, context), conversion, operation.IsImplicit,
-            operation.Conversion.IsImplicit, type, category, operation.ConstantValue, source);
+            operation.Conversion.IsImplicit || IsOfOmittedArgument(operation), type, category,
+            operation.ConstantValue, source);
+    }
+
+    // [WHY] C# passes the default value of an enum parameter as a constant of its underlying type, so the conversion to
+    // an enum or a nullable enum is an explicit one that no one wrote. It converts a constant that fits
+    private static bool IsOfOmittedArgument(IConversionOperation operation)
+    {
+        IOperation current = operation;
+        while (current.Parent is IConversionOperation parent)
+        {
+            current = parent;
+        }
+
+        return current.Parent is IArgumentOperation { ArgumentKind: ArgumentKind.DefaultValue };
     }
 
     private static IrExpression BuildAssignment(ISimpleAssignmentOperation operation, ITypeSymbol type,
