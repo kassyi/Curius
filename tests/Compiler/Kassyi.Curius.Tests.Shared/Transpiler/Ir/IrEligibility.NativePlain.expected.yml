@@ -16261,6 +16261,9 @@
 - {file: "TestCases/Ir/IrInvariantFormCases.cs", method: "IrInvariantForms.UnboxEnum", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Ir/IrInvariantFormCases.cs", method: "IrInvariantForms.UnboxEnum", reason: "UnsupportedForm", detail: "NativePlain:IrConversion/Unsupported", count: 1}
 - {file: "TestCases/Ir/IrInvariantFormCases.cs", method: "IrInvariantForms.UnboxEnum", unsupported: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Ir/IrManagedDeviceFunctions.cs", method: "IrManagedDeviceFunctions.ManagedDivideCall", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedDeviceFunctions.cs", method: "IrManagedDeviceFunctions.ManagedDivideCall", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedDeviceFunctions.cs", method: "IrManagedDeviceFunctions.ManagedDivideCall", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Ir/IrManagedDeviceFunctions.cs", method: "IrManagedDeviceFunctions.ManagedDivideConditionalDirective", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Ir/IrManagedDeviceFunctions.cs", method: "IrManagedDeviceFunctions.ManagedDivideConditionalDirective", reason: "None", count: 1}
 - {file: "TestCases/Ir/IrManagedDeviceFunctions.cs", method: "IrManagedDeviceFunctions.ManagedDivideExpressionBodied", kind: "DeviceFunction", count: 1}
@@ -16305,6 +16308,278 @@
 - {file: "TestCases/Ir/IrManagedDeviceFunctions.cs", method: "IrManagedDeviceFunctions.ManagedReturnRefParameter", reason: "None", count: 1}
 - {file: "TestCases/Ir/IrManagedDeviceFunctions.cs", method: "IrManagedDeviceFunctions.ManagedReturnVerbatimParameter", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Ir/IrManagedDeviceFunctions.cs", method: "IrManagedDeviceFunctions.ManagedReturnVerbatimParameter", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.AddChecked", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.AddChecked", reason: "UnsupportedForm", detail: "NativePlain:IrBinary/Checked", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.AddChecked", unsupported: "NativePlain:CheckedExpressionSyntax/CheckedExpression", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.AddChecked", unsupported: "NativePlain:IrBinary/Checked", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.AddUnchecked", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.AddUnchecked", reason: "UnsupportedForm", detail: "NativePlain:CheckedExpressionSyntax/CheckedExpression", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.AddUnchecked", unsupported: "NativePlain:CheckedExpressionSyntax/CheckedExpression", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.Arithmetic", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.Arithmetic", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.Bits", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.Bits", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.BoolBits", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.BoolBits", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.Box", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.Box", reason: "UnsupportedForm", detail: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.Box", unsupported: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.BoxStruct", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.BoxStruct", reason: "UnsupportedForm", detail: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.BoxStruct", unsupported: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.CastOfNegate", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.CastOfNegate", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.CastThenDivide", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.CastThenDivide", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.CastUnchecked", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.CastUnchecked", reason: "UnsupportedForm", detail: "NativePlain:CheckedExpressionSyntax/CheckedExpression", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.CastUnchecked", unsupported: "NativePlain:CheckedExpressionSyntax/CheckedExpression", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.CharMath", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.CharMath", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.Compare", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.Compare", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.CompareFloat", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.CompareFloat", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.Concat", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.Concat", reason: "UnsupportedForm", detail: "NativePlain:IrVariableReference/Type:String", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.Concat", unsupported: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.Concat", unsupported: "NativePlain:IrVariableReference/Type:String", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.ConcatStruct", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.ConcatStruct", reason: "UnsupportedForm", detail: "NativePlain:IrVariableReference/Type:String", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.ConcatStruct", unsupported: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.ConcatStruct", unsupported: "NativePlain:IrVariableReference/Type:String", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.Conditional", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.Conditional", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.ConditionalDivide", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.ConditionalDivide", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.ConditionalMixed", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.ConditionalMixed", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.ConditionalNested", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.ConditionalNested", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.ConditionalNullable", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.ConditionalNullable", reason: "UnsupportedForm", detail: "NativePlain:IrConditional/NullableConditional", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.ConditionalNullable", unsupported: "NativePlain:IrConditional/NullableConditional", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.ConditionalNullable", unsupported: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.ConditionalRef", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.ConditionalRef", reason: "UnsupportedForm", detail: "NativePlain:IrConditional/RefConditional", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.ConditionalRef", unsupported: "NativePlain:IrConditional/RefConditional", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.ConditionalTarget", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.ConditionalTarget", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.ConstantToByte", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.ConstantToByte", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DecimalAdd", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DecimalAdd", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivByConstant", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivByConstant", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivByMinusOne", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivByMinusOne", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivByZeroConstant", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivByZeroConstant", reason: "UnsupportedForm", detail: "NativePlain:IrBinary/FloatDivisionByZero", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivByZeroConstant", unsupported: "NativePlain:IrBinary/FloatDivisionByZero", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivChecked", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivChecked", reason: "UnsupportedForm", detail: "NativePlain:IrBinary/Checked", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivChecked", unsupported: "NativePlain:CheckedExpressionSyntax/CheckedExpression", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivChecked", unsupported: "NativePlain:IrBinary/Checked", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivConstants", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivConstants", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivFloat", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivFloat", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivInt", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivInt", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivIntSbyte", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivIntSbyte", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivLifted", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivLifted", reason: "OpaqueNode", detail: "UnsupportedShape/DivideExpression", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivLong", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivLong", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivNested", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivNested", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivNint", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivNint", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivNuint", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivNuint", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivOfConstant", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivOfConstant", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivOfMin", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivOfMin", reason: "UnsupportedForm", detail: "NativePlain:IrConstant/Unwritten", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivOfMin", unsupported: "NativePlain:IrConstant/Unwritten", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivOfSum", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivOfSum", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivSbyteInt", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivSbyteInt", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivShort", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivShort", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivUint", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivUint", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivUintInt", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivUintInt", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivideInCondition", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivideInCondition", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivideInSum", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivideInSum", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivideNarrow", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivideNarrow", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivideNintInt", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivideNintInt", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivideThenWiden", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivideThenWiden", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivideWidened", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DivideWidened", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DoubleCast", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.DoubleCast", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.EnumMinus", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.EnumMinus", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.EnumNot", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.EnumNot", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.EnumOr", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.EnumOr", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.EnumPlus", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.EnumPlus", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.EnumZero", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.EnumZero", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.FloatToInt", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.FloatToInt", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.FromEnd", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.FromEnd", reason: "UnsupportedForm", detail: "NativePlain:IrUnary/NoOperator", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.FromEnd", unsupported: "NativePlain:IrUnary/NoOperator", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.FromEnum", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.FromEnum", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.FromNullable", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.FromNullable", reason: "UnsupportedForm", detail: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.FromNullable", unsupported: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.Generic", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.GenericLook", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.GenericLook", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.Grouped", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.Grouped", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.HalfAdd", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.HalfAdd", reason: "UnsupportedForm", detail: "NativePlain:IrBinary/UserDefined", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.HalfAdd", unsupported: "NativePlain:IrBinary/UserDefined", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.IntToFloat", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.IntToFloat", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.MinFieldDivide", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.MinFieldDivide", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.MinLiteral", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.MinLiteral", reason: "UnsupportedForm", detail: "NativePlain:IrConstant/Unwritten", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.MinLiteral", unsupported: "NativePlain:IrConstant/Unwritten", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.MinLongLiteral", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.MinLongLiteral", reason: "UnsupportedForm", detail: "NativePlain:IrConstant/Unwritten", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.MinLongLiteral", unsupported: "NativePlain:IrConstant/Unwritten", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.MinOverMinusOne", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.MinOverMinusOne", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.MinusLiteral", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.MinusLiteral", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.MinusNegate", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.MinusNegate", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.MixedSign", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.MixedSign", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.Narrow", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.Narrow", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.NarrowCast", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.NarrowCast", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.Negate", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.Negate", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.NegateCast", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.NegateCast", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.NegateDivide", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.NegateDivide", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.NegateNegate", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.NegateNegate", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.NegateUint", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.NegateUint", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.NegativeCast", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.NegativeCast", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.NegativeLiteral", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.NegativeLiteral", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.NotNull", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.NotNull", reason: "UnsupportedForm", detail: "NativePlain:IrConversion/Type:String", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.NotNull", unsupported: "NativePlain:IrConversion/Type:String", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.NotNull", unsupported: "NativePlain:IrVariableReference/Type:String", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.NotOfAnd", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.NotOfAnd", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.NullableWiden", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.NullableWiden", reason: "UnsupportedForm", detail: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.NullableWiden", unsupported: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.PointerAdd", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.PointerAdd", reason: "UnsupportedForm", detail: "NativePlain:IrVariableReference/Type:Pointer", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.PointerAdd", unsupported: "NativePlain:IrVariableReference/Type:Pointer", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.PointerCast", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.PointerCast", reason: "UnsupportedForm", detail: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.PointerCast", unsupported: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.PointerCast", unsupported: "NativePlain:IrVariableReference/Type:Pointer", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.PointerMinus", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.PointerMinus", reason: "UnsupportedForm", detail: "NativePlain:IrVariableReference/Type:Pointer", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.PointerMinus", unsupported: "NativePlain:IrVariableReference/Type:Pointer", count: 2}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.PointerNull", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.PointerNull", reason: "UnsupportedForm", detail: "NativePlain:IrNullTest/-", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.PointerNull", unsupported: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.PointerNull", unsupported: "NativePlain:IrNullTest/-", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.PointerNull", unsupported: "NativePlain:IrVariableReference/Type:Pointer", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.RemDouble", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.RemDouble", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.RemFloatInt", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.RemFloatInt", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.RemInt", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.RemInt", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.RemMixed", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.RemMixed", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.RemNint", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.RemNint", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.RemUlong", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.RemUlong", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.RightGrouped", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.RightGrouped", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.SameCast", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.SameCast", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.ShiftByte", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.ShiftByte", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.ShiftLong", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.ShiftLong", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.Shifts", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.Shifts", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.SpanConvert", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.SpanConvert", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.StringEquals", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.StringEquals", reason: "UnsupportedForm", detail: "NativePlain:IrVariableReference/Type:String", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.StringEquals", unsupported: "NativePlain:IrVariableReference/Type:String", count: 2}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.SystemCast", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.SystemCast", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.ToEnum", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.ToEnum", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.ToIntPtr", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.ToIntPtr", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.ToNint", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.ToNint", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.ToNullable", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.ToNullable", reason: "UnsupportedForm", detail: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.ToNullable", unsupported: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.ToNullableImplicit", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.ToNullableImplicit", reason: "UnsupportedForm", detail: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.ToNullableImplicit", unsupported: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.TupleCast", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.TupleCast", reason: "UnsupportedForm", detail: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.TupleCast", unsupported: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.TupleEquals", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.TupleEquals", reason: "OpaqueNode", detail: "UnsupportedOperation/EqualsExpression", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.Unbox", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.Unbox", reason: "UnsupportedForm", detail: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.Unbox", unsupported: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.UncheckedBlock", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.UncheckedBlock", reason: "OpaqueNode", detail: "UnsupportedShape/UncheckedStatement", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.UserAdd", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.UserAdd", reason: "UnsupportedForm", detail: "NativePlain:IrBinary/UserDefined", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.UserAdd", unsupported: "NativePlain:IrBinary/UserDefined", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.UserExplicit", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.UserExplicit", reason: "UnsupportedForm", detail: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.UserExplicit", unsupported: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.UserImplicit", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.UserImplicit", reason: "UnsupportedForm", detail: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.UserImplicit", unsupported: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.UserNegate", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.UserNegate", reason: "UnsupportedForm", detail: "NativePlain:IrUnary/UserDefined", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.UserNegate", unsupported: "NativePlain:IrUnary/UserDefined", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.Widen", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrManagedOperatorCases.cs", method: "IrManagedOperatorCases.Widen", reason: "None", count: 1}
 - {file: "TestCases/Ir/IrManagedStatementCases.cs", method: "IrManagedStatementCases.BoolLiteral", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Ir/IrManagedStatementCases.cs", method: "IrManagedStatementCases.BoolLiteral", reason: "None", count: 1}
 - {file: "TestCases/Ir/IrManagedStatementCases.cs", method: "IrManagedStatementCases.CharLiteral", kind: "DeviceFunction", count: 1}

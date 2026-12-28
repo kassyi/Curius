@@ -411,9 +411,19 @@ internal static class ManagedCSharpTranspiler
             .WithParameterList(WithWarpFrameParameter(
                 GetManagedVersionParameters(declaration.ParameterList, semanticModel), warpLayout, isKernel))
             .WithConstraintClauses(GetManagedVersionConstraints(declaration.ConstraintClauses, semanticModel));
-        method = stackBody is null
-            ? WriteBody(method, declaration, rewriter, semanticModel)
-            : WriteStackBody(method, stackBody, rewriter, isKernel);
+        if (stackBody is not null)
+        {
+            method = WriteStackBody(method, stackBody, rewriter, isKernel);
+        }
+        else if (bodyKind == ManagedBodyKind.ManagedVersion && IrManagedMethodBodies.TryWrite(in plan) is { } irBody)
+        {
+            method = method.WithExpressionBody(null).WithSemicolonToken(default).WithBody(irBody);
+        }
+        else
+        {
+            method = WriteBody(method, declaration, rewriter, semanticModel);
+        }
+
         if (warpLayout is not null && isKernel)
         {
             method = WithWarpBegin(method, warpLayout.Size, methodSymbol.ReturnsVoid);

@@ -54692,6 +54692,9 @@
   "IrInvariantForms.UnboxEnum":
     "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Ir/IrManagedDeviceFunctions.cs":
+  "IrManagedDeviceFunctions.ManagedDivideCall":
+    "IrBinary/Helper": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
   "IrManagedDeviceFunctions.ManagedDivideConditionalDirective":
     "IrBinary/Helper": {matched: 1}
     "IrVariableReference/Parameter": {matched: 2}
@@ -54747,6 +54750,347 @@
   "IrManagedDeviceFunctions.ManagedReturnRefParameter":
     "IrVariableReference/RefParameter": {matched: 1}
   "IrManagedDeviceFunctions.ManagedReturnVerbatimParameter":
+    "IrVariableReference/Parameter": {matched: 1}
+"TestCases/Ir/IrManagedOperatorCases.cs":
+  "IrManagedOperatorCases.AddChecked":
+    "IrVariableReference/Parameter": {matched: 2}
+  "IrManagedOperatorCases.AddUnchecked":
+    "IrBinary/Helper": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "IrManagedOperatorCases.Arithmetic":
+    "IrBinary/Helper": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 4}
+  "IrManagedOperatorCases.Bits":
+    "IrBinary/Plain": {matched: 3}
+    "IrUnary/Plain": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 4}
+  "IrManagedOperatorCases.BoolBits":
+    "IrBinary/Plain": {matched: 3}
+    "IrUnary/Plain": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 4}
+  "IrManagedOperatorCases.Box":
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedOperatorCases.BoxStruct":
+    "IrVariableReference/Parameter": {unobservable: 1}
+  "IrManagedOperatorCases.CastOfNegate":
+    "IrConversion/Cast": {matched: 1}
+    "IrUnary/Helper": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedOperatorCases.CastThenDivide":
+    "IrBinary/Helper": {matched: 1}
+    "IrConversion/Cast": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "IrManagedOperatorCases.CastUnchecked":
+    "IrConstant/Literal": {matched: 1}
+    "IrConversion/Folded": {matched: 1}
+  "IrManagedOperatorCases.CharMath":
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Value": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedOperatorCases.Compare":
+    "IrBinary/Plain": {matched: 6}
+    "IrConstant/Literal": {matched: 3}
+    "IrLogical/Logical": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 5}
+  "IrManagedOperatorCases.CompareFloat":
+    "IrBinary/Plain": {matched: 2}
+    "IrLogical/Logical": {matched: 1}
+    "IrUnary/Plain": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 4}
+  "IrManagedOperatorCases.Concat":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {unobservable: 1}
+  "IrManagedOperatorCases.ConcatStruct":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {unobservable: 1}
+  "IrManagedOperatorCases.Conditional":
+    "IrConditional/Plain": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "IrManagedOperatorCases.ConditionalDivide":
+    "IrBinary/Helper": {matched: 2}
+    "IrConditional/Plain": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 5}
+  "IrManagedOperatorCases.ConditionalMixed":
+    "IrConditional/Plain": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "IrManagedOperatorCases.ConditionalNested":
+    "IrConditional/Plain": {matched: 3}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 5}
+  "IrManagedOperatorCases.ConditionalNullable":
+    "IrVariableReference/Parameter": {matched: 1, unobservable: 1}
+  "IrManagedOperatorCases.ConditionalRef":
+    "IrVariableReference/Parameter": {matched: 3}
+  "IrManagedOperatorCases.ConditionalTarget":
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrConversion/Cast": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedOperatorCases.ConstantToByte":
+    "IrBinary/Folded": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+  "IrManagedOperatorCases.DecimalAdd":
+    "IrBinary/Plain": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "IrManagedOperatorCases.DivByConstant":
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedOperatorCases.DivByMinusOne":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrUnary/Folded": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedOperatorCases.DivByZeroConstant":
+    "IrConstant/Literal": {matched: 2}
+  "IrManagedOperatorCases.DivChecked":
+    "IrVariableReference/Parameter": {matched: 2}
+  "IrManagedOperatorCases.DivConstants":
+    "IrBinary/Folded": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+  "IrManagedOperatorCases.DivFloat":
+    "IrBinary/Plain": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "IrManagedOperatorCases.DivInt":
+    "IrBinary/Helper": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "IrManagedOperatorCases.DivIntSbyte":
+    "IrBinary/Helper": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "IrManagedOperatorCases.DivLong":
+    "IrBinary/Helper": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "IrManagedOperatorCases.DivNested":
+    "IrBinary/Helper": {matched: 2, unobservable: 1}
+    "IrSequence/Plain": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 4}
+  "IrManagedOperatorCases.DivNint":
+    "IrBinary/Helper": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "IrManagedOperatorCases.DivNuint":
+    "IrBinary/Helper": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "IrManagedOperatorCases.DivOfConstant":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedOperatorCases.DivOfMin":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedOperatorCases.DivOfSum":
+    "IrBinary/Helper": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 4}
+  "IrManagedOperatorCases.DivSbyteInt":
+    "IrBinary/Helper": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "IrManagedOperatorCases.DivShort":
+    "IrBinary/Helper": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "IrManagedOperatorCases.DivUint":
+    "IrBinary/Helper": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "IrManagedOperatorCases.DivUintInt":
+    "IrBinary/Helper": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "IrManagedOperatorCases.DivideInCondition":
+    "IrBinary/Helper": {matched: 1}
+    "IrBinary/Plain": {matched: 2}
+    "IrConstant/Literal": {matched: 2}
+    "IrLogical/Logical": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "IrManagedOperatorCases.DivideInSum":
+    "IrBinary/Helper": {matched: 3, unobservable: 1}
+    "IrSequence/Plain": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 5}
+  "IrManagedOperatorCases.DivideNarrow":
+    "IrBinary/Helper": {matched: 1}
+    "IrConversion/Cast": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "IrManagedOperatorCases.DivideNintInt":
+    "IrBinary/Helper": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "IrManagedOperatorCases.DivideThenWiden":
+    "IrBinary/Helper": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "IrManagedOperatorCases.DivideWidened":
+    "IrBinary/Helper": {matched: 1}
+    "IrConversion/Cast": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "IrManagedOperatorCases.DoubleCast":
+    "IrConversion/Cast": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedOperatorCases.EnumMinus":
+    "IrBinary/NarrowEnum": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "IrManagedOperatorCases.EnumNot":
+    "IrUnary/NarrowEnum": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedOperatorCases.EnumOr":
+    "IrBinary/NarrowEnum": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "IrManagedOperatorCases.EnumPlus":
+    "IrBinary/NarrowEnum": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedOperatorCases.EnumZero":
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedOperatorCases.FloatToInt":
+    "IrConversion/FloatToInteger": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedOperatorCases.FromEnd":
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedOperatorCases.FromEnum":
+    "IrConversion/Cast": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedOperatorCases.FromNullable":
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedOperatorCases.GenericLook":
+    "IrBinary/Plain": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 4}
+  "IrManagedOperatorCases.Grouped":
+    "IrBinary/Helper": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 4}
+  "IrManagedOperatorCases.HalfAdd":
+    "IrVariableReference/Parameter": {matched: 2}
+  "IrManagedOperatorCases.IntToFloat":
+    "IrConversion/Cast": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedOperatorCases.MinFieldDivide":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Value": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedOperatorCases.MinOverMinusOne":
+    "IrBinary/Helper": {matched: 3}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 3}
+  "IrManagedOperatorCases.MinusLiteral":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrUnary/Folded": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedOperatorCases.MinusNegate":
+    "IrBinary/Helper": {matched: 2}
+    "IrUnary/Helper": {matched: 1}
+    "IrUnary/Plain": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "IrManagedOperatorCases.MixedSign":
+    "IrBinary/Promoted": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "IrManagedOperatorCases.Narrow":
+    "IrBinary/Plain": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "IrManagedOperatorCases.NarrowCast":
+    "IrBinary/Plain": {matched: 1}
+    "IrConversion/Cast": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "IrManagedOperatorCases.Negate":
+    "IrUnary/Helper": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedOperatorCases.NegateCast":
+    "IrConversion/Cast": {matched: 1}
+    "IrUnary/Helper": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedOperatorCases.NegateDivide":
+    "IrBinary/Helper": {matched: 1}
+    "IrUnary/Helper": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "IrManagedOperatorCases.NegateNegate":
+    "IrUnary/Helper": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedOperatorCases.NegateUint":
+    "IrUnary/Promoted": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedOperatorCases.NegativeCast":
+    "IrConstant/Literal": {matched: 1}
+    "IrConversion/Folded": {matched: 1}
+    "IrUnary/Folded": {matched: 1}
+  "IrManagedOperatorCases.NegativeLiteral":
+    "IrConstant/Literal": {matched: 1}
+    "IrUnary/Folded": {matched: 1}
+  "IrManagedOperatorCases.NotOfAnd":
+    "IrLogical/Logical": {matched: 1}
+    "IrUnary/Plain": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "IrManagedOperatorCases.NullableWiden":
+    "IrVariableReference/Parameter": {unobservable: 1}
+  "IrManagedOperatorCases.PointerAdd":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedOperatorCases.PointerMinus":
+    "IrBinary/Plain": {unobservable: 1}
+  "IrManagedOperatorCases.RemDouble":
+    "IrBinary/FloatingRemainder": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "IrManagedOperatorCases.RemFloatInt":
+    "IrBinary/FloatingRemainder": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "IrManagedOperatorCases.RemInt":
+    "IrBinary/Helper": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "IrManagedOperatorCases.RemMixed":
+    "IrBinary/Helper": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "IrManagedOperatorCases.RemNint":
+    "IrBinary/Helper": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "IrManagedOperatorCases.RemUlong":
+    "IrBinary/Helper": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "IrManagedOperatorCases.RightGrouped":
+    "IrBinary/Helper": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 3}
+  "IrManagedOperatorCases.SameCast":
+    "IrConversion/Cast": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedOperatorCases.ShiftByte":
+    "IrBinary/Helper": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "IrManagedOperatorCases.ShiftLong":
+    "IrBinary/Helper": {matched: 2}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "IrManagedOperatorCases.Shifts":
+    "IrBinary/Helper": {matched: 4}
+    "IrBinary/Shift": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 6}
+  "IrManagedOperatorCases.SpanConvert":
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedOperatorCases.StringEquals":
+    "IrBinary/Plain": {unobservable: 1}
+  "IrManagedOperatorCases.SystemCast":
+    "IrConversion/Cast": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedOperatorCases.ToEnum":
+    "IrConversion/Cast": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedOperatorCases.ToIntPtr":
+    "IrConversion/Cast": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedOperatorCases.ToNint":
+    "IrConversion/Cast": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedOperatorCases.ToNullable":
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedOperatorCases.ToNullableImplicit":
+    "IrVariableReference/Parameter": {unobservable: 1}
+  "IrManagedOperatorCases.TupleCast":
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedOperatorCases.Unbox":
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedOperatorCases.UserAdd":
+    "IrVariableReference/Parameter": {matched: 2}
+  "IrManagedOperatorCases.UserExplicit":
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedOperatorCases.UserImplicit":
+    "IrVariableReference/Parameter": {unobservable: 1}
+  "IrManagedOperatorCases.UserNegate":
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedOperatorCases.Widen":
     "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Ir/IrManagedStatementCases.cs":
   "IrManagedStatementCases.BoolLiteral":

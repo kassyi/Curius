@@ -42,14 +42,14 @@ public class MethodEmissionPlanManagedIrTests
     {
         using (IrRouteSwitch.Request(IrRouteRequest.Managed))
         {
-            var plan = Plan("ManagedDivideParameters");
+            var plan = Plan("ManagedDivideCall");
             var profile = IrManagedInputs.Profile();
 
             var result = plan.GetManagedIrResult(profile);
 
             Assert.NotNull(result);
             Assert.Equal(IrBodyIneligibility.UnsupportedForm, result.Reason);
-            Assert.Contains(result.Unsupported, static key => key.ToString() == "Managed:IrBinary/-");
+            Assert.Contains(result.Unsupported, static key => key.ToString() == "Managed:IrCall/DeviceFunction");
             Assert.DoesNotContain(result.Unsupported, static key => key.ToString() == "Managed:IrReturn/Return");
             Assert.Null(plan.GetManagedIrBody(profile));
         }
