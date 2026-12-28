@@ -240,7 +240,7 @@ internal static class StructMemberEmitter
         }
         else
         {
-            // A SharedMemory<T> field is the pointer to its memory, as a local is (#2163)
+            // A SharedMemory<T> field is the handle, as a local is (#2163)
             context.Emitter.Dialect.AppendType(ref context, type);
         }
 

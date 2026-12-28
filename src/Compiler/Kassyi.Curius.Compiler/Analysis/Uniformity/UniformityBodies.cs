@@ -36,6 +36,20 @@ internal sealed class UniformityBodies
         }
     }
 
+    /// <summary>Whether the walk is inside the body <paramref name="syntax"/>.</summary>
+    public bool Contains(SyntaxNode syntax)
+    {
+        foreach (var body in _bodies)
+        {
+            if (body.Syntax == syntax)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>The innermost body, when the walk is inside one.</summary>
     public SplicedBody? Innermost => _bodies.Count > 0 ? _bodies[_bodies.Count - 1] : null;
 

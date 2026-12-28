@@ -597,7 +597,7 @@ finally
 public const string ThrowingArgumentKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Core__UnsupportedIntrinsicArgumentKernels__ThrowingArgumentKernel(CuriusArray<int> __curius_id_0_data, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 __shared__ unsigned long long __curius_id_1_bar[1];
-__curius_mbarrier_init(&__curius_id_1_bar[0],(unsigned int)(__curius_div_i32(100,__curius_array_at(__curius_id_0_data, 0, 1789484461u),790237519u)));
+(__curius_args{&__curius_id_1_bar[0], static_cast<unsigned int>((unsigned int)(__curius_div_i32(100,__curius_array_at(__curius_id_0_data, 0, 1789484461u),790237519u)))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_mbarrier_init(__curius_seq_0,__curius_seq_1); }));
 __curius_array_at(__curius_id_0_data, 3, 171789984u)=7;
 }
 ";

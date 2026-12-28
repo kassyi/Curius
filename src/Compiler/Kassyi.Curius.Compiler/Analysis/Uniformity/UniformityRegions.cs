@@ -13,8 +13,19 @@ internal sealed class UniformityRegions(UniformityState state)
     // The values written in the influence region of each branch, each once, computed on first use
     private ImmutableArray<int>?[] _writtenInRegion = [];
 
+    // The same while the context parameters are followed (UniformitySolver.Solve), with what is written through them
+    private ImmutableArray<int>?[] _followedInRegion = [];
+
+    // Whether the influence region of each branch has a call through a delegate, computed on first use
+    private bool?[] _hasDelegateCallInRegion = [];
+
     /// <summary>Forgets the cached regions for a graph of <paramref name="count"/> nodes.</summary>
-    public void Reset(int count) => _writtenInRegion = new ImmutableArray<int>?[count];
+    public void Reset(int count)
+    {
+        _writtenInRegion = new ImmutableArray<int>?[count];
+        _followedInRegion = new ImmutableArray<int>?[count];
+        _hasDelegateCallInRegion = new bool?[count];
+    }
 
     // The variance of each branch at the end of its node; adds the variance of a branch to the nodes of its region, and
     // to the values written in the region where its paths meet again
@@ -80,11 +91,12 @@ internal sealed class UniformityRegions(UniformityState state)
         return changed;
     }
 
-    // The values that the nodes of the influence region of branch write, each once; the region does not change,
-    // only the variance of the branch grows
-    private ImmutableArray<int> GetWrittenInRegion(int branch)
+    /// <summary>The values that the nodes of the influence region of <paramref name="branch"/> write, each once.</summary>
+    // The region does not change, only the variance of the branch grows
+    public ImmutableArray<int> GetWrittenInRegion(int branch)
     {
-        if (_writtenInRegion[branch] is { } cached)
+        var cache = state.Reader.FollowsContexts ? _followedInRegion : _writtenInRegion;
+        if (cache[branch] is { } cached)
         {
             return cached;
         }
@@ -93,18 +105,50 @@ internal sealed class UniformityRegions(UniformityState state)
         var written = ImmutableArray.CreateBuilder<int>();
         foreach (var member in state.PostDominators.GetRegion(branch))
         {
-            foreach (var value in state.NodeAt(member).Written)
+            AddUnseen(state.NodeAt(member).Written, seen, written);
+            if (state.Reader.FollowsContexts)
             {
-                if (!seen[value])
-                {
-                    seen[value] = true;
-                    written.Add(value);
-                }
+                AddUnseen(state.NodeAt(member).ContextWritten, seen, written);
             }
         }
 
         var result = written.ToImmutable();
-        _writtenInRegion[branch] = result;
+        cache[branch] = result;
+        return result;
+    }
+
+    private static void AddUnseen(ImmutableArray<int>.Builder values, bool[] seen, ImmutableArray<int>.Builder written)
+    {
+        foreach (var value in values)
+        {
+            if (!seen[value])
+            {
+                seen[value] = true;
+                written.Add(value);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Whether a node of the influence region of <paramref name="branch"/> may run a body through a delegate.
+    /// </summary>
+    public bool HasDelegateCallInRegion(int branch)
+    {
+        if (_hasDelegateCallInRegion[branch] is { } cached)
+        {
+            return cached;
+        }
+
+        var result = false;
+        foreach (var member in state.PostDominators.GetRegion(branch))
+        {
+            foreach (var flowEvent in state.NodeAt(member).Events)
+            {
+                result |= flowEvent.Kind == UniformityEventKind.DelegateCall;
+            }
+        }
+
+        _hasDelegateCallInRegion[branch] = result;
         return result;
     }
 }

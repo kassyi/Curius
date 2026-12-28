@@ -48,7 +48,7 @@ struct __curius_frame_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMe
 int __curius_state = 0;
 int __curius_id_0_n;
 int __curius_id_1_val;
-int* __curius_id_2_inner;
+__curius_shared_memory<int> __curius_id_2_inner;
 };
 template <typename TRoot> inline bool __curius_fn_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__SuspendingHelper(int __curius_in___curius_id_0_n, int __curius_in___curius_id_1_val, __curius_frame_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__SuspendingHelper* __curius_ctx, TRoot* __curius_root, int* __curius_result){
 #define __curius_state __curius_ctx->__curius_state
@@ -63,7 +63,7 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-__curius_ctx->__curius_id_2_inner={ (int*)__curius_allocate_smem_dynamic(0xdc9522379bc2bcb1ull, (long long)(__curius_ctx->__curius_id_0_n), sizeof(int), alignof(int), ""DeviceDynamicSharedMemoryKernels.cs(16,21)"") };
+__curius_ctx->__curius_id_2_inner={ __curius_new_smem_dynamic<int>(0xdc9522379bc2bcb1ull, __curius_ctx->__curius_id_0_n, ""DeviceDynamicSharedMemoryKernels.cs(16,21)"") };
 __curius_ctx->__curius_id_2_inner[(int)threadIdx.x]=__curius_mul_i32(__curius_ctx->__curius_id_1_val,2);
 __curius_yielded_for_block_barrier=true;
 __curius_state=1;
@@ -87,7 +87,7 @@ struct __curius_frame_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMe
 int __curius_state = 0;
 int __curius_id_0_n;
 int __curius_id_1_val;
-int* __curius_id_2_inner;
+__curius_shared_memory<int> __curius_id_2_inner;
 };
 template <typename TRoot> inline bool __curius_fn_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__TwoKernelHelper(int __curius_in___curius_id_0_n, int __curius_in___curius_id_1_val, __curius_frame_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__TwoKernelHelper* __curius_ctx, TRoot* __curius_root, int* __curius_result){
 #define __curius_state __curius_ctx->__curius_state
@@ -102,7 +102,7 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-__curius_ctx->__curius_id_2_inner={ (int*)__curius_allocate_smem_dynamic(0x0e1c427da58a9e0aull, (long long)(__curius_ctx->__curius_id_0_n), sizeof(int), alignof(int), ""DeviceDynamicSharedMemoryKernels.cs(38,21)"") };
+__curius_ctx->__curius_id_2_inner={ __curius_new_smem_dynamic<int>(0x0e1c427da58a9e0aull, __curius_ctx->__curius_id_0_n, ""DeviceDynamicSharedMemoryKernels.cs(38,21)"") };
 __curius_ctx->__curius_id_2_inner[(int)threadIdx.x]=__curius_mul_i32(__curius_ctx->__curius_id_1_val,2);
 __curius_yielded_for_block_barrier=true;
 __curius_state=1;
@@ -123,7 +123,7 @@ return false;
 }
 
 inline int __curius_fn_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__PlainHelper(int __curius_id_0_n, int __curius_id_1_val){
-int* __curius_id_2_inner = (int*)__curius_allocate_smem_dynamic(0xecc54f9eeb7187b7ull, (long long)(__curius_id_0_n), sizeof(int), alignof(int), ""DeviceDynamicSharedMemoryKernels.cs(67,21)"");
+__curius_shared_memory<int> __curius_id_2_inner = __curius_new_smem_dynamic<int>(0xecc54f9eeb7187b7ull, __curius_id_0_n, ""DeviceDynamicSharedMemoryKernels.cs(67,21)"");
 __curius_id_2_inner[(int)threadIdx.x]=__curius_mul_i32(__curius_id_1_val,2);
 return __curius_id_2_inner[(int)threadIdx.x];
 }
@@ -133,7 +133,7 @@ int __curius_state = 0;
 int __curius_id_0_n;
 int __curius_id_1_val;
 bool __curius_id_2_write;
-int* __curius_id_3_s;
+__curius_shared_memory<int> __curius_id_3_s;
 };
 template <typename TRoot> inline bool __curius_fn_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__SuspendingPersistHelper(int __curius_in___curius_id_0_n, int __curius_in___curius_id_1_val, bool __curius_in___curius_id_2_write, __curius_frame_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__SuspendingPersistHelper* __curius_ctx, TRoot* __curius_root, int* __curius_result){
 #define __curius_state __curius_ctx->__curius_state
@@ -149,7 +149,7 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-__curius_ctx->__curius_id_3_s={ (int*)__curius_allocate_smem_dynamic(0xb08532fd35b897acull, (long long)(__curius_ctx->__curius_id_0_n), sizeof(int), alignof(int), ""DeviceDynamicSharedMemoryKernels.cs(88,17)"") };
+__curius_ctx->__curius_id_3_s={ __curius_new_smem_dynamic<int>(0xb08532fd35b897acull, __curius_ctx->__curius_id_0_n, ""DeviceDynamicSharedMemoryKernels.cs(88,17)"") };
 if(__curius_ctx->__curius_id_2_write)
 {
 __curius_ctx->__curius_id_3_s[(int)threadIdx.x]=__curius_ctx->__curius_id_1_val;
@@ -173,7 +173,7 @@ return false;
 }
 
 inline int __curius_fn_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__PlainPersistHelper(int __curius_id_0_n, int __curius_id_1_val, bool __curius_id_2_write){
-int* __curius_id_3_s = (int*)__curius_allocate_smem_dynamic(0x664ae53fac37bc92ull, (long long)(__curius_id_0_n), sizeof(int), alignof(int), ""DeviceDynamicSharedMemoryKernels.cs(111,17)"");
+__curius_shared_memory<int> __curius_id_3_s = __curius_new_smem_dynamic<int>(0x664ae53fac37bc92ull, __curius_id_0_n, ""DeviceDynamicSharedMemoryKernels.cs(111,17)"");
 if(__curius_id_2_write)
 {
 __curius_id_3_s[(int)threadIdx.x]=__curius_id_1_val;
@@ -182,7 +182,7 @@ return (__curius_id_2_write?0:__curius_id_3_s[__curius_rem_i32((int)threadIdx.x+
 }
 
 inline int __curius_fn_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__StaticPersistHelper(int __curius_id_0_val, bool __curius_id_1_write){
-int* __curius_id_2_s = (int*)__curius_allocate_smem_static(0x621141d6918a95edull, (32) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_2_s = __curius_new_smem_static<int>(0x621141d6918a95edull, 32);
 if(__curius_id_1_write)
 {
 __curius_id_2_s[(int)threadIdx.x]=__curius_id_0_val;
@@ -196,7 +196,7 @@ int __curius_id_0_count;
 int __curius_id_1_writeStart;
 int __curius_id_2_val;
 int __curius_id_3_tid;
-int* __curius_id_4_s;
+__curius_shared_memory<int> __curius_id_4_s;
 int __curius_id_5_r;
 };
 template <typename TRoot> inline bool __curius_fn_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__GrowHelper(int __curius_in___curius_id_0_count, int __curius_in___curius_id_1_writeStart, int __curius_in___curius_id_2_val, __curius_frame_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__GrowHelper* __curius_ctx, TRoot* __curius_root, int* __curius_result){
@@ -214,7 +214,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_3_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_4_s={ (int*)__curius_allocate_smem_dynamic(0xfbd49e33829aeaf9ull, (long long)(__curius_ctx->__curius_id_0_count), sizeof(int), alignof(int), ""DeviceDynamicSharedMemoryKernels.cs(159,17)"") };
+__curius_ctx->__curius_id_4_s={ __curius_new_smem_dynamic<int>(0xfbd49e33829aeaf9ull, __curius_ctx->__curius_id_0_count, ""DeviceDynamicSharedMemoryKernels.cs(159,17)"") };
 if(__curius_ctx->__curius_id_3_tid>=__curius_ctx->__curius_id_1_writeStart&&__curius_ctx->__curius_id_3_tid<__curius_ctx->__curius_id_0_count)
 {
 __curius_ctx->__curius_id_4_s[__curius_ctx->__curius_id_3_tid]=__curius_mul_i32(__curius_ctx->__curius_id_2_val,2);
@@ -248,7 +248,7 @@ return false;
 inline int __curius_fn_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__Rec(int __curius_id_0_n, int __curius_id_1_depth){
 __curius_ensure_stack(504131033u);
 int __curius_id_2_tid = (int)threadIdx.x;
-int* __curius_id_3_s = (int*)__curius_allocate_smem_dynamic(0x31e0cef00e7bec7dull, (long long)(__curius_id_0_n), sizeof(int), alignof(int), ""DeviceDynamicSharedMemoryKernels.cs(189,17)"");
+__curius_shared_memory<int> __curius_id_3_s = __curius_new_smem_dynamic<int>(0x31e0cef00e7bec7dull, __curius_id_0_n, ""DeviceDynamicSharedMemoryKernels.cs(189,17)"");
 if(__curius_id_1_depth==0)
 {
 __curius_id_3_s[__curius_id_2_tid]=__curius_add_i32(__curius_id_2_tid,1);
@@ -265,7 +265,7 @@ return __curius_fn_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemor
 
 inline int __curius_fn_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__NoParameterHelper(){
 int __curius_id_0_tid = (int)threadIdx.x;
-int* __curius_id_1_s = (int*)__curius_allocate_smem_dynamic(0x4ca9bba04358fb16ull, (long long)((int)blockDim.x), sizeof(int), alignof(int), ""DeviceDynamicSharedMemoryKernels.cs(285,17)"");
+__curius_shared_memory<int> __curius_id_1_s = __curius_new_smem_dynamic<int>(0x4ca9bba04358fb16ull, (int)blockDim.x, ""DeviceDynamicSharedMemoryKernels.cs(285,17)"");
 __curius_id_1_s[__curius_id_0_tid]=__curius_mul_i32(__curius_id_0_tid,3);
 return __curius_id_1_s[__curius_id_0_tid];
 }
@@ -733,7 +733,7 @@ bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_n;
 int __curius_id_2_tid;
-int* __curius_id_3_outer;
+__curius_shared_memory<int> __curius_id_3_outer;
 int __curius_call_temp_0;
 int __curius_id_4_helperResult;
 __curius_frame_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__SuspendingHelper __curius_call_frame_0;
@@ -753,7 +753,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_2_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_3_outer={ (int*)__curius_allocate_smem_dynamic(0x68dcf56aae4faa57ull, (long long)(__curius_ctx->__curius_id_1_n), sizeof(int), alignof(int), ""DeviceDynamicSharedMemoryKernels.cs(26,21)"") };
+__curius_ctx->__curius_id_3_outer={ __curius_new_smem_dynamic<int>(0x68dcf56aae4faa57ull, __curius_ctx->__curius_id_1_n, ""DeviceDynamicSharedMemoryKernels.cs(26,21)"") };
 __curius_ctx->__curius_id_3_outer[__curius_ctx->__curius_id_2_tid]=__curius_add_i32(__curius_ctx->__curius_id_2_tid,100);
 __curius_yielded_for_block_barrier=true;
 __curius_state=1;
@@ -1425,7 +1425,7 @@ bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_n;
 int __curius_id_2_tid;
-int* __curius_id_3_outer;
+__curius_shared_memory<int> __curius_id_3_outer;
 int __curius_call_temp_0;
 int __curius_id_4_helperResult;
 __curius_frame_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__TwoKernelHelper __curius_call_frame_0;
@@ -1445,7 +1445,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_2_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_3_outer={ (int*)__curius_allocate_smem_dynamic(0x5b9c992dd5ae54daull, (long long)(__curius_ctx->__curius_id_1_n), sizeof(int), alignof(int), ""DeviceDynamicSharedMemoryKernels.cs(55,21)"") };
+__curius_ctx->__curius_id_3_outer={ __curius_new_smem_dynamic<int>(0x5b9c992dd5ae54daull, __curius_ctx->__curius_id_1_n, ""DeviceDynamicSharedMemoryKernels.cs(55,21)"") };
 __curius_ctx->__curius_id_3_outer[__curius_ctx->__curius_id_2_tid]=__curius_add_i32(__curius_ctx->__curius_id_2_tid,100);
 __curius_yielded_for_block_barrier=true;
 __curius_state=1;
@@ -1791,7 +1791,7 @@ bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_n;
 int __curius_id_2_tid;
-int* __curius_id_3_outer;
+__curius_shared_memory<int> __curius_id_3_outer;
 int __curius_id_4_helperResult;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__PlainCallerKernel(const CuriusArray<int>& __curius_in___curius_id_0_output, int __curius_in___curius_id_1_n, __curius_context_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__PlainCallerKernel* __curius_ctx){
@@ -1809,7 +1809,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_2_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_3_outer={ (int*)__curius_allocate_smem_dynamic(0x7fc2cad4d958cbe1ull, (long long)(__curius_ctx->__curius_id_1_n), sizeof(int), alignof(int), ""DeviceDynamicSharedMemoryKernels.cs(76,21)"") };
+__curius_ctx->__curius_id_3_outer={ __curius_new_smem_dynamic<int>(0x7fc2cad4d958cbe1ull, __curius_ctx->__curius_id_1_n, ""DeviceDynamicSharedMemoryKernels.cs(76,21)"") };
 __curius_ctx->__curius_id_3_outer[__curius_ctx->__curius_id_2_tid]=__curius_add_i32(__curius_ctx->__curius_id_2_tid,100);
 __curius_yielded_for_block_barrier=true;
 __curius_state=1;
@@ -3132,7 +3132,7 @@ int __curius_id_2_large;
 int __curius_id_3_tid;
 int __curius_call_temp_0;
 int __curius_id_4_h1;
-int* __curius_id_5_outer;
+__curius_shared_memory<int> __curius_id_5_outer;
 int __curius_call_temp_1;
 int __curius_id_6_h2;
 __curius_frame_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__GrowHelper __curius_call_frame_0;
@@ -3165,7 +3165,7 @@ __curius_state=1;
 return;
 }
 __curius_ctx->__curius_id_4_h1=__curius_ctx->__curius_call_temp_0;
-__curius_ctx->__curius_id_5_outer={ (int*)__curius_allocate_smem_dynamic(0x7a0f4686f964d581ull, (long long)(__curius_ctx->__curius_id_2_large), sizeof(int), alignof(int), ""DeviceDynamicSharedMemoryKernels.cs(176,21)"") };
+__curius_ctx->__curius_id_5_outer={ __curius_new_smem_dynamic<int>(0x7a0f4686f964d581ull, __curius_ctx->__curius_id_2_large, ""DeviceDynamicSharedMemoryKernels.cs(176,21)"") };
 __curius_ctx->__curius_id_5_outer[__curius_ctx->__curius_id_3_tid]=__curius_add_i32(__curius_ctx->__curius_id_3_tid,100);
 __curius_yielded_for_block_barrier=true;
 __curius_state=2;
@@ -3538,7 +3538,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_2_tid = (int)threadIdx.x;
-int* __curius_id_3_outer = (int*)__curius_allocate_smem_dynamic(0xc1bf3efab8214c6cull, (long long)(__curius_id_1_n), sizeof(int), alignof(int), ""DeviceDynamicSharedMemoryKernels.cs(207,21)"");
+__curius_shared_memory<int> __curius_id_3_outer = __curius_new_smem_dynamic<int>(0xc1bf3efab8214c6cull, __curius_id_1_n, ""DeviceDynamicSharedMemoryKernels.cs(207,21)"");
 __curius_id_3_outer[__curius_id_2_tid]=__curius_add_i32(__curius_id_2_tid,100);
 int __curius_id_4_r = __curius_fn_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__Rec(__curius_id_1_n,2);
 __curius_array_at(__curius_id_0_output, __curius_id_2_tid, 1358187636u)=__curius_add_i32(__curius_id_3_outer[__curius_id_2_tid],__curius_id_4_r);
@@ -3838,7 +3838,7 @@ for(int __curius_id_5_round = 0;__curius_id_5_round<2;__curius_id_5_round=__curi
 {
 if(__curius_id_1_n>0)
 {
-int* __curius_id_6_a = (int*)__curius_allocate_smem_dynamic(0xe8d3c808c1dcbd2bull, (long long)(__curius_id_1_n), sizeof(int), alignof(int), ""DeviceDynamicSharedMemoryKernels.cs(226,25)"");
+__curius_shared_memory<int> __curius_id_6_a = __curius_new_smem_dynamic<int>(0xe8d3c808c1dcbd2bull, __curius_id_1_n, ""DeviceDynamicSharedMemoryKernels.cs(226,25)"");
 if(__curius_id_5_round==0)
 {
 __curius_id_6_a[__curius_id_2_tid]=__curius_add_i32(__curius_id_2_tid,1);
@@ -3848,7 +3848,7 @@ else
 __curius_id_3_inner=__curius_id_6_a[__curius_id_2_tid];
 }
 }
-int* __curius_id_7_b = (int*)__curius_allocate_smem_dynamic(0xe8d3c708c1dcbb78ull, (long long)(__curius_id_1_n), sizeof(int), alignof(int), ""DeviceDynamicSharedMemoryKernels.cs(237,21)"");
+__curius_shared_memory<int> __curius_id_7_b = __curius_new_smem_dynamic<int>(0xe8d3c708c1dcbb78ull, __curius_id_1_n, ""DeviceDynamicSharedMemoryKernels.cs(237,21)"");
 __curius_id_7_b[__curius_id_2_tid]=__curius_add_i32(1000,__curius_id_2_tid);
 __curius_id_4_outer=__curius_id_7_b[__curius_id_2_tid];
 }
@@ -4156,7 +4156,7 @@ CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_small;
 int __curius_id_2_large;
 int __curius_id_3_tid;
-int* __curius_id_4_outer;
+__curius_shared_memory<int> __curius_id_4_outer;
 int __curius_call_temp_0;
 int __curius_id_5_h0;
 int __curius_call_temp_1;
@@ -4180,7 +4180,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_3_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_4_outer={ (int*)__curius_allocate_smem_dynamic(0xc731ce2afb4f4d15ull, (long long)(__curius_ctx->__curius_id_1_small), sizeof(int), alignof(int), ""DeviceDynamicSharedMemoryKernels.cs(251,21)"") };
+__curius_ctx->__curius_id_4_outer={ __curius_new_smem_dynamic<int>(0xc731ce2afb4f4d15ull, __curius_ctx->__curius_id_1_small, ""DeviceDynamicSharedMemoryKernels.cs(251,21)"") };
 if(__curius_ctx->__curius_id_3_tid<__curius_ctx->__curius_id_1_small)
 {
 __curius_ctx->__curius_id_4_outer[__curius_ctx->__curius_id_3_tid]=__curius_add_i32(__curius_ctx->__curius_id_3_tid,100);
@@ -4562,7 +4562,7 @@ bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_n;
 int __curius_id_2_tid;
-int* __curius_id_3_outer;
+__curius_shared_memory<int> __curius_id_3_outer;
 int __curius_id_4_helperResult;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__MiddleCallerKernel(const CuriusArray<int>& __curius_in___curius_id_0_output, int __curius_in___curius_id_1_n, __curius_context_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__MiddleCallerKernel* __curius_ctx){
@@ -4580,7 +4580,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_2_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_3_outer={ (int*)__curius_allocate_smem_dynamic(0xf179b3a75945c174ull, (long long)(__curius_ctx->__curius_id_1_n), sizeof(int), alignof(int), ""DeviceDynamicSharedMemoryKernels.cs(272,21)"") };
+__curius_ctx->__curius_id_3_outer={ __curius_new_smem_dynamic<int>(0xf179b3a75945c174ull, __curius_ctx->__curius_id_1_n, ""DeviceDynamicSharedMemoryKernels.cs(272,21)"") };
 __curius_ctx->__curius_id_3_outer[__curius_ctx->__curius_id_2_tid]=__curius_add_i32(__curius_ctx->__curius_id_2_tid,100);
 __curius_yielded_for_block_barrier=true;
 __curius_state=1;
@@ -5188,7 +5188,7 @@ bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_n;
 int __curius_id_2_tid;
-int* __curius_id_3_outer;
+__curius_shared_memory<int> __curius_id_3_outer;
 std::function<int()> __curius_id_6_callNoParameterHelper;
 int __curius_id_7_plain;
 int __curius_id_8_noParameter;
@@ -5212,7 +5212,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_2_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_3_outer={ (int*)__curius_allocate_smem_dynamic(0xeb0d8510bd0d9f8aull, (long long)(__curius_ctx->__curius_id_1_n), sizeof(int), alignof(int), ""DeviceDynamicSharedMemoryKernels.cs(302,21)"") };
+__curius_ctx->__curius_id_3_outer={ __curius_new_smem_dynamic<int>(0xeb0d8510bd0d9f8aull, __curius_ctx->__curius_id_1_n, ""DeviceDynamicSharedMemoryKernels.cs(302,21)"") };
 __curius_ctx->__curius_id_3_outer[__curius_ctx->__curius_id_2_tid]=__curius_add_i32(__curius_ctx->__curius_id_2_tid,100);
 __curius_yielded_for_block_barrier=true;
 __curius_state=1;
@@ -5545,9 +5545,9 @@ CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_n;
 int __curius_id_2_negative;
 int __curius_id_3_tid;
-int* __curius_id_4_first;
-int* __curius_id_5_second;
-int* __curius_id_6_third;
+__curius_shared_memory<int> __curius_id_4_first;
+__curius_shared_memory<int> __curius_id_5_second;
+__curius_shared_memory<int> __curius_id_6_third;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__NegativeCountKernel(const CuriusArray<int>& __curius_in___curius_id_0_output, int __curius_in___curius_id_1_n, int __curius_in___curius_id_2_negative, __curius_context_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__NegativeCountKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
@@ -5565,10 +5565,10 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_3_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_4_first={ (int*)__curius_allocate_smem_dynamic(0x70235c0106d3b0c7ull, (long long)(__curius_ctx->__curius_id_1_n), sizeof(int), alignof(int), ""DeviceDynamicSharedMemoryKernels.cs(322,21)"") };
+__curius_ctx->__curius_id_4_first={ __curius_new_smem_dynamic<int>(0x70235c0106d3b0c7ull, __curius_ctx->__curius_id_1_n, ""DeviceDynamicSharedMemoryKernels.cs(322,21)"") };
 __curius_ctx->__curius_id_4_first[__curius_ctx->__curius_id_3_tid]=__curius_ctx->__curius_id_3_tid;
-__curius_ctx->__curius_id_5_second={ (int*)__curius_allocate_smem_dynamic(0x70235b0106d3af14ull, (long long)(__curius_ctx->__curius_id_2_negative), sizeof(int), alignof(int), ""DeviceDynamicSharedMemoryKernels.cs(324,22)"") };
-__curius_ctx->__curius_id_6_third={ (int*)__curius_allocate_smem_dynamic(0x70235e0106d3b42dull, (long long)(__curius_ctx->__curius_id_1_n), sizeof(int), alignof(int), ""DeviceDynamicSharedMemoryKernels.cs(325,21)"") };
+__curius_ctx->__curius_id_5_second={ __curius_new_smem_dynamic<int>(0x70235b0106d3af14ull, __curius_ctx->__curius_id_2_negative, ""DeviceDynamicSharedMemoryKernels.cs(324,22)"") };
+__curius_ctx->__curius_id_6_third={ __curius_new_smem_dynamic<int>(0x70235e0106d3b42dull, __curius_ctx->__curius_id_1_n, ""DeviceDynamicSharedMemoryKernels.cs(325,21)"") };
 __curius_ctx->__curius_id_6_third[__curius_ctx->__curius_id_3_tid]=__curius_add_i32(1000,__curius_ctx->__curius_id_3_tid);
 __curius_yielded_for_block_barrier=true;
 __curius_state=1;

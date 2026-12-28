@@ -560,6 +560,7 @@ export class JobServer {
       mb: config.mb ?? DefaultLargeBuildMb,
       atOnce: config.atOnce ?? DefaultLargeBuildsAtOnce,
       settleMs: (config.settleSeconds ?? DefaultLargeBuildSettleSeconds) * 1000,
+      ...(config.spareMb !== undefined ? { spareMb: config.spareMb } : {}),
     };
     return new LargeBuildWatch(rule, {
       // A script seen to build a large project counts as one; its charge in the headroom stays what was learned
