@@ -780,6 +780,108 @@ public static partial class TupleSplitOrderDifferentialKernels
         data[t] = (int)(u.Item1 * 100 + u.Item2);
     }
 
+    // A cast of the whole literal that narrows into a nullable element
+    [GpuKernel]
+    public static void CastToNullableKernel(int[] data, int[] other)
+    {
+        int t = ThreadIndex.X;
+        int big = 300 + t;
+        var u = ((byte?, int))(big, (big = 5) + WriteAndWait(data, t));
+        data[t] = u.Item1.GetValueOrDefault() * 100 + u.Item2;
+    }
+
+    [GpuKernel]
+    public static void CastToNullableWithMaskKernel(int[] data, int[] other)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int t = ThreadIndex.X;
+        int big = 300 + t;
+        var u = ((byte?, int))(big, (big = 5) + WriteAndWait(data, t));
+        data[t] = u.Item1.GetValueOrDefault() * 100 + u.Item2;
+    }
+
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void CastToNullableOnStateMachineKernel(int[] data, int[] other)
+    {
+        int t = ThreadIndex.X;
+        int big = 300 + t;
+        var u = ((byte?, int))(big, (big = 5) + WriteAndWait(data, t));
+        data[t] = u.Item1.GetValueOrDefault() * 100 + u.Item2;
+    }
+
+    // A cast of the whole literal from one nullable type to another
+    [GpuKernel]
+    public static void CastBetweenNullablesKernel(int[] data, int[] other)
+    {
+        int t = ThreadIndex.X;
+        int? some = 300 + t;
+        var u = ((byte?, int))(some, (some = 5).GetValueOrDefault() + WriteAndWait(data, t));
+        data[t] = u.Item1.GetValueOrDefault() * 100 + u.Item2;
+    }
+
+    [GpuKernel]
+    public static void CastBetweenNullablesWithMaskKernel(int[] data, int[] other)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int t = ThreadIndex.X;
+        int? some = 300 + t;
+        var u = ((byte?, int))(some, (some = 5).GetValueOrDefault() + WriteAndWait(data, t));
+        data[t] = u.Item1.GetValueOrDefault() * 100 + u.Item2;
+    }
+
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void CastBetweenNullablesOnStateMachineKernel(int[] data, int[] other)
+    {
+        int t = ThreadIndex.X;
+        int? some = 300 + t;
+        var u = ((byte?, int))(some, (some = 5).GetValueOrDefault() + WriteAndWait(data, t));
+        data[t] = u.Item1.GetValueOrDefault() * 100 + u.Item2;
+    }
+
+    // A cast of a literal in a literal
+    [GpuKernel]
+    public static void CastNestedLiteralKernel(int[] data, int[] other)
+    {
+        int t = ThreadIndex.X;
+        int p = 1;
+        int big = 300 + t;
+        var u = (((byte, byte), int))((big, p), (big = 5) + WriteAndWait(data, t));
+        data[t] = u.Item1.Item1 * 100 + u.Item1.Item2 * 10 + u.Item2;
+    }
+
+    [GpuKernel]
+    public static void CastNestedLiteralWithMaskKernel(int[] data, int[] other)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int t = ThreadIndex.X;
+        int p = 1;
+        int big = 300 + t;
+        var u = (((byte, byte), int))((big, p), (big = 5) + WriteAndWait(data, t));
+        data[t] = u.Item1.Item1 * 100 + u.Item1.Item2 * 10 + u.Item2;
+    }
+
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void CastNestedLiteralOnStateMachineKernel(int[] data, int[] other)
+    {
+        int t = ThreadIndex.X;
+        int p = 1;
+        int big = 300 + t;
+        var u = (((byte, byte), int))((big, p), (big = 5) + WriteAndWait(data, t));
+        data[t] = u.Item1.Item1 * 100 + u.Item1.Item2 * 10 + u.Item2;
+    }
+
     // A split in parentheses, in a literal
     [GpuKernel]
     public static void ParenthesizedElementKernel(int[] data, int[] other)
@@ -975,6 +1077,39 @@ public static partial class TupleSplitOrderDifferentialKernels
         int t = ThreadIndex.X;
         int p = 1;
         int r = Weigh(p, checked((Raise(ref p))));
+        data[t] = r;
+    }
+
+    // Arithmetic outside checked(...), beside operands inside it
+    [GpuKernel]
+    public static void CheckedBesideArithmeticKernel(int[] data, int[] other)
+    {
+        int t = ThreadIndex.X;
+        int p = 1;
+        int r = Weigh(p * 2, checked(Weigh(p, Raise(ref p))));
+        data[t] = r;
+    }
+
+    [GpuKernel]
+    public static void CheckedBesideArithmeticWithMaskKernel(int[] data, int[] other)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int t = ThreadIndex.X;
+        int p = 1;
+        int r = Weigh(p * 2, checked(Weigh(p, Raise(ref p))));
+        data[t] = r;
+    }
+
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void CheckedBesideArithmeticOnStateMachineKernel(int[] data, int[] other)
+    {
+        int t = ThreadIndex.X;
+        int p = 1;
+        int r = Weigh(p * 2, checked(Weigh(p, Raise(ref p))));
         data[t] = r;
     }
 

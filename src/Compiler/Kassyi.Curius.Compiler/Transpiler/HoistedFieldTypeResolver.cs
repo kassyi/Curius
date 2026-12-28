@@ -69,7 +69,7 @@ internal static class HoistedFieldTypeResolver
         if (field.HasAnnotations(LoweringAnnotations.ArgumentTempAnnotationKind) &&
             semanticModel.GetConvertedTypeSymbol(initializer) is { } argumentConvertedType &&
             IsAcceptable(argumentConvertedType) &&
-            !IsExplicitArithmetic(semanticModel.GetSafeConversion(initializer)))
+            !IsExplicitValueConversion(semanticModel.GetSafeConversion(initializer)))
         {
             return argumentConvertedType;
         }
@@ -98,8 +98,8 @@ internal static class HoistedFieldTypeResolver
         return naturalType ?? convertedType;
     }
 
-    private static bool IsExplicitArithmetic(Conversion conversion) =>
-        (conversion.IsNumeric || conversion.IsEnumeration) && conversion.IsExplicit;
+    private static bool IsExplicitValueConversion(Conversion conversion) =>
+        (conversion.IsNumeric || conversion.IsEnumeration || conversion.IsNullable) && conversion.IsExplicit;
 
     /// <summary>The special type that the predefined type keyword <paramref name="kind"/> names, or <see langword="null"/>.</summary>
     internal static SpecialType? TryGetSpecialType(SyntaxKind kind) => kind switch

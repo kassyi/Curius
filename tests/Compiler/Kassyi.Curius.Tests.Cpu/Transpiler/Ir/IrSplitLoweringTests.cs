@@ -65,6 +65,7 @@ public class IrSplitLoweringTests
     [Scenario(TestScenario.Boundary)]
     [InlineData("SplitInParentheses", "None")]
     [InlineData("CheckedOperandsWithoutArithmetic", "None")]
+    [InlineData("ArithmeticBesideCheckedOperands", "None")]
     [InlineData("CheckedOperandsWithArithmetic", "OverflowContextOperand")]
     public void Rewrite_ParenthesesAroundOperands_LeaveOnlyWhatTheyChangeToTheSyntaxPasses(string kernel,
         string expected)

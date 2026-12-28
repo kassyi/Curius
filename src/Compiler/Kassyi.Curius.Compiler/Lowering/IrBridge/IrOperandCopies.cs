@@ -19,9 +19,12 @@ internal static class IrOperandCopies
     public static IrSpillApplySkip Check(ImmutableArray<IrSpillStep> steps, SyntaxNode root,
         SemanticModel semanticModel)
     {
+        // [WHY] All the steps are looked at together: the operands of checked(a[i] += Wait()) have no arithmetic, but the
+        // step that stores the result does, and it is a statement of its own only when they are copied out
         var readsOverflowContext = steps
             .AsStackEnumerable()
-            .Any(root, static (step, root) => ReadsOverflowContext(SyntaxOf(step, root)));
+            .Any(root, static (step, root) =>
+                SyntaxOf(step, root) is var syntax && IsInOverflowContext(syntax) && ReadsOverflowContext(syntax));
         foreach (var step in steps)
         {
             var skip = step switch
@@ -70,11 +73,13 @@ internal static class IrOperandCopies
             return IrSpillApplySkip.NoNaturalType;
         }
 
-        return readsOverflowContext &&
-               expression.Ancestors().AsStackEnumerable().Any(static node => node is CheckedExpressionSyntax)
+        return readsOverflowContext && IsInOverflowContext(expression)
             ? IrSpillApplySkip.OverflowContextOperand
             : IrSpillApplySkip.None;
     }
+
+    private static bool IsInOverflowContext(SyntaxNode syntax) =>
+        syntax.Ancestors().AsStackEnumerable().Any(static node => node is CheckedExpressionSyntax);
 
     private static SyntaxNode SyntaxOf(IrSpillStep step, SyntaxNode root) =>
         root.FindNode(step.Node.Source.Span, getInnermostNodeForTie: true);

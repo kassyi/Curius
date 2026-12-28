@@ -625,6 +625,32 @@
     result[0] = checked(TakePair((v = w, null), __curius_call_temp_1));
 }
 
+    // var pair = ((byte?, byte))(a[0], Suspend()); -> written by the IR
+    public void NullableTupleElementBeforeASplit()
+{
+    var __curius_arg_temp_0 = a[0];
+    var __curius_call_temp_1 = Suspend();
+    var pair = ((byte? , byte))(__curius_arg_temp_0, __curius_call_temp_1);
+}
+
+    // var pair = (((byte, long), int))((a[0], a[1]), Suspend()); -> written by the IR
+    public void NestedTupleCastBeforeASplit()
+{
+    var __curius_arg_temp_0 = a[0];
+    var __curius_arg_temp_1 = a[1];
+    var __curius_call_temp_2 = Suspend();
+    var pair = (((byte, long), int))((__curius_arg_temp_0, __curius_arg_temp_1), __curius_call_temp_2);
+}
+
+    // result[0] = TakePair((v + w, null), checked(TakePair((v = w, null), Suspend()))); -> written by the IR
+    public void ArithmeticBesideCheckedOperands()
+{
+    var __curius_arg_temp_0 = v + w;
+    var __curius_arg_temp_1 = v = w;
+    var __curius_call_temp_2 = Suspend();
+    result[0] = TakePair((__curius_arg_temp_0, null), checked(TakePair((__curius_arg_temp_1, null), __curius_call_temp_2)));
+}
+
     // Gpu.SyncThreads(); -> written by the IR
     public void SuspendOnDay()
 {

@@ -223,6 +223,33 @@ public class TupleSplitOrderDifferentialTests
         ["CheckedCastToWiderOnStateMachine"] = Case(nameof(K.CheckedCastToWiderOnStateMachineKernel),
             static (a, b) => K.LaunchCheckedCastToWiderOnStateMachineKernel(a, b, gridDimX: 1, blockDimX: Rows),
             CheckedCastToWider),
+        ["CastToNullable"] = Case(nameof(K.CastToNullableKernel),
+            static (a, b) => K.LaunchCastToNullableKernel(a, b, gridDimX: 1, blockDimX: Rows),
+            CastToNullable),
+        ["CastToNullableWithMask"] = Case(nameof(K.CastToNullableWithMaskKernel),
+            static (a, b) => K.LaunchCastToNullableWithMaskKernel(a, b, gridDimX: 1, blockDimX: Rows),
+            CastToNullable),
+        ["CastToNullableOnStateMachine"] = Case(nameof(K.CastToNullableOnStateMachineKernel),
+            static (a, b) => K.LaunchCastToNullableOnStateMachineKernel(a, b, gridDimX: 1, blockDimX: Rows),
+            CastToNullable),
+        ["CastBetweenNullables"] = Case(nameof(K.CastBetweenNullablesKernel),
+            static (a, b) => K.LaunchCastBetweenNullablesKernel(a, b, gridDimX: 1, blockDimX: Rows),
+            CastBetweenNullables),
+        ["CastBetweenNullablesWithMask"] = Case(nameof(K.CastBetweenNullablesWithMaskKernel),
+            static (a, b) => K.LaunchCastBetweenNullablesWithMaskKernel(a, b, gridDimX: 1, blockDimX: Rows),
+            CastBetweenNullables),
+        ["CastBetweenNullablesOnStateMachine"] = Case(nameof(K.CastBetweenNullablesOnStateMachineKernel),
+            static (a, b) => K.LaunchCastBetweenNullablesOnStateMachineKernel(a, b, gridDimX: 1, blockDimX: Rows),
+            CastBetweenNullables),
+        ["CastNestedLiteral"] = Case(nameof(K.CastNestedLiteralKernel),
+            static (a, b) => K.LaunchCastNestedLiteralKernel(a, b, gridDimX: 1, blockDimX: Rows),
+            CastNestedLiteral),
+        ["CastNestedLiteralWithMask"] = Case(nameof(K.CastNestedLiteralWithMaskKernel),
+            static (a, b) => K.LaunchCastNestedLiteralWithMaskKernel(a, b, gridDimX: 1, blockDimX: Rows),
+            CastNestedLiteral),
+        ["CastNestedLiteralOnStateMachine"] = Case(nameof(K.CastNestedLiteralOnStateMachineKernel),
+            static (a, b) => K.LaunchCastNestedLiteralOnStateMachineKernel(a, b, gridDimX: 1, blockDimX: Rows),
+            CastNestedLiteral),
         ["ParenthesizedElement"] = Case(nameof(K.ParenthesizedElementKernel),
             static (a, b) => K.LaunchParenthesizedElementKernel(a, b, gridDimX: 1, blockDimX: Rows),
             ParenthesizedElement),
@@ -277,6 +304,15 @@ public class TupleSplitOrderDifferentialTests
         ["ParenthesizedCheckedOnStateMachine"] = Case(nameof(K.ParenthesizedCheckedOnStateMachineKernel),
             static (a, b) => K.LaunchParenthesizedCheckedOnStateMachineKernel(a, b, gridDimX: 1, blockDimX: Rows),
             ParenthesizedChecked),
+        ["CheckedBesideArithmetic"] = Case(nameof(K.CheckedBesideArithmeticKernel),
+            static (a, b) => K.LaunchCheckedBesideArithmeticKernel(a, b, gridDimX: 1, blockDimX: Rows),
+            CheckedBesideArithmetic),
+        ["CheckedBesideArithmeticWithMask"] = Case(nameof(K.CheckedBesideArithmeticWithMaskKernel),
+            static (a, b) => K.LaunchCheckedBesideArithmeticWithMaskKernel(a, b, gridDimX: 1, blockDimX: Rows),
+            CheckedBesideArithmetic),
+        ["CheckedBesideArithmeticOnStateMachine"] = Case(nameof(K.CheckedBesideArithmeticOnStateMachineKernel),
+            static (a, b) => K.LaunchCheckedBesideArithmeticOnStateMachineKernel(a, b, gridDimX: 1, blockDimX: Rows),
+            CheckedBesideArithmetic),
         ["ParenthesizedOut"] = Case(nameof(K.ParenthesizedOutKernel),
             static (a, b) => K.LaunchParenthesizedOutKernel(a, b, gridDimX: 1, blockDimX: Rows),
             ParenthesizedOut),
@@ -506,6 +542,28 @@ public class TupleSplitOrderDifferentialTests
         data[t] = (int)(u.Item1 * 100 + u.Item2);
     }
 
+    private static void CastToNullable(int[] data, int[] other, int[] start, int t)
+    {
+        int big = 300 + t;
+        var u = ((byte?, int))(big, (big = 5) + WriteAndWait(data, t));
+        data[t] = u.Item1.GetValueOrDefault() * 100 + u.Item2;
+    }
+
+    private static void CastBetweenNullables(int[] data, int[] other, int[] start, int t)
+    {
+        int? some = 300 + t;
+        var u = ((byte?, int))(some, (some = 5).GetValueOrDefault() + WriteAndWait(data, t));
+        data[t] = u.Item1.GetValueOrDefault() * 100 + u.Item2;
+    }
+
+    private static void CastNestedLiteral(int[] data, int[] other, int[] start, int t)
+    {
+        int p = 1;
+        int big = 300 + t;
+        var u = (((byte, byte), int))((big, p), (big = 5) + WriteAndWait(data, t));
+        data[t] = u.Item1.Item1 * 100 + u.Item1.Item2 * 10 + u.Item2;
+    }
+
     private static void ParenthesizedElement(int[] data, int[] other, int[] start, int t)
     {
         int p = 1;
@@ -545,6 +603,13 @@ public class TupleSplitOrderDifferentialTests
     {
         int p = 1;
         int r = K.Weigh(p, checked((Raise(ref p))));
+        data[t] = r;
+    }
+
+    private static void CheckedBesideArithmetic(int[] data, int[] other, int[] start, int t)
+    {
+        int p = 1;
+        int r = K.Weigh(p * 2, checked(K.Weigh(p, Raise(ref p))));
         data[t] = r;
     }
 

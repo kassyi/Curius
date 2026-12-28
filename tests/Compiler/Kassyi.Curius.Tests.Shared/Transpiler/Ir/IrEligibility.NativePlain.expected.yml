@@ -2879,6 +2879,7 @@
 - {file: "Differential/ManagedParenthesizedComparisonDifferentialKernels.cu.cs", method: "ManagedParenthesizedComparisonDifferentialKernels.WaitPoint", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "Differential/ManagedParenthesizedComparisonDifferentialKernels.cu.cs", method: "ManagedParenthesizedComparisonDifferentialKernels.WaitValue", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "Differential/ManagedParenthesizedComparisonDifferentialKernels.cu.cs", method: "ManagedParenthesizedComparisonDifferentialKernels.WaitingCallInComparison", kind: "Kernel", count: 1}
+- {file: "Differential/ManagedParenthesizedComparisonDifferentialKernels.cu.cs", method: "ManagedParenthesizedComparisonDifferentialKernels.WaitingCallInComparisonOfATuple", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingAliasingDifferentialKernels.cu.cs", method: "MarshalingAliasingDifferentialKernels.AliasInAndRwArrayKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingAliasingDifferentialKernels.cu.cs", method: "MarshalingAliasingDifferentialKernels.AliasOutAndInArrayKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingAliasingDifferentialKernels.cu.cs", method: "MarshalingAliasingDifferentialKernels.AliasTwoInArraysKernel", kind: "Kernel", count: 1}
@@ -4953,7 +4954,6 @@
 - {file: "Differential/TupleLiteralDifferentialKernels.cu.cs", method: "TupleLiteralDifferentialKernels.ElementConversions", kind: "Kernel", count: 1}
 - {file: "Differential/TupleLiteralDifferentialKernels.cu.cs", method: "TupleLiteralDifferentialKernels.MakeWrappedPair", kind: "DeviceFunction", count: 1}
 - {file: "Differential/TupleLiteralDifferentialKernels.cu.cs", method: "TupleLiteralDifferentialKernels.MakeWrappedPair", reason: "UnsupportedForm", detail: "NativePlain:IrDefaultValue/Default", count: 1}
-- {file: "Differential/TupleLiteralDifferentialKernels.cu.cs", method: "TupleLiteralDifferentialKernels.MakeWrappedPair", unsupported: "NativePlain:IrAssignment/-", count: 1}
 - {file: "Differential/TupleLiteralDifferentialKernels.cu.cs", method: "TupleLiteralDifferentialKernels.MakeWrappedPair", unsupported: "NativePlain:IrConversion/Unsupported", count: 1}
 - {file: "Differential/TupleLiteralDifferentialKernels.cu.cs", method: "TupleLiteralDifferentialKernels.MakeWrappedPair", unsupported: "NativePlain:IrDefaultValue/Default", count: 1}
 - {file: "Differential/TupleLiteralDifferentialKernels.cu.cs", method: "TupleLiteralDifferentialKernels.MakeWrappedPair", unsupported: "NativePlain:IrTuple/-", count: 1}
@@ -4997,12 +4997,24 @@
 - {file: "Differential/TupleSplitOrderDifferentialKernels.cu.cs", method: "TupleSplitOrderDifferentialKernels.BranchKernel", kind: "Kernel", count: 1}
 - {file: "Differential/TupleSplitOrderDifferentialKernels.cu.cs", method: "TupleSplitOrderDifferentialKernels.BranchOnStateMachineKernel", kind: "Kernel", count: 1}
 - {file: "Differential/TupleSplitOrderDifferentialKernels.cu.cs", method: "TupleSplitOrderDifferentialKernels.BranchWithMaskKernel", kind: "Kernel", count: 1}
+- {file: "Differential/TupleSplitOrderDifferentialKernels.cu.cs", method: "TupleSplitOrderDifferentialKernels.CastBetweenNullablesKernel", kind: "Kernel", count: 1}
+- {file: "Differential/TupleSplitOrderDifferentialKernels.cu.cs", method: "TupleSplitOrderDifferentialKernels.CastBetweenNullablesOnStateMachineKernel", kind: "Kernel", count: 1}
+- {file: "Differential/TupleSplitOrderDifferentialKernels.cu.cs", method: "TupleSplitOrderDifferentialKernels.CastBetweenNullablesWithMaskKernel", kind: "Kernel", count: 1}
 - {file: "Differential/TupleSplitOrderDifferentialKernels.cu.cs", method: "TupleSplitOrderDifferentialKernels.CastFromFloatKernel", kind: "Kernel", count: 1}
 - {file: "Differential/TupleSplitOrderDifferentialKernels.cu.cs", method: "TupleSplitOrderDifferentialKernels.CastFromFloatOnStateMachineKernel", kind: "Kernel", count: 1}
 - {file: "Differential/TupleSplitOrderDifferentialKernels.cu.cs", method: "TupleSplitOrderDifferentialKernels.CastFromFloatWithMaskKernel", kind: "Kernel", count: 1}
+- {file: "Differential/TupleSplitOrderDifferentialKernels.cu.cs", method: "TupleSplitOrderDifferentialKernels.CastNestedLiteralKernel", kind: "Kernel", count: 1}
+- {file: "Differential/TupleSplitOrderDifferentialKernels.cu.cs", method: "TupleSplitOrderDifferentialKernels.CastNestedLiteralOnStateMachineKernel", kind: "Kernel", count: 1}
+- {file: "Differential/TupleSplitOrderDifferentialKernels.cu.cs", method: "TupleSplitOrderDifferentialKernels.CastNestedLiteralWithMaskKernel", kind: "Kernel", count: 1}
 - {file: "Differential/TupleSplitOrderDifferentialKernels.cu.cs", method: "TupleSplitOrderDifferentialKernels.CastToNarrowerKernel", kind: "Kernel", count: 1}
 - {file: "Differential/TupleSplitOrderDifferentialKernels.cu.cs", method: "TupleSplitOrderDifferentialKernels.CastToNarrowerOnStateMachineKernel", kind: "Kernel", count: 1}
 - {file: "Differential/TupleSplitOrderDifferentialKernels.cu.cs", method: "TupleSplitOrderDifferentialKernels.CastToNarrowerWithMaskKernel", kind: "Kernel", count: 1}
+- {file: "Differential/TupleSplitOrderDifferentialKernels.cu.cs", method: "TupleSplitOrderDifferentialKernels.CastToNullableKernel", kind: "Kernel", count: 1}
+- {file: "Differential/TupleSplitOrderDifferentialKernels.cu.cs", method: "TupleSplitOrderDifferentialKernels.CastToNullableOnStateMachineKernel", kind: "Kernel", count: 1}
+- {file: "Differential/TupleSplitOrderDifferentialKernels.cu.cs", method: "TupleSplitOrderDifferentialKernels.CastToNullableWithMaskKernel", kind: "Kernel", count: 1}
+- {file: "Differential/TupleSplitOrderDifferentialKernels.cu.cs", method: "TupleSplitOrderDifferentialKernels.CheckedBesideArithmeticKernel", kind: "Kernel", count: 1}
+- {file: "Differential/TupleSplitOrderDifferentialKernels.cu.cs", method: "TupleSplitOrderDifferentialKernels.CheckedBesideArithmeticOnStateMachineKernel", kind: "Kernel", count: 1}
+- {file: "Differential/TupleSplitOrderDifferentialKernels.cu.cs", method: "TupleSplitOrderDifferentialKernels.CheckedBesideArithmeticWithMaskKernel", kind: "Kernel", count: 1}
 - {file: "Differential/TupleSplitOrderDifferentialKernels.cu.cs", method: "TupleSplitOrderDifferentialKernels.CheckedCastToWiderKernel", kind: "Kernel", count: 1}
 - {file: "Differential/TupleSplitOrderDifferentialKernels.cu.cs", method: "TupleSplitOrderDifferentialKernels.CheckedCastToWiderOnStateMachineKernel", kind: "Kernel", count: 1}
 - {file: "Differential/TupleSplitOrderDifferentialKernels.cu.cs", method: "TupleSplitOrderDifferentialKernels.CheckedCastToWiderWithMaskKernel", kind: "Kernel", count: 1}
@@ -9590,15 +9602,13 @@
 - {file: "Syntax/TrailingDirectiveKernels.cu.cs", method: "TrailingDirectiveKernels.TrailingPragmaWithBarrierKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleElementNameKernels.InferredNameKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadInferred", kind: "DeviceFunction", count: 1}
-- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadInferred", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
-- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadInferred", unsupported: "NativePlain:IrAssignment/-", count: 4}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadInferred", reason: "UnsupportedForm", detail: "NativePlain:IrTuple/-", count: 1}
 - {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadInferred", unsupported: "NativePlain:IrBinary/UserDefined", count: 1}
 - {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadInferred", unsupported: "NativePlain:IrDefaultValue/Default", count: 2}
 - {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadInferred", unsupported: "NativePlain:IrFieldReference/TupleElement", count: 3}
 - {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadInferred", unsupported: "NativePlain:IrTuple/-", count: 1}
 - {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadNested", kind: "DeviceFunction", count: 1}
-- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadNested", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
-- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadNested", unsupported: "NativePlain:IrAssignment/-", count: 2}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadNested", reason: "UnsupportedForm", detail: "NativePlain:IrTuple/-", count: 1}
 - {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadNested", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
 - {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadNested", unsupported: "NativePlain:IrFieldReference/ImplicitField", count: 1}
 - {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadNested", unsupported: "NativePlain:IrFieldReference/TupleElement", count: 2}
@@ -11059,7 +11069,6 @@
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverElementOfConditionalArray", unsupported: "NativePlain:IrStructCreation/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillThroughTuple", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillThroughTuple", reason: "UnsupportedForm", detail: "NativePlain:IrTuple/-", count: 1}
-- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillThroughTuple", unsupported: "NativePlain:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillThroughTuple", unsupported: "NativePlain:IrFieldReference/ImplicitField", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillThroughTuple", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillThroughTuple", unsupported: "NativePlain:IrTuple/-", count: 1}
@@ -16937,6 +16946,7 @@
 - {file: "TestCases/Ir/IrSpillBranchCases.cs", method: "Cases.Suspend", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Ir/IrSpillBranchCases.cs", method: "Cases.SuspendWith", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Ir/IrSpillPlannerCases.cs", method: "Cases.ArgumentLeftOfAConditionalSplit", kind: "Kernel", count: 1}
+- {file: "TestCases/Ir/IrSpillPlannerCases.cs", method: "Cases.ArithmeticBesideCheckedOperands", kind: "Kernel", count: 1}
 - {file: "TestCases/Ir/IrSpillPlannerCases.cs", method: "Cases.BarrierStatement", kind: "Kernel", count: 1}
 - {file: "TestCases/Ir/IrSpillPlannerCases.cs", method: "Cases.Bump", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Ir/IrSpillPlannerCases.cs", method: "Cases.Bump", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
@@ -16976,6 +16986,8 @@
 - {file: "TestCases/Ir/IrSpillPlannerCases.cs", method: "Cases.NamedArgumentsInWrittenOrder", kind: "Kernel", count: 1}
 - {file: "TestCases/Ir/IrSpillPlannerCases.cs", method: "Cases.NarrowedTupleElementBeforeASplit", kind: "Kernel", count: 1}
 - {file: "TestCases/Ir/IrSpillPlannerCases.cs", method: "Cases.NestedCompound", kind: "Kernel", count: 1}
+- {file: "TestCases/Ir/IrSpillPlannerCases.cs", method: "Cases.NestedTupleCastBeforeASplit", kind: "Kernel", count: 1}
+- {file: "TestCases/Ir/IrSpillPlannerCases.cs", method: "Cases.NullableTupleElementBeforeASplit", kind: "Kernel", count: 1}
 - {file: "TestCases/Ir/IrSpillPlannerCases.cs", method: "Cases.OmittedNullableEnum", kind: "Kernel", count: 1}
 - {file: "TestCases/Ir/IrSpillPlannerCases.cs", method: "Cases.OrElseDeclarator", kind: "Kernel", count: 1}
 - {file: "TestCases/Ir/IrSpillPlannerCases.cs", method: "Cases.Pair", kind: "DeviceFunction", count: 1}

@@ -56,6 +56,9 @@ public class IrSpillPlannerTests
     [InlineData("TupleBeforeASplit", "spill[EarlierOperand](a[0]) split(Suspend())")]
     [InlineData("TupleThatWritesBeforeASplit",
         "spill[EarlierOperand](i) spill[EarlierOperand](Inc(ref i)) split(Suspend())")]
+    [InlineData("NullableTupleElementBeforeASplit", "spill[EarlierOperand](a[0]) split(Suspend())")]
+    [InlineData("NestedTupleCastBeforeASplit",
+        "spill[EarlierOperand](a[0]) spill[EarlierOperand](a[1]) split(Suspend())")]
     public void Plan_TupleLiteral_SpillsItsElements(string kernel, string expected)
     {
         Assert.Equal(expected, PrintLast(kernel));

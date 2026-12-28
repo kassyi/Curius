@@ -119,7 +119,13 @@ internal static class IrStayInPlace
     public static bool IsInsertedWithoutEffect(IrConversion conversion) =>
         conversion is { IsImplicit: true, Conversion.Method: null } &&
         (conversion.ExistsImplicitly ||
-         (!conversion.Conversion.IsChecked && CannotThrow(conversion.Conversion.Kind)));
+         // The elements of a tuple literal are converted one by one, so nothing is left to convert around the literal
+         conversion.Operand is IrTuple ||
+         (!conversion.Conversion.IsChecked &&
+          (CannotThrow(conversion.Conversion.Kind) ||
+           // Only reading the value of a T? can throw; (byte?)i and (byte?)n cannot
+           (conversion.Conversion.Kind == IrConversionKind.Nullable &&
+            !ExpressionTraps.UnwrapsNullable(conversion.Operand.Type, conversion.Type)))));
 
     /// <summary>
     /// The value to keep in a temporary for <paramref name="operand"/>: the operand, or what an inserted conversion

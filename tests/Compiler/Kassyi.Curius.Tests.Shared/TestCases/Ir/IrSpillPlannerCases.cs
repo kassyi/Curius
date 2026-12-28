@@ -401,6 +401,24 @@ public static class Cases
         result[0] = checked(TakePair((v = w, null), SuspendWith(v + w, 0)));
     }
 
+    [GpuKernel]
+    public static void NullableTupleElementBeforeASplit(int[] a, int[] result)
+    {
+        var pair = ((byte?, byte))(a[0], Suspend());
+    }
+
+    [GpuKernel]
+    public static void NestedTupleCastBeforeASplit(int[] a, int[] result)
+    {
+        var pair = (((byte, long), int))((a[0], a[1]), Suspend());
+    }
+
+    [GpuKernel]
+    public static void ArithmeticBesideCheckedOperands(int[] result, int v, int w)
+    {
+        result[0] = TakePair((v + w, null), checked(TakePair((v = w, null), Suspend())));
+    }
+
     // C# passes the omitted day as the constant 1, converted to DayOfWeek? with an explicit conversion
     [GpuDeviceFunction]
     public static int SuspendOnDay(int x, System.DayOfWeek? day = System.DayOfWeek.Monday)
