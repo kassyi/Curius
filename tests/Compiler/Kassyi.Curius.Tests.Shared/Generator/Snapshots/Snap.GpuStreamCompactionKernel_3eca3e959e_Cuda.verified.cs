@@ -346,7 +346,11 @@ int __curius_id_24_ai = __curius_sub_i32(__curius_mul_i32(__curius_id_13_stride,
 int __curius_id_25_bi = __curius_sub_i32(__curius_mul_i32(__curius_id_13_stride,__curius_add_i32(__curius_mul_i32(2,__curius_id_8_tid),2)),1);
 __curius_id_24_ai=__curius_add_i32(__curius_id_24_ai,__curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__GetConflictFreeOffset(__curius_id_24_ai));
 __curius_id_25_bi=__curius_add_i32(__curius_id_25_bi,__curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__GetConflictFreeOffset(__curius_id_25_bi));
-__curius_id_7_sharedMem[__curius_id_25_bi]+=__curius_id_7_sharedMem[__curius_id_24_ai];
+([&]() {
+auto&& __curius_seq_0 = __curius_id_7_sharedMem[__curius_id_25_bi];
+auto __curius_seq_1 = __curius_id_7_sharedMem[__curius_id_24_ai];
+return __curius_seq_0 = (unsigned int)(__curius_seq_0+__curius_seq_1);
+}());
 }
 __curius_id_13_stride=__curius_mul_i32(__curius_id_13_stride,2);
 }
@@ -375,7 +379,11 @@ int __curius_id_30_bi = __curius_sub_i32(__curius_mul_i32(__curius_id_13_stride,
 __curius_id_29_ai=__curius_add_i32(__curius_id_29_ai,__curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__GetConflictFreeOffset(__curius_id_29_ai));
 __curius_id_30_bi=__curius_add_i32(__curius_id_30_bi,__curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__GetConflictFreeOffset(__curius_id_30_bi));
 unsigned int __curius_id_31_temp = __curius_id_7_sharedMem[__curius_id_29_ai];
-__curius_id_7_sharedMem[__curius_id_29_ai]=__curius_id_7_sharedMem[__curius_id_30_bi];
+([&]() {
+auto&& __curius_seq_2 = __curius_id_7_sharedMem[__curius_id_29_ai];
+unsigned int __curius_seq_3 = __curius_id_7_sharedMem[__curius_id_30_bi];
+return __curius_seq_2 = __curius_seq_3;
+}());
 __curius_id_7_sharedMem[__curius_id_30_bi]+=__curius_id_31_temp;
 }
 }

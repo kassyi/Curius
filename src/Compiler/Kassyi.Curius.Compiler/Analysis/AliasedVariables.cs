@@ -2,9 +2,10 @@ namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// The locals and parameters of a member that have another name besides their own: their address is taken
-/// (<c>&amp;x</c>), a <c>ref</c> expression names them (<c>ref int r = ref x;</c>, <c>return ref x;</c>), or a lambda
-/// or local function captures them (the lambda of a Gpu macro such as <c>Gpu.ForUnroll</c> is expanded in place and
-/// captures nothing). A write through the other name changes them, so <see cref="ExpressionEffects"/> treats
+/// (<c>&amp;x</c>, also by a fixed-size buffer that becomes a pointer), a <c>ref</c> expression names them
+/// (<c>ref int r = ref x;</c>, <c>return ref x;</c>), a call takes them by reference and may hand the reference back,
+/// or a lambda or local function captures them (the lambda of a Gpu macro such as <c>Gpu.ForUnroll</c> is expanded in
+/// place and captures nothing). A write through the other name changes them, so <see cref="ExpressionEffects"/> treats
 /// them as memory.
 /// </summary>
 /// <remarks>
@@ -28,15 +29,16 @@ internal static class AliasedVariables
     /// </summary>
     public static bool Contains(ISymbol variable, Compilation compilation)
     {
-        if (variable.DeclaringSyntaxReferences.Length == 0 ||
-            variable.DeclaringSyntaxReferences[0] is not { } reference ||
-            !compilation.ContainsSyntaxTree(reference.SyntaxTree) ||
-            GetOutermostMember(reference.GetSyntax()) is not { } member)
+        if (GetDeclaration(variable) is not { } reference ||
+            !compilation.ContainsSyntaxTree(reference.SyntaxTree))
         {
             return false;
         }
 
-        return s_aliased.GetValue(member, m => Collect(m, compilation)).Contains(reference.Span);
+        // A parameter that a type declares, not a member: a member reads a parameter of the primary constructor from a
+        // field of its struct, which this and the other members reach as well
+        return GetOutermostMember(reference.GetSyntax()) is not { } member ||
+               s_aliased.GetValue(member, m => Collect(m, compilation)).Contains(reference.Span);
     }
 
     // The outermost member that holds node. A top-level statement (GlobalStatementSyntax) counts as its own member;
@@ -67,12 +69,18 @@ internal static class AliasedVariables
                 case PrefixUnaryExpressionSyntax addressOf when addressOf.IsKind(SyntaxKind.AddressOfExpression):
                     AddRoot(addressOf.Operand, model, aliased);
                     break;
+                case MemberAccessExpressionSyntax buffer when IsBufferAddress(buffer, model):
+                    AddRoot(buffer, model, aliased);
+                    break;
                 case RefExpressionSyntax reference:
                     AddRoot(reference.Expression, model, aliased);
                     break;
-                case InvocationExpressionSyntax invocation
-                    when model.GetSymbolInfo(invocation).Symbol is IMethodSymbol { RefKind: not RefKind.None }:
-                    AddReferenceArguments(invocation, model, aliased);
+                // foreach (ref int e in buffer): e is an element of buffer
+                case ForEachStatementSyntax { Type: RefTypeSyntax } loop:
+                    AddRoot(loop.Expression, model, aliased);
+                    break;
+                case InvocationExpressionSyntax invocation:
+                    AddCall(invocation, model, aliased);
                     break;
                 case AnonymousFunctionExpressionSyntax lambda when !IsMacroBody(lambda, model):
                     AddCaptured(lambda, model, aliased);
@@ -86,21 +94,81 @@ internal static class AliasedVariables
         return aliased;
     }
 
-    // A call that returns by reference may return one of its ref arguments: Choose(ref x, ref y)
-    private static void AddReferenceArguments(
+    // The variables that a call may give another name: its receiver (u.GetRef(), v.Self() of a this ref parameter) and
+    // the arguments that it takes by reference
+    private static void AddCall(
         InvocationExpressionSyntax invocation,
         SemanticModel model,
         HashSet<TextSpan> aliased
     )
     {
-        foreach (var argument in invocation.ArgumentList.Arguments)
+        var method = model.GetSymbolInfo(invocation).Symbol as IMethodSymbol;
+        AddReferenceArguments(method, invocation.ArgumentList.Arguments, model, aliased);
+        if (method is { IsStatic: false } or { MethodKind: MethodKind.ReducedExtension } &&
+            invocation.Expression is MemberAccessExpressionSyntax access &&
+            model.GetTypeInfo(access.Expression).Type is { IsValueType: true } &&
+            MayReturnReceiver(method) &&
+            IsVariable(access.Expression, model))
         {
-            if (argument.RefKindKeyword.IsKind(SyntaxKind.RefKeyword, SyntaxKind.InKeyword))
+            AddRoot(access.Expression, model, aliased);
+        }
+    }
+
+    // A call that returns a reference may return one of its arguments: Choose(ref x, ref y), Pick(x) of an in parameter
+    // (Pick(x + 1), and Pick(x) of an in long parameter and an int x, pass a temporary, not x). A call without a symbol
+    // (a function pointer) counts as one that does
+    private static void AddReferenceArguments(
+        IMethodSymbol? method,
+        SeparatedSyntaxList<ArgumentSyntax> arguments,
+        SemanticModel model,
+        HashSet<TextSpan> aliased
+    )
+    {
+        if (method != null && !MayReturnReference(method))
+        {
+            return;
+        }
+
+        for (var i = 0; i < arguments.Count; i++)
+        {
+            var expression = arguments[i].Expression;
+            if (arguments[i].RefKindKeyword.IsKind(SyntaxKind.RefKeyword, SyntaxKind.InKeyword) ||
+                (method?.FindParameter(arguments, i)?.RefKind is RefKind.In or RefKind.RefReadOnlyParameter &&
+                 model.GetConversion(expression).IsIdentity &&
+                 IsVariable(expression, model)))
             {
-                AddRoot(argument.Expression, model, aliased);
+                AddRoot(expression, model, aliased);
             }
         }
     }
+
+    // A form without an operation counts as a variable
+    private static bool IsVariable(ExpressionSyntax expression, SemanticModel model) =>
+        model.GetSafeOperation(expression.UnwrapValueWrappers()) is not { } operation || operation.IsVariable();
+
+    // By its result or by an out parameter. A ref struct cannot carry the reference: device code has neither ref fields
+    // (#2500) nor a span of a variable (#2502)
+    private static bool MayReturnReference(IMethodSymbol method) =>
+        method.RefKind != RefKind.None ||
+        method.ReturnType is IPointerTypeSymbol ||
+        method.Parameters
+            .AsStackEnumerable()
+            .Any(static parameter => parameter is { RefKind: RefKind.Out, Type: IPointerTypeSymbol });
+
+    // An extension method returns its this parameter as any other one, when it takes it by reference
+    private static bool MayReturnReceiver(IMethodSymbol method) =>
+        MayReturnReference(method) &&
+        (method.ReducedFrom?.Parameters[0] ?? GetExtensionReceiver(method)) is not { RefKind: RefKind.None };
+
+    private static IParameterSymbol? GetExtensionReceiver(IMethodSymbol method) =>
+        method.ContainingType is { IsExtension: true } extension ? extension.ExtensionParameter : null;
+
+    // A fixed-size buffer is the address of its first element (int* p = s.Buffer, Set(s.Buffer)), except where it is
+    // indexed (s.Buffer[i])
+    private static bool IsBufferAddress(MemberAccessExpressionSyntax access, SemanticModel model) =>
+        access.IsKind(SyntaxKind.SimpleMemberAccessExpression) &&
+        access.Parent is not ElementAccessExpressionSyntax &&
+        model.GetSymbolInfo(access).Symbol is IFieldSymbol { IsFixedSizeBuffer: true };
 
     // The lambda of a Gpu macro (Gpu.ForUnroll, Gpu.GridStrideLoop ...), whose body the transpiler expands in place: it
     // is not a closure, so what it names is not captured
@@ -125,11 +193,19 @@ internal static class AliasedVariables
 
     private static void AddDeclaration(ISymbol variable, HashSet<TextSpan> aliased)
     {
-        if (variable.DeclaringSyntaxReferences.Length > 0)
+        if (GetDeclaration(variable) is { } declaration)
         {
-            aliased.Add(variable.DeclaringSyntaxReferences[0].Span);
+            aliased.Add(declaration.Span);
         }
     }
+
+    // The declaration of variable, or for the value parameter of a setter, which has none, its accessor
+    private static SyntaxReference? GetDeclaration(ISymbol variable) =>
+        variable.DeclaringSyntaxReferences is [var declaration, ..]
+            ? declaration
+            : variable is IParameterSymbol { ContainingSymbol.DeclaringSyntaxReferences: [var accessor, ..] }
+                ? accessor
+                : null;
 
     private static bool IsDeclaredIn(ISymbol symbol, SyntaxNode function) =>
         symbol.DeclaringSyntaxReferences
@@ -138,16 +214,15 @@ internal static class AliasedVariables
                 reference.SyntaxTree == f.SyntaxTree && f.Span.Contains(reference.Span)
             );
 
-    // The local or parameter that a location starts at: x, x.Field, x.Inline[i] (a struct holds its fields)
+    // The local or parameter that a location starts at: x, x.Field, x.Inline[i] (a struct holds its fields), each also
+    // in parentheses, checked or unchecked, or with !
     private static void AddRoot(ExpressionSyntax expression, SemanticModel model, HashSet<TextSpan> aliased)
     {
         while (true)
         {
+            expression = expression.UnwrapValueWrappers();
             switch (expression)
             {
-                case ParenthesizedExpressionSyntax parenthesized:
-                    expression = parenthesized.Expression;
-                    continue;
                 case MemberAccessExpressionSyntax access when access.IsKind(SyntaxKind.SimpleMemberAccessExpression) &&
                                                               model.GetTypeInfo(access.Expression).Type is
                                                                   { IsValueType: true }:
@@ -158,16 +233,37 @@ internal static class AliasedVariables
                     expression = element.Expression;
                     continue;
                 case IdentifierNameSyntax identifier:
-                    if (model.GetSymbolInfo(identifier).Symbol is { } variable &&
-                        variable is ILocalSymbol or IParameterSymbol { RefKind: RefKind.None })
+                    AddVariable(identifier, model, aliased);
+                    return;
+                // Memory: a member or an element of a class, an array or a pointer, *p, this
+                case MemberAccessExpressionSyntax or ElementAccessExpressionSyntax or ThisExpressionSyntax:
+                case PrefixUnaryExpressionSyntax indirection
+                    when indirection.IsKind(SyntaxKind.PointerIndirectionExpression):
+                // Collect reads the ref branches of a ref conditional and the variables that a call takes by reference
+                // (Choose(ref x, ref y)) by themselves
+                case ConditionalExpressionSyntax or RefExpressionSyntax or InvocationExpressionSyntax:
+                    return;
+                // A form not listed: every variable it names may be the location
+                default:
+                    foreach (var node in expression.DescendantNodesAndSelf())
                     {
-                        AddDeclaration(variable, aliased);
+                        if (node is IdentifierNameSyntax named)
+                        {
+                            AddVariable(named, model, aliased);
+                        }
                     }
 
                     return;
-                default:
-                    return;
             }
+        }
+    }
+
+    private static void AddVariable(IdentifierNameSyntax name, SemanticModel model, HashSet<TextSpan> aliased)
+    {
+        if (model.GetSymbolInfo(name).Symbol is { } variable &&
+            variable is ILocalSymbol or IParameterSymbol { RefKind: RefKind.None })
+        {
+            AddDeclaration(variable, aliased);
         }
     }
 }

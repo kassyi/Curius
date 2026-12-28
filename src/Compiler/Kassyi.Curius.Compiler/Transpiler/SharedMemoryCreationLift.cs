@@ -39,7 +39,7 @@ internal static class SharedMemoryCreationLift
         context.Emitter.SharedMemoryLifts[creation] = number;
         var statement = creation.FirstAncestorOrSelf<StatementSyntax>();
         SharedMemoryDeclarationWriter.Write(SharedMemoryName.Lifted(NamePrefix + number), creation,
-            type.TypeArguments[0], statement != null && GotoJumpAnalysis.MayBeJumpedOver(statement), ref context);
+            type, statement != null && GotoJumpAnalysis.MayBeJumpedOver(statement), ref context);
         context.Emitter.Writer.AppendLine();
     }
 

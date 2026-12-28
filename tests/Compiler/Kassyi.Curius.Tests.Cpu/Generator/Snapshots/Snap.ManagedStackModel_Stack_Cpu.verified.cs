@@ -301,7 +301,7 @@ bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_input;
 CuriusArray<int> __curius_id_1_output;
 int __curius_id_2_n;
-int* __curius_id_3_s;
+__curius_shared_memory<int> __curius_id_3_s;
 int __curius_id_4_tid;
 int __curius_arg_temp_0;
 int __curius_call_temp_1;
@@ -322,9 +322,13 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-__curius_ctx->__curius_id_3_s={ (int*)__curius_allocate_smem_static(0xe35ebcc0896db5e5ull, (64) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_3_s={ __curius_new_smem_static<int>(0xe35ebcc0896db5e5ull, 64) };
 __curius_ctx->__curius_id_4_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_3_s[__curius_ctx->__curius_id_4_tid]=__curius_array_at(__curius_ctx->__curius_id_0_input, __curius_ctx->__curius_id_4_tid, 674592101u);
+([&]() {
+auto&& __curius_seq_0 = __curius_ctx->__curius_id_3_s[__curius_ctx->__curius_id_4_tid];
+int __curius_seq_1 = __curius_array_at(__curius_ctx->__curius_id_0_input, __curius_ctx->__curius_id_4_tid, 674592101u);
+return __curius_seq_0 = __curius_seq_1;
+}());
 __curius_yielded_for_block_barrier=true;
 __curius_state=1;
 return;

@@ -13,14 +13,19 @@ namespace Kassyi.Curius.Compiler.Analysis;
 /// <param name="Parameters">The parameters of the lambda or local function.</param>
 /// <param name="HasUniformIndex">Whether the last parameter is the index of a <c>Gpu.ForUnroll</c> body.</param>
 /// <param name="Call">The call that runs a <see cref="SplicedBodyKind.LocalFunctionCall"/> body.</param>
-/// <param name="CallGraph">The Roslyn graph of <paramref name="Call"/>.</param>
+/// <param name="CallGraph">The Roslyn graph of <paramref name="Call"/> or <paramref name="Context"/>.</param>
+/// <param name="Context">
+/// The <c>ref</c> argument that the first parameter of a <c>Gpu.ForUnroll</c> body is another name for, when the call has
+/// one.
+/// </param>
 internal readonly record struct SplicedBody(
     SplicedBodyKind Kind,
     SyntaxNode Syntax,
     ImmutableArray<IParameterSymbol> Parameters,
     bool HasUniformIndex = false,
     IInvocationOperation? Call = null,
-    Microsoft.CodeAnalysis.FlowAnalysis.ControlFlowGraph? CallGraph = null)
+    Microsoft.CodeAnalysis.FlowAnalysis.ControlFlowGraph? CallGraph = null,
+    IArgumentOperation? Context = null)
 {
     /// <summary>Whether the body may run at another time than where it is spliced, outside the state machine's splits.</summary>
     public bool IsOpaque => Kind != SplicedBodyKind.Macro;

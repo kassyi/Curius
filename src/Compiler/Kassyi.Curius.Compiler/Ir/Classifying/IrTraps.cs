@@ -42,8 +42,8 @@ internal static class IrTraps
 
     /// <summary>
     /// Whether evaluating <paramref name="expression"/> runs a check that the emitted C++ writes:
-    /// <see cref="MayTrap(IrExpression, IrTrapReading)"/> without the errors that no writer checks yet (the index of
-    /// a <c>SharedMemory&lt;T&gt;</c>), as <see cref="ExpressionTraps.EmitsCheck"/> over the IR.
+    /// <see cref="MayTrap(IrExpression, IrTrapReading)"/> without the errors that no writer checks yet (the access
+    /// through a pointer), as <see cref="ExpressionTraps.EmitsCheck"/> over the IR.
     /// </summary>
     public static bool EmitsCheck(IrExpression expression, IrTrapReading reading) =>
         reading == IrTrapReading.Decided
@@ -64,8 +64,8 @@ internal static class IrTraps
             : EmitsCheck(target, reading);
 
     // The errors C# defines that no writer checks yet: the access through a pointer (*p, p[i]; an opaque node, whose
-    // operands are read from its operation) and the index of a SharedMemory<T>. Remove a line when its writer starts to
-    // check the error. Nullable<T>.HasValue never fails, so there is no check to write.
+    // operands are read from its operation). Remove a line when its writer starts to check the error.
+    // Nullable<T>.HasValue never fails, so there is no check to write.
     private static bool IsUnchecked(IrExpression expression) => expression switch
     {
         IrPropertyReference
@@ -75,8 +75,6 @@ internal static class IrTraps
                 Name: "HasValue", ContainingType.OriginalDefinition.SpecialType: SpecialType.System_Nullable_T
             }
         } => true,
-        IrPropertyReference { Property: { IsIndexer: true, ContainingType: var container } } =>
-            container.IsSharedMemoryType(),
         IrOpaqueExpression { Operation: { } operation } =>
             ExpressionTraps.IsPointerAccess(operation) && !ExpressionTraps.OperandsEmitCheck(operation),
         _ => false
