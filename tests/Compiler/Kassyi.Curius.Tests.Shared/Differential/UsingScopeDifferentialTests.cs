@@ -166,6 +166,24 @@ public class UsingScopeDifferentialTests
 
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
+    public void Using_LaterDeclaratorSplits_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, meet, ones) =>
+                UsingScopeDifferentialKernels.LaunchLaterDeclaratorSplitsKernel(
+                    log, meet, ones, blockDimX: Lanes),
+            UsingScopeDifferentialOracle.LaterDeclaratorSplits);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_UnreachedCallToDiscard_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, meet, ones) =>
+                UsingScopeDifferentialKernels.LaunchUnreachedCallToDiscardKernel(
+                    log, meet, ones, blockDimX: Lanes),
+            UsingScopeDifferentialOracle.UnreachedCallToDiscard);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
     public void Using_FunctionInInitializer_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, meet, ones) =>
@@ -235,6 +253,42 @@ public class UsingScopeDifferentialTests
                 UsingScopeDifferentialKernels.LaunchStackArrayOfUnreachedCallKernel(
                     log, meet, ones, blockDimX: Lanes),
             UsingScopeDifferentialOracle.StackArrayOfUnreachedCall);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_UnreachedCallInOwnInitializer_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, meet, ones) =>
+                UsingScopeDifferentialKernels.LaunchUnreachedCallInOwnInitializerKernel(
+                    log, meet, ones, blockDimX: Lanes),
+            UsingScopeDifferentialOracle.UnreachedCallInOwnInitializer);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_UnreachedCallInLaterDeclarator_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, meet, ones) =>
+                UsingScopeDifferentialKernels.LaunchUnreachedCallInLaterDeclaratorKernel(
+                    log, meet, ones, blockDimX: Lanes),
+            UsingScopeDifferentialOracle.UnreachedCallInLaterDeclarator);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_UnreachedCallsOfLabeledFunction_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, meet, ones) =>
+                UsingScopeDifferentialKernels.LaunchUnreachedCallsOfLabeledFunctionKernel(
+                    log, meet, ones, blockDimX: Lanes),
+            UsingScopeDifferentialOracle.UnreachedCallsOfLabeledFunction);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_UnreachedCallWithoutBarrierInBlock_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, meet, ones) =>
+                UsingScopeDifferentialKernels.LaunchUnreachedCallWithoutBarrierInBlockKernel(
+                    log, meet, ones, blockDimX: Lanes),
+            UsingScopeDifferentialOracle.UnreachedCallWithoutBarrierInBlock);
 
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]

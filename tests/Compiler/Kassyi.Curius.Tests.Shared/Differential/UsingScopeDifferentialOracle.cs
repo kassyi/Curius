@@ -243,6 +243,29 @@ internal static class UsingScopeDifferentialOracle
         log[t] = (log[t] * 10) + 9;
     }
 
+    public static void LaterDeclaratorSplits(int t, long[] log, int[] ones)
+    {
+        log[t] = (log[t] * 10) + 6;
+        using UsingScopeRecorder a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 },
+            b = new UsingScopeRecorder { Log = log, Slot = t, Id = 3 };
+        log[t] = (log[t] * 10) + b.Id;
+    }
+
+    public static void UnreachedCallToDiscard(int t, long[] log, int[] ones)
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            goto Next;
+            _ = Get();
+            Next:
+            using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 2 };
+            int Get() => a.Id + 3;
+            log[t] = (log[t] * 10) + 1;
+        }
+
+        log[t] = (log[t] * 10) + 9;
+    }
+
     public static void FunctionInInitializer(int t, long[] log, int[] ones)
     {
         for (int i = 0; i < 2; i++)
@@ -398,6 +421,74 @@ internal static class UsingScopeDifferentialOracle
             using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 };
             var digits = new int[] { 1, 2 };
             int Get() => digits[1] + 3;
+            log[t] = (log[t] * 10) + Get();
+        }
+
+        log[t] = (log[t] * 10) + 9;
+    }
+
+    public static void UnreachedCallInOwnInitializer(int t, long[] log, int[] ones)
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = false ? Get() : 1 };
+            int Get() => a.Id + 3;
+            log[t] = (log[t] * 10) + Get();
+        }
+
+        log[t] = (log[t] * 10) + 9;
+    }
+
+    public static void UnreachedCallInLaterDeclarator(int t, long[] log, int[] ones)
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            using UsingScopeRecorder a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 },
+                b = new UsingScopeRecorder { Log = log, Slot = t, Id = false ? Get() : a.Id + 1 };
+            int Get() => b.Id + 3;
+            log[t] = (log[t] * 10) + Get();
+        }
+
+        log[t] = (log[t] * 10) + 9;
+    }
+
+    public static void UnreachedCallsOfLabeledFunction(int t, long[] log, int[] ones)
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            if (false)
+            {
+                log[t] = Get();
+            }
+
+            while (false)
+                Show();
+
+            bool never = false && Get() == 1;
+            using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 };
+            int two = 2;
+            if (ones[0] == 0)
+            {
+                goto Declare;
+            }
+
+            log[t] = (log[t] * 10) + 6;
+            Declare:
+            int Get() => a.Id + two;
+            void Show() => log[t] = (log[t] * 10) + Get() + 1;
+            log[t] = (log[t] * 10) + (never ? 7 : Get());
+            Show();
+        }
+
+        log[t] = (log[t] * 10) + 9;
+    }
+
+    public static void UnreachedCallWithoutBarrierInBlock(int t, long[] log, int[] ones)
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = false ? Get() : 1 };
+            int Get() => a.Id + 3;
             log[t] = (log[t] * 10) + Get();
         }
 

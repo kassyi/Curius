@@ -20,14 +20,15 @@ public class CapturedLocalAheadDiagnosticsTests
 
         Assert.Equal(
             [
-                (DiagnosticOrigin.Analyzer, 32, 19, 32, 69),
-                (DiagnosticOrigin.Analyzer, 45, 19, 45, 90),
-                (DiagnosticOrigin.Analyzer, 64, 19, 64, 69)
+                (DiagnosticOrigin.Analyzer, 38, 19, 38, 69),
+                (DiagnosticOrigin.Analyzer, 54, 19, 54, 69),
+                (DiagnosticOrigin.Analyzer, 77, 19, 77, 69),
+                (DiagnosticOrigin.Analyzer, 96, 19, 96, 69)
             ],
             diagnostics.Ranges(
                 CuriusDiagnostics.UnsupportedSyntax.Id,
                 "local that a local function captures and uses above its declaration"));
-        Assert.Equal(3, diagnostics.Length);
+        Assert.Equal(4, diagnostics.Length);
     }
 
     // The out variable of the initializer is captured, not the using variable: only the form C++ cannot declare is

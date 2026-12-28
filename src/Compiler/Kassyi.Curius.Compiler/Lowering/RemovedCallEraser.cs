@@ -40,6 +40,26 @@ internal sealed class RemovedCallEraser : CSharpSyntaxRewriter
             ? body
             : new RemovedCallEraser(semanticModel).Visit(body) as BlockSyntax ?? body;
 
+    // A block that never runs (NeverRunCode) becomes the empty block { }
+    public override SyntaxNode? Visit(SyntaxNode? node) =>
+        node is StatementSyntax && NeverRunCode.IsLeftOut(node, _semanticModel)
+            ? SyntaxFactory.Block().WithTriviaFrom(node).WithOriginalSpanFrom(node)
+            : base.Visit(node);
+
+    // A call that never runs has no value; default(T) keeps the type of the expression around it
+    public override SyntaxNode? VisitInvocationExpression(InvocationExpressionSyntax node) =>
+        NeverRunCode.IsLeftOut(node, _semanticModel) &&
+        _semanticModel.GetSymbol(node) is IMethodSymbol
+        {
+            ReturnsVoid: false,
+            DeclaringSyntaxReferences: [var reference]
+        } &&
+        reference.GetSyntax() is LocalFunctionStatementSyntax { ReturnType: var type }
+            ? SyntaxFactory.DefaultExpression(type.WithoutTrivia())
+                .WithSpilledTypeSpanFrom(type, _semanticModel.Compilation)
+                .WithTriviaFrom(node)
+            : base.VisitInvocationExpression(node);
+
     public override SyntaxNode? VisitExpressionStatement(ExpressionStatementSyntax node) =>
         RemovedCalls.IsRemovedCall(node.Expression, _semanticModel)
             ? ToEmptyStatement(node)

@@ -395,6 +395,36 @@ public static partial class UsingScopeDifferentialKernels
     }
 
     [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void LaterDeclaratorSplitsKernel(long[] log, int[] meet, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        Gpu.SyncThreads();
+        log[t] = (log[t] * 10) + 6;
+        using UsingScopeRecorder a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 },
+            b = new UsingScopeRecorder { Log = log, Slot = t, Id = Warp.ShuffleSync(0xFFFFFFFFu, 3, 0) };
+        log[t] = (log[t] * 10) + b.Id;
+    }
+
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void UnreachedCallToDiscardKernel(long[] log, int[] meet, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        for (int i = 0; i < 2; i++)
+        {
+            Gpu.SyncThreads();
+            goto Next;
+            _ = Get();
+            Next:
+            using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 2 };
+            int Get() => a.Id + 3;
+            log[t] = (log[t] * 10) + 1;
+        }
+
+        Gpu.SyncThreads();
+        log[t] = (log[t] * 10) + 9;
+    }
+
+    [GpuKernel(CpuExecutionModel.StateMachine)]
     public static void FunctionInInitializerKernel(long[] log, int[] meet, int[] ones)
     {
         int t = ThreadIndex.X;
@@ -579,6 +609,89 @@ public static partial class UsingScopeDifferentialKernels
             using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 };
             var digits = new int[] { 1, 2 };
             int Get() => digits[1] + 3;
+            log[t] = (log[t] * 10) + Get();
+        }
+
+        Gpu.SyncThreads();
+        log[t] = (log[t] * 10) + 9;
+    }
+
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void UnreachedCallInOwnInitializerKernel(long[] log, int[] meet, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        for (int i = 0; i < 2; i++)
+        {
+            Gpu.SyncThreads();
+            using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = false ? Get() : 1 };
+            int Get() => a.Id + 3;
+            log[t] = (log[t] * 10) + Get();
+        }
+
+        Gpu.SyncThreads();
+        log[t] = (log[t] * 10) + 9;
+    }
+
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void UnreachedCallInLaterDeclaratorKernel(long[] log, int[] meet, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        for (int i = 0; i < 2; i++)
+        {
+            Gpu.SyncThreads();
+            using UsingScopeRecorder a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 },
+                b = new UsingScopeRecorder { Log = log, Slot = t, Id = false ? Get() : a.Id + 1 };
+            int Get() => b.Id + 3;
+            log[t] = (log[t] * 10) + Get();
+        }
+
+        Gpu.SyncThreads();
+        log[t] = (log[t] * 10) + 9;
+    }
+
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void UnreachedCallsOfLabeledFunctionKernel(long[] log, int[] meet, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        for (int i = 0; i < 2; i++)
+        {
+            Gpu.SyncThreads();
+            if (false)
+            {
+                log[t] = Get();
+            }
+
+            while (false)
+                Show();
+
+            bool never = false && Get() == 1;
+            using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 };
+            int two = 2;
+            if (ones[0] == 0)
+            {
+                goto Declare;
+            }
+
+            log[t] = (log[t] * 10) + 6;
+            Declare:
+            int Get() => a.Id + two;
+            void Show() => log[t] = (log[t] * 10) + Get() + 1;
+            log[t] = (log[t] * 10) + (never ? 7 : Get());
+            Show();
+        }
+
+        Gpu.SyncThreads();
+        log[t] = (log[t] * 10) + 9;
+    }
+
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void UnreachedCallWithoutBarrierInBlockKernel(long[] log, int[] meet, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        for (int i = 0; i < 2; i++)
+        {
+            using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = false ? Get() : 1 };
+            int Get() => a.Id + 3;
             log[t] = (log[t] * 10) + Get();
         }
 

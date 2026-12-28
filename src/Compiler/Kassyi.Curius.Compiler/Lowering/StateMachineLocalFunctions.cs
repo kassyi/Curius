@@ -109,7 +109,8 @@ internal static class StateMachineLocalFunctions
         {
             if (descendant is SimpleNameSyntax name &&
                 !(name is IdentifierNameSyntax identifier &&
-                  HoistedVariableAnalysis.IsNonValueIdentifierPosition(identifier)))
+                  HoistedVariableAnalysis.IsNonValueIdentifierPosition(identifier)) &&
+                (semanticModel == null || !NeverRunCode.IsInLeftOut(name, semanticModel)))
             {
                 references.Add(LoweringIdentity.ForReference(name, semanticModel));
             }

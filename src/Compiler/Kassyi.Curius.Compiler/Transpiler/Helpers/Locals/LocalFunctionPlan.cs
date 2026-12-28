@@ -169,7 +169,8 @@ internal sealed class LocalFunctionPlan
             .AsStackEnumerable()
             .OfType<IdentifierNameSyntax>()
             .Any((function, name, model), static (identifier, state) =>
-                identifier.Identifier.ValueText == state.name && Names(state.function, identifier, state.model));
+                identifier.Identifier.ValueText == state.name && Names(state.function, identifier, state.model) &&
+                !NeverRunCode.IsInLeftOut(identifier, state.model));
 
     /// <summary>
     /// The local function at <paramref name="index"/> and the ones that lead to each other with it, in order.
@@ -242,7 +243,8 @@ internal sealed class LocalFunctionPlan
         return function
             .DescendantNodes()
             .AsStackEnumerable()
-            .Any(identity, static (node, id) => id.IsReferencedBy(node));
+            .Any((identity, model), static (node, state) =>
+                state.identity.IsReferencedBy(node) && !NeverRunCode.IsInLeftOut(node, state.model));
     }
 
     private static int[][] FindUses(IReadOnlyList<StatementSyntax> statements, SemanticModel model)
@@ -284,7 +286,8 @@ internal sealed class LocalFunctionPlan
                 {
                     var function = candidates[c];
                     if (Array.IndexOf(used, function, 0, usedCount) < 0 &&
-                        Names(statements[function], identifier, model))
+                        Names(statements[function], identifier, model) &&
+                        !NeverRunCode.IsInLeftOut(identifier, model))
                     {
                         used[usedCount++] = function;
                     }
