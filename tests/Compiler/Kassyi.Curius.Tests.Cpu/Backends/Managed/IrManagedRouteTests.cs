@@ -83,8 +83,8 @@ public class IrManagedRouteTests(ITestOutputHelper output)
             .Select(static result => result.Method.ToString()));
     }
 
-    // The project asks through the feature that CuriusIrManaged sets; the copies then run with the values of C#, and with
-    // the values of the GPU where .NET throws (the minimum divided by -1)
+    // The project asks through the feature that CuriusIrManaged sets; the copies then run with the values of C#, and
+    // with the values of the GPU where .NET throws (the minimum divided by -1)
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void Run_GeneratedDivisions_GiveTheDefinedValues()
