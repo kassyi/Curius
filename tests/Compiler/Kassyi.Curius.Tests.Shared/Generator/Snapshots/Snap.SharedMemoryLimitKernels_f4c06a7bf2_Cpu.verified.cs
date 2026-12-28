@@ -27,7 +27,7 @@ struct __curius_frame_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLimitKern
 int __curius_state = 0;
 int __curius_id_0_count;
 int __curius_id_1_tid;
-int* __curius_id_2_s;
+__curius_shared_memory<int> __curius_id_2_s;
 };
 template <typename TRoot> inline bool __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLimitKernels__FirstRegion(int __curius_in___curius_id_0_count, int __curius_in___curius_id_1_tid, __curius_frame_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLimitKernels__FirstRegion* __curius_ctx, TRoot* __curius_root, int* __curius_result){
 #define __curius_state __curius_ctx->__curius_state
@@ -42,7 +42,7 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-__curius_ctx->__curius_id_2_s={ (int*)__curius_allocate_smem_dynamic(0xebc7733e3181e539ull, (long long)(__curius_ctx->__curius_id_0_count), sizeof(int), alignof(int), ""SharedMemoryLimitKernels.cs(87,17)"") };
+__curius_ctx->__curius_id_2_s={ __curius_new_smem_dynamic<int>(0xebc7733e3181e539ull, __curius_ctx->__curius_id_0_count, ""SharedMemoryLimitKernels.cs(87,17)"") };
 if(__curius_ctx->__curius_id_1_tid<__curius_ctx->__curius_id_0_count)
 {
 __curius_ctx->__curius_id_2_s[__curius_ctx->__curius_id_1_tid]=__curius_add_i32(__curius_ctx->__curius_id_1_tid,1);
@@ -207,7 +207,7 @@ bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_n;
-int* __curius_id_2_s;
+__curius_shared_memory<int> __curius_id_2_s;
 int __curius_id_3_i;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLimitKernels__FillKernel(const CuriusArray<int>& __curius_in___curius_id_0_output, int __curius_in___curius_id_1_n, __curius_context_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLimitKernels__FillKernel* __curius_ctx){
@@ -224,7 +224,7 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-__curius_ctx->__curius_id_2_s={ (int*)__curius_allocate_smem_dynamic(0x74d537a937e9d719ull, (long long)(__curius_ctx->__curius_id_1_n), sizeof(int), alignof(int), ""SharedMemoryLimitKernels.cs(18,17)"") };
+__curius_ctx->__curius_id_2_s={ __curius_new_smem_dynamic<int>(0x74d537a937e9d719ull, __curius_ctx->__curius_id_1_n, ""SharedMemoryLimitKernels.cs(18,17)"") };
 for(__curius_ctx->__curius_id_3_i=(int)threadIdx.x;__curius_ctx->__curius_id_3_i<__curius_ctx->__curius_id_1_n;__curius_ctx->__curius_id_3_i=__curius_add_i32(__curius_ctx->__curius_id_3_i,(int)blockDim.x))
 {
 __curius_ctx->__curius_id_2_s[__curius_ctx->__curius_id_3_i]=__curius_add_i32(__curius_ctx->__curius_id_3_i,1);
@@ -550,7 +550,7 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-int* __curius_id_2_s = (int*)__curius_allocate_smem_dynamic(0xcd649b65d9ee8e50ull, (long long)(__curius_id_1_n), sizeof(int), alignof(int), ""SharedMemoryLimitKernels.cs(35,17)"");
+__curius_shared_memory<int> __curius_id_2_s = __curius_new_smem_dynamic<int>(0xcd649b65d9ee8e50ull, __curius_id_1_n, ""SharedMemoryLimitKernels.cs(35,17)"");
 for(int __curius_id_3_i = (int)threadIdx.x;__curius_id_3_i<__curius_id_1_n;__curius_id_3_i=__curius_add_i32(__curius_id_3_i,(int)blockDim.x))
 {
 __curius_id_2_s[__curius_id_3_i]=__curius_mul_i32(2,__curius_id_3_i);
@@ -840,8 +840,8 @@ CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_a;
 int __curius_id_2_b;
 int __curius_id_3_tid;
-int* __curius_id_4_first;
-double* __curius_id_5_second;
+__curius_shared_memory<int> __curius_id_4_first;
+__curius_shared_memory<double> __curius_id_5_second;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLimitKernels__TwoRegionsKernel(const CuriusArray<int>& __curius_in___curius_id_0_output, int __curius_in___curius_id_1_a, int __curius_in___curius_id_2_b, __curius_context_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLimitKernels__TwoRegionsKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
@@ -859,8 +859,8 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_3_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_4_first={ (int*)__curius_allocate_smem_dynamic(0xa09241a0387eb5e8ull, (long long)(__curius_ctx->__curius_id_1_a), sizeof(int), alignof(int), ""SharedMemoryLimitKernels.cs(49,21)"") };
-__curius_ctx->__curius_id_5_second={ (double*)__curius_allocate_smem_dynamic(0xa09242a0387eb79bull, (long long)(__curius_ctx->__curius_id_2_b), sizeof(double), alignof(double), ""SharedMemoryLimitKernels.cs(50,22)"") };
+__curius_ctx->__curius_id_4_first={ __curius_new_smem_dynamic<int>(0xa09241a0387eb5e8ull, __curius_ctx->__curius_id_1_a, ""SharedMemoryLimitKernels.cs(49,21)"") };
+__curius_ctx->__curius_id_5_second={ __curius_new_smem_dynamic<double>(0xa09242a0387eb79bull, __curius_ctx->__curius_id_2_b, ""SharedMemoryLimitKernels.cs(50,22)"") };
 if(__curius_ctx->__curius_id_3_tid<__curius_ctx->__curius_id_1_a)
 {
 __curius_ctx->__curius_id_4_first[__curius_ctx->__curius_id_3_tid]=__curius_add_i32(__curius_ctx->__curius_id_3_tid,1);
@@ -876,7 +876,11 @@ return;
 case 1:
 __curius_switch_1_state_1:
 {
-__curius_array_at(__curius_ctx->__curius_id_0_output, __curius_ctx->__curius_id_3_tid, 136283176u)=__curius_add_i32((__curius_ctx->__curius_id_3_tid<__curius_ctx->__curius_id_1_a?__curius_ctx->__curius_id_4_first[__curius_ctx->__curius_id_3_tid]:0),(__curius_ctx->__curius_id_3_tid<__curius_ctx->__curius_id_2_b?__curius_to_i32(__curius_ctx->__curius_id_5_second[__curius_ctx->__curius_id_3_tid]*2):0));
+__curius_array_at(__curius_ctx->__curius_id_0_output, __curius_ctx->__curius_id_3_tid, 136283176u)=([&]() {
+auto __curius_seq_0 = ((__curius_ctx->__curius_id_3_tid<__curius_ctx->__curius_id_1_a?__curius_ctx->__curius_id_4_first[__curius_ctx->__curius_id_3_tid]:0));
+auto __curius_seq_1 = ((__curius_ctx->__curius_id_3_tid<__curius_ctx->__curius_id_2_b?__curius_to_i32(__curius_ctx->__curius_id_5_second[__curius_ctx->__curius_id_3_tid]*2):0));
+return __curius_add_i32(__curius_seq_0,__curius_seq_1);
+}());
 __curius_state=-1;
 return;
 }
@@ -1187,7 +1191,7 @@ bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_tid;
 int __curius_id_2_n;
-int* __curius_id_3_a;
+__curius_shared_memory<int> __curius_id_3_a;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLimitKernels__HoistedCountKernel(const CuriusArray<int>& __curius_in___curius_id_0_output, __curius_context_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLimitKernels__HoistedCountKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
@@ -1204,7 +1208,7 @@ __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_1_tid=(int)threadIdx.x;
 __curius_ctx->__curius_id_2_n=__curius_add_i32(4,__curius_mul_i32(4,(int)blockIdx.x%2));
-__curius_ctx->__curius_id_3_a={ (int*)__curius_allocate_smem_dynamic(0xe3e93698f767a098ull, (long long)(__curius_ctx->__curius_id_2_n), sizeof(int), alignof(int), ""SharedMemoryLimitKernels.cs(72,17)"") };
+__curius_ctx->__curius_id_3_a={ __curius_new_smem_dynamic<int>(0xe3e93698f767a098ull, __curius_ctx->__curius_id_2_n, ""SharedMemoryLimitKernels.cs(72,17)"") };
 if(__curius_ctx->__curius_id_1_tid<__curius_ctx->__curius_id_2_n)
 {
 __curius_ctx->__curius_id_3_a[__curius_ctx->__curius_id_1_tid]=__curius_add_i32(__curius_ctx->__curius_id_1_tid,1);
@@ -1519,7 +1523,7 @@ int __curius_id_2_b;
 int __curius_id_3_tid;
 int __curius_call_temp_0;
 int __curius_id_4_first;
-double* __curius_id_5_second;
+__curius_shared_memory<double> __curius_id_5_second;
 __curius_frame_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLimitKernels__FirstRegion __curius_call_frame_0;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLimitKernels__RegionOrderKernel(const CuriusArray<int>& __curius_in___curius_id_0_output, int __curius_in___curius_id_1_a, int __curius_in___curius_id_2_b, __curius_context_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLimitKernels__RegionOrderKernel* __curius_ctx){
@@ -1549,7 +1553,7 @@ __curius_state=1;
 return;
 }
 __curius_ctx->__curius_id_4_first=__curius_ctx->__curius_call_temp_0;
-__curius_ctx->__curius_id_5_second={ (double*)__curius_allocate_smem_dynamic(0x5219e659e6c9edd5ull, (long long)(__curius_ctx->__curius_id_2_b), sizeof(double), alignof(double), ""SharedMemoryLimitKernels.cs(102,22)"") };
+__curius_ctx->__curius_id_5_second={ __curius_new_smem_dynamic<double>(0x5219e659e6c9edd5ull, __curius_ctx->__curius_id_2_b, ""SharedMemoryLimitKernels.cs(102,22)"") };
 if(__curius_ctx->__curius_id_3_tid<__curius_ctx->__curius_id_2_b)
 {
 __curius_ctx->__curius_id_5_second[__curius_ctx->__curius_id_3_tid]=__curius_ctx->__curius_id_3_tid+0.5;
@@ -1888,359 +1892,503 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_2_tid = (int)threadIdx.x;
-int* __curius_id_3_s00 = (int*)__curius_allocate_smem_static(0xa23e5dd1c19e9b26ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_3_s00 = __curius_new_smem_static<int>(0xa23e5dd1c19e9b26ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_3_s00[__curius_id_2_tid]=0;
 }
-int* __curius_id_4_s01 = (int*)__curius_allocate_smem_static(0xa23e5ed1c19e9cd9ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_4_s01 = __curius_new_smem_static<int>(0xa23e5ed1c19e9cd9ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_4_s01[__curius_id_2_tid]=1;
 }
-int* __curius_id_5_s02 = (int*)__curius_allocate_smem_static(0xa23e5bd1c19e97c0ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_5_s02 = __curius_new_smem_static<int>(0xa23e5bd1c19e97c0ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_5_s02[__curius_id_2_tid]=2;
 }
-int* __curius_id_6_s03 = (int*)__curius_allocate_smem_static(0xa23e5cd1c19e9973ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_6_s03 = __curius_new_smem_static<int>(0xa23e5cd1c19e9973ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_6_s03[__curius_id_2_tid]=3;
 }
-int* __curius_id_7_s04 = (int*)__curius_allocate_smem_static(0xa23e61d1c19ea1f2ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_7_s04 = __curius_new_smem_static<int>(0xa23e61d1c19ea1f2ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_7_s04[__curius_id_2_tid]=4;
 }
-int* __curius_id_8_s05 = (int*)__curius_allocate_smem_static(0xa23e62d1c19ea3a5ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_8_s05 = __curius_new_smem_static<int>(0xa23e62d1c19ea3a5ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_8_s05[__curius_id_2_tid]=5;
 }
-int* __curius_id_9_s06 = (int*)__curius_allocate_smem_static(0xa23e5fd1c19e9e8cull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_9_s06 = __curius_new_smem_static<int>(0xa23e5fd1c19e9e8cull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_9_s06[__curius_id_2_tid]=6;
 }
-int* __curius_id_10_s07 = (int*)__curius_allocate_smem_static(0xa23e60d1c19ea03full, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_10_s07 = __curius_new_smem_static<int>(0xa23e60d1c19ea03full, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_10_s07[__curius_id_2_tid]=7;
 }
-int* __curius_id_11_s08 = (int*)__curius_allocate_smem_static(0xa23e65d1c19ea8beull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_11_s08 = __curius_new_smem_static<int>(0xa23e65d1c19ea8beull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_11_s08[__curius_id_2_tid]=8;
 }
-int* __curius_id_12_s09 = (int*)__curius_allocate_smem_static(0xa23e66d1c19eaa71ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_12_s09 = __curius_new_smem_static<int>(0xa23e66d1c19eaa71ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_12_s09[__curius_id_2_tid]=9;
 }
-int* __curius_id_13_s10 = (int*)__curius_allocate_smem_static(0x4e98076c00849febull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_13_s10 = __curius_new_smem_static<int>(0x4e98076c00849febull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_13_s10[__curius_id_2_tid]=10;
 }
-int* __curius_id_14_s11 = (int*)__curius_allocate_smem_static(0x4e98066c00849e38ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_14_s11 = __curius_new_smem_static<int>(0x4e98066c00849e38ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_14_s11[__curius_id_2_tid]=11;
 }
-int* __curius_id_15_s12 = (int*)__curius_allocate_smem_static(0x4e98096c0084a351ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_15_s12 = __curius_new_smem_static<int>(0x4e98096c0084a351ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_15_s12[__curius_id_2_tid]=12;
 }
-int* __curius_id_16_s13 = (int*)__curius_allocate_smem_static(0x4e98086c0084a19eull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_16_s13 = __curius_new_smem_static<int>(0x4e98086c0084a19eull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_16_s13[__curius_id_2_tid]=13;
 }
-int* __curius_id_17_s14 = (int*)__curius_allocate_smem_static(0x4e980b6c0084a6b7ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_17_s14 = __curius_new_smem_static<int>(0x4e980b6c0084a6b7ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_17_s14[__curius_id_2_tid]=14;
 }
-int* __curius_id_18_s15 = (int*)__curius_allocate_smem_static(0x4e980a6c0084a504ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_18_s15 = __curius_new_smem_static<int>(0x4e980a6c0084a504ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_18_s15[__curius_id_2_tid]=15;
 }
-int* __curius_id_19_s16 = (int*)__curius_allocate_smem_static(0x4e980d6c0084aa1dull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_19_s16 = __curius_new_smem_static<int>(0x4e980d6c0084aa1dull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_19_s16[__curius_id_2_tid]=16;
 }
-int* __curius_id_20_s17 = (int*)__curius_allocate_smem_static(0x4e980c6c0084a86aull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_20_s17 = __curius_new_smem_static<int>(0x4e980c6c0084a86aull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_20_s17[__curius_id_2_tid]=17;
 }
-int* __curius_id_21_s18 = (int*)__curius_allocate_smem_static(0x4e97ff6c00849253ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_21_s18 = __curius_new_smem_static<int>(0x4e97ff6c00849253ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_21_s18[__curius_id_2_tid]=18;
 }
-int* __curius_id_22_s19 = (int*)__curius_allocate_smem_static(0x4e97fe6c008490a0ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_22_s19 = __curius_new_smem_static<int>(0x4e97fe6c008490a0ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_22_s19[__curius_id_2_tid]=19;
 }
-int* __curius_id_23_s20 = (int*)__curius_allocate_smem_static(0x4e8df56c007c2cd0ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_23_s20 = __curius_new_smem_static<int>(0x4e8df56c007c2cd0ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_23_s20[__curius_id_2_tid]=20;
 }
-int* __curius_id_24_s21 = (int*)__curius_allocate_smem_static(0x4e8df66c007c2e83ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_24_s21 = __curius_new_smem_static<int>(0x4e8df66c007c2e83ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_24_s21[__curius_id_2_tid]=21;
 }
-int* __curius_id_25_s22 = (int*)__curius_allocate_smem_static(0x4e8df76c007c3036ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_25_s22 = __curius_new_smem_static<int>(0x4e8df76c007c3036ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_25_s22[__curius_id_2_tid]=22;
 }
-int* __curius_id_26_s23 = (int*)__curius_allocate_smem_static(0x4e8df86c007c31e9ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_26_s23 = __curius_new_smem_static<int>(0x4e8df86c007c31e9ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_26_s23[__curius_id_2_tid]=23;
 }
-int* __curius_id_27_s24 = (int*)__curius_allocate_smem_static(0x4e8df96c007c339cull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_27_s24 = __curius_new_smem_static<int>(0x4e8df96c007c339cull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_27_s24[__curius_id_2_tid]=24;
 }
-int* __curius_id_28_s25 = (int*)__curius_allocate_smem_static(0x4e8dfa6c007c354full, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_28_s25 = __curius_new_smem_static<int>(0x4e8dfa6c007c354full, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_28_s25[__curius_id_2_tid]=25;
 }
-int* __curius_id_29_s26 = (int*)__curius_allocate_smem_static(0x4e8dfb6c007c3702ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_29_s26 = __curius_new_smem_static<int>(0x4e8dfb6c007c3702ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_29_s26[__curius_id_2_tid]=26;
 }
-int* __curius_id_30_s27 = (int*)__curius_allocate_smem_static(0x4e8dfc6c007c38b5ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_30_s27 = __curius_new_smem_static<int>(0x4e8dfc6c007c38b5ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_30_s27[__curius_id_2_tid]=27;
 }
-int* __curius_id_31_s28 = (int*)__curius_allocate_smem_static(0x4e8dfd6c007c3a68ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_31_s28 = __curius_new_smem_static<int>(0x4e8dfd6c007c3a68ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_31_s28[__curius_id_2_tid]=28;
 }
-int* __curius_id_32_s29 = (int*)__curius_allocate_smem_static(0x4e8dfe6c007c3c1bull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_32_s29 = __curius_new_smem_static<int>(0x4e8dfe6c007c3c1bull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_32_s29[__curius_id_2_tid]=29;
 }
-int* __curius_id_33_s30 = (int*)__curius_allocate_smem_static(0x4e90fb6c007e6cd9ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_33_s30 = __curius_new_smem_static<int>(0x4e90fb6c007e6cd9ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_33_s30[__curius_id_2_tid]=30;
 }
-int* __curius_id_34_s31 = (int*)__curius_allocate_smem_static(0x4e90fa6c007e6b26ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_34_s31 = __curius_new_smem_static<int>(0x4e90fa6c007e6b26ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_34_s31[__curius_id_2_tid]=31;
 }
-int* __curius_id_35_s32 = (int*)__curius_allocate_smem_static(0x4e90f96c007e6973ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_35_s32 = __curius_new_smem_static<int>(0x4e90f96c007e6973ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_35_s32[__curius_id_2_tid]=32;
 }
-int* __curius_id_36_s33 = (int*)__curius_allocate_smem_static(0x4e90f86c007e67c0ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_36_s33 = __curius_new_smem_static<int>(0x4e90f86c007e67c0ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_36_s33[__curius_id_2_tid]=33;
 }
-int* __curius_id_37_s34 = (int*)__curius_allocate_smem_static(0x4e90ff6c007e73a5ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_37_s34 = __curius_new_smem_static<int>(0x4e90ff6c007e73a5ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_37_s34[__curius_id_2_tid]=34;
 }
-int* __curius_id_38_s35 = (int*)__curius_allocate_smem_static(0x4e90fe6c007e71f2ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_38_s35 = __curius_new_smem_static<int>(0x4e90fe6c007e71f2ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_38_s35[__curius_id_2_tid]=35;
 }
-int* __curius_id_39_s36 = (int*)__curius_allocate_smem_static(0x4e90fd6c007e703full, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_39_s36 = __curius_new_smem_static<int>(0x4e90fd6c007e703full, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_39_s36[__curius_id_2_tid]=36;
 }
-int* __curius_id_40_s37 = (int*)__curius_allocate_smem_static(0x4e90fc6c007e6e8cull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_40_s37 = __curius_new_smem_static<int>(0x4e90fc6c007e6e8cull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_40_s37[__curius_id_2_tid]=37;
 }
-int* __curius_id_41_s38 = (int*)__curius_allocate_smem_static(0x4e91036c007e7a71ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_41_s38 = __curius_new_smem_static<int>(0x4e91036c007e7a71ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_41_s38[__curius_id_2_tid]=38;
 }
-int* __curius_id_42_s39 = (int*)__curius_allocate_smem_static(0x4e91026c007e78beull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_42_s39 = __curius_new_smem_static<int>(0x4e91026c007e78beull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_42_s39[__curius_id_2_tid]=39;
 }
-int* __curius_id_43_s40 = (int*)__curius_allocate_smem_static(0x4ea1f96c008cdca6ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_43_s40 = __curius_new_smem_static<int>(0x4ea1f96c008cdca6ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_43_s40[__curius_id_2_tid]=40;
 }
-int* __curius_id_44_s41 = (int*)__curius_allocate_smem_static(0x4ea1fa6c008cde59ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_44_s41 = __curius_new_smem_static<int>(0x4ea1fa6c008cde59ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_44_s41[__curius_id_2_tid]=41;
 }
-int* __curius_id_45_s42 = (int*)__curius_allocate_smem_static(0x4ea1f76c008cd940ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_45_s42 = __curius_new_smem_static<int>(0x4ea1f76c008cd940ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_45_s42[__curius_id_2_tid]=42;
 }
-int* __curius_id_46_s43 = (int*)__curius_allocate_smem_static(0x4ea1f86c008cdaf3ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_46_s43 = __curius_new_smem_static<int>(0x4ea1f86c008cdaf3ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_46_s43[__curius_id_2_tid]=43;
 }
-int* __curius_id_47_s44 = (int*)__curius_allocate_smem_static(0x4ea1fd6c008ce372ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_47_s44 = __curius_new_smem_static<int>(0x4ea1fd6c008ce372ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_47_s44[__curius_id_2_tid]=44;
 }
-int* __curius_id_48_s45 = (int*)__curius_allocate_smem_static(0x4ea1fe6c008ce525ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_48_s45 = __curius_new_smem_static<int>(0x4ea1fe6c008ce525ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_48_s45[__curius_id_2_tid]=45;
 }
-int* __curius_id_49_s46 = (int*)__curius_allocate_smem_static(0x4ea1fb6c008ce00cull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_49_s46 = __curius_new_smem_static<int>(0x4ea1fb6c008ce00cull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_49_s46[__curius_id_2_tid]=46;
 }
-int* __curius_id_50_s47 = (int*)__curius_allocate_smem_static(0x4ea1fc6c008ce1bfull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_50_s47 = __curius_new_smem_static<int>(0x4ea1fc6c008ce1bfull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_50_s47[__curius_id_2_tid]=47;
 }
-int* __curius_id_51_s48 = (int*)__curius_allocate_smem_static(0x4ea2016c008cea3eull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_51_s48 = __curius_new_smem_static<int>(0x4ea2016c008cea3eull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_51_s48[__curius_id_2_tid]=48;
 }
-int* __curius_id_52_s49 = (int*)__curius_allocate_smem_static(0x4ea2026c008cebf1ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_52_s49 = __curius_new_smem_static<int>(0x4ea2026c008cebf1ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_52_s49[__curius_id_2_tid]=49;
 }
-int* __curius_id_53_s50 = (int*)__curius_allocate_smem_static(0x4ea57f6c008ff62full, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_53_s50 = __curius_new_smem_static<int>(0x4ea57f6c008ff62full, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_53_s50[__curius_id_2_tid]=50;
 }
-int* __curius_id_54_s51 = (int*)__curius_allocate_smem_static(0x4ea57e6c008ff47cull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_54_s51 = __curius_new_smem_static<int>(0x4ea57e6c008ff47cull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_54_s51[__curius_id_2_tid]=51;
 }
-int* __curius_id_55_s52 = (int*)__curius_allocate_smem_static(0x4ea5816c008ff995ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_55_s52 = __curius_new_smem_static<int>(0x4ea5816c008ff995ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_55_s52[__curius_id_2_tid]=52;
 }
-int* __curius_id_56_s53 = (int*)__curius_allocate_smem_static(0x4ea5806c008ff7e2ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_56_s53 = __curius_new_smem_static<int>(0x4ea5806c008ff7e2ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_56_s53[__curius_id_2_tid]=53;
 }
-int* __curius_id_57_s54 = (int*)__curius_allocate_smem_static(0x4ea57b6c008fef63ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_57_s54 = __curius_new_smem_static<int>(0x4ea57b6c008fef63ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_57_s54[__curius_id_2_tid]=54;
 }
-int* __curius_id_58_s55 = (int*)__curius_allocate_smem_static(0x4ea57a6c008fedb0ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_58_s55 = __curius_new_smem_static<int>(0x4ea57a6c008fedb0ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_58_s55[__curius_id_2_tid]=55;
 }
-int* __curius_id_59_s56 = (int*)__curius_allocate_smem_static(0x4ea57d6c008ff2c9ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_59_s56 = __curius_new_smem_static<int>(0x4ea57d6c008ff2c9ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_59_s56[__curius_id_2_tid]=56;
 }
-int* __curius_id_60_s57 = (int*)__curius_allocate_smem_static(0x4ea57c6c008ff116ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_60_s57 = __curius_new_smem_static<int>(0x4ea57c6c008ff116ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_60_s57[__curius_id_2_tid]=57;
 }
-int* __curius_id_61_s58 = (int*)__curius_allocate_smem_static(0x4ea5876c009003c7ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_61_s58 = __curius_new_smem_static<int>(0x4ea5876c009003c7ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_61_s58[__curius_id_2_tid]=58;
 }
-int* __curius_id_62_s59 = (int*)__curius_allocate_smem_static(0x4ea5866c00900214ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_62_s59 = __curius_new_smem_static<int>(0x4ea5866c00900214ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_62_s59[__curius_id_2_tid]=59;
 }
-int* __curius_id_63_s60 = (int*)__curius_allocate_smem_static(0x4e9b8d6c0087b974ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_63_s60 = __curius_new_smem_static<int>(0x4e9b8d6c0087b974ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_63_s60[__curius_id_2_tid]=60;
 }
-int* __curius_id_64_s61 = (int*)__curius_allocate_smem_static(0x4e9b8e6c0087bb27ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_64_s61 = __curius_new_smem_static<int>(0x4e9b8e6c0087bb27ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_64_s61[__curius_id_2_tid]=61;
 }
-int* __curius_id_65_s62 = (int*)__curius_allocate_smem_static(0x4e9b8f6c0087bcdaull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_65_s62 = __curius_new_smem_static<int>(0x4e9b8f6c0087bcdaull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_65_s62[__curius_id_2_tid]=62;
 }
-int* __curius_id_66_s63 = (int*)__curius_allocate_smem_static(0x4e9b906c0087be8dull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_66_s63 = __curius_new_smem_static<int>(0x4e9b906c0087be8dull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_66_s63[__curius_id_2_tid]=63;
 }
-int* __curius_id_67_s64 = (int*)__curius_allocate_smem_static(0x4e9b896c0087b2a8ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_67_s64 = __curius_new_smem_static<int>(0x4e9b896c0087b2a8ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_67_s64[__curius_id_2_tid]=64;
 }
-int* __curius_id_68_s65 = (int*)__curius_allocate_smem_static(0x4e9b8a6c0087b45bull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_68_s65 = __curius_new_smem_static<int>(0x4e9b8a6c0087b45bull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_68_s65[__curius_id_2_tid]=65;
 }
-int* __curius_id_69_s66 = (int*)__curius_allocate_smem_static(0x4e9b8b6c0087b60eull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_69_s66 = __curius_new_smem_static<int>(0x4e9b8b6c0087b60eull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_69_s66[__curius_id_2_tid]=66;
 }
-int* __curius_id_70_s67 = (int*)__curius_allocate_smem_static(0x4e9b8c6c0087b7c1ull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_70_s67 = __curius_new_smem_static<int>(0x4e9b8c6c0087b7c1ull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_70_s67[__curius_id_2_tid]=67;
 }
-int* __curius_id_71_s68 = (int*)__curius_allocate_smem_static(0x4e9b856c0087abdcull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_71_s68 = __curius_new_smem_static<int>(0x4e9b856c0087abdcull, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_71_s68[__curius_id_2_tid]=68;
 }
-int* __curius_id_72_s69 = (int*)__curius_allocate_smem_static(0x4e9b866c0087ad8full, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_72_s69 = __curius_new_smem_static<int>(0x4e9b866c0087ad8full, 4);
 if(__curius_id_2_tid<4)
 {
 __curius_id_72_s69[__curius_id_2_tid]=69;
 }
-int* __curius_id_73_d = (int*)__curius_allocate_smem_dynamic(0x4e9e936c0089f97dull, (long long)(__curius_id_1_n), sizeof(int), alignof(int), ""SharedMemoryLimitKernels.cs(470,17)"");
+__curius_shared_memory<int> __curius_id_73_d = __curius_new_smem_dynamic<int>(0x4e9e936c0089f97dull, __curius_id_1_n, ""SharedMemoryLimitKernels.cs(470,17)"");
 __curius_id_73_d[__curius_id_2_tid]=__curius_id_2_tid;
-__curius_array_at(__curius_id_0_output, __curius_id_2_tid, 1141667284u)=__curius_add_i32(__curius_id_73_d[__curius_id_2_tid],(__curius_id_2_tid<4?__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_id_3_s00[__curius_id_2_tid],__curius_id_4_s01[__curius_id_2_tid]),__curius_id_5_s02[__curius_id_2_tid]),__curius_id_6_s03[__curius_id_2_tid]),__curius_id_7_s04[__curius_id_2_tid]),__curius_id_8_s05[__curius_id_2_tid]),__curius_id_9_s06[__curius_id_2_tid]),__curius_id_10_s07[__curius_id_2_tid]),__curius_id_11_s08[__curius_id_2_tid]),__curius_id_12_s09[__curius_id_2_tid]),__curius_id_13_s10[__curius_id_2_tid]),__curius_id_14_s11[__curius_id_2_tid]),__curius_id_15_s12[__curius_id_2_tid]),__curius_id_16_s13[__curius_id_2_tid]),__curius_id_17_s14[__curius_id_2_tid]),__curius_id_18_s15[__curius_id_2_tid]),__curius_id_19_s16[__curius_id_2_tid]),__curius_id_20_s17[__curius_id_2_tid]),__curius_id_21_s18[__curius_id_2_tid]),__curius_id_22_s19[__curius_id_2_tid]),__curius_id_23_s20[__curius_id_2_tid]),__curius_id_24_s21[__curius_id_2_tid]),__curius_id_25_s22[__curius_id_2_tid]),__curius_id_26_s23[__curius_id_2_tid]),__curius_id_27_s24[__curius_id_2_tid]),__curius_id_28_s25[__curius_id_2_tid]),__curius_id_29_s26[__curius_id_2_tid]),__curius_id_30_s27[__curius_id_2_tid]),__curius_id_31_s28[__curius_id_2_tid]),__curius_id_32_s29[__curius_id_2_tid]),__curius_id_33_s30[__curius_id_2_tid]),__curius_id_34_s31[__curius_id_2_tid]),__curius_id_35_s32[__curius_id_2_tid]),__curius_id_36_s33[__curius_id_2_tid]),__curius_id_37_s34[__curius_id_2_tid]),__curius_id_38_s35[__curius_id_2_tid]),__curius_id_39_s36[__curius_id_2_tid]),__curius_id_40_s37[__curius_id_2_tid]),__curius_id_41_s38[__curius_id_2_tid]),__curius_id_42_s39[__curius_id_2_tid]),__curius_id_43_s40[__curius_id_2_tid]),__curius_id_44_s41[__curius_id_2_tid]),__curius_id_45_s42[__curius_id_2_tid]),__curius_id_46_s43[__curius_id_2_tid]),__curius_id_47_s44[__curius_id_2_tid]),__curius_id_48_s45[__curius_id_2_tid]),__curius_id_49_s46[__curius_id_2_tid]),__curius_id_50_s47[__curius_id_2_tid]),__curius_id_51_s48[__curius_id_2_tid]),__curius_id_52_s49[__curius_id_2_tid]),__curius_id_53_s50[__curius_id_2_tid]),__curius_id_54_s51[__curius_id_2_tid]),__curius_id_55_s52[__curius_id_2_tid]),__curius_id_56_s53[__curius_id_2_tid]),__curius_id_57_s54[__curius_id_2_tid]),__curius_id_58_s55[__curius_id_2_tid]),__curius_id_59_s56[__curius_id_2_tid]),__curius_id_60_s57[__curius_id_2_tid]),__curius_id_61_s58[__curius_id_2_tid]),__curius_id_62_s59[__curius_id_2_tid]),__curius_id_63_s60[__curius_id_2_tid]),__curius_id_64_s61[__curius_id_2_tid]),__curius_id_65_s62[__curius_id_2_tid]),__curius_id_66_s63[__curius_id_2_tid]),__curius_id_67_s64[__curius_id_2_tid]),__curius_id_68_s65[__curius_id_2_tid]),__curius_id_69_s66[__curius_id_2_tid]),__curius_id_70_s67[__curius_id_2_tid]),__curius_id_71_s68[__curius_id_2_tid]),__curius_id_72_s69[__curius_id_2_tid]):0));
+__curius_array_at(__curius_id_0_output, __curius_id_2_tid, 1141667284u)=([&]() {
+auto __curius_seq_0 = __curius_id_73_d[__curius_id_2_tid];
+auto __curius_seq_1 = ((__curius_id_2_tid<4?([&]() {
+auto __curius_seq_2 = __curius_id_3_s00[__curius_id_2_tid];
+auto __curius_seq_3 = __curius_id_4_s01[__curius_id_2_tid];
+auto __curius_seq_4 = __curius_add_i32(__curius_seq_2,__curius_seq_3);
+auto __curius_seq_5 = __curius_id_5_s02[__curius_id_2_tid];
+auto __curius_seq_6 = __curius_add_i32(__curius_seq_4,__curius_seq_5);
+auto __curius_seq_7 = __curius_id_6_s03[__curius_id_2_tid];
+auto __curius_seq_8 = __curius_add_i32(__curius_seq_6,__curius_seq_7);
+auto __curius_seq_9 = __curius_id_7_s04[__curius_id_2_tid];
+auto __curius_seq_10 = __curius_add_i32(__curius_seq_8,__curius_seq_9);
+auto __curius_seq_11 = __curius_id_8_s05[__curius_id_2_tid];
+auto __curius_seq_12 = __curius_add_i32(__curius_seq_10,__curius_seq_11);
+auto __curius_seq_13 = __curius_id_9_s06[__curius_id_2_tid];
+auto __curius_seq_14 = __curius_add_i32(__curius_seq_12,__curius_seq_13);
+auto __curius_seq_15 = __curius_id_10_s07[__curius_id_2_tid];
+auto __curius_seq_16 = __curius_add_i32(__curius_seq_14,__curius_seq_15);
+auto __curius_seq_17 = __curius_id_11_s08[__curius_id_2_tid];
+auto __curius_seq_18 = __curius_add_i32(__curius_seq_16,__curius_seq_17);
+auto __curius_seq_19 = __curius_id_12_s09[__curius_id_2_tid];
+auto __curius_seq_20 = __curius_add_i32(__curius_seq_18,__curius_seq_19);
+auto __curius_seq_21 = __curius_id_13_s10[__curius_id_2_tid];
+auto __curius_seq_22 = __curius_add_i32(__curius_seq_20,__curius_seq_21);
+auto __curius_seq_23 = __curius_id_14_s11[__curius_id_2_tid];
+auto __curius_seq_24 = __curius_add_i32(__curius_seq_22,__curius_seq_23);
+auto __curius_seq_25 = __curius_id_15_s12[__curius_id_2_tid];
+auto __curius_seq_26 = __curius_add_i32(__curius_seq_24,__curius_seq_25);
+auto __curius_seq_27 = __curius_id_16_s13[__curius_id_2_tid];
+auto __curius_seq_28 = __curius_add_i32(__curius_seq_26,__curius_seq_27);
+auto __curius_seq_29 = __curius_id_17_s14[__curius_id_2_tid];
+auto __curius_seq_30 = __curius_add_i32(__curius_seq_28,__curius_seq_29);
+auto __curius_seq_31 = __curius_id_18_s15[__curius_id_2_tid];
+auto __curius_seq_32 = __curius_add_i32(__curius_seq_30,__curius_seq_31);
+auto __curius_seq_33 = __curius_id_19_s16[__curius_id_2_tid];
+auto __curius_seq_34 = __curius_add_i32(__curius_seq_32,__curius_seq_33);
+auto __curius_seq_35 = __curius_id_20_s17[__curius_id_2_tid];
+auto __curius_seq_36 = __curius_add_i32(__curius_seq_34,__curius_seq_35);
+auto __curius_seq_37 = __curius_id_21_s18[__curius_id_2_tid];
+auto __curius_seq_38 = __curius_add_i32(__curius_seq_36,__curius_seq_37);
+auto __curius_seq_39 = __curius_id_22_s19[__curius_id_2_tid];
+auto __curius_seq_40 = __curius_add_i32(__curius_seq_38,__curius_seq_39);
+auto __curius_seq_41 = __curius_id_23_s20[__curius_id_2_tid];
+auto __curius_seq_42 = __curius_add_i32(__curius_seq_40,__curius_seq_41);
+auto __curius_seq_43 = __curius_id_24_s21[__curius_id_2_tid];
+auto __curius_seq_44 = __curius_add_i32(__curius_seq_42,__curius_seq_43);
+auto __curius_seq_45 = __curius_id_25_s22[__curius_id_2_tid];
+auto __curius_seq_46 = __curius_add_i32(__curius_seq_44,__curius_seq_45);
+auto __curius_seq_47 = __curius_id_26_s23[__curius_id_2_tid];
+auto __curius_seq_48 = __curius_add_i32(__curius_seq_46,__curius_seq_47);
+auto __curius_seq_49 = __curius_id_27_s24[__curius_id_2_tid];
+auto __curius_seq_50 = __curius_add_i32(__curius_seq_48,__curius_seq_49);
+auto __curius_seq_51 = __curius_id_28_s25[__curius_id_2_tid];
+auto __curius_seq_52 = __curius_add_i32(__curius_seq_50,__curius_seq_51);
+auto __curius_seq_53 = __curius_id_29_s26[__curius_id_2_tid];
+auto __curius_seq_54 = __curius_add_i32(__curius_seq_52,__curius_seq_53);
+auto __curius_seq_55 = __curius_id_30_s27[__curius_id_2_tid];
+auto __curius_seq_56 = __curius_add_i32(__curius_seq_54,__curius_seq_55);
+auto __curius_seq_57 = __curius_id_31_s28[__curius_id_2_tid];
+auto __curius_seq_58 = __curius_add_i32(__curius_seq_56,__curius_seq_57);
+auto __curius_seq_59 = __curius_id_32_s29[__curius_id_2_tid];
+auto __curius_seq_60 = __curius_add_i32(__curius_seq_58,__curius_seq_59);
+auto __curius_seq_61 = __curius_id_33_s30[__curius_id_2_tid];
+auto __curius_seq_62 = __curius_add_i32(__curius_seq_60,__curius_seq_61);
+auto __curius_seq_63 = __curius_id_34_s31[__curius_id_2_tid];
+auto __curius_seq_64 = __curius_add_i32(__curius_seq_62,__curius_seq_63);
+auto __curius_seq_65 = __curius_id_35_s32[__curius_id_2_tid];
+auto __curius_seq_66 = __curius_add_i32(__curius_seq_64,__curius_seq_65);
+auto __curius_seq_67 = __curius_id_36_s33[__curius_id_2_tid];
+auto __curius_seq_68 = __curius_add_i32(__curius_seq_66,__curius_seq_67);
+auto __curius_seq_69 = __curius_id_37_s34[__curius_id_2_tid];
+auto __curius_seq_70 = __curius_add_i32(__curius_seq_68,__curius_seq_69);
+auto __curius_seq_71 = __curius_id_38_s35[__curius_id_2_tid];
+auto __curius_seq_72 = __curius_add_i32(__curius_seq_70,__curius_seq_71);
+auto __curius_seq_73 = __curius_id_39_s36[__curius_id_2_tid];
+auto __curius_seq_74 = __curius_add_i32(__curius_seq_72,__curius_seq_73);
+auto __curius_seq_75 = __curius_id_40_s37[__curius_id_2_tid];
+auto __curius_seq_76 = __curius_add_i32(__curius_seq_74,__curius_seq_75);
+auto __curius_seq_77 = __curius_id_41_s38[__curius_id_2_tid];
+auto __curius_seq_78 = __curius_add_i32(__curius_seq_76,__curius_seq_77);
+auto __curius_seq_79 = __curius_id_42_s39[__curius_id_2_tid];
+auto __curius_seq_80 = __curius_add_i32(__curius_seq_78,__curius_seq_79);
+auto __curius_seq_81 = __curius_id_43_s40[__curius_id_2_tid];
+auto __curius_seq_82 = __curius_add_i32(__curius_seq_80,__curius_seq_81);
+auto __curius_seq_83 = __curius_id_44_s41[__curius_id_2_tid];
+auto __curius_seq_84 = __curius_add_i32(__curius_seq_82,__curius_seq_83);
+auto __curius_seq_85 = __curius_id_45_s42[__curius_id_2_tid];
+auto __curius_seq_86 = __curius_add_i32(__curius_seq_84,__curius_seq_85);
+auto __curius_seq_87 = __curius_id_46_s43[__curius_id_2_tid];
+auto __curius_seq_88 = __curius_add_i32(__curius_seq_86,__curius_seq_87);
+auto __curius_seq_89 = __curius_id_47_s44[__curius_id_2_tid];
+auto __curius_seq_90 = __curius_add_i32(__curius_seq_88,__curius_seq_89);
+auto __curius_seq_91 = __curius_id_48_s45[__curius_id_2_tid];
+auto __curius_seq_92 = __curius_add_i32(__curius_seq_90,__curius_seq_91);
+auto __curius_seq_93 = __curius_id_49_s46[__curius_id_2_tid];
+auto __curius_seq_94 = __curius_add_i32(__curius_seq_92,__curius_seq_93);
+auto __curius_seq_95 = __curius_id_50_s47[__curius_id_2_tid];
+auto __curius_seq_96 = __curius_add_i32(__curius_seq_94,__curius_seq_95);
+auto __curius_seq_97 = __curius_id_51_s48[__curius_id_2_tid];
+auto __curius_seq_98 = __curius_add_i32(__curius_seq_96,__curius_seq_97);
+auto __curius_seq_99 = __curius_id_52_s49[__curius_id_2_tid];
+auto __curius_seq_100 = __curius_add_i32(__curius_seq_98,__curius_seq_99);
+auto __curius_seq_101 = __curius_id_53_s50[__curius_id_2_tid];
+auto __curius_seq_102 = __curius_add_i32(__curius_seq_100,__curius_seq_101);
+auto __curius_seq_103 = __curius_id_54_s51[__curius_id_2_tid];
+auto __curius_seq_104 = __curius_add_i32(__curius_seq_102,__curius_seq_103);
+auto __curius_seq_105 = __curius_id_55_s52[__curius_id_2_tid];
+auto __curius_seq_106 = __curius_add_i32(__curius_seq_104,__curius_seq_105);
+auto __curius_seq_107 = __curius_id_56_s53[__curius_id_2_tid];
+auto __curius_seq_108 = __curius_add_i32(__curius_seq_106,__curius_seq_107);
+auto __curius_seq_109 = __curius_id_57_s54[__curius_id_2_tid];
+auto __curius_seq_110 = __curius_add_i32(__curius_seq_108,__curius_seq_109);
+auto __curius_seq_111 = __curius_id_58_s55[__curius_id_2_tid];
+auto __curius_seq_112 = __curius_add_i32(__curius_seq_110,__curius_seq_111);
+auto __curius_seq_113 = __curius_id_59_s56[__curius_id_2_tid];
+auto __curius_seq_114 = __curius_add_i32(__curius_seq_112,__curius_seq_113);
+auto __curius_seq_115 = __curius_id_60_s57[__curius_id_2_tid];
+auto __curius_seq_116 = __curius_add_i32(__curius_seq_114,__curius_seq_115);
+auto __curius_seq_117 = __curius_id_61_s58[__curius_id_2_tid];
+auto __curius_seq_118 = __curius_add_i32(__curius_seq_116,__curius_seq_117);
+auto __curius_seq_119 = __curius_id_62_s59[__curius_id_2_tid];
+auto __curius_seq_120 = __curius_add_i32(__curius_seq_118,__curius_seq_119);
+auto __curius_seq_121 = __curius_id_63_s60[__curius_id_2_tid];
+auto __curius_seq_122 = __curius_add_i32(__curius_seq_120,__curius_seq_121);
+auto __curius_seq_123 = __curius_id_64_s61[__curius_id_2_tid];
+auto __curius_seq_124 = __curius_add_i32(__curius_seq_122,__curius_seq_123);
+auto __curius_seq_125 = __curius_id_65_s62[__curius_id_2_tid];
+auto __curius_seq_126 = __curius_add_i32(__curius_seq_124,__curius_seq_125);
+auto __curius_seq_127 = __curius_id_66_s63[__curius_id_2_tid];
+auto __curius_seq_128 = __curius_add_i32(__curius_seq_126,__curius_seq_127);
+auto __curius_seq_129 = __curius_id_67_s64[__curius_id_2_tid];
+auto __curius_seq_130 = __curius_add_i32(__curius_seq_128,__curius_seq_129);
+auto __curius_seq_131 = __curius_id_68_s65[__curius_id_2_tid];
+auto __curius_seq_132 = __curius_add_i32(__curius_seq_130,__curius_seq_131);
+auto __curius_seq_133 = __curius_id_69_s66[__curius_id_2_tid];
+auto __curius_seq_134 = __curius_add_i32(__curius_seq_132,__curius_seq_133);
+auto __curius_seq_135 = __curius_id_70_s67[__curius_id_2_tid];
+auto __curius_seq_136 = __curius_add_i32(__curius_seq_134,__curius_seq_135);
+auto __curius_seq_137 = __curius_id_71_s68[__curius_id_2_tid];
+auto __curius_seq_138 = __curius_add_i32(__curius_seq_136,__curius_seq_137);
+auto __curius_seq_139 = __curius_id_72_s69[__curius_id_2_tid];
+return __curius_add_i32(__curius_seq_138,__curius_seq_139);
+}()):0));
+return __curius_add_i32(__curius_seq_0,__curius_seq_1);
+}());
 __curius_state=-1;
 return;
 }
@@ -3080,8 +3228,8 @@ bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_n;
-int* __curius_id_2_first;
-int* __curius_id_3_second;
+__curius_shared_memory<int> __curius_id_2_first;
+__curius_shared_memory<int> __curius_id_3_second;
 int __curius_id_4_tid;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLimitKernels__PerBlockCountKernel(const CuriusArray<int>& __curius_in___curius_id_0_output, int __curius_in___curius_id_1_n, __curius_context_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLimitKernels__PerBlockCountKernel* __curius_ctx){
@@ -3098,8 +3246,8 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-__curius_ctx->__curius_id_2_first={ (int*)__curius_allocate_smem_dynamic(0xd1072cf4a1c4f77dull, (long long)(__curius_add_i32(__curius_ctx->__curius_id_1_n,(int)blockIdx.x)), sizeof(int), alignof(int), ""SharedMemoryLimitKernels.cs(481,21)"") };
-__curius_ctx->__curius_id_3_second={ (int*)__curius_allocate_smem_dynamic(0xd1072bf4a1c4f5caull, (long long)(__curius_ctx->__curius_id_1_n), sizeof(int), alignof(int), ""SharedMemoryLimitKernels.cs(482,22)"") };
+__curius_ctx->__curius_id_2_first={ __curius_new_smem_dynamic<int>(0xd1072cf4a1c4f77dull, __curius_add_i32(__curius_ctx->__curius_id_1_n,(int)blockIdx.x), ""SharedMemoryLimitKernels.cs(481,21)"") };
+__curius_ctx->__curius_id_3_second={ __curius_new_smem_dynamic<int>(0xd1072bf4a1c4f5caull, __curius_ctx->__curius_id_1_n, ""SharedMemoryLimitKernels.cs(482,22)"") };
 __curius_ctx->__curius_id_4_tid=(int)threadIdx.x;
 __curius_ctx->__curius_id_2_first[__curius_ctx->__curius_id_4_tid]=__curius_add_i32(__curius_ctx->__curius_id_4_tid,(int)blockIdx.x);
 __curius_ctx->__curius_id_3_second[__curius_ctx->__curius_id_4_tid]=__curius_mul_i32(2,__curius_ctx->__curius_id_4_tid);
@@ -3110,7 +3258,11 @@ return;
 case 1:
 __curius_switch_1_state_1:
 {
-__curius_array_at(__curius_ctx->__curius_id_0_output, __curius_add_i32(__curius_mul_i32((int)blockIdx.x,(int)blockDim.x),__curius_ctx->__curius_id_4_tid), 697733828u)=__curius_add_i32(__curius_ctx->__curius_id_2_first[__curius_ctx->__curius_id_4_tid],__curius_ctx->__curius_id_3_second[(__curius_add_i32(__curius_ctx->__curius_id_4_tid,1))%(int)blockDim.x]);
+__curius_array_at(__curius_ctx->__curius_id_0_output, __curius_add_i32(__curius_mul_i32((int)blockIdx.x,(int)blockDim.x),__curius_ctx->__curius_id_4_tid), 697733828u)=([&]() {
+auto __curius_seq_0 = __curius_ctx->__curius_id_2_first[__curius_ctx->__curius_id_4_tid];
+auto __curius_seq_1 = __curius_ctx->__curius_id_3_second[(__curius_add_i32(__curius_ctx->__curius_id_4_tid,1))%(int)blockDim.x];
+return __curius_add_i32(__curius_seq_0,__curius_seq_1);
+}());
 __curius_state=-1;
 return;
 }

@@ -50,6 +50,10 @@ namespace Kassyi.Curius.Compiler.Analysis;
 /// For a constructor or an instance member of a struct, the variance of what it leaves in <c>this</c> (its body reads
 /// <c>this</c> as uniform; the caller adds its receiver).
 /// </param>
+/// <param name="DelegateReach">
+/// How far the threads that call a delegate in it, or in a callee, vary: <see cref="ThreadVariance.Uniform"/> when every
+/// thread that calls the function makes the same calls.
+/// </param>
 internal readonly record struct CalleeVariance(
     ThreadVariance Return,
     ThreadVariance ByReference,
@@ -62,4 +66,5 @@ internal readonly record struct CalleeVariance(
     bool StoresStructs,
     ImmutableArray<FieldAlias> FieldAliases,
     ThreadVariance BarrierOnEveryPath,
-    ThreadVariance This = ThreadVariance.Uniform);
+    ThreadVariance This = ThreadVariance.Uniform,
+    ThreadVariance DelegateReach = ThreadVariance.Uniform);
