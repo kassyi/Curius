@@ -229,6 +229,10 @@ internal static class CSharpTypeNameWriter
             case ITypeParameterSymbol typeParameter:
                 writer.AppendCsharpIdentifier(typeParameter.Name);
                 break;
+            // A keyword of no namespace, so global:: in front of it names nothing
+            case IDynamicTypeSymbol:
+                writer.Append("dynamic");
+                break;
             case INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } nullableType
                 when useKeywords:
                 AppendTypeName(writer, nullableType.TypeArguments[0], useKeywords);

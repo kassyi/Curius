@@ -177,25 +177,26 @@ public class TypeArgumentMembersTests
     }
 
     // The names of a type argument count whatever form holds them: one more level at least doubles them
+    // [WHY] A tuple names its element twice, so a level makes 4 times the names: 10 levels would be a source of 8 MB
     // mutant: TypeArgumentMembers.cs:CountNames counts one name for an array, a pointer or a function pointer
     // mutant: TypeArgumentMembers.cs:CountNames without the containing type
     [Theory]
     [Scenario(TestScenario.Boundary)]
-    [InlineData("T")]
-    [InlineData("T[]")]
-    [InlineData("T[,]")]
-    [InlineData("T[][]")]
-    [InlineData("T*[]")]
-    [InlineData("delegate*<T, void>[]")]
-    [InlineData("delegate*<T>[]")]
-    [InlineData("(T, T)")]
-    [InlineData("T?")]
-    [InlineData("Outer<T>.Inner")]
-    public void CountNames_EachFormOfTypeArgument_CountsTheNamesInside(string argument)
+    [InlineData("T", 10)]
+    [InlineData("T[]", 10)]
+    [InlineData("T[,]", 10)]
+    [InlineData("T[][]", 10)]
+    [InlineData("T*[]", 10)]
+    [InlineData("delegate*<T, void>[]", 10)]
+    [InlineData("delegate*<T>[]", 10)]
+    [InlineData("(T, T)", 5)]
+    [InlineData("T?", 10)]
+    [InlineData("Outer<T>.Inner", 10)]
+    public void CountNames_EachFormOfTypeArgument_CountsTheNamesInside(string argument, int depth)
     {
-        const int Depth = 10;
+        const int MinNames = 1024;
         var type = "int";
-        for (var i = 0; i < Depth; i++)
+        for (var i = 0; i < depth; i++)
         {
             var inner = Regex.Replace(argument, @"\bT\b", type);
             type = $"Both<{inner}, {inner}>";
@@ -210,7 +211,7 @@ public class TypeArgumentMembersTests
         var field = Assert.IsAssignableFrom<IFieldSymbol>(
             compilation.GetTypeByMetadataName("Body")?.GetMembers("Field").Single());
 
-        Assert.InRange(TypeArgumentMembers.CountNames(field.Type, int.MaxValue), 1 << Depth, int.MaxValue);
+        Assert.InRange(TypeArgumentMembers.CountNames(field.Type, int.MaxValue), MinNames, int.MaxValue);
         Assert.InRange(TypeArgumentMembers.CountNames(field.Type, 100), 100, int.MaxValue);
     }
 
