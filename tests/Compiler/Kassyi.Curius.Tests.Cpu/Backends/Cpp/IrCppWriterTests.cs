@@ -61,7 +61,7 @@ public class IrCppWriterTests
     [Scenario(TestScenario.SadPath)]
     public void Write_UnsupportedExpression_Throws()
     {
-        // The IR of an assignment, which the writer has no row for: it stops instead of writing a stand-in
+        // The IR of a write to a property, which the writer has no row for: it stops instead of writing a stand-in
         var body = SequencedBody(ReasonCases, ReasonType, "UnsupportedAssignment");
         using var environment = new RecordingCppEnvironment(s_plain);
         var context = ContextOf(environment, body);

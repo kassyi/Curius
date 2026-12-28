@@ -13,7 +13,7 @@ internal static class IrManagedExpressionWriter
     /// <exception cref="InvalidOperationException">The expression is one the writer does not spell.</exception>
     public static ExpressionSyntax Write(IrExpression expression, in IrManagedContext context)
     {
-        var written = WriteWithoutParentheses(expression);
+        var written = WriteWithoutParentheses(expression, in context);
         for (var i = 0; i < expression.Parentheses; i++)
         {
             written = SyntaxFactory.ParenthesizedExpression(written);
@@ -22,11 +22,17 @@ internal static class IrManagedExpressionWriter
         return written;
     }
 
-    private static ExpressionSyntax WriteWithoutParentheses(IrExpression expression) => expression switch
-    {
-        IrConstant constant => IrManagedLeafWriter.WriteConstant(constant),
-        IrVariableReference reference => IrManagedLeafWriter.WriteVariable(reference),
-        _ => throw new InvalidOperationException(
-            $"The writer does not spell the expression at offset {expression.Source.Start}.")
-    };
+    private static ExpressionSyntax WriteWithoutParentheses(IrExpression expression, in IrManagedContext context) =>
+        expression switch
+        {
+            IrConstant constant => IrManagedLeafWriter.WriteConstant(constant),
+            IrVariableReference reference => IrManagedLeafWriter.WriteVariable(reference),
+            IrBinary binary => IrManagedOperatorWriter.Write(binary, in context),
+            IrUnary unary => IrManagedOperatorWriter.Write(unary, in context),
+            IrLogical logical => IrManagedOperatorWriter.Write(logical, in context),
+            IrConditional conditional => IrManagedOperatorWriter.Write(conditional, in context),
+            IrConversion conversion => IrManagedOperatorWriter.Write(conversion, in context),
+            _ => throw new InvalidOperationException(
+                $"The writer does not spell the expression at offset {expression.Source.Start}.")
+        };
 }

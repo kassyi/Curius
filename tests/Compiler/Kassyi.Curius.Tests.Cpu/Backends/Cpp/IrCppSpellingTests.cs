@@ -137,6 +137,11 @@ public class IrCppSpellingTests(ITestOutputHelper output)
     [InlineData("Cuda:IrPropertyReference/CheckedArrayLength")]
     [InlineData("Cuda:IrFieldReference/Field")]
     [InlineData("Cuda:IrVariableReference/This")]
+    [InlineData("Cuda:IrAssignment/Variable")]
+    [InlineData("Cuda:IrAssignment/RefVariable")]
+    [InlineData("Cuda:IrAssignment/Field")]
+    [InlineData("Cuda:IrAssignment/Element")]
+    [InlineData("Cuda:IrAssignment/Discard")]
     [Scenario(TestScenario.Boundary)]
     public void Spelling_CudaCorpus_ReachesTheKey(string key)
     {
@@ -202,6 +207,11 @@ public class IrCppSpellingTests(ITestOutputHelper output)
     [InlineData("NativePlain:IrPropertyReference/CheckedArrayLength")]
     [InlineData("NativePlain:IrFieldReference/Field")]
     [InlineData("NativePlain:IrVariableReference/This")]
+    [InlineData("NativePlain:IrAssignment/Variable")]
+    [InlineData("NativePlain:IrAssignment/RefVariable")]
+    [InlineData("NativePlain:IrAssignment/Field")]
+    [InlineData("NativePlain:IrAssignment/Element")]
+    [InlineData("NativePlain:IrAssignment/Discard")]
     [Scenario(TestScenario.Boundary)]
     public void Spelling_Corpus_ReachesTheKey(string key)
     {
