@@ -2,6 +2,8 @@ using Kassyi.Curius.Core;
 
 namespace IrCppCases;
 
+public struct StackPropertyHolder { public int Value { get; set; } }
+
 public struct StackReadPoint
 {
     public int X;
@@ -54,6 +56,13 @@ public static partial class IrCppStackKernels
     [GpuKernel] public static void StackBarrierActiveMask(int n) { Gpu.SyncThreads(); var m = Warp.ActiveMask(); }
     [GpuKernel] public static void StackBarrierExpressionBody(int n) => Gpu.SyncThreads();
     [GpuKernel] public static void StackBarrierByAddress(in int n, int[] data) { Gpu.SyncThreads(); data[0] = n; }
+    [GpuKernel]
+    public static void StackBarrierPropertyWrite(in int n, int[] data, StackPropertyHolder h)
+    {
+        Gpu.SyncThreads();
+        h.Value = n;
+    }
+
     [GpuKernel] public static void StackInByAddress(in int n, int[] data) { Gpu.SyncThreads(); int y = n; }
     [GpuKernel] public static void StackInByValue(in int n) { Gpu.SyncThreads(); int y = n; }
     [GpuKernel]
