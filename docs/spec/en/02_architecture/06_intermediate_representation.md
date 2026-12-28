@@ -56,6 +56,7 @@ Today the IR writer is opt-in, and the syntax transpiler remains the default for
 | :--- | :--- | :--- |
 | **Native C++** (`CuriusIrCpp=true`) | MSBuild property `CuriusIrCpp=true` | Routes eligible native C++ device functions written as declared (without a state machine) to `IrCppBodyWriter`. |
 | **CUDA** (test-only) | Internal test switch (`curius-ir-cuda`); no MSBuild property yet | Routes device functions written as declared, including suspending ones (barriers and warp operations emit as ordinary calls), excluding functions that reach dynamic `SharedMemory<T>`. |
+| **Managed C#** (`CuriusIrManaged=true`) | MSBuild property `CuriusIrManaged=true` | Writes the managed version of a device function with `IrManagedBodyWriter` when the writer spells every form of its body: operators, division, `?:`, conversions, locals, `if`, `while` and `return`. Any other method stays on the syntax route as a whole. |
 | **CPU State Machine** (not targeted) | None | Not targeted by an IR writer; CPU paths migrate to one stack per GPU thread (issue 2105), and the state machine is removed with the syntax transpiler (issue 2315). |
 
 ## 6.3 The stages
@@ -156,7 +157,7 @@ The writer reaches the legacy transpiler only through the `IIrCppEnvironment` in
 
 ### Switch
 
-`IrRouteSwitch.RequestedRoutes` reads which routes are requested. A test asks in its own flow of execution (`IrRouteSwitch.Request`). A project asks through parse-option features that `CuriusIrCpp=true` sets in `build/Kassyi.Curius.Compiler.targets`. The plan is made once and keeps its routes.
+`IrRouteSwitch.RequestedRoutes` reads which routes are requested. A test asks in its own flow of execution (`IrRouteSwitch.Request`). A project asks through parse-option features that `CuriusIrCpp=true` and `CuriusIrManaged=true` set in `build/Kassyi.Curius.Compiler.targets`. The plan is made once and keeps its routes.
 
 ### Split planning (CPU syntax lowering only; transitional)
 
