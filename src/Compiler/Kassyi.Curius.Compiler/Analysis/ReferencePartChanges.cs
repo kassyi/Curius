@@ -97,7 +97,7 @@ internal sealed class ReferencePartChanges
             // What is written below a part that the frame keeps is kept; a value that it passes again must only be read
             if (use.Type is { } type && !KeptParameters.HoldsReference(type))
             {
-                return !IsKept(path) && Writes(writes, use);
+                return !IsKept(path) && Writes(writes, use, returnsByRef);
             }
 
             switch (use.Parent)
@@ -121,7 +121,7 @@ internal sealed class ReferencePartChanges
                 // A path has no index, so any write counts: through an element, a range, a span over the array or a loop
                 case IInlineArrayAccessOperation or IConversionOperation or IForEachLoopOperation
                     when VariableUses.IsInlineArray(use.Type):
-                    return Writes(writes, use);
+                    return Writes(writes, use, returnsByRef);
                 case IAssignmentOperation assignment:
                     return assignment.Target == use || assignment is ISimpleAssignmentOperation { IsRef: true };
                 case IArgumentOperation { Parameter: { } parameter }:
@@ -146,16 +146,18 @@ internal sealed class ReferencePartChanges
         }
     }
 
-    // Whether the use writes the value, also through a local that keeps a reference to it
-    private static bool Writes(ReferenceWrites writes, IOperation use)
+    // Whether the use writes the value, also through a local that keeps a reference to it, or gives a reference to it back
+    // to the caller, whose writes the walk does not see
+    private static bool Writes(ReferenceWrites writes, IOperation use, bool returnsByRef)
     {
         var outcome = writes.Follow(use, refersToVariable: false, out var end);
         if (outcome == VariableUse.Read)
         {
-            return false;
+            return end.Parent is IReturnOperation && ReturnsByRef(end, returnsByRef);
         }
 
-        if (outcome != VariableUse.Stored)
+        // The local may be what the function returns
+        if (outcome != VariableUse.Stored || ReturnsByRef(end, returnsByRef))
         {
             return true;
         }
@@ -192,6 +194,26 @@ internal sealed class ReferencePartChanges
         .OfType<IFieldSymbol>()
         .FirstOrDefault(property, static (field, owner) =>
             SymbolEqualityComparer.Default.Equals(field.AssociatedSymbol, owner));
+
+    // Whether the function around the use, which may be a lambda or a local function in the method, returns by reference
+    private static bool ReturnsByRef(IOperation use, bool methodReturnsByRef)
+    {
+        for (var parent = use.Parent; parent is not null; parent = parent.Parent)
+        {
+            var function = parent switch
+            {
+                IAnonymousFunctionOperation lambda => lambda.Symbol,
+                ILocalFunctionOperation local => local.Symbol,
+                _ => null
+            };
+            if (function is not null)
+            {
+                return function.RefKind != RefKind.None;
+            }
+        }
+
+        return methodReturnsByRef;
+    }
 
     // A return of a lambda or a local function may return a reference, which the walk does not follow
     private static bool IsInsideFunction(IOperation use)

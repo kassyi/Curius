@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using Kassyi.Curius.Core;
 using static Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage.SpanCursorFunctions;
@@ -77,16 +78,71 @@ public partial struct KeyedItem
 
 /// <summary>Elements that contain a reference.</summary>
 [InlineArray(2)]
-public struct KeyedItems
+public partial struct KeyedItems
 {
     private KeyedItem _element;
+
+    [UnscopedRef]
+    [GpuDeviceFunction]
+    public ref int KeyAt(int i)
+    {
+        return ref this[i].Key;
+    }
 }
 
-public ref struct ItemCursor
+public ref partial struct ItemCursor
 {
     public Span<int> Data;
     public KeyedItems Items;
     public int Position;
+
+    [UnscopedRef]
+    public ref int SecondKey
+    {
+        [GpuDeviceFunction]
+        get { return ref Items[1].Key; }
+    }
+
+    [GpuDeviceFunction]
+    public static ref int KeyOf(ref KeyedItems items, int i)
+    {
+        return ref items[i].Key;
+    }
+
+    [GpuDeviceFunction]
+    public static ref int KeyOfALocal(ref KeyedItems items, int i)
+    {
+        ref KeyedItem item = ref items[i];
+        return ref item.Key;
+    }
+
+    // Reads an element, and refers to the data
+    [GpuDeviceFunction]
+    public static ref int DataAtTheFirstKey(ref ItemCursor c)
+    {
+        return ref c.Data[c.Items[0].Key];
+    }
+}
+
+/// <summary>A field of a private type, which the frame of another function cannot keep.</summary>
+public ref partial struct HiddenValueCursor
+{
+    public Span<int> Data;
+    private Hidden _hidden;
+
+    public readonly int Value => _hidden.Value;
+
+    [UnscopedRef]
+    public ref int ValueReference
+    {
+        [GpuDeviceFunction]
+        get { return ref _hidden.Value; }
+    }
+
+    private struct Hidden
+    {
+        public int Value;
+    }
 }
 
 /// <summary>Every function is reported at its parameter c: the change is lost when the CPU paths resume.</summary>
@@ -129,6 +185,60 @@ public static partial class LostParameterKernels
 
         Gpu.SyncThreads();
         return c.Items[1].Key;
+    }
+
+    // A function that gives a reference to an element back writes nothing itself: its caller does
+    [GpuDeviceFunction]
+    public static int ElementAssignedThroughAFunction(ItemCursor c)
+    {
+        ItemCursor.KeyOf(ref c.Items, 1) = 9;
+        Gpu.SyncThreads();
+        return c.Items[1].Key;
+    }
+
+    [GpuDeviceFunction]
+    public static int ElementAssignedThroughAFunctionWithALocal(ItemCursor c)
+    {
+        ItemCursor.KeyOfALocal(ref c.Items, 1) = 9;
+        Gpu.SyncThreads();
+        return c.Items[1].Key;
+    }
+
+    [GpuDeviceFunction]
+    public static int ElementAssignedThroughAMethod(ItemCursor c)
+    {
+        c.Items.KeyAt(1) = 9;
+        Gpu.SyncThreads();
+        return c.Items[1].Key;
+    }
+
+    [GpuDeviceFunction]
+    public static int ElementAssignedThroughAProperty(ItemCursor c)
+    {
+        c.SecondKey = 9;
+        Gpu.SyncThreads();
+        return c.Items[1].Key;
+    }
+
+    [GpuDeviceFunction]
+    public static int ElementAssignedThroughALocalFunction(ItemCursor c)
+    {
+        static ref int KeyOf(ref KeyedItems items)
+        {
+            return ref items[1].Key;
+        }
+
+        KeyOf(ref c.Items) = 9;
+        Gpu.SyncThreads();
+        return c.Items[1].Key;
+    }
+
+    [GpuDeviceFunction]
+    public static int HiddenValueAssignedThroughAProperty(HiddenValueCursor c)
+    {
+        c.ValueReference = 9;
+        Gpu.SyncThreads();
+        return c.Value;
     }
 
     [GpuDeviceFunction]
@@ -296,6 +406,16 @@ public static partial class KeptParameterFunctions
         c.Position = c.Items[0].Key;
         Gpu.SyncThreads();
         return c.Position + c.Items[1].Key + c.Items[1].Values[0];
+    }
+
+    // The function gives a reference to the data back, not to the element that it reads
+    [GpuDeviceFunction]
+    public static int ValueBesideAFunctionThatReadsAnElement(ItemCursor c)
+    {
+        c.Position = 3;
+        ItemCursor.DataAtTheFirstKey(ref c) = 9;
+        Gpu.SyncThreads();
+        return c.Position + c.Items[1].Key;
     }
 
     // GetKey is not readonly, but it writes nothing

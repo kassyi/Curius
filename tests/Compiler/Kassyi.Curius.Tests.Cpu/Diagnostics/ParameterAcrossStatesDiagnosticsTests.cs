@@ -69,7 +69,8 @@ public class ParameterAcrossStatesDiagnosticsTests
             diagnostics.Ranges(Curi0039));
     }
 
-    // The eight functions marked "Reported" in the test case and none of the others
+    // The functions marked "Reported" in the test case and none of the others
+    // mutant: ParameterStateFlow.MayChange with ParameterChanges alone -> the functions of the elements are lost
     // mutant: ParameterParts.Find without the loop over the members -> OtherField and others are reported
     // mutant: StructParts.HasSeparateFields without the layout -> OverlappingField is lost
     // mutant: ParameterStateFlow.VisitIdentifierName reading only the first key -> OuterField is lost
@@ -85,14 +86,18 @@ public class ParameterAcrossStatesDiagnosticsTests
 
         Assert.Equal(
             [
-                (DiagnosticOrigin.Generator, 87, 40, 87, 41),
-                (DiagnosticOrigin.Generator, 91, 46, 91, 47),
-                (DiagnosticOrigin.Generator, 95, 41, 95, 42),
-                (DiagnosticOrigin.Generator, 99, 43, 99, 44),
-                (DiagnosticOrigin.Generator, 103, 46, 103, 47),
-                (DiagnosticOrigin.Generator, 107, 51, 107, 52),
-                (DiagnosticOrigin.Generator, 111, 47, 111, 48),
-                (DiagnosticOrigin.Generator, 115, 53, 115, 54)
+                (DiagnosticOrigin.Generator, 88, 40, 88, 41),
+                (DiagnosticOrigin.Generator, 92, 46, 92, 47),
+                (DiagnosticOrigin.Generator, 96, 41, 96, 42),
+                (DiagnosticOrigin.Generator, 100, 43, 100, 44),
+                (DiagnosticOrigin.Generator, 104, 46, 104, 47),
+                (DiagnosticOrigin.Generator, 108, 51, 108, 52),
+                (DiagnosticOrigin.Generator, 112, 47, 112, 48),
+                (DiagnosticOrigin.Generator, 116, 53, 116, 54),
+                (DiagnosticOrigin.Generator, 196, 51, 196, 52),
+                (DiagnosticOrigin.Generator, 200, 54, 200, 55),
+                (DiagnosticOrigin.Generator, 204, 54, 204, 55),
+                (DiagnosticOrigin.Generator, 208, 58, 208, 59)
             ],
             diagnostics.Ranges(Curi0039));
     }

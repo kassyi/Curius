@@ -22,6 +22,9 @@ internal sealed class ParameterStateFlow(
     private ImmutableArray<(ParameterPart Part, bool KeepsValue)>.Builder _outArguments =
         ImmutableArray.CreateBuilder<(ParameterPart Part, bool KeepsValue)>();
 
+    // Of the body that the last use was in: the copies of an inlined iterator have a body of their own
+    private (IOperation Root, ReferenceWrites Writes)? _references;
+
     /// <summary>
     /// The parameters with a part whose change reaches a split and that some path from the next state reads before it
     /// replaces it, without the parts that the frame keeps.
@@ -123,10 +126,33 @@ internal sealed class ParameterStateFlow(
 
         // A reference keeps its binding whatever is written through it
         if (!part.IsReference &&
-            (SemanticModel.GetSafeOperation(node) is not { } use || ParameterChanges.MayChange(use)))
+            (SemanticModel.GetSafeOperation(node) is not { } use || MayChange(use)))
         {
             AddChange(part);
         }
+    }
+
+    // The use itself, or a write of an element inside the parameter, which the analyzer asks in the same way
+    private bool MayChange(IOperation use)
+    {
+        if (ParameterChanges.MayChange(use))
+        {
+            return true;
+        }
+
+        var root = use;
+        while (root.Parent is { } parent)
+        {
+            root = parent;
+        }
+
+        if (_references is not { } references || references.Root != root)
+        {
+            references = (root, new ReferenceWrites(root, SemanticModel.Compilation));
+            _references = references;
+        }
+
+        return ParameterPartChanges.FindWrites(references.Writes, use).Length > 0;
     }
 
     private void AddRead(ParameterPart part)

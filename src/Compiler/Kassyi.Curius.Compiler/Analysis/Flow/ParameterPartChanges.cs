@@ -58,23 +58,7 @@ internal sealed class ParameterPartChanges
 
     private void AddChanges(ReferenceWrites references, IOperation reference, IParameterSymbol parameter)
     {
-        var outcome = references.Follow(reference, refersToVariable: false, out var use);
-        if (outcome == VariableUse.Read || !NamesPart(reference, use))
-        {
-            return;
-        }
-
-        var writes = ImmutableArray.CreateBuilder<ReferenceWrite>();
-        if (outcome == VariableUse.Stored)
-        {
-            references.AddWritesOfStore(use, writes);
-        }
-        else
-        {
-            writes.Add(new ReferenceWrite(reference, use));
-        }
-
-        foreach (var write in writes)
+        foreach (var write in FindWrites(references, reference))
         {
             var syntax = GetChangingSyntax(write);
             var known = At(syntax);
@@ -83,6 +67,30 @@ internal sealed class ParameterPartChanges
                 _changes[syntax] = known.Add(parameter);
             }
         }
+    }
+
+    /// <summary>
+    /// The writes of an element of an inline array or of a fixed-size buffer inside the parameter, or the variable, that
+    /// <paramref name="reference"/> names there.
+    /// </summary>
+    /// <param name="references">The locals of the body around the reference.</param>
+    /// <param name="reference">The operation that names the parameter.</param>
+    public static ImmutableArray<ReferenceWrite> FindWrites(ReferenceWrites references, IOperation reference)
+    {
+        var outcome = references.Follow(reference, refersToVariable: false, out var use);
+        if (outcome == VariableUse.Read || !NamesPart(reference, use))
+        {
+            return ImmutableArray<ReferenceWrite>.Empty;
+        }
+
+        if (outcome != VariableUse.Stored)
+        {
+            return ImmutableArray.Create(new ReferenceWrite(reference, use));
+        }
+
+        var writes = ImmutableArray.CreateBuilder<ReferenceWrite>();
+        references.AddWritesOfStore(use, writes);
+        return writes.ToImmutable();
     }
 
     // The call that takes use as an argument or as its receiver

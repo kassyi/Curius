@@ -190,6 +190,9 @@ public class CrossBarrierFlowAnalyzerTests : TranspilerTestBase
     public async Task ChangedRefStructParameters_OnlyThoseTheFrameCannotKeep_AreReported()
     {
         // mutant: ReferencePartChanges that finds no change, or KeptParameters that takes a kernel or keeps a ref field
+        // mutant: ReferencePartChanges.Writes without ReturnsByRef -> the functions named "Through..." are lost
+        // mutant: ReferencePartChanges.Writes always true where the function returns by reference ->
+        // ValueBesideAFunctionThatReadsAnElement is reported
         const string TestCase = "Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs";
         var (compilation, _, _) = RoslynTestUtility.GetTestCaseContext(TestCase);
         Assert.DoesNotContain(compilation.GetDiagnostics(), static d => d.Severity == DiagnosticSeverity.Error);

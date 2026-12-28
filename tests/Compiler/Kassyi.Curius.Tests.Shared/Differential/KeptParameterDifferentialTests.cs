@@ -189,7 +189,7 @@ public sealed class KeptParameterDifferentialTests
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
     public void ArrayOfReferenceElements_AnyElementChanged_KeepsTheChange() =>
-        Check(Enumerable.Repeat(new[] { 59, 59, 59, 59, 59, 59, 559, 559 }, Threads)
+        Check(Enumerable.Repeat(new[] { 59, 59, 59, 59, 59, 59, 559, 559, 59, 99, 99 }, Threads)
                 .SelectMany(static forms => forms)
                 .ToArray(),
             static o => ReferenceElementParameterStackKernels.LaunchChangeElementsKernel(

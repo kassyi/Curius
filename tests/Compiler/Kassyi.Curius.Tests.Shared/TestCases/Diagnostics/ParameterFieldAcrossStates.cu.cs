@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Kassyi.Curius.Core;
 
@@ -163,6 +164,73 @@ public static partial class ParameterFieldAcrossStatesKernels
 
     [GpuDeviceFunction]
     private static int Read(Pair p) => p.A[0] + p.B[0];
+
+    private partial struct Keyed
+    {
+        public int Key;
+        public int[] Data;
+
+        [GpuDeviceFunction]
+        public int Set() => Key = 9;
+    }
+
+    // Its elements contain a reference, so it comes again as a whole
+    [InlineArray(2)]
+    private struct KeyedArray
+    {
+        private Keyed _element;
+    }
+
+    private ref struct ArrayParts
+    {
+        public Span<int> X;
+        public KeyedArray Items;
+        public int N;
+    }
+
+    [GpuDeviceFunction]
+    private static int Set(ref int value) => value = 9;
+
+    // Reported
+    [GpuDeviceFunction]
+    private static int ElementAssigned(ArrayParts c) => Add(c.Items[1].Key = 9, Wait(100)) + c.Items[1].Key;
+
+    // Reported
+    [GpuDeviceFunction]
+    private static int ElementIncremented(ArrayParts c) => Add(c.Items[1].Key++, Wait(100)) + c.Items[1].Key;
+
+    // Reported
+    [GpuDeviceFunction]
+    private static int ElementPassedByRef(ArrayParts c) => Add(Set(ref c.Items[1].Key), Wait(100)) + c.Items[1].Key;
+
+    // Reported
+    [GpuDeviceFunction]
+    private static int ElementChangedByMethod(ArrayParts c) => Add(c.Items[1].Set(), Wait(100)) + c.Items[1].Key;
+
+    // Not reported
+    [GpuDeviceFunction]
+    private static int ElementOnlyRead(ArrayParts c) => Add(c.Items[1].Key, Wait(100)) + c.Items[1].Key;
+
+    // Not reported: another part is read after the call
+    [GpuDeviceFunction]
+    private static int ValueBesideAChangedElement(ArrayParts c) => Add(c.Items[1].Key = 9, Wait(100)) + c.N + c.X[0];
+
+    // Not reported: the element is assigned after the call
+    [GpuDeviceFunction]
+    private static int ElementAssignedAfterTheCall(ArrayParts c)
+    {
+        c.Items[1].Key = Wait(9);
+        return c.Items[1].Key;
+    }
+
+    [GpuKernel]
+    public static void ElementCallerKernel(int[] r)
+    {
+        int sum = ElementAssigned(default) + ElementIncremented(default) + ElementPassedByRef(default);
+        sum += ElementChangedByMethod(default) + ElementOnlyRead(default);
+        sum += ValueBesideAChangedElement(default) + ElementAssignedAfterTheCall(default);
+        r[ThreadIndex.X] = sum;
+    }
 
     [GpuKernel]
     public static void CallerKernel(int[] r)

@@ -623,6 +623,26 @@
     ir:     spill(c.NextTwice()) split(Wait(100))
     syntax: split(Wait(100))
 #991 an earlier operand of an operation that does not split
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.ElementAssigned: => Add(c.Items[1].Key = 9, Wait(100)) + c.Items[1].Key
+    ir:     spill(c.Items[1].Key = 9) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.ElementChangedByMethod: => Add(c.Items[1].Set(), Wait(100)) + c.Items[1].Key
+    ir:     spill(c.Items[1].Set()) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.ElementIncremented: => Add(c.Items[1].Key++, Wait(100)) + c.Items[1].Key
+    ir:     spill(c.Items[1].Key++) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.ElementOnlyRead: => Add(c.Items[1].Key, Wait(100)) + c.Items[1].Key
+    ir:     spill(c.Items[1].Key) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.ElementPassedByRef: => Add(Set(ref c.Items[1].Key), Wait(100)) + c.Items[1].Key
+    ir:     spill(Set(ref c.Items[1].Key)) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
   ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.FieldThatTheMethodReads: => Add(c.NextByY(), Wait(100)) + c.Y[0]
     ir:     spill(c.NextByY()) split(Wait(100))
     syntax: split(Wait(100))
@@ -677,6 +697,10 @@
 #991 an earlier operand of an operation that does not split
   ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.SameNestedField: => Add((c.P.A = c.X)[0], Wait(100)) + c.P.A[0]
     ir:     spill((c.P.A = c.X)[0]) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.ValueBesideAChangedElement: => Add(c.Items[1].Key = 9, Wait(100)) + c.N + c.X[0]
+    ir:     spill(c.Items[1].Key = 9) split(Wait(100))
     syntax: split(Wait(100))
 #991 an earlier operand of an operation that does not split
   ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.ValueBesideAReplacedField: => Add((c.Y = c.X)[0] + (c.N = 7), Wait(100)) + c.N

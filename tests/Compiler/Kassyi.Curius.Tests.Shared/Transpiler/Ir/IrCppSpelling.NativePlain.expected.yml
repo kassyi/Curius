@@ -40939,6 +40939,13 @@
   "InterproceduralUniformityKernels.UnsplitBodyKernel":
     "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs":
+  "ItemCursor.DataAtTheFirstKey":
+    "IrFieldReference/Field": {matched: 1, unobservable: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "ItemCursor.KeyOf":
+    "IrFieldReference/Field": {unobservable: 1}
+  "ItemCursor.KeyOfALocal":
+    "IrFieldReference/Field": {unobservable: 1}
   "KeptParameterFunctions.NestedValueAssigned":
     "IrBinary/Helper": {matched: 1, unobservable: 1}
     "IrConstant/Literal": {matched: 3}
@@ -40965,6 +40972,12 @@
     "IrConstant/Literal": {matched: 2}
     "IrFieldReference/Field": {matched: 2}
     "IrVariableReference/Parameter": {matched: 3}
+  "KeptParameterFunctions.ValueBesideAFunctionThatReadsAnElement":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrFieldReference/Field": {matched: 2, unobservable: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 3}
   "KeptParameterFunctions.ValueBesideALoopOverTheElements":
     "IrFieldReference/Field": {matched: 4}
     "IrVariableReference/Local": {matched: 1}
@@ -40989,6 +41002,27 @@
     "IrFieldReference/Field": {matched: 1}
   "KeyedItem.NextKey":
     "IrFieldReference/Field": {matched: 1}
+  "KeyedItems.KeyAt":
+    "IrFieldReference/Field": {unobservable: 1}
+  "LostParameterKernels.ElementAssignedThroughAFunction":
+    "IrConstant/Literal": {matched: 2}
+    "IrFieldReference/Field": {matched: 1, unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "LostParameterKernels.ElementAssignedThroughAFunctionWithALocal":
+    "IrConstant/Literal": {matched: 2}
+    "IrFieldReference/Field": {matched: 1, unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "LostParameterKernels.ElementAssignedThroughALocalFunction":
+    "IrConstant/Literal": {matched: 1}
+    "IrFieldReference/Field": {unobservable: 1}
+  "LostParameterKernels.ElementAssignedThroughAMethod":
+    "IrConstant/Literal": {matched: 2}
+    "IrFieldReference/Field": {matched: 1, unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "LostParameterKernels.ElementAssignedThroughAProperty":
+    "IrConstant/Literal": {matched: 1}
+    "IrFieldReference/Field": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
   "LostParameterKernels.ElementWithAReferenceAssigned":
     "IrConstant/Literal": {matched: 1}
     "IrFieldReference/Field": {unobservable: 2}
@@ -41004,6 +41038,9 @@
   "LostParameterKernels.ElementWithAReferenceChangedByItsMethod":
     "IrFieldReference/Field": {matched: 1, unobservable: 1}
     "IrVariableReference/Parameter": {matched: 1}
+  "LostParameterKernels.HiddenValueAssignedThroughAProperty":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
   "LostParameterKernels.KernelParameter":
     "IrElementReference/NullChecked": {unobservable: 1}
     "IrFieldReference/Field": {matched: 2}
@@ -50637,6 +50674,9 @@
     "IrVariableReference/Parameter": {unobservable: 1}
     "IrVariableReference/RefParameter": {matched: 1}
 "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs":
+  "Keyed.Set":
+    "IrConstant/Literal": {matched: 1}
+    "IrFieldReference/Field": {matched: 1}
   "ParameterFieldAcrossStatesKernels.Add":
     "IrBinary/Helper": {matched: 1}
     "IrVariableReference/Parameter": {matched: 2}
@@ -50652,6 +50692,40 @@
     "IrFieldReference/Field": {matched: 1}
     "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Parameter": {matched: 2}
+  "ParameterFieldAcrossStatesKernels.ElementAssigned":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrFieldReference/Field": {unobservable: 2}
+    "IrSequence/Plain": {unobservable: 1}
+  "ParameterFieldAcrossStatesKernels.ElementAssignedAfterTheCall":
+    "IrConstant/Literal": {matched: 1}
+    "IrFieldReference/Field": {unobservable: 2}
+  "ParameterFieldAcrossStatesKernels.ElementCallerKernel":
+    "IrBinary/Helper": {unobservable: 4}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrSequence/Plain": {unobservable: 3}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ParameterFieldAcrossStatesKernels.ElementChangedByMethod":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrFieldReference/Field": {unobservable: 1}
+    "IrSequence/Plain": {unobservable: 1}
+  "ParameterFieldAcrossStatesKernels.ElementIncremented":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrFieldReference/Field": {unobservable: 2}
+    "IrSequence/Plain": {unobservable: 1}
+  "ParameterFieldAcrossStatesKernels.ElementOnlyRead":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrFieldReference/Field": {unobservable: 2}
+    "IrSequence/Plain": {unobservable: 1}
+  "ParameterFieldAcrossStatesKernels.ElementPassedByRef":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrFieldReference/Field": {unobservable: 2}
+    "IrSequence/Plain": {unobservable: 1}
   "ParameterFieldAcrossStatesKernels.FieldThatTheMethodReads":
     "IrBinary/Helper": {unobservable: 1}
     "IrConstant/Literal": {matched: 2}
@@ -50741,6 +50815,15 @@
     "IrFieldReference/Field": {matched: 5}
     "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Parameter": {matched: 3}
+  "ParameterFieldAcrossStatesKernels.Set":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "ParameterFieldAcrossStatesKernels.ValueBesideAChangedElement":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrConstant/Literal": {matched: 3}
+    "IrFieldReference/Field": {matched: 2, unobservable: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 2}
   "ParameterFieldAcrossStatesKernels.ValueBesideAReplacedField":
     "IrBinary/Helper": {unobservable: 2}
     "IrConstant/Literal": {matched: 3}
