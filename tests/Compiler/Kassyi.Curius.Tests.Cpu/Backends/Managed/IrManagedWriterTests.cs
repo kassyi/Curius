@@ -101,9 +101,9 @@ public class IrManagedWriterTests
     [Scenario(TestScenario.SadPath)]
     public void Write_UnspelledExpression_Throws()
     {
-        // The division has no row yet: written directly, the writer stops instead of writing a stand-in
-        var front = IrManagedInputs.Front("ManagedDivideParameters");
-        var decided = IrManagedInputs.Decided("ManagedDivideParameters");
+        // A call has no row yet: written directly, the writer stops instead of writing a stand-in
+        var front = IrManagedInputs.Front("ManagedDivideCall");
+        var decided = IrManagedInputs.Decided("ManagedDivideCall");
         var body = new IrManagedBody(front, IrManagedInputs.Profile(), decided.Decided, decided.Decisions);
 
         Assert.Throws<InvalidOperationException>(() => IrManagedBodyWriter.Write(new IrManagedContext(body)));

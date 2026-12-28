@@ -10,7 +10,7 @@ internal static class IrManagedSupport
 {
     // A new family of nodes adds its group here
     private static readonly ManagedSupportGroup[] s_groups =
-        [IrManagedSupportStatements.TryOf, IrManagedSupportLeaves.TryOf];
+        [IrManagedSupportStatements.TryOf, IrManagedSupportLeaves.TryOf, IrManagedSupportOperators.TryOf];
 
     /// <summary>
     /// Whether the managed writer spells <paramref name="node"/> itself, not what is below it. <paramref name="parent"/>

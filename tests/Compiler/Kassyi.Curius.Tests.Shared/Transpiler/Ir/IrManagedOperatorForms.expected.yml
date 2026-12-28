@@ -1,0 +1,246 @@
+# What the managed writer does with each operator, conditional and conversion form of IrManagedOperatorCases.cs
+# and of the source in IrManagedOperatorFormTests.
+# IrManagedOperatorFormTests builds the lines again on every run, compares each written body with the body of the
+# syntax route, and writes a received file on a difference (IrExpectedFiles.ReceivedPath).
+#
+#   checked: the project has CheckForOverflowUnderflow
+#   written: the statements the IR writes
+#   kept:    why the method stays on the syntax route
+- {form: "AddChecked", checked: false, kept: "Managed:Syntax/CheckedExpression"}
+- {form: "AddChecked", checked: true, kept: "Managed:Syntax/CheckedExpression"}
+- {form: "AddUnchecked", checked: false, kept: "Managed:Syntax/CheckedExpression"}
+- {form: "AddUnchecked", checked: true, kept: "Managed:Syntax/CheckedExpression"}
+- {form: "Arithmetic", checked: false, written: "return x + y * z - x;"}
+- {form: "Arithmetic", checked: true, written: "return x + y * z - x;"}
+- {form: "Bits", checked: false, written: "return (x & y) | (x ^ ~y);"}
+- {form: "Bits", checked: true, written: "return (x & y) | (x ^ ~y);"}
+- {form: "BoolBits", checked: false, written: "return a & b | a ^ !b;"}
+- {form: "BoolBits", checked: true, written: "return a & b | a ^ !b;"}
+- {form: "Box", checked: false, written: "return (object)x;"}
+- {form: "Box", checked: true, written: "return (object)x;"}
+- {form: "BoxStruct", checked: false, written: "return m;"}
+- {form: "BoxStruct", checked: true, written: "return m;"}
+- {form: "CastOfNegate", checked: false, written: "return (int)(-x);"}
+- {form: "CastOfNegate", checked: true, written: "return (int)(-x);"}
+- {form: "CastThenDivide", checked: false, written: "return global::Kassyi.Curius.Core.ManagedGpuContext.__curius_div_i32((int)x, y);"}
+- {form: "CastThenDivide", checked: true, written: "return (int)x / y;"}
+- {form: "CastUnchecked", checked: false, kept: "Managed:Syntax/CheckedExpression"}
+- {form: "CastUnchecked", checked: true, kept: "Managed:Syntax/CheckedExpression"}
+- {form: "CharMath", checked: false, written: "return c - '0';"}
+- {form: "CharMath", checked: true, written: "return c - '0';"}
+- {form: "Compare", checked: false, written: "return x < y == (x >= 0) != (y <= 1 || x > 2);"}
+- {form: "Compare", checked: true, written: "return x < y == (x >= 0) != (y <= 1 || x > 2);"}
+- {form: "CompareFloat", checked: false, written: "return x == y && !(x != y);"}
+- {form: "CompareFloat", checked: true, written: "return x == y && !(x != y);"}
+- {form: "Concat", checked: false, written: "return s + x;"}
+- {form: "Concat", checked: true, written: "return s + x;"}
+- {form: "ConcatStruct", checked: false, written: "return s + m;"}
+- {form: "ConcatStruct", checked: true, written: "return s + m;"}
+- {form: "Conditional", checked: false, written: "return c ? x : y;"}
+- {form: "Conditional", checked: true, written: "return c ? x : y;"}
+- {form: "ConditionalDivide", checked: false, written: "return c ? global::Kassyi.Curius.Core.ManagedGpuContext.__curius_div_i32(x, y) : global::Kassyi.Curius.Core.ManagedGpuContext.__curius_rem_i32(x, y);"}
+- {form: "ConditionalDivide", checked: true, written: "return c ? x / y : x % y;"}
+- {form: "ConditionalMixed", checked: false, written: "return c ? x : y;"}
+- {form: "ConditionalMixed", checked: true, written: "return c ? x : y;"}
+- {form: "ConditionalNested", checked: false, written: "return c ? d ? x : 1 : (d ? 2 : x);"}
+- {form: "ConditionalNested", checked: true, written: "return c ? d ? x : 1 : (d ? 2 : x);"}
+- {form: "ConditionalNullable", checked: false, kept: "Managed:IrConstant/Null"}
+- {form: "ConditionalNullable", checked: true, kept: "Managed:IrConstant/Null"}
+- {form: "ConditionalRef", checked: false, kept: "Managed:IrConditional/RefConditional"}
+- {form: "ConditionalRef", checked: true, kept: "Managed:IrConditional/RefConditional"}
+- {form: "ConditionalTarget", checked: false, written: "byte b = (byte)(c ? 1 : 2); return b;"}
+- {form: "ConditionalTarget", checked: true, written: "byte b = (byte)(c ? 1 : 2); return b;"}
+- {form: "ConstantToByte", checked: false, written: "return 1 + 2;"}
+- {form: "ConstantToByte", checked: true, written: "return 1 + 2;"}
+- {form: "DecimalAdd", checked: false, written: "return a + b;"}
+- {form: "DecimalAdd", checked: true, written: "return a + b;"}
+- {form: "DivByConstant", checked: false, written: "return x / 3;"}
+- {form: "DivByConstant", checked: true, written: "return x / 3;"}
+- {form: "DivByMinusOne", checked: false, written: "return global::Kassyi.Curius.Core.ManagedGpuContext.__curius_div_i32(x, -1);"}
+- {form: "DivByMinusOne", checked: true, written: "return x / -1;"}
+- {form: "DivByZeroConstant", checked: false, written: "return 1.0 / 0.0;"}
+- {form: "DivByZeroConstant", checked: true, written: "return 1.0 / 0.0;"}
+- {form: "DivChecked", checked: false, kept: "Managed:Syntax/CheckedExpression"}
+- {form: "DivChecked", checked: true, kept: "Managed:Syntax/CheckedExpression"}
+- {form: "DivConstants", checked: false, written: "return 7 / 2;"}
+- {form: "DivConstants", checked: true, written: "return 7 / 2;"}
+- {form: "DivFloat", checked: false, written: "return x / y;"}
+- {form: "DivFloat", checked: true, written: "return x / y;"}
+- {form: "DivInt", checked: false, written: "return global::Kassyi.Curius.Core.ManagedGpuContext.__curius_div_i32(x, y);"}
+- {form: "DivInt", checked: true, written: "return x / y;"}
+- {form: "DivIntSbyte", checked: false, written: "return global::Kassyi.Curius.Core.ManagedGpuContext.__curius_div_i32(x, y);"}
+- {form: "DivIntSbyte", checked: true, written: "return x / y;"}
+- {form: "DivLifted", checked: false, kept: "OpaqueNode UnsupportedShape/DivideExpression"}
+- {form: "DivLifted", checked: true, kept: "OpaqueNode UnsupportedShape/DivideExpression"}
+- {form: "DivLong", checked: false, written: "return global::Kassyi.Curius.Core.ManagedGpuContext.__curius_div_i64(x, y);"}
+- {form: "DivLong", checked: true, written: "return x / y;"}
+- {form: "DivNested", checked: false, written: "return global::Kassyi.Curius.Core.ManagedGpuContext.__curius_div_i32((global::Kassyi.Curius.Core.ManagedGpuContext.__curius_div_i32(x, y)), (global::Kassyi.Curius.Core.ManagedGpuContext.__curius_rem_i32(z, x)));"}
+- {form: "DivNested", checked: true, written: "return (x / y) / (z % x);"}
+- {form: "DivNint", checked: false, written: "return global::Kassyi.Curius.Core.ManagedGpuContext.__curius_div_i64(x, y);"}
+- {form: "DivNint", checked: true, written: "return x / y;"}
+- {form: "DivNuint", checked: false, written: "return x / y;"}
+- {form: "DivNuint", checked: true, written: "return x / y;"}
+- {form: "DivOfConstant", checked: false, written: "return 100 / y;"}
+- {form: "DivOfConstant", checked: true, written: "return 100 / y;"}
+- {form: "DivOfMin", checked: false, kept: "Managed:IrConstant/Unwritten"}
+- {form: "DivOfMin", checked: true, kept: "Managed:IrConstant/Unwritten"}
+- {form: "DivOfSum", checked: false, written: "return global::Kassyi.Curius.Core.ManagedGpuContext.__curius_div_i32((x + y), (z - x));"}
+- {form: "DivOfSum", checked: true, written: "return (x + y) / (z - x);"}
+- {form: "DivSbyteInt", checked: false, written: "return x / y;"}
+- {form: "DivSbyteInt", checked: true, written: "return x / y;"}
+- {form: "DivShort", checked: false, written: "return x / y;"}
+- {form: "DivShort", checked: true, written: "return x / y;"}
+- {form: "DivUint", checked: false, written: "return x / y;"}
+- {form: "DivUint", checked: true, written: "return x / y;"}
+- {form: "DivUintInt", checked: false, written: "return x / y;"}
+- {form: "DivUintInt", checked: true, written: "return x / y;"}
+- {form: "DivideInCondition", checked: false, written: "return y != 0 && global::Kassyi.Curius.Core.ManagedGpuContext.__curius_div_i32(x, y) > 1;"}
+- {form: "DivideInCondition", checked: true, written: "return y != 0 && x / y > 1;"}
+- {form: "DivideInSum", checked: false, written: "return global::Kassyi.Curius.Core.ManagedGpuContext.__curius_div_i32(x, y) * z + global::Kassyi.Curius.Core.ManagedGpuContext.__curius_rem_i32(x, y);"}
+- {form: "DivideInSum", checked: true, written: "return x / y * z + x % y;"}
+- {form: "DivideNarrow", checked: false, written: "return (byte)(global::Kassyi.Curius.Core.ManagedGpuContext.__curius_div_i32(x, y));"}
+- {form: "DivideNarrow", checked: true, written: "return (byte)(x / y);"}
+- {form: "DivideNintInt", checked: false, written: "return global::Kassyi.Curius.Core.ManagedGpuContext.__curius_div_i64(x, y);"}
+- {form: "DivideNintInt", checked: true, written: "return x / y;"}
+- {form: "DivideThenWiden", checked: false, written: "return global::Kassyi.Curius.Core.ManagedGpuContext.__curius_div_i32(x, y);"}
+- {form: "DivideThenWiden", checked: true, written: "return x / y;"}
+- {form: "DivideWidened", checked: false, written: "return (long)x / y;"}
+- {form: "DivideWidened", checked: true, written: "return (long)x / y;"}
+- {form: "DoubleCast", checked: false, written: "return (byte)(sbyte)x;"}
+- {form: "DoubleCast", checked: true, written: "return (byte)(sbyte)x;"}
+- {form: "DynamicCast", checked: false, written: "object y = (dynamic)x; dynamic z = x;"}
+- {form: "DynamicCast", checked: true, written: "object y = (dynamic)x; dynamic z = x;"}
+- {form: "EnumMinus", checked: false, written: "return a - b;"}
+- {form: "EnumMinus", checked: true, written: "return a - b;"}
+- {form: "EnumNot", checked: false, written: "return ~a;"}
+- {form: "EnumNot", checked: true, written: "return ~a;"}
+- {form: "EnumOr", checked: false, written: "return a | b;"}
+- {form: "EnumOr", checked: true, written: "return a | b;"}
+- {form: "EnumPlus", checked: false, written: "return a + 1;"}
+- {form: "EnumPlus", checked: true, written: "return a + 1;"}
+- {form: "EnumZero", checked: false, written: "return a != 0;"}
+- {form: "EnumZero", checked: true, written: "return a != 0;"}
+- {form: "FloatToInt", checked: false, written: "return (int)x;"}
+- {form: "FloatToInt", checked: true, written: "return (int)x;"}
+- {form: "FromEnd", checked: false, kept: "Managed:IrUnary/NoOperator"}
+- {form: "FromEnd", checked: true, kept: "Managed:IrUnary/NoOperator"}
+- {form: "FromEnum", checked: false, written: "return (int)x;"}
+- {form: "FromEnum", checked: true, written: "return (int)x;"}
+- {form: "FromNullable", checked: false, written: "return (int)x;"}
+- {form: "FromNullable", checked: true, written: "return (int)x;"}
+- {form: "Generic", checked: false, written: "return (T)x;"}
+- {form: "Generic", checked: true, written: "return (T)x;"}
+- {form: "GenericLook", checked: false, written: "return (a) < b == (b) > (c);"}
+- {form: "GenericLook", checked: true, written: "return (a) < b == (b) > (c);"}
+- {form: "Grouped", checked: false, written: "return (x + y) * (z - x);"}
+- {form: "Grouped", checked: true, written: "return (x + y) * (z - x);"}
+- {form: "HalfAdd", checked: false, kept: "Managed:IrBinary/UserDefined"}
+- {form: "HalfAdd", checked: true, kept: "Managed:IrBinary/UserDefined"}
+- {form: "IntToFloat", checked: false, written: "return (float)x;"}
+- {form: "IntToFloat", checked: true, written: "return (float)x;"}
+- {form: "MinFieldDivide", checked: false, kept: "Managed:IrConstant/Named"}
+- {form: "MinFieldDivide", checked: true, kept: "Managed:IrConstant/Named"}
+- {form: "MinLiteral", checked: false, kept: "Managed:IrConstant/Unwritten"}
+- {form: "MinLiteral", checked: true, kept: "Managed:IrConstant/Unwritten"}
+- {form: "MinLongLiteral", checked: false, kept: "Managed:IrConstant/Unwritten"}
+- {form: "MinLongLiteral", checked: true, kept: "Managed:IrConstant/Unwritten"}
+- {form: "MinOverMinusOne", checked: false, written: "return global::Kassyi.Curius.Core.ManagedGpuContext.__curius_div_i32((x - x), (x % 7 + 1));"}
+- {form: "MinOverMinusOne", checked: true, written: "return (x - x) / (x % 7 + 1);"}
+- {form: "MinusLiteral", checked: false, written: "return x - -1;"}
+- {form: "MinusLiteral", checked: true, written: "return x - -1;"}
+- {form: "MinusNegate", checked: false, written: "return x - -y + +y;"}
+- {form: "MinusNegate", checked: true, written: "return x - -y + +y;"}
+- {form: "MixedSign", checked: false, written: "return x + y;"}
+- {form: "MixedSign", checked: true, written: "return x + y;"}
+- {form: "Narrow", checked: false, written: "return x + y;"}
+- {form: "Narrow", checked: true, written: "return x + y;"}
+- {form: "NarrowCast", checked: false, written: "return (byte)(x + y);"}
+- {form: "NarrowCast", checked: true, written: "return (byte)(x + y);"}
+- {form: "Negate", checked: false, written: "return -x;"}
+- {form: "Negate", checked: true, written: "return -x;"}
+- {form: "NegateCast", checked: false, written: "return -(int)x;"}
+- {form: "NegateCast", checked: true, written: "return -(int)x;"}
+- {form: "NegateDivide", checked: false, written: "return -(global::Kassyi.Curius.Core.ManagedGpuContext.__curius_div_i32(x, y));"}
+- {form: "NegateDivide", checked: true, written: "return -(x / y);"}
+- {form: "NegateNegate", checked: false, written: "return -(-x);"}
+- {form: "NegateNegate", checked: true, written: "return -(-x);"}
+- {form: "NegateUint", checked: false, written: "return -x;"}
+- {form: "NegateUint", checked: true, written: "return -x;"}
+- {form: "NegativeCast", checked: false, written: "return (int)-1L;"}
+- {form: "NegativeCast", checked: true, written: "return (int)-1L;"}
+- {form: "NegativeLiteral", checked: false, written: "return -1;"}
+- {form: "NegativeLiteral", checked: true, written: "return -1;"}
+- {form: "NotNull", checked: false, kept: "Managed:IrVariableReference/NullForgiving"}
+- {form: "NotNull", checked: true, kept: "Managed:IrVariableReference/NullForgiving"}
+- {form: "NotOfAnd", checked: false, written: "return !(a && b);"}
+- {form: "NotOfAnd", checked: true, written: "return !(a && b);"}
+- {form: "NullableWiden", checked: false, written: "return x;"}
+- {form: "NullableWiden", checked: true, written: "return x;"}
+- {form: "PointerAdd", checked: false, written: "return p + n;"}
+- {form: "PointerAdd", checked: true, written: "return p + n;"}
+- {form: "PointerCast", checked: false, written: "return (long)p;"}
+- {form: "PointerCast", checked: true, written: "return (long)p;"}
+- {form: "PointerMinus", checked: false, written: "return p - q;"}
+- {form: "PointerMinus", checked: true, written: "return p - q;"}
+- {form: "PointerNull", checked: false, kept: "Managed:IrNullTest/-"}
+- {form: "PointerNull", checked: true, kept: "Managed:IrNullTest/-"}
+- {form: "RemDouble", checked: false, written: "return x % y;"}
+- {form: "RemDouble", checked: true, written: "return x % y;"}
+- {form: "RemFloatInt", checked: false, written: "return x % y;"}
+- {form: "RemFloatInt", checked: true, written: "return x % y;"}
+- {form: "RemInt", checked: false, written: "return global::Kassyi.Curius.Core.ManagedGpuContext.__curius_rem_i32(x, y);"}
+- {form: "RemInt", checked: true, written: "return x % y;"}
+- {form: "RemMixed", checked: false, written: "return global::Kassyi.Curius.Core.ManagedGpuContext.__curius_rem_i64(x, y);"}
+- {form: "RemMixed", checked: true, written: "return x % y;"}
+- {form: "RemNint", checked: false, written: "return global::Kassyi.Curius.Core.ManagedGpuContext.__curius_rem_i64(x, y);"}
+- {form: "RemNint", checked: true, written: "return x % y;"}
+- {form: "RemUlong", checked: false, written: "return x % y;"}
+- {form: "RemUlong", checked: true, written: "return x % y;"}
+- {form: "RightGrouped", checked: false, written: "return x - (y - z);"}
+- {form: "RightGrouped", checked: true, written: "return x - (y - z);"}
+- {form: "SameCast", checked: false, written: "return (int)x;"}
+- {form: "SameCast", checked: true, written: "return (int)x;"}
+- {form: "ShiftByte", checked: false, written: "return x << n;"}
+- {form: "ShiftByte", checked: true, written: "return x << n;"}
+- {form: "ShiftLong", checked: false, written: "return x << 64 | x >>> n;"}
+- {form: "ShiftLong", checked: true, written: "return x << 64 | x >>> n;"}
+- {form: "Shifts", checked: false, written: "return (x << n) + (x >> n) + (x >>> n);"}
+- {form: "Shifts", checked: true, written: "return (x << n) + (x >> n) + (x >>> n);"}
+- {form: "SpanConvert", checked: false, written: "global::System.ReadOnlySpan<int> r = s;"}
+- {form: "SpanConvert", checked: true, written: "global::System.ReadOnlySpan<int> r = s;"}
+- {form: "StringEquals", checked: false, written: "return a == b;"}
+- {form: "StringEquals", checked: true, written: "return a == b;"}
+- {form: "SystemCast", checked: false, written: "return (int)x;"}
+- {form: "SystemCast", checked: true, written: "return (int)x;"}
+- {form: "ToEnum", checked: false, written: "return (global::IrManagedCases.IrManagedOperatorCases.Small)x;"}
+- {form: "ToEnum", checked: true, written: "return (global::IrManagedCases.IrManagedOperatorCases.Small)x;"}
+- {form: "ToIntPtr", checked: false, written: "return (global::System.IntPtr)x;"}
+- {form: "ToIntPtr", checked: true, written: "return (global::System.IntPtr)x;"}
+- {form: "ToNint", checked: false, written: "return (global::System.IntPtr)x;"}
+- {form: "ToNint", checked: true, written: "return (global::System.IntPtr)x;"}
+- {form: "ToNullable", checked: false, written: "return (int? )x;"}
+- {form: "ToNullable", checked: true, written: "return (int? )x;"}
+- {form: "ToNullableImplicit", checked: false, written: "return x;"}
+- {form: "ToNullableImplicit", checked: true, written: "return x;"}
+- {form: "TupleCast", checked: false, written: "return ((int, int))t;"}
+- {form: "TupleCast", checked: true, written: "return ((int, int))t;"}
+- {form: "TupleEquals", checked: false, kept: "OpaqueNode UnsupportedOperation/EqualsExpression"}
+- {form: "TupleEquals", checked: true, kept: "OpaqueNode UnsupportedOperation/EqualsExpression"}
+- {form: "Unbox", checked: false, written: "return (int)x;"}
+- {form: "Unbox", checked: true, written: "return (int)x;"}
+- {form: "UncheckedBlock", checked: false, kept: "OpaqueNode UnsupportedShape/UncheckedStatement"}
+- {form: "UncheckedBlock", checked: true, kept: "OpaqueNode UnsupportedShape/UncheckedStatement"}
+- {form: "UnsafeBlock", checked: false, kept: "Managed:Syntax/UnsafeStatement"}
+- {form: "UnsafeBlock", checked: true, kept: "Managed:Syntax/UnsafeStatement"}
+- {form: "UserAdd", checked: false, kept: "Managed:IrBinary/UserDefined"}
+- {form: "UserAdd", checked: true, kept: "Managed:IrBinary/UserDefined"}
+- {form: "UserExplicit", checked: false, kept: "Managed:IrConversion/UserDefined"}
+- {form: "UserExplicit", checked: true, kept: "Managed:IrConversion/UserDefined"}
+- {form: "UserExplicitNarrow", checked: false, kept: "Managed:IrConversion/UserDefined"}
+- {form: "UserExplicitNarrow", checked: true, kept: "Managed:IrConversion/UserDefined"}
+- {form: "UserImplicit", checked: false, kept: "Managed:IrConversion/UserDefined"}
+- {form: "UserImplicit", checked: true, kept: "Managed:IrConversion/UserDefined"}
+- {form: "UserNegate", checked: false, kept: "Managed:IrUnary/UserDefined"}
+- {form: "UserNegate", checked: true, kept: "Managed:IrUnary/UserDefined"}
+- {form: "Widen", checked: false, written: "return x;"}
+- {form: "Widen", checked: true, written: "return x;"}

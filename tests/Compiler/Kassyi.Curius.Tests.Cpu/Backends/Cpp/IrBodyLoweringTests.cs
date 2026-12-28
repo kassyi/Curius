@@ -48,7 +48,7 @@ public class IrBodyLoweringTests
     [InlineData("MacroForUnroll", "OpaqueNode", "UnsupportedOperation/SimpleLambdaExpression")]
     [InlineData("MacroNotNull", "Macro", "NotNull")]
     [InlineData("SharedMemoryLocalUnused", "SharedMemoryLocal", "")]
-    [InlineData("UnsupportedAssignment", "UnsupportedForm", "NativePlain:IrAssignment/-")]
+    [InlineData("UnsupportedAssignment", "UnsupportedForm", "NativePlain:IrAssignment/Property")]
     [InlineData("BarrierInBody", "SplitCall", "BlockBarrier")]
     [InlineData("BarrierThenForeach", "SplitCall", "BlockBarrier")]
     [InlineData("SplitInsideRemovedCall", "RemovedCall", "")]
