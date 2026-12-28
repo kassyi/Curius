@@ -78,6 +78,7 @@ internal abstract class IrRewriter
             VisitList(creation.Initializers, VisitAssignment)),
         IrArrayCreation array => array.Update(VisitExpression(array.Length),
             VisitList(array.Elements, VisitExpression)),
+        IrTuple tuple => tuple.Update(VisitList(tuple.Elements, VisitExpression)),
         IrSequence sequence => sequence.Update(VisitList(sequence.SideEffects, VisitStatement),
             VisitExpression(sequence.Value)),
         IrRuntimeCall runtime => runtime.Update(VisitRuntimeArguments(runtime.Arguments)),

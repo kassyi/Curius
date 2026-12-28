@@ -147,7 +147,7 @@ case 1:
 __curius_switch_1_state_1:
 {
 auto __curius_warp_temp_0 = __curius_warp_shuffle_read_xor_sync(__curius_root,__curius_ctx,0,0xFFFFFFFFu,__curius_ctx->__curius_id_0_t,1,32,""ParenthesizedSuspendingCallKernels.cs(51,17)"");
-*__curius_result = (__curius_warp_temp_0);
+*__curius_result = __curius_warp_temp_0;
 __curius_state = 0;return true;
 __curius_state = 0;return true;
 }
@@ -183,7 +183,7 @@ case 1:
 __curius_switch_1_state_1:
 {
 auto __curius_warp_temp_0 = __curius_warp_shuffle_read_xor_sync(__curius_root,__curius_ctx,0,0xFFFFFFFFu,__curius_ctx->__curius_id_0_t,1,32,""ParenthesizedSuspendingCallKernels.cs(56,59)"");
-*__curius_result = (__curius_warp_temp_0);
+*__curius_result = __curius_warp_temp_0;
 __curius_state = 0;return true;
 __curius_state = 0;return true;
 }
@@ -494,7 +494,7 @@ case 1:
 __curius_switch_1_state_1:
 {
 auto __curius_warp_temp_0 = __curius_warp_shuffle_read_xor_sync(__curius_root,__curius_ctx,0,0xFFFFFFFFu,__curius_ctx->__curius_id_1_t,1,32,""ParenthesizedSuspendingCallKernels.cs(64,14)"");
-__curius_ctx->__curius_id_2_x=(__curius_warp_temp_0);
+__curius_ctx->__curius_id_2_x=__curius_warp_temp_0;
 __curius_array_at(__curius_ctx->__curius_id_0_o, __curius_ctx->__curius_id_1_t, 881278940u)=__curius_ctx->__curius_id_2_x;
 __curius_state=-1;
 return;
@@ -849,7 +849,7 @@ case 1:
 __curius_switch_1_state_1:
 {
 auto __curius_warp_temp_0 = __curius_warp_shuffle_read_xor_sync(__curius_root,__curius_ctx,0,0xFFFFFFFFu,__curius_ctx->__curius_id_1_t,1,32,""ParenthesizedSuspendingCallKernels.cs(73,18)"");
-int __curius_id_2_w = (__curius_warp_temp_0);
+int __curius_id_2_w = __curius_warp_temp_0;
 __curius_array_at(__curius_ctx->__curius_id_0_o, __curius_ctx->__curius_id_1_t, 1786379492u)=__curius_id_2_w;
 __curius_state=-1;
 return;
@@ -1205,7 +1205,7 @@ if(!__curius_fn_Kassyi__Curius__Tests__Shared__Differential__ParenthesizedSuspen
 __curius_state=1;
 return;
 }
-__curius_ctx->__curius_id_2_x=(__curius_ctx->__curius_call_temp_1);
+__curius_ctx->__curius_id_2_x=__curius_ctx->__curius_call_temp_1;
 __curius_array_at(__curius_ctx->__curius_id_0_o, __curius_ctx->__curius_id_1_t, 360944378u)=__curius_ctx->__curius_id_2_x;
 __curius_state=-1;
 return;
@@ -1536,7 +1536,7 @@ case 1:
 __curius_switch_1_state_1:
 {
 auto __curius_warp_temp_0 = __curius_warp_shuffle_read_xor_sync(__curius_root,__curius_ctx,0,0xFFFFFFFFu,__curius_ctx->__curius_id_1_t,1,32,""ParenthesizedSuspendingCallKernels.cs(93,23)"");
-__curius_ctx->__curius_id_2_x=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__ParenthesizedSuspendingCallKernels__Identity((__curius_warp_temp_0));
+__curius_ctx->__curius_id_2_x=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__ParenthesizedSuspendingCallKernels__Identity(__curius_warp_temp_0);
 __curius_array_at(__curius_ctx->__curius_id_0_o, __curius_ctx->__curius_id_1_t, 146475640u)=__curius_ctx->__curius_id_2_x;
 __curius_state=-1;
 return;
@@ -1893,7 +1893,7 @@ case 1:
 __curius_switch_1_state_1:
 {
 auto __curius_warp_temp_0 = __curius_warp_shuffle_read_xor_sync(__curius_root,__curius_ctx,0,0xFFFFFFFFu,__curius_ctx->__curius_id_1_t,1,32,""ParenthesizedSuspendingCallKernels.cs(103,14)"");
-if((__curius_warp_temp_0)%2==0)
+if(__curius_warp_temp_0%2==0)
 {
 __curius_ctx->__curius_id_2_x=100;
 }
@@ -2268,7 +2268,7 @@ case 1:
 __curius_switch_1_state_1:
 {
 __curius_ctx->__curius_warp_temp_0=__curius_warp_shuffle_read_xor_sync(__curius_root,__curius_ctx,0,0xFFFFFFFFu,__curius_ctx->__curius_id_1_t,1,32,""ParenthesizedSuspendingCallKernels.cs(121,14)"");
-__curius_ctx->__curius_id_2_x=__curius_add_i32((__curius_ctx->__curius_warp_temp_0),100);
+__curius_ctx->__curius_id_2_x=__curius_add_i32(__curius_ctx->__curius_warp_temp_0,100);
 goto __curius_switch_1_state_2;
 }
 case 2:
@@ -2279,7 +2279,7 @@ if(!__curius_fn_Kassyi__Curius__Tests__Shared__Differential__ParenthesizedSuspen
 __curius_state=2;
 return;
 }
-__curius_ctx->__curius_id_2_x=__curius_sub_i32((__curius_ctx->__curius_call_temp_1),1);
+__curius_ctx->__curius_id_2_x=__curius_sub_i32(__curius_ctx->__curius_call_temp_1,1);
 __curius_warp_publish(__curius_root,__curius_ctx,1,0xFFFFFFFFu,__curius_ctx->__curius_id_2_x,""Warp.ShuffleXorSync"",""ParenthesizedSuspendingCallKernels.cs(123,14)"");
 __curius_state=3;
 return;
@@ -2288,7 +2288,7 @@ case 3:
 __curius_switch_1_state_3:
 {
 auto __curius_warp_temp_2 = __curius_warp_shuffle_read_xor_sync(__curius_root,__curius_ctx,1,0xFFFFFFFFu,__curius_ctx->__curius_id_2_x,2,32,""ParenthesizedSuspendingCallKernels.cs(123,14)"");
-__curius_ctx->__curius_id_2_x=__curius_mul_i32((__curius_warp_temp_2),2);
+__curius_ctx->__curius_id_2_x=__curius_mul_i32(__curius_warp_temp_2,2);
 __curius_array_at(__curius_ctx->__curius_id_0_o, __curius_ctx->__curius_id_1_t, 959736810u)=__curius_ctx->__curius_id_2_x;
 __curius_state=-1;
 return;
@@ -2673,7 +2673,7 @@ case 1:
 __curius_switch_1_state_1:
 {
 __curius_ctx->__curius_warp_temp_0=__curius_warp_shuffle_read_xor_sync(__curius_root,__curius_ctx,0,0xFFFFFFFFu,__curius_ctx->__curius_id_1_t,1,32,""ParenthesizedSuspendingCallKernels.cs(133,15)"");
-__curius_ctx->__curius_id_2_x=__curius_sub_i32(__curius_ctx->__curius_id_2_x,(__curius_ctx->__curius_warp_temp_0));
+__curius_ctx->__curius_id_2_x=__curius_sub_i32(__curius_ctx->__curius_id_2_x,__curius_ctx->__curius_warp_temp_0);
 goto __curius_switch_1_state_2;
 }
 case 2:
@@ -2684,7 +2684,7 @@ if(!__curius_fn_Kassyi__Curius__Tests__Shared__Differential__ParenthesizedSuspen
 __curius_state=2;
 return;
 }
-__curius_ctx->__curius_id_2_x=__curius_add_i32(__curius_ctx->__curius_id_2_x,__curius_add_i32((-1),(__curius_ctx->__curius_call_temp_1)));
+__curius_ctx->__curius_id_2_x=__curius_add_i32(__curius_ctx->__curius_id_2_x,__curius_add_i32((-1),__curius_ctx->__curius_call_temp_1));
 __curius_array_at(__curius_ctx->__curius_id_0_o, __curius_ctx->__curius_id_1_t, 2041030158u)=__curius_ctx->__curius_id_2_x;
 __curius_state=-1;
 return;
@@ -3071,7 +3071,7 @@ if(!__curius_fn_Kassyi__Curius__Tests__Shared__Differential__ParenthesizedSuspen
 __curius_state=1;
 return;
 }
-__curius_ctx->__curius_id_2_x=(__curius_ctx->__curius_call_temp_1).__curius_mb_A;
+__curius_ctx->__curius_id_2_x=__curius_ctx->__curius_call_temp_1.__curius_mb_A;
 __curius_array_at(__curius_ctx->__curius_id_0_o, __curius_ctx->__curius_id_1_t, 808407782u)=__curius_ctx->__curius_id_2_x;
 __curius_state=-1;
 return;
@@ -3402,7 +3402,7 @@ case 1:
 __curius_switch_1_state_1:
 {
 auto __curius_warp_temp_0 = __curius_warp_shuffle_read_xor_sync(__curius_root,__curius_ctx,0,0xFFFFFFFFu,__curius_ctx->__curius_id_2_t,1,32,""ParenthesizedSuspendingCallKernels.cs(153,22)"");
-__curius_array_at(__curius_ctx->__curius_id_1_o, __curius_ctx->__curius_id_2_t, 1775065154u)=__curius_array_at(__curius_ctx->__curius_id_0_data, (__curius_warp_temp_0), 1098419315u);
+__curius_array_at(__curius_ctx->__curius_id_1_o, __curius_ctx->__curius_id_2_t, 1775065154u)=__curius_array_at(__curius_ctx->__curius_id_0_data, __curius_warp_temp_0, 1098419315u);
 __curius_state=-1;
 return;
 }

@@ -41,8 +41,23 @@ public class IrBuilderExpressionTests
     [InlineData("StructInitializer", "new Cell() {(ref (ref <init>).F = j), (ref (ref <init>).Auto = 2)}")]
     [InlineData("DefaultStruct", "default(Cell)")]
     [InlineData("ArrayCreation", "new int[2] {n, (n + 1)}")]
+    [InlineData("Tuple", "(n, ((n + 1), n))")]
     public void Expression_BuildsItsNode(string method, string expected) =>
         Assert.Equal(expected, IrTestCases.PrintCaseResult(method));
+
+    // mutant: IrExpressionBuilder passes operation.IsImplicit as existsImplicitly
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void CastOfATupleLiteral_InsertsConversionsThatMayHaveNoImplicitForm()
+    {
+        var cast = Assert.IsType<IrConversion>(IrTestCases.CaseResult("TupleCast"));
+        var tuple = Assert.IsType<IrTuple>(cast.Operand);
+
+        var narrowed = Assert.IsType<IrConversion>(tuple.Elements[0]);
+        var widened = Assert.IsType<IrConversion>(tuple.Elements[1]);
+        Assert.Equal((true, false), (narrowed.IsImplicit, narrowed.ExistsImplicitly));
+        Assert.Equal((true, true), (widened.IsImplicit, widened.ExistsImplicitly));
+    }
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]

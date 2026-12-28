@@ -29,6 +29,7 @@ public class ExpressionTrapsTests
     [InlineData("Increment")]
     [InlineData("Assignment")]
     [InlineData("CompoundAddition")]
+    [InlineData("Tuple")]
     [InlineData("Lambda")]
     [InlineData("CallOfFunctionThatCannotThrow")]
     [InlineData("LiteralLength")]
@@ -37,6 +38,8 @@ public class ExpressionTrapsTests
 
     [Theory]
     [Scenario(TestScenario.SadPath)]
+    [InlineData("TupleOfElement")]
+    [InlineData("CheckedTupleCast")]
     [InlineData("VariableDivisor")]
     [InlineData("VariableRemainder")]
     [InlineData("MinusOneDivisor")]

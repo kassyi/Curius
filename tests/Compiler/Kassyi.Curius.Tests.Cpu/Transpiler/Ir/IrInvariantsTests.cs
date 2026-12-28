@@ -327,7 +327,8 @@ public class IrInvariantsTests
         var conversion = (IrConversion)IrTestCases.Result(method);
 
         AssertViolates("I18", WithResult(method, new IrConversion(conversion.Operand,
-            conversion.Conversion with { Kind = IrConversionKind.Identity }, true, conversion.Type, conversion.Category,
+            conversion.Conversion with { Kind = IrConversionKind.Identity }, true, true, conversion.Type,
+            conversion.Category,
             default, conversion.Source)));
     }
 
@@ -403,7 +404,7 @@ public class IrInvariantsTests
         var method = IrTestCases.BuildCase("ImplicitNumeric");
         var conversion = (IrConversion)IrTestCases.Result(method);
         var operand = (IrVariableReference)conversion.Operand;
-        var moved = new IrConversion(operand, conversion.Conversion, true, conversion.Type, conversion.Category,
+        var moved = new IrConversion(operand, conversion.Conversion, true, true, conversion.Type, conversion.Category,
             default, method.Source.AsSynthesized());
 
         AssertViolates("I23", WithResult(method, moved));
