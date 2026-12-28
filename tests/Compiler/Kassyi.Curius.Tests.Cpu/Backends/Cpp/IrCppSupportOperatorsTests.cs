@@ -95,7 +95,8 @@ public class IrCppSupportOperatorsTests
         AssertSpelled(conversion, "Cast");
         AssertUnspelled(
             new IrConversion(conversion.Operand, new IrOperator<IrConversionKind>(conversion.Conversion.Kind, null, true),
-                    conversion.IsImplicit, conversion.Type, conversion.Category, conversion.ConstantValue,
+                    conversion.IsImplicit, conversion.ExistsImplicitly, conversion.Type, conversion.Category,
+                    conversion.ConstantValue,
                     conversion.Source)
                 .WithDecision(conversion.Decided),
             "Checked");

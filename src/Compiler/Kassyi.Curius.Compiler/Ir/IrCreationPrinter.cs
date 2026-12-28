@@ -24,6 +24,9 @@ internal static class IrCreationPrinter
             case IrArrayCreation array:
                 WriteArrayCreation(printer, writer, array);
                 break;
+            case IrTuple tuple:
+                WriteTuple(printer, writer, tuple);
+                break;
             case IrAddressOf address:
                 WriteAddressOf(printer, writer, address);
                 break;
@@ -73,6 +76,18 @@ internal static class IrCreationPrinter
         }
 
         WriteList(printer, writer, array.Elements);
+    }
+
+    private static void WriteTuple(IrExpressionPrinter printer, SourceWriter writer, IrTuple tuple)
+    {
+        using (writer.Parentheses())
+        {
+            for (var index = 0; index < tuple.Elements.Length; index++)
+            {
+                writer.AppendIf(index > 0, ", ");
+                printer.WriteExpression(tuple.Elements[index]);
+            }
+        }
     }
 
     private static void WriteSequence(IrExpressionPrinter printer, IrPrinter owner, SourceWriter writer,

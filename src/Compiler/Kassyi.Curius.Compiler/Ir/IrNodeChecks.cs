@@ -166,7 +166,9 @@ internal static class IrNodeChecks
         var from = conversion.Operand.Type;
         var to = conversion.Type;
         var kind = conversion.Conversion.Kind;
-        if (kind == IrConversionKind.Identity && !WithoutTupleNames(from).IsEqualTo(WithoutTupleNames(to)))
+
+        // An identity conversion may rename the elements of a tuple: (int, int) to (int A, int B)
+        if (kind == IrConversionKind.Identity && !from.IsEqualToIgnoringTupleNames(to))
         {
             return "I18: an identity conversion converts between different types";
         }
@@ -176,10 +178,6 @@ internal static class IrNodeChecks
             ? "I18: a numeric or enum conversion has an operand or result of another type"
             : null;
     }
-
-    // An identity conversion may rename the elements of a tuple: (int, int) to (int A, int B)
-    private static ITypeSymbol WithoutTupleNames(ITypeSymbol type) =>
-        type is INamedTypeSymbol { IsTupleType: true, TupleUnderlyingType: { } underlying } ? underlying : type;
 
     /// <summary>I26: the condition of a loop is a bool value.</summary>
     public static string? LoopCondition(IrExpression condition) =>
