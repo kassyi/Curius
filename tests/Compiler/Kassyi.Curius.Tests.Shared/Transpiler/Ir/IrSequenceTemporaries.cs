@@ -1,4 +1,5 @@
 #nullable enable
+using System.Buffers;
 using Kassyi.Curius.Compiler.Ir;
 using Kassyi.Curius.Compiler.Ir.Expressions;
 using Kassyi.Curius.Compiler.Ir.Sequencing;
@@ -48,6 +49,9 @@ internal sealed record IrSequenceTemporaries(
     private const string Lambda = "([&]()";
     private const string Temp = "__curius_seq_";
     private const string List = "__curius_args{";
+
+    private static readonly SearchValues<char> s_nameCharacters =
+        SearchValues.Create("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_");
 
     /// <summary>
     /// The temporaries of the sequences in <paramref name="method"/>, numbered as a writer numbers them.
@@ -207,6 +211,10 @@ internal sealed record IrSequenceTemporaries(
                 case '"' or '\'':
                     at = EndOfLiteral(text, at);
                     break;
+                // The type an operand starts with: static_cast<System_ValueTuple<int, int>>(...)
+                case '<' when depth == 0 && text.AsSpan(start, at - start).IndexOfAnyExcept(s_nameCharacters) < 0:
+                    at = EndOfTypeArguments(text, at);
+                    break;
                 case '(' or '[' or '{':
                     depth++;
                     break;
@@ -228,6 +236,27 @@ internal sealed record IrSequenceTemporaries(
 
             at++;
         }
+    }
+
+    // The > that closes the < at <at>, or <at> itself when the text up to it is not a list of types
+    private static int EndOfTypeArguments(string text, int at)
+    {
+        var depth = 0;
+        for (var end = at; end < text.Length; end++)
+        {
+            switch (text[end])
+            {
+                case '<':
+                    depth++;
+                    break;
+                case '>' when --depth == 0:
+                    return end;
+                case not (' ' or ',' or '*' or '&' or ':' or '>') and var other when !s_nameCharacters.Contains(other):
+                    return at;
+            }
+        }
+
+        return at;
     }
 
     // The closing quote of the literal that starts at <at>

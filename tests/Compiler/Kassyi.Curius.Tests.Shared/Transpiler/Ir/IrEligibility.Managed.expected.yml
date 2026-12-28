@@ -3563,9 +3563,23 @@
 - {file: "Syntax/Tier1_IntegrationKernels.cu.cs", method: "Tier1IntegrationKernels.TryProcess", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "Syntax/Tier1_IntegrationKernels.cu.cs", method: "Tier1IntegrationKernels.TryProcess", unsupported: "Managed:IrBinary/-", count: 2}
 - {file: "Syntax/Tier1_IntegrationKernels.cu.cs", method: "Tier1IntegrationKernels.TryProcess", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
-- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadInferred", reason: "OpaqueNode", detail: "UnsupportedOperation/TupleExpression", count: 1}
-- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadNested", reason: "OpaqueNode", detail: "UnsupportedOperation/TupleExpression", count: 1}
-- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadOther", reason: "OpaqueNode", detail: "UnsupportedOperation/TupleExpression", count: 1}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadInferred", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadInferred", unsupported: "Managed:IrAssignment/-", count: 4}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadInferred", unsupported: "Managed:IrBinary/-", count: 5}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadInferred", unsupported: "Managed:IrConstant/Named", count: 1}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadInferred", unsupported: "Managed:IrConversion/Transparent", count: 2}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadInferred", unsupported: "Managed:IrDefaultValue/Default", count: 2}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadInferred", unsupported: "Managed:IrFieldReference/-", count: 9}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadInferred", unsupported: "Managed:IrTuple/-", count: 1}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadInferred", unsupported: "Managed:IrVariableReference/This", count: 4}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadNested", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadNested", unsupported: "Managed:IrAssignment/-", count: 2}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadNested", unsupported: "Managed:IrBinary/-", count: 2}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadNested", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadNested", unsupported: "Managed:IrFieldReference/-", count: 8}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadNested", unsupported: "Managed:IrTuple/-", count: 2}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadNested", unsupported: "Managed:IrVariableReference/This", count: 5}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadOther", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.Twice", reason: "UnsupportedForm", detail: "Managed:IrConversion/Transparent", count: 1}
 - {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.Twice", unsupported: "Managed:IrAssignment/-", count: 2}
 - {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.Twice", unsupported: "Managed:IrBinary/-", count: 1}
@@ -3999,7 +4013,12 @@
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverElementOfConditionalArray", unsupported: "Managed:IrPropertyReference/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverElementOfConditionalArray", unsupported: "Managed:IrPropertyReference/Other", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverElementOfConditionalArray", unsupported: "Managed:IrStructCreation/-", count: 1}
-- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillThroughTuple", reason: "OpaqueNode", detail: "UnsupportedOperation/TupleExpression", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillThroughTuple", reason: "UnsupportedForm", detail: "Managed:IrTuple/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillThroughTuple", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillThroughTuple", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillThroughTuple", unsupported: "Managed:IrFieldReference/-", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillThroughTuple", unsupported: "Managed:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillThroughTuple", unsupported: "Managed:IrTuple/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.StoreAtSpan", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.StoreAtSpan", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.StoreAtSpan", unsupported: "Managed:IrPropertyReference/DialectIntrinsic", count: 1}

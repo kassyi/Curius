@@ -37,6 +37,30 @@ public class IrSpillPlannerTests
         Assert.Equal(expected, PrintLast(kernel));
     }
 
+    // mutant: IrExpressionBuilder.IsOfOmittedArgument returns false -> the omitted argument is spilled, and its syntax is
+    // the whole call
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("OmittedNullableEnum", "split(SuspendOnDay(x))")]
+    [InlineData("CheckedOmittedNullableEnum", "split(SuspendOnDay(x))")]
+    public void Plan_OmittedArgument_StaysInPlace(string kernel, string expected)
+    {
+        Assert.Equal(expected, PrintLast(kernel));
+    }
+
+    // mutant: PlanValueBefore has no case for an IrTuple -> TupleBeforeASplit spills the literal, which has no type
+    // mutant: PlanTupleElements leaves the later elements out of others -> i stays in TupleThatWritesBeforeASplit
+    [Theory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData("TupleElementBeforeASplit", "spill[EarlierOperand](a[0]) split(Suspend())")]
+    [InlineData("TupleBeforeASplit", "spill[EarlierOperand](a[0]) split(Suspend())")]
+    [InlineData("TupleThatWritesBeforeASplit",
+        "spill[EarlierOperand](i) spill[EarlierOperand](Inc(ref i)) split(Suspend())")]
+    public void Plan_TupleLiteral_SpillsItsElements(string kernel, string expected)
+    {
+        Assert.Equal(expected, PrintLast(kernel));
+    }
+
     [Theory]
     [Scenario(TestScenario.HappyPath)]
     [InlineData("TargetIndexThatCanThrow", "spill[TargetPart](t / u) split(Suspend())")]

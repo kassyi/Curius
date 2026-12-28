@@ -58,6 +58,24 @@ public class IrSplitLoweringTests
             static node => node.HasAnnotations(LoweringAnnotations.IrLoweredAnnotationKind));
     }
 
+    // mutant: IrLoweredSyntaxPrinter copies the parentheses to every temporary -> SplitAnnotationMismatch. A binary
+    // operator has the same value on the syntax passes, so only the outcome shows it
+    // mutant: IrOperandCopies.ReadsOverflowContext returns false -> the arithmetic leaves its checked(...)
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("SplitInParentheses", "None")]
+    [InlineData("CheckedOperandsWithoutArithmetic", "None")]
+    [InlineData("CheckedOperandsWithArithmetic", "OverflowContextOperand")]
+    public void Rewrite_ParenthesesAroundOperands_LeaveOnlyWhatTheyChangeToTheSyntaxPasses(string kernel,
+        string expected)
+    {
+        var (body, symbol, model) = Method(kernel, PlannerCases);
+
+        var (_, outcomes) = Rewrite(body, symbol, model, AstLoweringPipeline.Prepare(body, false, model));
+
+        Assert.Equal(Enum.Parse<IrSpillApplySkip>(expected), Assert.Single(outcomes).Skip);
+    }
+
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public void Rewrite_SplitOfTheIrWithoutItsAnnotation_LeavesTheStatementToTheSyntaxPasses()

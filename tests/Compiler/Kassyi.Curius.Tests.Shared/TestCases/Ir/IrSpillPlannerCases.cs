@@ -349,6 +349,84 @@ public static class Cases
         data[0] = (x - 1).AfterBarrier();
     }
 
+    [GpuDeviceFunction]
+    public static int TakePair((int, int?) pair, int b) => pair.Item1 + b;
+
+    [GpuKernel]
+    public static void TupleElementBeforeASplit(int[] a, int[] result)
+    {
+        var pair = (a[0], Suspend(), a[1]);
+    }
+
+    [GpuKernel]
+    public static void TupleBeforeASplit(int[] a, int[] result)
+    {
+        result[0] = TakePair((a[0], null), Suspend());
+    }
+
+    [GpuKernel]
+    public static void TupleThatWritesBeforeASplit(int[] a, int[] result)
+    {
+        int i = 0;
+        result[0] = TakePair((i, Inc(ref i)), Suspend());
+    }
+
+    [GpuKernel]
+    public static void NarrowedTupleElementBeforeASplit(int[] a, int[] result)
+    {
+        var pair = ((byte, byte))(a[0], Suspend());
+    }
+
+    [GpuKernel]
+    public static void CheckedTupleElementBeforeASplit(int[] a, int[] result)
+    {
+        var pair = checked(((byte, byte))(a[0], Suspend()));
+    }
+
+    [GpuKernel]
+    public static void UnwrappedTupleElementBeforeASplit(int? n, int[] result)
+    {
+        var pair = ((int, int))(n, Suspend());
+    }
+
+    [GpuKernel]
+    public static void CheckedOperandsWithoutArithmetic(int[] result, int v, int w)
+    {
+        result[0] = checked(TakePair((v = w, null), Suspend()));
+    }
+
+    [GpuKernel]
+    public static void CheckedOperandsWithArithmetic(int[] result, int v, int w)
+    {
+        result[0] = checked(TakePair((v = w, null), SuspendWith(v + w, 0)));
+    }
+
+    // C# passes the omitted day as the constant 1, converted to DayOfWeek? with an explicit conversion
+    [GpuDeviceFunction]
+    public static int SuspendOnDay(int x, System.DayOfWeek? day = System.DayOfWeek.Monday)
+    {
+        Gpu.SyncThreads();
+        return x + (day.HasValue ? (int)day.Value : 0);
+    }
+
+    [GpuKernel]
+    public static void OmittedNullableEnum(int[] result, int x)
+    {
+        result[0] = SuspendOnDay(x);
+    }
+
+    [GpuKernel]
+    public static void CheckedOmittedNullableEnum(int[] result, int x)
+    {
+        result[0] = checked(SuspendOnDay(x));
+    }
+
+    [GpuKernel]
+    public static void SplitInParentheses(int[] a, int[] result)
+    {
+        result[0] = a[0] + (Suspend());
+    }
+
     [GpuKernel]
     public static void UserDefinedConversionBeforeASplit(int[] a, int[] result)
     {

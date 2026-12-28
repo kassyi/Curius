@@ -489,6 +489,16 @@ public static class Ir
         var result = default(Cell);
     }
 
+    public static void Tuple(int n)
+    {
+        var result = (n, (n + 1, n));
+    }
+
+    public static void TupleCast(int n)
+    {
+        var result = ((byte, long))(n, n);
+    }
+
     public static void ArrayCreation(int n)
     {
         var result = new int[] { n, n + 1 };
