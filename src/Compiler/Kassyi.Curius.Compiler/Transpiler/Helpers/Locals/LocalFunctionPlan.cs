@@ -19,16 +19,19 @@ internal sealed class LocalFunctionPlan
     private readonly int[][] _groups;
     private readonly bool[] _recursive;
     private readonly bool[] _declaredAhead;
+    private readonly int[] _writePosition;
 
     private static readonly ConditionalWeakTable<SyntaxNode, PlanOfList> s_plans = new();
 
-    private LocalFunctionPlan(bool[] isFunction, int[][] uses, int[][] groups, bool[] recursive, bool[] declaredAhead)
+    private LocalFunctionPlan(bool[] isFunction, int[][] uses, int[][] groups, bool[] recursive, bool[] declaredAhead,
+        int[] writePosition)
     {
         _isFunction = isFunction;
         _uses = uses;
         _groups = groups;
         _recursive = recursive;
         _declaredAhead = declaredAhead;
+        _writePosition = writePosition;
     }
 
     // A plan, or none for a list without a local function, kept with the syntax node of its list
@@ -85,7 +88,7 @@ internal sealed class LocalFunctionPlan
 
         var writePosition = LocalFunctionWriteOrder.FindPositions(isFunction, uses);
         var declaredAhead = FindDeclaredAhead(statements, isFunction, writePosition, model);
-        return new LocalFunctionPlan(isFunction, uses, groups, recursive, declaredAhead);
+        return new LocalFunctionPlan(isFunction, uses, groups, recursive, declaredAhead, writePosition);
     }
 
     /// <summary>
@@ -93,8 +96,44 @@ internal sealed class LocalFunctionPlan
     /// front of the statement (it is first used above it), so that the local is declared before that function and the
     /// declaration of the statement becomes an assignment (<see cref="JumpedOverDeclarations"/>).
     /// </summary>
-    public static bool IsDeclaredAhead(StatementSyntax statement, SemanticModel model)
+    public static bool IsDeclaredAhead(StatementSyntax statement, SemanticModel model) =>
+        TryFindPlan(statement, model, out _, out var index) is { } plan && plan._declaredAhead[index];
+
+    /// <summary>
+    /// Whether <paramref name="declaring"/>, one of the variables that <paramref name="statement"/> declares, is itself
+    /// captured by a local function that is written in front of the statement. <see cref="IsDeclaredAhead"/> answers
+    /// for all the variables of the statement together.
+    /// </summary>
+    /// <param name="statement">The statement that declares the variable.</param>
+    /// <param name="declaring">The declarator or the designation of the variable.</param>
+    /// <param name="name">The name of the variable.</param>
+    /// <param name="model">The semantic model of the tree of the statement.</param>
+    public static bool IsCapturedAhead(StatementSyntax statement, SyntaxNode declaring, string name,
+        SemanticModel model)
     {
+        if (TryFindPlan(statement, model, out var statements, out var index) is not { } plan)
+        {
+            return false;
+        }
+
+        for (var function = index + 1; function < statements.Count; function++)
+        {
+            if (plan._isFunction[function] && plan._writePosition[function] < index &&
+                References(statements[function], declaring, name, model))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // The plan of the list that holds the statement, under its labels, and the place of the statement in that list
+    private static LocalFunctionPlan? TryFindPlan(StatementSyntax statement, SemanticModel model,
+        out SyntaxList<StatementSyntax> statements, out int index)
+    {
+        statements = default;
+        index = -1;
         while (statement.Parent is LabeledStatementSyntax labeled)
         {
             statement = labeled;
@@ -102,12 +141,13 @@ internal sealed class LocalFunctionPlan
 
         if (statement.Parent is not { } owner || owner is not (BlockSyntax or SwitchSectionSyntax))
         {
-            return false;
+            return null;
         }
 
+        statements = StatementsOf(owner);
         var holder = s_plans.GetValue(owner, node => new PlanOfList(Create(StatementsOf(node), model)));
-        var index = StatementsOf(owner).IndexOf(statement);
-        return index >= 0 && holder.Plan != null && holder.Plan._declaredAhead[index];
+        index = statements.IndexOf(statement);
+        return index >= 0 ? holder.Plan : null;
     }
 
     private static SyntaxList<StatementSyntax> StatementsOf(SyntaxNode owner) =>
@@ -118,6 +158,19 @@ internal sealed class LocalFunctionPlan
 
     /// <summary>The indices of the local functions that the statement at <paramref name="index"/> uses.</summary>
     public IReadOnlyList<int> Uses(int index) => _uses[index];
+
+    /// <summary>
+    /// Whether <paramref name="node"/>, a part of a statement of the list, names <paramref name="function"/>, a local
+    /// function of the list.
+    /// </summary>
+    public static bool IsUsedIn(SyntaxNode node, StatementSyntax function, SemanticModel model) =>
+        function is LocalFunctionStatementSyntax { Identifier.ValueText: var name } &&
+        node.DescendantNodesAndSelf()
+            .AsStackEnumerable()
+            .OfType<IdentifierNameSyntax>()
+            .Any((function, name, model), static (identifier, state) =>
+                identifier.Identifier.ValueText == state.name && Names(state.function, identifier, state.model) &&
+                !NeverRunCode.IsInLeftOut(identifier, state.model));
 
     /// <summary>
     /// The local function at <paramref name="index"/> and the ones that lead to each other with it, in order.
@@ -190,7 +243,8 @@ internal sealed class LocalFunctionPlan
         return function
             .DescendantNodes()
             .AsStackEnumerable()
-            .Any(identity, static (node, id) => id.IsReferencedBy(node));
+            .Any((identity, model), static (node, state) =>
+                state.identity.IsReferencedBy(node) && !NeverRunCode.IsInLeftOut(node, state.model));
     }
 
     private static int[][] FindUses(IReadOnlyList<StatementSyntax> statements, SemanticModel model)
@@ -232,7 +286,8 @@ internal sealed class LocalFunctionPlan
                 {
                     var function = candidates[c];
                     if (Array.IndexOf(used, function, 0, usedCount) < 0 &&
-                        Names(statements[function], identifier, model))
+                        Names(statements[function], identifier, model) &&
+                        !NeverRunCode.IsInLeftOut(identifier, model))
                     {
                         used[usedCount++] = function;
                     }

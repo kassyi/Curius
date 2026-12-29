@@ -80,7 +80,7 @@ internal sealed class LocalFunctionOrder
         // The local functions that the statement uses and that are declared later
         foreach (var used in _plan.Uses(index))
         {
-            if (used > index && !_written.Contains(used))
+            if (used > index && !_written.Contains(used) && !TryDefer(index, used, ref context))
             {
                 Write(used, ref context);
             }
@@ -98,6 +98,63 @@ internal sealed class LocalFunctionOrder
         }
 
         return true;
+    }
+
+    // [WHY] using T a = e, b = F(); lets F read a, which C++ declares with the statement. A function that a later
+    // variable of a using declaration uses first is written in front of that variable (WriteDeferred), as the outputs
+    // write the variables one at a time
+    private bool TryDefer(int index, int function, ref TranspileContext context)
+    {
+        if (!UsingCpuEmitter.TryGetUsingDeclaration(_statements[index], out var declaration))
+        {
+            return false;
+        }
+
+        var variables = declaration.Declaration.Variables;
+        for (var i = 0; i < variables.Count; i++)
+        {
+            if (!LocalFunctionPlan.IsUsedIn(variables[i], _statements[function], context.Query.SemanticModel))
+            {
+                continue;
+            }
+
+            if (i == 0)
+            {
+                return false;
+            }
+
+            if (!context.Emitter.DeferredFunctions.TryGetValue(variables[i], out var deferred))
+            {
+                deferred = [];
+                context.Emitter.DeferredFunctions.Add(variables[i], deferred);
+            }
+
+            deferred.Add((this, function));
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Writes the local functions that <paramref name="variable"/>, a variable of a <c>using</c> declaration, is the
+    /// first to use. Call it before the variable is written.
+    /// </summary>
+    public static void WriteDeferred(VariableDeclaratorSyntax variable, ref TranspileContext context)
+    {
+        if (!context.Emitter.DeferredFunctions.TryGetValue(variable, out var deferred))
+        {
+            return;
+        }
+
+        context.Emitter.DeferredFunctions.Remove(variable);
+        foreach (var (order, function) in deferred)
+        {
+            if (!order._written.Contains(function))
+            {
+                order.Write(function, ref context);
+            }
+        }
     }
 
     // The local function with the ones of its list that its group uses first, as a lambda, or as its group

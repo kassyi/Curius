@@ -133,7 +133,12 @@ internal static class DefaultValue
                 Parent: VariableDeclaratorSyntax { Parent: VariableDeclarationSyntax declaration }
             } => !declaration.Type.IsVar,
             AssignmentExpressionSyntax assignment => assignment.IsKind(SyntaxKind.SimpleAssignmentExpression) &&
-                                                     assignment.Right == node,
+                                                     assignment.Right == node &&
+                                                     // _ = default(int); writes the value alone: (void)(...)
+                                                     assignment.Left is not IdentifierNameSyntax
+                                                     {
+                                                         Identifier.ValueText: "_"
+                                                     },
             _ => false
         };
 }

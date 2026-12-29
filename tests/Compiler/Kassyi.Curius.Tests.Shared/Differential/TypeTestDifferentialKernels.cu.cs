@@ -122,4 +122,27 @@ public static partial class TypeTestDifferentialKernels
                 break;
         }
     }
+
+    public static readonly string[] AssignedColumns = ["is_value", "value", "is_not_value", "other_value"];
+
+    // A local function assigns the pattern variable above the pattern, and a test that fails leaves that value
+    [GpuKernel]
+    public static void AssignedPatternVariableKernel(int[] inputs, int[] r)
+    {
+        int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        int v = inputs[tid] % 1000;
+        int? maybe = v % 2 == 0 ? v : null;
+        SetValues(2000);
+        int o = tid * 4;
+        r[o] = maybe is int value ? 1 : 0;
+        r[o + 1] = value;
+        r[o + 2] = maybe is not int other ? 1 : 0;
+        r[o + 3] = other;
+
+        void SetValues(int assigned)
+        {
+            value = assigned;
+            other = assigned + 1;
+        }
+    }
 }

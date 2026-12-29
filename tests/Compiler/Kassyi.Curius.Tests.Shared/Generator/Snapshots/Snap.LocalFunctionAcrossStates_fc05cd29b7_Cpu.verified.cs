@@ -3855,9 +3855,6 @@ return __curius_id_2_r.__curius_mb_Id;
 }
 ;
 __curius_array_at(__curius_ctx->__curius_id_1_o, 0, 369469520u)=__curius_id_3_Read();
-__curius_state=-1;
-goto __curius_using_exit_0_0;
-goto __curius_using_done_0;
 }
 catch (...)
 {
@@ -3873,12 +3870,10 @@ __curius_using_dispose_failed();
 __curius_using_leave(__curius_using_outer);
 throw;
 }
-__curius_using_exit_0_0:
-__curius_id_2_r.__curius_dispose();
-return;
-__curius_using_done_0:
 __curius_id_2_r.__curius_dispose();
 }
+__curius_state=-1;
+return;
 }
 }
 #undef __curius_state
@@ -4000,13 +3995,18 @@ return;
 
 case 1:
 {
-using var r = new global::Kassyi.Curius.Tests.Shared.Syntax.LocalFunctionAcrossStatesRecorder
+using (var r = new global::Kassyi.Curius.Tests.Shared.Syntax.LocalFunctionAcrossStatesRecorder
 {
 Log = __curius_ctx.log,
 Id = 7
-};
+}
+
+)
+{
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref __curius_ctx.o[0], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__UsingCapturedKernel) = Read();
 int Read() => r.Id;
+}
+
 __curius_ctx.__curius_state = -1;
 return;
 }
@@ -4551,9 +4551,6 @@ return __curius_add_i32(__curius_id_4_B(),1);
 }
 ;
 __curius_array_at(__curius_ctx->__curius_id_1_o, 0, 1073657580u)=__curius_id_3_A();
-__curius_state=-1;
-goto __curius_using_exit_0_0;
-goto __curius_using_done_0;
 }
 catch (...)
 {
@@ -4569,12 +4566,10 @@ __curius_using_dispose_failed();
 __curius_using_leave(__curius_using_outer);
 throw;
 }
-__curius_using_exit_0_0:
-__curius_id_2_w.__curius_dispose();
-return;
-__curius_using_done_0:
 __curius_id_2_w.__curius_dispose();
 }
+__curius_state=-1;
+return;
 }
 }
 #undef __curius_state
@@ -4696,14 +4691,19 @@ return;
 
 case 1:
 {
-using var w = new global::Kassyi.Curius.Tests.Shared.Syntax.LocalFunctionAcrossStatesRecorder
+using (var w = new global::Kassyi.Curius.Tests.Shared.Syntax.LocalFunctionAcrossStatesRecorder
 {
 Log = __curius_ctx.log,
 Id = 5
-};
+}
+
+)
+{
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref __curius_ctx.o[0], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__ChainToStayingFunctionKernel) = A();
 int A() => B() + 1;
 int B() => w.Id;
+}
+
 __curius_ctx.__curius_state = -1;
 return;
 }
