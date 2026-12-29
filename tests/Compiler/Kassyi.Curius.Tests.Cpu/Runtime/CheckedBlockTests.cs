@@ -43,6 +43,11 @@ public class CheckedBlockTests
         ["UsingInLoop"] = static (data, source, x) => CheckedBlockKernels.LaunchUsingInLoopKernel(data, source, x, blockDimX: 2),
         ["LabeledUsing"] = static (data, source, x) => CheckedBlockKernels.LaunchLabeledUsingKernel(data, source, x, blockDimX: 2),
         ["UsingWithReconvergence"] = static (data, source, x) => CheckedBlockKernels.LaunchUsingWithReconvergenceKernel(data, source, x, blockDimX: 2),
+        ["MeetInUsingScope"] = static (data, source, x) => CheckedBlockKernels.LaunchMeetInUsingScopeKernel(data, source, x, blockDimX: 2),
+        ["SeveralResources"] = static (data, source, x) => CheckedBlockKernels.LaunchSeveralResourcesKernel(data, source, x, blockDimX: 2),
+        ["SeveralResourcesAfterBarrier"] = static (data, source, x) => CheckedBlockKernels.LaunchSeveralResourcesAfterBarrierKernel(data, source, x, blockDimX: 2),
+        ["SeveralResourcesAtTheEnd"] = static (data, source, x) => CheckedBlockKernels.LaunchSeveralResourcesAtTheEndKernel(data, source, x, blockDimX: 2),
+        ["BarrierInLabeledScope"] = static (data, source, x) => CheckedBlockKernels.LaunchBarrierInLabeledScopeKernel(data, source, x, blockDimX: 2),
         ["SwitchOperand"] = static (data, source, x) => CheckedBlockKernels.LaunchSwitchOperandKernel(data, source, x, blockDimX: 2),
         ["UncheckedSwitchOperand"] = static (data, source, x) => CheckedBlockKernels.LaunchUncheckedSwitchOperandKernel(data, source, x, blockDimX: 2),
         ["LocalNamedUnderscore"] = static (data, source, x) => CheckedBlockKernels.LaunchLocalNamedUnderscoreKernel(data, source, x, blockDimX: 2),
@@ -188,6 +193,38 @@ public class CheckedBlockTests
     [Scenario(TestScenario.Boundary)]
     public void UsingDeclaration_AroundTheEndOfABranch_DisposesInEveryIteration(bool managed) =>
         Assert.Equal([312, 1312], Run("UsingWithReconvergence", managed, 3));
+
+    // The second thread goes round once more
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [Scenario(TestScenario.Boundary)]
+    public void UsingDeclaration_AroundLanesThatMeet_DisposesInEveryIteration(bool managed) =>
+        Assert.Equal([321, 31321], Run("MeetInUsingScope", managed, 3));
+
+    [Theory]
+    [InlineData("SeveralResources", false)]
+    [InlineData("SeveralResources", true)]
+    [InlineData("SeveralResourcesAfterBarrier", false)]
+    [InlineData("SeveralResourcesAfterBarrier", true)]
+    [Scenario(TestScenario.Boundary)]
+    public void UsingDeclaration_SplitInALaterInitializer_DisposesEveryResource(string form, bool managed) =>
+        Assert.Equal([43112, 43112], Run(form, managed, 3));
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [Scenario(TestScenario.HappyPath)]
+    public void UsingDeclaration_SplitInALaterInitializerOfTheLastBlock_RunsOnTheStateMachine(bool managed) =>
+        Assert.Equal([4311, 4311], Run("SeveralResourcesAtTheEnd", managed, 3));
+
+    // Each thread reads what the other wrote before the barrier: 3 and 4
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [Scenario(TestScenario.Boundary)]
+    public void LabeledUsingDeclaration_AroundABarrier_WaitsAndDisposes(bool managed) =>
+        Assert.Equal([3412, 4312], Run("BarrierInLabeledScope", managed, 3));
 
     [Theory]
     [InlineData(false)]

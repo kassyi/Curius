@@ -312,6 +312,96 @@ internal static partial class CheckedBlockKernels
         data[t] = RaiseInBlock(x + t);
     }
 
+    // No block: the lanes that the branch separates meet again in the scope of the using declaration
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void MeetInUsingScopeKernel(int[] data, int[] source, int x)
+    {
+        int t = ThreadIndex.X;
+        int i = 0;
+        while (true)
+        {
+            data[t] = data[t] * 10 + (Warp.ActiveMask() != 0u ? 3 : 0);
+            i++;
+            using var guard = new AppendOneGuard { Target = data, Index = t };
+            if (i <= t)
+            {
+                continue;
+            }
+
+            data[t] = data[t] * 10 + 2;
+            break;
+        }
+    }
+
+    // The state machine cannot run the shuffle between the two resources: the automatic model takes the stack
+    [GpuKernel]
+    public static void SeveralResourcesKernel(int[] data, int[] source, int x)
+    {
+        int t = ThreadIndex.X;
+        checked
+        {
+            data[t] = 4;
+            using AppendOneGuard first = new AppendOneGuard { Target = data, Index = t },
+                second = new AppendOneGuard { Target = data, Index = Warp.ShuffleSync(0xFFFFFFFFu, t ^ 1, t ^ 1) };
+            data[t] = data[t] * 10 + x;
+        }
+
+        Gpu.SyncThreads();
+        data[t] = data[t] * 10 + 2;
+    }
+
+    // As above, after a barrier in a nested block
+    [GpuKernel]
+    public static void SeveralResourcesAfterBarrierKernel(int[] data, int[] source, int x)
+    {
+        int t = ThreadIndex.X;
+        data[t] = 4;
+        {
+            Gpu.SyncThreads();
+            using AppendOneGuard first = new AppendOneGuard { Target = data, Index = t },
+                second = new AppendOneGuard { Target = data, Index = Warp.ShuffleSync(0xFFFFFFFFu, t ^ 1, t ^ 1) };
+            data[t] = data[t] * 10 + x;
+        }
+
+        Gpu.SyncThreads();
+        data[t] = data[t] * 10 + 2;
+    }
+
+    // No split comes before the declaration and nothing after the nested block: the state machine keeps this form
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void SeveralResourcesAtTheEndKernel(int[] data, int[] source, int x)
+    {
+        int t = ThreadIndex.X;
+        data[t] = 4;
+        {
+            using AppendOneGuard first = new AppendOneGuard { Target = data, Index = t },
+                second = new AppendOneGuard { Target = data, Index = Warp.ShuffleSync(0xFFFFFFFFu, t ^ 1, t ^ 1) };
+            data[t] = data[t] * 10 + x;
+        }
+    }
+
+    // A barrier in the scope of a labeled declaration, which only the stack keeps open
+    [GpuKernel]
+    public static void BarrierInLabeledScopeKernel(int[] data, int[] source, int x)
+    {
+        int t = ThreadIndex.X;
+        int other;
+        checked
+        {
+            data[t] = x + t;
+#pragma warning disable CS0164 // Nothing jumps to the label: C# allows no goto to it from the scope it starts
+            labeled: using var guard = new AppendOneGuard { Target = data, Index = t };
+#pragma warning restore CS0164
+            Gpu.SyncThreads();
+            other = data[t ^ 1];
+            Gpu.SyncThreads();
+            data[t] = data[t] * 10 + other;
+        }
+
+        Gpu.SyncThreads();
+        data[t] = data[t] * 10 + 2;
+    }
+
     // A statement that declares a variable, next to a local named _
     [GpuKernel(CpuExecutionModel.StateMachine)]
     public static void LocalNamedUnderscoreKernel(int[] data, int[] source, int x)

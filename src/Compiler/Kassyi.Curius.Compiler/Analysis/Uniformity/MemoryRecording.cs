@@ -13,18 +13,40 @@ internal static class MemoryRecording
     // ref int r = ref <location>: a location of memory (or a field of one) is followed; a variable of the thread (a
     // local, a by-value parameter, the receiver, a field of either) is not memory; anything else (a pointer) may be
     // any memory
-    public static void Bind(MemoryValues values, MemoryReferences references, ILocalSymbol refLocal, IOperation value)
+    public static void Bind(MemoryValues values, MemoryReferences references, ISymbol reference, IOperation value)
     {
         value = ContainingFieldLocation(value);
         if (IsLocation(value))
         {
             AllocateLocation(values, value);
-            references.AddSource(refLocal, value);
+            references.AddSource(reference, value);
         }
         else if (value is not (ILocalReferenceOperation or IParameterReferenceOperation or IFieldReferenceOperation or
                  IInstanceReferenceOperation))
         {
-            references.AddUnknownTarget(refLocal);
+            references.AddUnknownTarget(reference);
+            values.DefineUnfollowed();
+        }
+    }
+
+    // Gpu.ForUnroll(ref <value>, ...): the context parameter of the body is bound to the value as a ref local is; one of
+    // array, span or SharedMemory<T> type refers to the memory that the value refers to
+    public static void BindContext(MemoryValues values, MemoryReferences references, IParameterSymbol parameter,
+        IOperation value)
+    {
+        references.AddContext(parameter);
+        if (!IsMemoryType(parameter.Type))
+        {
+            Bind(values, references, parameter, value);
+        }
+        else if (GetName(value) is { } name)
+        {
+            AllocateName(values, name);
+            references.AddSource(parameter, value);
+        }
+        else
+        {
+            references.AddUnknownTarget(parameter);
             values.DefineUnfollowed();
         }
     }

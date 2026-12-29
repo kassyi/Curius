@@ -38,15 +38,9 @@ internal static class UsingTranspiler
     /// <summary>The CURI0003 text for <c>await using</c>.</summary>
     public const string AwaitUsing = "await using";
 
-    /// <summary>
-    /// Whether <paramref name="statement"/> is a <c>using</c> declaration (<c>using var x = ...;</c>), also under a
-    /// label.
-    /// </summary>
+    /// <summary>Whether <paramref name="statement"/> is a <c>using</c> declaration (<c>using var x = ...;</c>).</summary>
     public static bool IsUsingDeclaration(StatementSyntax statement) =>
-        Unlabeled(statement) is LocalDeclarationStatementSyntax
-        {
-            UsingKeyword.RawKind: (int)SyntaxKind.UsingKeyword
-        };
+        statement is LocalDeclarationStatementSyntax { UsingKeyword.RawKind: (int)SyntaxKind.UsingKeyword };
 
     /// <summary>
     /// Whether <paramref name="block"/> declares a resource with a <c>using</c> declaration of its own, also under a
@@ -55,7 +49,7 @@ internal static class UsingTranspiler
     public static bool DeclaresUsing(BlockSyntax block) =>
         block.Statements
             .AsStackEnumerable()
-            .Any(IsUsingDeclaration);
+            .Any(static statement => IsUsingDeclaration(Unlabeled(statement)));
 
     // The statement under the labels of a labeled statement
     private static StatementSyntax Unlabeled(StatementSyntax statement)
@@ -153,6 +147,7 @@ internal static class UsingTranspiler
 
         foreach (var variable in declaration.Variables)
         {
+            LocalFunctionOrder.WriteDeferred(variable, ref context);
             StatementPrelude.Emit(variable, ref context);
             VariableDeclarationTranspilerRule.WriteUsingResource(declaration, variable, ref context);
             context.Emitter.Writer.AppendLine(";");

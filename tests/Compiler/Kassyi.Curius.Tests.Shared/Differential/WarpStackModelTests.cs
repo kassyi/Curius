@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Xunit;
 
@@ -17,9 +18,13 @@ namespace Kassyi.Curius.Tests.Shared.Differential;
 public partial class WarpStackModelTests
 {
     // Runs the launch on every path of this build and compares the output with the expected values
-    private static void RunOnEveryPath(int outputLength, Action<int[]> launch, int[] expected)
+    private static void RunOnEveryPath(int outputLength, Action<int[]> launch, int[] expected) =>
+        RunOnPaths(DiffPaths.Available, outputLength, launch, expected);
+
+    private static void RunOnPaths(IEnumerable<DiffPathRunner> paths, int outputLength, Action<int[]> launch,
+        int[] expected)
     {
-        foreach (var path in DiffPaths.Available)
+        foreach (var path in paths)
         {
             path.Preflight?.Invoke();
             var output = new int[outputLength];
@@ -108,8 +113,12 @@ public partial class WarpStackModelTests
     [Scenario(TestScenario.Boundary)]
     public void ContinuePastUsing_LanesContinueBeforeTheUsing_ReadTheLanesOfTheIteration()
     {
+        // The mask is read in the scope of the using, where the state machine cannot split (CURI0062)
+        var paths = DiffPaths.Available.Where(static p => StackScopeTests.RunsOnAStack(p.Path)).ToArray();
+        Skip.If(paths.Length == 0, "Every path of this build runs the state machine.");
+
         // Iteration 0: the odd lanes 0xAA; iteration 1: the even lanes 0x55; each lane adds its index
-        RunOnEveryPath(8,
+        RunOnPaths(paths, 8,
             output => WarpStackModelKernels.LaunchContinuePastUsingKernel(output, blockDimX: 8),
             [0x55, 0xAA + 1, 0x55 + 2, 0xAA + 3, 0x55 + 4, 0xAA + 5, 0x55 + 6, 0xAA + 7]);
     }

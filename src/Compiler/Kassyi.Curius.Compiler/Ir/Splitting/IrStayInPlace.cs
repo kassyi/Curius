@@ -94,17 +94,58 @@ internal static class IrStayInPlace
     };
 
     /// <summary>
-    /// <paramref name="expression"/> without the implicit conversions that C# inserted and that run no user code,
-    /// which read nothing besides their operand.
+    /// <paramref name="expression"/> without the conversions that C# inserted and that can run at any time
+    /// (<see cref="IsInsertedWithoutEffect"/>).
     /// </summary>
     public static IrExpression WithoutBuiltInImplicitConversions(IrExpression expression)
     {
-        while (expression is IrConversion { IsImplicit: true, Conversion.Method: null } conversion)
+        while (expression is IrConversion conversion && IsInsertedWithoutEffect(conversion))
         {
             expression = conversion.Operand;
         }
 
         return expression;
+    }
+
+    /// <summary>
+    /// Whether C# inserted <paramref name="conversion"/> and it runs no user code, reads nothing besides its operand
+    /// and cannot throw, so that it gives the same result before and after a split.
+    /// </summary>
+    /// <remarks>
+    /// [WHY] Not every inserted conversion is one C# has implicitly: a cast of a whole tuple literal inserts explicit
+    /// conversions of its elements. <c>checked(((byte, byte))(i, j))</c> throws when <c>i</c> does not fit, and
+    /// <c>((int, int))(m, j)</c> throws when the <c>int?</c> <c>m</c> has no value.
+    /// </remarks>
+    public static bool IsInsertedWithoutEffect(IrConversion conversion) =>
+        conversion is { IsImplicit: true, Conversion.Method: null } &&
+        (conversion.ExistsImplicitly ||
+         // The elements of a tuple literal are converted one by one, so nothing is left to convert around the literal
+         conversion.Operand is IrTuple ||
+         (!conversion.Conversion.IsChecked &&
+          (CannotThrow(conversion.Conversion.Kind) ||
+           // Only reading the value of a T? can throw; (byte?)i and (byte?)n cannot
+           (conversion.Conversion.Kind == IrConversionKind.Nullable &&
+            !ExpressionTraps.UnwrapsNullable(conversion.Operand.Type, conversion.Type)))));
+
+    /// <summary>
+    /// The value to keep in a temporary for <paramref name="operand"/>: the operand, or what an inserted conversion
+    /// without an implicit form converts. No syntax writes such a conversion, so <c>var t = &lt;syntax&gt;;</c> gives
+    /// the type of what is converted, and the conversion runs where the temporary is read.
+    /// </summary>
+    public static IrExpression ValueToKeep(IrExpression operand)
+    {
+        var value = operand;
+        for (var inner = operand;
+             inner is IrConversion conversion && IsInsertedWithoutEffect(conversion);
+             inner = conversion.Operand)
+        {
+            if (!conversion.ExistsImplicitly)
+            {
+                value = conversion.Operand;
+            }
+        }
+
+        return value;
     }
 
     /// <summary>

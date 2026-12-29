@@ -61,6 +61,8 @@ internal static class HoistedFieldTypeResolver
     // 'flag != 0 ? i : u' (int and uint) has no type of its own and is a long for a long parameter, and an int
     // expression passed to a long parameter is a long there (#788). For other initializers, the expression's own type is
     // preferred, falling back to its converted type when the expression is target-typed (F3).
+    // An element of a tuple literal that is cast as a whole, ((byte, byte))(i, j), is converted without a cast of its
+    // own: 'field = i' would not compile for a byte field, so the field keeps the int and the literal converts it.
     private static ITypeSymbol? GetInitializerType(VariableDeclaratorSyntax field, ExpressionSyntax initializer,
         SemanticModel semanticModel)
     {
@@ -72,7 +74,8 @@ internal static class HoistedFieldTypeResolver
 
         if (field.HasAnnotations(LoweringAnnotations.ArgumentTempAnnotationKind) &&
             semanticModel.GetConvertedTypeSymbol(initializer) is { } argumentConvertedType &&
-            IsAcceptable(argumentConvertedType))
+            IsAcceptable(argumentConvertedType) &&
+            !IsExplicitValueConversion(semanticModel.GetSafeConversion(initializer)))
         {
             return argumentConvertedType;
         }
@@ -100,6 +103,9 @@ internal static class HoistedFieldTypeResolver
 
         return naturalType ?? convertedType;
     }
+
+    private static bool IsExplicitValueConversion(Conversion conversion) =>
+        (conversion.IsNumeric || conversion.IsEnumeration || conversion.IsNullable) && conversion.IsExplicit;
 
     /// <summary>The special type that the predefined type keyword <paramref name="kind"/> names, or <see langword="null"/>.</summary>
     internal static SpecialType? TryGetSpecialType(SyntaxKind kind) => kind switch

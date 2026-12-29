@@ -1390,7 +1390,7 @@ bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_values;
 CuriusArray<int> __curius_id_1_result;
 int __curius_id_2_tid;
-int* __curius_id_3_shared;
+__curius_shared_memory<int> __curius_id_3_shared;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__ManagedQualificationKernels__RefStructInitializerKernel(const CuriusArray<int>& __curius_in___curius_id_0_values, const CuriusArray<int>& __curius_in___curius_id_1_result, __curius_context_Kassyi__Curius__Tests__Shared__Core__ManagedQualificationKernels__RefStructInitializerKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
@@ -1407,8 +1407,12 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_2_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_3_shared={ (int*)__curius_allocate_smem_static(0xc6f59220755d0143ull, (9) * sizeof(int), alignof(int)) };
-__curius_ctx->__curius_id_3_shared[__curius_ctx->__curius_id_2_tid]=__curius_array_at(__curius_ctx->__curius_id_0_values, __curius_ctx->__curius_id_2_tid, 2045498307u);
+__curius_ctx->__curius_id_3_shared={ __curius_new_smem_static<int>(0xc6f59220755d0143ull, 9) };
+([&]() {
+auto&& __curius_seq_0 = __curius_ctx->__curius_id_3_shared[__curius_ctx->__curius_id_2_tid];
+int __curius_seq_1 = __curius_array_at(__curius_ctx->__curius_id_0_values, __curius_ctx->__curius_id_2_tid, 2045498307u);
+return __curius_seq_0 = __curius_seq_1;
+}());
 __curius_yielded_for_block_barrier=true;
 __curius_state=1;
 return;

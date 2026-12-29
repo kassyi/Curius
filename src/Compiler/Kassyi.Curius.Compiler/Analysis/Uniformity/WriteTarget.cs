@@ -14,4 +14,13 @@ namespace Kassyi.Curius.Compiler.Analysis;
 /// Whether the target is a form the analysis cannot follow (a pointer, an unlisted operation): the write may reach any
 /// local or parameter whose address the method takes (<see cref="UniformityValues.AddressExposed"/>).
 /// </param>
-internal readonly record struct WriteTarget(ImmutableArray<ISymbol> Symbols, bool Strong, bool Unresolved);
+/// <param name="ContextSymbols">
+/// What the target names only through the context parameter of a <c>Gpu.ForUnroll</c> body: the variables that the call
+/// passes for it. The write adds to them (see <see cref="UniformitySolver.Solve"/>).
+/// </param>
+/// <param name="ContextUnresolved">
+/// Whether that context is bound to a form the analysis cannot follow, as <paramref name="Unresolved"/> says for the
+/// target itself.
+/// </param>
+internal readonly record struct WriteTarget(ImmutableArray<ISymbol> Symbols, bool Strong, bool Unresolved,
+    ImmutableArray<ISymbol> ContextSymbols, bool ContextUnresolved);

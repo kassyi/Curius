@@ -41,6 +41,7 @@ internal static class IrNodeChildren
         IrAddressOf address => [address.Operand],
         IrStructCreation creation => [.. WithArguments(null, creation.Arguments), .. creation.Initializers],
         IrArrayCreation array => [array.Length, .. array.Elements],
+        IrTuple tuple => [.. tuple.Elements],
         IrSequence sequence => [.. sequence.SideEffects, sequence.Value],
         IrRuntimeCall runtime => WithRuntimeArguments(runtime.Arguments),
         IrConstant or IrDefaultValue or IrDiscard or IrInitializedObject or IrVariableReference or IrOpaqueExpression

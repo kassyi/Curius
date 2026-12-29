@@ -139,7 +139,6 @@ function selfTest(createEngine) {
       "cat > tmp/a.md <<'EOF'\nnot a command\nEOF\nbuildtool test",
       'Set-Location x; buildtool test',
       'buildtool \\\n  test --filter X',
-      'buildtool `\r\n  build x',
       'powershell -NoProfile -Command "buildtool test"',
       'pwsh -NoProfile -c "buildtool build"',
       'bash -lc "buildtool test"',
@@ -239,6 +238,7 @@ function selfTest(createEngine) {
     }
 
     const deniedPowerShell = [
+      'buildtool `\r\n  build x',
       'Set-Location "tmp\\"; buildtool test',
       'Remove-Item -Recurse -Force "obj\\"; buildtool build',
       'Write-Output "it\'s starting"; Write-Output "$(buildtool test)"',
@@ -290,6 +290,7 @@ function selfTest(createEngine) {
 
   require('./self-test-rewrite.js').checkRewrites(assert, createEngine);
   checkReaderIsolation(assert);
+  checkContinuationsAndHeredocs(assert);
   checkPluginValidationAndIsolation(assert, createEngine);
   checkZeroPluginEngine(assert, createEngine);
   checkTolerantAndStrictModes(assert, createEngine);
@@ -361,6 +362,8 @@ function checkGeneratedForms(assert, check) {
       'echo "{B}"',
       'git commit -m "run {B} first"',
       'git commit -m "$(cat <<\'EOF\'\nfix: run {B} first\nEOF\n)"',
+      'git commit -m "$(cat <<\'EOF\'\nfix: a\n\n{B} ran in two cases, "a; b" and:\n1) a shift\n2) a line end\nEOF\n)"',
+      'gh pr create --body "$(cat <<EOF\n{B}\n1) passed\nEOF\n)"',
       'grep -n "{B}" Makefile',
       "cat > notes.md <<'EOF'\n{B}\nEOF",
       'ls # see; {B}',
@@ -456,6 +459,80 @@ function checkReaderIsolation(assert) {
   assert.strictEqual(bash.dialect, 'bash');
   assert.strictEqual(pwsh.dialect, 'pwsh');
   assert.strictEqual(cmd.dialect, 'cmd');
+}
+
+/**
+ * Which lines are commands after a line end that may continue the line, and after a << that may open a heredoc. Each
+ * bash row was run in Git Bash: RUN stands for a line that the shell runs, and DATA for one that it does not run. The
+ * RUN lines of the cmd rows run in a batch file.
+ */
+function checkContinuationsAndHeredocs(assert) {
+  const rows = {
+    bash: [
+      'echo `date`\nRUN',
+      'echo `date`\r\nRUN',
+      'echo `echo a \\\nDATA`\nRUN',
+      'echo a \\\nDATA',
+      'echo a \\\\\nRUN',
+      'x=$(( (1<<n) | (1<<k) ))\nRUN\nn\nRUN\nk\nRUN',
+      'x=$(( (1<<n) & 3 ))\nRUN\nn\nRUN',
+      '(( x = 1<<n ))\nRUN\nn\nRUN',
+      'for ((i=0; i<(1<<n); i+=9)); do :; done\nRUN\nn\nRUN',
+      'x=$(( 1 |\n (1<<n) ))\nRUN\nn\nRUN',
+      'x=$((1|2)); cat <<E\nDATA\nE\nRUN',
+      'x=$((cat <<E\nDATA\nE\n) | cat)\nRUN',
+      'x=$((cat <<E; echo a) | cat\nDATA\nE\n)\nRUN',
+      '( (cat <<E\nDATA\nE\n) | cat)\nRUN',
+      'x=$(( "1"<<n | $(echo ")" | wc -l) ))\nRUN\nn\nRUN',
+      'x=$(( 1<<n | $(echo \\) | wc -l) ))\nRUN\nn\nRUN',
+      '((cat <<E\nRUN\nE\n) | cat)',
+      'echo a[1<<E]\nDATA\nE]\nRUN',
+      '((echo a); cat <<E\nDATA\nE\n)\nRUN',
+      'a[1<<n]=1\nRUN\nn]=1\nRUN',
+      'a[1 << n]+=1\nRUN\nn]+=1\nRUN',
+      'a=([1<<n]=x [2 << n]=y)\nRUN\nn\nRUN',
+      'echo $[1<<n]\nRUN\nn]\nRUN',
+      'echo ${s:1<<n}\nRUN\nn}\nRUN',
+      'echo ${x:-$(cat <<E\nDATA\nE\n)}\nRUN',
+      'cat <<E\r\nDATA\r\nE\r\nRUN',
+      'echo ${x:-$(cat <<E\r\nDATA\r\nE\r\n)}\nRUN',
+      'cat <<"a\\$b"\nDATA\na$b\nRUN',
+      "cat <<$'a'\nDATA\na\nRUN",
+      'cat <<a$(b)\nDATA\na$(b)\nRUN',
+      'cat <<E\nDATA',
+      "cat <<'E'\\\n  > /dev/null\nDATA\nE\nRUN",
+      'cat <<E\\\n | cat\nDATA\nE\nRUN',
+      'cat <<E\\\r\n | cat\r\nDATA\r\nE\r\nRUN',
+      'cat <<E\\\nF\nDATA\nEF\nRUN',
+      'cat << \\\nE\nDATA\nE\nRUN',
+      'cat << \\\n  E\nDATA\nE\nRUN',
+      'echo ${x:-$(cat <<-E\n\tDATA\n\tE\n)}\nRUN',
+      'cat <<E-1.x\nDATA\nE-1.x\nRUN',
+      "cat <<'E'x\nDATA\nEx\nRUN",
+      'cat <<"E F"\nDATA\nE F\nRUN',
+      'cat <<a\\ b\nDATA\na b\nRUN',
+      'cat <<2\nDATA\n2\nRUN',
+      "cat <<''\nDATA\n\nRUN",
+      'cat <<-E\n\tDATA\n\tE\nRUN',
+      'cat <<E\nDATA\n E\nDATA\nE\nRUN',
+      'cat <<A; cat <<B\nDATA\nA\nDATA\nB\nRUN',
+    ],
+    pwsh: ['echo a `\nDATA', 'echo a `\r\nDATA', 'echo a\\\nRUN'],
+    cmd: ['echo A \\\r\nRUN', 'echo B `\r\nRUN', 'echo C ^^\r\nRUN'],
+  };
+  for (const [dialect, commands] of Object.entries(rows)) {
+    for (const command of commands) {
+      const segments = shellReader.createReader(dialect).splitSegments(command).map((segment) => segment.trim());
+      const runs = segments.filter((segment) => segment === 'RUN').length;
+      assert.strictEqual(runs, command.split('RUN').length - 1, `lines run in ${dialect}: ${command}`);
+      assert.ok(!segments.includes('DATA'), `data read as a command in ${dialect}: ${command}`);
+    }
+  }
+  // A delimiter with escapes that the reader does not know hides nothing: the body is checked too
+  for (const command of ["cat <<$'\\x45'\nt\nE\nRUN", "cat <<$'a\\'b'\nt\na'b\nRUN"]) {
+    const segments = shellReader.createReader('bash').splitSegments(command);
+    assert.ok(segments.includes('RUN'), `line hidden in bash: ${command}`);
+  }
 }
 
 function checkPluginValidationAndIsolation(assert, createEngine) {

@@ -27,6 +27,7 @@ internal static class IrOperandLists
         IrIncrement increment => ([increment.Target], IrSpillRole.TargetPart),
         IrStructCreation creation => (Of(creation), IrSpillRole.EarlierOperand),
         IrArrayCreation array => ([array.Length, .. array.Elements], IrSpillRole.EarlierOperand),
+        IrTuple tuple => ([.. tuple.Elements], IrSpillRole.EarlierOperand),
         _ => null
     };
 

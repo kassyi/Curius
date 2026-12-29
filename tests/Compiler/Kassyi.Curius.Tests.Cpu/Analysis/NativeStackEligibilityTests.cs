@@ -327,6 +327,7 @@ public class NativeStackEligibilityTests
     [InlineData("TernaryOutVarWithMaskInsideUsingKernel", NativeStackObstacle.None)]
     [InlineData("ConstAfterAnchorKernel", NativeStackObstacle.StackBodyLowering)]
     [InlineData("UsingResourceCapturedKernel", NativeStackObstacle.StackBodyLowering)]
+    [InlineData("UsingResourceCapturedByUnreachableCallKernel", NativeStackObstacle.None)]
     [InlineData("OutVarAfterAnchorKernel", NativeStackObstacle.StackBodyLowering)]
     [InlineData("OutVarInIfAfterAnchorKernel", NativeStackObstacle.StackBodyLowering)]
     [InlineData("OutVarInUsingHeaderKernel", NativeStackObstacle.StackBodyLowering)]
@@ -460,6 +461,22 @@ public class NativeStackEligibilityTests
 
                 [GpuKernel]
                 public static void UsingResourceCapturedKernel(uint[] result)
+                {
+                    int t = ThreadIndex.X;
+                    switch (1)
+                    {
+                        case 2:
+                            _ = ReadGuard();
+                            break;
+                    }
+
+                    using var guard = new ScopeGuard { Arr = result, I = t };
+                    int ReadGuard() => guard.I;
+                    result[t] += Warp.ActiveMask() & 0xFu;
+                }
+
+                [GpuKernel]
+                public static void UsingResourceCapturedByUnreachableCallKernel(uint[] result)
                 {
                     int t = ThreadIndex.X;
                     if (false)

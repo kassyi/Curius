@@ -28,10 +28,10 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// </para>
 /// <para>
 /// An operand passed by reference is passed as the storage it names, as the C++ emitter passes its address: a variable,
-/// an element or a call that returns by reference, a field of one, and an auto-property, which the device stores as a
-/// field (its backing field, through an <c>[UnsafeAccessor]</c> stub of <see cref="ManagedAccessorSet"/>). An operand
-/// without storage (a field or an auto-property of a value) passes to an <c>in</c> parameter as a value, for which C#
-/// makes a temporary.
+/// an element or a call that returns by reference, a field of one or of <c>this</c>, and an auto-property, which the
+/// device stores as a field (its backing field, through an <c>[UnsafeAccessor]</c> stub of
+/// <see cref="ManagedAccessorSet"/>). An operand without storage (a field or an auto-property of a value) passes to an
+/// <c>in</c> parameter as a value, for which C# makes a temporary.
 /// </para>
 /// </remarks>
 internal static class ManagedOperatorMacroExpander
@@ -394,11 +394,12 @@ internal static class ManagedOperatorMacroExpander
                 return null;
             }
 
+            // checked(a[k + 1]) evaluates the array and the index in the context the target wrote
             var arrayTemp = NextTemp();
             Statements.Add(DeclareLocal(semanticModel.GetTypeSymbol(element.Expression), arrayTemp,
-                Visit(element.Expression)));
+                KeepOverflowContext(result, Visit(element.Expression))));
             var indexTemp = NextTemp();
-            Statements.Add(DeclareLocal(indexType, indexTemp, Visit(index)));
+            Statements.Add(DeclareLocal(indexType, indexTemp, KeepOverflowContext(result, Visit(index))));
             return SyntaxFactory.ElementAccessExpression(
                 Temp(arrayTemp),
                 SyntaxFactory.BracketedArgumentList(SyntaxFactory.SingletonSeparatedList(
@@ -474,44 +475,82 @@ internal static class ManagedOperatorMacroExpander
             return WithModifier(reference, parameter.RefKind);
         }
 
-        // The storage that <operand> names, spelled for a by-reference argument, or null when it names none (a value):
-        // a local, a parameter, an array element, a call or property that returns by reference, a field of a class or
-        // of storage, and an auto-property of storage (its backing field, which the device uses for it)
+        // The storage that <operand> names, spelled for a by-reference argument, or null when it names none (a value): a C#
+        // variable (OperationExtensions.IsVariable), and an auto-property of storage (its backing field, which the device
+        // uses for it) or a field of one
         private ExpressionSyntax? TryCreateReference(ExpressionSyntax operand)
         {
-            switch (semanticModel.GetSafeOperation(operand))
+            // (x), x!, checked(x) and unchecked(x) have no operation of their own and are the variable x
+            var storage = operand.UnwrapValueWrappers();
+            var operation = semanticModel.GetSafeOperation(storage);
+            if (operation.IsVariable())
             {
-                case ILocalReferenceOperation or IParameterReferenceOperation or IArrayElementReferenceOperation
-                    or IInvocationOperation { TargetMethod.RefKind: not RefKind.None }
-                    or IPropertyReferenceOperation { Property.RefKind: not RefKind.None }:
-                case IFieldReferenceOperation { Instance: null or { Type.IsValueType: false } }:
-                    return VisitStorage(operand);
-                case IFieldReferenceOperation { Field: var field }
-                    when operand is MemberAccessExpressionSyntax { Expression: var receiver }:
+                return KeepOverflowContext(operand, VisitStorage(storage));
+            }
+
+            switch (operation)
+            {
+                case IFieldReferenceOperation { Field: { IsConst: false } field }
+                    when storage is MemberAccessExpressionSyntax access:
                     // <receiver storage>.<field>
-                    return TryCreateReference(receiver) is { } receiverReference
-                        ? SyntaxFactory.MemberAccessExpression(
+                    return TryCreateReceiver(access) is { } receiverReference
+                        ? KeepOverflowContext(operand, SyntaxFactory.MemberAccessExpression(
                             SyntaxKind.SimpleMemberAccessExpression,
                             receiverReference,
                             SyntaxFactory.IdentifierName(field.Name.ToCSharpIdentifier())
-                        )
+                        ))
                         : null;
                 case IPropertyReferenceOperation { Property: var property, Instance.Type.IsValueType: true }
-                    when StructAbiMembers.IsAutoProperty(property) &&
-                         operand is MemberAccessExpressionSyntax { Expression: var receiver }:
-                    // <accessor>(in <receiver storage>)
-                    return TryCreateReference(receiver) is { } structReference
-                        ? accessors.SpellBackingField(property, structReference)
+                    when StructAbiMembers.IsAutoProperty(property):
+                    // <accessor>(in <receiver storage>), of 'this' when the property is named alone
+                    return (storage is MemberAccessExpressionSyntax propertyAccess
+                        ? TryCreateReceiver(propertyAccess)
+                        : SyntaxFactory.ThisExpression()) is { } structReference
+                        ? KeepOverflowContext(operand, accessors.SpellBackingField(property, structReference))
                         : null;
                 default:
                     return null;
             }
         }
 
+        // The reference wrapped again in the checked(...) and unchecked(...) that the operand wrote around its storage,
+        // outermost first: they are no operation of their own, but they set the overflow context of the arithmetic
+        // inside (an index such as checked(a[k + 1])), which managed C# keeps only through this syntax. C# accepts
+        // ref checked(a[i]): checked(x) is classified as x (C# 12.8.20). Parentheses and ! change nothing and are dropped
+        private static ExpressionSyntax KeepOverflowContext(ExpressionSyntax operand, ExpressionSyntax reference) =>
+            operand.UnwrapParenthesesAndNullForgiving() is CheckedExpressionSyntax wrapper
+                ? SyntaxFactory.CheckedExpression(wrapper.Kind(),
+                    KeepOverflowContext(wrapper.Expression, reference))
+                : reference;
+
+        // The storage of the struct whose member <access> names: *<pointer> of <pointer>->, 'this',
+        // or the storage that the receiver names (TryCreateReference)
+        private ExpressionSyntax? TryCreateReceiver(MemberAccessExpressionSyntax access)
+        {
+            var receiver = access.Expression;
+            if (access.IsKind(SyntaxKind.PointerMemberAccessExpression))
+            {
+                // (*<pointer>)
+                return SyntaxFactory.ParenthesizedExpression(
+                    SyntaxFactory.PrefixUnaryExpression(
+                        SyntaxKind.PointerIndirectionExpression,
+                        SyntaxFactory.ParenthesizedExpression(Visit(receiver))
+                    )
+                );
+            }
+
+            return semanticModel.GetSafeOperation(receiver.UnwrapValueWrappers()) switch
+            {
+                IInstanceReferenceOperation { Type.IsValueType: true } => SyntaxFactory.ThisExpression(),
+                _ => TryCreateReference(receiver)
+            };
+        }
+
         // The operand passed by reference, which the function that uses it reports (ManagedExecutionRewriter.VisitAsReference)
         private ExpressionSyntax VisitStorage(ExpressionSyntax node) =>
-            ((visitor as ManagedExecutionRewriter)?.VisitAsReference(node) as ExpressionSyntax ?? Visit(node))
-            .WithoutTrivia();
+            ManagedExecutionRewriter.ParenthesizeConditional(
+                ((visitor as ManagedExecutionRewriter)?.VisitAsReference(node) as ExpressionSyntax ?? Visit(node))
+                .WithoutTrivia());
 
         private ExpressionSyntax Visit(ExpressionSyntax node) =>
             (visitor.Visit(node) as ExpressionSyntax ?? node).WithoutTrivia();

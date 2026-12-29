@@ -111,7 +111,9 @@ public class ManagedStackModelGeneratorTests
             StringComparison.Ordinal));
         var stackKernelFile = Assert.Single(stack, static s => s.HintName.EndsWith("__FallbackKernels.g.cs",
             StringComparison.Ordinal));
-        Assert.NotEqual(unsetKernelFile.SourceText, stackKernelFile.SourceText);
+        // The state machine cannot split the using scope of this kernel, so it runs on stacks without the property too
+        Assert.Contains("FallbackKernels.UsingAfterContinueKernel\", true,", unsetKernelFile.SourceText,
+            StringComparison.Ordinal);
         Assert.Contains("FallbackKernels.UsingAfterContinueKernel\", true,", stackKernelFile.SourceText,
             StringComparison.Ordinal);
         Assert.DoesNotContain("FallbackKernels.PassesSuspendingGroupKernel\", true,", stackKernelFile.SourceText,
@@ -227,9 +229,11 @@ public class ManagedStackModelGeneratorTests
                 public static void UsingResourceCapturedKernel(uint[] result)
                 {
                     int t = ThreadIndex.X;
-                    if (false)
+                    switch (1)
                     {
-                        _ = ReadGuard();
+                        case 2:
+                            _ = ReadGuard();
+                            break;
                     }
 
                     using var guard = new ScopeGuard { Arr = result, I = t };

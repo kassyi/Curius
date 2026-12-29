@@ -282,6 +282,7 @@ public class IrSpellingTests
             typeof(IrPropertyReference),
             typeof(IrSequence),
             typeof(IrStructCreation),
+            typeof(IrTuple),
             typeof(IrUnary),
             typeof(IrBlock),
             typeof(IrExpressionStatement),

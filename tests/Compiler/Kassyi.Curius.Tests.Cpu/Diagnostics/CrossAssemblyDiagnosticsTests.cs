@@ -460,9 +460,11 @@ public class CrossAssemblyDiagnosticsTests
     [InlineData("Cpu", 6, ", ManagedStateMachine = true, PrivateManagedFrame = true", 1)]
     [InlineData("Cuda", 6, ", ManagedStateMachine = true, PrivateManagedFrame = true", 1)]
     [InlineData("Cpu", 7, ", ManagedStateMachine = true, PrivateManagedFrame = true", 1)]
-    [InlineData("Cpu", 8, ", ManagedStateMachine = true, PrivateManagedFrame = true", 0)]
+    [InlineData("Cpu", 8, ", ManagedStateMachine = true, PrivateManagedFrame = true", 1)]
+    [InlineData("Cpu", 9, ", ManagedStateMachine = true, PrivateManagedFrame = true", 0)]
     [InlineData("Cuda", 7, ", ManagedStateMachine = true, PrivateManagedFrame = true", 1)]
-    [InlineData("Cuda", 8, ", ManagedStateMachine = true, PrivateManagedFrame = true", 0)]
+    [InlineData("Cuda", 8, ", ManagedStateMachine = true, PrivateManagedFrame = true", 1)]
+    [InlineData("Cuda", 9, ", ManagedStateMachine = true, PrivateManagedFrame = true", 0)]
     [Scenario(TestScenario.SadPath)]
     public async Task ImportedSuspendingFunction_RecordOfThePreviousFormat_ReportsCuri0089(
         string dialect,
@@ -1483,8 +1485,10 @@ public class CrossAssemblyDiagnosticsTests
     // #694: a record of the current format that says the function reaches a grid barrier is reported at the call; a
     // record of another format is not read for the answer (CURI0089 says so), so the call is not guessed to reach one
     [Theory]
-    [InlineData("Cpu", 8, 1)]
-    [InlineData("Cuda", 8, 1)]
+    [InlineData("Cpu", 9, 1)]
+    [InlineData("Cpu", 8, 0)]
+    [InlineData("Cuda", 9, 1)]
+    [InlineData("Cuda", 8, 0)]
     [InlineData("Cpu", 7, 0)]
     [InlineData("Cuda", 7, 0)]
     [InlineData("Cpu", 3, 0)]
@@ -1503,6 +1507,25 @@ public class CrossAssemblyDiagnosticsTests
         var diagnostics = await RunAsync(dialect, ConsumerOfTwiceOnly(), library);
 
         Assert.Equal(expected, diagnostics.Ranges(CuriusDiagnostics.SyncGridRequiresCooperativeKernel.Id).Count);
+    }
+
+    // The record of a library function says that it writes through reference parameters; an in parameter is only read
+    // mutant: every parameter that is not by value counts as written (WritesParameter): ReadPart is reported too
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task PartOfRefStructParameter_LibraryFunctions_ReportsCuri0039OnlyForTheOneThatWrites(string dialect)
+    {
+        var library = DeviceLibraryBuilder.Build("XasmLib", null,
+            RoslynTestUtility.ReadTestCase(Folder + "PartWriteLibrary.cs"));
+
+        var diagnostics = await RunAsync(dialect, RoslynTestUtility.ReadTestCase(Folder + "PartWriteConsumer.cs"),
+            library);
+
+        var reported = Assert.Single(diagnostics,
+            static d => d.Id == CuriusDiagnostics.CrossBarrierRefStructProhibited.Id);
+        Assert.Contains("'changed'", reported.Message, StringComparison.Ordinal);
     }
 
     private static Task<ImmutableArray<ReportedDiagnostic>> RunAsync(string dialect, string consumer,

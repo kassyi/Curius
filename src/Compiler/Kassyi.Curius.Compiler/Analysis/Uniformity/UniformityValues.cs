@@ -35,8 +35,9 @@ internal sealed class UniformityValues(UniformityRecorder recorder)
     private readonly Dictionary<(ControlFlowGraph Graph, CaptureId Id), ImmutableArray<IOperation>.Builder>
         _captureDefinitions = new();
 
-    // The locations each ref local is bound to, by every statement that binds it (ref int r = ref k; r = ref j;)
-    private readonly Dictionary<ILocalSymbol, ImmutableArray<(IOperation Value, ControlFlowGraph Graph)>.Builder>
+    // The locations each ref local is bound to, by every statement that binds it (ref int r = ref k; r = ref j;), and the
+    // context parameter of each Gpu.ForUnroll body, by the call
+    private readonly Dictionary<ISymbol, ImmutableArray<(IOperation Value, ControlFlowGraph Graph)>.Builder>
         _refBindings = new(SymbolEqualityComparer.Default);
 
     // The locations whose address the method takes, until Complete says which variables they are
@@ -57,7 +58,11 @@ internal sealed class UniformityValues(UniformityRecorder recorder)
     // differently for ref r = ref x and r = x)
     private readonly Dictionary<(IOperation Target, bool IsRebind), WriteTarget> _resolved = new();
 
-    private readonly Dictionary<ILocalSymbol, ImmutableArray<ISymbol>> _aliases = new(SymbolEqualityComparer.Default);
+    private readonly Dictionary<ISymbol, ImmutableArray<ISymbol>> _aliases = new(SymbolEqualityComparer.Default);
+
+    private readonly Dictionary<ISymbol, bool> _followed = new(SymbolEqualityComparer.Default);
+
+    private readonly ImmutableArray<int>.Builder _contextTargets = ImmutableArray.CreateBuilder<int>();
 
     private bool _completed;
 
@@ -72,14 +77,33 @@ internal sealed class UniformityValues(UniformityRecorder recorder)
     /// </summary>
     public ImmutableArray<ISymbol> AddressExposed { get; private set; } = ImmutableArray<ISymbol>.Empty;
 
+    /// <summary>
+    /// The variables written through the context parameter of a <c>Gpu.ForUnroll</c> body. Known after
+    /// <see cref="Complete"/>.
+    /// </summary>
+    public ImmutableArray<int> ContextTargets { get; private set; } = ImmutableArray<int>.Empty;
+
     /// <summary>The number of values: locals, parameters, flow captures and local function results.</summary>
     public int Count => _symbols.Count + _captures.Count + _results.Count;
 
     /// <summary>The value index of a local or parameter, when the graph writes it.</summary>
     public bool TryGetValue(ISymbol symbol, out int index) => _symbols.TryGetValue(symbol, out index);
 
+    /// <summary>The local, parameter or struct type (for <c>this</c>) of each value index that has one.</summary>
+    public Dictionary<int, ISymbol> GetSymbols()
+    {
+        var symbols = new Dictionary<int, ISymbol>(_symbols.Count);
+        foreach (var pair in _symbols)
+        {
+            symbols.Add(pair.Value, pair.Key);
+        }
+
+        return symbols;
+    }
+
     /// <summary>
-    /// The value index of the result of a local function call, when its body is spliced where it is called.
+    /// The value index of the result of a local function call, when its body is spliced where it is called, or of a body
+    /// that becomes a delegate, by its syntax.
     /// </summary>
     public bool TryGetResult(SyntaxNode call, out int index) => _results.TryGetValue(call, out index);
 
@@ -161,39 +185,65 @@ internal sealed class UniformityValues(UniformityRecorder recorder)
         definitions.Add(value);
     }
 
-    /// <summary>The locations the ref local <paramref name="refLocal"/> is bound to, and the graphs they are in.</summary>
-    public ImmutableArray<(IOperation Value, ControlFlowGraph Graph)> GetRefBindings(ILocalSymbol refLocal) =>
-        _refBindings.TryGetValue(refLocal, out var bindings)
+    /// <summary>Whether <paramref name="symbol"/> is another name for the locations it is bound to.</summary>
+    public bool HasRefBinding(ISymbol symbol) => _refBindings.ContainsKey(symbol);
+
+    /// <summary>The locations that <paramref name="reference"/> is bound to, and the graphs they are in.</summary>
+    public ImmutableArray<(IOperation Value, ControlFlowGraph Graph)> GetRefBindings(ISymbol reference) =>
+        _refBindings.TryGetValue(reference, out var bindings)
             ? bindings.ToImmutable()
             : ImmutableArray<(IOperation Value, ControlFlowGraph Graph)>.Empty;
 
-    /// <summary>Records <c>ref int r = ref value</c> (or <c>r = ref value</c>), which binds <paramref name="refLocal"/>.</summary>
-    public void AddRefBinding(ILocalSymbol refLocal, IOperation value, ControlFlowGraph graph)
+    /// <summary>
+    /// Records <c>ref int r = ref value</c> (or <c>r = ref value</c>), or <c>Gpu.ForUnroll(ref value, ...)</c> for the
+    /// first parameter of its body, which binds <paramref name="reference"/>.
+    /// </summary>
+    public void AddRefBinding(ISymbol reference, IOperation value, ControlFlowGraph graph)
     {
-        if (!_refBindings.TryGetValue(refLocal, out var bindings))
+        if (!_refBindings.TryGetValue(reference, out var bindings))
         {
             bindings = ImmutableArray.CreateBuilder<(IOperation Value, ControlFlowGraph Graph)>();
-            _refBindings.Add(refLocal, bindings);
+            _refBindings.Add(reference, bindings);
         }
 
         bindings.Add((value, graph));
     }
 
-    /// <summary>The variables that the ref local <paramref name="refLocal"/> refers to (see <see cref="UniformityWriteTargets"/>).</summary>
-    public ImmutableArray<ISymbol> GetRefAliases(ILocalSymbol refLocal)
+    /// <summary>The variables that <paramref name="reference"/> refers to (see <see cref="UniformityWriteTargets"/>).</summary>
+    public ImmutableArray<ISymbol> GetRefAliases(ISymbol reference)
     {
         if (!_completed)
         {
             return ImmutableArray<ISymbol>.Empty;
         }
 
-        if (!_aliases.TryGetValue(refLocal, out var aliases))
+        if (!_aliases.TryGetValue(reference, out var aliases))
         {
-            aliases = UniformityWriteTargets.GetAliases(refLocal, this);
-            _aliases.Add(refLocal, aliases);
+            aliases = UniformityWriteTargets.GetAliases(reference, this);
+            _aliases.Add(reference, aliases);
         }
 
         return aliases;
+    }
+
+    /// <summary>
+    /// Whether the analysis knows everything that the context parameter <paramref name="reference"/> may name
+    /// (<see cref="FollowedLocations"/>).
+    /// </summary>
+    public bool IsFollowed(ISymbol reference)
+    {
+        if (!_completed)
+        {
+            return false;
+        }
+
+        if (!_followed.TryGetValue(reference, out var followed))
+        {
+            followed = FollowedLocations.IsFollowed(reference, this);
+            _followed.Add(reference, followed);
+        }
+
+        return followed;
     }
 
     /// <summary>Records that the method takes the address of <paramref name="location"/>.</summary>
@@ -279,8 +329,23 @@ internal sealed class UniformityValues(UniformityRecorder recorder)
                     UniformityWrites.AddWritten(write.Node, ValueOf(symbol));
                 }
             }
+
+            foreach (var symbol in resolved.ContextUnresolved ? AddressExposed : resolved.ContextSymbols)
+            {
+                var value = ValueOf(symbol);
+                if (!write.Node.ContextWritten.Contains(value))
+                {
+                    write.Node.ContextWritten.Add(value);
+                }
+
+                if (!_contextTargets.Contains(value))
+                {
+                    _contextTargets.Add(value);
+                }
+            }
         }
 
+        ContextTargets = _contextTargets.ToImmutable();
         _pendingWrites.Clear();
         foreach (var node in _addressWrites)
         {

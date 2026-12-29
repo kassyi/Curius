@@ -49,7 +49,7 @@ public static class AstLoweringPipeline
         var names = new LoweringTempNames();
         var irPass = CreateIrPass(bodyModel, owner, body, names, IrSpillForm.Stack);
         var structuredBody = RunStructuredPasses(body, ReturnsValue(method), bodyModel, names, irPass, reconvergence,
-            new UsingDeclarationScopes(), IrSpillForm.Stack);
+            new UsingDeclarationScopes(bodyModel, movesFunctions: false, names), IrSpillForm.Stack);
         // [WHY] PrepareBody detached the labels of the targets that hold a split point (LabeledStatementSplitter), so a
         // labeled break or continue to them finds its target only by the mark; the state machine turns those into plain
         // jumps and gotos right after the regions, and so does the stack body
@@ -138,8 +138,9 @@ public static class AstLoweringPipeline
         var names = new LoweringTempNames();
         var irPass = CreateIrPass(bodyModel, owner, body, names, IrSpillForm.Frame);
         var branchRewriter = new BranchRewriter(bodyModel);
+        var usingScopes = new UsingDeclarationScopes(bodyModel, movesFunctions: true, names);
         var hoistedBody = annotatedBody;
-        foreach (var pass in CreatePasses(bodyModel, reconvergence, names, irPass, branchRewriter))
+        foreach (var pass in CreatePasses(bodyModel, reconvergence, names, irPass, branchRewriter, usingScopes))
         {
             hoistedBody = pass.Rewrite(hoistedBody);
         }
@@ -176,13 +177,20 @@ public static class AstLoweringPipeline
         var lowered = new LoweredStateMachine(stateMachineBody, contextFields, lowerer.CallSites, copiedParameters,
             WarpSiteCount: lowerer.WarpSiteCount)
         {
-            HeldRefLocals = FindHeldRefLocals(contextFields, bodyModel, refLocals)
+            HeldRefLocals = FindHeldRefLocals(contextFields, bodyModel, refLocals),
+            KeptParameters = hoister.HasSplitPoint && isDeviceFunction && owner != null && bodyModel != null &&
+                             body.Parent is MethodDeclarationSyntax
+                ? KeptParameters.Find(owner, bodyModel.Compilation)
+                : ImmutableArray<KeptParameter>.Empty
         };
+        var (spans, parameterCopies) =
+            SpanAcrossStates.Find(lowered, bodyModel, body.Parent as MethodDeclarationSyntax);
         return lowered with
         {
-            UnsplitPoints = lowerer.UnsplitPoints,
+            UnsplitPoints = lowerer.UnsplitPoints.AddRange(usingScopes.UnkeptSplits),
             FlattensOverflowContext = branchRewriter.FlattensOverflowContext,
-            SpansAcrossStates = SpanAcrossStates.Find(lowered, bodyModel, body.Parent as MethodDeclarationSyntax),
+            SpansAcrossStates = spans,
+            ParameterCopies = parameterCopies,
             ParametersAcrossStates =
                 ParameterAcrossStates.Find(lowered, bodyModel, body.Parent as MethodDeclarationSyntax),
             GotosToChainedLabelsAcrossStates = statePlan.GotosToChainedLabelsAcrossStates
@@ -198,12 +206,13 @@ public static class AstLoweringPipeline
     // leave those alone and hoist the split points of the rest.
     private static ImmutableArray<IBlockLoweringPass> CreatePasses(SemanticModel? bodyModel,
         ReconvergenceInserter? reconvergence, LoweringTempNames names, IrSplitLoweringPass? irPass,
-        BranchRewriter branchRewriter)
+        BranchRewriter branchRewriter, UsingDeclarationScopes usingScopes)
     {
         var conditionalRewriter = new ConditionalEvaluationRewriter(names, bodyModel);
         var warpRewriter = new WarpInstructionRewriter(bodyModel, names);
         var passes = ImmutableArray.CreateBuilder<IBlockLoweringPass>(12);
-        passes.AddRange(CreateStructuredPasses(conditionalRewriter, warpRewriter, reconvergence, irPass));
+        passes.AddRange(CreateStructuredPasses(conditionalRewriter, warpRewriter, reconvergence, irPass,
+            usingScopes));
 
         // [WHY] After the reconvergence regions, which follow the structure of the source (a break to a loop leaves
         // the regions up to its end, and the lanes meet where the break label is, after the loop), and before the
@@ -267,7 +276,7 @@ public static class AstLoweringPipeline
                                     reference.GetSyntax() is ForEachStatementSyntax loop &&
                                     RefForEachSplit.HoldsSplitPoint(
                                         loop,
-                                        bodyModel.Compilation.GetSemanticModel(loop.SyntaxTree)
+                                        bodyModel.Compilation.GetCachedSemanticModel(loop.SyntaxTree)
                                     );
             held.Add(new HeldRefLocal(field, isReportedLive || isForEachVariable));
         }
@@ -360,7 +369,7 @@ public static class AstLoweringPipeline
             : semanticModel.SyntaxTree == body.SyntaxTree ||
               !semanticModel.Compilation.ContainsSyntaxTree(body.SyntaxTree)
                 ? semanticModel
-                : semanticModel.Compilation.GetSemanticModel(body.SyntaxTree);
+                : semanticModel.Compilation.GetCachedSemanticModel(body.SyntaxTree);
 
     private static BlockSyntax ToBlock(SyntaxNode body, bool returnsValue)
     {

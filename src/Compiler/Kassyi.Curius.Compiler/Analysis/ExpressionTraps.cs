@@ -36,7 +36,7 @@ internal static class ExpressionTraps
 
     /// <summary>
     /// Whether evaluating <paramref name="expression"/> runs a check that the emitted C++ writes: <see cref="MayTrap"/>
-    /// without the errors that no writer checks yet (the index of a <c>SharedMemory&lt;T&gt;</c>).
+    /// without the errors that no writer checks yet (the access through a pointer).
     /// </summary>
     public static bool EmitsCheck(ExpressionSyntax expression, SemanticModel model) =>
         MayTrap(expression, model, written: true);
@@ -252,7 +252,8 @@ internal static class ExpressionTraps
     {
         ILiteralOperation or ILocalReferenceOperation or IParameterReferenceOperation or IDefaultValueOperation or
             IParenthesizedOperation or IConditionalOperation or IArgumentOperation or IInstanceReferenceOperation or
-            ISimpleAssignmentOperation or IDeclarationExpressionOperation or IDiscardOperation => true,
+            ISimpleAssignmentOperation or IDeclarationExpressionOperation or IDiscardOperation or
+            ITupleOperation => true,
         IFieldReferenceOperation field => !MayRaiseOnNullReceiver(field.Instance),
         IPropertyReferenceOperation { Property: var property } reference =>
             IsTrapFreeProperty(property) && !ReadsArrayThatMayBeNull(reference) &&
@@ -283,9 +284,8 @@ internal static class ExpressionTraps
         _ => false
     };
 
-    // The errors C# defines that no writer checks yet: the access through a pointer (*p, p[i]) and the index of a
-    // SharedMemory<T>. Remove a line when its writer starts to check the error. Nullable<T>.HasValue never fails, so
-    // there is no check to write.
+    // The errors C# defines that no writer checks yet: the access through a pointer (*p, p[i]). Remove a line when its
+    // writer starts to check the error. Nullable<T>.HasValue never fails, so there is no check to write.
     private static bool IsUnchecked(IOperation operation) => operation switch
     {
         IPropertyReferenceOperation
@@ -295,8 +295,6 @@ internal static class ExpressionTraps
                 Name: "HasValue", ContainingType.OriginalDefinition.SpecialType: SpecialType.System_Nullable_T
             }
         } => true,
-        IPropertyReferenceOperation { Property: { IsIndexer: true, ContainingType: var container } } =>
-            container.IsSharedMemoryType(),
         _ => IsPointerAccess(operation)
     };
 

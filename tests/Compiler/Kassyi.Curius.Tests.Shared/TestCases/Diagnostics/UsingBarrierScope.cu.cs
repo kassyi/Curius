@@ -66,13 +66,4 @@ public static partial class UsingBarrierScopeKernels
             log[0] = 1;
         }
     }
-
-    // The declaration has a label
-    [GpuKernel]
-    public static void BarrierAfterLabeledUsingKernel(int[] log)
-    {
-        labeled:
-        using var declaration = new BarrierScopeResource { Log = log };
-        Gpu.SyncThreads();
-    }
 }

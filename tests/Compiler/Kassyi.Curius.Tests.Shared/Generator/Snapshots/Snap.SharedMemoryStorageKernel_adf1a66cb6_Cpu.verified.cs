@@ -76,8 +76,8 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_1_tid = (int)threadIdx.x;
-int* __curius_id_2_a = (int*)__curius_allocate_smem_static(0xdd425792cb2fbb1bull, (8) * sizeof(int), alignof(int));
-int* __curius_id_3_v;
+__curius_shared_memory<int> __curius_id_2_a = __curius_new_smem_static<int>(0xdd425792cb2fbb1bull, 8);
+__curius_shared_memory<int> __curius_id_3_v;
 if(([&]() {
 auto __curius_seq_0 = __curius_id_2_a;
 __curius_id_3_v = __curius_seq_0;
