@@ -18,12 +18,12 @@ entries:
     code: "managed+native log"
     lowering: state-machine
     reference: "#3283 (A call before a suspending call runs after it in tuples and collection expressions)"
-    cells: form=tuple+collection+deconstruction+nested-deconstruction,first=log,split=shuffle-value+barrier-before+shuffle-after
+    cells: form=collection+deconstruction+nested-deconstruction,first=log,split=shuffle-value+barrier-before+shuffle-after
   - kind: mismatch
     code: "managed+native log+value"
     lowering: state-machine
     reference: "#3283 (A call before a suspending call runs after it in tuples and collection expressions)"
-    cells: form=tuple+collection+deconstruction+nested-deconstruction,first=log,split=shuffle-value+barrier-before+shuffle-after
+    cells: form=collection+deconstruction+nested-deconstruction,first=log,split=shuffle-value+barrier-before+shuffle-after
   - kind: mismatch
     code: "managed+native value"
     lowering: stack
