@@ -23,12 +23,12 @@ namespace Kassyi.Curius.Compiler.Semantics;
 /// and later convert it; C++ leaves an out-of-range conversion undefined.
 /// </para>
 /// <para>
-/// An operator or conversion with a constant result is written as its value (<see cref="GetConstant"/>), as Roslyn
-/// folds it: <c>3 &lt;&lt; 33</c> is <c>6</c>. The operator stays as it is where the result is known not to overflow:
-/// operands whose types or constant values bound the result, and the step of a for loop counter that the loop condition
-/// bounds (<c>BoundedLoopStep</c>). The rest costs no instruction on the GPU: the unsigned operation is the same
-/// instruction without the no-overflow assumption, and the masked shift is one funnel shift. Which definition wins:
-/// <c>docs/spec/en/01_language/06_semantics.md</c>.
+/// An operator or conversion with a constant result is written as its value (<see cref="GetConstant(IOperation?)"/>),
+/// as Roslyn folds it: <c>3 &lt;&lt; 33</c> is <c>6</c>. The operator stays as it is where the result is known not to
+/// overflow: operands whose types or constant values bound the result, and the step of a for loop counter that the loop
+/// condition bounds (<c>BoundedLoopStep</c>). The rest costs no instruction on the GPU: the unsigned operation is the
+/// same instruction without the no-overflow assumption, and the masked shift is one funnel shift. Which definition
+/// wins: <c>docs/spec/en/01_language/06_semantics.md</c>.
 /// </para>
 /// <para>
 /// An integer <c>/</c> or <c>%</c> whose divisor may be 0 is a Prelude call (<c>IntegerDivision.hpp</c>) that throws
@@ -36,15 +36,18 @@ namespace Kassyi.Curius.Compiler.Semantics;
 /// <c>MinValue / -1</c> and <c>MinValue % -1</c>, implementation-defined in C#, give the GPU result (MinValue and 0),
 /// which every build tests for because x86 <c>idiv</c> raises a hardware exception and <c>nvcc</c> folds constant
 /// <c>MinValue / -1</c> as undefined behavior. Whether a division needs the
-/// call is <see cref="DivisionCheckRule.Decide"/>, from the ranges of its operands (<see cref="DecideDivision"/>): a
+/// call is <see cref="DivisionCheckRule.Decide"/>, from the ranges of its operands
+/// (<see cref="DecideDivision(IntegerRange?, IntegerRange?, SpecialType, bool)"/>): a
 /// divisor whose constant or type range excludes 0 (and -1, for a dividend that may be MinValue) keeps the operator.
 /// </para>
 /// </remarks>
 internal static class IntegerSemantics
 {
     /// <summary>
-    /// The type and value of <paramref name="operation"/> when it is an int, uint, long or ulong operator or conversion
-    /// with a constant result, which is written as its value; null otherwise.
+    /// The pair of <paramref name="type"/> and the value of <paramref name="constantValue"/> for an operator or
+    /// conversion with a constant result, which is written as its value, when the type is int, uint, long, ulong, a
+    /// native-sized integer or an enum of one of these, or the operation is one of a narrow enum
+    /// (<paramref name="isNarrowEnumOperation"/>); null otherwise.
     /// </summary>
     /// <remarks>
     /// [WHY] C# folds a constant shift with the masked count and never reports it (<c>3 &lt;&lt; 33</c> is 6), while
@@ -162,8 +165,8 @@ internal static class IntegerSemantics
 
     /// <summary>
     /// The Prelude function that <paramref name="facts"/> is written as (<c>__curius_add_i32(a,b)</c>), or
-    /// <see langword="null"/> for an operator that C++ gives the C# result (then <see cref="GetShiftMask"/> tells whether
-    /// its count is masked).
+    /// <see langword="null"/> for an operator that C++ gives the C# result (then
+    /// <see cref="GetShiftMask(in IntegerBinaryFacts)"/> tells whether its count is masked).
     /// </summary>
     public static string? GetBinaryHelper(in IntegerBinaryFacts facts)
     {
@@ -313,7 +316,7 @@ internal static class IntegerSemantics
     /// The Prelude function of the operator of the compound assignment <paramref name="facts"/>
     /// (<c>__curius_add_i32</c> for an int <c>+=</c>), which <c>IntegerSemanticsEmitter.AppendStep</c> and the
     /// form that evaluates the operands into temporaries call; null for an assignment that C++ gives the C# result (see
-    /// <see cref="GetCompoundShiftMask"/>).
+    /// <see cref="GetCompoundShiftMask(in IntegerCompoundFacts)"/>).
     /// </summary>
     public static string? GetCompoundHelper(in IntegerCompoundFacts facts)
     {
@@ -348,7 +351,8 @@ internal static class IntegerSemantics
         GetCompoundHelper(IntegerCompoundFacts.Of(operation));
 
     /// <summary>
-    /// Whether <paramref name="helper"/>, from <see cref="GetBinaryHelper"/> or <see cref="GetCompoundHelper"/>, is a
+    /// Whether <paramref name="helper"/>, from <see cref="GetBinaryHelper(in IntegerBinaryFacts)"/> or
+    /// <see cref="GetCompoundHelper(in IntegerCompoundFacts)"/>, is a
     /// division or remainder (<c>__curius_div_i32</c>), which takes the place of a failing divisor check as its last
     /// argument (<see cref="DivisorCheck"/>).
     /// </summary>
@@ -615,8 +619,8 @@ internal static class IntegerSemantics
     /// Whether the signed division or remainder in <paramref name="operatorType"/> may divide the minimum of the
     /// type by -1, from the ranges of <paramref name="dividend"/> and <paramref name="divisor"/> (an operand whose
     /// range is not known spans the operator type, as in
-    /// <see cref="DecideDivision(IntegerRange?, IntegerRange?, SpecialType)"/>); false for a type without a minimum
-    /// to reach.
+    /// <see cref="DecideDivision(IntegerRange?, IntegerRange?, SpecialType, bool)"/>); false for a type without a
+    /// minimum to reach.
     /// </summary>
     internal static bool MayDivideMinimumByMinusOne(IntegerRange? dividend, IntegerRange? divisor,
         SpecialType operatorType) =>

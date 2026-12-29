@@ -190,7 +190,10 @@ internal static class KernelHostNames
             ? $"{kernel.Name}__o{kernel.OverloadOrdinal.ToString(CultureInfo.InvariantCulture)}"
             : kernel.Name;
 
-    /// <summary>The class-qualified <see cref="GetPointerLaunchName"/> call target, so a parameter of the same name cannot shadow it.</summary>
+    /// <summary>
+    /// The class-qualified <see cref="GetPointerLaunchName(in KernelEmission)"/> call target, so a parameter of the
+    /// same name cannot shadow it.
+    /// </summary>
     public static string GetQualifiedPointerLaunchName(in KernelEmission kernel) =>
         $"{kernel.Host.ClassQualifiedName}.{GetPointerLaunchName(kernel)}";
 

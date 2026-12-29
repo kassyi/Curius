@@ -16,12 +16,14 @@ internal abstract record ConstrainedMember(ITypeSymbol ClosedType)
     /// The C# operator of a built-in numeric type, which the type implements explicitly with that operator (the
     /// <c>op_Addition</c> of <c>IAdditionOperators&lt;int, int, int&gt;</c> is <c>+</c>).
     /// </summary>
+    /// <param name="ClosedType">The type argument the member is reached through.</param>
     /// <param name="OperatorName">The metadata name of the operator.</param>
     public sealed record BuiltinOperator(ITypeSymbol ClosedType, string OperatorName) : ConstrainedMember(ClosedType);
 
     /// <summary>
     /// <c>Zero</c>, <c>One</c> and the identities of a built-in numeric type or <c>decimal</c>: a constant.
     /// </summary>
+    /// <param name="ClosedType">The type argument the member is reached through.</param>
     /// <param name="Value">0 or 1.</param>
     public sealed record IdentityConstant(ITypeSymbol ClosedType, int Value) : ConstrainedMember(ClosedType);
 
@@ -37,6 +39,7 @@ internal abstract record ConstrainedMember(ITypeSymbol ClosedType)
     public sealed record FalseCall(ITypeSymbol ClosedType) : ConstrainedMember(ClosedType);
 
     /// <summary>A call of <c>System.Math</c> that gives what the member gives.</summary>
+    /// <param name="ClosedType">The type argument the member is reached through.</param>
     /// <param name="Name">The name of the <c>Math</c> method.</param>
     /// <param name="ResultType">The type the result is cast to, when <c>Math</c> returns a wider one.</param>
     public sealed record MathCall(ITypeSymbol ClosedType, string Name, ITypeSymbol? ResultType)
@@ -47,10 +50,12 @@ internal abstract record ConstrainedMember(ITypeSymbol ClosedType)
     /// default one: the closed copy cannot name it, so it calls it through a helper that is generic over the receiver
     /// (<see cref="ConstrainedHelper"/>).
     /// </summary>
+    /// <param name="ClosedType">The type argument the member is reached through.</param>
     /// <param name="Method">The interface method, as the instance reads it.</param>
     public sealed record ConstrainedCall(ITypeSymbol ClosedType, IMethodSymbol Method) : ConstrainedMember(ClosedType);
 
     /// <summary>No closed C# spelling binds it.</summary>
+    /// <param name="ClosedType">The type argument the member is reached through.</param>
     /// <param name="Reason">Why, for the message.</param>
     public sealed record Unsupported(ITypeSymbol ClosedType, string Reason) : ConstrainedMember(ClosedType);
 }
