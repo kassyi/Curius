@@ -36,13 +36,11 @@ internal static class MatrixCellEmitter
     // The helpers that do not depend on the type of x. "Logged" helpers append their digit to log[i], so that the order
     // of two calls shows even when neither changes the other's value.
     private const string CommonHelpers =
-        $$"""
+        """
         [GpuDeviceFunction] public static int Mix(int x, int y) => x * 3 - y;
         [GpuDeviceFunction] public static int LogFirst(int v, int[] log, int i) { log[i] = log[i] * 10 + 1; return v; }
         [GpuDeviceFunction] public static int LogLater(int v, int[] log, int i) { log[i] = log[i] * 10 + 2; return v; }
         [GpuDeviceFunction] public static int Suspend(int v) { Gpu.SyncThreads(); return v; }
-        [GpuDeviceFunction] public static int SuspendLogged(int v, int[] log, int i) { Gpu.SyncThreads(); log[i] = log[i] * 10 + 2; return v; }
-        [GpuDeviceFunction] public static int ShuffleLogged(int v, int[] log, int i) { int s = {{SelfShuffle}}v{{SelfLane}}; log[i] = log[i] * 10 + 2; return s; }
         """;
 
     private const string CommonTypes =
@@ -278,7 +276,13 @@ internal static class MatrixCellEmitter
 
     private static List<string> HelperSources()
     {
-        var sources = new List<string>(FuzzSyntaxHelpers.SplitNonEmpty(CommonHelpers, "\r\n"));
+        var sources = new List<string>(FuzzSyntaxHelpers.SplitNonEmpty(CommonHelpers, "\r\n"))
+        {
+            "[GpuDeviceFunction] public static int SuspendLogged(int v, int[] log, int i) " +
+                "{ Gpu.SyncThreads(); log[i] = log[i] * 10 + 2; return v; }",
+            "[GpuDeviceFunction] public static int ShuffleLogged(int v, int[] log, int i) " +
+                $"{{ int s = {SelfShuffle}v{SelfLane}; log[i] = log[i] * 10 + 2; return s; }}",
+        };
         foreach (var (type, n) in MatrixAxes.Types)
         {
             string add = $"v += ({type})d;";
@@ -289,10 +293,14 @@ internal static class MatrixCellEmitter
             sources.Add($"[GpuDeviceFunction] public static int MixInLast{n}(int x, in {type} y) => x * 3 - (int)y;");
             sources.Add($"[GpuDeviceFunction] public static int Peek{n}(in Copy{n} c, int d) => (int)c.V + d;");
             sources.Add($"[GpuDeviceFunction] public static int Bump{n}(ref {type} v, int d) {{ {add} return (int)v; }}");
-            sources.Add($"[GpuDeviceFunction] public static int BumpAfterBarrier{n}(ref {type} v, int d) {{ Gpu.SyncThreads(); {add} return (int)v; }}");
-            sources.Add($"[GpuDeviceFunction] public static int BumpAfterBarrierLogged{n}(ref {type} v, int d, int[] log, int i) {{ Gpu.SyncThreads(); {add} {Log} return (int)v; }}");
-            sources.Add($"[GpuDeviceFunction] public static int BumpThenShuffle{n}(ref {type} v, int d) {{ {add} return {shuffle}; }}");
-            sources.Add($"[GpuDeviceFunction] public static int BumpThenShuffleLogged{n}(ref {type} v, int d, int[] log, int i) {{ {add} int s = {shuffle}; {Log} return s; }}");
+            sources.Add($"[GpuDeviceFunction] public static int BumpAfterBarrier{n}(ref {type} v, int d) " +
+                $"{{ Gpu.SyncThreads(); {add} return (int)v; }}");
+            sources.Add($"[GpuDeviceFunction] public static int BumpAfterBarrierLogged{n}(" +
+                $"ref {type} v, int d, int[] log, int i) {{ Gpu.SyncThreads(); {add} {Log} return (int)v; }}");
+            sources.Add($"[GpuDeviceFunction] public static int BumpThenShuffle{n}(ref {type} v, int d) " +
+                $"{{ {add} return {shuffle}; }}");
+            sources.Add($"[GpuDeviceFunction] public static int BumpThenShuffleLogged{n}(" +
+                $"ref {type} v, int d, int[] log, int i) {{ {add} int s = {shuffle}; {Log} return s; }}");
         }
 
         return sources;

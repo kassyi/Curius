@@ -37,7 +37,8 @@ public sealed class MatrixTests
     public void BuildArray_StrengthThree_HoldsEveryFormPlaceAndSplitOfAMovedIndex()
     {
         var held = MatrixCommand.BuildArray(3, 1).Rows
-            .Where(static row => MatrixAxes.Value(row, MatrixAxisId.Later) == "index" && MatrixAxes.Value(row, MatrixAxisId.Split) != "none")
+            .Where(static row => MatrixAxes.Value(row, MatrixAxisId.Later) == "index" &&
+                MatrixAxes.Value(row, MatrixAxisId.Split) != "none")
             .Select(static row => (row[(int)MatrixAxisId.Form], row[(int)MatrixAxisId.Place], row[(int)MatrixAxisId.Split]))
             .Distinct();
 
@@ -220,6 +221,58 @@ public sealed class MatrixTests
         // A match of one path alone is no comparison of both
         Assert.Equal(4, MatrixRunner.AddResults(kernels, 3, """{"index":3,"status":"match","compared":1}""", results));
         Assert.Equal(MatrixOutcome.NotCompared, results[3].Outcome);
+    }
+
+    [Theory]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData(0, false, nameof(MatrixOutcome.Match), "")]
+    [InlineData(134, false, nameof(MatrixOutcome.Mismatch), "crash after the last result")]
+    [InlineData(124, true, nameof(MatrixOutcome.Mismatch), "hang after the last result")]
+    public void AddRun_ProcessEndsAfterEveryResult_FailsTheLastKernelUnlessItExitsWithZero(
+        int status,
+        bool timedOut,
+        string outcome,
+        string code)
+    {
+        MatrixKernel[] kernels = [new(0, Cell("form=binary"), true), new(1, Cell("form=binary"), true)];
+        var results = new List<MatrixResult>();
+        const string Output =
+            """
+            {"index":0,"status":"match","compared":2}
+            {"index":1,"status":"match","compared":2}
+            """;
+
+        // mutant: AddRun() looks at the exit code only when a kernel has no result
+        var run = new FuzzProcessResult(status, timedOut, Output, "gone");
+        Assert.Equal(2, MatrixRunner.AddRun(kernels, 0, run, results));
+        Assert.Equal([0, 1], results.Select(static r => r.Kernel.Cell));
+        Assert.Equal([nameof(MatrixOutcome.Match), outcome], results.Select(static r => r.Outcome.ToString()));
+        Assert.Equal(code, results[1].Code);
+    }
+
+    [Theory]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData(0, false, nameof(MatrixOutcome.NotCompared), "no-output")]
+    [InlineData(134, false, nameof(MatrixOutcome.Mismatch), "crash")]
+    [InlineData(124, true, nameof(MatrixOutcome.Mismatch), "hang")]
+    public void AddRun_ProcessEndsInsideAKernel_GoesOnAfterIt(
+        int status,
+        bool timedOut,
+        string outcome,
+        string code)
+    {
+        MatrixKernel[] kernels =
+            [.. Enumerable.Range(0, 3).Select(static i => new MatrixKernel(i, Cell("form=binary"), true))];
+        var results = new List<MatrixResult>();
+        var run = new FuzzProcessResult(status, timedOut, """{"index":0,"status":"match","compared":2}""", "gone");
+
+        Assert.Equal(2, MatrixRunner.AddRun(kernels, 0, run, results));
+        Assert.Equal([nameof(MatrixOutcome.Match), outcome], results.Select(static r => r.Outcome.ToString()));
+        Assert.Equal(code, results[1].Code);
     }
 
     [Fact]

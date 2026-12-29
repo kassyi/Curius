@@ -175,7 +175,9 @@ public sealed class MatrixCommand : IFuzzCommand
 
         Console.Out.WriteLine(string.Create(
             CultureInfo.InvariantCulture,
-            $"[fuzz-matrix] strength {values.MatrixStrength}, seed {values.FuzzSeed}: {array.CoveredTuples} combinations in {array.Rows.Count} cells, {array.InfeasibleTuples} combinations excluded; {cells} cells selected"));
+            $"[fuzz-matrix] strength {values.MatrixStrength}, seed {values.FuzzSeed}: " +
+            $"{array.CoveredTuples} combinations in {array.Rows.Count} cells, " +
+            $"{array.InfeasibleTuples} combinations excluded; {cells} cells selected"));
         foreach (var constraint in MatrixConstraints.All)
         {
             Console.Out.WriteLine(string.Create(

@@ -52,7 +52,8 @@ internal sealed class MatrixRunner(string repoRoot, string workDir)
             RunBatch(accepted.GetRange(start, Math.Min(KernelsPerBatch, accepted.Count - start)));
             Console.Out.WriteLine(string.Create(
                 CultureInfo.InvariantCulture,
-                $"[fuzz-matrix] {_results.Count}/{kernels.Count} kernels done, build {BuildTime.TotalSeconds:F1} s, run {RunTime.TotalSeconds:F1} s"));
+                $"[fuzz-matrix] {_results.Count}/{kernels.Count} kernels done, " +
+                $"build {BuildTime.TotalSeconds:F1} s, run {RunTime.TotalSeconds:F1} s"));
         }
 
         return _results;
@@ -166,18 +167,47 @@ internal sealed class MatrixRunner(string repoRoot, string workDir)
                 repoRoot,
                 FuzzBatchExecutor.RunTimeoutMs);
             _runTime.Stop();
-            string stderr = run.Stderr.AsSpan().Trim().ToString();
-            next = AddResults(kernels, next, run.Stdout, _results);
-            if (next < kernels.Count)
-            {
-                // The process ended inside this kernel; go on with the next one
-                string detail = string.Create(CultureInfo.InvariantCulture, $"exit code {run.Status}: {stderr}");
-                _results.Add(run.Status == 0 && !run.TimedOut
-                    ? new MatrixResult(kernels[next++], MatrixOutcome.NotCompared, "no-output", detail)
-                    : new MatrixResult(
-                        kernels[next++], MatrixOutcome.Mismatch, run.TimedOut ? "hang" : "crash", detail));
-            }
+            next = AddRun(kernels, next, run, _results);
         }
+    }
+
+    /// <summary>
+    /// Adds the results of one process that compared <paramref name="kernels"/> from <paramref name="next"/> on, and
+    /// returns the index where the next process goes on. A process that fails after its last result fails the last
+    /// kernel, because a kernel can break the process without a wrong value.
+    /// </summary>
+    internal static int AddRun(
+        IReadOnlyList<MatrixKernel> kernels,
+        int next,
+        FuzzProcessResult run,
+        List<MatrixResult> results)
+    {
+        next = AddResults(kernels, next, run.Stdout, results);
+        string stderr = run.Stderr.AsSpan().Trim().ToString();
+        string detail = string.Create(CultureInfo.InvariantCulture, $"exit code {run.Status}: {stderr}");
+        bool failed = run.Status != 0 || run.TimedOut;
+        string code = run.TimedOut ? "hang" : "crash";
+        if (next < kernels.Count)
+        {
+            // The process ended inside this kernel; the next process goes on with the one after it
+            results.Add(failed
+                ? new MatrixResult(kernels[next], MatrixOutcome.Mismatch, code, detail)
+                : new MatrixResult(kernels[next], MatrixOutcome.NotCompared, "no-output", detail));
+            return next + 1;
+        }
+
+        if (failed)
+        {
+            var last = results[^1];
+            results[^1] = new MatrixResult(
+                last.Kernel,
+                MatrixOutcome.Mismatch,
+                $"{code} after the last result",
+                $"{detail} (its result was {last.Outcome} {last.Code})",
+                last.RanOnStack);
+        }
+
+        return next;
     }
 
     /// <summary>
