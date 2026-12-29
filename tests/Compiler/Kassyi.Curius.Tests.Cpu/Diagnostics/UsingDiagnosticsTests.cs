@@ -31,7 +31,7 @@ public class UsingDiagnosticsTests
     }
 
     // Line 24: a barrier after a labeled declaration; line 36: the later initializer of a declaration in a checked block;
-    // line 48: of one after a barrier in a nested block. The CUDA build has only the report of the model
+    // line 48: of one after a barrier in a nested block. The CUDA build runs them on the GPU
     [Theory]
     [InlineData("Cpu", 3)]
     [InlineData("Cuda", 0)]
@@ -42,7 +42,7 @@ public class UsingDiagnosticsTests
 
         var calls = diagnostics.Ranges(CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id);
         Assert.Equal(expected == 0 ? [] : [24, 36, 48], calls.Select(static c => c.StartLine));
-        Assert.Equal(3, diagnostics.Ranges(CuriusDiagnostics.CpuStateMachineCannotKeepKernel.Id).Count);
+        Assert.Equal(expected, diagnostics.Ranges(CuriusDiagnostics.CpuStateMachineCannotKeepKernel.Id).Count);
     }
 
     // Line 64: the class cannot be created (CURI0001), and the using has no struct to dispose (CURI0003, at 'var')

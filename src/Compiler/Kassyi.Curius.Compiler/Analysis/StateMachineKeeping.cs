@@ -71,6 +71,10 @@ internal static class StateMachineKeeping
     /// The first form that the state machine cannot keep in <paramref name="root"/> or in what it reaches, those of the
     /// sources first; <see langword="null"/> when it keeps them all.
     /// </summary>
+    /// <remarks>
+    /// [WHY] A split point that is left unsplit is no form of a CUDA build: the GPU runs it, and the build has no state
+    /// machine of a kernel.
+    /// </remarks>
     public static StateMachineOnlyFinding? FindFirstForm(GpuMember root, bool isCuda)
     {
         var members = KernelCallClosure.Of(root, root.Model.Compilation);
@@ -85,9 +89,17 @@ internal static class StateMachineKeeping
 
         foreach (var member in members)
         {
-            if (FindLoweredForms(member) is { IsEmpty: false } found)
+            if (FindLoweredForms(member) is not { } lowered)
             {
-                return found[0];
+                continue;
+            }
+
+            foreach (var finding in lowered)
+            {
+                if (!isCuda || finding.Form != StateMachineOnlyForm.SplitPointInUnsplitStatement)
+                {
+                    return finding;
+                }
             }
         }
 

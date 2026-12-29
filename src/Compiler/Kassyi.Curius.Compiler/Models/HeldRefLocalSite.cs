@@ -71,21 +71,8 @@ internal readonly record struct HeldRefLocalSite(string Path, int TreeOrdinal, T
                 : Create(node, semanticModel));
         }
 
-        // [WHY] One diagnostic for one mistake: a split point that the analyzer reports where it is written is not
-        // reported again. The end of a branch is reported only when no call is left unsplit, as it is a consequence
-        // of the same statement
-        var hasUnsplitCall = lowered.UnsplitPoints
-            .AsStackEnumerable()
-            .Any(static call => !BarrierHelper.IsReconvergence(call));
         foreach (var finding in StateMachineOnlyFormFinder.FindUnsplitPoints(lowered, semanticModel))
         {
-            if (finding.Node is InvocationExpressionSyntax call &&
-                ((hasUnsplitCall && BarrierHelper.IsReconvergence(call)) ||
-                 SplitPointPlacement.IsReportedInSource(call, semanticModel)))
-            {
-                continue;
-            }
-
             sites.Add(Create(finding.Location, semanticModel.Compilation) with
             {
                 SplitCallee = finding.Name,

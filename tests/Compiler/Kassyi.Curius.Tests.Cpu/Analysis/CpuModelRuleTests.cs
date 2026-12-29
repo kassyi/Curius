@@ -78,6 +78,8 @@ public class CpuModelRuleTests
     [InlineData("", "", "NullableSwitchKernel", "Stack", "")]
     [InlineData("", "StateMachine", "NullableSwitchKernel", "Error", "CURI0062")]
     [InlineData("StateMachine", "", "NullableSwitchKernel", "Error", "CURI0062,CURI0136")]
+    [InlineData("", "", "ShuffleInFixedKernel", "StateMachine", "CURI0062")]
+    [InlineData("StateMachine", "", "ShuffleInFixedKernel", "StateMachine", "CURI0062")]
     [InlineData("", "", "CheckedBlockKernel", "StateMachine", "")]
     [InlineData("StateMachine", "", "CheckedBlockKernel", "StateMachine", "")]
     public async Task Decide_EachCellOfTheRule_GivesTheModelAndItsDiagnostics(

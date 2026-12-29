@@ -80,8 +80,9 @@ public static partial class FallbackKernels
         data[ThreadIndex.X] = x.V + 2;
     }
 
-    // A continue before a using declaration whose scope calls Warp.ActiveMask(). The state machine does not split the
-    // scope of a using, so the kernel runs on stacks also when the project asks for no model
+    // A using declaration after a continue that leaves the region of the loop body, in a kernel that reaches
+    // Warp.ActiveMask(): the goto of the region would pass the declaration (CS8648), so the kernel keeps its state
+    // machine with the reason
     [GpuKernel]
     public static void UsingAfterContinueKernel(int[] data)
     {

@@ -58,6 +58,8 @@ internal sealed class ManagedOverflowContexts : CSharpSyntaxRewriter
     // x += y; -> checked { x += y; }
     // x += F(out var z); -> if (checked(x += F(out var z)) is var _) { }, which keeps z in the scope of the statements
     // that follow. [WHY] Not _ = checked(...): it assigns a local that the user named _
+    // if (c) x += F(out var z); else y; -> if (c) checked { x += F(out var z); } else y; as an else would belong to the
+    // written if, and C# ends the scope of z with the statement
     public override SyntaxNode? VisitExpressionStatement(ExpressionStatementSyntax node)
     {
         if (!NeedsContext(node.Expression, out var isChecked))
@@ -65,7 +67,7 @@ internal sealed class ManagedOverflowContexts : CSharpSyntaxRewriter
             return base.VisitExpressionStatement(node);
         }
 
-        if (!DeclaresVariable(node.Expression))
+        if (!DeclaresVariable(node.Expression) || !IsInStatementList(node))
         {
             return WrapStatement(node, isChecked);
         }
@@ -199,6 +201,19 @@ internal sealed class ManagedOverflowContexts : CSharpSyntaxRewriter
         _ => expression is AssignmentExpressionSyntax and not
             { RawKind: (int)SyntaxKind.SimpleAssignmentExpression or (int)SyntaxKind.CoalesceAssignmentExpression }
     };
+
+    // Whether statement, under its labels, stands in a block or a switch section, where the statements after it see the
+    // variables it declares
+    private static bool IsInStatementList(StatementSyntax statement)
+    {
+        var parent = statement.Parent;
+        while (parent is LabeledStatementSyntax)
+        {
+            parent = parent.Parent;
+        }
+
+        return parent is BlockSyntax or SwitchSectionSyntax;
+    }
 
     private static bool DeclaresVariable(ExpressionSyntax expression) =>
         expression.DescendantNodes()

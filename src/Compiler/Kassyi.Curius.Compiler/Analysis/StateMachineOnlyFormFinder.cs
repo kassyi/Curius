@@ -322,14 +322,27 @@ internal static class StateMachineOnlyFormFinder
     /// of a branch, where the lanes of a warp meet again, is found at the branch as the
     /// <c>Warp.ActiveMask()</c> it is for.
     /// </summary>
+    /// <remarks>
+    /// [WHY] One diagnostic for one mistake: a split point that the analyzer reports where it is written, on every model,
+    /// is not found again (<see cref="SplitPointPlacement.IsReportedInSource"/>), as another model does not help. The end
+    /// of a branch is found only when no call is left unsplit, as it is a consequence of the same statement.
+    /// </remarks>
     internal static ImmutableArray<StateMachineOnlyFinding> FindUnsplitPoints(
         LoweredStateMachine lowered,
         SemanticModel model)
     {
-        var found = ImmutableArray.CreateBuilder<StateMachineOnlyFinding>(lowered.UnsplitPoints.Length);
+        var hasUnsplitCall = lowered.UnsplitPoints
+            .AsStackEnumerable()
+            .Any(static call => !BarrierHelper.IsReconvergence(call));
+        var found = ImmutableArray.CreateBuilder<StateMachineOnlyFinding>();
         foreach (var call in lowered.UnsplitPoints)
         {
             var isReconvergence = BarrierHelper.IsReconvergence(call);
+            if ((isReconvergence && hasUnsplitCall) || SplitPointPlacement.IsReportedInSource(call, model))
+            {
+                continue;
+            }
+
             found.Add(new StateMachineOnlyFinding(
                 StateMachineOnlyForm.SplitPointInUnsplitStatement,
                 model.GetReportLocation(call),
@@ -338,7 +351,7 @@ internal static class StateMachineOnlyFormFinder
                 call));
         }
 
-        return found.MoveToImmutable();
+        return found.ToImmutable();
     }
 
     // <name>(...), <receiver>.<name>(...)

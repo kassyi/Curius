@@ -46,6 +46,7 @@ public class CheckedBlockTests
         ["MeetInUsingScope"] = static (data, source, x) => CheckedBlockKernels.LaunchMeetInUsingScopeKernel(data, source, x, blockDimX: 2),
         ["SeveralResources"] = static (data, source, x) => CheckedBlockKernels.LaunchSeveralResourcesKernel(data, source, x, blockDimX: 2),
         ["SeveralResourcesAfterBarrier"] = static (data, source, x) => CheckedBlockKernels.LaunchSeveralResourcesAfterBarrierKernel(data, source, x, blockDimX: 2),
+        ["DeclarationBeforeElse"] = static (data, source, x) => CheckedBlockKernels.LaunchDeclarationBeforeElseKernel(data, source, x, blockDimX: 2),
         ["SeveralResourcesAtTheEnd"] = static (data, source, x) => CheckedBlockKernels.LaunchSeveralResourcesAtTheEndKernel(data, source, x, blockDimX: 2),
         ["BarrierInLabeledScope"] = static (data, source, x) => CheckedBlockKernels.LaunchBarrierInLabeledScopeKernel(data, source, x, blockDimX: 2),
         ["SwitchOperand"] = static (data, source, x) => CheckedBlockKernels.LaunchSwitchOperandKernel(data, source, x, blockDimX: 2),
@@ -217,6 +218,14 @@ public class CheckedBlockTests
     [Scenario(TestScenario.HappyPath)]
     public void UsingDeclaration_SplitInALaterInitializerOfTheLastBlock_RunsOnTheStateMachine(bool managed) =>
         Assert.Equal([4311, 4311], Run("SeveralResourcesAtTheEnd", managed, 3));
+
+    // 3 + 1 where the condition holds, 3 ^ 5 elsewhere
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [Scenario(TestScenario.Boundary)]
+    public void DeclaringStatement_BeforeAnElse_KeepsTheElse(bool managed) =>
+        Assert.Equal([4, 6], Run("DeclarationBeforeElse", managed, 3));
 
     // Each thread reads what the other wrote before the barrier: 3 and 4
     [Theory]

@@ -132,6 +132,16 @@ namespace CpuModelRuleCases
             }
         }
 
+        // The analyzer reports the shuffle in the fixed statement on every model
+        [GpuKernel]
+        public static unsafe void ShuffleInFixedKernel(int[] data)
+        {
+            fixed (int* values = data)
+            {
+                values[ThreadIndex.X] = Warp.ShuffleSync(0xFFFFFFFFu, 1, 0);
+            }
+        }
+
         [GpuKernel]
         public static void CheckedBlockKernel(int[] data)
         {

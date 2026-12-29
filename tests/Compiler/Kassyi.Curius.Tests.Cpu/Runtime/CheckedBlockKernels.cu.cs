@@ -367,6 +367,31 @@ internal static partial class CheckedBlockKernels
         data[t] = data[t] * 10 + 2;
     }
 
+    // The else belongs to the if in front of the statement that declares a variable
+    [GpuKernel]
+    public static void DeclarationBeforeElseKernel(int[] data, int[] source, int x)
+    {
+        int t = ThreadIndex.X;
+        int sum = x;
+        checked
+        {
+            Gpu.SyncThreads();
+            if (t == 0)
+                sum += KeepValue(1, out var kept);
+            else
+                sum ^= 5;
+        }
+
+        data[t] = sum;
+    }
+
+    [GpuDeviceFunction]
+    public static int KeepValue(int value, out int kept)
+    {
+        kept = value;
+        return value;
+    }
+
     // No split comes before the declaration and nothing after the nested block: the state machine keeps this form
     [GpuKernel(CpuExecutionModel.StateMachine)]
     public static void SeveralResourcesAtTheEndKernel(int[] data, int[] source, int x)
