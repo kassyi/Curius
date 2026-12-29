@@ -269,6 +269,32 @@ function archiveRows(file, live, ended, ownSession) {
     });
 }
 
+// A call name is a path from the general to the specific: "<area> <kind> [<subject> [<detail>]]", one word per level.
+// The rule, with what each kind means, is in .agents/rules/chat-registry.md; the kinds here and there are the same list.
+const rootCalls = ['マネージャー', '雑談'];
+const callKinds = ['設計', '実装', '作業', '統合', '調査', '整理'];
+// Words that say nothing about the content of a chat.
+const vagueWords = ['残り', '小粒'];
+
+// Why a new call name breaks the rule, or an empty string.
+function callNameProblem(call) {
+    if (rootCalls.includes(call)) return '';
+    // Marks such as 【終了】, (旧), (3代目), (fork) and ★ belong to session names or handoff files. The other characters
+    // cannot stand in a Windows file name, and a handoff file carries the call name.
+    const mark = /[【】()（）★\\/:*?"<>|]/.exec(call);
+    if (mark) return `"${mark[0]}" cannot stand in a call name`;
+    const levels = call.split(' ');
+    if (levels.some((l) => !l || /\s/.test(l))) return 'its levels are separated by exactly one ASCII space';
+    if (levels.length < 2 || levels.length > 4) return `it has ${levels.length} level(s) instead of 2 to 4`;
+    if (callKinds.includes(levels[0])) return `it starts with the kind "${levels[0]}" instead of an area`;
+    if (!callKinds.includes(levels[1])) return `its second level "${levels[1]}" is not one of ${callKinds.join(', ')}`;
+    const vague = levels.slice(2).find((l) => vagueWords.includes(l));
+    if (vague) return `"${vague}" does not say what the chat is about`;
+    const last = levels[levels.length - 1];
+    if (levels.length > 2 && /^[A-Z]?\d*$/i.test(last)) return `"${last}" needs a word after it that says what it stands for`;
+    return '';
+}
+
 function sameCall(a, b) {
     return a.toLowerCase() === b.toLowerCase();
 }
@@ -297,10 +323,18 @@ function registerRow(file, session, fields, replace) {
                 'If this chat takes over from it, add --replace <its ref>. If this chat handed its work over to it, do not',
                 'register again. Otherwise choose another call name.'].join('\n'));
         }
+        // A name from before the rule stays usable for the chat that has it and for the one that takes over from it.
+        const own = model.rows.find((r) => r.session === session);
+        const known = [...replaced, ...(own ? [own] : [])].some((r) => sameCall(r.call, call));
+        const problem = known ? '' : callNameProblem(call);
+        if (problem) {
+            throw new Error([`the call name "${call}" breaks the naming rule: ${problem}; nothing was changed.`,
+                `  Form: "<area> <kind> [<subject> [<detail>]]", kind = ${callKinds.join(', ')}; or ${rootCalls.join(', ')}.`,
+                '  Read "Chat names" in .agents/rules/chat-registry.md.'].join('\n'));
+        }
         if (replaced.length > 0) appendToArchive(archivePath(file), replaced);
         const kept = { ...model, rows: model.rows.filter((r) => !replaced.includes(r)) };
         // A role lost without a word would stop the hook from naming its rules: only --role or a takeover changes it.
-        const own = kept.rows.find((r) => r.session === session);
         const role = fields.role || (old && old.role) || (own && own.role);
         const stored = storedRoles.includes(role) ? role : undefined;
         save(file, upsert(kept, session, { ...fields, call, topic: fields.topic || old.topic, role: stored }));
@@ -343,6 +377,8 @@ function registerContext(session) {
         'In your first reply, summarize this chat\'s topic in one or two lines and ask the user to confirm the topic name.',
         'After the user agrees, get your own ref from ListAgents (the first line says "This session is ... [ref]"), then run:',
         `node scripts/agent/chat-registry.js set --session ${session} --ref <ref> --call "<call name>" --topic "<topic>"`,
+        `The call name is a path from the general to the specific, "<area> <kind> <subject> <detail>" (kind: ${callKinds.join(', ')}), `
+            + 'as in "IR 設計 C 演算子マクロ"; rule: "Chat names" in .agents/rules/chat-registry.md. A takeover keeps the old one.',
         'If this chat is the manager, add --role manager; if it builds batches of pull requests, add --role batch.',
         'If this chat takes over the work of another chat, add --replace <ref of that chat>: its row is archived, '
             + 'and its call name and topic are kept when you leave out --call and --topic.',
@@ -667,18 +703,18 @@ function setSelfTest(dir) {
     start();
     check('a taken call name shows the ref of its row',
         refuses('a taken call name in another case', ...chat, '--call', 'ALPHA', '--topic', 't').includes('[r1]'));
-    refuses('an unknown ref to replace', ...chat, '--call', 'New', '--topic', 't', '--replace', 'gone');
+    refuses('an unknown ref to replace', ...chat, '--call', 'M1 作業 新規', '--topic', 't', '--replace', 'gone');
     refuses('a pending row to replace', ...chat, '--replace', '-');
-    refuses('--replace without a ref', ...chat, '--call', 'New', '--topic', 't', '--replace');
+    refuses('--replace without a ref', ...chat, '--call', 'M1 作業 新規', '--topic', 't', '--replace');
     refuses('--call without a name', ...chat, '--replace', 'r1', '--call');
     refuses('a chat that replaces itself', '--session', 's1', '--ref', 'r1', '--replace', 'r1');
     refuses('a takeover with the name of a third chat', ...chat, '--replace', 'r1', '--call', 'beta');
     refuses('no call name without --replace', ...chat, '--topic', 't');
     refuses('a taken call name with spaces around it', ...chat, '--call', ' Alpha\n', '--topic', 't');
     refuses('a call name of spaces', ...chat, '--call', '  ', '--topic', 't');
-    refuses('--replace=<ref>', ...chat, '--call', 'New', '--topic', 't', '--replace=r1');
-    refuses('a misspelled option', ...chat, '--call', 'New', '--topic', 't', '--replce', 'r1');
-    refuses('an extra argument', ...chat, '--call', 'New', '--topic', 't', 'r1');
+    refuses('--replace=<ref>', ...chat, '--call', 'M1 作業 新規', '--topic', 't', '--replace=r1');
+    refuses('a misspelled option', ...chat, '--call', 'M1 作業 新規', '--topic', 't', '--replce', 'r1');
+    refuses('an extra argument', ...chat, '--call', 'M1 作業 新規', '--topic', 't', 'r1');
     check('resolve ignores spaces around the name', run('resolve', ' alpha ').stdout === 'r1\n');
     fs.appendFileSync(file, '| Delta | r4 | broken |\n');
     refuses('an unreadable row', ...chat, '--call', 'Delta', '--topic', 't');
@@ -699,8 +735,8 @@ function setSelfTest(dir) {
         && list(archive) === 's1=Alpha/r1');
     start();
     check('a takeover under another name archives the old row too',
-        set(...chat, '--replace', 'r1', '--call', 'Gamma', '--topic', 't').status === 0
-        && list(file) === 's2=Beta/r2,p1=(not set)/-,n1=Gamma/r9' && list(archive) === 's1=Alpha/r1');
+        set(...chat, '--replace', 'r1', '--call', 'M1 作業 別名', '--topic', 't').status === 0
+        && list(file) === 's2=Beta/r2,p1=(not set)/-,n1=M1 作業 別名/r9' && list(archive) === 's1=Alpha/r1');
     start();
     // The priority follows a takeover, and what the queue answers never changes the registration.
     env = { CHAT_REGISTRY_JOB_QUEUE: queue };
@@ -724,7 +760,7 @@ function setSelfTest(dir) {
     check('a ref of two sessions hands nothing over', shared.status === 0 && shared.stdout.includes('belongs to 2 sessions')
         && list(file) === 'p1=(not set)/-,n1=Beta/r9' && read(calls) === null);
     start();
-    const fresh = set(...chat, '--call', 'New', '--topic', 't');
+    const fresh = set(...chat, '--call', 'M1 作業 新規', '--topic', 't');
     check('a new chat asks the queue for nothing', fresh.status === 0 && read(calls) === null
         && !fresh.stdout.includes('priority'));
     env = {};
@@ -752,11 +788,28 @@ function setSelfTest(dir) {
     set('--session', 's2', '--ref', 'r2', '--call', 'Beta', '--topic', 't', '--role', 'manager');
     check('a takeover between two roles takes the role of the old chat',
         set('--session', 's2', '--ref', 'r2', '--replace', 'r9').status === 0 && roles() === 's2=batch,p1=');
-    check('a takeover from a work chat keeps the own role', set(...chat, '--call', 'New', '--topic', 't').status === 0
+    check('a takeover from a work chat keeps the own role', set(...chat, '--call', 'M1 作業 新規', '--topic', 't').status === 0
         && set('--session', 's2', '--ref', 'r2', '--replace', 'r9').status === 0 && roles() === 's2=batch,p1=');
-    set(...chat, '--replace', 'r2', '--call', 'Alpha');
-    check('--role work removes the role', set(...chat, '--call', 'Alpha', '--topic', 't', '--role', 'work').status === 0
+    set(...chat, '--replace', 'r2', '--call', 'M1 作業 新規');
+    check('--role work removes the role', set(...chat, '--call', 'M1 作業 新規', '--topic', 't', '--role', 'work').status === 0
         && roles() === 'p1=,n1=' && !read(file).includes('role='));
+
+    // The naming rule holds for new names only.
+    for (const name of ['マネージャー', '雑談', 'M1 統合', 'M1 作業 分割 checked', 'IR 設計 C 演算子マクロ', 'IR 実装 C++']) {
+        start();
+        const result = set(...chat, '--call', name, '--topic', 't');
+        check(`the name "${name}" is accepted`, result.status === 0 && rowsOf(file)[3].call === name);
+    }
+    for (const name of ['掃除', 'M1統合', 'M1作業 checked の分割', '整理 worktree', '設計 整理 台帳', 'IR C++', 'M1 作業 checked の 分割',
+        'M1  作業', 'M1 作業  分割', 'M1　作業', 'M1 作業 分割　checked', 'M1 作業 残り', 'M1 統合 A', 'IR 設計 A1', '★マネージャー', 'IR 設計 分解代入【終了】',
+        'IR 設計 分解代入(3代目)', 'IR 設計 分解代入 (fork)', 'IR 設計 a/b', 'IR 設計 a\\b']) {
+        start();
+        check(`the refusal of "${name}" names the rule`,
+            refuses(`the name "${name}"`, ...chat, '--call', name, '--topic', 't').includes('naming rule'));
+    }
+    start();
+    refuses('a takeover with a new name that breaks the rule', ...chat, '--replace', 'r1', '--call', 'Gamma');
+    check('a takeover may repeat the old name', set(...chat, '--replace', 'r1', '--call', 'Alpha').status === 0);
     return failed;
 }
 
