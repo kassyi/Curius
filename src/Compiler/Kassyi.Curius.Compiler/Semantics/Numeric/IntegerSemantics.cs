@@ -79,7 +79,9 @@ internal static class IntegerSemantics
         GetConstant(facts.Type, constantValue,
             facts.Type is not null && GetWidth(facts.Type) == 0 && TryGetNarrowEnumResultType(facts, out _));
 
-    /// <inheritdoc cref="GetConstant(ITypeSymbol, Optional{object}, bool)"/>
+    /// <summary>
+    /// The type and value of <paramref name="operation"/> when it is folded to its constant value; null otherwise.
+    /// </summary>
     public static (ITypeSymbol Type, object Value)? GetConstant(IOperation? operation) => operation switch
     {
         IBinaryOperation { ConstantValue.HasValue: true } binary =>

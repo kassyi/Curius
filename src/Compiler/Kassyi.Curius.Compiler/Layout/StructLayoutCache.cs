@@ -101,7 +101,7 @@ internal static class StructLayoutCache
     private static IAssemblySymbol? FindOwner(INamedTypeSymbol structType)
     {
         IAssemblySymbol? owner = null;
-        var metadata = ImmutableArray.CreateBuilder<IAssemblySymbol>();
+        var metadata = ImmutableArray.CreateBuilder<IAssemblySymbol>(4);
         if (!TryCollectAssemblies(structType, ref owner, metadata))
         {
             return null;
