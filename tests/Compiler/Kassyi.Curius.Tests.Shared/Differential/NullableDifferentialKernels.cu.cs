@@ -625,7 +625,7 @@ public static partial class NullableDifferentialKernels
         dst[col + 4] = CoalesceAssignmentPromotedValue(c, v);
         dst[col + 5] = CoalesceAssignmentValueBeforeWrite(c, v);
     }
-
+#pragma warning disable CS8600, CS8602 // Null casts to an array type and null tests of an array are under test
     // -------------------------------------------------------------------------
     // A null literal cast to an array type: the empty view, whose data is null
     // -------------------------------------------------------------------------
@@ -680,4 +680,5 @@ public static partial class NullableDifferentialKernels
         dst[col + 4] = slice.Length;
         dst[col + 5] = slice == null ? 1 : 0;
     }
+#pragma warning restore CS8600, CS8602
 }

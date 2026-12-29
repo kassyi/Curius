@@ -353,7 +353,7 @@ public static partial class HeldAliasPartKernels
             observed[1] = h.Inner.First.Span[2];
         }
     }
-
+#pragma warning disable CS8629 // Reading a Nullable view through Value, without a test for null, is the form under test
     [GpuKernel]
     public static void OptionalValueViewsKernel(HeldOptionalValueViews h, [Out] int[] observed)
     {
@@ -377,7 +377,7 @@ public static partial class HeldAliasPartKernels
             observed[1] = h.Rows[0].Value.Span[2];
         }
     }
-
+#pragma warning restore CS8629
     [GpuKernel]
     public static void ValueViewArgumentsKernel(Memory<int> first, Memory<int> second, [Out] int[] observed)
     {

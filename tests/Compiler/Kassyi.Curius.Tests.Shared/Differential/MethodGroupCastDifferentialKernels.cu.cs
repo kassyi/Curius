@@ -40,7 +40,7 @@ public static partial class MethodGroupCastDifferentialKernels
         doubled = total * 2;
         return total + doubled;
     }
-
+#pragma warning disable CS8600 // The cast of null to a delegate type is a form under test
     // A delegate with ref, out and in parameters, and a delegate that is null: both the null cast and the null test
     [GpuKernel]
     public static void ByRefDelegateKernel(int[] inputs, int[] r)
@@ -59,7 +59,7 @@ public static partial class MethodGroupCastDifferentialKernels
         var missing = (DiffByRefFn)null;
         r[tid] = result + (total * 3) + doubled + (missing == null ? 1000 : 0) + (accumulate != null ? 5000 : 0);
     }
-
+#pragma warning restore CS8600
     // A delegate type declared by the user: assigned, cast from the method group, and cast from another delegate
     [GpuKernel]
     public static void UserDelegateKernel(int[] inputs, int[] r)

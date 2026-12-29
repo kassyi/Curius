@@ -34,7 +34,7 @@ public static partial class TypeTestDifferentialKernels
         k++;
         return k;
     }
-
+#pragma warning disable CS0183, CS0184, CS8602 // Type tests decided by the static type, and a read through as
     [GpuKernel]
     public static void TypeTestKernel(int[] inputs, int[] r)
     {
@@ -93,7 +93,7 @@ public static partial class TypeTestDifferentialKernels
 
         r[o + 11] = absent + 3;
     }
-
+#pragma warning restore CS0183, CS0184, CS8602
     // A pattern variable that is assigned in the other branch of an "is not", and one that is declared and used in a
     // switch section
     [GpuKernel]

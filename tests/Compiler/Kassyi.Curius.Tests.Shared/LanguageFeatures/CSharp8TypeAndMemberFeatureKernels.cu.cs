@@ -231,7 +231,7 @@ public static partial class NullableRefTypesKernels
 
     [GpuDeviceFunction]
     public static int AtOrZero(int[]? a, int idx) => a?[idx] ?? 0;
-
+#pragma warning disable CS8602 // Mixing !, ?. and a plain access of a nullable array is the form under test
     [GpuKernel]
     public static void InlineKernel(int[] i, int[] o)
     {
@@ -240,7 +240,7 @@ public static partial class NullableRefTypesKernels
         int[]? none = null;
         o[t] = arr![t] + (arr?[t] ?? 0) + (none?[t] ?? arr[t]);
     }
-
+#pragma warning restore CS8602
     [GpuKernel]
     public static void DeviceKernel(int[] i, int[] o)
     {
@@ -255,7 +255,7 @@ public struct NullableHolder
 {
     public int? F;
 }
-
+#pragma warning disable CS8629 // Reading Value after ??= on an array element, which C# does not track, is under test
 public static partial class NullCoalesceAssignElementKernels
 {
     [GpuDeviceFunction]
@@ -295,7 +295,7 @@ public static partial class NullCoalesceAssignElementKernels
         h.F ??= 7;
         o[t] = a[0].Value + a[1].Value * 3 + a[2].Value * 5 + h.F.Value * 7;
     }
-
+#pragma warning restore CS8629
     [GpuKernel]
     public static void DeviceKernel(int[] i, int[] o)
     {

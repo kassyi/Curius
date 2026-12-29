@@ -119,7 +119,7 @@ namespace Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2
     // SwitchDefaultMiddle
     public static partial class SwitchDefaultMiddleKernels
     {
-
+#pragma warning disable CS1522 // A switch without sections is one of the forms under test
         [GpuDeviceFunction]
         public static int SwitchDefaultMiddle(int t, int[] a)
         {
@@ -171,7 +171,7 @@ namespace Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2
             switch (v) { default: r += 50; break; }
             return r;
         }
-
+#pragma warning restore CS1522
         [GpuKernel]
         public static void SwitchDefaultMiddleAfterBarrierKernel(int[] o, int[] a)
         {

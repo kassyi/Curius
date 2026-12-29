@@ -123,7 +123,7 @@ namespace Kassyi.Curius.Tests.Shared.Differential
 
             dst[t] = result;
         }
-
+#pragma warning disable CS0162 // A default section after true, false and null, which no value reaches, is under test
         // case null shares a section with a value, and a bool? and a long? subject
         [GpuKernel]
         public static void SharedSectionsKernel(int[] a, int[] dst, int n)
@@ -186,7 +186,7 @@ namespace Kassyi.Curius.Tests.Shared.Differential
             dst[col + 1] = boolean;
             dst[col + 2] = wideResult;
         }
-
+#pragma warning restore CS0162
         /// <summary>A struct that a switch on a nullable value of it can only test against null.</summary>
         public struct SwitchCell
         {

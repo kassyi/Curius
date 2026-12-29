@@ -69,7 +69,7 @@ public static unsafe partial class CSharpFormsFollowUpKernels
 
     public static readonly string[] RefPointerLocalColumns =
         ["rebound_through", "readonly_pointer", "two_declarators", "for_readonly", "local_function"];
-
+#pragma warning disable CS9091 // A local function that returns a captured local by reference is a form under test
     /// <summary>A ref local of a pointer type refers to the pointer, not to what the pointer points at.</summary>
     [GpuKernel]
     public static void RefPointerLocalKernel(int[] a, int[] dst, int n)
@@ -115,7 +115,7 @@ public static unsafe partial class CSharpFormsFollowUpKernels
         dst[col + 3] = forReadonly;
         dst[col + 4] = fromFunction;
     }
-
+#pragma warning restore CS9091
     public static readonly string[] PatternInitializerColumns = ["constructor_initializer", "field_initializer"];
 
     /// <summary>A pattern variable of a constructor initializer and of a field initializer is declared before the call.</summary>

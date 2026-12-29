@@ -162,7 +162,7 @@ public partial struct MemberCountingKey : IComparable<MemberCountingKey>
 public partial struct MemberUnscopedHolder
 {
     private int _value;
-
+#pragma warning disable CS0436 // The compiler assemblies also define UnscopedRefAttribute; the source definition wins
     [UnscopedRef]
     public ref int Value
     {
@@ -187,7 +187,7 @@ public partial struct MemberUnscopedHolder
         }
     }
 }
-
+#pragma warning restore CS0436
 /// <summary>
 /// Kernels that run a struct member without a managed copy, directly or through other code: the managed path and plain
 /// C# must refuse them, because the operator of a macro may compute another value there (#1073). From
