@@ -385,6 +385,39 @@ internal static partial class CheckedBlockKernels
         data[t] = sum;
     }
 
+    // The statements after the one that declares a variable use it, in a switch section and under a label
+    [GpuKernel]
+    public static void DeclarationInSectionAndLabelKernel(int[] data, int[] source, int x)
+    {
+        int t = ThreadIndex.X;
+        int sum = x;
+        checked
+        {
+            Gpu.SyncThreads();
+            switch (t)
+            {
+                case 0:
+                    sum += KeepValue(4, out var first);
+                    sum += first * 10;
+                    break;
+                default:
+                    sum += KeepValue(5, out var other);
+                    sum -= other * 3;
+                    break;
+            }
+
+            again:
+            sum += KeepValue(3, out var step);
+            sum += step;
+            if (sum < 20)
+            {
+                goto again;
+            }
+        }
+
+        data[t] = sum;
+    }
+
     [GpuDeviceFunction]
     public static int KeepValue(int value, out int kept)
     {

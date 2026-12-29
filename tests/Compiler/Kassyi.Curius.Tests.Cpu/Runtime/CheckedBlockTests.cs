@@ -47,6 +47,7 @@ public class CheckedBlockTests
         ["SeveralResources"] = static (data, source, x) => CheckedBlockKernels.LaunchSeveralResourcesKernel(data, source, x, blockDimX: 2),
         ["SeveralResourcesAfterBarrier"] = static (data, source, x) => CheckedBlockKernels.LaunchSeveralResourcesAfterBarrierKernel(data, source, x, blockDimX: 2),
         ["DeclarationBeforeElse"] = static (data, source, x) => CheckedBlockKernels.LaunchDeclarationBeforeElseKernel(data, source, x, blockDimX: 2),
+        ["DeclarationInSectionAndLabel"] = static (data, source, x) => CheckedBlockKernels.LaunchDeclarationInSectionAndLabelKernel(data, source, x, blockDimX: 2),
         ["SeveralResourcesAtTheEnd"] = static (data, source, x) => CheckedBlockKernels.LaunchSeveralResourcesAtTheEndKernel(data, source, x, blockDimX: 2),
         ["BarrierInLabeledScope"] = static (data, source, x) => CheckedBlockKernels.LaunchBarrierInLabeledScopeKernel(data, source, x, blockDimX: 2),
         ["SwitchOperand"] = static (data, source, x) => CheckedBlockKernels.LaunchSwitchOperandKernel(data, source, x, blockDimX: 2),
@@ -226,6 +227,15 @@ public class CheckedBlockTests
     [Scenario(TestScenario.Boundary)]
     public void DeclaringStatement_BeforeAnElse_KeepsTheElse(bool managed) =>
         Assert.Equal([4, 6], Run("DeclarationBeforeElse", managed, 3));
+
+    // 3 + 4 + 40 + 6; 3 + 5 - 15, then + 6 until it is 20 or more
+    // mutant: wrapping the statement in a block of its own there ends the scope of the variable (CS0103)
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [Scenario(TestScenario.Boundary)]
+    public void DeclaringStatement_InASwitchSectionOrUnderALabel_KeepsTheVariableInScope(bool managed) =>
+        Assert.Equal([53, 23], Run("DeclarationInSectionAndLabel", managed, 3));
 
     // Each thread reads what the other wrote before the barrier: 3 and 4
     [Theory]
