@@ -152,15 +152,14 @@ public static class NvccOutputParser
                 continue;
             }
 
-            var numbers = line.Substring(marker + Marker.Length);
-            var usedEnd = numbers.IndexOf(" bytes, 0x", StringComparison.Ordinal);
-            var maxEnd = numbers.IndexOf(" max)", StringComparison.Ordinal);
+            var numbers = line.AsSpan(marker + Marker.Length);
+            var usedEnd = numbers.IndexOf(" bytes, 0x".AsSpan(), StringComparison.Ordinal);
+            var maxEnd = numbers.IndexOf(" max)".AsSpan(), StringComparison.Ordinal);
             if (usedEnd < 0 || maxEnd < usedEnd + " bytes, 0x".Length ||
-                !long.TryParse(numbers.Substring(0, usedEnd), System.Globalization.NumberStyles.AllowHexSpecifier,
-                    System.Globalization.CultureInfo.InvariantCulture, out usedBytes) ||
-                !long.TryParse(numbers.Substring(usedEnd + " bytes, 0x".Length, maxEnd - usedEnd - " bytes, 0x".Length),
-                    System.Globalization.NumberStyles.AllowHexSpecifier,
-                    System.Globalization.CultureInfo.InvariantCulture, out maxBytes))
+                !TryParseHex(numbers.Slice(0, usedEnd), out usedBytes) ||
+                !TryParseHex(
+                    numbers.Slice(usedEnd + " bytes, 0x".Length, maxEnd - usedEnd - " bytes, 0x".Length),
+                    out maxBytes))
             {
                 continue;
             }
@@ -168,11 +167,45 @@ public static class NvccOutputParser
             const char Quote = '\'';
             var nameStart = line.IndexOf(Quote, 0, marker);
             var nameEnd = nameStart < 0 ? -1 : line.IndexOf(Quote, nameStart + 1, marker - nameStart - 1);
-            entryFunction = nameStart >= 0 && nameEnd > nameStart ? line.Substring(nameStart + 1, nameEnd - nameStart - 1) : "";
+            entryFunction = nameStart >= 0 && nameEnd > nameStart
+                ? line.AsSpan(nameStart + 1, nameEnd - nameStart - 1).ToString()
+                : "";
             return true;
         }
 
         return false;
+    }
+
+    // long.TryParse with AllowHexSpecifier, which takes no span on netstandard2.0: 16 digits fill the 64 bits, and a
+    // number with more significant digits is rejected
+    private static bool TryParseHex(ReadOnlySpan<char> digits, out long value)
+    {
+        value = 0;
+        if (digits.IsEmpty)
+        {
+            return false;
+        }
+
+        var bits = 0UL;
+        foreach (var c in digits)
+        {
+            var digit = c switch
+            {
+                >= '0' and <= '9' => c - '0',
+                >= 'a' and <= 'f' => c - 'a' + 10,
+                >= 'A' and <= 'F' => c - 'A' + 10,
+                _ => -1,
+            };
+            if (digit < 0 || bits >> 60 != 0)
+            {
+                return false;
+            }
+
+            bits = (bits << 4) | (uint)digit;
+        }
+
+        value = unchecked((long)bits);
+        return true;
     }
 
     public static IReadOnlyList<NativeCompilerWarning> ExtractWarnings(
