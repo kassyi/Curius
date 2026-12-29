@@ -88,7 +88,7 @@ Read a chat name as a path, like a URL or a folder: each level to the right is n
 - **Root**: only `マネージャー` and `雑談` stand at the root. Every other name starts with an area and a kind.
 - **Separator**: `/`, without spaces around it. A level may contain a space (`M1/設計/using の作り直し`).
 - **File names**: a handoff file has a space for each `/`, because Windows does not allow `/` in a file name.
-- **Area**: `M1` (or another milestone), `IR`, `GpuMath`, `stackful`, `差分テスト` (differential tests), `テスト` (other
+- **Area**: `M1` (or another milestone), `IR`, `GpuMath`, stackful, `差分テスト` (differential tests), `テスト` (other
   tests), `キュー` (job queue), `ルール` (rules, skills, agent scripts), `リポジトリ` (worktrees, branches, issues),
   `環境` (Windows, GPU driver). Use one of these when it fits. The manager adds a new area here; the script does not
   check it.
