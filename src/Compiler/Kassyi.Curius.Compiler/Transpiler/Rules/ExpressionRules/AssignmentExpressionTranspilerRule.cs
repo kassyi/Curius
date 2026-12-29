@@ -195,8 +195,8 @@ public sealed class AssignmentExpressionTranspilerRule : SyntaxNodeTranspilerRul
         out ExpressionEffects value)
     {
         var model = context.Query.SemanticModel;
-        // A simple assignment checks an array element when it stores the value, after the right side
-        // (C# spec §12.21.2)
+        // A simple assignment checks an array element when it stores the value, after the right side, as .NET does
+        // (the exception in the semantics charter)
         var target = readsTarget
             ? ExpressionEffects.OfLocation(node.Left, model, readsValue: true)
             : ExpressionEffects.OfAssignmentTarget(node.Left, model);
@@ -228,11 +228,11 @@ public sealed class AssignmentExpressionTranspilerRule : SyntaxNodeTranspilerRul
 
     // ([&]() { auto __curius_seq_0 = <array>; auto __curius_seq_1 = <index>; <T> __curius_seq_2 = <right>;
     //   return <element __curius_seq_1 of __curius_seq_0> = __curius_seq_2; }())
-    // [WHY] C# evaluates the array and the index, then the right side, and checks the element (null, bounds) only when
-    // it stores the value (C# spec §12.21.2; the CLR does so for an element of every type, a struct included), so the
-    // element is not bound before the right side. A stack array is bound by reference: a copy of a C array would
-    // decay to a pointer. The element of an ArraySegment<T> is the same: C# calls set_Item(index, value), which checks
-    // the index after the right side ran
+    // [WHY] .NET evaluates the array and the index, then the right side, and checks the element (null, bounds) only when
+    // it stores the value, for an element of every type, a struct included. Curius follows it (the exception in the
+    // semantics charter; the C# standard checks the element first), so the element is not bound before the right side.
+    // A stack array is bound by reference: a copy of a C array would decay to a pointer. The element of an
+    // ArraySegment<T> is the same: C# calls set_Item(index, value), which checks the index after the right side ran
     private static void TranspileSequencedElementAssignment(AssignmentExpressionSyntax node,
         ElementAccessExpressionSyntax element, ref TranspileContext context)
     {

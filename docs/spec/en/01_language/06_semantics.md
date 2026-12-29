@@ -37,7 +37,7 @@ Where the GPU result differs from C# (math accuracy, for example), the documenta
 
 ### One Exception: Storing to an Array Element
 
-A simple assignment to an array element, `a[i] = value`, checks that `a` is not null and that `i` is in range after the right side runs. The C# standard makes this check while it evaluates the left side, before the right side (§12.8.12.2 and §12.21.2). Curius follows .NET instead, on the GPU and the CPU, so the statement fails in a kernel as it does outside one.
+A simple assignment to an array element, `a[i] = value`, checks that `a` is not null and that `i` is in range after the right side runs. The C# standard makes this check while it evaluates the left side, before the right side ("Array access", §12.8.12.2, and "Simple assignment", §12.21.2). Curius follows .NET instead, on the GPU and the CPU, so the statement fails in the same order inside and outside a kernel.
 
 ```csharp
 // a = new int[2], i = 5. Next writes to log and returns a value.
@@ -56,7 +56,9 @@ The exception covers only the null check and the bounds check of the element tha
 - a target of a deconstruction (`(a[i], x) = (value, 1)`)
 - an element of a span or of an inline array
 
-An element passed by `ref`, `in` or `out` is checked when that argument is evaluated, before the arguments after it. The exception does not change which checks a build makes (§6.3).
+An element passed by `ref`, `in` or `out` is checked when that argument is evaluated, before the arguments after it. An element of an `ArraySegment<T>` is stored by a call of its setter, which checks the index after the right side in the C# standard too.
+
+The exception sets the order of a check, not whether a build makes it. The release CUDA build does not check the index (§6.3), and the native CPU build does not check it for every array yet (#718).
 
 ## 6.3 Undefined behavior is an error
 
