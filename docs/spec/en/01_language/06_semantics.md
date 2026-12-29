@@ -35,6 +35,29 @@ This page fixes which source wins in every combination. Every compiler rule and 
 
 Where the GPU result differs from C# (math accuracy, for example), the documentation of the API states the GPU result. An exact variant, when one exists, is a separate API that you call by name.
 
+### One Exception: Storing to an Array Element
+
+A simple assignment to an array element, `a[i] = value`, checks that `a` is not null and that `i` is in range after the right side runs. The C# standard makes this check while it evaluates the left side, before the right side (§12.8.12.2 and §12.21.2). Curius follows .NET instead, on the GPU and the CPU, so the statement fails in a kernel as it does outside one.
+
+```csharp
+// a = new int[2], i = 5. Next writes to log and returns a value.
+a[i] = Next(log);         // Next runs, its write to log stays, then IndexOutOfRangeException
+b[0] = a[i] = Next(log);  // the same: b[0] is not written
+a[i] = b[0] = Next(log);  // b[0] is written, then IndexOutOfRangeException
+a[i] += Next(log);        // not part of the exception: throws before Next runs
+```
+
+The result of a kernel that ends normally is the same under both orders. Only a failing kernel can tell them apart, by the type of the exception and by the writes made before it. The order also holds when the right side contains a barrier.
+
+The exception covers only the null check and the bounds check of the element that is stored. An error in the array expression or in the index expression still comes before the right side. These forms follow the general rule, and check the element before the right side:
+
+- a compound assignment (`a[i] += value`)
+- a store to a field of an element (`a[i].X = value`)
+- a target of a deconstruction (`(a[i], x) = (value, 1)`)
+- an element of a span or of an inline array
+
+An element passed by `ref`, `in` or `out` is checked when that argument is evaluated, before the arguments after it. The exception does not change which checks a build makes (§6.3).
+
 ## 6.3 Undefined behavior is an error
 
 Curius treats a form that neither C# nor the GPU defines like `1 / 0` in C#:
