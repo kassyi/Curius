@@ -34,7 +34,9 @@ public static class HostAliasCopies
     /// <param name="groups">The groups of the launch.</param>
     /// <param name="index">The member.</param>
     /// <param name="ranges">
-    /// The range list of <see cref="HostAliasGroups.Find"/>, with the arguments still pinned.
+    /// The range list of
+    /// <see cref="HostAliasGroups.Find(ReadOnlySpan{nint}, ReadOnlySpan{byte}, string, HostAliasLayoutSource)"/>, with
+    /// the arguments still pinned.
     /// </param>
     /// <param name="copy">The copy of the group.</param>
     /// <param name="start">The element index of the member in <paramref name="copy"/>.</param>
@@ -223,11 +225,15 @@ public static class HostAliasCopies
     /// <param name="groups">The groups of the launch.</param>
     /// <param name="index">The member.</param>
     /// <param name="ranges">
-    /// The range list of <see cref="HostAliasGroups.Find"/>, with the arguments still pinned.
+    /// The range list of
+    /// <see cref="HostAliasGroups.Find(ReadOnlySpan{nint}, ReadOnlySpan{byte}, string, HostAliasLayoutSource)"/>, with
+    /// the arguments still pinned.
     /// </param>
     /// <param name="view">The member's elements in the copy.</param>
     /// <param name="copies">As for <see cref="TryGetHostCopy{T}"/>.</param>
-    /// <param name="copyArrays">As for <see cref="TryGetHostCopy{T}"/>.</param>
+    /// <param name="copyArrays">
+    /// The generated <c>CopyArrays_</c> of the element, as for <see cref="TryGetHostCopy{T}"/>.
+    /// </param>
     /// <typeparam name="T">The element type of the member.</typeparam>
     public static bool TryGetHostView<T>(HostAliasGroups groups, int index, ReadOnlySpan<nint> ranges,
         out Span<T> view, HostArrayCopies? copies = null, HostArrayElementCopy<T>? copyArrays = null)
@@ -259,11 +265,15 @@ public static class HostAliasCopies
     /// <param name="groups">The groups of the launch.</param>
     /// <param name="index">The member.</param>
     /// <param name="ranges">
-    /// The range list of <see cref="HostAliasGroups.Find"/>, with the arguments still pinned.
+    /// The range list of
+    /// <see cref="HostAliasGroups.Find(ReadOnlySpan{nint}, ReadOnlySpan{byte}, string, HostAliasLayoutSource)"/>, with
+    /// the arguments still pinned.
     /// </param>
     /// <param name="current">The caller's reference to fall back to when the group passes the caller's memory.</param>
     /// <param name="copies">As for <see cref="TryGetHostCopy{T}"/>.</param>
-    /// <param name="copyArrays">As for <see cref="TryGetHostCopy{T}"/>.</param>
+    /// <param name="copyArrays">
+    /// The generated <c>CopyArrays_</c> of the element, as for <see cref="TryGetHostCopy{T}"/>.
+    /// </param>
     /// <typeparam name="T">The type of the <c>in</c> parameter.</typeparam>
     /// <exception cref="NotSupportedException">
     /// The group's copy holds references of another element type, or the member has references and does not start at
@@ -330,11 +340,15 @@ public static class HostAliasCopies
     /// <param name="groups">The groups of the launch.</param>
     /// <param name="index">The member.</param>
     /// <param name="ranges">
-    /// The range list of <see cref="HostAliasGroups.Find"/>, with the arguments still pinned.
+    /// The range list of
+    /// <see cref="HostAliasGroups.Find(ReadOnlySpan{nint}, ReadOnlySpan{byte}, string, HostAliasLayoutSource)"/>, with
+    /// the arguments still pinned.
     /// </param>
     /// <param name="memory">The member's elements in the copy.</param>
     /// <param name="copies">As for <see cref="TryGetHostCopy{T}"/>.</param>
-    /// <param name="copyArrays">As for <see cref="TryGetHostCopy{T}"/>.</param>
+    /// <param name="copyArrays">
+    /// The generated <c>CopyArrays_</c> of the element, as for <see cref="TryGetHostCopy{T}"/>.
+    /// </param>
     /// <typeparam name="T">The element type of the member.</typeparam>
     public static bool TryGetHostMemory<T>(HostAliasGroups groups, int index, ReadOnlySpan<nint> ranges,
         out Memory<T> memory, HostArrayCopies? copies = null, HostArrayElementCopy<T>? copyArrays = null)
