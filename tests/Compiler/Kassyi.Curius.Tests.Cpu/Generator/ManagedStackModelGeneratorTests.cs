@@ -227,9 +227,11 @@ public class ManagedStackModelGeneratorTests
                 public static void UsingResourceCapturedKernel(uint[] result)
                 {
                     int t = ThreadIndex.X;
-                    if (false)
+                    switch (1)
                     {
-                        _ = ReadGuard();
+                        case 2:
+                            _ = ReadGuard();
+                            break;
                     }
 
                     using var guard = new ScopeGuard { Arr = result, I = t };

@@ -252,7 +252,8 @@ internal static class ExpressionTraps
     {
         ILiteralOperation or ILocalReferenceOperation or IParameterReferenceOperation or IDefaultValueOperation or
             IParenthesizedOperation or IConditionalOperation or IArgumentOperation or IInstanceReferenceOperation or
-            ISimpleAssignmentOperation or IDeclarationExpressionOperation or IDiscardOperation => true,
+            ISimpleAssignmentOperation or IDeclarationExpressionOperation or IDiscardOperation or
+            ITupleOperation => true,
         IFieldReferenceOperation field => !MayRaiseOnNullReceiver(field.Instance),
         IPropertyReferenceOperation { Property: var property } reference =>
             IsTrapFreeProperty(property) && !ReadsArrayThatMayBeNull(reference) &&

@@ -99,6 +99,7 @@ internal static class IrTraps
         IrAssignment => true,
         IrLogical => true,
         IrNullTest => true,
+        IrTuple => true,
         IrSequence => true,
         IrPropertyReference p =>
             ExpressionTraps.IsTrapFreeProperty(p.Property) &&

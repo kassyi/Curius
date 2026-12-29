@@ -307,6 +307,11 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
         // [WHY] Automatically wraps single-statement bodies (like unbraced if/for branches) in C++ braces to prevent scoping bugs in generated CUDA code.
         using (Context.Emitter.Writer.Scope())
         {
+            if (NeverRunCode.IsLeftOut(statement, Context.Query.SemanticModel))
+            {
+                return;
+            }
+
             if (statement is BlockSyntax block)
             {
                 VisitBlock(block);
@@ -325,6 +330,11 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
 
     public override void VisitBlock(BlockSyntax node)
     {
+        if (NeverRunCode.IsLeftOut(node, Context.Query.SemanticModel))
+        {
+            return;
+        }
+
         var guards = Context.Emitter.ActiveGuards.Count;
         // A block written without braces is in the C++ scope of the list around it, which declares its locals
         if (!CppBlockScopes.IsWrittenWithoutBraces(node))

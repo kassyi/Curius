@@ -313,6 +313,15 @@ public struct Emitter(
     internal List<string> ActiveGuards { get; } = [];
 
     /// <summary>
+    /// The local functions, each with the writer of its list, that a later variable of a <c>using</c> declaration is
+    /// the first to use: they are written in front of that variable (<see cref="LocalFunctionOrder"/>).
+    /// </summary>
+    internal Dictionary<VariableDeclaratorSyntax, List<(LocalFunctionOrder Order, int Function)>> DeferredFunctions
+    {
+        get;
+    } = [];
+
+    /// <summary>
     /// The guards that a failed check written now disposes (empty on the CPU dialects, which unwind through exceptions).
     /// </summary>
     internal readonly UnwindScope Unwind => Dialect.IsCuda ? new UnwindScope(ActiveGuards) : UnwindScope.None;

@@ -98,6 +98,7 @@ internal static class IrExpressionBuilder
         IObjectCreationOperation creation => IrCreationBuilder.BuildStruct(creation, type, category, source,
             context),
         IArrayCreationOperation array => IrCreationBuilder.BuildArray(array, type, category, source, context),
+        ITupleOperation tuple => new IrTuple(BuildElements(tuple, context), type, category, source),
         // The address of a method is a function pointer, not a pointer to a variable (invariant I4)
         IAddressOfOperation address => type is IPointerTypeSymbol
             ? new IrAddressOf(Build(address.Reference, IrCategory.Location, context), type, source)
@@ -120,7 +121,7 @@ internal static class IrExpressionBuilder
         or IConversionOperation or ISimpleAssignmentOperation or ICompoundAssignmentOperation
         or IIncrementOrDecrementOperation or IObjectCreationOperation or IArrayCreationOperation
         or IAddressOfOperation or IDefaultValueOperation or ISizeOfOperation or INameOfOperation or IDiscardOperation
-        or IDeclarationExpressionOperation;
+        or IDeclarationExpressionOperation or ITupleOperation;
 
     /// <summary>An opaque leaf for <paramref name="operation"/>.</summary>
     public static IrOpaqueExpression Opaque(IOperation operation, IrOpaqueReason reason, IrCategory category,
@@ -366,8 +367,22 @@ internal static class IrExpressionBuilder
         var kind = IrConversionKinds.Of(operation.Conversion, operand.Type, type, operand.ConstantValue.HasValue);
         var conversion = new IrOperator<IrConversionKind>(kind, operation.OperatorMethod,
             IntegerOperationFacts.IsChecked(operation));
-        return new IrConversion(BuildRead(operand, context), conversion, operation.IsImplicit, type, category,
+        return new IrConversion(BuildRead(operand, context), conversion, operation.IsImplicit,
+            operation.Conversion.IsImplicit || IsOfOmittedArgument(operation), type, category,
             operation.ConstantValue, source);
+    }
+
+    // [WHY] C# passes the default value of an enum parameter as a constant of its underlying type, so the conversion to
+    // an enum or a nullable enum is an explicit one that no one wrote. It converts a constant that fits
+    private static bool IsOfOmittedArgument(IConversionOperation operation)
+    {
+        IOperation current = operation;
+        while (current.Parent is IConversionOperation parent)
+        {
+            current = parent;
+        }
+
+        return current.Parent is IArgumentOperation { ArgumentKind: ArgumentKind.DefaultValue };
     }
 
     private static IrExpression BuildAssignment(ISimpleAssignmentOperation operation, ITypeSymbol type,
@@ -416,6 +431,17 @@ internal static class IrExpressionBuilder
 
         return new IrIncrement(Build(operation.Target, IrCategory.Location, context), !operation.IsPostfix,
             operation.Kind == OperationKind.Decrement, operation.OperatorMethod, operation.IsChecked, category, source);
+    }
+
+    private static ImmutableArray<IrExpression> BuildElements(ITupleOperation operation, IrBuildContext context)
+    {
+        var elements = ImmutableArray.CreateBuilder<IrExpression>(operation.Elements.Length);
+        foreach (var element in operation.Elements)
+        {
+            elements.Add(BuildRead(element, context));
+        }
+
+        return elements.MoveToImmutable();
     }
 
     /// <summary>Builds an operand that is read.</summary>

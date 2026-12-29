@@ -263,11 +263,21 @@ public class IrSpillRewriterTests
         Assert.Equal(Lf(expected), PrintLast(kernel));
     }
 
+    // The temporary holds the int below the conversion that the cast inserts, whose syntax is a[0]
+    // mutant: Spill keeps the operand itself -> local byte $Argument0
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Apply_NarrowedTupleElement_KeepsTheValueBelowTheConversion() =>
+        Assert.StartsWith("local int $Argument0 = a[0]\n", PrintLast("NarrowedTupleElementBeforeASplit"),
+            StringComparison.Ordinal);
+
     [Theory]
     [Scenario(TestScenario.SadPath)]
     [InlineData("CoalesceRight", "CoalesceHoldsSplit")]
     [InlineData("ExtensionReceiverOfASplit", "SplitExtensionReceiver")]
     [InlineData("UserDefinedConversionBeforeASplit", "UserDefinedImplicitConversionSpill")]
+    [InlineData("CheckedTupleElementBeforeASplit", "InsertedExplicitConversionSpill")]
+    [InlineData("UnwrappedTupleElementBeforeASplit", "InsertedExplicitConversionSpill")]
     public void Apply_FormTheSyntaxPassesKeep_IsSkipped(string kernel, string expected)
     {
         var application = IrSpillRewriter.Apply(Plan(kernel).Statements[^1]);

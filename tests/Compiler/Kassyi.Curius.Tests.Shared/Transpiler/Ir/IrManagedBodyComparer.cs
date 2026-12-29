@@ -66,7 +66,8 @@ internal static class IrManagedBodyComparer
 
         // ToSource adds the parentheses that keep two tokens apart (- -x), for both routes
         var printed = new ManagedPrintParenthesizer().Visit(ir) ?? ir;
-        if (!SyntaxFactory.AreEquivalent(irMethod.NormalizeWhitespace(), printed.NormalizeWhitespace(), topLevel: false))
+        if (!SyntaxFactory.AreEquivalent(
+            irMethod.NormalizeWhitespace(), printed.NormalizeWhitespace(), topLevel: false))
         {
             return Outcome(IrManagedBodyResultKind.Unlisted, unlisted: IrRoundTrip, irSource: irText);
         }

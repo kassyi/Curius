@@ -129,7 +129,7 @@ internal sealed class IrSequenceBuilder
 
     // <operand> with the expression below its implicit built-in conversions replaced by <replacement>
     private static IrExpression ReplaceBelowConversions(IrExpression operand, IrExpression replacement) =>
-        operand is IrConversion { IsImplicit: true, Conversion.Method: null } conversion
+        operand is IrConversion conversion && IrStayInPlace.IsInsertedWithoutEffect(conversion)
             ? conversion.Update(ReplaceBelowConversions(conversion.Operand, replacement))
             : replacement;
 

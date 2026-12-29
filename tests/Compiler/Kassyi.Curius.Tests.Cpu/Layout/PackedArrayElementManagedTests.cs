@@ -4,8 +4,8 @@ using Xunit;
 namespace Kassyi.Curius.Tests.Shared.Layout;
 
 /// <summary>
-/// The scenarios of <see cref="PackedArrayElementTests"/> on the managed fallback, which runs the C# body: the third path,
-/// next to the native CPU and CUDA ones, that must give the same values.
+/// The scenarios of <see cref="PackedArrayElementTests"/> on the managed fallback, which runs the C# body: the third
+/// path, next to the native CPU and CUDA ones, that must give the same values.
 /// </summary>
 [TestTarget(ExecutionTarget.CpuExecution)]
 [Category(TestCategory.Compiler)]

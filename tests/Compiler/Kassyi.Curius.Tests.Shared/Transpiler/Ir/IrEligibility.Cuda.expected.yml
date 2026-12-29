@@ -733,7 +733,7 @@
 - {file: "Differential/EvaluationOrderFormsDifferentialKernels.cu.cs", method: "EvaluationOrderFormsDifferentialKernels.SumOfFields", reason: "None", count: 1}
 - {file: "Differential/EvaluationOrderFormsDifferentialKernels.cu.cs", method: "EvaluationOrderFormsDifferentialKernels.TupleSwap", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "Differential/EvaluationOrderFormsDifferentialKernels.cu.cs", method: "EvaluationOrderFormsDifferentialKernels.TupleSwapIndexMovesOn", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
-- {file: "Differential/EvaluationOrderFormsDifferentialKernels.cu.cs", method: "EvaluationOrderFormsDifferentialKernels.TupleWith", reason: "OpaqueNode", detail: "UnsupportedOperation/TupleExpression", count: 1}
+- {file: "Differential/EvaluationOrderFormsDifferentialKernels.cu.cs", method: "EvaluationOrderFormsDifferentialKernels.TupleWith", reason: "OpaqueNode", detail: "UnsupportedOperation/WithExpression", count: 1}
 - {file: "Differential/EvaluationOrderFormsDifferentialKernels.cu.cs", method: "EvaluationOrderFormsDifferentialKernels.UnalignedLengthField", reason: "UnsupportedForm", detail: "Cuda:IrDefaultValue/Default", count: 1}
 - {file: "Differential/EvaluationOrderFormsDifferentialKernels.cu.cs", method: "EvaluationOrderFormsDifferentialKernels.UnalignedLengthField", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "Differential/EvaluationOrderFormsDifferentialKernels.cu.cs", method: "EvaluationOrderFormsDifferentialKernels.UnalignedLengthField", unsupported: "Cuda:IrDefaultValue/Default", count: 1}
@@ -1315,6 +1315,8 @@
 - {file: "Differential/ManagedParenthesizedComparisonDifferentialKernels.cu.cs", method: "ManagedParenthesizedComparisonDifferentialKernels.WaitPoint", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 1}
 - {file: "Differential/ManagedParenthesizedComparisonDifferentialKernels.cu.cs", method: "ManagedParenthesizedComparisonDifferentialKernels.WaitPoint", unsupported: "Cuda:IrInitializedObject/-", count: 1}
 - {file: "Differential/ManagedParenthesizedComparisonDifferentialKernels.cu.cs", method: "ManagedParenthesizedComparisonDifferentialKernels.WaitPoint", unsupported: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/ManagedParenthesizedComparisonDifferentialKernels.cu.cs", method: "ManagedParenthesizedComparisonDifferentialKernels.WaitValue", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ManagedParenthesizedComparisonDifferentialKernels.cu.cs", method: "ManagedParenthesizedComparisonDifferentialKernels.WaitValue", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "Differential/MarshalingBoundaryDifferentialKernels.cu.cs", method: "MarshalingBoundaryDifferentialKernels.SumTorture", reason: "None", count: 1}
 - {file: "Differential/MarshalingBoundaryDifferentialKernels.cu.cs", method: "MarshalingBoundaryDifferentialKernels.WeightAutoMixed", reason: "None", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.PokeSecond", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
@@ -2416,15 +2418,43 @@
 - {file: "Differential/ThrowOrderDifferentialKernels.cu.cs", method: "ThrowOrderDifferentialKernels.Pick", reason: "None", count: 1}
 - {file: "Differential/TupleArgumentDifferentialKernels.cu.cs", method: "TupleArgumentDifferentialKernels.Difference", reason: "UnsupportedForm", detail: "Cuda:IrFieldReference/TupleElement", count: 1}
 - {file: "Differential/TupleArgumentDifferentialKernels.cu.cs", method: "TupleArgumentDifferentialKernels.Difference", unsupported: "Cuda:IrFieldReference/TupleElement", count: 2}
-- {file: "Differential/TupleLiteralDifferentialKernels.cu.cs", method: "TupleLiteralDifferentialKernels.MakeWrappedPair", reason: "OpaqueNode", detail: "UnsupportedOperation/TupleExpression", count: 1}
-- {file: "Differential/TupleLiteralDifferentialKernels.cu.cs", method: "TupleLiteralDifferentialKernels.Pair", reason: "OpaqueNode", detail: "UnsupportedOperation/TupleExpression", count: 1}
+- {file: "Differential/TupleLiteralDifferentialKernels.cu.cs", method: "TupleLiteralDifferentialKernels.MakeWrappedPair", reason: "UnsupportedForm", detail: "Cuda:IrDefaultValue/Default", count: 1}
+- {file: "Differential/TupleLiteralDifferentialKernels.cu.cs", method: "TupleLiteralDifferentialKernels.MakeWrappedPair", unsupported: "Cuda:IrConversion/Unsupported", count: 1}
+- {file: "Differential/TupleLiteralDifferentialKernels.cu.cs", method: "TupleLiteralDifferentialKernels.MakeWrappedPair", unsupported: "Cuda:IrDefaultValue/Default", count: 1}
+- {file: "Differential/TupleLiteralDifferentialKernels.cu.cs", method: "TupleLiteralDifferentialKernels.MakeWrappedPair", unsupported: "Cuda:IrTuple/-", count: 1}
+- {file: "Differential/TupleLiteralDifferentialKernels.cu.cs", method: "TupleLiteralDifferentialKernels.Pair", reason: "UnsupportedForm", detail: "Cuda:IrTuple/-", count: 1}
+- {file: "Differential/TupleLiteralDifferentialKernels.cu.cs", method: "TupleLiteralDifferentialKernels.Pair", unsupported: "Cuda:IrTuple/-", count: 1}
 - {file: "Differential/TupleLiteralDifferentialKernels.cu.cs", method: "TupleLiteralDifferentialKernels.Tick", reason: "None", count: 1}
+- {file: "Differential/TupleSplitOrderDifferentialKernels.cu.cs", method: "TupleSplitOrderDifferentialKernels.Join", reason: "UnsupportedForm", detail: "Cuda:IrFieldReference/ImplicitField", count: 1}
+- {file: "Differential/TupleSplitOrderDifferentialKernels.cu.cs", method: "TupleSplitOrderDifferentialKernels.Join", unsupported: "Cuda:IrFieldReference/ImplicitField", count: 2}
+- {file: "Differential/TupleSplitOrderDifferentialKernels.cu.cs", method: "TupleSplitOrderDifferentialKernels.Raise", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/TupleSplitOrderDifferentialKernels.cu.cs", method: "TupleSplitOrderDifferentialKernels.Raise", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/TupleSplitOrderDifferentialKernels.cu.cs", method: "TupleSplitOrderDifferentialKernels.Raise", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/TupleSplitOrderDifferentialKernels.cu.cs", method: "TupleSplitOrderDifferentialKernels.RaiseOut", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/TupleSplitOrderDifferentialKernels.cu.cs", method: "TupleSplitOrderDifferentialKernels.RaiseOut", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/TupleSplitOrderDifferentialKernels.cu.cs", method: "TupleSplitOrderDifferentialKernels.RaiseOut", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/TupleSplitOrderDifferentialKernels.cu.cs", method: "TupleSplitOrderDifferentialKernels.ReturnPair", reason: "UnsupportedForm", detail: "Cuda:IrTuple/-", count: 1}
+- {file: "Differential/TupleSplitOrderDifferentialKernels.cu.cs", method: "TupleSplitOrderDifferentialKernels.ReturnPair", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/TupleSplitOrderDifferentialKernels.cu.cs", method: "TupleSplitOrderDifferentialKernels.ReturnPair", unsupported: "Cuda:IrTuple/-", count: 1}
+- {file: "Differential/TupleSplitOrderDifferentialKernels.cu.cs", method: "TupleSplitOrderDifferentialKernels.Weigh", reason: "None", count: 1}
+- {file: "Differential/TupleSplitOrderDifferentialKernels.cu.cs", method: "TupleSplitOrderDifferentialKernels.WeighNullable", reason: "UnsupportedForm", detail: "Cuda:IrFieldReference/ImplicitField", count: 1}
+- {file: "Differential/TupleSplitOrderDifferentialKernels.cu.cs", method: "TupleSplitOrderDifferentialKernels.WeighNullable", unsupported: "Cuda:IrCoalesce/-", count: 1}
+- {file: "Differential/TupleSplitOrderDifferentialKernels.cu.cs", method: "TupleSplitOrderDifferentialKernels.WeighNullable", unsupported: "Cuda:IrFieldReference/ImplicitField", count: 2}
+- {file: "Differential/TupleSplitOrderDifferentialKernels.cu.cs", method: "TupleSplitOrderDifferentialKernels.WeighPair", reason: "UnsupportedForm", detail: "Cuda:IrFieldReference/ImplicitField", count: 1}
+- {file: "Differential/TupleSplitOrderDifferentialKernels.cu.cs", method: "TupleSplitOrderDifferentialKernels.WeighPair", unsupported: "Cuda:IrFieldReference/ImplicitField", count: 2}
+- {file: "Differential/TupleSplitOrderDifferentialKernels.cu.cs", method: "TupleSplitOrderDifferentialKernels.WriteAndWait", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/TupleSplitOrderDifferentialKernels.cu.cs", method: "TupleSplitOrderDifferentialKernels.WriteAndWait", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "Differential/TypeTestDifferentialKernels.cu.cs", method: "TypeTestDifferentialKernels.Step", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
 - {file: "Differential/TypeTestDifferentialKernels.cu.cs", method: "TypeTestDifferentialKernels.Step", unsupported: "Cuda:IrIncrement/-", count: 1}
 - {file: "Differential/UniformityWriteFormsDifferentialKernels.cu.cs", method: "UniformityWriteFormsDifferentialKernels.SetOut", reason: "None", count: 1}
 - {file: "Differential/UniformityWriteFormsDifferentialKernels.cu.cs", method: "UniformityWriteFormsDifferentialKernels.SetThroughPointer", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
 - {file: "Differential/UsingIteratorExitDifferentialKernels.cu.cs", method: "UsingIteratorExitDifferentialKernels.ComputeWithNestedUsingReturn", reason: "OpaqueNode", detail: "UnsupportedOperation/UsingStatement", count: 1}
 - {file: "Differential/UsingIteratorExitDifferentialKernels.cu.cs", method: "UsingIteratorExitDifferentialKernels.ComputeWithUsingStatementReturn", reason: "OpaqueNode", detail: "UnsupportedOperation/UsingStatement", count: 1}
+- {file: "Differential/UsingScopeDifferentialKernels.cu.cs", method: "UsingScopeCalls.Pick", reason: "None", count: 1}
+- {file: "Differential/UsingScopeDifferentialKernels.cu.cs", method: "UsingScopeDifferentialKernels.Meet", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
+- {file: "Differential/UsingScopeDifferentialKernels.cu.cs", method: "UsingScopeDifferentialKernels.Meet", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/UsingScopeDifferentialKernels.cu.cs", method: "UsingScopeDifferentialKernels.Meet", unsupported: "Cuda:IrIncrement/-", count: 1}
+- {file: "Differential/UsingScopeDifferentialKernels.cu.cs", method: "UsingScopeDifferentialKernels.Open", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
 - {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverCounter.Add", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverCounter.Add", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.CallMethodOnCast", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
@@ -4436,9 +4466,17 @@
 - {file: "Syntax/Tier1_IntegrationKernels.cu.cs", method: "Tier1IntegrationKernels.HelperMathAggressive", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "Syntax/Tier1_IntegrationKernels.cu.cs", method: "Tier1IntegrationKernels.HelperMathAggressive", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "Syntax/Tier1_IntegrationKernels.cu.cs", method: "Tier1IntegrationKernels.TryProcess", reason: "None", count: 1}
-- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadInferred", reason: "OpaqueNode", detail: "UnsupportedOperation/TupleExpression", count: 1}
-- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadNested", reason: "OpaqueNode", detail: "UnsupportedOperation/TupleExpression", count: 1}
-- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadOther", reason: "OpaqueNode", detail: "UnsupportedOperation/TupleExpression", count: 1}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadInferred", reason: "UnsupportedForm", detail: "Cuda:IrTuple/-", count: 1}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadInferred", unsupported: "Cuda:IrBinary/UserDefined", count: 1}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadInferred", unsupported: "Cuda:IrDefaultValue/Default", count: 2}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadInferred", unsupported: "Cuda:IrFieldReference/TupleElement", count: 3}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadInferred", unsupported: "Cuda:IrTuple/-", count: 1}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadNested", reason: "UnsupportedForm", detail: "Cuda:IrTuple/-", count: 1}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadNested", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadNested", unsupported: "Cuda:IrFieldReference/ImplicitField", count: 1}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadNested", unsupported: "Cuda:IrFieldReference/TupleElement", count: 2}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadNested", unsupported: "Cuda:IrTuple/-", count: 2}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadOther", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.Twice", reason: "UnsupportedForm", detail: "Cuda:IrDefaultValue/Default", count: 1}
 - {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.Twice", unsupported: "Cuda:IrBinary/UserDefined", count: 1}
 - {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.Twice", unsupported: "Cuda:IrDefaultValue/Default", count: 2}
@@ -5671,7 +5709,10 @@
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverElementOfConditionalArray", unsupported: "Cuda:IrPropertyReference/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverElementOfConditionalArray", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverElementOfConditionalArray", unsupported: "Cuda:IrStructCreation/-", count: 1}
-- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillThroughTuple", reason: "OpaqueNode", detail: "UnsupportedOperation/TupleExpression", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillThroughTuple", reason: "UnsupportedForm", detail: "Cuda:IrTuple/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillThroughTuple", unsupported: "Cuda:IrFieldReference/ImplicitField", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillThroughTuple", unsupported: "Cuda:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillThroughTuple", unsupported: "Cuda:IrTuple/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.Pick", reason: "None", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.PointerAt", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.PointerAtIn", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
@@ -6562,6 +6603,11 @@
 - {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Increment", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
 - {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Increment", unsupported: "Cuda:IrIncrement/-", count: 1}
 - {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Peek", reason: "None", count: 1}
+- {file: "TestCases/Diagnostics/CapturedOutVariableAhead.cu.cs", method: "CapturedOutVariableAheadDiagnosticKernels.Pick", reason: "None", count: 1}
+- {file: "TestCases/Diagnostics/CapturedOutVariableAhead.cu.cs", method: "CapturedOutVariableAheadDiagnosticKernels.View", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "TestCases/Diagnostics/CapturedOutVariableAhead.cu.cs", method: "CapturedOutVariableAheadDiagnosticKernels.View", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 1}
+- {file: "TestCases/Diagnostics/CapturedOutVariableAhead.cu.cs", method: "CapturedOutVariableAheadDiagnosticKernels.View", unsupported: "Cuda:IrInitializedObject/-", count: 1}
+- {file: "TestCases/Diagnostics/CapturedOutVariableAhead.cu.cs", method: "CapturedOutVariableAheadDiagnosticKernels.View", unsupported: "Cuda:IrStructCreation/-", count: 1}
 - {file: "TestCases/Diagnostics/CheckedPointerOperand.cu.cs", method: "CheckedPointerOperandKernels.Advance", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
 - {file: "TestCases/Diagnostics/CheckedPointerOperand.cu.cs", method: "CheckedPointerOperandKernels.Advance", unsupported: "Cuda:IrIncrement/-", count: 1}
 - {file: "TestCases/Diagnostics/CheckedPointerOperand.cu.cs", method: "CheckedPointerOperandKernels.Advance", unsupported: "Cuda:IrVariableReference/Type:Pointer", count: 1}
@@ -6663,7 +6709,7 @@
 - {file: "TestCases/Diagnostics/DelegateRepresentationAccepted.cu.cs", method: "DelegateRepresentationAcceptedKernels.Square", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/DelegateRepresentationAccepted.cu.cs", method: "DelegateRepresentationAcceptedKernels.SquareOf", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/DelegateRepresentationAccepted.cu.cs", method: "DelegateRepresentationAcceptedKernels.Twice", reason: "None", count: 1}
-- {file: "TestCases/Diagnostics/DelegateRepresentationDeconstruction.cu.cs", method: "DelegateRepresentationDeconstructionKernels.MakePair", reason: "OpaqueNode", detail: "UnsupportedOperation/TupleExpression", count: 1}
+- {file: "TestCases/Diagnostics/DelegateRepresentationDeconstruction.cu.cs", method: "DelegateRepresentationDeconstructionKernels.MakePair", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
 - {file: "TestCases/Diagnostics/DelegateRepresentationDeconstruction.cu.cs", method: "DelegateRepresentationDeconstructionKernels.Thrice", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/DelegateRepresentationDeconstruction.cu.cs", method: "DelegateRepresentationDeconstructionKernels.Twice", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/DelegateRepresentationForms.cu.cs", method: "DelegateRepresentationFormsKernels.Fill", reason: "OpaqueNode", detail: "UnsupportedOperation/IdentifierName", count: 1}
@@ -7368,7 +7414,9 @@
 - {file: "TestCases/Diagnostics/ReadOnlyArrayWriteAliases.cu.cs", method: "ReadOnlyArrayWriteAliasKernels.GetArray", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/ReadOnlyArrayWriteAliases.cu.cs", method: "ReadOnlyArrayWriteAliasKernels.GetOuter", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
 - {file: "TestCases/Diagnostics/ReadOnlyArrayWriteAliases.cu.cs", method: "ReadOnlyArrayWriteAliasKernels.GetOuter", unsupported: "Cuda:IrStructCreation/-", count: 1}
-- {file: "TestCases/Diagnostics/ReadOnlyArrayWriteLimits.cu.cs", method: "ReadOnlyArrayWriteLimitKernels.Pair", reason: "OpaqueNode", detail: "UnsupportedOperation/TupleExpression", count: 1}
+- {file: "TestCases/Diagnostics/ReadOnlyArrayWriteLimits.cu.cs", method: "ReadOnlyArrayWriteLimitKernels.Pair", reason: "UnsupportedForm", detail: "Cuda:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Diagnostics/ReadOnlyArrayWriteLimits.cu.cs", method: "ReadOnlyArrayWriteLimitKernels.Pair", unsupported: "Cuda:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Diagnostics/ReadOnlyArrayWriteLimits.cu.cs", method: "ReadOnlyArrayWriteLimitKernels.Pair", unsupported: "Cuda:IrTuple/-", count: 1}
 - {file: "TestCases/Diagnostics/ReadOnlyArrayWriteUnreadSources.cu.cs", method: "ReadOnlyArrayWriteUnreadSourceKernels.GetArray", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/ReadOnlyArrayWriteUnreadSources.cu.cs", method: "ReadOnlyArrayWriteUnreadSourceKernels.GetHolder", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
 - {file: "TestCases/Diagnostics/ReadOnlyArrayWriteUnreadSources.cu.cs", method: "ReadOnlyArrayWriteUnreadSourceKernels.GetHolder", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 2}
@@ -8931,11 +8979,16 @@
 - {file: "TestCases/Ir/IrSpillPlannerCases.cs", method: "Cases.Store", reason: "None", count: 1}
 - {file: "TestCases/Ir/IrSpillPlannerCases.cs", method: "Cases.Suspend", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Ir/IrSpillPlannerCases.cs", method: "Cases.Suspend", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Ir/IrSpillPlannerCases.cs", method: "Cases.SuspendOnDay", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Ir/IrSpillPlannerCases.cs", method: "Cases.SuspendOnDay", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Ir/IrSpillPlannerCases.cs", method: "Cases.SuspendOnDay", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
 - {file: "TestCases/Ir/IrSpillPlannerCases.cs", method: "Cases.SuspendRef", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Ir/IrSpillPlannerCases.cs", method: "Cases.SuspendRef", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Ir/IrSpillPlannerCases.cs", method: "Cases.SuspendWith", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Ir/IrSpillPlannerCases.cs", method: "Cases.SuspendWith", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Ir/IrSpillPlannerCases.cs", method: "Cases.Take", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrSpillPlannerCases.cs", method: "Cases.TakePair", reason: "UnsupportedForm", detail: "Cuda:IrFieldReference/ImplicitField", count: 1}
+- {file: "TestCases/Ir/IrSpillPlannerCases.cs", method: "Cases.TakePair", unsupported: "Cuda:IrFieldReference/ImplicitField", count: 1}
 - {file: "TestCases/Ir/IrSpillPlannerCases.cs", method: "Cases.Triple", reason: "None", count: 1}
 - {file: "TestCases/Ir/IrSpillPlannerCases.cs", method: "Cases.Use", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/Other", count: 1}
 - {file: "TestCases/Ir/IrSpillPlannerCases.cs", method: "Cases.Use", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
