@@ -38,6 +38,7 @@ internal readonly record struct RaceRangePart(nint Start, nint End, int Granule,
 /// </summary>
 internal sealed class RaceRange
 {
+#pragma warning disable SA1401 // Read for every checked access (range search, element loop): fields for speed
     /// <summary>The address of the first byte.</summary>
     public nint Start;
 
@@ -46,12 +47,15 @@ internal sealed class RaceRange
 
     /// <summary>The unit that a race is told apart in, in bytes.</summary>
     public int Granule;
+#pragma warning restore SA1401
 
     /// <summary>The ranges that were registered, which a merged range names the element by.</summary>
-    public RaceRangePart[] Parts = [];
+    public RaceRangePart[] Parts { get; init; } = [];
 
+#pragma warning disable SA1401 // Read for every checked access (page lookup): a field for speed
     /// <summary>The pages of the shadow, one for each 1024 elements; a page is null until an element of it is touched.</summary>
     public RacePage?[] Pages = [];
+#pragma warning restore SA1401
 
     /// <summary>The kind of the first part.</summary>
     public RaceRangeKind Kind => Parts[0].Kind;
@@ -104,6 +108,7 @@ internal sealed class RaceRangeSnapshot(RaceRange[] ranges)
     /// <summary>The empty table.</summary>
     public static readonly RaceRangeSnapshot Empty = new([]);
 
+#pragma warning disable SA1401 // Read for every memory access (bounds test, range search): fields for speed
     /// <summary>The ranges, sorted by start, none overlapping another.</summary>
     public readonly RaceRange[] Ranges = ranges;
 
@@ -112,6 +117,7 @@ internal sealed class RaceRangeSnapshot(RaceRange[] ranges)
 
     /// <summary>The address after the highest byte of any range, 0 when there is none.</summary>
     public readonly nint Max = ranges.Length == 0 ? 0 : ranges[^1].End;
+#pragma warning restore SA1401
 
     /// <summary>Finds the first range that ends after <paramref name="address"/>: the one that holds it, or the next one.</summary>
     /// <param name="address">The address.</param>

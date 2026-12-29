@@ -701,7 +701,7 @@ internal sealed class ManagedRaceDetector
 
     private static int LockEntry(ref int word)
     {
-        var spin = new SpinWait();
+        var spin = default(SpinWait);
         while (true)
         {
             var current = Volatile.Read(ref word);
@@ -1046,8 +1046,10 @@ internal sealed class ManagedRaceDetector
 
     private sealed class WarpArrays
     {
+#pragma warning disable SA1401 // Read for each lane that an access or a SyncWarp is ordered against: fields for speed
         public readonly uint[] Vectors = new uint[MaxThreads * WarpSize];
         public readonly uint[] Arrival = new uint[ArrivalSlots * WarpSize];
         public readonly long[] ArrivalEpoch = new long[ArrivalSlots];
+#pragma warning restore SA1401
     }
 }
