@@ -20,7 +20,7 @@ internal static class StateMachineKeeping
 {
     private static readonly PerCompilationSymbolCache<IMethodSymbol, bool> s_sourceForms = new();
     private static readonly PerCompilationSymbolCache<IMethodSymbol, bool> s_cudaSourceForms = new();
-    private static readonly PerCompilationSymbolCache<IMethodSymbol, bool> s_loweredForms = new();
+    private static readonly PerCompilationSymbolCache<IMethodSymbol, LoweredAnswer> s_loweredForms = new();
 
     /// <summary>Whether the state machine can keep <paramref name="root"/> and what it reaches.</summary>
     public static bool Keeps(GpuMember root, bool isCuda, CpuAnalysisStage stage)
@@ -55,6 +55,27 @@ internal static class StateMachineKeeping
     }
 
     /// <summary>
+    /// Whether the state machine of <paramref name="root"/>, or of a device function it reaches, runs past a split point
+    /// that no state boundary was made for, reported or not.
+    /// </summary>
+    /// <remarks>
+    /// [WHY] Not a question about the findings: they leave out a split point that the analyzer reports in a build with
+    /// CPU paths, and a CUDA build does not report it.
+    /// </remarks>
+    public static bool LeavesSplitPointUnsplit(GpuMember root)
+    {
+        foreach (var member in KernelCallClosure.Of(root, root.Model.Compilation))
+        {
+            if (GetLoweredAnswer(member).LeavesSplitPointUnsplit)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
     /// Records the answer for the lowered body of <paramref name="plan"/>, which the caller lowers for its own output,
     /// so that <see cref="Keeps"/> does not lower the method a second time.
     /// </summary>
@@ -63,7 +84,7 @@ internal static class StateMachineKeeping
         if (plan.Symbol is { } symbol && plan.Lowered is { } lowered)
         {
             s_loweredForms.For(plan.SemanticModel.Compilation)
-                .TryAdd(symbol.OriginalDefinition, HasForm(lowered, plan.SemanticModel));
+                .TryAdd(symbol.OriginalDefinition, Answer(lowered, plan.SemanticModel));
         }
     }
 
@@ -107,7 +128,7 @@ internal static class StateMachineKeeping
     }
 
     private static bool HasForm(GpuMember member, bool isCuda, CpuAnalysisStage stage) =>
-        HasSourceForm(member, isCuda) || (stage == CpuAnalysisStage.Lowered && HasLoweredForm(member));
+        HasSourceForm(member, isCuda) || (stage == CpuAnalysisStage.Lowered && GetLoweredAnswer(member).HasForm);
 
     private static bool HasSourceForm(GpuMember member, bool isCuda)
     {
@@ -123,7 +144,7 @@ internal static class StateMachineKeeping
         return found;
     }
 
-    private static bool HasLoweredForm(GpuMember member)
+    private static LoweredAnswer GetLoweredAnswer(GpuMember member)
     {
         var cache = s_loweredForms.For(member.Model.Compilation);
         var key = member.Method.OriginalDefinition;
@@ -134,9 +155,13 @@ internal static class StateMachineKeeping
 
         // A body that cannot be lowered has no state machine to keep it; the generator reports the exception itself
         // for the same method (CURI0048)
-        var found = FindLoweredForms(member) is not { IsEmpty: true };
-        cache.TryAdd(key, found);
-        return found;
+        var answer = !TryLower(member, out var lowered)
+            ? new LoweredAnswer(HasForm: true, LeavesSplitPointUnsplit: true)
+            : lowered is null
+                ? default
+                : Answer(lowered, member.Model);
+        cache.TryAdd(key, answer);
+        return answer;
     }
 
     private static ImmutableArray<StateMachineOnlyFinding> FindSourceForms(GpuMember member, bool isCuda) =>
@@ -147,22 +172,32 @@ internal static class StateMachineKeeping
                 BuildsCpuPaths: true, IsCuda: isCuda, NeedsManagedStateMachines: true));
 
     // The forms of the lowered body; none for a method that is not lowered, null for one that cannot be
-    private static ImmutableArray<StateMachineOnlyFinding>? FindLoweredForms(GpuMember member)
+    private static ImmutableArray<StateMachineOnlyFinding>? FindLoweredForms(GpuMember member) =>
+        !TryLower(member, out var lowered)
+            ? null
+            : lowered is null
+                ? ImmutableArray<StateMachineOnlyFinding>.Empty
+                : StateMachineOnlyFormFinder.FindAfterLowering(lowered, member.Model);
+
+    // The state machine of a method, null for one that has none; false when the body cannot be lowered
+    private static bool TryLower(GpuMember member, out LoweredStateMachine? lowered)
     {
         try
         {
-            var plan = MethodEmissionPlan.Create(
-                member.Declaration, member.Model, StackOnlyExecution.IsKernel(member.Method));
-            return plan.Lowered is { } lowered
-                ? StateMachineOnlyFormFinder.FindAfterLowering(lowered, member.Model)
-                : ImmutableArray<StateMachineOnlyFinding>.Empty;
+            lowered = MethodEmissionPlan.Create(
+                member.Declaration, member.Model, StackOnlyExecution.IsKernel(member.Method)).Lowered;
+            return true;
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            return null;
+            lowered = null;
+            return false;
         }
     }
 
-    private static bool HasForm(LoweredStateMachine lowered, SemanticModel model) =>
-        !StateMachineOnlyFormFinder.FindAfterLowering(lowered, model).IsEmpty;
+    private static LoweredAnswer Answer(LoweredStateMachine lowered, SemanticModel model) =>
+        new(!StateMachineOnlyFormFinder.FindAfterLowering(lowered, model).IsEmpty, !lowered.UnsplitPoints.IsEmpty);
+
+    // What the lowered body of one method answers: a form is found in it, and a split point is left unsplit in it
+    private readonly record struct LoweredAnswer(bool HasForm, bool LeavesSplitPointUnsplit);
 }

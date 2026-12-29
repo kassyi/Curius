@@ -167,13 +167,16 @@ internal static class CpuModelChoice
     /// <summary>
     /// Whether the export records of the device function leave out its state machines: another assembly must not run a
     /// state machine that cannot keep the function, or one it reaches, unless the build of this assembly reports the
-    /// form as an error. Nothing reports it where every path of this assembly runs that function on stacks.
+    /// form as an error. Nothing reports it where every path of this assembly runs that function on stacks, and a build
+    /// without CPU paths reports no split point that is left unsplit, whatever its kernels ask for.
     /// </summary>
     public static bool OmitsExportedStateMachines(
         IMethodSymbol function,
         MethodDeclarationSyntax declaration,
         SemanticModel model,
         CpuBarrierModels models) =>
+        (!models.BuildsCpuPaths &&
+         StateMachineKeeping.LeavesSplitPointUnsplit(new GpuMember(function, declaration, model))) ||
         StateMachineKeeping.FindNotKept(
                 new GpuMember(function, declaration, model), !models.BuildsCpuPaths, CpuAnalysisStage.Lowered)
             .AsStackEnumerable()
