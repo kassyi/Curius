@@ -90,11 +90,12 @@ Read a chat name as a path, like a URL or a folder: each level to the right is n
 - **File names**: a handoff file has a space for each `/`, because Windows does not allow `/` in a file name.
 - **Area**: `M1` (or another milestone), `IR`, `GpuMath`, `stackful`, `差分テスト` (differential tests), `テスト` (other
   tests), `キュー` (job queue), `ルール` (rules, skills, agent scripts), `リポジトリ` (worktrees, branches, issues),
-  `環境` (Windows, GPU driver). Use one of these when it fits. The manager adds a new area here; the script does not check it.
+  `環境` (Windows, GPU driver). Use one of these when it fits. The manager adds a new area here; the script does not
+  check it.
 - **Subject and detail**: the mechanism or the thing worked on. Words such as `残り` or `小粒` say nothing. A letter or a
   number of a design document needs the word it stands for after it. A second chat at the same place goes one level
-  deeper and is named by its content, never `A` and `B`. Only a chat that is alone in its area and kind stops at the kind
-  (`M1/統合`).
+  deeper and is named by its content, never `A` and `B`. Only a chat that is alone in its area and kind stops at the
+  kind (`M1/統合`).
 
 | Kind | The chat ends when |
 | :- | :- |
@@ -112,8 +113,8 @@ Read a chat name as a path, like a URL or a folder: each level to the right is n
   the successor unchanged.
 - **Generation**: never in a session name or call name. The handoff file is `IR 設計 C 演算子マクロ (3代目).md`, where the
   number is the generation of the chat that reads it.
-- **Fork**: a fork that takes over the work drops `(fork)` from its name and registers. A fork for a side question keeps it
-  and does not register.
+- **Fork**: a fork that takes over the work drops `(fork)` from its name and registers. A fork for a side question keeps
+  it and does not register.
 - A chat that is renamed runs `set` with the new call name, renames its session, and restarts its pull request watches,
   which are stored under the call name.
 

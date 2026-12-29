@@ -276,6 +276,9 @@ const callKinds = ['設計', '実装', '作業', '統合', '調査', '整理'];
 // Words that say nothing about the content of a chat.
 const vagueWords = ['残り', '小粒'];
 
+// The form as a person reads it, in the refusal of "set" and in the text of the SessionStart hook.
+const callForm = `"<area>/<kind>[/<subject>[/<detail>]]", kind = ${callKinds.join(', ')}; or ${rootCalls.join(', ')}`;
+
 // Why a new call name breaks the rule, or an empty string.
 function callNameProblem(call) {
     if (rootCalls.includes(call)) return '';
@@ -329,7 +332,7 @@ function registerRow(file, session, fields, replace) {
         const problem = known ? '' : callNameProblem(call);
         if (problem) {
             throw new Error([`the call name "${call}" breaks the naming rule: ${problem}; nothing was changed.`,
-                `  Form: "<area>/<kind>[/<subject>[/<detail>]]", kind = ${callKinds.join(', ')}; or ${rootCalls.join(', ')}.`,
+                `  Form: ${callForm}.`,
                 '  Read "Chat names" in .agents/rules/chat-registry.md.'].join('\n'));
         }
         if (replaced.length > 0) appendToArchive(archivePath(file), replaced);
@@ -377,8 +380,9 @@ function registerContext(session) {
         'In your first reply, summarize this chat\'s topic in one or two lines and ask the user to confirm the topic name.',
         'After the user agrees, get your own ref from ListAgents (the first line says "This session is ... [ref]"), then run:',
         `node scripts/agent/chat-registry.js set --session ${session} --ref <ref> --call "<call name>" --topic "<topic>"`,
-        `The call name is a path from the general to the specific, "<area>/<kind>/<subject>/<detail>" (kind: ${callKinds.join(', ')}), `
-            + 'as in "IR/設計/C/演算子マクロ"; rule: "Chat names" in .agents/rules/chat-registry.md. A takeover keeps the old one.',
+        `The call name is a path from the general to the specific: ${callForm}. `
+            + 'Examples: "M1/統合", "IR/設計/C/演算子マクロ". Rule: "Chat names" in .agents/rules/chat-registry.md. '
+            + 'A takeover keeps the old name.',
         'If this chat is the manager, add --role manager; if it builds batches of pull requests, add --role batch.',
         'If this chat takes over the work of another chat, add --replace <ref of that chat>: its row is archived, '
             + 'and its call name and topic are kept when you leave out --call and --topic.',
@@ -619,6 +623,10 @@ function archiveSelfTest(dir) {
     check('the hook tells the chat to register', hook.status === 0
         && JSON.parse(hook.stdout).hookSpecificOutput.additionalContext.includes('--session new-1 ')
         && hook.stdout.includes('--role manager') && hook.stdout.includes('--role batch'));
+    // Written out here on purpose: the subject and the detail are optional, and two names stand without an area.
+    const told = JSON.parse(hook.stdout).hookSpecificOutput.additionalContext;
+    check('the hook tells the whole form of a call name', told.includes('"<area>/<kind>[/<subject>[/<detail>]]"')
+        && told.includes('設計, 実装, 作業, 統合, 調査, 整理; or マネージャー, 雑談'));
     for (const input of ['', '{', 'null', '[]', '{"session_id":1}']) {
         const bad = run(['--hook'], input);
         check(`the hook exits 0 on the input "${input}"`, bad.status === 0 && bad.stdout === '');
