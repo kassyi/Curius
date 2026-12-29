@@ -83,18 +83,18 @@ OutParameterSplit; takes: M1; now: #<n>, PR #<m>`
 
 Read a chat name as a path, like a URL or a folder: each level to the right is narrower than the one before it.
 
-`<area> <kind> [<subject> [<detail>]]`, for example `IR 設計 C 演算子マクロ` or `M1 作業 分割 checked`
+`<area>/<kind>[/<subject>[/<detail>]]`, for example `IR/設計/C/演算子マクロ` or `M1/作業/分割/checked`
 
 - **Root**: only `マネージャー` and `雑談` stand at the root. Every other name starts with an area and a kind.
-- **Separator**: one ASCII space between levels and none inside a level: `M1 作業 分割 checked`, not
-  `M1 作業 checked の分割`. A `/` cannot be used, because handoff files carry the name.
+- **Separator**: `/`, without spaces around it. A level may contain a space (`M1/設計/using の作り直し`).
+- **File names**: a handoff file has a space for each `/`, because Windows does not allow `/` in a file name.
 - **Area**: `M1` (or another milestone), `IR`, `GpuMath`, `stackful`, `差分テスト` (differential tests), `テスト` (other
   tests), `キュー` (job queue), `ルール` (rules, skills, agent scripts), `リポジトリ` (worktrees, branches, issues),
   `環境` (Windows, GPU driver). Use one of these when it fits. The manager adds a new area here; the script does not check it.
 - **Subject and detail**: the mechanism or the thing worked on. Words such as `残り` or `小粒` say nothing. A letter or a
   number of a design document needs the word it stands for after it. A second chat at the same place goes one level
   deeper and is named by its content, never `A` and `B`. Only a chat that is alone in its area and kind stops at the kind
-  (`M1 統合`).
+  (`M1/統合`).
 
 | Kind | The chat ends when |
 | :- | :- |
@@ -106,12 +106,12 @@ Read a chat name as a path, like a URL or a folder: each level to the right is n
 | `整理` (cleanup, triage) | the cleanup is done |
 
 - A design that becomes an implementation gets a new chat, not a new name.
-- The session name, the call name, the handoff file and the title of a start button use the same name. Worktrees and
-  branches do not. Only the manager differs: its session name is `★マネージャー`.
+- The session name, the call name and the title of a start button are the same. The rule does not cover worktrees and
+  branches. Only the manager differs: its session name is `★マネージャー`.
 - **Ended chat**: append `【終了】` to the end of the session name, and no other mark (`(旧)`, `(前任)`). The call name goes to
   the successor unchanged.
-- **Generation**: never in a session name or call name. The handoff file is `<call name> (3代目).md`, where the number is the
-  generation of the chat that reads it.
+- **Generation**: never in a session name or call name. The handoff file is `IR 設計 C 演算子マクロ (3代目).md`, where the
+  number is the generation of the chat that reads it.
 - **Fork**: a fork that takes over the work drops `(fork)` from its name and registers. A fork for a side question keeps it
   and does not register.
 - A chat that is renamed runs `set` with the new call name, renames its session, and restarts its pull request watches,
@@ -121,10 +121,11 @@ Names from before this rule stay in old handoffs. To find such a chat:
 
 | Old | New |
 | :- | :- |
-| `M1統合`, `IR統合` | `M1 統合` |
-| `M1作業 checked の分割` | `M1 作業 分割 checked` |
-| `M1設計 using の作り直し`, `M1作業 using の作り直し` | `M1 設計 using 複数変数` |
-| `M1設計 分割と起動`, `M1作業 分割と起動` | `M1 設計 分割と起動` |
-| `IR 設計 A1` | `IR 設計 A1 書き込みの判定` |
-| `IR 設計 C` | `IR 設計 C 演算子マクロ` |
-| `整理 worktree`, `掃除` | `リポジトリ 整理 worktree` |
+| `M1統合`, `IR統合` | `M1/統合` |
+| `M1作業 checked の分割` | `M1/作業/分割/checked` |
+| `M1設計 using の作り直し`, `M1作業 using の作り直し` | `M1/設計/using/複数変数` |
+| `M1設計 分割と起動`, `M1作業 分割と起動` | `M1/設計/分割と起動` |
+| `IR 設計 A1` | `IR/設計/A1/書き込みの判定` |
+| `IR 設計 C` | `IR/設計/C/演算子マクロ` |
+| `IR 設計 分解代入` | `IR/設計/分解代入` |
+| `整理 worktree`, `掃除` | `リポジトリ/整理/worktree` |
