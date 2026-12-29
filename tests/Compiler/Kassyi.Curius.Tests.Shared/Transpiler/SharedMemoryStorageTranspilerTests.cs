@@ -35,10 +35,7 @@ public class SharedMemoryStorageTranspilerTests
             methodDecl, model, failures.Add, isDevice: false, new CuriusCudaDialect(), out _);
 
         Assert.Empty(failures);
-        Assert.Contains(
-            source.Split('\n'),
-            static line => line.StartsWith("int* __curius_id_", StringComparison.Ordinal) &&
-                           line.TrimEnd().EndsWith("_o;", StringComparison.Ordinal));
+        Assert.Matches(@"(?m)^int\* __curius_id_[^\n]*_o;[^\S\n]*$", source);
         Assert.DoesNotContain("__curius_shared_memory", source, StringComparison.Ordinal);
     }
 }

@@ -1,3 +1,4 @@
+#nullable enable
 using System.Runtime.CompilerServices;
 using Kassyi.Curius.Runtime;
 using Kassyi.Curius.Runtime.Aot;

@@ -49,11 +49,9 @@ public class ManagedCopySelectionTests
         Assert.Contains("Probe.Fns.Plain(t)", text, StringComparison.Ordinal);
     }
 
-    private static CSharpCompilation CreateAliasedLibrary() => CSharpCompilation.Create(
-        "AliasedLib",
-        [CSharpSyntaxTree.ParseText("namespace N { public struct T { public int V; } }")],
-        RoslynTestUtility.BaseReferences,
-        new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+    private static CSharpCompilation CreateAliasedLibrary() =>
+        RoslynTestUtility.CreateCompilation("namespace N { public struct T { public int V; } }")
+            .WithAssemblyName("AliasedLib");
 
     // An extern alias is written as it stands, so the generated file repeats the directive (#2621)
     [Fact]
@@ -243,11 +241,8 @@ public class ManagedCopySelectionTests
                 }
             }
             """;
-        var libraryY = CSharpCompilation.Create(
-            "AliasedLibY",
-            [CSharpSyntaxTree.ParseText("namespace M { public struct U { public int W; } }")],
-            RoslynTestUtility.BaseReferences,
-            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        var libraryY = RoslynTestUtility.CreateCompilation("namespace M { public struct U { public int W; } }")
+            .WithAssemblyName("AliasedLibY");
         var compilation = RoslynTestUtility.CreateCompilationAt(("A.cs", fileA), ("B.cs", fileB))
             .AddReferences(
                 CreateAliasedLibrary().ToMetadataReference().WithAliases(["X"]),

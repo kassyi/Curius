@@ -10,7 +10,7 @@ namespace Kassyi.Curius.Tests.Shared.Runtime;
 /// A CUDA thread that fails a device check records the error and exits: the threads that do not fail run to the end,
 /// also through block barriers, the launch throws the recorded exception, and the context stays usable. An mbarrier
 /// waiter leaves the wait when a thread of its launch failed. The grid barrier has its own tests
-/// (<see cref="GridBarrierTests"/>).
+/// (<c>GridBarrierTests</c> of the CUDA tests).
 /// </summary>
 /// <remarks>
 /// The managed and native CPU paths stop the failing thread in the same way (Tests.Cpu); the mbarrier and the missing
