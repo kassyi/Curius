@@ -320,8 +320,8 @@ public class AotContextNameTests
 
         var (_, output, _) = GeneratorTestRunner.RunGenerator(Source, dialect);
         Assert.DoesNotContain(output.GetDiagnostics(), static d => d.Severity == DiagnosticSeverity.Error);
+        Assert.Contains("Marshal_Box_Int32", GetShadowNames(output, "HelperLikeNameKernels"));
         var generated = string.Concat(output.SyntaxTrees.Select(static tree => tree.ToString()));
-        Assert.Contains("partial struct Marshal_Box_Int32\n", generated.Replace("\r\n", "\n"));
         Assert.DoesNotContain("Marshal_Box_Int32_", generated);
     }
 

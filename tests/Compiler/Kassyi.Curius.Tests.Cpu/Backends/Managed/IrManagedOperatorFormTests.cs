@@ -113,12 +113,15 @@ public class IrManagedOperatorFormTests(ITestOutputHelper output)
             : string.Join(" ", result.Unsupported);
     }
 
+    // The statements of the text that the generator emits, cut out of that text
     private static string Body(string source)
     {
         var body = Assert.IsType<MethodDeclarationSyntax>(SyntaxFactory.ParseMemberDeclaration(source)).Body;
         Assert.NotNull(body);
-        return string.Join(" ", body.Statements.Select(static statement => statement.NormalizeWhitespace().ToString()))
-            .Replace("\\", "\\\\", StringComparison.Ordinal)
-            .Replace("\"", "\\\"", StringComparison.Ordinal);
+        var written = string.Join(" ", body.Statements.Select(statement =>
+            source.AsSpan(statement.SpanStart, statement.Span.Length).ToString()));
+        // The line of the expected file holds them between double quotes on one line, without escapes
+        Assert.True(written.AsSpan().IndexOfAny("\"\\\r\n") < 0, written);
+        return written;
     }
 }
