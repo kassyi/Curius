@@ -101,7 +101,7 @@ internal static class StructLayoutCache
     private static IAssemblySymbol? FindOwner(INamedTypeSymbol structType)
     {
         IAssemblySymbol? owner = null;
-        var metadata = new List<IAssemblySymbol>();
+        var metadata = ImmutableArray.CreateBuilder<IAssemblySymbol>();
         if (!TryCollectAssemblies(structType, ref owner, metadata))
         {
             return null;
@@ -115,11 +115,11 @@ internal static class StructLayoutCache
         return ReferencesAll(owner, metadata) ? owner : null;
     }
 
-    private static bool ReferencesAll(IAssemblySymbol assembly, List<IAssemblySymbol> others)
+    private static bool ReferencesAll(IAssemblySymbol assembly, ImmutableArray<IAssemblySymbol>.Builder others)
     {
-        foreach (var other in others)
+        for (var i = 0; i < others.Count; i++)
         {
-            if (!References(assembly, other))
+            if (!References(assembly, others[i]))
             {
                 return false;
             }
@@ -128,10 +128,11 @@ internal static class StructLayoutCache
         return true;
     }
 
-    private static IAssemblySymbol? FindReferencingAssembly(List<IAssemblySymbol> assemblies)
+    private static IAssemblySymbol? FindReferencingAssembly(ImmutableArray<IAssemblySymbol>.Builder assemblies)
     {
-        foreach (var candidate in assemblies)
+        for (var i = 0; i < assemblies.Count; i++)
         {
+            var candidate = assemblies[i];
             if (ReferencesAll(candidate, assemblies))
             {
                 return candidate;
@@ -141,11 +142,11 @@ internal static class StructLayoutCache
         return null;
     }
 
-    private static bool ContainsAssembly(List<IAssemblySymbol> assemblies, IAssemblySymbol assembly)
+    private static bool ContainsAssembly(ImmutableArray<IAssemblySymbol>.Builder assemblies, IAssemblySymbol assembly)
     {
-        foreach (var known in assemblies)
+        for (var i = 0; i < assemblies.Count; i++)
         {
-            if (SymbolEqualityComparer.Default.Equals(known, assembly))
+            if (SymbolEqualityComparer.Default.Equals(assemblies[i], assembly))
             {
                 return true;
             }
@@ -176,7 +177,7 @@ internal static class StructLayoutCache
     }
 
     private static bool TryCollectAssemblies(ITypeSymbol type, ref IAssemblySymbol? owner,
-        List<IAssemblySymbol> metadata)
+        ImmutableArray<IAssemblySymbol>.Builder metadata)
     {
         switch (type)
         {
@@ -287,14 +288,16 @@ internal static class StructLayoutCache
     // layout at once store the same value
     private sealed class DialectEntries<T>
     {
-        private readonly List<(string Dialect, T Value)> _entries = [];
+        private readonly ImmutableArray<(string Dialect, T Value)>.Builder _entries =
+            ImmutableArray.CreateBuilder<(string Dialect, T Value)>(2);
 
         public bool TryGet(string dialect, [MaybeNullWhen(false)] out T value)
         {
             lock (_entries)
             {
-                foreach (var entry in _entries)
+                for (var i = 0; i < _entries.Count; i++)
                 {
+                    var entry = _entries[i];
                     if (entry.Dialect == dialect)
                     {
                         value = entry.Value;
@@ -311,9 +314,9 @@ internal static class StructLayoutCache
         {
             lock (_entries)
             {
-                foreach (var entry in _entries)
+                for (var i = 0; i < _entries.Count; i++)
                 {
-                    if (entry.Dialect == dialect)
+                    if (_entries[i].Dialect == dialect)
                     {
                         return;
                     }

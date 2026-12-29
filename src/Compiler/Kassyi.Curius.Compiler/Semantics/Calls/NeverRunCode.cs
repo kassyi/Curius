@@ -118,29 +118,32 @@ internal static class NeverRunCode
     private static HashSet<ISymbol> FindReaders(SyntaxNode body, SemanticModel model)
     {
         var found = new HashSet<ISymbol>(SymbolEqualityComparer.Default);
-        var functions = new List<(LocalFunctionStatementSyntax Syntax, ISymbol Symbol)>();
-        var resources = new List<VariableDeclaratorSyntax>();
+        ImmutableArray<(LocalFunctionStatementSyntax Syntax, ISymbol Symbol)>.Builder? functions = null;
+        ImmutableArray<VariableDeclaratorSyntax>.Builder? resources = null;
         foreach (var node in body.DescendantNodes())
         {
             switch (node)
             {
                 case LocalDeclarationStatementSyntax { UsingKeyword.RawKind: not 0 } declaration:
-                    resources.AddRange(declaration.Declaration.Variables);
+                    (resources ??= ImmutableArray.CreateBuilder<VariableDeclaratorSyntax>())
+                        .AddRange(declaration.Declaration.Variables);
                     break;
                 case LocalFunctionStatementSyntax function
                     when model.GetDeclaredSymbol<ISymbol>(function) is { } symbol:
+                    functions ??= ImmutableArray.CreateBuilder<(LocalFunctionStatementSyntax Syntax, ISymbol Symbol)>();
                     functions.Add((function, symbol));
                     break;
             }
         }
 
-        if (functions.Count == 0)
+        if (functions is null || resources is null)
         {
             return found;
         }
 
-        foreach (var resource in resources)
+        for (var i = 0; i < resources.Count; i++)
         {
+            var resource = resources[i];
             if (model.GetDeclaredSymbol<ISymbol>(resource) is not { } variable)
             {
                 continue;
@@ -151,8 +154,9 @@ internal static class NeverRunCode
             do
             {
                 count = readers.Count;
-                foreach (var (syntax, symbol) in functions)
+                for (var j = 0; j < functions.Count; j++)
                 {
+                    var (syntax, symbol) = functions[j];
                     if (!readers.Contains(symbol) && Names(syntax, readers, model, syntax.Span.End))
                     {
                         readers.Add(symbol);
