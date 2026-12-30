@@ -785,7 +785,9 @@ can never be compiled or executed by a subsequent local build):
     and never a wrong result. While the worker has less than `minFreeMb` free (default 40960), looked up at each new
     folder and once an hour, folders are deleted: those that the table does not know, those of deleted worktrees, then
     those unused for a day, oldest first; never folder 1 or one in use. When that is not enough, a new worktree takes
-    the least recently used folder instead of a new one. `remote-reset` reaches every folder.
+    the least recently used folder instead of a new one. `remote-reset` stops the processes of the worker
+    once and then resets every folder. A job that waited for a folder while it was deleted sends its files again
+    or, when that fails too, runs locally.
 -   **What a worktree must hold (`remoteRequires`)**: the folders of a worker pass from one worktree to another, so a
     build that leaves wrong output behind harms a later job too. `remoteRequires` in `job-queue.config.json` lists
     files of the worktree and a text each must contain (`{ "file": "Directory.Build.targets", "text": "..." }`). What

@@ -190,6 +190,20 @@ export function bashQuote(value: string): string {
   return `'${value.replace(/'/g, "'\\''")}'`;
 }
 
+/**
+ * Bash lines that lock the folder `$WS` and go into it, or exit with 254: another job may have deleted it, and made it
+ * again, while this one waited, and then the lock belongs to a file that is no longer there.
+ */
+export function lockWorkspaceLines(): string[] {
+  const lock = `"$WS/${RemoteLockFile}"`;
+  return [
+    `{ exec 9>${lock}; } 2>/dev/null || exit 254`,
+    "flock 9",
+    `[ ${lock} -ef /proc/self/fd/9 ] || exit 254`,
+    `cd "$WS" 2>/dev/null || exit 254`,
+  ];
+}
+
 /** Expands leading `~/` safely inside bash without quoting away tilde expansion. */
 export function bashWorkspaceExpr(workspace: string): string {
   if (workspace === "~") {

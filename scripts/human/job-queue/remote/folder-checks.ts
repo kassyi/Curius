@@ -8,7 +8,7 @@ import * as path from "node:path";
 import { gitBashPath } from "../shell.ts";
 import { captureStderr, FakeRemoteTransport, makeRemote, type AssertModule } from "./checks-support.ts";
 import { validateRemote } from "./config.ts";
-import { resetFolders } from "./control.ts";
+import { buildResetScript, resetFolders } from "./control.ts";
 import {
   buildFreeDiskScript,
   chooseFolder,
@@ -20,8 +20,8 @@ import {
   type FolderTable,
   type WorkerFolder,
 } from "./folders.ts";
-import { executeRemotePlan } from "./runner.ts";
-import { remoteManifestCachePath, RemoteWorkspaceMarkerFile, remoteSpecsFromConfig } from "./spec.ts";
+import { executeRemotePlan, RemoteRunner } from "./runner.ts";
+import { remoteManifestCachePath, RemoteWorkspaceMarkerFile, remoteSpecsFromConfig, type RemoteSpec } from "./spec.ts";
 
 const Now = 1_000_000;
 
@@ -217,6 +217,24 @@ export const RemoteFolderChecks: Record<string, (assert: AssertModule) => void |
       assert.ok(!loadFolderTable(stateDir, remote.name).folders.some((f) => f.worktree === four));
       await run(four);
       assert.strictEqual(looks, before + 2);
+
+      // Nor is one whose job was cancelled during the look
+      started = true;
+      const cancelled = new AbortController();
+      const five = makeWorktree(dir, "five");
+      await captureStderr(async () => {
+        const plan = { worktree: five, remoteCwdRel: "", bashCommand: "true", env: {}, collectPaths: [] };
+        const connect = (spec: RemoteSpec): FakeRemoteTransport => {
+          const transport = new FakeRemoteTransport(spec);
+          transport.execHandler = () => {
+            cancelled.abort();
+            return { code: 1, stdout: "", stderr: "" };
+          };
+          return transport;
+        };
+        await executeRemotePlan(remote, plan, () => {}, stateDir, undefined, cancelled.signal, 1, connect);
+      });
+      assert.ok(!loadFolderTable(stateDir, remote.name).folders.some((f) => f.worktree === five));
     });
   },
 
@@ -272,9 +290,13 @@ export const RemoteFolderChecks: Record<string, (assert: AssertModule) => void |
       await folders.freeDisk(transport, mine, false);
       await folders.freeDisk(transport, mine, false);
       assert.strictEqual(transport.execCalls.length, 4, "a failed look is repeated");
+      fs.rmSync(folderTablePath(dir, remote.name));
+      await folders.freeDisk(transport, mine, true);
+      const lost = transport.execCalls.at(-1) ?? "";
+      assert.ok(lost.includes("repo-w2") && !/remove_folder \d+ "\$HOME"\/'?repo'?;/.test(lost), "never folder 1");
       const single = new WorkerFolders({ ...remote, folders: 1 }, dir, clock({ now: () => time * 9 }));
       await single.freeDisk(transport, mine, true);
-      assert.strictEqual(transport.execCalls.length, 4, "one shared folder is never deleted");
+      assert.strictEqual(transport.execCalls.length, 5, "one shared folder is never deleted");
     });
   },
 
@@ -322,25 +344,120 @@ export const RemoteFolderChecks: Record<string, (assert: AssertModule) => void |
     });
   },
 
+  async remoteFolderResetScript(assert: AssertModule) {
+    const bash = gitBashPath();
+    if (process.platform === "win32" && bash === "bash") {
+      return;
+    }
+    await inTempDir((dir) => {
+      const digest = ".job-queue-manifest.digest";
+      for (const name of ["repo", "repo-w2", "repo-w3"]) {
+        fs.mkdirSync(path.join(dir, name, "App", "bin"), { recursive: true });
+        fs.writeFileSync(path.join(dir, name, digest), "x");
+        if (name !== "repo-w2") {
+          fs.writeFileSync(path.join(dir, name, RemoteWorkspaceMarkerFile), "");
+        }
+      }
+      // Two processes, one of them holds a lock; both are gone at the second look
+      const stubs = [
+        'ps() { echo ps >> "$HOME/log"; [ -f "$HOME/killed" ] || echo "111 timeout"; }',
+        'fuser() { echo "fuser ${1#"$HOME"/}" >> "$HOME/log"; [ -f "$HOME/killed" ] || echo " 222"; }',
+        'kill() { echo "kill $*" >> "$HOME/log"; : > "$HOME/killed.now"; }',
+        'sleep() { mv "$HOME/killed.now" "$HOME/killed"; }',
+      ].join("\n");
+      const script = buildResetScript(["~/repo", "~/repo-w2", "~/repo-w3", "~/repo-w4"], true);
+      const result = spawnSync(bash, ["-c", `${stubs}\n${script}`], {
+        encoding: "utf8",
+        env: { ...process.env, HOME: dir.replace(/\\/g, "/") },
+        windowsHide: true,
+      });
+      assert.strictEqual(result.status, 0, result.stderr);
+      assert.match(result.stdout, /^RESET_OK killed=2 mem_mb=/, result.stderr);
+      const log = fs.readFileSync(path.join(dir, "log"), "utf8").trim().split(/\r?\n/);
+      const locks = ["repo", "repo-w3"].map((name) => `fuser ${name}/.job-queue-slot.lock`);
+      assert.deepStrictEqual(
+        [...log].sort(),
+        ["ps", "ps", ...locks, ...locks, "kill -TERM 111", "kill -TERM 222"].sort(),
+        "each process is stopped once, before any folder is cleaned",
+      );
+      const left = (name: string): boolean[] =>
+        [digest, "App/bin"].map((file) => fs.existsSync(path.join(dir, name, file)));
+      assert.deepStrictEqual(left("repo"), [false, false]);
+      assert.deepStrictEqual(left("repo-w2"), [true, true], "a folder without the marker file is not ours");
+      assert.deepStrictEqual(left("repo-w3"), [false, false]);
+    });
+  },
+
+  async remoteFolderDeletedWhileWaiting(assert: AssertModule) {
+    const bash = gitBashPath();
+    if (process.platform === "win32" && bash === "bash") {
+      return;
+    }
+    await inTempDir(async (dir) => {
+      const worktree = makeWorktree(dir, "wt");
+      const transport = new FakeRemoteTransport(makeRemote({ workspace: "~/repo" }));
+      transport.execHandler = () => ({ code: 0, stdout: "", stderr: "" });
+      transport.interactiveHandler = () => ({ code: 0, signaled: false });
+      await captureStderr(async () => {
+        const plan = { worktree, remoteCwdRel: "", bashCommand: "true", env: {}, collectPaths: [] };
+        await new RemoteRunner(transport, path.join(dir, "state")).execute(plan, () => {});
+      });
+      const upload = path.join(dir, "upload.sh");
+      fs.writeFileSync(upload, (transport.uploadCalls[0]?.remoteCommand ?? "").replace(/^bash -c /, "printf %s "));
+      const unquoted = spawnSync(bash, [upload.replace(/\\/g, "/")], { encoding: "utf8", windowsHide: true }).stdout;
+      const workspace = path.join(dir, "repo");
+      const lock = path.join(workspace, ".job-queue-slot.lock");
+      for (const [what, script] of [
+        ["the run", transport.interactiveCalls[0] ?? ""],
+        ["the upload", unquoted],
+      ] as const) {
+        const entered = /^cd "\$WS".*$/m.exec(script);
+        assert.ok(entered !== null, what);
+        const start = `${script.slice(0, entered.index + entered[0].length)}\necho "in $(basename "$PWD")"\n`;
+        const enter = (flock: string): { status: number | null; stdout: string } => {
+          fs.rmSync(workspace, { recursive: true, force: true });
+          fs.mkdirSync(workspace);
+          fs.writeFileSync(path.join(workspace, RemoteWorkspaceMarkerFile), "");
+          if (flock === "") {
+            fs.mkdirSync(lock); // cannot be opened, as in a folder that is gone
+          }
+          const { status, stdout } = spawnSync(bash, ["-c", `flock() { ${flock || ":"}; }\n${start}`], {
+            encoding: "utf8",
+            env: { ...process.env, HOME: dir.replace(/\\/g, "/") },
+            windowsHide: true,
+          });
+          return { status, stdout: stdout.trim() };
+        };
+        assert.deepStrictEqual(enter(":"), { status: 0, stdout: "in repo" }, what);
+        const again = 'rm -f "$WS/.job-queue-slot.lock"; : > "$WS/.job-queue-slot.lock"';
+        assert.deepStrictEqual(enter(again), { status: 254, stdout: "" }, `${what}: deleted and made again`);
+        assert.deepStrictEqual(enter(""), { status: 254, stdout: "" }, `${what}: deleted before it was opened`);
+      }
+    });
+  },
+
   async remoteFolderResetAndConfig(assert: AssertModule) {
     await inTempDir(async (dir) => {
       const remote = makeRemote({ workspace: "~/repo", folders: 3 });
       fs.writeFileSync(folderTablePath(dir, remote.name), JSON.stringify(tableOf(held(1, "a", 1), held(3, "c", 1))));
       const cache3 = remoteManifestCachePath(dir, { name: remote.name, folder: 3 });
       fs.writeFileSync(cache3, "{}");
-      const seen: string[] = [];
+      let script = "";
       const reset = await resetFolders(remote, false, dir, undefined, (spec) => {
-        seen.push(spec.workspace);
         const transport = new FakeRemoteTransport(spec);
-        transport.execHandler = () => ({ code: 0, stdout: "RESET_OK killed=2 mem_mb=5\n", stderr: "" });
+        transport.execHandler = (text) => {
+          assert.strictEqual(script, "", "one call: a second one would stop a job that began after the first");
+          script = text;
+          return { code: 0, stdout: "RESET_OK killed=2 mem_mb=5\n", stderr: "" };
+        };
         return transport;
       });
-      assert.deepStrictEqual(
-        seen,
-        ["~/repo", "~/repo-w2", "~/repo-w3"],
+      assert.strictEqual(
+        script,
+        buildResetScript(["~/repo", "~/repo-w2", "~/repo-w3"], false),
         "a reset reaches every folder, also one not in the table",
       );
-      assert.deepStrictEqual(reset, { ok: true, killed: "6", memMb: "5" });
+      assert.deepStrictEqual(reset, { ok: true, killed: "2", memMb: "5" });
       assert.ok(!fs.existsSync(cache3));
     });
 

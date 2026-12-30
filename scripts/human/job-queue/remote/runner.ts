@@ -25,7 +25,7 @@ import { EmptyRemoteRules, type ResolvedRemoteRules } from "./rules.ts";
 import {
   bashQuote,
   bashWorkspaceExpr,
-  RemoteLockFile,
+  lockWorkspaceLines,
   RemoteManifestDigestFile,
   RemoteManifestSha256File,
   RemoteWorkspaceMarkerFile,
@@ -122,10 +122,7 @@ export function buildExecScript(options: ExecScriptOptions): string {
     "set -euo pipefail",
     `WS=${ws}`,
     `if [ ! -f "$WS/${RemoteWorkspaceMarkerFile}" ]; then exit 254; fi`,
-    `exec 9>"$WS/${RemoteLockFile}"`,
-    "flock 9",
-    // Deleted while this run waited for the lock
-    `cd "$WS" 2>/dev/null || exit 254`,
+    ...lockWorkspaceLines(),
     integrityCheck,
     ...buildCleanupLines(options.remoteRules),
     mkdirDirs,
@@ -496,9 +493,10 @@ export async function executeRemotePlan(
       folders.release(plan.worktree, true);
       taken = folders.acquire(plan.worktree, true);
     }
+    nothingSent = signal?.aborted === true;
     const runner = new RemoteRunner(connect(taken.spec), stateDir, remoteRules);
     const result = await runner.execute(plan, onChild, undefined, signal, jobId);
-    nothingSent = result.transportFailed === true;
+    nothingSent ||= result.transportFailed === true;
     return result;
   } finally {
     // An assignment that never reached the worker would skip the look at the disk next time

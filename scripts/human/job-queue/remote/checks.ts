@@ -330,7 +330,7 @@ export const RemoteChecks: Record<string, (assert: AssertModule) => void | Promi
       assert.ok(execScript.includes(`if [ ! -f "$WS/${RemoteWorkspaceMarkerFile}" ]; then exit 254; fi`));
       assert.ok(execScript.includes("__EOF_TEST__"));
 
-      const resetScript = buildResetScript("~/demo", true, rules);
+      const resetScript = buildResetScript(["~/demo"], true, rules);
       assert.ok(resetScript.includes(`if [ -d "$WS" ] && [ -f "$WS/${RemoteWorkspaceMarkerFile}" ]; then`));
       assert.ok(resetScript.includes('find -- "$WS"'));
       assert.ok(resetScript.includes('find -- "$WS"/tests'));
@@ -1090,7 +1090,7 @@ export const RemoteChecks: Record<string, (assert: AssertModule) => void | Promi
       fs.writeFileSync(path.join(unmarkedWs, ".bashrc"), "# keep\n");
       fs.writeFileSync(path.join(unmarkedWs, "bin", "keep.txt"), "keep");
       const stubEnv = { ...process.env, HOME: markerHome.replace(/\\/g, "/") };
-      const resetScript = buildResetScript("~/demo", true);
+      const resetScript = buildResetScript(["~/demo"], true);
       const resetUnmarked = spawnSync(bashBin, ["-c", `ps() { :; }; fuser() { :; }\n${resetScript}`], {
         env: stubEnv,
         windowsHide: true,

@@ -27,15 +27,17 @@ function escapeAwkRegex(literal: string): string {
 }
 
 /**
- * Pure builder for the remote reset bash script. Uses `remoteRules.resetProcessNames`, `remoteRules.resetCleanDirs`,
- * and `remoteRules.failureArtifacts` so core stays ecosystem-agnostic.
+ * Pure builder for the bash script that resets every folder of `workspaces`. It stops the processes once, before it
+ * cleans: the names match the jobs of all folders, also one that begins while the others are cleaned. Uses
+ * `remoteRules.resetProcessNames`, `remoteRules.resetCleanDirs`, and `remoteRules.failureArtifacts` so core stays
+ * ecosystem-agnostic.
  */
 export function buildResetScript(
-  workspace: string,
+  workspaces: readonly string[],
   clean: boolean,
   remoteRules: ResolvedRemoteRules = EmptyRemoteRules,
 ): string {
-  const ws = bashWorkspaceExpr(workspace);
+  const eachWorkspace = `for WS in ${workspaces.map(bashWorkspaceExpr).join(" ")}; do`;
   const processNames = [...new Set([...BaseResetProcessNames, ...remoteRules.resetProcessNames])];
   const procRegex = `^(${processNames.map(escapeAwkRegex).join("|")})$`;
 
@@ -56,7 +58,6 @@ export function buildResetScript(
 
   return [
     "set -euo pipefail",
-    `WS=${ws}`,
     "MY_PID=$$",
     "MY_PPID=$PPID",
     "KILLED=0",
@@ -64,9 +65,11 @@ export function buildResetScript(
     `  ps -u "$(id -u)" -o pid=,comm= | PROC_REGEX=${bashQuote(procRegex)} awk '$2 ~ ENVIRON["PROC_REGEX"] {print $1}'`,
     "}",
     "lock_pids() {",
+    `  ${eachWorkspace}`,
     `  if [ -d "$WS" ] && [ -f "$WS/${RemoteWorkspaceMarkerFile}" ]; then`,
     `    fuser "$WS/${RemoteLockFile}" 2>/dev/null || true`,
     "  fi",
+    "  done",
     "}",
     "all_target_pids() {",
     "  { matching_pids; lock_pids; } | tr ' \\t' '\\n' | awk 'NF && !seen[$0]++'",
@@ -84,11 +87,13 @@ export function buildResetScript(
     "    fi",
     "  done",
     "fi",
+    eachWorkspace,
     `if [ -d "$WS" ] && [ -f "$WS/${RemoteWorkspaceMarkerFile}" ]; then`,
     `  rm -f -- "$WS/${RemoteManifestDigestFile}" "$WS/${RemoteManifestSha256File}"`,
     ...artifactCleanLines,
     cleanSteps,
     "fi",
+    "done",
     "MEM_MB=$(awk '/MemAvailable:/{printf \"%d\", $2/1024}' /proc/meminfo 2>/dev/null || echo '?')",
     'echo "RESET_OK killed=$KILLED mem_mb=$MEM_MB"',
   ]
@@ -96,16 +101,23 @@ export function buildResetScript(
     .join("\n");
 }
 
-/** Resets a single remote worker over `RemoteTransport` and clears its local manifest cache. */
+/** Resets the given folders of a worker (its workspace without them) and forgets what they hold. */
 export async function resetWorker(
   transport: RemoteTransport,
   clean: boolean,
   stateDir: string,
   remoteRules: ResolvedRemoteRules = EmptyRemoteRules,
+  folders: readonly RemoteSpec[] = [transport.spec],
 ): Promise<{ ok: boolean; killed: string; memMb: string; error?: string }> {
-  const script = buildResetScript(transport.spec.workspace, clean, remoteRules);
+  const script = buildResetScript(
+    folders.map((folder) => folder.workspace),
+    clean,
+    remoteRules,
+  );
   const res = await transport.exec(script);
-  fs.rmSync(remoteManifestCachePath(stateDir, transport.spec), { force: true });
+  for (const folder of folders) {
+    fs.rmSync(remoteManifestCachePath(stateDir, folder), { force: true });
+  }
   if (res.code !== 0) {
     return { ok: false, killed: "0", memMb: "?", error: res.stderr.trim() || `ssh exit ${res.code}` };
   }
@@ -134,17 +146,8 @@ export async function resetFolders(
     numbers.add(folder);
   }
   numbers.delete(1);
-  let killed = 0;
-  let memMb = "?";
-  for (const spec of [remote, ...[...numbers].sort((a, b) => a - b).map((folder) => specOfFolder(remote, folder))]) {
-    const result = await resetWorker(connect(spec), clean, stateDir, remoteRules);
-    if (!result.ok) {
-      return { ...result, killed: String(killed) };
-    }
-    killed += Number(result.killed);
-    memMb = result.memMb;
-  }
-  return { ok: true, killed: String(killed), memMb };
+  const others = [...numbers].sort((a, b) => a - b).map((folder) => specOfFolder(remote, folder));
+  return await resetWorker(connect(remote), clean, stateDir, remoteRules, [remote, ...others]);
 }
 
 /**
