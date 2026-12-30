@@ -6,7 +6,7 @@ namespace Kassyi.Curius.Tools.KernelBatch;
 
 /// <summary>The written sources of a batch.</summary>
 /// <param name="Project">The project to build and run.</param>
-/// <param name="KernelsPath">The C# file that holds the kernels.</param>
+/// <param name="KernelsPath">The one C# file that holds every kernel of the batch.</param>
 public readonly record struct KernelBatchSources(KernelBatchProject Project, string KernelsPath);
 
 /// <summary>

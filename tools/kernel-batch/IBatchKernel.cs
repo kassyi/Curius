@@ -4,8 +4,9 @@ namespace Kassyi.Curius.Tools.KernelBatch;
 public interface IBatchKernel
 {
     /// <summary>
-    /// A text that stands in the lines of this kernel and of no other one, in the C# source and in the generated C++.
-    /// No Id may be a part of another one: build errors are given to the kernel whose Id they stand next to.
+    /// A text that stands on the first and the last line of this kernel in the C# source (a comment is enough), in its
+    /// generated C++, and in no other kernel. No Id may be a part of another one. A build error belongs to the kernel
+    /// whose Id is the nearest one both above and below it; a C# error without such a kernel stops the whole run.
     /// </summary>
     string Id { get; }
 
