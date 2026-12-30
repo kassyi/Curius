@@ -65,6 +65,7 @@ export async function checkDotnetRemoteOffload(assert: AssertModule, dotnetOnlyH
     assert.ok(plan.bashCommand.includes("-m:4"), "injects remote -m:4");
     assert.ok(plan.bashCommand.includes("--blame"), "auto-attaches lightweight --blame");
     assert.strictEqual(plan.env.DiffEngine_Disabled, "true");
+    assert.strictEqual(plan.env.NuGetAudit, "false");
     assert.strictEqual(plan.env.MSBUILDCORELIMIT, "4");
     assert.strictEqual(plan.env.CURIUS_JOB_QUEUE_MSBUILD_ARGS, "-m:4");
     assert.strictEqual(plan.note, "4 MSBuild nodes");

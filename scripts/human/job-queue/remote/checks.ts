@@ -394,7 +394,7 @@ export const RemoteChecks: Record<string, (assert: AssertModule) => void | Promi
         "sync enforces workspace marker file",
       );
       assert.ok(
-        transport.interactiveCalls.every((s) => s.includes("sha256sum --quiet -c .job-queue-manifest.sha256")),
+        transport.interactiveCalls.every((s) => s.includes("sha256sum --quiet -c -")),
         "verifyIntegrity remains true on exit-254 retry",
       );
       const expectedQDir = path.join(stateDir, QuarantineFolderName, "18739");
@@ -1070,7 +1070,7 @@ export const RemoteChecks: Record<string, (assert: AssertModule) => void | Promi
       assert.ok(capturedFetchScript.includes(RemoteWorkspaceMarkerFile));
       assert.ok(capturedFetchScript.includes('mkdir -p -- "$WS"'));
       const execScript = transport.interactiveCalls[0] ?? "";
-      assert.ok(execScript.includes("sha256sum --quiet -c .job-queue-manifest.sha256"));
+      assert.ok(execScript.includes("sha256sum --quiet -c -"));
 
       const bashBin = gitBashPath();
       const canRunBash =
@@ -1160,6 +1160,45 @@ export const RemoteChecks: Record<string, (assert: AssertModule) => void | Promi
 
       fs.unlinkSync(path.join(wsDir, "tests", "Snap", "Case.cs"));
       assert.strictEqual(runPreExec(), 254, "deleted file fails integrity check with 254");
+
+      // The hashes are checked in several processes: a change must be found in the lines of each of them
+      const many: Record<string, string> = {};
+      for (let i = 0; i < 6; i++) {
+        const rel = `tests/Snap/Lane${i}.cs`;
+        fs.writeFileSync(path.join(wsDir, ...rel.split("/")), `class Lane${i} {}`, "utf8");
+        many[rel] = crypto.createHash("sha256").update(`class Lane${i} {}`).digest("hex");
+      }
+      const digest = manifestDigest(many);
+      fs.writeFileSync(path.join(wsDir, ".job-queue-manifest.sha256"), formatSha256Manifest(many), "utf8");
+      fs.writeFileSync(path.join(wsDir, ".job-queue-manifest.digest"), `${digest}\n`, "utf8");
+      const manyScript = preExecScript.replaceAll(manifestDigest(localManifest), digest);
+      const runMany = (stub = ""): number | null =>
+        spawnSync(bashBin, ["-c", `${stub}\n${manyScript}`], {
+          env: { ...process.env, HOME: integHome.replace(/\\/g, "/") },
+          windowsHide: true,
+        }).status;
+      assert.strictEqual(runMany(), 0, "six unchanged files pass the integrity check");
+      for (let i = 0; i < 6; i++) {
+        const file = path.join(wsDir, "tests", "Snap", `Lane${i}.cs`);
+        fs.writeFileSync(file, "class Tampered {}", "utf8");
+        assert.strictEqual(runMany(), 254, `a change of file ${i} of 6 fails the integrity check`);
+        fs.writeFileSync(file, `class Lane${i} {}`, "utf8");
+      }
+      const brokenLane = 'awk() { command awk "$@"; local rc=$?; [ "$1" != -v ] || return 2; return $rc; }';
+      assert.strictEqual(runMany(brokenLane), 254, "a lane that may not have read all lines fails the check");
+      // A list that lost its last newline: its last line counts too
+      const firstThree = Object.fromEntries(Object.entries(many).slice(0, 3));
+      for (const rel of Object.keys(many).slice(3)) {
+        fs.unlinkSync(path.join(wsDir, ...rel.split("/")));
+      }
+      fs.writeFileSync(
+        path.join(wsDir, ".job-queue-manifest.sha256"),
+        formatSha256Manifest(firstThree).trimEnd(),
+        "utf8",
+      );
+      assert.strictEqual(runMany(), 0, "three unchanged files pass");
+      fs.writeFileSync(path.join(wsDir, "tests", "Snap", "Lane2.cs"), "class Tampered {}", "utf8");
+      assert.strictEqual(runMany(), 254, "a change of the last file is found without the last newline");
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
