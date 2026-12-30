@@ -110,6 +110,26 @@ public static partial class StackLiftedLocalsDifferentialKernels
         output[t] = BindInElementTarget(ref a, ref b, data);
     }
 
+    // The same in a checked block, which the state machine takes apart
+    [GpuDeviceFunction]
+    private static int BindInCheckedBlock(ref RefParameterPair x, ref RefParameterPair y, int[] values)
+    {
+        checked
+        {
+            values[(x = ref y).X] = Suspend(5) + x.Y;
+            return x.Y + 1;
+        }
+    }
+
+    [GpuKernel]
+    public static void BindInCheckedBlockKernel(int[] data, int[] output)
+    {
+        int t = ThreadIndex.X;
+        var a = new RefParameterPair { X = 64, Y = 65 };
+        var b = new RefParameterPair { X = t, Y = t + Threads };
+        output[t] = BindInCheckedBlock(ref a, ref b, data);
+    }
+
     // Bound in the first target of a deconstruction
     [GpuDeviceFunction]
     private static int BindInDeconstructedTarget(ref RefParameterPair x, ref RefParameterPair y, int[] values)

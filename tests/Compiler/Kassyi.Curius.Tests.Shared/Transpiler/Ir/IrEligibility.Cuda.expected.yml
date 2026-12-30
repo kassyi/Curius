@@ -7190,6 +7190,12 @@
 - {file: "TestCases/Diagnostics/OutSpanParameterOverwrite.cu.cs", method: "OutSpanOverwriteKernels.ReadBeforeOverwrite", unsupported: "Cuda:IrCall/TargetNull", count: 1}
 - {file: "TestCases/Diagnostics/OutSpanParameterOverwrite.cu.cs", method: "OutSpanOverwriteKernels.ReadBeforeOverwrite", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
 - {file: "TestCases/Diagnostics/ParallelDependentCallForms.cu.cs", method: "ParallelFormsHelpers.ScaleAll", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/ParameterAcrossCheckedStates.cu.cs", method: "ParameterAcrossCheckedStatesKernels.AfterUnchecked", reason: "OpaqueNode", detail: "UnsupportedShape/UncheckedStatement", count: 1}
+- {file: "TestCases/Diagnostics/ParameterAcrossCheckedStates.cu.cs", method: "ParameterAcrossCheckedStatesKernels.BoundAgainInChecked", reason: "OpaqueNode", detail: "UnsupportedShape/CheckedStatement", count: 1}
+- {file: "TestCases/Diagnostics/ParameterAcrossCheckedStates.cu.cs", method: "ParameterAcrossCheckedStatesKernels.InChecked", reason: "OpaqueNode", detail: "UnsupportedShape/CheckedStatement", count: 1}
+- {file: "TestCases/Diagnostics/ParameterAcrossCheckedStates.cu.cs", method: "ParameterAcrossCheckedStatesKernels.OperandInChecked", reason: "OpaqueNode", detail: "UnsupportedShape/CheckedStatement", count: 1}
+- {file: "TestCases/Diagnostics/ParameterAcrossCheckedStates.cu.cs", method: "ParameterAcrossCheckedStatesKernels.Suspend", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Diagnostics/ParameterAcrossCheckedStates.cu.cs", method: "ParameterAcrossCheckedStatesKernels.Suspend", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Diagnostics/ParameterAcrossStates.cu.cs", method: "ParameterAcrossStatesKernels.AfterActiveMask", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Diagnostics/ParameterAcrossStates.cu.cs", method: "ParameterAcrossStatesKernels.AfterActiveMask", unsupported: "Cuda:IrAssignment/RefAssignment", count: 1}
 - {file: "TestCases/Diagnostics/ParameterAcrossStates.cu.cs", method: "ParameterAcrossStatesKernels.AfterActiveMask", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
