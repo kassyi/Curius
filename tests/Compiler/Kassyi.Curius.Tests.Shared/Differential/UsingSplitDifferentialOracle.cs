@@ -509,6 +509,180 @@ internal static class UsingSplitDifferentialOracle
         Log(log, t, 8);
     }
 
+    public static void EffectBeforeWaitInBlock(int t, long[] log, int[] ones)
+    {
+        {
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+                b = new UsingSplitRecorder
+                {
+                    Log = log, Slot = t,
+                    Value = Join(ones[0] switch { 0 => Log(log, t, 4), _ => Log(log, t, 6) }, Wait(log, t, 5))
+                };
+            Log(log, t, a.Value + b.Value);
+        }
+
+        Log(log, t, 8);
+    }
+
+    public static void EffectBeforeWaitInCheckedBlock(int t, long[] log, int[] ones)
+    {
+        checked
+        {
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+                b = new UsingSplitRecorder
+                {
+                    Log = log, Slot = t,
+                    Value = Join(ones[0] switch { 0 => Log(log, t, 4), _ => Log(log, t, 6) }, Wait(log, t, 5))
+                };
+            Log(log, t, a.Value + b.Value);
+        }
+
+        Log(log, t, 8);
+    }
+
+    public static void EffectBeforeWaitInLoop(int t, long[] log, int[] ones)
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+                b = new UsingSplitRecorder
+                {
+                    Log = log, Slot = t,
+                    Value = Join(ones[0] switch { 0 => Log(log, t, 4), _ => Log(log, t, 6) }, Wait(log, t, 5))
+                };
+            Log(log, t, a.Value + b.Value);
+        }
+
+        Log(log, t, 8);
+    }
+
+    public static void CheckedOperandWaits(int t, long[] log, int[] ones)
+    {
+        {
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+                b = new UsingSplitRecorder
+                {
+                    Log = log, Slot = t,
+                    Value = checked(Join(Log(log, t, 4) + t, Wait(log, t, 5)))
+                };
+            Log(log, t, a.Value + b.Value);
+        }
+
+        Log(log, t, 8);
+    }
+
+    public static void ConversionBeforeWait(int t, long[] log, int[] ones)
+    {
+        {
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+                b = new UsingSplitRecorder
+                {
+                    Log = log, Slot = t,
+                    Value = Join(new UsingSplitConversion { Log = log, Slot = t, Value = 4 }, Wait(log, t, 5))
+                };
+            Log(log, t, a.Value + b.Value);
+        }
+
+        Log(log, t, 8);
+    }
+
+    public static void PatternBeforeWait(int t, long[] log, int[] ones)
+    {
+        {
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+                b = new UsingSplitRecorder
+                {
+                    Log = log, Slot = t,
+                    Value = ones[0] is int p ? Wait(log, t, p) : 0
+                };
+            Log(log, t, a.Value + b.Value);
+        }
+
+        Log(log, t, 8);
+    }
+
+    public static void EffectBeforeWaitUnderLabel(int t, long[] log, int[] ones)
+    {
+        checked
+        {
+            opened:
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) };
+            int q = Join(ones[0] switch { 0 => Log(log, t, 4), _ => Log(log, t, 6) }, Wait(log, t, 5));
+            Log(log, t, a.Value + q);
+        }
+
+        Log(log, t, 8);
+    }
+
+    public static void OutVariableAcrossWaitUnderLabel(int t, long[] log, int[] ones)
+    {
+        {
+            opened:
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) };
+            checked
+            {
+                int q = ones[0];
+                q += LogOut(log, t, 5, out int next);
+                Log(log, t, next);
+                Log(log, t, q + next);
+            }
+
+            Log(log, t, a.Value);
+        }
+
+        Log(log, t, 8);
+    }
+
+    public static void OutVariableAcrossWaitInBlock(int t, long[] log, int[] ones)
+    {
+        {
+            int q = ones[0];
+            q += LogOut(log, t, 5, out int next);
+            Log(log, t, next);
+            Log(log, t, q + next);
+        }
+
+        Log(log, t, 8);
+    }
+
+    public static void OutVariableAcrossWaitInSection(int t, long[] log, int[] ones)
+    {
+        switch (ones[0])
+        {
+            case 1:
+                int q = ones[0];
+                q += LogOut(log, t, 5, out int next);
+                Log(log, t, next);
+                Log(log, t, q + next);
+                break;
+            default:
+                break;
+        }
+
+        Log(log, t, 8);
+    }
+
+    public static void StatementInNullableSwitch(int t, long[] log, int[] ones)
+    {
+        int? chosen = ones[0];
+        switch (chosen)
+        {
+            case 1:
+                using (UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+                       b = new UsingSplitRecorder { Log = log, Slot = t, Value = Wait(log, t, 4) })
+                {
+                    Log(log, t, a.Value + b.Value);
+                }
+
+                break;
+            default:
+                Log(log, t, 9);
+                break;
+        }
+
+        Log(log, t, 8);
+    }
+
     public static void SameNameOfTwoTypes(int t, long[] log, int[] ones)
     {
         using (UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = 3 },

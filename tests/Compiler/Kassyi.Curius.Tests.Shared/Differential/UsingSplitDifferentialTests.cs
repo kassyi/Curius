@@ -248,6 +248,94 @@ public class UsingSplitDifferentialTests
 
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
+    public void Using_EffectBeforeWaitInBlock_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, ones) =>
+                UsingSplitDifferentialKernels.LaunchEffectBeforeWaitInBlockKernel(log, ones, blockDimX: Lanes),
+            UsingSplitDifferentialOracle.EffectBeforeWaitInBlock);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_EffectBeforeWaitInCheckedBlock_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, ones) =>
+                UsingSplitDifferentialKernels.LaunchEffectBeforeWaitInCheckedBlockKernel(log, ones, blockDimX: Lanes),
+            UsingSplitDifferentialOracle.EffectBeforeWaitInCheckedBlock);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_EffectBeforeWaitInLoop_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, ones) =>
+                UsingSplitDifferentialKernels.LaunchEffectBeforeWaitInLoopKernel(log, ones, blockDimX: Lanes),
+            UsingSplitDifferentialOracle.EffectBeforeWaitInLoop);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_CheckedOperandWaits_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, ones) =>
+                UsingSplitDifferentialKernels.LaunchCheckedOperandWaitsKernel(log, ones, blockDimX: Lanes),
+            UsingSplitDifferentialOracle.CheckedOperandWaits);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_ConversionBeforeWait_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, ones) =>
+                UsingSplitDifferentialKernels.LaunchConversionBeforeWaitKernel(log, ones, blockDimX: Lanes),
+            UsingSplitDifferentialOracle.ConversionBeforeWait);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_PatternBeforeWait_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, ones) =>
+                UsingSplitDifferentialKernels.LaunchPatternBeforeWaitKernel(log, ones, blockDimX: Lanes),
+            UsingSplitDifferentialOracle.PatternBeforeWait);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_EffectBeforeWaitUnderLabel_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, ones) =>
+                UsingSplitDifferentialKernels.LaunchEffectBeforeWaitUnderLabelKernel(log, ones, blockDimX: Lanes),
+            UsingSplitDifferentialOracle.EffectBeforeWaitUnderLabel);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_OutVariableAcrossWaitUnderLabel_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, ones) =>
+                UsingSplitDifferentialKernels.LaunchOutVariableAcrossWaitUnderLabelKernel(log, ones, blockDimX: Lanes),
+            UsingSplitDifferentialOracle.OutVariableAcrossWaitUnderLabel);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_OutVariableAcrossWaitInBlock_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, ones) =>
+                UsingSplitDifferentialKernels.LaunchOutVariableAcrossWaitInBlockKernel(log, ones, blockDimX: Lanes),
+            UsingSplitDifferentialOracle.OutVariableAcrossWaitInBlock);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_OutVariableAcrossWaitInSection_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, ones) =>
+                UsingSplitDifferentialKernels.LaunchOutVariableAcrossWaitInSectionKernel(log, ones, blockDimX: Lanes),
+            UsingSplitDifferentialOracle.OutVariableAcrossWaitInSection);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_StatementInNullableSwitch_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, ones) =>
+                UsingSplitDifferentialKernels.LaunchStatementInNullableSwitchKernel(log, ones, blockDimX: Lanes),
+            UsingSplitDifferentialOracle.StatementInNullableSwitch);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
     public void Using_SameNameOfTwoTypes_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, ones) =>

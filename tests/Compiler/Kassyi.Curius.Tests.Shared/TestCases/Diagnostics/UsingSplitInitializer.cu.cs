@@ -101,4 +101,37 @@ public static partial class UsingSplitInitializerKernels
                 break;
         }
     }
+
+    // The state machine cannot keep the order of a declaration either: CURI0062 when the kernel asks for it, and stacks
+    // when it does not
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    [SkipSnapshotConsistency("Diagnostics case")]
+    public static void DeclarationOnStateMachine(int[] log)
+    {
+        {
+            Gpu.SyncThreads();
+            using SplitInitializerResource a = new SplitInitializerResource { Log = log, Value = 1 },
+                b = new SplitInitializerResource
+                {
+                    Log = log,
+                    Value = Join(log[1] switch { 0 => 4, _ => 6 }, Wait(5))
+                };
+            log[2] = b.Value;
+        }
+    }
+
+    [GpuKernel]
+    public static void DeclarationOnStacks(int[] log)
+    {
+        {
+            Gpu.SyncThreads();
+            using SplitInitializerResource a = new SplitInitializerResource { Log = log, Value = 1 },
+                b = new SplitInitializerResource
+                {
+                    Log = log,
+                    Value = Join(log[1] switch { 0 => 4, _ => 6 }, Wait(5))
+                };
+            log[2] = b.Value;
+        }
+    }
 }

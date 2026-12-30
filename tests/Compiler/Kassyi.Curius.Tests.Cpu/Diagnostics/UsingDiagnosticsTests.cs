@@ -71,6 +71,28 @@ public class UsingDiagnosticsTests
         Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.InternalCompilerError.Id));
     }
 
+    // Line 117: DeclarationOnStateMachine asks for the state machine, which cannot keep the order of the declaration.
+    // DeclarationOnStacks (line 132) is the same without the model: it runs on stacks and is not reported
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task UsingDeclaration_OrderCannotBeKeptOnTheStateMachine_ReportsCuri0062AtSplit()
+    {
+        var compilation = RoslynTestUtility.CreateCompilation(
+            RoslynTestUtility.ReadTestCase("Diagnostics/UsingSplitInitializer.cu.cs"));
+
+        var run = await KernelDiagnostics.RunCompilationAsync(compilation, "Cpu",
+            new Dictionary<string, string> { ["build_property.CuriusNativeStacksAvailable"] = "true" });
+
+        // mutant: UnsplitPoints without IrSplitLoweringPass.UnorderedUsingSplits -> nothing is reported, and the call
+        // runs before the switch expression
+        var ranges = run.Generator
+            .Select(static d => ReportedDiagnostic.From(DiagnosticOrigin.Generator, d))
+            .ToImmutableArray()
+            .Ranges(CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id);
+        Assert.Contains((DiagnosticOrigin.Generator, 117, 68, 117, 75), ranges);
+        Assert.DoesNotContain(ranges, static range => range.Item2 >= 120);
+    }
+
     // UsingInSwitchWithWhen: the state machine does not flatten a switch with a when clause, which is reported at its
     // label. The using in its section adds no error to that
     [Fact]

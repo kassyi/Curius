@@ -38,6 +38,17 @@ public struct UsingSplitExplicitRecorder : IDisposable
     }
 }
 
+/// <summary>Converts to a number that depends on the log of its lane at that time.</summary>
+public struct UsingSplitConversion
+{
+    public long[] Log;
+    public int Slot;
+    public int Value;
+
+    public static implicit operator int(UsingSplitConversion source) =>
+        source.Value + (int)(source.Log[source.Slot] % 5);
+}
+
 /// <summary>The device functions of <see cref="UsingSplitDifferentialKernels"/>.</summary>
 public static partial class UsingSplitCalls
 {
@@ -669,6 +680,218 @@ public static partial class UsingSplitDifferentialKernels
                     Value = (ones[0] switch { 1 => 2, _ => 3 }) + Wait(log, t, 4)
                 };
             Log(log, t, a.Value + b.Value);
+        }
+
+        Log(log, t, 8);
+    }
+
+    // The IR leaves these declarations, and an operand with an effect is before the wait: the state machine cannot keep
+    // the order, so the kernels run on stacks
+    [GpuKernel]
+    public static void EffectBeforeWaitInBlockKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        {
+            Gpu.SyncThreads();
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+                b = new UsingSplitRecorder
+                {
+                    Log = log, Slot = t,
+                    Value = Join(ones[0] switch { 0 => Log(log, t, 4), _ => Log(log, t, 6) }, Wait(log, t, 5))
+                };
+            Log(log, t, a.Value + b.Value);
+        }
+
+        Log(log, t, 8);
+    }
+
+    [GpuKernel]
+    public static void EffectBeforeWaitInCheckedBlockKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        checked
+        {
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+                b = new UsingSplitRecorder
+                {
+                    Log = log, Slot = t,
+                    Value = Join(ones[0] switch { 0 => Log(log, t, 4), _ => Log(log, t, 6) }, Wait(log, t, 5))
+                };
+            Log(log, t, a.Value + b.Value);
+        }
+
+        Log(log, t, 8);
+    }
+
+    [GpuKernel]
+    public static void EffectBeforeWaitInLoopKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        for (int i = 0; i < 2; i++)
+        {
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+                b = new UsingSplitRecorder
+                {
+                    Log = log, Slot = t,
+                    Value = Join(ones[0] switch { 0 => Log(log, t, 4), _ => Log(log, t, 6) }, Wait(log, t, 5))
+                };
+            Log(log, t, a.Value + b.Value);
+        }
+
+        Log(log, t, 8);
+    }
+
+    [GpuKernel]
+    public static void CheckedOperandWaitsKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        {
+            Gpu.SyncThreads();
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+                b = new UsingSplitRecorder
+                {
+                    Log = log, Slot = t,
+                    Value = checked(Join(Log(log, t, 4) + t, Wait(log, t, 5)))
+                };
+            Log(log, t, a.Value + b.Value);
+        }
+
+        Log(log, t, 8);
+    }
+
+    [GpuKernel]
+    public static void ConversionBeforeWaitKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        {
+            Gpu.SyncThreads();
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+                b = new UsingSplitRecorder
+                {
+                    Log = log, Slot = t,
+                    Value = Join(new UsingSplitConversion { Log = log, Slot = t, Value = 4 }, Wait(log, t, 5))
+                };
+            Log(log, t, a.Value + b.Value);
+        }
+
+        Log(log, t, 8);
+    }
+
+    [GpuKernel]
+    public static void PatternBeforeWaitKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        {
+            Gpu.SyncThreads();
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+                b = new UsingSplitRecorder
+                {
+                    Log = log, Slot = t,
+                    Value = ones[0] is int p ? Wait(log, t, p) : 0
+                };
+            Log(log, t, a.Value + b.Value);
+        }
+
+        Log(log, t, 8);
+    }
+
+    // The scope of a using with a label, which may hold a wait
+    [GpuKernel]
+    public static void EffectBeforeWaitUnderLabelKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        checked
+        {
+            opened:
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) };
+            int q = Join(ones[0] switch { 0 => Log(log, t, 4), _ => Log(log, t, 6) }, Wait(log, t, 5));
+            Log(log, t, a.Value + q);
+        }
+
+        Log(log, t, 8);
+    }
+
+    // An out variable that is read after the next wait lives in the frame
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void OutVariableAcrossWaitUnderLabelKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        {
+            opened:
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) };
+            checked
+            {
+                int q = ones[0];
+                Gpu.SyncThreads();
+                q += LogOut(log, t, 5, out int next);
+                Log(log, t, next);
+                Gpu.SyncThreads();
+                Log(log, t, q + next);
+            }
+
+            Log(log, t, a.Value);
+        }
+
+        Log(log, t, 8);
+    }
+
+    // The same without a using
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void OutVariableAcrossWaitInBlockKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        {
+            int q = ones[0];
+            Gpu.SyncThreads();
+            q += LogOut(log, t, 5, out int next);
+            Log(log, t, next);
+            Gpu.SyncThreads();
+            Log(log, t, q + next);
+        }
+
+        Log(log, t, 8);
+    }
+
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void OutVariableAcrossWaitInSectionKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        switch (ones[0])
+        {
+            case 1:
+                int q = ones[0];
+                Gpu.SyncThreads();
+                q += LogOut(log, t, 5, out int next);
+                Log(log, t, next);
+                Gpu.SyncThreads();
+                Log(log, t, q + next);
+                break;
+            default:
+                break;
+        }
+
+        Log(log, t, 8);
+    }
+
+    // The state machine does not split the switch, so the kernel runs on stacks
+    [GpuKernel]
+    public static void StatementInNullableSwitchKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        int? chosen = ones[0];
+        switch (chosen)
+        {
+            case 1:
+                using (UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+                       b = new UsingSplitRecorder { Log = log, Slot = t, Value = Wait(log, t, 4) })
+                {
+                    Log(log, t, a.Value + b.Value);
+                }
+
+                break;
+            default:
+                Log(log, t, 9);
+                break;
         }
 
         Log(log, t, 8);

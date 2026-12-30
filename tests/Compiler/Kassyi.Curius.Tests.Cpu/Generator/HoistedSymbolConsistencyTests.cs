@@ -75,6 +75,14 @@ public class HoistedSymbolConsistencyTests
                     continue;
                 }
 
+                // [WHY] The state machine does not split a switch on a nullable value, so this kernel runs on stacks and
+                // its lowered body is not emitted.
+                if (methodLabel == "UsingSplitDifferentialKernels.StatementInNullableSwitchKernel" &&
+                    !lowered.UnsplitPoints.IsEmpty)
+                {
+                    continue;
+                }
+
                 loweredCount++;
                 VerifyLoweredMethod(methodLabel, symbol, lowered, model, dialect, violations);
             }

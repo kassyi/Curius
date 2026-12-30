@@ -5568,6 +5568,8 @@
 - {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitCalls.WaitOut", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.ActiveMaskBeforeKernel", kind: "Kernel", count: 1}
 - {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.ArgumentBeforeWaitKernel", kind: "Kernel", count: 1}
+- {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.CheckedOperandWaitsKernel", kind: "Kernel", count: 1}
+- {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.ConversionBeforeWaitKernel", kind: "Kernel", count: 1}
 - {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.DeclarationAfterBarrierInBlockKernel", kind: "Kernel", count: 1}
 - {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.DeclarationInBranchKernel", kind: "Kernel", count: 1}
 - {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.DeclarationInCheckedBlockKernel", kind: "Kernel", count: 1}
@@ -5578,6 +5580,10 @@
 - {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.DeclarationWithSwitchExpressionKernel", kind: "Kernel", count: 1}
 - {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.DeviceFunctionScopeKernel", kind: "Kernel", count: 1}
 - {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.DiscardedOutArgumentsKernel", kind: "Kernel", count: 1}
+- {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.EffectBeforeWaitInBlockKernel", kind: "Kernel", count: 1}
+- {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.EffectBeforeWaitInCheckedBlockKernel", kind: "Kernel", count: 1}
+- {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.EffectBeforeWaitInLoopKernel", kind: "Kernel", count: 1}
+- {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.EffectBeforeWaitUnderLabelKernel", kind: "Kernel", count: 1}
 - {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.ExplicitDisposeKernel", kind: "Kernel", count: 1}
 - {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.ExpressionDeclaresVariableKernel", kind: "Kernel", count: 1}
 - {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.ExpressionInLoopKernel", kind: "Kernel", count: 1}
@@ -5591,10 +5597,15 @@
 - {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.JumpsOutOfScopeKernel", kind: "Kernel", count: 1}
 - {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.LabeledDeclarationBeforeWaitKernel", kind: "Kernel", count: 1}
 - {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.OutArgumentNamedUnderscoreKernel", kind: "Kernel", count: 1}
+- {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.OutVariableAcrossWaitInBlockKernel", kind: "Kernel", count: 1}
+- {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.OutVariableAcrossWaitInSectionKernel", kind: "Kernel", count: 1}
+- {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.OutVariableAcrossWaitUnderLabelKernel", kind: "Kernel", count: 1}
 - {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.OutVariableOfEarlierInitializerKernel", kind: "Kernel", count: 1}
 - {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.OutVariablesKernel", kind: "Kernel", count: 1}
+- {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.PatternBeforeWaitKernel", kind: "Kernel", count: 1}
 - {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.ReturnInScopeKernel", kind: "Kernel", count: 1}
 - {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.SameNameOfTwoTypesKernel", kind: "Kernel", count: 1}
+- {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.StatementInNullableSwitchKernel", kind: "Kernel", count: 1}
 - {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.StatementLaterInitializerWaitsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.ThreeVariablesKernel", kind: "Kernel", count: 1}
 - {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.UsingInScope", kind: "SuspendingDeviceFunction", count: 1}
@@ -15658,6 +15669,8 @@
 - {file: "TestCases/Diagnostics/UsingBarrierScope.cu.cs", method: "UsingBarrierScopeKernels.BarrierInUsingKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/UsingBarrierScope.cu.cs", method: "UsingBarrierScopeKernels.BarrierOutsideUsingKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/UsingBarrierScope.cu.cs", method: "UsingBarrierScopeKernels.ClassResourceKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/UsingSplitInitializer.cu.cs", method: "UsingSplitInitializerKernels.DeclarationOnStacks", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/UsingSplitInitializer.cu.cs", method: "UsingSplitInitializerKernels.DeclarationOnStateMachine", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/UsingSplitInitializer.cu.cs", method: "UsingSplitInitializerKernels.DeviceFunctionKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/UsingSplitInitializer.cu.cs", method: "UsingSplitInitializerKernels.Join", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/UsingSplitInitializer.cu.cs", method: "UsingSplitInitializerKernels.Join", reason: "None", count: 1}
