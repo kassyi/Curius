@@ -1098,6 +1098,57 @@ public static partial class SplitOperandOrderNestedDifferentialKernels
         }
     }
 
+    // A checked and an unchecked block (#3150)
+    [GpuKernel]
+    public static void CheckedKernel(int[] data, int[] other)
+    {
+        int t = ThreadIndex.X;
+        checked
+        {
+            data[t] = Combine(data[t], WriteAndWait(data, t));
+        }
+    }
+
+    [GpuKernel]
+    public static void CheckedWithMaskKernel(int[] data, int[] other)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int t = ThreadIndex.X;
+        checked
+        {
+            data[t] = Combine(data[t], WriteAndWait(data, t));
+        }
+    }
+
+    [GpuKernel]
+    public static void UncheckedKernel(int[] data, int[] other)
+    {
+        int t = ThreadIndex.X;
+        unchecked
+        {
+            data[t] = Combine(data[t], WriteAndWait(data, t));
+        }
+    }
+
+    [GpuKernel]
+    public static void UncheckedWithMaskKernel(int[] data, int[] other)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int t = ThreadIndex.X;
+        unchecked
+        {
+            data[t] = Combine(data[t], WriteAndWait(data, t));
+        }
+    }
+
     // The condition and a branch of an if in a loop
     [GpuKernel]
     public static void IfInForKernel(int[] data, int[] other)

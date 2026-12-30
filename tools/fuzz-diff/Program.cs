@@ -2,7 +2,7 @@ namespace Kassyi.Curius.Tools.FuzzDiff;
 
 /// <summary>
 /// Command-line entry point for <c>tools/fuzz-diff</c>.
-/// Dispatches the <c>gen</c>, <c>reduce</c>, <c>dedup</c>, <c>promote</c>, <c>compare</c>, and <c>run</c> subcommands
+/// Dispatches the <c>gen</c>, <c>reduce</c>, <c>dedup</c>, <c>promote</c>, <c>compare</c>, <c>run</c> and <c>matrix</c> subcommands
 /// via an <see cref="IFuzzCommand"/> table.
 /// </summary>
 public static class Program
@@ -20,6 +20,8 @@ public static class Program
           compare                  Compare the generated native and C# code of a base git ref and the working tree on generated kernels (no GPU).
           run                      Run the differential fuzzer: generate, build and run batches on each path, reduce
                                    failures and record findings (see 'run --help').
+          matrix                   Combine expression forms, places, types and split points without gaps and compare each
+                                   kernel with C# on the CPU paths (see 'matrix --help').
 
         Options for 'gen':
           --fuzz-seed <seed>       64-bit integer seed (decimal or 0x hex) for AST generation (default: 1).
@@ -88,6 +90,7 @@ public static class Program
         PromoteCommand.Instance,
         CompareCommand.Instance,
         RunCommand.Instance,
+        MatrixCommand.Instance,
     ];
 
     /// <summary>Gets the registered command table.</summary>

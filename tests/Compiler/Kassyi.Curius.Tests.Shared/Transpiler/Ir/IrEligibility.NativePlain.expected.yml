@@ -4696,6 +4696,8 @@
 - {file: "Differential/SplitOperandOrderDifferentialKernels.cu.cs", method: "SplitOperandOrderDifferentialKernels.SyncThenLong", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "Differential/SplitOperandOrderDifferentialKernels.cu.cs", method: "SplitOperandOrderDifferentialKernels.Triple", kind: "DeviceFunction", count: 1}
 - {file: "Differential/SplitOperandOrderDifferentialKernels.cu.cs", method: "SplitOperandOrderDifferentialKernels.Triple", reason: "None", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.CheckedKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.CheckedWithMaskKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.Combine", kind: "DeviceFunction", count: 1}
 - {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.Combine", reason: "None", count: 1}
 - {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.DeclarationInSwitchKernel", kind: "Kernel", count: 1}
@@ -4771,6 +4773,8 @@
 - {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.SyncGridBodyReturnOutWithMaskKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.SyncGridBodyReturnWithMaskKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.SyncGridBodyWithMaskKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.UncheckedKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.UncheckedWithMaskKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.UnsafeKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.UnsafeWithMaskKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.WhileKernel", kind: "Kernel", count: 1}
@@ -15009,6 +15013,12 @@
 - {file: "TestCases/Diagnostics/ParallelDependentCallForms.cu.cs", method: "ParallelFormsKernels.TargetTypedNewKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/ParallelDependentCallForms.cu.cs", method: "ParallelFormsKernels.UnaryOperatorKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/ParallelDependentCallForms.cu.cs", method: "ParallelFormsKernels.UsingStaticKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/ParameterAcrossCheckedStates.cu.cs", method: "ParameterAcrossCheckedStatesKernels.AfterUnchecked", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/ParameterAcrossCheckedStates.cu.cs", method: "ParameterAcrossCheckedStatesKernels.BoundAgainInChecked", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/ParameterAcrossCheckedStates.cu.cs", method: "ParameterAcrossCheckedStatesKernels.CallerKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/ParameterAcrossCheckedStates.cu.cs", method: "ParameterAcrossCheckedStatesKernels.InChecked", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/ParameterAcrossCheckedStates.cu.cs", method: "ParameterAcrossCheckedStatesKernels.OperandInChecked", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/ParameterAcrossCheckedStates.cu.cs", method: "ParameterAcrossCheckedStatesKernels.Suspend", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/ParameterAcrossStates.cu.cs", method: "ParameterAcrossStatesKernels.AfterActiveMask", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/ParameterAcrossStates.cu.cs", method: "ParameterAcrossStatesKernels.BoundAfterCall", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/ParameterAcrossStates.cu.cs", method: "ParameterAcrossStatesKernels.BoundAgain", kind: "SuspendingDeviceFunction", count: 1}
@@ -15600,6 +15610,9 @@
 - {file: "TestCases/Diagnostics/UsingBarrierScope.cu.cs", method: "UsingBarrierScopeKernels.BarrierInUsingKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/UsingBarrierScope.cu.cs", method: "UsingBarrierScopeKernels.BarrierOutsideUsingKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/UsingBarrierScope.cu.cs", method: "UsingBarrierScopeKernels.ClassResourceKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/UsingSplitOrder.cu.cs", method: "UsingSplitOrderKernels.LabeledDeclarationKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/UsingSplitOrder.cu.cs", method: "UsingSplitOrderKernels.LaterInitializerAfterBarrierKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/UsingSplitOrder.cu.cs", method: "UsingSplitOrderKernels.LaterInitializerInCheckedBlockKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/VectorIndexer.cs", method: "VectorIndexerCases.ComponentsKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/VectorIndexer.cs", method: "VectorIndexerCases.ReadKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/VectorIndexer.cs", method: "VectorIndexerCases.TwoAndFourComponentsKernel", kind: "Kernel", count: 1}
