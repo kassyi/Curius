@@ -5,12 +5,15 @@
 
 import type { ChildProcess } from "node:child_process";
 import * as crypto from "node:crypto";
+import * as fs from "node:fs";
 import * as path from "node:path";
 import type { QuarantineSummary } from "../protocol.ts";
+import { errorMessage } from "../history.ts";
 import type { ShellResult } from "../shell.ts";
 import { prefix, resolveStateDirectory } from "../system.ts";
 import {
   ArtifactCollector,
+  type PullArtifactsResult,
   pruneQuarantineDirs,
   QuarantineFolderName,
   RemoteStreamSanitizer,
@@ -19,7 +22,7 @@ import {
   validateQuarantineRootAncestors,
 } from "./artifact-collector.ts";
 import type { RemoteCommandPlan } from "./command-translator.ts";
-import { LogWriteBack } from "./log-writeback.ts";
+import { LogWriteBack, writeLocal } from "./log-writeback.ts";
 import { EmptyRemoteRules, type ResolvedRemoteRules } from "./rules.ts";
 import {
   bashQuote,
@@ -126,6 +129,7 @@ export function buildExecScript(options: ExecScriptOptions): string {
     `cd "$WS"`,
     integrityCheck,
     ...buildCleanupLines(options.remoteRules),
+    options.plan.resultsOut !== undefined ? `rm -rf -- ${bashQuote(options.plan.resultsOut)}` : "",
     mkdirDirs,
     removeOldLogs,
     cdSubdir,
@@ -167,6 +171,70 @@ export function buildExecScript(options: ExecScriptOptions): string {
   ]
     .filter(Boolean)
     .join("\n");
+}
+
+function countFiles(folder: string): number {
+  if (!fs.existsSync(folder)) {
+    return 0;
+  }
+  return fs.readdirSync(folder, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile()).length;
+}
+
+/** Copies the results of a declared script into its worktree; false when some are missing there. */
+function copyResults(
+  worktree: string,
+  out: string,
+  pulled: PullArtifactsResult,
+  remoteName: string,
+  cutOff: string | null,
+): boolean {
+  const below = (file: string): boolean => file.startsWith(`${out}/`);
+  const problems = pulled.rejectedFiles.filter((f) => below(f.path)).map((f) => `${f.path}: ${f.reason}`);
+  if (!pulled.complete || pulled.quarantineBlocked === true) {
+    problems.push("not all files arrived");
+  }
+  if (cutOff !== null) {
+    problems.push(`the run ${cutOff}`);
+  }
+  let copied = 0;
+  for (const file of pulled.writtenFiles.filter(below)) {
+    try {
+      writeLocal({ root: worktree, local: file }, fs.readFileSync(path.join(pulled.quarantineDir, ...file.split("/"))));
+      copied++;
+    } catch (error) {
+      problems.push(`${file}: ${errorMessage(error)}`);
+    }
+  }
+  if (copied === 0 && problems.length === 0) {
+    problems.push("the script wrote no result file there");
+  }
+  const older = countFiles(path.join(worktree, ...out.split("/"))) - copied;
+  prefix(
+    `remote ${remoteName}: copied ${copied} result file(s) to ${out}` +
+      (older > 0 ? `; ${older} other file(s) there are from earlier runs` : ""),
+  );
+  if (problems.length > 0) {
+    const shown = problems.slice(0, 3).map(sanitizeRemoteLogText).join("; ");
+    prefix(`remote ${remoteName}: ${problems.length} problem(s) with the results in ${out}, do not use them: ${shown}`);
+  }
+  return problems.length === 0;
+}
+
+/** The results of the last run of a declared script are no sources: they are neither sent nor checked before the run. */
+function rulesOfPlan(plan: RemoteCommandPlan, rules: ResolvedRemoteRules): ResolvedRemoteRules {
+  return plan.resultsOut === undefined
+    ? rules
+    : { ...rules, syncExcludePrefixes: [...rules.syncExcludePrefixes, `${plan.resultsOut}/`] };
+}
+
+/** The runner of one plan. */
+export function runnerOfPlan(
+  transport: RemoteTransport,
+  plan: RemoteCommandPlan,
+  stateDir: string,
+  rules: ResolvedRemoteRules,
+): RemoteRunner {
+  return new RemoteRunner(transport, stateDir, rulesOfPlan(plan, rules));
 }
 
 /** Facade coordinating WorkspaceSyncer, RemoteTransport, and ArtifactCollector. */
@@ -411,6 +479,10 @@ export class RemoteRunner {
         // The caller would read the missing log as an empty success
         runResult.code = 1;
       }
+      if (plan.resultsOut !== undefined && !copyResults(plan.worktree, plan.resultsOut, pulled, spec.name, cutOff)) {
+        // The caller would read the results of an earlier run
+        runResult.code = runResult.code === 0 ? 1 : runResult.code;
+      }
       if (pulled.crashedTests.length > 0) {
         prefix(
           `remote ${spec.name}: test host crashed/aborted while running: ` +
@@ -483,7 +555,7 @@ export function executeRemotePlan(
   signal?: AbortSignal,
   jobId?: number,
 ): Promise<RemoteRunResult> {
-  return new RemoteRunner(new SshTransport(remote), stateDir, remoteRules).execute(
+  return runnerOfPlan(new SshTransport(remote), plan, stateDir, remoteRules).execute(
     plan,
     onChild,
     undefined,

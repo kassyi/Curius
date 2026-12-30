@@ -48,6 +48,7 @@ import {
   parseRemoteSha256Output,
   WorkspaceSyncer,
 } from "./syncer.ts";
+import { RemoteScriptChecks } from "./script-checks.ts";
 import { RemoteTranslatorChecks } from "./translator-checks.ts";
 
 function makeRulesHost(): PluginHost {
@@ -1169,6 +1170,7 @@ export const RemoteChecks: Record<string, (assert: AssertModule) => void | Promi
   ...RemoteTranslatorChecks,
   ...RemoteExecutorChecks,
   ...RemoteLogWriteBackChecks,
+  ...RemoteScriptChecks,
   ...RemoteServerChecks,
   ...RemoteRequirementChecks,
 };

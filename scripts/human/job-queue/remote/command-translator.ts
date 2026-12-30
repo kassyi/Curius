@@ -18,6 +18,7 @@ import {
 } from "./env-policy.ts";
 import { logFileFor, type RemoteLogFile } from "./log-writeback.ts";
 import { EmptyRemoteRules, type ResolvedRemoteRules } from "./rules.ts";
+import { readDeclaredScript, type ScriptDeclaration } from "./script-declaration.ts";
 import { bashQuote } from "./spec.ts";
 
 export interface RemoteCommandPlan {
@@ -35,6 +36,8 @@ export interface RemoteCommandPlan {
   redirectedResultsDirs?: string[];
   /** Logs the command writes by redirection: cleared on both sides before the run, copied back after it. */
   logs?: RemoteLogFile[];
+  /** Folder of the results of a declared script (script-declaration.ts): emptied before the run, copied back after. */
+  resultsOut?: string;
   /** Optional grant-line note from plugins (e.g. "4 MSBuild nodes"). */
   note?: string;
 }
@@ -51,6 +54,10 @@ export interface TranslateOptions {
   platform?: NodeJS.Platform;
   /** Aggregated remote offload rules contributed by active plugins. */
   remoteRules?: ResolvedRemoteRules;
+  /** Translates nothing but one declared script. */
+  scriptsOnly?: boolean;
+  /** Told why a script with a job-queue line stays local. */
+  onLocal?: (reason: string) => void;
 }
 
 /** Lightweight Strategy encapsulating shell-dialect syntax differences (PowerShell / POSIX sh / cmd). */
@@ -111,6 +118,8 @@ const EnvironmentOptions = new Set(["-e", "--environment"]);
 const BaseNonPathValueOptions = EnvironmentOptions;
 const BasePathExtensions = new Set(["js", "ts", "json", "yml", "yaml"]);
 const BaseAllowedPrograms = new Set(["node", "echo"]);
+/** Programs that run a script; all but node only a declared one. */
+const ScriptPrograms = new Set(["bash", "node", "python", "python3"]);
 const BroadRepoDirs = new Set([".", "src", "tests", "docs", "tools", "scripts", ".github", ".agents"]);
 const ForbiddenCollectPrefixes = [
   ".git",
@@ -682,7 +691,11 @@ function parseAndValidateStatements(
       continue;
     }
 
-    if (!BaseAllowedPrograms.has(progLower) && !rules.allowedPrograms.has(progLower)) {
+    if (
+      !BaseAllowedPrograms.has(progLower) &&
+      !rules.allowedPrograms.has(progLower) &&
+      !(ScriptPrograms.has(progLower) && statements.length === 1)
+    ) {
       return null;
     }
     const rawSegEnv = parseSegEnv(parts.env, options.shell);
@@ -956,7 +969,8 @@ function rewriteStatementToBash(
       return null;
     }
   }
-  const outWords = [bashQuote(stmt.program), ...(rewritten.args ?? translatedArgs).map((arg) => bashQuote(arg))];
+  const program = stmt.program === "python" ? "python3" : stmt.program;
+  const outWords = [bashQuote(program), ...(rewritten.args ?? translatedArgs).map((arg) => bashQuote(arg))];
   const outRedirs = rewriteRedirections(stmt.redirections, stmt.cwd, shell, targetWorktree, remoteBaseDir, addLog);
   if (outRedirs === null) {
     return null;
@@ -1018,6 +1032,33 @@ export function translateForRemote(command: string, options: TranslateOptions): 
   }
   const target = resolveSingleWorktree(validated.worktrees, validated.finalCwd, options.worktree);
   if (target === null) {
+    return null;
+  }
+
+  let script: { declaration: ScriptDeclaration } | undefined;
+  const only = validated.parsed[0] as ParsedStatement;
+  if (ScriptPrograms.has(only.program) && validated.parsed.length === 1) {
+    const read = readDeclaredScript({
+      program: only.program,
+      args: only.args,
+      cwd: only.cwd,
+      worktree: target.targetWorktree,
+      callerEnv: options.env,
+      commandEnv: new Set([...Object.keys(env), ...Object.keys(only.segEnv)]),
+      rules,
+      platform,
+    });
+    if (read.kind === "local") {
+      options.onLocal?.(read.reason);
+      return null;
+    }
+    script = read.kind === "remote" ? read : undefined;
+  }
+  if (
+    script === undefined &&
+    (options.scriptsOnly === true ||
+      !(BaseAllowedPrograms.has(only.program) || rules.allowedPrograms.has(only.program)))
+  ) {
     return null;
   }
 
@@ -1097,6 +1138,30 @@ export function translateForRemote(command: string, options: TranslateOptions): 
     }
     bashParts.push(core);
   }
+  if (script !== undefined) {
+    const { build, config, out } = script.declaration;
+    if (out !== undefined && !addCollect(out, "dir")) {
+      options.onLocal?.(`out=${out} is a folder that no worker may write`);
+      return null;
+    }
+    if (out !== undefined) {
+      const folder = bashQuote(path.posix.relative(target.remoteCwdRel, out));
+      const left = "! -type f ! -type d -o -name '*.dmp' -o -name '*.gcdump' -o -name '*.binlog'";
+      // The collection skips these without a word
+      bashParts.push(
+        "&&",
+        `if find ${folder} ${left} 2>/dev/null | grep -q .; then ` +
+          `echo '[job-queue] the results hold a link or a dump, which does not come back' >&2; exit 1; fi`,
+      );
+    }
+    if (build !== undefined) {
+      const project = path.posix.relative(target.remoteCwdRel, build);
+      bashParts.unshift(
+        `dotnet build ${bashQuote(project)} -c ${config ?? "Debug"} -v q -nologo -m:${Math.max(1, options.cpus)}`,
+        "&&",
+      );
+    }
+  }
 
   for (const [key, value] of Object.entries(rules.defaultEnv)) {
     if (!hasEnvKey(env, key, platform)) {
@@ -1127,6 +1192,7 @@ export function translateForRemote(command: string, options: TranslateOptions): 
     collectPaths: [...collectMap.values()],
     ...(resultsDirs.length > 0 ? { redirectedResultsDirs: resultsDirs } : {}),
     ...(logs.size > 0 ? { logs: [...logs.values()] } : {}),
+    ...(script?.declaration.out !== undefined ? { resultsOut: script.declaration.out } : {}),
     ...(prepared.note !== undefined ? { note: prepared.note } : {}),
   };
 }

@@ -773,6 +773,38 @@ can never be compiled or executed by a subsequent local build):
     attributes on Windows first and never following symlinks or junctions. `status <id>` marks the quarantine path
     `(pruned)` (`"pruned": true` with `--json`) once its directory is gone.
 
+## Declared scripts on a worker
+
+A script stays local unless one of its first ten lines says that it gives the same answer on a Linux worker
+(`remote/script-declaration.ts`):
+
+```sh
+# job-queue: remote-ok build=probe/App/App.csproj out=probe/out
+```
+
+(`//` instead of `#` in JavaScript.) The other items are optional; paths are relative to the worktree:
+
+| Item | Meaning |
+| :-- | :-- |
+| `build=<project>` | The worker runs `dotnet build <project>` first. Needed when the script or its command uses earlier build output (`NODEPS`, `--no-build`, a path through `bin/` or `obj/`) |
+| `config=Release` | The configuration of that build; `Debug` without it |
+| `out=<folder>` | The folder of the results, not below `tmp/`. The worker empties it before the run; afterwards its text files (`.log`, `.txt`, `.json`, `.md`, `.csv`, `.tsv`, `.xml`, `.trx`) are copied to the same folder of the local worktree |
+
+-   **Which commands:** one `bash <script>`, `node <script>` or `python -I <script>`, with `NAME=value` before it and
+    redirections as for logs above. A script without the line stays local without a message, as before. A script that
+    loses the line while its job waits runs locally as well.
+-   **What keeps a declared script local**, with one line that says why: an unknown or repeated item; a script that a
+    worker does not get (`tmp/`, ignored by git) or that is named by an absolute path; an argument that may name a path
+    outside the worktree; a bash script with CRLF line endings; a path spelled in another case than on the disk; an
+    `out=` folder that holds anything but untracked result files, or the script or project itself; and a variable that
+    is set in the caller's environment, that the script names and that is not sent (write it in the command:
+    `NAME=value bash ...`). Only the script itself is read, not the scripts it calls.
+-   **Results that are not complete** (a stopped run, a cut connection, no file at all, a link, a dump, a file of another
+    kind or over the limits of the quarantine) are named in one line and turn exit code 0 into 1. Files of earlier runs
+    stay in the local folder, as they do when the script runs locally; the line at the end says how many there are.
+    Files that the script writes elsewhere stay on the worker without a message.
+-   The plugins are not asked about a declared script (`checkOffload`): its author answered for it.
+
 ## Remote offload routing and Windows-only tests
 
 -   **What a worktree must hold (`remoteRequires`)**: every worktree builds in the same workspace of a worker, so a
