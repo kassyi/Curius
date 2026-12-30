@@ -33,7 +33,10 @@ internal static class HostAliasPlacement
     /// its <see cref="HostAliasGroup.Leader"/> and <paramref name="offsets"/> are set before.
     /// </summary>
     /// <param name="group">The group.</param>
-    /// <param name="ranges">The range list of <see cref="HostAliasGroups.Find(ReadOnlySpan{nint}, ReadOnlySpan{byte}, string)"/>.</param>
+    /// <param name="ranges">
+    /// The range list of
+    /// <see cref="HostAliasGroups.Find(ReadOnlySpan{nint}, ReadOnlySpan{byte}, string, HostAliasLayoutSource)"/>.
+    /// </param>
     /// <param name="groupOf">The group of each argument.</param>
     /// <param name="g">The number of the group.</param>
     /// <param name="layouts">The layouts of the converted element types.</param>

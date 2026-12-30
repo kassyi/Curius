@@ -1,3 +1,5 @@
+#nullable enable
+
 namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 // Properties checked here (property-test-design §1): the vector expressions and the matrix require every operand

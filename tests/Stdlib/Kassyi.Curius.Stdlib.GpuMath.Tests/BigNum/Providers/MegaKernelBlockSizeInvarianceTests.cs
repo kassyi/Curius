@@ -1,3 +1,5 @@
+#nullable enable
+
 using System.Runtime.InteropServices;
 using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 using Xunit.Abstractions;

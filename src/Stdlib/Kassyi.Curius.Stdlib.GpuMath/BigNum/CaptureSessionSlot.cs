@@ -93,7 +93,9 @@ internal sealed class CaptureSessionSlot(IntPtr workspaceStream)
     /// <summary>
     /// Ends <paramref name="deferral"/> (after the capture ended, also when it failed).
     /// </summary>
-    /// <param name="deferral">The deferral returned by <see cref="Begin(IntPtr)"/> or <see cref="TryBegin"/>.</param>
+    /// <param name="deferral">
+    /// The deferral returned by <see cref="Begin(IntPtr)"/> or <see cref="TryBegin(IntPtr, out CaptureDeferral)"/>.
+    /// </param>
     /// <returns>
     /// The buffers freed during the capture and not taken again, which now belong to the graph, and the handles the
     /// capture read that the graph does not own (operands and target), whose liveness the graph checks before a launch.

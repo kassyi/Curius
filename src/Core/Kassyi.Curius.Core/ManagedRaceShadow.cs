@@ -167,6 +167,7 @@ internal sealed class RacePage
     /// <summary>The bytes one page takes: a record and two sites per element.</summary>
     public const int Bytes = Elements * (16 + 4 + 4);
 
+#pragma warning disable SA1401 // Read or written while an access is checked: fields for speed
     /// <summary>The records.</summary>
     public readonly RaceEntry[] Entries = new RaceEntry[Elements];
 
@@ -175,6 +176,7 @@ internal sealed class RacePage
 
     /// <summary>The site of the one read of each element.</summary>
     public readonly int[] ReadSite = new int[Elements];
+#pragma warning restore SA1401
 
     /// <summary>Makes every element empty.</summary>
     public void Clear()
@@ -194,12 +196,18 @@ internal sealed class RaceExt
     private int[] _freeSets = new int[2];
     private int _freeCount;
 
+    // The number of lane sets taken so far
+    private int _setCount;
+
+#pragma warning disable SA1401 // Array.Resize takes Bodies by ref; the loop over the bodies reads Count
     /// <summary>The bodies, the first <see cref="Count"/> of them in use.</summary>
     public RaceBody[] Bodies = new RaceBody[2];
 
     /// <summary>The number of bodies in use.</summary>
     public int Count;
+#pragma warning restore SA1401
 
+#pragma warning disable SA1401 // Array.Resize takes the arrays of the lane sets by ref
     /// <summary>The lanes of each lane set as a mask.</summary>
     public uint[] SetMask = new uint[2];
 
@@ -208,9 +216,7 @@ internal sealed class RaceExt
 
     /// <summary>The site of each lane of each lane set, indexed like <see cref="SetClock"/>.</summary>
     public int[] SetSite = new int[64];
-
-    /// <summary>The number of lane sets taken so far.</summary>
-    public int SetCount;
+#pragma warning restore SA1401
 
     /// <summary>The approximate size in bytes of what the extension holds on to.</summary>
     public int Bytes =>
@@ -220,7 +226,7 @@ internal sealed class RaceExt
     public void Reset()
     {
         Count = 0;
-        SetCount = 0;
+        _setCount = 0;
         _freeCount = 0;
     }
 
@@ -261,7 +267,7 @@ internal sealed class RaceExt
         SetMask = (uint[])source.SetMask.Clone();
         SetClock = (uint[])source.SetClock.Clone();
         SetSite = (int[])source.SetSite.Clone();
-        SetCount = source.SetCount;
+        _setCount = source._setCount;
         _freeSets = (int[])source._freeSets.Clone();
         _freeCount = source._freeCount;
         for (var i = 0; i < source.Count; i++)
@@ -296,14 +302,14 @@ internal sealed class RaceExt
         }
         else
         {
-            if (SetCount == SetMask.Length)
+            if (_setCount == SetMask.Length)
             {
                 Array.Resize(ref SetMask, SetMask.Length * 2);
                 Array.Resize(ref SetClock, SetClock.Length * 2);
                 Array.Resize(ref SetSite, SetSite.Length * 2);
             }
 
-            set = SetCount++;
+            set = _setCount++;
         }
 
         SetMask[set] = 0;
