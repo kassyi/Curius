@@ -296,7 +296,7 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
         ["bash ../probe/go.sh", path.join(worktree, "mine")],
         ["bash ../probe/go.sh", path.join(worktree, "empty")],
         ["bash ../go.sh", path.join(worktree, "probe", "out")],
-        ...(process.platform === "win32" ? [["bash go.sh", path.join(worktree, "Probe")] as const] : []),
+        ...(fs.existsSync(path.join(worktree, "Probe")) ? [["bash go.sh", path.join(worktree, "Probe")] as const] : []),
       ] as const) {
         const outcome = translate(worktree, command, {}, cwd);
         assert.strictEqual(outcome.plan, null, `${command} in ${cwd}`);
@@ -403,8 +403,8 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
         ".",
         "probe/App/bin/x",
         "node_modules",
-        "Data/x.json",
-        "DATA",
+        // Where case makes no difference, these are files here and none on the worker; elsewhere they are on neither
+        ...(fs.existsSync(path.join(worktree, "DATA")) ? ["Data/x.json", "DATA"] : []),
       ]) {
         const command = `bash probe/go.sh ${word}`;
         assert.strictEqual(run(command).plan, null, command);
