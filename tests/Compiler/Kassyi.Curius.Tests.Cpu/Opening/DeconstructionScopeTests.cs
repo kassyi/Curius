@@ -1,0 +1,76 @@
+#nullable enable
+using Kassyi.Curius.Compiler.Opening;
+
+namespace Kassyi.Curius.Tests.Cpu.Opening;
+
+/// <summary>
+/// The closed list of the deconstructing assignments that are opened (<see cref="DeconstructionScope"/>), a form per row.
+/// A form that the list does not take keeps its text.
+/// </summary>
+[Category(TestCategory.Compiler)]
+public class DeconstructionScopeTests
+{
+    private const string OtherForms = "OtherDeconstructions";
+
+    private static readonly Lazy<Compilation> s_forms = new(static () =>
+        OpenedCompilations.Create(RoslynTestUtility.ReadTestCase("Opening/DeconstructionForms.cu.cs")));
+
+    [Theory]
+    [InlineData("Locals")]
+    [InlineData("Parameters")]
+    [InlineData("Fields")]
+    [InlineData("Elements")]
+    [InlineData("ElementsOfTwoDimensions")]
+    [InlineData("NewVariables")]
+    [InlineData("NewAndOldVariables")]
+    [InlineData("Discards")]
+    [InlineData("DiscardedConstants")]
+    [InlineData("Conversions")]
+    [InlineData("TupleOfACall")]
+    [InlineData("TupleOfAVariable")]
+    [InlineData("InsideABranch")]
+    [Scenario(TestScenario.HappyPath)]
+    public void Open_ListedForm_LeavesNoDeconstruction(string name)
+    {
+        var opened = OpenedCompilations.Open(s_forms.Value, name);
+
+        Assert.Contains(OpenedCompilations.GetMethod(s_forms.Value, name).DescendantNodes(),
+            DeconstructionScope.IsDeconstruction);
+        Assert.DoesNotContain(opened.DescendantNodes(), DeconstructionScope.IsDeconstruction);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Open_OtherForms_KeepTheirText()
+    {
+        var others = OpenedCompilations.GetMethod(s_forms.Value, "HostMethod").Parent;
+        Assert.NotNull(others);
+        var forms = others.ChildNodes()
+            .OfType<MethodDeclarationSyntax>()
+            .Where(static method => method.DescendantNodes().Any(DeconstructionScope.IsDeconstruction))
+            .ToArray();
+
+        // A form that is added to the test case is checked without a row of its own
+        Assert.Equal(27, forms.Length);
+        Assert.Equal(OtherForms, ((ClassDeclarationSyntax)others).Identifier.ValueText);
+        Assert.All(forms, static form =>
+            Assert.True(form.IsEquivalentTo(OpenedCompilations.Open(s_forms.Value, form.Identifier.ValueText)),
+                form.Identifier.ValueText));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Open_AllForms_CompileWithoutErrors()
+    {
+        var opened = OpenedSources.Of(s_forms.Value);
+
+        Assert.Empty(GetErrors(s_forms.Value));
+        Assert.Empty(GetErrors(opened));
+    }
+
+    private static string[] GetErrors(Compilation compilation) =>
+        compilation.GetDiagnostics()
+            .Where(static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
+            .Select(static diagnostic => diagnostic.ToString())
+            .ToArray();
+}
