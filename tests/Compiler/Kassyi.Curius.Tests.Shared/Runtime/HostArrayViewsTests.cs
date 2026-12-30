@@ -141,14 +141,6 @@ public class HostArrayViewsTests
     [Scenario(TestScenario.Boundary)]
     public async Task Pin_ManagerThatCannotPin_CollectionsMoveTheMemory_AddressStaysOnTheElement()
     {
-        using var stop = new CancellationTokenSource();
-        var collections = Task.Run(() =>
-        {
-            while (!stop.IsCancellationRequested)
-            {
-                GC.Collect(0, GCCollectionMode.Forced, blocking: true, compacting: true);
-            }
-        });
         var wrong = 0;
         for (var i = 0; i < 64; i++)
         {
@@ -156,17 +148,25 @@ public class HostArrayViewsTests
             _ = new int[64];
             int[] values = [i, i + 1, i + 2];
             var handles = new List<IntPtr>();
+
+            // One collection per view, awaited before the next: a loop of blocking collections stops every other test of
+            // the process (up to 100 s on the Linux CI runner)
+            var duringPin = Task.Run(CompactYoungObjects);
             var address = HostArrayViews.Pin<int>(new CountingManager(values, false).Memory[1..], handles);
+
+            // Moves the memory if nothing holds it
+            CompactYoungObjects();
             values[1] = -i - 1;
             wrong += Marshal.ReadInt32(address) == -i - 1 ? 0 : 1;
             HostArrayViews.Free(handles);
+            await duringPin;
         }
-
-        await stop.CancelAsync();
-        await collections;
 
         Assert.Equal(0, wrong);
     }
+
+    private static void CompactYoungObjects() =>
+        GC.Collect(0, GCCollectionMode.Forced, blocking: true, compacting: true);
 
     [Fact]
     [Scenario(TestScenario.Boundary)]
