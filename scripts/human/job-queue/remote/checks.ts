@@ -180,6 +180,27 @@ export const RemoteChecks: Record<string, (assert: AssertModule) => void | Promi
     assert.deepStrictEqual(wantedAfter(makeJob(6), failedAt(0, "remote-only")), ["ubuntu"]);
     assert.deepStrictEqual(wantedAfter(makeJob(7), failedAt(0, "spillover")), [], "a free slot here comes first");
 
+    // A job that runs on another worker did not miss this one
+    const two = new Scheduler<SchedulerJob>(8, 0, "hrrn", 65536, undefined, [
+      makeRemote({ name: "other", slots: 1, memoryMb: 6144, mode: "prefer-remote", probe }),
+      makeRemote({ slots: 1, memoryMb: 6144, mode: "prefer-remote", probe }),
+    ]);
+    two.recordRemoteProbe("ubuntu", { ok: false, value: null, at: 0, generation: 0, why: "exit 255" });
+    two.recordRemoteProbe("other", { ok: true, value: 4096, at: minute, generation: 0 });
+    const elsewhere = makeJob(10);
+    assert.deepStrictEqual(wantedAfter(elsewhere, two), []);
+    assert.strictEqual(elsewhere.remote, "other");
+
+    // Nor did a job that started here because the healthy worker was full, once that probe is no longer fresh
+    const full = failedAt(0);
+    full.recordRemoteProbe("ubuntu", { ok: true, value: 4096, at: minute, generation: 0 });
+    const there = makeJob(11);
+    const here = makeJob(12);
+    assert.deepStrictEqual(full.enqueue(there, minute), [there]);
+    assert.deepStrictEqual(full.enqueue(here, minute), [here]);
+    assert.deepStrictEqual([there.remote, here.remote], ["ubuntu", undefined]);
+    assert.deepStrictEqual(full.remoteProbesWanted(10 * minute), []);
+
     // No ssh for it beside a job that has this machine alone
     const quiet = failedAt(0);
     assert.deepStrictEqual(wantedAfter(makeJob(8), quiet), ["ubuntu"]);
