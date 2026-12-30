@@ -92,19 +92,24 @@ public class CpuModelFallbackDiagnosticsTests
         return data;
     }
 
-    // Each form without a kernel in the library, with one that asks for no model and with one that asks for the state
-    // machine
-    public static TheoryData<string, string> UnsplitForms()
+    // The libraries that build without an error. For CUDA: each form without a kernel, with one that asks for no model
+    // and with one that asks for the state machine. For the CPU: the forms that are not reported where no kernel reaches
+    // them
+    public static TheoryData<string, string, string> UnsplitForms()
     {
-        var data = new TheoryData<string, string>();
+        var data = new TheoryData<string, string, string>();
         foreach (var form in s_unsplitForms.Keys)
         {
-            var isGrid = form == "GridInUsing";
-            data.Add(form, "");
-            data.Add(form, isGrid ? "[GpuKernel(Cooperative = true)]" : "[GpuKernel]");
-            data.Add(form, isGrid
+            var isGrid = IsGrid(form);
+            data.Add("Cuda", form, "");
+            data.Add("Cuda", form, isGrid ? "[GpuKernel(Cooperative = true)]" : "[GpuKernel]");
+            data.Add("Cuda", form, isGrid
                 ? "[GpuKernel(CpuExecutionModel.StateMachine, Cooperative = true)]"
                 : "[GpuKernel(CpuExecutionModel.StateMachine)]");
+            if (isGrid || form == "LabeledUsing")
+            {
+                data.Add("Cpu", form, "");
+            }
         }
 
         return data;
@@ -159,26 +164,28 @@ public class CpuModelFallbackDiagnosticsTests
         Assert.Equal(!reported, IsStackOnly(library, "Held"));
     }
 
-    // A CUDA build reports no split point that the state machine leaves unsplit, so the record must not offer that state
-    // machine, whatever model a kernel of the library asks for: another assembly would run past the barrier in silence.
-    // The warp collectives need no block barrier, so a consumer has no stacks for them and reports the use (CURI0089)
+    // A library that reports no split point that the state machine leaves unsplit must not offer that state machine in
+    // its record, whatever model a kernel of the library asks for: another assembly would run past the barrier in
+    // silence. A CUDA build reports none, and a CPU build no SyncGrid in a function that no kernel reaches.
+    // A consumer has no stacks for the warp collectives, which need no block barrier, nor for the cooperative kernel of
+    // a SyncGrid, and reports the use (CURI0089)
     // mutant: asking the findings instead of the split points fails each form but LabeledUsing; not asking for the split
-    // points fails LabeledUsing under the StateMachine kernel too
+    // points fails LabeledUsing under the StateMachine kernel too; asking only in a CUDA build fails SyncGrid for Cpu
     [Theory]
     [MemberData(nameof(UnsplitForms))]
     [Scenario(TestScenario.SadPath)]
-    public async Task ExportRecord_SplitPointLeftUnsplitInACudaBuild_IsStackOnlyWhateverTheKernelAsksFor(
+    public async Task ExportRecord_SplitPointLeftUnsplitWithoutAReport_IsStackOnlyWhateverTheKernelAsksFor(
+        string dialect,
         string form,
         string kernel)
     {
-        var isGrid = form == "GridInUsing";
         var source = UnsplitSource(s_unsplitForms[form], kernel);
         var options = Options("", "");
 
-        var library = DeviceLibraryBuilder.Build("ModelLib", options, source);
+        var library = DeviceLibraryBuilder.BuildForDialect("ModelLib", dialect, options, source);
 
         var build = await KernelDiagnostics.RunCompilationAsync(
-            RoslynTestUtility.CreateCompilation(source), "Cuda", options);
+            RoslynTestUtility.CreateCompilation(source), dialect, options);
         Assert.Empty(build.Analyzer.Concat(build.Generator).Where(static d => d.Severity == DiagnosticSeverity.Error));
         Assert.Equal((true, true, false),
             (IsStackOnly(library, "Held"), IsStackOnly(library, "CallsHeld"), IsStackOnly(library, "Kept")));
@@ -190,7 +197,7 @@ public class CpuModelFallbackDiagnosticsTests
 
             public static partial class Kernels
             {
-                [GpuKernel{{(isGrid ? "(Cooperative = true)" : "")}}]
+                [GpuKernel{{(IsGrid(form) ? "(Cooperative = true)" : "")}}]
                 public static void Kernel(int[] data) =>
                     data[ThreadIndex.X] = ModelCases.Functions.Held(data, ThreadIndex.X);
             }
@@ -427,9 +434,13 @@ public class CpuModelFallbackDiagnosticsTests
             "using var guard = new Guard { V = t }; return Warp.ShuffleXorSync(0xFFFFFFFFu, guard.V + 5, 1);",
         ["MaskInUsing"] = "using var guard = new Guard { V = t }; return (int)Warp.ActiveMask() + guard.V;",
         ["GridInUsing"] = "using var guard = new Guard { V = t }; Gpu.SyncGrid(); return guard.V;",
+        ["GridInUsingStatement"] = "using (var guard = new Guard { V = t }) { Gpu.SyncGrid(); return guard.V; }",
+        ["GridInFixed"] = "fixed (int* p = data) { p[t] = t + 5; Gpu.SyncGrid(); return p[t]; }",
         ["LabeledUsing"] =
             "data[t] = t + 5; labeled: using var guard = new Guard { V = t }; Gpu.SyncThreads(); return data[t ^ 1];"
     };
+
+    private static bool IsGrid(string form) => form.StartsWith("Grid", StringComparison.Ordinal);
 
     private static string UnsplitSource(string held, string attribute) => $$"""
         using System;

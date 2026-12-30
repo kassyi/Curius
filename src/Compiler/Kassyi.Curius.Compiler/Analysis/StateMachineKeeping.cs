@@ -59,8 +59,8 @@ internal static class StateMachineKeeping
     /// that no state boundary was made for, reported or not.
     /// </summary>
     /// <remarks>
-    /// [WHY] Not a question about the findings: they leave out a split point that the analyzer reports in a build with
-    /// CPU paths, and a CUDA build does not report it.
+    /// [WHY] Not a question about the findings: they leave out a split point whose place the analyzer checks, also where
+    /// it then reports nothing (a CUDA build, a grid barrier in a function that every path runs on stacks).
     /// </remarks>
     public static bool LeavesSplitPointUnsplit(GpuMember root)
     {
