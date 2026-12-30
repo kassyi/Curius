@@ -10,14 +10,14 @@ namespace Kassyi.Curius.Tools.FuzzDiff;
 /// <param name="Values">The value index of each axis.</param>
 /// <param name="IsStack">Whether the kernel asks for <c>CpuExecutionModel.Stack</c>; otherwise the model is
 /// <c>Auto</c>.</param>
-internal sealed record MatrixKernel(int Cell, int[] Values, bool IsStack)
+internal sealed record MatrixKernel(int Cell, int[] Values, bool IsStack) : IBatchKernel
 {
     /// <summary>The text that every local name of the kernel ends with, also in the generated C++.</summary>
-    internal string Id { get; } =
+    public string Id { get; } =
         string.Create(CultureInfo.InvariantCulture, $"Cell{Cell:D5}{(IsStack ? 'S' : 'A')}");
 
     /// <summary>The method name.</summary>
-    internal string Name => Id + "Kernel";
+    public string Name => Id + "Kernel";
 
     /// <summary>The model name in reports.</summary>
     internal string Model => IsStack ? "Stack" : "Auto";

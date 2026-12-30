@@ -1,15 +1,15 @@
 using System.Globalization;
 
-namespace Kassyi.Curius.Tools.FuzzDiff;
+namespace Kassyi.Curius.Tools.KernelBatch;
 
 /// <summary>A build error of one kernel.</summary>
 /// <param name="IsNative">Whether the C++ compiler reported it.</param>
 /// <param name="Code">The error code, or <c>error</c> when the compiler gives none.</param>
 /// <param name="Message">The rest of the line.</param>
-internal readonly record struct MatrixBuildError(bool IsNative, string Code, string Message);
+public readonly record struct KernelBuildError(bool IsNative, string Code, string Message);
 
 /// <summary>Finds the kernels that the errors of a failed batch build belong to.</summary>
-internal static class MatrixBuildErrors
+public static class KernelBuildErrors
 {
     private const string ErrorMark = ": error";
 
@@ -18,14 +18,15 @@ internal static class MatrixBuildErrors
     /// <param name="files">The full path and lines of each generated file, and whether it is C++.</param>
     /// <param name="kernels">The kernels of the batch.</param>
     /// <param name="sharedError">A C# error outside every kernel: the helpers are wrong, so no batch can build.</param>
-    internal static Dictionary<MatrixKernel, MatrixBuildError> Locate(
+    public static Dictionary<TKernel, KernelBuildError> Locate<TKernel>(
         string output,
         IReadOnlyList<(string Path, string[] Lines, bool IsNative)> files,
-        IReadOnlyList<MatrixKernel> kernels,
+        IReadOnlyList<TKernel> kernels,
         out string? sharedError)
+        where TKernel : class, IBatchKernel
     {
         sharedError = null;
-        var errors = new Dictionary<MatrixKernel, MatrixBuildError>();
+        var errors = new Dictionary<TKernel, KernelBuildError>();
         foreach (var line in output.AsSpan().EnumerateLines())
         {
             foreach (var (path, lines, isNative) in files)
@@ -39,7 +40,7 @@ internal static class MatrixBuildErrors
 
                 if (FindKernel(lines, number - 1, kernels) is { } kernel)
                 {
-                    errors.TryAdd(kernel, new MatrixBuildError(isNative, code, message));
+                    errors.TryAdd(kernel, new KernelBuildError(isNative, code, message));
                 }
                 else if (!isNative)
                 {
@@ -52,11 +53,12 @@ internal static class MatrixBuildErrors
     }
 
     /// <summary>
-    /// Returns the kernel whose <see cref="MatrixKernel.Id"/> stands on the line, or the one that stands both on the
+    /// Returns the kernel whose <see cref="IBatchKernel.Id"/> stands on the line, or the one that stands both on the
     /// nearest line above and on the nearest line below. Between two kernels the answer is <see langword="null"/>: a
     /// guess would drop the wrong one.
     /// </summary>
-    internal static MatrixKernel? FindKernel(string[] lines, int index, IReadOnlyList<MatrixKernel> kernels)
+    public static TKernel? FindKernel<TKernel>(string[] lines, int index, IReadOnlyList<TKernel> kernels)
+        where TKernel : class, IBatchKernel
     {
         if ((uint)index >= (uint)lines.Length)
         {
@@ -64,13 +66,13 @@ internal static class MatrixBuildErrors
         }
 
         var above = Nearest(-1);
-        return above is not null && above == Nearest(1) ? above : null;
+        return above is not null && ReferenceEquals(above, Nearest(1)) ? above : null;
 
-        MatrixKernel? Nearest(int step)
+        TKernel? Nearest(int step)
         {
             for (int i = index; i >= 0 && i < lines.Length; i += step)
             {
-                MatrixKernel? found = null;
+                TKernel? found = null;
                 foreach (var kernel in kernels)
                 {
                     if (lines[i].Contains(kernel.Id, StringComparison.Ordinal))
