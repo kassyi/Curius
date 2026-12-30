@@ -35,3 +35,51 @@ entries:
     lowering: stack
     reference: "#3229 (A pointer element is selected after a split in the value or in a later argument)"
     cells: form=call+named-arguments,place=pointer,first=in,later=index,split=shuffle-after
+  - kind: mismatch
+    code: "managed value"
+    reference: "#3247 (The managed path iterates a copy of an [InlineArray] variable in a foreach by value and misses the writes of the loop body)"
+    cells: surround=foreach-source,place=held-inline-array
+  - kind: mismatch
+    code: "native last"
+    reference: "#3423 (A member that changes its struct, called on a readonly field in an init accessor, runs on a copy on the native CPU and CUDA paths)"
+    cells: place=init-readonly-field,later=getter
+  - kind: mismatch
+    code: "native last+value"
+    reference: "#3423 (A member that changes its struct, called on a readonly field in an init accessor, runs on a copy on the native CPU and CUDA paths)"
+    cells: place=init-readonly-field,later=getter
+  - kind: managed-build
+    code: CS0103
+    reference: "#3424 (A local whose own initializer waits at a barrier and reads the local again fails the managed state machine build (CS0103, CS0165) without a diagnostic)"
+    cells: form=self-initializer,declaration=plain,split=shuffle-value+barrier-before+shuffle-after
+  - kind: native-build
+    code: C2440
+    reference: "#3433 (A lifted operator whose right operand waits at a barrier and assigns the left variable fails the native build (C2440) on the CPU state machine without a diagnostic)"
+    cells: form=lifted-or,first=read,split=shuffle-value+barrier-before+shuffle-after
+  - kind: diagnostic
+    code: CURI0062
+    reference: "docs/spec/en/03_bcl_api/diagnostics/CURI0062.md"
+    cells: form=coalesce+conditional-access,split=shuffle-value+barrier-before+shuffle-after
+  - kind: diagnostic
+    code: CURI0062
+    reference: "docs/spec/en/03_bcl_api/diagnostics/CURI0062.md"
+    cells: surround=using+using-declaration,split=shuffle-value+shuffle-after
+  - kind: diagnostic
+    code: CURI0062
+    reference: "docs/spec/en/03_bcl_api/diagnostics/CURI0062.md"
+    cells: place=ref-property,split=shuffle-value+barrier-before+shuffle-after
+  - kind: diagnostic
+    code: CURI0062
+    reference: "docs/spec/en/03_bcl_api/diagnostics/CURI0062.md"
+    cells: place=init-readonly-field,split=barrier-before
+  - kind: diagnostic
+    code: CURI0003
+    reference: "docs/spec/en/03_bcl_api/diagnostics/CURI0003.md"
+    cells: surround=using+using-declaration,split=barrier-before
+  - kind: diagnostic
+    code: CURI0018
+    reference: "docs/spec/en/03_bcl_api/diagnostics/CURI0018.md"
+    cells: place=init-readonly-field,split=shuffle-value+shuffle-after
+  - kind: diagnostic
+    code: CURI0137
+    reference: "docs/spec/en/03_bcl_api/diagnostics/CURI0137.md"
+    cells: place=init-readonly-field,split=shuffle-value+barrier-before+shuffle-after

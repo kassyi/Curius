@@ -26,6 +26,12 @@ internal enum MatrixAxisId
 
     /// <summary>Whether the later operand is in parentheses.</summary>
     Parens,
+
+    /// <summary>The statement around the form.</summary>
+    Surround,
+
+    /// <summary>How the local with the initial value of <c>x</c> is declared.</summary>
+    Declaration,
 }
 
 /// <summary>An axis: its name and its closed list of values. The first value is the plainest one.</summary>
@@ -39,7 +45,13 @@ internal sealed record MatrixAxis(string Name, IReadOnlyList<string> Values);
 /// <param name="Type">The C# type of <c>x</c>.</param>
 /// <param name="TypeSuffix">The suffix of the helpers for <paramref name="Type"/>.</param>
 /// <param name="Counted">Whether <c>x</c> is the field of a struct with a getter that changes it.</param>
-internal readonly record struct MatrixCellNames(string Id, string Type, string TypeSuffix, bool Counted)
+/// <param name="Width">A positive number that is the same for every thread but no constant.</param>
+internal readonly record struct MatrixCellNames(
+    string Id,
+    string Type,
+    string TypeSuffix,
+    bool Counted,
+    string Width = "BlockDimension.X")
 {
     /// <summary>The type stored at the place: the type of <c>x</c>, or the struct that holds it.</summary>
     internal string Element => Counted ? "Count" + TypeSuffix : Type;
@@ -55,29 +67,6 @@ internal readonly record struct MatrixCellNames(string Id, string Type, string T
         Counted ? $"new Count{TypeSuffix} {{ V = ({Type})({value}) }}" : $"({Type})({value})";
 }
 
-/// <summary>A place of <c>x</c>.</summary>
-/// <param name="Name">The value name.</param>
-/// <param name="IsIndexed">Whether the place is an element selected by the local <c>at</c>.</param>
-/// <param name="Declare">Declares the storage from the local <c>v</c>, which holds the initial value.</param>
-/// <param name="Storage">The storage; for an indexed place, what stands before the index.</param>
-internal sealed record MatrixPlace(
-    string Name,
-    bool IsIndexed,
-    Func<MatrixCellNames, string> Declare,
-    Func<MatrixCellNames, string> Storage);
-
-/// <summary>A form: a statement that evaluates <c>p</c>, then <c>q</c>, and sets the local <c>r</c>.</summary>
-/// <param name="Name">The value name.</param>
-/// <param name="Render">Writes the statement for the operands <c>p</c> and <c>q</c>.</param>
-/// <param name="RenderIn">Writes the statement when <c>x</c> itself is the <c>in</c> argument of the form, or
-/// <see langword="null"/> when the form has no argument of its own.</param>
-/// <param name="Logs">Whether the form has a side effect of its own between the operands.</param>
-internal sealed record MatrixForm(
-    string Name,
-    Func<MatrixCellNames, string, string, string> Render,
-    Func<MatrixCellNames, string, string, string>? RenderIn = null,
-    bool Logs = false);
-
 /// <summary>
 /// The closed tables of the matrix: every axis, its values and the C# each value stands for. A cell evaluates an operand
 /// that reads a location <c>x</c>, then an operand that writes <c>x</c>; C# fixes that order, so a path that swaps them
@@ -85,9 +74,17 @@ internal sealed record MatrixForm(
 /// </summary>
 internal static class MatrixAxes
 {
+    internal const string None = "none";
+    internal const string Yes = "yes";
     internal const string Compound = "compound";
-    internal const string ForInitializer = "for-init";
+    internal const string Coalesce = "coalesce";
+    internal const string ConditionalAccess = "conditional-access";
+    internal const string RefAndValue = "ref-and-value";
+    internal const string FixedBuffer = "fixed-buffer";
+    internal const string ForeachVariableField = "foreach-variable-field";
+    internal const string InitReadonlyField = "init-readonly-field";
     internal const string Read = "read";
+    internal const string Increment = "increment";
     internal const string InArgument = "in";
     internal const string LogOrder = "log";
     internal const string Assign = "assign";
@@ -95,118 +92,17 @@ internal static class MatrixAxes
     internal const string RefArgument = "ref";
     internal const string MutatingGetter = "getter";
     internal const string MoveIndex = "index";
-    internal const string NoSplit = "none";
+    internal const string ThisMethod = "this-method";
+    internal const string ExtensionBlock = "extension-block";
+    internal const string CheckedTarget = "checked-target";
     internal const string ShuffleValue = "shuffle-value";
     internal const string BarrierBefore = "barrier-before";
     internal const string ShuffleAfter = "shuffle-after";
-    internal const string FixedBuffer = "fixed-buffer";
-    internal const string Yes = "yes";
-
-    /// <summary>The forms.</summary>
-    internal static IReadOnlyList<MatrixForm> Forms { get; } =
-    [
-        new("binary", static (c, p, q) => $"{R(c)} = {p} * 3 + {q};"),
-        new(
-            "call",
-            static (c, p, q) => $"{R(c)} = Mix({p}, {q});",
-            static (c, x, q) => $"{R(c)} = MixIn{c.TypeSuffix}(in {x}, {q});"),
-        new(
-            "named-arguments",
-            static (c, p, q) => $"{R(c)} = Mix(y: {p}, x: {q});",
-            static (c, x, q) => $"{R(c)} = MixInLast{c.TypeSuffix}(y: in {x}, x: {q});"),
-        new("constructor", static (c, p, q) => $"var {c.Local("o")} = new Duo({p}, {q}); {ReadDuo(c)}"),
-        new(
-            "tuple",
-            static (c, p, q) =>
-                $"var {c.Local("t")} = ({p}, {q}); {R(c)} = {c.Local("t")}.Item1 * 3 + {c.Local("t")}.Item2;"),
-        new(
-            "deconstruction",
-            static (c, p, q) =>
-                $"int {c.Local("d")}, {c.Local("e")}; ({c.Local("d")}, {c.Local("e")}) = ({p}, {q}); " +
-                $"{R(c)} = {c.Local("d")} * 3 + {c.Local("e")};"),
-        new(
-            "nested-deconstruction",
-            static (c, p, q) =>
-                $"int {c.Local("d")}, {c.Local("e")}, {c.Local("f")}; " +
-                $"(({c.Local("d")}, {c.Local("e")}), {c.Local("f")}) = (({p}, 1), {q}); " +
-                $"{R(c)} = {c.Local("d")} * 3 + {c.Local("e")} + {c.Local("f")} * 5;"),
-        new(
-            "object-initializer",
-            static (c, p, q) => $"var {c.Local("o")} = new Duo {{ A = {p}, B = {q} }}; {ReadDuo(c)}"),
-        new(
-            "with",
-            static (c, p, q) =>
-                $"var {c.Local("b")} = new Duo(1, 2); " +
-                $"var {c.Local("o")} = {c.Local("b")} with {{ A = {p}, B = {q} }}; {ReadDuo(c)}"),
-        new("checked", static (c, p, q) => $"{R(c)} = checked({p} * 3 + {q});"),
-        new(
-            "index",
-            static (c, p, q) =>
-                $"int* {c.Local("n")} = stackalloc int[4]; " +
-                $"{c.Local("n")}[0] = 0; {c.Local("n")}[1] = 0; {c.Local("n")}[2] = 0; {c.Local("n")}[3] = 0; " +
-                $"{c.Local("n")}[{p} & 3] = {q}; " +
-                $"{R(c)} = {c.Local("n")}[0] + {c.Local("n")}[1] * 3 + {c.Local("n")}[2] * 5 + {c.Local("n")}[3] * 7;"),
-        new(Compound, static (c, x, q) => $"{x} += ({c.Type})({q}); {R(c)} = 0;"),
-        new("conditional", static (c, p, q) => $"{R(c)} = {p} * 3 + (BlockDimension.X > 0 ? {q} : 1);"),
-        new(
-            "coalesce-assign",
-            static (c, p, q) => $"int? {c.Local("n")} = null; {R(c)} = {p} * 3 + ({c.Local("n")} ??= {q});"),
-        new(
-            "collection",
-            static (c, p, q) =>
-                $"Span<int> {c.Local("s")} = [{p}, {q}]; {R(c)} = {c.Local("s")}[0] * 3 + {c.Local("s")}[1];"),
-        new("lifted", static (c, p, q) => $"int? {c.Local("n")} = (int?)({p}) * 3 + {q}; {R(c)} = {c.Local("n")}.Value;"),
-        new("receiver", static (c, p, q) => $"{R(c)} = new Duo({p}, 1).Add({q});"),
-        new(
-            ForInitializer,
-            static (c, p, q) =>
-                $"{R(c)} = 0; for (int {c.Local("i")} = 0, {c.Local("k")} = {p} * 3 + {q}; {c.Local("i")} < 2; " +
-                $"{c.Local("i")}++) {{ {R(c)} = {R(c)} * 3 + {c.Local("k")}; }}"),
-        new(
-            "setter-initializer",
-            static (c, p, q) =>
-                $"var {c.Local("o")} = new Setter {{ L = log, I = {c.Local("gid")}, P = {p}, B = {q} }}; {ReadDuo(c)}",
-            Logs: true),
-        new(
-            "setter-with",
-            static (c, p, q) =>
-                $"var {c.Local("b")} = new Setter {{ L = log, I = {c.Local("gid")} }}; " +
-                $"var {c.Local("o")} = {c.Local("b")} with {{ P = {p}, B = {q} }}; {ReadDuo(c)}",
-            Logs: true),
-    ];
-
-    /// <summary>The places of <c>x</c>.</summary>
-    internal static IReadOnlyList<MatrixPlace> Places { get; } =
-    [
-        new("local", false, static _ => string.Empty, static c => c.Local("v")),
-        new(
-            "field",
-            false,
-            static c => $"var {c.Local("h")} = new Hold{c.ElementSuffix} {{ V = {c.Local("v")} }};",
-            static c => c.Local("h") + ".V"),
-        new(
-            "nested-field",
-            false,
-            static c =>
-                $"var {c.Local("h")} = new Outer{c.ElementSuffix} {{ " +
-                $"N = new Hold{c.ElementSuffix} {{ V = {c.Local("v")} }} }};",
-            static c => c.Local("h") + ".N.V"),
-        Indexed("array", static c => $"{c.Element}[] {c.Local("a")} = new {c.Element}[4];", string.Empty),
-        Indexed("pointer", static c => $"{c.Element}* {c.Local("a")} = stackalloc {c.Element}[4];", string.Empty),
-        Indexed("span", static c => $"Span<{c.Element}> {c.Local("a")} = stackalloc {c.Element}[4];", string.Empty),
-        Indexed("inline-array", static c => $"var {c.Local("a")} = new Inline{c.ElementSuffix}();", string.Empty),
-        Indexed(FixedBuffer, static c => $"var {c.Local("a")} = new Fixed{c.ElementSuffix}();", ".F"),
-        new(
-            "tuple-field",
-            false,
-            static c => $"({c.Element} A, int B) {c.Local("h")} = ({c.Local("v")}, 1);",
-            static c => c.Local("h") + ".A"),
-        new(
-            "ref-local",
-            false,
-            static c => $"ref {c.Element} {c.Local("h")} = ref {c.Local("v")};",
-            static c => c.Local("h")),
-    ];
+    internal const string Around = "around";
+    internal const string UsingStatement = "using";
+    internal const string UsingDeclaration = "using-declaration";
+    internal const string ForeachSource = "foreach-source";
+    internal const string Plain = "plain";
 
     /// <summary>The types of <c>x</c> and the suffix of the helpers for each.</summary>
     internal static IReadOnlyList<(string Type, string Suffix)> Types { get; } =
@@ -215,14 +111,21 @@ internal static class MatrixAxes
     /// <summary>The axes, indexed by <see cref="MatrixAxisId"/>.</summary>
     internal static IReadOnlyList<MatrixAxis> All { get; } =
     [
-        new("form", Names(Forms, static f => f.Name)),
-        new("place", Names(Places, static p => p.Name)),
+        new("form", Names(MatrixForms.All, static f => f.Name)),
+        new("place", Names(MatrixPlaces.All, static p => p.Name)),
         new("type", Names(Types, static t => t.Type)),
-        new("first", [Read, "increment", InArgument, LogOrder]),
-        new("later", [Assign, AddAssign, RefArgument, MutatingGetter, MoveIndex]),
-        new("split", [NoSplit, ShuffleValue, BarrierBefore, ShuffleAfter]),
+        new("first", [Read, Increment, InArgument, LogOrder, "in-implicit"]),
+        new(
+            "later",
+            [
+                Assign, AddAssign, RefArgument, MutatingGetter, MoveIndex, ThisMethod, ExtensionBlock,
+                "pre-increment", CheckedTarget,
+            ]),
+        new("split", [None, ShuffleValue, BarrierBefore, ShuffleAfter, Around]),
         new("mask", ["no", Yes]),
         new("parens", ["no", Yes]),
+        new("surround", [None, "for", "foreach", UsingStatement, "switch", UsingDeclaration, ForeachSource]),
+        new("declaration", [Plain, "out-var", "deconstruction-var", "deconstruction-typed"]),
     ];
 
     /// <summary>The number of values of each axis.</summary>
@@ -357,20 +260,6 @@ internal static class MatrixAxes
     private static string ValueName(int axis, int value) =>
         axis < All.Count ? All[axis].Values[value] : value == 1 ? "Stack" : "Auto";
 
-    // An element of a four-element storage. The other elements hold values of their own, so that a write to the wrong
-    // element shows.
-    private static MatrixPlace Indexed(string name, Func<MatrixCellNames, string> declare, string member) =>
-        new(
-            name,
-            true,
-            c =>
-            {
-                string storage = c.Local("a") + member;
-                return $"{declare(c)} {storage}[0] = {c.Make("3")}; {storage}[1] = {c.Local("v")}; " +
-                    $"{storage}[2] = {c.Make("20")}; {storage}[3] = {c.Make("11")};";
-            },
-            c => c.Local("a") + member);
-
     private static int[] CountValues()
     {
         int[] sizes = new int[All.Count];
@@ -381,10 +270,6 @@ internal static class MatrixAxes
 
         return sizes;
     }
-
-    private static string R(MatrixCellNames c) => c.Local("r");
-
-    private static string ReadDuo(MatrixCellNames c) => $"{R(c)} = {c.Local("o")}.A * 3 + {c.Local("o")}.B;";
 
     private static List<string> Names<T>(IReadOnlyList<T> items, Func<T, string> name)
     {
