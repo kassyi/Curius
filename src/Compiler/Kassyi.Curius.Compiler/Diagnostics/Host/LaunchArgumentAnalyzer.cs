@@ -366,12 +366,14 @@ public sealed class LaunchArgumentAnalyzer : DiagnosticAnalyzer
     // Launch{Name} and Launch{Name}Ptr stand for Name in a message; a [CudaImport] method is its own name
     private static string GetKernelName(string launcherName)
     {
-        var name = launcherName.StartsWith(LaunchPrefix, StringComparison.Ordinal)
-            ? launcherName.Substring(LaunchPrefix.Length)
-            : launcherName;
-        return name.EndsWith(PointerSuffix, StringComparison.Ordinal) && name.Length > PointerSuffix.Length
-            ? name.Substring(0, name.Length - PointerSuffix.Length)
-            : name;
+        var start = launcherName.StartsWith(LaunchPrefix, StringComparison.Ordinal) ? LaunchPrefix.Length : 0;
+        var length = launcherName.Length - start;
+        if (length > PointerSuffix.Length && launcherName.EndsWith(PointerSuffix, StringComparison.Ordinal))
+        {
+            length -= PointerSuffix.Length;
+        }
+
+        return launcherName.AsSpan(start, length).ToString();
     }
 
     // 0 to 5 for the dimensions in the order of LaunchDimensionLimits, -1 for sharedMemBytes, int.MinValue otherwise

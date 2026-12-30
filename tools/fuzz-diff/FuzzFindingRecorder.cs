@@ -44,7 +44,7 @@ internal sealed class FuzzFindingRecorder(
     /// </summary>
     internal static void Classify(JsonObject details, IReadOnlyList<KnownIssueEntry> catalog)
     {
-        string? status = FuzzRunProcess.GetString(details, "status");
+        string? status = KernelBatchProcess.GetString(details, "status");
         if (status is "compile_error" or "hang")
         {
             return;
@@ -80,7 +80,7 @@ internal sealed class FuzzFindingRecorder(
         string findingDir = Path.Combine(findingsDir, $"{seedHex}_{failure.Stage}");
         long reductionMs = 0;
 
-        string? kernel = FuzzRunProcess.GetString(details, "kernel");
+        string? kernel = KernelBatchProcess.GetString(details, "kernel");
         if (kernel is not null && ShouldReduce(seedHex, kernel, details))
         {
             _reducedKernels.Add($"{seedHex}:{kernel}");
@@ -105,7 +105,7 @@ internal sealed class FuzzFindingRecorder(
             !options.Generation.IsAllowed(suspected.GetValue<int>());
         return !options.NoReduce &&
             kernel.Length > 0 &&
-            FuzzRunProcess.GetString(details, "status") != "hang" &&
+            KernelBatchProcess.GetString(details, "status") != "hang" &&
             !knownClassified &&
             !_reducedKernels.Contains($"{seedHex}:{kernel}");
     }
@@ -156,14 +156,14 @@ internal sealed class FuzzFindingRecorder(
             FailingPaths: request.FailingPaths,
             FailureKind: request.FailureKind,
             Column: request.Column,
-            NoGpuLock: options.NoGpuLock || FuzzRunProcess.IsAlreadyInsideGpuLock(options.Paths.RepoRoot));
+            NoGpuLock: options.NoGpuLock || FuzzGpuLock.IsAlreadyInsideGpuLock(options.Paths.RepoRoot));
         var reduce = RunSelf("reduce", ReduceCommand.ToArguments(reduceOptions), ReduceTimeoutMs);
         if (reduce.Status != 0 || !File.Exists(target.ReducedPath))
         {
             return null;
         }
 
-        return FindEvent(FuzzRunProcess.ParseJsonLines(reduce.Stdout), "reduced") ?? [];
+        return FindEvent(KernelBatchProcess.ParseJsonLines(reduce.Stdout), "reduced") ?? [];
     }
 
     private static void ApplyReduced(JsonObject reduced, JsonObject details)
@@ -186,8 +186,8 @@ internal sealed class FuzzFindingRecorder(
             FindingsDir: findingsDir,
             KernelName: target.Kernel);
         var promote = RunSelf("promote", PromoteCommand.ToArguments(promoteOptions), PromoteTimeoutMs);
-        JsonObject? promoted = FindEvent(FuzzRunProcess.ParseJsonLines(promote.Stdout), "promoted");
-        string? reproPath = promoted is null ? null : FuzzRunProcess.GetString(promoted, "reproKernelPath");
+        JsonObject? promoted = FindEvent(KernelBatchProcess.ParseJsonLines(promote.Stdout), "promoted");
+        string? reproPath = promoted is null ? null : KernelBatchProcess.GetString(promoted, "reproKernelPath");
         if (promoted is null || string.IsNullOrEmpty(reproPath))
         {
             return null;
@@ -204,18 +204,18 @@ internal sealed class FuzzFindingRecorder(
     }
 
     // Reduce and promote run as child processes of this tool: a reduction can hang and is stopped at its time limit.
-    private FuzzProcessResult RunSelf(string command, List<string> arguments, int timeoutMs)
+    private KernelProcessResult RunSelf(string command, List<string> arguments, int timeoutMs)
     {
         var args = new List<string> { "exec", typeof(Program).Assembly.Location, command };
         args.AddRange(arguments);
-        return FuzzRunProcess.Run("dotnet", args, options.Paths.RepoRoot, timeoutMs);
+        return KernelBatchProcess.Run("dotnet", args, options.Paths.RepoRoot, timeoutMs);
     }
 
     private static JsonObject? FindEvent(List<JsonObject> events, string status)
     {
         foreach (var ev in events)
         {
-            if (FuzzRunProcess.GetString(ev, "status") == status)
+            if (KernelBatchProcess.GetString(ev, "status") == status)
             {
                 return ev;
             }
@@ -293,12 +293,12 @@ internal sealed record ReduceRequest(
         bool cudaStage = stage.StartsWith("cuda_", StringComparison.Ordinal);
         return new ReduceRequest(
             FailingPaths: JoinFailingPaths(details)
-                ?? FuzzRunProcess.GetString(details, "dialect")
+                ?? KernelBatchProcess.GetString(details, "dialect")
                 ?? DefaultFailingPaths,
-            FailureKind: FuzzRunProcess.GetString(details, "failureKind")
-                ?? FuzzRunProcess.GetString(details, "status")
+            FailureKind: KernelBatchProcess.GetString(details, "failureKind")
+                ?? KernelBatchProcess.GetString(details, "status")
                 ?? DefaultFailureKind,
-            Column: FuzzRunProcess.GetString(details, "column") ?? DefaultColumn,
+            Column: KernelBatchProcess.GetString(details, "column") ?? DefaultColumn,
             InputSeed: inputSeed,
             Profile: (cudaStage || cudaFailure ? FuzzProfile.All : FuzzProfile.Cpu).ToCode());
     }

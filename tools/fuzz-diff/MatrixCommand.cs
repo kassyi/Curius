@@ -67,7 +67,7 @@ public sealed class MatrixCommand : IFuzzCommand
         {
             return Execute(values);
         }
-        catch (Exception ex) when (ex is FuzzRunAbortException or InvalidDataException or NativeApiReadException)
+        catch (Exception ex) when (ex is KernelBatchAbortException or InvalidDataException or NativeApiReadException)
         {
             Console.Error.WriteLine($"fuzz-diff matrix: {ex.Message}");
             return 1;

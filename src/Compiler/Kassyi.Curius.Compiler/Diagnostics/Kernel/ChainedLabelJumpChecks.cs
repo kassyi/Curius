@@ -2,7 +2,7 @@ namespace Kassyi.Curius.Compiler.Diagnostics.Kernel;
 
 /// <summary>
 /// Finds the <c>goto</c>s to the inner label of chained labels (<c>second</c> of <c>first: second: s</c>) from another
-/// state of the CPU state machine, which the generator reports as CURI0121 (<see cref="HeldRefLocalSite"/>).
+/// state of the CPU state machine, which the generator reports as CURI0121 (<see cref="Models.HeldRefLocalSite"/>).
 /// </summary>
 /// <remarks>
 /// [WHY] Whether the goto and the label share a state is decided on the flattened body: lowering detaches some labels

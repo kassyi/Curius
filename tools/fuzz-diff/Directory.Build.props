@@ -1,24 +1,7 @@
 <Project>
-  <!-- Stops repository-root props so tools/fuzz-diff builds without linking compiler pre-build targets, while still enforcing the root BannedSymbols.txt and BannedSymbols.Linq.txt. -->
-  <PropertyGroup>
-    <CuriusHostOs Condition="$([MSBuild]::IsOSPlatform('Windows'))">win</CuriusHostOs>
-    <CuriusHostOs Condition="'$(CuriusHostOs)' == '' and $([MSBuild]::IsOSPlatform('Linux'))">linux</CuriusHostOs>
-    <CuriusHostOs Condition="'$(CuriusHostOs)' == '' and $([MSBuild]::IsOSPlatform('OSX'))">osx</CuriusHostOs>
-    <CuriusHostOs Condition="'$(CuriusHostOs)' == ''">unix</CuriusHostOs>
-
-    <BaseOutputPath>bin\$(CuriusHostOs)\</BaseOutputPath>
-    <BaseIntermediateOutputPath>obj\$(CuriusHostOs)\</BaseIntermediateOutputPath>
-    <DefaultItemExcludes>$(DefaultItemExcludes);bin\**;obj\**</DefaultItemExcludes>
-    <GenerateDocumentationFile>false</GenerateDocumentationFile>
-  </PropertyGroup>
+  <Import Project="..\kernel-batch\Directory.Build.props" />
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="3.3.4">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
-    <AdditionalFiles Include="$(MSBuildThisFileDirectory)..\..\BannedSymbols.txt" Condition="Exists('$(MSBuildThisFileDirectory)..\..\BannedSymbols.txt')" />
-    <AdditionalFiles Include="$(MSBuildThisFileDirectory)..\..\BannedSymbols.Linq.txt" Condition="Exists('$(MSBuildThisFileDirectory)..\..\BannedSymbols.Linq.txt')" />
     <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" Condition="Exists('$(MSBuildThisFileDirectory)BannedSymbols.txt')" />
   </ItemGroup>
 </Project>

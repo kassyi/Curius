@@ -35,7 +35,7 @@ internal sealed class FuzzRunTotals
         {
             SuspectedIssues[issue] = SuspectedIssues.GetValueOrDefault(issue) + 1;
         }
-        else if (FuzzRunProcess.GetString(details, "status") == "hang")
+        else if (KernelBatchProcess.GetString(details, "status") == "hang")
         {
             Hangs++;
         }
@@ -66,24 +66,15 @@ internal sealed class FuzzRunner(RunCommandOptions options)
     // A metamorphic batch runs each generated kernel and its variants.
     private const int KernelsPerMetamorphicBase = 1 + FuzzOptions.DefaultMetamorphicVariantsPerKernel;
 
-    // The projects the batch projects reference with --no-dependencies, so they are built first.
-    private static readonly string[] s_prerequisiteProjects =
-    [
-        "src/Core/Kassyi.Curius.Core/Kassyi.Curius.Core.csproj",
-        "src/Runtime/Kassyi.Curius.Runtime/Kassyi.Curius.Runtime.csproj",
-        "src/Compiler/Kassyi.Curius.Compiler/Kassyi.Curius.Compiler.csproj",
-        "src/Compiler/Kassyi.Curius.Compiler.Tasks/Kassyi.Curius.Compiler.Tasks.csproj",
-    ];
-
     private readonly FuzzRunTotals _totals = new();
 
     /// <summary>Runs the fuzzer and returns the exit code.</summary>
     internal int Run()
     {
         string repoRoot = options.Paths.RepoRoot;
-        BuildPrerequisites(repoRoot);
+        KernelBatchBuild.BuildPrerequisites(repoRoot);
 
-        string? cudaArch = options.Profile == FuzzProfile.All ? FuzzRunProcess.DetectHostCudaArch(repoRoot) : null;
+        string? cudaArch = options.Profile == FuzzProfile.All ? FuzzGpuLock.DetectHostCudaArch(repoRoot) : null;
         if (cudaArch is not null)
         {
             Console.Out.WriteLine($"[fuzz-diff] Detected host CUDA architecture: {cudaArch}");
@@ -244,26 +235,6 @@ internal sealed class FuzzRunner(RunCommandOptions options)
         }
 
         return false;
-    }
-
-    // Core, Runtime, the compiler and its MSBuild tasks are built on every run, so that the batches never test a
-    // stale compiler; an up-to-date build takes a few seconds. The batch projects reference the built DLLs with
-    // --no-dependencies.
-    internal static void BuildPrerequisites(string repoRoot)
-    {
-        foreach (string relativePath in s_prerequisiteProjects)
-        {
-            string project = Path.Combine(repoRoot, relativePath);
-            var arguments = FuzzBatchExecutor.BuildArguments(project, restoredAssets: false);
-            int timeoutMs = FuzzBatchExecutor.BuildTimeoutMs;
-            var result = FuzzRunProcess.Run("dotnet", arguments, repoRoot, timeoutMs);
-            if (result.Status != 0)
-            {
-                Console.Error.WriteLine(result.Stdout);
-                Console.Error.WriteLine(result.Stderr);
-                throw new FuzzRunAbortException($"Failed to build prerequisite project: {project}");
-            }
-        }
     }
 }
 

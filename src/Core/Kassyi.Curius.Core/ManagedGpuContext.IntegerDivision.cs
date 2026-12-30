@@ -717,19 +717,3 @@ public static partial class ManagedGpuContext
         return result;
     }
 }
-
-/// <summary>The getter of a property of a value type, which takes the variable it belongs to by reference.</summary>
-/// <typeparam name="TReceiver">The type of the variable.</typeparam>
-/// <typeparam name="TValue">The type of the property.</typeparam>
-/// <param name="receiver">The variable.</param>
-/// <returns>The value of the property.</returns>
-[EditorBrowsable(EditorBrowsableState.Never)]
-public delegate TValue ManagedRefGetter<TReceiver, TValue>(ref TReceiver receiver);
-
-/// <summary>The setter of a property of a value type, which takes the variable it belongs to by reference.</summary>
-/// <typeparam name="TReceiver">The type of the variable.</typeparam>
-/// <typeparam name="TValue">The type of the property.</typeparam>
-/// <param name="receiver">The variable.</param>
-/// <param name="value">The value to set.</param>
-[EditorBrowsable(EditorBrowsableState.Never)]
-public delegate void ManagedRefSetter<TReceiver, TValue>(ref TReceiver receiver, TValue value);

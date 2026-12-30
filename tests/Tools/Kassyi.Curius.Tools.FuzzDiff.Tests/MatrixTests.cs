@@ -10,6 +10,9 @@ namespace Kassyi.Curius.Tools.FuzzDiff.Tests;
 /// code of a run, the kernels that build errors belong to, and the grouping of failures.</summary>
 public sealed class MatrixTests
 {
+    // Reads the output of batch programs only; it builds and runs nothing
+    private static readonly MatrixRunner s_runner = new(string.Empty, string.Empty);
+
     [Theory]
     [InlineData(2)]
     [InlineData(3)]
@@ -176,16 +179,16 @@ public sealed class MatrixTests
         string[] lines = [$"int v{a.Id};", "{", $"use(v{a.Id});", "}", $"int v{b.Id};", "broken", $"use(v{b.Id});"];
         (string Path, string[] Lines, bool IsNative)[] files = [("k.g.cpp", lines, true), ("k.cu.cs", lines, false)];
 
-        var errors = MatrixBuildErrors.Locate("k.g.cpp(6): error C2672: no overload", files, [a, b], out _);
-        Assert.Equal(new MatrixBuildError(true, "C2672", "no overload"), Assert.Single(errors).Value);
+        var errors = KernelBuildErrors.Locate("k.g.cpp(6): error C2672: no overload", files, [a, b], out _);
+        Assert.Equal(new KernelBuildError(true, "C2672", "no overload"), Assert.Single(errors).Value);
         // mutant: FindKernel() looks only at the lines above, or matches Cell00012A for Cell00012S
         Assert.Same(b, Assert.Single(errors).Key);
-        Assert.Same(a, Assert.Single(MatrixBuildErrors.Locate("k.g.cpp:2:1: error: bad", files, [a, b], out _)).Key);
+        Assert.Same(a, Assert.Single(KernelBuildErrors.Locate("k.g.cpp:2:1: error: bad", files, [a, b], out _)).Key);
 
         // Line 4 lies between the two kernels
-        Assert.Empty(MatrixBuildErrors.Locate("k.g.cpp(4): error C2059: syntax", files, [a, b], out string? shared));
+        Assert.Empty(KernelBuildErrors.Locate("k.g.cpp(4): error C2059: syntax", files, [a, b], out string? shared));
         Assert.Null(shared);
-        Assert.Empty(MatrixBuildErrors.Locate("k.cu.cs(4,1): error CS0103: name", files, [a, b], out shared));
+        Assert.Empty(KernelBuildErrors.Locate("k.cu.cs(4,1): error CS0103: name", files, [a, b], out shared));
         Assert.Equal("CS0103: name", shared);
     }
 
@@ -199,7 +202,7 @@ public sealed class MatrixTests
         var results = new List<MatrixResult>();
 
         // The line of kernel 1 ran together with other output, and kernel 3 crashed
-        int next = MatrixRunner.AddResults(
+        int next = s_runner.AddResults(
             kernels,
             0,
             """
@@ -219,7 +222,7 @@ public sealed class MatrixTests
             results.Select(static r => r.Outcome));
         Assert.Equal("managed log", results[2].Code);
         // A match of one path alone is no comparison of both
-        Assert.Equal(4, MatrixRunner.AddResults(kernels, 3, """{"index":3,"status":"match","compared":1}""", results));
+        Assert.Equal(4, s_runner.AddResults(kernels, 3, """{"index":3,"status":"match","compared":1}""", results));
         Assert.Equal(MatrixOutcome.NotCompared, results[3].Outcome);
     }
 
@@ -245,8 +248,8 @@ public sealed class MatrixTests
             """;
 
         // mutant: AddRun() looks at the exit code only when a kernel has no result
-        var run = new FuzzProcessResult(status, timedOut, Output, "gone");
-        Assert.Equal(2, MatrixRunner.AddRun(kernels, 0, run, results));
+        var run = new KernelProcessResult(status, timedOut, Output, "gone");
+        Assert.Equal(2, s_runner.AddRun(kernels, 0, run, results));
         Assert.Equal([0, 1], results.Select(static r => r.Kernel.Cell));
         Assert.Equal([nameof(MatrixOutcome.Match), outcome], results.Select(static r => r.Outcome.ToString()));
         Assert.Equal(code, results[1].Code);
@@ -268,9 +271,9 @@ public sealed class MatrixTests
         MatrixKernel[] kernels =
             [.. Enumerable.Range(0, 3).Select(static i => new MatrixKernel(i, Cell("form=binary"), true))];
         var results = new List<MatrixResult>();
-        var run = new FuzzProcessResult(status, timedOut, """{"index":0,"status":"match","compared":2}""", "gone");
+        var run = new KernelProcessResult(status, timedOut, """{"index":0,"status":"match","compared":2}""", "gone");
 
-        Assert.Equal(2, MatrixRunner.AddRun(kernels, 0, run, results));
+        Assert.Equal(2, s_runner.AddRun(kernels, 0, run, results));
         Assert.Equal([nameof(MatrixOutcome.Match), outcome], results.Select(static r => r.Outcome.ToString()));
         Assert.Equal(code, results[1].Code);
     }

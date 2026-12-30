@@ -447,20 +447,3 @@ internal static class HostAliasPlacement
         new($"The arguments '{names}' overlap one memory, but no device region holds both: {reason}. Pass views that " +
             "share whole fields of the same types, or copy one of the arguments. " + HostAliasGrouping.ReadOnlyHint);
 }
-
-/// <summary>One argument in a group that <see cref="HostAliasPlacement"/> placed.</summary>
-internal struct HostAliasPlacedMember
-{
-    // The number of the argument in the launch
-    public int Index;
-    public int Key;
-
-    // Null for bytes that the device reads as they are
-    public HostAliasLayout? Layout;
-
-    // The start in the group and the length, on the host and on the device
-    public nint Host;
-    public nint HostLength;
-    public nint Device;
-    public nint DeviceLength;
-}
