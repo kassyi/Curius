@@ -550,10 +550,11 @@ public sealed class MatrixTests
         // mutant: Outcome() takes the first kernel for the whole group
         Assert.Contains("stack: always ManagedBuildFailure  or NativeBuildFailure  with form=tuple", gaps.Keys);
         // mutant: the failure of a run on a stack is blamed on the state machine
-        // (the group also holds the cells of form=tuple, which do not build)
+        // The group can also hold cells of form=tuple, which do not build; which ones depends on the table
         Assert.Contains(
-            "state machine: always NativeBuildFailure  or a run on a stack with place=pointer",
-            gaps.Keys);
+            gaps.Keys,
+            static g => g.StartsWith("state machine: always ", StringComparison.Ordinal) &&
+                g.EndsWith("a run on a stack with place=pointer", StringComparison.Ordinal));
         Assert.DoesNotContain(
             gaps.Keys,
             static g => g.StartsWith("state machine", StringComparison.Ordinal) &&
