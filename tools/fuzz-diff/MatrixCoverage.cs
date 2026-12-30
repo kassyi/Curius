@@ -106,10 +106,23 @@ internal sealed record MatrixCoverage(
             {
                 string reason = BlockedBy(combination, open.Failing) is { } group
                     ? $"{lowering}: always {open.Outcome(group)} with {MatrixAxes.Describe(group.Values)}"
-                    : string.Create(CultureInfo.InvariantCulture, $"{lowering}: not compared after {rounds} more rounds");
+                    : string.Create(
+                        CultureInfo.InvariantCulture,
+                        $"{lowering}: still open after {rounds} more rounds: {MatrixAxes.Describe(ValuesOf(combination))}");
                 gaps[reason] = gaps.GetValueOrDefault(reason) + 1;
             }
         }
+    }
+
+    private static List<(int Axis, int Value)> ValuesOf(int[] combination)
+    {
+        var values = new List<(int Axis, int Value)>();
+        foreach (int axis in CoveringArray.AssignedAxes(combination))
+        {
+            values.Add((axis, combination[axis]));
+        }
+
+        return values;
     }
 
     private static MatrixGroup? BlockedBy(int[] combination, List<MatrixGroup> failing)
@@ -182,24 +195,34 @@ internal sealed record MatrixCoverage(
             }
         }
 
-        return new OpenCombinations(missing, MatrixCluster.Find(rows, failed), members);
+        return new OpenCombinations(missing, MatrixCluster.Find(rows, failed), members, onStack);
     }
 
     /// <summary>What one lowering has not compared.</summary>
     /// <param name="Missing">The combinations that no matching kernel holds.</param>
     /// <param name="Failing">The combinations that only kernels without a match hold.</param>
     /// <param name="Members">The results that the rows of <paramref name="Failing"/> stand for.</param>
+    /// <param name="OnStack">Whether the lowering is the stack.</param>
     private sealed record OpenCombinations(
         List<int[]> Missing,
         List<MatrixGroup> Failing,
-        List<MatrixResult> Members)
+        List<MatrixResult> Members,
+        bool OnStack)
     {
+        // Every way in which the kernels of the group failed to compare this lowering
         internal string Outcome(MatrixGroup group)
         {
-            var result = Members[group.Rows[0]];
-            return result.Outcome == MatrixOutcome.Match
-                ? result.RanOnStack ? "a run on a stack" : "a run without a stack"
-                : $"{result.Outcome} {result.Code}";
+            var outcomes = new SortedSet<string>(StringComparer.Ordinal);
+            foreach (int row in group.Rows)
+            {
+                var result = Members[row];
+                outcomes.Add(
+                    !OnStack && result.RanOnStack ? "a run on a stack"
+                    : result.Outcome == MatrixOutcome.Match ? "a run without a stack"
+                    : $"{result.Outcome} {result.Code}");
+            }
+
+            return string.Join(" or ", outcomes);
         }
     }
 }

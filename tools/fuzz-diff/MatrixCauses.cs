@@ -128,6 +128,22 @@ internal sealed class MatrixCauses
             causes.ReadResults();
         }
 
+        // A kind that only the added cells showed was not searched; its kernels are reported as not settled
+        var late = new SortedSet<(MatrixOutcome Outcome, string Code)>();
+        foreach (var result in session.Results)
+        {
+            if (result.Outcome is not (MatrixOutcome.Match or MatrixOutcome.NotCompared) &&
+                !kinds.Contains((result.Outcome, result.Code)))
+            {
+                late.Add((result.Outcome, result.Code));
+            }
+        }
+
+        foreach (var (outcome, code) in late)
+        {
+            searches.Add(new KindSearch(causes, outcome, code));
+        }
+
         var settled = new List<MatrixCause>();
         foreach (var search in searches)
         {

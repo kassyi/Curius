@@ -61,7 +61,8 @@ internal static class MatrixReport
     private static void AppendCoverage(SourceWriter writer, MatrixCoverage coverage)
     {
         writer.AppendLine(Text(
-            $"combinations compared: state machine {coverage.Compared.StateMachine}, stack {coverage.Compared.Stack}, of {coverage.Combinations} each; {coverage.AddedCells} cells added in {coverage.Rounds} rounds"));
+            $"combinations compared: state machine {coverage.Compared.StateMachine}, stack {coverage.Compared.Stack}, ") +
+            Text($"of {coverage.Combinations} each; {coverage.AddedCells} cells added in {coverage.Rounds} rounds"));
         foreach (var (reason, count) in coverage.Gaps)
         {
             writer.AppendLine(Text($"  {count} not compared, {reason}"));

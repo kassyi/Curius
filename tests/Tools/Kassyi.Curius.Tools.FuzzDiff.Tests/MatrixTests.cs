@@ -526,6 +526,89 @@ public sealed class MatrixTests
     [Fact]
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.Boundary)]
+    public void Extend_OpenCombinations_NamesEveryReason()
+    {
+        // form=tuple fails in two ways, and Auto kernels with place=pointer run on a stack, where they fail
+        var array = MatrixCommand.BuildArray(2, 1);
+        var session = new MatrixSession(static kernels => [.. kernels.Select(static k => new MatrixResult(
+            k,
+            MatrixAxes.Value(k.Values, MatrixAxisId.Form) == "tuple"
+                ? MatrixAxes.Value(k.Values, MatrixAxisId.Type) == "int"
+                    ? MatrixOutcome.NativeBuildFailure
+                    : MatrixOutcome.ManagedBuildFailure
+                : IsPointer(k) ? MatrixOutcome.Mismatch : MatrixOutcome.Match,
+            MatrixAxes.Value(k.Values, MatrixAxisId.Form) == "tuple" || !IsPointer(k) ? string.Empty : "native last",
+            RanOnStack: MatrixAxes.Value(k.Values, MatrixAxisId.Form) != "tuple" && (k.IsStack || IsPointer(k))))]);
+        session.Run(
+            [.. array.Rows.SelectMany(static (row, cell) => new MatrixKernel[] { new(cell, row, false), new(cell, row, true) })],
+            array.Rows.Count);
+
+        var gaps = MatrixCoverage.Extend(
+            session, array.Combinations, MatrixAxes.Sizes, MatrixConstraints.AreCompatible, 1).Gaps;
+
+        // mutant: Outcome() takes the first kernel for the whole group
+        Assert.Contains("stack: always ManagedBuildFailure  or NativeBuildFailure  with form=tuple", gaps.Keys);
+        // mutant: the failure of a run on a stack is blamed on the state machine
+        // (the group also holds the cells of form=tuple, which do not build)
+        Assert.Contains(
+            "state machine: always NativeBuildFailure  or a run on a stack with place=pointer",
+            gaps.Keys);
+        Assert.DoesNotContain(
+            gaps.Keys,
+            static g => g.StartsWith("state machine", StringComparison.Ordinal) &&
+                g.Contains("Mismatch", StringComparison.Ordinal));
+
+        static bool IsPointer(MatrixKernel k) => MatrixAxes.Value(k.Values, MatrixAxisId.Place) == "pointer";
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.Boundary)]
+    public void Extend_CombinationWithoutACommonFailure_IsNamed()
+    {
+        // Two of three kernels fail, whatever their values
+        int count = 0;
+        var array = MatrixCommand.BuildArray(2, 1);
+        var session = new MatrixSession(kernels => [.. kernels.Select(k => new MatrixResult(
+            k, count++ % 3 != 0 ? MatrixOutcome.Mismatch : MatrixOutcome.Match, RanOnStack: k.IsStack))]);
+        session.Run([.. array.Rows.Select(static (row, cell) => new MatrixKernel(cell, row, false))], array.Rows.Count);
+
+        var gaps = MatrixCoverage.Extend(
+            session, array.Combinations, MatrixAxes.Sizes, MatrixConstraints.AreCompatible, 1).Gaps;
+
+        // mutant: the line leaves out the values, so that one line counts several combinations
+        var open = gaps.Where(static g => g.Key.Contains("still open", StringComparison.Ordinal)).ToList();
+        Assert.NotEmpty(open);
+        Assert.All(open, static g => Assert.Equal(1, g.Value));
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.Boundary)]
+    public void Settle_KindThatOnlyAnAddedCellShows_IsReportedAsOpen()
+    {
+        // The run starts with one mismatch; its variant with type=long does not build
+        var session = new MatrixSession(static kernels => [.. kernels.Select(static k => new MatrixResult(
+            k,
+            MatrixAxes.Value(k.Values, MatrixAxisId.Form) != "tuple" ? MatrixOutcome.Match
+            : MatrixAxes.Value(k.Values, MatrixAxisId.Type) == "long" ? MatrixOutcome.NativeBuildFailure
+            : MatrixOutcome.Mismatch))]);
+        session.Run([new MatrixKernel(0, Cell("form=tuple"), IsStack: false)], 1);
+
+        var causes = MatrixCauses.Settle(session, MatrixAxes.Sizes, MatrixConstraints.AreCompatible, 1);
+
+        // mutant: only the kinds of the first results are reported
+        var late = Assert.Single(causes, static c => c.Outcome == MatrixOutcome.NativeBuildFailure);
+        Assert.Null(late.Values);
+        Assert.Equal(session.Results.Count(static r => r.Outcome == MatrixOutcome.NativeBuildFailure), late.Failures);
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
     [Scenario(TestScenario.HappyPath)]
     public void Settle_TwoPlantedCauses_GivesTheirValuesAndNothingElse()
     {
