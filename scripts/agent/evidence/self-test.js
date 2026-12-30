@@ -110,9 +110,10 @@ function run(evidence) {
             assert.throws(() => t.call('add', 'new', '--what', 'w', '--owner', 'o', '--discard-when', 'owner:x'), /--why/);
             for (const folder of ['missing', '.', '..', '../state', 'kept/one.txt']) assert.throws(() => t.add(folder), undefined, folder);
             assert.throws(() => t.add('kept'), /registered already/);
-            t.call('add', 'kept', '--update', '--discard-when', 'closed:#1');
+            t.call('add', 'kept', '--update', '--what', 'a\\b', '--discard-when', 'closed:#1');
             const entry = store.load(t.context).entries.find(other => other.folder === 'kept');
-            assert.deepStrictEqual([entry.what, entry.condition.kind], ['w', 'closed']);
+            assert.deepStrictEqual([entry.what, entry.why, entry.condition.kind], ['a\\b', 'y', 'closed']);
+            assert.match(fs.readFileSync(t.at('INDEX.md'), 'utf8'), /\| a\\\\b \|/);
             assert.match(fs.readFileSync(t.at('INDEX.md'), 'utf8'), /#1 \(title \\\| 1\)/);
         },
         'list --due reports what it could not ask'() {

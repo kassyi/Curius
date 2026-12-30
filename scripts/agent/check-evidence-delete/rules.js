@@ -124,9 +124,11 @@ function createJudge(evidence) {
         return touches && unknown.length > 0 ? `This command names the evidence folder, and what \`${unknown[0]}\` deletes, `
             + 'moves or writes is not known. Write out the paths, or run it as a separate command.' : null;
 
+        // The values a word can have. PowerShell and cmd separate folders with \ too, PowerShell also on Linux
         function expand(parts, variables) {
             let results = [[]];
-            for (const part of parts) {
+            for (const raw of parts) {
+                const part = dialect === 'bash' || raw.text === undefined ? raw : { text: raw.text.replace(/\\/g, '/') };
                 const values = part.variable ? variables.get(windows ? part.variable.toLowerCase() : part.variable) : undefined;
                 if (values === undefined || results.length * values.length > maxValues) results.forEach(result => result.push(part));
                 else results = results.flatMap(result => values.map(value => [...result, ...value]));

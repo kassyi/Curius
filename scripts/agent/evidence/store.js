@@ -109,7 +109,7 @@ function load(context) {
     return index;
 }
 
-const cell = text => String(text).replace(/\s*\r?\n\s*/g, ' ').replace(/\|/g, '\\|');
+const cell = text => String(text).replace(/\s*\r?\n\s*/g, ' ').replace(/[\\|]/g, '\\$&');
 const table = (heads, rows) => [`| ${heads.join(' | ')} |`, `|${' :- |'.repeat(heads.length)}`,
     ...rows.map(row => `| ${row.map(cell).join(' | ')} |`)];
 
