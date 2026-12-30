@@ -64,7 +64,8 @@ It keeps no session name: a person can rename a session (`/rename`), so the name
   hand over at its next break ([Manager Charter](../../.agents/rules/manager-charter.md) §6). It never stops the work.
 - `node scripts/agent/chat-registry.js compactions` lists the active chats with their compactions, context size and last
   compaction, and marks those that should hand over.
-- Both say `unknown` when the count is not certain. The transcript format is not documented and can change.
+- Both say `unknown` when they see that the count is not certain, and `at least` for a fork that lacks the start of its
+  transcript. The transcript format is not documented and can change.
 
 ## 4. The context of a chat
 

@@ -418,20 +418,26 @@ function mergeContext(role) {
 // A chat hands over at its next break after this many compactions: each one loses details of the conversation.
 const compactionLimit = 3;
 
-// The hook has 10 seconds for everything it tells the chat, so it gives up counting long before that.
-const hookReadMs = 5000;
+// The hook has 10 seconds from its start for everything it tells the chat, so it gives up counting at half of that.
+const hookEndMs = 5000;
 const listReadMs = 30000;
 
 // Calls onLine with each line of a file, as bytes: a transcript can be larger than the longest string. A last line
 // without a line break is left out, because the chat may still be writing it.
 function forEachLine(file, milliseconds, onLine) {
     const deadline = Date.now() + milliseconds;
-    const fd = fs.openSync(file, 'r');
+    let fd;
+    try {
+        fd = fs.openSync(file, 'r');
+    } catch (err) {
+        // The message of the error holds the path of the home folder.
+        throw new Error(`the transcript cannot be opened (${err.code})`);
+    }
     try {
         const chunk = Buffer.allocUnsafe(1 << 22);
         let rest = [];
         for (;;) {
-            if (Date.now() > deadline) throw new Error(`the transcript could not be read in ${milliseconds / 1000} s`);
+            if (Date.now() > deadline) throw new Error('reading the transcript takes too long');
             const read = chunk.subarray(0, fs.readSync(fd, chunk, 0, chunk.length, null));
             if (read.length === 0) return;
             let start = 0;
@@ -449,10 +455,11 @@ function forEachLine(file, milliseconds, onLine) {
 }
 
 // Counts the compactions in a transcript (JSON lines, a format that Claude Code does not document and may change).
-// Returns { count, context, last }: context is the size of the last request in tokens, last the time of the last
+// Returns { count, atLeast, context, last }: atLeast says that earlier compactions are not in the file, context is the size of the last request in tokens, last the time of the last
 // compaction; both are undefined when not known. Throws when the count is not certain: 0 would read as "never".
 // "compacting" says that a compaction is running now. The SessionStart hook runs before its record is written, so a
-// reply after the last record means that this compaction is not in the file yet.
+// reply after the last record means that this compaction is not in the file yet. Without a reply, the record counts as
+// that of the running compaction: two compactions in a row, which no known transcript has, would count as one.
 function readCompactions(file, milliseconds, compacting) {
     const boundaries = new Set();
     const summaries = new Set();
@@ -461,9 +468,11 @@ function readCompactions(file, milliseconds, compacting) {
     let replies = 0;
     let repliedSince = false;
     let broken = false;
+    let atLeast = false;
+    let hookRan = false;
     forEachLine(file, milliseconds, (line) => {
         const compaction = line.includes('compact_boundary') || line.includes('isCompactSummary');
-        if (!compaction && !line.includes('"assistant"')) return;
+        if (!compaction && !line.includes('"assistant"') && !line.includes('SessionStart:compact')) return;
         let record;
         try {
             record = JSON.parse(line.toString('utf8'));
@@ -476,12 +485,16 @@ function readCompactions(file, milliseconds, compacting) {
         if (record.type === 'system' && record.subtype === 'compact_boundary') {
             const id = record.uuid || `#${boundaries.size}`;
             if (boundaries.has(id)) return;
+            // A forked chat may start with the last compaction of its source, without the earlier ones.
+            if (replies === 0 && boundaries.size === 0) atLeast = true;
             boundaries.add(id);
             last = record.timestamp;
             context = undefined;
             repliedSince = false;
         } else if (record.isCompactSummary === true) {
             summaries.add(record.uuid || `#${summaries.size}`);
+        } else if (record.attachment && record.attachment.hookName === 'SessionStart:compact') {
+            hookRan = true;
         } else if (record.type === 'assistant') {
             replies++;
             repliedSince = true;
@@ -497,21 +510,25 @@ function readCompactions(file, milliseconds, compacting) {
     const count = boundaries.size + (compacting && repliedSince ? 1 : 0);
     // The summary is written after its record, so the running compaction has neither.
     if (summaries.size > boundaries.size) throw new Error('the transcript has a summary without its compaction record');
-    return { count, context, last };
+    if (hookRan && boundaries.size === 0) throw new Error('the transcript has a compaction that cannot be read');
+    if (atLeast && count < compactionLimit) throw new Error(`at least ${count}, the start of the transcript is missing`);
+    return { count, atLeast, context, last };
 }
 
 // What the hook adds after a compaction. No failure here may cost the chat its other instructions.
 function compactionContext(input) {
-    if (input.source !== 'compact') return '';
+    // The compaction of a subagent runs the hook too, with the transcript of the chat that started it.
+    if (input.source !== 'compact' || input.agent_id) return '';
     let count;
+    let atLeast;
     try {
         if (typeof input.transcript_path !== 'string') throw new Error('the hook got no transcript');
-        ({ count } = readCompactions(input.transcript_path, hookReadMs, true));
+        ({ count, atLeast } = readCompactions(input.transcript_path, hookEndMs - process.uptime() * 1000, true));
     } catch (err) {
         return `[Compactions] How often this chat was compacted is unknown: ${err.message}\n`;
     }
     if (count < compactionLimit) return '';
-    return `[Compactions] This chat was compacted ${count} times (limit: ${compactionLimit}). `
+    return `[Compactions] This chat was compacted ${atLeast ? 'at least ' : ''}${count} times (limit: ${compactionLimit}). `
         + 'Go on with the current step. At its next break, write a handoff file, give the user the button that starts the successor, and tell the user.\n';
 }
 
@@ -543,11 +560,11 @@ function runCompactions(args) {
         }
     });
     chats.sort((a, b) => (b.count ?? -1) - (a.count ?? -1));
-    const lines = chats.map(({ row, count, context, last, problem }) => [
+    const lines = chats.map(({ row, count, atLeast, context, last, problem }) => [
         count >= compactionLimit ? 'yes' : '',
         row.call,
         row.ref,
-        problem ? `unknown (${problem})` : count,
+        problem ? `unknown (${problem})` : `${atLeast ? 'at least ' : ''}${count}`,
         context === undefined ? 'unknown' : `${Math.round(context / 1000)}k`,
         problem ? 'unknown' : count === 0 ? '-' : localTime(last),
     ]);
@@ -591,13 +608,15 @@ function runHook() {
     try { input = JSON.parse(readStdin() || '{}'); } catch (_) { return 0; }
     const session = input.session_id;
     if (typeof session !== 'string' || !session) return 0;
+    // Counting comes last: it stops at a fixed time after the start, whatever the role took.
+    const rules = mergeContext(roleOf(session));
     // No row is written here: "set" adds it. Most chats that never register are closed before their first prompt, and at
     // this point they look like any new chat (the file of transcript_path does not exist yet), so their rows would pile up.
     process.stdout.write(JSON.stringify({
         hookSpecificOutput: {
             hookEventName: 'SessionStart',
             additionalContext: `${registerContext(session)}\n${compactionContext(input)}`
-                + mergeContext(roleOf(session)),
+                + rules,
         },
     }));
     return 0;
@@ -989,9 +1008,9 @@ function compactionSelfTest(dir) {
     const compacted = (n) => reply()
         + Array.from({ length: n }, () => boundary() + summary() + reply()).join('');
     const transcript = path.join(project, 'c1.jsonl');
-    const added = (text, source = 'compact') => {
+    const added = (text, source = 'compact', more = {}) => {
         fs.writeFileSync(transcript, text);
-        const result = run(['--hook'], JSON.stringify({ session_id: 'c1', source, transcript_path: transcript }));
+        const result = run(['--hook'], JSON.stringify({ session_id: 'c1', source, transcript_path: transcript, ...more }));
         const context = result.status === 0 ? JSON.parse(result.stdout).hookSpecificOutput.additionalContext : '';
         // The other instructions must be there in every case.
         if (!context.includes('--session c1 ') || !context.includes('Do not merge')) return 'instructions lost';
@@ -1012,11 +1031,19 @@ function compactionSelfTest(dir) {
     check('a resume and a start say nothing', added(compacted(5), 'resume') === ''
         && added(compacted(5), 'startup') === '');
 
+    check('the compaction of a subagent says nothing', added(compacted(5), 'compact', { agent_id: 'a1' }) === ''
+        && added('', 'compact', { agent_id: 'a1' }) === '');
+    // A fork that starts with a compaction lacks the earlier ones: its count is a lower bound.
+    const forked = (n) => boundary() + summary() + reply() + compacted(n).slice(reply().length);
+    check('a fork below the limit is unknown', /is unknown: at least 2,/.test(added(forked(0))));
+    check('a fork at the limit asks for a handover', says(3).test(added(forked(1)).replace('at least ', ''))
+        && added(forked(1)).includes('compacted at least 3 times'));
+
     // What does not count: a copy of a record, a subagent, a quoted record, a broken reply, a line still being written.
     const copy = boundary();
     const quoted = line({ type: 'user', message: { content: boundary() + summary() } });
-    check('only compactions of the chat itself count', added(copy + summary() + copy + reply() + quoted
-        + boundary({ isSidechain: true }) + reply(1, { isSidechain: true }) + '{"type":"assistant",\n' + boundary().slice(0, -9)) === '');
+    check('only compactions of the chat itself count', added(reply() + copy + summary() + copy + reply() + quoted
+        + boundary({ isSidechain: true }) + reply(1, { isSidechain: true }) + '{"type":"assistant",\n' + boundary().slice(0, -3)) === '');
     check('a copied record does not hide the reply before it',
         says(3).test(added(compacted(1) + copy + summary() + reply() + copy)));
     check('a reply of a subagent does not show a running compaction',
@@ -1030,17 +1057,19 @@ function compactionSelfTest(dir) {
     check('an empty transcript is unknown', unknown(''));
     check('a transcript in another format is unknown', unknown(compacted(4).replaceAll('"type"', '"kind"')));
     check('a renamed compaction record is unknown', unknown(compacted(4).replaceAll('compact_boundary', 'compacted')));
+    const hookRecord = line({ type: 'attachment', attachment: { hookName: 'SessionStart:compact' } });
+    check('a compaction that only its hook shows is unknown', unknown(reply() + hookRecord + reply()));
     check('text that is not JSON is unknown', unknown('compact_boundary\nassistant\n'));
     const hook = (input) => run(['--hook'], JSON.stringify({ session_id: 'c1', source: 'compact', ...input }));
     for (const input of [{}, { transcript_path: 1 }, { transcript_path: path.join(dir, 'gone.jsonl') },
         { transcript_path: dir }]) {
         const result = hook(input);
         check(`the hook works with the transcript ${typeof input.transcript_path}`, result.status === 0
-            && result.stdout.includes('is unknown: ') && result.stdout.includes('Do not merge'));
+            && result.stdout.includes('is unknown: ') && !result.stdout.includes('gone.jsonl') && result.stdout.includes('Do not merge'));
     }
     let slow = '';
     try { readCompactions(transcript, -1, true); } catch (err) { slow = err.message; }
-    check('a transcript that takes too long is unknown', slow.includes('could not be read in'));
+    check('a transcript that takes too long is unknown', slow.includes('takes too long'));
     // A line that is longer than one read arrives whole.
     check('a long line is read whole', says(3).test(added(line({ type: 'user', text: 'x'.repeat(9 << 20) })
         + compacted(1) + boundary({ text: 'y'.repeat(5 << 20) }) + summary() + reply())));
@@ -1054,22 +1083,33 @@ function compactionSelfTest(dir) {
     write('l2', compacted(2) + reply(41000));
     write('l3', compacted(3) + reply(0, { message: { usage: { input_tokens: 0 } } }));
     write('l4', compacted(3) + boundary() + summary());
+    write('fork', forked(3));
     write('ended', compacted(9));
+    // The same session in two project folders: the newest file wins.
+    const other = path.join(dir, 'claude', 'projects', 'a-project');
+    fs.mkdirSync(other);
+    fs.writeFileSync(path.join(other, 'l3.jsonl'), compacted(7));
+    const old = new Date(Date.now() - 60000);
+    fs.utimesSync(path.join(other, 'l3.jsonl'), old, old);
+    // A session ID that is a path must not leave the project folders.
+    fs.writeFileSync(path.join(dir, 'claude', 'projects', 'outside.jsonl'), compacted(8));
     write('broken', '{\n');
     save(file, { before: [], after: [], rows: [row('gone'), row('l0'), row('l2'), row('l3'), row('l4'), row('broken'),
-        row('../l3'), row('ended', 'ended'), pendingRow('waiting')] });
+        row('fork'), row('../outside'), row('ended', 'ended'), { ...row('l2'), ref: '-' }] });
     const list = run(['compactions']);
     const cells = list.stdout.trim().split('\n').slice(2).map((l) => l.split('|').slice(1, -1).map((c) => c.trim()));
     const time = localTime('2026-01-02T03:04:05.678Z');
-    check('the list shows the counted chats', list.status === 0 && JSON.stringify(cells.slice(0, 4)) === JSON.stringify([
+    check('the list shows the counted chats', list.status === 0 && JSON.stringify(cells.slice(0, 5)) === JSON.stringify([
         ['yes', 'M1/作業/l4', 'r-l4', '4', 'unknown', time],
+        ['yes', 'M1/作業/fork', 'r-fork', 'at least 4', '2k', time],
         ['yes', 'M1/作業/l3', 'r-l3', '3', '2k', time],
         ['', 'M1/作業/l2', 'r-l2', '2', '42k', time],
         ['', 'M1/作業/l0', 'r-l0', '0', '2k', '-'],
     ]));
-    check('the list shows unknown chats without a number', cells.length === 7 && cells.slice(4).every((c) => c[0] === ''
+    check('the list shows unknown chats without a number', cells.length === 8 && cells.slice(5).every((c) => c[0] === ''
         && /^unknown \(.+\)$/.test(c[3]) && c[4] === 'unknown' && c[5] === 'unknown'));
     check('the list refuses an argument', run(['compactions', 'x']).status === 1
+        && run(['compactions', 'compactions']).status === 1
         && run(['compactions', '--json']).status === 1);
     return failed;
 }
@@ -1137,7 +1177,7 @@ function main(argv) {
     if (cmd === 'set') return runSet(opts);
     if (cmd === 'resolve') return runResolve(opts._[1]);
     if (cmd === 'archive') return runArchive(argv.slice(argv.indexOf('archive') + 1));
-    if (cmd === 'compactions') return runCompactions(argv.filter((a) => a !== cmd));
+    if (cmd === 'compactions') return runCompactions(argv.slice(argv.indexOf(cmd) + 1));
     if (cmd === 'show') {
         // Through load, so that rows still only in the older registry.md are shown as resolve sees them.
         const model = load(registryPath());
