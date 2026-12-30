@@ -1,0 +1,293 @@
+'use strict';
+
+// Runs the commands of evidence.js on an evidence folder made in a temporary folder. The real one is never used.
+
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const store = require('./store.js');
+
+// Every file and link below a folder with its content, to show that nothing moved or changed.
+function snapshot(folder) {
+    const lines = [];
+    for (const name of fs.readdirSync(folder, { recursive: true }).sort()) {
+        const at = path.join(folder, name);
+        const stat = fs.lstatSync(at);
+        lines.push(`${name}: ${stat.isFile() ? fs.readFileSync(at, 'utf8') : stat.isDirectory() ? 'folder' : 'link'}`);
+    }
+    return lines.join('\n');
+}
+
+function run(evidence) {
+    const temporary = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'evidence-test-')));
+    let number = 0;
+    const issues = new Map([[1, null], [2, '2026-12-01T00:00:00Z'], [3, '2026-12-30T00:00:00Z']]);
+
+    // A folder of its own per case: `gone` is discarded, `kept` holds the copy of its two files, `only` has no copy
+    function setup() {
+        const base = path.join(temporary, String(++number));
+        const root = path.join(base, 'evidence');
+        const write = (name, text) => {
+            fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
+            fs.writeFileSync(path.join(root, name), text);
+        };
+        write('gone/one.txt', 'first');
+        write('gone/sub/two.txt', 'second');
+        write('kept/one.txt', 'first');
+        write('kept/other.txt', 'second');
+        write('only/three.txt', 'third');
+        const output = [];
+        const context = {
+            root, stateDir: path.join(base, 'state'), now: () => new Date(2026, 11, 31, 12), lockAttempts: 2,
+            readIssue: id => {
+                if (!issues.has(id)) throw new Error(`no issue ${id}`);
+                return { number: id, title: `title | ${id}`, closedAt: issues.get(id) };
+            },
+            rename: store.renameWithRetry,
+            print: line => output.push(line),
+        };
+        const call = (...argv) => evidence(argv, context);
+        const add = (folder, when = 'owner:x') =>
+            call('add', folder, '--what', 'w', '--why', 'y', '--owner', 'o', '--discard-when', when);
+        for (const folder of ['gone', 'kept', 'only']) add(folder);
+        const plan = (...folders) => {
+            call('discard', 'plan', ...folders);
+            return /discard apply (\S+)$/.exec(output[output.length - 1])[1];
+        };
+        return { root, context, output, call, add, plan, write, at: name => path.join(root, name) };
+    }
+
+    const cases = {
+        'a plan moves nothing and names each copy'() {
+            const t = setup();
+            const before = snapshot(t.root);
+            t.plan('gone', 'only');
+            assert.strictEqual(snapshot(t.root), before);
+            const text = t.output.join('\n');
+            assert.match(text, /- one\.txt \(5 bytes\) = kept\/one\.txt/);
+            assert.match(text, /- sub\/two\.txt \(6 bytes\) = kept\/other\.txt/);
+            assert.match(text, /Only here \(1\):\n\n- three\.txt/);
+        },
+        'apply moves the folder to the trash and updates both index files'() {
+            const t = setup();
+            const id = t.plan('gone');
+            t.call('discard', 'apply', id);
+            assert.ok(!fs.existsSync(t.at('gone')));
+            assert.strictEqual(fs.readFileSync(t.at(`.trash/2026-12-31/${id}/gone/sub/two.txt`), 'utf8'), 'second');
+            const index = store.load(t.context);
+            assert.deepStrictEqual(index.entries.map(entry => entry.folder), ['kept', 'only']);
+            assert.strictEqual(index.discarded[0].folder, 'gone');
+            assert.strictEqual(fs.readFileSync(t.at('INDEX.md'), 'utf8'), store.render(index));
+            assert.throws(() => t.call('discard', 'apply', id), /does not exist/);
+        },
+        'a file that is only here needs its own approval'() {
+            const t = setup();
+            const id = t.plan('only');
+            refused(t, id, /exists only here: only\/three\.txt/);
+            t.call('discard', 'apply', id, '--include-unique');
+            assert.ok(!fs.existsSync(t.at('only')));
+        },
+        'conditions'() {
+            const t = setup();
+            const now = new Date(2026, 11, 31, 12);
+            const due = text => store.isDue(store.parseCondition(text, t.context.readIssue), now, t.context.readIssue);
+            assert.strictEqual(due('closed:#2'), true);
+            assert.strictEqual(due('closed:#3'), false); // closed for less than 7 days
+            assert.strictEqual(due('closed:#3+0d'), true);
+            assert.strictEqual(due('closed:#1,#2'), false);
+            assert.strictEqual(due('date:2026-12-30'), true);
+            assert.strictEqual(due('date:2026-12-31'), false);
+            assert.strictEqual(due('owner:x'), false);
+            for (const text of [undefined, '', 'closed:', 'closed:x', 'date:2026-02-30', 'date:soon', 'owner: ', 'later', 'closed:#9']) {
+                assert.throws(() => store.parseCondition(text, t.context.readIssue), undefined, String(text));
+            }
+        },
+        'add refuses what is incomplete, unknown or registered'() {
+            const t = setup();
+            t.write('new/x', 'x');
+            assert.throws(() => t.call('add', 'new', '--what', 'w', '--why', 'y', '--owner', 'o'), /--discard-when/);
+            assert.throws(() => t.call('add', 'new', '--what', 'w', '--owner', 'o', '--discard-when', 'owner:x'), /--why/);
+            for (const folder of ['missing', '.', '..', '../state', 'kept/one.txt']) assert.throws(() => t.add(folder), undefined, folder);
+            assert.throws(() => t.add('kept'), /registered already/);
+            t.call('add', 'kept', '--update', '--discard-when', 'closed:#1');
+            const entry = store.load(t.context).entries.find(other => other.folder === 'kept');
+            assert.deepStrictEqual([entry.what, entry.condition.kind], ['w', 'closed']);
+            assert.match(fs.readFileSync(t.at('INDEX.md'), 'utf8'), /#1 \(title \\\| 1\)/);
+        },
+        'list --due reports what it could not ask'() {
+            const t = setup();
+            t.call('add', 'gone', '--update', '--discard-when', 'closed:#2');
+            t.output.length = 0;
+            assert.strictEqual(t.call('list', '--due'), 0);
+            assert.deepStrictEqual(t.output.map(line => line.split(' | ')[0]), ['gone']);
+            t.context.readIssue = () => { throw new Error('offline'); };
+            t.output.length = 0;
+            assert.strictEqual(t.call('list', '--due'), 1);
+            assert.deepStrictEqual(t.output, ['not known: gone: offline']);
+        },
+        'check finds both kinds of gaps'() {
+            const t = setup();
+            assert.strictEqual(t.call('check'), 0);
+            t.write('group/in/x', 'x');
+            t.write('group/out/x', 'x');
+            t.add('group/in');
+            fs.mkdirSync(t.at('empty/below'), { recursive: true });
+            fs.rmSync(t.at('only'), { recursive: true });
+            t.output.length = 0;
+            assert.strictEqual(t.call('check'), 1);
+            assert.deepStrictEqual(t.output.slice(0, -1), ['registered but missing: only', 'not registered: group/out']);
+        },
+        'a list without its record is not replaced'() {
+            const t = setup();
+            fs.rmSync(t.at('index.json'));
+            const before = snapshot(t.root);
+            assert.throws(() => t.add('gone'), /convert it first/);
+            assert.throws(() => t.plan('gone'), /convert it first/);
+            assert.strictEqual(snapshot(t.root), before);
+        },
+        'a list changed by hand is kept aside'() {
+            const t = setup();
+            fs.appendFileSync(t.at('INDEX.md'), 'by hand');
+            t.call('add', 'kept', '--update', '--what', 'new');
+            const kept = fs.readdirSync(t.context.stateDir).find(name => name.startsWith('INDEX-'));
+            assert.match(fs.readFileSync(path.join(t.context.stateDir, kept), 'utf8'), /by hand$/);
+        },
+        'plan refuses sealed, unregistered, repeated and shared folders'() {
+            const t = setup();
+            t.write('a-heldout-1/secret', 'first');
+            t.write('new/x', 'x');
+            t.write('kept/inner/x', 'x');
+            t.add('kept/inner');
+            t.add('a-heldout-1');
+            const before = snapshot(t.root);
+            assert.throws(() => t.plan('a-heldout-1'), /sealed/);
+            assert.throws(() => t.plan('new'), /not registered/);
+            assert.throws(() => t.plan('gone', 'gone/sub'), /named twice/);
+            assert.throws(() => t.plan('kept'), /holds kept\/inner/);
+            assert.strictEqual(snapshot(t.root), before);
+            fs.rmSync(t.at('kept/one.txt'));
+            t.plan('gone'); // the same content in the sealed folder is not looked at
+            assert.match(t.output.join('\n'), /Only here \(1\):\n\n- one\.txt/);
+        },
+        'the trash is emptied by name and only after 30 days'() {
+            const t = setup();
+            const id = t.plan('gone');
+            t.call('discard', 'apply', id);
+            const before = snapshot(t.root);
+            assert.throws(() => t.call('trash', '--empty'), /needs the ids/);
+            t.context.now = () => new Date(2027, 0, 30, 12);
+            assert.throws(() => t.call('trash', '--empty', id), /30 days old/);
+            assert.throws(() => t.call('trash', '--empty', 'other'), /not in the trash/);
+            assert.strictEqual(snapshot(t.root), before);
+            t.context.now = () => new Date(2027, 0, 31, 12);
+            t.call('trash', '--empty', id);
+            assert.ok(!fs.existsSync(t.at(`.trash/2026-12-31/${id}`)) && fs.existsSync(t.at('kept/one.txt')));
+        },
+        'a run in progress keeps others out'() {
+            const t = setup();
+            const id = t.plan('gone');
+            const lock = path.join(t.context.stateDir, 'lock');
+            fs.writeFileSync(lock, String(process.pid));
+            refused(t, id, /holds the lock/);
+            assert.throws(() => t.call('unlock'), /is running/);
+            fs.rmSync(lock);
+            t.call('discard', 'apply', id);
+            assert.ok(!fs.existsSync(lock));
+        },
+        'a misspelled option is refused'() {
+            const t = setup();
+            assert.throws(() => t.call('discard', 'plan', 'gone', '--copy', 'x'), /unknown option/);
+            assert.throws(() => t.call('discard'), /Usage/);
+        },
+    };
+
+    // What must stop apply, each on a fresh folder: nothing may have moved or changed afterwards
+    function refused(t, id, message, ...options) {
+        const before = snapshot(t.root);
+        assert.throws(() => t.call('discard', 'apply', id, ...options), message);
+        assert.strictEqual(snapshot(t.root), before);
+    }
+    const stops = {
+        'the copy is gone': [t => fs.rmSync(t.at('kept/one.txt')), /its copy is gone: gone\/one\.txt = kept\/one\.txt/],
+        'the copy differs in one letter': [t => t.write('kept/one.txt', 'fIrst'), /its copy differs/],
+        'a file changed, with the same size': [t => t.write('gone/one.txt', 'fIrst'), /changed since the plan/],
+        'a file is new': [t => t.write('gone/sub/new.txt', 'new'), /new since the plan/],
+        'a file is missing': [t => fs.rmSync(t.at('gone/one.txt')), /missing since the plan/],
+        'a subfolder is new': [t => fs.mkdirSync(t.at('gone/empty')), /other subfolders/],
+        'a junction is in the folder': [t => fs.symlinkSync(t.at('only'), t.at('gone/link'), 'junction'), /is a link/],
+        'the copy is reached through a junction into the folder': [t => {
+            fs.renameSync(t.at('kept'), t.at('kept2'));
+            fs.symlinkSync(t.at('gone'), t.at('kept'), 'junction');
+        }, /its copy is discarded too: gone\/one\.txt/],
+        'the plan was edited': [(t, id) => {
+            const file = path.join(t.context.stateDir, 'plans', `${id}.json`);
+            fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('kept/one.txt', 'only/three.txt'));
+        }, /the plan was changed/],
+        'an entry was added inside the folder': [t => t.add('gone/sub'), /holds gone\/sub/],
+    };
+    for (const [name, [change, message]] of Object.entries(stops)) {
+        cases[`apply stops: ${name}`] = () => {
+            const t = setup();
+            const id = t.plan('gone');
+            change(t, id);
+            // Approving the files that are only here does not approve a failed comparison
+            refused(t, id, message, '--include-unique');
+        };
+    }
+    cases['the copies of two folders of one plan do not count for each other'] = () => {
+        const t = setup();
+        const id = t.plan('gone', 'kept');
+        refused(t, id, /exists only here: gone\/one\.txt/);
+    };
+    cases['a failure during the move puts every folder back'] = () => {
+        const failing = {
+            'the second move fails': (from, to, n) => { if (n === 2) throw new Error('in use'); fs.renameSync(from, to); },
+            'a file is written before the move': (from, to, n) => {
+                if (n === 1) fs.writeFileSync(path.join(from, 'late.txt'), 'late');
+                fs.renameSync(from, to);
+                if (n === 2) fs.rmSync(path.join(to, 'late.txt')); // so that the snapshots can be compared
+            },
+            'the index cannot be written': (from, to) => {
+                if (to.endsWith('index.json')) { fs.rmSync(from); throw new Error('in use'); }
+                fs.renameSync(from, to);
+            },
+        };
+        for (const [name, rename] of Object.entries(failing)) {
+            const t = setup();
+            const id = t.plan('gone', 'only');
+            const before = snapshot(t.root).replace(/^INDEX\.md: [\s\S]*?(?=^index\.json)/m, '');
+            let n = 0;
+            t.context.rename = (from, to) => rename(from, to, ++n);
+            assert.throws(() => t.call('discard', 'apply', id, '--include-unique'), /every folder is back/, name);
+            const after = snapshot(t.root).replace(/^INDEX\.md: [\s\S]*?(?=^index\.json)/m, '').replace(/^\.trash[^\n]*\n/gm, '');
+            assert.strictEqual(after, before, name);
+        }
+    };
+    cases['a folder that cannot be put back is named'] = () => {
+        const t = setup();
+        const id = t.plan('gone', 'only');
+        let n = 0;
+        t.context.rename = (from, to) => { if (++n > 1) throw new Error('in use'); fs.renameSync(from, to); };
+        assert.throws(() => t.call('discard', 'apply', id, '--include-unique'), /NOT PUT BACK:\ngone is still in \.trash/);
+        assert.ok(fs.existsSync(t.at(`.trash/2026-12-31/${id}/gone/one.txt`)));
+    };
+
+    const failures = [];
+    try {
+        for (const [name, check] of Object.entries(cases)) {
+            try {
+                check();
+            } catch (error) {
+                failures.push(`${name}: ${error.stack}`);
+            }
+        }
+    } finally {
+        fs.rmSync(temporary, { recursive: true, force: true });
+    }
+    failures.forEach(failure => console.error(`FAILED ${failure}\n`));
+    console.log(`evidence: ${Object.keys(cases).length - failures.length} of ${Object.keys(cases).length} cases passed`);
+    return failures.length === 0 ? 0 : 1;
+}
+
+module.exports = { run };
