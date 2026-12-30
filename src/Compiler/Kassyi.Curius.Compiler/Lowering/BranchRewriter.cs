@@ -13,12 +13,28 @@ public class BranchRewriter(SemanticModel? semanticModel = null) : SplitPointBlo
     private int _labelCounter;
     private int _switchCounter;
 
+    /// <summary>Whether a <c>checked</c> or <c>unchecked</c> block was taken away from around its statements.</summary>
+    public bool FlattensOverflowContext { get; private set; }
+
     // [WHY] A split point inside an unsafe block must reach the top level of the body, as one inside an if branch does;
     // the generated C++ and managed state machines are already emitted in an unsafe context.
     public override SyntaxNode? VisitUnsafeStatement(UnsafeStatementSyntax node) =>
         BarrierHelper.ContainsPhaseBarrier(node)
             ? VisitBlock(node.Block)
             : base.VisitUnsafeStatement(node);
+
+    // [WHY] As for an unsafe block (#3150). The context of the block is not lost: the C++ paths read it from the source
+    // (OverflowContext), and the managed path writes it again around the operators (ManagedOverflowContexts)
+    public override SyntaxNode? VisitCheckedStatement(CheckedStatementSyntax node)
+    {
+        if (!BarrierHelper.ContainsPhaseBarrier(node))
+        {
+            return base.VisitCheckedStatement(node);
+        }
+
+        FlattensOverflowContext = true;
+        return VisitBlock(node.Block);
+    }
 
     // [WHY] A split point inside a switch section must reach the top level of the body, as one inside an if branch does
     // (#708). The section statements are lowered first, so a nested if or switch is flattened into them.

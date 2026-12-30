@@ -616,9 +616,11 @@ Plus(&(__curius_args{__curius_temp_address<int>(i + 1), __curius_temp_address<in
         return MaxOf(__curius_seq_0,__curius_seq_1); })), 3);
 ```
 
-The element of a simple assignment is stored through the array and the index in temporaries: C# checks the element
-(null, bounds) when it stores the value, after the right side (C# spec §12.21.2, and the CLR for an element of every
-type, a struct included), so it is not bound before the right side is evaluated.
+The element of a simple assignment is stored through the array and the index in temporaries. Curius checks
+the element (null, bounds) when it stores the value, after the right side, as the CLR does for an element of every type,
+a struct included. So the element is not bound before the right side is evaluated. The C# standard makes the check before
+the right side; [Storing to an Array Element](../01_language/06_semantics.md#one-exception-storing-to-an-array-element)
+states this exception.
 
 A check that may throw (`ExpressionTraps`: the null check of an array read, an integer division, a checked operation,
 the value of a `Nullable<T>`, a call) interferes with a write to memory in another operand

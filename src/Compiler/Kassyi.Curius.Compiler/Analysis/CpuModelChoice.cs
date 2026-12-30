@@ -166,14 +166,20 @@ internal static class CpuModelChoice
 
     /// <summary>
     /// Whether the export records of the device function leave out its state machines: another assembly must not run a
-    /// state machine that cannot keep the function, or one it reaches, unless the build of this assembly reports the
-    /// form as an error. Nothing reports it where every path of this assembly runs that function on stacks.
+    /// state machine that cannot keep the function, or one it reaches. A split point that is left unsplit always leaves
+    /// them out. Another form does not where the build of this assembly reports it as an error; nothing reports it where
+    /// every path of this assembly runs that function on stacks.
     /// </summary>
+    /// <remarks>
+    /// [WHY] The split points are asked for in every build, whatever the analyzer reports: it reports none in a build
+    /// without CPU paths, and no <c>Gpu.SyncGrid()</c> in a function that every path runs on stacks.
+    /// </remarks>
     public static bool OmitsExportedStateMachines(
         IMethodSymbol function,
         MethodDeclarationSyntax declaration,
         SemanticModel model,
         CpuBarrierModels models) =>
+        StateMachineKeeping.LeavesSplitPointUnsplit(new GpuMember(function, declaration, model)) ||
         StateMachineKeeping.FindNotKept(
                 new GpuMember(function, declaration, model), !models.BuildsCpuPaths, CpuAnalysisStage.Lowered)
             .AsStackEnumerable()

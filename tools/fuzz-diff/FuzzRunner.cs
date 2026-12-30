@@ -80,9 +80,9 @@ internal sealed class FuzzRunner(RunCommandOptions options)
     /// <summary>Runs the fuzzer and returns the exit code.</summary>
     internal int Run()
     {
-        BuildPrerequisites();
-
         string repoRoot = options.Paths.RepoRoot;
+        BuildPrerequisites(repoRoot);
+
         string? cudaArch = options.Profile == FuzzProfile.All ? FuzzRunProcess.DetectHostCudaArch(repoRoot) : null;
         if (cudaArch is not null)
         {
@@ -249,14 +249,14 @@ internal sealed class FuzzRunner(RunCommandOptions options)
     // Core, Runtime, the compiler and its MSBuild tasks are built on every run, so that the batches never test a
     // stale compiler; an up-to-date build takes a few seconds. The batch projects reference the built DLLs with
     // --no-dependencies.
-    private void BuildPrerequisites()
+    internal static void BuildPrerequisites(string repoRoot)
     {
         foreach (string relativePath in s_prerequisiteProjects)
         {
-            string project = Path.Combine(options.Paths.RepoRoot, relativePath);
+            string project = Path.Combine(repoRoot, relativePath);
             var arguments = FuzzBatchExecutor.BuildArguments(project, restoredAssets: false);
             int timeoutMs = FuzzBatchExecutor.BuildTimeoutMs;
-            var result = FuzzRunProcess.Run("dotnet", arguments, options.Paths.RepoRoot, timeoutMs);
+            var result = FuzzRunProcess.Run("dotnet", arguments, repoRoot, timeoutMs);
             if (result.Status != 0)
             {
                 Console.Error.WriteLine(result.Stdout);

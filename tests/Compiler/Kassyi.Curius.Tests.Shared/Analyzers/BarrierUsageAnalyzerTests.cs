@@ -367,8 +367,8 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
 
     // Gpu.SyncGrid splits the CPU state machine too, and the lowering does not flatten a using or fixed statement or
     // the scope of a using declaration, so the call there is not split: the native build fails on the unsplit call,
-    // and the managed build throws. A goto across the barrier, a barrier before the declaration, in a body or in a
-    // lambda (CURI0037) is not reported
+    // and the managed build throws. A goto across the barrier, a barrier before the declaration, in a body, a nested
+    // block (CheckedBlockTests runs it) or a lambda (CURI0037) is not reported
     // mutant: leaving GridBarrier out of the using / fixed cases of FindUnsupportedContext reports nothing
     private const string GridBarrierInScopeKernels = "Analyzers/BarrierUsage/GridBarrierInScopeKernels.cu.cs";
 
@@ -385,7 +385,6 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
                 (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 45, 13, 45, 27),
                 (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 56, 13, 56, 44),
                 (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 67, 13, 67, 57),
-                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 77, 13, 77, 27),
                 (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 164, 9, 164, 23)
             ],
             actual);

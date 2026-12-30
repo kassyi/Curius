@@ -102,6 +102,23 @@ public class ParameterAcrossStatesDiagnosticsTests
             diagnostics.Ranges(Curi0039));
     }
 
+    // The three functions marked "Reported" in the test case and not the fourth
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task Parameter_ChangedBeforeASplitInACheckedBlock_ReportsCuri0039FromTheGeneratorAtTheParameter()
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(
+            "Diagnostics/ParameterAcrossCheckedStates.cu.cs", "Cpu");
+
+        Assert.Equal(
+            [
+                (DiagnosticOrigin.Generator, 24, 43, 24, 44),
+                (DiagnosticOrigin.Generator, 35, 48, 35, 49),
+                (DiagnosticOrigin.Generator, 47, 51, 47, 52)
+            ],
+            diagnostics.Ranges(Curi0039));
+    }
+
     [Fact]
     [Scenario(TestScenario.HappyPath)]
     public async Task Parameter_ChangedBeforeASplitAndReadAfterIt_IsNotReportedOnTheCudaDialect()
