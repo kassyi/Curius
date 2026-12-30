@@ -782,11 +782,13 @@ A script stays local unless one of its first ten lines says that it gives the sa
 # job-queue: remote-ok build=probe/App/App.csproj out=probe/out
 ```
 
-(`//` instead of `#` in JavaScript.) The other items are optional; paths are relative to the worktree:
+(`//` instead of `#` in JavaScript.) `build=` is needed, the items after it are optional; paths are relative to the
+worktree:
 
 | Item | Meaning |
 | :-- | :-- |
-| `build=<project>` | The worker runs `dotnet build <project>` first. Needed when the script or its command uses earlier build output (`NODEPS`, `--no-build`, a path through `bin/` or `obj/`) |
+| `build=<project>` | The worker runs `dotnet build <project>` first. For a script that uses earlier build output (`NODEPS`, `--no-build`, a path through `bin/` or `obj/`) |
+| `build=none` | The script uses no output of an earlier build. The worker keeps its own `bin/` and `obj/`, so a script that says this by mistake may read the build of an earlier job. A text that contradicts it (`--no-build`, `bin` or `obj` as a word, ...) keeps the script local, but no check finds every form (`find`, `b*/`) |
 | `config=Release` | The configuration of that build; `Debug` without it |
 | `out=<folder>` | The folder of the results, not below `tmp/`. The worker empties it before the run; afterwards its text files (`.log`, `.txt`, `.json`, `.md`, `.csv`, `.tsv`, `.xml`, `.trx`) are copied to the same folder of the local worktree |
 
@@ -794,11 +796,15 @@ A script stays local unless one of its first ten lines says that it gives the sa
     redirections as for logs above. A script without the line stays local without a message, as before. A script that
     loses the line while its job waits runs locally as well.
 -   **What keeps a declared script local**, with one line that says why: an unknown or repeated item; a script that a
-    worker does not get (`tmp/`, ignored by git) or that is named by an absolute path; an argument that may name a path
-    outside the worktree; a bash script with CRLF line endings; a path spelled in another case than on the disk; an
-    `out=` folder that holds anything but untracked result files, or the script or project itself; and a variable that
-    is set in the caller's environment, that the script names and that is not sent (write it in the command:
-    `NAME=value bash ...`). Only the script itself is read, not the scripts it calls.
+    worker does not get (`tmp/`, ignored by git) or that is named by an absolute path; a start in a folder of another
+    worktree, in one that a worker does not get or in `out=`; an argument or a value (`NAME=value`) that may name a path
+    outside the worktree, or that names a file or folder a worker does not get as it is here (`tmp/x`, a `*.log`, a file
+    that git ignores or a folder that holds one); a bash script with CRLF line endings; a path spelled in another case
+    than on the disk; an `out=` folder that holds anything but untracked result files, or the script or project itself;
+    a variable that is set in the caller's environment, that the script names in any case and that is not sent under
+    that name (write it in the command: `NAME=value bash ...`); and a script that reads variables without naming them
+    (`Object.keys(process.env)`, `os.environ[name]`, `printenv`). Only the script itself is read, not the scripts it calls.
+-   **Arguments** reach the script on the worker as they are written.
 -   **Results that are not complete** (a stopped run, a cut connection, no file at all, a link, a dump, a file of another
     kind or over the limits of the quarantine) are named in one line and turn exit code 0 into 1. Files of earlier runs
     stay in the local folder, as they do when the script runs locally; the line at the end says how many there are.

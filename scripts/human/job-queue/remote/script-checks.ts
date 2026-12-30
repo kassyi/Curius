@@ -5,6 +5,10 @@ import { execFileSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
+import { QueuedRun } from "../client-queued-run.ts";
+import { PluginApiVersion, type QueuePlugin } from "../plugin-api.ts";
+import { PluginHost } from "../plugin-host.ts";
+import { until } from "../self-test-client.ts";
 import { EndOfArtifactsRecord, removeReadOnlyTree } from "./artifact-collector.ts";
 import {
   baseRunOpts,
@@ -13,6 +17,7 @@ import {
   makeFrame,
   makeRemote,
   ServerTestHost,
+  withRemoteWorkspaceServer,
   type AssertModule,
 } from "./checks-support.ts";
 import { translateForRemote, type RemoteCommandPlan } from "./command-translator.ts";
@@ -84,6 +89,7 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
       out: "a/b",
       build: "x/App.csproj",
     });
+    assert.deepStrictEqual(good(`${Header} build=none`), { build: null });
     assert.strictEqual(parseScriptDeclaration("echo 'job-queue: remote-ok'\n"), null);
     assert.strictEqual(parseScriptDeclaration(`${"\n".repeat(9)}${Header}`)?.ok, true, "line 10 is read");
     assert.strictEqual(parseScriptDeclaration(`${"\n".repeat(10)}${Header}`), null, "line 11 is not");
@@ -101,6 +107,9 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
       `${Header} build=a.csproj config=release`,
       `${Header} build=a.csproj config=Debug config=Release`,
       `${Header}\n${Header}`,
+      `${Header} build=none config=Debug`,
+      `${Header} build=none build=a.csproj`,
+      `${Header} build=a.csproj build=none`,
     ]) {
       assert.strictEqual(parseScriptDeclaration(bad)?.ok, false, bad);
     }
@@ -111,28 +120,29 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
       "probe/go.sh": `${Header} build=probe/App/App.csproj out=probe/out\nNODEPS=1 echo "$CASE"\n`,
       "probe/App/App.csproj": "<Project/>",
       "probe/plain.sh": "echo\n",
-      "probe/a.py": `${Header}\n`,
-      "probe/a.js": `// job-queue: remote-ok\n`,
-      "probe/crlf.sh": `${Header}\r\n`,
-      "probe/nodeps.sh": `${Header}\nNODEPS=1 dotnet build\n`,
-      "probe/tracked.sh": `${Header} out=src\n`,
-      "probe/self.sh": `${Header} out=probe\n`,
-      "probe/tmp.sh": `${Header} out=tmp\n`,
+      "probe/a.py": `${Header} build=none\n`,
+      "probe/a.js": `// job-queue: remote-ok build=none\n`,
+      "probe/crlf.sh": `${Header} build=none\r\n`,
+      "probe/nodeps.sh": `${Header} build=none\nNODEPS=1 dotnet build\n`,
+      "probe/tracked.sh": `${Header} build=none out=src\n`,
+      "probe/self.sh": `${Header} build=none out=probe\n`,
+      "probe/tmp.sh": `${Header} build=none out=tmp\n`,
       "probe/release.sh": `${Header} build=probe/App/App.csproj config=Release\ndotnet run -c Release --no-build\n`,
       "probe/other.sh": `${Header} build=probe/App/App.csproj\ndotnet run -c Release --no-build\n`,
-      "probe/dll.sh": `#!/usr/bin/env bash\n${Header}\ndotnet probe/App/bin/Debug/net10.0/App.dll\n`,
-      "probe/env.sh": `#!/bin/bash\n${Header}\n/usr/bin/env bash -c "echo $HOME"\n`,
-      "probe/getenv.py": `${Header}\nimport os\nprint(os.getenv("CASE"))\n`,
+      "probe/dll.sh": `#!/usr/bin/env bash\n${Header} build=none\ndotnet probe/App/bin/Debug/net10.0/App.dll\n`,
+      "probe/env.sh": `#!/bin/bash\n${Header} build=none\n/usr/bin/env bash -c "echo $HOME"\n`,
+      "probe/getenv.py": `${Header} build=none\nimport os\nprint(os.getenv("CASE"))\n`,
       "probe/app.sh": `${Header} build=probe/App/App.csproj out=probe/App\n`,
-      "probe/new.sh": `${Header} out=probe/new\n`,
+      "probe/new.sh": `${Header} build=none out=probe/new\n`,
       "probe/new/a.cs": "",
-      "probe/dot.sh": `${Header} out=.job-queue-slot.lock\n`,
-      "probe/case.sh": `${Header} out=Probe/out\n`,
-      "probe/deep.sh": `${Header} out=tmp/a/b\n`,
+      "probe/dot.sh": `${Header} build=none out=.job-queue-slot.lock\n`,
+      "probe/case.sh": `${Header} build=none out=Probe/out\n`,
+      "probe/deep.sh": `${Header} build=none out=tmp/a/b\n`,
       "probe/notproj.sh": `${Header} build=probe/plain.sh\n`,
       "probe/missing.sh": `${Header} build=probe/No.csproj\n`,
-      "probe/ignored.sh": `${Header}\n`,
-      "tmp/a.sh": `${Header}\n`,
+      "probe/ignored.sh": `${Header} build=none\n`,
+      "probe/unsaid.sh": `${Header}\ncat probe/App/b*/Debug/app.txt\n`,
+      "tmp/a.sh": `${Header} build=none\n`,
       "src/a.cs": "",
       ".gitignore": "ignored.sh\n",
     };
@@ -196,6 +206,8 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
         assert.strictEqual(translate(worktree, `bash probe/go.sh ${early}`).plan, null, early);
       }
 
+      assert.strictEqual(translate(worktree, "IN=/p/x bash probe/go.sh").plan, null);
+
       const mixed = translateForRemote("node probe/a.js && bash probe/plain.sh", {
         cwd: worktree,
         worktree,
@@ -231,6 +243,7 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
         ["python -I probe/getenv.py", /names CASE/, { CASE: "4" }],
         ["bash probe/other.sh", /names Release/],
         ["bash probe/dll.sh", /earlier build output/],
+        ["bash probe/unsaid.sh", /say build=/],
         ["bash probe/app.sh", /folder of its own/],
         ["bash probe/new.sh", /holds probe\/new\/a\.cs/],
         ["bash probe/dot.sh", /folder of its own/],
@@ -249,8 +262,198 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
     });
   },
 
+  remoteScriptOfAnotherWorktree(assert: AssertModule): void {
+    const files = { "probe/go.sh": `${Header} build=none out=probe/out\n`, ".gitignore": "mine/\n", "mine/a.txt": "" };
+    withWorktree(files, [], (worktree) => {
+      // A worktree inside the first one, as `git worktree add tmp/worktree/B` makes it
+      const inner = path.join(worktree, "tmp", "worktree", "B");
+      fs.mkdirSync(path.join(inner, "probe"), { recursive: true });
+      execFileSync("git", ["init", "-q", inner], { windowsHide: true });
+      fs.writeFileSync(path.join(inner, "probe", "go.sh"), files["probe/go.sh"]);
+      fs.mkdirSync(path.join(worktree, "probe", "out"));
+      fs.writeFileSync(path.join(worktree, "probe", "out", "a.txt"), "an earlier result");
+      fs.mkdirSync(path.join(worktree, "empty"));
+      assert.ok(translate(inner, "bash probe/go.sh", {}, inner).plan !== null);
+      assert.ok(translate(worktree, "bash ./go.sh", {}, path.join(worktree, "probe")).plan !== null);
+      for (const [command, cwd] of [
+        ["bash tmp/worktree/B/probe/go.sh", worktree],
+        ["bash ../../../probe/go.sh", inner],
+        ["bash ../probe/go.sh", path.join(worktree, "tmp")],
+        ["bash ../probe/go.sh", path.join(worktree, "mine")],
+        ["bash ../probe/go.sh", path.join(worktree, "empty")],
+        ["bash ../go.sh", path.join(worktree, "probe", "out")],
+      ] as const) {
+        const outcome = translate(worktree, command, {}, cwd);
+        assert.strictEqual(outcome.plan, null, `${command} in ${cwd}`);
+        assert.match(outcome.reason, /own worktree|which the worker empties/, `${command} in ${cwd}`);
+      }
+    });
+  },
+
+  remoteScriptBuildOutput(assert: AssertModule): void {
+    const project = "probe/App/App.csproj";
+    const bodies = [
+      "dotnet run --no-build",
+      'fs.readFileSync(path.join("probe", "App", "bin", "Debug", "app.txt"))',
+      'open(os.path.join("probe", "App", "obj"))',
+      'Path("probe") / "App" / "bin" / "Debug"',
+      "D=probe/App/bin; cat $D/Debug/app.txt",
+      "cd probe/App/bin; cat Debug/app.txt",
+      'cat "probe/App/bin"/Debug/app.txt',
+      "cat probe/App/{bin,obj}/x",
+      'cat "$APP"/bin/x',
+      "dotnet test probe/App -p:NoBuild=true",
+      "dotnet msbuild probe/App -t:VSTest",
+      "dotnet $(dotnet msbuild probe/App -getProperty:TargetPath)",
+      "dotnet $(dotnet msbuild probe/App /getproperty:OutputPath)",
+    ];
+    withWorktree({ [project]: "<Project/>" }, [], (worktree) => {
+      const reasonOf = (build: string, body: string): string => {
+        fs.writeFileSync(path.join(worktree, "a.sh"), `${Header}${build}\n${body}\n`);
+        const { plan, reason } = translate(worktree, "bash a.sh");
+        assert.strictEqual(plan === null, reason !== "", body);
+        return reason;
+      };
+      for (const body of bodies) {
+        assert.match(reasonOf(" build=none", body), /says build=none/, body);
+        assert.strictEqual(reasonOf(` build=${project}`, body), "", body);
+      }
+      // What no list of signs finds: the line has to say it
+      for (const body of [...bodies, "find probe -name app.txt | xargs cat", "cat probe/App/b*/Debug/app.txt"]) {
+        assert.match(reasonOf("", body), /say build=/, body);
+      }
+      for (const body of ["/bin/ls", "/usr/bin/env bash -c true", "/usr/local/bin/x", "cabin=1; echo robin", "true"]) {
+        assert.strictEqual(reasonOf(" build=none", body), "", body);
+      }
+    });
+  },
+
+  remoteScriptArguments(assert: AssertModule): void {
+    const files = {
+      "probe/go.sh": `${Header} build=none out=probe/out\n`,
+      "data/x.json": "",
+      "mixed/a.txt": "",
+      "mixed/a.secret": "",
+      "logs/a.log": "",
+      "tmp/in.txt": "",
+      ".gitignore": "*.secret\n/probe/mine.txt\n",
+    };
+    withWorktree(files, ["logs/a.log"], (worktree) => {
+      const cwd = path.join(worktree, "probe");
+      const run = (command: string, from = worktree): Outcome => translate(worktree, command, {}, from);
+      for (const word of ["s/x/y/", "./data/x.json", "data/", "--opt=./x", "GU6p:auto", "probe/out/a.log"]) {
+        const plan = run(`bash probe/go.sh ${word}`).plan;
+        assert.ok(plan !== null, word);
+        assert.ok(plan.bashCommand.includes(` probe/go.sh ${word} `), `${plan.bashCommand}: as it is written`);
+      }
+      for (const word of [
+        "tmp/in.txt",
+        "tmp",
+        "tmp/new",
+        "--in=tmp/in.txt",
+        "-itmp/in.txt",
+        "-itmp",
+        "data/x.json,tmp/in.txt",
+        "a.log",
+        "mixed/a.secret",
+        "new.secret",
+        "mixed",
+        "logs",
+        ".",
+        "probe/App/bin/x",
+        "node_modules",
+        "Data/x.json",
+      ]) {
+        const command = `bash probe/go.sh ${word}`;
+        assert.strictEqual(run(command).plan, null, command);
+        assert.match(run(command).reason, /does not get as it is here|says build=none|outside the worktree/, command);
+      }
+      assert.match(run("IN=new.secret bash probe/go.sh").reason, /does not get as it is here/, "a value counts");
+      assert.match(run("bash go.sh mine.txt", cwd).reason, /does not get/, "seen from the folder it starts in");
+      assert.ok(run("bash probe/go.sh mine.txt").plan !== null, "another file of that name");
+      assert.strictEqual(run("bash probe/go.sh nul").plan, null, "a device on Windows, a file on Linux");
+      const renamed = run("bash 'probe\\go.sh' x").plan?.bashCommand ?? "";
+      assert.ok(renamed.includes(" probe/go.sh x "), `${renamed}: the name of the script is a path`);
+      assert.match(run("export IN=new.secret; bash probe/go.sh").reason, /does not get/, "a value set before it");
+      const rules = { ...EmptyRemoteRules, syncExcludePrefixes: ["data/"] };
+      const outcome = translate(worktree, "bash probe/go.sh data/x.json", {}, worktree, rules);
+      assert.match(outcome.reason, /does not get/, "a folder that a plugin excludes");
+    });
+  },
+
+  remoteScriptEnvironment(assert: AssertModule): void {
+    const reasonOf = (file: string, body: string, env: NodeJS.ProcessEnv, prefix = "", platform = "win32"): string => {
+      let reason = "";
+      withWorktree(
+        { [file]: `${file.endsWith("js") ? "//" : "#"} job-queue: remote-ok build=none\n${body}\n` },
+        [],
+        (wt) => {
+          const program = file.endsWith("js") ? "node" : file.endsWith("py") ? "python -I" : "bash";
+          const plan = translateForRemote(`${prefix}${program} ${file}`, {
+            cwd: wt,
+            worktree: wt,
+            shell: "bash",
+            places: {},
+            cpus: 4,
+            keepBuildServersWarm: true,
+            env,
+            platform: platform as NodeJS.Platform,
+            remoteRules: {
+              ...EmptyRemoteRules,
+              allowedEnv: new Set(["SENT"]),
+              allowedEnvLower: new Map([["sent", "SENT"]]),
+            },
+            scriptsOnly: true,
+            onLocal: (why) => (reason = why),
+          });
+          assert.strictEqual(plan === null, reason !== "", body);
+        },
+      );
+      return reason;
+    };
+    const set = { Probe_Case: "4", Sent: "1" };
+    assert.match(reasonOf("a.js", "process.env.PROBE_CASE", set), /names PROBE_CASE/);
+    assert.match(reasonOf("a.js", 'process.env["probe_case"]', set), /names probe_case/);
+    assert.strictEqual(reasonOf("a.js", "process.env.PROBE_CASE", set, "", "linux"), "", "another variable on Linux");
+    assert.match(reasonOf("a.js", "process.env.X1", {}, "x1=2 "), /names X1, which is sent in another case/);
+    assert.strictEqual(reasonOf("a.js", "process.env.x1", {}, "x1=2 "), "");
+    assert.strictEqual(reasonOf("a.js", "process.env.SENT", set), "", "sent under its own name");
+    assert.match(reasonOf("a.js", "process.env.Sent", set), /names Sent, which is sent in another case/);
+    assert.strictEqual(reasonOf("a.sh", 'case "$CASE" in *) ;; esac', {}, "CASE=2 "), "", "case is no variable");
+    assert.match(reasonOf("a.js", "process.env.LANG", { LANG: "ja_JP.UTF-8" }), /names LANG/);
+    for (const [file, body] of [
+      ["a.js", "Object.keys(process.env)"],
+      ["a.js", "const { A, ...others } = process.env;"],
+      ["a.js", "process.env[name]"],
+      ["a.js", "process.env.hasOwnProperty(name)"],
+      ["a.js", 'import { env } from "node:process";'],
+      ["a.js", 'process["env"][name]'],
+      ["a.py", "for name in os.environ: pass"],
+      ["a.py", "os.environ[name]"],
+      ["a.py", "from os import environ as e"],
+      ["a.py", "os.getenv(name)"],
+      ["a.sh", "env | sort"],
+      ["a.sh", "x=$(env)"],
+      ["a.sh", "printenv"],
+      ["a.sh", "export -p"],
+      ["a.sh", "declare -x > a.txt"],
+      ["a.sh", 'echo "${!name}"'],
+      ["a.sh", "tr '\\0' '\\n' < /proc/self/environ"],
+    ] as const) {
+      assert.match(reasonOf(file, body, {}), /without naming them/, body);
+    }
+    for (const [file, body] of [
+      ["a.js", "const { A, B: b = '1' } = process.env; process.env.C ?? process.env['D'];"],
+      ["a.js", 'if ("A" in process.env) {}'],
+      ["a.py", 'os.environ.get("A", "1") + os.environ["B"] + os.getenv("C")'],
+      ["a.sh", 'env A=1 true; printenv A; set -euo pipefail; for i in "${!list[@]}"; do :; done; declare -x B=1'],
+    ] as const) {
+      assert.strictEqual(reasonOf(file, body, {}), "", body);
+    }
+  },
+
   remoteScriptPreference(assert: AssertModule): void {
-    const files = { "a.sh": `${Header}\n`, "b.sh": `${Header} what\n`, "c.sh": "echo\n" };
+    const files = { "a.sh": `${Header} build=none\n`, "b.sh": `${Header} build=none what\n`, "c.sh": "echo\n" };
     withWorktree(files, [], (worktree) => {
       const decide = (command: string, remote?: boolean): ReturnType<typeof resolveOffloadPreference> =>
         resolveOffloadPreference({
@@ -343,6 +546,32 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
     }
   },
 
+  async remoteScriptNeverStarted(assert: AssertModule): Promise<void> {
+    const top = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-254-")));
+    try {
+      const transport = new FakeRemoteTransport(makeRemote());
+      transport.interactiveHandler = () => ({ code: 254, signaled: false });
+      transport.binaryHandler = () => assert.fail("the results of another worktree");
+      const plan: RemoteCommandPlan = {
+        worktree: top,
+        remoteCwdRel: "",
+        bashCommand: "bash probe/go.sh",
+        env: {},
+        collectPaths: [{ path: "probe/out", kind: "dir" }],
+        resultsOut: "probe/out",
+      };
+      const said = await captureStderr(async () => {
+        const runner = new RemoteRunner(transport, path.join(top, "state"));
+        const result = await runner.execute(plan, () => {}, { "probe/go.sh": "a".repeat(64) }, undefined, 18739);
+        assert.deepStrictEqual(result, { code: 255, signaled: false, transportFailed: true });
+      });
+      assert.strictEqual(transport.interactiveCalls.length, 2);
+      assert.ok(!said.includes("copied"), said);
+    } finally {
+      removeReadOnlyTree(top);
+    }
+  },
+
   async remoteScriptOldResultsAreNotSent(assert: AssertModule): Promise<void> {
     const top = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-sent-")));
     try {
@@ -380,6 +609,57 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
     }
   },
 
+  async remoteScriptEditedWhileItsClientWaits(assert: AssertModule): Promise<void> {
+    for (const lost of [false, true]) {
+      await withRemoteWorkspaceServer(async ({ server, port, wt }) => {
+        const declared = "// job-queue: remote-ok build=none\n";
+        fs.writeFileSync(path.join(wt, "scripts", "holder.js"), declared);
+        fs.writeFileSync(path.join(wt, "scripts", "a.js"), declared);
+        const plugin: QueuePlugin = {
+          name: "asked",
+          apiVersion: PluginApiVersion,
+          classify: () => ({}),
+          checkOffload: () => assert.fail("the author of a declared script answered for it"),
+        };
+        const plugins = new PluginHost([plugin], [undefined], wt, () => {});
+        const start = (script: string, local: boolean): ServerTestHost => {
+          const host = new ServerTestHost(() => port);
+          const options = baseRunOpts(`node scripts/${script}`, {
+            port,
+            local,
+            remotes: [makeRemote()],
+            shell: "bash",
+          });
+          const placement = { weight: 1, pin: null, before: null };
+          void new QueuedRun(options, placement, false, false, host, plugins).run();
+          return host;
+        };
+        await captureStderr(async () => {
+          const done = { code: 0, signaled: false };
+          const worker = start("holder.js", false);
+          await until("the worker is taken", () => worker.remoteCalls.length === 1);
+          const slot = start("holder.js", true);
+          await until("the local slot is taken", () => slot.commands.length === 1);
+          const waiting = start("a.js", false);
+          await until("the third job waits", () => server.records.size === 3);
+          if (lost) {
+            fs.writeFileSync(path.join(wt, "scripts", "a.js"), "// the line is gone\n");
+          }
+          worker.remoteCalls[0]?.end(done);
+          await until("the worker is free", () => worker.exits.length === 1);
+          if (!lost) {
+            await until("it runs on the worker", () => waiting.remoteCalls.length === 1);
+          }
+          slot.commands[0]?.end(done);
+          await until("it runs", () => waiting.remoteCalls.length + waiting.commands.length === 1);
+          assert.strictEqual(waiting.commands.length, lost ? 1 : 0, `the line is lost: ${lost}`);
+          (waiting.remoteCalls[0] ?? waiting.commands[0])?.end(done);
+          await until("it ends", () => slot.exits.length === 1 && waiting.exits.length === 1);
+        });
+      });
+    }
+  },
+
   async remoteScriptEditedWhileItWaits(assert: AssertModule): Promise<void> {
     const worktree = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-edit-")));
     try {
@@ -413,7 +693,7 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
         });
         return { remote, local };
       };
-      assert.deepStrictEqual(await run("// job-queue: remote-ok\n"), { remote: true, local: undefined });
+      assert.deepStrictEqual(await run("// job-queue: remote-ok build=none\n"), { remote: true, local: undefined });
       assert.deepStrictEqual(await run("// the line is gone\n"), { remote: false, local: true });
     } finally {
       removeReadOnlyTree(worktree);

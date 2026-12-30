@@ -424,6 +424,11 @@ export class RemoteRunner {
       }
       // Keep verifyIntegrity=true on retry so a racing workspace can never execute unverified sources.
       attempt = await this.runOnce(plan, synced.digest, true, onChild, signal);
+      if (attempt.code === 254 && !attempt.signaled && !attempt.execStarted && !signal?.aborted) {
+        // Nothing ran, and what lies in the workspace belongs to somebody else
+        prefix(`remote ${spec.name}: the workspace changed again before the start`);
+        return { code: 255, signaled: false, transportFailed: true };
+      }
     }
 
     const timedOut = attempt.code === 124 && !attempt.signaled;

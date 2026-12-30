@@ -939,6 +939,14 @@ function rewriteRedirections(
   return outRedirs;
 }
 
+/** The words after the program of a declared script, of which only the name of the script may hold a backslash. */
+function scriptArgs(stmt: ParsedStatement): string[] | null {
+  const name = stmt.args[0] === "-I" ? 1 : 0;
+  return stmt.args.some(hasWindowsReservedSegment)
+    ? null
+    : stmt.args.map((arg, index) => (index === name ? arg.replace(/\\/g, "/") : arg));
+}
+
 /** Rewrites one parsed statement into POSIX bash and registers any collected paths. */
 function rewriteStatementToBash(
   stmt: ParsedStatement,
@@ -950,9 +958,13 @@ function rewriteStatementToBash(
   rules: ResolvedRemoteRules,
   addCollect: (rel: string, kind: "file" | "dir", fromCollectDirOption?: boolean) => boolean,
   addLog: (target: string, append: boolean) => string | null,
+  isScript: boolean,
 ): string | null {
   const subcommand = (stmt.args[0] ?? "").toLowerCase();
-  const translatedArgs = translateArgsToPosix(stmt, targetWorktree, remoteBaseDir, rules, addCollect);
+  // readDeclaredScript has checked the words of a script, and their meaning is known to the script alone
+  const translatedArgs = isScript
+    ? scriptArgs(stmt)
+    : translateArgsToPosix(stmt, targetWorktree, remoteBaseDir, rules, addCollect);
   if (translatedArgs === null) {
     return null;
   }
@@ -1044,7 +1056,7 @@ export function translateForRemote(command: string, options: TranslateOptions): 
       cwd: only.cwd,
       worktree: target.targetWorktree,
       callerEnv: options.env,
-      commandEnv: new Set([...Object.keys(env), ...Object.keys(only.segEnv)]),
+      commandEnv: { ...env, ...only.segEnv },
       rules,
       platform,
     });
@@ -1129,6 +1141,7 @@ export function translateForRemote(command: string, options: TranslateOptions): 
       rules,
       addCollect,
       addLog,
+      script !== undefined,
     );
     if (core === null) {
       return null;
@@ -1154,7 +1167,7 @@ export function translateForRemote(command: string, options: TranslateOptions): 
           `echo '[job-queue] the results hold a link or a dump, which does not come back' >&2; exit 1; fi`,
       );
     }
-    if (build !== undefined) {
+    if (typeof build === "string") {
       const project = path.posix.relative(target.remoteCwdRel, build);
       bashParts.unshift(
         `dotnet build ${bashQuote(project)} -c ${config ?? "Debug"} -v q -nologo -m:${Math.max(1, options.cpus)}`,
