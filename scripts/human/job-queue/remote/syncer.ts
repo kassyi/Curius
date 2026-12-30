@@ -283,6 +283,21 @@ export function saveRemoteManifestCache(cachePath: string, files: Record<string,
   return cache;
 }
 
+/** The names of the files a worker gets, tracked or not, before a look at the disk (a deleted file, a link). */
+export function listSyncedNames(worktree: string, rules?: RemoteSyncRules): string[] {
+  const stdout = execFileSync("git", ["ls-files", "-co", "--exclude-standard", "-z"], {
+    cwd: worktree,
+    maxBuffer: 64 * 1024 * 1024,
+    windowsHide: true,
+    stdio: ["ignore", "pipe", "ignore"],
+  }).toString("utf8");
+  return stdout
+    .split("\0")
+    .filter((entry) => entry !== "")
+    .map((entry) => entry.split("\\").join("/"))
+    .filter((rel) => !isExcludedSyncPath(rel, rules));
+}
+
 /**
  * Collects the SHA-256 manifest of all tracked + untracked (non-ignored) files in `worktree`, using an on-disk
  * `(size, mtimeMs) -> sha256` stat cache so unchanged files are not re-read.
@@ -292,25 +307,12 @@ export function collectLocalManifest(
   statCachePath: string,
   rules?: RemoteSyncRules,
 ): Record<string, string> {
-  const stdout = execFileSync("git", ["ls-files", "-co", "--exclude-standard", "-z"], {
-    cwd: worktree,
-    maxBuffer: 64 * 1024 * 1024,
-    windowsHide: true,
-  }).toString("utf8");
-
   const rawCache = loadJson<Record<string, StatCacheEntry>>(statCachePath) ?? {};
   const nextCache = Object.create(null) as Record<string, StatCacheEntry>;
   const files = Object.create(null) as Record<string, string>;
   let dirty = false;
 
-  for (const entry of stdout.split("\0")) {
-    if (entry === "") {
-      continue;
-    }
-    const rel = entry.split("\\").join("/");
-    if (isExcludedSyncPath(rel, rules)) {
-      continue;
-    }
+  for (const rel of listSyncedNames(worktree, rules)) {
     const abs = path.join(worktree, rel);
     let stat: fs.Stats;
     try {

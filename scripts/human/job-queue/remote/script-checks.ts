@@ -1,7 +1,8 @@
 // Offline checks of declared scripts: which header lines and commands may go to a worker, what runs there, and what
 // lies in the results folder after a run.
 
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
+import * as crypto from "node:crypto";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
@@ -9,6 +10,7 @@ import { QueuedRun } from "../client-queued-run.ts";
 import { PluginApiVersion, type QueuePlugin } from "../plugin-api.ts";
 import { PluginHost } from "../plugin-host.ts";
 import { until } from "../self-test-client.ts";
+import { gitBashPath } from "../shell.ts";
 import { EndOfArtifactsRecord, removeReadOnlyTree } from "./artifact-collector.ts";
 import {
   baseRunOpts,
@@ -20,11 +22,14 @@ import {
   withRemoteWorkspaceServer,
   type AssertModule,
 } from "./checks-support.ts";
+import { cleanRunKey, enterCleanRun, leaveCleanRun, rememberBuildOutput } from "./clean-run.ts";
 import { translateForRemote, type RemoteCommandPlan } from "./command-translator.ts";
 import { RemoteWithFallbackExecutor, resolveOffloadPreference } from "./executor.ts";
 import { EmptyRemoteRules } from "./rules.ts";
-import { RemoteRunner, runnerOfPlan } from "./runner.ts";
+import { buildExecScript, RemoteRunner } from "./runner.ts";
 import { parseScriptDeclaration } from "./script-declaration.ts";
+import { RemoteManifestSha256File, RemoteMetadataFiles, RemoteRunFolder } from "./spec.ts";
+import { buildRemoteFindPruneExpr, formatSha256Manifest } from "./syncer.ts";
 
 const Header = "# job-queue: remote-ok";
 
@@ -52,6 +57,15 @@ function withWorktree(
     body(worktree);
   } finally {
     removeReadOnlyTree(worktree);
+  }
+}
+
+/** A link to a file; Windows lets only some users make one, and then a folder link does. */
+function makeLink(link: string, target: string): void {
+  try {
+    fs.symlinkSync(target, link);
+  } catch {
+    fs.symlinkSync(path.dirname(target), link, "junction");
   }
 }
 
@@ -153,7 +167,7 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
       assert.deepStrictEqual(built.collectPaths, [{ path: "probe/out", kind: "dir" }]);
       assert.match(
         built.bashCommand,
-        /^dotnet build '?probe\/App\/App\.csproj'? -c Debug -v q -nologo -m:4 && '?bash'? '?probe\/go\.sh'? '?GU6p:auto'? '?x'? && if find '?probe\/out'? .* exit 1; fi$/,
+        /^dotnet build '?probe\/App\/App\.csproj'? -c Debug -v q -nologo -m:4 && \( cd \. && find \. .* > \.\.\/built \) && '?bash'? '?probe\/go\.sh'? '?GU6p:auto'? '?x'? && if find '?probe\/out'? .* exit 1; fi$/,
       );
       const release = translate(worktree, "bash probe/release.sh").plan;
       assert.match(release?.bashCommand ?? "", /^dotnet build \S+ -c Release /);
@@ -282,10 +296,15 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
         ["bash ../probe/go.sh", path.join(worktree, "mine")],
         ["bash ../probe/go.sh", path.join(worktree, "empty")],
         ["bash ../go.sh", path.join(worktree, "probe", "out")],
+        ...(process.platform === "win32" ? [["bash go.sh", path.join(worktree, "Probe")] as const] : []),
       ] as const) {
         const outcome = translate(worktree, command, {}, cwd);
         assert.strictEqual(outcome.plan, null, `${command} in ${cwd}`);
-        assert.match(outcome.reason, /own worktree|which the worker empties/, `${command} in ${cwd}`);
+        assert.match(
+          outcome.reason,
+          /own worktree|which the worker empties|another case on the disk/,
+          `${command} in ${cwd}`,
+        );
       }
     });
   },
@@ -336,12 +355,30 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
       "mixed/a.secret": "",
       "logs/a.log": "",
       "tmp/in.txt": "",
+      "probe/mine.txt": "",
       ".gitignore": "*.secret\n/probe/mine.txt\n",
     };
     withWorktree(files, ["logs/a.log"], (worktree) => {
       const cwd = path.join(worktree, "probe");
+      fs.mkdirSync(path.join(worktree, "empty"));
+      makeLink(path.join(worktree, "mixed", "link.txt"), path.join(worktree, "data", "x.json"));
       const run = (command: string, from = worktree): Outcome => translate(worktree, command, {}, from);
-      for (const word of ["s/x/y/", "./data/x.json", "data/", "--opt=./x", "GU6p:auto", "probe/out/a.log"]) {
+      for (const word of [
+        "s/x/y/",
+        "./data/x.json",
+        "data/",
+        "--opt=./x",
+        "GU6p:auto",
+        "probe/out/a.log",
+        "mixed/a.txt",
+        "new.secret",
+        "a.b",
+        "logs.json",
+        "x.tmp",
+        "x/tmp",
+        "1..5",
+        "a.",
+      ]) {
         const plan = run(`bash probe/go.sh ${word}`).plan;
         assert.ok(plan !== null, word);
         assert.ok(plan.bashCommand.includes(` probe/go.sh ${word} `), `${plan.bashCommand}: as it is written`);
@@ -353,32 +390,44 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
         "--in=tmp/in.txt",
         "-itmp/in.txt",
         "-itmp",
+        "--in=@tmp/in.txt",
+        "x@tmp/in.txt",
+        "'{tmp/in.txt}'",
+        "empty",
+        "mixed/link.txt",
         "data/x.json,tmp/in.txt",
         "a.log",
         "mixed/a.secret",
-        "new.secret",
         "mixed",
         "logs",
         ".",
         "probe/App/bin/x",
         "node_modules",
         "Data/x.json",
+        "DATA",
       ]) {
         const command = `bash probe/go.sh ${word}`;
         assert.strictEqual(run(command).plan, null, command);
         assert.match(run(command).reason, /does not get as it is here|says build=none|outside the worktree/, command);
       }
-      assert.match(run("IN=new.secret bash probe/go.sh").reason, /does not get as it is here/, "a value counts");
+      assert.match(run(`bash probe/go.sh ${"a+".repeat(40)}`).reason, /does not get/, "too long to look through");
+      assert.match(run("IN=mixed bash probe/go.sh").reason, /does not get as it is here/, "a value counts");
       assert.match(run("bash go.sh mine.txt", cwd).reason, /does not get/, "seen from the folder it starts in");
       assert.ok(run("bash probe/go.sh mine.txt").plan !== null, "another file of that name");
       assert.strictEqual(run("bash probe/go.sh nul").plan, null, "a device on Windows, a file on Linux");
       const renamed = run("bash 'probe\\go.sh' x").plan?.bashCommand ?? "";
       // Only Windows takes a backslash for a separator; elsewhere no file has this name
       assert.strictEqual(renamed.includes(" probe/go.sh x "), process.platform === "win32", renamed);
-      assert.match(run("export IN=new.secret; bash probe/go.sh").reason, /does not get/, "a value set before it");
+      assert.match(run("export IN=mixed; bash probe/go.sh").reason, /does not get/, "a value set before it");
       const rules = { ...EmptyRemoteRules, syncExcludePrefixes: ["data/"] };
       const outcome = translate(worktree, "bash probe/go.sh data/x.json", {}, worktree, rules);
       assert.match(outcome.reason, /does not get/, "a folder that a plugin excludes");
+    });
+  },
+
+  remoteScriptWholeWorktree(assert: AssertModule): void {
+    withWorktree({ "a.sh": `${Header} build=none\n`, "b/c.txt": "" }, [], (worktree) => {
+      assert.ok(translate(worktree, "bash a.sh .").plan !== null, "all of it is sent; .git is no file of it");
     });
   },
 
@@ -415,6 +464,9 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
     const set = { Probe_Case: "4", Sent: "1" };
     assert.match(reasonOf("a.js", "process.env.PROBE_CASE", set), /names PROBE_CASE/);
     assert.match(reasonOf("a.js", 'process.env["probe_case"]', set), /names probe_case/);
+    assert.strictEqual(reasonOf("a.js", "public int F; // process.env.X1", { PUBLIC: "p" }), "", "a word of C#");
+    assert.match(reasonOf("a.sh", "echo $PUBLIC", { PUBLIC: "p" }), /names PUBLIC/);
+    assert.match(reasonOf("a.sh", 'echo "${EMPTY-unset}"', { EMPTY: "" }), /names EMPTY/, "empty is not unset");
     assert.strictEqual(reasonOf("a.js", "process.env.PROBE_CASE", set, "", "linux"), "", "another variable on Linux");
     assert.match(reasonOf("a.js", "process.env.X1", {}, "x1=2 "), /names X1, which is sent in another case/);
     assert.strictEqual(reasonOf("a.js", "process.env.x1", {}, "x1=2 "), "");
@@ -573,6 +625,154 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
     }
   },
 
+  async remoteScriptOwn254(assert: AssertModule): Promise<void> {
+    const top = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-own254-")));
+    try {
+      const transport = new FakeRemoteTransport(makeRemote());
+      transport.interactiveHandler = (script, callbacks) => {
+        if (transport.interactiveCalls.length === 2) {
+          callbacks.onStdout(Buffer.from(`${/__JQ_START_[0-9a-f]+__/.exec(script)?.[0]}\n`));
+        }
+        return { code: 254, signaled: false };
+      };
+      const plan = { worktree: top, remoteCwdRel: "", bashCommand: "bash a.sh", env: {}, collectPaths: [] };
+      await captureStderr(async () => {
+        const runner = new RemoteRunner(transport, path.join(top, "state"));
+        const result = await runner.execute(plan, () => {}, { "a.sh": "a".repeat(64) }, undefined, 18739);
+        assert.deepStrictEqual(result, { code: 254, signaled: false }, "the script itself ended with 254");
+      });
+    } finally {
+      removeReadOnlyTree(top);
+    }
+  },
+
+  remoteScriptCleanRun(assert: AssertModule): void {
+    const bash = gitBashPath();
+    if (process.platform === "win32" && bash === "bash") {
+      return;
+    }
+    const top = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-clean-")));
+    try {
+      const at = (...parts: string[]): string => path.join(top, "ws", ...parts);
+      const write = (name: string, text: string): void => {
+        fs.mkdirSync(path.dirname(at(name)), { recursive: true });
+        fs.writeFileSync(at(name), text);
+      };
+      const list = (folder: string): string[] =>
+        fs
+          .readdirSync(folder, { recursive: true, withFileTypes: true })
+          .filter((entry) => !entry.isDirectory())
+          .map((entry) => path.relative(folder, path.join(entry.parentPath, entry.name)).split(path.sep).join("/"))
+          .sort();
+      const results = [{ path: "probe/out", kind: "dir" as const }];
+      let sources: Record<string, string> = {};
+      const send = (files: Record<string, string>): void => {
+        Object.keys(sources).forEach((name) => fs.rmSync(at(name)));
+        sources = files;
+        Object.entries(files).forEach(([name, text]) => write(name, text));
+        const sha = (text: string): string => crypto.createHash("sha256").update(text).digest("hex");
+        write(
+          RemoteManifestSha256File,
+          formatSha256Manifest(Object.fromEntries(Object.entries(files).map(([name, text]) => [name, sha(text)]))),
+        );
+      };
+      /** Runs `body` as the script of a declaration with this key; the files it found and the exit code. */
+      const run = (key: string, body = ":"): { code: number | null; saw: string[]; stderr: string } => {
+        const build = `mkdir -p App/bin && echo built >> App/bin/a.dll && ${rememberBuildOutput("")}`;
+        const lines = [
+          "set -euo pipefail",
+          'cd "$WS"',
+          ...enterCleanRun(key, results),
+          ...(key === "" ? [] : [build]),
+          'find . ! -type d | LC_ALL=C sort > "$WS/../saw"',
+          body,
+          ...leaveCleanRun(results),
+        ];
+        fs.rmSync(path.join(top, "saw"), { force: true });
+        const { status, stderr } = spawnSync(bash, ["-c", lines.join("\n")], {
+          encoding: "utf8",
+          env: { ...process.env, WS: at().replace(/\\/g, "/") },
+          windowsHide: true,
+        });
+        const saw = path.join(top, "saw");
+        const found = fs.existsSync(saw) ? fs.readFileSync(saw, "utf8").trim().split(/\r?\n/) : [];
+        return { code: status, saw: found.map((name) => name.replace("./", "")), stderr };
+      };
+
+      const first = { "probe/go.sh": "1", "App/a.cs": "old", "data/x y.txt": "x" };
+      send(first);
+      for (const foreign of ["App/bin/a.dll", "Lib/obj/l.dll", "tmp/in.txt", "a.log", "probe/out/old.txt"]) {
+        write(foreign, "of another job");
+      }
+      const names = Object.keys(first).sort();
+      const plain = run("");
+      assert.strictEqual(plain.code, 0, plain.stderr);
+      assert.deepStrictEqual(plain.saw.sort(), names, "only what was sent");
+      assert.ok(!fs.existsSync(at("probe", "out")), "the results of an earlier run are not collected");
+
+      const messy = [
+        "mkdir -p probe/out/deep tmp App/bin/Release Lib/bin empty && echo new > probe/out/deep/r.txt",
+        "echo x > tmp/x; echo x > App/bin/Release/a.dll; echo x > Lib/bin/l.dll; echo changed > App/a.cs; rm probe/go.sh",
+        "echo x > $'new\\nline'",
+      ].join("\n");
+      const built = [...names, "App/bin/a.dll"].sort();
+      const tree = at(RemoteRunFolder, "tree");
+      const key = cleanRunKey("/wt/a", "App/App.csproj", "Debug");
+      assert.deepStrictEqual(run(key, messy).saw.sort(), built, "the sources and its own build");
+      assert.deepStrictEqual(list(at("probe", "out")), ["deep/r.txt"], "the results are where they are collected");
+      const again = run(key);
+      assert.deepStrictEqual(again.saw.sort(), built, "nothing that the script itself left");
+      assert.strictEqual(fs.readFileSync(path.join(tree, "App", "bin", "a.dll"), "utf8"), "built\nbuilt\n", "built on");
+      assert.strictEqual(fs.readFileSync(path.join(tree, "App", "a.cs"), "utf8"), "old", "a changed source is back");
+      assert.ok(!fs.existsSync(path.join(tree, "empty")));
+      assert.ok(!fs.existsSync(at("probe", "out")), "no result of the run before");
+
+      // An older file than the one it replaces: the build must see it as changed
+      send({ ...first, "App/a.cs": "older" });
+      const past = new Date(Date.now() - 86_400_000);
+      fs.utimesSync(at("App/a.cs"), past, past);
+      assert.strictEqual(run(key).code, 0);
+      assert.ok(fs.statSync(path.join(tree, "App", "a.cs")).mtimeMs > past.getTime() + 3_600_000);
+
+      for (const other of [
+        cleanRunKey("/wt/b", "App/App.csproj", "Debug"),
+        cleanRunKey("/wt/b", "App/App.csproj", "Release"),
+        cleanRunKey("/wt/b", "Lib/Lib.csproj", "Release"),
+      ]) {
+        assert.strictEqual(run(other).code, 0);
+        assert.strictEqual(fs.readFileSync(path.join(tree, "App", "bin", "a.dll"), "utf8"), "built\n", "a new build");
+      }
+      assert.deepStrictEqual(run("").saw.sort(), names, "build=none sees no build");
+
+      fs.writeFileSync(at("App/a.cs"), "changed after the comparison with the manifest");
+      const torn = run(key);
+      assert.deepStrictEqual([torn.code, torn.saw], [254, []], "another sync, and nothing ran");
+      assert.ok(!fs.existsSync(at(RemoteRunFolder)));
+    } finally {
+      removeReadOnlyTree(top);
+    }
+  },
+
+  remoteScriptRunsInItsFolder(assert: AssertModule): void {
+    const files = { "probe/a.sh": `${Header} build=none out=probe/out\n`, "probe/App/App.csproj": "<Project/>" };
+    withWorktree(files, [], (worktree) => {
+      const plan = translate(worktree, "bash a.sh", {}, path.join(worktree, "probe")).plan;
+      assert.ok(plan !== null && plan.cleanRun === "");
+      const base = { workspace: "~/repo", maxJobMinutes: 1, pruneExpr: "", expectedDigest: "d", verifyIntegrity: true };
+      const script = buildExecScript({ ...base, plan, remoteRules: EmptyRemoteRules });
+      const order = ["sha256sum --quiet", 'cd "$RUN/tree"', "cd -- 'probe'", "setsid timeout", "mv -T", "exit $RC"];
+      const places = order.map((text) => script.replace("cd -- probe", "cd -- 'probe'").indexOf(text));
+      assert.ok(
+        places.every((place, i) => place > (places[i - 1] ?? 0)),
+        places.join(", "),
+      );
+      const { cleanRun: _, ...ordinary } = plan;
+      assert.ok(!buildExecScript({ ...base, plan: ordinary, remoteRules: EmptyRemoteRules }).includes("$RUN"));
+      // The folder is no source: neither compared with the manifest nor deleted by a sync
+      assert.ok(buildRemoteFindPruneExpr({}, RemoteMetadataFiles).includes(`-path './${RemoteRunFolder}'`));
+    });
+  },
+
   async remoteScriptOldResultsAreNotSent(assert: AssertModule): Promise<void> {
     const top = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-sent-")));
     try {
@@ -591,12 +791,7 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
           collectPaths: [],
           ...(resultsOut !== undefined ? { resultsOut } : {}),
         };
-        const runner = runnerOfPlan(
-          transport,
-          plan,
-          path.join(top, `state-${resultsOut ?? "none"}`.replace("/", "-")),
-          EmptyRemoteRules,
-        );
+        const runner = new RemoteRunner(transport, path.join(top, `state-${resultsOut ?? "none"}`.replace("/", "-")));
         await captureStderr(async () => {
           await runner.execute(plan, () => {}, undefined, undefined, 18739);
         });

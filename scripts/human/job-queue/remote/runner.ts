@@ -21,6 +21,7 @@ import {
   sanitizeRemoteLogText,
   validateQuarantineRootAncestors,
 } from "./artifact-collector.ts";
+import { enterCleanRun, leaveCleanRun } from "./clean-run.ts";
 import type { RemoteCommandPlan } from "./command-translator.ts";
 import { LogWriteBack, writeLocal } from "./log-writeback.ts";
 import { EmptyRemoteRules, type ResolvedRemoteRules } from "./rules.ts";
@@ -120,6 +121,7 @@ export function buildExecScript(options: ExecScriptOptions): string {
     : "";
 
   const bashCmd = bashQuote(options.plan.bashCommand);
+  const { cleanRun } = options.plan;
   return [
     "set -euo pipefail",
     `WS=${ws}`,
@@ -130,6 +132,7 @@ export function buildExecScript(options: ExecScriptOptions): string {
     integrityCheck,
     ...buildCleanupLines(options.remoteRules),
     options.plan.resultsOut !== undefined ? `rm -rf -- ${bashQuote(options.plan.resultsOut)}` : "",
+    ...(cleanRun !== undefined ? enterCleanRun(cleanRun, options.plan.collectPaths) : []),
     mkdirDirs,
     removeOldLogs,
     cdSubdir,
@@ -167,6 +170,7 @@ export function buildExecScript(options: ExecScriptOptions): string {
     'wait "$PUMP_OUT" "$PUMP_ERR" 2>/dev/null || true',
     "exec 7<&- 8<&- 3<&-",
     'rm -rf "$FIFO_DIR"',
+    ...(cleanRun !== undefined ? leaveCleanRun(options.plan.collectPaths) : []),
     "exit $RC",
   ]
     .filter(Boolean)
@@ -220,28 +224,11 @@ function copyResults(
   return problems.length === 0;
 }
 
-/** The results of the last run of a declared script are no sources: they are neither sent nor checked before the run. */
-function rulesOfPlan(plan: RemoteCommandPlan, rules: ResolvedRemoteRules): ResolvedRemoteRules {
-  return plan.resultsOut === undefined
-    ? rules
-    : { ...rules, syncExcludePrefixes: [...rules.syncExcludePrefixes, `${plan.resultsOut}/`] };
-}
-
-/** The runner of one plan. */
-export function runnerOfPlan(
-  transport: RemoteTransport,
-  plan: RemoteCommandPlan,
-  stateDir: string,
-  rules: ResolvedRemoteRules,
-): RemoteRunner {
-  return new RemoteRunner(transport, stateDir, rulesOfPlan(plan, rules));
-}
-
 /** Facade coordinating WorkspaceSyncer, RemoteTransport, and ArtifactCollector. */
 export class RemoteRunner {
   private readonly transport: RemoteTransport;
   private readonly stateDir: string;
-  private readonly syncer: WorkspaceSyncer;
+  private syncer: WorkspaceSyncer;
   private readonly collector: ArtifactCollector;
   private readonly remoteRules: ResolvedRemoteRules;
 
@@ -253,12 +240,14 @@ export class RemoteRunner {
     this.transport = transport;
     this.stateDir = stateDir;
     this.remoteRules = remoteRules;
-    this.syncer = new WorkspaceSyncer(
-      transport,
-      { excludePrefixes: remoteRules.syncExcludePrefixes, excludeFindNames: remoteRules.syncExcludeFindNames },
-      stateDir,
-    );
+    this.syncer = this.syncerOf([]);
     this.collector = new ArtifactCollector(transport, remoteRules);
+  }
+
+  private syncerOf(results: readonly string[]): WorkspaceSyncer {
+    const { syncExcludePrefixes, syncExcludeFindNames } = this.remoteRules;
+    const rules = { excludePrefixes: [...syncExcludePrefixes, ...results], excludeFindNames: syncExcludeFindNames };
+    return new WorkspaceSyncer(this.transport, rules, this.stateDir);
   }
 
   private async runOnce(
@@ -365,6 +354,8 @@ export class RemoteRunner {
     signal?: AbortSignal,
     jobId?: number,
   ): Promise<RemoteRunResult> {
+    // The results of the last run of a declared script are no sources: neither sent nor checked before the run
+    this.syncer = this.syncerOf(plan.resultsOut !== undefined ? [`${plan.resultsOut}/`] : []);
     const logs = new LogWriteBack(plan.logs ?? [], this.transport.spec.name, jobId, prefix);
     let why = "ended with an error";
     try {
@@ -560,7 +551,7 @@ export function executeRemotePlan(
   signal?: AbortSignal,
   jobId?: number,
 ): Promise<RemoteRunResult> {
-  return runnerOfPlan(new SshTransport(remote), plan, stateDir, remoteRules).execute(
+  return new RemoteRunner(new SshTransport(remote), stateDir, remoteRules).execute(
     plan,
     onChild,
     undefined,

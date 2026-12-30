@@ -4,15 +4,18 @@
 //
 // and may then be sent to one. Without the line it stays local, and so does everything this module does not know. What
 // the text of a script cannot show (does it read earlier build output?) the line must say: build=<project> or build=none.
+//
+// The checks here spare the author a run that cannot give the same answer. They do not carry the promise that a script
+// never reads the files of another job: the worker keeps it, by running the script in a folder of its own (clean-run.ts).
 
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { SafeTextExtension } from "./artifact-collector.ts";
 import { classifyEnvName } from "./env-policy.ts";
 import type { ResolvedRemoteRules } from "./rules.ts";
 import { parseSafePosixSegments } from "./spec.ts";
-import { isExcludedSyncPath } from "./syncer.ts";
+import { isExcludedSyncPath, listSyncedNames, type RemoteSyncRules } from "./syncer.ts";
 
 /** The header is looked for in this many lines, so that a text further down never declares anything. */
 const HeaderLines = 10;
@@ -37,9 +40,6 @@ const OutsidePathPattern = /(?:^|[^\w.-])\/|^-[^=]*\/|(?:^|[^\w.])\.\.(?![\w.])|
 const SystemVariables = new Set(
   "PATH HOME PWD OLDPWD USER USERNAME LOGNAME HOSTNAME SHELL SHLVL TMP TEMP TMPDIR TERM OS _".split(" "),
 );
-
-/** Words of the shell language, which are no variables in another case (`case` and `CASE`). */
-const ShellWords = new Set("case for function if in select time until while".split(" "));
 
 /** Reads one variable whose name the text shows; what is left of the environment after these reads any of them. */
 const NamedVariablePatterns = [
@@ -116,16 +116,6 @@ function gitFiles(worktree: string, options: readonly string[], relPosix: string
   return out.split("\0").filter((file) => file !== "");
 }
 
-/** Whether git ignores `relPosix`, which need not exist; a tracked file is never ignored. */
-function isIgnoredByGit(worktree: string, relPosix: string): boolean {
-  const args = ["-C", worktree, "check-ignore", "-q", "--", `./${relPosix}`];
-  const result = spawnSync("git", args, { windowsHide: true, stdio: "ignore" });
-  if (result.status !== 0 && result.status !== 1) {
-    throw new Error("git check-ignore failed");
-  }
-  return result.status === 0;
-}
-
 /** Whether the parts of `relPosix` that exist are spelled as on the disk: Linux tells `Probe` and `probe` apart. */
 function isSpelledAsOnDisk(worktree: string, relPosix: string): boolean {
   let folder = worktree;
@@ -146,7 +136,8 @@ function isSpelledAsOnDisk(worktree: string, relPosix: string): boolean {
 
 /**
  * Why the variables that the script reads may differ on a worker. A name counts wherever it stands in the text (`$X`,
- * `getenv("X")`, `{ X } = process.env`). Windows finds a variable under any case, Linux only as it was sent.
+ * `getenv("X")`, `{ X } = process.env`). On Windows node and python also find a variable under another case, which
+ * counts only where the text reads one (`public` in C# code is not `PUBLIC`); Linux finds it only as it was sent.
  */
 function environmentProblemOf(
   text: string,
@@ -161,18 +152,12 @@ function environmentProblemOf(
     return "it reads variables without naming them, and a worker has others: name each one that it reads";
   }
   const keyOf = (name: string): string => (platform === "win32" ? name.toLowerCase() : name);
-  const spellings = new Map<string, Set<string>>();
-  for (const word of new Set(text.match(/[A-Za-z_]\w*/g))) {
-    const known = spellings.get(keyOf(word));
-    if (known === undefined) {
-      spellings.set(keyOf(word), new Set([word]));
-    } else {
-      known.add(word);
-    }
-  }
+  const words = new Set(text.match(/[A-Za-z_]\w*/g));
+  const read = NamedVariablePatterns.flatMap((pattern) => text.match(pattern) ?? []).join(" ");
+  const readWords = new Set(read.match(/[A-Za-z_]\w*/g));
   const sent = new Set(Object.keys(commandEnv));
   const here = Object.keys(callerEnv).filter(
-    (name) => (callerEnv[name] ?? "").trim() !== "" && !SystemVariables.has(name.toUpperCase()),
+    (name) => callerEnv[name] !== undefined && !SystemVariables.has(name.toUpperCase()),
   );
   for (const name of here) {
     const known = classifyEnvName(name, rules, platform);
@@ -181,8 +166,9 @@ function environmentProblemOf(
     }
   }
   for (const name of new Set([...Object.keys(commandEnv), ...here])) {
-    for (const word of spellings.get(keyOf(name)) ?? []) {
-      if (!sent.has(word) && (word === name || !ShellWords.has(word))) {
+    const spellings = [...readWords].filter((word) => word !== name && keyOf(word) === keyOf(name));
+    for (const word of words.has(name) ? [name, ...spellings] : spellings) {
+      if (!sent.has(word)) {
         return [...sent].some((other) => keyOf(other) === keyOf(word))
           ? `it names ${word}, which is sent in another case, and Linux tells them apart`
           : `it names ${word}, which is set here and not sent: write ${word}=... in the command`;
@@ -192,12 +178,79 @@ function environmentProblemOf(
   return undefined;
 }
 
-/** The parts of an argument or a value that may be a path: `--in=a,b` names `a` and `b`, and `-ia` may name `a`. */
-function pathsIn(word: string): string[] {
-  const parts = [word, ...word.split(/[=,:;\s]+/)];
-  return [...new Set([...parts, ...(/^-\w./.test(word) ? [word.slice(2)] : [])])].filter(
-    (part) => part !== "" && !part.startsWith("-"),
+/** What a worker gets of a worktree. */
+class SentFiles {
+  private readonly worktree: string;
+  private readonly rules: RemoteSyncRules;
+  private readonly names: ReadonlySet<string>;
+  private readonly folders = new Set<string>();
+
+  constructor(worktree: string, rules: ResolvedRemoteRules) {
+    this.worktree = worktree;
+    this.rules = { excludePrefixes: rules.syncExcludePrefixes, excludeFindNames: rules.syncExcludeFindNames };
+    this.names = new Set(listSyncedNames(worktree, this.rules));
+    for (const name of this.names) {
+      for (let at = name.lastIndexOf("/"); at > 0; at = name.lastIndexOf("/", at - 1)) {
+        this.folders.add(name.slice(0, at));
+      }
+    }
+  }
+
+  has(file: string): boolean {
+    return this.names.has(file) && fs.lstatSync(path.join(this.worktree, file)).isFile();
+  }
+
+  hasFolder(folder: string): boolean {
+    return folder === "" || this.folders.has(folder);
+  }
+
+  isExcluded(file: string): boolean {
+    return isExcludedSyncPath(file, this.rules) || isExcludedSyncPath(`${file}/`, this.rules);
+  }
+
+  /** Whether `file`, which exists here, is there on the worker with everything in it. */
+  hasAll(file: string, except: (file: string) => boolean): boolean {
+    if (except(file)) {
+      return true;
+    }
+    if (!fs.lstatSync(path.join(this.worktree, file)).isDirectory()) {
+      return this.has(file);
+    }
+    return (
+      this.hasFolder(file) &&
+      fs
+        .readdirSync(path.join(this.worktree, file))
+        .every((name) => (file === "" && name === ".git") || this.hasAll(path.posix.join(file, name), except))
+    );
+  }
+}
+
+/** More parts than a path in an argument has; such an argument is not looked through. */
+const MaxNameEnds = 64;
+
+/**
+ * Everything in `word` that may be the name of a file, whatever the script does with the rest (`--in=@a/b`, `{a/b}`,
+ * `-ia/b`): each part that begins and ends where a name can.
+ */
+function namesIn(word: string): string[] | null {
+  const ends = [...Array(word.length + 1).keys()].filter(
+    (at) => !/^\w\w$/.test(word.slice(Math.max(0, at - 1), at + 1)),
   );
+  if (/^-\w\w/.test(word)) {
+    ends.push(2);
+  }
+  if (ends.length > MaxNameEnds) {
+    return null;
+  }
+  // Within `a/b.c` neither `a`, `b` nor `c` is meant
+  const inside = (from: number, to: number): boolean =>
+    /[/.]/.test(word.charAt(from - 1)) || [to - 1, to].some((at) => /^[/.][\w.]/.test(word.slice(at)));
+  const names = ends.flatMap((from) =>
+    ends.filter((to) => to > from && word[from] !== "/" && !inside(from, to)).map((to) => word.slice(from, to)),
+  );
+  // A dot is a folder only when it stands alone, not at the end of `a.`
+  const alone = word.split(/[^\w./-]+/);
+  return [...new Set(names)].filter((name) => /[^./]/.test(name) || alone.includes(name));
 }
 
 /** The first word that names something a worker does not have as it is here. */
@@ -205,33 +258,30 @@ function unsentPathOf(
   words: readonly string[],
   worktree: string,
   cwdRel: string,
-  rules: ResolvedRemoteRules,
+  sent: SentFiles,
   belowOut: (relPosix: string) => boolean,
 ): string | undefined {
-  const syncRules = { excludePrefixes: rules.syncExcludePrefixes, excludeFindNames: rules.syncExcludeFindNames };
-  const isExcluded = (file: string): boolean =>
-    isExcludedSyncPath(file, syncRules) || isExcludedSyncPath(`${file.replace(/\/$/, "")}/`, syncRules);
-  for (const word of words) {
-    for (const part of pathsIn(word)) {
-      const file = path.posix.join(cwdRel, part).replace(/\/+$/, "");
-      if (belowOut(file)) {
-        continue;
-      }
-      const isWorktree = file === "." || file === "";
-      if (!isWorktree && (isExcluded(file) || !isSpelledAsOnDisk(worktree, file) || isIgnoredByGit(worktree, file))) {
-        return word;
-      }
-      // What a script finds in a folder must be there on the worker too
-      if (fs.statSync(path.join(worktree, file), { throwIfNoEntry: false })?.isDirectory() === true) {
-        const ignored = gitFiles(worktree, ["-oi", "--exclude-standard", "--directory"], isWorktree ? "." : file);
-        const known = gitFiles(worktree, ["-co", "--exclude-standard"], isWorktree ? "." : file);
-        if ([...ignored, ...known.filter(isExcluded)].some((found) => !belowOut(found.replace(/\/$/, "")))) {
-          return word;
-        }
-      }
+  return words.find((word) => {
+    const names = namesIn(word);
+    if (names === null) {
+      return true;
     }
-  }
-  return undefined;
+    const whole = new Set(word.split(/[=,:;\s]+/));
+    return names.some((name) => {
+      const joined = path.posix.join(cwdRel, name).replace(/\/+$/, "");
+      const file = joined === "." ? "" : joined;
+      if (belowOut(file)) {
+        return false;
+      }
+      try {
+        fs.lstatSync(path.join(worktree, file));
+      } catch {
+        // Nothing here and nothing there; but a script would write there what never comes back
+        return whole.has(name) && !name.startsWith("-") && sent.isExcluded(file);
+      }
+      return !sent.hasAll(file, belowOut);
+    });
+  });
 }
 
 /** Whether a word of `command` is a script with a job-queue line; for a form of command that nothing else explains. */
@@ -306,14 +356,6 @@ export function readDeclaredScript(params: {
   }
   // The script finds its files from the folder it starts in, not from the folder it lies in
   const cwdRel = path.relative(worktree, cwd).split(path.sep).join("/");
-  if (
-    cwdRel === ".." ||
-    cwdRel.startsWith("../") ||
-    path.isAbsolute(cwdRel) ||
-    (cwdRel !== "" && isExcludedSyncPath(`${cwdRel}/`))
-  ) {
-    return local("start it in a folder of its own worktree that a worker gets");
-  }
   const { build, config, out } = parsed.value;
   const words = [text, ...Object.keys(commandEnv), ...given].join("\n");
   if (build === undefined) {
@@ -347,11 +389,12 @@ export function readDeclaredScript(params: {
     return local(`it starts in out=${out}, which the worker empties`);
   }
   try {
-    if (cwdRel !== "" && gitFiles(worktree, ["-co", "--exclude-standard"], cwdRel).length === 0) {
-      return local("start it in a folder of its own worktree that a worker gets");
+    const sent = new SentFiles(worktree, rules);
+    if (!sent.hasFolder(cwdRel)) {
+      return local("start it in a folder of its own worktree that a worker gets, spelled as on the disk");
     }
-    if (gitFiles(worktree, ["-co", "--exclude-standard"], relative).length === 0) {
-      return local("git ignores this file, so a worker does not get it");
+    if (!sent.has(relative)) {
+      return local("git ignores this file, or it is a link, so a worker does not get it");
     }
     if (out !== undefined && gitFiles(worktree, [], out).length > 0) {
       return local(`out=${out} holds files that git tracks`);
@@ -361,7 +404,7 @@ export function readDeclaredScript(params: {
     if (noResult !== undefined) {
       return local(`out=${out} holds ${noResult}, which is no result file and would not reach the worker`);
     }
-    const unsent = unsentPathOf(given, worktree, cwdRel, rules, below);
+    const unsent = unsentPathOf(given, worktree, cwdRel, sent, below);
     if (unsent !== undefined) {
       return local(`${unsent} names a file or folder that a worker does not get as it is here`);
     }

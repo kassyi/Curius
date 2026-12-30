@@ -21,11 +21,14 @@ export const RemoteManifestDigestFile = ".job-queue-manifest.digest";
 export const RemoteManifestSha256File = ".job-queue-manifest.sha256";
 export const RemoteLockFile = ".job-queue-slot.lock";
 export const RemoteWorkspaceMarkerFile = ".job-queue-workspace";
+/** Where declared scripts run (clean-run.ts); no source of the workspace. */
+export const RemoteRunFolder = ".job-queue-run";
 export const RemoteMetadataFiles = [
   RemoteManifestDigestFile,
   RemoteManifestSha256File,
   RemoteLockFile,
   RemoteWorkspaceMarkerFile,
+  RemoteRunFolder,
 ] as const;
 
 export interface SafePosixPathOptions {

@@ -1,0 +1,71 @@
+// The folder that a declared script runs in on a worker. It holds the files that the worktree sent and what the
+// `build=` of the script built, and nothing else: the workspace itself keeps the build output, the logs and the tmp/ of
+// other jobs, which a script would read as its own. No reading of its text can rule that out.
+//
+//   <workspace>/.job-queue-run/tree    the folder
+//                             /key     what its build output belongs to
+//                             /built   the files that the build left, separated by NUL
+
+import * as crypto from "node:crypto";
+import * as path from "node:path";
+import type { CollectPathSpec } from "./artifact-collector.ts";
+import { bashQuote, RemoteManifestSha256File, RemoteRunFolder } from "./spec.ts";
+
+/** Names the build output that a script may reuse; "" for `build=none`, which reuses none. */
+export function cleanRunKey(worktree: string, build: string | null, config: string): string {
+  return build === null
+    ? ""
+    : crypto
+        .createHash("sha256")
+        .update([path.resolve(worktree).toLowerCase(), build, config].join("\0"))
+        .digest("hex");
+}
+
+/** Bash words for after the build, run in `cwdRel` of the folder: remembers which files the build left. */
+export function rememberBuildOutput(cwdRel: string): string {
+  const root = path.posix.relative(cwdRel, "") || ".";
+  const output = "! -type d \\( -path '*/bin/*' -o -path '*/obj/*' \\) -print0";
+  return `( cd ${bashQuote(root)} && find . ${output} > ../built )`;
+}
+
+/**
+ * Bash lines that make the folder and go into it. They run under the lock of `$WS`, after its files were compared with
+ * the manifest. Exit code 254 asks for another sync and a new attempt, which begins with an empty folder.
+ */
+export function enterCleanRun(key: string, results: readonly CollectPathSpec[]): string[] {
+  const manifest = `"$WS/${RemoteManifestSha256File}"`;
+  return [
+    `RUN="$WS/${RemoteRunFolder}"`,
+    // A run that is cut off must not leave the results of an earlier one to be collected
+    ...results.map(({ path: file }) => `rm -rf -- "$WS"/${bashQuote(file)}`),
+    key === "" ? 'rm -rf -- "$RUN"' : `[ "$(cat -- "$RUN/key" 2>/dev/null)" = ${key} ] || rm -rf -- "$RUN"`,
+    'mkdir -p -- "$RUN/tree"',
+    `printf '%s\\n' ${bashQuote(key)} > "$RUN/key"`,
+    'touch -- "$RUN/built"',
+    'cd "$RUN/tree"',
+    "fill_tree() {",
+    "  set -e",
+    `  { awk '{print substr($0, 67)}' ${manifest} | tr '\\n' '\\0'; cat "$RUN/built"; } | LC_ALL=C sort -zu > "$RUN/keep"`,
+    '  find . ! -type d -print0 | LC_ALL=C sort -z | LC_ALL=C comm -z -13 "$RUN/keep" - | xargs -0 -r rm -f --',
+    "  find . -mindepth 1 -type d -empty -delete",
+    // Copied files get the time of the copy, so that the build sees a change also when the file here is older
+    `  { LC_ALL=C sha256sum -c ${manifest} 2>/dev/null || true; } | sed -n 's/: FAILED\\( open or read\\)\\?$//p' |`,
+    `    tr '\\n' '\\0' | ( cd "$WS" && xargs -0 -r cp --parents -t "$RUN/tree" -- )`,
+    `  [ ! -s ${manifest} ] || LC_ALL=C sha256sum --status -c ${manifest}`,
+    "}",
+    // A subshell of its own: `set -e` has no effect in a function that is called as a condition
+    "set +e",
+    "( fill_tree )",
+    "FILLED=$?",
+    "set -e",
+    'if [ "$FILLED" -ne 0 ]; then rm -rf -- "$RUN"; exit 254; fi',
+  ];
+}
+
+/** Bash lines that put the results where they are collected from. */
+export function leaveCleanRun(results: readonly CollectPathSpec[]): string[] {
+  return results.map(({ path: file }) => {
+    const [from, to] = [`"$RUN/tree"/${bashQuote(file)}`, `"$WS"/${bashQuote(file)}`];
+    return `if [ -e ${from} ]; then mkdir -p -- "$(dirname -- ${to})" && mv -T -- ${from} ${to}; fi`;
+  });
+}

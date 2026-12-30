@@ -8,6 +8,7 @@ import { KeepBuildServersWarmVariable, type ShellName } from "../constants.ts";
 import { rawWords, readCommandLine, segmentParts } from "../command-reader.ts";
 import type { PathPlace } from "../estimate-key.ts";
 import type { CollectPathSpec } from "./artifact-collector.ts";
+import { cleanRunKey, rememberBuildOutput } from "./clean-run.ts";
 import {
   canonicalCommandEnvName,
   commandEnvLocalReason,
@@ -38,6 +39,8 @@ export interface RemoteCommandPlan {
   logs?: RemoteLogFile[];
   /** Folder of the results of a declared script (script-declaration.ts): emptied before the run, copied back after. */
   resultsOut?: string;
+  /** Runs in a folder of its own that holds only what was sent and what this key names (clean-run.ts). */
+  cleanRun?: string;
   /** Optional grant-line note from plugins (e.g. "4 MSBuild nodes"). */
   note?: string;
 }
@@ -1172,6 +1175,8 @@ export function translateForRemote(command: string, options: TranslateOptions): 
       bashParts.unshift(
         `dotnet build ${bashQuote(project)} -c ${config ?? "Debug"} -v q -nologo -m:${Math.max(1, options.cpus)}`,
         "&&",
+        rememberBuildOutput(target.remoteCwdRel),
+        "&&",
       );
     }
   }
@@ -1206,6 +1211,15 @@ export function translateForRemote(command: string, options: TranslateOptions): 
     ...(resultsDirs.length > 0 ? { redirectedResultsDirs: resultsDirs } : {}),
     ...(logs.size > 0 ? { logs: [...logs.values()] } : {}),
     ...(script?.declaration.out !== undefined ? { resultsOut: script.declaration.out } : {}),
+    ...(script !== undefined
+      ? {
+          cleanRun: cleanRunKey(
+            target.targetWorktree,
+            script.declaration.build ?? null,
+            script.declaration.config ?? "Debug",
+          ),
+        }
+      : {}),
     ...(prepared.note !== undefined ? { note: prepared.note } : {}),
   };
 }
