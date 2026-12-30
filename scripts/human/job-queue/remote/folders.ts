@@ -172,7 +172,9 @@ export function buildFreeDiskScript(home: string, workspaces: readonly string[],
     // What a deletion that was cut off left; the folder is renamed first, so that it never lies there half deleted
     '  rm -rf -- "$2.deleted"',
     `  [ -f "$2/${RemoteWorkspaceMarkerFile}" ] || return 0`,
-    `  ( flock -n 9 || exit 0; mv -- "$2" "$2.deleted" && echo "REMOVED $1" ) 9>"$2/${RemoteLockFile}"`,
+    // The lock may belong to a folder that another client deleted, and a job made a new one of that name since
+    `  ( flock -n 9 && [ "$2/${RemoteLockFile}" -ef /proc/self/fd/9 ] || exit 0`,
+    `    mv -- "$2" "$2.deleted" && echo "REMOVED $1" ) 9>"$2/${RemoteLockFile}"`,
     '  rm -rf -- "$2.deleted"',
     "}",
     ...workspaces.map(

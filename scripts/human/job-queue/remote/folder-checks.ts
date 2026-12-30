@@ -315,6 +315,7 @@ export const RemoteFolderChecks: Record<string, (assert: AssertModule) => void |
         return folder;
       };
       const [w2, w3, w4, w5] = [make("repo-w2"), make("repo-w3", false), make("repo-w4"), make("repo-w5")];
+      const w6 = make("repo-w6");
       const cutOff = make("repo-w9.deleted", false);
       // 100 MB free, and 500 more for each deleted folder; the lock of w2 is held
       const stubs = [
@@ -322,11 +323,14 @@ export const RemoteFolderChecks: Record<string, (assert: AssertModule) => void |
         '  printf "h\\n/dev/x 1 1 %s 1 /\\n" $((100 + n * 500)); }',
         // Windows does not rename a folder that holds an open file, which the lock is
         'mv() { exec 9>&-; command mv "$@"; }',
-        'flock() { [ "$(readlink -f /proc/self/fd/9 | sed "s,.*repo-w,,;s,/.*,,")" != 2 ]; }',
+        // Another client deletes w6 before the lock is taken, and a job makes it again
+        'flock() { local w; w=$(readlink -f /proc/self/fd/9 | sed "s,.*repo-w,,;s,/.*,,")',
+        '  if [ "$w" = 6 ]; then rm -f "$HOME/repo-w6/.job-queue-slot.lock"; : > "$HOME/repo-w6/.job-queue-slot.lock"; fi',
+        '  [ "$w" != 2 ]; }',
       ].join("\n");
       const script = buildFreeDiskScript(
         "~/repo",
-        ["~/repo-w9", "~/repo-w2", "~/repo-w3", "~/repo-w4", "~/repo-w5"],
+        ["~/repo-w9", "~/repo-w2", "~/repo-w3", "~/repo-w6", "~/repo-w4", "~/repo-w5"],
         600,
       );
       const result = spawnSync(bash, ["-c", `${stubs}\n${script}`], {
@@ -335,10 +339,11 @@ export const RemoteFolderChecks: Record<string, (assert: AssertModule) => void |
         windowsHide: true,
       });
       assert.strictEqual(result.status, 0, result.stderr);
-      assert.deepStrictEqual(result.stdout.trim().split(/\r?\n/), ["REMOVED 3", "FREE_MB 600"], result.stderr);
+      assert.deepStrictEqual(result.stdout.trim().split(/\r?\n/), ["REMOVED 4", "FREE_MB 600"], result.stderr);
       assert.ok(!fs.existsSync(cutOff), "a deletion that was cut off is finished");
       assert.ok(fs.existsSync(path.join(w2, "src")), "a folder whose lock is held stays");
       assert.ok(fs.existsSync(path.join(w3, "src")), "a folder without the marker file is not ours");
+      assert.ok(fs.existsSync(path.join(w6, "src")), "a folder that was made again meanwhile stays");
       assert.ok(!fs.existsSync(w4) && !fs.existsSync(`${w4}.deleted`), "the next one is deleted");
       assert.ok(fs.existsSync(path.join(w5, "src")), "and no more than needed");
     });
@@ -366,11 +371,13 @@ export const RemoteFolderChecks: Record<string, (assert: AssertModule) => void |
         'sleep() { mv "$HOME/killed.now" "$HOME/killed"; }',
       ].join("\n");
       const script = buildResetScript(["~/repo", "~/repo-w2", "~/repo-w3", "~/repo-w4"], true);
-      const result = spawnSync(bash, ["-c", `${stubs}\n${script}`], {
-        encoding: "utf8",
-        env: { ...process.env, HOME: dir.replace(/\\/g, "/") },
-        windowsHide: true,
-      });
+      const run = (): { status: number | null; stdout: string; stderr: string } =>
+        spawnSync(bash, ["-c", `${stubs}\n${script}`], {
+          encoding: "utf8",
+          env: { ...process.env, HOME: dir.replace(/\\/g, "/") },
+          windowsHide: true,
+        });
+      const result = run();
       assert.strictEqual(result.status, 0, result.stderr);
       assert.match(result.stdout, /^RESET_OK killed=2 mem_mb=/, result.stderr);
       const log = fs.readFileSync(path.join(dir, "log"), "utf8").trim().split(/\r?\n/);
@@ -385,6 +392,13 @@ export const RemoteFolderChecks: Record<string, (assert: AssertModule) => void |
       assert.deepStrictEqual(left("repo"), [false, false]);
       assert.deepStrictEqual(left("repo-w2"), [true, true], "a folder without the marker file is not ours");
       assert.deepStrictEqual(left("repo-w3"), [false, false]);
+
+      fs.mkdirSync(path.join(dir, "repo", digest)); // rm -f cannot remove it
+      fs.writeFileSync(path.join(dir, "repo-w3", digest), "x");
+      const failed = run();
+      assert.strictEqual(failed.status, 1, "a folder that cannot be cleaned is reported");
+      assert.match(failed.stderr, /cannot remove/);
+      assert.deepStrictEqual(left("repo-w3"), [false, false], "and the folders after it are cleaned");
     });
   },
 

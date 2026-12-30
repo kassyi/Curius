@@ -61,6 +61,7 @@ export function buildResetScript(
     "MY_PID=$$",
     "MY_PPID=$PPID",
     "KILLED=0",
+    "FAILED=0",
     "matching_pids() {",
     `  ps -u "$(id -u)" -o pid=,comm= | PROC_REGEX=${bashQuote(procRegex)} awk '$2 ~ ENVIRON["PROC_REGEX"] {print $1}'`,
     "}",
@@ -89,12 +90,13 @@ export function buildResetScript(
     "fi",
     eachWorkspace,
     `if [ -d "$WS" ] && [ -f "$WS/${RemoteWorkspaceMarkerFile}" ]; then`,
-    `  rm -f -- "$WS/${RemoteManifestDigestFile}" "$WS/${RemoteManifestSha256File}"`,
+    `  rm -f -- "$WS/${RemoteManifestDigestFile}" "$WS/${RemoteManifestSha256File}" || FAILED=1`,
     ...artifactCleanLines,
     cleanSteps,
     "fi",
     "done",
     "MEM_MB=$(awk '/MemAvailable:/{printf \"%d\", $2/1024}' /proc/meminfo 2>/dev/null || echo '?')",
+    '[ "$FAILED" -eq 0 ] || exit 1',
     'echo "RESET_OK killed=$KILLED mem_mb=$MEM_MB"',
   ]
     .filter(Boolean)
