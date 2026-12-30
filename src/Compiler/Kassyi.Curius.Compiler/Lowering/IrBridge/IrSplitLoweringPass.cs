@@ -335,6 +335,7 @@ internal sealed class IrSplitLoweringPass(SemanticModel semanticModel, IMethodSy
             CommonForEachStatementSyntax forEach => forEach.WithStatement(RewriteEmbedded(forEach.Statement)),
             UsingStatementSyntax { Statement: var body } @using => @using.WithStatement(RewriteEmbedded(body)),
             UnsafeStatementSyntax @unsafe => @unsafe.WithBlock(RewriteBlock(@unsafe.Block)),
+            CheckedStatementSyntax @checked => @checked.WithBlock(RewriteBlock(@checked.Block)),
             // The statement of a label that still has one holds no split itself (LabeledStatementSplitter)
             LabeledStatementSyntax labeled => labeled.WithStatement(Descend(labeled.Statement)),
             SwitchStatementSyntax @switch => RewriteSections(@switch),

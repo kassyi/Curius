@@ -132,6 +132,39 @@ public static partial class UsingSplitDifferentialKernels
         Log(log, t, 8);
     }
 
+    [GpuKernel]
+    public static void DeclarationInCheckedBlockKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        checked
+        {
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+                b = new UsingSplitRecorder { Log = log, Slot = t, Value = Wait(log, t, a.Value + 1) };
+            Log(log, t, a.Value + b.Value);
+        }
+
+        Log(log, t, 8);
+    }
+
+    [GpuKernel]
+    public static void DeclarationAfterBarrierInBlockKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        {
+            Log(log, t, 2);
+            Gpu.SyncThreads();
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+                b = new UsingSplitRecorder
+                {
+                    Log = log, Slot = t,
+                    Value = Warp.ShuffleSync(0xFFFFFFFFu, Log(log, t, 4), 0)
+                };
+            Log(log, t, a.Value + b.Value);
+        }
+
+        Log(log, t, 8);
+    }
+
     // The state machine flattens the loop, so nothing but the lowering of the using ends the scope
     [GpuKernel]
     public static void DeclarationInLoopKernel(long[] log, int[] ones)

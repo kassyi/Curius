@@ -26,9 +26,8 @@ internal static class IrStatementBuilder
 
     /// <summary>
     /// The statements that <paramref name="statement"/> keeps opaque and runs as part of the method: the sections of a
-    /// <see langword="switch"/> in their order, the body of a loop, the body of a macro lambda; empty for any other
-    /// statement, and for a <see langword="checked"/> or <see langword="unchecked"/> block, which the state machine
-    /// does not flatten (#3150).
+    /// <see langword="switch"/> in their order, the body of a loop, the statements of a <see langword="checked"/> or
+    /// <see langword="unchecked"/> block, the body of a macro lambda; empty for any other statement.
     /// </summary>
     public static ImmutableArray<IOperation> StatementsInside(IrStatement statement)
     {
@@ -111,6 +110,8 @@ internal static class IrStatementBuilder
                 return [resources, @using.Body];
             case IUsingOperation @using:
                 return [@using.Resources, @using.Body];
+            case IBlockOperation { Syntax.Parent: CheckedStatementSyntax } checkedBlock:
+                return checkedBlock.Operations;
             default:
                 return ImmutableArray<IOperation>.Empty;
         }

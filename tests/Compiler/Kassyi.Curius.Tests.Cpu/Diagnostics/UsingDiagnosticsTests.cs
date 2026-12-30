@@ -11,8 +11,8 @@ public class UsingDiagnosticsTests
 {
     private const string TestCase = "Diagnostics/UsingBarrierScope.cu.cs";
 
-    // Line 30: in a using statement; line 34: after a using declaration of the body; line 41: in a nested block with a
-    // using declaration after the barrier. BarrierOutsideUsingKernel (lines 48 to 58) is not reported.
+    // Line 30: in a using statement; line 34: after a using declaration of the body; line 42: after one of a nested
+    // block. BarrierOutsideUsingKernel (lines 48 to 58) is not reported.
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
@@ -25,7 +25,7 @@ public class UsingDiagnosticsTests
             [
                 (Analyzer, 30, 13, 30, 30),
                 (Analyzer, 34, 9, 34, 26),
-                (Analyzer, 41, 13, 41, 30)
+                (Analyzer, 42, 13, 42, 30)
             ],
             diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "barrier in the scope of a using"));
     }

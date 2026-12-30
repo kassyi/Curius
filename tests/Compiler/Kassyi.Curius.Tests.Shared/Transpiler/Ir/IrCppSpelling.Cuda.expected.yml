@@ -21420,6 +21420,9 @@
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 3}
 "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs":
+  "SplitOperandOrderNestedDifferentialKernels.CheckedWithMaskKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
   "SplitOperandOrderNestedDifferentialKernels.Combine":
     "IrBinary/Helper": {matched: 2}
     "IrConstant/Literal": {matched: 1}
@@ -21703,6 +21706,9 @@
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 1}
   "SplitOperandOrderNestedDifferentialKernels.SyncGridBodyWithMaskKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+  "SplitOperandOrderNestedDifferentialKernels.UncheckedWithMaskKernel":
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 1}
   "SplitOperandOrderNestedDifferentialKernels.UnsafeKernel":
@@ -26405,6 +26411,12 @@
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
+  "UsingSplitDifferentialKernels.DeclarationAfterBarrierInBlockKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrFieldReference/Field": {matched: 2}
+    "IrVariableReference/Local": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 3}
   "UsingSplitDifferentialKernels.DeclarationInBranchKernel":
     "IrBinary/Helper": {matched: 1}
     "IrBinary/Plain": {matched: 1}
@@ -26413,6 +26425,10 @@
     "IrFieldReference/Field": {matched: 2}
     "IrVariableReference/Local": {matched: 5}
     "IrVariableReference/Parameter": {matched: 4}
+  "UsingSplitDifferentialKernels.DeclarationInCheckedBlockKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
   "UsingSplitDifferentialKernels.DeclarationInLoopKernel":
     "IrBinary/Helper": {matched: 1}
     "IrBinary/Plain": {matched: 1}
@@ -60966,6 +60982,19 @@
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 2}
     "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+"TestCases/Diagnostics/ParameterAcrossCheckedStates.cu.cs":
+  "ParameterAcrossCheckedStatesKernels.AfterUnchecked":
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "ParameterAcrossCheckedStatesKernels.CallerKernel":
+    "IrAssignment/Element": {unobservable: 1}
+    "IrAssignment/Field": {unobservable: 4}
+    "IrConstant/Literal": {matched: 4}
+    "IrElementReference/NullChecked": {matched: 4, unobservable: 1}
+    "IrVariableReference/Local": {matched: 11}
+    "IrVariableReference/Parameter": {matched: 9}
+  "ParameterAcrossCheckedStatesKernels.Suspend":
     "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Diagnostics/ParameterAcrossStates.cu.cs":
   "ParameterAcrossStatesKernels.AfterActiveMask":

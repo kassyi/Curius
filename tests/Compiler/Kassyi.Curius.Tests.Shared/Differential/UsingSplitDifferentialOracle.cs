@@ -40,6 +40,34 @@ internal static class UsingSplitDifferentialOracle
         Log(log, t, 8);
     }
 
+    public static void DeclarationInCheckedBlock(int t, long[] log, int[] ones)
+    {
+        checked
+        {
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+                b = new UsingSplitRecorder { Log = log, Slot = t, Value = Wait(log, t, a.Value + 1) };
+            Log(log, t, a.Value + b.Value);
+        }
+
+        Log(log, t, 8);
+    }
+
+    public static void DeclarationAfterBarrierInBlock(int t, long[] log, int[] ones)
+    {
+        {
+            Log(log, t, 2);
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+                b = new UsingSplitRecorder
+                {
+                    Log = log, Slot = t,
+                    Value = Log(log, t, 4)
+                };
+            Log(log, t, a.Value + b.Value);
+        }
+
+        Log(log, t, 8);
+    }
+
     public static void DeclarationInLoop(int t, long[] log, int[] ones)
     {
         for (int i = 0; i < 2; i++)

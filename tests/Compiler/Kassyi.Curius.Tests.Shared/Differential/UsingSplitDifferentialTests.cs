@@ -38,6 +38,23 @@ public class UsingSplitDifferentialTests
 
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
+    public void Using_DeclarationInCheckedBlock_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, ones) =>
+                UsingSplitDifferentialKernels.LaunchDeclarationInCheckedBlockKernel(log, ones, blockDimX: Lanes),
+            UsingSplitDifferentialOracle.DeclarationInCheckedBlock);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_DeclarationAfterBarrierInBlock_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, ones) =>
+                UsingSplitDifferentialKernels.LaunchDeclarationAfterBarrierInBlockKernel(
+                    log, ones, blockDimX: Lanes),
+            UsingSplitDifferentialOracle.DeclarationAfterBarrierInBlock);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
     public void Using_DeclarationInLoop_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, ones) =>
