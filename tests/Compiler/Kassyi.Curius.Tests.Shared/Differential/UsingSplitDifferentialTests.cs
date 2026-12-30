@@ -46,6 +46,15 @@ public class UsingSplitDifferentialTests
 
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
+    public void Using_DeclarationInUncheckedBlock_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, ones) =>
+                UsingSplitDifferentialKernels.LaunchDeclarationInUncheckedBlockKernel(
+                    log, ones, blockDimX: Lanes),
+            UsingSplitDifferentialOracle.DeclarationInUncheckedBlock);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
     public void Using_DeclarationAfterBarrierInBlock_RunsLikeCSharp() =>
         AssertRunsLikeCSharp(
             static (log, ones) =>

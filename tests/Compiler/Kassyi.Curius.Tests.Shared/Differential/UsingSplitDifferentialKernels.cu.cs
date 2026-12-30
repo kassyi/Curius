@@ -132,11 +132,26 @@ public static partial class UsingSplitDifferentialKernels
         Log(log, t, 8);
     }
 
-    [GpuKernel]
+    // Without the model, a block that is not split would run on stacks and give the same value
+    [GpuKernel(CpuExecutionModel.StateMachine)]
     public static void DeclarationInCheckedBlockKernel(long[] log, int[] ones)
     {
         int t = ThreadIndex.X;
         checked
+        {
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+                b = new UsingSplitRecorder { Log = log, Slot = t, Value = Wait(log, t, a.Value + 1) };
+            Log(log, t, a.Value + b.Value);
+        }
+
+        Log(log, t, 8);
+    }
+
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void DeclarationInUncheckedBlockKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        unchecked
         {
             using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
                 b = new UsingSplitRecorder { Log = log, Slot = t, Value = Wait(log, t, a.Value + 1) };

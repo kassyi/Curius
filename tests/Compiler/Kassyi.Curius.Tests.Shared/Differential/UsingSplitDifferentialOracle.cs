@@ -52,6 +52,18 @@ internal static class UsingSplitDifferentialOracle
         Log(log, t, 8);
     }
 
+    public static void DeclarationInUncheckedBlock(int t, long[] log, int[] ones)
+    {
+        unchecked
+        {
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+                b = new UsingSplitRecorder { Log = log, Slot = t, Value = Wait(log, t, a.Value + 1) };
+            Log(log, t, a.Value + b.Value);
+        }
+
+        Log(log, t, 8);
+    }
+
     public static void DeclarationAfterBarrierInBlock(int t, long[] log, int[] ones)
     {
         {
