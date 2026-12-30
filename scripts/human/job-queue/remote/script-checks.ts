@@ -7,6 +7,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { QueuedRun } from "../client-queued-run.ts";
+import type { ShellName } from "../constants.ts";
 import { PluginApiVersion, type QueuePlugin } from "../plugin-api.ts";
 import { PluginHost } from "../plugin-host.ts";
 import { until } from "../self-test-client.ts";
@@ -75,12 +76,13 @@ function translate(
   env: NodeJS.ProcessEnv = {},
   cwd = worktree,
   remoteRules = EmptyRemoteRules,
+  shell: ShellName = "bash",
 ): Outcome {
   let reason = "";
   const plan = translateForRemote(command, {
     cwd,
     worktree,
-    shell: "bash",
+    shell,
     places: {},
     cpus: 4,
     keepBuildServersWarm: true,
@@ -419,9 +421,66 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
       // Only Windows takes a backslash for a separator; elsewhere no file has this name
       assert.strictEqual(renamed.includes(" probe/go.sh x "), process.platform === "win32", renamed);
       assert.match(run("export IN=mixed; bash probe/go.sh").reason, /does not get/, "a value set before it");
+      const earlier = path.join(worktree, "probe", "out", "base", "old.txt");
+      assert.ok(run("bash probe/go.sh probe/out/base/old.txt").plan !== null, "a result to be written");
+      fs.mkdirSync(path.dirname(earlier), { recursive: true });
+      fs.writeFileSync(earlier, "42");
+      for (const word of ["probe/out/base/old.txt", "probe/out/base", "--in=probe/out/base/old.txt"]) {
+        assert.match(run(`bash probe/go.sh ${word}`).reason, /does not get as it is here/, word);
+      }
+      for (const word of ["probe/out", "probe/out/", "probe/out/new.txt"]) {
+        assert.ok(run(`bash probe/go.sh ${word}`).plan !== null, word);
+      }
       const rules = { ...EmptyRemoteRules, syncExcludePrefixes: ["data/"] };
       const outcome = translate(worktree, "bash probe/go.sh data/x.json", {}, worktree, rules);
       assert.match(outcome.reason, /does not get/, "a folder that a plugin excludes");
+    });
+  },
+
+  remoteScriptWordsOfOtherShells(assert: AssertModule): void {
+    const files = { "p/go.sh": `${Header} build=none\n`, "p/a.py": `${Header} build=none\n`, "d/x1.txt": "" };
+    withWorktree(files, [], (worktree) => {
+      const reasonOf = (shell: ShellName, command: string): string => {
+        const { plan, reason } = translate(worktree, command, {}, worktree, EmptyRemoteRules, shell);
+        assert.ok(plan === null || reason === "", command);
+        return plan === null ? reason || "no plan" : "";
+      };
+      const bare = ["GU6p:auto", "d/x1.txt", "--opt=./d/x1.txt", "--opt=1.5", "-n", "a=b", "1.50", '"a b"', '"-a.b"'];
+      for (const shell of ["pwsh", "powershell", "cmd", "bash"] as const) {
+        for (const word of bare) {
+          assert.strictEqual(reasonOf(shell, `bash p/go.sh ${word}`), "", `${shell}: ${word}`);
+        }
+      }
+      for (const shell of ["pwsh", "powershell"] as const) {
+        assert.strictEqual(reasonOf(shell, "bash p/go.sh 'a b'"), "");
+        assert.strictEqual(reasonOf(shell, "$env:IN='1.50'; python -I p\\a.py x"), "");
+        // Git's bash.exe expands the first ones itself, PowerShell changes the others
+        for (const word of ["'d/x?.txt'", "'d/x[12].txt'", "'d/*'", "'a''b'", "-a.b", "-n=1.5", "-x:", "a\u3000b"]) {
+          assert.notStrictEqual(reasonOf(shell, `bash p/go.sh ${word}`), "", `${shell}: ${word}`);
+        }
+        for (const word of [
+          "\u201ca b\u201d",
+          "\u2018ab\u2019",
+          "\u2013x",
+          "a,b",
+          "@x",
+          "~",
+          "''",
+          "{a}",
+          "#a",
+          "%a",
+        ]) {
+          assert.notStrictEqual(reasonOf(shell, `bash p/go.sh ${word}`), "", `${shell}: ${word}`);
+        }
+        for (const value of ["0x10", "1.50", "abc", "''", "1,2", "'a*'"]) {
+          assert.notStrictEqual(reasonOf(shell, `$env:IN=${value}; bash p/go.sh`), "", `${shell}: ${value}`);
+        }
+      }
+      for (const word of ['"d/x?.txt"', "d/*", "'a", "x;", "a,b", "a^b", "%V%", "!a", "~", "x\u3000", "'ab'"]) {
+        assert.notStrictEqual(reasonOf("cmd", `bash p/go.sh ${word}`), "", `cmd: ${word}`);
+      }
+      assert.match(reasonOf("bash", "bash p/go.sh a\u00a0"), /not a plain one/);
+      assert.match(reasonOf("pwsh", "bash p/go.sh -a.b"), /call it from bash/);
     });
   },
 
@@ -721,6 +780,7 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
       const built = [...names, "App/bin/a.dll"].sort();
       const tree = at(RemoteRunFolder, "tree");
       const key = cleanRunKey("/wt/a", "App/App.csproj", "Debug");
+      assert.strictEqual(key === cleanRunKey("/wt/A", "App/App.csproj", "Debug"), process.platform === "win32");
       assert.deepStrictEqual(run(key, messy).saw.sort(), built, "the sources and its own build");
       assert.deepStrictEqual(list(at("probe", "out")), ["deep/r.txt"], "the results are where they are collected");
       const copied = fs.statSync(path.join(tree, "data", "x y.txt")).mtimeMs;
@@ -737,6 +797,21 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
       assert.ok(!fs.lstatSync(path.join(tree, "probe", "go.sh")).isSymbolicLink(), "a file again");
       assert.ok(!fs.existsSync(path.join(tree, "empty")));
       assert.ok(!fs.existsSync(at("probe", "out")), "no result of the run before");
+
+      // A build takes its output for up to date, whatever a script made of it: then the whole folder is built anew
+      const dll = path.join(tree, "App", "bin", "a.dll");
+      for (const change of [
+        "cp -p App/bin/a.dll k; echo hacke > App/bin/a.dll; touch -r k App/bin/a.dll",
+        "cp App/bin/a.dll k; mv k App/bin/a.dll",
+        "touch -d 2099-01-01 App/bin/a.dll",
+        "mv App/bin/a.dll k; ln -s ../../k App/bin/a.dll",
+        "rm App/bin/a.dll",
+        "rm -r App/bin",
+      ]) {
+        assert.strictEqual(run(key, change).code, 0, change);
+        assert.strictEqual(run(key).code, 0, change);
+        assert.strictEqual(fs.readFileSync(dll, "utf8"), "built\n", change);
+      }
 
       // An older file than the one it replaces: the build must see it as changed
       send({ ...first, "App/a.cs": "older" });

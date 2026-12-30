@@ -799,7 +799,8 @@ worktree:
     worker does not get (`tmp/`, ignored by git) or that is named by an absolute path; a start in a folder of another
     worktree, in one that a worker does not get or in `out=`; an argument or a value (`NAME=value`) that may name a path
     outside the worktree, or that names a file or folder which exists here and is not among the files that are sent
-    (`tmp/x`, a `*.log`, a file that git ignores, a link, an empty folder, a folder that holds one of these); a bash script with CRLF line endings; a path spelled in another case
+    (`tmp/x`, a `*.log`, a file that git ignores, a link, an empty folder, a folder that holds one of these, a file or folder that an
+    earlier run left in `out=`); a bash script with CRLF line endings; a path spelled in another case
     than on the disk; an `out=` folder that holds anything but untracked result files, or the script or project itself;
     a variable that is set in the caller's environment, that the script names and that is not sent under that name (on
     Windows also one that `node` or `python` reads under another case; write it in the command: `NAME=value bash ...`); and a script that reads variables without naming them
@@ -807,14 +808,19 @@ worktree:
 -   **Where it runs (`remote/clean-run.ts`):** in a folder of its own inside the workspace (`.job-queue-run/tree`), which
     holds the files that were sent for this run and what its `build=` built, and nothing else. The workspace itself keeps
     the `bin/`, `obj/`, `tmp/` and logs of other jobs, and no reading of a script can tell whether it finds them (`find`,
-    `b*/`, a path put together from parts). So a script never reads a file of another job; what it looks for and did not
-    get is missing. The folder is filled again before each run. The build output is kept for the next run with the same
-    worktree, `build=` and `config=`; what the script itself added to it is deleted. Another worktree or project begins
-    with a full build.
+    `b*/`, a path put together from parts). So no search in the folder finds a file of another job; what a script looks
+    for and did not get is missing. (Node looks for modules in the folders above as well, and so finds a `node_modules/`
+    that another job left in the workspace.) The folder is filled again before each run. The build output is kept for the
+    next run with the same worktree, `build=` and `config=`; what the script itself added to it is deleted. When the
+    script changed, replaced or deleted a file of it, the next run begins with a full build, as another worktree or
+    project does: `built` holds the inode and the change time of each file, which a script cannot set back.
 -   **What nothing here notices:** a script that reads a file which is not sent (`tmp/`, a `*.log`, a file that git
     ignores), asks git, or reads a variable whose name its text does not show, and that takes "not there" for an answer
     instead of failing. Its author answers for that with the line.
--   **Arguments** reach the script on the worker as they are written.
+-   **Arguments** reach the script on the worker as they are written. PowerShell and cmd change some of them on the way to
+    a program, and Git's `bash.exe` expands `*`, `?`, `[a]` and `{a,b}` itself when no other bash starts it. So a command
+    for one of these shells goes to a worker only with words that are known to stay as they are (letters, digits and
+    `_ . / : + = -`, in quotes also spaces); everything else stays local.
 -   **Results that are not complete** (a stopped run, a cut connection, no file at all, a link, a dump, a file of another
     kind or over the limits of the quarantine) are named in one line and turn exit code 0 into 1. Files of earlier runs
     stay in the local folder, as they do when the script runs locally; the line at the end says how many there are.

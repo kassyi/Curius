@@ -19,7 +19,7 @@ import {
 } from "./env-policy.ts";
 import { logFileFor, type RemoteLogFile } from "./log-writeback.ts";
 import { EmptyRemoteRules, type ResolvedRemoteRules } from "./rules.ts";
-import { readDeclaredScript, type ScriptDeclaration } from "./script-declaration.ts";
+import { changedWordOf, readDeclaredScript, type ScriptDeclaration } from "./script-declaration.ts";
 import { bashQuote } from "./spec.ts";
 
 export interface RemoteCommandPlan {
@@ -352,6 +352,8 @@ interface ParsedStatement {
   op: "&&" | ";";
   program: string;
   args: string[];
+  /** The words after the program as they are written, with their quotes. */
+  rawArgs: string[];
   segEnv: Record<string, string>;
   redirections: string[];
   cwd: string;
@@ -715,7 +717,15 @@ function parseAndValidateStatements(
     if (!validateStatementArgs(args, progLower, currentCwd, placesMap, rules, worktrees, platform)) {
       return null;
     }
-    parsed.push({ op: stmt.op, program: progLower, args, segEnv, redirections: parts.redirections, cwd: currentCwd });
+    parsed.push({
+      op: stmt.op,
+      program: progLower,
+      args,
+      rawArgs: words.slice(1),
+      segEnv,
+      redirections: parts.redirections,
+      cwd: currentCwd,
+    });
   }
 
   return parsed.length > 0 ? { parsed, worktrees, finalCwd: currentCwd } : null;
@@ -1065,6 +1075,11 @@ export function translateForRemote(command: string, options: TranslateOptions): 
     });
     if (read.kind === "local") {
       options.onLocal?.(read.reason);
+      return null;
+    }
+    const changed = read.kind === "remote" ? changedWordOf(options.shell, command, only.rawArgs) : undefined;
+    if (changed !== undefined) {
+      options.onLocal?.(changed);
       return null;
     }
     script = read.kind === "remote" ? read : undefined;

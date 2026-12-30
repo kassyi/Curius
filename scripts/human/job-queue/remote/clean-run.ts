@@ -4,12 +4,20 @@
 //
 //   <workspace>/.job-queue-run/tree    the folder
 //                             /key     what its build output belongs to
-//                             /built   the files that the build left, separated by NUL
+//                             /built   the state of each file that the build left, separated by NUL
 
 import * as crypto from "node:crypto";
 import * as path from "node:path";
 import type { CollectPathSpec } from "./artifact-collector.ts";
 import { bashQuote, RemoteManifestSha256File, RemoteRunFolder } from "./spec.ts";
+
+/**
+ * Prints the state of each file of the build output. Whatever a script does to a file (writes it, touches it, moves
+ * another one or a link to its place) gives it another change time or inode, neither of which a script can set back.
+ */
+const PrintBuildOutput =
+  "find . ! -type d \\( -path '*/bin/*' -o -path '*/obj/*' \\) -printf '%i %C@ %y%m %s %p\\0' | LC_ALL=C sort -z";
+const NameOfState = "sed -z 's/^[^ ]* [^ ]* [^ ]* [^ ]* //'";
 
 /** Names the build output that a script may reuse; "" for `build=none`, which reuses none. */
 export function cleanRunKey(worktree: string, build: string | null, config: string): string {
@@ -17,15 +25,20 @@ export function cleanRunKey(worktree: string, build: string | null, config: stri
     ? ""
     : crypto
         .createHash("sha256")
-        .update([path.resolve(worktree).toLowerCase(), build, config].join("\0"))
+        .update(
+          [
+            process.platform === "win32" ? path.resolve(worktree).toLowerCase() : path.resolve(worktree),
+            build,
+            config,
+          ].join("\0"),
+        )
         .digest("hex");
 }
 
-/** Bash words for after the build, run in `cwdRel` of the folder: remembers which files the build left. */
+/** Bash words for after the build, run in `cwdRel` of the folder: remembers the files that the build left. */
 export function rememberBuildOutput(cwdRel: string): string {
   const root = path.posix.relative(cwdRel, "") || ".";
-  const output = "! -type d \\( -path '*/bin/*' -o -path '*/obj/*' \\) -print0";
-  return `( cd ${bashQuote(root)} && find . ${output} > ../built )`;
+  return `( cd ${bashQuote(root)} && ${PrintBuildOutput} > ../built )`;
 }
 
 /**
@@ -40,13 +53,16 @@ export function enterCleanRun(key: string, results: readonly CollectPathSpec[]):
     // A run that is cut off must not leave the results of an earlier one to be collected
     ...results.map(({ path: file }) => `rm -rf -- "$WS"/${bashQuote(file)}`),
     key === "" ? 'rm -rf -- "$RUN"' : `[ "$(cat -- "$RUN/key" 2>/dev/null)" = ${key} ] || rm -rf -- "$RUN"`,
+    // An up-to-date check of the build would keep what a script changed in its output, so then all of it goes
+    `if [ -s "$RUN/built" ] && ! ( cd "$RUN/tree" && ${PrintBuildOutput} | LC_ALL=C comm -z -23 "$RUN/built" - |`,
+    "  { ! LC_ALL=C grep -qz ''; } ); then rm -rf -- \"$RUN\"; fi",
     'mkdir -p -- "$RUN/tree"',
     `printf '%s\\n' ${bashQuote(key)} > "$RUN/key"`,
     'touch -- "$RUN/built"',
     'cd "$RUN/tree"',
     "fill_tree() {",
     "  set -e",
-    `  { ${names}; cat "$RUN/built"; } | LC_ALL=C sort -zu > "$RUN/keep"`,
+    `  { ${names}; ${NameOfState} "$RUN/built"; } | LC_ALL=C sort -zu > "$RUN/keep"`,
     '  find . ! -type d -print0 | LC_ALL=C sort -z | LC_ALL=C comm -z -13 "$RUN/keep" - | xargs -0 -r rm -f --',
     "  find . -mindepth 1 -type d -empty -delete",
     // The lines of the manifest that no file here matches. Not the messages of `sha256sum -c`: how they write a name

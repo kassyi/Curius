@@ -11,6 +11,7 @@
 import { execFileSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
+import type { ShellName } from "../constants.ts";
 import { SafeTextExtension } from "./artifact-collector.ts";
 import { classifyEnvName } from "./env-policy.ts";
 import type { ResolvedRemoteRules } from "./rules.ts";
@@ -253,6 +254,37 @@ function namesIn(word: string): string[] | null {
   return [...new Set(names)].filter((name) => /[^./]/.test(name) || alone.includes(name));
 }
 
+/**
+ * Words that PowerShell and cmd hand to a program as they are written, and that Git's bash.exe does not change either:
+ * when no other bash starts it, it expands `*`, `?`, `[a]` and `{a,b}` itself, in quotes too. Every other word stays
+ * local, whether it would be the same or not. PowerShell splits `-a.b` and `-a=1.5`.
+ */
+const PlainWord = /^(?:[\w./][\w./:+=-]*|--?[A-Za-z0-9][\w-]*|--[A-Za-z][\w-]*=[\w./:+-]*|"[\w./:+=-][\w ./:+=-]*")$/;
+const PlainPwshWord = /^'[\w./:+=-][\w ./:+=-]*'$/;
+/** The whole of such a command: no space, quote or dash of another alphabet, which PowerShell reads as its own. */
+const PlainCommand = /^(?:[\w ./\\:+='";&>-]|\*(?=>)|\$(?=env:))*$/;
+/** PowerShell reads a value without quotes as an expression (`0x10` is 16), and an empty one unsets the variable. */
+const OtherPwshValue = /\$env:\w+\s*=\s*(?!(?:'[\w ./:+=-]+'|"[\w ./:+=-]+")\s*;)/i;
+
+/** Why `words` may reach the script in another form than on the worker, when `shell` runs `command` here. */
+export function changedWordOf(shell: ShellName, command: string, words: readonly string[]): string | undefined {
+  if (shell === "bash" || shell === "sh") {
+    return /[^\S ]/.test(command) ? "the command holds a space that is not a plain one" : undefined;
+  }
+  const isPwsh = shell !== "cmd";
+  const changed = words
+    .map((word) => word.replace(/\\/g, "/"))
+    .find((word) => !PlainWord.test(word) && !(isPwsh && PlainPwshWord.test(word)));
+  if (changed !== undefined) {
+    return `${changed} may be another word for the script when ${shell} calls it: call it from bash`;
+  }
+  // cmd does not end a command at `;`
+  const isOther = isPwsh ? OtherPwshValue.test(command) : command.includes(";");
+  return isOther || !PlainCommand.test(command)
+    ? `${shell} may read this command in another way than a worker: call it from bash, or quote plain values`
+    : undefined;
+}
+
 /** The first word that names something a worker does not have as it is here. */
 function unsentPathOf(
   words: readonly string[],
@@ -270,16 +302,17 @@ function unsentPathOf(
     return names.some((name) => {
       const joined = path.posix.join(cwdRel, name).replace(/\/+$/, "");
       const file = joined === "." ? "" : joined;
-      if (belowOut(file)) {
-        return false;
-      }
       try {
         fs.lstatSync(path.join(worktree, file));
       } catch {
+        if (belowOut(file)) {
+          return false; // a result to be written
+        }
         // Nothing here and nothing there; but a script would write there what never comes back
         return whole.has(name) && !name.startsWith("-") && sent.isExcluded(file);
       }
-      return !sent.hasAll(file, belowOut);
+      // A result of an earlier run, which the worker does not have; the folder itself is empty there by its declaration
+      return belowOut(path.posix.dirname(file)) || !sent.hasAll(file, belowOut);
     });
   });
 }
