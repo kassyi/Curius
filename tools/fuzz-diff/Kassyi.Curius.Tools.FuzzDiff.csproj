@@ -16,6 +16,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Core\Kassyi.Curius.Core\Kassyi.Curius.Core.csproj" />
     <ProjectReference Include="..\..\src\Compiler\Kassyi.Curius.Compiler\Kassyi.Curius.Compiler.csproj" />
+    <ProjectReference Include="..\kernel-batch\Kassyi.Curius.Tools.KernelBatch.csproj" />
     <None Include="known-issues.yml" CopyToOutputDirectory="PreserveNewest" />
     <None Include="matrix-expected.yml" CopyToOutputDirectory="PreserveNewest" />
     <Using Include="System" />
@@ -23,6 +24,7 @@
     <Using Include="System.Runtime.CompilerServices" />
     <Using Include="System.Text" />
     <Using Include="Kassyi.Curius.Compiler" />
+    <Using Include="Kassyi.Curius.Tools.KernelBatch" />
     <InternalsVisibleTo Include="Kassyi.Curius.Tools.FuzzDiff.Tests" />
   </ItemGroup>
 

@@ -82,7 +82,7 @@ public class FuzzRunDecisionTests
     {
         string ownerPath = WriteOwner(ownerJson);
 
-        bool inside = FuzzRunProcess.IsAlreadyInsideGpuLock(ownerPath, processId, launchers);
+        bool inside = FuzzGpuLock.IsAlreadyInsideGpuLock(ownerPath, processId, launchers);
 
         // mutant: the launcher list is ignored, or any listed pid is accepted
         Assert.Equal(expected, inside);
@@ -99,7 +99,7 @@ public class FuzzRunDecisionTests
     {
         string ownerPath = WriteOwner(ownerJson);
 
-        bool inside = FuzzRunProcess.IsAlreadyInsideGpuLock(ownerPath, 4242, "4242");
+        bool inside = FuzzGpuLock.IsAlreadyInsideGpuLock(ownerPath, 4242, "4242");
 
         // mutant: an owner file that cannot be read throws, or is taken as our lock
         Assert.False(inside);
@@ -113,7 +113,7 @@ public class FuzzRunDecisionTests
     {
         string ownerPath = Path.Combine(Path.GetTempPath(), $"fuzz-lock-{Guid.NewGuid():N}", "owner.json");
 
-        bool inside = FuzzRunProcess.IsAlreadyInsideGpuLock(ownerPath, 4242, "4242");
+        bool inside = FuzzGpuLock.IsAlreadyInsideGpuLock(ownerPath, 4242, "4242");
 
         // mutant: a missing owner file is taken as our lock
         Assert.False(inside);
@@ -133,10 +133,10 @@ public class FuzzRunDecisionTests
         string stderr,
         bool expected)
     {
-        var result = new FuzzProcessResult(status, timedOut, string.Empty, stderr);
+        var result = new KernelProcessResult(status, timedOut, string.Empty, stderr);
 
         // mutant: exit code 3 alone is read as a lock timeout, so a batch that exits with 3 is never recorded
-        Assert.Equal(expected, FuzzRunProcess.IsGpuLockWaitTimeout(result));
+        Assert.Equal(expected, FuzzGpuLock.IsGpuLockWaitTimeout(result));
     }
 
     private static KnownIssueEntry Entry(int issue, string[]? classifyOnlyPaths) =>
