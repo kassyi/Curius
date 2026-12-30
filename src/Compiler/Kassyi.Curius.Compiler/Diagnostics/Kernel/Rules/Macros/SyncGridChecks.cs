@@ -90,7 +90,7 @@ internal static class SyncGridChecks
 
         var model = context.SemanticModel;
         var compilation = model.Compilation;
-        var reaching = new List<SyntaxNode>();
+        ImmutableArray<SyntaxNode>.Builder? reaching = null;
         foreach (var site in DirectCallees.Of([body], TypeArgumentMap.Of(method), compilation))
         {
             // A call of a local function is read where its body is written; a method group is a conversion, not a call
@@ -102,11 +102,17 @@ internal static class SyncGridChecks
                 continue;
             }
 
-            reaching.Add(site.Site);
+            (reaching ??= ImmutableArray.CreateBuilder<SyntaxNode>()).Add(site.Site);
         }
 
-        foreach (var site in reaching)
+        if (reaching is null)
         {
+            return;
+        }
+
+        for (var i = 0; i < reaching.Count; i++)
+        {
+            var site = reaching[i];
             if (IsOutermost(site, reaching))
             {
                 context.ReportDiagnostic(CuriusDiagnostics.SyncGridRequiresCooperativeKernel, site, method.Name);
@@ -115,7 +121,7 @@ internal static class SyncGridChecks
     }
 
     // The first of equal sites is the outermost; a site inside the span of another is not
-    private static bool IsOutermost(SyntaxNode site, List<SyntaxNode> sites)
+    private static bool IsOutermost(SyntaxNode site, ImmutableArray<SyntaxNode>.Builder sites)
     {
         for (var i = 0; i < sites.Count; i++)
         {

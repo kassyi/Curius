@@ -22,7 +22,8 @@ internal sealed class ForEachNotSupportedRule : ISyntaxValidationRule<ForEachSta
         if (type is IArrayTypeSymbol ||
             type.HasAttribute(KnownAttributes.InlineArray) ||
             type.IsSpanOrReadOnlySpan() ||
-            GpuCodeConstraints.IsString(type) && DeviceStringValue.IsSupported(node.Expression, context.SemanticModel) ||
+            (GpuCodeConstraints.IsString(type) &&
+             DeviceStringValue.IsSupported(node.Expression, context.SemanticModel)) ||
             IteratorTypeResolver.IsIteratorForEachSource(node.Expression, context.SemanticModel))
         {
             return;

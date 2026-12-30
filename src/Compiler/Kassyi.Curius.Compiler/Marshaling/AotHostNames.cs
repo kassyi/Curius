@@ -421,8 +421,12 @@ internal static class AotHostNames
     public static string GetAliasLayoutMethodName(string marshalMethodName)
     {
         var at = marshalMethodName.LastIndexOf('.') + 1;
-        return marshalMethodName.Substring(0, at) + AliasLayoutMethodPrefix +
-            marshalMethodName.Substring(at + MarshalMethodPrefix.Length);
+        var key = at + MarshalMethodPrefix.Length;
+        using var writer = new SourceWriter();
+        writer.Append(marshalMethodName, 0, at)
+            .Append(AliasLayoutMethodPrefix)
+            .Append(marshalMethodName, key, marshalMethodName.Length - key);
+        return writer.ToString();
     }
 
     /// <summary>Gets <c>HoldsArray_{key}</c>, as code inside <c>AotContexts</c> calls it.</summary>

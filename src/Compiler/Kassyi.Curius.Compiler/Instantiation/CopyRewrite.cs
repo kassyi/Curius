@@ -33,6 +33,7 @@ internal abstract record CopyRewrite(int NodeIndex)
     /// <c>T.Zero</c>, <c>T.One</c>, <c>T.AdditiveIdentity</c> or <c>T.MultiplicativeIdentity</c> of a type whose BCL
     /// implementation is private: the constant they return (<c>((global::System.Int32)0)</c>).
     /// </summary>
+    /// <param name="NodeIndex">The position of the node in <see cref="CopyNodeIndex.List"/> of the declaration.</param>
     /// <param name="Type">The type of the constant.</param>
     /// <param name="Value">0 or 1.</param>
     /// <param name="Opaque">
@@ -47,6 +48,9 @@ internal abstract record CopyRewrite(int NodeIndex)
     /// A static member that the type declares publicly and the interface member of the declaration stands for:
     /// <c>T.MaxValue</c> as <c>global::System.Int32.MaxValue</c>.
     /// </summary>
+    /// <param name="NodeIndex">The position of the node in <see cref="CopyNodeIndex.List"/> of the declaration.</param>
+    /// <param name="Type">The type argument, whose public static member is named.</param>
+    /// <param name="Name">The name of that member.</param>
     /// <param name="Opaque">As in <see cref="IdentityConstant"/>.</param>
     public sealed record StaticMember(int NodeIndex, ITypeSymbol Type, string Name, bool Opaque)
         : CopyRewrite(NodeIndex);
@@ -60,6 +64,7 @@ internal abstract record CopyRewrite(int NodeIndex)
     /// The call <c>x.M(a)</c> of an interface method through a type parameter, whose implementation is explicit or a
     /// default one: <c>Helper&lt;S&gt;(ref x, a)</c>, with the helper of <see cref="GenericCopyPlan.Helpers"/>.
     /// </summary>
+    /// <param name="NodeIndex">The position of the node in <see cref="CopyNodeIndex.List"/> of the declaration.</param>
     /// <param name="HelperIndex">The position of the helper in <see cref="GenericCopyPlan.Helpers"/>.</param>
     public sealed record ConstrainedCall(int NodeIndex, int HelperIndex) : CopyRewrite(NodeIndex);
 
@@ -73,6 +78,7 @@ internal abstract record CopyRewrite(int NodeIndex)
     /// A call of <c>System.Math</c> that gives what the generic math member gives: <c>Math.Max(a, b)</c> for the
     /// <c>T.MaxMagnitude(a, b)</c> of an unsigned type.
     /// </summary>
+    /// <param name="NodeIndex">The position of the node in <see cref="CopyNodeIndex.List"/> of the declaration.</param>
     /// <param name="Name">The name of the <c>Math</c> method.</param>
     /// <param name="ResultType">The type the result is cast to, when <c>Math</c> returns a wider one
     /// (<c>char</c>).</param>
@@ -91,6 +97,9 @@ internal abstract record CopyRewrite(int NodeIndex)
     /// of
     /// <c>&gt;&gt;&gt;</c> of a signed type read as its low bits, and the result brought back.
     /// </summary>
+    /// <param name="NodeIndex">The position of the node in <see cref="CopyNodeIndex.List"/> of the declaration.</param>
+    /// <param name="Type">The type of the shifted operand, which the result is brought back to.</param>
+    /// <param name="Narrowing">How the <c>int</c> result is brought back to <paramref name="Type"/>.</param>
     /// <param name="CountMask">The mask of the shift count: the width of the type minus one.</param>
     /// <param name="LeftMask">The mask of the operand that <c>&gt;&gt;&gt;</c> reads as its low bits, if it
     /// does.</param>
@@ -125,6 +134,9 @@ internal abstract record CopyRewrite(int NodeIndex)
     /// so
     /// it has no side effects.
     /// </summary>
+    /// <param name="NodeIndex">The position of the node in <see cref="CopyNodeIndex.List"/> of the declaration.</param>
+    /// <param name="Type">The type of the target, which the result is brought back to.</param>
+    /// <param name="Narrowing">How the <c>int</c> result is brought back to <paramref name="Type"/>.</param>
     /// <param name="Operator">The binary shift operator of the compound assignment.</param>
     /// <param name="CountMask">The mask of the shift count.</param>
     /// <param name="LeftMask">For <c>&gt;&gt;&gt;=</c> of a signed type, the mask of the operand.</param>

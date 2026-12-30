@@ -51,7 +51,7 @@ internal readonly record struct HostClassHeader(
 
     /// <remarks>
     /// <paramref name="type"/> may be an extension block, which has no name and cannot be partial: the members of the
-    /// block go into the class around it (<see cref="ExtensionBlocks.GetHostType"/>).
+    /// block go into the class around it (<see cref="ExtensionBlocks.GetHostType(INamedTypeSymbol)"/>).
     /// </remarks>
     public static HostClassHeader Create(INamedTypeSymbol type, Compilation compilation)
     {
