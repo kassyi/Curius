@@ -373,7 +373,8 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
       assert.ok(run("bash probe/go.sh mine.txt").plan !== null, "another file of that name");
       assert.strictEqual(run("bash probe/go.sh nul").plan, null, "a device on Windows, a file on Linux");
       const renamed = run("bash 'probe\\go.sh' x").plan?.bashCommand ?? "";
-      assert.ok(renamed.includes(" probe/go.sh x "), `${renamed}: the name of the script is a path`);
+      // Only Windows takes a backslash for a separator; elsewhere no file has this name
+      assert.strictEqual(renamed.includes(" probe/go.sh x "), process.platform === "win32", renamed);
       assert.match(run("export IN=new.secret; bash probe/go.sh").reason, /does not get/, "a value set before it");
       const rules = { ...EmptyRemoteRules, syncExcludePrefixes: ["data/"] };
       const outcome = translate(worktree, "bash probe/go.sh data/x.json", {}, worktree, rules);
