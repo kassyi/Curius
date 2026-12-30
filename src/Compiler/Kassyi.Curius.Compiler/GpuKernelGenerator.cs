@@ -659,8 +659,10 @@ public class GpuKernelGenerator : IIncrementalGenerator
     // A struct that other assemblies can name, rendered for both dialects (StructTranspiler.IsExportedOnItsOwn), with
     // the structs that its text names; a partial struct is rendered once, from its first declaration. Each struct keeps
     // its own failures (StructSourcePart.Failed)
-    private static StandaloneStructExport RenderStandaloneStruct(GeneratorSyntaxContext context)
+    private static StandaloneStructExport RenderStandaloneStruct(GeneratorSyntaxContext source)
     {
+        var (contextNode, contextModel) = OpenedSources.Map(source.Node, source.SemanticModel);
+        var context = (Node: contextNode, SemanticModel: contextModel);
         var compilation = context.SemanticModel.Compilation;
         if (context.SemanticModel.GetDeclaredSymbol(context.Node) is not INamedTypeSymbol type ||
             !StructTranspiler.IsExportedOnItsOwn(type, compilation) ||

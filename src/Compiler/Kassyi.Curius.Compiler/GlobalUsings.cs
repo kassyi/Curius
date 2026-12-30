@@ -19,6 +19,7 @@ global using Kassyi.Curius.Compiler.Dialects;
 global using Kassyi.Curius.Compiler.Extensions;
 global using Kassyi.Curius.Compiler.Helpers;
 global using Kassyi.Curius.Compiler.Marshaling;
+global using Kassyi.Curius.Compiler.Opening;
 global using Kassyi.Curius.Compiler.Semantics;
 global using Kassyi.Curius.Compiler.Transpiler;
 global using Kassyi.Curius.Compiler.Transpiler.Helpers;

@@ -284,7 +284,9 @@ internal static class SemanticModelExtensions
     // The location of <node>, a node of a compilation tree, in the user's source: a node of a closed copy goes back to
     // the generic declaration
     private static Location GetUserLocation(SyntaxNode node) =>
-        GenericCopyOrigins.TryGetLocation(node, out var location) ? location : node.GetLocation();
+        OpenedOrigins.ToUser(GenericCopyOrigins.TryGetLocation(node, out var location)
+            ? location
+            : node.GetLocation());
 
     /// <summary>
     /// Gets the location at which a diagnostic about <paramref name="node"/> is reported: its own location when it is in
