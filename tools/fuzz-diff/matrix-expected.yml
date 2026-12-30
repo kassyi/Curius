@@ -7,6 +7,8 @@
 #   code:       the diagnostic ID, the C# or C++ error code, or for a mismatch the paths and every wrong column as the report
 #               prints them: "managed+native log". Another set of wrong columns, a crash or a hang is a new failure
 #   lowering:   optional: state-machine or stack, when only the kernels lowered that way fail
+#   model:      optional: Auto or Stack, when only the kernels that ask for that execution model fail. A Stack kernel reads
+#               Warp.ActiveMask() whatever its "mask" value says
 #   reference:  the issue, or the section of the specification that rules the form out
 #   cells:      the cells, written as for --only: "form=tuple+call,split=barrier-before"
 entries:
@@ -66,20 +68,21 @@ entries:
   - kind: diagnostic
     code: CURI0062
     reference: "docs/spec/en/03_bcl_api/diagnostics/CURI0062.md"
-    cells: place=ref-property,split=shuffle-value+barrier-before+shuffle-after
+    cells: place=ref-property,later=ref,split=shuffle-value+barrier-before+shuffle-after
   - kind: diagnostic
     code: CURI0062
-    reference: "docs/spec/en/03_bcl_api/diagnostics/CURI0062.md"
-    cells: place=init-readonly-field,split=barrier-before
+    reference: "#3452 (CURI0062 rejects a barrier in a value assigned through a ref property or ref-returning call when the kernel reads Warp.ActiveMask())"
+    cells: place=ref-property,later=assign+add-assign,mask=yes,split=shuffle-value+barrier-before+shuffle-after
+  - kind: diagnostic
+    code: CURI0062
+    model: Stack
+    reference: "#3452 (CURI0062 rejects a barrier in a value assigned through a ref property or ref-returning call when the kernel reads Warp.ActiveMask())"
+    cells: place=ref-property,later=assign+add-assign,split=shuffle-value+barrier-before+shuffle-after
+  - kind: diagnostic
+    code: CURI0062
+    reference: "#3451 (CURI0062 rejects a barrier or warp shuffle reached through a struct accessor, constructor or conversion operator, also in CUDA builds)"
+    cells: place=init-readonly-field,split=shuffle-value+barrier-before+shuffle-after
   - kind: diagnostic
     code: CURI0003
     reference: "docs/spec/en/03_bcl_api/diagnostics/CURI0003.md"
     cells: surround=using+using-declaration,split=barrier-before
-  - kind: diagnostic
-    code: CURI0018
-    reference: "docs/spec/en/03_bcl_api/diagnostics/CURI0018.md"
-    cells: place=init-readonly-field,split=shuffle-value+shuffle-after
-  - kind: diagnostic
-    code: CURI0137
-    reference: "docs/spec/en/03_bcl_api/diagnostics/CURI0137.md"
-    cells: place=init-readonly-field,split=shuffle-value+barrier-before+shuffle-after

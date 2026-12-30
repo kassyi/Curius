@@ -133,7 +133,7 @@ internal static class MatrixCellEmitter
 
                     writer.AppendLine($"private readonly {c.Element} {start};");
                     using (writer.Scope($"public {c.Element} {c.Local("Seed")}"))
-                    using (writer.Scope("init"))
+                    using (writer.Scope("[GpuDeviceFunction] init"))
                     {
                         writer.AppendLine($"{start} = value;");
                         AppendMemberBody(writer, cell);

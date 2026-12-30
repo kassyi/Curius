@@ -193,13 +193,20 @@ public sealed class MatrixCommand : IFuzzCommand
                     $"matrix-expected.yml({item.Line}): unknown lowering '{lowering}'."),
             };
 
+            bool? asksForStack = !item.TryGetScalar("model", out var model) ? null : model switch
+            {
+                "Stack" => true,
+                "Auto" => false,
+                _ => throw new InvalidDataException($"matrix-expected.yml({item.Line}): unknown model '{model}'."),
+            };
+
             var filter = new Dictionary<int, HashSet<int>>();
             if (MatrixAxes.TryParseFilter(cells, filter) is { } error)
             {
                 throw new InvalidDataException($"matrix-expected.yml({item.Line}): {error}");
             }
 
-            expectations.Add(new MatrixExpectation(kind, code, reference, filter, onStack));
+            expectations.Add(new MatrixExpectation(kind, code, reference, filter, onStack, asksForStack));
         }
 
         return expectations;

@@ -349,6 +349,11 @@ public sealed class MatrixTests
         // mutant: ExitCode ignores new failures
         Assert.Equal(1, new MatrixTally(2, 2, [match, mismatch], []).ExitCode);
         Assert.Equal(1, new MatrixTally(2, 2, [match, diagnostic], []).ExitCode);
+        // mutant: Covers() ignores the model, which is all that a kernel without a run can tell
+        var onlyAuto = known[1] with { AsksForStack = false };
+        Assert.True(diagnostic.Kernel.IsStack);
+        Assert.Equal(0, new MatrixTally(2, 2, [match, diagnostic], [known[1] with { AsksForStack = true }]).ExitCode);
+        Assert.Equal(1, new MatrixTally(2, 2, [match, diagnostic], [onlyAuto]).ExitCode);
         // mutant: a native build failure passes as the managed one that is listed
         var managed = Result(1, "form=index", MatrixOutcome.ManagedBuildFailure, "CS0131");
         Assert.Equal(0, new MatrixTally(2, 2, [match, managed], [known[2]]).ExitCode);
@@ -379,6 +384,7 @@ public sealed class MatrixTests
     [InlineData("mismatch\n    code: c\n    reference: r\n    cells: form=nothing")]
     [InlineData("mismatch\n    code: c\n    reference: r\n    cells: \",\"")]
     [InlineData("mismatch\n    code: c\n    reference: r\n    cells: form=tuple\n    lowering: other")]
+    [InlineData("mismatch\n    code: c\n    reference: r\n    cells: form=tuple\n    model: other")]
     [InlineData("other\n    code: c\n    reference: r\n    cells: form=tuple")]
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Category(TestCategory.Unit)]
