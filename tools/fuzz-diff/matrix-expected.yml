@@ -2,8 +2,9 @@
 # entry covers makes the run fail, and so does an entry whose cells ran and no longer fail: the pull request that fixes
 # an issue removes its entry.
 #
-#   kind:       diagnostic (the compiler refuses the kernel), native-build (the C++ compiler does) or mismatch
-#   code:       the diagnostic ID, the C++ error code, or for a mismatch the paths and every wrong column as the report
+#   kind:       diagnostic (the compiler refuses the kernel), managed-build (the C# that it generated does not build),
+#               native-build (its C++ does not) or mismatch. A managed-build kernel never reaches the native build
+#   code:       the diagnostic ID, the C# or C++ error code, or for a mismatch the paths and every wrong column as the report
 #               prints them: "managed+native log". Another set of wrong columns, a crash or a hang is a new failure
 #   lowering:   optional: state-machine or stack, when only the kernels lowered that way fail
 #   reference:  the issue, or the section of the specification that rules the form out
@@ -25,7 +26,7 @@ entries:
     reference: "#3283 (A call before a suspending call runs after it in tuples and collection expressions)"
     cells: form=collection+deconstruction+nested-deconstruction,first=log,split=shuffle-value+barrier-before+shuffle-after
   - kind: mismatch
-    code: "managed+native value"
+    code: "managed+native last"
     lowering: stack
     reference: "#3229 (A pointer element is selected after a split in the value or in a later argument)"
     cells: form=compound,place=pointer,later=index,split=shuffle-after

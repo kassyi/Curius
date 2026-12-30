@@ -23,7 +23,7 @@ internal sealed class MatrixRunner(string repoRoot, string workDir)
     protected override KernelBatchSources WriteBatch(IReadOnlyList<MatrixKernel> kernels)
     {
         var projects = FuzzBatchWorkspaceWriter.WriteBatch(
-            MatrixCellEmitter.BuildBatch(kernels), _generatedDir, _repoRoot);
+            MatrixCellEmitter.BuildBatch(kernels), _generatedDir, _repoRoot, writesGeneratedFiles: true);
         return new KernelBatchSources(projects.Cpu, Path.Combine(_generatedDir, "FuzzBatchKernels.cu.cs"));
     }
 
@@ -32,7 +32,7 @@ internal sealed class MatrixRunner(string repoRoot, string workDir)
     {
         // A diagnostic starts as an unexpected one; MatrixTally looks it up in matrix-expected.yml
         bool isDiagnostic = !error.IsNative && error.Code.StartsWith("CURI", StringComparison.Ordinal);
-        if (!error.IsNative && !isDiagnostic)
+        if (error is { IsNative: false, IsGenerated: false } && !isDiagnostic)
         {
             throw new KernelBatchAbortException(
                 $"{kernel.Name} is not valid C# ({error.Code}: {error.Message}); fix the axis tables. " +
@@ -41,7 +41,9 @@ internal sealed class MatrixRunner(string repoRoot, string workDir)
 
         return new MatrixResult(
             kernel,
-            isDiagnostic ? MatrixOutcome.UnexpectedDiagnostic : MatrixOutcome.NativeBuildFailure,
+            isDiagnostic
+                ? MatrixOutcome.UnexpectedDiagnostic
+                : error.IsNative ? MatrixOutcome.NativeBuildFailure : MatrixOutcome.ManagedBuildFailure,
             error.Code,
             error.Message);
     }
@@ -76,7 +78,8 @@ internal sealed class MatrixRunner(string repoRoot, string workDir)
             case "mismatch":
                 string code = KernelBatchProcess.GetString(line, "code") ?? string.Empty;
                 string detail = $"{KernelBatchProcess.GetString(line, "column")}: " +
-                    $"expected {KernelBatchProcess.GetString(line, "expected")}, got {actual}";
+                    $"expected {KernelBatchProcess.GetString(line, "expected")}, got {actual}; " +
+                    $"{line["differences"]} differences, digest {KernelBatchProcess.GetString(line, "digest")}";
                 return new MatrixResult(kernel, MatrixOutcome.Mismatch, code, detail, onStack);
             default:
                 return new MatrixResult(kernel, MatrixOutcome.NotCompared, "no-comparison", actual);

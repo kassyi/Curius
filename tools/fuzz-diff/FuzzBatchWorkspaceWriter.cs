@@ -13,13 +13,15 @@ public static class FuzzBatchWorkspaceWriter
     /// <summary>
     /// Writes <c>FuzzBatchKernels.cu.cs</c>, <c>FuzzBatchCases.cs</c>, and (when <paramref name="repoRoot"/> is supplied)
     /// the standalone temporary project files in the parent workspace directory, and returns the batch projects of
-    /// that directory.
+    /// that directory. With <paramref name="writesGeneratedFiles"/> the build also writes the C# of the source generators
+    /// into the intermediate directory, where <see cref="KernelBuildErrors"/> finds the kernel of an error.
     /// </summary>
     public static FuzzBatchProjects WriteBatch(
         GeneratedBatch batch,
         string outDir,
         string? repoRoot = null,
-        string? cudaArch = null)
+        string? cudaArch = null,
+        bool writesGeneratedFiles = false)
     {
         ArgumentNullException.ThrowIfNull(batch);
         ArgumentException.ThrowIfNullOrWhiteSpace(outDir);
@@ -38,7 +40,7 @@ public static class FuzzBatchWorkspaceWriter
             : fullOutDir;
         if (!string.IsNullOrWhiteSpace(repoRoot))
         {
-            WriteProjectScaffolds(workDir, fullOutDir, Path.GetFullPath(repoRoot), cudaArch);
+            WriteProjectScaffolds(workDir, fullOutDir, Path.GetFullPath(repoRoot), cudaArch, writesGeneratedFiles);
         }
 
         return new FuzzBatchProjects(
@@ -50,7 +52,12 @@ public static class FuzzBatchWorkspaceWriter
     /// Writes <c>Directory.Build.props</c>, <c>FuzzBatchHarnessStubs.cs</c>, <c>FuzzBatch.Cpu.csproj</c>, and <c>FuzzBatch.Cuda.csproj</c>
     /// into <paramref name="workDir"/> if they do not exist or if their contents changed.
     /// </summary>
-    public static void WriteProjectScaffolds(string workDir, string generatedDir, string repoRoot, string? cudaArch = null)
+    public static void WriteProjectScaffolds(
+        string workDir,
+        string generatedDir,
+        string repoRoot,
+        string? cudaArch = null,
+        bool writesGeneratedFiles = false)
     {
         Directory.CreateDirectory(workDir);
 
@@ -64,10 +71,10 @@ public static class FuzzBatchWorkspaceWriter
         string relRepo = KernelBatchWorkspace.NormalizeSlashes(Path.GetRelativePath(workDir, repoRoot));
 
         string cpuProjPath = Path.Combine(workDir, "FuzzBatch.Cpu.csproj");
-        KernelBatchWorkspace.WriteIfChanged(cpuProjPath, BuildProjectXml(dialect: "Cpu", relGen, relRepo, cudaArch: null));
+        KernelBatchWorkspace.WriteIfChanged(cpuProjPath, BuildProjectXml("Cpu", relGen, relRepo, cudaArch: null, writesGeneratedFiles));
 
         string cudaProjPath = Path.Combine(workDir, "FuzzBatch.Cuda.csproj");
-        KernelBatchWorkspace.WriteIfChanged(cudaProjPath, BuildProjectXml(dialect: "Cuda", relGen, relRepo, cudaArch));
+        KernelBatchWorkspace.WriteIfChanged(cudaProjPath, BuildProjectXml("Cuda", relGen, relRepo, cudaArch, writesGeneratedFiles));
     }
 
     private static string BuildHarnessStubs() =>
@@ -139,12 +146,20 @@ public static class FuzzBatchWorkspaceWriter
 
     // The shared harness declares partial members whose bodies differ per dialect; each test assembly implements
     // them in its own Differential/Harness folder, which the batch project takes as Tests.Cpu or Tests.Cuda would.
-    internal static string BuildProjectXml(string dialect, string relGen, string relRepo, string? cudaArch)
+    internal static string BuildProjectXml(
+        string dialect,
+        string relGen,
+        string relRepo,
+        string? cudaArch,
+        bool writesGeneratedFiles = false)
     {
         bool isCuda = string.Equals(dialect, "Cuda", StringComparison.OrdinalIgnoreCase);
         string defineConstant = isCuda ? "CURIUS_CUDA" : "CURIUS_CPU";
         string cudaArchLine = isCuda && !string.IsNullOrWhiteSpace(cudaArch)
             ? $"\n    <CuriusTargetArchitectures>{cudaArch}</CuriusTargetArchitectures>"
+            : string.Empty;
+        string generatedFilesLine = writesGeneratedFiles
+            ? "\n    <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>"
             : string.Empty;
         string cpuCompileItems = !isCuda
             ? $"""
@@ -169,7 +184,7 @@ public static class FuzzBatchWorkspaceWriter
                 <CuriusGenerateSnapshotTestCases>false</CuriusGenerateSnapshotTestCases>
                 <CuriusCompilerTaskAssembly>$(MSBuildThisFileDirectory){{relRepo}}/src/Compiler/Kassyi.Curius.Compiler.Tasks/bin/$(CuriusHostOs)/$(Configuration)/netstandard2.0/Kassyi.Curius.Compiler.Tasks.dll</CuriusCompilerTaskAssembly>
                 <DefineConstants>$(DefineConstants);{{defineConstant}}</DefineConstants>
-                <StartupObject>Kassyi.Curius.Tests.Shared.Differential.FuzzBatchCases</StartupObject>{{cudaArchLine}}
+                <StartupObject>Kassyi.Curius.Tests.Shared.Differential.FuzzBatchCases</StartupObject>{{cudaArchLine}}{{generatedFilesLine}}
               </PropertyGroup>
 
               <ItemGroup>

@@ -20,6 +20,10 @@ public sealed class MatrixCommand : IFuzzCommand
           --only <filter>          Keep the cells with these values: form=tuple+call,split=barrier-before
                                    (a + joins values of an axis, a comma joins axes).
           --range <from>..<to>     Keep the cells with these numbers, the end excluded.
+          --cells <values>         Run the cells with every combination of these values instead of a table, such as
+                                   form=tuple+call,split=barrier-before; the other axes have their plainest value.
+          --causes, --no-causes    Add up to 600 cells per kind of failure to settle its causes (default: only for the
+                                   whole table of strength 3 or more).
           --list                   Print the cells and stop.
           --work-dir <dir>         Workspace directory (default: tmp/differential-fuzz/matrix); two runs at the same
                                    time need two directories.
@@ -36,6 +40,9 @@ public sealed class MatrixCommand : IFuzzCommand
         new("--seed", FuzzOptionTable.Value(FuzzOptionTable.ParseFuzzSeed)),
         new("--only", FuzzOptionTable.Value(static (v, text) => MatrixAxes.TryParseFilter(text, v.MatrixFilter))),
         new("--range", FuzzOptionTable.Value(ParseRange)),
+        new("--cells", FuzzOptionTable.Value(static (v, text) => MatrixAxes.TryParseFilter(text, v.MatrixCells))),
+        new("--causes", FuzzOptionTable.Flag(static v => v.MatrixCauses = true)),
+        new("--no-causes", FuzzOptionTable.Flag(static v => v.MatrixCauses = false)),
         new("--list", FuzzOptionTable.Flag(static v => v.MatrixList = true)),
         new("--work-dir", FuzzOptionTable.Value(FuzzOptionSetters.ParseWorkDir)),
         new("--repo-root", FuzzOptionTable.Value(FuzzOptionSetters.ParseRepoRoot)));
@@ -81,12 +88,7 @@ public sealed class MatrixCommand : IFuzzCommand
     /// </summary>
     internal static CoveringArray BuildArray(int strength, ulong seed)
     {
-        var sizes = new List<int>();
-        foreach (var axis in MatrixAxes.All)
-        {
-            sizes.Add(axis.Values.Count);
-        }
-
+        var sizes = MatrixAxes.Sizes;
         int[] location =
             [(int)MatrixAxisId.Form, (int)MatrixAxisId.Place, (int)MatrixAxisId.Later, (int)MatrixAxisId.Split];
         return strength == 3
@@ -98,6 +100,41 @@ public sealed class MatrixCommand : IFuzzCommand
                 (location, static row => MatrixAxes.Value(row, MatrixAxisId.Later) == MatrixAxes.MoveIndex &&
                     MatrixAxes.Value(row, MatrixAxisId.Split) != MatrixAxes.NoSplit))
             : CoveringArray.Build(sizes, strength, seed, MatrixConstraints.AreCompatible);
+    }
+
+    /// <summary>
+    /// Returns every cell whose values are in <paramref name="values"/>, with the plainest value on the other axes.
+    /// Returns an error message when a cell breaks a constraint.
+    /// </summary>
+    internal static string? TryListCells(IReadOnlyDictionary<int, HashSet<int>> values, List<int[]> cells)
+    {
+        cells.Add(new int[MatrixAxes.All.Count]);
+        foreach (var (axis, set) in values)
+        {
+            var next = new List<int[]>();
+            foreach (int[] cell in cells)
+            {
+                foreach (int value in new SortedSet<int>(set))
+                {
+                    int[] changed = (int[])cell.Clone();
+                    changed[axis] = value;
+                    next.Add(changed);
+                }
+            }
+
+            cells.Clear();
+            cells.AddRange(next);
+        }
+
+        foreach (int[] cell in cells)
+        {
+            if (MatrixConstraints.Find(cell) is { } constraint)
+            {
+                return $"No kernel for {MatrixAxes.Describe(cell)}: {constraint.Reason}.";
+            }
+        }
+
+        return null;
     }
 
     /// <summary>Reads <c>matrix-expected.yml</c>.</summary>
@@ -127,6 +164,7 @@ public sealed class MatrixCommand : IFuzzCommand
             {
                 "mismatch" => MatrixOutcome.Mismatch,
                 "diagnostic" => MatrixOutcome.UnexpectedDiagnostic,
+                "managed-build" => MatrixOutcome.ManagedBuildFailure,
                 "native-build" => MatrixOutcome.NativeBuildFailure,
                 _ => throw new InvalidDataException($"matrix-expected.yml({node.Line}): unknown kind '{kindName}'."),
             };
@@ -157,7 +195,22 @@ public sealed class MatrixCommand : IFuzzCommand
             values.WorkDir ?? Path.Combine("tmp", "differential-fuzz", "matrix"), repoRoot);
         var expectations = LoadExpectations(
             File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "matrix-expected.yml")));
-        var array = BuildArray(values.MatrixStrength, values.FuzzSeed);
+        CoveringArray array;
+        if (values.MatrixCells.Count == 0)
+        {
+            array = BuildArray(values.MatrixStrength, values.FuzzSeed);
+        }
+        else
+        {
+            var listed = new List<int[]>();
+            if (TryListCells(values.MatrixCells, listed) is { } error)
+            {
+                throw new InvalidDataException(error);
+            }
+
+            array = new CoveringArray(listed, [], 0);
+        }
+
         var kernels = new List<MatrixKernel>();
         int cells = 0;
         for (int cell = 0; cell < array.Rows.Count; cell++)
@@ -197,9 +250,19 @@ public sealed class MatrixCommand : IFuzzCommand
 
         Directory.CreateDirectory(workDir);
         var runner = new MatrixRunner(repoRoot, workDir);
-        var tally = new MatrixTally(cells, kernels.Count, runner.Run(kernels), expectations, cells == array.Rows.Count);
+        var session = new MatrixSession(runner.Run);
+        session.Run(kernels, cells);
+        bool isWholeTable = cells == array.Rows.Count && values.MatrixCells.Count == 0;
+        var coverage = isWholeTable
+            ? MatrixCoverage.Extend(
+                session, array.Combinations, MatrixAxes.Sizes, MatrixConstraints.AreCompatible, values.FuzzSeed)
+            : null;
+        var causes = values.MatrixCauses ?? (isWholeTable && values.MatrixStrength >= 3)
+            ? MatrixCauses.Settle(session, MatrixAxes.Sizes, MatrixConstraints.AreCompatible, values.FuzzSeed)
+            : null;
+        var tally = new MatrixTally(session.Cells, session.Kernels, session.Results, expectations, isWholeTable);
         WriteResults(Path.Combine(workDir, "results.jsonl"), tally);
-        string report = MatrixReport.Render(tally);
+        string report = MatrixReport.Render(tally, coverage, causes, runner.BatchesAtBuildLimit);
         File.WriteAllText(Path.Combine(workDir, "report.txt"), report, FuzzJson.Utf8NoBom);
         Console.Out.WriteLine(report);
         Console.Out.WriteLine($"[fuzz-matrix] results: {workDir}");
