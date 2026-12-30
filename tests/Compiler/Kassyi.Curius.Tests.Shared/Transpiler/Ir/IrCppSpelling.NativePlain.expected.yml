@@ -26444,6 +26444,10 @@
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
+  "UsingSplitDifferentialKernels.DeclarationInUncheckedBlockKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
   "UsingSplitDifferentialKernels.DeclarationLaterInitializerWaitsKernel":
     "IrBinary/Helper": {matched: 1}
     "IrConstant/Literal": {matched: 1}
@@ -62838,6 +62842,16 @@
     "IrConstant/Literal": {matched: 3}
     "IrElementReference/NullChecked": {matched: 1}
     "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 1}
+  "StateMachineBarrierFormsKernels.UsingInNullableSwitch":
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1, unobservable: 1}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "StateMachineBarrierFormsKernels.Wait":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Diagnostics/StaticMemberAccessTwice.cu.cs":
   "StaticMemberAccessTwiceKernels.Run":

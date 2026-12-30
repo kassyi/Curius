@@ -7566,6 +7566,8 @@
 - {file: "TestCases/Diagnostics/SplitAfterLeftOperandChange.cu.cs", method: "SplitAfterLeftOperandKernels.ReadInLeftOperandOnly", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/SplitAfterLeftOperandChange.cu.cs", method: "SplitAfterLeftOperandKernels.ReadInLeftOperandOnly", unsupported: "Cuda:IrCall/TargetNull", count: 1}
 - {file: "TestCases/Diagnostics/SplitAfterLeftOperandChange.cu.cs", method: "SplitAfterLeftOperandKernels.ReadInLeftOperandOnly", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Diagnostics/StateMachineBarrierForms.cu.cs", method: "StateMachineBarrierFormsKernels.Wait", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Diagnostics/StateMachineBarrierForms.cu.cs", method: "StateMachineBarrierFormsKernels.Wait", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.CallsShared40K", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.CallsShared40K", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.GridBarrier", reason: "Macro", count: 1}

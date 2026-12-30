@@ -113,6 +113,42 @@ public static partial class StateMachineBarrierFormsKernels
                 break;
         }
     }
+
+    [GpuDeviceFunction]
+    private static int Wait(int value)
+    {
+        Gpu.SyncThreads();
+        return value + 1;
+    }
+
+    // The switch is reported, and the using in its section adds no error to it
+    [GpuKernel]
+    public static void UsingInNullableSwitch(int[] a, int[] o)
+    {
+        int tid = ThreadIndex.X;
+        int? value = a[tid] > 0 ? a[tid] : null;
+        switch (value)
+        {
+            case 1:
+                {
+                    using BarrierFormResource first = new BarrierFormResource { Log = o, Value = 1 },
+                        second = new BarrierFormResource { Log = o, Value = Wait(first.Value) };
+                    o[tid] = second.Value;
+                    break;
+                }
+            default:
+                o[tid] = 0;
+                break;
+        }
+    }
+}
+
+public struct BarrierFormResource : System.IDisposable
+{
+    public int[] Log;
+    public int Value;
+
+    public void Dispose() => Log[0] = Value;
 }
 
 public struct ConvertsToNullableInt

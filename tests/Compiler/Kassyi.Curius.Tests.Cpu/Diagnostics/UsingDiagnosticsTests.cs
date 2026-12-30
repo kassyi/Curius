@@ -1,3 +1,4 @@
+using System.Globalization;
 using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
 namespace Kassyi.Curius.Tests.Shared.Diagnostics;
@@ -68,5 +69,23 @@ public class UsingDiagnosticsTests
             ],
             diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "barrier in the scope of a using"));
         Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.InternalCompilerError.Id));
+    }
+
+    // UsingInSwitchWithWhen: the state machine does not flatten a switch with a when clause, which is reported at its
+    // label. The using in its section adds no error to that
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task UsingWithASplit_InASwitchWithAWhenClause_LeavesNoErrorInTheOutput()
+    {
+        var compilation = RoslynTestUtility.CreateCompilation(
+            RoslynTestUtility.ReadTestCase("Diagnostics/UsingSplitInitializer.cu.cs"));
+
+        var run = await KernelDiagnostics.RunCompilationAsync(compilation, "Cpu");
+
+        // mutant: UsingAcrossStates.IsFlattened true for every switch -> CURI0048
+        Assert.Contains(run.Analyzer, static d => d.Id == CuriusDiagnostics.UnsupportedSyntax.Id &&
+            d.GetMessage(CultureInfo.InvariantCulture).Contains("CasePatternSwitchLabel", StringComparison.Ordinal));
+        Assert.DoesNotContain(run.Generator, static d => d.Id == CuriusDiagnostics.InternalCompilerError.Id);
+        Assert.DoesNotContain(run.Output.GetDiagnostics(), static d => d.Id == "CS0103");
     }
 }

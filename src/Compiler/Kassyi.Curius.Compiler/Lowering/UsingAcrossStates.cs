@@ -46,9 +46,14 @@ internal sealed class UsingAcrossStates(SemanticModel? semanticModel, LoweringTe
 
     public override SyntaxNode? VisitUsingStatement(UsingStatementSyntax node)
     {
-        if (node.Declaration is null || !BarrierHelper.ContainsPhaseBarrier(node.Statement))
+        if (!BarrierHelper.ContainsPhaseBarrier(node.Statement))
         {
             return base.VisitUsingStatement(node);
+        }
+
+        if (node.Declaration is null)
+        {
+            return node;
         }
 
         var flat = ImmutableArray.CreateBuilder<StatementSyntax>();
@@ -56,6 +61,23 @@ internal sealed class UsingAcrossStates(SemanticModel? semanticModel, LoweringTe
         flat.Add(last);
         return DeclareSharedVariables(SyntaxFactory.Block(flat));
     }
+
+    // [WHY] Only inside the statements that a later pass flattens: any other one keeps its statements inside, where
+    // NestSections finds no marker. A split point in it is reported (CURI0003, CURI0062), so its using statements stay
+    // as they are and add no error of their own
+    public override SyntaxNode? Visit(SyntaxNode? node) =>
+        node is AnonymousFunctionExpressionSyntax || (node is StatementSyntax statement && !IsFlattened(statement))
+            ? node
+            : base.Visit(node);
+
+    private bool IsFlattened(StatementSyntax statement) => statement switch
+    {
+        BlockSyntax or IfStatementSyntax or CheckedStatementSyntax or UnsafeStatementSyntax => true,
+        WhileStatementSyntax or DoStatementSyntax or ForStatementSyntax or ForEachStatementSyntax => true,
+        UsingStatementSyntax => true,
+        SwitchStatementSyntax node => !SwitchStatementFlattener.IsKept(node, semanticModel),
+        _ => false
+    };
 
     private StatementSyntax FlattenNested(StatementSyntax statement) =>
         Visit(statement) as StatementSyntax
@@ -148,6 +170,7 @@ internal sealed class UsingAcrossStates(SemanticModel? semanticModel, LoweringTe
     /// </remarks>
     public static void NestSections(IReadOnlyList<StateSection> sections, SemanticModel? semanticModel)
     {
+        ThrowIfMarkerInside(sections);
         if (!sections.AsStackEnumerable().Any(static section => section.Statements
                 .AsStackEnumerable()
                 .Any(static statement => statement.HasAnnotation(s_open))))
@@ -203,6 +226,23 @@ internal sealed class UsingAcrossStates(SemanticModel? semanticModel, LoweringTe
             var nested = Nest(section.Statements, section.Open);
             section.Statements.Clear();
             section.Statements.AddRange(nested);
+        }
+    }
+
+    // [WHY] A marker inside another statement would be left in the output, as a call of a method that does not exist: a
+    // statement that IsFlattened takes for a flattened one stops the lowering instead
+    private static void ThrowIfMarkerInside(IReadOnlyList<StateSection> sections)
+    {
+        foreach (var section in sections)
+        {
+            foreach (var statement in section.Statements)
+            {
+                if (statement.DescendantNodes().AsStackEnumerable().Any(static node => node.HasAnnotation(s_open)))
+                {
+                    throw new InvalidOperationException($"Curius: internal error: a {statement.Kind()} around a " +
+                                                        "using was not flattened (please report this Curius bug).");
+                }
+            }
         }
     }
 

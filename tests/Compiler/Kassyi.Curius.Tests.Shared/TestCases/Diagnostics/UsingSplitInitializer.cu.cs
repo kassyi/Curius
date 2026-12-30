@@ -79,4 +79,25 @@ public static partial class UsingSplitInitializerKernels
             log[3] = 1;
         }
     }
+
+    // The when clause is reported, and the using in its section adds no error to it
+    [GpuKernel]
+    [SkipSnapshotConsistency("Diagnostics case")]
+    public static void UsingInSwitchWithWhen(int[] a, int[] o)
+    {
+        int tid = ThreadIndex.X;
+        switch (a[tid])
+        {
+            case 1 when a[0] == 1:
+                {
+                    using SplitInitializerResource first = new SplitInitializerResource { Log = o, Value = 1 },
+                        second = new SplitInitializerResource { Log = o, Value = Wait(first.Value) };
+                    o[tid] = second.Value;
+                    break;
+                }
+            default:
+                o[tid] = 0;
+                break;
+        }
+    }
 }

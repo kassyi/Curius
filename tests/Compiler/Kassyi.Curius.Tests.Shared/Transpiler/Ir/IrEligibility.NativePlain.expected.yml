@@ -5573,6 +5573,7 @@
 - {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.DeclarationInCheckedBlockKernel", kind: "Kernel", count: 1}
 - {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.DeclarationInLoopKernel", kind: "Kernel", count: 1}
 - {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.DeclarationInSwitchSectionKernel", kind: "Kernel", count: 1}
+- {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.DeclarationInUncheckedBlockKernel", kind: "Kernel", count: 1}
 - {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.DeclarationLaterInitializerWaitsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.DeclarationWithSwitchExpressionKernel", kind: "Kernel", count: 1}
 - {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.DeviceFunctionScopeKernel", kind: "Kernel", count: 1}
@@ -15431,6 +15432,8 @@
 - {file: "TestCases/Diagnostics/StateMachineBarrierForms.cu.cs", method: "StateMachineBarrierFormsKernels.NullableSwitchWithoutBarrier", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/StateMachineBarrierForms.cu.cs", method: "StateMachineBarrierFormsKernels.SwitchConvertedToNullableAcrossBarrier", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/StateMachineBarrierForms.cu.cs", method: "StateMachineBarrierFormsKernels.TupleArrayAcrossBarrier", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/StateMachineBarrierForms.cu.cs", method: "StateMachineBarrierFormsKernels.UsingInNullableSwitch", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/StateMachineBarrierForms.cu.cs", method: "StateMachineBarrierFormsKernels.Wait", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/StaticMemberAccessTwice.cu.cs", method: "StaticMemberAccessTwiceKernels.Run", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/StaticSharedMemoryFieldInitializer.cs", method: "StaticSharedFieldInitializerCases.PlainStruct", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/StaticSharedMemoryFieldInitializer.cs", method: "StaticSharedFieldInitializerCases.RefStruct", kind: "Kernel", count: 1}
@@ -15662,6 +15665,7 @@
 - {file: "TestCases/Diagnostics/UsingSplitInitializer.cu.cs", method: "UsingSplitInitializerKernels.PatternVariableKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/UsingSplitInitializer.cu.cs", method: "UsingSplitInitializerKernels.SwitchBeforeSplit", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/UsingSplitInitializer.cu.cs", method: "UsingSplitInitializerKernels.SwitchBeforeSplitKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/UsingSplitInitializer.cu.cs", method: "UsingSplitInitializerKernels.UsingInSwitchWithWhen", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/UsingSplitInitializer.cu.cs", method: "UsingSplitInitializerKernels.Wait", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/VectorIndexer.cs", method: "VectorIndexerCases.ComponentsKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/VectorIndexer.cs", method: "VectorIndexerCases.ReadKernel", kind: "Kernel", count: 1}

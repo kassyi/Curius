@@ -56,6 +56,22 @@ public class StateMachineBarrierFormsDiagnosticsTests
         Assert.DoesNotContain(stated, static place => place.StartsWith("(86,", StringComparison.Ordinal));
     }
 
+    // The switch is reported; a using in one of its sections adds no error to that
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task UsingWithASplit_InASwitchThatIsNotFlattened_LeavesNoErrorInTheOutput()
+    {
+        var compilation = RoslynTestUtility.CreateCompilation(RoslynTestUtility.ReadTestCase(TestCase));
+
+        var run = await KernelDiagnostics.RunCompilationAsync(compilation, "Cpu");
+
+        // mutant: UsingAcrossStates.IsFlattened true for every switch -> CURI0048 for UsingInNullableSwitch;
+        // without ThrowIfMarkerInside too -> CS0103 for __curius_using_open
+        Assert.DoesNotContain(run.Generator, static d => d.Id == CuriusDiagnostics.InternalCompilerError.Id);
+        Assert.DoesNotContain(run.Output.GetDiagnostics(), static d => d.Id == "CS0103");
+        Assert.Contains("(130,17): CURI0003", await StatedAsync("Cpu"));
+    }
+
     [Fact]
     [Scenario(TestScenario.HappyPath)]
     public async Task BarrierForms_OnTheCudaDialect_StateNothing()
