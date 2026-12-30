@@ -18,6 +18,7 @@ import {
   remoteAcceptsJob,
   remoteAwaitingProbe,
   remoteHealthy,
+  remoteMissedSinceProbe,
   remoteNeedsProbe,
   remoteUsageOf,
   type OffloadPreference,
@@ -394,7 +395,8 @@ export class Scheduler<J extends SchedulerJob> {
   }
 
   /**
-   * Remote workers that need a health probe now because at least one waiting grantable job could use them.
+   * Remote workers that need a health probe now because at least one waiting grantable job could use them, or because
+   * a job went to this machine instead of a worker whose last probe had failed (remoteMissedSinceProbe).
    * Empty while paused or before holdUntil.
    */
   remoteProbesWanted(now: number): string[] {
@@ -412,7 +414,7 @@ export class Scheduler<J extends SchedulerJob> {
         continue;
       }
       const hasCandidate = this.waiting.some((job) => !this.isUnready(job) && remoteAcceptsJob(job, state));
-      if (hasCandidate) {
+      if (hasCandidate || (!alone && this.running.some((job) => remoteMissedSinceProbe(job, state)))) {
         wanted.push(name);
       }
     }

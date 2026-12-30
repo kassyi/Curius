@@ -102,7 +102,8 @@ export const RegrantMs = 5 * 1000; // how often the scheduler re-orders and gran
 export const ProbeFreshMs = 5 * 1000;
 // A remote worker's health probe stays fresh for this long (avoids frequent SSH handshakes / ufw limit 22/tcp)
 export const RemoteProbeFreshMs = 60 * 1000;
-// After a failed remote probe, wait this long before probing again so jobs fall back to local at once
+// After a failed remote probe, wait this long before probing again so jobs fall back to local at once; a job that
+// did so asks for the next probe (remoteMissedSinceProbe)
 export const RemoteProbeRetryMs = 15 * 1000;
 // The least time between two probes of one resource (the server starts them)
 export const ProbeIntervalMs = 5 * 1000;

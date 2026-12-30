@@ -140,6 +140,53 @@ export const RemoteChecks: Record<string, (assert: AssertModule) => void | Promi
     assert.strictEqual(forced.remote, "ubuntu");
   },
 
+  /** A failed probe must not keep a worker unused while every job finds a free slot here. */
+  remoteSchedulerProbesAgainAfterALocalGrant(assert: AssertModule): void {
+    const probe = { argv: ["ssh", "ubuntu-server.lan", "echo 4096"], min: 1536, timeoutMs: 5000, settleMs: 0 };
+    const minute = 60_000;
+    const failedAt = (at: number, mode: "prefer-remote" | "remote-only" | "spillover" = "prefer-remote") => {
+      const s = new Scheduler<SchedulerJob>(8, 0, "hrrn", 65536, undefined, [
+        makeRemote({ slots: 1, memoryMb: 6144, mode, probe }),
+      ]);
+      s.recordRemoteProbe("ubuntu", { ok: false, value: null, at, generation: 0, why: "exit 255" });
+      return s;
+    };
+
+    const s = failedAt(0);
+    assert.deepStrictEqual(s.remoteProbesWanted(60 * minute), [], "no job, no probe");
+    const first = makeJob(1);
+    assert.deepStrictEqual(s.enqueue(first, 60 * minute), [first], "the job does not wait for the probe");
+    assert.strictEqual(first.remote, undefined);
+    assert.deepStrictEqual(s.remoteProbesWanted(60 * minute), ["ubuntu"]);
+    s.recordRemoteProbe("ubuntu", { ok: false, value: null, at: 60 * minute + 300, generation: 0, why: "exit 255" });
+    assert.deepStrictEqual(s.remoteProbesWanted(70 * minute), [], "one job asks once, however long it runs");
+
+    // Soon after a failure the probe waits for the retry interval, and the running job still asks for it then
+    const second = makeJob(2);
+    assert.deepStrictEqual(s.enqueue(second, 60 * minute + 1000), [second]);
+    assert.deepStrictEqual(s.remoteProbesWanted(60 * minute + 1000), []);
+    assert.deepStrictEqual(s.remoteProbesWanted(61 * minute), ["ubuntu"]);
+    s.recordRemoteProbe("ubuntu", { ok: true, value: 4096, at: 61 * minute, generation: 0 });
+    const third = makeJob(3);
+    assert.deepStrictEqual(s.enqueue(third, 61 * minute + 1000), [third]);
+    assert.strictEqual(third.remote, "ubuntu", "the worker is used again");
+
+    const wantedAfter = (job: SchedulerJob, scheduler = failedAt(0)) => {
+      assert.deepStrictEqual(scheduler.enqueue(job, minute), [job]);
+      return scheduler.remoteProbesWanted(minute);
+    };
+    assert.deepStrictEqual(wantedAfter(makeJob(4, { offload: "never" })), [], "a job that stays here asks for nothing");
+    assert.deepStrictEqual(wantedAfter(makeJob(5, { memoryMb: 7000 })), [], "nor does one the worker cannot take");
+    assert.deepStrictEqual(wantedAfter(makeJob(6), failedAt(0, "remote-only")), ["ubuntu"]);
+    assert.deepStrictEqual(wantedAfter(makeJob(7), failedAt(0, "spillover")), [], "a free slot here comes first");
+
+    // No ssh for it beside a job that has this machine alone
+    const quiet = failedAt(0);
+    assert.deepStrictEqual(wantedAfter(makeJob(8), quiet), ["ubuntu"]);
+    quiet.add(makeJob(9, { offload: "never", exclusive: { reason: "timing" } }));
+    assert.deepStrictEqual(quiet.remoteProbesWanted(minute), []);
+  },
+
   remoteSchedulerSeparatesLocalAndRemoteEstimates(assert: AssertModule): void {
     const remote = makeRemote({ slots: 1, memoryMb: 6144, mode: "prefer-remote" });
     const scheduler = new Scheduler<SchedulerJob>(1, 0, "hrrn", 8192, undefined, [remote]);
@@ -858,13 +905,7 @@ export const RemoteChecks: Record<string, (assert: AssertModule) => void | Promi
       assert.strictEqual(isValidRemoteWorkspace(badWorkspace), false, `rejects ${JSON.stringify(badWorkspace)}`);
       rejectRemote({ workspace: badWorkspace }, `workspace ${JSON.stringify(badWorkspace)}`);
     }
-    for (const goodWorkspace of [
-      "~/curius",
-      "~/sub/curius",
-      "~/my..repo",
-      "/srv/curius",
-      "/home/jobrunner/curius",
-    ]) {
+    for (const goodWorkspace of ["~/curius", "~/sub/curius", "~/my..repo", "/srv/curius", "/home/jobrunner/curius"]) {
       assert.strictEqual(isValidRemoteWorkspace(goodWorkspace), true, `accepts ${goodWorkspace}`);
     }
     for (const badProvisionerWorkspace of [
