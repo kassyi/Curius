@@ -19,14 +19,14 @@ public unsafe struct AliasFixedBuffer
 public partial struct AliasCell
 {
     public int Value;
-
+#pragma warning disable CS0436 // The compiler assemblies also define UnscopedRefAttribute; the source definition wins
     [UnscopedRef]
     public ref int Reference => ref Value;
 
     [UnscopedRef, GpuDeviceFunction]
     public ref int GetReference() => ref Value;
 }
-
+#pragma warning restore CS0436
 internal static partial class AliasCellExtensions
 {
     [GpuDeviceFunction]

@@ -23,7 +23,7 @@ namespace Kassyi.Curius.Runtime.Aot;
 /// </para>
 /// <para>
 /// A launch that conflicts with a capture in relaxed mode as well throws an <see cref="InvalidOperationException"/>
-/// before it allocates or launches anything (<see cref="ThrowIfCapturing"/>,
+/// before it allocates or launches anything (<see cref="ThrowIfCapturing(IntPtr, string)"/>,
 /// <see cref="LaunchErrorRecords.NextLaunchEpoch"/>). A module launcher on another stream, whose copy back conflicts,
 /// throws before the launch but after it copied its arguments to the device (<see cref="ThrowIfCopyBackConflicts"/>).
 /// </para>

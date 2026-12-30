@@ -1,3 +1,4 @@
+#nullable enable
 using Kassyi.Curius.Compiler.Marshaling;
 
 namespace Kassyi.Curius.Tests.Shared.Marshaling;

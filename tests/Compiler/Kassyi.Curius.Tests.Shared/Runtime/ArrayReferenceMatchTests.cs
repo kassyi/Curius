@@ -16,7 +16,7 @@ public sealed class ArrayReferenceMatchTests
     private const int MaxKernelParameters = 32764;
 
     // A device address, never dereferenced here
-    private static readonly nint ArrayBase = (nint)0x7000_0000_1000L;
+    private static readonly nint ArrayBase = unchecked((nint)0x7000_0000_1000L);
 
     private static nint EmptyAt(int ordinal) =>
         CuriusArrayProxy.EmptyArrayData + CuriusArrayProxy.EmptyArrayDataStride * (ordinal + 1);

@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 using Kassyi.Curius.Core;
 
 namespace Kassyi.Curius.Tests.Shared.Differential;
-
+#pragma warning disable CS0649 // ExtensionBlockBox is only the receiver type of static members; no value of it is made
 /// <summary>
 /// Static <c>[GpuDeviceFunction]</c> members of C# 14 extension blocks. C# compiles each of them to a static method of
 /// the class around the block, so the overloads of the blocks and of the class share one set of device names. The
@@ -14,7 +14,7 @@ internal struct ExtensionBlockBox<T> where T : unmanaged
 {
     public T Value;
 }
-
+#pragma warning restore CS0649
 internal struct ExtensionBlockPoint
 {
     public int X;
@@ -92,14 +92,14 @@ internal static partial class ExtensionBlockDeviceFunctions
         // The class has LineOnly(int): the call that omits the caller-info parameter is this one, with the line of its site
         [GpuDeviceFunction]
         public static int LineOnly(int x, [CallerLineNumber] int line = 0) => x + (line > 0 ? 100000 : 0);
-
+#pragma warning disable CS1718 // Only a NaN differs from itself: the comparison shows that the default arrives as NaN
         // Defaults that the C# writer of a constant must give exactly: NaN, an infinity, a negative zero, a character
         [GpuDeviceFunction]
         public static int Specials(double a = double.NaN, double b = double.PositiveInfinity, double c = -0.0,
             float f = float.NegativeInfinity, char ch = '\n') =>
             (a != a ? 1 : 0) + (b > double.MaxValue ? 2 : 0) + (1.0 / c < 0 ? 4 : 0) + (f < float.MinValue ? 8 : 0) +
             (ch == '\n' ? 16 : 0);
-
+#pragma warning restore CS1718
         // Takes a variable by reference: the written call passes it with in, and a value that is not a variable by value
         [GpuDeviceFunction]
         public static int ByReference(in int x) => (x & 0x3FF) + 500;

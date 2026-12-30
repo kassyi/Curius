@@ -84,7 +84,7 @@ public static partial class LocalConstCaseLabelKernels
         int tid = ThreadIndex.X;
         result[tid] = AddIn(K, tid);
     }
-
+#pragma warning disable CS0219 // A labeled const that nothing reads is the form under test
     // The label stands before a const declaration that ends the block: C++ writes no declaration, so the output
     // gives the label an empty statement
     [GpuKernel]
@@ -101,7 +101,7 @@ public static partial class LocalConstCaseLabelKernels
     L:
         const int K = 2;
     }
-
+#pragma warning restore CS0219
     // CUDA declares static shared memory as an array, whose size has to be a constant expression
     [GpuKernel]
     public static void LocalConstSharedMemoryCountKernel(int[] result)

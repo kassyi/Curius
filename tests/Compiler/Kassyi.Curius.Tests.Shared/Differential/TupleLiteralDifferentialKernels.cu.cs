@@ -189,7 +189,7 @@ public static partial class TupleLiteralDifferentialKernels
         "slot_target_second",
         "slot_count",
     ];
-
+#pragma warning disable CS8619 // The tuple cast that unwraps a Nullable element is a form under test
     // Conversions that C++ cannot make of a whole System_ValueTuple, nor of a Nullable or a double element, are made
     // element by element as C# makes them; a pair of null literals is equal; the target of a deconstruction is found
     // before a user-defined element conversion runs
@@ -255,7 +255,7 @@ public static partial class TupleLiteralDifferentialKernels
         dst[col + 13] = count;
     }
 }
-
+#pragma warning restore CS8619
 /// <summary>
 /// A struct whose implicit conversion to <c>int</c> writes a slot of an array: a deconstruction runs it after it finds
 /// the locations of its targets.
@@ -289,7 +289,7 @@ public static partial class TupleLiteralDifferentialKernels
         "conditional_second",
         "cast_shape_equal",
     ];
-
+#pragma warning disable CS8619 // The tuple cast that unwraps a Nullable tuple element is a form under test
     // A Nullable tuple element converted to a Nullable tuple of other element types keeps its absence and converts the
     // elements of its value; an explicit cast in a tuple literal converts as the cast does alone; the temporaries of a
     // conditional deconstruction hold the converted values; a cast that unwraps a Nullable tuple element compares the
@@ -343,7 +343,7 @@ public static partial class TupleLiteralDifferentialKernels
         dst[col + 9] = castShapeEqual ? 1 : 0;
     }
 }
-
+#pragma warning restore CS8619
 // The conditional common type forms sit after the forms above, so that their generated sites keep
 // their lines
 public static partial class TupleLiteralDifferentialKernels

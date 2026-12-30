@@ -2,7 +2,6 @@
 using System.Collections.Immutable;
 using Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules.ReadOnlyArrays;
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
@@ -172,7 +171,7 @@ public class ReadOnlyArrayWriteDiagnosticsTests
             string? reason = null,
             string testCase = TestCase)
     {
-        var declaration = CSharpSyntaxTree.ParseText(RoslynTestUtility.ReadTestCase(testCase)).GetRoot()
+        var declaration = RoslynTestUtility.GetTestCaseContext(testCase).Tree.GetRoot()
             .DescendantNodes()
             .OfType<MethodDeclarationSyntax>()
             .Single(m => m.Identifier.ValueText == method);

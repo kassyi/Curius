@@ -1,3 +1,5 @@
+using Kassyi.Curius.Compiler.Extensions;
+
 namespace Kassyi.Curius.Tests.Shared.Generator;
 
 /// <summary>
@@ -36,15 +38,15 @@ public class PointerLauncherDialectTests
         var members = LaunchMembers(RoslynTestUtility.ReadTestCase("Generator/KernelOverload_Overloaded.cu.cs"), dialect);
 
         Assert.Contains(members, static m => m.StartsWith(
-            "Public OverloadTest.K.LaunchRunPtr(None Kassyi.Curius.Runtime.GpuBuffer<int>",
+            "Public global::OverloadTest.K.LaunchRunPtr(None global::Kassyi.Curius.Runtime.GpuBuffer<int>",
             StringComparison.Ordinal));
         Assert.Contains(members, static m => m.StartsWith(
-            "Public OverloadTest.K.LaunchRunPtr(None Kassyi.Curius.Runtime.GpuBuffer<float>",
+            "Public global::OverloadTest.K.LaunchRunPtr(None global::Kassyi.Curius.Runtime.GpuBuffer<float>",
             StringComparison.Ordinal));
         Assert.Equal(
             2,
             members.Count(static m => m.StartsWith("Private ", StringComparison.Ordinal) &&
-                                      m.Contains("Ptr(None Kassyi.Curius.Runtime.Interop.CuriusArrayProxy",
+                                      m.Contains("Ptr(None global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy",
                                           StringComparison.Ordinal))
         );
     }
@@ -76,12 +78,24 @@ public class PointerLauncherDialectTests
                     CollectLaunchMembers(nested, members);
                     break;
                 case IMethodSymbol { IsStatic: true } method when method.Name.StartsWith("Launch", StringComparison.Ordinal):
-                    var parameters = method.Parameters.Select(static p => $"{p.RefKind} {p.Type.ToDisplayString()}");
-                    members.Add(
-                        $"{method.DeclaredAccessibility} {method.ContainingType.ToDisplayString()}.{method.Name}" +
-                        $"({string.Join(", ", parameters)}) -> {method.ReturnType.ToDisplayString()}");
+                    members.Add(DescribeLauncher(method));
                     break;
             }
         }
+    }
+
+    private static string DescribeLauncher(IMethodSymbol method)
+    {
+        using var writer = new SourceWriter();
+        writer.Append(method.DeclaredAccessibility.ToString()).Append(' ');
+        writer.AppendCsharpTypeName(method.ContainingType).Append('.').Append(method.Name).Append('(');
+        foreach (var parameter in method.Parameters)
+        {
+            writer.AppendIf(parameter.Ordinal > 0, ", ").Append(parameter.RefKind.ToString()).Append(' ');
+            writer.AppendCsharpTypeName(parameter.Type);
+        }
+
+        writer.Append(") -> ").AppendCsharpTypeName(method.ReturnType);
+        return writer.ToString();
     }
 }

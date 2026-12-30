@@ -35,7 +35,7 @@ public static partial class IrNullSpellingKernels
         double? value = (double?)null;
         return value;
     }
-
+#pragma warning disable CS0219 // Each local only declares the form of null whose spelling is tested
     [GpuDeviceFunction]
     public static void NullDelegates()
     {
@@ -49,7 +49,7 @@ public static partial class IrNullSpellingKernels
         int[]? expression = default(int[]);
         int[]? cast = (int[]?)null;
     }
-
+#pragma warning restore CS0219
     [GpuKernel]
     public static void NullSpellingKernel(int[] flags)
     {

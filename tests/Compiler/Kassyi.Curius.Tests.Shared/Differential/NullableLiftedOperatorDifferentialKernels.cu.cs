@@ -15,7 +15,7 @@ public static partial class NullableLiftedOperatorDifferentialKernels
 
     [GpuDeviceFunction]
     public static int BoolCode(bool? value) => value.HasValue ? (value.Value ? 1 : 0) : 2;
-
+#pragma warning disable CS0458, CS0464, CS1718 // A null constant operand and a comparison with itself are under test
     // The first operand is null on the rows whose bit 0 is clear, the second on those whose bit 1 is clear
     [GpuKernel]
     public static void LiftedArithmeticKernel(int[] a, int[] dst, int n)
@@ -80,7 +80,7 @@ public static partial class NullableLiftedOperatorDifferentialKernels
         dst[col + 12] = neg == u ? 1 : 0;
         dst[col + 13] = neg < u ? 1 : 0;
     }
-
+#pragma warning restore CS0458, CS0464, CS1718
     // bool? & | ^ and the comparisons with a bool: every pair of null, false and true over the rows
     [GpuKernel]
     public static void LiftedBooleanLogicKernel(int[] a, int[] dst, int n)
@@ -327,7 +327,7 @@ public static partial class NullableLiftedOperatorDifferentialKernels
         dst[col + 5] = Quotient(minimum / (int?)-1);
         dst[col + 6] = Quotient(minimum / (minusOne + 1 - 1));
     }
-
+#pragma warning disable CS0458 // A lifted unary operator on a null constant, which always gives null, is under test
     // A null constant operand of a unary operator gives null; a user-defined conversion of a null runs its operator, which
     // may give a value; a lifted comparison nested in an operator whose operands interfere keeps its lifted form
     [GpuKernel]
@@ -360,7 +360,7 @@ public static partial class NullableLiftedOperatorDifferentialKernels
         dst[col + 4] = (nested ? 1000 : 0) + log;
         dst[col + 5] = (nestedTuple ? 1000 : 0) + j;
     }
-
+#pragma warning restore CS0458
     // A lifted /= and %= at the minimum gives the GPU result on every path (the managed path does not throw), and so
     // does a quotient whose int? dividend is a converted uint, which can be int.MinValue
     [GpuKernel]
@@ -425,7 +425,7 @@ public static partial class NullableLiftedOperatorDifferentialKernels
         dst[col + 4] = Quotient(absent.Value);
     }
 }
-
+#pragma warning disable CS8778 // The minimum of a 64-bit nint, which NativeQuotient compares with, is under test
 // The nint? forms at the minimum sit after the kernels above, so that their generated sites keep their lines
 public static partial class NullableLiftedOperatorDifferentialKernels
 {
@@ -433,7 +433,7 @@ public static partial class NullableLiftedOperatorDifferentialKernels
     [GpuDeviceFunction]
     public static int NativeQuotient(nint? value) =>
         value.HasValue ? (value.Value == (nint)long.MinValue ? 1 : (value.Value == 0 ? 2 : 3)) : 7;
-
+#pragma warning restore CS8778
     // A lifted / and % of nint? at the minimum, and the compound forms of a local and of a property whose divisor
     // writes it, give the GPU result on every path: the managed path calls the nint? helpers instead of the C#
     // operator, which throws OverflowException

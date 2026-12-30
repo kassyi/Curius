@@ -682,7 +682,9 @@ public class ReconvergenceInserterTests : StateMachineTestBase
         var statements = GetStatementList(mark.Parent);
         var markIndex = statements.IndexOf(mark);
         var ifIndex = statements.Take(markIndex).ToList().FindLastIndex(static s => s is IfStatementSyntax);
+#pragma warning disable RS0030 // Category 4: the failure message shows the lowered body for a person to read
         Assert.True(ifIndex >= 0, stackLowered.Body.ToFullString());
+#pragma warning restore RS0030
 
         var sites = statements
             .Skip(ifIndex + 1)
@@ -693,7 +695,9 @@ public class ReconvergenceInserterTests : StateMachineTestBase
             .Select(static call => ExtractRegionSite(call, siteIndex: 1))
             .ToArray();
 
+#pragma warning disable RS0030 // Category 4: the failure message shows the lowered body for a person to read
         Assert.True(sites is [var first, var second] && first > second, stackLowered.Body.ToFullString());
+#pragma warning restore RS0030
     }
 
     [Theory]

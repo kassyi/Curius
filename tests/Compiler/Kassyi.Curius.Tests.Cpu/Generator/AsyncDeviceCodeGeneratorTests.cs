@@ -127,11 +127,14 @@ public class AsyncDeviceCodeGeneratorTests
         Assert.Contains(": CURI0046:", generated, StringComparison.Ordinal);
         var failures = KernelDiagnostics.FindStatedFailures(run)
             .Where(static f => f.Failure.EndsWith("CURI0046", StringComparison.Ordinal))
-            .Select(static f => f.Failure.Substring(f.Failure.LastIndexOf('(')))
+            .Select(static f => f.Failure)
             .Distinct()
             .Order()
             .ToList();
 
+        // Every failure names its place: one that lost it would still count
+        Assert.DoesNotContain(failures,
+            static f => f.StartsWith(TranspileFailure.NoOriginalSpan, StringComparison.Ordinal));
         // The 20 async places the analyzer names (the await of a suspending function is the analyzer's alone) and the two behind the pragma
         Assert.Equal(22, failures.Count);
     }

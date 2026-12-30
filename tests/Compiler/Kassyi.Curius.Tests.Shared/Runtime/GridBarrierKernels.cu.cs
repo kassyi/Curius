@@ -3,9 +3,9 @@ using Kassyi.Curius.Core;
 namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 /// <summary>
-/// Cooperative kernels for <see cref="GridBarrierTests"/>: the grid barrier with threads, warps and blocks that failed
-/// and exited before it, many rounds of it, and the order of memory around it. A thread fails when its key is
-/// <see cref="FailKey"/>: no arm of the switch expression matches it.
+/// Cooperative kernels for <c>GridBarrierTests</c> of the CUDA tests: the grid barrier with threads, warps and blocks
+/// that failed and exited before it, many rounds of it, and the order of memory around it. A thread fails when its key
+/// is <see cref="FailKey"/>: no arm of the switch expression matches it.
 /// </summary>
 [SkipSnapshotConsistency]
 public static partial class GridBarrierKernels

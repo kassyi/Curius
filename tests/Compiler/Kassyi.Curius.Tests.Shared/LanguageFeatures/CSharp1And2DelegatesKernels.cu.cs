@@ -10,7 +10,7 @@ namespace Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2
     {
 
         [GpuDeviceFunction] private static int Sq(int x) { return x * x; }
-
+#pragma warning disable CS8602 // Comparing a delegate that is never null with null is the form under test
         [GpuDeviceFunction]
         public static int DelegateNullCompare(int t, int[] a)
         {
@@ -27,7 +27,7 @@ namespace Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2
             int r = (f != null ? 1 : 0) + (f == null ? 10 : 0) + f(t);
             o[t] = r;
         }
-
+#pragma warning restore CS8602
         [GpuKernel]
         public static void DelegateNullCompareCallKernel(int[] o, int[] a)
         {

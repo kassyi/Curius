@@ -1,4 +1,5 @@
 #nullable enable
+using Kassyi.Curius.Compiler.Backends.Managed;
 using Kassyi.Curius.Compiler.Backends.Managed.Support;
 
 namespace Kassyi.Curius.Tests.Cpu.Backends.Managed;
