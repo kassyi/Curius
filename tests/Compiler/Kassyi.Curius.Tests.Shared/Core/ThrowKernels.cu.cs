@@ -295,7 +295,7 @@ public static partial class ThrowKernels
         outs[0] = n ?? throw new InvalidOperationException("no value");
         outs[1] = 9;
     }
-
+#nullable enable annotations
     [GpuKernel]
     public static void CoalesceReferenceKernel(int[] outs, int fail)
     {
@@ -303,7 +303,7 @@ public static partial class ThrowKernels
         outs[0] = (source ?? throw new InvalidOperationException("no array")).Length;
         outs[1] = 9;
     }
-
+#nullable restore
     [GpuKernel]
     public static void LoopKernel(int[] outs, int fail)
     {

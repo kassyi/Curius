@@ -690,7 +690,7 @@ public static partial class WarpActiveMaskDifferentialKernels
         result[t] = m;
         result[t + 32] = Warp.ActiveMask();
     }
-
+#pragma warning disable CS0164 // Two labels on one statement, neither the target of a goto, are the form under test
     // The statement that opens the range carries two labels; both stay in front of the region enter
     [GpuKernel]
     public static void ForwardGotoFromDoublyLabeledStatementKernel(uint[] result)
@@ -709,7 +709,7 @@ public static partial class WarpActiveMaskDifferentialKernels
         result[t] = m;
         result[t + 32] = Warp.ActiveMask();
     }
-
+#pragma warning restore CS0164
     // A forward goto from before a range to a label in its middle: its own range holds no split point, but the lanes
     // that take it must still enter the outer range before they land inside it
     [GpuKernel]
@@ -797,7 +797,7 @@ public static partial class WarpActiveMaskDifferentialKernels
         result[t] = m1;
         result[t + 32] = Warp.ActiveMask();
     }
-
+#pragma warning disable CS0164 // Two labels on one statement, only the second a goto target, are the form under test
     [GpuKernel]
     public static void DoublyLabeledGotoLoopKernel(uint[] result)
     {
@@ -821,7 +821,7 @@ public static partial class WarpActiveMaskDifferentialKernels
         result[t] = m;
         result[t + 32] = Warp.ActiveMask();
     }
-
+#pragma warning restore CS0164
     [GpuKernel]
     public static void GotoLoopExitAfterSplitKernel(uint[] result)
     {
@@ -2493,7 +2493,7 @@ public static partial class WarpActiveMaskDifferentialKernels
         result[t + 160] = Warp.ActiveMask();
         result[t + 192] = (uint)n;
     }
-
+#pragma warning disable CS0162 // The outer for loop, left before its increment on every path, is the form under test
     // A goto loop wrapping nested for loops where a labeled break exits the outer loop into a trailing backward goto
     // while an early-return gate sits right after it in the inner loop: the inner loop closes the goto loop, while
     // the outer loop keeps the goto loop open across its exit. Slots: 0..2 header per pass; 3 gate before return in
@@ -2539,7 +2539,7 @@ public static partial class WarpActiveMaskDifferentialKernels
         result[t + 160] = Warp.ActiveMask();
         result[t + 192] = (uint)n;
     }
-
+#pragma warning restore CS0162
     // Nested goto loops wrapping a for loop that exits only the inner goto loop while an early-return gate follows the
     // inner backward goto inside the for loop: the gate closes both nested goto loops. Slots: 0..2 header per pass; 3
     // gate before return; 4 between for and trailing outer goto; 5 after; 6 n
@@ -3111,7 +3111,7 @@ public static partial class WarpActiveMaskDifferentialKernels
 
         result[t + 96] = (uint)n;
     }
-
+#pragma warning disable CS0162 // A for loop whose body always breaks and never increments is the form under test
     // A goto loop left inside a for loop whose body always breaks: the lanes that leave after n back gotos call
     // together with every lane of the warp, as the loop around the call runs once for each of them
     [GpuKernel]
@@ -3134,7 +3134,7 @@ public static partial class WarpActiveMaskDifferentialKernels
 
         result[t + 96] = (uint)n;
     }
-
+#pragma warning restore CS0162
     // The same goto loop left inside a do loop that runs once because its condition is the constant false
     [GpuKernel]
     public static void GotoLoopLeftInsideConstantFalseDoLoopKernel(uint[] result)

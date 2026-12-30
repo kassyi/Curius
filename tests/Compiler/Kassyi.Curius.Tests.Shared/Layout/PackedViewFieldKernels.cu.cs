@@ -255,14 +255,14 @@ public static partial class PackedViewFieldKernels
         int k = ThreadIndex.X;
         o[k] = p[k].M.Span[0] + p[k].M.Length;
     }
-
+#pragma warning disable CS8629 // Value of a nullable field read through an array element is the form under test
     [GpuKernel]
     public static void OptionalMemoryKernel(PackedViewOptionalMemory[] p, int[] o)
     {
         int k = ThreadIndex.X;
         o[k] = p[k].M.HasValue ? p[k].M.Value.Span[0] + p[k].M.Value.Length : -1;
     }
-
+#pragma warning restore CS8629
     [GpuKernel]
     public static void ImmutableArrayKernel(PackedViewImmutable[] p, int[] o)
     {
@@ -431,7 +431,7 @@ public static partial class PackedViewFieldKernels
         int k = ThreadIndex.X;
         o[k] = SumOfInlineArray(d[k]);
     }
-
+#pragma warning disable CS8629 // Value of a nullable field read through an array element is the form under test
     [GpuKernel]
     public static void NullableReadKernel(PackedViewValues[] d, int[] o)
     {
@@ -478,30 +478,30 @@ public static partial class PackedViewFieldKernels
         d[k].M ??= 1;
         o[k] = d[k].M.Value;
     }
-
+#pragma warning restore CS8629
     // ---- the Value of a nullable at an odd offset
-
+#pragma warning disable CS8629 // Value of a nullable at an odd offset, without a HasValue check, is the form under test
     [GpuDeviceFunction]
     public static int ValueOfOptionalPair(in PackedViewValues d)
     {
         var v = d.O.Value;
         return v.X * 100 + v.Y;
     }
-
+#pragma warning restore CS8629
     [GpuKernel]
     public static void NullableStructValueKernel(PackedViewValues[] d, int[] o)
     {
         int k = ThreadIndex.X;
         o[k] = ValueOfOptionalPair(d[k]);
     }
-
+#pragma warning disable CS8629 // Value of a nullable at an odd offset, without a HasValue check, is the form under test
     [GpuKernel]
     public static void NullableBagKernel(PackedViewBagHolder[] p, int[] o)
     {
         int k = ThreadIndex.X;
         o[k] = p[k].Bag.Value.Data[0] + p[k].Bag.Value.Data.Length;
     }
-
+#pragma warning restore CS8629
     // ---- an inline array that is iterated while the body writes it
 
     // The loop runs over the variable: the elements after the write are the written ones

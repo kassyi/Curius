@@ -335,6 +335,23 @@ export function remoteAcceptsJob(job: RemoteJob, state: RemoteState): boolean {
   return memory <= spec.memoryMb && state.worktreeProblem?.(job.syncWorktree) === undefined;
 }
 
+/**
+ * True when the running `job` took a slot of this machine after the last probe of `state` failed, although the worker
+ * prefers such jobs. Nothing waits then, so without this no later job would ever find the worker measured again. One
+ * job asks for one probe: the next result is newer than its grant.
+ */
+export function remoteMissedSinceProbe(job: RemoteJob & { grantedAt: number }, state: RemoteState): boolean {
+  const { probe, spec } = state;
+  return (
+    (spec.mode === "prefer-remote" || spec.mode === "remote-only") &&
+    job.remote === undefined &&
+    probe !== null &&
+    !probe.ok &&
+    job.grantedAt >= probe.at &&
+    remoteAcceptsJob(job, state)
+  );
+}
+
 /** True when `job` can be granted on `state` right now. */
 export function fitsRemote<J extends RemoteJob>(
   job: RemoteJob,

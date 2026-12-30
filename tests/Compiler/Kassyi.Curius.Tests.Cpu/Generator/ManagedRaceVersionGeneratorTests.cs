@@ -11,6 +11,8 @@ namespace Kassyi.Curius.Tests.Shared.Generator;
 [TestTarget(ExecutionTarget.CpuExecution)]
 public class ManagedRaceVersionGeneratorTests
 {
+    private const string VersionsHintName = "ManagedRaceVersionCase__Functions.DeviceStateMachines.g.cs";
+
     private static readonly CSharpParseOptions s_parseOptions = new(LanguageVersion.Preview);
 
     private static string ManagedName(string function) =>
@@ -33,11 +35,15 @@ public class ManagedRaceVersionGeneratorTests
     private static string GetVersions(GeneratorRunResult result)
     {
         var sources = result.GeneratedSources
-            .Where(static s => s.HintName == "ManagedRaceVersionCase__Functions.DeviceStateMachines.g.cs")
+            .Where(static s => s.HintName == VersionsHintName)
             .ToList();
         Assert.True(sources.Count == 1, string.Join(", ", result.GeneratedSources.Select(static s => s.HintName)));
         return sources[0].SourceText.ToString();
     }
+
+    // The tree of the file that GetVersions reads
+    private static SyntaxTree GetVersionsTree(Compilation output) =>
+        Assert.Single(output.SyntaxTrees, static tree => Path.GetFileName(tree.FilePath) == VersionsHintName);
 
     // The generated file of a struct that holds a device function
     private static string GetSourceOf(GeneratorRunResult result, string typeName) =>
@@ -66,7 +72,7 @@ public class ManagedRaceVersionGeneratorTests
 
         AssertCompiles(result, output);
         var versions = GetVersions(result);
-        var declaration = CSharpSyntaxTree.ParseText(versions).GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>()
+        var declaration = GetVersionsTree(output).GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>()
             .Single(static m => m.Identifier.ValueText == ManagedName("Get"));
         Assert.Contains(declaration.Modifiers, static m => m.IsKind(SyntaxKind.UnsafeKeyword));
         Assert.Contains("__curius_race_load(in *p,", versions, StringComparison.Ordinal);
@@ -98,7 +104,7 @@ public class ManagedRaceVersionGeneratorTests
         var (result, output) = Run(dialect);
 
         AssertCompiles(result, output);
-        var tree = CSharpSyntaxTree.ParseText(GetVersions(result));
+        var tree = GetVersionsTree(output);
         var copies = tree.GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>()
             .Where(static m => m.Identifier.ValueText.StartsWith(ManagedName("Load"), StringComparison.Ordinal))
             .ToList();

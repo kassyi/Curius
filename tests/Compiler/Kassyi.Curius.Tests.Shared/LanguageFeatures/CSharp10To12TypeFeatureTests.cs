@@ -149,7 +149,9 @@ public class CSharp10To12TypeFeatureTests : CSharp10To12FeatureTestBase
     [Scenario(TestScenario.Boundary)]
     public void NativeInteger_ParameterAndSumAboveFourGigabytes_MatchesHostResult(bool managed)
     {
+#pragma warning disable CS8778 // A native integer that needs 64 bits is the value under test
         nint seed = (nint)3_000_000_000L;
+#pragma warning restore CS8778
 
         AssertMatchesHost(
             managed,

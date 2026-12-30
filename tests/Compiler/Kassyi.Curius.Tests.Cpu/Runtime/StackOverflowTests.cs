@@ -191,14 +191,18 @@ public class StackOverflowTests
             input, output, gridDimX: blocks, blockDimX: threadsPerBlock);
         Assert.Equal(expected, output);
 
+#pragma warning disable CS8604 // The null reference is what the test dereferences
         Assert.Throws<NullReferenceException>(() => DereferenceNullValues(default(NullArrayHolder).Values));
+#pragma warning restore CS8604
 
         Exception? otherThreadFailure = null;
         var otherThread = new Thread(() =>
         {
             try
             {
+#pragma warning disable CS8604 // The null reference is what the test dereferences
                 Assert.Throws<NullReferenceException>(() => DereferenceNullValues(default(NullArrayHolder).Values));
+#pragma warning restore CS8604
             }
             catch (Exception ex)
             {
@@ -229,7 +233,9 @@ public class StackOverflowTests
 
     private struct NullArrayHolder
     {
+#pragma warning disable CS0649 // Never assigned: the test dereferences its default null
         public int[] Values;
+#pragma warning restore CS0649
     }
 
     private static void AssertHugeLocalOverflow(uint blocks = 2)

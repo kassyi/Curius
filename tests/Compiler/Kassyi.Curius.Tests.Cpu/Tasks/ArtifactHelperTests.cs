@@ -163,7 +163,7 @@ public class ArtifactHelperTests
         Assert.True(Ed25519.Verify(result.AsSpan(0, 3), result.AsSpan(3), publicKey));
         Assert.Empty(ctx.BuildEngine.LoggedWarnings);
         Assert.Empty(ctx.BuildEngine.LoggedErrors);
-        Assert.Equal(Convert.ToHexString(publicKey).ToLowerInvariant(), ArtifactHelper.GetSigningKeyFingerprint());
+        Assert.Equal(Convert.ToHexStringLower(publicKey), ArtifactHelper.GetSigningKeyFingerprint());
     }
 
     private sealed class ArtifactTestContext : IDisposable

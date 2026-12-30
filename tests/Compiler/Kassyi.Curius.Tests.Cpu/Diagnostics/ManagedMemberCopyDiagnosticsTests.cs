@@ -2,6 +2,7 @@ using System.Globalization;
 using Kassyi.Curius.Compiler.Aot;
 using Kassyi.Curius.Compiler.Marshaling;
 using Kassyi.Curius.Compiler.Transpiler;
+using Microsoft.CodeAnalysis.Text;
 
 namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
@@ -140,14 +141,15 @@ public class ManagedMemberCopyDiagnosticsTests
     [InlineData("async local function", "Later.Dispose()")]
     public async Task HiddenCall_OfForm_NamesTheMemberItRuns(string form, string member)
     {
-        var lines = s_formsSource.Split('\n');
-        var line = Array.FindIndex(lines, text => text.TrimEnd().EndsWith("// form: " + form, StringComparison.Ordinal));
+        var lines = SourceText.From(s_formsSource).Lines;
+        var line = lines.First(text =>
+            text.ToString().AsSpan().TrimEnd().EndsWith("// form: " + form, StringComparison.Ordinal));
         var diagnostics = await KernelDiagnostics.RunAsync(s_formsSource, "Cpu");
 
-        var diagnostic = Assert.Single(diagnostics, d => d.Id == s_id && d.StartLine == line + 1);
+        var diagnostic = Assert.Single(diagnostics, d => d.Id == s_id && d.StartLine == line.LineNumber + 1);
         Assert.Contains($"'MemberCopyForms.{member}'", diagnostic.Message, StringComparison.Ordinal);
         Assert.All(diagnostics.Where(static d => d.Id == s_id),
-            d => Assert.Contains("// form: ", lines[d.StartLine - 1], StringComparison.Ordinal));
+            d => Assert.Contains("// form: ", lines[d.StartLine - 1].ToString(), StringComparison.Ordinal));
     }
 
     // An assembly is the user's when it references Core, whatever its name is
@@ -202,14 +204,18 @@ public class ManagedMemberCopyDiagnosticsTests
         var diagnostics = await KernelDiagnostics.RunAsync(source, "Cpu");
         var (_, output, _) = GeneratorTestRunner.RunGenerator(source, "Cpu");
 
-        var lines = source.Split('\n');
+        var lines = SourceText.From(source).Lines;
         Assert.Equal(["LongNamesToMacro", "LongArrayNamesToMacro", "ManyOrdersToMacro"], diagnostics.Select(diagnostic =>
         {
             Assert.Equal(s_id, diagnostic.Id);
             Assert.Contains("'MemberCopyMany.Loud<T>.K'", diagnostic.Message, StringComparison.Ordinal);
-            var kernel = Array.FindLastIndex(lines, diagnostic.StartLine - 1, static line =>
-                line.Contains("public static void", StringComparison.Ordinal));
-            return lines[kernel].Split("void ")[1].Split('(')[0];
+            // The kernel is the last one declared at or above the line of the diagnostic
+            const string Declaration = "public static void ";
+            var kernel = lines.Take(diagnostic.StartLine)
+                .Select(static line => line.ToString())
+                .Last(static line => line.Contains(Declaration, StringComparison.Ordinal));
+            var name = kernel.AsSpan(kernel.IndexOf(Declaration, StringComparison.Ordinal) + Declaration.Length);
+            return name[..name.IndexOf('(')].ToString();
         }));
         Assert.DoesNotContain(output.GetDiagnostics(), static d => d.Severity == DiagnosticSeverity.Error);
     }
@@ -259,10 +265,9 @@ public class ManagedMemberCopyDiagnosticsTests
         var (_, exported, _) = GeneratorTestRunner.RunGenerator(
             RoslynTestUtility.CreateCompilation(library).WithAssemblyName("MemberCopyLibrary"), "Cpu");
         Assert.DoesNotContain(exported.GetDiagnostics(), static d => d.Severity == DiagnosticSeverity.Error);
-        var compilation = RoslynTestUtility.CreateCompilation(consumer)
-            .AddSyntaxTrees(CSharpSyntaxTree.ParseText(
-                RoslynTestUtility.ReadTestCase("Analyzers/ManagedMemberCopy_ManyTypeArguments.cu.txt"),
-                RoslynTestUtility.CreateCompilation(consumer).SyntaxTrees.First().Options as CSharpParseOptions))
+        var compilation = RoslynTestUtility.CreateCompilation(
+                consumer,
+                RoslynTestUtility.ReadTestCase("Analyzers/ManagedMemberCopy_ManyTypeArguments.cu.txt"))
             .AddReferences(exported.ToMetadataReference());
 
         var run = await KernelDiagnostics.RunCompilationAsync(compilation, "Cpu");

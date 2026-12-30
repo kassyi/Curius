@@ -128,24 +128,30 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
     }
 
     // Each call of a block member in the user's code as ExtensionBlockCalls writes it (the call as the generator gives the
-    // arguments to it), one per line; the generated managed copy may route the call to a generated callee instead
-    private static string BuildBlockCalls(string testCase)
+    // arguments to it); the generated managed copy may route the call to a generated callee instead
+    private static List<InvocationExpressionSyntax> BuildBlockCalls(string testCase)
     {
         var compilation = CreateCompilation(testCase);
         var tree = compilation.SyntaxTrees.Single();
         var model = compilation.GetSemanticModel(tree);
-        var written = new List<string>();
+        var written = new List<InvocationExpressionSyntax>();
         foreach (var call in tree.GetRoot().DescendantNodes().OfType<InvocationExpressionSyntax>())
         {
             if (ExtensionBlockCalls.IsBlockCall(call, model, out var method))
             {
                 var name = ((MemberAccessExpressionSyntax)call.Expression).Name;
-                written.Add(ExtensionBlockCalls.BuildCall(call, method, call.ArgumentList.Arguments, name, model)
-                    .NormalizeWhitespace().ToString());
+                written.Add(ExtensionBlockCalls.BuildCall(call, method, call.ArgumentList.Arguments, name, model));
             }
         }
 
-        return string.Join("\n", written);
+        return written;
+    }
+
+    // One of the written calls has the same syntax as the expected one
+    private static void AssertWritten(string expected, List<InvocationExpressionSyntax> written)
+    {
+        var call = SyntaxFactory.ParseExpression(expected);
+        Assert.Contains(written, candidate => SyntaxFactory.AreEquivalent(candidate, call));
     }
 
     private static string GetErrors(Compilation output) => string.Join(Environment.NewLine,
@@ -449,8 +455,10 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
         ];
         foreach (var (element, callee) in expected)
         {
+#pragma warning disable RS0030 // Category 5: reads the generated C++ of the kernel, which has no syntax tree
             var assignment = new System.Text.RegularExpressions.Regex(
                 $@"__curius_array_at\(__curius_id_0_data, {element}, \d+u\)=__curius_fn_ExtensionBlockCase__Ext__{callee}\(");
+#pragma warning restore RS0030
             Assert.Matches(assignment, kernel);
         }
     }
@@ -744,11 +752,11 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
         var written = BuildBlockCalls("ExtensionBlockInVariables");
 
         // The call as the writer gives it
-        Assert.Contains("Ext.Pick(in data[i])", written, StringComparison.Ordinal);
-        Assert.Contains("Ext.Pick(in p.X)", written, StringComparison.Ordinal);
-        Assert.Contains("Ext.Pick(in h.Inner.X)", written, StringComparison.Ordinal);
-        Assert.Contains("Ext.Pick(GetPoint().X)", written, StringComparison.Ordinal);
-        Assert.Contains("Ext.Pick(h.Prop.X)", written, StringComparison.Ordinal);
+        AssertWritten("global::ExtensionBlockInCase.Ext.Pick(in data[i])", written);
+        AssertWritten("global::ExtensionBlockInCase.Ext.Pick(in p.X)", written);
+        AssertWritten("global::ExtensionBlockInCase.Ext.Pick(in h.Inner.X)", written);
+        AssertWritten("global::ExtensionBlockInCase.Ext.Pick(GetPoint().X)", written);
+        AssertWritten("global::ExtensionBlockInCase.Ext.Pick(h.Prop.X)", written);
         // Pick reads its in parameter, which the managed path reports to the race entries: its managed version has a name
         // of its own, so the managed copy calls it with the arguments as they are, by reference where they are variables
         Assert.DoesNotContain("int.Pick(", kernel, StringComparison.Ordinal);
@@ -777,14 +785,14 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
 
         Assert.Empty(run.Analyzer.Where(static d => d.Id == "CURI0003"));
         // The call as the writer gives it: the declared type of the block's parameter
-        Assert.Contains("Ext.Split(out long x)", written, StringComparison.Ordinal);
-        Assert.Contains("Ext.Split(out long _)", written, StringComparison.Ordinal);
-        Assert.Contains("Ext.Split(out long y)", written, StringComparison.Ordinal);
+        AssertWritten("global::ExtensionBlockOutCase.Ext.Split(out long x)", written);
+        AssertWritten("global::ExtensionBlockOutCase.Ext.Split(out long _)", written);
+        AssertWritten("global::ExtensionBlockOutCase.Ext.Split(out long y)", written);
         // A variable that another argument declares keeps its own form; the one of the block's call is typed
-        Assert.Contains("Helper(out var h), out long z)", written, StringComparison.Ordinal);
-        Assert.Contains("Helper(out var g), out long _)", written, StringComparison.Ordinal);
-        Assert.Contains("Helper(out var k) + k, out long m)", written, StringComparison.Ordinal);
-        Assert.Contains("Ext.Chain(out long c, (long)(9))", written, StringComparison.Ordinal);
+        AssertWritten("global::ExtensionBlockOutCase.Ext.Pair(Helper(out var h), out long z)", written);
+        AssertWritten("global::ExtensionBlockOutCase.Ext.Pair(Helper(out var g), out long _)", written);
+        AssertWritten("global::ExtensionBlockOutCase.Ext.Pair(Helper(out var k) + k, out long m)", written);
+        AssertWritten("global::ExtensionBlockOutCase.Ext.Chain(out long c, (long)(9))", written);
         // Every member writes its out parameter, which the managed path reports to the race entries: the managed copy calls
         // the managed version, whose name is its own (one per overload), so the declaration binds it as it is
         const string Managed = "Ext.__curius_managed_ExtensionBlockOutCase__Ext__";
@@ -892,13 +900,13 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
                 .Contains("extension block member", StringComparison.Ordinal));
         // The call as the writer gives it
         var written = BuildBlockCalls("ExtensionBlockInForms");
-        Assert.Contains("Ext.PickI(in f[1])", written, StringComparison.Ordinal);
-        Assert.Contains("Ext.PickI(in *p)", written, StringComparison.Ordinal);
-        Assert.Contains("Ext.PickI(in p[0])", written, StringComparison.Ordinal);
-        Assert.Contains("Ext.PickI(in fx.B[1])", written, StringComparison.Ordinal);
-        Assert.Contains("Ext.PickI(in v)", written, StringComparison.Ordinal);
-        Assert.Contains("Ext.PickI(in p.X)", written, StringComparison.Ordinal);
-        Assert.Contains("Ext.PickH(in this)", written, StringComparison.Ordinal);
+        AssertWritten("global::ExtensionBlockInFormsCase.Ext.PickI(in f[1])", written);
+        AssertWritten("global::ExtensionBlockInFormsCase.Ext.PickI(in *p)", written);
+        AssertWritten("global::ExtensionBlockInFormsCase.Ext.PickI(in p[0])", written);
+        AssertWritten("global::ExtensionBlockInFormsCase.Ext.PickI(in fx.B[1])", written);
+        AssertWritten("global::ExtensionBlockInFormsCase.Ext.PickI(in v)", written);
+        AssertWritten("global::ExtensionBlockInFormsCase.Ext.PickI(in p.X)", written);
+        AssertWritten("global::ExtensionBlockInFormsCase.Ext.PickH(in this)", written);
         // PickI and PickH read their in parameter, which the managed path reports to the race entries: the managed copy
         // calls their managed versions, which have names of their own, with the arguments as they are (the local that the
         // state machine keeps is a field of its context)

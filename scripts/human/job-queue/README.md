@@ -223,7 +223,9 @@ sequenceDiagram
     other waiting job back from every kind of grant on this machine, and the exclusive one while anything runs here. The
     remote workers are other machines: they go on taking jobs (`isUnready`), and the exclusive job does not wait
     for theirs. Sending a job reads and hashes its changed files here for some seconds, and a probe of a worker with a
-    free slot runs ssh here (every 15 s while it is down), which a timing can notice. Not
+    free slot runs ssh here (every 15 s while it is down and a job waits for it), which a timing can notice. A job that
+    started here because the last probe had failed asks for one more probe (`remoteMissedSinceProbe`), so that a worker
+    that came back is found while every job gets a slot here; none is started beside an exclusive job. Not
     kept back here is what the running jobs need to end, or the queue would deadlock: a job that a running job's command
     registered (`turn`, `parent`), and a command that holds the GPU lock from outside the queue (the exclusive command may
     wait for that lock). `Scheduler.companyOf` finds what then runs beside the exclusive job without being part of it, and
