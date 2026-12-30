@@ -182,6 +182,22 @@ C# reads `shared[i]` before `Reduce` starts, but another thread may write `share
 
 The bridge reaches a statement through blocks, `if` branches, loop bodies, labels, the sections of a `switch` and the lambda body of a macro (`Gpu.ForUnroll`, `Gpu.GridStrideLoop`, `Gpu.SyncGrid(body)`). A `switch`, a loop without a node and a macro call are opaque, so `IrBuilder.TryBuildNested` builds the statements inside them as a body of their own, and the bridge plans them the same way.
 
+A `using` stays opaque as well, so no writer of the IR can drop its `Dispose`, but its initializers are planned like a plain declaration. The bridge writes a `using` statement back as one nested `using` per variable, each after the temporaries of its own initializer:
+
+```csharp
+// Source
+using (S a = e, b = Make(v, Wait())) { Body(); }
+
+// Lowered
+using (S a = e)
+{
+    var t0 = v;
+    using (S b = Make(t0, Wait())) { Body(); }
+}
+```
+
+The syntax passes would break the C# order of a `using` statement that the bridge leaves. `UsingSplitDecision` reads those from the output of the bridge. When the initializers hold a barrier, the analyzer and the lowering both report CURI0003 from that one answer.
+
 The macro expansion replaces the parameters of the lambda before the bridge runs. Each replacement keeps the span of the parameter it stands for (`LoweringAnnotations.MacroParameterSpanAnnotationKind`), so the bridge can compare the expanded statement with the source. After a `return` in the body of `Gpu.SyncGrid(body)`, the expansion declares a local before the guard and assigns its initializer inside; the bridge matches each assignment to its declarator.
 
 A method without such a split point never builds the IR. Decide and sequence never run here. The header of a loop, the operand of a `switch` and a statement the planner cannot plan stay with the syntax passes.

@@ -140,6 +140,7 @@ The rows below are the forms of C# 1 and C# 2 that a user may write in device co
 | `lock` | 1 | Not supported: [CURI0047](../03_bcl_api/diagnostics/CURI0047.md) - a host mutex object; use `Gpu.Atomic` |
 | `using` statement over a struct that implements `IDisposable`, also nested and left through `break` | 1 | Supported (without a barrier: see the next row) |
 | `using` statement with a `Gpu.SyncThreads()` in its block, or in a body that has a barrier | 1 | Not supported yet: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#928) |
+| `using` statement or declaration with a barrier in an initializer, also of a later variable (`using (S a = e, b = Wait())`) | 1 | Supported. An initializer whose order the CPU state machine cannot keep across the barrier, such as one that declares a pattern variable, reports [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) in a `using` statement |
 | Array element out of range, negative index | 1 | Broken: native CPU and CUDA do not throw (#718) |
 
 ### Arrays, parameters and calls
