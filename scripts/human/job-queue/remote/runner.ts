@@ -19,6 +19,7 @@ import {
   validateQuarantineRootAncestors,
 } from "./artifact-collector.ts";
 import type { RemoteCommandPlan } from "./command-translator.ts";
+import { WorkerFolders } from "./folders.ts";
 import { LogWriteBack } from "./log-writeback.ts";
 import { EmptyRemoteRules, type ResolvedRemoteRules } from "./rules.ts";
 import {
@@ -123,7 +124,8 @@ export function buildExecScript(options: ExecScriptOptions): string {
     `if [ ! -f "$WS/${RemoteWorkspaceMarkerFile}" ]; then exit 254; fi`,
     `exec 9>"$WS/${RemoteLockFile}"`,
     "flock 9",
-    `cd "$WS"`,
+    // Deleted while this run waited for the lock
+    `cd "$WS" 2>/dev/null || exit 254`,
     integrityCheck,
     ...buildCleanupLines(options.remoteRules),
     mkdirDirs,
@@ -473,8 +475,8 @@ export class RemoteRunner {
   }
 }
 
-/** Convenience entry executing `plan` on `remote` over OpenSSH. */
-export function executeRemotePlan(
+/** Runs `plan` on `remote` over OpenSSH, in the folder that the worker keeps for its worktree. */
+export async function executeRemotePlan(
   remote: RemoteSpec,
   plan: RemoteCommandPlan,
   onChild: (child: ChildProcess) => void,
@@ -482,12 +484,24 @@ export function executeRemotePlan(
   remoteRules: ResolvedRemoteRules = EmptyRemoteRules,
   signal?: AbortSignal,
   jobId?: number,
+  connect: (spec: RemoteSpec) => RemoteTransport = (spec) => new SshTransport(spec),
 ): Promise<RemoteRunResult> {
-  return new RemoteRunner(new SshTransport(remote), stateDir, remoteRules).execute(
-    plan,
-    onChild,
-    undefined,
-    signal,
-    jobId,
-  );
+  const folders = new WorkerFolders(remote, stateDir);
+  let taken = folders.acquire(plan.worktree);
+  let nothingSent = false;
+  try {
+    const isShort = await folders.freeDisk(connect(remote), plan.worktree, taken.assigned, signal);
+    if (isShort && taken.isNew) {
+      prefix(`remote ${remote.name}: less than ${remote.minFreeMb} MB free, so no new folder`);
+      folders.release(plan.worktree, true);
+      taken = folders.acquire(plan.worktree, true);
+    }
+    const runner = new RemoteRunner(connect(taken.spec), stateDir, remoteRules);
+    const result = await runner.execute(plan, onChild, undefined, signal, jobId);
+    nothingSent = result.transportFailed === true;
+    return result;
+  } finally {
+    // An assignment that never reached the worker would skip the look at the disk next time
+    folders.release(plan.worktree, nothingSent && taken.assigned);
+  }
 }

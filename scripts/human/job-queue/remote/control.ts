@@ -3,13 +3,14 @@
 // wipes generic + plugin-declared build/scratch directories without hardcoding ecosystem-specific names in core.
 
 import * as fs from "node:fs";
-import * as path from "node:path";
 import { prefix, resolveStateDirectory } from "../system.ts";
 import { sanitizeRemoteLogText } from "./artifact-collector.ts";
+import { loadFolderTable, specOfFolder } from "./folders.ts";
 import { EmptyRemoteRules, type ResolvedRemoteRules } from "./rules.ts";
 import {
   bashQuote,
   bashWorkspaceExpr,
+  remoteManifestCachePath,
   RemoteLockFile,
   RemoteManifestDigestFile,
   RemoteManifestSha256File,
@@ -104,7 +105,7 @@ export async function resetWorker(
 ): Promise<{ ok: boolean; killed: string; memMb: string; error?: string }> {
   const script = buildResetScript(transport.spec.workspace, clean, remoteRules);
   const res = await transport.exec(script);
-  fs.rmSync(path.join(stateDir, `remote-manifest-${transport.spec.name}.json`), { force: true });
+  fs.rmSync(remoteManifestCachePath(stateDir, transport.spec), { force: true });
   if (res.code !== 0) {
     return { ok: false, killed: "0", memMb: "?", error: res.stderr.trim() || `ssh exit ${res.code}` };
   }
@@ -117,6 +118,33 @@ export async function resetWorker(
     killed: /killed=(\d+)/.exec(summary ?? "")?.[1] ?? "0",
     memMb: /mem_mb=(\S+)/.exec(summary ?? "")?.[1] ?? "?",
   };
+}
+
+/** Resets the configured workspace of a worker and every folder of a worktree beside it. */
+export async function resetFolders(
+  remote: RemoteSpec,
+  clean: boolean,
+  stateDir: string,
+  remoteRules: ResolvedRemoteRules = EmptyRemoteRules,
+  connect: (spec: RemoteSpec) => RemoteTransport = (spec) => new SshTransport(spec),
+): Promise<Awaited<ReturnType<typeof resetWorker>>> {
+  // Also the numbers that the table does not know: it may have been lost
+  const numbers = new Set(loadFolderTable(stateDir, remote.name).folders.map((f) => f.folder));
+  for (let folder = 1; folder <= remote.folders; folder++) {
+    numbers.add(folder);
+  }
+  numbers.delete(1);
+  let killed = 0;
+  let memMb = "?";
+  for (const spec of [remote, ...[...numbers].sort((a, b) => a - b).map((folder) => specOfFolder(remote, folder))]) {
+    const result = await resetWorker(connect(spec), clean, stateDir, remoteRules);
+    if (!result.ok) {
+      return { ...result, killed: String(killed) };
+    }
+    killed += Number(result.killed);
+    memMb = result.memMb;
+  }
+  return { ok: true, killed: String(killed), memMb };
 }
 
 /**
@@ -143,7 +171,7 @@ export async function remoteReset(
 
   let failures = 0;
   for (const remote of selected) {
-    const result = await resetWorker(new SshTransport(remote), clean, stateDir, remoteRules);
+    const result = await resetFolders(remote, clean, stateDir, remoteRules);
     if (!result.ok) {
       failures++;
       prefix(

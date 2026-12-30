@@ -2,6 +2,7 @@
 // RemoteSpec, MandatorySshOptions, buildSshArgs, POSIX quoting, live usage accounting, health/probe freshness, and
 // scheduling eligibility checks.
 
+import * as path from "node:path";
 import type { QueueConfig } from "../config.ts";
 import { ProbeTimeoutMs, RemoteProbeFreshMs, RemoteProbeRetryMs, type RemoteMode } from "../constants.ts";
 import type { RemoteStatus } from "../protocol.ts";
@@ -15,6 +16,13 @@ export const DefaultMaxJobMinutes = 30;
 
 /** Maximum concurrent slots per remote worker (capped at 1 until isolated per-slot workspaces exist). */
 export const MaxRemoteSlots = 1;
+
+/** Worktrees that keep a folder on a worker: 12 saved 25 % more local time than one over three days of history. */
+export const DefaultWorkerFolders = 12;
+export const MaxWorkerFolders = 50;
+
+/** Free disk space a worker keeps; one folder took 2.9 to 9.7 GB so far. */
+export const DefaultMinFreeMb = 40 * 1024;
 
 /** Remote workspace metadata filenames kept at the root of the remote workspace. */
 export const RemoteManifestDigestFile = ".job-queue-manifest.digest";
@@ -214,8 +222,20 @@ export interface RemoteSpec {
   maxJobMinutes: number;
   sshOptions: string[];
   keepBuildServersWarm: boolean;
+  /** How many worktrees keep a folder of their own on the worker (remote/folders.ts); 1 shares `workspace`. */
+  folders: number;
+  /** Folders are deleted, oldest first, while the worker has less free disk space than this. */
+  minFreeMb: number;
+  /** The folder that `workspace` names, when it is not the configured one. */
+  folder?: number;
   /** Health/free-memory probe run by ProbeRunner; null for no probe. */
   probe: { argv: string[]; min: number; timeoutMs: number; settleMs: number } | null;
+}
+
+/** Where the files that a folder of a worker holds are remembered; folder 1 keeps the name that older clients read. */
+export function remoteManifestCachePath(stateDir: string, spec: Pick<RemoteSpec, "name" | "folder">): string {
+  const folder = spec.folder === undefined || spec.folder === 1 ? "" : `.w${spec.folder}`;
+  return path.join(stateDir, `remote-manifest-${spec.name}${folder}.json`);
 }
 
 export interface RemoteState {
@@ -262,6 +282,9 @@ export function remoteSpecsFromConfig(config: QueueConfig): RemoteSpec[] {
       maxJobMinutes: remote.maxJobMinutes ?? DefaultMaxJobMinutes,
       sshOptions: remote.sshOptions ? [...remote.sshOptions] : ["-o", "ConnectTimeout=5"],
       keepBuildServersWarm: remote.keepBuildServersWarm ?? true,
+      // Beside an absolute workspace the job user may not create folders
+      folders: remote.folders ?? (remote.workspace.startsWith("~/") ? DefaultWorkerFolders : 1),
+      minFreeMb: remote.minFreeMb ?? DefaultMinFreeMb,
       probe:
         remote.probe === undefined
           ? null
