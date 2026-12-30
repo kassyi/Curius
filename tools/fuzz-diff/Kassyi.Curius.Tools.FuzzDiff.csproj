@@ -17,6 +17,7 @@
     <ProjectReference Include="..\..\src\Core\Kassyi.Curius.Core\Kassyi.Curius.Core.csproj" />
     <ProjectReference Include="..\..\src\Compiler\Kassyi.Curius.Compiler\Kassyi.Curius.Compiler.csproj" />
     <None Include="known-issues.yml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="matrix-expected.yml" CopyToOutputDirectory="PreserveNewest" />
     <Using Include="System" />
     <Using Include="System.Diagnostics.CodeAnalysis" />
     <Using Include="System.Runtime.CompilerServices" />

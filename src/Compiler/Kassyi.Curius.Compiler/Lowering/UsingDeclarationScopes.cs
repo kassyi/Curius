@@ -28,7 +28,8 @@ namespace Kassyi.Curius.Compiler.Lowering;
 /// [WHY] On the state machine a declaration of several variables stays as it is when a later initializer holds a split
 /// point (<see cref="WaitsInLaterInitializer"/>): the passes before this one have put the split in front of the whole
 /// declaration, where a statement would not bring back the order. Such a declaration still runs out of order, and in a
-/// branch or loop that is flattened nothing disposes its variables (#3372).
+/// branch or loop that is flattened nothing disposes its variables (#3372). In a <c>checked</c> block, and after a
+/// split point in a nested block, the split is reported instead (<see cref="UnkeptSplits"/>).
 /// </para>
 /// </remarks>
 /// <param name="semanticModel">The semantic model of the tree of the method, or none for a body built by a
@@ -42,6 +43,15 @@ internal sealed class UsingDeclarationScopes(SemanticModel? semanticModel, bool 
     LoweringTempNames names)
     : CSharpSyntaxRewriter, IBlockLoweringPass
 {
+    private readonly ImmutableArray<InvocationExpressionSyntax>.Builder _unkeptSplits =
+        ImmutableArray.CreateBuilder<InvocationExpressionSyntax>();
+
+    /// <summary>
+    /// The split points in a later initializer of a declaration that stays as it is although its block is flattened
+    /// (<see cref="LosesScope"/>), with the annotations of a lowered body: the state machine cannot run them in order.
+    /// </summary>
+    public ImmutableArray<InvocationExpressionSyntax> UnkeptSplits => _unkeptSplits.ToImmutable();
+
     /// <inheritdoc />
     public BlockSyntax Rewrite(BlockSyntax block) =>
         Visit(block) as BlockSyntax
@@ -67,9 +77,18 @@ internal sealed class UsingDeclarationScopes(SemanticModel? semanticModel, bool 
         var statements = block.Statements;
         for (var i = 0; i < statements.Count; i++)
         {
-            if (!UsingCpuEmitter.TryGetUsingDeclaration(statements[i], out var declaration) ||
-                (movesFunctions && WaitsInLaterInitializer(declaration.Declaration, semanticModel)))
+            if (!UsingCpuEmitter.TryGetUsingDeclaration(statements[i], out var declaration))
             {
+                continue;
+            }
+
+            if (movesFunctions && FindLaterInitializerSplit(declaration.Declaration, semanticModel) is { } split)
+            {
+                if (semanticModel != null && LosesScope(split, semanticModel))
+                {
+                    _unkeptSplits.Add(Annotate(split, semanticModel));
+                }
+
                 continue;
             }
 
@@ -105,30 +124,90 @@ internal sealed class UsingDeclarationScopes(SemanticModel? semanticModel, bool 
     /// Whether the initializer of the second or a later variable of <paramref name="declaration"/> holds a call that
     /// splits the state machine in the source, where the hoisting passes have not moved it yet.
     /// </summary>
-    public static bool WaitsInLaterInitializer(VariableDeclarationSyntax declaration, SemanticModel? model)
+    public static bool WaitsInLaterInitializer(VariableDeclarationSyntax declaration, SemanticModel? model) =>
+        FindLaterInitializerSplit(declaration, model) is not null;
+
+    // The first call in the source of a later initializer that splits the state machine
+    private static InvocationExpressionSyntax? FindLaterInitializerSplit(VariableDeclarationSyntax declaration,
+        SemanticModel? model)
     {
         for (var i = 1; model != null && i < declaration.Variables.Count; i++)
         {
             var symbol = LoweringIdentity.ForDeclaration(declaration.Variables[i], model).Symbol;
             if (symbol is { DeclaringSyntaxReferences: [var reference] } &&
                 reference.GetSyntax() is VariableDeclaratorSyntax { Initializer: { } initializer } &&
-                HoldsSplit(initializer, model.Compilation.GetCachedSemanticModel(initializer.SyntaxTree)))
+                FindSplit(initializer, model.Compilation.GetCachedSemanticModel(initializer.SyntaxTree)) is { } split)
+            {
+                return split;
+            }
+        }
+
+        return null;
+    }
+
+    private static InvocationExpressionSyntax? FindSplit(SyntaxNode node, SemanticModel model)
+    {
+        foreach (var descendant in node.DescendantNodes())
+        {
+            if (descendant is InvocationExpressionSyntax call && Classify(call, model) is not null)
+            {
+                return call;
+            }
+        }
+
+        return null;
+    }
+
+    private static SyntaxAnnotation? Classify(InvocationExpressionSyntax call, SemanticModel model) =>
+        model.GetSymbol(call) is IMethodSymbol callee
+            ? AstLoweringPipeline.ClassifySplitPoint(callee, model.Compilation)
+            : null;
+
+    // [WHY] BranchRewriter moves the statements of these blocks into the list around them, and the scope of a declaration
+    // that is not a statement by then ends too late or never: Dispose runs late or not at all. A loop, a branch and a
+    // nested block with no split point before the declaration have the same defect and no report yet (#3372)
+    // checked { using T a = e, b = <split>; }, { <split>; using T a = e, b = <split>; }
+    private static bool LosesScope(InvocationExpressionSyntax split, SemanticModel semanticModel)
+    {
+        var model = semanticModel.Compilation.GetCachedSemanticModel(split.SyntaxTree);
+        StatementSyntax? declaration = null;
+        for (SyntaxNode? node = split; node is not (null or MemberDeclarationSyntax); node = node.Parent)
+        {
+            if (node is CheckedStatementSyntax)
             {
                 return true;
+            }
+
+            if (declaration is null && node is StatementSyntax { Parent: BlockSyntax block } statement)
+            {
+                declaration = statement;
+                if (block.Parent is BlockSyntax &&
+                    block.Statements
+                        .AsStackEnumerable()
+                        .Any((statement, model), static (other, state) =>
+                            other.SpanStart < state.statement.SpanStart &&
+                            FindSplit(other, state.model) is not null))
+                {
+                    return true;
+                }
             }
         }
 
         return false;
     }
 
-    private static bool HoldsSplit(SyntaxNode node, SemanticModel model) =>
-        node.DescendantNodes()
-            .AsStackEnumerable()
-            .Any(model, static (descendant, model) =>
-                descendant is InvocationExpressionSyntax call &&
-                model.GetSymbol(call) is IMethodSymbol callee &&
-                AstLoweringPipeline.ClassifySplitPoint(callee, model.Compilation) is not null
-            );
+    // The call of the source as a lowered body holds it: what splits there, and where it was written
+    private static InvocationExpressionSyntax Annotate(InvocationExpressionSyntax split, SemanticModel semanticModel)
+    {
+        var compilation = semanticModel.Compilation;
+        var treeOrdinal = SemanticModelExtensions.GetSyntaxTreeOrdinal(compilation, split.SyntaxTree);
+        var kind = Classify(split, compilation.GetCachedSemanticModel(split.SyntaxTree))
+                   ?? throw new InvalidOperationException($"The call at {split.GetLocation()} does not split the state machine.");
+        return split.WithAdditionalAnnotations(
+            kind,
+            new SyntaxAnnotation(LoweringAnnotations.OriginalSpanAnnotationKind,
+                LoweringAnnotations.FormatOriginalSpanData(split, treeOrdinal)));
+    }
 
     // One using declaration per variable, the first one under the labels of statements[index]. C# defines a declaration
     // of several resources as one using for each, nested in their order

@@ -10,7 +10,7 @@ namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// An operand that C# reads before a call that splits and writes it, in the body of every loop, behind a label, in a
-/// section of a switch, in an unsafe block and in the lambda of a macro (#2589), on the CPU paths and
+/// section of a switch, in an unsafe, checked or unchecked block and in the lambda of a macro (#2589), on the CPU paths and
 /// CUDA. The reference is the C# of each thread with every split replaced by what it returns.
 /// </summary>
 [Category(TestCategory.Differential)]
@@ -241,6 +241,18 @@ public class SplitOperandOrderNestedDifferentialTests
             static (data, _, t) => Repeat(data, t, 1)),
         ["UnsafeWithMask"] = Case(nameof(K.UnsafeWithMaskKernel),
             static (a, b, c) => K.LaunchUnsafeWithMaskKernel(a, b, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static (data, _, t) => Repeat(data, t, 1)),
+        ["Checked"] = Case(nameof(K.CheckedKernel),
+            static (a, b, c) => K.LaunchCheckedKernel(a, b, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static (data, _, t) => Repeat(data, t, 1)),
+        ["CheckedWithMask"] = Case(nameof(K.CheckedWithMaskKernel),
+            static (a, b, c) => K.LaunchCheckedWithMaskKernel(a, b, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static (data, _, t) => Repeat(data, t, 1)),
+        ["Unchecked"] = Case(nameof(K.UncheckedKernel),
+            static (a, b, c) => K.LaunchUncheckedKernel(a, b, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static (data, _, t) => Repeat(data, t, 1)),
+        ["UncheckedWithMask"] = Case(nameof(K.UncheckedWithMaskKernel),
+            static (a, b, c) => K.LaunchUncheckedWithMaskKernel(a, b, gridDimX: c.GridX, blockDimX: c.BlockX),
             static (data, _, t) => Repeat(data, t, 1)),
         ["IfInFor"] = Case(nameof(K.IfInForKernel),
             static (a, b, c) => K.LaunchIfInForKernel(a, b, gridDimX: c.GridX, blockDimX: c.BlockX),

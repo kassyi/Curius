@@ -82,7 +82,7 @@ public class StateMachineOnlyFormFinderTests(ITestOutputHelper output)
             .Order()
             .ToArray();
 
-        Assert.Equal(7, lifted.Length);
+        Assert.Equal(8, lifted.Length);
         Assert.Equal(lifted, found);
 
         // The held ref struct is the one form that both stages find: the analyzer finds the variable, the lowering the
@@ -204,8 +204,21 @@ public class StateMachineOnlyFormFinderTests(ITestOutputHelper output)
         var sourceExpected = KeysOf(analyzerReports, paths, StateMachineOnlyFormFinder.SourceForms, isLowering: false);
         var generatorSpans = KeysOf(generatorReports, paths, [StateMachineOnlyForm.HeldRefStruct], isLowering: true);
         var loweredExpected = KeysOf([.. generatorReports, .. analyzerReports], paths,
-            [StateMachineOnlyForm.HeldRefLocal], isLowering: true);
+            [StateMachineOnlyForm.HeldRefLocal, StateMachineOnlyForm.SplitPointInUnsplitStatement], isLowering: true);
         loweredExpected.UnionWith(generatorSpans.Except(sourceExpected));
+
+        // A split point that is left unsplit has exactly one report: of the analyzer where the source tells it, and of
+        // the generator otherwise
+        var unsplitInSource = analyzerReports
+            .Where(d => paths.Contains(d.Location.GetLineSpan().Path) && IsUnsplitPlacement(d))
+            .Select(static d => Key(StateMachineOnlyForm.SplitPointInUnsplitStatement, d.Location))
+            .ToHashSet(StringComparer.Ordinal);
+        foreach (var key in unsplitInSource.Intersect(loweredExpected))
+        {
+            scan.LoweringMismatches.Add($"{Path.GetFileName(trees[0].FilePath)} lowering: reported twice: {key}");
+        }
+
+        loweredExpected.UnionWith(unsplitInSource.Intersect(loweredFound));
 
         scan.Compare(trees[0].FilePath, "source", sourceExpected, sourceFound, scan.SourceMismatches,
             scan.SourceWitnesses);
@@ -272,7 +285,8 @@ public class StateMachineOnlyFormFinderTests(ITestOutputHelper output)
                 foreach (var form in (StateMachineOnlyForm[])
                          [
                              StateMachineOnlyForm.SuspendingCallInRefReturnTargetValue,
-                             StateMachineOnlyForm.SuspendingCallAfterRefStructValue
+                             StateMachineOnlyForm.SuspendingCallAfterRefStructValue,
+                             StateMachineOnlyForm.SplitPointInUnsplitStatement
                          ])
                 {
                     if (message.Contains(StateMachineOnlyForms.ContextOf(form), StringComparison.Ordinal))
@@ -290,6 +304,13 @@ public class StateMachineOnlyFormFinderTests(ITestOutputHelper output)
                 return null;
         }
     }
+
+    // Whether the analyzer reports a split point for the scope or the expression that it stands in
+    private static bool IsUnsplitPlacement(Diagnostic diagnostic) =>
+        diagnostic.Id is "CURI0043" or "CURI0062" ||
+        (diagnostic.Id == "CURI0003" &&
+         diagnostic.GetMessage(CultureInfo.InvariantCulture)
+             .Contains(GpuCodeConstraints.BarrierInUsingScope, StringComparison.Ordinal));
 
     // The place as a diagnostic names it, by the file and the start
     private static string Key(StateMachineOnlyForm form, Location location)
