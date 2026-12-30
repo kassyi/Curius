@@ -48,9 +48,22 @@ internal sealed class IrSplitLoweringPass(SemanticModel semanticModel, IMethodSy
     /// <summary>The <c>using</c>s of the body that <see cref="Rewrite"/> left to the syntax passes.</summary>
     public UsingSplitDecision Usings { get; private set; } = UsingSplitDecision.Unknown;
 
-    /// <summary>The split points around a <c>using</c> that the syntax passes would run out of the C# order.</summary>
+    /// <summary>
+    /// The split points in the resources of a <c>using</c> that the syntax passes would run out of the C# order
+    /// (<see cref="UsingSplitOrder.FindUnordered"/>).
+    /// </summary>
     public ImmutableArray<InvocationExpressionSyntax> UnorderedUsingSplits { get; private set; } =
         ImmutableArray<InvocationExpressionSyntax>.Empty;
+
+    /// <summary>
+    /// The split points that stay on the state machine only when the kernel keeps the C# order everywhere
+    /// (<see cref="UsingSplitOrder.FindAroundUsing"/>).
+    /// </summary>
+    public ImmutableArray<InvocationExpressionSyntax> SplitsAroundUsing { get; private set; } =
+        ImmutableArray<InvocationExpressionSyntax>.Empty;
+
+    /// <summary>Whether every split of the body is known to keep the C# order.</summary>
+    public bool KeepsOrder { get; private set; }
 
     /// <summary>Writes out the statements of the prepared body <paramref name="block"/> that the IR plans.</summary>
     public BlockSyntax Rewrite(BlockSyntax block)
@@ -59,7 +72,9 @@ internal sealed class IrSplitLoweringPass(SemanticModel semanticModel, IMethodSy
         // [WHY] Read from the output, whatever the reason a using was left for: no IR, no plan, or a plan not applied
         Usings = UsingSplitDecision.Read(rewritten,
             SemanticModelExtensions.GetSyntaxTreeOrdinal(_semanticModel.Compilation, body.SyntaxTree));
-        UnorderedUsingSplits = UsingOperandOrder.FindUnordered(rewritten, _semanticModel);
+        UnorderedUsingSplits = UsingSplitOrder.FindUnordered(rewritten, _semanticModel);
+        SplitsAroundUsing = UsingSplitOrder.FindAroundUsing(block);
+        KeepsOrder = UsingSplitOrder.IsKept(block, rewritten, _semanticModel);
         return rewritten;
     }
 
@@ -405,8 +420,15 @@ internal sealed class IrSplitLoweringPass(SemanticModel semanticModel, IMethodSy
                 return Left(source, IrSpillFallback.None, IrSpillApplySkip.NotMapped, plans);
             }
 
-            // The same for a using declaration and the scope of a using, which run on stacks then (UsingOperandOrder)
-            if (_isInUsingScope && UsingOperandOrder.ReadsPatternVariableAtSplit(statement))
+            // The plan saves no constructor or setter that runs before the split of a later member (#3321)
+            if (ownsScope && UsingSplitOrder.RunsMemberBeforeSplit(statement, pass._semanticModel))
+            {
+                return Left(source, IrSpillFallback.None, IrSpillApplySkip.NotMapped, plans);
+            }
+
+            // The same as for a pattern variable above, for a using declaration and the scope of a using, which run on
+            // stacks then (UsingSplitOrder.FindUnordered)
+            if (_isInUsingScope && UsingSplitOrder.ReadsPatternVariableAtSplit(statement))
             {
                 return Left(source, IrSpillFallback.None, IrSpillApplySkip.NotMapped, plans);
             }

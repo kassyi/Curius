@@ -189,7 +189,9 @@ public static class AstLoweringPipeline
         {
             UnsplitPoints = irPass is null
                 ? lowerer.UnsplitPoints
-                : lowerer.UnsplitPoints.AddRange(irPass.UnorderedUsingSplits),
+                : AddUnkept(lowerer.UnsplitPoints, irPass),
+            SplitsAroundUsing = irPass?.SplitsAroundUsing ?? ImmutableArray<InvocationExpressionSyntax>.Empty,
+            KeepsOrder = irPass?.KeepsOrder ?? true,
             FlattensOverflowContext = branchRewriter.FlattensOverflowContext,
             SpansAcrossStates = spans,
             ParameterCopies = parameterCopies,
@@ -197,6 +199,37 @@ public static class AstLoweringPipeline
                 ParameterAcrossStates.Find(lowered, bodyModel, body.Parent as MethodDeclarationSyntax),
             GotosToChainedLabelsAcrossStates = statePlan.GotosToChainedLabelsAcrossStates
         };
+    }
+
+    // The split points that no state boundary was made for, then those that a using needs in order and that are not.
+    // Each place is named once
+    private static ImmutableArray<InvocationExpressionSyntax> AddUnkept(
+        ImmutableArray<InvocationExpressionSyntax> unsplit, IrSplitLoweringPass irPass)
+    {
+        var places = new HashSet<string>(StringComparer.Ordinal);
+        var all = ImmutableArray.CreateBuilder<InvocationExpressionSyntax>();
+        foreach (var call in unsplit
+                     .AddRange(irPass.UnorderedUsingSplits)
+                     .AddRange(irPass.KeepsOrder ? [] : irPass.SplitsAroundUsing))
+        {
+            if (FindPlace(call) is not { } place || places.Add(place))
+            {
+                all.Add(call);
+            }
+        }
+
+        return all.ToImmutable();
+    }
+
+    // Where the source holds call, as its annotation says it
+    private static string? FindPlace(InvocationExpressionSyntax call)
+    {
+        foreach (var annotation in call.GetAnnotations(LoweringAnnotations.OriginalSpanAnnotationKind))
+        {
+            return annotation.Data;
+        }
+
+        return null;
     }
 
     // [WHY] A loop header is evaluated at its own place in every iteration. The first round leaves headers alone; once

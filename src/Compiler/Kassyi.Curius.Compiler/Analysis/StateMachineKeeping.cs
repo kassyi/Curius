@@ -33,7 +33,27 @@ internal static class StateMachineKeeping
             }
         }
 
-        return true;
+        return stage != CpuAnalysisStage.Lowered || FindOutOfOrder(root).IsEmpty;
+    }
+
+    // [WHY] A split around a using is kept only next to statements that keep the C# order (UsingSplitOrder), and the
+    // statement that does not may be in another method that the same kernel reaches.
+    // The members with such a split, when some member does not keep the order; empty otherwise
+    private static ImmutableArray<GpuMember> FindOutOfOrder(GpuMember root)
+    {
+        var around = ImmutableArray<GpuMember>.Empty;
+        var keepsOrder = true;
+        foreach (var member in KernelCallClosure.Of(root, root.Model.Compilation))
+        {
+            var answer = GetLoweredAnswer(member);
+            keepsOrder &= answer.KeepsOrder;
+            if (answer.SplitsAroundUsing)
+            {
+                around = around.Add(member);
+            }
+        }
+
+        return keepsOrder ? ImmutableArray<GpuMember>.Empty : around;
     }
 
     /// <summary>
@@ -48,6 +68,17 @@ internal static class StateMachineKeeping
             if (HasForm(member, isCuda, stage))
             {
                 notKept = notKept.Add(member);
+            }
+        }
+
+        if (stage == CpuAnalysisStage.Lowered)
+        {
+            foreach (var member in FindOutOfOrder(root))
+            {
+                if (!HasForm(member, isCuda, stage))
+                {
+                    notKept = notKept.Add(member);
+                }
             }
         }
 
@@ -72,7 +103,7 @@ internal static class StateMachineKeeping
             }
         }
 
-        return false;
+        return !FindOutOfOrder(root).IsEmpty;
     }
 
     /// <summary>
@@ -124,6 +155,20 @@ internal static class StateMachineKeeping
             }
         }
 
+        if (isCuda)
+        {
+            return null;
+        }
+
+        foreach (var member in FindOutOfOrder(root))
+        {
+            if (TryLower(member, out var lowered) && lowered is not null &&
+                StateMachineOnlyFormFinder.FindSplitsAroundUsing(lowered, member.Model) is [var finding, ..])
+            {
+                return finding;
+            }
+        }
+
         return null;
     }
 
@@ -156,9 +201,11 @@ internal static class StateMachineKeeping
         // A body that cannot be lowered has no state machine to keep it; the generator reports the exception itself
         // for the same method (CURI0048)
         var answer = !TryLower(member, out var lowered)
-            ? new LoweredAnswer(HasForm: true, LeavesSplitPointUnsplit: true)
+            ? new LoweredAnswer(HasForm: true, LeavesSplitPointUnsplit: true, SplitsAroundUsing: false,
+                KeepsOrder: false)
             : lowered is null
-                ? default
+                ? new LoweredAnswer(HasForm: false, LeavesSplitPointUnsplit: false, SplitsAroundUsing: false,
+                    KeepsOrder: true)
                 : Answer(lowered, member.Model);
         cache.TryAdd(key, answer);
         return answer;
@@ -196,8 +243,11 @@ internal static class StateMachineKeeping
     }
 
     private static LoweredAnswer Answer(LoweredStateMachine lowered, SemanticModel model) =>
-        new(!StateMachineOnlyFormFinder.FindAfterLowering(lowered, model).IsEmpty, !lowered.UnsplitPoints.IsEmpty);
+        new(!StateMachineOnlyFormFinder.FindAfterLowering(lowered, model).IsEmpty, !lowered.UnsplitPoints.IsEmpty,
+            !lowered.SplitsAroundUsing.IsEmpty, lowered.KeepsOrder);
 
-    // What the lowered body of one method answers: a form is found in it, and a split point is left unsplit in it
-    private readonly record struct LoweredAnswer(bool HasForm, bool LeavesSplitPointUnsplit);
+    // What the lowered body of one method answers: a form is found in it, a split point is left unsplit in it, a split
+    // around a using needs the C# order everywhere, and every split keeps that order
+    private readonly record struct LoweredAnswer(bool HasForm, bool LeavesSplitPointUnsplit, bool SplitsAroundUsing,
+        bool KeepsOrder);
 }

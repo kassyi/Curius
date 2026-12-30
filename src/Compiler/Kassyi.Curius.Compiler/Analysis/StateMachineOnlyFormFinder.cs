@@ -329,13 +329,27 @@ internal static class StateMachineOnlyFormFinder
     /// </remarks>
     internal static ImmutableArray<StateMachineOnlyFinding> FindUnsplitPoints(
         LoweredStateMachine lowered,
+        SemanticModel model) =>
+        Find(lowered.UnsplitPoints, model);
+
+    /// <summary>
+    /// The findings for <see cref="LoweredStateMachine.SplitsAroundUsing"/>, for a kernel in which another method does
+    /// not keep the C# order.
+    /// </summary>
+    internal static ImmutableArray<StateMachineOnlyFinding> FindSplitsAroundUsing(
+        LoweredStateMachine lowered,
+        SemanticModel model) =>
+        Find(lowered.SplitsAroundUsing, model);
+
+    private static ImmutableArray<StateMachineOnlyFinding> Find(
+        ImmutableArray<InvocationExpressionSyntax> splits,
         SemanticModel model)
     {
-        var hasUnsplitCall = lowered.UnsplitPoints
+        var hasUnsplitCall = splits
             .AsStackEnumerable()
             .Any(static call => !BarrierHelper.IsReconvergence(call));
         var found = ImmutableArray.CreateBuilder<StateMachineOnlyFinding>();
-        foreach (var call in lowered.UnsplitPoints)
+        foreach (var call in splits)
         {
             var isReconvergence = BarrierHelper.IsReconvergence(call);
             if ((isReconvergence && hasUnsplitCall) || SplitPointPlacement.IsReportedInSource(call, model))
