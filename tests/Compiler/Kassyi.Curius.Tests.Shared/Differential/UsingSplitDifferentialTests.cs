@@ -351,6 +351,70 @@ public class UsingSplitDifferentialTests
                     log, ones, blockDimX: Lanes),
             UsingSplitDifferentialOracle.ForEachBodyJumpsToCaseWithoutWait);
 
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_StatementAfterScope_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, ones) =>
+                UsingSplitDifferentialKernels.LaunchStatementAfterScopeKernel(log, ones, blockDimX: Lanes),
+            UsingSplitDifferentialOracle.StatementAfterScope);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_StatementInCallee_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, ones) =>
+                UsingSplitDifferentialKernels.LaunchStatementInCalleeKernel(log, ones, blockDimX: Lanes),
+            UsingSplitDifferentialOracle.StatementInCallee);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_ScopeInCallee_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, ones) =>
+                UsingSplitDifferentialKernels.LaunchScopeInCalleeKernel(log, ones, blockDimX: Lanes),
+            UsingSplitDifferentialOracle.ScopeInCallee);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_AssignmentBeforeWait_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, ones) =>
+                UsingSplitDifferentialKernels.LaunchAssignmentBeforeWaitKernel(log, ones, blockDimX: Lanes),
+            UsingSplitDifferentialOracle.AssignmentBeforeWait);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_SetterBeforeWait_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, ones) =>
+                UsingSplitDifferentialKernels.LaunchSetterBeforeWaitKernel(log, ones, blockDimX: Lanes),
+            UsingSplitDifferentialOracle.SetterBeforeWait);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_ConstructorBeforeWait_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, ones) =>
+                UsingSplitDifferentialKernels.LaunchConstructorBeforeWaitKernel(log, ones, blockDimX: Lanes),
+            UsingSplitDifferentialOracle.ConstructorBeforeWait);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_ForInitializerUnderLabel_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, ones) =>
+                UsingSplitDifferentialKernels.LaunchForInitializerUnderLabelKernel(log, ones, blockDimX: Lanes),
+            UsingSplitDifferentialOracle.ForInitializerUnderLabel);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_OperandsKeptOnStateMachine_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, ones) =>
+                UsingSplitDifferentialKernels.LaunchOperandsKeptOnStateMachineKernel(log, ones, blockDimX: Lanes),
+            UsingSplitDifferentialOracle.OperandsKeptOnStateMachine);
+
     // One lane: another lane that fails first would stop this one. CUDA does not dispose what a failing callee leaves
     [SkippableTheory]
     [Scenario(TestScenario.SadPath)]

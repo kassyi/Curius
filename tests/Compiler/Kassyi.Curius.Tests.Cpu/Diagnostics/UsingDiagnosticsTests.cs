@@ -93,6 +93,29 @@ public class UsingDiagnosticsTests
         Assert.DoesNotContain(ranges, static range => range.Item2 >= 120);
     }
 
+    // OtherMethodOnStateMachine: its using is in order, but a device function that it calls is not, so the report is at
+    // the kernel. OrderedOnStateMachine calls no such function and is not reported
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task UsingDeclaration_DeviceFunctionOutOfOrder_ReportsCuri0136AtKernel()
+    {
+        var compilation = RoslynTestUtility.CreateCompilation(
+            RoslynTestUtility.ReadTestCase("Diagnostics/UsingSplitInitializer.cu.cs"));
+
+        var run = await KernelDiagnostics.RunCompilationAsync(compilation, "Cpu",
+            new Dictionary<string, string> { ["build_property.CuriusNativeStacksAvailable"] = "true" });
+
+        // mutant: StateMachineKeeping.FindOutOfOrder empty -> nothing is reported
+        var messages = run.Generator
+            .Where(static d => d.Id == CuriusDiagnostics.CpuStateMachineCannotKeepKernel.Id)
+            .Select(static d => d.GetMessage(CultureInfo.InvariantCulture))
+            .ToList();
+        Assert.Single(messages, static m =>
+            m.Contains("OtherMethodOnStateMachine", StringComparison.Ordinal) &&
+            m.Contains("the call of 'Wait'", StringComparison.Ordinal));
+        Assert.DoesNotContain(messages, static m => m.Contains("OrderedOnStateMachine", StringComparison.Ordinal));
+    }
+
     // UsingInSwitchWithWhen: the state machine does not flatten a switch with a when clause, which is reported at its
     // label. The using in its section adds no error to that
     [Fact]

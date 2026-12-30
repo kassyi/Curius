@@ -38,6 +38,32 @@ public struct UsingSplitExplicitRecorder : IDisposable
     }
 }
 
+/// <summary>A recorder whose constructor and setter write to the log.</summary>
+public struct UsingSplitLoggedRecorder : IDisposable
+{
+    public long[] Log;
+    public int Slot;
+    public int Value;
+
+    public UsingSplitLoggedRecorder(long[] log, int slot)
+    {
+        Log = log;
+        Slot = slot;
+        Value = 0;
+        log[slot] = ((log[slot] * 31) + 11) % 1000003;
+    }
+
+    public int Logged
+    {
+        set => Log[Slot] = ((Log[Slot] * 31) + value + 13) % 1000003;
+    }
+
+    public void Dispose()
+    {
+        Log[Slot] = ((Log[Slot] * 31) + Value + 1) % 1000003;
+    }
+}
+
 /// <summary>Converts to a number that depends on the log of its lane at that time.</summary>
 public struct UsingSplitConversion
 {
@@ -871,6 +897,178 @@ public static partial class UsingSplitDifferentialKernels
         }
 
         Log(log, t, 8);
+    }
+
+    [GpuDeviceFunction]
+    private static int JoinAfterSwitch(long[] log, int[] ones, int t)
+    {
+        int q = Join(ones[0] switch { 0 => Log(log, t, 4), _ => Log(log, t, 6) }, Wait(log, t, 5));
+        return q;
+    }
+
+    [GpuDeviceFunction]
+    private static int UsingInCheckedScope(long[] log, int t)
+    {
+        checked
+        {
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+                b = new UsingSplitRecorder { Log = log, Slot = t, Value = Wait(log, t, 4) };
+            return a.Value * b.Value;
+        }
+    }
+
+    // A using that needs stacks, and a statement outside its scope that the state machine runs out of order: the whole
+    // kernel stays on stacks
+    [GpuKernel]
+    public static void StatementAfterScopeKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        checked
+        {
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+                b = new UsingSplitRecorder { Log = log, Slot = t, Value = Wait(log, t, 4) };
+            Log(log, t, a.Value + b.Value);
+        }
+
+        int q = Join(ones[0] switch { 0 => Log(log, t, 4), _ => Log(log, t, 6) }, Wait(log, t, 5));
+        Log(log, t, q);
+        Log(log, t, 8);
+    }
+
+    // The same with the statement in a device function
+    [GpuKernel]
+    public static void StatementInCalleeKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        checked
+        {
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+                b = new UsingSplitRecorder { Log = log, Slot = t, Value = Wait(log, t, 4) };
+            Log(log, t, a.Value + b.Value);
+        }
+
+        Log(log, t, JoinAfterSwitch(log, ones, t));
+        Log(log, t, 8);
+    }
+
+    // The same with the using in a device function
+    [GpuKernel]
+    public static void ScopeInCalleeKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        Log(log, t, UsingInCheckedScope(log, t));
+        int q = Join(ones[0] switch { 0 => Log(log, t, 4), _ => Log(log, t, 6) }, Wait(log, t, 5));
+        Log(log, t, q);
+        Log(log, t, 8);
+    }
+
+    // The wait reads what an earlier operand assigns
+    [GpuKernel]
+    public static void AssignmentBeforeWaitKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        int k = 2;
+        checked
+        {
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+                b = new UsingSplitRecorder
+                {
+                    Log = log, Slot = t,
+                    Value = Join(k = 4, Wait(log, t, k))
+                };
+            Log(log, t, a.Value + b.Value);
+        }
+
+        Log(log, t, k);
+    }
+
+    // The setter and the constructor run before the wait of a later member
+    [GpuKernel]
+    public static void SetterBeforeWaitKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        checked
+        {
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) };
+            using UsingSplitLoggedRecorder unused = new UsingSplitLoggedRecorder(log, t),
+                b = new UsingSplitLoggedRecorder
+                {
+                    Log = log, Slot = t, Logged = 4,
+                    Value = Wait(log, t, 5)
+                };
+            Log(log, t, a.Value + b.Value);
+        }
+
+        Log(log, t, 8);
+    }
+
+    [GpuKernel]
+    public static void ConstructorBeforeWaitKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        checked
+        {
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) };
+            using UsingSplitLoggedRecorder unused = new UsingSplitLoggedRecorder(log, t),
+                b = new UsingSplitLoggedRecorder(log, t) { Value = Wait(log, t, 5) };
+            Log(log, t, a.Value + b.Value);
+        }
+
+        Log(log, t, 8);
+    }
+
+    // The second variable of the loop reads the first one
+    [GpuKernel]
+    public static void ForInitializerUnderLabelKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        checked
+        {
+            opened:
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) };
+            for (int m = 4, i = checked(Wait(log, t, m)); i < 6; i++)
+            {
+                Log(log, t, i);
+            }
+
+            Log(log, t, a.Value);
+        }
+
+        Log(log, t, 8);
+    }
+
+    // A single initializer is lowered as without the using, so the state machine accepts it
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void OperandsKeptOnStateMachineKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        int k = 2;
+        using UsingSplitRecorder a = new UsingSplitRecorder
+        {
+            Log = log, Slot = t,
+            Value = checked((k += 2) + Wait(log, t, k))
+        };
+        using UsingSplitRecorder b = new UsingSplitRecorder
+        {
+            Log = log, Slot = t,
+            Value = checked((int)(log[t] % 7) + Wait(log, t, 5))
+        };
+        using UsingSplitRecorder c = new UsingSplitRecorder
+        {
+            Log = log, Slot = t,
+            Value = checked(~Log(log, t, 3) + Wait(log, t, 5))
+        };
+        using UsingSplitRecorder d = new UsingSplitRecorder
+        {
+            Log = log, Slot = t,
+            Value = checked(new UsingSplitLoggedRecorder(log, t).Slot + Wait(log, t, 5))
+        };
+        using UsingSplitRecorder e = new UsingSplitRecorder
+        {
+            Log = log, Slot = t,
+            Value = checked((log[t] % 2 == 0 ? Log(log, t, 3) : Log(log, t, 4)) + Wait(log, t, 5))
+        };
+        Log(log, t, a.Value + b.Value + c.Value + d.Value + e.Value + k);
     }
 
     // The state machine does not split the switch, so the kernel runs on stacks

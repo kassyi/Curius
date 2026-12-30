@@ -26411,12 +26411,20 @@
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
+  "UsingSplitDifferentialKernels.AssignmentBeforeWaitKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
   "UsingSplitDifferentialKernels.CheckedOperandWaitsKernel":
     "IrBinary/Helper": {matched: 1}
     "IrConstant/Literal": {matched: 1}
     "IrFieldReference/Field": {matched: 2}
     "IrVariableReference/Local": {matched: 4}
     "IrVariableReference/Parameter": {matched: 2}
+  "UsingSplitDifferentialKernels.ConstructorBeforeWaitKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
   "UsingSplitDifferentialKernels.ConversionBeforeWaitKernel":
     "IrBinary/Helper": {matched: 1}
     "IrConstant/Literal": {matched: 1}
@@ -26546,6 +26554,14 @@
     "IrFieldReference/Field": {matched: 2}
     "IrVariableReference/Local": {matched: 6}
     "IrVariableReference/Parameter": {matched: 3}
+  "UsingSplitDifferentialKernels.ForInitializerUnderLabelKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "UsingSplitDifferentialKernels.JoinAfterSwitch":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
   "UsingSplitDifferentialKernels.JumpsOutOfScopeKernel":
     "IrBinary/Helper": {matched: 1}
     "IrBinary/Plain": {matched: 3}
@@ -26560,6 +26576,12 @@
     "IrFieldReference/Field": {matched: 1}
     "IrVariableReference/Local": {matched: 13}
     "IrVariableReference/Parameter": {matched: 8}
+  "UsingSplitDifferentialKernels.OperandsKeptOnStateMachineKernel":
+    "IrBinary/Helper": {matched: 5}
+    "IrConstant/Literal": {matched: 1}
+    "IrFieldReference/Field": {matched: 5}
+    "IrVariableReference/Local": {matched: 7}
+    "IrVariableReference/Parameter": {matched: 1}
   "UsingSplitDifferentialKernels.OutArgumentNamedUnderscoreKernel":
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Local": {matched: 1}
@@ -26601,6 +26623,22 @@
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
+  "UsingSplitDifferentialKernels.ScopeInCalleeKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 6}
+    "IrVariableReference/Parameter": {matched: 5}
+  "UsingSplitDifferentialKernels.SetterBeforeWaitKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "UsingSplitDifferentialKernels.StatementAfterScopeKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 3}
+  "UsingSplitDifferentialKernels.StatementInCalleeKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 4}
   "UsingSplitDifferentialKernels.StatementInNullableSwitchKernel":
     "IrConstant/Literal": {matched: 2}
     "IrElementReference/NullChecked": {unobservable: 1}
@@ -63751,6 +63789,13 @@
   "UsingSplitInitializerKernels.Join":
     "IrBinary/Helper": {matched: 2}
     "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "UsingSplitInitializerKernels.JoinAfterSwitch":
+    "IrConstant/Literal": {matched: 1}
+  "UsingSplitInitializerKernels.OtherMethodOnStateMachine":
+    "IrAssignment/Element": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
     "IrVariableReference/Parameter": {matched: 2}
   "UsingSplitInitializerKernels.Wait":
     "IrVariableReference/Parameter": {matched: 1}

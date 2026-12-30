@@ -738,6 +738,152 @@ internal static class UsingSplitDifferentialOracle
         Log(log, t, 8);
     }
 
+    private static int JoinAfterSwitch(long[] log, int[] ones, int t)
+    {
+        int q = Join(ones[0] switch { 0 => Log(log, t, 4), _ => Log(log, t, 6) }, Wait(log, t, 5));
+        return q;
+    }
+
+    private static int UsingInCheckedScope(long[] log, int t)
+    {
+        checked
+        {
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+                b = new UsingSplitRecorder { Log = log, Slot = t, Value = Wait(log, t, 4) };
+            return a.Value * b.Value;
+        }
+    }
+
+    public static void StatementAfterScope(int t, long[] log, int[] ones)
+    {
+        checked
+        {
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+                b = new UsingSplitRecorder { Log = log, Slot = t, Value = Wait(log, t, 4) };
+            Log(log, t, a.Value + b.Value);
+        }
+
+        int q = Join(ones[0] switch { 0 => Log(log, t, 4), _ => Log(log, t, 6) }, Wait(log, t, 5));
+        Log(log, t, q);
+        Log(log, t, 8);
+    }
+
+    public static void StatementInCallee(int t, long[] log, int[] ones)
+    {
+        checked
+        {
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+                b = new UsingSplitRecorder { Log = log, Slot = t, Value = Wait(log, t, 4) };
+            Log(log, t, a.Value + b.Value);
+        }
+
+        Log(log, t, JoinAfterSwitch(log, ones, t));
+        Log(log, t, 8);
+    }
+
+    public static void ScopeInCallee(int t, long[] log, int[] ones)
+    {
+        Log(log, t, UsingInCheckedScope(log, t));
+        int q = Join(ones[0] switch { 0 => Log(log, t, 4), _ => Log(log, t, 6) }, Wait(log, t, 5));
+        Log(log, t, q);
+        Log(log, t, 8);
+    }
+
+    public static void AssignmentBeforeWait(int t, long[] log, int[] ones)
+    {
+        int k = 2;
+        checked
+        {
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+                b = new UsingSplitRecorder
+                {
+                    Log = log, Slot = t,
+                    Value = Join(k = 4, Wait(log, t, k))
+                };
+            Log(log, t, a.Value + b.Value);
+        }
+
+        Log(log, t, k);
+    }
+
+    public static void SetterBeforeWait(int t, long[] log, int[] ones)
+    {
+        checked
+        {
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) };
+            using UsingSplitLoggedRecorder unused = new UsingSplitLoggedRecorder(log, t),
+                b = new UsingSplitLoggedRecorder
+                {
+                    Log = log, Slot = t, Logged = 4,
+                    Value = Wait(log, t, 5)
+                };
+            Log(log, t, a.Value + b.Value);
+        }
+
+        Log(log, t, 8);
+    }
+
+    public static void ConstructorBeforeWait(int t, long[] log, int[] ones)
+    {
+        checked
+        {
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) };
+            using UsingSplitLoggedRecorder unused = new UsingSplitLoggedRecorder(log, t),
+                b = new UsingSplitLoggedRecorder(log, t) { Value = Wait(log, t, 5) };
+            Log(log, t, a.Value + b.Value);
+        }
+
+        Log(log, t, 8);
+    }
+
+    public static void ForInitializerUnderLabel(int t, long[] log, int[] ones)
+    {
+        checked
+        {
+            opened:
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) };
+            for (int m = 4, i = checked(Wait(log, t, m)); i < 6; i++)
+            {
+                Log(log, t, i);
+            }
+
+            Log(log, t, a.Value);
+        }
+
+        Log(log, t, 8);
+    }
+
+    public static void OperandsKeptOnStateMachine(int t, long[] log, int[] ones)
+    {
+        int k = 2;
+        using UsingSplitRecorder a = new UsingSplitRecorder
+        {
+            Log = log, Slot = t,
+            Value = checked((k += 2) + Wait(log, t, k))
+        };
+        using UsingSplitRecorder b = new UsingSplitRecorder
+        {
+            Log = log, Slot = t,
+            Value = checked((int)(log[t] % 7) + Wait(log, t, 5))
+        };
+        using UsingSplitRecorder c = new UsingSplitRecorder
+        {
+            Log = log, Slot = t,
+            Value = checked(~Log(log, t, 3) + Wait(log, t, 5))
+        };
+        using UsingSplitRecorder d = new UsingSplitRecorder
+        {
+            Log = log, Slot = t,
+            Value = checked(new UsingSplitLoggedRecorder(log, t).Slot + Wait(log, t, 5))
+        };
+        using UsingSplitRecorder e = new UsingSplitRecorder
+        {
+            Log = log, Slot = t,
+            Value = checked((log[t] % 2 == 0 ? Log(log, t, 3) : Log(log, t, 4)) + Wait(log, t, 5))
+        };
+        Log(log, t, a.Value + b.Value + c.Value + d.Value + e.Value + k);
+    }
+
     public static void Failure(int t, long[] log, int failing)
     {
         using (UsingSplitRecorder a = new UsingSplitRecorder

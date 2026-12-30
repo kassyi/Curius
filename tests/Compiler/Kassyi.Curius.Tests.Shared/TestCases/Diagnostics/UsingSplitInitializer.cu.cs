@@ -134,4 +134,35 @@ public static partial class UsingSplitInitializerKernels
             log[2] = b.Value;
         }
     }
+
+    [GpuDeviceFunction]
+    private static int JoinAfterSwitch(int[] log) => Join(log[1] switch { 0 => 4, _ => 6 }, Wait(5));
+
+    // The using is in order, but the device function is not, and this using keeps the state machine only when the whole
+    // kernel is: CURI0136 at the kernel, and no report without the device function
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    [SkipSnapshotConsistency("Diagnostics case")]
+    public static void OtherMethodOnStateMachine(int[] log)
+    {
+        checked
+        {
+            using SplitInitializerResource a = new SplitInitializerResource { Log = log, Value = 1 },
+                b = new SplitInitializerResource { Log = log, Value = Wait(7) };
+            log[2] = b.Value;
+        }
+
+        log[3] = JoinAfterSwitch(log);
+    }
+
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    [SkipSnapshotConsistency("Diagnostics case")]
+    public static void OrderedOnStateMachine(int[] log)
+    {
+        checked
+        {
+            using SplitInitializerResource a = new SplitInitializerResource { Log = log, Value = 1 },
+                b = new SplitInitializerResource { Log = log, Value = Wait(7) };
+            log[2] = b.Value;
+        }
+    }
 }
