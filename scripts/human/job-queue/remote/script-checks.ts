@@ -699,7 +699,7 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
         return { code: status, saw: found.map((name) => name.replace("./", "")), stderr };
       };
 
-      const first = { "probe/go.sh": "1", "App/a.cs": "old", "data/x y.txt": "x" };
+      const first = { "probe/go.sh": "1", "App/a.cs": "old", "data/x y.txt": "x", "data/linked to.txt": "l" };
       send(first);
       for (const foreign of ["App/bin/a.dll", "Lib/obj/l.dll", "tmp/in.txt", "a.log", "probe/out/old.txt"]) {
         write(foreign, "of another job");
@@ -714,16 +714,27 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
         "mkdir -p probe/out/deep tmp App/bin/Release Lib/bin empty && echo new > probe/out/deep/r.txt",
         "echo x > tmp/x; echo x > App/bin/Release/a.dll; echo x > Lib/bin/l.dll; echo changed > App/a.cs; rm probe/go.sh",
         "echo x > $'new\\nline'",
+        'ln -f "$WS/../outside" "data/linked to.txt"; ln -s "$WS/../same" probe/go.sh',
       ].join("\n");
+      fs.writeFileSync(path.join(top, "outside"), "of the machine");
+      fs.writeFileSync(path.join(top, "same"), first["probe/go.sh"]);
       const built = [...names, "App/bin/a.dll"].sort();
       const tree = at(RemoteRunFolder, "tree");
       const key = cleanRunKey("/wt/a", "App/App.csproj", "Debug");
       assert.deepStrictEqual(run(key, messy).saw.sort(), built, "the sources and its own build");
       assert.deepStrictEqual(list(at("probe", "out")), ["deep/r.txt"], "the results are where they are collected");
+      const copied = fs.statSync(path.join(tree, "data", "x y.txt")).mtimeMs;
       const again = run(key);
       assert.deepStrictEqual(again.saw.sort(), built, "nothing that the script itself left");
       assert.strictEqual(fs.readFileSync(path.join(tree, "App", "bin", "a.dll"), "utf8"), "built\nbuilt\n", "built on");
       assert.strictEqual(fs.readFileSync(path.join(tree, "App", "a.cs"), "utf8"), "old", "a changed source is back");
+      assert.strictEqual(
+        fs.statSync(path.join(tree, "data", "x y.txt")).mtimeMs,
+        copied,
+        "the rest is not copied again",
+      );
+      assert.strictEqual(fs.readFileSync(path.join(top, "outside"), "utf8"), "of the machine", "not written through");
+      assert.ok(!fs.lstatSync(path.join(tree, "probe", "go.sh")).isSymbolicLink(), "a file again");
       assert.ok(!fs.existsSync(path.join(tree, "empty")));
       assert.ok(!fs.existsSync(at("probe", "out")), "no result of the run before");
 

@@ -34,6 +34,7 @@ export function rememberBuildOutput(cwdRel: string): string {
  */
 export function enterCleanRun(key: string, results: readonly CollectPathSpec[]): string[] {
   const manifest = `"$WS/${RemoteManifestSha256File}"`;
+  const names = `awk '{print substr($0, 67)}' ${manifest} | tr '\\n' '\\0'`;
   return [
     `RUN="$WS/${RemoteRunFolder}"`,
     // A run that is cut off must not leave the results of an earlier one to be collected
@@ -45,12 +46,17 @@ export function enterCleanRun(key: string, results: readonly CollectPathSpec[]):
     'cd "$RUN/tree"',
     "fill_tree() {",
     "  set -e",
-    `  { awk '{print substr($0, 67)}' ${manifest} | tr '\\n' '\\0'; cat "$RUN/built"; } | LC_ALL=C sort -zu > "$RUN/keep"`,
+    `  { ${names}; cat "$RUN/built"; } | LC_ALL=C sort -zu > "$RUN/keep"`,
     '  find . ! -type d -print0 | LC_ALL=C sort -z | LC_ALL=C comm -z -13 "$RUN/keep" - | xargs -0 -r rm -f --',
     "  find . -mindepth 1 -type d -empty -delete",
-    // Copied files get the time of the copy, so that the build sees a change also when the file here is older
-    `  { LC_ALL=C sha256sum -c ${manifest} 2>/dev/null || true; } | sed -n 's/: FAILED\\( open or read\\)\\?$//p' |`,
-    `    tr '\\n' '\\0' | ( cd "$WS" && xargs -0 -r cp --parents -t "$RUN/tree" -- )`,
+    // The lines of the manifest that no file here matches. Not the messages of `sha256sum -c`: how they write a name
+    // depends on the version. Copied files get the time of the copy, so that the build sees a change also when the
+    // file is older than the one it replaces.
+    `  ${names} | LC_ALL=C sort -z > "$RUN/sent"`,
+    '  find . -type f -print0 | LC_ALL=C sort -z | LC_ALL=C comm -z -12 "$RUN/sent" - |',
+    '    xargs -0 -r sha256sum -t -- | LC_ALL=C sort > "$RUN/here"',
+    `  LC_ALL=C sort ${manifest} | LC_ALL=C comm -23 - "$RUN/here" | awk '{print substr($0, 67)}' | tr '\\n' '\\0' |`,
+    `    ( cd "$WS" && xargs -0 -r cp --remove-destination --parents -t "$RUN/tree" -- )`,
     `  [ ! -s ${manifest} ] || LC_ALL=C sha256sum --status -c ${manifest}`,
     "}",
     // A subshell of its own: `set -e` has no effect in a function that is called as a condition
