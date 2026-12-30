@@ -1,0 +1,711 @@
+#nullable enable
+// ReSharper disable All
+using System;
+using System.Collections.Generic;
+using Kassyi.Curius.Core;
+using static Kassyi.Curius.Tests.Shared.Differential.UsingSplitCalls;
+
+namespace Kassyi.Curius.Tests.Shared.Differential;
+
+/// <summary>Mixes its value into the log of its lane when it is disposed.</summary>
+public struct UsingSplitRecorder : IDisposable
+{
+    public long[] Log;
+    public int Slot;
+    public int Value;
+
+    public void Dispose()
+    {
+        Log[Slot] = ((Log[Slot] * 31) + Value + 1) % 1000003;
+    }
+}
+
+/// <summary>A recorder whose <c>using</c> runs the explicit implementation, not the public method.</summary>
+public struct UsingSplitExplicitRecorder : IDisposable
+{
+    public long[] Log;
+    public int Slot;
+    public int Value;
+
+    void IDisposable.Dispose()
+    {
+        Log[Slot] = ((Log[Slot] * 31) + Value + 1) % 1000003;
+    }
+
+    public void Dispose()
+    {
+        Log[Slot] = -1;
+    }
+}
+
+/// <summary>The device functions of <see cref="UsingSplitDifferentialKernels"/>.</summary>
+public static partial class UsingSplitCalls
+{
+    [GpuDeviceFunction]
+    public static int Log(long[] log, int t, int value)
+    {
+        log[t] = ((log[t] * 31) + value + 7) % 1000003;
+        return value;
+    }
+
+    [GpuDeviceFunction]
+    public static int LogOut(long[] log, int t, int value, out int next)
+    {
+        next = value + 1;
+        return Log(log, t, value);
+    }
+
+    [GpuDeviceFunction]
+    public static int Wait(long[] log, int t, int value)
+    {
+        Log(log, t, value);
+        Gpu.SyncThreads();
+        return value;
+    }
+
+    [GpuDeviceFunction]
+    public static int WaitOut(long[] log, int t, int value, out int next)
+    {
+        Log(log, t, value);
+        Gpu.SyncThreads();
+        next = value + 1;
+        return value;
+    }
+
+    [GpuDeviceFunction]
+    public static int FailIfOne(int value) =>
+        value == 1 ? throw new InvalidOperationException() : value;
+
+    [GpuDeviceFunction]
+    public static int Join(int first, int second) => (first * 7) + second;
+
+    [GpuDeviceFunction]
+    public static IEnumerable<int> Numbers()
+    {
+        yield return 1;
+        yield return 2;
+        yield return 3;
+    }
+}
+
+/// <summary>
+/// A <c>using</c> with a split point in an initializer. Every initializer, statement and <c>Dispose</c> mixes a number
+/// into the log of its lane, so a lost, repeated or misplaced one changes the log.
+/// <see cref="UsingSplitDifferentialOracle"/> holds the same bodies as plain C#.
+/// </summary>
+/// <remarks><c>ones</c> holds two ones that the compiler does not know.</remarks>
+[SkipSnapshotConsistency("Verified by UsingSplitDifferentialTests on every path, against the same bodies in plain C#")]
+public static partial class UsingSplitDifferentialKernels
+{
+    [GpuDeviceFunction]
+    private static int UsingInScope(long[] log, int t)
+    {
+        using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+            b = new UsingSplitRecorder { Log = log, Slot = t, Value = Wait(log, t, 4) };
+        return a.Value * b.Value;
+    }
+
+    // The second initializer waits: the first resource is open across the split
+    [GpuKernel]
+    public static void StatementLaterInitializerWaitsKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        using (UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+               b = new UsingSplitRecorder { Log = log, Slot = t, Value = Wait(log, t, 4) })
+        {
+            Log(log, t, a.Value + b.Value);
+        }
+
+        Log(log, t, 8);
+    }
+
+    [GpuKernel]
+    public static void DeclarationLaterInitializerWaitsKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        {
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+                b = new UsingSplitRecorder { Log = log, Slot = t, Value = Wait(log, t, 4) };
+            Log(log, t, a.Value + b.Value);
+        }
+
+        Log(log, t, 8);
+    }
+
+    // The state machine flattens the loop, so nothing but the lowering of the using ends the scope
+    [GpuKernel]
+    public static void DeclarationInLoopKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        for (int i = 0; i < 2; i++)
+        {
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+                b = new UsingSplitRecorder { Log = log, Slot = t, Value = Wait(log, t, 4 + i) };
+            Log(log, t, a.Value + b.Value);
+        }
+
+        Log(log, t, 8);
+    }
+
+    [GpuKernel]
+    public static void DeclarationInBranchKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        if (ones[0] == 1)
+        {
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = 3 },
+                b = new UsingSplitRecorder { Log = log, Slot = t, Value = Wait(log, t, 4) };
+            Log(log, t, a.Value + b.Value);
+        }
+        else
+        {
+            Log(log, t, 6);
+        }
+
+        Log(log, t, 8);
+    }
+
+    [GpuKernel]
+    public static void DeclarationInSwitchSectionKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        switch (ones[0])
+        {
+            case 1:
+            {
+                using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = 3 },
+                    b = new UsingSplitRecorder { Log = log, Slot = t, Value = Wait(log, t, 4) };
+                Log(log, t, a.Value + b.Value);
+                break;
+            }
+            default:
+                Log(log, t, 6);
+                break;
+        }
+
+        Log(log, t, 8);
+    }
+
+    [GpuKernel]
+    public static void ThreeVariablesKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        using (UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Wait(log, t, 3) },
+               b = new UsingSplitRecorder { Log = log, Slot = t, Value = Wait(log, t, 4) + a.Value },
+               c = new UsingSplitRecorder { Log = log, Slot = t, Value = Wait(log, t, 5) + b.Value })
+        {
+            Log(log, t, a.Value + b.Value + c.Value);
+        }
+
+        Log(log, t, 8);
+    }
+
+    // continue, break and the end of the body leave the scope
+    [GpuKernel]
+    public static void JumpsOutOfScopeKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        for (int i = 0; i < 4; i++)
+        {
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = 3 + i },
+                b = new UsingSplitRecorder { Log = log, Slot = t, Value = Wait(log, t, 4) };
+            if (i == 1)
+            {
+                continue;
+            }
+
+            if (i == 2)
+            {
+                break;
+            }
+
+            Log(log, t, a.Value + b.Value);
+        }
+
+        Log(log, t, 8);
+    }
+
+    [GpuKernel]
+    public static void ReturnInScopeKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        using (UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = 3 },
+               b = new UsingSplitRecorder { Log = log, Slot = t, Value = Wait(log, t, 4) })
+        {
+            if (ones[1] == 1)
+            {
+                Log(log, t, a.Value + b.Value);
+                return;
+            }
+        }
+
+        Log(log, t, 8);
+    }
+
+    // C# evaluates the first argument, which writes the log, before the call that waits
+    [GpuKernel]
+    public static void ArgumentBeforeWaitKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        using (UsingSplitRecorder a = new UsingSplitRecorder
+               {
+                   Log = log, Slot = t,
+                   Value = Join(Log(log, t, 3), Wait(log, t, 4))
+               })
+        {
+            Log(log, t, a.Value);
+        }
+
+        Log(log, t, 8);
+    }
+
+    // A using without a variable
+    [GpuKernel]
+    public static void ExpressionWaitsKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        using (new UsingSplitRecorder { Log = log, Slot = t, Value = Join(Log(log, t, 3), Wait(log, t, 4)) })
+        {
+            Log(log, t, 6);
+        }
+
+        Log(log, t, 8);
+    }
+
+    [GpuKernel]
+    public static void ExpressionShufflesKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        using (new UsingSplitRecorder
+               {
+                   Log = log, Slot = t,
+                   Value = Join(Log(log, t, 3), Warp.ShuffleSync(0xFFFFFFFFu, Log(log, t, 4), 0))
+               })
+        {
+            Log(log, t, 6);
+        }
+
+        Log(log, t, 8);
+    }
+
+    [GpuKernel]
+    public static void ExpressionInLoopKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        for (int i = 0; i < 4; i++)
+        {
+            using (new UsingSplitRecorder { Log = log, Slot = t, Value = Join(Log(log, t, 3), Wait(log, t, 4 + i)) })
+            {
+                if (i == 1)
+                {
+                    continue;
+                }
+
+                if (i == 2)
+                {
+                    break;
+                }
+
+                Log(log, t, 6);
+            }
+
+            Log(log, t, 7);
+        }
+
+        Log(log, t, 8);
+    }
+
+    // The expression of a using without a variable declares one, with and without a split point
+    [GpuKernel]
+    public static void ExpressionDeclaresVariableKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        using (new UsingSplitRecorder { Log = log, Slot = t, Value = LogOut(log, t, 3, out int q) * q })
+        {
+            Log(log, t, q);
+        }
+
+        using (new UsingSplitRecorder
+               {
+                   Log = log, Slot = t,
+                   Value = LogOut(log, t, 5, out int q) * Wait(log, t, 4) + q
+               })
+        {
+            Log(log, t, q);
+        }
+
+        Log(log, t, 8);
+    }
+
+    // C# scopes q to each using, so two of them may stand side by side
+    [GpuKernel]
+    public static void OutVariablesKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        using (UsingSplitRecorder a = new UsingSplitRecorder
+               {
+                   Log = log, Slot = t,
+                   Value = LogOut(log, t, 3, out int q) * Wait(log, t, 4) + q
+               })
+        {
+            Log(log, t, a.Value + q);
+        }
+
+        using (UsingSplitRecorder a = new UsingSplitRecorder
+               {
+                   Log = log, Slot = t,
+                   Value = WaitOut(log, t, 5, out int q) + q
+               })
+        {
+            Log(log, t, a.Value + q);
+        }
+
+        Log(log, t, 8);
+    }
+
+    // The frame of a call that waits writes its out argument on the last resume, also a discarded one
+    [GpuKernel]
+    public static void DiscardedOutArgumentsKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        using (UsingSplitRecorder a = new UsingSplitRecorder
+               {
+                   Log = log, Slot = t,
+                   Value = Log(log, t, 3) * WaitOut(log, t, 4, out _)
+               })
+        {
+            Log(log, t, a.Value);
+        }
+
+        using (UsingSplitRecorder a = new UsingSplitRecorder
+               {
+                   Log = log, Slot = t,
+                   Value = WaitOut(log, t, 5, out int _)
+               })
+        {
+            Log(log, t, a.Value);
+        }
+
+        {
+            using UsingSplitRecorder a = new UsingSplitRecorder
+                {
+                    Log = log, Slot = t,
+                    Value = WaitOut(log, t, 6, out var _)
+                };
+            Log(log, t, a.Value);
+        }
+
+        int plain = Log(log, t, 3) * WaitOut(log, t, 7, out _);
+        Log(log, t, plain);
+    }
+
+    // A variable may have the name _, and then the argument is no discard
+    [GpuKernel]
+    public static void OutArgumentNamedUnderscoreKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        int _ = 9;
+        using (UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = WaitOut(log, t, 4, out _) })
+        {
+            Log(log, t, a.Value + _);
+        }
+
+        Log(log, t, 8);
+    }
+
+    // The using lives in the frame of a device function that the kernel resumes
+    [GpuKernel]
+    public static void DeviceFunctionScopeKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        Log(log, t, UsingInScope(log, t));
+        Log(log, t, 8);
+    }
+
+    // The scope of a labeled using declaration holds a split point: only the state that ends it disposes it
+    [GpuKernel]
+    public static void LabeledDeclarationBeforeWaitKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        for (int i = 0; i < 4; i++)
+        {
+            if (i == ones[0])
+            {
+                goto open;
+            }
+
+            Log(log, t, 9);
+            open:
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3 + i) };
+            Log(log, t, Wait(log, t, 4));
+            if (i == 1)
+            {
+                continue;
+            }
+
+            Log(log, t, Wait(log, t, 5));
+            if (i == 2)
+            {
+                break;
+            }
+
+            Log(log, t, a.Value);
+        }
+
+        Log(log, t, 8);
+    }
+
+    // C# calls the implementation of the interface, not the public method of the same name
+    [GpuKernel]
+    public static void ExplicitDisposeKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        using (UsingSplitExplicitRecorder a = new UsingSplitExplicitRecorder
+               {
+                   Log = log, Slot = t,
+                   Value = Log(log, t, 3)
+               },
+               b = new UsingSplitExplicitRecorder { Log = log, Slot = t, Value = Wait(log, t, 4) })
+        {
+            Log(log, t, a.Value + b.Value);
+        }
+
+        Log(log, t, 8);
+    }
+
+    // Reading the mask makes the stack models lower the kernel too. C# scopes q to each using
+    [GpuKernel]
+    public static void ActiveMaskBeforeKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        if (ones[0] == 1)
+        {
+            Log(log, t, Warp.ActiveMask() != 0u ? 1 : 0);
+        }
+
+        using (UsingSplitRecorder a = new UsingSplitRecorder
+               {
+                   Log = log, Slot = t,
+                   Value = LogOut(log, t, 3, out int q) * Wait(log, t, 4) + q
+               },
+               b = new UsingSplitRecorder { Log = log, Slot = t, Value = Join(Log(log, t, 5), Wait(log, t, a.Value)) })
+        {
+            Log(log, t, a.Value + b.Value + q);
+        }
+
+        using (UsingSplitRecorder a = new UsingSplitRecorder
+               {
+                   Log = log, Slot = t,
+                   Value = LogOut(log, t, 2, out int q) * Wait(log, t, 6) + q
+               })
+        {
+            Log(log, t, a.Value + q);
+        }
+
+        Log(log, t, 8);
+    }
+
+    [GpuKernel]
+    public static void ForEachBodyKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        foreach (int one in ones)
+        {
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = one },
+                b = new UsingSplitRecorder { Log = log, Slot = t, Value = Wait(log, t, 4) };
+            if (one == t)
+            {
+                continue;
+            }
+
+            Log(log, t, a.Value + b.Value);
+        }
+
+        Log(log, t, 8);
+    }
+
+    // The body of the foreach is copied into the iterator, so its goto to a later state has no place in the source
+    [GpuKernel]
+    public static void ForEachBodyJumpsToStateKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        {
+            if (ones[0] == 1)
+            {
+                goto open;
+            }
+
+            Log(log, t, 9);
+            open:
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) };
+            Log(log, t, Warp.ShuffleSync(0xFFFFFFFFu, 5, 0));
+            foreach (int n in Numbers())
+            {
+                if (n == 2)
+                {
+                    goto done;
+                }
+
+                Log(log, t, n);
+            }
+
+            Log(log, t, Warp.ShuffleSync(0xFFFFFFFFu, 6, 0));
+        }
+
+        done:
+        Log(log, t, 8);
+    }
+
+    [GpuKernel]
+    public static void ForEachBodyJumpsToCaseKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        switch (ones[0])
+        {
+            case 1:
+            {
+                using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = 3 },
+                    b = new UsingSplitRecorder { Log = log, Slot = t, Value = Wait(log, t, 4) };
+                foreach (int n in Numbers())
+                {
+                    if (n == 2)
+                    {
+                        goto case 2;
+                    }
+
+                    Log(log, t, n);
+                }
+
+                break;
+            }
+            case 2:
+                Log(log, t, 6);
+                break;
+        }
+
+        Log(log, t, 8);
+    }
+
+    // The IR leaves this shuffle, so the syntax passes carry q and p into the later state
+    [GpuKernel]
+    public static void OutVariableOfEarlierInitializerKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        using (UsingSplitRecorder a = new UsingSplitRecorder
+               {
+                   Log = log, Slot = t,
+                   Value = LogOut(log, t, 3, out int q)
+               },
+               b = new UsingSplitRecorder
+               {
+                   Log = log, Slot = t,
+                   Value = ones[0] is int p && Warp.ShuffleSync(0xFFFFFFFFu, p, 0) == 1 ? p + 3 : (p = 9)
+               })
+        {
+            Log(log, t, a.Value + b.Value + q + p);
+        }
+
+        Log(log, t, 8);
+    }
+
+    // The IR leaves this declaration, so the syntax passes split its variables
+    [GpuKernel]
+    public static void DeclarationWithSwitchExpressionKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        {
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+                b = new UsingSplitRecorder
+                {
+                    Log = log, Slot = t,
+                    Value = (ones[0] switch { 1 => 2, _ => 3 }) + Wait(log, t, 4)
+                };
+            Log(log, t, a.Value + b.Value);
+        }
+
+        Log(log, t, 8);
+    }
+
+    // Two variables of one name and different types get different names in the frame
+    [GpuKernel]
+    public static void SameNameOfTwoTypesKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        using (UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = 3 },
+               b = new UsingSplitRecorder { Log = log, Slot = t, Value = Wait(log, t, 4) })
+        {
+            Log(log, t, a.Value + b.Value);
+        }
+
+        using (UsingSplitExplicitRecorder a = new UsingSplitExplicitRecorder { Log = log, Slot = t, Value = 5 },
+               b = new UsingSplitExplicitRecorder { Log = log, Slot = t, Value = Wait(log, t, 6) })
+        {
+            Log(log, t, a.Value + b.Value);
+        }
+
+        Log(log, t, 8);
+    }
+
+    // No split point: the switch stays, and the copy of the foreach body does not hold it. Each jump leaves the using
+    [GpuKernel]
+    public static void ForEachBodyJumpsToCaseWithoutWaitKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        switch (ones[0])
+        {
+            case 1:
+                foreach (int n in Numbers())
+                {
+                    using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = n + 3 };
+                    if (n == 2)
+                    {
+                        goto case 2;
+                    }
+
+                    Log(log, t, n);
+                }
+
+                break;
+            case 2:
+                foreach (int n in Numbers())
+                {
+                    using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = n + 4 };
+                    if (n == 3)
+                    {
+                        goto default;
+                    }
+
+                    Log(log, t, n);
+                }
+
+                break;
+            default:
+                Log(log, t, 6);
+                break;
+        }
+
+        Log(log, t, 8);
+    }
+
+    // failing: 0 the first initializer, 1 the second one after its wait, 2 the body, any other value nothing
+    [GpuKernel]
+    public static void FailureKernel(long[] log, int failing)
+    {
+        int t = ThreadIndex.X;
+        using (UsingSplitRecorder a = new UsingSplitRecorder
+               {
+                   Log = log, Slot = t,
+                   Value = FailIfOne(failing == 0 ? 1 : 3)
+               },
+               b = new UsingSplitRecorder
+               {
+                   Log = log, Slot = t,
+                   Value = Wait(log, t, 4) + FailIfOne(failing == 1 ? 1 : 3)
+               })
+        {
+            Log(log, t, FailIfOne(failing == 2 ? 1 : 6));
+        }
+
+        Log(log, t, 8);
+    }
+}

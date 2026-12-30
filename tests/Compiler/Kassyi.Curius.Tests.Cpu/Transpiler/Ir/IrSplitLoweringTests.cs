@@ -155,7 +155,7 @@ public class IrSplitLoweringTests
                 .Statement
             : prepared.Statements.Single();
         var printer = new IrLoweredSyntaxPrinter(IrSyntaxIndex.Build(target, statements.TreeOrdinal),
-            new LoweringTempNames(), model.Compilation);
+            new LoweringTempNames(), model, ownsScope: false);
         var output = ImmutableArray.CreateBuilder<StatementSyntax>();
 
         var result = printer.TryPrint(lowered, target, output, out _);

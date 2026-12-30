@@ -222,6 +222,7 @@ public class StateMachineOnlyFormFinderTests(ITestOutputHelper output)
     {
         var isKernel = StackOnlyExecution.IsKernel(symbol);
         if (IrCoverageInputs.IsUnlowerableGenericDeclaration(symbol, compilation) ||
+            IrCoverageInputs.IsRefusedDiagnosticsCase(declaration, model, symbol) ||
             (isKernel
                 ? !KernelDeclaration.IsLaunchable(symbol, compilation, CancellationToken.None)
                 : AsyncDefinitions.IsLeftOut(symbol, compilation) || GenericDefinitions.IsLeftOut(symbol, compilation)))

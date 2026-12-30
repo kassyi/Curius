@@ -44,4 +44,29 @@ public class UsingDiagnosticsTests
             [(Analyzer, 64, 16, 64, 19)],
             diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "not a user struct"));
     }
+
+    // Lines 32, 44 and 57: a pattern variable, and a switch expression in front of the split, in a kernel and in a
+    // device function. The lowering reports each one too: csc drops the diagnostics of the analyzer when a declaration
+    // of the compilation has an error. LaterInitializerKernel is not reported
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task BarrierInInitializer_OrderCannotBeKept_ReportsCuri0003AtSplit(string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(
+            "Diagnostics/UsingSplitInitializer.cu.cs", dialect);
+
+        Assert.Equal(
+            [
+                (Analyzer, 32, 92, 32, 99),
+                (DiagnosticOrigin.Generator, 32, 92, 32, 99),
+                (Analyzer, 44, 67, 44, 74),
+                (DiagnosticOrigin.Generator, 44, 67, 44, 74),
+                (Analyzer, 57, 67, 57, 74),
+                (DiagnosticOrigin.Generator, 57, 67, 57, 74)
+            ],
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "barrier in the scope of a using"));
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.InternalCompilerError.Id));
+    }
 }
