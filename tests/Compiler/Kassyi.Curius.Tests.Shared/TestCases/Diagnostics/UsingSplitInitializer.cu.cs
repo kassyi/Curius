@@ -80,8 +80,9 @@ public static partial class UsingSplitInitializerKernels
         }
     }
 
-    // The when clause is reported, and the using in its section adds no error to it
-    [GpuKernel]
+    // The when clause is reported, and the using in its section adds no error to it. Without the model it runs on
+    // stacks
+    [GpuKernel(CpuExecutionModel.StateMachine)]
     [SkipSnapshotConsistency("Diagnostics case")]
     public static void UsingInSwitchWithWhen(int[] a, int[] o)
     {

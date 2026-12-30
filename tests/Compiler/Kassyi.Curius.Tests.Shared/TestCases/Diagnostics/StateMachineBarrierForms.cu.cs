@@ -121,8 +121,8 @@ public static partial class StateMachineBarrierFormsKernels
         return value + 1;
     }
 
-    // The switch is reported, and the using in its section adds no error to it
-    [GpuKernel]
+    // The switch is reported, and the using in its section adds no error to it. Without the model it runs on stacks
+    [GpuKernel(CpuExecutionModel.StateMachine)]
     public static void UsingInNullableSwitch(int[] a, int[] o)
     {
         int tid = ThreadIndex.X;

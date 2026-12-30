@@ -63,8 +63,8 @@ internal sealed class UsingAcrossStates(SemanticModel? semanticModel, LoweringTe
     }
 
     // [WHY] Only inside the statements that a later pass flattens: any other one keeps its statements inside, where
-    // NestSections finds no marker. A split point in it is reported (CURI0003, CURI0062), so its using statements stay
-    // as they are and add no error of their own
+    // NestSections finds no marker. A split point in it is reported (CURI0003, CURI0043, CURI0062), so its using
+    // statements stay as they are and add no error of their own
     public override SyntaxNode? Visit(SyntaxNode? node) =>
         node is AnonymousFunctionExpressionSyntax || (node is StatementSyntax statement && !IsFlattened(statement))
             ? node
@@ -237,7 +237,9 @@ internal sealed class UsingAcrossStates(SemanticModel? semanticModel, LoweringTe
         {
             foreach (var statement in section.Statements)
             {
-                if (statement.DescendantNodes().AsStackEnumerable().Any(static node => node.HasAnnotation(s_open)))
+                if (statement.GetAnnotatedNodes(s_open)
+                    .AsStackEnumerable()
+                    .Any(statement, static (node, outer) => node != outer))
                 {
                     throw new InvalidOperationException($"Curius: internal error: a {statement.Kind()} around a " +
                                                         "using was not flattened (please report this Curius bug).");
