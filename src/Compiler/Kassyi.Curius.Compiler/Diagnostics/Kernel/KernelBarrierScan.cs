@@ -1,3 +1,6 @@
+using Kassyi.Curius.Compiler.Ir.Splitting;
+using Kassyi.Curius.Compiler.Lowering;
+
 namespace Kassyi.Curius.Compiler.Diagnostics.Kernel;
 
 /// <summary>
@@ -45,6 +48,35 @@ internal sealed class KernelBarrierScan(
     /// </summary>
     public ImmutableArray<(SyntaxNode Barrier, SyncScope Scope, bool IsCall)>.Builder SyncPoints { get; } =
         ImmutableArray.CreateBuilder<(SyntaxNode Barrier, SyncScope Scope, bool IsCall)>();
+
+    private UsingSplitDecision? _usings;
+    private UsingSplitDecision? _stackUsings;
+
+    /// <summary>
+    /// Whether the lowering cannot keep the order of the initializers of <paramref name="using"/> across a split. The
+    /// answer does not depend on the CPU model of the project; the stack form is asked for where its body is lowered.
+    /// </summary>
+    internal bool IsLeftBySplitPass(StatementSyntax @using)
+    {
+        if (SemanticModel.GetDeclaredSymbol<IMethodSymbol>(Method) is not { } owner)
+        {
+            return true;
+        }
+
+        _usings ??= AstLoweringPipeline.DecideUsings(Method, SemanticModel, owner, IrSpillForm.Frame);
+        if (_usings.IsLeft(@using))
+        {
+            return true;
+        }
+
+        if (!SuspensionAnalysis.ReachesActiveMaskOnStack(owner, SemanticModel.Compilation))
+        {
+            return false;
+        }
+
+        _stackUsings ??= AstLoweringPipeline.DecideUsings(Method, SemanticModel, owner, IrSpillForm.Stack);
+        return _stackUsings.IsLeft(@using);
+    }
 
     private readonly Dictionary<SyntaxNode, string> _syncPointNames = new();
 

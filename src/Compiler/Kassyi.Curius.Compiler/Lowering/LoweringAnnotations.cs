@@ -102,6 +102,11 @@ public static class LoweringAnnotations
     /// </summary>
     public const string StateMachineReturnAnnotationKind = "StateMachineReturn";
 
+    /// <summary>
+    /// On a <c>goto case</c> that goes to a state of the state machine, not to a section of a switch of the user.
+    /// </summary>
+    public const string StateMachineGotoAnnotationKind = "StateMachineGoto";
+
     /// <summary>Annotation kind that marks the root block of a state machine with a split point (#944).</summary>
     public const string SplitStateMachineAnnotationKind = "CuriusSplitStateMachine";
 

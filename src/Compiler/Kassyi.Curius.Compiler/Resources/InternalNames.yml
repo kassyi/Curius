@@ -97,6 +97,8 @@ ManagedVersion:
     # Binds the receiver of a reduced extension method group to its managed version at the time the delegate is created
     # (__curius_bind(receiver, global::Type.__curius_managed_F), #940).
     Bind: { Value: __curius_bind, Managed: ManagedGpuContext.Bind.cs }
+    # Disposes the variable of a using that lives across the states of a state machine, in place.
+    DisposeInPlace: { Value: __curius_dispose_in_place, Managed: ManagedGpuContext.Dispose.cs }
 
 StackModel:
   Summary: >-
@@ -320,6 +322,10 @@ Using:
     DonePrefix: __curius_using_done_
     # The value of a return that leaves a using, kept while the usings it leaves are disposed
     ReturnValue: __curius_using_return
+    # Marks, inside the lowering only, where the scope of a using that lives across states opens (UsingAcrossStates)
+    OpenMarker: __curius_using_open
+    # __curius_using_kept_<level>: set by a jump to a state in the scope of the using, which does not dispose it
+    KeptPrefix: __curius_using_kept_
 
 Launcher:
   Summary: Locals of the CPU C++ launcher and the managed wrappers. Kernel parameters share their scope.

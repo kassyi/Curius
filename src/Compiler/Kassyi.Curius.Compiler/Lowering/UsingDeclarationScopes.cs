@@ -24,12 +24,6 @@ namespace Kassyi.Curius.Compiler.Lowering;
 /// the block. A function that nothing calls so early but that reads a variable of the scope goes into the statement,
 /// wherever the source declares it.
 /// </para>
-/// <para>
-/// [WHY] On the state machine a declaration of several variables stays as it is when a later initializer holds a split
-/// point (<see cref="WaitsInLaterInitializer"/>): the passes before this one have put the split in front of the whole
-/// declaration, where a statement would not bring back the order. Such a declaration still runs out of order, and in a
-/// branch or loop that is flattened nothing disposes its variables (#3372).
-/// </para>
 /// </remarks>
 /// <param name="semanticModel">The semantic model of the tree of the method, or none for a body built by a
 /// test.</param>
@@ -43,9 +37,15 @@ internal sealed class UsingDeclarationScopes(SemanticModel? semanticModel, bool 
     : CSharpSyntaxRewriter, IBlockLoweringPass
 {
     /// <inheritdoc />
-    public BlockSyntax Rewrite(BlockSyntax block) =>
-        Visit(block) as BlockSyntax
-        ?? throw new InvalidOperationException("Rewriting using declarations removed the block.");
+    public BlockSyntax Rewrite(BlockSyntax block)
+    {
+        var rewritten = Visit(block) as BlockSyntax
+                        ?? throw new InvalidOperationException("Rewriting using declarations removed the block.");
+        // [WHY] A label of a using declaration now holds the scope of the declaration, which may hold a split point
+        // that the declaration itself does not: the label is detached from it like any other
+        // (LabeledStatementSplitter). The stack form has no states and keeps the label
+        return movesFunctions ? LabeledStatementSplitter.Split(rewritten) : rewritten;
+    }
 
     public override SyntaxNode VisitParenthesizedLambdaExpression(ParenthesizedLambdaExpressionSyntax node) => node;
 
@@ -67,8 +67,7 @@ internal sealed class UsingDeclarationScopes(SemanticModel? semanticModel, bool 
         var statements = block.Statements;
         for (var i = 0; i < statements.Count; i++)
         {
-            if (!UsingCpuEmitter.TryGetUsingDeclaration(statements[i], out var declaration) ||
-                (movesFunctions && WaitsInLaterInitializer(declaration.Declaration, semanticModel)))
+            if (!UsingCpuEmitter.TryGetUsingDeclaration(statements[i], out var declaration))
             {
                 continue;
             }
@@ -100,35 +99,6 @@ internal sealed class UsingDeclarationScopes(SemanticModel? semanticModel, bool 
 
         return block;
     }
-
-    /// <summary>
-    /// Whether the initializer of the second or a later variable of <paramref name="declaration"/> holds a call that
-    /// splits the state machine in the source, where the hoisting passes have not moved it yet.
-    /// </summary>
-    public static bool WaitsInLaterInitializer(VariableDeclarationSyntax declaration, SemanticModel? model)
-    {
-        for (var i = 1; model != null && i < declaration.Variables.Count; i++)
-        {
-            var symbol = LoweringIdentity.ForDeclaration(declaration.Variables[i], model).Symbol;
-            if (symbol is { DeclaringSyntaxReferences: [var reference] } &&
-                reference.GetSyntax() is VariableDeclaratorSyntax { Initializer: { } initializer } &&
-                HoldsSplit(initializer, model.Compilation.GetCachedSemanticModel(initializer.SyntaxTree)))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static bool HoldsSplit(SyntaxNode node, SemanticModel model) =>
-        node.DescendantNodes()
-            .AsStackEnumerable()
-            .Any(model, static (descendant, model) =>
-                descendant is InvocationExpressionSyntax call &&
-                model.GetSymbol(call) is IMethodSymbol callee &&
-                AstLoweringPipeline.ClassifySplitPoint(callee, model.Compilation) is not null
-            );
 
     // One using declaration per variable, the first one under the labels of statements[index]. C# defines a declaration
     // of several resources as one using for each, nested in their order
@@ -249,7 +219,7 @@ internal sealed class UsingDeclarationScopes(SemanticModel? semanticModel, bool 
 
     // Plans the move of a local in front of anchor. False for a form of declaration that is not listed: a pattern that
     // no rule writes, or a body without a semantic model
-    private bool TryAddMoves(SyntaxNode node, StatementSyntax anchor, LocalMovePlan plan)
+    internal bool TryAddMoves(SyntaxNode node, StatementSyntax anchor, LocalMovePlan plan)
     {
         switch (node)
         {

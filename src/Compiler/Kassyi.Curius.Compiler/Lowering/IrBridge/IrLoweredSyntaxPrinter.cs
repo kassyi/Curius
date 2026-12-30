@@ -36,9 +36,15 @@ namespace Kassyi.Curius.Compiler.Lowering;
 /// </remarks>
 /// <param name="index">The syntax of the prepared statement.</param>
 /// <param name="names">The names of the temporaries of the method.</param>
-/// <param name="compilation">The compilation of the method.</param>
-internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNames names, Compilation compilation)
+/// <param name="semanticModel">The semantic model of the body.</param>
+/// <param name="ownsScope">
+/// Whether the caller puts what is written into a block of its own, so that no name around the statement is in the
+/// scope of the out variables declared there (the resources of a <c>using</c> statement).
+/// </param>
+internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNames names, SemanticModel semanticModel,
+    bool ownsScope)
 {
+    private readonly Compilation _compilation = semanticModel.Compilation;
     private readonly Dictionary<IrVariable, Temporary> _temporaries = [];
     private readonly Dictionary<IrVariable, IrSpillTemporary> _made = [];
 
@@ -59,7 +65,7 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
             _made[temporary.Variable] = temporary;
         }
 
-        var head = new OutDeclarationHead(output, output.Count, prepared);
+        var head = new OutDeclarationHead(output, output.Count, prepared, ownsScope);
         foreach (var statement in lowered.Statements)
         {
             if (ReferenceEquals(statement, lowered.Remaining))
@@ -178,7 +184,7 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
         if (made.Kind == IrTemporaryKind.Reference)
         {
             output.Add(LoweringSyntax.DeclareReference(Name(declaration.Variable, made.Kind, origin),
-                value.WithoutTrivia(), origin, compilation, declaration.Variable.RefKind == RefKind.RefReadOnly));
+                value.WithoutTrivia(), origin, _compilation, declaration.Variable.RefKind == RefKind.RefReadOnly));
             return true;
         }
 
@@ -195,10 +201,10 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
 
         var name = Name(declaration.Variable, made.Kind, origin);
         output.Add(made.Kind == IrTemporaryKind.Argument
-            ? LoweringSyntax.DeclareTemporary(name, value.WithoutTrivia().WithSpilledTypeSpanFrom(origin, compilation),
-                origin, compilation, new SyntaxAnnotation(LoweringAnnotations.ArgumentTempAnnotationKind))
-            : LoweringSyntax.DeclareTemporary(name, value.WithSpilledTypeSpanFrom(origin, compilation), origin,
-                compilation));
+            ? LoweringSyntax.DeclareTemporary(name, value.WithoutTrivia().WithSpilledTypeSpanFrom(origin, _compilation),
+                origin, _compilation, new SyntaxAnnotation(LoweringAnnotations.ArgumentTempAnnotationKind))
+            : LoweringSyntax.DeclareTemporary(name, value.WithSpilledTypeSpanFrom(origin, _compilation), origin,
+                _compilation));
         return true;
     }
 
@@ -341,9 +347,9 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
 
         var declaration = LoweringSyntax.DeclareTemporary(
             names.NextArgument(),
-            location.WithoutTrivia().WithSpilledTypeSpanFrom(origin, compilation),
+            location.WithoutTrivia().WithSpilledTypeSpanFrom(origin, _compilation),
             origin,
-            compilation,
+            _compilation,
             new SyntaxAnnotation(LoweringAnnotations.ArgumentTempAnnotationKind)
         );
         output.Add(SyntaxFactory.Block(declaration));
@@ -401,7 +407,9 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
     // [WHY] A call that splits declares its out locals before it: the callee writes them on its last resume. C# scopes an
     // out variable to the statement, so an operand evaluated before the call may assign or read it (out int x, x = 7):
     // the declaration goes before the first statement written for the statement, also from a branch of a conditional
-    private static InvocationExpressionSyntax DeclareOutArguments(InvocationExpressionSyntax call,
+    // A discard gets a variable of its own: the frame of the callee writes through a reference, and nothing can refer
+    // to _
+    private InvocationExpressionSyntax DeclareOutArguments(InvocationExpressionSyntax call,
         ref OutDeclarationHead head)
     {
         var arguments = call.ArgumentList.Arguments;
@@ -417,10 +425,32 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
                 head.Add(statement, designation.Identifier.ValueText);
                 arguments = arguments.Replace(argument, argument.WithExpression(reference));
             }
+            else if (IsDiscard(argument))
+            {
+                var name = names.NextArgument();
+                var value = SyntaxFactory.LiteralExpression(SyntaxKind.DefaultLiteralExpression)
+                    .WithOriginalSpanFrom(argument.Expression);
+                head.Add(LoweringSyntax.DeclareTemporary(name, value, argument.Expression, _compilation), name);
+                arguments = arguments.Replace(argument, argument.WithExpression(
+                    SyntaxFactory.IdentifierName(name).WithSpilledTypeSpanFrom(argument.Expression, _compilation)
+                        .WithTriviaFrom(argument.Expression)));
+            }
         }
 
         return call.WithArgumentList(call.ArgumentList.WithArguments(arguments));
     }
+
+    // out _, out var _ or out T _
+    private bool IsDiscard(ArgumentSyntax argument) =>
+        argument.RefKindKeyword.IsKind(SyntaxKind.OutKeyword) &&
+        argument.Expression switch
+        {
+            DeclarationExpressionSyntax { Designation: DiscardDesignationSyntax } => true,
+            // [WHY] A variable may have the name _, and then the callee writes that variable
+            IdentifierNameSyntax { Identifier.ValueText: "_" } name =>
+                semanticModel.GetSymbol(name) is IDiscardSymbol,
+            _ => false
+        };
 
     // The copy of the syntax of an expression, with the nodes the plan replaced read from their temporaries
     private bool TryPrintExpression(IrExpression expression, [NotNullWhen(true)] out ExpressionSyntax? printed)
@@ -520,8 +550,8 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
         var name = SyntaxFactory.IdentifierName(temporary.Name);
         return temporary.Kind switch
         {
-            IrTemporaryKind.Reference => LoweringSyntax.ReferenceTo(temporary.Name, temporary.Origin, compilation),
-            _ => name.WithSpilledTypeSpanFrom(temporary.Origin, compilation)
+            IrTemporaryKind.Reference => LoweringSyntax.ReferenceTo(temporary.Name, temporary.Origin, _compilation),
+            _ => name.WithSpilledTypeSpanFrom(temporary.Origin, _compilation)
         };
     }
 
@@ -546,7 +576,7 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
     // A statement with any other parent (a label) is declined, so that its scope is never changed.
     // Known limit: only the block that holds the statement is read, not the blocks around it
     private struct OutDeclarationHead(
-        ImmutableArray<StatementSyntax>.Builder output, int index, StatementSyntax statement)
+        ImmutableArray<StatementSyntax>.Builder output, int index, StatementSyntax statement, bool ownsScope)
     {
         private HashSet<string>? _namesOfTheScope;
         private bool _scopeRead;
@@ -557,7 +587,7 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
         {
             if (!_scopeRead)
             {
-                _namesOfTheScope = NamesDeclaredBesides(statement);
+                _namesOfTheScope = ownsScope ? [] : NamesDeclaredBesides(statement);
                 _scopeRead = true;
             }
 

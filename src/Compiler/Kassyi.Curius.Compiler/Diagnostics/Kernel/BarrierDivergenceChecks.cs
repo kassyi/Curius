@@ -1,3 +1,5 @@
+using Kassyi.Curius.Compiler.Lowering;
+
 namespace Kassyi.Curius.Compiler.Diagnostics.Kernel;
 
 /// <summary>Where a barrier stands: divergence (CURI0037), <c>fixed</c> (CURI0043), <c>using</c> scopes (CURI0003) and local functions (CURI0045) (<see cref="KernelBarrierValidator"/>).</summary>
@@ -22,7 +24,11 @@ internal static class BarrierDivergenceChecks
                         barrier.GetLocation());
                     break;
                 // CURI0003: the state machine would leave the scope of the resource at the barrier and dispose it
-                case UsingStatementSyntax:
+                case UsingStatementSyntax usingStatement when usingStatement.Statement.Span.Contains(barrier.Span):
+                // [WHY] The lowering splits at invocations only, so a constructor or a property that suspends is left
+                case UsingStatementSyntax @using when UsingSplitDecision.IsInResources(@using, barrier.Span) &&
+                                                      (barrier is not InvocationExpressionSyntax ||
+                                                       scan.IsLeftBySplitPass(@using)):
                 case BlockSyntax block when SplitPointPlacement.IsInUsingDeclarationScope(block, barrier):
                     scan.Context.ReportDiagnostic(
                         CuriusDiagnostics.UnsupportedSyntax,

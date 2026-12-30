@@ -159,16 +159,20 @@ internal static class LocalDeclarationMover
                         .WithSpilledTypeSpanFrom(declaration.Type)
                 )
                 .WithSpilledTypeSpanFrom(declaration.Type);
+            // [WHY] A split point behind the test puts the value of the test into a temporary, whose type comes from
+            // the expression: the written one is not in the source, so it names the is expression it stands for
             var both = SyntaxFactory.ParenthesizedExpression(
                 SyntaxFactory.BinaryExpression(
                     SyntaxKind.LogicalAndExpression,
                     test.WithoutTrivia(),
                     SyntaxFactory.BinaryExpression(
-                        SyntaxKind.IsExpression, assignment, declaration.Type.WithoutTrivia())
-                )
-            );
+                            SyntaxKind.IsExpression, assignment, declaration.Type.WithoutTrivia())
+                        .WithSpilledTypeSpanFrom(node)
+                ).WithSpilledTypeSpanFrom(node)
+            ).WithSpilledTypeSpanFrom(node);
             return (isNegated
                     ? (ExpressionSyntax)SyntaxFactory.PrefixUnaryExpression(SyntaxKind.LogicalNotExpression, both)
+                        .WithSpilledTypeSpanFrom(node)
                     : both)
                 .NormalizeWhitespace()
                 .WithTriviaFrom(node);

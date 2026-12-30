@@ -1,3 +1,4 @@
+using System.Globalization;
 using Kassyi.Curius.Compiler.Analysis;
 
 namespace Kassyi.Curius.Compiler.Lowering;
@@ -111,7 +112,7 @@ public class StateMachineLowerer(bool isDeviceFunction = false, SemanticModel? s
         }
 
         // switch (__curius_state) { case 0: { ... } case 1: { ... } ... }
-        functions.Add(sections.ToSwitch());
+        functions.Add(sections.ToSwitch(semanticModel));
         return SyntaxFactory.Block(functions);
     }
 
@@ -265,11 +266,9 @@ public class StateMachineLowerer(bool isDeviceFunction = false, SemanticModel? s
     // The switch sections built so far, the statements of the section being built and the state it has
     private sealed class SectionBuilder
     {
-        private readonly ImmutableArray<SwitchSectionSyntax>.Builder _cases =
-            ImmutableArray.CreateBuilder<SwitchSectionSyntax>();
+        private readonly List<StateSection> _sections = [];
 
-        private readonly ImmutableArray<StatementSyntax>.Builder _statements =
-            ImmutableArray.CreateBuilder<StatementSyntax>();
+        private List<StatementSyntax> _statements = [];
 
         private LabeledStatementSyntax? _sectionLabel;
 
@@ -288,7 +287,7 @@ public class StateMachineLowerer(bool isDeviceFunction = false, SemanticModel? s
             {
                 // __curius_state = <next state>; return;
                 _statements.Add(CreateStateAssignment(nextState));
-                _statements.Add(CreateSuspendingReturn());
+                _statements.Add(CreateSuspendingReturn(nextState));
             }
             else
             {
@@ -304,32 +303,34 @@ public class StateMachineLowerer(bool isDeviceFunction = false, SemanticModel? s
         /// <summary>Adds the section being built to the switch.</summary>
         public void CommitSection()
         {
-            // case <state>: { <statements> }
-            var label = SyntaxFactory.CaseSwitchLabel(
-                SyntaxFactory.LiteralExpression(SyntaxKind.NumericLiteralExpression, SyntaxFactory.Literal(State))
-            );
-            var block = SyntaxFactory.Block(_statements);
-            // case <state>: [<label>: ;] { <statements> }
-            var statements = _sectionLabel != null
-                ? SyntaxFactory.List<StatementSyntax>([_sectionLabel, block])
-                : SyntaxFactory.SingletonList<StatementSyntax>(block);
-            _cases.Add(
-                SyntaxFactory.SwitchSection(
-                    SyntaxFactory.SingletonList<SwitchLabelSyntax>(label),
-                    statements
-                )
-            );
-
-            _statements.Clear();
+            _sections.Add(new StateSection(State, _sectionLabel, _statements));
+            _statements = [];
             _sectionLabel = null;
         }
 
         // switch (__curius_state) { <sections> }
-        public SwitchStatementSyntax ToSwitch() =>
-            SyntaxFactory.SwitchStatement(
+        public SwitchStatementSyntax ToSwitch(SemanticModel? semanticModel)
+        {
+            UsingAcrossStates.NestSections(_sections, semanticModel);
+            return SyntaxFactory.SwitchStatement(
                 SyntaxFactory.IdentifierName(CuriusInternalNames.StateMachine.State),
-                SyntaxFactory.List(_cases)
+                SyntaxFactory.List(_sections.ConvertAll(ToSwitchSection))
             );
+        }
+
+        // case <state>: [<label>: ;] { <statements> }
+        private static SwitchSectionSyntax ToSwitchSection(StateSection section)
+        {
+            var label = SyntaxFactory.CaseSwitchLabel(SyntaxFactory.LiteralExpression(
+                SyntaxKind.NumericLiteralExpression, SyntaxFactory.Literal(section.State)));
+            var block = SyntaxFactory.Block(section.Statements);
+            return SyntaxFactory.SwitchSection(
+                SyntaxFactory.SingletonList<SwitchLabelSyntax>(label),
+                section.Label != null
+                    ? SyntaxFactory.List<StatementSyntax>([section.Label, block])
+                    : SyntaxFactory.SingletonList<StatementSyntax>(block)
+            );
+        }
     }
 
     // Emits: if (!__curius_resume(<call>, <frame index>[, <result target>])) { __curius_state = <resume state>; return; }
@@ -370,15 +371,16 @@ public class StateMachineLowerer(bool isDeviceFunction = false, SemanticModel? s
             SyntaxFactory.PrefixUnaryExpression(SyntaxKind.LogicalNotExpression, resume),
             SyntaxFactory.Block(
                 CreateStateAssignment(resumeState),
-                CreateSuspendingReturn()
+                CreateSuspendingReturn(resumeState)
             )
         );
     }
 
     // return; marked so that the emitters treat it as a suspension, not as a return of the user's code
-    private static ReturnStatementSyntax CreateSuspendingReturn() =>
+    private static ReturnStatementSyntax CreateSuspendingReturn(int nextState) =>
         SyntaxFactory.ReturnStatement().WithAdditionalAnnotations(
-            new SyntaxAnnotation(LoweringAnnotations.StateMachineReturnAnnotationKind)
+            new SyntaxAnnotation(LoweringAnnotations.StateMachineReturnAnnotationKind,
+                nextState.ToString(CultureInfo.InvariantCulture))
         );
 
     // [WHY] The plan numbers the states on the body before ContextHoister; this pass splits them on the body after it.
@@ -444,7 +446,9 @@ public class StateMachineLowerer(bool isDeviceFunction = false, SemanticModel? s
             if (labelStates.TryGetValue(LoweringIdentity.ForReference(id, semanticModel), out var targetState))
             {
                 return SyntaxFactory.ParseStatement($"goto case {targetState};")
-                    .WithTriviaFrom(node);
+                    .WithTriviaFrom(node)
+                    .WithAdditionalAnnotations(
+                        new SyntaxAnnotation(LoweringAnnotations.StateMachineGotoAnnotationKind));
             }
 
             return base.VisitGotoStatement(node);

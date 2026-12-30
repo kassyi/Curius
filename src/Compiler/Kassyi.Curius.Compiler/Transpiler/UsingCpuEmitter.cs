@@ -54,6 +54,11 @@ internal static class UsingCpuEmitter
             {
                 WriteDeclarationUsing(node, declaration, plan, body, ref context);
             }
+            else if (node.Expression is { } declared &&
+                     (UsingAcrossStates.IsFailureOnly(node) || UsingAcrossStates.IsScope(node)))
+            {
+                WriteDeclaredUsing(node, declared, plan, body, ref context);
+            }
             else if (node.Expression is { } expression)
             {
                 WriteExpressionUsing(expression, plan, body, ref context);
@@ -165,6 +170,39 @@ internal static class UsingCpuEmitter
         WriteLevel(new UsingLevel(declaration, 0, body), plan, ref context);
     }
 
+    // A using of a variable that an earlier state declared (UsingAcrossStates): it disposes the variable itself
+    private static void WriteDeclaredUsing(UsingStatementSyntax node, ExpressionSyntax declared, UsingExitPlan plan,
+        UsingBody body, ref TranspileContext context)
+    {
+        var type = UsingAcrossStates.GetResourceType(declared, context.Query.SemanticModel);
+        if (!UsingTranspiler.TryUseDispose(type, declared, ref context, out _))
+        {
+            body.Write(ref context);
+            return;
+        }
+
+        var name = declared is MemberAccessExpressionSyntax { Name: var member } ? member : (SimpleNameSyntax)declared;
+        var symbol = LoweringIdentity.ForReference(name, context.Query.SemanticModel).Symbol;
+        var owner = declared is MemberAccessExpressionSyntax ? CuriusInternalNames.StateMachine.Context + "->" : "";
+        var resource = owner +
+                       CppNameResolver.Resolve(symbol, "", context.Emitter.Dialect, LoweringIdentity.GetRegion(name));
+        var disposesAtEnd = UsingAcrossStates.IsScope(node);
+        if (disposesAtEnd || plan.Exits.Length > 0)
+        {
+            WriteReturnValue(node, plan, ref context);
+            WriteProtected(resource, new UsingLevel(null, 0, body), plan, ref context, disposesAtEnd);
+            return;
+        }
+
+        context.Emitter.Writer.AppendLine("try");
+        using (context.Emitter.Writer.Scope())
+        {
+            body.Write(ref context);
+        }
+
+        WriteCatch(resource, ref context);
+    }
+
     // T __curius_using_resource_<n> = <expression>; protected
     // [WHY] C# disposes a copy of the expression's value, which a later assignment to its source does not change.
     private static void WriteExpressionUsing(ExpressionSyntax expression, UsingExitPlan plan, UsingBody body,
@@ -180,6 +218,7 @@ internal static class UsingCpuEmitter
         }
 
         WriteReturnValue(expression, plan, ref context);
+        StatementPrelude.Emit(expression, ref context);
         var resource = CuriusInternalNames.Using.ResourcePrefix + context.Emitter.UsingCounter++;
         context.Emitter.Dialect.AppendType(ref context, resourceType);
         context.Emitter.Writer.Append($" {resource} = ");
@@ -212,8 +251,9 @@ internal static class UsingCpuEmitter
     // or, in a function that can call itself (the catch only keeps the exception):
     // std::exception_ptr <pending>; try { <inner> } catch (...) { <pending> = std::current_exception(); }
     // if (<pending>) { <dispose on a failure> } <exit labels> <done label> <resource>.__curius_dispose();
+    // Without disposesAtEnd the end of the body does not leave the scope (UsingAcrossStates): only the exits dispose
     private static void WriteProtected(string resource, UsingLevel inner, UsingExitPlan plan,
-        ref TranspileContext context)
+        ref TranspileContext context, bool disposesAtEnd = true)
     {
         var writer = context.Emitter.Writer;
         var number = context.Emitter.UsingCounter++;
@@ -253,8 +293,11 @@ internal static class UsingCpuEmitter
             WriteExitJump(plan.Exits[i], plan.ReturnsByRef, ref context);
         }
 
-        writer.AppendLineIf(hasExits, $"{CuriusInternalNames.Using.DonePrefix}{number}:");
-        WriteDispose(resource, ref context);
+        writer.AppendLineIf(hasExits, $"{CuriusInternalNames.Using.DonePrefix}{number}:{(disposesAtEnd ? "" : ";")}");
+        if (disposesAtEnd)
+        {
+            WriteDispose(resource, ref context);
+        }
     }
 
     // catch (...) { int __curius_using_outer = __curius_using_enter(); try { <resource>.__curius_dispose(); }
