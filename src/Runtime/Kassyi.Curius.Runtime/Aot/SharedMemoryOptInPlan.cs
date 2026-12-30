@@ -1,41 +1,5 @@
 namespace Kassyi.Curius.Runtime.Aot;
 
-/// <summary>What <see cref="DynamicSharedMemoryOptIn"/> does before a launch.</summary>
-internal enum SharedMemoryOptInAction
-{
-    /// <summary>The function already allows the request; no driver call.</summary>
-    None,
-
-    /// <summary>
-    /// Raise <c>CU_FUNC_ATTRIBUTE_MAX_DYNAMIC_SHARED_SIZE_BYTES</c> to the opt-in limit of the device.
-    /// </summary>
-    RaiseDynamicLimit,
-
-    /// <summary>Set <c>CU_FUNC_ATTRIBUTE_SHARED_MEMORY_MODE</c> to <c>ALLOW_OVERSIZED_SHARED_MEMORY</c>.</summary>
-    AllowOversized,
-
-    /// <summary>The device cannot hold the request; throw before the launch.</summary>
-    Reject
-}
-
-/// <summary>
-/// The shared memory state of one function on its device, as <see cref="SharedMemoryOptInPlan.Decide"/> reads it.
-/// </summary>
-/// <param name="StaticBytes">The static shared memory of the function.</param>
-/// <param name="AllowedDynamicBytes">The dynamic shared memory the function allows now (function attribute 8).</param>
-/// <param name="OptInPerBlock">The opt-in shared memory per block of the device (device attribute 97).</param>
-/// <param name="OversizedPerBlock">
-/// The oversized shared memory per block of the device (device attribute 150), or 0 when the query failed. A value
-/// not above <paramref name="OptInPerBlock"/> means the device has no oversized configuration.
-/// </param>
-/// <param name="ModeIsSet">Whether the function's shared memory mode already allows oversized shared memory.</param>
-internal readonly record struct SharedMemoryFunctionState(
-    int StaticBytes,
-    int AllowedDynamicBytes,
-    int OptInPerBlock,
-    int OversizedPerBlock,
-    bool ModeIsSet);
-
 /// <summary>
 /// The decision of the CUDA path for the dynamic shared memory of one launch, made without a GPU so that every case can
 /// be tested; <see cref="DynamicSharedMemoryOptIn"/> carries it out.
