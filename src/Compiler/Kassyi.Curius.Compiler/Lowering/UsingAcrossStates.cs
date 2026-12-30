@@ -83,10 +83,28 @@ internal sealed class UsingAcrossStates(SemanticModel? semanticModel, LoweringTe
         Visit(statement) as StatementSyntax
         ?? throw new InvalidOperationException("Flattening using statements removed a statement.");
 
-    // [WHY] The out and pattern variables of an initializer are no declarators, which alone move into the frame. One
-    // that a later statement reads is declared in front of the statement that assigns it
-    private BlockSyntax DeclareSharedVariables(BlockSyntax block)
+    public override SyntaxNode? VisitBlock(BlockSyntax node)
     {
+        var visited = base.VisitBlock(node) as BlockSyntax ?? node;
+        return DeclareSharedVariables(visited, acrossSplitsOnly: true);
+    }
+
+    public override SyntaxNode? VisitSwitchSection(SwitchSectionSyntax node) =>
+        base.VisitSwitchSection(node) is SwitchSectionSyntax visited
+            ? visited.WithStatements(DeclareSharedVariables(SyntaxFactory.Block(visited.Statements),
+                acrossSplitsOnly: true).Statements)
+            : node;
+
+    // [WHY] The out and pattern variables of an expression are no declarators, which alone move into the frame. One
+    // that a later statement reads is declared in front of the statement that assigns it: in a block that a later pass
+    // flattens, only when a split point is between the two
+    private BlockSyntax DeclareSharedVariables(BlockSyntax block, bool acrossSplitsOnly = false)
+    {
+        if (acrossSplitsOnly && !BarrierHelper.ContainsPhaseBarrier(block))
+        {
+            return block;
+        }
+
         var plan = new LocalMovePlan();
         var scopes = new UsingDeclarationScopes(semanticModel, movesFunctions: true, names);
         for (var i = 0; i < block.Statements.Count - 1; i++)
@@ -95,7 +113,7 @@ internal sealed class UsingAcrossStates(SemanticModel? semanticModel, LoweringTe
                          n is not (LocalFunctionStatementSyntax or AnonymousFunctionExpressionSyntax)))
             {
                 if (node is SingleVariableDesignationSyntax && !plan.ByDeclaration.ContainsKey(node) &&
-                    IsReadAfter(block, i, LoweringIdentity.ForDeclaration(node, semanticModel)))
+                    IsReadAfter(block, i, LoweringIdentity.ForDeclaration(node, semanticModel), acrossSplitsOnly))
                 {
                     scopes.TryAddMoves(node, block.Statements[i], plan);
                 }
@@ -105,11 +123,13 @@ internal sealed class UsingAcrossStates(SemanticModel? semanticModel, LoweringTe
         return plan.ByDeclaration.Count == 0 ? block : LocalDeclarationMover.Rewrite(block, plan, names);
     }
 
-    private bool IsReadAfter(BlockSyntax block, int index, DeclarationKey key)
+    private bool IsReadAfter(BlockSyntax block, int index, DeclarationKey key, bool acrossSplitsOnly)
     {
+        var counts = !acrossSplitsOnly;
         for (var i = index + 1; i < block.Statements.Count; i++)
         {
-            if (StateMachineLocalFunctions.FindReferences(block.Statements[i], semanticModel).Contains(key))
+            counts |= BarrierHelper.ContainsPhaseBarrier(block.Statements[i]);
+            if (counts && StateMachineLocalFunctions.FindReferences(block.Statements[i], semanticModel).Contains(key))
             {
                 return true;
             }

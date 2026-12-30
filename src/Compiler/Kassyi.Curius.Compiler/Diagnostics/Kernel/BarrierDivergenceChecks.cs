@@ -24,12 +24,11 @@ internal static class BarrierDivergenceChecks
                         barrier.GetLocation());
                     break;
                 // CURI0003: the state machine would leave the scope of the resource at the barrier and dispose it
-                case UsingStatementSyntax usingStatement when usingStatement.Statement.Span.Contains(barrier.Span):
+                case UsingStatementSyntax or BlockSyntax when SplitPointPlacement.IsUsingScope(ancestor, barrier):
                 // [WHY] The lowering splits at invocations only, so a constructor or a property that suspends is left
                 case UsingStatementSyntax @using when UsingSplitDecision.IsInResources(@using, barrier.Span) &&
                                                       (barrier is not InvocationExpressionSyntax ||
                                                        scan.IsLeftBySplitPass(@using)):
-                case BlockSyntax block when SplitPointPlacement.IsInUsingDeclarationScope(block, barrier):
                     scan.Context.ReportDiagnostic(
                         CuriusDiagnostics.UnsupportedSyntax,
                         barrier.GetLocation(),

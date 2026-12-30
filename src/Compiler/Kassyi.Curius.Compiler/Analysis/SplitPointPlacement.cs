@@ -160,11 +160,12 @@ internal static class SplitPointPlacement
     }
 
     /// <summary>
-    /// Whether <paramref name="ancestor"/> of <paramref name="barrier"/> is a <c>using</c> statement, or a block with a
-    /// <c>using</c> declaration whose scope holds it (<see cref="IsInUsingDeclarationScope"/>).
+    /// Whether <paramref name="ancestor"/> of <paramref name="barrier"/> is a <c>using</c> statement whose body holds it, or
+    /// a block with a <c>using</c> declaration whose scope holds it (<see cref="IsInUsingDeclarationScope"/>). The
+    /// resources of a <c>using</c> statement are not in its scope (<see cref="UsingSplitDecision.IsInResources"/>).
     /// </summary>
     public static bool IsUsingScope(SyntaxNode ancestor, SyntaxNode barrier) =>
-        ancestor is UsingStatementSyntax ||
+        (ancestor is UsingStatementSyntax @using && @using.Statement.Span.Contains(barrier.Span)) ||
         (ancestor is BlockSyntax block && IsInUsingDeclarationScope(block, barrier));
 
     // Whether a local function, or a lambda that is not the inlined body of a macro, holds node

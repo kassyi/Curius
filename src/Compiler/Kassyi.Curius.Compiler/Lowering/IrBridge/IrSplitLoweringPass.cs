@@ -48,6 +48,10 @@ internal sealed class IrSplitLoweringPass(SemanticModel semanticModel, IMethodSy
     /// <summary>The <c>using</c>s of the body that <see cref="Rewrite"/> left to the syntax passes.</summary>
     public UsingSplitDecision Usings { get; private set; } = UsingSplitDecision.Unknown;
 
+    /// <summary>The split points around a <c>using</c> that the syntax passes would run out of the C# order.</summary>
+    public ImmutableArray<InvocationExpressionSyntax> UnorderedUsingSplits { get; private set; } =
+        ImmutableArray<InvocationExpressionSyntax>.Empty;
+
     /// <summary>Writes out the statements of the prepared body <paramref name="block"/> that the IR plans.</summary>
     public BlockSyntax Rewrite(BlockSyntax block)
     {
@@ -55,6 +59,7 @@ internal sealed class IrSplitLoweringPass(SemanticModel semanticModel, IMethodSy
         // [WHY] Read from the output, whatever the reason a using was left for: no IR, no plan, or a plan not applied
         Usings = UsingSplitDecision.Read(rewritten,
             SemanticModelExtensions.GetSyntaxTreeOrdinal(_semanticModel.Compilation, body.SyntaxTree));
+        UnorderedUsingSplits = UsingOperandOrder.FindUnordered(rewritten, _semanticModel);
         return rewritten;
     }
 
@@ -116,16 +121,22 @@ internal sealed class IrSplitLoweringPass(SemanticModel semanticModel, IMethodSy
     private sealed class Writer(IrSplitLoweringPass pass, IrSplitStatements statements,
         Dictionary<TextSpan, int> sourceCounts)
     {
+        // Whether the statement being rewritten is in the scope of a using
+        private bool _isInUsingScope;
+
         public BlockSyntax RewriteBlock(BlockSyntax block) => block.WithStatements(RewriteList(block.Statements));
 
         private SyntaxList<StatementSyntax> RewriteList(SyntaxList<StatementSyntax> list)
         {
             var rewritten = ImmutableArray.CreateBuilder<StatementSyntax>(list.Count);
+            var isOuterInUsingScope = _isInUsingScope;
             foreach (var statement in list)
             {
+                _isInUsingScope |= UsingTranspiler.IsUsingDeclaration(EarlierLocalFunctions.Unlabel(statement));
                 rewritten.AddRange(RewriteStatement(statement, out _));
             }
 
+            _isInUsingScope = isOuterInUsingScope;
             return SyntaxFactory.List(rewritten);
         }
 
@@ -333,7 +344,7 @@ internal sealed class IrSplitLoweringPass(SemanticModel semanticModel, IMethodSy
             DoStatementSyntax @do => @do.WithStatement(RewriteEmbedded(@do.Statement)),
             ForStatementSyntax @for => @for.WithStatement(RewriteEmbedded(@for.Statement)),
             CommonForEachStatementSyntax forEach => forEach.WithStatement(RewriteEmbedded(forEach.Statement)),
-            UsingStatementSyntax { Statement: var body } @using => @using.WithStatement(RewriteEmbedded(body)),
+            UsingStatementSyntax @using => RewriteScope(@using),
             UnsafeStatementSyntax @unsafe => @unsafe.WithBlock(RewriteBlock(@unsafe.Block)),
             CheckedStatementSyntax @checked => @checked.WithBlock(RewriteBlock(@checked.Block)),
             // The statement of a label that still has one holds no split itself (LabeledStatementSplitter)
@@ -341,6 +352,15 @@ internal sealed class IrSplitLoweringPass(SemanticModel semanticModel, IMethodSy
             SwitchStatementSyntax @switch => RewriteSections(@switch),
             _ => statement
         };
+
+        private UsingStatementSyntax RewriteScope(UsingStatementSyntax node)
+        {
+            var isOuterInUsingScope = _isInUsingScope;
+            _isInUsingScope = true;
+            var rewritten = node.WithStatement(RewriteEmbedded(node.Statement));
+            _isInUsingScope = isOuterInUsingScope;
+            return rewritten;
+        }
 
         private SwitchStatementSyntax RewriteSections(SwitchStatementSyntax node)
         {
@@ -381,6 +401,12 @@ internal sealed class IrSplitLoweringPass(SemanticModel semanticModel, IMethodSy
             // [WHY] Only an out argument can be declared apart from the expression that assigns it. A pattern variable
             // stays inside the expression, where the state machine loses it at the split, so its using is refused
             if (ownsScope && DeclaresOtherThanOutArguments(statement))
+            {
+                return Left(source, IrSpillFallback.None, IrSpillApplySkip.NotMapped, plans);
+            }
+
+            // The same for a using declaration and the scope of a using, which run on stacks then (UsingOperandOrder)
+            if (_isInUsingScope && UsingOperandOrder.ReadsPatternVariableAtSplit(statement))
             {
                 return Left(source, IrSpillFallback.None, IrSpillApplySkip.NotMapped, plans);
             }

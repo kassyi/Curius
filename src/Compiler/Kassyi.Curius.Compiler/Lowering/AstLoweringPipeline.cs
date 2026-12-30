@@ -187,7 +187,9 @@ public static class AstLoweringPipeline
             SpanAcrossStates.Find(lowered, bodyModel, body.Parent as MethodDeclarationSyntax);
         return lowered with
         {
-            UnsplitPoints = lowerer.UnsplitPoints,
+            UnsplitPoints = irPass is null
+                ? lowerer.UnsplitPoints
+                : lowerer.UnsplitPoints.AddRange(irPass.UnorderedUsingSplits),
             FlattensOverflowContext = branchRewriter.FlattensOverflowContext,
             SpansAcrossStates = spans,
             ParameterCopies = parameterCopies,
