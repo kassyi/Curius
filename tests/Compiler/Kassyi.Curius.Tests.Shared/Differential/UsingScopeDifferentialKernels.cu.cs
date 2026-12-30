@@ -404,7 +404,7 @@ public static partial class UsingScopeDifferentialKernels
             b = new UsingScopeRecorder { Log = log, Slot = t, Id = Warp.ShuffleSync(0xFFFFFFFFu, 3, 0) };
         log[t] = (log[t] * 10) + b.Id;
     }
-
+#pragma warning disable CS0162 // The call that the goto jumps over is the form under test
     [GpuKernel(CpuExecutionModel.StateMachine)]
     public static void UnreachedCallToDiscardKernel(long[] log, int[] meet, int[] ones)
     {
@@ -423,7 +423,7 @@ public static partial class UsingScopeDifferentialKernels
         Gpu.SyncThreads();
         log[t] = (log[t] * 10) + 9;
     }
-
+#pragma warning restore CS0162
     [GpuKernel(CpuExecutionModel.StateMachine)]
     public static void FunctionInInitializerKernel(long[] log, int[] meet, int[] ones)
     {
@@ -594,7 +594,7 @@ public static partial class UsingScopeDifferentialKernels
         Gpu.SyncThreads();
         log[t] = (log[t] * 10) + 9;
     }
-
+#pragma warning disable CS0162 // The call in a branch that never runs is the form under test
     [GpuKernel(CpuExecutionModel.StateMachine)]
     public static void StackArrayOfUnreachedCallKernel(long[] log, int[] meet, int[] ones)
     {
@@ -615,7 +615,7 @@ public static partial class UsingScopeDifferentialKernels
         Gpu.SyncThreads();
         log[t] = (log[t] * 10) + 9;
     }
-
+#pragma warning restore CS0162
     [GpuKernel(CpuExecutionModel.StateMachine)]
     public static void UnreachedCallInOwnInitializerKernel(long[] log, int[] meet, int[] ones)
     {
@@ -648,7 +648,7 @@ public static partial class UsingScopeDifferentialKernels
         Gpu.SyncThreads();
         log[t] = (log[t] * 10) + 9;
     }
-
+#pragma warning disable CS0162 // The calls in a branch and a loop that never run are the form under test
     [GpuKernel(CpuExecutionModel.StateMachine)]
     public static void UnreachedCallsOfLabeledFunctionKernel(long[] log, int[] meet, int[] ones)
     {
@@ -683,7 +683,7 @@ public static partial class UsingScopeDifferentialKernels
         Gpu.SyncThreads();
         log[t] = (log[t] * 10) + 9;
     }
-
+#pragma warning restore CS0162
     [GpuKernel(CpuExecutionModel.StateMachine)]
     public static void UnreachedCallWithoutBarrierInBlockKernel(long[] log, int[] meet, int[] ones)
     {

@@ -1,3 +1,5 @@
+#nullable enable annotations
+using Kassyi.Curius.Compiler.Extensions;
 using Kassyi.Curius.Compiler.Transpiler.Helpers.Calls;
 
 namespace Kassyi.Curius.Tests.Shared.Semantics;
@@ -175,5 +177,10 @@ public class CollectionExpressionAddsTests
 
     private static string Parameters(IMethodSymbol add) => string.Join(", ", add.Parameters.Select(p => Short(p.Type)));
 
-    private static string Short(ITypeSymbol type) => type.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat);
+    // The keyword of a primitive type, or the name of a type with its type arguments
+    private static string Short(ITypeSymbol type) =>
+        type.SpecialType.GetCsharpKeyword() ??
+        (type is INamedTypeSymbol { TypeArguments: { Length: > 0 } arguments }
+            ? $"{type.Name}<{string.Join(", ", arguments.Select(Short))}>"
+            : type.Name);
 }

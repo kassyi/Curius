@@ -676,8 +676,10 @@ public class HostAliasHeldArraysTests
 
     private struct ConvertedElement
     {
+#pragma warning disable CS0649 // Only the layout is read
         public float X;
         public System.Numerics.Vector2 V;
+#pragma warning restore CS0649
     }
 
     [Theory]

@@ -56,8 +56,10 @@ public sealed class HostAliasPlacementTests
 
     private struct ReferenceValue
     {
+#pragma warning disable CS0649 // Only the layout is read
         public int[]? Items;
         public int Tag;
+#pragma warning restore CS0649
     }
 
     private static void Describe(int key, HostAliasLayout layout)

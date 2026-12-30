@@ -782,7 +782,7 @@ public static partial class CheckedArithmeticKernels
         CheckedWide wide = checked((CheckedWide)l);
         o[i] = wide.Value;
     }
-
+#pragma warning disable CS8629 // Value of the converted foreach variable, whose element is never null, is under test
     [GpuKernel]
     public static void ForEachNullableByteKernel(long[] a, long[] o)
     {
@@ -800,7 +800,7 @@ public static partial class CheckedArithmeticKernels
 
         o[i] = sum;
     }
-
+#pragma warning restore CS8629
     [GpuKernel]
     public static void ForEachTupleByteKernel(long[] a, long[] o)
     {

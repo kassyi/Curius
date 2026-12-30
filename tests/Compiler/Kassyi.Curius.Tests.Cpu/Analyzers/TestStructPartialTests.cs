@@ -42,7 +42,9 @@ public class TestStructPartialTests
                 continue;
             }
 
+#pragma warning disable RS0030 // Category 8: parses the sources of all test projects, outside this compilation
             var root = CSharpSyntaxTree.ParseText(File.ReadAllText(path), options).GetRoot();
+#pragma warning restore RS0030
             foreach (var type in root.DescendantNodes().OfType<StructDeclarationSyntax>()
                          .Concat<TypeDeclarationSyntax>(root.DescendantNodes().OfType<RecordDeclarationSyntax>()
                              .Where(static record => record.ClassOrStructKeyword.IsKind(SyntaxKind.StructKeyword))))

@@ -28,8 +28,15 @@ public class NativeCompilerTests
     // The level the module must name: x86-64-v3 unless CuriusNativeInstructionSet says otherwise, none for the baseline
     private static string? ExpectedClangClLevel()
     {
-        var level = ReadBuildProperty("CuriusNativeInstructionSet")?.ToLowerInvariant() ?? "x86-64-v3";
-        return string.Equals(level, "x86-64", StringComparison.Ordinal) ? null : level;
+        var level = ReadBuildProperty("CuriusNativeInstructionSet") ?? "x86-64-v3";
+        if (string.Equals(level, "x86-64", StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        // The build accepts the property in any letter case, and the module names the level in lower case
+        string[] levels = ["x86-64-v3", "x86-64-v4"];
+        return levels.FirstOrDefault(name => string.Equals(name, level, StringComparison.OrdinalIgnoreCase)) ?? level;
     }
 
     // Trimmed, and null when empty or white space, as NativeCompilerSettings reads the property in the build

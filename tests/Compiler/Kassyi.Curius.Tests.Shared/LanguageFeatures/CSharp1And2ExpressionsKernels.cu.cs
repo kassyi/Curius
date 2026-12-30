@@ -449,7 +449,7 @@ namespace Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2
     // SideEffectFreeStatements
     public static partial class SideEffectFreeStatementsKernels
     {
-
+#pragma warning disable CS0162 // A loop that never runs is one of the statements under test
         [GpuDeviceFunction]
         public static int SideEffectFreeStatements(int t, int[] a)
         {
@@ -495,7 +495,7 @@ namespace Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2
             while (false) { r = 0; }
             return r;
         }
-
+#pragma warning restore CS0162
         [GpuKernel]
         public static void SideEffectFreeStatementsAfterBarrierKernel(int[] o, int[] a)
         {
@@ -507,7 +507,7 @@ namespace Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2
     // IsOperatorValueType
     public static partial class IsOperatorValueTypeKernels
     {
-
+#pragma warning disable CS0183, CS0184 // A type test that is always true or never true is the form under test
         [GpuDeviceFunction]
         public static int IsOperatorValueType(int t, int[] a)
         {
@@ -528,7 +528,7 @@ namespace Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2
             r += (x is long) ? 100 : 0;
             o[t] = r;
         }
-
+#pragma warning restore CS0183, CS0184
         [GpuKernel]
         public static void IsOperatorValueTypeCallKernel(int[] o, int[] a)
         {

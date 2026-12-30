@@ -6,7 +6,7 @@ namespace Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2
     // CommentsAndEscapes
     public static partial class CommentsAndEscapesKernels
     {
-
+#pragma warning disable CS1587 // A doc comment inside a body is one of the comment forms under test
         [GpuDeviceFunction]
         public static int CommentsAndEscapes(int t, int[] a)
         {
@@ -46,7 +46,7 @@ namespace Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2
             r += '?' + '\\' + "//".Length + "/*".Length;
             return r;
         }
-
+#pragma warning restore CS1587
         [GpuKernel]
         public static void CommentsAndEscapesAfterBarrierKernel(int[] o, int[] a)
         {
@@ -144,7 +144,7 @@ namespace Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2
     // LiteralsInteger
     public static partial class LiteralsIntegerKernels
     {
-
+#pragma warning disable CS0078 // The lowercase 'l' suffix is one of the literal forms under test
         [GpuDeviceFunction]
         public static long LiteralsInteger(int t, int[] a)
         {
@@ -202,7 +202,7 @@ namespace Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2
             r += t;
             return r;
         }
-
+#pragma warning restore CS0078
         [GpuKernel]
         public static void LiteralsIntegerAfterBarrierKernel(long[] o, int[] a)
         {

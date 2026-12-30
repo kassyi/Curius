@@ -365,7 +365,8 @@ public static partial class SharedMemoryRefFormsKernels
 public ref struct SharedMemoryRefHolder
 {
     public SharedMemory<int> Memory;
-
+#pragma warning disable CS0436 // The compiler assemblies also define UnscopedRefAttribute; the source definition wins
     [UnscopedRef]
     public ref SharedMemory<int> MemoryRef => ref Memory;
+#pragma warning restore CS0436
 }

@@ -280,7 +280,7 @@ public partial struct MemberCopyHolder
         }
     }
 }
-
+#pragma warning disable CS0728 // UsingKernel writes a field of the local that its using statement disposes, on purpose
 /// <summary>
 /// Struct members that C# runs itself (the <c>Dispose</c> of a <c>using</c>, the comparison of a <c>Sort</c>, a
 /// property) and that expand an operator macro (#1073). <see cref="ManagedMemberCopyTests"/> checks the values on the
@@ -313,7 +313,7 @@ public static partial class ManagedMemberCopyKernels
             result[5] += second.X;
         }
     }
-
+#pragma warning restore CS0728
     // A using variable is readonly: a call on its field changes a copy, a call on itself changes it
     [GpuKernel]
     public static void UsingVariableKernel(int[] result)

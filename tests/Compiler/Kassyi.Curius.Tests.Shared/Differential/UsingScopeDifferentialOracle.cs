@@ -256,7 +256,9 @@ internal static class UsingScopeDifferentialOracle
         for (int i = 0; i < 2; i++)
         {
             goto Next;
+#pragma warning disable CS0162 // The call that the goto jumps over is the form under test
             _ = Get();
+#pragma warning restore CS0162
             Next:
             using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 2 };
             int Get() => a.Id + 3;
@@ -413,10 +415,12 @@ internal static class UsingScopeDifferentialOracle
     {
         for (int i = 0; i < 2; i++)
         {
+#pragma warning disable CS0162 // The call in a branch that never runs is the form under test
             if (false)
             {
                 log[t] = Get();
             }
+#pragma warning restore CS0162
 
             using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 };
             var digits = new int[] { 1, 2 };
@@ -456,6 +460,7 @@ internal static class UsingScopeDifferentialOracle
     {
         for (int i = 0; i < 2; i++)
         {
+#pragma warning disable CS0162 // The calls in a branch and a loop that never run are the form under test
             if (false)
             {
                 log[t] = Get();
@@ -463,6 +468,7 @@ internal static class UsingScopeDifferentialOracle
 
             while (false)
                 Show();
+#pragma warning restore CS0162
 
             bool never = false && Get() == 1;
             using var a = new UsingScopeRecorder { Log = log, Slot = t, Id = 1 };

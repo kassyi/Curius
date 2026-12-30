@@ -66,11 +66,12 @@ public class KernelDiagnosticsLeakTests
     [Scenario(TestScenario.Boundary)]
     public void FindStatedFailures_UnreportedFailure_FoundForEveryIdPrefix(string id)
     {
-        var input = RoslynTestUtility.CreateCompilation("class C { }");
-        var generated = CSharpSyntaxTree.ParseText(
-            $"class G {{ const string S = @\"#error \"\"a.cs(1,2): {id}: m\"\"\"; }}",
-            (CSharpParseOptions)input.SyntaxTrees.First().Options);
-        var run = new KernelDiagnosticsRun(input, input.AddSyntaxTrees(generated), [], []);
+        // The second tree stands for a generated one: only the output has it
+        var output = RoslynTestUtility.CreateCompilation(
+            "class C { }",
+            $"class G {{ const string S = @\"#error \"\"a.cs(1,2): {id}: m\"\"\"; }}");
+        var input = output.RemoveSyntaxTrees(output.SyntaxTrees[1]);
+        var run = new KernelDiagnosticsRun(input, output, [], []);
 
         Assert.Equal([($"a.cs(1,2): {id}", false)], KernelDiagnostics.FindStatedFailures(run));
     }

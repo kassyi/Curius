@@ -154,11 +154,11 @@ namespace Kassyi.Curius.Tests.Shared.LanguageFeatures
             Gpu.SyncThreads();
             o[t] = v.Scaled * 100 + v.Automatic + v.Raw;
         }
-
+#pragma warning disable CS0436 // The compiler assemblies also define the attribute; the source definition below wins
         [GpuDeviceFunction]
         [OverloadResolutionPriority(1)]
         public static int Choose(long x) => 2000 + (int)x;
-
+#pragma warning restore CS0436
         [GpuDeviceFunction]
         public static int Choose(int x) => 1000 + x;
 
