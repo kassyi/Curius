@@ -453,7 +453,10 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
       }
       for (const shell of ["pwsh", "powershell"] as const) {
         assert.strictEqual(reasonOf(shell, "bash p/go.sh 'a b'"), "");
-        assert.strictEqual(reasonOf(shell, "$env:IN='1.50'; python -I p\\a.py x"), "");
+        assert.strictEqual(reasonOf(shell, "$env:IN='1.50'; python -I p/a.py x"), "");
+        // Only Windows takes a backslash for a separator; elsewhere no file has this name
+        const isWindows = process.platform === "win32";
+        assert.strictEqual(reasonOf(shell, "python -I p\\a.py x"), isWindows ? "" : "no plan");
         // Git's bash.exe expands the first ones itself, PowerShell changes the others
         for (const word of ["'d/x?.txt'", "'d/x[12].txt'", "'d/*'", "'a''b'", "-a.b", "-n=1.5", "-x:", "a\u3000b"]) {
           assert.notStrictEqual(reasonOf(shell, `bash p/go.sh ${word}`), "", `${shell}: ${word}`);
