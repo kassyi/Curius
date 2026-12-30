@@ -22,8 +22,7 @@ internal static class BarrierDivergenceChecks
                         barrier.GetLocation());
                     break;
                 // CURI0003: the state machine would leave the scope of the resource at the barrier and dispose it
-                case UsingStatementSyntax:
-                case BlockSyntax block when SplitPointPlacement.IsInUsingDeclarationScope(block, barrier):
+                case UsingStatementSyntax or BlockSyntax when SplitPointPlacement.IsUsingScope(ancestor, barrier):
                     scan.Context.ReportDiagnostic(
                         CuriusDiagnostics.UnsupportedSyntax,
                         barrier.GetLocation(),

@@ -18,6 +18,8 @@ public class StateMachineOnlyFormsTests
         [StateMachineOnlyForm.HeldRefStruct] = Lifted(),
         [StateMachineOnlyForm.HeldStackPointer] = Lifted(),
         [StateMachineOnlyForm.HeldRefLocal] = AutoModel("ReboundRefLocalKernel_EveryPath_GivesTheValuesOfTheCSharp"),
+        [StateMachineOnlyForm.SplitPointInUnsplitStatement] =
+            AutoModel("NullableSwitchKernel_EveryPath_GivesTheValuesOfTheCSharp"),
         [StateMachineOnlyForm.StackOnlyImport] = AutoModel("StackOnlyImportKernel_EveryPath_GivesTheValuesOfTheCSharp"),
         [StateMachineOnlyForm.CapturedVariableOutlivesScope] = new TestReference(
             "tests/Compiler/Kassyi.Curius.Tests.Cpu/LanguageFeatures/LambdaCaptureTests.cs",

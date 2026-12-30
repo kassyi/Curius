@@ -18,6 +18,13 @@ public static class DeviceLibraryBuilder
     public static MetadataReference Build(string assemblyName, Dictionary<string, string>? options, params string[] sources) =>
         BuildFiles(assemblyName, options, sources.Select((source, i) => ($"{assemblyName}_{i}.cs", source)).ToArray());
 
+    /// <summary>The library of <see cref="Build"/>, built for <paramref name="dialect"/> instead of CUDA.</summary>
+    public static MetadataReference BuildForDialect(string assemblyName, string dialect,
+        Dictionary<string, string>? options, params string[] sources) =>
+        BuildFiles(assemblyName, options, [],
+            sources.Select((source, i) => ($"{assemblyName}_{i}.cs", source)).ToArray(),
+            static output => output, dialect);
+
     /// <summary>The library compiled from <paramref name="sources"/> against other libraries.</summary>
     public static MetadataReference BuildWithReferences(string assemblyName, Dictionary<string, string>? options,
         MetadataReference[] references, params string[] sources) =>
@@ -87,7 +94,7 @@ public static class DeviceLibraryBuilder
 
     private static MetadataReference BuildFiles(string assemblyName, Dictionary<string, string>? options,
         MetadataReference[] references, (string Path, string Source)[] files,
-        Func<Compilation, Compilation> editOutput)
+        Func<Compilation, Compilation> editOutput, string dialect = "Cuda")
     {
         var compilation = RoslynTestUtility.CreateCompilationAt(files)
             .WithAssemblyName(assemblyName)
@@ -97,7 +104,7 @@ public static class DeviceLibraryBuilder
             generators: [new GpuKernelGenerator().AsSourceGenerator()],
             additionalTexts: null,
             parseOptions: s_parseOptions,
-            optionsProvider: new TestAnalyzerConfigOptionsProvider("Cuda", options));
+            optionsProvider: new TestAnalyzerConfigOptionsProvider(dialect, options));
         driver.RunGeneratorsAndUpdateCompilation(compilation, out var generated, out _);
         var output = editOutput(generated);
 

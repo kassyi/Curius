@@ -23,7 +23,11 @@ public class CpuModelRuleTests
 {
     private const string StacksProperty = "build_property.CuriusNativeStacksAvailable";
 
+    private static string Curi0003 => CuriusDiagnostics.UnsupportedSyntax.Id;
+
     private static string Curi0039 => CuriusDiagnostics.CrossBarrierRefStructProhibited.Id;
+
+    private static string Curi0062 => CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id;
 
     private static string Curi0136 => CuriusDiagnostics.CpuStateMachineCannotKeepKernel.Id;
 
@@ -71,6 +75,13 @@ public class CpuModelRuleTests
     [InlineData("Stack", "Stack", "KeptCannotRunKernel", "Error", "CURI0137")]
     [InlineData("Stack", "Stack", "HeldRunsKernel", "Stack", "")]
     [InlineData("Stack", "Stack", "HeldCannotRunKernel", "Error", "CURI0039,CURI0137")]
+    [InlineData("", "", "NullableSwitchKernel", "Stack", "")]
+    [InlineData("", "StateMachine", "NullableSwitchKernel", "Error", "CURI0062")]
+    [InlineData("StateMachine", "", "NullableSwitchKernel", "Error", "CURI0062,CURI0136")]
+    [InlineData("", "", "ShuffleInFixedKernel", "StateMachine", "CURI0062")]
+    [InlineData("StateMachine", "", "ShuffleInFixedKernel", "StateMachine", "CURI0062")]
+    [InlineData("", "", "CheckedBlockKernel", "StateMachine", "")]
+    [InlineData("StateMachine", "", "CheckedBlockKernel", "StateMachine", "")]
     public async Task Decide_EachCellOfTheRule_GivesTheModelAndItsDiagnostics(
         string attribute,
         string project,
@@ -120,6 +131,7 @@ public class CpuModelRuleTests
     [Theory]
     [Scenario(TestScenario.Boundary)]
     [InlineData("ReboundRefLocalKernel")]
+    [InlineData("NullableSwitchKernel")]
     public async Task Decide_FormThatOnlyTheLoweringShows_IsMovedByTheGeneratorAlone(string kernel)
     {
         var compilation = CompileCases(kernel, "");
@@ -348,7 +360,9 @@ public class CpuModelRuleTests
 
         var run = await KernelDiagnostics.RunCompilationAsync(compilation, "Cpu", options);
         return run.Analyzer.Concat(run.Generator)
-            .Where(d => (d.Id == Curi0039 || d.Id == Curi0136 || d.Id == Curi0137) && IsAbout(d, kernel))
+            .Where(d => (d.Id == Curi0003 || d.Id == Curi0039 || d.Id == Curi0062 || d.Id == Curi0136 ||
+                         d.Id == Curi0137) &&
+                        IsAbout(d, kernel))
             .OrderBy(static d => d.Id, StringComparer.Ordinal)
             .ToArray();
     }

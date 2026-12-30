@@ -21422,6 +21422,9 @@
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 3}
 "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs":
+  "SplitOperandOrderNestedDifferentialKernels.CheckedWithMaskKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
   "SplitOperandOrderNestedDifferentialKernels.Combine":
     "IrBinary/Helper": {matched: 2}
     "IrConstant/Literal": {matched: 1}
@@ -21705,6 +21708,9 @@
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 1}
   "SplitOperandOrderNestedDifferentialKernels.SyncGridBodyWithMaskKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+  "SplitOperandOrderNestedDifferentialKernels.UncheckedWithMaskKernel":
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 1}
   "SplitOperandOrderNestedDifferentialKernels.UnsafeKernel":
@@ -60839,6 +60845,19 @@
     "IrConstant/Literal": {matched: 2}
     "IrElementReference/NullChecked": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
+"TestCases/Diagnostics/ParameterAcrossCheckedStates.cu.cs":
+  "ParameterAcrossCheckedStatesKernels.AfterUnchecked":
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "ParameterAcrossCheckedStatesKernels.CallerKernel":
+    "IrAssignment/Element": {unobservable: 1}
+    "IrAssignment/Field": {unobservable: 4}
+    "IrConstant/Literal": {matched: 4}
+    "IrElementReference/NullChecked": {matched: 4, unobservable: 1}
+    "IrVariableReference/Local": {matched: 11}
+    "IrVariableReference/Parameter": {matched: 9}
+  "ParameterAcrossCheckedStatesKernels.Suspend":
+    "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Diagnostics/ParameterAcrossStates.cu.cs":
   "ParameterAcrossStatesKernels.AfterActiveMask":
     "IrAssignment/Variable": {unobservable: 1}
@@ -63497,6 +63516,12 @@
     "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Diagnostics/UsingBarrierScope.cu.cs":
   "UsingBarrierScopeKernels.BarrierOutsideUsingKernel":
+    "IrAssignment/Element": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+"TestCases/Diagnostics/UsingSplitOrder.cu.cs":
+  "UsingSplitOrderKernels.LaterInitializerAfterBarrierKernel":
     "IrAssignment/Element": {matched: 1}
     "IrConstant/Literal": {matched: 2}
     "IrElementReference/NullChecked": {matched: 1}

@@ -137,8 +137,10 @@ public static class AstLoweringPipeline
         var reconvergence = ReconvergenceInserter.TryCreate(bodyModel, owner, isDeviceFunction);
         var names = new LoweringTempNames();
         var irPass = CreateIrPass(bodyModel, owner, body, names, IrSpillForm.Frame);
+        var branchRewriter = new BranchRewriter(bodyModel);
+        var usingScopes = new UsingDeclarationScopes(bodyModel, movesFunctions: true, names);
         var hoistedBody = annotatedBody;
-        foreach (var pass in CreatePasses(bodyModel, reconvergence, names, irPass))
+        foreach (var pass in CreatePasses(bodyModel, reconvergence, names, irPass, branchRewriter, usingScopes))
         {
             hoistedBody = pass.Rewrite(hoistedBody);
         }
@@ -185,6 +187,8 @@ public static class AstLoweringPipeline
             SpanAcrossStates.Find(lowered, bodyModel, body.Parent as MethodDeclarationSyntax);
         return lowered with
         {
+            UnsplitPoints = lowerer.UnsplitPoints.AddRange(usingScopes.UnkeptSplits),
+            FlattensOverflowContext = branchRewriter.FlattensOverflowContext,
             SpansAcrossStates = spans,
             ParameterCopies = parameterCopies,
             ParametersAcrossStates =
@@ -201,14 +205,14 @@ public static class AstLoweringPipeline
     // and loops are flattened. The split pass of the IR writes out the statements it plans first; the syntax passes
     // leave those alone and hoist the split points of the rest.
     private static ImmutableArray<IBlockLoweringPass> CreatePasses(SemanticModel? bodyModel,
-        ReconvergenceInserter? reconvergence, LoweringTempNames names, IrSplitLoweringPass? irPass)
+        ReconvergenceInserter? reconvergence, LoweringTempNames names, IrSplitLoweringPass? irPass,
+        BranchRewriter branchRewriter, UsingDeclarationScopes usingScopes)
     {
         var conditionalRewriter = new ConditionalEvaluationRewriter(names, bodyModel);
         var warpRewriter = new WarpInstructionRewriter(bodyModel, names);
-        var branchRewriter = new BranchRewriter(bodyModel);
         var passes = ImmutableArray.CreateBuilder<IBlockLoweringPass>(12);
         passes.AddRange(CreateStructuredPasses(conditionalRewriter, warpRewriter, reconvergence, irPass,
-            new UsingDeclarationScopes(bodyModel, movesFunctions: true, names)));
+            usingScopes));
 
         // [WHY] After the reconvergence regions, which follow the structure of the source (a break to a loop leaves
         // the regions up to its end, and the lanes meet where the break label is, after the loop), and before the
