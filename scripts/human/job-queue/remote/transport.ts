@@ -156,6 +156,9 @@ export class SshTransport implements RemoteTransport {
       child.stdin?.on("error", () => {});
       child.stdin?.end(script.replace(/\r\n/g, "\n"));
       child.on("close", (code) => {
+        if (settled) {
+          return; // ssh did not start, and "error" gave the reason
+        }
         if (aborted || code !== 0 || chunks.length === 0) {
           if (!signal?.aborted) {
             const reason = aborted ? `more than ${maxBytes} bytes` : `ssh exit ${code}, ${total} bytes`;

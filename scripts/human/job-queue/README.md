@@ -800,13 +800,13 @@ worktree:
     worktree, in one that a worker does not get or in `out=`; an argument or a value (`NAME=value`) that may name a path
     outside the worktree, or that names a file or folder which exists here and is not among the files that are sent
     (`tmp/x`, a `*.log`, a file that git ignores, a link, an empty folder, a folder that holds one of these, a file or
-    folder that an earlier run left in `out=`, a folder above `out=` while results lie there); a bash script with CRLF
+    folder that an earlier run left in `out=`, a folder above `out=` unless `out=` is there and empty); a bash script with CRLF
     line endings; a path spelled in another case than on the disk; an `out=` folder that holds anything but untracked
     result files, or the script or project itself; a variable that is set in the caller's environment, that the script
     names and that is not sent under that name (on Windows also one that `node` or `python` reads under another case;
     write it in the command: `NAME=value bash ...`); and a script that reads variables without naming them
-    (`Object.keys(process.env)`, `os.environ[name]`, `printenv`, `env -0`). Only the script itself is read, not the
-    scripts it calls.
+    (`Object.keys(process.env)`, `os.environ[name]`, `printenv`, the word `env` in a bash script without a command after
+    it, also in a string). Only the script itself is read, not the scripts it calls.
 -   **Where it runs (`remote/clean-run.ts`):** in a folder of its own inside the workspace (`.job-queue-run/tree`), which
     holds the files that were sent for this run and what its `build=` built, and nothing else. The workspace itself keeps
     the `bin/`, `obj/`, `tmp/` and logs of other jobs, and no reading of a script can tell whether it finds them (`find`,

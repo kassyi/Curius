@@ -1,7 +1,7 @@
 // Offline checks of declared scripts: which header lines and commands may go to a worker, what runs there, and what
 // lies in the results folder after a run.
 
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import * as crypto from "node:crypto";
 import * as fs from "node:fs";
 import * as os from "node:os";
@@ -31,6 +31,7 @@ import { buildExecScript, RemoteRunner } from "./runner.ts";
 import { parseScriptDeclaration } from "./script-declaration.ts";
 import { RemoteManifestSha256File, RemoteMetadataFiles, RemoteRunFolder } from "./spec.ts";
 import { buildRemoteFindPruneExpr, formatSha256Manifest } from "./syncer.ts";
+import { SshTransport } from "./transport.ts";
 
 const Header = "# job-queue: remote-ok";
 
@@ -446,7 +447,10 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
       fs.rmSync(path.join(worktree, "probe", "out", "base"), { recursive: true });
       assert.ok(run("bash probe/go.sh probe").plan !== null, "an empty out= is the same on both sides");
       fs.rmdirSync(path.join(worktree, "probe", "out"));
-      assert.ok(run("bash probe/go.sh probe").plan !== null, "no out= yet");
+      for (const word of ["probe", ".", "--in=probe"]) {
+        assert.match(run(`bash probe/go.sh ${word}`).reason, /does not get as it is here/, "only the worker makes out=");
+      }
+      assert.ok(run("bash probe/go.sh probe/out probe/out/new.txt").plan !== null, "the results themselves");
       const rules = { ...EmptyRemoteRules, syncExcludePrefixes: ["data/"] };
       const outcome = translate(worktree, "bash probe/go.sh data/x.json", {}, worktree, rules);
       assert.match(outcome.reason, /does not get/, "a folder that a plugin excludes");
@@ -583,6 +587,15 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
       ["a.sh", "command set"],
       ["a.sh", "export | sort"],
       ["a.sh", "declare > a.txt"],
+      ...[
+        ...["'env'", '"env"', "env --", "env -- | sort", "env -S env", "env env", "env A=1 env", "env -u A env"],
+        ...["env bash -c env", "bash -c env", "sh -c 'env'", "eval env", "eval 'env -0'", "time -p env", "nice env"],
+        ...["coproc env; cat", "timeout 5 env", "xargs env </dev/null", "xargs -0 env </dev/null", "command -p env"],
+        ...["env\\\n", "env \\\n -0", "env #x", "A+=1 env", "2>/dev/null env", "</dev/null env", "cmd=env; $cmd"],
+        ...["$(echo env)", "eval set", 'bash -c "set"', "time -p export", "2>/dev/null declare", "/usr/bin/env"],
+        "awk 'BEGIN { for (k in ENVIRON) print k }'",
+        "perl -e 'print %ENV'",
+      ].map((body) => ["a.sh", body] as const),
       ["a.sh", "printenv"],
       ["a.sh", "export -p"],
       ["a.sh", "declare -x > a.txt"],
@@ -596,7 +609,9 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
       ["a.js", 'if ("A" in process.env) {}'],
       ["a.py", 'os.environ.get("A", "1") + os.environ["B"] + os.getenv("C")'],
       ["a.sh", 'env A=1 true; printenv A; set -euo pipefail; for i in "${!list[@]}"; do :; done; declare -x B=1'],
-      ["a.sh", "env -u A B=1 true; A=1 env -i true; # reads no env\nexport A=1; set -- a b; environment=1; if true; then set -e; fi"],
+      ["a.sh", "env -u A B=1 true; A=1 env -i true\n # reads no env\nexport A=1; set -- a b; environment=1"],
+      ["a.sh", "if true; then set -e; fi; env -- true; env A=1 \\\n true; env \"$tool\" x; env A='x y' ./run"],
+      ["a.sh", "cat .env conf/env env.txt data-set; env=1; echo $env --env=2 ${set}; declare -a list; set +e"],
     ] as const) {
       assert.strictEqual(reasonOf(file, body, {}), "", body);
     }
@@ -705,6 +720,25 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
         removeReadOnlyTree(top);
       }
     }
+  },
+
+  async remoteFetchWithoutSsh(assert: AssertModule): Promise<void> {
+    const PATH = process.env.PATH;
+    const reasons: string[] = [];
+    try {
+      process.env.PATH = "";
+      const fetched = new SshTransport(makeRemote()).execBinary("true", 1, undefined, (reason) => reasons.push(reason));
+      assert.strictEqual(await fetched, null);
+      // The "close" of a failed start comes a little after its "error": two more failed starts are later than that
+      for (let i = 0; i < 2; i++) {
+        const later = spawn("ssh", [], { stdio: "pipe" }).on("error", () => {});
+        await new Promise((resolve) => later.on("close", resolve));
+      }
+    } finally {
+      process.env.PATH = PATH;
+    }
+    assert.strictEqual(reasons.length, 1, reasons.join(" | "));
+    assert.match(reasons[0] ?? "", /ENOENT/);
   },
 
   async remoteSyncSaysWhyItFailed(assert: AssertModule): Promise<void> {

@@ -54,20 +54,27 @@ const NamedVariablePatterns = [
 ];
 /** Reads variables whose names the text does not show. */
 const AnyVariablePattern =
-  /\bprocess\.env\b|\bprocess\s*\[|["'](?:node:)?process["']|\benvironb?\b|\bgetenvb?\b|\bprintenv\b(?!\s+[A-Za-z_])|\bcompgen\b|\bexport\s+-p\b|\b(?:declare|typeset)\s+-\w*[px]\w*\s*(?:$|[;|&)<>`])|\$\{!\w+(?![\w[])/m;
+  /\bprocess\.env\b|\bprocess\s*\[|["'](?:node:)?process["']|\benvironb?\b|\bgetenvb?\b|\bENVIRON\b|%ENV\b|\bprintenv\b(?!\s+[A-Za-z_])|\bcompgen\b|\bexport\s+-p\b|\b(?:declare|typeset)\s+-\w*[px]\w*\s*(?:$|[;|&)<>`])|\$\{!\w+(?![\w[])/m;
+/** The word of a command that lists every variable when nothing follows it; not a part of a name, a path or `$env`. */
+const ListingWord = /(?:(?<![\w.$/-]|\$\{)|(?<=(?<![\w.$/-])(?:\/usr)?\/bin\/))(env|set|export|declare|typeset)(?![\w.=/:-])/g;
+/** The options and assignments of `env` that leave it listing the variables. */
+const EnvOperands =
+  /^(?:[ \t]+(?:-[0iv]+|--?|--null|--ignore-environment|--debug|(?:-u[ \t]*|--unset[= \t])\w+|[A-Za-z_]\w*=(?:"[^"\n]*"|'[^'\n]*'|[^\s;|&)<>`"'])*)(?![^\s;|&)<>`"']))*/;
+/** An operand, or for `env` the command to run: no end of the command, redirection, comment or closing quote. */
+const Operand = /^[ \t]+(?!\d*[<>])[^\s;|&()}`#]/;
+const EnvCommand = /^[ \t]+(?!\d*[<>])["']?[\w./$~{]/;
+
 /**
- * A command that lists every variable: `set`, `export`, `declare` or `typeset` without an operand, and `env` with only
- * options and assignments. It may follow a keyword, an assignment or another command that runs it (`command env`).
+ * Whether a bash script may list every variable. A shell runs a word in many ways (`command`, `time -p`, `xargs`,
+ * `bash -c`, a variable), so each such word counts wherever it stands, unless something that it works on follows it.
  */
-const ListVariablesPattern = new RegExp(
-  String.raw`(?:^|[;|&(){!\x60]|\b(?:if|then|elif|else|while|until|do|time|command|builtin|exec|sudo|nohup)(?=[ \t]))[ \t]*` +
-    String.raw`(?:[A-Za-z_]\w*=(?:"[^"\n]*"|'[^'\n]*'|[^\s;|&)<>\x60"'])*[ \t]+)*\\?` +
-    String.raw`(?:(?:set|export|declare|typeset)|(?:(?:/usr)?/bin/)?env` +
-    String.raw`(?:[ \t]+(?:-[0iv]+|-|--null|--ignore-environment|--debug|(?:-u[ \t]*|--unset[= \t])\w+|` +
-    String.raw`[A-Za-z_]\w*=(?:"[^"\n]*"|'[^'\n]*'|[^\s;|&)<>\x60"'])*))*)` +
-    String.raw`[ \t]*(?:$|\d*[<>]|[;|&)}\x60])`,
-  "m",
-);
+function listsVariables(text: string): boolean {
+  const code = text.replace(/\\\r?\n/g, "").replace(/^[ \t]*#.*$/gm, "");
+  return [...code.matchAll(ListingWord)].some((match) => {
+    const after = code.slice(match.index + match[0].length);
+    return match[1] === "env" ? !EnvCommand.test(after.replace(EnvOperands, "")) : !Operand.test(after);
+  });
+}
 
 export interface ScriptDeclaration {
   /** Project the worker builds before the script, relative to the worktree; null for `build=none`. */
@@ -162,7 +169,7 @@ function environmentProblemOf(
   platform: NodeJS.Platform,
 ): string | undefined {
   const rest = NamedVariablePatterns.reduce((left, pattern) => left.replace(pattern, " "), text);
-  if (AnyVariablePattern.test(rest) || (program === "bash" && ListVariablesPattern.test(rest))) {
+  if (AnyVariablePattern.test(rest) || (program === "bash" && listsVariables(text))) {
     return "it reads variables without naming them, and a worker has others: name each one that it reads";
   }
   const keyOf = (name: string): string => (platform === "win32" ? name.toLowerCase() : name);
@@ -320,6 +327,9 @@ function unsentPathOf(
       }
       if (belowOut(file) && !file.startsWith(`${out}/`)) {
         return true; // out= in another case, which is another folder there
+      }
+      if (out?.startsWith(file === "" ? "" : `${file}/`) && !fs.existsSync(path.join(worktree, out))) {
+        return true; // the worker makes out= before the script starts, so only there this folder holds it
       }
       try {
         fs.lstatSync(path.join(worktree, file));
