@@ -190,8 +190,7 @@ public static class AstLoweringPipeline
             UnsplitPoints = irPass is null
                 ? lowerer.UnsplitPoints
                 : AddUnkept(lowerer.UnsplitPoints, irPass),
-            SplitsAroundUsing = irPass?.SplitsAroundUsing ?? ImmutableArray<InvocationExpressionSyntax>.Empty,
-            KeepsOrder = irPass?.KeepsOrder ?? true,
+            IsUsingOrderProven = irPass?.IsUsingOrderProven ?? true,
             FlattensOverflowContext = branchRewriter.FlattensOverflowContext,
             SpansAcrossStates = spans,
             ParameterCopies = parameterCopies,
@@ -208,9 +207,7 @@ public static class AstLoweringPipeline
     {
         var places = new HashSet<string>(StringComparer.Ordinal);
         var all = ImmutableArray.CreateBuilder<InvocationExpressionSyntax>();
-        foreach (var call in unsplit
-                     .AddRange(irPass.UnorderedUsingSplits)
-                     .AddRange(irPass.KeepsOrder ? [] : irPass.SplitsAroundUsing))
+        foreach (var call in unsplit.AddRange(irPass.UnkeptUsingSplits))
         {
             if (FindPlace(call) is not { } place || places.Add(place))
             {

@@ -63,17 +63,11 @@ public sealed record LoweredStateMachine(
         ImmutableArray<InvocationExpressionSyntax>.Empty;
 
     /// <summary>
-    /// The split points that the state machine keeps only when <see cref="KeepsOrder"/> holds for every method that the
-    /// kernel reaches (<see cref="UsingSplitOrder.FindAroundUsing"/>).
+    /// Whether the resources of every <c>using</c> are known to run in the C# order
+    /// (<see cref="UsingSplitOrder.IsProven"/>); also <see langword="true"/> for a body lowered without the split pass
+    /// of the IR, which does not ask.
     /// </summary>
-    public ImmutableArray<InvocationExpressionSyntax> SplitsAroundUsing { get; init; } =
-        ImmutableArray<InvocationExpressionSyntax>.Empty;
-
-    /// <summary>
-    /// Whether every split of the body is known to run in the C# order (<see cref="UsingSplitOrder.IsKept"/>); also
-    /// <see langword="true"/> for a body lowered without the split pass of the IR, which does not ask.
-    /// </summary>
-    public bool KeepsOrder { get; init; } = true;
+    public bool IsUsingOrderProven { get; init; } = true;
 
     /// <summary>
     /// Whether a <c>checked { }</c> or <c>unchecked { }</c> block of the source is gone from the body, because it held a

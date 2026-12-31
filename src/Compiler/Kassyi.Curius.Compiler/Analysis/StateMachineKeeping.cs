@@ -33,27 +33,24 @@ internal static class StateMachineKeeping
             }
         }
 
-        return stage != CpuAnalysisStage.Lowered || FindOutOfOrder(root).IsEmpty;
+        return true;
     }
 
-    // [WHY] A split around a using is kept only next to statements that keep the C# order (UsingSplitOrder), and the
-    // statement that does not may be in another method that the same kernel reaches.
-    // The members with such a split, when some member does not keep the order; empty otherwise
-    private static ImmutableArray<GpuMember> FindOutOfOrder(GpuMember root)
+    /// <summary>
+    /// Whether <paramref name="root"/>, or a device function it reaches, holds a <c>using</c> that the state machine is
+    /// not known to run in the C# order: stacks are the better choice, and the state machine is no error.
+    /// </summary>
+    public static bool PrefersStacks(GpuMember root)
     {
-        var around = ImmutableArray<GpuMember>.Empty;
-        var keepsOrder = true;
         foreach (var member in KernelCallClosure.Of(root, root.Model.Compilation))
         {
-            var answer = GetLoweredAnswer(member);
-            keepsOrder &= answer.KeepsOrder;
-            if (answer.SplitsAroundUsing)
+            if (!GetLoweredAnswer(member).IsUsingOrderProven)
             {
-                around = around.Add(member);
+                return true;
             }
         }
 
-        return keepsOrder ? ImmutableArray<GpuMember>.Empty : around;
+        return false;
     }
 
     /// <summary>
@@ -68,17 +65,6 @@ internal static class StateMachineKeeping
             if (HasForm(member, isCuda, stage))
             {
                 notKept = notKept.Add(member);
-            }
-        }
-
-        if (stage == CpuAnalysisStage.Lowered)
-        {
-            foreach (var member in FindOutOfOrder(root))
-            {
-                if (!HasForm(member, isCuda, stage))
-                {
-                    notKept = notKept.Add(member);
-                }
             }
         }
 
@@ -103,7 +89,7 @@ internal static class StateMachineKeeping
             }
         }
 
-        return !FindOutOfOrder(root).IsEmpty;
+        return false;
     }
 
     /// <summary>
@@ -155,20 +141,6 @@ internal static class StateMachineKeeping
             }
         }
 
-        if (isCuda)
-        {
-            return null;
-        }
-
-        foreach (var member in FindOutOfOrder(root))
-        {
-            if (TryLower(member, out var lowered) && lowered is not null &&
-                StateMachineOnlyFormFinder.FindSplitsAroundUsing(lowered, member.Model) is [var finding, ..])
-            {
-                return finding;
-            }
-        }
-
         return null;
     }
 
@@ -201,11 +173,9 @@ internal static class StateMachineKeeping
         // A body that cannot be lowered has no state machine to keep it; the generator reports the exception itself
         // for the same method (CURI0048)
         var answer = !TryLower(member, out var lowered)
-            ? new LoweredAnswer(HasForm: true, LeavesSplitPointUnsplit: true, SplitsAroundUsing: false,
-                KeepsOrder: false)
+            ? new LoweredAnswer(HasForm: true, LeavesSplitPointUnsplit: true, IsUsingOrderProven: true)
             : lowered is null
-                ? new LoweredAnswer(HasForm: false, LeavesSplitPointUnsplit: false, SplitsAroundUsing: false,
-                    KeepsOrder: true)
+                ? new LoweredAnswer(HasForm: false, LeavesSplitPointUnsplit: false, IsUsingOrderProven: true)
                 : Answer(lowered, member.Model);
         cache.TryAdd(key, answer);
         return answer;
@@ -244,10 +214,9 @@ internal static class StateMachineKeeping
 
     private static LoweredAnswer Answer(LoweredStateMachine lowered, SemanticModel model) =>
         new(!StateMachineOnlyFormFinder.FindAfterLowering(lowered, model).IsEmpty, !lowered.UnsplitPoints.IsEmpty,
-            !lowered.SplitsAroundUsing.IsEmpty, lowered.KeepsOrder);
+            lowered.IsUsingOrderProven);
 
-    // What the lowered body of one method answers: a form is found in it, a split point is left unsplit in it, a split
-    // around a using needs the C# order everywhere, and every split keeps that order
-    private readonly record struct LoweredAnswer(bool HasForm, bool LeavesSplitPointUnsplit, bool SplitsAroundUsing,
-        bool KeepsOrder);
+    // What the lowered body of one method answers: a form is found in it, a split point is left unsplit in it, and its
+    // usings are known to run in the C# order
+    private readonly record struct LoweredAnswer(bool HasForm, bool LeavesSplitPointUnsplit, bool IsUsingOrderProven);
 }
