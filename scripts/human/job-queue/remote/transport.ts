@@ -32,7 +32,12 @@ export interface RemoteTransport {
   /** Runs a short bash script via stdin and captures UTF-8 stdout/stderr. */
   exec(script: string, signal?: AbortSignal): Promise<CaptureResult>;
   /** Runs a bash script via stdin and captures raw binary stdout up to `maxBytes` (returns null on error/overflow). */
-  execBinary(script: string, maxBytes: number, signal?: AbortSignal): Promise<Buffer | null>;
+  execBinary(
+    script: string,
+    maxBytes: number,
+    signal?: AbortSignal,
+    onFailure?: (reason: string) => void,
+  ): Promise<Buffer | null>;
   /** Streams framing headers and optional tar archive of `files` (relative to `worktree`) to `remoteCommand`. */
   streamUpload(
     remoteCommand: string,
@@ -44,6 +49,9 @@ export interface RemoteTransport {
   /** Runs an interactive bash script with stdin kept open as lifeline and live stdout/stderr callbacks. */
   spawnInteractive(script: string, callbacks: StreamCallbacks, signal?: AbortSignal): Promise<ShellResult>;
 }
+
+/** What is kept of the end of the error output of a failed command. */
+const MaxFailureText = 2000;
 
 function tarBinary(): string {
   return process.platform === "win32" ? "tar.exe" : "tar";
@@ -99,16 +107,22 @@ export class SshTransport implements RemoteTransport {
     });
   }
 
-  execBinary(script: string, maxBytes: number, signal?: AbortSignal): Promise<Buffer | null> {
+  execBinary(
+    script: string,
+    maxBytes: number,
+    signal?: AbortSignal,
+    onFailure?: (reason: string) => void,
+  ): Promise<Buffer | null> {
     if (signal?.aborted) {
       return Promise.resolve(null);
     }
     return new Promise((resolve) => {
       const child = spawn("ssh", buildSshArgs(this.spec, "bash -s"), {
-        stdio: ["pipe", "pipe", "ignore"],
+        stdio: ["pipe", "pipe", "pipe"],
         windowsHide: true,
       });
       const chunks: Buffer[] = [];
+      let stderr = "";
       let total = 0;
       let aborted = false;
       let settled = false;
@@ -132,11 +146,21 @@ export class SshTransport implements RemoteTransport {
         }
         chunks.push(d);
       });
-      child.on("error", () => finish(null));
+      child.stderr?.on("data", (d: Buffer) => {
+        stderr = (stderr + d.toString("utf8")).slice(-MaxFailureText);
+      });
+      child.on("error", (err) => {
+        onFailure?.(err.message);
+        finish(null);
+      });
       child.stdin?.on("error", () => {});
       child.stdin?.end(script.replace(/\r\n/g, "\n"));
       child.on("close", (code) => {
         if (aborted || code !== 0 || chunks.length === 0) {
+          if (!signal?.aborted) {
+            const reason = aborted ? `more than ${maxBytes} bytes` : `ssh exit ${code}, ${total} bytes`;
+            onFailure?.(aborted ? reason : stderr.trim() || reason);
+          }
           finish(null);
           return;
         }

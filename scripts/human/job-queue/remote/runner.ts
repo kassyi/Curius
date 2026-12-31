@@ -232,7 +232,12 @@ function copyResults(
   if (copied === 0 && problems.length === 0) {
     problems.push("the script wrote no result file there");
   }
-  const older = countFiles(path.join(worktree, ...out.split("/"))) - copied;
+  let older = 0;
+  try {
+    older = countFiles(path.join(worktree, ...out.split("/"))) - copied;
+  } catch (error) {
+    problems.push(`${out}: ${errorMessage(error)}`); // no folder any more
+  }
   prefix(
     `remote ${remoteName}: copied ${copied} result file(s) to ${out}` +
       (older > 0 ? `; ${older} other file(s) there are from earlier runs` : ""),
