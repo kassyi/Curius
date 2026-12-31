@@ -473,7 +473,7 @@ public class UsingSplitDifferentialTests
                     log, ones, blockDimX: Lanes),
             UsingSplitDifferentialOracle.ConditionMovedWithWait);
 
-    // mutant: UsingSplitOrder.HoldsPlainReads true for every expression -> the conversion runs after the wait
+    // mutant: UsingSplitOrder.IsProven always true -> the conversion runs after the wait
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
     public void Using_ConversionInFirstWait_RunsLikeCSharp() =>
