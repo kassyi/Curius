@@ -36,6 +36,7 @@ public class RemovedCallDiagnosticsTests
             })
             .OrderBy(static s => s.Item2)
             .ThenBy(static s => s.Item3)
+            .ThenBy(static s => s.Id)
             .ToList();
     }
 
@@ -53,7 +54,11 @@ public class RemovedCallDiagnosticsTests
                 (CuriusDiagnostics.BarrierAfterDivergentExit.Id, 52, 13, 52, 19),
                 (CuriusDiagnostics.BarrierAfterDivergentExit.Id, 68, 14, 68, 19),
                 (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 86, 33, 86, 55),
-                (CuriusDiagnostics.DivergentDynamicSharedMemory.Id, 107, 21, 107, 34)
+                (CuriusDiagnostics.DivergentDynamicSharedMemory.Id, 107, 21, 107, 34),
+                (CuriusDiagnostics.BarrierAfterDivergentExit.Id, 126, 13, 126, 19),
+                (CuriusDiagnostics.UnsupportedSyntax.Id, 126, 28, 126, 40),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 126, 28, 126, 40),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 145, 41, 145, 63)
             ],
             actual);
     }

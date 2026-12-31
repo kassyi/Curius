@@ -495,6 +495,7 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
         if (RemovedCalls.IsRemovedCall(node.Expression, Context.Query.SemanticModel))
         {
             Context.Emitter.Writer.AppendLine(RemovedCallEraser.IsEmbedded(node) ? "{}" : ";");
+            StatementPrelude.EmitVariablesOfRemovedCall(node, ref Context);
             return;
         }
 

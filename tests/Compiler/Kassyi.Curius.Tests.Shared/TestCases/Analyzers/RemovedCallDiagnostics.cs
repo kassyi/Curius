@@ -107,4 +107,56 @@ public static partial class RemovedCallKernels
         if (i == 0) KeepShared(n);
         d[i] += 1;
     }
+
+    // The same calls through ?.: C# removes the whole access
+    [GpuKernel]
+    public static void RemovedAccessBranchBarrierKernel(int[] d)
+    {
+        int i = ThreadIndex.X;
+        RemovedCallTarget? target = new RemovedCallTarget();
+        if (i == 0) target?.TraceSync(d);
+        d[i] += 1;
+    }
+
+    [GpuKernel]
+    public static void KeptAccessBranchBarrierKernel(int[] d)
+    {
+        int i = ThreadIndex.X;
+        RemovedCallTarget? target = new RemovedCallTarget();
+        if (i == 0) target?.KeepSync(d);
+        d[i] += 1;
+    }
+
+    [GpuKernel]
+    public static void RemovedAccessLocalFunctionKernel(int[] d)
+    {
+        int i = ThreadIndex.X;
+        RemovedCallTarget? target = new RemovedCallTarget();
+        void Log(int v) => target?.Trace(BumpAfterBarrier(d, v));
+        Log(i);
+        d[i] += 1;
+    }
+
+    [GpuKernel]
+    public static void KeptAccessLocalFunctionKernel(int[] d)
+    {
+        int i = ThreadIndex.X;
+        RemovedCallTarget? target = new RemovedCallTarget();
+        void Log(int v) => target?.Keep(BumpAfterBarrier(d, v));
+        Log(i);
+        d[i] += 1;
+    }
+}
+
+public struct RemovedCallTarget
+{
+    public int Value;
+}
+
+public static partial class RemovedCallTargetExtensions
+{
+    [GpuDeviceFunction][Conditional("NEVER_DEFINED")] public static void Trace(this RemovedCallTarget target, int value) { }
+    [GpuDeviceFunction] public static void Keep(this RemovedCallTarget target, int value) { }
+    [GpuDeviceFunction][Conditional("NEVER_DEFINED")] public static void TraceSync(this RemovedCallTarget target, int[] d) { Gpu.SyncThreads(); d[0] = 5; }
+    [GpuDeviceFunction] public static void KeepSync(this RemovedCallTarget target, int[] d) { Gpu.SyncThreads(); d[0] = 5; }
 }

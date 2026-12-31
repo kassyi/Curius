@@ -95,6 +95,30 @@ internal static class StatementPrelude
     }
 
     /// <summary>
+    /// Writes <c>&lt;type&gt; &lt;name&gt;;</c> for each variable that <paramref name="removed"/>, a call that C# removes,
+    /// leaves to the statements after it (<see cref="RemovedCallVariables"/>), unless its scope declares it earlier.
+    /// </summary>
+    public static void EmitVariablesOfRemovedCall(ExpressionStatementSyntax removed, ref TranspileContext context)
+    {
+        var model = context.Query.SemanticModel;
+        foreach (var variable in RemovedCallVariables.Find(removed, model))
+        {
+            if (SwitchSectionSharedNames.IsDeclaredBeforeSwitch(variable, model) ||
+                JumpedOverDeclarations.IsDeclaredAtScopeStart(variable, model))
+            {
+                continue;
+            }
+
+            var type = RemovedCallVariables.GetLocal(variable, model).Type;
+            StructOrdering.RegisterUsedStructIfApplicable(type, ref context);
+            context.Emitter.Dialect.AppendType(ref context, type);
+            context.Emitter.Writer.Append(' ');
+            CppNameResolver.AppendDeclaredName(variable, variable.Identifier, ref context);
+            context.Emitter.Writer.AppendLine(";");
+        }
+    }
+
+    /// <summary>
     /// Whether <paramref name="designation"/> is a variable of a deconstruction declaration (<c>var (a, b) = ...</c>).
     /// </summary>
     internal static bool IsDeconstructionVariable(SingleVariableDesignationSyntax designation) =>

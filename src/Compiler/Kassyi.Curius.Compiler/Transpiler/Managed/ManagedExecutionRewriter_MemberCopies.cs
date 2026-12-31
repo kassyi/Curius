@@ -177,7 +177,9 @@ internal sealed partial class ManagedExecutionRewriter
             );
         if (!hasRewrittenUsing)
         {
-            return base.VisitBlock(node);
+            return RemovedCallVariables.TryVisit(node.Statements, this, semanticModel) is { } visitedStatements
+                ? node.WithStatements(visitedStatements)
+                : base.VisitBlock(node);
         }
 
         var statements = ImmutableArray.CreateBuilder<StatementSyntax>();
@@ -193,6 +195,7 @@ internal sealed partial class ManagedExecutionRewriter
                     statements.Add(visited);
                 }
 
+                statements.AddRange(RemovedCallVariables.Declare(statement, semanticModel));
                 continue;
             }
 
