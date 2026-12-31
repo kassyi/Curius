@@ -36,6 +36,9 @@ internal static class IrSpillApplySkips
                 IrSpillConditional conditional => OfBranches(conditional, receivers),
                 IrSpillValue { Node: IrConversion { IsImplicit: true, Conversion.Method: not null } } =>
                     IrSpillApplySkip.UserDefinedImplicitConversionSpill,
+                IrSpillValue { Node: IrConversion { IsImplicit: true } conversion }
+                    when !IrStayInPlace.IsInsertedWithoutEffect(conversion) =>
+                    IrSpillApplySkip.InsertedExplicitConversionSpill,
                 IrSpillValue { Role: IrSpillRole.SplitReceiver } or IrSpillCheck
                     when IsBelowAny(step.Node, receivers) => IrSpillApplySkip.SplitExtensionReceiver,
                 _ when HasNoSyntax(step.Node) => IrSpillApplySkip.SynthesizedOperand,

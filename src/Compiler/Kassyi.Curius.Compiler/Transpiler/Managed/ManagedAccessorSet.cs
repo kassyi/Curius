@@ -71,6 +71,13 @@ internal sealed class ManagedAccessorSet(IMethodSymbol caller, Compilation compi
         );
     }
 
+    /// <summary>
+    /// A reference to the instance field <paramref name="field"/> of the struct that <paramref name="receiver"/>
+    /// (storage) names, spelled as <see cref="SpellBackingField"/> does.
+    /// </summary>
+    public string SpellField(IFieldSymbol field, string receiver) =>
+        $"{SpellInvoke(field.OriginalDefinition, field.ContainingType, field.Name)}(in {receiver})";
+
     // global::<body type>.<holder>[<type arguments>].Invoke, with the stub of <definition> handed out once
     private ExpressionSyntax SpellInvoke(ISymbol definition, INamedTypeSymbol? declaringType, string targetName)
     {
@@ -106,8 +113,8 @@ internal sealed class ManagedAccessorSet(IMethodSymbol caller, Compilation compi
     }
 
     /// <summary>
-    /// Writes the stubs that <see cref="Spell"/> and <see cref="SpellBackingField"/> handed out, nothing when they handed
-    /// out none.
+    /// Writes the stubs that <see cref="Spell"/>, <see cref="SpellBackingField"/> and <see cref="SpellField"/> handed
+    /// out, nothing when they handed out none.
     /// </summary>
     public void WriteTo(SourceWriter writer)
     {
@@ -132,7 +139,11 @@ internal sealed class ManagedAccessorSet(IMethodSymbol caller, Compilation compi
                 }
                 else if (target is IPropertySymbol property)
                 {
-                    WriteFieldStub(writer, property, targetName);
+                    WriteFieldStub(writer, property.Type, property.ContainingType, targetName);
+                }
+                else if (target is IFieldSymbol field)
+                {
+                    WriteFieldStub(writer, field.Type, field.ContainingType, targetName);
                 }
             }
 
@@ -186,25 +197,26 @@ internal sealed class ManagedAccessorSet(IMethodSymbol caller, Compilation compi
         writer.AppendLine(";");
     }
 
-    // [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "<backing field>")]
-    // private static extern ref <property type> Target(ref <struct> _);
-    // internal static ref <property type> Invoke(in <struct> p0) => ref Target(ref Unsafe.AsRef(in p0));
+    // [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "<field>")]
+    // private static extern ref <field type> Target(ref <struct> _);
+    // internal static ref <field type> Invoke(in <struct> p0) => ref Target(ref Unsafe.AsRef(in p0));
     // [WHY] The struct comes by 'in', so that a readonly variable (an in parameter, a ref readonly local) passes as well;
     // the caller reads the field through the reference, or writes it when it passes the result by 'ref', as the device
     // writes the field
-    private static void WriteFieldStub(SourceWriter writer, IPropertySymbol property, string fieldName)
+    private static void WriteFieldStub(SourceWriter writer, ITypeSymbol fieldType, INamedTypeSymbol structType,
+        string fieldName)
     {
         writer.AppendLine(
             $"[{AttributeNamespace}UnsafeAccessor({AttributeNamespace}UnsafeAccessorKind.Field, Name = \"{fieldName}\")]");
         writer.Append("private static extern ref ");
-        writer.AppendCsharpTypeName(property.Type);
+        writer.AppendCsharpTypeName(fieldType);
         writer.Append(" Target(ref ");
-        writer.AppendCsharpTypeName(property.ContainingType);
+        writer.AppendCsharpTypeName(structType);
         writer.AppendLine(" _);");
         writer.Append("internal static ref ");
-        writer.AppendCsharpTypeName(property.Type);
+        writer.AppendCsharpTypeName(fieldType);
         writer.Append(" Invoke(in ");
-        writer.AppendCsharpTypeName(property.ContainingType);
+        writer.AppendCsharpTypeName(structType);
         writer.AppendLine($" p0) => ref Target(ref {AttributeNamespace}Unsafe.AsRef(in p0));");
     }
 
@@ -246,6 +258,35 @@ internal sealed class ManagedAccessorSet(IMethodSymbol caller, Compilation compi
 
         return
             $"Operator macro target '{declaringType.Name}.{target.Name}' is not accessible here and is declared in struct '{declaringType.Name}', which is not accessible either: the managed CPU path calls such a target through [UnsafeAccessor], which can name an inaccessible class but not an inaccessible struct; make '{declaringType.Name}' or the target accessible here";
+    }
+
+    /// <summary>
+    /// Why the managed path cannot call the target of <paramref name="macro"/>, or of an operator macro nested in it, from
+    /// code in <paramref name="within"/>; <see langword="null"/> when it can.
+    /// </summary>
+    public static string? FindUnreachableTarget(OperatorMacroResolver.OperatorMacro macro,
+        INamedTypeSymbol within, Compilation compilation)
+    {
+        if (macro.TargetMethod is { } target &&
+            GetUnreachableTargetFailure(target, within, compilation) is { } failure)
+        {
+            return failure;
+        }
+
+        if (macro.Nested.IsDefaultOrEmpty)
+        {
+            return null;
+        }
+
+        foreach (var nested in macro.Nested)
+        {
+            if (FindUnreachableTarget(nested.Inner, within, compilation) is { } innerFailure)
+            {
+                return innerFailure;
+            }
+        }
+
+        return null;
     }
 
     private static void AppendReturnType(SourceWriter writer, IMethodSymbol target)

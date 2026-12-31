@@ -141,7 +141,7 @@ public sealed class RunCommand : IFuzzCommand
                 ? CompareCommand.Execute(ToCompareOptions(options, compareBase))
                 : new FuzzRunner(options).Run();
         }
-        catch (FuzzRunAbortException ex)
+        catch (KernelBatchAbortException ex)
         {
             Console.Error.WriteLine($"fuzz-diff run: {ex.Message}");
             return 1;

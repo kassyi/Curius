@@ -27,6 +27,7 @@ import {
 import { findDangerousSshOption } from "./config.ts";
 import { buildResetScript, resetWorker } from "./control.ts";
 import { RemoteExecutorChecks } from "./executor-checks.ts";
+import { RemoteFolderChecks } from "./folder-checks.ts";
 import { RemoteLogWriteBackChecks } from "./log-writeback-checks.ts";
 import { RemoteRequirementChecks } from "./requirement-checks.ts";
 import { buildExecScript, RemoteRunner } from "./runner.ts";
@@ -48,6 +49,7 @@ import {
   parseRemoteSha256Output,
   WorkspaceSyncer,
 } from "./syncer.ts";
+import { RemoteScriptChecks } from "./script-checks.ts";
 import { RemoteTranslatorChecks } from "./translator-checks.ts";
 
 function makeRulesHost(): PluginHost {
@@ -138,6 +140,74 @@ export const RemoteChecks: Record<string, (assert: AssertModule) => void | Promi
     scheduler.recordRemoteProbe("ubuntu", { ok: true, value: 4096, at: 25000, generation: 0 });
     assert.deepStrictEqual(scheduler.grant(25000), [forced]);
     assert.strictEqual(forced.remote, "ubuntu");
+  },
+
+  /** A failed probe must not keep a worker unused while every job finds a free slot here. */
+  remoteSchedulerProbesAgainAfterALocalGrant(assert: AssertModule): void {
+    const probe = { argv: ["ssh", "ubuntu-server.lan", "echo 4096"], min: 1536, timeoutMs: 5000, settleMs: 0 };
+    const minute = 60_000;
+    const failedAt = (at: number, mode: "prefer-remote" | "remote-only" | "spillover" = "prefer-remote") => {
+      const s = new Scheduler<SchedulerJob>(8, 0, "hrrn", 65536, undefined, [
+        makeRemote({ slots: 1, memoryMb: 6144, mode, probe }),
+      ]);
+      s.recordRemoteProbe("ubuntu", { ok: false, value: null, at, generation: 0, why: "exit 255" });
+      return s;
+    };
+
+    const s = failedAt(0);
+    assert.deepStrictEqual(s.remoteProbesWanted(60 * minute), [], "no job, no probe");
+    const first = makeJob(1);
+    assert.deepStrictEqual(s.enqueue(first, 60 * minute), [first], "the job does not wait for the probe");
+    assert.strictEqual(first.remote, undefined);
+    assert.deepStrictEqual(s.remoteProbesWanted(60 * minute), ["ubuntu"]);
+    s.recordRemoteProbe("ubuntu", { ok: false, value: null, at: 60 * minute + 300, generation: 0, why: "exit 255" });
+    assert.deepStrictEqual(s.remoteProbesWanted(70 * minute), [], "one job asks once, however long it runs");
+
+    // Soon after a failure the probe waits for the retry interval, and the running job still asks for it then
+    const second = makeJob(2);
+    assert.deepStrictEqual(s.enqueue(second, 60 * minute + 1000), [second]);
+    assert.deepStrictEqual(s.remoteProbesWanted(60 * minute + 1000), []);
+    assert.deepStrictEqual(s.remoteProbesWanted(61 * minute), ["ubuntu"]);
+    s.recordRemoteProbe("ubuntu", { ok: true, value: 4096, at: 61 * minute, generation: 0 });
+    const third = makeJob(3);
+    assert.deepStrictEqual(s.enqueue(third, 61 * minute + 1000), [third]);
+    assert.strictEqual(third.remote, "ubuntu", "the worker is used again");
+
+    const wantedAfter = (job: SchedulerJob, scheduler = failedAt(0)) => {
+      assert.deepStrictEqual(scheduler.enqueue(job, minute), [job]);
+      return scheduler.remoteProbesWanted(minute);
+    };
+    assert.deepStrictEqual(wantedAfter(makeJob(4, { offload: "never" })), [], "a job that stays here asks for nothing");
+    assert.deepStrictEqual(wantedAfter(makeJob(5, { memoryMb: 7000 })), [], "nor does one the worker cannot take");
+    assert.deepStrictEqual(wantedAfter(makeJob(6), failedAt(0, "remote-only")), ["ubuntu"]);
+    assert.deepStrictEqual(wantedAfter(makeJob(7), failedAt(0, "spillover")), [], "a free slot here comes first");
+
+    // A job that runs on another worker did not miss this one
+    const two = new Scheduler<SchedulerJob>(8, 0, "hrrn", 65536, undefined, [
+      makeRemote({ name: "other", slots: 1, memoryMb: 6144, mode: "prefer-remote", probe }),
+      makeRemote({ slots: 1, memoryMb: 6144, mode: "prefer-remote", probe }),
+    ]);
+    two.recordRemoteProbe("ubuntu", { ok: false, value: null, at: 0, generation: 0, why: "exit 255" });
+    two.recordRemoteProbe("other", { ok: true, value: 4096, at: minute, generation: 0 });
+    const elsewhere = makeJob(10);
+    assert.deepStrictEqual(wantedAfter(elsewhere, two), []);
+    assert.strictEqual(elsewhere.remote, "other");
+
+    // Nor did a job that started here because the healthy worker was full, once that probe is no longer fresh
+    const full = failedAt(0);
+    full.recordRemoteProbe("ubuntu", { ok: true, value: 4096, at: minute, generation: 0 });
+    const there = makeJob(11);
+    const here = makeJob(12);
+    assert.deepStrictEqual(full.enqueue(there, minute), [there]);
+    assert.deepStrictEqual(full.enqueue(here, minute), [here]);
+    assert.deepStrictEqual([there.remote, here.remote], ["ubuntu", undefined]);
+    assert.deepStrictEqual(full.remoteProbesWanted(10 * minute), []);
+
+    // No ssh for it beside a job that has this machine alone
+    const quiet = failedAt(0);
+    assert.deepStrictEqual(wantedAfter(makeJob(8), quiet), ["ubuntu"]);
+    quiet.add(makeJob(9, { offload: "never", exclusive: { reason: "timing" } }));
+    assert.deepStrictEqual(quiet.remoteProbesWanted(minute), []);
   },
 
   remoteSchedulerSeparatesLocalAndRemoteEstimates(assert: AssertModule): void {
@@ -261,7 +331,7 @@ export const RemoteChecks: Record<string, (assert: AssertModule) => void | Promi
       assert.ok(execScript.includes(`if [ ! -f "$WS/${RemoteWorkspaceMarkerFile}" ]; then exit 254; fi`));
       assert.ok(execScript.includes("__EOF_TEST__"));
 
-      const resetScript = buildResetScript("~/demo", true, rules);
+      const resetScript = buildResetScript(["~/demo"], true, rules);
       assert.ok(resetScript.includes(`if [ -d "$WS" ] && [ -f "$WS/${RemoteWorkspaceMarkerFile}" ]; then`));
       assert.ok(resetScript.includes('find -- "$WS"'));
       assert.ok(resetScript.includes('find -- "$WS"/tests'));
@@ -326,7 +396,7 @@ export const RemoteChecks: Record<string, (assert: AssertModule) => void | Promi
         "sync enforces workspace marker file",
       );
       assert.ok(
-        transport.interactiveCalls.every((s) => s.includes("sha256sum --quiet -c .job-queue-manifest.sha256")),
+        transport.interactiveCalls.every((s) => s.includes("sha256sum --quiet -c -")),
         "verifyIntegrity remains true on exit-254 retry",
       );
       const expectedQDir = path.join(stateDir, QuarantineFolderName, "18739");
@@ -858,13 +928,7 @@ export const RemoteChecks: Record<string, (assert: AssertModule) => void | Promi
       assert.strictEqual(isValidRemoteWorkspace(badWorkspace), false, `rejects ${JSON.stringify(badWorkspace)}`);
       rejectRemote({ workspace: badWorkspace }, `workspace ${JSON.stringify(badWorkspace)}`);
     }
-    for (const goodWorkspace of [
-      "~/curius",
-      "~/sub/curius",
-      "~/my..repo",
-      "/srv/curius",
-      "/home/jobrunner/curius",
-    ]) {
+    for (const goodWorkspace of ["~/curius", "~/sub/curius", "~/my..repo", "/srv/curius", "/home/jobrunner/curius"]) {
       assert.strictEqual(isValidRemoteWorkspace(goodWorkspace), true, `accepts ${goodWorkspace}`);
     }
     for (const badProvisionerWorkspace of [
@@ -1008,7 +1072,7 @@ export const RemoteChecks: Record<string, (assert: AssertModule) => void | Promi
       assert.ok(capturedFetchScript.includes(RemoteWorkspaceMarkerFile));
       assert.ok(capturedFetchScript.includes('mkdir -p -- "$WS"'));
       const execScript = transport.interactiveCalls[0] ?? "";
-      assert.ok(execScript.includes("sha256sum --quiet -c .job-queue-manifest.sha256"));
+      assert.ok(execScript.includes("sha256sum --quiet -c -"));
 
       const bashBin = gitBashPath();
       const canRunBash =
@@ -1027,7 +1091,7 @@ export const RemoteChecks: Record<string, (assert: AssertModule) => void | Promi
       fs.writeFileSync(path.join(unmarkedWs, ".bashrc"), "# keep\n");
       fs.writeFileSync(path.join(unmarkedWs, "bin", "keep.txt"), "keep");
       const stubEnv = { ...process.env, HOME: markerHome.replace(/\\/g, "/") };
-      const resetScript = buildResetScript("~/demo", true);
+      const resetScript = buildResetScript(["~/demo"], true);
       const resetUnmarked = spawnSync(bashBin, ["-c", `ps() { :; }; fuser() { :; }\n${resetScript}`], {
         env: stubEnv,
         windowsHide: true,
@@ -1098,6 +1162,45 @@ export const RemoteChecks: Record<string, (assert: AssertModule) => void | Promi
 
       fs.unlinkSync(path.join(wsDir, "tests", "Snap", "Case.cs"));
       assert.strictEqual(runPreExec(), 254, "deleted file fails integrity check with 254");
+
+      // The hashes are checked in several processes: a change must be found in the lines of each of them
+      const many: Record<string, string> = {};
+      for (let i = 0; i < 6; i++) {
+        const rel = `tests/Snap/Lane${i}.cs`;
+        fs.writeFileSync(path.join(wsDir, ...rel.split("/")), `class Lane${i} {}`, "utf8");
+        many[rel] = crypto.createHash("sha256").update(`class Lane${i} {}`).digest("hex");
+      }
+      const digest = manifestDigest(many);
+      fs.writeFileSync(path.join(wsDir, ".job-queue-manifest.sha256"), formatSha256Manifest(many), "utf8");
+      fs.writeFileSync(path.join(wsDir, ".job-queue-manifest.digest"), `${digest}\n`, "utf8");
+      const manyScript = preExecScript.replaceAll(manifestDigest(localManifest), digest);
+      const runMany = (stub = ""): number | null =>
+        spawnSync(bashBin, ["-c", `${stub}\n${manyScript}`], {
+          env: { ...process.env, HOME: integHome.replace(/\\/g, "/") },
+          windowsHide: true,
+        }).status;
+      assert.strictEqual(runMany(), 0, "six unchanged files pass the integrity check");
+      for (let i = 0; i < 6; i++) {
+        const file = path.join(wsDir, "tests", "Snap", `Lane${i}.cs`);
+        fs.writeFileSync(file, "class Tampered {}", "utf8");
+        assert.strictEqual(runMany(), 254, `a change of file ${i} of 6 fails the integrity check`);
+        fs.writeFileSync(file, `class Lane${i} {}`, "utf8");
+      }
+      const brokenLane = 'awk() { command awk "$@"; local rc=$?; [ "$1" != -v ] || return 2; return $rc; }';
+      assert.strictEqual(runMany(brokenLane), 254, "a lane that may not have read all lines fails the check");
+      // A list that lost its last newline: its last line counts too
+      const firstThree = Object.fromEntries(Object.entries(many).slice(0, 3));
+      for (const rel of Object.keys(many).slice(3)) {
+        fs.unlinkSync(path.join(wsDir, ...rel.split("/")));
+      }
+      fs.writeFileSync(
+        path.join(wsDir, ".job-queue-manifest.sha256"),
+        formatSha256Manifest(firstThree).trimEnd(),
+        "utf8",
+      );
+      assert.strictEqual(runMany(), 0, "three unchanged files pass");
+      fs.writeFileSync(path.join(wsDir, "tests", "Snap", "Lane2.cs"), "class Tampered {}", "utf8");
+      assert.strictEqual(runMany(), 254, "a change of the last file is found without the last newline");
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
@@ -1106,7 +1209,9 @@ export const RemoteChecks: Record<string, (assert: AssertModule) => void | Promi
   ...RemoteArtifactChecks,
   ...RemoteTranslatorChecks,
   ...RemoteExecutorChecks,
+  ...RemoteFolderChecks,
   ...RemoteLogWriteBackChecks,
+  ...RemoteScriptChecks,
   ...RemoteServerChecks,
   ...RemoteRequirementChecks,
 };

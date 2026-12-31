@@ -144,7 +144,7 @@ only (no `enum`, `namespace` or parameter properties) and Node built-in modules 
 | `scheduler.ts`                                                                                                         | The scheduling decisions, with no I/O: order, grants, backfilling, GPU turns, the memory pool, the forecast                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | `resources.ts`                                                                                                         | The turn resources, with no I/O: `ResourceSpec`, `resourceOf`, `usageOf` (the use of a resource counted from the running jobs) and `turnVerdict` (the grant rule)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `remote/spec.ts`, `remote/transport.ts`, `remote/config.ts`, `remote/rules.ts`                                         | Layer 4/3 remote offload foundation: `RemoteSpec` / `MandatorySshOptions` / `buildSshArgs` / scheduling helpers (`spec.ts`), `RemoteTransport` Port + `SshTransport` Adapter (`transport.ts`), `remotes.local.json` validation & SSH option guard (`config.ts`), what a worktree must hold (`requirements.ts`), and plugin `remoteOffload()` contribution merger (`rules.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `remote/syncer.ts`, `remote/artifact-collector.ts`, `remote/command-translator.ts`                                     | Layer 3 cohesive remote components: stat-cached SHA-256 manifest + `WorkspaceSyncer` (`syncer.ts`), `RemoteStreamSanitizer` + 1-pass frame parser + 6-gate Chain of Responsibility `ArtifactCollector` (`artifact-collector.ts`), and `ShellDialect` Strategy Map command translator (`command-translator.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `remote/syncer.ts`, `remote/artifact-collector.ts`, `remote/command-translator.ts`                                     | Layer 3 cohesive remote components: stat-cached SHA-256 manifest + `WorkspaceSyncer` (`syncer.ts`), the folder of each worktree on a worker (`folders.ts`, `folder-checks.ts`), `RemoteStreamSanitizer` + 1-pass frame parser + 6-gate Chain of Responsibility `ArtifactCollector` (`artifact-collector.ts`), and `ShellDialect` Strategy Map command translator (`command-translator.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `remote/runner.ts`, `remote/control.ts`, `remote/executor.ts`, `remote/checks.ts`                                      | Layer 2 orchestration: `RemoteRunner` Facade (`runner.ts`), plugin-driven `remote-reset` controller (`control.ts`), `JobExecutor` Strategy with local fallback (`executor.ts`), and unit + `FakeRemoteTransport` offline E2E checks (`checks.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `resource-checks.ts`                                                                                                   | Self-test checks of the turn resources (run through the unit checks)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | `server-probe.ts`                                                                                                      | The probe of a turn resource: `runProbe` runs the program of `resources.<name>.probe` without a shell (ok on exit 0 and a first number of at least `min`; a timeout, a failure to start or no number is not ok), `ProbeRunner` keeps one per resource, five seconds apart, and kills them when the scheduler stops                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
@@ -223,7 +223,9 @@ sequenceDiagram
     other waiting job back from every kind of grant on this machine, and the exclusive one while anything runs here. The
     remote workers are other machines: they go on taking jobs (`isUnready`), and the exclusive job does not wait
     for theirs. Sending a job reads and hashes its changed files here for some seconds, and a probe of a worker with a
-    free slot runs ssh here (every 15 s while it is down), which a timing can notice. Not
+    free slot runs ssh here (every 15 s while it is down and a job waits for it), which a timing can notice. A job that
+    started here because the last probe had failed asks for one more probe (`remoteMissedSinceProbe`), so that a worker
+    that came back is found while every job gets a slot here; none is started beside an exclusive job. Not
     kept back here is what the running jobs need to end, or the queue would deadlock: a job that a running job's command
     registered (`turn`, `parent`), and a command that holds the GPU lock from outside the queue (the exclusive command may
     wait for that lock). `Scheduler.companyOf` finds what then runs beside the exclusive job without being part of it, and
@@ -471,13 +473,22 @@ not attributed`; later claims say `is ambiguous`). A build root read from a comm
         left the queue (or its client went away). With a clock for each, builds would be let go together, and their
         compiles would overlap again. The clock does not wait for free slots or memory: nothing is reserved for a held
         build, so the jobs that pass it could take them for ever. A build that is let go may still start beside one more
-        compile.
+        compile. With `spareMb` it starts beside more than that only after twice the time (20 minutes), so that the
+        compiles rarely overlap but no build waits without a limit.
     -   *When a compile ends* (`nextPhase`, a pure function of the readings, updated before each grant). A job of which a
         large compile is expected counts as compiling from its grant, until its compile memory
         (`MemoryTracker.compileHeldMb`: the growth of the build servers of its worktree and its own compilers) fell to
         half of its peak, one of its test hosts runs, or `settleSeconds` (240) passed. The peak must have reached `mb` or
         half of what was expected, so that a small project built first does not end it. The limit is for a compile whose
         end is not seen: a server that keeps its memory, a failed reading, a build with nothing to do.
+    -   *One more while memory allows* (`spareMb`, absent by default; 4096 here). A queue that holds large builds alone
+        leaves slots empty, since there is no small job to pass them. One build more than `atOnce` then starts when the
+        free memory, less what every running job is still to take and less the whole of the new build, leaves
+        `spareMb`. The learned share `r` does not count here, since builds that start together reach their peaks
+        together. A compile that nobody expected to be large, or a free memory that cannot be read, lets none start.
+        Only the first large build in the order may be the one more, so that smaller ones do not pass a big one again and
+        again. A build that fits is no longer passed over: like any other job it then holds back the ones behind it while
+        it waits for a slot. At least `reserveMb` is kept, also with a smaller `spareMb`.
     -   *A job that compiles later* (a script that builds several times, or that nobody expected to build) counts again
         once its compile memory is at least `mb` and has risen by half of `mb` since its lowest point.
     -   *Scripts.* `bash run.sh` does not tell what it starts. The dotnet plugin reads the script, and the shell scripts
@@ -762,10 +773,77 @@ can never be compiled or executed by a subsequent local build):
     attributes on Windows first and never following symlinks or junctions. `status <id>` marks the quarantine path
     `(pruned)` (`"pruned": true` with `--json`) once its directory is gone.
 
+## Declared scripts on a worker
+
+A script stays local unless one of its first ten lines says that it gives the same answer on a Linux worker
+(`remote/script-declaration.ts`):
+
+```sh
+# job-queue: remote-ok build=probe/App/App.csproj out=probe/out
+```
+
+(`//` instead of `#` in JavaScript.) `build=` is needed, the items after it are optional; paths are relative to the
+worktree:
+
+| Item | Meaning |
+| :-- | :-- |
+| `build=<project>` | The worker runs `dotnet build <project>` first. For a script that uses build output (`NODEPS`, `--no-build`, a path through `bin/` or `obj/`): it finds that of this project and of what the project references, and no other |
+| `build=none` | The script uses no output of an earlier build, and finds none on the worker. A text that contradicts it (`--no-build`, `bin` or `obj` as a word, ...) keeps the script local |
+| `config=Release` | The configuration of that build; `Debug` without it |
+| `out=<folder>` | The folder of the results, not below `tmp/`. The worker empties it before the run; afterwards its text files (`.log`, `.txt`, `.json`, `.md`, `.csv`, `.tsv`, `.xml`, `.trx`) are copied to the same folder of the local worktree |
+
+-   **Which commands:** one `bash <script>`, `node <script>` or `python -I <script>`, with `NAME=value` before it and
+    redirections as for logs above. A script without the line stays local without a message, as before. A script that
+    loses the line while its job waits runs locally as well.
+-   **What keeps a declared script local**, with one line that says why: an unknown or repeated item; a script that a
+    worker does not get (`tmp/`, ignored by git) or that is named by an absolute path; a start in a folder of another
+    worktree, in one that a worker does not get or in `out=`; an argument or a value (`NAME=value`) that may name a path
+    outside the worktree, or that names a file or folder which exists here and is not among the files that are sent
+    (`tmp/x`, a `*.log`, a file that git ignores, a link, an empty folder, a folder that holds one of these, a file or folder that an
+    earlier run left in `out=`); a bash script with CRLF line endings; a path spelled in another case
+    than on the disk; an `out=` folder that holds anything but untracked result files, or the script or project itself;
+    a variable that is set in the caller's environment, that the script names and that is not sent under that name (on
+    Windows also one that `node` or `python` reads under another case; write it in the command: `NAME=value bash ...`); and a script that reads variables without naming them
+    (`Object.keys(process.env)`, `os.environ[name]`, `printenv`). Only the script itself is read, not the scripts it calls.
+-   **Where it runs (`remote/clean-run.ts`):** in a folder of its own inside the workspace (`.job-queue-run/tree`), which
+    holds the files that were sent for this run and what its `build=` built, and nothing else. The workspace itself keeps
+    the `bin/`, `obj/`, `tmp/` and logs of other jobs, and no reading of a script can tell whether it finds them (`find`,
+    `b*/`, a path put together from parts). So no search in the folder finds a file of another job; what a script looks
+    for and did not get is missing. (Node looks for modules in the folders above as well, and so finds a `node_modules/`
+    that another job left in the workspace.) The folder is filled again before each run. The build output is kept for the
+    next run with the same worktree, `build=` and `config=`; what the script itself added to it is deleted. When the
+    script changed, replaced or deleted a file of it, the next run begins with a full build, as another worktree or
+    project does: `built` holds the inode and the change time of each file, which a script cannot set back.
+-   **What nothing here notices:** a script that reads a file which is not sent (`tmp/`, a `*.log`, a file that git
+    ignores), asks git, or reads a variable whose name its text does not show, and that takes "not there" for an answer
+    instead of failing. Its author answers for that with the line.
+-   **Arguments** reach the script on the worker as they are written. PowerShell and cmd change some of them on the way to
+    a program, and Git's `bash.exe` expands `*`, `?`, `[a]` and `{a,b}` itself when no other bash starts it. So a command
+    for one of these shells goes to a worker only with words that are known to stay as they are (letters, digits and
+    `_ . / : + = -`, in quotes also spaces); everything else stays local.
+-   **Results that are not complete** (a stopped run, a cut connection, no file at all, a link, a dump, a file of another
+    kind or over the limits of the quarantine) are named in one line and turn exit code 0 into 1. Files of earlier runs
+    stay in the local folder, as they do when the script runs locally; the line at the end says how many there are.
+    At most 127 files come back. Files that the script writes elsewhere stay on the worker without a message.
+-   The plugins are not asked about a declared script (`checkOffload`): its author answered for it.
+
 ## Remote offload routing and Windows-only tests
 
--   **What a worktree must hold (`remoteRequires`)**: every worktree builds in the same workspace of a worker, so a
-    build that leaves wrong output behind harms the next job too. `remoteRequires` in `job-queue.config.json` lists
+-   **A folder per worktree (`remote/folders.ts`)**: a worker keeps up to `folders` worktrees apart (default 12 below
+    `~/`, else 1), so that a job does not rebuild what the job of another worktree left. Folder 1 is the configured
+    `workspace`, which older clients use too; the others stand beside it (`<workspace>-w2`, ...). A new worktree takes
+    the folder of a deleted worktree, then a new one, then the least recently used one that no job uses. The client
+    assigns it and keeps the table in `remote-folders-<name>.json` with the worktree, the branch, the commit and the last
+    use; `status` shows it. The table is a hint: what a folder holds is in its own manifest cache
+    (`remote-manifest-<name>.w<n>.json`) and is verified by hash before each run, so a lost or stale table costs a sync
+    and never a wrong result. While the worker has less than `minFreeMb` free (default 40960), looked up at each new
+    folder and once an hour, folders are deleted: those that the table does not know, those of deleted worktrees, then
+    those unused for a day, oldest first; never folder 1 or one in use. When that is not enough, a new worktree takes
+    the least recently used folder instead of a new one. `remote-reset` stops the processes of the worker
+    once and then resets every folder. A job that waited for a folder while it was deleted sends its files again
+    or, when that fails too, runs locally.
+-   **What a worktree must hold (`remoteRequires`)**: the folders of a worker pass from one worktree to another, so a
+    build that leaves wrong output behind harms a later job too. `remoteRequires` in `job-queue.config.json` lists
     files of the worktree and a text each must contain (`{ "file": "Directory.Build.targets", "text": "..." }`). What
     counts is the worktree whose files the worker would get, which the command may choose (`cd <other> && ...`): the
     client names it (`syncWorktree`). When it does not meet all of them the job stays local, and `--remote` is refused

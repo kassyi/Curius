@@ -129,8 +129,14 @@ internal sealed class StructLayoutRule :
     private static ITypeSymbol GetMarshaledType(ITypeSymbol type, out bool isArray)
     {
         var marshaledType = type.UnwrapNullableArrayLike() ?? type;
-        isArray = marshaledType.TryGetArrayLikeElementType(out var element);
-        return isArray ? element : marshaledType;
+        if (marshaledType.TryGetArrayLikeElementType(out var element))
+        {
+            isArray = true;
+            return element;
+        }
+
+        isArray = false;
+        return marshaledType;
     }
 
     // The user struct of a marshaled type or of its Nullable. A StackLinq enumerable is a StackLinq.cuh template on the

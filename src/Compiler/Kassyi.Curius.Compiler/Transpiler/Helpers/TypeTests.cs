@@ -130,6 +130,16 @@ internal static class TypeTests
         var temp = EvaluationOrder.DeclareTemp(ref context, operand, reference: false);
         if (plan.AssignsVariable)
         {
+            // [WHY] A failed test leaves the variable as it is, which a local function can observe: one that is called
+            // above the pattern may have assigned it. Roslyn does so for every nullable, and for an array in a local;
+            // it assigns the null of an array that it reads from a field or a call
+            if (plan.Kind == TypeTestKind.NotNull)
+            {
+                writer.Append("if (");
+                AppendHasValue(in plan, temp, writer);
+                writer.Append(") ");
+            }
+
             CppNameResolver.AppendDeclaredName(designation, designation.Identifier, ref context);
             writer.Append(" = ");
             EvaluationOrder.AppendTempName(writer, temp);
@@ -145,9 +155,15 @@ internal static class TypeTests
         }
 
         writer.AppendIf(plan.Negated, "!(");
+        AppendHasValue(in plan, temp, writer);
+        writer.AppendIf(plan.Negated, ")");
+    }
+
+    // <temp>.HasValue for a nullable, <temp>.data != nullptr for an array
+    private static void AppendHasValue(in TypeTestPlan plan, int temp, SourceWriter writer)
+    {
         EvaluationOrder.AppendTempName(writer, temp);
         writer.Append(plan.OperandIsNullable ? ".HasValue" : ".data != nullptr");
-        writer.AppendIf(plan.Negated, ")");
     }
 
     // n is U, n is U? and n is I (an interface that U implements) are n.HasValue; n as U? is n; n is long is false

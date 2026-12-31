@@ -67,6 +67,29 @@ internal sealed class FuzzOptionValues
     internal string? CudaArch { get; set; }
 
     internal bool Json { get; set; }
+
+    /// <summary><c>--strength</c> of <c>matrix</c>.</summary>
+    internal int MatrixStrength { get; set; } = 2;
+
+    /// <summary><c>--only</c> of <c>matrix</c>: the allowed values per axis.</summary>
+    internal Dictionary<int, HashSet<int>> MatrixFilter { get; } = [];
+
+    /// <summary>The first cell of <c>--range</c>.</summary>
+    internal int MatrixFrom { get; set; }
+
+    /// <summary>The end of <c>--range</c>, excluded.</summary>
+    internal int MatrixTo { get; set; } = int.MaxValue;
+
+    /// <summary><c>--list</c> of <c>matrix</c>.</summary>
+    internal bool MatrixList { get; set; }
+
+    /// <summary>The values of the cells to run instead of a table, per axis; an axis without values has the plainest
+    /// one.</summary>
+    internal Dictionary<int, HashSet<int>> MatrixCells { get; } = [];
+
+    /// <summary>Whether the run adds cells to settle the causes of its failures; <see langword="null"/> to do so for a
+    /// whole table of strength 3 or more.</summary>
+    internal bool? MatrixCauses { get; set; }
 }
 
 /// <summary>One option of a command: whether it takes a value, and the step that applies it.</summary>

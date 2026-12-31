@@ -657,6 +657,16 @@ return true;
 throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
 }
 #pragma warning restore CS8500
+#pragma warning disable CS8500 // The context is pinned by the launcher for the whole launch; a frame is a field of a pinned context
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static uint __curius_number_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferCopyKernels__FixedSizeBufferCopyAfterBarrier(ref object? __curius_ctx, uint next) => ((__curius_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferCopyKernels__FixedSizeBufferCopyAfterBarrier[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferCopyKernels__FixedSizeBufferCopyAfterBarrier>(1, pinned: true)))[0].__curius_number_warp_paths(next);
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static unsafe bool __curius_enter_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferCopyKernels__FixedSizeBufferCopyAfterBarrier(int __curius_in_t, int[] __curius_in_a, ref object? __curius_ctx, ref int __curius_result) {
+fixed (__curius_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferCopyKernels__FixedSizeBufferCopyAfterBarrier* __curius_frame = &((__curius_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferCopyKernels__FixedSizeBufferCopyAfterBarrier[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferCopyKernels__FixedSizeBufferCopyAfterBarrier>(1, pinned: true)))[0]) {
+return __curius_statemachine_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferCopyKernels__FixedSizeBufferCopyAfterBarrier(__curius_in_t, __curius_in_a, __curius_frame, ref __curius_result);
+}
+}
+#pragma warning restore CS8500
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_sm_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferCopyKernels__FixedSizeBufferCopyAfterBarrier = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
 new global::Kassyi.Curius.Core.ManagedRaceSite("CSharp1And2UnsafeKernels.cs", 140, 41, "FixedSizeBufferCopyAfterBarrier", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
@@ -1474,6 +1484,16 @@ return true;
 throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
 }
 #pragma warning restore CS8500
+#pragma warning disable CS8500 // The context is pinned by the launcher for the whole launch; a frame is a field of a pinned context
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static uint __curius_number_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferLocalKernels__FixedSizeBufferLocalAfterBarrier(ref object? __curius_ctx, uint next) => ((__curius_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferLocalKernels__FixedSizeBufferLocalAfterBarrier[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferLocalKernels__FixedSizeBufferLocalAfterBarrier>(1, pinned: true)))[0].__curius_number_warp_paths(next);
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static unsafe bool __curius_enter_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferLocalKernels__FixedSizeBufferLocalAfterBarrier(int __curius_in_t, int[] __curius_in_a, ref object? __curius_ctx, ref int __curius_result) {
+fixed (__curius_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferLocalKernels__FixedSizeBufferLocalAfterBarrier* __curius_frame = &((__curius_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferLocalKernels__FixedSizeBufferLocalAfterBarrier[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferLocalKernels__FixedSizeBufferLocalAfterBarrier>(1, pinned: true)))[0]) {
+return __curius_statemachine_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferLocalKernels__FixedSizeBufferLocalAfterBarrier(__curius_in_t, __curius_in_a, __curius_frame, ref __curius_result);
+}
+}
+#pragma warning restore CS8500
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_sm_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferLocalKernels__FixedSizeBufferLocalAfterBarrier = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
 new global::Kassyi.Curius.Core.ManagedRaceSite("CSharp1And2UnsafeKernels.cs", 39, 41, "FixedSizeBufferLocalAfterBarrier", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
@@ -2281,6 +2301,16 @@ return true;
 }
 }
 throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // The context is pinned by the launcher for the whole launch; a frame is a field of a pinned context
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static uint __curius_number_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferPointerKernels__FixedSizeBufferPointerAfterBarrier(ref object? __curius_ctx, uint next) => ((__curius_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferPointerKernels__FixedSizeBufferPointerAfterBarrier[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferPointerKernels__FixedSizeBufferPointerAfterBarrier>(1, pinned: true)))[0].__curius_number_warp_paths(next);
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static unsafe bool __curius_enter_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferPointerKernels__FixedSizeBufferPointerAfterBarrier(int __curius_in_t, int[] __curius_in_a, ref object? __curius_ctx, ref int __curius_result) {
+fixed (__curius_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferPointerKernels__FixedSizeBufferPointerAfterBarrier* __curius_frame = &((__curius_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferPointerKernels__FixedSizeBufferPointerAfterBarrier[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferPointerKernels__FixedSizeBufferPointerAfterBarrier>(1, pinned: true)))[0]) {
+return __curius_statemachine_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferPointerKernels__FixedSizeBufferPointerAfterBarrier(__curius_in_t, __curius_in_a, __curius_frame, ref __curius_result);
+}
 }
 #pragma warning restore CS8500
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_sm_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferPointerKernels__FixedSizeBufferPointerAfterBarrier = new global::Kassyi.Curius.Core.ManagedRaceSite[]
@@ -3105,6 +3135,16 @@ return true;
 }
 }
 throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // The context is pinned by the launcher for the whole launch; a frame is a field of a pinned context
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static uint __curius_number_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferTypesKernels__FixedSizeBufferTypesAfterBarrier(ref object? __curius_ctx, uint next) => ((__curius_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferTypesKernels__FixedSizeBufferTypesAfterBarrier[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferTypesKernels__FixedSizeBufferTypesAfterBarrier>(1, pinned: true)))[0].__curius_number_warp_paths(next);
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static unsafe bool __curius_enter_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferTypesKernels__FixedSizeBufferTypesAfterBarrier(int __curius_in_t, int[] __curius_in_a, ref object? __curius_ctx, ref double __curius_result) {
+fixed (__curius_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferTypesKernels__FixedSizeBufferTypesAfterBarrier* __curius_frame = &((__curius_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferTypesKernels__FixedSizeBufferTypesAfterBarrier[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferTypesKernels__FixedSizeBufferTypesAfterBarrier>(1, pinned: true)))[0]) {
+return __curius_statemachine_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferTypesKernels__FixedSizeBufferTypesAfterBarrier(__curius_in_t, __curius_in_a, __curius_frame, ref __curius_result);
+}
 }
 #pragma warning restore CS8500
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_sm_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferTypesKernels__FixedSizeBufferTypesAfterBarrier = new global::Kassyi.Curius.Core.ManagedRaceSite[]
@@ -5352,6 +5392,16 @@ return true;
 throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
 }
 #pragma warning restore CS8500
+#pragma warning disable CS8500 // The context is pinned by the launcher for the whole launch; a frame is a field of a pinned context
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static uint __curius_number_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__UnsafePointerCastKernels__UnsafePointerCastAfterBarrier(ref object? __curius_ctx, uint next) => ((__curius_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__UnsafePointerCastKernels__UnsafePointerCastAfterBarrier[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__UnsafePointerCastKernels__UnsafePointerCastAfterBarrier>(1, pinned: true)))[0].__curius_number_warp_paths(next);
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static unsafe bool __curius_enter_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__UnsafePointerCastKernels__UnsafePointerCastAfterBarrier(int __curius_in_t, int[] __curius_in_a, ref object? __curius_ctx, ref int __curius_result) {
+fixed (__curius_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__UnsafePointerCastKernels__UnsafePointerCastAfterBarrier* __curius_frame = &((__curius_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__UnsafePointerCastKernels__UnsafePointerCastAfterBarrier[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__UnsafePointerCastKernels__UnsafePointerCastAfterBarrier>(1, pinned: true)))[0]) {
+return __curius_statemachine_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__UnsafePointerCastKernels__UnsafePointerCastAfterBarrier(__curius_in_t, __curius_in_a, __curius_frame, ref __curius_result);
+}
+}
+#pragma warning restore CS8500
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_sm_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__UnsafePointerCastKernels__UnsafePointerCastAfterBarrier = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
 new global::Kassyi.Curius.Core.ManagedRaceSite("CSharp1And2UnsafeKernels.cs", 346, 21, "UnsafePointerCastAfterBarrier", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
@@ -7519,6 +7569,16 @@ return true;
 }
 }
 throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // The context is pinned by the launcher for the whole launch; a frame is a field of a pinned context
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static uint __curius_number_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__UnsafeSizeofBuiltinKernels__UnsafeSizeofBuiltinAfterBarrier(ref object? __curius_ctx, uint next) => ((__curius_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__UnsafeSizeofBuiltinKernels__UnsafeSizeofBuiltinAfterBarrier[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__UnsafeSizeofBuiltinKernels__UnsafeSizeofBuiltinAfterBarrier>(1, pinned: true)))[0].__curius_number_warp_paths(next);
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static unsafe bool __curius_enter_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__UnsafeSizeofBuiltinKernels__UnsafeSizeofBuiltinAfterBarrier(int __curius_in_t, int[] __curius_in_a, ref object? __curius_ctx, ref int __curius_result) {
+fixed (__curius_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__UnsafeSizeofBuiltinKernels__UnsafeSizeofBuiltinAfterBarrier* __curius_frame = &((__curius_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__UnsafeSizeofBuiltinKernels__UnsafeSizeofBuiltinAfterBarrier[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__UnsafeSizeofBuiltinKernels__UnsafeSizeofBuiltinAfterBarrier>(1, pinned: true)))[0]) {
+return __curius_statemachine_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__UnsafeSizeofBuiltinKernels__UnsafeSizeofBuiltinAfterBarrier(__curius_in_t, __curius_in_a, __curius_frame, ref __curius_result);
+}
 }
 #pragma warning restore CS8500
 

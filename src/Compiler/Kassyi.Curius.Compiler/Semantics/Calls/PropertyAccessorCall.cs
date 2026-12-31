@@ -78,11 +78,13 @@ internal static class PropertyAccessorCall
     internal static bool HasUnscopedRef(ISymbol symbol) =>
         symbol.GetAttributes()
             .AsStackEnumerable()
-            .Any(static a => a.AttributeClass is
-            {
-                Name: "UnscopedRefAttribute",
-                ContainingNamespace: var ns
-            } && ns.IsSystemDiagnosticsCodeAnalysis());
+            .Any(static a => IsUnscopedRefAttribute(a.AttributeClass));
+
+    /// <summary>
+    /// Whether <paramref name="type"/> is <c>System.Diagnostics.CodeAnalysis.UnscopedRefAttribute</c>.
+    /// </summary>
+    public static bool IsUnscopedRefAttribute(INamedTypeSymbol? type) =>
+        type is { Name: "UnscopedRefAttribute", ContainingNamespace: var ns } && ns.IsSystemDiagnosticsCodeAnalysis();
 
     /// <summary>
     /// The struct type of the copy that <paramref name="node"/> calls the getter of <paramref name="symbol"/> on, or
@@ -103,7 +105,7 @@ internal static class PropertyAccessorCall
     /// </param>
     /// <remarks>
     /// A <c>using</c> or <c>foreach</c> variable is not copied: C# calls on the variable itself, as a struct enumerator
-    /// in a <c>using</c> relies on.
+    /// in a <c>using</c> relies on. A field of such a variable is copied.
     /// </remarks>
     public static INamedTypeSymbol? PlanCopyType(SyntaxNode node, ISymbol? symbol, SemanticModel model,
         ITranspilerDialect dialect, INamedTypeSymbol? currentStruct)

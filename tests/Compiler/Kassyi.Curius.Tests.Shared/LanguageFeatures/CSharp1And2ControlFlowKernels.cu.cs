@@ -223,7 +223,7 @@ namespace Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2
     // GotoLabels
     public static partial class GotoLabelsKernels
     {
-
+#pragma warning disable CS0162 // The statement that a goto jumps over is the form under test
         [GpuDeviceFunction]
         public static int GotoLabels(int t, int[] a)
         {
@@ -293,7 +293,7 @@ namespace Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2
             end: ;
             return r;
         }
-
+#pragma warning restore CS0162
         [GpuKernel]
         public static void GotoLabelsAfterBarrierKernel(int[] o, int[] a)
         {

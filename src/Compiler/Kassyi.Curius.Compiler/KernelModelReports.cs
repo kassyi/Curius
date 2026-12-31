@@ -97,12 +97,14 @@ internal static class KernelModelReports
             reason));
     }
 
-    // A kernel without a barrier or warp collective runs on no stack, whatever it asks for
+    // A kernel without a barrier or warp collective runs on no stack, whatever it asks for, and a managed launch that
+    // CURI0138 stops runs nothing
     private static bool NeedsStackForm(GpuMember kernel, CpuPath path) => path == CpuPath.Native
         ? NativeStackEligibility.Classify(kernel.Method, kernel.Declaration, kernel.Model) !=
           NativeStackObstacle.NoBlockBarrier
         : ManagedStackEligibility.FindKernelReason(kernel.Method, kernel.Model.Compilation)?.Name !=
-          nameof(NativeStackObstacle.NoBlockBarrier);
+          nameof(NativeStackObstacle.NoBlockBarrier) &&
+          KernelHostModel.PlanManagedMode(kernel.Method, kernel.Model).Mode != ManagedKernelMode.Stopped;
 
     private static string Describe(in StateMachineOnlyFinding finding) => finding.Form switch
     {
@@ -117,6 +119,8 @@ internal static class KernelModelReports
             $"the reference that an assignment selects before the call of '{finding.Name}'",
         StateMachineOnlyForm.SuspendingCallAfterRefStructValue =>
             $"a ref struct value across the call of '{finding.Name}'",
+        StateMachineOnlyForm.SplitPointInUnsplitStatement =>
+            $"the place of the thread at the call of '{finding.Name}', in a statement that it does not split,",
         _ => throw new ArgumentOutOfRangeException(nameof(finding), finding.Form, null)
     };
 }

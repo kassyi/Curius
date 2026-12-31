@@ -561,6 +561,125 @@
     data[0] = __curius_call_temp_0;
 }
 
+    // var pair = (a[0], Suspend(), a[1]); -> written by the IR
+    public void TupleElementBeforeASplit()
+{
+    var __curius_arg_temp_0 = a[0];
+    var __curius_call_temp_1 = Suspend();
+    var pair = (__curius_arg_temp_0, __curius_call_temp_1, a[1]);
+}
+
+    // result[0] = TakePair((a[0], null), Suspend()); -> written by the IR
+    public void TupleBeforeASplit()
+{
+    var __curius_arg_temp_0 = a[0];
+    var __curius_call_temp_1 = Suspend();
+    result[0] = TakePair((__curius_arg_temp_0, null), __curius_call_temp_1);
+}
+
+    // result[0] = TakePair((i, Inc(ref i)), Suspend()); -> written by the IR
+    public void TupleThatWritesBeforeASplit()
+{
+    int i = 0;
+    var __curius_arg_temp_0 = i;
+    var __curius_arg_temp_1 = Inc(ref i);
+    var __curius_call_temp_2 = Suspend();
+    result[0] = TakePair((__curius_arg_temp_0, __curius_arg_temp_1), __curius_call_temp_2);
+}
+
+    // var pair = ((byte, byte))(a[0], Suspend()); -> written by the IR
+    public void NarrowedTupleElementBeforeASplit()
+{
+    var __curius_arg_temp_0 = a[0];
+    var __curius_call_temp_1 = Suspend();
+    var pair = ((byte, byte))(__curius_arg_temp_0, __curius_call_temp_1);
+}
+
+    // var pair = checked(((byte, byte))(a[0], Suspend())); -> skip InsertedExplicitConversionSpill
+    public void CheckedTupleElementBeforeASplit()
+{
+    var __curius_call_temp_0 = Suspend();
+    var pair = checked(((byte, byte))(a[0], __curius_call_temp_0));
+}
+
+    // var pair = ((int, int))(n, Suspend()); -> skip InsertedExplicitConversionSpill
+    public void UnwrappedTupleElementBeforeASplit()
+{
+    var __curius_call_temp_0 = Suspend();
+    var pair = ((int, int))(n, __curius_call_temp_0);
+}
+
+    // result[0] = checked(TakePair((v = w, null), Suspend())); -> written by the IR
+    public void CheckedOperandsWithoutArithmetic()
+{
+    var __curius_arg_temp_0 = v = w;
+    var __curius_call_temp_1 = Suspend();
+    result[0] = checked(TakePair((__curius_arg_temp_0, null), __curius_call_temp_1));
+}
+
+    // result[0] = checked(TakePair((v = w, null), SuspendWith(v + w, 0))); -> skip OverflowContextOperand
+    public void CheckedOperandsWithArithmetic()
+{
+    var __curius_arg_temp_0 = v + w;
+    var __curius_call_temp_1 = SuspendWith(__curius_arg_temp_0, 0);
+    result[0] = checked(TakePair((v = w, null), __curius_call_temp_1));
+}
+
+    // var pair = ((byte?, byte))(a[0], Suspend()); -> written by the IR
+    public void NullableTupleElementBeforeASplit()
+{
+    var __curius_arg_temp_0 = a[0];
+    var __curius_call_temp_1 = Suspend();
+    var pair = ((byte? , byte))(__curius_arg_temp_0, __curius_call_temp_1);
+}
+
+    // var pair = (((byte, long), int))((a[0], a[1]), Suspend()); -> written by the IR
+    public void NestedTupleCastBeforeASplit()
+{
+    var __curius_arg_temp_0 = a[0];
+    var __curius_arg_temp_1 = a[1];
+    var __curius_call_temp_2 = Suspend();
+    var pair = (((byte, long), int))((__curius_arg_temp_0, __curius_arg_temp_1), __curius_call_temp_2);
+}
+
+    // result[0] = TakePair((v + w, null), checked(TakePair((v = w, null), Suspend()))); -> written by the IR
+    public void ArithmeticBesideCheckedOperands()
+{
+    var __curius_arg_temp_0 = v + w;
+    var __curius_arg_temp_1 = v = w;
+    var __curius_call_temp_2 = Suspend();
+    result[0] = TakePair((__curius_arg_temp_0, null), checked(TakePair((__curius_arg_temp_1, null), __curius_call_temp_2)));
+}
+
+    // Gpu.SyncThreads(); -> written by the IR
+    public void SuspendOnDay()
+{
+    Gpu.SyncThreads();
+    return x + (day.HasValue ? (int)day.Value : 0);
+}
+
+    // result[0] = SuspendOnDay(x); -> written by the IR
+    public void OmittedNullableEnum()
+{
+    var __curius_call_temp_0 = SuspendOnDay(x);
+    result[0] = __curius_call_temp_0;
+}
+
+    // result[0] = checked(SuspendOnDay(x)); -> written by the IR
+    public void CheckedOmittedNullableEnum()
+{
+    var __curius_call_temp_0 = SuspendOnDay(x);
+    result[0] = checked(__curius_call_temp_0);
+}
+
+    // result[0] = a[0] + (Suspend()); -> written by the IR
+    public void SplitInParentheses()
+{
+    var __curius_arg_temp_0 = a[0];
+    var __curius_call_temp_1 = Suspend();
+    result[0] = __curius_arg_temp_0 + __curius_call_temp_1;
+}
+
     // result[0] = Take(a[0], Suspend()); -> skip UserDefinedImplicitConversionSpill
     public void UserDefinedConversionBeforeASplit()
 {

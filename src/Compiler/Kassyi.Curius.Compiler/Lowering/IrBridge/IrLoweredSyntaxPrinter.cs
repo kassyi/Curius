@@ -187,7 +187,11 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
             value = DeclareOutArguments(call, ref head);
         }
 
-        value = WithParentheses(origin, value);
+        // [WHY] The state machine splits on `var t = c;` alone: a call that splits leaves its parentheses behind
+        if (made.Kind == IrTemporaryKind.Argument)
+        {
+            value = WithParentheses(origin, value);
+        }
 
         var name = Name(declaration.Variable, made.Kind, origin);
         output.Add(made.Kind == IrTemporaryKind.Argument

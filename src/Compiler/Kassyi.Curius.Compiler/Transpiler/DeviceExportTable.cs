@@ -351,7 +351,9 @@ internal sealed class DeviceExportTable
             // [WHY] A record written before the trait existed has none, and its function may throw
             MayThrow: !(named.TryGetValue(AttributeNames.Traits.MayThrow, out var recorded) &&
                         recorded.Value is false),
-            StaticSharedMemorySites: GetArray(named, AttributeNames.Traits.StaticSharedMemorySites));
+            StaticSharedMemorySites: GetArray(named, AttributeNames.Traits.StaticSharedMemorySites),
+            MembersWithoutManagedCopy: GetArray(named, AttributeNames.Traits.MembersWithoutManagedCopy),
+            RunsMemberWithoutManagedCopy: GetBool(named, AttributeNames.Traits.RunsMemberWithoutManagedCopy));
 
         var record = new DeviceExportRecord(
             kind,

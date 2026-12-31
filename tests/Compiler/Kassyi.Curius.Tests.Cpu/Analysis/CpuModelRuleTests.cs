@@ -23,7 +23,11 @@ public class CpuModelRuleTests
 {
     private const string StacksProperty = "build_property.CuriusNativeStacksAvailable";
 
+    private static string Curi0003 => CuriusDiagnostics.UnsupportedSyntax.Id;
+
     private static string Curi0039 => CuriusDiagnostics.CrossBarrierRefStructProhibited.Id;
+
+    private static string Curi0062 => CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id;
 
     private static string Curi0136 => CuriusDiagnostics.CpuStateMachineCannotKeepKernel.Id;
 
@@ -71,6 +75,13 @@ public class CpuModelRuleTests
     [InlineData("Stack", "Stack", "KeptCannotRunKernel", "Error", "CURI0137")]
     [InlineData("Stack", "Stack", "HeldRunsKernel", "Stack", "")]
     [InlineData("Stack", "Stack", "HeldCannotRunKernel", "Error", "CURI0039,CURI0137")]
+    [InlineData("", "", "NullableSwitchKernel", "Stack", "")]
+    [InlineData("", "StateMachine", "NullableSwitchKernel", "Error", "CURI0062")]
+    [InlineData("StateMachine", "", "NullableSwitchKernel", "Error", "CURI0062,CURI0136")]
+    [InlineData("", "", "ShuffleInFixedKernel", "StateMachine", "CURI0062")]
+    [InlineData("StateMachine", "", "ShuffleInFixedKernel", "StateMachine", "CURI0062")]
+    [InlineData("", "", "CheckedBlockKernel", "StateMachine", "")]
+    [InlineData("StateMachine", "", "CheckedBlockKernel", "StateMachine", "")]
     public async Task Decide_EachCellOfTheRule_GivesTheModelAndItsDiagnostics(
         string attribute,
         string project,
@@ -120,6 +131,7 @@ public class CpuModelRuleTests
     [Theory]
     [Scenario(TestScenario.Boundary)]
     [InlineData("ReboundRefLocalKernel")]
+    [InlineData("NullableSwitchKernel")]
     public async Task Decide_FormThatOnlyTheLoweringShows_IsMovedByTheGeneratorAlone(string kernel)
     {
         var compilation = CompileCases(kernel, "");
@@ -217,6 +229,42 @@ public class CpuModelRuleTests
         Assert.Equal("NoManagedCopy", managed.Reason?.Name);
     }
 
+    // A managed launch that throws anyway is no reason to refuse the kernel
+    // mutant: CpuModelChoice.cs:FindLauncherObstacle without Stopped
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("")]
+    [InlineData("Stack")]
+    public async Task Decide_KernelWhoseManagedLaunchThrows_RunsOnStacks(string attribute)
+    {
+        var compilation = CompileCases("HeldStoppedKernel", attribute);
+        var models = Models("", nativeStacks: true);
+
+        var native = Decide(compilation, "HeldStoppedKernel", models, CpuPath.Native, CpuAnalysisStage.Lowered);
+        var managed = Decide(compilation, "HeldStoppedKernel", models, CpuPath.Managed, CpuAnalysisStage.Lowered);
+        var reported = await ReportAsync(compilation, "", nativeStacks: true, "HeldStoppedKernel");
+
+        Assert.Equal(CpuModel.Stack, native.Model);
+        Assert.Equal(CpuModel.Stack, managed.Model);
+        Assert.Empty(reported);
+    }
+
+    // The reason of the stack forms stays when the managed launch throws as well
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task Report_StoppedKernelThatStacksCannotRun_StillSaysWhy()
+    {
+        var reported = await ReportAsync(
+            CompileCases("StoppedCannotRunKernel", "Stack"), "", nativeStacks: true, "StoppedCannotRunKernel");
+
+        var messages = reported.Where(d => d.Id == Curi0137)
+            .Select(static d => d.GetMessage(CultureInfo.InvariantCulture))
+            .ToArray();
+        Assert.Contains(messages, static m => m.Contains("the native CPU path", StringComparison.Ordinal));
+        Assert.Contains(messages, static m => m.Contains("the managed CPU path", StringComparison.Ordinal));
+        Assert.All(messages, static m => Assert.Contains("struct member", m, StringComparison.Ordinal));
+    }
+
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public async Task Report_AttributeThatCannotBeKept_NamesTheKernelAndWhy()
@@ -312,7 +360,9 @@ public class CpuModelRuleTests
 
         var run = await KernelDiagnostics.RunCompilationAsync(compilation, "Cpu", options);
         return run.Analyzer.Concat(run.Generator)
-            .Where(d => (d.Id == Curi0039 || d.Id == Curi0136 || d.Id == Curi0137) && IsAbout(d, kernel))
+            .Where(d => (d.Id == Curi0003 || d.Id == Curi0039 || d.Id == Curi0062 || d.Id == Curi0136 ||
+                         d.Id == Curi0137) &&
+                        IsAbout(d, kernel))
             .OrderBy(static d => d.Id, StringComparer.Ordinal)
             .ToArray();
     }

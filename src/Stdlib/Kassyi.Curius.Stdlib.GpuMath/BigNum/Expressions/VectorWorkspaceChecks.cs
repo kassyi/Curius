@@ -2,14 +2,6 @@ using System.Diagnostics;
 
 namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
-/// <summary>A vector node that holds a scalar operand of its own, and so a workspace the walk cannot read from a leaf.</summary>
-internal interface IScalarWorkspaceOperand
-{
-    /// <summary>Throws when the scalar belongs to another workspace than <paramref name="workspace"/>.</summary>
-    /// <exception cref="ArgumentException">The scalar belongs to another workspace.</exception>
-    void ThrowIfScalarOnOtherWorkspace(GpuWorkspace workspace);
-}
-
 // The workspace contract (WorkspaceChecks) for a vector expression: the walk visits every node and leaf once before
 // the evaluation queues any work, with a stack of its own (a chain built in a loop is as deep as the loop).
 internal static class VectorWorkspaceChecks

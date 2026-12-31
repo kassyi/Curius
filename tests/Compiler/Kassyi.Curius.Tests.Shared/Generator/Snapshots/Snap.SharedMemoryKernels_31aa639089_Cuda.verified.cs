@@ -104,7 +104,11 @@ int __curius_id_3_tid = (int)threadIdx.x;
 __shared__ int __curius_id_4_shared[256];
 if(__curius_id_3_tid<__curius_id_2_length)
 {
-__curius_id_4_shared[__curius_id_3_tid]=__curius_array_at(__curius_id_0_input, __curius_id_3_tid, 748840000u);
+([&]() {
+auto&& __curius_seq_0 = __curius_id_4_shared[__curius_id_3_tid];
+int __curius_seq_1 = __curius_array_at(__curius_id_0_input, __curius_id_3_tid, 748840000u);
+return __curius_seq_0 = __curius_seq_1;
+}());
 }
 __syncthreads();
 if(__curius_id_3_tid<__curius_id_2_length)

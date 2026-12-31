@@ -10,8 +10,9 @@ namespace Kassyi.Curius.Tests.Shared.Layout;
 
 /// <summary>
 /// nvcc does not lower the alignment of a CUDA vector type (<c>__align__</c>) under <c>#pragma pack</c>, nor that of a
-/// struct that holds one; the CLR does. The device layout keeps the alignment (<see cref="TypeLayout.PackFloor"/>) and
-/// the host layout lowers it, so the two differ and the struct is converted when it crosses.
+/// struct that holds one; the CLR does. The device layout keeps the alignment
+/// (<see cref="Kassyi.Curius.Compiler.Layout.TypeLayout.PackFloor"/>) and the host layout lowers it, so the two differ
+/// and the struct is converted when it crosses.
 /// </summary>
 [Category(TestCategory.Compiler)]
 [TestTarget(ExecutionTarget.CpuExecution)]

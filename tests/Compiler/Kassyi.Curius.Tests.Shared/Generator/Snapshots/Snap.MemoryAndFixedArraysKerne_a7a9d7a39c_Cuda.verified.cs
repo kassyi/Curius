@@ -125,9 +125,13 @@ __curius_id_4_floatSmem[__curius_id_6_tid]=__curius_id_6_tid*1.5f;
 }
 if(__curius_id_6_tid<64)
 {
-__curius_id_5_pointSmem[__curius_id_6_tid]=([&]() {
+([&]() {
+auto&& __curius_seq_0 = __curius_id_5_pointSmem[__curius_id_6_tid];
+__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__CustomPoint __curius_seq_1 = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__CustomPoint __curius_tmp{}; __curius_tmp.__curius_mb_X = __curius_id_6_tid*1.0f; __curius_tmp.__curius_mb_Y = __curius_id_6_tid*2.0f; return __curius_tmp; }
 ());
+return __curius_seq_0 = __curius_seq_1;
+}());
 }
 __syncthreads();
 if(__curius_id_6_tid==0)

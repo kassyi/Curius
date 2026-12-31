@@ -39,8 +39,9 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// Not on the list, because the user's C# already gives the GPU result: the respellings of <c>ManagedNameQualifier</c>,
 /// the site key of a <c>SharedMemory&lt;T&gt;</c> (its caller-info constructor computes the same key), the body macros
 /// (<c>Gpu.ForUnroll</c>, <c>Gpu.GridStrideLoop</c>, <c>Gpu.SingleThread</c>, which Kassyi.Curius.Core runs), intrinsics
-/// whose stub forwards through the <c>managed:</c> key of the native API YAML, and barriers and warp exchanges, which
-/// make a function suspend and give it a state machine. A new managed-only rewrite of the rewriter must be added here;
+/// whose stub forwards through the <c>managed:</c> key of the native API YAML, barriers and warp exchanges, which
+/// make a function suspend and give it a state machine, and the copy of a readonly receiver that a state machine writes
+/// out because its context field is an ordinary variable. A new managed-only rewrite of the rewriter must be added here;
 /// <c>ManagedRewriteConsistencyTests</c> fails otherwise.
 /// </para>
 /// </remarks>
@@ -74,6 +75,32 @@ internal static class ManagedRewriteClassifier
             "a using of a generic struct whose Dispose declares SharedMemory<T> (one buffer per closed type)",
         _ => null
     };
+
+    /// <summary>
+    /// Whether a body that holds <paramref name="node"/> must run as a copy on the managed path: C# computes another value
+    /// than the GPU there, or throws, without the rewrite. Three kinds are left out. C# computes the GPU's value of an
+    /// integer division, except that the minimum divided by -1 throws. The Sum of a StackEnumerable adds from start to
+    /// end like the SumSequential that the rewrite calls. CURI0128 reports a use of a member of a
+    /// generic struct with SharedMemory&lt;T&gt; (a conversion, a truth test and a using included) where nothing opens its
+    /// scope.
+    /// </summary>
+    /// <remarks>
+    /// A device function is copied for a division too (<see cref="IsSemanticRewrite"/>); a struct member that C# runs
+    /// itself (<see cref="ManagedMemberCopies"/>) is copied only for the other kinds. A new kind counts as one of these.
+    /// </remarks>
+    // [WHY] Few nodes are a rewrite: asked first, the kinds that are left out are looked up for those only
+    public static bool NeedsMemberCopy(SyntaxNode node, SemanticModel semanticModel) =>
+        IsSemanticRewrite(node, semanticModel) &&
+        ManagedDivision.Plan(node, semanticModel) is null &&
+        ManagedDivision.PlanDivRemMethodGroup(node, semanticModel) is null &&
+        !(node is InvocationExpressionSyntax sum && IsSequentialSum(sum, semanticModel)) &&
+        !IsTypeKeyedUse(node, semanticModel);
+
+    private static bool IsTypeKeyedUse(SyntaxNode node, SemanticModel semanticModel) =>
+        node is ExpressionSyntax use
+            ? ManagedTypeKeyedMembers.FindScopeStruct(use, semanticModel) is not null ||
+              ManagedTypeKeyedMembers.HasOperatorScope(use, semanticModel)
+            : ManagedTypeKeyedMembers.FindDisposeStruct(node, semanticModel, out _) is not null;
 
     /// <summary>
     /// The operator macro that the managed path expands at <paramref name="assignment"/>: a simple assignment statement
@@ -111,6 +138,8 @@ internal static class ManagedRewriteClassifier
     /// reassociation, matching the GPU and native CPU loop order.
     /// </summary>
     public static bool IsSequentialSum(InvocationExpressionSyntax invocation, SemanticModel semanticModel) =>
+        // The written name rules out most calls without the semantic model
+        invocation.Expression is not MemberAccessExpressionSyntax { Name.Identifier.ValueText: not "Sum" } &&
         semanticModel.GetSymbol(invocation) is IMethodSymbol method && IsSequentialSum(method);
 
     /// <summary>

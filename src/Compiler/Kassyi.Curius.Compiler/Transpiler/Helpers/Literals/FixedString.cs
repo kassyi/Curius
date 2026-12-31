@@ -290,7 +290,7 @@ internal static class FixedString
             return true;
         }
 
-        var calleeModel = model.Compilation.GetSemanticModel(reference.SyntaxTree);
+        var calleeModel = model.Compilation.GetCachedSemanticModel(reference.SyntaxTree);
         return FindMisuse(reference.GetSyntax(), seed, calleeModel, visiting) is null;
     }
 

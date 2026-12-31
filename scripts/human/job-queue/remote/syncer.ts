@@ -13,7 +13,8 @@ import { sanitizeRemoteLogText } from "./artifact-collector.ts";
 import {
   bashQuote,
   bashWorkspaceExpr,
-  RemoteLockFile,
+  lockWorkspaceLines,
+  remoteManifestCachePath,
   RemoteManifestDigestFile,
   RemoteManifestSha256File,
   RemoteMetadataFiles,
@@ -244,7 +245,7 @@ export function parseRemoteSha256Output(stdout: string, _rules?: RemoteSyncRules
   return files;
 }
 
-function loadJson<T>(filePath: string): T | null {
+export function loadJson<T>(filePath: string): T | null {
   try {
     return JSON.parse(fs.readFileSync(filePath, "utf8")) as T;
   } catch {
@@ -252,7 +253,7 @@ function loadJson<T>(filePath: string): T | null {
   }
 }
 
-function saveJsonAtomic(filePath: string, value: unknown): void {
+export function saveJsonAtomic(filePath: string, value: unknown): void {
   const temp = `${filePath}.${process.pid}.${crypto.randomUUID()}.tmp`;
   try {
     fs.mkdirSync(path.dirname(filePath), { recursive: true });
@@ -283,6 +284,21 @@ export function saveRemoteManifestCache(cachePath: string, files: Record<string,
   return cache;
 }
 
+/** The names of the files a worker gets, tracked or not, before a look at the disk (a deleted file, a link). */
+export function listSyncedNames(worktree: string, rules?: RemoteSyncRules): string[] {
+  const stdout = execFileSync("git", ["ls-files", "-co", "--exclude-standard", "-z"], {
+    cwd: worktree,
+    maxBuffer: 64 * 1024 * 1024,
+    windowsHide: true,
+    stdio: ["ignore", "pipe", "ignore"],
+  }).toString("utf8");
+  return stdout
+    .split("\0")
+    .filter((entry) => entry !== "")
+    .map((entry) => entry.split("\\").join("/"))
+    .filter((rel) => !isExcludedSyncPath(rel, rules));
+}
+
 /**
  * Collects the SHA-256 manifest of all tracked + untracked (non-ignored) files in `worktree`, using an on-disk
  * `(size, mtimeMs) -> sha256` stat cache so unchanged files are not re-read.
@@ -292,25 +308,12 @@ export function collectLocalManifest(
   statCachePath: string,
   rules?: RemoteSyncRules,
 ): Record<string, string> {
-  const stdout = execFileSync("git", ["ls-files", "-co", "--exclude-standard", "-z"], {
-    cwd: worktree,
-    maxBuffer: 64 * 1024 * 1024,
-    windowsHide: true,
-  }).toString("utf8");
-
   const rawCache = loadJson<Record<string, StatCacheEntry>>(statCachePath) ?? {};
   const nextCache = Object.create(null) as Record<string, StatCacheEntry>;
   const files = Object.create(null) as Record<string, string>;
   let dirty = false;
 
-  for (const entry of stdout.split("\0")) {
-    if (entry === "") {
-      continue;
-    }
-    const rel = entry.split("\\").join("/");
-    if (isExcludedSyncPath(rel, rules)) {
-      continue;
-    }
+  for (const rel of listSyncedNames(worktree, rules)) {
     const abs = path.join(worktree, rel);
     let stat: fs.Stats;
     try {
@@ -375,7 +378,7 @@ export class WorkspaceSyncer {
   }
 
   private get remoteCachePath(): string {
-    return path.join(this.stateDir, `remote-manifest-${this.transport.spec.name}.json`);
+    return remoteManifestCachePath(this.stateDir, this.transport.spec);
   }
 
   private get statCachePath(): string {
@@ -432,9 +435,7 @@ export class WorkspaceSyncer {
           "set -euo pipefail",
           `WS=${ws}`,
           ...buildWorkspacePrepLines(),
-          `exec 9>"$WS/${RemoteLockFile}"`,
-          "flock 9",
-          `cd "$WS"`,
+          ...lockWorkspaceLines(),
           `if [ ! -f ${RemoteWorkspaceMarkerFile} ]; then exit 1; fi`,
           guard,
           "IFS= read -r DEL_BYTES",
@@ -458,7 +459,7 @@ export class WorkspaceSyncer {
 
     const res = await this.transport.streamUpload(remoteCmd, headerChunks, worktree, diff.toUpload, signal);
     if (res.code === 254) {
-      return { ok: false, stale: true };
+      return { ok: false, stale: true, error: "another job changed the workspace meanwhile" };
     }
     return res.code === 0 ? { ok: true } : { ok: false, error: res.stderr.trim() || `ssh exit ${res.code}` };
   }

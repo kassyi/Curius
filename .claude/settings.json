@@ -29,6 +29,31 @@
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/scripts/human/check-commit-messages.js\" --hook",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/agent/check-batch-merge.js\" --hook",
+            "timeout": 30
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|PowerShell|Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/agent/check-evidence-delete.js\" --hook",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "SendMessage",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/agent/check-batch-merge.js\" --hook",
+            "timeout": 30
           }
         ]
       },

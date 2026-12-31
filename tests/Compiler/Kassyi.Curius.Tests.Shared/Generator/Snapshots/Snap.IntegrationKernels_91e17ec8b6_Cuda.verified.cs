@@ -712,7 +712,11 @@ int __curius_id_32_t = (int)threadIdx.x;
 float* __curius_id_33_dynamicSharedMem = (float*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Syntax__Tier1IntegrationKernels__AllInOneKernel::Slot<0x4e638e5c4e4994efull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_3_dynamicSharedSize) * sizeof(float), __CURIUS_DSMEM_ALIGN(float));
 if(__curius_id_32_t<__curius_id_2_count)
 {
-__curius_id_33_dynamicSharedMem[__curius_id_32_t]=__curius_array_at(__curius_id_7_results, __curius_id_32_t, 256409802u);
+([&]() {
+auto&& __curius_seq_0 = __curius_id_33_dynamicSharedMem[__curius_id_32_t];
+float __curius_seq_1 = __curius_array_at(__curius_id_7_results, __curius_id_32_t, 256409802u);
+return __curius_seq_0 = __curius_seq_1;
+}());
 }
 __syncthreads();
 if(__curius_id_32_t<__curius_id_2_count)

@@ -68,6 +68,10 @@
     <Features>$(Features);curius-ir-cpp</Features>
   </PropertyGroup>
 
+  <PropertyGroup Condition="'$(CuriusIrManaged)' == 'true'">
+    <Features>$(Features);curius-ir-managed</Features>
+  </PropertyGroup>
+
   <Target Name="CuriusAddGeneratedItemsToOutputDirectory" DependsOnTargets="CuriusCompileCuda;CuriusCompileCpu" BeforeTargets="CopyFilesToOutputDirectory">
     <ItemGroup>
       <!-- For transitive ProjectReference copy -->

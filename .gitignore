@@ -72,8 +72,6 @@ dist-ssr/
 /.agents/bin/
 /.agents/rules/agent-tool-mapping.md
 /.agents/skills/architecture-mapper/
-/.agents/skills/ci.en/
-/.agents/skills/ci.ja/
 /.agents/skills/cleanup/
 /.agents/skills/code-review-rules/
 /.agents/skills/code-review/
@@ -85,17 +83,13 @@ dist-ssr/
 /.agents/skills/file-enumerator/
 /.agents/skills/gpu-code-review/
 /.agents/skills/grill-you.ja/
-/.agents/skills/kickoff/
+/.agents/skills/hard-problem-packet/
 /.agents/skills/make-pr/
 /.agents/skills/phased-session-manager/
 /.agents/skills/pr-review-pairing/
-/.agents/skills/pr-sampling/
-/.agents/skills/qodo.en/
 /.agents/skills/qodo.ja/
 /.agents/skills/qodo/
 /.agents/skills/review-probing/
-/.agents/skills/write-csharp-xml-comment.en/
-/.agents/skills/write-csharp-xml-comment.ja/
 /.claude/commands/issue.prompt.md
 /.claude/commands/report-pr.ja.prompt.md
 /.claude/commands/sync-spec.ja.prompt.md
@@ -113,8 +107,6 @@ dist-ssr/
 /.claude/rules/tmp-policy.md
 /.claude/rules/transpiler-emission.md
 /.claude/skills/architecture-mapper/
-/.claude/skills/ci.en/
-/.claude/skills/ci.ja/
 /.claude/skills/cleanup/
 /.claude/skills/code-review-rules/
 /.claude/skills/code-review/
@@ -131,21 +123,17 @@ dist-ssr/
 /.claude/skills/form-coverage-matrix/
 /.claude/skills/gpu-code-review/
 /.claude/skills/grill-you.ja/
-/.claude/skills/kickoff/
+/.claude/skills/hard-problem-packet/
 /.claude/skills/make-pr/
 /.claude/skills/patrol/
 /.claude/skills/phased-session-manager/
 /.claude/skills/pr-review-pairing/
-/.claude/skills/pr-sampling/
 /.claude/skills/property-test-design/
 /.claude/skills/qa-testing-guidelines/
-/.claude/skills/qodo.en/
 /.claude/skills/qodo.ja/
 /.claude/skills/qodo/
 /.claude/skills/review-probing/
 /.claude/skills/tooling-state-and-command-parsing/
-/.claude/skills/write-csharp-xml-comment.en/
-/.claude/skills/write-csharp-xml-comment.ja/
 # --- END Antigravity global AGENTS MANAGED FILES ---
 
 # Verify writes a failed snapshot next to it as *.received.*; it is test output, never committed

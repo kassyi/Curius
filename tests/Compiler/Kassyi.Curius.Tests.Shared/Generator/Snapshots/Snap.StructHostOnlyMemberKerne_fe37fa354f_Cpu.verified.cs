@@ -26,7 +26,7 @@ template <typename TRoot> inline bool __curius_fn_Kassyi__Curius__Tests__Shared_
 struct __curius_frame_Kassyi__Curius__Tests__Shared__Syntax__StructHostOnlyMemberKernels__TaggedRotate {
 int __curius_state = 0;
 int __curius_id_0_tag;
-int* __curius_id_1_shared;
+__curius_shared_memory<int> __curius_id_1_shared;
 int __curius_id_2_tid;
 };
 template <typename TRoot> inline bool __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__StructHostOnlyMemberKernels__TaggedRotate(int __curius_in___curius_id_0_tag, __curius_frame_Kassyi__Curius__Tests__Shared__Syntax__StructHostOnlyMemberKernels__TaggedRotate* __curius_ctx, TRoot* __curius_root, int* __curius_result){
@@ -41,7 +41,7 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-__curius_ctx->__curius_id_1_shared={ (int*)__curius_allocate_smem_static(0xee4c6bbe7c89b98dull, (256) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_1_shared={ __curius_new_smem_static<int>(0xee4c6bbe7c89b98dull, 256) };
 __curius_ctx->__curius_id_2_tid=(int)threadIdx.x;
 __curius_ctx->__curius_id_1_shared[__curius_ctx->__curius_id_2_tid]=__curius_add_i32(__curius_ctx->__curius_id_0_tag,__curius_ctx->__curius_id_2_tid);
 __curius_yielded_for_block_barrier=true;

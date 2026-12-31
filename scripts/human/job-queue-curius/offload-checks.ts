@@ -250,7 +250,7 @@ export async function checkRepoBaselineConfig(assert: AssertModule): Promise<voi
         },
       },
     ]);
-    assert.deepStrictEqual(repoConfig.config.compilerMemory, { largeBuilds: {} });
+    assert.deepStrictEqual(repoConfig.config.compilerMemory, { largeBuilds: { spareMb: 4096 } });
     assert.strictEqual(repoConfig.config.resources?.gpu?.slots, 2);
     assert.strictEqual(repoConfig.config.resources?.gpu?.lock?.seats.length, 2);
     assert.deepStrictEqual(repoConfig.config.resources?.gpu?.probe, {
@@ -416,6 +416,8 @@ export function checkOffloadClassification(assert: AssertModule, host: PluginHos
     maxJobMinutes: 30,
     sshOptions: [],
     keepBuildServersWarm: true,
+    folders: 1,
+    minFreeMb: 0,
     probe: null,
   };
 
@@ -674,6 +676,8 @@ export function checkCuriusEnvAllowlist(assert: AssertModule, host: PluginHost, 
     maxJobMinutes: 30,
     sshOptions: [],
     keepBuildServersWarm: true,
+    folders: 1,
+    minFreeMb: 0,
     probe: null,
   };
 

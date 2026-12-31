@@ -36,6 +36,10 @@ namespace Kassyi.Curius.Compiler.Models;
 /// <param name="RunsOnNativeStack">
 /// Whether <see cref="NativeStackTranslator.ForKernel"/> emitted the native stack form for this kernel.
 /// </param>
+/// <param name="MemberCopies">
+/// The managed copies of the struct members that C# itself runs and the kernel reaches
+/// (<see cref="Transpiler.ManagedMemberCopyWriter"/>).
+/// </param>
 internal readonly record struct TranspiledKernelResult(
     HostClassHeader Class,
     KernelHostModel Host,
@@ -51,7 +55,8 @@ internal readonly record struct TranspiledKernelResult(
     string ManagedStackSource = "",
     KernelSpillScope Spill = default,
     StateMachineFallback NativeFallback = default,
-    bool RunsOnNativeStack = false)
+    bool RunsOnNativeStack = false,
+    EquatableArray<ManagedMemberCopy> MemberCopies = default)
 {
     /// <summary>
     /// Whether the host members of the kernel could be built. A kernel whose class or host model threw has none, so no

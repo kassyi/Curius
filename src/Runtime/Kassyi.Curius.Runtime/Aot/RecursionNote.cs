@@ -4,7 +4,8 @@ using System.ComponentModel;
 
 /// <summary>
 /// A kernel and the device functions it reaches that can call themselves, made once by the generated launcher of the
-/// kernel and handed to <see cref="RecursiveLaunchNote.Launched"/> at every launch. For generated code only.
+/// kernel and handed to <see cref="RecursiveLaunchNote.Launched(RecursionNote)"/> at every launch. For generated code
+/// only.
 /// </summary>
 /// <param name="kernel">The name of the kernel.</param>
 /// <param name="recursion">

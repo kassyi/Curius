@@ -80,7 +80,7 @@ namespace Kassyi.Curius.Tests.Shared.Differential
             dst[col + 6] = Code(s);
             dst[col + 7] = Code(bt);
         }
-
+#pragma warning disable CS0458, CS8619 // += with a null constant and += that narrows to short? are forms under test
         [GpuKernel]
         public static void LiftedCompoundAssignmentKernel(int[] a, int[] dst, int n)
         {
@@ -137,5 +137,6 @@ namespace Kassyi.Curius.Tests.Shared.Differential
             dst[col + 10] = BoolCode(conjunction) * 10 + BoolCode(disjunction);
             dst[col + 11] = real.HasValue ? (int)(real.Value * 2) : int.MinValue;
         }
+#pragma warning restore CS0458, CS8619
     }
 }

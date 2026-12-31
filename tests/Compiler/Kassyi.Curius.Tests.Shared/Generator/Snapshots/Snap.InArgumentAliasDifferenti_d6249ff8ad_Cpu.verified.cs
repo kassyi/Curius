@@ -216,6 +216,16 @@ return true;
 throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
 }
 #pragma warning restore CS8500
+#pragma warning disable CS8500 // The context is pinned by the launcher for the whole launch; a frame is a field of a pinned context
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static uint __curius_number_frame_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite(ref object? __curius_ctx, uint next) => ((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite>(1, pinned: true)))[0].__curius_number_warp_paths(next);
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static unsafe bool __curius_enter_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite(in int x, ref int target, ref object? __curius_ctx, ref int __curius_result) {
+fixed (__curius_frame_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite* __curius_frame = &((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite>(1, pinned: true)))[0]) {
+return __curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite(in x, ref target, __curius_frame, ref __curius_result);
+}
+}
+#pragma warning restore CS8500
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
 new global::Kassyi.Curius.Core.ManagedRaceSite("InArgumentAliasDifferentialKernels.cs", 19, 22, "ReadAfterWrite", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
@@ -260,6 +270,16 @@ return true;
 }
 }
 throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // The context is pinned by the launcher for the whole launch; a frame is a field of a pinned context
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static uint __curius_number_frame_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadOnlyAfterWrite(ref object? __curius_ctx, uint next) => ((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadOnlyAfterWrite[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadOnlyAfterWrite>(1, pinned: true)))[0].__curius_number_warp_paths(next);
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static unsafe bool __curius_enter_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadOnlyAfterWrite(ref readonly int x, ref int target, ref object? __curius_ctx, ref int __curius_result) {
+fixed (__curius_frame_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadOnlyAfterWrite* __curius_frame = &((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadOnlyAfterWrite[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadOnlyAfterWrite>(1, pinned: true)))[0]) {
+return __curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadOnlyAfterWrite(in x, ref target, __curius_frame, ref __curius_result);
+}
 }
 #pragma warning restore CS8500
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadOnlyAfterWrite = new global::Kassyi.Curius.Core.ManagedRaceSite[]
@@ -307,6 +327,16 @@ return true;
 }
 }
 throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // The context is pinned by the launcher for the whole launch; a frame is a field of a pinned context
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static uint __curius_number_frame_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWriteMovingIndex(ref object? __curius_ctx, uint next) => ((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWriteMovingIndex[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWriteMovingIndex>(1, pinned: true)))[0].__curius_number_warp_paths(next);
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static unsafe bool __curius_enter_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWriteMovingIndex(in int x, ref int target, ref int index, ref object? __curius_ctx, ref int __curius_result) {
+fixed (__curius_frame_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWriteMovingIndex* __curius_frame = &((__curius_frame_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWriteMovingIndex[])(__curius_ctx ??= global::System.GC.AllocateArray<__curius_frame_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWriteMovingIndex>(1, pinned: true)))[0]) {
+return __curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWriteMovingIndex(in x, ref target, ref index, __curius_frame, ref __curius_result);
+}
 }
 #pragma warning restore CS8500
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWriteMovingIndex = new global::Kassyi.Curius.Core.ManagedRaceSite[]

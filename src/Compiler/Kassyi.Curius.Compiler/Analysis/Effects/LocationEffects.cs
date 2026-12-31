@@ -56,7 +56,8 @@ internal static class LocationEffects
         return new EffectRoot(null);
     }
 
-    // An element of a struct (an inline array) is part of the struct; any other element is memory
+    // An element of a struct (an inline array) or of its fixed-size buffer is part of the struct; any other element is
+    // memory
     public static EffectRoot AddElement(
         ref EffectWalker walker,
         ElementAccessExpressionSyntax element
@@ -69,6 +70,15 @@ internal static class LocationEffects
             var receiver = walker.AddReceiver(element.Expression);
             walker.AddArgumentValues(element.ArgumentList.Arguments);
             return receiver;
+        }
+
+        // The type of a fixed-size buffer is a pointer, but its elements are a part of the struct that holds it
+        if (element.Expression is MemberAccessExpressionSyntax buffer &&
+            walker.Model.GetSymbol(buffer) is IFieldSymbol { IsFixedSizeBuffer: true })
+        {
+            var holder = walker.AddLocation(buffer);
+            walker.AddArgumentValues(element.ArgumentList.Arguments);
+            return holder;
         }
 
         walker.AddValue(element.Expression);

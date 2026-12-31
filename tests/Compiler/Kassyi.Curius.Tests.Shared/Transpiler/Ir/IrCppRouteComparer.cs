@@ -51,6 +51,14 @@ internal static class IrCppRouteComparer
         return new IrRouteComparison(legacy, Generate(in irPlan, dialect, withErrorSiteTable, allowThrowAfterIr));
     }
 
+    /// <summary>
+    /// Whether the texts of <paramref name="comparison"/> differ only in the cast to <c>void</c> of a discard: the
+    /// syntax route takes the value of an expression body (<c>=> _ = v</c>) as used and writes <c>(v)</c>.
+    /// </summary>
+    public static bool DiffersInDiscardCastOnly(IrRouteComparison comparison) =>
+        comparison.Legacy.Source != comparison.Ir.Source &&
+        comparison.Legacy.Source == comparison.Ir.Source.Replace("(void)(", "(", StringComparison.Ordinal);
+
     /// <summary>The declaration of <paramref name="method"/> and the semantic model of its tree.</summary>
     public static (MethodDeclarationSyntax Declaration, SemanticModel Model) Declaration(Compilation compilation,
         IMethodSymbol method)

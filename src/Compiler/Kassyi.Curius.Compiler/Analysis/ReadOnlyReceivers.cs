@@ -12,18 +12,38 @@ internal static class ReadOnlyReceivers
     /// Whether <paramref name="receiver"/> is a variable C# does not let a member write: an <see langword="in"/> or
     /// <see langword="ref readonly"/> parameter, a <see langword="ref readonly"/> local, a <see langword="readonly"/>
     /// field (outside a constructor of its declaring struct on <see langword="this"/>), a value-type field or inline
-    /// array element of a readonly variable, <see langword="this"/> inside a <see langword="readonly"/> non-constructor
+    /// array element of a readonly variable or of a local C# does not let the body assign
+    /// (<see cref="IsUnassignableLocal"/>), <see langword="this"/> inside a <see langword="readonly"/> non-constructor
     /// member, a <see langword="ref readonly"/> call or property result, or a <see langword="ref"/> conditional whose
     /// reachable branch is a readonly variable.
     /// </summary>
     /// <remarks>
-    /// A <see langword="foreach"/> or <see langword="using"/> local and a pattern variable are not included: C# forbids
-    /// assigning them or passing them as <see langword="ref"/>, but a method called on them receives the variable itself,
-    /// not a copy (<c>using (var e = list.GetEnumerator()) while (e.MoveNext())</c> relies on it). A
-    /// <c>foreach (ref readonly ...)</c> variable is a <see langword="ref readonly"/> local and is included.
+    /// A <see langword="foreach"/> or <see langword="using"/> local is not included itself: C# forbids assigning it or
+    /// passing it as <see langword="ref"/>, but a method called on it receives the variable itself, not a copy
+    /// (<c>using (var e = list.GetEnumerator()) while (e.MoveNext())</c> relies on it). A field of one is a value in C#,
+    /// so <c>e.Inner.Bump()</c> runs on a copy. A pattern variable is an ordinary local, and a
+    /// <c>foreach (ref readonly ...)</c> variable is a <see langword="ref readonly"/> local.
     /// </remarks>
     public static bool IsReadOnlyVariable(IOperation receiver) =>
         IsReadOnlyVariable(receiver, foldConstantRefCondition: true);
+
+    /// <summary>
+    /// Whether <paramref name="local"/> is a <see langword="foreach"/> or <see langword="using"/> variable that holds its
+    /// own value: C# does not let the body assign it, so a field of it is not a variable (C# §12.8.7.2) and a member that
+    /// is not <see langword="readonly"/> is called on a copy of the field.
+    /// </summary>
+    public static bool IsUnassignableLocal(ILocalSymbol local) =>
+        local.RefKind == RefKind.None && (local.IsForEach || local.IsUsing);
+
+    // Whether a struct field or an inline array element of the variable is readonly
+    private static bool HasReadOnlyParts(IOperation variable, bool foldConstantRefCondition) =>
+        variable switch
+        {
+            IParenthesizedOperation parenthesized =>
+                HasReadOnlyParts(parenthesized.Operand, foldConstantRefCondition),
+            ILocalReferenceOperation local when IsUnassignableLocal(local.Local) => true,
+            _ => IsReadOnlyVariable(variable, foldConstantRefCondition)
+        };
 
     private static bool IsReadOnlyVariable(IOperation receiver, bool foldConstantRefCondition) =>
         receiver switch
@@ -39,11 +59,11 @@ internal static class ReadOnlyReceivers
             IFieldReferenceOperation { Field.IsReadOnly: true } field =>
                 !IsWrittenInConstructor(field),
             IFieldReferenceOperation { Instance: { } instance, Field.ContainingType.IsValueType: true } =>
-                IsReadOnlyVariable(instance, foldConstantRefCondition),
+                HasReadOnlyParts(instance, foldConstantRefCondition),
             // Roslyn binds [InlineArray] indexing on a ref conditional as ref readonly whenever either branch is
             // readonly, even when the condition is constant.
             IInlineArrayAccessOperation inlineArray =>
-                IsReadOnlyVariable(inlineArray.Instance, foldConstantRefCondition: false),
+                HasReadOnlyParts(inlineArray.Instance, foldConstantRefCondition: false),
             IInstanceReferenceOperation self =>
                 self.SemanticModel?.GetEnclosingSymbol(self.Syntax.SpanStart) is IMethodSymbol
                 {

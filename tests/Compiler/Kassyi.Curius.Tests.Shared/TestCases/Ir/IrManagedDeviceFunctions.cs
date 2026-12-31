@@ -26,6 +26,7 @@ public static partial class IrManagedDeviceFunctions
     [GpuDeviceFunction] public static int ManagedDivideKeywordParameter(int @class, int y) { return @class / y; }
     [GpuDeviceFunction] public static int ManagedDivideExpressionBodied(int x, int y) => x / y;
     [GpuDeviceFunction] public static int ManagedDivideLocal(int x, int y) { int q = x / y; return q; }
+    [GpuDeviceFunction] public static int ManagedDivideCall(int x, int y) { return ManagedReturnParameter(x / y); }
     [GpuDeviceFunction] public static uint ManagedDivideUnsigned(uint x, uint y) { return x / y; }
 
     [GpuDeviceFunction]

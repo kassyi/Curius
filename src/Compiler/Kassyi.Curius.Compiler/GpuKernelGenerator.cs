@@ -31,6 +31,9 @@ public class GpuKernelGenerator : IIncrementalGenerator
     /// <summary>The tracking name of the input of the output that emits each class's managed device state machines.</summary>
     public const string DeviceStateMachinesTrackingName = "GpuDeviceStateMachinesInput";
 
+    /// <summary>The tracking name of the input of the output that emits each struct's managed member copies.</summary>
+    public const string ManagedMemberCopiesTrackingName = "GpuManagedMemberCopiesInput";
+
     /// <summary>The tracking name of the input of the output that writes the AOT artifact.</summary>
     public const string AotArtifactTrackingName = "GpuAotArtifactInput";
 
@@ -275,7 +278,7 @@ public class GpuKernelGenerator : IIncrementalGenerator
                 },
                 transform: static (ctx, _) => RenderStandaloneStruct(ctx))
             .WithTrackingName(StructExportTrackingName)
-            .Where(static records => !records.IsDefaultOrEmpty)
+            .Where(static exports => !exports.IsEmpty)
             .Collect();
 
         // A project without kernels gets nothing, not even the sources of its device functions
@@ -328,6 +331,18 @@ public class GpuKernelGenerator : IIncrementalGenerator
                 .WithTrackingName(DeviceStateMachinesTrackingName),
             static (spc, input) => EmitDeviceStateMachines(spc, input.Left.Left, input.Left.Right, input.Right.Left,
                 input.Right.Right));
+        // The copies of the struct members that C# itself runs (ManagedMemberCopies), into the user's partial structs; a
+        // project whose device code reaches none gets no file. A struct that no device code reaches is copied only for the
+        // consumers of an assembly that exports its device code
+        var memberCopies = allKernels.Combine(allDevices).Combine(standaloneStructs)
+            .Combine(configProvider.Select(static (config, _) => config.ExportDeviceCode))
+            .SelectMany(static (input, _) => ManagedMemberCopyGroups.Create(input.Left.Left.Left, input.Left.Left.Right,
+                input.Right ? input.Left.Right : ImmutableArray<StandaloneStructExport>.Empty));
+        context.RegisterSourceOutput(
+            memberCopies.Combine(configProvider).Combine(hasKernels.Combine(referencesStackLinq))
+                .WithTrackingName(ManagedMemberCopiesTrackingName),
+            static (spc, input) => EmitManagedMemberCopies(spc, input.Left.Left, input.Left.Right, input.Right.Left,
+                input.Right.Right));
         context.RegisterSourceOutput(
             aotTarget.Combine(allKernels).Combine(allDevices).Combine(importedCode).Combine(configProvider)
                 .WithTrackingName(AotArtifactTrackingName),
@@ -341,7 +356,7 @@ public class GpuKernelGenerator : IIncrementalGenerator
             static (spc, input) => EmitModuleContext(spc, input.Left.Left, input.Left.Right, input.Right));
         // A library without kernels exports its device functions as well. The records are gathered first, so an edit
         // that changes no record (a kernel body) leaves the output cached
-        var deviceExports = allDevices.Combine(allKernels).Combine(standaloneStructs)
+        var deviceExports = allDevices.Combine(allKernels).Combine(standaloneStructs.Select(GetRecords))
             .Combine(stackForms.Select(static (forms, _) => forms.Devices))
             .Combine(configProvider.Select(static (config, _) => config.ExportDeviceCode))
             .Select(static (input, _) => CollectDeviceExports(
@@ -501,7 +516,8 @@ public class GpuKernelGenerator : IIncrementalGenerator
                 heldRefLocalSites,
                 Spill: spill,
                 NativeFallback: cppText.NativeFallback,
-                RunsOnNativeStack: cppText.RunsOnStack
+                RunsOnNativeStack: cppText.RunsOnStack,
+                MemberCopies: ManagedMemberCopyWriter.Collect(methodSymbol, context.SemanticModel.Compilation)
             );
         }
         catch (Exception ex)
@@ -528,7 +544,7 @@ public class GpuKernelGenerator : IIncrementalGenerator
         if (symbol.PartialImplementationPart is { } implementation &&
             implementation.TryGetDeclaringSyntax<MethodDeclarationSyntax>(out var implementing))
         {
-            return (implementing, model.Compilation.GetSemanticModel(implementing.SyntaxTree));
+            return (implementing, model.Compilation.GetCachedSemanticModel(implementing.SyntaxTree));
         }
 
         return (declaration, model);
@@ -624,13 +640,26 @@ public class GpuKernelGenerator : IIncrementalGenerator
             structExports,
             HeldRefLocalSite.Collect(plan.Lowered, plan.SemanticModel, plan.Declaration),
             cpp.ErrorSites,
-            cpp.NativeFallback);
+            cpp.NativeFallback,
+            ManagedMemberCopyWriter.Collect(methodSymbol, compilation));
+    }
+
+    private static ImmutableArray<EquatableArray<DeviceExportRecord>> GetRecords(
+        ImmutableArray<StandaloneStructExport> exports, CancellationToken cancellationToken)
+    {
+        var records = ImmutableArray.CreateBuilder<EquatableArray<DeviceExportRecord>>(exports.Length);
+        foreach (var export in exports)
+        {
+            records.Add(export.Records);
+        }
+
+        return records.MoveToImmutable();
     }
 
     // A struct that other assemblies can name, rendered for both dialects (StructTranspiler.IsExportedOnItsOwn), with
     // the structs that its text names; a partial struct is rendered once, from its first declaration. Each struct keeps
     // its own failures (StructSourcePart.Failed)
-    private static EquatableArray<DeviceExportRecord> RenderStandaloneStruct(GeneratorSyntaxContext context)
+    private static StandaloneStructExport RenderStandaloneStruct(GeneratorSyntaxContext context)
     {
         var compilation = context.SemanticModel.Compilation;
         if (context.SemanticModel.GetDeclaredSymbol(context.Node) is not INamedTypeSymbol type ||
@@ -648,7 +677,8 @@ public class GpuKernelGenerator : IIncrementalGenerator
                 cudaFailures.Fail);
             var cpp = StructTranspiler.RenderStandalone(type, context.SemanticModel, new StandardCppDialect(),
                 cppFailures.Fail);
-            return DeviceExportEmitter.CreateStructRecords(compilation, cuda, cpp);
+            return new StandaloneStructExport(DeviceExportEmitter.CreateStructRecords(compilation, cuda, cpp),
+                ManagedMemberCopyWriter.CollectOf(type, compilation));
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
@@ -656,8 +686,10 @@ public class GpuKernelGenerator : IIncrementalGenerator
             // consumer that uses the struct states in CURI0089. A struct exported on its own may be used by no device
             // code of the library, so its failure does not stop the library's build (CURI0048)
             var failed = new StructDialectText("", "", true, default, default, PartFailure.Describe(exception));
-            return ImmutableArray.Create(DeviceExportEmitter.CreateStructRecord(type, compilation, failed, failed))
-                .AsEquatableArray();
+            return new StandaloneStructExport(
+                ImmutableArray.Create(DeviceExportEmitter.CreateStructRecord(type, compilation, failed, failed))
+                    .AsEquatableArray(),
+                default);
         }
     }
 
@@ -815,6 +847,21 @@ public class GpuKernelGenerator : IIncrementalGenerator
         {
             InternalErrorReports.ReportEmission(context, model.Class.FullyQualifiedName, exception);
         }
+    }
+
+    // [WHY] As EmitDeviceStateMachines: an assembly that exports its device code emits the copies whatever its dialect,
+    // since a consumer on the CPU dialect runs them
+    private static void EmitManagedMemberCopies(SourceProductionContext context, ManagedMemberCopyGroup group,
+        GeneratorConfig config, bool hasKernels, bool referencesStackLinq)
+    {
+        if (!config.ExportDeviceCode && (!hasKernels || config.IsCuda))
+        {
+            return;
+        }
+
+        context.AddSource(group.Class.HintName[..^".g.cs".Length] + ".ManagedMembers.g.cs",
+            SourceText.From(WrapperEmitter.GenerateDeviceStateMachines(group.Class, group.Sources, referencesStackLinq),
+                Encoding.UTF8));
     }
 
     // The managed fallback runs the state machines of the device functions that may suspend and the managed versions of

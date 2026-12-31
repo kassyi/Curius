@@ -263,9 +263,9 @@ internal sealed class ContextLocalRewriter : CSharpSyntaxRewriter
         var key = LoweringIdentity.ForReference(memberAccess.Name, _semanticModel);
         if (key.Symbol == null)
         {
-            // The temporary of a suspending call has no symbol; it is a resume local when its type is a ref struct
-            return memberAccess.Name.Identifier.ValueText.StartsWith(CuriusInternalNames.Lowering.CallTempPrefix,
-                       StringComparison.Ordinal) && _resumeLocals.Contains(key)
+            // A temporary of the lowering (of a suspending call or of an argument) has no symbol, and its name is its
+            // own; it is a resume local when its type is a ref struct
+            return _resumeLocals.Contains(key)
                 ? memberAccess.Name.WithTriviaFrom(memberAccess)
                 : memberAccess;
         }

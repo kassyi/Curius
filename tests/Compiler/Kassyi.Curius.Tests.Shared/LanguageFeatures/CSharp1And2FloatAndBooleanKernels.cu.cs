@@ -58,7 +58,7 @@ namespace Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2
     // RelationalFloat
     public static partial class RelationalFloatKernels
     {
-
+#pragma warning disable CS1718 // Comparing a value with itself, which tells NaN apart, is the form under test
         [GpuDeviceFunction]
         public static int RelationalFloat(int t, int[] a)
         {
@@ -92,7 +92,7 @@ namespace Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2
             r |= (f < 0 ? 32 : 0) | (f == f ? 64 : 0) | (f != f ? 128 : 0) | (!(f > 0) ? 256 : 0) | (x > f ? 512 : 0) | (x > double.MaxValue ? 1024 : 0) | (f < float.MinValue ? 2048 : 0);
             return r;
         }
-
+#pragma warning restore CS1718
         [GpuKernel]
         public static void RelationalFloatAfterBarrierKernel(int[] o, int[] a)
         {

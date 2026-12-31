@@ -198,7 +198,7 @@ internal static class FuzzWorkspaceReducer
         var psi = OperatingSystem.IsWindows()
             ? new ProcessStartInfo("cmd.exe", $"/d /s /c \"{command}\"")
             : CreateUnixShellStartInfo(command);
-        int code = FuzzRunProcess.RunWithStartInfo(psi, out _, out _, out bool timedOut, timeoutMs: 120_000);
+        int code = KernelBatchProcess.RunWithStartInfo(psi, out _, out _, out bool timedOut, timeoutMs: 120_000);
         return !timedOut && code == 0;
     }
 
@@ -634,7 +634,7 @@ internal static class FuzzWorkspaceReducer
         out string stderr,
         out bool timedOut,
         int timeoutMs = 120_000) =>
-        FuzzRunProcess.RunWithStartInfo(
+        KernelBatchProcess.RunWithStartInfo(
             new ProcessStartInfo(fileName, arguments),
             out stdout,
             out stderr,

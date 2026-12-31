@@ -14,6 +14,52 @@ namespace CpuModelRuleCases
         }
     }
 
+    public partial struct Money
+    {
+        public int Cents;
+
+        [GpuOperatorMacro(typeof(Money), nameof(Add))]
+        public static Money operator +(Money left, Money right) => throw new GpuOnlyException();
+
+        [GpuDeviceFunction]
+        public static void Add(ref Money result, Money left, Money right) => result.Cents = left.Cents + right.Cents;
+    }
+
+    // The managed path cannot run the constructor, and the native path can
+    public partial struct Box
+    {
+        public int Value;
+
+        public Box(int value)
+        {
+            Money sum = default;
+            sum = new Money { Cents = value } + new Money { Cents = value };
+            Value = sum.Cents;
+        }
+    }
+
+    // Kernels whose managed launch throws (CURI0138)
+    [SkipSnapshotConsistency("Input for CpuModelRuleTests")]
+    public static partial class StoppedKernels
+    {
+        [GpuKernel]
+        public static void HeldStoppedKernel(int[] data)
+        {
+            ref var element = ref data[ThreadIndex.X];
+            Gpu.SyncThreads();
+            element += new Box(3).Value;
+        }
+
+        // The stack forms cannot run it for a reason of its own
+        [GpuKernel]
+        public static void StoppedCannotRunKernel(int[] data)
+        {
+            var cell = new Cell { Value = new Box(3).Value };
+            cell.WaitThenAdd(1);
+            data[ThreadIndex.X] = cell.Value;
+        }
+    }
+
     // One kernel for each pair of "the state machine keeps it" and "the stack forms run it"
     [SkipSnapshotConsistency("Input for CpuModelRuleTests")]
     public static partial class RuleKernels
@@ -66,6 +112,44 @@ namespace CpuModelRuleCases
             alias += 1;
             Gpu.SyncThreads();
             output[t] = (x * 100) + y;
+        }
+
+        // The state machine does not dispatch on a Nullable, so the barrier stays in the switch
+        [GpuKernel]
+        public static void NullableSwitchKernel(int[] data)
+        {
+            int t = ThreadIndex.X;
+            int? value = data.Length > 1 ? 1 : null;
+            switch (value)
+            {
+                case null:
+                    data[t] = -1;
+                    break;
+                default:
+                    Gpu.SyncThreads();
+                    data[t] += 1;
+                    break;
+            }
+        }
+
+        // The analyzer reports the shuffle in the fixed statement on every model
+        [GpuKernel]
+        public static unsafe void ShuffleInFixedKernel(int[] data)
+        {
+            fixed (int* values = data)
+            {
+                values[ThreadIndex.X] = Warp.ShuffleSync(0xFFFFFFFFu, 1, 0);
+            }
+        }
+
+        [GpuKernel]
+        public static void CheckedBlockKernel(int[] data)
+        {
+            checked
+            {
+                Gpu.SyncThreads();
+                data[ThreadIndex.X] += 1;
+            }
         }
 
         [GpuKernel]

@@ -206,7 +206,7 @@ public static unsafe partial class CSharpFormsDifferentialKernels
 
         return r;
     }
-
+#pragma warning disable CS8625 // The null pointer that fixed gives for a null string is a form under test
     /// <summary><c>fixed</c> over a string reads its UTF-16 code units and a terminating zero.</summary>
     [GpuKernel]
     public static void FixedStringKernel(int[] a, int[] dst, int n)
@@ -231,7 +231,7 @@ public static unsafe partial class CSharpFormsDifferentialKernels
         dst[col + 9] = FixedStringCallees(x, false);
         dst[col + 10] = FixedStringCallees(x, true);
     }
-
+#pragma warning restore CS8625
     public static readonly string[] RefLocalForColumns = ["rebound", "readonly", "two_declarators", "stack_array"];
 
     /// <summary>A ref local declared in a <c>for</c> statement is rebound by its iterator.</summary>

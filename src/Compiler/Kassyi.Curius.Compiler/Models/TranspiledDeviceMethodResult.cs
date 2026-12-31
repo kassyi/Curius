@@ -35,6 +35,10 @@ namespace Kassyi.Curius.Compiler.Models;
 /// Why the native CPU path keeps the method on its state machine under <c>CuriusNativeBarrierModel=Stack</c>, for the
 /// fallback list (<see cref="StateMachineFallbackPipeline"/>); default when it runs on the stack.
 /// </param>
+/// <param name="MemberCopies">
+/// The managed copies of the struct members that C# itself runs and the function reaches
+/// (<see cref="Transpiler.ManagedMemberCopyWriter"/>).
+/// </param>
 internal readonly record struct TranspiledDeviceMethodResult(
     HostClassHeader Class,
     string MethodName,
@@ -52,7 +56,8 @@ internal readonly record struct TranspiledDeviceMethodResult(
     EquatableArray<DeviceExportRecord> StructExports = default,
     EquatableArray<HeldRefLocalSite> HeldRefLocalSites = default,
     EquatableArray<ErrorSiteEntry> ErrorSites = default,
-    StateMachineFallback NativeFallback = default)
+    StateMachineFallback NativeFallback = default,
+    EquatableArray<ManagedMemberCopy> MemberCopies = default)
 {
     public string GetSignature(bool isCuda) => isCuda ? CudaSignature : CppSignature;
 

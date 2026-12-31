@@ -9,7 +9,7 @@ internal static class ExternAliasDirectives
     /// </summary>
     /// <remarks>
     /// [WHY] A generated managed file copies the user's code, in which <c>Alias::Type</c> of an extern alias stays as
-    /// written (<see cref="Transpiler.Managed.ManagedNameQualifier.QualifyAliasName"/>); the file needs the same
+    /// written (<see cref="Transpiler.ManagedNameQualifier.QualifyAliasName"/>); the file needs the same
     /// directive (CS0432). Only the directives of the declarations of the class are copied: the directive of another
     /// file could name an alias that collides with a name of the namespace of the class.
     /// </remarks>

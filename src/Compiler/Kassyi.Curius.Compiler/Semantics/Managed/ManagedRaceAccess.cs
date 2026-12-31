@@ -689,10 +689,11 @@ internal static class ManagedRaceAccess
         _ => false
     };
 
-    // [WHY] C# checks the element of a simple assignment after the right side (C# spec 12.21.2); taking the reference
-    // first checks it before. The two differ when the right side writes memory (the write is kept before the
-    // exception) or may throw (a division by zero comes before an index out of range, a null array after it), so then
-    // the write takes its element and its value together and reports after both
+    // [WHY] .NET checks the element of a simple assignment after the right side, and Curius follows it (the exception
+    // in the semantics charter, not the order of the C# standard); taking the reference first checks it before. The two
+    // differ when the right side writes memory (the write is kept before the exception) or may throw (a division by zero
+    // comes before an index out of range, a null array after it), so then the write takes its element and its value
+    // together and reports after both
     private static SpecialType GetOrderedStoreIndexType(ExpressionSyntax target, SemanticModel model)
     {
         SyntaxNode current = target;

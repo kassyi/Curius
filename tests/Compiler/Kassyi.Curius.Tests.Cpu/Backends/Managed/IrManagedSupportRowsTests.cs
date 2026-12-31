@@ -1,4 +1,5 @@
 #nullable enable
+using Kassyi.Curius.Compiler.Backends.Managed;
 using Kassyi.Curius.Compiler.Backends.Managed.Support;
 
 namespace Kassyi.Curius.Tests.Cpu.Backends.Managed;
@@ -24,14 +25,16 @@ public class IrManagedSupportRowsTests
         { IrManagedInputs.StatementCases, IrManagedInputs.StatementType, "ScopedLocal",
             ["Managed:IrLocalDeclaration/Scoped"] },
         { IrManagedInputs.StatementCases, IrManagedInputs.StatementType, "DefaultLocal",
-            ["Managed:IrConversion/Transparent", "Managed:IrConstant/Unwritten"] },
+            ["Managed:IrConstant/Unwritten"] },
         { IrManagedInputs.StatementCases, IrManagedInputs.StatementType, "NullLocal", ["Managed:IrConstant/Null"] },
         { IrManagedInputs.StatementCases, IrManagedInputs.ThisType, "Self", ["Managed:IrVariableReference/This"] },
         { IrManagedInputs.Cases, IrManagedInputs.Type, "ManagedReturnParameter", [] },
         { IrManagedInputs.Cases, IrManagedInputs.Type, "ManagedReturnNothing", [] },
         { IrManagedInputs.Cases, IrManagedInputs.Type, "ManagedReturnRefParameter",
             ["Managed:IrVariableReference/ByReference"] },
-        { IrManagedInputs.Cases, IrManagedInputs.Type, "ManagedDivideParameters", ["Managed:IrBinary/-"] }
+        { IrManagedInputs.Cases, IrManagedInputs.Type, "ManagedDivideParameters", [] },
+        { IrManagedInputs.Cases, IrManagedInputs.Type, "ManagedDivideCall",
+            ["Managed:IrCall/DeviceFunction"] }
     };
 
     [Theory]

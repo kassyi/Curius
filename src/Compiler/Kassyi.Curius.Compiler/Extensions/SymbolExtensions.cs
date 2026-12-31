@@ -226,6 +226,41 @@ internal static class SymbolExtensions
     public static bool IsEqualTo(this ISymbol? symbol, ISymbol? other) =>
         SymbolEqualityComparer.Default.Equals(symbol, other);
 
+    /// <summary>
+    /// Whether two types are the same whatever their tuple elements are called, at any depth. <see cref="IsEqualTo"/>
+    /// tells <c>G&lt;(int A, int B)&gt;</c> from <c>G&lt;(int C, int D)&gt;</c>, which have one layout and an identity
+    /// conversion between them.
+    /// </summary>
+    public static bool IsEqualToIgnoringTupleNames(this ITypeSymbol type, ITypeSymbol other) => (type, other) switch
+    {
+        (INamedTypeSymbol a, INamedTypeSymbol b) => IsSameNamedType(a, b),
+        (IArrayTypeSymbol a, IArrayTypeSymbol b) =>
+            a.Rank == b.Rank && a.ElementType.IsEqualToIgnoringTupleNames(b.ElementType),
+        (IPointerTypeSymbol a, IPointerTypeSymbol b) =>
+            a.PointedAtType.IsEqualToIgnoringTupleNames(b.PointedAtType),
+        _ => type.IsEqualTo(other)
+    };
+
+    private static bool IsSameNamedType(INamedTypeSymbol a, INamedTypeSymbol b)
+    {
+        a = a.IsTupleType ? a.TupleUnderlyingType ?? a : a;
+        b = b.IsTupleType ? b.TupleUnderlyingType ?? b : b;
+        if (!a.OriginalDefinition.IsEqualTo(b.OriginalDefinition) || a.TypeArguments.Length != b.TypeArguments.Length)
+        {
+            return false;
+        }
+
+        for (var i = 0; i < a.TypeArguments.Length; i++)
+        {
+            if (!a.TypeArguments[i].IsEqualToIgnoringTupleNames(b.TypeArguments[i]))
+            {
+                return false;
+            }
+        }
+
+        return a.ContainingType is not { } outer || (b.ContainingType is { } other && IsSameNamedType(outer, other));
+    }
+
     /// <summary>Whether <paramref name="symbol"/> has a declaration in the source of the compilation.</summary>
     public static bool IsDeclaredInSource(this ISymbol symbol)
     {
@@ -349,6 +384,13 @@ internal static class SymbolExtensions
     /// </summary>
     public static bool IsPartialWithoutImplementation([NotNullWhen(true)] this IMethodSymbol? method) =>
         method is { IsPartialDefinition: true, PartialImplementationPart: null };
+
+    /// <summary>Whether a declaration of <paramref name="type"/> in this compilation is <c>partial</c>.</summary>
+    public static bool IsDeclaredPartial(this INamedTypeSymbol type) =>
+        type.DeclaringSyntaxReferences
+            .AsStackEnumerable()
+            .Any(static reference => reference.GetSyntax() is TypeDeclarationSyntax declaration &&
+                                     declaration.Modifiers.Any(SyntaxKind.PartialKeyword));
 
     /// <summary>
     /// Whether <paramref name="constructor"/> is the primary constructor of its type (<c>struct S(int a)</c>,

@@ -64,7 +64,10 @@ internal static class IrManagedBodyComparer
             return Outcome(IrManagedBodyResultKind.Unlisted, unlisted: IrParse, irSource: irText);
         }
 
-        if (!SyntaxFactory.AreEquivalent(irMethod.NormalizeWhitespace(), ir.NormalizeWhitespace(), topLevel: false))
+        // ToSource adds the parentheses that keep two tokens apart (- -x), for both routes
+        var printed = new ManagedPrintParenthesizer().Visit(ir) ?? ir;
+        if (!SyntaxFactory.AreEquivalent(
+            irMethod.NormalizeWhitespace(), printed.NormalizeWhitespace(), topLevel: false))
         {
             return Outcome(IrManagedBodyResultKind.Unlisted, unlisted: IrRoundTrip, irSource: irText);
         }

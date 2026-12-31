@@ -233,6 +233,7 @@ internal static class IrManagedTreeComparer
         {
             VariableDeclarationSyntax declaration => declaration.Type == node,
             ParameterSyntax parameter => parameter.Type == node,
+            CastExpressionSyntax cast => cast.Type == node,
             LocalFunctionStatementSyntax function => function.ReturnType == node,
             TypeArgumentListSyntax or ArrayTypeSyntax or NullableTypeSyntax or PointerTypeSyntax or RefTypeSyntax =>
                 true,

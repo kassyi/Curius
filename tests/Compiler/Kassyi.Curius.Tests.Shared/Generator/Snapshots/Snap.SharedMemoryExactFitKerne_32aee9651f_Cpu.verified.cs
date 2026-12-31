@@ -65,7 +65,7 @@ __curius_context_Kassyi__Curius__Tests__Shared__Core__SharedMemoryExactFitKernel
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
 CuriusArray<float> __curius_id_0_output;
-float* __curius_id_1_tile;
+__curius_shared_memory<float> __curius_id_1_tile;
 int __curius_id_2_i;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__SharedMemoryExactFitKernels__ExactFitKernel(const CuriusArray<float>& __curius_in___curius_id_0_output, __curius_context_Kassyi__Curius__Tests__Shared__Core__SharedMemoryExactFitKernels__ExactFitKernel* __curius_ctx){
@@ -81,7 +81,7 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-__curius_ctx->__curius_id_1_tile={ (float*)__curius_allocate_smem_static(0x9d909cce93375102ull, (12287) * sizeof(float), alignof(float)) };
+__curius_ctx->__curius_id_1_tile={ __curius_new_smem_static<float>(0x9d909cce93375102ull, 12287) };
 for(__curius_ctx->__curius_id_2_i=(int)threadIdx.x;__curius_ctx->__curius_id_2_i<12287;__curius_ctx->__curius_id_2_i=__curius_add_i32(__curius_ctx->__curius_id_2_i,(int)blockDim.x))
 {
 __curius_ctx->__curius_id_1_tile[__curius_ctx->__curius_id_2_i]=__curius_ctx->__curius_id_2_i+0.5f;

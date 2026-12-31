@@ -42,10 +42,3 @@ internal readonly record struct CpuFeatureWords(uint Leaf1Ecx, uint Leaf7Ebx, ui
         return new CpuFeatureWords(leaf1Ecx, leaf7Ebx, ext1Ecx, xcr0);
     }
 }
-
-internal static partial class CpuFeatureNativeMethods
-{
-    [LibraryImport("kernel32.dll")]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    internal static partial ulong GetEnabledXStateFeatures();
-}

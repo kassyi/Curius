@@ -37,7 +37,7 @@ public class IrCppStackRouteTests(ITestOutputHelper output)
     [
         "StackInByAddress", "StackInByValue", "StackRefReadonlyByAddress", "StackRefScalarRead",
         "StackRefArrayByValue", "StackRefArrayReads", "StackInStructByAddressField", "StackInStructByValueField",
-        "StackInArrayElement"
+        "StackInArrayElement", "StackBarrierByAddress"
     ];
 
     /// <summary>The kernels of the input that the stack route writes from the IR.</summary>
@@ -85,6 +85,7 @@ public class IrCppStackRouteTests(ITestOutputHelper output)
     // array passed by in, or by a ref that the kernel never assigns, is a value
     [Theory]
     [InlineData("StackInByAddress", "= (*__curius_id_0_n);", true)]
+    [InlineData("StackBarrierByAddress", "=(*__curius_id_0_n);", true)]
     [InlineData("StackInByValue", "= __curius_id_0_n;", false)]
     [InlineData("StackRefReadonlyByAddress", "(*__curius_id_0_n)", true)]
     [InlineData("StackRefScalarRead", "= (*__curius_id_0_r);", true)]
@@ -234,13 +235,13 @@ public class IrCppStackRouteTests(ITestOutputHelper output)
         AssertSameSideOutputs(comparison, method.Name);
     }
 
-    // A kernel with a by-address in parameter is in the population; the element store of its body stops the scan
+    // A kernel with a by-address in parameter is in the population; the write to a property in its body stops the scan
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public void Generate_KernelWithAByAddressParameterAndAnUnspelledStatement_StaysOnTheLegacyRoute()
     {
         var compilation = IrTestCases.Compile(StackKernelCases);
-        var method = IrTestCases.FindMethod(compilation, StackKernelType, "StackBarrierByAddress");
+        var method = IrTestCases.FindMethod(compilation, StackKernelType, "StackBarrierPropertyWrite");
         var plan = PlanWithIr(compilation, method, isKernel: true);
 
         Assert.True(plan.TwoFormsPlan.HasTwoForms);
@@ -249,7 +250,7 @@ public class IrCppStackRouteTests(ITestOutputHelper output)
         Assert.True(plan.IsInIrPopulation(s_stack));
         var front = IrBodyFronts.Create(method, compilation, CancellationToken.None);
         var lowered = IrBodyLowering.TryLower(front, s_stack, CancellationToken.None);
-        output.WriteLine($"StackBarrierByAddress: lowering {lowered.Reason} {lowered.Detail}");
+        output.WriteLine($"StackBarrierPropertyWrite: lowering {lowered.Reason} {lowered.Detail}");
         Assert.Equal(IrBodyIneligibility.UnsupportedForm, lowered.Reason);
         AssertStaysOnTheLegacyRoute(compilation, method, in plan, checksPopulation: false);
     }
