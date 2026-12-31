@@ -787,7 +787,7 @@ worktree:
 
 | Item | Meaning |
 | :-- | :-- |
-| `build=<project>` | The worker runs `dotnet build <project>` first. For a script that uses build output (`NODEPS`, `--no-build`, a path through `bin/` or `obj/`): it finds that of this project and of what the project references, and no other |
+| `build=<project>` | The worker runs `dotnet build <project>` first. For a script that uses build output (`NODEPS`, `--no-build`, a path through `bin/` or `obj/`): it finds that of this project and of what the project references. What an earlier run of the same worktree built for a project that is no longer referenced stays until the next full build |
 | `build=none` | The script uses no output of an earlier build, and finds none on the worker. A text that contradicts it (`--no-build`, `bin` or `obj` as a word, ...) keeps the script local |
 | `config=Release` | The configuration of that build; `Debug` without it |
 | `out=<folder>` | The folder of the results, not below `tmp/`. The worker empties it before the run; afterwards its text files (`.log`, `.txt`, `.json`, `.md`, `.csv`, `.tsv`, `.xml`, `.trx`) are copied to the same folder of the local worktree |
@@ -799,12 +799,14 @@ worktree:
     worker does not get (`tmp/`, ignored by git) or that is named by an absolute path; a start in a folder of another
     worktree, in one that a worker does not get or in `out=`; an argument or a value (`NAME=value`) that may name a path
     outside the worktree, or that names a file or folder which exists here and is not among the files that are sent
-    (`tmp/x`, a `*.log`, a file that git ignores, a link, an empty folder, a folder that holds one of these, a file or folder that an
-    earlier run left in `out=`); a bash script with CRLF line endings; a path spelled in another case
-    than on the disk; an `out=` folder that holds anything but untracked result files, or the script or project itself;
-    a variable that is set in the caller's environment, that the script names and that is not sent under that name (on
-    Windows also one that `node` or `python` reads under another case; write it in the command: `NAME=value bash ...`); and a script that reads variables without naming them
-    (`Object.keys(process.env)`, `os.environ[name]`, `printenv`). Only the script itself is read, not the scripts it calls.
+    (`tmp/x`, a `*.log`, a file that git ignores, a link, an empty folder, a folder that holds one of these, a file or
+    folder that an earlier run left in `out=`, a folder above `out=` unless `out=` is there and empty); a bash script with CRLF
+    line endings; a path spelled in another case than on the disk; an `out=` folder that holds anything but untracked
+    result files, or the script or project itself; a variable that is set in the caller's environment, that the script
+    names and that is not sent under that name (on Windows also one that `node` or `python` reads under another case;
+    write it in the command: `NAME=value bash ...`); and a script that reads variables without naming them
+    (`Object.keys(process.env)`, `os.environ[name]`, `printenv`, the word `env` in a bash script without a command after
+    it, also in a string). Only the script itself is read, not the scripts it calls.
 -   **Where it runs (`remote/clean-run.ts`):** in a folder of its own inside the workspace (`.job-queue-run/tree`), which
     holds the files that were sent for this run and what its `build=` built, and nothing else. The workspace itself keeps
     the `bin/`, `obj/`, `tmp/` and logs of other jobs, and no reading of a script can tell whether it finds them (`find`,
@@ -813,7 +815,9 @@ worktree:
     that another job left in the workspace.) The folder is filled again before each run. The build output is kept for the
     next run with the same worktree, `build=` and `config=`; what the script itself added to it is deleted. When the
     script changed, replaced or deleted a file of it, the next run begins with a full build, as another worktree or
-    project does: `built` holds the inode and the change time of each file, which a script cannot set back.
+    project does: `built` holds the inode and the change time of each file, which a script cannot set back. The one
+    exception is an empty file that a plugin names in `buildUseMarks` (here `obj/analyzers/*.used`): every build touches
+    it, so a script that builds would never find the output again. It only has to be there and be empty.
 -   **What nothing here notices:** a script that reads a file which is not sent (`tmp/`, a `*.log`, a file that git
     ignores), asks git, or reads a variable whose name its text does not show, and that takes "not there" for an answer
     instead of failing. Its author answers for that with the line.
