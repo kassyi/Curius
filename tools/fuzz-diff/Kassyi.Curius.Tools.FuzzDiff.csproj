@@ -19,6 +19,7 @@
     <ProjectReference Include="..\kernel-batch\Kassyi.Curius.Tools.KernelBatch.csproj" />
     <None Include="known-issues.yml" CopyToOutputDirectory="PreserveNewest" />
     <None Include="matrix-expected.yml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="matrix-pinned.yml" CopyToOutputDirectory="PreserveNewest" />
     <Using Include="System" />
     <Using Include="System.Diagnostics.CodeAnalysis" />
     <Using Include="System.Runtime.CompilerServices" />

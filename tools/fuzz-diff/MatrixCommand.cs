@@ -20,6 +20,10 @@ public sealed class MatrixCommand : IFuzzCommand
           --only <filter>          Keep the cells with these values: form=tuple+call,split=barrier-before
                                    (a + joins values of an axis, a comma joins axes).
           --range <from>..<to>     Keep the cells with these numbers, the end excluded.
+          --cells <values>         Run the cells with every combination of these values instead of a table, such as
+                                   form=tuple+call,split=barrier-before; the other axes have their plainest value.
+          --causes, --no-causes    Add up to 600 cells per kind of failure to settle its causes (default: only for the
+                                   whole table of strength 3 or more).
           --list                   Print the cells and stop.
           --work-dir <dir>         Workspace directory (default: tmp/differential-fuzz/matrix); two runs at the same
                                    time need two directories.
@@ -27,15 +31,21 @@ public sealed class MatrixCommand : IFuzzCommand
           --help, -h               Show this help.
 
           Each cell runs twice, as [GpuKernel] and as [GpuKernel(CpuExecutionModel.Stack)]. matrix-expected.yml lists
-          the known failures. Exit codes: 0 nothing new, 1 a new failure, an entry that no longer fails, a cell without
-          a result or no comparison at all, 2 usage error.
+          the known failures, and matrix-pinned.yml the cells that every whole table adds. Exit codes: 0 nothing new,
+          1 a new failure, an entry that no longer fails, a cell without a result or no comparison at all, 2 usage error.
         """;
+
+    private static readonly string[] s_pinnedKeys = ["reference", "cells"];
+    private static readonly string[] s_expectationKeys = ["kind", "code", "lowering", "model", "reference", "cells"];
 
     private static readonly Dictionary<string, FuzzOptionSpec> s_options = FuzzOptionTable.CreateTable(
         new("--strength", FuzzOptionTable.Value(ParseStrength)),
         new("--seed", FuzzOptionTable.Value(FuzzOptionTable.ParseFuzzSeed)),
         new("--only", FuzzOptionTable.Value(static (v, text) => MatrixAxes.TryParseFilter(text, v.MatrixFilter))),
         new("--range", FuzzOptionTable.Value(ParseRange)),
+        new("--cells", FuzzOptionTable.Value(static (v, text) => MatrixAxes.TryParseFilter(text, v.MatrixCells))),
+        new("--causes", FuzzOptionTable.Flag(static v => v.MatrixCauses = true)),
+        new("--no-causes", FuzzOptionTable.Flag(static v => v.MatrixCauses = false)),
         new("--list", FuzzOptionTable.Flag(static v => v.MatrixList = true)),
         new("--work-dir", FuzzOptionTable.Value(FuzzOptionSetters.ParseWorkDir)),
         new("--repo-root", FuzzOptionTable.Value(FuzzOptionSetters.ParseRepoRoot)));
@@ -77,16 +87,12 @@ public sealed class MatrixCommand : IFuzzCommand
     /// <summary>
     /// Builds the covering array of the matrix. At strength 3 it also holds every form with every indexed place and
     /// every split point when the later operand moves the index (strength 4 holds them anyway): C# selects the element
-    /// before it evaluates that operand, and a path that breaks this rule shows it only when all four values meet.
+    /// before it evaluates that operand, and a path that breaks this rule shows it only when all four values meet. (The
+    /// split points of "around" stand outside the operand.)
     /// </summary>
     internal static CoveringArray BuildArray(int strength, ulong seed)
     {
-        var sizes = new List<int>();
-        foreach (var axis in MatrixAxes.All)
-        {
-            sizes.Add(axis.Values.Count);
-        }
-
+        var sizes = MatrixAxes.Sizes;
         int[] location =
             [(int)MatrixAxisId.Form, (int)MatrixAxisId.Place, (int)MatrixAxisId.Later, (int)MatrixAxisId.Split];
         return strength == 3
@@ -96,58 +102,151 @@ public sealed class MatrixCommand : IFuzzCommand
                 seed,
                 MatrixConstraints.AreCompatible,
                 (location, static row => MatrixAxes.Value(row, MatrixAxisId.Later) == MatrixAxes.MoveIndex &&
-                    MatrixAxes.Value(row, MatrixAxisId.Split) != MatrixAxes.NoSplit))
+                    MatrixAxes.Value(row, MatrixAxisId.Split) is not (MatrixAxes.None or MatrixAxes.Around)))
             : CoveringArray.Build(sizes, strength, seed, MatrixConstraints.AreCompatible);
+    }
+
+    /// <summary>
+    /// Returns every cell whose values are in <paramref name="values"/>, with the plainest value on the other axes.
+    /// Returns an error message when C# has no such cell.
+    /// </summary>
+    internal static string? TryListCells(IReadOnlyDictionary<int, HashSet<int>> values, List<int[]> cells)
+    {
+        cells.Add(new int[MatrixAxes.All.Count]);
+        foreach (var (axis, set) in values)
+        {
+            var next = new List<int[]>();
+            foreach (int[] cell in cells)
+            {
+                foreach (int value in new SortedSet<int>(set))
+                {
+                    int[] changed = (int[])cell.Clone();
+                    changed[axis] = value;
+                    next.Add(changed);
+                }
+            }
+
+            cells.Clear();
+            cells.AddRange(next);
+        }
+
+        foreach (int[] cell in cells)
+        {
+            if (MatrixConstraints.Find(cell) is { } constraint)
+            {
+                return $"No kernel for {MatrixAxes.Describe(cell)}: {constraint.Reason}.";
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Returns the cells of <c>matrix-pinned.yml</c>.</summary>
+    internal static List<int[]> LoadPinned(string text)
+    {
+        var pinned = new List<int[]>();
+        foreach (var item in ReadEntries(text, "matrix-pinned.yml", s_pinnedKeys))
+        {
+            if (!item.TryGetScalar("reference", out _) || !item.TryGetScalar("cells", out var values))
+            {
+                throw new InvalidDataException($"matrix-pinned.yml({item.Line}): an entry needs reference and cells.");
+            }
+
+            var filter = new Dictionary<int, HashSet<int>>();
+            var cells = new List<int[]>();
+            if ((MatrixAxes.TryParseFilter(values, filter) ?? TryListCells(filter, cells)) is { } error)
+            {
+                throw new InvalidDataException($"matrix-pinned.yml({item.Line}): {error}");
+            }
+
+            pinned.AddRange(cells);
+        }
+
+        return pinned;
     }
 
     /// <summary>Reads <c>matrix-expected.yml</c>.</summary>
     internal static List<MatrixExpectation> LoadExpectations(string text)
     {
         var expectations = new List<MatrixExpectation>();
-        if (YamlSubsetParser.Parse(text) is not YamlMapping root ||
-            !root.TryGetValue("entries", out var list) ||
-            list is not YamlSequence items)
+        foreach (var item in ReadEntries(text, "matrix-expected.yml", s_expectationKeys))
         {
-            throw new InvalidDataException("matrix-expected.yml must hold a list 'entries'.");
-        }
-
-        foreach (var node in items.Items)
-        {
-            if (node is not YamlMapping item ||
-                !item.TryGetScalar("kind", out var kindName) ||
+            if (!item.TryGetScalar("kind", out var kindName) ||
                 !item.TryGetScalar("code", out var code) ||
                 !item.TryGetScalar("reference", out var reference) ||
                 !item.TryGetScalar("cells", out var cells))
             {
                 throw new InvalidDataException(
-                    $"matrix-expected.yml({node.Line}): an entry needs kind, code, reference and cells.");
+                    $"matrix-expected.yml({item.Line}): an entry needs kind, code, reference and cells.");
             }
 
             var kind = kindName switch
             {
                 "mismatch" => MatrixOutcome.Mismatch,
                 "diagnostic" => MatrixOutcome.UnexpectedDiagnostic,
+                "managed-build" => MatrixOutcome.ManagedBuildFailure,
                 "native-build" => MatrixOutcome.NativeBuildFailure,
-                _ => throw new InvalidDataException($"matrix-expected.yml({node.Line}): unknown kind '{kindName}'."),
+                _ => throw new InvalidDataException($"matrix-expected.yml({item.Line}): unknown kind '{kindName}'."),
             };
             bool? onStack = !item.TryGetScalar("lowering", out var lowering) ? null : lowering switch
             {
                 "stack" => true,
                 "state-machine" => false,
                 _ => throw new InvalidDataException(
-                    $"matrix-expected.yml({node.Line}): unknown lowering '{lowering}'."),
+                    $"matrix-expected.yml({item.Line}): unknown lowering '{lowering}'."),
+            };
+
+            bool? asksForStack = !item.TryGetScalar("model", out var model) ? null : model switch
+            {
+                "Stack" => true,
+                "Auto" => false,
+                _ => throw new InvalidDataException($"matrix-expected.yml({item.Line}): unknown model '{model}'."),
             };
 
             var filter = new Dictionary<int, HashSet<int>>();
             if (MatrixAxes.TryParseFilter(cells, filter) is { } error)
             {
-                throw new InvalidDataException($"matrix-expected.yml({node.Line}): {error}");
+                throw new InvalidDataException($"matrix-expected.yml({item.Line}): {error}");
             }
 
-            expectations.Add(new MatrixExpectation(kind, code, reference, filter, onStack));
+            expectations.Add(new MatrixExpectation(kind, code, reference, filter, onStack, asksForStack));
         }
 
         return expectations;
+    }
+
+    // A key that is misspelled or holds no single value is an error: read as absent, it would widen the entry
+    private static List<YamlMapping> ReadEntries(string text, string file, string[] keys)
+    {
+        if (YamlSubsetParser.Parse(text) is not YamlMapping root ||
+            !root.TryGetValue("entries", out var list) ||
+            list is not YamlSequence items)
+        {
+            throw new InvalidDataException($"{file} must hold a list 'entries'.");
+        }
+
+        var entries = new List<YamlMapping>();
+        foreach (var node in items.Items)
+        {
+            var entry = node as YamlMapping ??
+                throw new InvalidDataException($"{file}({node.Line}): an entry must be a mapping.");
+            foreach (var (key, value) in entry.Entries)
+            {
+                if (Array.IndexOf(keys, key) < 0)
+                {
+                    throw new InvalidDataException($"{file}({value.Line}): unknown key '{key}'.");
+                }
+
+                if (!entry.TryGetScalar(key, out _))
+                {
+                    throw new InvalidDataException($"{file}({value.Line}): '{key}' needs one value.");
+                }
+            }
+
+            entries.Add(entry);
+        }
+
+        return entries;
     }
 
     private static int Execute(FuzzOptionValues values)
@@ -157,7 +256,23 @@ public sealed class MatrixCommand : IFuzzCommand
             values.WorkDir ?? Path.Combine("tmp", "differential-fuzz", "matrix"), repoRoot);
         var expectations = LoadExpectations(
             File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "matrix-expected.yml")));
-        var array = BuildArray(values.MatrixStrength, values.FuzzSeed);
+        var pinned = LoadPinned(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "matrix-pinned.yml")));
+        CoveringArray array;
+        if (values.MatrixCells.Count == 0)
+        {
+            array = BuildArray(values.MatrixStrength, values.FuzzSeed);
+        }
+        else
+        {
+            var listed = new List<int[]>();
+            if (TryListCells(values.MatrixCells, listed) is { } error)
+            {
+                throw new InvalidDataException(error);
+            }
+
+            array = new CoveringArray(listed, [], 0);
+        }
+
         var kernels = new List<MatrixKernel>();
         int cells = 0;
         for (int cell = 0; cell < array.Rows.Count; cell++)
@@ -197,13 +312,52 @@ public sealed class MatrixCommand : IFuzzCommand
 
         Directory.CreateDirectory(workDir);
         var runner = new MatrixRunner(repoRoot, workDir);
-        var tally = new MatrixTally(cells, kernels.Count, runner.Run(kernels), expectations, cells == array.Rows.Count);
+        var session = new MatrixSession(kernels => RunBatches(runner, kernels));
+        session.Run(kernels, cells);
+        bool isWholeTable = cells == array.Rows.Count && values.MatrixCells.Count == 0;
+        var coverage = isWholeTable
+            ? MatrixCoverage.Extend(
+                session, array.Combinations, MatrixAxes.Sizes, MatrixConstraints.AreCompatible, values.FuzzSeed)
+            : null;
+        var causes = values.MatrixCauses ?? (isWholeTable && values.MatrixStrength >= 3)
+            ? MatrixCauses.Settle(session, MatrixAxes.Sizes, MatrixConstraints.AreCompatible, values.FuzzSeed)
+            : null;
+        if (isWholeTable)
+        {
+            // Last, since the steps above read the results of the table
+            session.RunPinned(pinned);
+        }
+
+        var tally = new MatrixTally(session.Cells, session.Kernels, session.Results, expectations, isWholeTable);
         WriteResults(Path.Combine(workDir, "results.jsonl"), tally);
-        string report = MatrixReport.Render(tally);
+        string report = MatrixReport.Render(tally, coverage, causes, runner.BatchesAtBuildLimit);
         File.WriteAllText(Path.Combine(workDir, "report.txt"), report, FuzzJson.Utf8NoBom);
         Console.Out.WriteLine(report);
         Console.Out.WriteLine($"[fuzz-matrix] results: {workDir}");
         return tally.ExitCode;
+    }
+
+    // The compiler refuses the instance method of an extension block (CURI0066), but its generated C# fails first (CS0708),
+    // outside every kernel. So the kernels that use one are built apart from those beside them
+    private static List<MatrixResult> RunBatches(MatrixRunner runner, IReadOnlyList<MatrixKernel> kernels)
+    {
+        var (plain, extending) = (new List<MatrixKernel>(), new List<MatrixKernel>());
+        foreach (var kernel in kernels)
+        {
+            bool extends = MatrixAxes.Value(kernel.Values, MatrixAxisId.Later) == MatrixAxes.ExtensionBlock;
+            (extends ? extending : plain).Add(kernel);
+        }
+
+        var results = new List<MatrixResult>();
+        foreach (var part in new[] { plain, extending })
+        {
+            if (part.Count > 0)
+            {
+                results.AddRange(runner.Run(part));
+            }
+        }
+
+        return results;
     }
 
     private static void WriteResults(string path, MatrixTally tally)
