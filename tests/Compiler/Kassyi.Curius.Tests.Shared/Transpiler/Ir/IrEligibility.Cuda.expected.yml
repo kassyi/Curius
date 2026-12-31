@@ -2096,6 +2096,34 @@
 - {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReturnedReferenceDifferentialKernels.Receiver", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
 - {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReturnedReferenceDifferentialKernels.Replaced", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
 - {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReturnedReferenceDifferentialKernels.ThroughCall", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.Assign", reason: "None", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.Count", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.Count", unsupported: "Cuda:IrIncrement/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.CountAfterBarrier", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.CountAfterBarrier", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.CountAfterBarrier", unsupported: "Cuda:IrIncrement/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.CountPoint", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.CountPoint", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.CountPoint", unsupported: "Cuda:IrConditional/NullableConditional", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.CountPoint", unsupported: "Cuda:IrConversion/Unsupported", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.CountPoint", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.CountPoint", unsupported: "Cuda:IrInitializedObject/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.CountPoint", unsupported: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.Trace", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.Trace", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.TraceBody", reason: "OpaqueNode", detail: "UnsupportedOperation/ConditionalAccessExpression", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallExtensions.TraceArray", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallExtensions.TraceArray", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallExtensions.TraceArray", unsupported: "Cuda:IrSequence/Store", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallExtensions.TraceNumber", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallExtensions.TraceNumber", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallMembers.Arrow", reason: "RemovedCall", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallMembers.ConditionalArrow", reason: "OpaqueNode", detail: "UnsupportedOperation/ConditionalAccessExpression", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallMembers.KeepsVariable", reason: "RemovedCall", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallPoint.Trace", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallPoint.Trace", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallPoint.TraceWhenDefined", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallPoint.TraceWhenDefined", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.AddTo", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.AddTo", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.Apply", reason: "OpaqueNode", detail: "UnsupportedShape/InvocationExpression", count: 1}
@@ -6247,6 +6275,12 @@
 - {file: "TestCases/Analyzers/RemovedCallDiagnostics.cs", method: "RemovedCallKernels.Trace", reason: "None", count: 1}
 - {file: "TestCases/Analyzers/RemovedCallDiagnostics.cs", method: "RemovedCallKernels.TraceSync", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analyzers/RemovedCallDiagnostics.cs", method: "RemovedCallKernels.TraceSync", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/RemovedCallDiagnostics.cs", method: "RemovedCallTargetExtensions.Keep", reason: "None", count: 1}
+- {file: "TestCases/Analyzers/RemovedCallDiagnostics.cs", method: "RemovedCallTargetExtensions.KeepSync", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/RemovedCallDiagnostics.cs", method: "RemovedCallTargetExtensions.KeepSync", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/RemovedCallDiagnostics.cs", method: "RemovedCallTargetExtensions.Trace", reason: "None", count: 1}
+- {file: "TestCases/Analyzers/RemovedCallDiagnostics.cs", method: "RemovedCallTargetExtensions.TraceSync", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/RemovedCallDiagnostics.cs", method: "RemovedCallTargetExtensions.TraceSync", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analyzers/SharedMemoryDeclaration/SharedMemoryDistinctKeyKernels.cu.cs", method: "SharedMemoryDistinctKeyKernels.First", reason: "SharedMemoryLocal", count: 1}
 - {file: "TestCases/Analyzers/SharedMemoryDeclaration/SharedMemoryDistinctKeyKernels.cu.cs", method: "SharedMemoryDistinctKeyKernels.Second", reason: "SharedMemoryLocal", count: 1}
 - {file: "TestCases/Analyzers/SharedMemoryDeclaration/SharedMemoryDistinctKeyKernels.cu.cs", method: "SharedMemoryDistinctKeyKernels.SumPair", reason: "SharedMemoryLocal", count: 1}
@@ -9319,12 +9353,18 @@
 - {file: "TestCases/Transpiler/OperatorMacroPlanCases.cs", method: "Ops.Take", unsupported: "Cuda:IrIncrement/-", count: 1}
 - {file: "TestCases/Transpiler/OperatorMacroPlanCases.cs", method: "Ops.Widen", reason: "None", count: 1}
 - {file: "TestCases/Transpiler/PendingBugs/SharedMemoryDeclarationAndTypeMismatchKernels.cu.cs", method: "SharedMemoryDeclarationAndTypeMismatchKernels.IdentitySharedMemory", reason: "None", count: 1}
+- {file: "TestCases/Transpiler/RemovedCallCases.cs", method: "RemovedCallOps.Assign", reason: "None", count: 1}
 - {file: "TestCases/Transpiler/RemovedCallCases.cs", method: "RemovedCallOps.BumpAfterBarrier", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Transpiler/RemovedCallCases.cs", method: "RemovedCallOps.BumpAfterBarrier", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Transpiler/RemovedCallCases.cs", method: "RemovedCallOps.BumpAfterBarrier", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Transpiler/RemovedCallCases.cs", method: "RemovedCallOps.CallsKeptBarrierThroughAccess", reason: "OpaqueNode", detail: "UnsupportedOperation/ConditionalAccessExpression", count: 1}
 - {file: "TestCases/Transpiler/RemovedCallCases.cs", method: "RemovedCallOps.CallsOnlyRemovedBarrier", reason: "RemovedCall", count: 1}
+- {file: "TestCases/Transpiler/RemovedCallCases.cs", method: "RemovedCallOps.CallsOnlyRemovedBarrierThroughAccess", reason: "OpaqueNode", detail: "UnsupportedOperation/ConditionalAccessExpression", count: 1}
+- {file: "TestCases/Transpiler/RemovedCallCases.cs", method: "RemovedCallOps.DeclaresVariables", reason: "OpaqueNode", detail: "UnsupportedOperation/ConditionalAccessExpression", count: 1}
 - {file: "TestCases/Transpiler/RemovedCallCases.cs", method: "RemovedCallOps.ShufflesOnlyInRemovedCall", reason: "RemovedCall", count: 1}
 - {file: "TestCases/Transpiler/RemovedCallCases.cs", method: "RemovedCallOps.Trace", reason: "None", count: 1}
+- {file: "TestCases/Transpiler/RemovedCallCases.cs", method: "RemovedCallTarget.Never", reason: "None", count: 1}
+- {file: "TestCases/Transpiler/RemovedCallCases.cs", method: "RemovedCallTarget.OptionOn", reason: "None", count: 1}
 - {file: "TestCases/Transpiler/SequentialSumRewriteCases.cs", method: "SequentialSumForms.RewriteAllForms", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
 - {file: "Transpiler/PartialWarpShuffleKernels.cu.cs", method: "PartialWarpShuffleKernels.MaskViaDevice", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "Transpiler/PartialWarpShuffleKernels.cu.cs", method: "PartialWarpShuffleKernels.MaskViaDevice", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
