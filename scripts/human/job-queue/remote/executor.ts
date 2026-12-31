@@ -20,6 +20,7 @@ import type { QuarantineSummary } from "../protocol.ts";
 import type { ShellResult } from "../shell.ts";
 import { prefix } from "../system.ts";
 import { translateForRemote, type RemoteCommandPlan } from "./command-translator.ts";
+import { namesDeclaredScript } from "./script-declaration.ts";
 import { getEnvValue, resolveCallerEnv } from "./env-policy.ts";
 import type { ResolvedRemoteRules } from "./rules.ts";
 import type { OffloadPreference, RemoteSpec } from "./spec.ts";
@@ -37,6 +38,8 @@ export interface ExecutionRequest {
   readonly plugins?: PluginHost;
   readonly context?: BaseClientContext;
   readonly remoteName?: string;
+  /** The command was judged as a declared script: when that line is gone at the grant, it runs locally. */
+  readonly declaredScript?: boolean;
   /** The marker the local command carries in its environment (command-marker.ts); none: no marker. */
   readonly marker?: string;
 }
@@ -73,7 +76,9 @@ export function resolveOffloadPreference(params: {
   remoteRules: ResolvedRemoteRules;
   env?: Readonly<NodeJS.ProcessEnv>;
   platform?: NodeJS.Platform;
-}): { ok: true; offload: OffloadPreference; syncWorktree?: string; reason?: string } | { ok: false; error: string } {
+}):
+  | { ok: true; offload: OffloadPreference; syncWorktree?: string; reason?: string; declaredScript?: boolean }
+  | { ok: false; error: string } {
   const {
     options,
     inGpuLock,
@@ -105,8 +110,27 @@ export function resolveOffloadPreference(params: {
     }
     return { ok: true, offload: "never" };
   }
-  if (!classifiedOffloadable) {
-    const localWhy = classifiedLocalReason?.replace(/[\r\n]+/g, " ").trim() ?? "";
+  let scriptReason: string | undefined;
+  const declaredScript =
+    !classifiedOffloadable &&
+    translateForRemote(options.command, {
+      cwd,
+      worktree,
+      shell,
+      places,
+      cpus: 1,
+      keepBuildServersWarm: true,
+      env: callerEnv,
+      platform: targetPlatform,
+      remoteRules,
+      scriptsOnly: true,
+      onLocal: (reason) => (scriptReason = reason),
+    }) !== null;
+  if (!classifiedOffloadable && !declaredScript) {
+    if (scriptReason === undefined && namesDeclaredScript(options.command, cwd)) {
+      scriptReason = "a declared script goes to a worker only as one plain command without paths outside the worktree";
+    }
+    const localWhy = (scriptReason ?? classifiedLocalReason)?.replace(/[\r\n]+/g, " ").trim() ?? "";
     if (options.remote === true) {
       return {
         ok: false,
@@ -163,7 +187,12 @@ export function resolveOffloadPreference(params: {
     };
   }
   return plan !== null
-    ? { ok: true, offload: options.remote === true ? "force" : "auto", syncWorktree: plan.worktree }
+    ? {
+        ok: true,
+        offload: options.remote === true ? "force" : "auto",
+        syncWorktree: plan.worktree,
+        ...(declaredScript ? { declaredScript } : {}),
+      }
     : { ok: true, offload: "never" };
 }
 
@@ -253,6 +282,7 @@ export class RemoteWithFallbackExecutor implements JobExecutor {
             keepBuildServersWarm: remoteSpec.keepBuildServersWarm,
             env: callerEnv,
             remoteRules,
+            scriptsOnly: request.declaredScript === true,
           });
     if (this.host.runRemoteCommand === undefined || remoteSpec === undefined || plan === null) {
       const callerEnvResolution =
