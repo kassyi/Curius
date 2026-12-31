@@ -4487,7 +4487,15 @@
 - {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallPoint.TraceWhenDefined", kind: "DeviceFunction", count: 1}
 - {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallPoint.TraceWhenDefined", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallPoint.TraceWhenDefined", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RemovedCallUndefinedSymbolKernels.cu.cs", method: "RemovedCallMacroNumber.Add", kind: "DeviceFunction", count: 1}
+- {file: "Differential/RemovedCallUndefinedSymbolKernels.cu.cs", method: "RemovedCallMacroNumber.Add", reason: "None", count: 1}
+- {file: "Differential/RemovedCallUndefinedSymbolKernels.cu.cs", method: "RemovedCallUndefinedSymbolKernels.CountNumber", kind: "DeviceFunction", count: 1}
+- {file: "Differential/RemovedCallUndefinedSymbolKernels.cu.cs", method: "RemovedCallUndefinedSymbolKernels.CountNumber", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RemovedCallUndefinedSymbolKernels.cu.cs", method: "RemovedCallUndefinedSymbolKernels.CountNumber", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RemovedCallUndefinedSymbolKernels.cu.cs", method: "RemovedCallUndefinedSymbolKernels.CountNumber", unsupported: "NativePlain:IrConversion/Unsupported", count: 1}
 - {file: "Differential/RemovedCallUndefinedSymbolKernels.cu.cs", method: "RemovedCallUndefinedSymbolKernels.UndefinedSymbolKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RemovedCallUndefinedSymbolKernels.cu.cs", method: "RemovedCallUndefinedSymbolKernels.WriteAroundRemovedCalls", kind: "DeviceFunction", count: 1}
+- {file: "Differential/RemovedCallUndefinedSymbolKernels.cu.cs", method: "RemovedCallUndefinedSymbolKernels.WriteAroundRemovedCalls", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
 - {file: "Differential/SameNameLabelDifferentialKernels.cu.cs", method: "SameNameLabelDifferentialKernels.SiblingLabelsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.AddTo", kind: "DeviceFunction", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.AddTo", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}

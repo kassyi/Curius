@@ -2138,6 +2138,11 @@
 - {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallPoint.Trace", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallPoint.TraceWhenDefined", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallPoint.TraceWhenDefined", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RemovedCallUndefinedSymbolKernels.cu.cs", method: "RemovedCallMacroNumber.Add", reason: "None", count: 1}
+- {file: "Differential/RemovedCallUndefinedSymbolKernels.cu.cs", method: "RemovedCallUndefinedSymbolKernels.CountNumber", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RemovedCallUndefinedSymbolKernels.cu.cs", method: "RemovedCallUndefinedSymbolKernels.CountNumber", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RemovedCallUndefinedSymbolKernels.cu.cs", method: "RemovedCallUndefinedSymbolKernels.CountNumber", unsupported: "Cuda:IrConversion/Unsupported", count: 1}
+- {file: "Differential/RemovedCallUndefinedSymbolKernels.cu.cs", method: "RemovedCallUndefinedSymbolKernels.WriteAroundRemovedCalls", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.AddTo", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.AddTo", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.Apply", reason: "OpaqueNode", detail: "UnsupportedShape/InvocationExpression", count: 1}

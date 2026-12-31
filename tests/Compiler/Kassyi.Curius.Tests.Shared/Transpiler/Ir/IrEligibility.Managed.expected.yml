@@ -1633,6 +1633,14 @@
 - {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallPoint.TraceWhenDefined", unsupported: "Managed:IrElementReference/None", count: 1}
 - {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallPoint.TraceWhenDefined", unsupported: "Managed:IrFieldReference/-", count: 1}
 - {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallPoint.TraceWhenDefined", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "Differential/RemovedCallUndefinedSymbolKernels.cu.cs", method: "RemovedCallMacroNumber.Add", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/RemovedCallUndefinedSymbolKernels.cu.cs", method: "RemovedCallMacroNumber.Add", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/RemovedCallUndefinedSymbolKernels.cu.cs", method: "RemovedCallMacroNumber.Add", unsupported: "Managed:IrFieldReference/-", count: 3}
+- {file: "Differential/RemovedCallUndefinedSymbolKernels.cu.cs", method: "RemovedCallMacroNumber.Add", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/RemovedCallUndefinedSymbolKernels.cu.cs", method: "RemovedCallUndefinedSymbolKernels.CountNumber", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RemovedCallUndefinedSymbolKernels.cu.cs", method: "RemovedCallUndefinedSymbolKernels.CountNumber", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RemovedCallUndefinedSymbolKernels.cu.cs", method: "RemovedCallUndefinedSymbolKernels.CountNumber", unsupported: "Managed:IrElementReference/None", count: 2}
+- {file: "Differential/RemovedCallUndefinedSymbolKernels.cu.cs", method: "RemovedCallUndefinedSymbolKernels.WriteAroundRemovedCalls", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.AddTo", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.AddTo", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.AddTo", unsupported: "Managed:IrVariableReference/ByReference", count: 2}

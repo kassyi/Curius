@@ -9,9 +9,11 @@ namespace Kassyi.Curius.Tests.Shared.Differential;
 /// </summary>
 public class RemovedCallDifferentialTests
 {
+    // expected gives the columns of every row where the kernel cannot run as C# (an operator macro)
     private static DifferentialCase Case(
         Int32RowsLaunch launch,
         string[] columns,
+        Func<int, int[]>? expected = null,
         [CallerArgumentExpression(nameof(launch))] string launchExpression = "") =>
         DiffCases.Create(
             launch,
@@ -19,6 +21,7 @@ public class RemovedCallDifferentialTests
                 .In("a", DiffValues.Int32(rng, rows))
                 .Out<int>("dst", rows, columns, OutputPolicy.Exact),
             shapes: LaunchShapes.OneDimensionalMatrix(64),
+            reference: expected == null ? null : (b, _) => WriteRows(b, columns.Length, expected),
             launchExpression: launchExpression);
 
     // expected gives the columns of a row from its input
@@ -33,16 +36,18 @@ public class RemovedCallDifferentialTests
                 .In("a", DiffValues.Int32(rng, rows))
                 .Out<int>("dst", rows, columns, OutputPolicy.Exact),
             shape: LaunchShape.ForRows(128, blockX: 64),
-            reference: (b, _) =>
-            {
-                var a = b.Get<int>("a");
-                var dst = b.Get<int>("dst");
-                for (int t = 0; t < a.Length; t++)
-                {
-                    expected(a[t]).CopyTo(dst, t * columns.Length);
-                }
-            },
+            reference: (b, _) => WriteRows(b, columns.Length, expected),
             launchExpression: launchExpression);
+
+    private static void WriteRows(DiffBuffers buffers, int columnCount, Func<int, int[]> expected)
+    {
+        var a = buffers.Get<int>("a");
+        var dst = buffers.Get<int>("dst");
+        for (int t = 0; t < a.Length; t++)
+        {
+            expected(a[t]).CopyTo(dst, t * columnCount);
+        }
+    }
 
     internal static readonly DifferentialCase s_conditionalAccess = Case(
         RemovedCallDifferentialKernels.LaunchConditionalAccessKernel,
@@ -68,7 +73,8 @@ public class RemovedCallDifferentialTests
 
     internal static readonly DifferentialCase s_undefinedSymbol = Case(
         RemovedCallUndefinedSymbolKernels.LaunchUndefinedSymbolKernel,
-        ["copied_setter", "lambda", "local_function"]);
+        ["copied_setter", "lambda", "local_function", "copied_lambda", "copied_local_function"],
+        static _ => [12, 1, 2, 3, 4]);
 
     internal static readonly DifferentialCase s_suspendingArgument = BarrierCase(
         RemovedCallDifferentialKernels.LaunchSuspendingArgumentKernel,
