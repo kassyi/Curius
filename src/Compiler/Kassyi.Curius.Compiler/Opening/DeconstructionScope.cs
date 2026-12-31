@@ -12,13 +12,13 @@ namespace Kassyi.Curius.Compiler.Opening;
 /// <item><term>Place</term><description>a statement of its own in a block of a static, not generic GPU method; not in a
 /// lambda or a local function</description></item>
 /// <item><term>Target</term><description>one level: a new variable, a discard, a local, a by-value parameter, a field of
-/// one of these, an element of an array that one of these names</description></item>
+/// one of these, an element of a one-dimensional array that one of these names</description></item>
 /// <item><term>Right side</term><description>a tuple literal, or a tuple read from a variable, a field, an element or a
 /// call</description></item>
 /// <item><term>Type</term><description>an unmanaged type that is no pointer</description></item>
 /// <item><term>Conversion</term><description>none, numeric, or of a constant</description></item>
 /// <item><term>Writes inside</term><description><c>=</c>, <c>++</c> and <c>--</c> on what can be a target; no reference
-/// is bound, no pattern, no function</description></item>
+/// is bound, no pattern, no function; no <c>#line</c></description></item>
 /// </list>
 /// </remarks>
 internal static class DeconstructionScope
@@ -47,8 +47,8 @@ internal static class DeconstructionScope
     public static MethodDeclarationSyntax? FindMethod(AssignmentExpressionSyntax node, SemanticModel model) =>
         node.Parent is ExpressionStatementSyntax { Parent: BlockSyntax } statement &&
         GetEnclosingFunction(statement) is MethodDeclarationSyntax method &&
-        IsPlainGpuMethod(method, model) && HasOnlyPlainParts(node, model) && HasListedTargets(node.Left, model) &&
-        HasListedValues(node, model)
+        IsPlainGpuMethod(method, model) && !HasLineDirective(statement) && HasOnlyPlainParts(node, model) &&
+        HasListedTargets(node.Left, model) && HasListedValues(node, model)
             ? method
             : null;
 
@@ -69,6 +69,21 @@ internal static class DeconstructionScope
     private static bool IsPlainGpuMethod(MethodDeclarationSyntax method, SemanticModel model) =>
         model.GetDeclaredSymbol(method) is { IsStatic: true, IsGenericMethod: false } symbol &&
         !symbol.ContainingType.IsGenericType && GpuExecutionSpace.IsGpuFunction(symbol);
+
+    // The opened statements drop the directives inside the statement, and #line changes what [CallerLineNumber] gives
+    private static bool HasLineDirective(StatementSyntax statement)
+    {
+        foreach (var trivia in statement.DescendantTrivia())
+        {
+            if (trivia.SpanStart >= statement.SpanStart &&
+                trivia.Kind() is SyntaxKind.LineDirectiveTrivia or SyntaxKind.LineSpanDirectiveTrivia)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     // Nothing in the statement holds a function, binds a reference, declares a variable on the right side, or writes to
     // what could not be a target
@@ -109,11 +124,13 @@ internal static class DeconstructionScope
         _ => false
     };
 
-    // Each value has a type of its own, and only a conversion of the language
+    // As many values as targets (code that is being written can have others), each with a type of its own and only a
+    // conversion of the language
     private static bool HasListedValues(AssignmentExpressionSyntax node, SemanticModel model)
     {
         var info = model.GetDeconstructionInfo(node);
-        if (info.Method is not null ||
+        var count = CountTargets(node.Left);
+        if (info.Method is not null || info.Nested.Length != count ||
             !info.Nested
                 .AsStackEnumerable()
                 .All(static element =>
@@ -125,17 +142,25 @@ internal static class DeconstructionScope
 
         if (node.Right is TupleExpressionSyntax values)
         {
-            return values.Arguments
+            return values.Arguments.Count == count && values.Arguments
                 .AsStackEnumerable()
                 .All(model, static (value, m) => IsListedValue(value.Expression, m));
         }
 
         return IsRead(node.Right) && model.GetConversion(node.Right).IsIdentity &&
                model.GetTypeInfo(node.Right).Type is INamedTypeSymbol { IsTupleType: true } type &&
-               type.TupleElements
+               type.TupleElements.Length == count && type.TupleElements
                    .AsStackEnumerable()
                    .All(static element => IsPlain(element.Type));
     }
+
+    private static int CountTargets(ExpressionSyntax left) => left switch
+    {
+        DeclarationExpressionSyntax { Designation: ParenthesizedVariableDesignationSyntax declared } =>
+            declared.Variables.Count,
+        TupleExpressionSyntax tuple => tuple.Arguments.Count,
+        _ => -1
+    };
 
     private static bool IsListedValue(ExpressionSyntax value, SemanticModel model)
     {
@@ -184,10 +209,10 @@ internal static class DeconstructionScope
         _ => false
     };
 
-    // a[i] with an array that a variable names, and indices of an integer type
+    // a[i] with an array that a variable names, and an index of an integer type
     private static bool IsElement(ElementAccessExpressionSyntax element, SemanticModel model) =>
         element.Expression is IdentifierNameSyntax && IsVariable(element.Expression, model) &&
-        model.GetTypeInfo(element.Expression).Type is IArrayTypeSymbol array && IsPlain(array.ElementType) &&
+        model.GetTypeInfo(element.Expression).Type is IArrayTypeSymbol { Rank: 1 } array && IsPlain(array.ElementType) &&
         element.ArgumentList.Arguments
             .AsStackEnumerable()
             .All(model, static (index, m) => index.NameColon is null &&

@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Kassyi.Curius.Core;
 
 namespace Kassyi.Curius.Tests.TestCases.Opening;
@@ -69,6 +70,27 @@ public static partial class DeconstructionValues
         (r[r.Length], y) = (1, Note(r, 9));
         r[ThreadIndex.X] = y;
     }
+
+    [GpuDeviceFunction]
+    public static int GetLine([CallerLineNumber] int line = 0)
+    {
+        Gpu.SyncThreads();
+        return line;
+    }
+
+    // Each call tells its own line, as the compiler of C# does
+    [GpuKernel]
+    public static void LineOfEachCallKernel(int[] r)
+    {
+        int x, y;
+        (x,
+            y) = (GetLine(),
+            GetLine());
+        int after = GetLine();
+        r[ThreadIndex.X] = (y - x) * 10 + after - x;
+    }
+
+    public static void RunLineOfEachCall(int[] r) => LaunchLineOfEachCallKernel(r, blockDimX: 4);
 
     public static void RunValueBeforeLaterWrite(int[] r) => LaunchValueBeforeLaterWriteKernel(r, blockDimX: 4);
 

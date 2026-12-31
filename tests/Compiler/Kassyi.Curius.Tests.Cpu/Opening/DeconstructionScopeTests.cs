@@ -20,7 +20,6 @@ public class DeconstructionScopeTests
     [InlineData("Parameters")]
     [InlineData("Fields")]
     [InlineData("Elements")]
-    [InlineData("ElementsOfTwoDimensions")]
     [InlineData("NewVariables")]
     [InlineData("NewAndOldVariables")]
     [InlineData("Discards")]
@@ -51,11 +50,40 @@ public class DeconstructionScopeTests
             .ToArray();
 
         // A form that is added to the test case is checked without a row of its own
-        Assert.Equal(31, forms.Length);
+        Assert.Equal(32, forms.Length);
         Assert.Equal(OtherForms, ((ClassDeclarationSyntax)others).Identifier.ValueText);
         Assert.All(forms, static form =>
             Assert.True(form.IsEquivalentTo(OpenedCompilations.Open(s_forms.Value, form.Identifier.ValueText)),
                 form.Identifier.ValueText));
+    }
+
+    // Code that is being written, and a directive that the opened statements could not keep
+    [Theory]
+    [InlineData("(x, y, z) = (p, 1);")]
+    [InlineData("(x, y) = (p, 1, 2);")]
+    [InlineData("(x, y, z) = MakePair(p);")]
+    [InlineData("var (v, w, u) = (p, 1);")]
+    [InlineData("(x, y) = (p,\n#line 100\n1);")]
+    [Scenario(TestScenario.Boundary)]
+    public void Open_OtherCountOrLineDirective_KeepsItsText(string statement)
+    {
+        var compilation = OpenedCompilations.Create($$"""
+            using Kassyi.Curius.Core;
+            public static partial class Kernels
+            {
+                [GpuDeviceFunction]
+                public static (int, int) MakePair(int p) => (p, p);
+
+                [GpuDeviceFunction]
+                public static void Run(int p)
+                {
+                    int x, y, z;
+                    {{statement}}
+                }
+            }
+            """);
+
+        Assert.Same(compilation, OpenedSources.Of(compilation));
     }
 
     [Fact]

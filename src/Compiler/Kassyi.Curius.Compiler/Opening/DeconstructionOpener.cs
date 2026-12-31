@@ -19,10 +19,13 @@ namespace Kassyi.Curius.Compiler.Opening;
 /// </remarks>
 internal sealed class DeconstructionOpener(SemanticModel model, OpenedNames names, int edit)
 {
-    private readonly ImmutableArray<StatementSyntax>.Builder _locations = ImmutableArray.CreateBuilder<StatementSyntax>();
-    private readonly ImmutableArray<StatementSyntax>.Builder _values = ImmutableArray.CreateBuilder<StatementSyntax>();
-    private readonly ImmutableArray<StatementSyntax>.Builder _conversions = ImmutableArray.CreateBuilder<StatementSyntax>();
-    private readonly ImmutableArray<StatementSyntax>.Builder _stores = ImmutableArray.CreateBuilder<StatementSyntax>();
+    private readonly ImmutableArray<Step>.Builder _locations = ImmutableArray.CreateBuilder<Step>();
+    private readonly ImmutableArray<Step>.Builder _values = ImmutableArray.CreateBuilder<Step>();
+    private readonly ImmutableArray<Step>.Builder _conversions = ImmutableArray.CreateBuilder<Step>();
+    private readonly ImmutableArray<Step>.Builder _stores = ImmutableArray.CreateBuilder<Step>();
+
+    // A statement, and the part of the source that it runs, whose line it keeps; null when it runs none
+    private readonly record struct Step(StatementSyntax Written, SyntaxNode? At = null);
 
     // Where a value goes: to a location that is selected already, to a new variable (Name), or nowhere (At is null)
     private readonly record struct Target(ExpressionSyntax? Location, SyntaxToken Name, ITypeSymbol? Type, SyntaxNode? At);
@@ -33,7 +36,7 @@ internal sealed class DeconstructionOpener(SemanticModel model, OpenedNames name
         // DeconstructionScope takes an assignment only as a statement of its own
         var statement = (ExpressionStatementSyntax)(node.Parent ?? throw Unlisted(node));
         AddValues(GetTargets(node.Left), node.Right);
-        var opened = ImmutableArray.CreateBuilder<StatementSyntax>();
+        var opened = ImmutableArray.CreateBuilder<Step>();
         opened.AddRange(_locations);
         opened.AddRange(_values);
         opened.AddRange(_conversions);
@@ -41,7 +44,7 @@ internal sealed class DeconstructionOpener(SemanticModel model, OpenedNames name
         if (opened.Count == 0)
         {
             // Every target is a discard and every value a constant
-            opened.Add(Block());
+            opened.Add(new Step(Block()));
         }
 
         return PutInPlace(statement, opened);
@@ -87,7 +90,7 @@ internal sealed class DeconstructionOpener(SemanticModel model, OpenedNames name
     {
         DeclarationExpressionSyntax declaration => GetDeclared(declaration.Designation),
         _ when model.GetSymbolInfo(e).Symbol is IDiscardSymbol => default,
-        IdentifierNameSyntax or MemberAccessExpressionSyntax => new Target(Copy(e), default, GetTypeOf(e), e),
+        IdentifierNameSyntax or MemberAccessExpressionSyntax => new Target(CopyOnOneLine(e), default, GetTypeOf(e), e),
         ElementAccessExpressionSyntax element => new Target(SelectElement(element), default, GetTypeOf(e), e),
         _ => throw Unlisted(e)
     };
@@ -102,23 +105,23 @@ internal sealed class DeconstructionOpener(SemanticModel model, OpenedNames name
             // A constant stays, for the rules that ask for one
             var index = argument.Expression;
             indices.Add(Argument(model.GetConstantValue(index).HasValue
-                ? Copy(index)
+                ? CopyOnOneLine(index)
                 : Mark(index, ReadNow(index, "Index"))));
         }
 
         var selected = Mark(element,
             ElementAccessExpression(array, BracketedArgumentList(SeparatedList(indices))));
-        _locations.Add(Declare(
+        _locations.Add(new Step(Declare(
             RefType(Keyword(SyntaxKind.RefKeyword), Keyword(SyntaxKind.ReadOnlyKeyword), Name(GetTypeOf(element))),
             Identifier(names.Next("Check")),
-            RefExpression(Keyword(SyntaxKind.RefKeyword), selected)));
+            RefExpression(Keyword(SyntaxKind.RefKeyword), selected))));
         return selected;
     }
 
     private ExpressionSyntax ReadNow(ExpressionSyntax e, string role)
     {
         var name = names.Next(role);
-        _locations.Add(Declare(IdentifierName("var"), Identifier(name), Copy(e)));
+        _locations.Add(new Step(Declare(IdentifierName("var"), Identifier(name), Copy(e)), e));
         return IdentifierName(name);
     }
 
@@ -141,7 +144,7 @@ internal sealed class DeconstructionOpener(SemanticModel model, OpenedNames name
         }
 
         var name = names.Next("Value");
-        _values.Add(Declare(IdentifierName("var"), Identifier(name), Copy(right)));
+        _values.Add(new Step(Declare(IdentifierName("var"), Identifier(name), Copy(right)), right));
         for (var i = 0; i < targets.Length; i++)
         {
             var item = MemberAccessExpression(SyntaxKind.SimpleMemberAccessExpression, IdentifierName(name),
@@ -156,13 +159,13 @@ internal sealed class DeconstructionOpener(SemanticModel model, OpenedNames name
         if (model.GetConstantValue(value).HasValue)
         {
             // A constant has no order, and it converts only as the constant it is (byte x = 1)
-            Store(target, Copy(value));
+            Store(target, CopyOnOneLine(value));
             return;
         }
 
         var type = GetTypeOf(value);
         var name = names.Next("Value");
-        _values.Add(Declare(Name(type), Identifier(name), Copy(value)));
+        _values.Add(new Step(Declare(Name(type), Identifier(name), Copy(value)), value));
         ConvertAndStore(target, IdentifierName(name), type, value);
     }
 
@@ -171,7 +174,7 @@ internal sealed class DeconstructionOpener(SemanticModel model, OpenedNames name
         if (target.Type is { } to && !((CSharpCompilation)model.Compilation).ClassifyConversion(from, to).IsIdentity)
         {
             var name = names.Next("Converted");
-            _conversions.Add(Declare(Name(to), Identifier(name), Mark(written, value)));
+            _conversions.Add(new Step(Declare(Name(to), Identifier(name), Mark(written, value))));
             value = IdentifierName(name);
         }
 
@@ -185,10 +188,10 @@ internal sealed class DeconstructionOpener(SemanticModel model, OpenedNames name
             return;
         }
 
-        _stores.Add(Mark(at, target.Location is { } location
+        _stores.Add(new Step(Mark(at, target.Location is { } location
             ? ExpressionStatement(AssignmentExpression(SyntaxKind.SimpleAssignmentExpression, location, EqualsSign,
                 value))
-            : Declare(Name(type), target.Name, value)));
+            : Declare(Name(type), target.Name, value))));
     }
 
     private ITypeSymbol GetTypeOf(ExpressionSyntax e) => model.GetTypeInfo(e).Type ?? throw Unlisted(e);
@@ -209,6 +212,15 @@ internal sealed class DeconstructionOpener(SemanticModel model, OpenedNames name
 
     private ExpressionSyntax Copy(ExpressionSyntax e) => Mark(e, e.WithoutTrivia());
 
+    // A name or a constant is written where it is used, behind its line or twice, so it must not bring line breaks along
+    private ExpressionSyntax CopyOnOneLine(ExpressionSyntax e)
+    {
+        var copy = e.WithoutTrivia();
+        return Mark(e, CountLineBreaks(copy.GetText()) == 0
+            ? copy
+            : copy.ReplaceTrivia(copy.DescendantTrivia(), static (_, _) => Space));
+    }
+
     private static SyntaxToken Keyword(SyntaxKind kind) => Token(default, kind, TriviaList(Space));
 
     private static SyntaxToken EqualsSign =>
@@ -221,36 +233,27 @@ internal sealed class DeconstructionOpener(SemanticModel model, OpenedNames name
         LocalDeclarationStatement(VariableDeclaration(type.WithTrailingTrivia(Space), SingletonSeparatedList(
             VariableDeclarator(name.WithoutTrivia(), null, EqualsValueClause(EqualsSign, value)))));
 
-    // The statements between the trivia of the one they replace, with as many lines, so that what follows stays on its line
-    private ImmutableArray<StatementSyntax> PutInPlace(StatementSyntax old,
-        ImmutableArray<StatementSyntax>.Builder opened)
+    // The statements between the trivia of the one they replace, each part of the source on its own line (a call can ask for
+    // it: [CallerLineNumber]), and with as many lines, so that what follows stays on its line
+    private ImmutableArray<StatementSyntax> PutInPlace(StatementSyntax old, ImmutableArray<Step>.Builder steps)
     {
         var lines = model.SyntaxTree.GetText().Lines;
-        var missing = lines.IndexOf(old.Span.End) - lines.IndexOf(old.SpanStart);
-        for (var i = 0; i < opened.Count; i++)
+        var line = lines.IndexOf(old.SpanStart);
+        var opened = ImmutableArray.CreateBuilder<StatementSyntax>(steps.Count);
+        foreach (var step in steps)
         {
-            opened[i] = WithoutDirectives(opened[i]).WithTrailingTrivia(Space);
-            foreach (var trivia in opened[i].DescendantTrivia())
-            {
-                missing -= trivia.IsKind(SyntaxKind.EndOfLineTrivia) ? 1 : 0;
-            }
+            // The locations and then the values are in the order of the source, so a line is never one further up
+            var statement = WithoutDirectives(step.Written);
+            var skipped = step.At is { } at ? lines.IndexOf(at.SpanStart) - line : 0;
+            line += skipped + CountLineBreaks(statement.GetText());
+            opened.Add(statement.WithLeadingTrivia(BreakLines(skipped)).WithTrailingTrivia(Space));
         }
 
         var last = opened.Count - 1;
-        if (missing > 0)
-        {
-            var token = opened[last].GetLastToken();
-            var padded = ImmutableArray.CreateBuilder<SyntaxTrivia>();
-            for (var i = 0; i < missing; i++)
-            {
-                padded.Add(LineFeed);
-            }
-
-            padded.AddRange(token.LeadingTrivia);
-            opened[last] = opened[last].ReplaceToken(token, token.WithLeadingTrivia(padded));
-        }
-
-        opened[0] = opened[0].WithLeadingTrivia(old.GetLeadingTrivia());
+        var token = opened[last].GetLastToken();
+        opened[last] = opened[last].ReplaceToken(token, token.WithLeadingTrivia(
+            BreakLines(lines.IndexOf(old.Span.End) - line).AddRange(token.LeadingTrivia)));
+        opened[0] = opened[0].WithLeadingTrivia(old.GetLeadingTrivia().AddRange(opened[0].GetLeadingTrivia()));
         opened[last] = opened[last].WithTrailingTrivia(old.GetTrailingTrivia());
         for (var i = 0; i < opened.Count; i++)
         {
@@ -260,7 +263,18 @@ internal sealed class DeconstructionOpener(SemanticModel model, OpenedNames name
         return opened.ToImmutable();
     }
 
-    // A directive inside the old statement has done its work: the parser has read it, and left out what it leaves out
+    private static SyntaxTriviaList BreakLines(int count) => count switch
+    {
+        0 => default,
+        > 0 => TriviaList(EndOfLine(new string('\n', count))),
+        _ => throw new InvalidOperationException("an opened statement is behind its line")
+    };
+
+    // Counted in the text: a comment or a string can hold line breaks too
+    private static int CountLineBreaks(SourceText text) => text.Lines.Count - 1;
+
+    // A directive inside the old statement has done its work: the parser has read it, and left out what it leaves out.
+    // Its lines stay
     private static StatementSyntax WithoutDirectives(StatementSyntax statement)
     {
         var dropped = ImmutableArray.CreateBuilder<SyntaxTrivia>();
@@ -272,6 +286,11 @@ internal sealed class DeconstructionOpener(SemanticModel model, OpenedNames name
             }
         }
 
-        return dropped.Count == 0 ? statement : statement.ReplaceTrivia(dropped, static (_, _) => default);
+        return dropped.Count == 0
+            ? statement
+            : statement.ReplaceTrivia(dropped, static (trivia, _) =>
+                CountLineBreaks(SourceText.From(trivia.ToFullString())) is > 0 and var count
+                    ? EndOfLine(new string('\n', count))
+                    : default);
     }
 }

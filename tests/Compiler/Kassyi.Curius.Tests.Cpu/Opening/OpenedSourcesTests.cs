@@ -1,4 +1,5 @@
 #nullable enable
+using Kassyi.Curius.Compiler.Extensions;
 using Kassyi.Curius.Compiler.Opening;
 
 namespace Kassyi.Curius.Tests.Cpu.Opening;
@@ -60,29 +61,39 @@ public class OpenedSourcesTests
         Assert.True(SyntaxFactory.AreEquivalent(SyntaxFactory.ParseStatement($"{{ {expected} }}"), body), $"{name}: {body}");
     }
 
-    [Fact]
+    // The calls and the statement behind them stay on their lines
+    [Theory]
+    [InlineData("(x,\ny) = (F(1), // the first value\nF(\n2));")]
+    [InlineData("(x, y)\n=\n(1, F(1));")]
+    [InlineData("(a[F(0)],\na[\nF(1)]) = (F(2),\nF(3));")]
+    [InlineData("(a[1 +\n2], x) = (F(1), 1 +\n\n2);")]
+    [InlineData("(pair.\nItem1, x) = (F(1),\nF(2));")]
+    [InlineData("(x, y) = (F(1),\n#if true\nF(2)\n#else\nF(3)\n#endif\n);")]
+    [InlineData("(x, y) = (F(1), /* two\nlines */ F(2));")]
+    [InlineData("(_, _) = (1,\n2);")]
     [Scenario(TestScenario.Boundary)]
-    public void Open_StatementOverSeveralLines_KeepsTheLineOfWhatFollows()
+    public void Open_StatementOverSeveralLines_KeepsTheLines(string statement)
     {
-        var compilation = OpenedCompilations.Create("""
+        var compilation = OpenedCompilations.Create($$"""
             using Kassyi.Curius.Core;
             public static partial class Kernels
             {
                 [GpuDeviceFunction]
-                public static int Run(int p)
+                public static int F(int p) => p;
+
+                [GpuDeviceFunction]
+                public static int Run(int[] a, (int, int) pair)
                 {
-                    int x, y;
-                    (x,
-                        y) = (p, // the first value
-                        p + 1);
-                    int after = x + y;
-                    return after;
+                    int x = 0, y = 0;
+                    {{statement}}
+                    return F(x + y + pair.Item1);
                 }
             }
             """);
+        var opened = OpenedCompilations.Open(compilation, "Run");
 
-        Assert.Equal(GetLineOfAfter(OpenedCompilations.GetMethod(compilation, "Run")),
-            GetLineOfAfter(OpenedCompilations.Open(compilation, "Run")));
+        Assert.DoesNotContain(opened.DescendantNodes(), DeconstructionScope.IsDeconstruction);
+        Assert.Equal(GetLinesOfCalls(OpenedCompilations.GetMethod(compilation, "Run")), GetLinesOfCalls(opened));
     }
 
     [Fact]
@@ -103,6 +114,19 @@ public class OpenedSourcesTests
         var openedNext = OpenedCompilations.Open(compilation, "TargetTypedNew").Identifier;
         Assert.NotEqual(next.Span, openedNext.Span);
         Assert.Equal(next.GetLocation(), OpenedOrigins.ToUser(openedNext.GetLocation()));
+    }
+
+    // An internal error keeps the number of the tree, and is reported in the compilation of the user
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void GetSyntaxTreeOrdinal_UserTreeInTheOpenedCompilation_IsTheOneOfItsCopy()
+    {
+        var compilation = OpenedCompilations.Create(ReadForms());
+        var user = compilation.SyntaxTrees.Last();
+        var opened = OpenedSources.Of(compilation);
+
+        Assert.DoesNotContain(user, opened.SyntaxTrees);
+        Assert.Equal(compilation.SyntaxTrees.Count() - 1, SemanticModelExtensions.GetSyntaxTreeOrdinal(opened, user));
     }
 
     [Fact]
@@ -130,11 +154,9 @@ public class OpenedSourcesTests
             static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
     }
 
-    private static int GetLineOfAfter(MethodDeclarationSyntax method) =>
+    private static string[] GetLinesOfCalls(MethodDeclarationSyntax method) =>
         method.DescendantNodes()
-            .OfType<VariableDeclaratorSyntax>()
-            .Single(static variable => variable.Identifier.ValueText == "after")
-            .GetLocation()
-            .GetLineSpan()
-            .StartLinePosition.Line;
+            .OfType<InvocationExpressionSyntax>()
+            .Select(static call => $"{call} at {call.GetLocation().GetLineSpan().StartLinePosition.Line}")
+            .ToArray();
 }

@@ -34,6 +34,8 @@ public class OpenedKernelRunTests
     [InlineData("Stack", "RunIndexBeforeValue", new[] { 5, 5, 5, 5 })]
     [InlineData("StateMachine", "RunConverted", new[] { 722, 722, 722, 722 })]
     [InlineData("Stack", "RunConverted", new[] { 722, 722, 722, 722 })]
+    [InlineData("StateMachine", "RunLineOfEachCall", new[] { 12, 12, 12, 12 })]
+    [InlineData("Stack", "RunLineOfEachCall", new[] { 12, 12, 12, 12 })]
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Scenario(TestScenario.HappyPath)]
     public void Run_OpenedKernel_KeepsTheOrderOfCSharp(string model, string run, int[] expected)
@@ -54,7 +56,9 @@ public class OpenedKernelRunTests
     {
         var r = new int[4];
 
-        Assert.Throws<TargetInvocationException>(() => Invoke(model, "RunRangeBeforeValues", r));
+        var thrown = Assert.Throws<TargetInvocationException>(() => Invoke(model, "RunRangeBeforeValues", r));
+
+        Assert.IsType<IndexOutOfRangeException>(thrown.GetBaseException());
 
         Assert.Equal([0, 0, 0, 0], r);
     }

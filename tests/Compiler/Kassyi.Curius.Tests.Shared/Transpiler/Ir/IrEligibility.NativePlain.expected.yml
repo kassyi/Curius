@@ -18006,8 +18006,6 @@
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "ListedDeconstructions.DiscardedConstants", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "ListedDeconstructions.Discards", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "ListedDeconstructions.Elements", kind: "SuspendingDeviceFunction", count: 1}
-- {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "ListedDeconstructions.ElementsOfTwoDimensions", kind: "DeviceFunction", count: 1}
-- {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "ListedDeconstructions.ElementsOfTwoDimensions", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "ListedDeconstructions.Fields", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "ListedDeconstructions.Fields", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "ListedDeconstructions.InsideABranch", kind: "DeviceFunction", count: 1}
@@ -18036,6 +18034,8 @@
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.ConditionalTuple", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.DeconstructMethod", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.DeconstructMethod", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
+- {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.ElementsOfTwoDimensions", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.ElementsOfTwoDimensions", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.ExpressionBody", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.ExpressionBody", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.FieldOfAnObject", kind: "DeviceFunction", count: 1}
@@ -18089,7 +18089,9 @@
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.WriteThroughAReference", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.WriteThroughAReference", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "TestCases/Opening/DeconstructionValues.cu.cs", method: "DeconstructionValues.ConvertedKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Opening/DeconstructionValues.cu.cs", method: "DeconstructionValues.GetLine", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Opening/DeconstructionValues.cu.cs", method: "DeconstructionValues.IndexBeforeValueKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Opening/DeconstructionValues.cu.cs", method: "DeconstructionValues.LineOfEachCallKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Opening/DeconstructionValues.cu.cs", method: "DeconstructionValues.Note", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Opening/DeconstructionValues.cu.cs", method: "DeconstructionValues.Note", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
 - {file: "TestCases/Opening/DeconstructionValues.cu.cs", method: "DeconstructionValues.Note", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}

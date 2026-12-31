@@ -212,7 +212,8 @@ public class GpuKernelAnalyzer : DiagnosticAnalyzer
             walker.Visit(openedDeclaration);
         }
 
-        AddDeclarationFailures(openedDeclaration, openedMethod, openedModel, dialect.IsCuda, diagnostics);
+        // It opens the method itself, and compares the places of the failures, which are the user's, with the declaration
+        AddDeclarationFailures(methodDeclaration, methodSymbol, context.SemanticModel, dialect.IsCuda, diagnostics);
 
         // A rule and the transpiler, or the signature and the body, find the same construct: one diagnostic per ID and location
         var reported = new HashSet<(string Id, Location Location)>();

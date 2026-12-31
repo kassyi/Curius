@@ -9067,7 +9067,6 @@
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "ListedDeconstructions.DiscardedConstants", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "ListedDeconstructions.Discards", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "ListedDeconstructions.Elements", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
-- {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "ListedDeconstructions.ElementsOfTwoDimensions", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "ListedDeconstructions.Fields", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "ListedDeconstructions.InsideABranch", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "ListedDeconstructions.Locals", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
@@ -9085,6 +9084,7 @@
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.CallTarget", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.ConditionalTuple", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.DeconstructMethod", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
+- {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.ElementsOfTwoDimensions", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.ExpressionBody", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.FieldOfAnObject", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.FromTheEnd", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
@@ -9111,6 +9111,8 @@
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.WithoutBraces", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.WriteThroughAProperty", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.WriteThroughAReference", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
+- {file: "TestCases/Opening/DeconstructionValues.cu.cs", method: "DeconstructionValues.GetLine", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Opening/DeconstructionValues.cu.cs", method: "DeconstructionValues.GetLine", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Opening/DeconstructionValues.cu.cs", method: "DeconstructionValues.Note", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/DialectIntrinsic", count: 1}
 - {file: "TestCases/Opening/DeconstructionValues.cu.cs", method: "DeconstructionValues.Note", unsupported: "Cuda:IrPropertyReference/DialectIntrinsic", count: 1}
 - {file: "TestCases/Opening/DeconstructionValues.cu.cs", method: "DeconstructionValues.Suspend", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}

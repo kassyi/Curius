@@ -18,7 +18,16 @@ internal static class SemanticModelExtensions
             return -1;
         }
 
-        return Array.IndexOf(GetSyntaxTrees(compilation), tree);
+        var trees = GetSyntaxTrees(compilation);
+        var ordinal = Array.IndexOf(trees, tree);
+
+        // A place of the user in the opened compilation: the opened copy has the position of the tree it was made from
+        for (var i = 0; ordinal < 0 && i < trees.Length; i++)
+        {
+            ordinal = OpenedOrigins.GetUserTree(trees[i]) == tree ? i : -1;
+        }
+
+        return ordinal;
     }
 
     /// <summary>

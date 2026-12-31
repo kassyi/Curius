@@ -74,12 +74,6 @@ public static partial class ListedDeconstructions
     }
 
     [GpuDeviceFunction]
-    public static void ElementsOfTwoDimensions(int[,] a, int i)
-    {
-        (a[i, 1], i) = (i, 0);
-    }
-
-    [GpuDeviceFunction]
     public static void NewVariables(int p)
     {
         var (x, y) = (p, p + 1);
@@ -145,6 +139,12 @@ public static partial class OtherDeconstructions
     public static void HostMethod(int x, int y)
     {
         (x, y) = (y, x);
+    }
+
+    [GpuDeviceFunction]
+    public static void ElementsOfTwoDimensions(int[,] a, int i)
+    {
+        (a[i, 1], i) = (i, 0);
     }
 
     [GpuDeviceFunction]
