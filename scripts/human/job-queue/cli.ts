@@ -98,7 +98,8 @@ const Usage = [
   "            --reason <text>        With --exclusive: why, on one short line; everybody who waits sees it.",
   "            --local=<reason>       Run on this machine, never on a remote worker, because the command needs",
   "                                   windows (Windows or a program of this machine), msvc (the MSVC compiler),",
-  "                                   timing (the speed of this machine) or files (files a worker does not get).",
+  "                                   timing (the speed of this machine), files (files a worker does not get) or",
+  "                                   compare (its result is compared with an earlier run on this machine).",
   "            --remote               Require execution on a configured remote CPU worker (fails if ineligible).",
   "            --after <id>           Start only after job <id> has ended. When it failed, was cancelled or its",
   "                                   client was lost, this job is cancelled too (exit 4), unless --keep-if-failed.",
@@ -353,7 +354,6 @@ export function parseArgs(argv: string[], now = Date.now()): Options {
     // runs them (see run), instead of joining them into a different command.
     commandWords: command.length > 1 ? command : null,
   };
-  let bareLocal = false;
   for (let i = 0; i < own.length; i++) {
     const arg = own[i] as string;
     if (arg.startsWith("--local=")) {
@@ -462,7 +462,7 @@ export function parseArgs(argv: string[], now = Date.now()): Options {
         options.force = true;
         break;
       case "--local":
-        bareLocal = options.local = true;
+        options.local = true;
         break;
       case "--remote":
         options.remote = true;
@@ -610,8 +610,8 @@ export function parseArgs(argv: string[], now = Date.now()): Options {
   if (options.local && options.remote) {
     usageError("--local and --remote cannot be used together.");
   }
-  if (options.local) {
-    const problem = localReasonProblem(bareLocal ? undefined : options.localReason, now);
+  if (options.localReason !== undefined || (options.local && !options.alone)) {
+    const problem = localReasonProblem(options.localReason, now);
     if (problem !== undefined) {
       usageError(problem);
     }
@@ -731,11 +731,12 @@ export async function main(argv: string[]): Promise<void> {
         if (plugins === undefined) {
           throw new Error("run: the plugins were not loaded");
         }
-        // --exclusive stays here as well, and has its own reason
-        if (options.local && !options.alone) {
-          const stateDir = options.stateDir || resolveStateDirectory();
-          noteLocalRun(stateDir, options.localReason, resolveWorktree(process.cwd()), Date.now());
-        }
+        noteLocalRun(
+          options.stateDir || resolveStateDirectory(),
+          options,
+          resolveWorktree(process.cwd()),
+          Date.now(),
+        );
         await run(options, plugins);
         break;
       case "status":

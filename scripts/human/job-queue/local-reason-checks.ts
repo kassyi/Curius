@@ -52,8 +52,17 @@ export const LocalReasonChecks: Record<string, (assert: AssertModule) => void | 
       assert.strictEqual(parseArgs(["run", "--", "a", "--local"], now).local, undefined);
     }
     assert.strictEqual(parseArgs(["run", "--local", "--", "x"], before).local, true);
-    assert.match(await refusalOf(["--local"], after), /--local needs a reason: --local=windows\|msvc\|timing\|files/);
-    assert.match(await refusalOf(["--local", "--local=files"], after), /--local needs a reason/);
+    assert.match(await refusalOf(["--local"], after), /--local needs a reason: --local=windows\|msvc\|timing\|files\|compare\./);
+    // One reason is enough, wherever it stands, and --exclusive has its own
+    for (const args of [
+      ["--local", "--local=files"],
+      ["--local=files", "--local"],
+    ]) {
+      assert.strictEqual(parseArgs(["run", ...args, "--", "x"], after).localReason, "files");
+    }
+    const alone = ["--exclusive", "--reason", "gcd"];
+    assert.strictEqual(parseArgs(["run", ...alone, "--local", "--", "x"], after).local, true);
+    assert.match(await refusalOf([...alone, "--local=gcd"], after), /is not a known reason/);
   },
 
   async localReasonCount(assert: AssertModule): Promise<void> {
@@ -61,9 +70,13 @@ export const LocalReasonChecks: Record<string, (assert: AssertModule) => void | 
     try {
       const state = path.join(top, "state");
       const log = path.join(state, "local-runs.jsonl");
-      const said = await captureStderr(() => noteLocalRun(state, undefined, path.join(top, "wt-a"), 0));
+      const said = await captureStderr(() => noteLocalRun(state, { local: true }, path.join(top, "wt-a"), 0));
       assert.match(said, /warning: --local without a reason will be an error from \d{4}-\d\d-\d\d: write --local=/);
-      assert.strictEqual(await captureStderr(() => noteLocalRun(state, "msvc", path.join(top, "wt-b"), 1)), "");
+      const msvc = { local: true, localReason: "msvc" };
+      assert.strictEqual(await captureStderr(() => noteLocalRun(state, msvc, path.join(top, "wt-b"), 1)), "");
+      for (const other of [{}, { local: false }, { local: true, alone: true }]) {
+        assert.strictEqual(await captureStderr(() => noteLocalRun(state, other, top, 1)), "", "no --local run");
+      }
       const lines = fs.readFileSync(log, "utf8").trim().split("\n");
       assert.deepStrictEqual(
         lines.map((line) => JSON.parse(line) as unknown),
@@ -73,12 +86,12 @@ export const LocalReasonChecks: Record<string, (assert: AssertModule) => void | 
         ],
       );
       fs.writeFileSync(log, "x".repeat(1024 * 1024 + 1));
-      noteLocalRun(state, "files", top, 2);
+      noteLocalRun(state, msvc, top, 2);
       assert.strictEqual(fs.readFileSync(log, "utf8").trim().split("\n").length, 1, "a full log starts anew");
       assert.ok(fs.existsSync(`${log}.1`));
       const file = path.join(top, "a file");
       fs.writeFileSync(file, "");
-      assert.match(await captureStderr(() => noteLocalRun(file, "files", top, 3)), /cannot count this run/);
+      assert.match(await captureStderr(() => noteLocalRun(file, msvc, top, 3)), /cannot count this run/);
     } finally {
       fs.rmSync(top, { recursive: true, force: true });
     }

@@ -833,8 +833,9 @@ worktree:
 
 -   **`--local=<reason>` (`local-reason.ts`)**: keeps a job on this machine and says what it needs here:
     `windows` (Windows, or a program that a worker does not have), `msvc` (native code built or checked with MSVC),
-    `timing` (the speed of this machine) or `files` (files that a worker does not get: `tmp/`, build output, another
-    worktree). Any other word is refused. A bare `--local` prints a warning until 2027-01-15 and is refused (exit 2)
+    `timing` (the speed of this machine), `files` (files that a worker does not get: `tmp/`, build output, another
+    worktree) or `compare` (its result is compared with that of an earlier run on this machine, as `test-mutants.js`
+    does). Any other word is refused. A bare `--local` prints a warning until 2027-01-15 and is refused (exit 2)
     from 2027-01-16 (UTC) on. The client counts each such run in `local-runs.jsonl`. `--exclusive` stays local as well
     and has its own `--reason`.
 -   **A folder per worktree (`remote/folders.ts`)**: a worker keeps up to `folders` worktrees apart (default 12 below
@@ -900,7 +901,7 @@ worktree:
     root (`build output older than sources` otherwise, also when no assembly is built); then the step runs
     `dotnet test <csproj> --no-build --list-tests --filter "(<expr>)&Platform=Windows"` (or `Platform=Windows` when
     unfiltered; `-c`, `-f`, `-r`, `-a` / `--arch`, `--os`, `-o`, `--artifacts-path` and `-p:` are passed on) as a
-    `--local` CPU job before connecting. Any matching `Platform=Windows` test, unreadable filter (`--filter:...`,
+    `--local=files` CPU job before connecting. Any matching `Platform=Windows` test, unreadable filter (`--filter:...`,
     multiple `--filter`, empty `--filter`, `TestCaseFilter`), timeout, or error fails closed to local execution. The
     lists of all steps share the host's `checkOffload` limit (`timeoutMs` in the request, 180 s, less 5 s): each list
     gets the time left, none starts with less than 1 s left, and the list job is killed at its limit or when the

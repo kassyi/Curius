@@ -697,7 +697,7 @@ export function runStoppableNode(
   });
 }
 
-/** Runs `dotnet test --no-build --list-tests` via `job-queue.js run --local --shell <shell> -- ...`. */
+/** Runs `dotnet test --no-build --list-tests` via `job-queue.js run --local=files --shell <shell> -- ...`. */
 export const runOffloadListJob: OffloadListRunner = (listArgs, context, limits) =>
   runStoppableNode(
     buildOffloadListJobArgs(listArgs, context.shell),
@@ -754,7 +754,7 @@ function hasCustomSanitizedArgs(args: readonly string[]): boolean {
  * Async `checkOffload` implementation for Curius:
  * - Resolves `just test-sanitized` (Option A): local on `auto`, allowed on `--remote` (unless custom `--filter` / `--no-build` is passed).
  * - For eligible `dotnet test` commands, probes `dotnet test <csproj> --no-build --list-tests --filter "(<expr>)&Platform=Windows"`
- *   via `job-queue.js run --local` and fails closed on any matching Windows test, unreadable filter, unbuilt assembly, or error.
+ *   via `job-queue.js run --local=files` and fails closed on any matching Windows test, unreadable filter, unbuilt assembly, or error.
  */
 export async function checkCuriusOffload(
   command: string,
