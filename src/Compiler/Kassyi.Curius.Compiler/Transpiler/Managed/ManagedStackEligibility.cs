@@ -121,7 +121,9 @@ internal static class ManagedStackEligibility
     private static StateMachineReason? FindBodyReason(SyntaxNode body, ImmutableArray<CalleeSite> callees,
         Compilation compilation, SemanticModel semanticModel)
     {
-        var waits = false;
+        var waits = callees
+            .AsStackEnumerable()
+            .Any(compilation, static (site, c) => SuspendingStructMembers.IsSite(site, c));
         foreach (var node in RemovedCalls.DescendantNodesThatRun(body, semanticModel))
         {
             if (node is not InvocationExpressionSyntax invocation ||

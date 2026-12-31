@@ -79,7 +79,13 @@ internal enum StateMachineOnlyForm
     SuspendingCallInStructUserDefinedOperator,
     SuspendingCallInStructMethod,
     SuspendingCallThroughDelegate,
-    SuspendingCallThroughOperatorMacro
+    SuspendingCallThroughOperatorMacro,
+
+    /// <summary>
+    /// A call of a <c>[GpuDeviceFunction]</c> accessor, conversion or truth operator that waits at a block barrier
+    /// (CURI0062).
+    /// </summary>
+    CallOfSuspendingStructMember
 }
 
 /// <summary>Where a form runs: a column of the form table.</summary>
@@ -276,8 +282,9 @@ internal static class StateMachineOnlyForms
             FormSupport.Runs, FormSupport.Runs, FormSupport.Unknown),
 
         // StructMemberSuspendingCall reports these on every model, because the state machine does not lower a struct
-        // member body; a stack form could suspend in it as in any call, so a limit of today, not of the form. Only
-        // the accessor is reported under the stacks in a test
+        // member body; a stack form could suspend in it as in any call, so a limit of today, not of the form. The
+        // Gpu.SyncThreads() of a [GpuDeviceFunction] member runs on stacks (CallOfSuspendingStructMember). Only the
+        // accessor is reported under the stacks in a test
         // (SuspendingOperatorMacroDiagnosticsTests.SuspendingOperatorMacro_AcrossDialectsAndModels_ReportsCuri0062AtOperatorSpan)
         StateMachineOnlyForm.SuspendingCallInStructConstructor => StructMember(
             "in a constructor"),
@@ -298,7 +305,13 @@ internal static class StateMachineOnlyForms
         // SuspendingOperatorMacroDiagnosticsTests.SuspendingOperatorMacro_AcrossDialectsAndModels_ReportsCuri0062AtOperatorSpan
         // shows it reported under both stacks
         StateMachineOnlyForm.SuspendingCallThroughOperatorMacro => Suspending(
-            "through an operator macro")
+            "through an operator macro"),
+
+        // The state machine does not lower a struct member body; on a stack of its own a thread waits in any call.
+        // Dropped like the assignment target above. Tests: StructMemberBarrierDifferentialTests
+        StateMachineOnlyForm.CallOfSuspendingStructMember => new(SuspendingCallId,
+            "by a method that runs on the CPU state machine", true,
+            FormSupport.Runs, FormSupport.Runs, FormSupport.Runs)
     };
 
     /// <summary>The context text of CURI0062 for <paramref name="form"/>.</summary>

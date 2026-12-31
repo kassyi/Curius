@@ -25,6 +25,10 @@ public class ManagedRaceRangeGeneratorTests
     private static readonly SyntaxTree s_waitingTree =
         RoslynTestUtility.GetTestCaseContext("Generators/ManagedRaceWaitingValueCases.cs").Tree;
 
+    // Values that wait in a struct member: only the stacks run them (CURI0062 on the state machine)
+    private static readonly SyntaxTree s_waitingMemberTree =
+        RoslynTestUtility.GetTestCaseContext("Generators/ManagedRaceWaitingMemberCases.cs").Tree;
+
     [Fact]
     [Scenario(TestScenario.HappyPath)]
     public void StateMachineLauncher_ArrayArguments_PinsEachAndPassesItsRangeToInitializeGrid()
@@ -181,8 +185,10 @@ public class ManagedRaceRangeGeneratorTests
     public void StackForm_WriteReportedBeforeAValueThatWaits_IsMarkedNotChecked()
     {
         var kernelFile = GetKernelFile("Stack", "WaitingValueKernels", s_waitingTree);
+        var memberFile = GetKernelFile("Stack", "WaitingMemberKernels", s_waitingMemberTree);
 
-        Assert.Equal(9, Count(kernelFile, "global::Kassyi.Curius.Core.ManagedRaceSiteCheck.WaitingValue"));
+        Assert.Equal(5, Count(kernelFile, "global::Kassyi.Curius.Core.ManagedRaceSiteCheck.WaitingValue"));
+        Assert.Equal(4, Count(memberFile, "global::Kassyi.Curius.Core.ManagedRaceSiteCheck.WaitingValue"));
         Assert.Equal(1, Count(kernelFile, "__curius_race_assign<"));
     }
 

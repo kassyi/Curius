@@ -13,6 +13,9 @@ internal static class SplitPointPlacement
     /// <summary>The CURI0062 callee description for <c>Gpu.SyncGrid</c>.</summary>
     public const string GridBarrierCallee = "is a grid barrier";
 
+    /// <summary>The CURI0062 callee description for a struct member that waits (SuspendingStructMembers).</summary>
+    public const string SuspendingStructMemberCallee = "is a struct member that waits at Gpu.SyncThreads()";
+
     private const string BlockBarrierCallee = "is a block barrier";
 
     private const string WarpShuffleCallee = "is a warp shuffle";

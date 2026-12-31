@@ -36,6 +36,27 @@ internal static class StructMemberSuspendingCall
             DescribeMember(invocation, context.Query.SemanticModel), callee);
     }
 
+    /// <summary>
+    /// Writes <c>Gpu.SyncThreads()</c> in the body of a struct member as the wait of the native stack model; returns
+    /// <see langword="false"/> for another call, outside a struct member and on CUDA.
+    /// </summary>
+    /// <remarks>
+    /// [WHY] A module holds one definition of a struct, whichever model its kernels run on, so the member cannot be
+    /// written per model. A kernel on the state machine that calls it is CURI0062, and a module without stacks has a
+    /// definition of the wait that fails (NativeModuleAssembler).
+    /// </remarks>
+    public static bool TryWriteBlockBarrier(IMethodSymbol method, ref TranspileContext context)
+    {
+        if (context.Emitter.CurrentStructType == null || context.Emitter.Dialect.IsCuda ||
+            SyncIntrinsicClassifier.Classify(method).Kind != SyncIntrinsicKind.BlockBarrier)
+        {
+            return false;
+        }
+
+        context.Emitter.Writer.Append(CuriusInternalNames.NativeStack.Barrier + "()");
+        return true;
+    }
+
     // The callee text of the message, or null for a call that does not split the state machine. A device function
     // called in the reduced extension form is CURI0003 (InvocationExpressionTranspilerRule.FailIfSuspendingExtension).
     private static string? GetCallee(IMethodSymbol method, Compilation compilation)

@@ -85,11 +85,14 @@ public static class KernelDiagnostics
     /// Runs the analyzers and the generator on <paramref name="source"/> for <paramref name="dialect"/> and returns the
     /// diagnostics of each, with the syntax tree of the source.
     /// </summary>
+    /// <param name="source">The source.</param>
+    /// <param name="dialect">The dialect.</param>
+    /// <param name="additionalOptions">Build properties for the analyzers and the generator.</param>
     public static async Task<(SyntaxTree Tree, ImmutableArray<Diagnostic> Analyzer, ImmutableArray<Diagnostic> Generator)>
-        GetDiagnosticsAsync(string source, string dialect)
+        GetDiagnosticsAsync(string source, string dialect, Dictionary<string, string>? additionalOptions = null)
     {
         var compilation = RoslynTestUtility.CreateCompilation(source);
-        var run = await RunCompilationAsync(compilation, dialect);
+        var run = await RunCompilationAsync(compilation, dialect, additionalOptions);
         return (compilation.SyntaxTrees.Last(), run.Analyzer, run.Generator);
     }
 
@@ -170,10 +173,15 @@ public static class KernelDiagnostics
     }
 
     /// <summary>Runs the analyzers and the generator on <paramref name="source"/> for <paramref name="dialect"/>.</summary>
+    /// <param name="source">The source.</param>
+    /// <param name="dialect">The dialect.</param>
+    /// <param name="additionalOptions">Build properties for the analyzers and the generator.</param>
     /// <returns>The diagnostics ordered by position, then ID, then reporter.</returns>
-    public static async Task<ImmutableArray<ReportedDiagnostic>> RunAsync(string source, string dialect)
+    public static async Task<ImmutableArray<ReportedDiagnostic>> RunAsync(string source, string dialect,
+        Dictionary<string, string>? additionalOptions = null)
     {
-        var (_, analyzerDiagnostics, generatorDiagnostics) = await GetDiagnosticsAsync(source, dialect);
+        var (_, analyzerDiagnostics, generatorDiagnostics) =
+            await GetDiagnosticsAsync(source, dialect, additionalOptions);
 
         return analyzerDiagnostics
             .Select(static d => ReportedDiagnostic.From(DiagnosticOrigin.Analyzer, d))
@@ -189,8 +197,17 @@ public static class KernelDiagnostics
     }
 
     /// <summary>Runs <see cref="RunAsync"/> on a test case file, given relative to the TestCases directory.</summary>
-    public static Task<ImmutableArray<ReportedDiagnostic>> RunTestCaseAsync(string relativePathToTestCases, string dialect) =>
-        RunAsync(RoslynTestUtility.ReadTestCase(relativePathToTestCases), dialect);
+    public static Task<ImmutableArray<ReportedDiagnostic>> RunTestCaseAsync(string relativePathToTestCases,
+        string dialect,
+        Dictionary<string, string>? additionalOptions = null) =>
+        RunAsync(RoslynTestUtility.ReadTestCase(relativePathToTestCases), dialect, additionalOptions);
+
+    /// <summary>
+    /// The build properties of a target with native stacks: a kernel that names no model moves to stacks when the state
+    /// machine cannot run it.
+    /// </summary>
+    public static Dictionary<string, string> NativeStacksAvailable =>
+        new() { ["build_property.CuriusNativeStacksAvailable"] = "true" };
 
     /// <summary>
     /// The reporter and range (start line, start column, end line, end column) of each diagnostic with

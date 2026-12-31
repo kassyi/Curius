@@ -568,6 +568,8 @@ internal static class SuspensionAnalysis
         callees
             .AsStackEnumerable()
             .Any(compilation, static (site, c) =>
+                (SuspendingStructMembers.IsSite(site, c) &&
+                 !SuspendingStructMembers.WaitsAtBlockBarriersOnly(site.Callee, c)) ||
                 !site.Callee.HasDeviceFunctionAttribute() &&
                 IsEmittedStructMember(site.Callee) &&
                 !DirectCallees.IsMethodGroupSite(
