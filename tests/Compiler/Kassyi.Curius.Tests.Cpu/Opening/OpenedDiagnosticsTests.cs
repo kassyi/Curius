@@ -37,6 +37,8 @@ public class OpenedDiagnosticsTests
     [InlineData("(x, y) = (p, Host(p));", true, "Cpu")]
     [InlineData("(x, y) = (p, Host(p));", true, "Cuda")]
     [InlineData("(x,\n y) = (Host(p),\n Host(y));", true, "Cpu")]
+    [InlineData("if (ThreadIndex.X == 0) { (r[Share(r)], y) = (p, Share(r)); }", true, "Cpu")]
+    [InlineData("if (ThreadIndex.X == 0) { (r[Share(r)], y) = (p, Share(r)); }", true, "Cuda")]
     [InlineData("(x, y, z) = (p, 1);", false, "Cpu")]
     [InlineData("(x, y, z) = (p, 1);", false, "Cuda")]
     [Scenario(TestScenario.SadPath)]
@@ -46,6 +48,14 @@ public class OpenedDiagnosticsTests
             public static partial class Kernels
             {
                 public static int Host(int value) => value;
+
+                // An error where one thread runs alone (CURI0035), which an analyzer of its own reports
+                [GpuDeviceFunction]
+                public static int Share(int[] data)
+                {
+                    Gpu.GridStrideLoop(data.Length, i => data[i] *= 2);
+                    return 0;
+                }
 
                 [GpuKernel]
                 public static void RunKernel(int[] r, int p)

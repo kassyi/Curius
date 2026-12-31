@@ -61,14 +61,17 @@ public class OpenedSourcesTests
         Assert.True(SyntaxFactory.AreEquivalent(SyntaxFactory.ParseStatement($"{{ {expected} }}"), body), $"{name}: {body}");
     }
 
-    // The calls and the statement behind them stay on their lines
+    // The calls and the statement behind them stay on their lines, and the method behind them is found
     [Theory]
     [InlineData("(x,\ny) = (F(1), // the first value\nF(\n2));")]
     [InlineData("(x, y)\n=\n(1, F(1));")]
     [InlineData("(a[F(0)],\na[\nF(1)]) = (F(2),\nF(3));")]
     [InlineData("(a[1 +\n2], x) = (F(1), 1 +\n\n2);")]
+    [InlineData("(a[1 +\n2], x) = (F(1), 2);")]
+    [InlineData("(x, y) = (1 +\n2, F(1));")]
     [InlineData("(pair.\nItem1, x) = (F(1),\nF(2));")]
     [InlineData("(x, y) = (F(1),\n#if true\nF(2)\n#else\nF(3)\n#endif\n);")]
+    [InlineData("(x, y) = (F(\n#if true\n1 +\n#endif\nF(2)), 1);")]
     [InlineData("(x, y) = (F(1), /* two\nlines */ F(2));")]
     [InlineData("(_, _) = (1,\n2);")]
     [Scenario(TestScenario.Boundary)]
@@ -88,12 +91,20 @@ public class OpenedSourcesTests
                     {{statement}}
                     return F(x + y + pair.Item1);
                 }
+
+                [GpuDeviceFunction]
+                public static int Behind(int p) => F(p);
             }
             """);
         var opened = OpenedCompilations.Open(compilation, "Run");
 
         Assert.DoesNotContain(opened.DescendantNodes(), DeconstructionScope.IsDeconstruction);
         Assert.Equal(GetLinesOfCalls(OpenedCompilations.GetMethod(compilation, "Run")), GetLinesOfCalls(opened));
+
+        var behind = OpenedCompilations.GetMethod(compilation, "Behind");
+        var openedBehind = OpenedCompilations.Open(compilation, "Behind");
+        Assert.True(behind.IsEquivalentTo(openedBehind));
+        Assert.Equal(behind.GetLocation(), OpenedOrigins.ToUser(openedBehind.GetLocation()));
     }
 
     [Fact]
@@ -154,9 +165,11 @@ public class OpenedSourcesTests
             static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
     }
 
+    // The tokens of each call: the opened statements drop the directives
     private static string[] GetLinesOfCalls(MethodDeclarationSyntax method) =>
         method.DescendantNodes()
             .OfType<InvocationExpressionSyntax>()
-            .Select(static call => $"{call} at {call.GetLocation().GetLineSpan().StartLinePosition.Line}")
+            .Select(static call =>
+                $"{string.Concat(call.DescendantTokens())} at {call.GetLocation().GetLineSpan().StartLinePosition.Line}")
             .ToArray();
 }

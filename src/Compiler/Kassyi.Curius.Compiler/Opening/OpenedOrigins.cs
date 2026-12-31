@@ -41,15 +41,13 @@ internal static class OpenedOrigins
     public static void Register(SyntaxTree opened, SyntaxTree user, ImmutableArray<TextSpan> statements)
     {
         var root = opened.GetRoot();
-        var spans = new TextSpan?[statements.Length];
+        var ends = new int?[statements.Length];
         foreach (var node in root.GetAnnotatedNodes(EditKind))
         {
             foreach (var annotation in node.GetAnnotations(EditKind))
             {
                 var (edit, _) = Read(annotation);
-                spans[edit] = spans[edit] is { } span
-                    ? TextSpan.FromBounds(Math.Min(span.Start, node.SpanStart), Math.Max(span.End, node.Span.End))
-                    : node.Span;
+                ends[edit] = Math.Max(ends[edit] ?? 0, node.Span.End);
             }
         }
 
@@ -69,10 +67,15 @@ internal static class OpenedOrigins
         }
 
         var edits = ImmutableArray.CreateBuilder<Edit>(statements.Length);
-        for (var i = 0; i < spans.Length; i++)
+        var moved = 0;
+        for (var i = 0; i < ends.Length; i++)
         {
-            edits.Add(new Edit(spans[i] ?? throw new InvalidOperationException("an opened statement was lost"),
-                statements[i], pieces[i].ToImmutable()));
+            // From the place of the old statement, not from the first token: line breaks can come before it
+            var span = TextSpan.FromBounds(statements[i].Start + moved,
+                ends[i] ?? throw new InvalidOperationException("an opened statement was lost"));
+            var edit = new Edit(span, statements[i], pieces[i].ToImmutable());
+            edits.Add(edit);
+            moved += edit.Growth;
         }
 
         s_origins.Add(opened, new Origin(user, edits.MoveToImmutable()));
