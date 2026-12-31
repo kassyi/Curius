@@ -396,6 +396,31 @@ public sealed class ReadOnlyViewHolderTests
             K.LaunchReadBehindViewBesidePinnedSpanKernel(new ReadOnlyLeaves { Leaves = l }, l[1].Extra, o, blockDimX: 1));
 
     [SkippableFact]
+    public void ReadHeldArray_SpanBesideASpanWrittenByPointer_SeesTheWrite() =>
+        RunWrite(static (l, o) =>
+            K.LaunchReadBehindSpanBesidePinnedSpanKernel(l, l[1].Extra, o, blockDimX: 1));
+
+    [SkippableFact]
+    public void ReadHeldArray_SpanBesideAMemoryWrittenByPointer_SeesTheWrite() =>
+        RunWrite(static (l, o) =>
+            K.LaunchReadBehindSpanBesidePinnedMemoryKernel(l, l[1].Extra, o, blockDimX: 1));
+
+    [SkippableFact]
+    public void ReadHeldArray_SpanBesideAViewWrittenByPointer_SeesTheWrite() =>
+        RunWrite(static (l, o) =>
+            K.LaunchReadBehindSpanBesidePinnedViewKernel(l, new() { Items = l[1].Extra }, o, blockDimX: 1));
+
+    [SkippableFact]
+    public void ReadHeldArray_SpanBesideAViewOfAnElementWrittenByPointer_SeesTheWrite() =>
+        RunWrite(static (l, o) =>
+            K.LaunchReadBehindSpanBesidePinnedViewOfElementKernel(l, [new() { Items = l[1].Extra }], o, blockDimX: 1));
+
+    [SkippableFact]
+    public void ReadHeldArray_ReadOnlyMemoryBesideAViewOfAnElementWrittenByPointer_SeesTheWrite() =>
+        RunWrite(static (l, o) =>
+            K.LaunchReadBehindViewBesidePinnedViewOfElementKernel(new() { Leaves = l }, [new() { Items = l[1].Extra }], o, blockDimX: 1));
+
+    [SkippableFact]
     public void ReadHeldArray_ReadOnlyMemoryBesideAWrittenOne_SeesTheWrite() =>
         RunWrite(static (l, o) =>
             K.LaunchReadBehindViewBesideWrittenViewKernel(new() { Leaves = l }, new() { Leaves = l }, o, blockDimX: 1));

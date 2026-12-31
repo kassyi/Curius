@@ -142,14 +142,15 @@ internal static class ParameterPointerEscape
         if (end.Parent is ForEachStatementSyntax loop && ReferenceEquals(loop.Expression, end))
         {
             // The variable is a copy of the element when it is no ref variable; the enumerator that the user wrote is
-            // a call, like a property
+            // a call, like a property, and so is a conversion of the element, which may take it by reference
             var info = model.GetForEachStatementInfo(loop);
-            return loop.Type is not RefTypeSyntax &&
+            return !HasReferenceParameter(info.CurrentConversion.MethodSymbol) &&
+                !HasReferenceParameter(info.ElementConversion.MethodSymbol) &&
                 IsPlainMember(info.GetEnumeratorMethod) &&
                 IsPlainMember(info.MoveNextMethod) &&
                 IsPlainMember(info.CurrentProperty) &&
                 IsPlainMember(info.DisposeMethod) &&
-                model.GetDeclaredSymbol(loop) is { } variable &&
+                model.GetDeclaredSymbol(loop) is { RefKind: RefKind.None } variable &&
                 IsPlainValue(variable.Type);
         }
 
@@ -165,11 +166,12 @@ internal static class ParameterPointerEscape
             // fixed (int* p = cell) pins what GetPinnableReference of the cell returns
             EqualsValueClauseSyntax { Parent.Parent.Parent: FixedStatementSyntax } => false,
             ArgumentSyntax { RefKindKeyword.RawKind: not (int)SyntaxKind.None } => false,
-            // A plain argument still takes an element by reference when the parameter is an in parameter
-            ArgumentSyntax argument => model.GetOperation(argument) is IArgumentOperation
+            // A plain argument still takes an element by reference when the parameter is an in parameter, and so does a
+            // conversion of the argument
+            ArgumentSyntax argument when model.GetOperation(argument) is not IArgumentOperation
             {
                 Parameter.RefKind: RefKind.None
-            },
+            } => false,
             _ => IsReadOrAssigned(value, model, out isWritten)
         };
     }

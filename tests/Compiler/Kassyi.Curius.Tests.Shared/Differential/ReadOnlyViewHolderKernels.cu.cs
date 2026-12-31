@@ -914,4 +914,81 @@ public static partial class ReadOnlyViewHolderKernels
     {
         observed[ThreadIndex.X] = LibMath.Exchange(h.Leaves.Span[1].Extra, ThreadIndex.X, 102);
     }
+
+    // --- The write goes through a pointer into another read-only argument, which gives nothing back itself ---
+
+    [GpuKernel]
+    public static unsafe void ReadBehindSpanBesidePinnedSpanKernel(ReadOnlySpan<ViewedLeaf> leaves, ReadOnlySpan<int> extra,
+        [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            fixed (int* p = extra)
+            {
+                p[0] += 100;
+            }
+
+            observed[0] = leaves[1].Extra[0];
+        }
+    }
+
+    [GpuKernel]
+    public static unsafe void ReadBehindSpanBesidePinnedMemoryKernel(ReadOnlySpan<ViewedLeaf> leaves, ReadOnlyMemory<int> extra,
+        [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            fixed (int* p = extra.Span)
+            {
+                p[0] += 100;
+            }
+
+            observed[0] = leaves[1].Extra[0];
+        }
+    }
+
+    [GpuKernel]
+    public static unsafe void ReadBehindSpanBesidePinnedViewKernel(ReadOnlySpan<ViewedLeaf> leaves, ReadOnlyValues extra,
+        [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            fixed (int* p = extra.Items.Span)
+            {
+                p[0] += 100;
+            }
+
+            observed[0] = leaves[1].Extra[0];
+        }
+    }
+
+    [GpuKernel]
+    public static unsafe void ReadBehindSpanBesidePinnedViewOfElementKernel(ReadOnlySpan<ViewedLeaf> leaves, ReadOnlyValues[] extra,
+        [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            fixed (int* p = extra[0].Items.Span)
+            {
+                p[0] += 100;
+            }
+
+            observed[0] = leaves[1].Extra[0];
+        }
+    }
+
+    [GpuKernel]
+    public static unsafe void ReadBehindViewBesidePinnedViewOfElementKernel(ReadOnlyLeaves h, ReadOnlyValues[] extra,
+        [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            fixed (int* p = extra[0].Items.Span)
+            {
+                p[0] += 100;
+            }
+
+            observed[0] = h.Leaves.Span[1].Extra[0];
+        }
+    }
 }

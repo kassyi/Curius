@@ -3780,12 +3780,17 @@
 - {file: "Differential/ReadOnlyViewHolderKernels.cu.cs", method: "ReadOnlyViewHolderKernels.ReadBehindSpanBesideArrayKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ReadOnlyViewHolderKernels.cu.cs", method: "ReadOnlyViewHolderKernels.ReadBehindSpanBesideClearedElementsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ReadOnlyViewHolderKernels.cu.cs", method: "ReadOnlyViewHolderKernels.ReadBehindSpanBesideInArrayKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ReadOnlyViewHolderKernels.cu.cs", method: "ReadOnlyViewHolderKernels.ReadBehindSpanBesidePinnedMemoryKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ReadOnlyViewHolderKernels.cu.cs", method: "ReadOnlyViewHolderKernels.ReadBehindSpanBesidePinnedSpanKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ReadOnlyViewHolderKernels.cu.cs", method: "ReadOnlyViewHolderKernels.ReadBehindSpanBesidePinnedViewKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ReadOnlyViewHolderKernels.cu.cs", method: "ReadOnlyViewHolderKernels.ReadBehindSpanBesidePinnedViewOfElementKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ReadOnlyViewHolderKernels.cu.cs", method: "ReadOnlyViewHolderKernels.ReadBehindSpanBesideWrittenViewKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ReadOnlyViewHolderKernels.cu.cs", method: "ReadOnlyViewHolderKernels.ReadBehindSpanKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ReadOnlyViewHolderKernels.cu.cs", method: "ReadOnlyViewHolderKernels.ReadBehindViewBesideArrayKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ReadOnlyViewHolderKernels.cu.cs", method: "ReadOnlyViewHolderKernels.ReadBehindViewBesideClearedElementsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ReadOnlyViewHolderKernels.cu.cs", method: "ReadOnlyViewHolderKernels.ReadBehindViewBesideInArrayKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ReadOnlyViewHolderKernels.cu.cs", method: "ReadOnlyViewHolderKernels.ReadBehindViewBesidePinnedSpanKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ReadOnlyViewHolderKernels.cu.cs", method: "ReadOnlyViewHolderKernels.ReadBehindViewBesidePinnedViewOfElementKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ReadOnlyViewHolderKernels.cu.cs", method: "ReadOnlyViewHolderKernels.ReadBehindViewBesideWrittenElementsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ReadOnlyViewHolderKernels.cu.cs", method: "ReadOnlyViewHolderKernels.ReadBehindViewBesideWrittenMemoryKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ReadOnlyViewHolderKernels.cu.cs", method: "ReadOnlyViewHolderKernels.ReadBehindViewBesideWrittenSliceKernel", kind: "Kernel", count: 1}

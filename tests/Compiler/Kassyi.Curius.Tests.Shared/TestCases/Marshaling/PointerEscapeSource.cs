@@ -121,6 +121,12 @@ public struct EscapeCell
         ref System.Runtime.CompilerServices.Unsafe.AsRef<int>(null);
 }
 
+[System.Runtime.CompilerServices.InlineArray(4)]
+public struct EscapeRow
+{
+    private int _first;
+}
+
 public sealed class EscapeCells : System.Collections.Generic.List<int>
 {
     public void Add(in EscapeCell cell) => Add(cell.X);
@@ -256,6 +262,34 @@ public static unsafe partial class PointerEscapeCases
     public static int UnaryOperatorWithInParameter(ReadOnlySpan<EscapeCell> p) => -p[0];
 
     public static int ConversionWithInParameter(ReadOnlySpan<EscapeCell> p) => p[0];
+
+    public static int ConvertedArgument(ReadOnlySpan<EscapeCell> p) => Math.Max(p[0], 1);
+
+    public static int ConvertedForEach(ReadOnlySpan<EscapeCell> p)
+    {
+        var sum = 0;
+        foreach (int value in p)
+        {
+            sum += value;
+        }
+
+        return sum;
+    }
+
+    public static void ForEachByScopedReference(Span<int> p)
+    {
+        foreach (scoped ref var value in p)
+        {
+            value = 99;
+        }
+    }
+
+    public static int ViewOverAnInlineArray(EscapeRow[] p)
+    {
+        Span<int> view = p[0];
+        view[0] = 99;
+        return view[0];
+    }
 
     public static bool PatternOverAStruct(ReadOnlySpan<EscapeCell> p) => p[0] is { Next: 1 };
 

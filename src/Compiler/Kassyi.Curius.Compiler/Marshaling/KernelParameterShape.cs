@@ -504,15 +504,11 @@ internal readonly record struct KernelParameterShape
     }
 
     // Whether an array that an element of the read-only container holds may be written as the caller's
-    // [WHY] An [In] array that is one of these arrays shares its memory, which goes back because of this holder: beside an
-    // [In] array the kernel's writes through the other parameter count as well. Any other parameter gives back the held
-    // arrays that it writes, so this holder does not copy them again (SkipsWriteBack asks more: it also drops the copy
-    // back of a holder's writable fields)
+    // [WHY] Another argument may be one of these arrays, or hold it, and share its memory. When that argument does not
+    // give back what the kernel writes through it, the memory goes back because of this holder (as for SkipsWriteBack)
     private static bool MayWriteElementArrays(IParameterSymbol parameter, SemanticModel? model) =>
         ParameterPointerEscape.MayWriteThrough(parameter, model) ||
-        !AllOthers(parameter, model, static (other, _) =>
-            !(other.Type.UnwrapNullableArrayLike() ?? other.Type).IsArrayLikeType() ||
-            ArrayCopyDirection.Get(other).IsCopiedOut);
+        !AllOthers(parameter, model, static (other, model) => GivesBackItsWrites(other, model));
 
     // Whether <matches> holds for every other parameter of the kernel; false without the kernel
     private static bool AllOthers(IParameterSymbol parameter, SemanticModel? model,
