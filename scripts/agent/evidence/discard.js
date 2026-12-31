@@ -193,9 +193,9 @@ function copyChecker(context, going) {
     const hashes = new Map(); // one copy can stand for many files
     return file => {
         const copy = path.resolve(context.root, file.copy);
-        if (!fs.existsSync(copy)) return 'its copy is gone';
-        if (isGoing(context, going, copy)) return 'its copy is discarded too';
         try {
+            if (!fs.existsSync(copy)) return 'its copy is gone';
+            if (isGoing(context, going, copy)) return 'its copy is discarded too';
             if (!hashes.has(copy)) hashes.set(copy, hashFile(copy));
         } catch (error) {
             return `its copy cannot be read (${error.code || error.message})`;
@@ -337,63 +337,140 @@ function trashItems(context) {
         })));
 }
 
-// The files of an item that would be lost for good. It goes by what the trash holds, not by the plan: every file that is
-// there needs a copy that is the same now, and any other one is named, also when nobody planned to move it. The approval
-// to move a file to the trash does not cover deleting it.
-function lostCopies(context, item) {
-    let plan;
+// Size and time of a file, or null when there is no file: tells whether it changed after it was checked.
+function stampOf(file) {
+    const stat = fs.statSync(file, { throwIfNoEntry: false });
+    return stat === undefined || !stat.isFile() ? null : `${stat.size}:${stat.mtimeMs}`;
+}
+
+function walkItem(item) {
     try {
-        plan = readPlan(context, item.id);
+        return walk(item.full);
     } catch (error) {
-        return [`the copies cannot be checked: ${error.code || error.message}`];
+        throw new Error(`${item.id}: ${error.message}`);
+    }
+}
+
+// What the trash holds for an item now, not what the plan says: every file that is there, and for each one either the
+// copy that is the same now or the reason why deleting it would lose it (`lost`). `code` stands for the lost files with
+// their content: an approval that names it covers these files and no others. It is null when nothing would be lost.
+function inspect(context, item) {
+    const planned = new Map();
+    let unread = null;
+    try {
+        for (const folder of readPlan(context, item.id).folders) {
+            for (const file of folder.files) planned.set(`${folder.folder}/${file.path}`, file);
+        }
+    } catch (error) {
+        unread = `the plan cannot be read (${error.code || error.message})`;
     }
     const checkCopy = copyChecker(context, []);
-    const planned = new Map(plan.folders.flatMap(folder => folder.files.map(file => [`${folder.folder}/${file.path}`, file])));
-    return walk(item.full).files.flatMap(({ path: name }) => {
+    const files = walkItem(item).files.map(({ path: name }) => {
+        const full = path.join(item.full, name);
+        const stamp = stampOf(full);
         const file = planned.get(name);
-        if (file === undefined) return [`not in the plan: ${name}`];
-        if (hashFile(path.join(item.full, name)) !== file.sha256) return [`changed since the plan: ${name}`];
-        if (file.copy === null) return [`had no copy when it was discarded: ${name}`];
-        const problem = checkCopy(file);
-        return problem === null ? [] : [`${problem}: ${name} = ${file.copy}`];
+        let content = stamp;
+        const lose = reason => ({ name, full, stamp, content, lost: `${reason}: ${name}` });
+        try {
+            content = hashFile(full);
+        } catch (error) {
+            return lose(`cannot be read (${error.code || error.message})`);
+        }
+        if (unread !== null) return lose(unread);
+        if (file === undefined) return lose('not in the plan');
+        if (content !== file.sha256) return lose('changed since the plan');
+        if (file.copy === null) return lose('had no copy when it was discarded');
+        const copy = path.resolve(context.root, file.copy);
+        let copyStamp = null;
+        let problem;
+        try {
+            copyStamp = stampOf(copy); // before the content is read, so that a later change shows
+            problem = checkCopy(file);
+        } catch (error) {
+            problem = `its copy cannot be read (${error.code || error.message})`;
+        }
+        return problem === null ? { name, full, stamp, content, copy, copyStamp, lost: null }
+            : { ...lose(problem), lost: `${problem}: ${name} = ${file.copy}` };
     });
+    const lost = files.filter(file => file.lost !== null);
+    const code = lost.length === 0 ? null : crypto.createHash('sha256')
+        .update(JSON.stringify([item.id, lost.map(file => [file.lost, file.content])])).digest('hex').slice(0, 12);
+    return { ...item, files, lost, code };
 }
+
+const approvalHint = code => `after an approval of these files: --include-unique ${code}`;
 
 function listTrash(context) {
     const items = trashItems(context);
+    const failed = [];
     for (const item of items) {
-        const { files } = walk(item.full);
-        const size = files.reduce((sum, file) => sum + file.size, 0);
-        context.print(`${item.id}: ${count(item.days, 'day')}, ${count(files.length, 'file')}, ${size} bytes`
-            + (item.days > trashDays ? ', may be emptied' : ''));
-        if (item.days > trashDays) lostCopies(context, item).forEach(line => context.print(`  ${line}`));
+        try {
+            const { files } = walkItem(item);
+            const size = files.reduce((sum, file) => sum + file.size, 0);
+            const due = item.days > trashDays;
+            const { lost, code } = due ? inspect(context, item) : { lost: [], code: null };
+            context.print(`${item.id}: ${count(item.days, 'day')}, ${count(files.length, 'file')}, ${size} bytes`
+                + (due ? ', may be emptied' : ''));
+            lost.forEach(file => context.print(`  ${file.lost}`));
+            if (code !== null) context.print(`  ${approvalHint(code)}`);
+        } catch (error) {
+            failed.push(error.message);
+        }
     }
     context.print(`${count(items.length, 'item')} in the trash`);
+    if (failed.length > 0) throw new Error(`cannot be listed:\n${failed.join('\n')}`);
 }
 
-function emptyTrash(context, ids, includeUnique) {
+// Deletes the files that `inspect` saw, one by one, and no other: what was written, changed or lost its copy since then
+// ends the delete, and it and the rest stay in the trash.
+function deleteItem(context, item) {
+    const stop = reason => new Error(`${item.id} was not emptied completely: ${reason}. The rest is still in the trash`);
+    const attempt = (what, work) => {
+        try {
+            return work();
+        } catch (error) {
+            throw stop(`${what} (${error.code || error.message})`);
+        }
+    };
+    for (const file of item.files) {
+        if (attempt(`${file.name} cannot be read`, () => stampOf(file.full)) !== file.stamp) {
+            throw stop(`${file.name} changed after the check`);
+        }
+        if (file.lost === null && attempt(`the copy of ${file.name} cannot be read`, () => stampOf(file.copy)) !== file.copyStamp) {
+            throw stop(`the copy of ${file.name} changed after the check`);
+        }
+        attempt(`${file.name} cannot be deleted`, () => fs.unlinkSync(file.full));
+        if (file.lost !== null) context.print(`lost for good: ${file.lost}`);
+    }
+    attempt('an empty folder cannot be deleted', () => removeEmptyFolders(item.full));
+    if (fs.existsSync(item.full)) throw stop('a file was added after the check');
+    context.print(`deleted for good: ${item.id}`);
+}
+
+// `codes`: the codes of `trash` whose files the owner approved to lose.
+function emptyTrash(context, ids, codes) {
     if (ids.length === 0) throw new Error('trash --empty needs the ids that the owner approved');
     store.withLock(context, () => {
         const items = trashItems(context);
         const chosen = [...new Set(ids)].map(id => {
             const item = items.find(other => other.id === id);
             if (item === undefined) throw new Error(`nothing was deleted: ${id} is not in the trash`);
-            if (item.days <= trashDays) {
+            if (!(item.days > trashDays)) { // also for a folder whose name is no date
                 throw new Error(`nothing was deleted: ${id} is ${count(item.days, 'day')} old, not over ${trashDays}`);
             }
-            walk(item.full); // throws on a link
-            const lost = lostCopies(context, item);
-            if (lost.length > 0 && !includeUnique) {
-                throw new Error(`nothing was deleted: ${id} holds the last copy of these files, so it needs an approval of `
-                    + `its own and --include-unique\n${lost.join('\n')}`);
+            let found;
+            try {
+                found = inspect(context, item);
+            } catch (error) {
+                throw new Error(`nothing was deleted: ${error.message}`);
             }
-            return { ...item, lost };
+            if (found.code !== null && !codes.includes(found.code)) {
+                throw new Error(`nothing was deleted: ${id} holds the last copy of these files, and no given approval `
+                    + `covers them\n${found.lost.map(file => file.lost).join('\n')}\n${approvalHint(found.code)}`);
+            }
+            return found;
         });
-        for (const item of chosen) {
-            item.lost.forEach(line => context.print(`lost for good: ${line}`));
-            fs.rmSync(item.full, { recursive: true });
-            context.print(`deleted for good: ${item.id}`);
-        }
+        chosen.forEach(item => deleteItem(context, item));
     });
 }
 
