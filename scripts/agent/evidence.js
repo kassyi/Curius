@@ -21,7 +21,8 @@
 //                                                        after 30 days and with the approval of the owner. Refused
 //                                                        when a file in it has no copy that is the same now, unless
 //                                                        --include-unique names the code that `trash` prints with these
-//                                                        files; the code changes when they do
+//                                                        files; the code changes when they do. Only the normal
+//                                                        content is compared, no alternate data stream of NTFS
 //   node scripts/agent/evidence.js unlock                removes the lock of a run that was killed
 //   node scripts/agent/evidence.js --self-test           runs in a temporary folder, never on the real evidence
 // Files: tmp/evidence/index.json is the record; INDEX.md is generated from it. Plans are in
@@ -118,6 +119,7 @@ function run(argv, context) {
     if (command === 'trash') {
         const { words, options } = parseArguments(rest, { '--empty': 'flag', '--include-unique': 'list' });
         if (options['--empty'] !== true && words.length > 0) throw new Error(`trash takes no item\n${usage}`);
+        if (options['--empty'] !== true && options['--include-unique']) throw new Error('--include-unique belongs to --empty');
         if (options['--empty'] === true) discard.emptyTrash(context, words, options['--include-unique'] || []);
         else discard.listTrash(context);
         return 0;
