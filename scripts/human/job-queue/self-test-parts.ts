@@ -16,7 +16,8 @@ export async function checkRegrant(fixture: QueueFixture, port: number): Promise
   const { env, client, sleeper, ports, startScheduler, statusOf, usedWithin, waitFor } = fixture;
   const hrrnDir = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-self-test-hrrn-"));
   const longRun = sleeper(20000);
-  const shortRun = sleeper(300);
+  // Runs until the cancel below: a slow machine can miss a job of 300 ms between two looks at the status
+  const shortRun = sleeper(20001);
   const wideRun = sleeper(301);
   fs.writeFileSync(
     path.join(hrrnDir, "history.json"),

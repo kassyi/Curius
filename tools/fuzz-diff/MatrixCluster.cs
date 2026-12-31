@@ -68,7 +68,7 @@ internal static class MatrixCluster
         var candidates = new List<MatrixGroup>();
         for (int size = 1; size <= Math.Min(MaxAxes, rows[0].Length); size++)
         {
-            foreach (int[] axes in CoveringArray.Combinations(rows[0].Length, size))
+            foreach (int[] axes in CoveringArray.AxisSets(rows[0].Length, size))
             {
                 var failing = new SortedDictionary<long, List<int>>();
                 var passing = new HashSet<long>();
