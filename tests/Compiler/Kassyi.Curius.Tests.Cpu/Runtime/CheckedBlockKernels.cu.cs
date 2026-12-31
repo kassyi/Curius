@@ -438,8 +438,8 @@ internal static partial class CheckedBlockKernels
         }
     }
 
-    // A barrier in the scope of a labeled declaration
-    [GpuKernel(CpuExecutionModel.StateMachine)]
+    // A barrier in the scope of a labeled declaration, which only the stack keeps open
+    [GpuKernel]
     public static void BarrierInLabeledScopeKernel(int[] data, int[] source, int x)
     {
         int t = ThreadIndex.X;

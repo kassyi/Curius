@@ -64,6 +64,42 @@ public struct UsingSplitLoggedRecorder : IDisposable
     }
 }
 
+/// <summary>A recorder whose constructor and setter only fill its own fields.</summary>
+public struct UsingSplitFilledRecorder : IDisposable
+{
+    public long[] Log;
+    public int Slot;
+    public int Value;
+    public int Extra;
+
+    public UsingSplitFilledRecorder(long[] log, int slot)
+    {
+        Log = log;
+        Slot = slot;
+        Value = 0;
+        Extra = 0;
+    }
+
+    public int Doubled
+    {
+        set => Extra = value * 2;
+    }
+
+    public void Dispose()
+    {
+        Log[Slot] = ((Log[Slot] * 31) + Value + Extra + 1) % 1000003;
+    }
+}
+
+/// <summary>A pair whose sum is computed from its own fields only.</summary>
+public struct UsingSplitPair
+{
+    public int First;
+    public int Second;
+
+    public int Sum => (First * 5) + Second;
+}
+
 /// <summary>Converts to a number that depends on the log of its lane at that time.</summary>
 public struct UsingSplitConversion
 {
@@ -169,8 +205,8 @@ public static partial class UsingSplitDifferentialKernels
         Log(log, t, 8);
     }
 
-    // Without the model, a block that is not split would run on stacks and give the same value
-    [GpuKernel(CpuExecutionModel.StateMachine)]
+    // On stacks: the state machine refuses a later initializer that waits in such a block (CURI0062)
+    [GpuKernel]
     public static void DeclarationInCheckedBlockKernel(long[] log, int[] ones)
     {
         int t = ThreadIndex.X;
@@ -184,7 +220,7 @@ public static partial class UsingSplitDifferentialKernels
         Log(log, t, 8);
     }
 
-    [GpuKernel(CpuExecutionModel.StateMachine)]
+    [GpuKernel]
     public static void DeclarationInUncheckedBlockKernel(long[] log, int[] ones)
     {
         int t = ThreadIndex.X;
@@ -838,7 +874,7 @@ public static partial class UsingSplitDifferentialKernels
     }
 
     // An out variable that is read after the next wait lives in the frame
-    [GpuKernel(CpuExecutionModel.StateMachine)]
+    [GpuKernel]
     public static void OutVariableAcrossWaitUnderLabelKernel(long[] log, int[] ones)
     {
         int t = ThreadIndex.X;
@@ -1015,6 +1051,139 @@ public static partial class UsingSplitDifferentialKernels
         }
 
         Log(log, t, 8);
+    }
+
+    // The same outside a checked block, where only the statement of the using is asked
+    [GpuKernel]
+    public static void SetterInLaterInitializerKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        {
+            using UsingSplitLoggedRecorder a = new UsingSplitLoggedRecorder(log, t) { Value = 3 },
+                b = new UsingSplitLoggedRecorder
+                {
+                    Log = log, Slot = t, Logged = 4,
+                    Value = Wait(log, t, 5)
+                };
+            Log(log, t, a.Value + b.Value);
+        }
+
+        Log(log, t, 8);
+    }
+
+    [GpuKernel]
+    public static void ConstructorInLaterInitializerKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        {
+            using UsingSplitLoggedRecorder a = new UsingSplitLoggedRecorder(log, t) { Value = 3 },
+                b = new UsingSplitLoggedRecorder(log, t) { Value = Wait(log, t, 5) };
+            Log(log, t, a.Value + b.Value);
+        }
+
+        Log(log, t, 8);
+    }
+
+    // None of the operands before the wait has an effect, so the state machine is not refused
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void OperandsWithoutEffectOnStateMachineKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        int x = 5;
+        int? none = null;
+        using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = 3 },
+            b = new UsingSplitRecorder
+            {
+                Log = log, Slot = t,
+                Value = Join(x switch { 0 => 4, _ => 6 }, Wait(log, t, 5))
+            },
+            c = new UsingSplitRecorder
+            {
+                Log = log, Slot = t,
+                Value = checked(Join(x > 3 ? 1 : 2, Wait(log, t, 5)))
+            },
+            d = new UsingSplitRecorder { Log = log, Slot = t, Value = checked(Join(none ?? 3, Wait(log, t, 5))) },
+            e = new UsingSplitRecorder
+            {
+                Log = log, Slot = t,
+                Value = checked(Join(new UsingSplitPair { First = x }.Sum, Wait(log, t, 5)))
+            },
+            f = new UsingSplitRecorder { Log = log, Slot = t, Value = checked(Join((int)(long)x, Wait(log, t, 5))) },
+            g = new UsingSplitRecorder { Log = log, Slot = t, Value = checked(Join(x + 1, Wait(log, t, 5))) },
+            h = new UsingSplitRecorder { Log = log, Slot = t, Value = checked(Join(10 / x, Wait(log, t, 5))) },
+            i = new UsingSplitRecorder { Log = log, Slot = t, Value = checked(Join(-x, Wait(log, t, 5))) },
+            j = new UsingSplitRecorder { Log = log, Slot = t, Value = checked(Join(ones[0], Wait(log, t, 5))) };
+        Log(log, t, b.Value + c.Value + d.Value + e.Value + f.Value + g.Value + h.Value + i.Value + j.Value);
+    }
+
+    // The order of a constructor or a setter that only fills the new value cannot be seen
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void FilledBeforeWaitOnStateMachineKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        int x = 5;
+        using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = 3 };
+        using UsingSplitFilledRecorder b = new UsingSplitFilledRecorder { Log = log, Slot = t, Value = 4 },
+            c = new UsingSplitFilledRecorder(log, t)
+            {
+                Doubled = x,
+                Value = Join(x switch { 0 => 4, _ => 6 }, Wait(log, t, 5))
+            };
+        Log(log, t, a.Value + b.Value + c.Value + c.Extra);
+    }
+
+    // The same with a warp shuffle in a using statement
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void FilledBeforeShuffleOnStateMachineKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        using (UsingSplitFilledRecorder a = new UsingSplitFilledRecorder(log, t) { Value = 1 },
+               b = new UsingSplitFilledRecorder(log, t)
+               {
+                   Doubled = 4,
+                   Value = Warp.ShuffleSync(0xFFFFFFFFu, ones[0] + 5, 0)
+               })
+        {
+            Log(log, t, a.Value + b.Value);
+        }
+    }
+
+    [GpuDeviceFunction]
+    private static ref long WaitAt(long[] log, int t)
+    {
+        Gpu.SyncThreads();
+        return ref log[t];
+    }
+
+    // The state machine loses the write through the returned reference (#3323), so the using must not bring the kernel
+    // there
+    [GpuKernel]
+    public static void RefReturnBesideCheckedBlockKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        WaitAt(log, t) = 5;
+        checked
+        {
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+                b = new UsingSplitRecorder { Log = log, Slot = t, Value = Wait(log, t, 5) };
+            Log(log, t, a.Value + b.Value);
+        }
+    }
+
+    [GpuDeviceFunction]
+    private static int SumInUsing(long[] log, int t, int x)
+    {
+        using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = 3 },
+            b = new UsingSplitRecorder { Log = log, Slot = t, Value = checked(Join(x + 1, Wait(log, t, 5))) };
+        return a.Value + b.Value;
+    }
+
+    // The sum overflows before the wait writes to the log
+    [GpuKernel]
+    public static void OverflowBeforeWaitKernel(long[] log, int x)
+    {
+        int t = ThreadIndex.X;
+        Log(log, t, SumInUsing(log, t, x));
     }
 
     // The second variable of the loop reads the first one

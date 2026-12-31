@@ -136,33 +136,63 @@ public static partial class UsingSplitInitializerKernels
     }
 
     [GpuDeviceFunction]
-    private static int JoinAfterSwitch(int[] log) => Join(log[1] switch { 0 => 4, _ => 6 }, Wait(5));
-
-    // The using is in order, but the device function is not, and this using keeps the state machine only when the whole
-    // kernel is: CURI0136 at the kernel, and no report without the device function
-    [GpuKernel(CpuExecutionModel.StateMachine)]
-    [SkipSnapshotConsistency("Diagnostics case")]
-    public static void OtherMethodOnStateMachine(int[] log)
+    private static int WaitAfterWrite(int[] log, int value)
     {
-        checked
-        {
-            using SplitInitializerResource a = new SplitInitializerResource { Log = log, Value = 1 },
-                b = new SplitInitializerResource { Log = log, Value = Wait(7) };
-            log[2] = b.Value;
-        }
-
-        log[3] = JoinAfterSwitch(log);
+        log[1] = value;
+        Gpu.SyncThreads();
+        return value;
     }
 
+    // CURI0062: the wait writes the element that the switch expression reads
     [GpuKernel(CpuExecutionModel.StateMachine)]
     [SkipSnapshotConsistency("Diagnostics case")]
-    public static void OrderedOnStateMachine(int[] log)
+    public static void ReadOfWrittenElementOnStateMachine(int[] log)
     {
-        checked
+        using SplitInitializerResource a = new SplitInitializerResource { Log = log, Value = 1 },
+            b = new SplitInitializerResource
+            {
+                Log = log,
+                Value = Join(log[1] switch { 0 => 4, _ => 6 }, WaitAfterWrite(log, 5))
+            };
+        log[2] = b.Value;
+    }
+
+    // Not reported: the switch expression gives the same value after the wait
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    [SkipSnapshotConsistency("Diagnostics case")]
+    public static void OperandWithoutEffectOnStateMachine(int[] log, int x)
+    {
+        using SplitInitializerResource a = new SplitInitializerResource { Log = log, Value = 1 },
+            b = new SplitInitializerResource
+            {
+                Log = log,
+                Value = Join(x switch { 0 => 4, _ => 6 }, WaitAfterWrite(log, 5))
+            };
+        log[2] = b.Value;
+    }
+
+    // Reported: the constructor runs before the split in the value of the member
+    [GpuKernel]
+    public static void ConstructorBeforeSplitKernel(int[] log)
+    {
+        using (var a = new ConstructedInitializerResource(log) { Value = Wait(5) })
         {
-            using SplitInitializerResource a = new SplitInitializerResource { Log = log, Value = 1 },
-                b = new SplitInitializerResource { Log = log, Value = Wait(7) };
-            log[2] = b.Value;
+            log[2] = a.Value;
         }
     }
+}
+
+public struct ConstructedInitializerResource : IDisposable
+{
+    public int[] Log;
+    public int Value;
+
+    public ConstructedInitializerResource(int[] log)
+    {
+        Log = log;
+        Value = 0;
+        log[4] = 1;
+    }
+
+    public void Dispose() => Log[0] = Value;
 }

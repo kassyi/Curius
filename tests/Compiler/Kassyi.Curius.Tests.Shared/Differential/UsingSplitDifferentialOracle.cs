@@ -836,6 +836,105 @@ internal static class UsingSplitDifferentialOracle
         Log(log, t, 8);
     }
 
+    public static void SetterInLaterInitializer(int t, long[] log, int[] ones)
+    {
+        {
+            using UsingSplitLoggedRecorder a = new UsingSplitLoggedRecorder(log, t) { Value = 3 },
+                b = new UsingSplitLoggedRecorder
+                {
+                    Log = log, Slot = t, Logged = 4,
+                    Value = Wait(log, t, 5)
+                };
+            Log(log, t, a.Value + b.Value);
+        }
+
+        Log(log, t, 8);
+    }
+
+    public static void ConstructorInLaterInitializer(int t, long[] log, int[] ones)
+    {
+        {
+            using UsingSplitLoggedRecorder a = new UsingSplitLoggedRecorder(log, t) { Value = 3 },
+                b = new UsingSplitLoggedRecorder(log, t) { Value = Wait(log, t, 5) };
+            Log(log, t, a.Value + b.Value);
+        }
+
+        Log(log, t, 8);
+    }
+
+    public static void OperandsWithoutEffectOnStateMachine(int t, long[] log, int[] ones)
+    {
+        int x = 5;
+        int? none = null;
+        using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = 3 },
+            b = new UsingSplitRecorder
+            {
+                Log = log, Slot = t,
+                Value = Join(x switch { 0 => 4, _ => 6 }, Wait(log, t, 5))
+            },
+            c = new UsingSplitRecorder
+            {
+                Log = log, Slot = t,
+                Value = checked(Join(x > 3 ? 1 : 2, Wait(log, t, 5)))
+            },
+            d = new UsingSplitRecorder { Log = log, Slot = t, Value = checked(Join(none ?? 3, Wait(log, t, 5))) },
+            e = new UsingSplitRecorder
+            {
+                Log = log, Slot = t,
+                Value = checked(Join(new UsingSplitPair { First = x }.Sum, Wait(log, t, 5)))
+            },
+            f = new UsingSplitRecorder { Log = log, Slot = t, Value = checked(Join((int)(long)x, Wait(log, t, 5))) },
+            g = new UsingSplitRecorder { Log = log, Slot = t, Value = checked(Join(x + 1, Wait(log, t, 5))) },
+            h = new UsingSplitRecorder { Log = log, Slot = t, Value = checked(Join(10 / x, Wait(log, t, 5))) },
+            i = new UsingSplitRecorder { Log = log, Slot = t, Value = checked(Join(-x, Wait(log, t, 5))) },
+            j = new UsingSplitRecorder { Log = log, Slot = t, Value = checked(Join(ones[0], Wait(log, t, 5))) };
+        Log(log, t, b.Value + c.Value + d.Value + e.Value + f.Value + g.Value + h.Value + i.Value + j.Value);
+    }
+
+    public static void FilledBeforeWaitOnStateMachine(int t, long[] log, int[] ones)
+    {
+        int x = 5;
+        using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = 3 };
+        using UsingSplitFilledRecorder b = new UsingSplitFilledRecorder { Log = log, Slot = t, Value = 4 },
+            c = new UsingSplitFilledRecorder(log, t)
+            {
+                Doubled = x,
+                Value = Join(x switch { 0 => 4, _ => 6 }, Wait(log, t, 5))
+            };
+        Log(log, t, a.Value + b.Value + c.Value + c.Extra);
+    }
+
+    public static void FilledBeforeShuffleOnStateMachine(int t, long[] log, int[] ones)
+    {
+        using (UsingSplitFilledRecorder a = new UsingSplitFilledRecorder(log, t) { Value = 1 },
+               b = new UsingSplitFilledRecorder(log, t)
+               {
+                   Doubled = 4,
+                   Value = ones[0] + 5
+               })
+        {
+            Log(log, t, a.Value + b.Value);
+        }
+    }
+
+    public static void RefReturnBesideCheckedBlock(int t, long[] log, int[] ones)
+    {
+        log[t] = 5;
+        checked
+        {
+            using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+                b = new UsingSplitRecorder { Log = log, Slot = t, Value = Wait(log, t, 5) };
+            Log(log, t, a.Value + b.Value);
+        }
+    }
+
+    public static void OverflowBeforeWait(int t, long[] log, int x)
+    {
+        using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = 3 },
+            b = new UsingSplitRecorder { Log = log, Slot = t, Value = checked(Join(x + 1, Wait(log, t, 5))) };
+        Log(log, t, a.Value + b.Value);
+    }
+
     public static void ForInitializerUnderLabel(int t, long[] log, int[] ones)
     {
         checked

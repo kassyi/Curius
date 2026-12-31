@@ -399,6 +399,83 @@ public class UsingSplitDifferentialTests
                 UsingSplitDifferentialKernels.LaunchConstructorBeforeWaitKernel(log, ones, blockDimX: Lanes),
             UsingSplitDifferentialOracle.ConstructorBeforeWait);
 
+    // mutant: UsingSplitOrder.IsProven without RunsMemberBeforeSplit -> the wait runs before the setter
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_SetterInLaterInitializer_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, ones) =>
+                UsingSplitDifferentialKernels.LaunchSetterInLaterInitializerKernel(log, ones, blockDimX: Lanes),
+            UsingSplitDifferentialOracle.SetterInLaterInitializer);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_ConstructorInLaterInitializer_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, ones) =>
+                UsingSplitDifferentialKernels.LaunchConstructorInLaterInitializerKernel(log, ones, blockDimX: Lanes),
+            UsingSplitDifferentialOracle.ConstructorInLaterInitializer);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_OperandsWithoutEffectOnStateMachine_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, ones) =>
+                UsingSplitDifferentialKernels.LaunchOperandsWithoutEffectOnStateMachineKernel(
+                    log, ones, blockDimX: Lanes),
+            UsingSplitDifferentialOracle.OperandsWithoutEffectOnStateMachine);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_FilledBeforeWaitOnStateMachine_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, ones) =>
+                UsingSplitDifferentialKernels.LaunchFilledBeforeWaitOnStateMachineKernel(
+                    log, ones, blockDimX: Lanes),
+            UsingSplitDifferentialOracle.FilledBeforeWaitOnStateMachine);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_FilledBeforeShuffleOnStateMachine_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, ones) =>
+                UsingSplitDifferentialKernels.LaunchFilledBeforeShuffleOnStateMachineKernel(
+                    log, ones, blockDimX: Lanes),
+            UsingSplitDifferentialOracle.FilledBeforeShuffleOnStateMachine);
+
+    // mutant: UsingSplitOrder.AddAroundUsing empty -> the kernel runs on the state machine, which loses the write
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_RefReturnBesideCheckedBlock_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, ones) =>
+                UsingSplitDifferentialKernels.LaunchRefReturnBesideCheckedBlockKernel(
+                    log, ones, blockDimX: Lanes),
+            UsingSplitDifferentialOracle.RefReturnBesideCheckedBlock);
+
+    // mutant: StateMachineKeeping.PrefersStacks false -> the wait runs first and leaves its mark in the log
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void Using_OverflowBeforeWait_ThrowsBeforeTheWait()
+    {
+        var expected = new long[1];
+        Assert.Throws<OverflowException>(() =>
+            UsingSplitDifferentialOracle.OverflowBeforeWait(0, expected, int.MaxValue));
+
+        var paths = DiffPaths.Available
+            .Where(static path => (path.Path & (DiffPath.Managed | DiffPath.Native)) != 0)
+            .ToList();
+        Skip.If(paths.Count == 0, "No CPU path in this build.");
+        foreach (var path in paths)
+        {
+            path.Preflight?.Invoke();
+            var log = new long[1];
+            Assert.Throws<OverflowException>(() => path.Run(() =>
+                UsingSplitDifferentialKernels.LaunchOverflowBeforeWaitKernel(log, int.MaxValue, blockDimX: 1)));
+            Assert.Equal(expected, log);
+        }
+    }
+
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
     public void Using_ForInitializerUnderLabel_RunsLikeCSharp() =>
