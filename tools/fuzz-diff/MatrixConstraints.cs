@@ -49,12 +49,6 @@ internal static class MatrixConstraints
             MatrixAxisId.Place,
             static place => place == MatrixAxes.FixedBuffer,
             "C# allows only primitive types in a fixed-size buffer, not a struct with a getter"),
-        new(
-            MatrixAxisId.Form,
-            static form => form == MatrixAxes.ForInitializer,
-            MatrixAxisId.Split,
-            static split => split != MatrixAxes.NoSplit,
-            "FuzzSplitOracleGuard refuses a split point in this for header, so there is no oracle"),
     ];
 
     /// <summary>Whether two values of different axes can stand in one cell.</summary>
@@ -69,6 +63,22 @@ internal static class MatrixConstraints
         }
 
         return true;
+    }
+
+    /// <summary>Returns the first constraint that <paramref name="cell"/> breaks, or <see langword="null"/>.</summary>
+    internal static MatrixConstraint? Find(int[] cell)
+    {
+        foreach (var constraint in All)
+        {
+            int left = (int)constraint.Left;
+            int right = (int)constraint.Right;
+            if (constraint.Excludes(left, cell[left], right, cell[right]))
+            {
+                return constraint;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>Returns the number of value pairs that <paramref name="constraint"/> excludes.</summary>

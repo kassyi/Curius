@@ -225,6 +225,9 @@ internal static class MatrixAxes
         new("parens", ["no", Yes]),
     ];
 
+    /// <summary>The number of values of each axis.</summary>
+    internal static IReadOnlyList<int> Sizes { get; } = CountValues();
+
     /// <summary>Returns the value name of <paramref name="cell"/> on <paramref name="axis"/>.</summary>
     internal static string Value(IReadOnlyList<int> cell, MatrixAxisId axis) =>
         All[(int)axis].Values[cell[(int)axis]];
@@ -240,6 +243,39 @@ internal static class MatrixAxes
         }
 
         return writer.ToString();
+    }
+
+    /// <summary>Returns <c>form=tuple model=Stack</c> for some axis values; the axis after the last one is the execution
+    /// model.</summary>
+    internal static string Describe(IReadOnlyList<(int Axis, int Value)> values)
+    {
+        using var writer = new SourceWriter();
+        foreach (var (axis, value) in values)
+        {
+            writer.Append(writer.Length == 0 ? string.Empty : " ").Append(AxisName(axis)).Append('=')
+                .Append(ValueName(axis, value));
+        }
+
+        return writer.ToString();
+    }
+
+    /// <summary>Returns <c>form=tuple+call model=Stack</c> for the values of some axes; the axis after the last one is
+    /// the execution model.</summary>
+    internal static string Describe(IReadOnlyDictionary<int, HashSet<int>> values)
+    {
+        using var writer = new SourceWriter();
+        foreach (var (axis, set) in new SortedDictionary<int, HashSet<int>>(new Dictionary<int, HashSet<int>>(values)))
+        {
+            writer.Append(writer.Length == 0 ? string.Empty : " ").Append(AxisName(axis));
+            char separator = '=';
+            foreach (int value in new SortedSet<int>(set))
+            {
+                writer.Append(separator).Append(ValueName(axis, value));
+                separator = '+';
+            }
+        }
+
+        return writer.Length == 0 ? "every cell" : writer.ToString();
     }
 
     /// <summary>
@@ -316,6 +352,11 @@ internal static class MatrixAxes
         return true;
     }
 
+    private static string AxisName(int axis) => axis == All.Count ? "model" : All[axis].Name;
+
+    private static string ValueName(int axis, int value) =>
+        axis < All.Count ? All[axis].Values[value] : value == 1 ? "Stack" : "Auto";
+
     // An element of a four-element storage. The other elements hold values of their own, so that a write to the wrong
     // element shows.
     private static MatrixPlace Indexed(string name, Func<MatrixCellNames, string> declare, string member) =>
@@ -329,6 +370,17 @@ internal static class MatrixAxes
                     $"{storage}[2] = {c.Make("20")}; {storage}[3] = {c.Make("11")};";
             },
             c => c.Local("a") + member);
+
+    private static int[] CountValues()
+    {
+        int[] sizes = new int[All.Count];
+        for (int axis = 0; axis < sizes.Length; axis++)
+        {
+            sizes[axis] = All[axis].Values.Count;
+        }
+
+        return sizes;
+    }
 
     private static string R(MatrixCellNames c) => c.Local("r");
 

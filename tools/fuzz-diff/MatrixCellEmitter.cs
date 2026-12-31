@@ -27,7 +27,7 @@ internal sealed record MatrixKernel(int Cell, int[] Values, bool IsStack) : IBat
 internal static class MatrixCellEmitter
 {
     private const string KernelClass = "FuzzBatchKernels";
-    private const string Parameters = "int[] inA, int[] inB, int[] log, ulong[] checksum";
+    private const string Parameters = "int[] inA, int[] inB, int[] log, ulong[] last, ulong[] checksum";
     private const string SelfShuffle =
         $"Warp.ShuffleSync({FuzzSplitOracle.FullMaskLiteral}, ";
 
@@ -62,6 +62,9 @@ internal static class MatrixCellEmitter
 
     private static readonly HashSet<string> s_splitNames = FuzzSplitOracle.CollectSplitMethodNames(s_helpers);
 
+    // The twins of the helpers with split points, and the number of the first split point of a kernel
+    private static readonly (string Source, int FirstSite) s_helperTwins = BuildHelperTwins();
+
     /// <summary>Returns the kernel method of <paramref name="kernel"/>.</summary>
     internal static string RenderKernel(MatrixKernel kernel)
     {
@@ -92,27 +95,23 @@ internal static class MatrixCellEmitter
             writer.AppendLineIf(place.Declare(c).Length > 0, place.Declare(c));
             writer.AppendLine($"int {c.Local("r")};");
             writer.AppendLine(Statement(cell, form, c, x, element));
-            writer.AppendLine($"int {c.Local("last")} = {LastValue(place, storage, x, c.Counted)};");
+            writer.AppendLine(WriteLast(place, storage, x, c));
             writer.AppendLineIf(masked, $"{c.Local("r")} ^= (int)({c.Local("mask")} & 1u);");
-            writer.AppendLine($"checksum[{gid}] = ((ulong)(uint){c.Local("r")} << 32) | (uint){c.Local("last")};");
+            writer.AppendLine($"checksum[{gid}] = (uint){c.Local("r")};");
         }
 
         return writer.ToString();
     }
 
     /// <summary>
-    /// Returns the oracle twin of <paramref name="kernel"/>: the same C# without its split points and with the mask of
-    /// a full warp. <paramref name="refusal"/> says why there is none.
+    /// Returns the oracle twin of <paramref name="kernel"/>: the same C# with calls of <c>SplitTrace</c> for its split
+    /// points and with the mask of a full warp. <paramref name="refusal"/> says why there is none.
     /// </summary>
     internal static string? RenderTwin(MatrixKernel kernel, out string? refusal)
     {
-        var method = ParseMethod(RenderKernel(kernel));
-        method = method.ReplaceNodes(ActiveMaskReads(method), static (_, _) => SyntaxFactory.ParseExpression(
-            FuzzSplitOracle.FullMaskLiteral));
-        refusal = FuzzSplitOracle.Validate(method, s_splitNames);
-        return refusal is null
-            ? FuzzSyntaxHelpers.RenderFullNode(FuzzSplitOracle.BuildTwin(method, s_splitNames))
-            : null;
+        int site = s_helperTwins.FirstSite;
+        var twin = MatrixTwin.Build(ParseMethod(RenderKernel(kernel)), s_splitNames, ref site, out refusal);
+        return twin is null ? null : FuzzSyntaxHelpers.RenderFullNode(twin);
     }
 
     /// <summary>Returns the two source files of a batch.</summary>
@@ -123,6 +122,9 @@ internal static class MatrixCellEmitter
         FuzzCaseEmitter.AppendKernelsFileHeader(source, "Kassyi.Curius.Tests.Shared.Differential");
         source.AppendLine(CommonTypes);
         AppendTypedTypes(source);
+        source.AppendLine("#pragma warning disable CURI0018, CURI0107");
+        source.AppendLine(MatrixTwin.TraceSource);
+        source.AppendLine("#pragma warning restore CURI0018, CURI0107");
         using var cases = new SourceWriter();
         FuzzCaseEmitter.AppendCasesFileHeader(cases, "Kassyi.Curius.Tests.Shared.Differential");
         using (source.Scope($"public static unsafe partial class {KernelClass}"))
@@ -135,14 +137,7 @@ internal static class MatrixCellEmitter
 
             // The twins are host methods that SequentialOracle.RunEachThread runs once per thread
             source.AppendLine("#pragma warning disable CURI0018, CURI0107");
-            foreach (var helper in s_helpers)
-            {
-                if (s_splitNames.Contains(helper.Identifier.ValueText))
-                {
-                    source.AppendLine(FuzzSyntaxHelpers.RenderFullNode(FuzzSplitOracle.BuildTwin(helper, s_splitNames)));
-                }
-            }
-
+            source.AppendLine(s_helperTwins.Source);
             foreach (var kernel in kernels)
             {
                 source.AppendLine(RenderTwin(kernel, out string? refusal) ??
@@ -244,34 +239,56 @@ internal static class MatrixCellEmitter
         };
     }
 
-    private static string LastValue(MatrixPlace place, string storage, string x, bool counted)
+    // Writes the last value of x, or of each element, to the output. Every bit counts and nothing is added up, so that no
+    // difference is lost: a cast to int hides the upper half of a long and the fraction of a float.
+    private static string WriteLast(MatrixPlace place, string storage, string x, MatrixCellNames c)
     {
-        string member = counted ? ".V" : string.Empty;
-        return place.IsIndexed
-            ? $"(int){storage}[0]{member} + (int){storage}[1]{member} * 31 + (int){storage}[2]{member} * 961 + " +
-              $"(int){storage}[3]{member} * 29791"
-            : $"(int){x}";
+        if (!place.IsIndexed)
+        {
+            return WriteBits(x, 0, c);
+        }
+
+        using var writer = new SourceWriter();
+        for (int element = 0; element < 4; element++)
+        {
+            string index = element.ToString(CultureInfo.InvariantCulture);
+            writer.AppendLine(WriteBits($"{storage}[{index}]{(c.Counted ? ".V" : string.Empty)}", element, c));
+        }
+
+        return writer.ToString();
     }
 
-    private static List<InvocationExpressionSyntax> ActiveMaskReads(MethodDeclarationSyntax method)
+    private static string WriteBits(string value, int element, MatrixCellNames c)
     {
-        var reads = new List<InvocationExpressionSyntax>();
-        foreach (var node in method.DescendantNodes())
+        string copy = string.Create(CultureInfo.InvariantCulture, $"{c.Local("e")}N{element}");
+        string bits = c.Type switch
         {
-            if (node is InvocationExpressionSyntax
-                {
-                    Expression: MemberAccessExpressionSyntax
-                    {
-                        Expression: IdentifierNameSyntax { Identifier.ValueText: "Warp" },
-                        Name.Identifier.ValueText: "ActiveMask",
-                    },
-                } read)
+            "int" => $"(uint){copy}",
+            "byte" => copy,
+            "long" => $"(ulong){copy}",
+            "float" => $"*(uint*)&{copy}",
+            _ => throw new InvalidOperationException($"No bits for the type {c.Type}."),
+        };
+        return string.Create(
+            CultureInfo.InvariantCulture,
+            $"{c.Type} {copy} = {value}; last[{c.Local("gid")} * 4 + {element}] = {bits};");
+    }
+
+    private static (string Source, int FirstSite) BuildHelperTwins()
+    {
+        using var writer = new SourceWriter();
+        int site = 0;
+        foreach (var helper in s_helpers)
+        {
+            if (s_splitNames.Contains(helper.Identifier.ValueText))
             {
-                reads.Add(read);
+                var twin = MatrixTwin.Build(helper, s_splitNames, ref site, out string? refusal)
+                    ?? throw new InvalidOperationException($"{helper.Identifier.ValueText}: {refusal}");
+                writer.AppendLine(FuzzSyntaxHelpers.RenderFullNode(twin));
             }
         }
 
-        return reads;
+        return (writer.ToString(), site);
     }
 
     private static List<string> HelperSources()
@@ -344,7 +361,8 @@ internal static class MatrixCellEmitter
     private static string RenderCase(string name)
     {
         const string Arguments =
-            "b.Get<int>(\"inA\"), b.Get<int>(\"inB\"), b.Get<int>(\"log\"), b.Get<ulong>(\"checksum\")";
+            "b.Get<int>(\"inA\"), b.Get<int>(\"inB\"), b.Get<int>(\"log\"), " +
+            "b.Get<ulong>(\"last\"), b.Get<ulong>(\"checksum\")";
         return $$"""
             new("{{KernelClass}}.{{name}}")
             {
@@ -352,7 +370,16 @@ internal static class MatrixCellEmitter
             Seeds = [0, 1],
             Inputs = Inputs,
             Launch = static (b, s) => {{KernelClass}}.Launch{{name}}({{Arguments}}, gridDimX: s.GridX, blockDimX: s.BlockX),
-            Oracle = static (b, s) => SequentialOracle.RunEachThread(s, () => {{KernelClass}}.{{FuzzSplitOracle.OracleName(name)}}({{Arguments}})),
+            Oracle = static (b, s) =>
+            {
+            SplitTrace.Start();
+            SequentialOracle.RunEachThread(s, () =>
+            {
+            SplitTrace.BeginThread();
+            {{KernelClass}}.{{FuzzSplitOracle.OracleName(name)}}({{Arguments}});
+            SplitTrace.EndThread();
+            });
+            },
             },
             """;
     }

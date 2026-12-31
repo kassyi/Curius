@@ -18,6 +18,7 @@ internal static class MatrixBatchProgram
         .In("inA", inA)
         .In("inB", inB)
         .Out<int>("log", rows, ["log"], OutputPolicy.Exact)
+        .Out<ulong>("last", rows * 4, ["last"], OutputPolicy.Exact)
         .Out<ulong>("checksum", rows, ["value"], OutputPolicy.Exact);
         }
 
@@ -33,6 +34,12 @@ internal static class MatrixBatchProgram
 
         private static object Compare(DifferentialCase testCase, int index)
         {
+        // With this variable the harness runs one CUDA case and compares nothing
+        if (Environment.GetEnvironmentVariable(CudaTrapSubprocessRunner.TargetEnvVar) is not null)
+        {
+        return new { index, status = "not_compared", actual = CudaTrapSubprocessRunner.TargetEnvVar + " is set" };
+        }
+
         long before = StackLaunches();
         try
         {
@@ -48,17 +55,29 @@ internal static class MatrixBatchProgram
         index,
         status = report.HasFailures ? "mismatch" : "match",
         code = string.Join('+', paths) + ' ' + string.Join('+', columns),
-        compared = report.Paths.Count,
+        compared = report.ExecutedShapes.Count == 0 ? 0 : report.Paths.Count(p => report.Failures.All(f => f.Path != p.Path)),
         stack,
         column = first?.ColumnName,
         expected = first?.Expected,
-        actual = first?.Paths.First(static p => p.Differs).Value ?? report.Failures.FirstOrDefault()?.Exception.Message,
+        actual = first?.Paths.FirstOrDefault(static p => p.Differs)?.Value ?? report.Failures.FirstOrDefault()?.Exception.Message,
+        differences = report.Mismatches.Count + report.Failures.Count,
+        digest = Digest(report),
         };
         }
         catch (Exception ex)
         {
         return new { index, status = "oracle_error", actual = ex.Message };
         }
+        }
+
+        // Two kernels with the same digest differ from C# in the same cells, on the same paths and by the same values
+        private static string Digest(DifferentialReport report)
+        {
+        var lines = report.Mismatches
+        .Select(static m => $"{m.Seed} {m.Buffer} {m.Index} {m.Expected} {string.Join(' ', m.Paths.Select(static p => $"{p.Path}={p.Value}"))}")
+        .Concat(report.Failures.Select(static f => $"{f.Seed} {f.Path} {f.Exception.GetType().Name}"));
+        byte[] bytes = System.Text.Encoding.UTF8.GetBytes(string.Join('\n', lines));
+        return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes).AsSpan(0, 6));
         }
 
         private static long StackLaunches() =>
