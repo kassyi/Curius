@@ -259,7 +259,7 @@ internal static class CpuModelChoice
                 var hasStacks = path != CpuPath.Native || models.NativeStacksAvailable;
                 var isKept = !hasStacks || StateMachineKeeping.Keeps(kernel, !models.BuildsCpuPaths, stage);
                 // A using whose order is only not proven moves the kernel to stacks, and is no error without them
-                var prefersStacks = hasStacks && stage == CpuAnalysisStage.Lowered &&
+                var prefersStacks = isKept && hasStacks && stage == CpuAnalysisStage.Lowered &&
                                     StateMachineKeeping.PrefersStacks(kernel);
                 if (isKept && !prefersStacks)
                 {

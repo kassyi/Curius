@@ -1098,7 +1098,7 @@ public static partial class UsingSplitDifferentialKernels
         Log(log, t, 8);
     }
 
-    // None of the operands before the wait has an effect, so the state machine is not refused
+    // The wait changes none of the operands before it, so the state machine gives the C# value
     [GpuKernel(CpuExecutionModel.StateMachine)]
     public static void OperandsWithoutEffectOnStateMachineKernel(long[] log, int[] ones)
     {
@@ -1126,8 +1126,20 @@ public static partial class UsingSplitDifferentialKernels
             g = new UsingSplitRecorder { Log = log, Slot = t, Value = checked(Join(x + 1, Wait(log, t, 5))) },
             h = new UsingSplitRecorder { Log = log, Slot = t, Value = checked(Join(10 / x, Wait(log, t, 5))) },
             i = new UsingSplitRecorder { Log = log, Slot = t, Value = checked(Join(-x, Wait(log, t, 5))) },
-            j = new UsingSplitRecorder { Log = log, Slot = t, Value = checked(Join(ones[0], Wait(log, t, 5))) };
+            j = new UsingSplitRecorder { Log = log, Slot = t, Value = checked(Join(ones[0], Wait(log, t, 5))) },
+            k = a with { Value = Wait(log, t, 5) },
+            l = new UsingSplitRecorder
+            {
+                Log = log, Slot = t,
+                Value = Join(ones[0] switch { 0 => 4, _ => 6 }, Wait(log, t, ones[0]))
+            },
+            m = new UsingSplitRecorder
+            {
+                Log = log, Slot = t,
+                Value = Join(ones[0] switch { 0 => 4, _ => 6 }, Warp.ShuffleSync(0xFFFFFFFFu, ones[0], 0))
+            };
         Log(log, t, b.Value + c.Value + d.Value + e.Value + f.Value + g.Value + h.Value + i.Value + j.Value);
+        Log(log, t, k.Value + l.Value + m.Value);
     }
 
     // The order of a constructor or a setter that only fills the new value cannot be seen

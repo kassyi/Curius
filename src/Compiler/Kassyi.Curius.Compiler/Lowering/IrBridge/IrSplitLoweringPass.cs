@@ -49,7 +49,7 @@ internal sealed class IrSplitLoweringPass(SemanticModel semanticModel, IMethodSy
     public UsingSplitDecision Usings { get; private set; } = UsingSplitDecision.Unknown;
 
     /// <summary>
-    /// The split points that the state machine does not keep in the C# order around a <c>using</c>
+    /// The split points around a <c>using</c> that the state machine never keeps
     /// (<see cref="UsingSplitOrder.FindUnkept"/>).
     /// </summary>
     public ImmutableArray<InvocationExpressionSyntax> UnkeptUsingSplits { get; private set; } =
@@ -68,7 +68,7 @@ internal sealed class IrSplitLoweringPass(SemanticModel semanticModel, IMethodSy
         // [WHY] Read from the output, whatever the reason a using was left for: no IR, no plan, or a plan not applied
         Usings = UsingSplitDecision.Read(rewritten,
             SemanticModelExtensions.GetSyntaxTreeOrdinal(_semanticModel.Compilation, body.SyntaxTree));
-        UnkeptUsingSplits = UsingSplitOrder.FindUnkept(block, rewritten, _semanticModel);
+        UnkeptUsingSplits = UsingSplitOrder.FindUnkept(block);
         IsUsingOrderProven = UsingSplitOrder.IsProven(block, rewritten, _semanticModel);
         return rewritten;
     }
@@ -422,7 +422,7 @@ internal sealed class IrSplitLoweringPass(SemanticModel semanticModel, IMethodSy
             }
 
             // The same as for a pattern variable above, for a using declaration and the scope of a using, which run on
-            // stacks then (UsingSplitOrder.FindUnkept)
+            // stacks then (UsingSplitOrder.IsProven)
             if (_isInUsingScope && UsingSplitOrder.ReadsPatternVariableAtSplit(statement))
             {
                 return Left(source, IrSpillFallback.None, IrSpillApplySkip.NotMapped, plans);

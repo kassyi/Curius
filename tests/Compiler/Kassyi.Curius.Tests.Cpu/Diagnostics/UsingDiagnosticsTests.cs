@@ -62,7 +62,7 @@ public class UsingDiagnosticsTests
     }
 
     // Lines 32, 44 and 57: a pattern variable, and a switch expression in front of the split, in a kernel and in a
-    // device function. Line 178: a constructor in front of the split. The lowering reports each one too: csc drops the
+    // device function. Line 179: a constructor in front of the split. The lowering reports each one too: csc drops the
     // diagnostics of the analyzer when a declaration of the compilation has an error. LaterInitializerKernel is not
     // reported
     [Theory]
@@ -82,8 +82,8 @@ public class UsingDiagnosticsTests
                 (DiagnosticOrigin.Generator, 44, 67, 44, 74),
                 (Analyzer, 57, 67, 57, 74),
                 (DiagnosticOrigin.Generator, 57, 67, 57, 74),
-                (Analyzer, 178, 74, 178, 81),
-                (DiagnosticOrigin.Generator, 178, 74, 178, 81)
+                (Analyzer, 179, 74, 179, 81),
+                (DiagnosticOrigin.Generator, 179, 74, 179, 81)
             ],
             diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "barrier in the scope of a using"));
         Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.InternalCompilerError.Id));
@@ -91,7 +91,7 @@ public class UsingDiagnosticsTests
 
     // Line 117: DeclarationOnStateMachine asks for the state machine, which cannot keep a later initializer after a
     // barrier in a nested block. DeclarationOnStacks (line 124) is the same without the model and runs on stacks.
-    // Line 155: the wait writes what an earlier operand reads. Line 169, where it does not, is not reported
+    // The kernels after it, with an operand whose order is only not known, are accepted
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public async Task UsingDeclaration_OrderCannotBeKeptOnTheStateMachine_ReportsCuri0062AtSplit()
@@ -102,15 +102,13 @@ public class UsingDiagnosticsTests
         var run = await KernelDiagnostics.RunCompilationAsync(compilation, "Cpu",
             new Dictionary<string, string> { ["build_property.CuriusNativeStacksAvailable"] = "true" });
 
-        // mutant: UsingSplitOrder.IsRefuted false -> line 155 is not reported, and the switch expression reads what the
-        // wait wrote; IsRefuted true -> line 169 is reported
+        // mutant: UsingSplitOrder.FindUnkept with every later initializer -> the later kernels are reported
         var ranges = run.Generator
             .Select(static d => ReportedDiagnostic.From(DiagnosticOrigin.Generator, d))
             .ToImmutableArray()
             .Ranges(CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id);
         Assert.Contains((DiagnosticOrigin.Generator, 117, 68, 117, 75), ranges);
-        Assert.Contains((DiagnosticOrigin.Generator, 155, 64, 155, 86), ranges);
-        Assert.DoesNotContain(ranges, static range => range.Item2 is >= 124 and < 155 or > 155);
+        Assert.DoesNotContain(ranges, static range => range.Item2 >= 124);
     }
 
     // UsingInSwitchWithWhen: the state machine does not flatten a switch with a when clause, which is reported at its

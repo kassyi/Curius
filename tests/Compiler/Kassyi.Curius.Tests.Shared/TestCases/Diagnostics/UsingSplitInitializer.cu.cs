@@ -143,18 +143,19 @@ public static partial class UsingSplitInitializerKernels
         return value;
     }
 
-    // CURI0062: the wait writes the element that the switch expression reads
+    // Not reported: the wait gets the value of an element, not the array, and the member copy runs nothing
     [GpuKernel(CpuExecutionModel.StateMachine)]
     [SkipSnapshotConsistency("Diagnostics case")]
-    public static void ReadOfWrittenElementOnStateMachine(int[] log)
+    public static void ElementGivenToWaitOnStateMachine(int[] log)
     {
         using SplitInitializerResource a = new SplitInitializerResource { Log = log, Value = 1 },
             b = new SplitInitializerResource
             {
                 Log = log,
-                Value = Join(log[1] switch { 0 => 4, _ => 6 }, WaitAfterWrite(log, 5))
-            };
-        log[2] = b.Value;
+                Value = Join(log[1] switch { 0 => 4, _ => 6 }, Wait(log[2]))
+            },
+            c = a with { Value = Wait(5) };
+        log[2] = b.Value + c.Value;
     }
 
     // Not reported: the switch expression gives the same value after the wait

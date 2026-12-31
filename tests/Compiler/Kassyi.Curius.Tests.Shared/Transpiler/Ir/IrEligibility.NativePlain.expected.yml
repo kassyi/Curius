@@ -15693,12 +15693,12 @@
 - {file: "TestCases/Diagnostics/UsingSplitInitializer.cu.cs", method: "UsingSplitInitializerKernels.DeclarationOnStacks", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/UsingSplitInitializer.cu.cs", method: "UsingSplitInitializerKernels.DeclarationOnStateMachine", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/UsingSplitInitializer.cu.cs", method: "UsingSplitInitializerKernels.DeviceFunctionKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/UsingSplitInitializer.cu.cs", method: "UsingSplitInitializerKernels.ElementGivenToWaitOnStateMachine", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/UsingSplitInitializer.cu.cs", method: "UsingSplitInitializerKernels.Join", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/UsingSplitInitializer.cu.cs", method: "UsingSplitInitializerKernels.Join", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/UsingSplitInitializer.cu.cs", method: "UsingSplitInitializerKernels.LaterInitializerKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/UsingSplitInitializer.cu.cs", method: "UsingSplitInitializerKernels.OperandWithoutEffectOnStateMachine", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/UsingSplitInitializer.cu.cs", method: "UsingSplitInitializerKernels.PatternVariableKernel", kind: "Kernel", count: 1}
-- {file: "TestCases/Diagnostics/UsingSplitInitializer.cu.cs", method: "UsingSplitInitializerKernels.ReadOfWrittenElementOnStateMachine", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/UsingSplitInitializer.cu.cs", method: "UsingSplitInitializerKernels.SwitchBeforeSplit", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/UsingSplitInitializer.cu.cs", method: "UsingSplitInitializerKernels.SwitchBeforeSplitKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/UsingSplitInitializer.cu.cs", method: "UsingSplitInitializerKernels.UsingInSwitchWithWhen", kind: "Kernel", count: 1}

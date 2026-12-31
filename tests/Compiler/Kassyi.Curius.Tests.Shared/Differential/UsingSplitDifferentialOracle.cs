@@ -898,8 +898,20 @@ internal static class UsingSplitDifferentialOracle
             g = new UsingSplitRecorder { Log = log, Slot = t, Value = checked(Join(x + 1, Wait(log, t, 5))) },
             h = new UsingSplitRecorder { Log = log, Slot = t, Value = checked(Join(10 / x, Wait(log, t, 5))) },
             i = new UsingSplitRecorder { Log = log, Slot = t, Value = checked(Join(-x, Wait(log, t, 5))) },
-            j = new UsingSplitRecorder { Log = log, Slot = t, Value = checked(Join(ones[0], Wait(log, t, 5))) };
+            j = new UsingSplitRecorder { Log = log, Slot = t, Value = checked(Join(ones[0], Wait(log, t, 5))) },
+            k = a with { Value = Wait(log, t, 5) },
+            l = new UsingSplitRecorder
+            {
+                Log = log, Slot = t,
+                Value = Join(ones[0] switch { 0 => 4, _ => 6 }, Wait(log, t, ones[0]))
+            },
+            m = new UsingSplitRecorder
+            {
+                Log = log, Slot = t,
+                Value = Join(ones[0] switch { 0 => 4, _ => 6 }, ones[0])
+            };
         Log(log, t, b.Value + c.Value + d.Value + e.Value + f.Value + g.Value + h.Value + i.Value + j.Value);
+        Log(log, t, k.Value + l.Value + m.Value);
     }
 
     public static void FilledBeforeWaitOnStateMachine(int t, long[] log, int[] ones)
