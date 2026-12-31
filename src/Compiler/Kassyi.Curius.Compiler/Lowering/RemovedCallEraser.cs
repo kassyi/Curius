@@ -112,8 +112,8 @@ internal sealed class RemovedCallEraser : CSharpSyntaxRewriter
 
     /// <summary>
     /// <paramref name="visited"/>, the rewritten <paramref name="original"/>, without the initializers and incrementors
-    /// that are removed calls; the elements of both lists correspond one to one. The variables that a removed
-    /// initializer leaves to the loop are declared in a block around it: <c>{ int z; for (...) ... }</c>.
+    /// that are removed calls; the elements of both lists correspond one to one. The variables that they leave to the
+    /// loop are declared in a block around it: <c>{ int z; for (...) ... }</c>.
     /// </summary>
     public static StatementSyntax WithoutRemovedCalls(ForStatementSyntax original, ForStatementSyntax visited,
         SemanticModel semanticModel)
@@ -121,7 +121,7 @@ internal sealed class RemovedCallEraser : CSharpSyntaxRewriter
         var loop = visited
             .WithInitializers(WithoutRemovedCalls(original.Initializers, visited.Initializers, semanticModel))
             .WithIncrementors(WithoutRemovedCalls(original.Incrementors, visited.Incrementors, semanticModel));
-        var variables = RemovedCallVariables.FindInInitializers(original, semanticModel);
+        var variables = RemovedCallVariables.FindInLoopLists(original, semanticModel);
         return variables.IsEmpty
             ? loop
             : SyntaxFactory.Block(RemovedCallVariables.Declare(variables, original, semanticModel).Add(loop))

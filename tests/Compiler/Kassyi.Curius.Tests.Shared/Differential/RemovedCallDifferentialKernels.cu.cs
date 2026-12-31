@@ -66,8 +66,8 @@ internal static partial class RemovedCallExtensions
 }
 
 /// <summary>
-/// Kernels with calls of <c>[Conditional]</c> methods that C# removes: through <c>?.</c>, where neither the receiver nor
-/// an argument is evaluated, and with arguments that declare variables, which stay declared.
+/// Kernels with calls of <c>[Conditional]</c> methods that C# removes: through <c>?.</c>, where neither the receiver
+/// nor an argument is evaluated, and with arguments that declare variables, which stay declared.
 /// </summary>
 [SkipSnapshotConsistency("Verified by RemovedCallDifferentialTests on the managed, native and CUDA paths")]
 public static partial class RemovedCallDifferentialKernels
@@ -154,7 +154,9 @@ public static partial class RemovedCallDifferentialKernels
         Local(3);
 
         int i;
-        for (i = 0, point?.Trace(dst, col + 2, Count(dst, col + 2)); i < 2; i++, point?.Trace(dst, col + 2, Count(dst, col + 2)))
+        for (i = 0, point?.Trace(dst, col + 2, Count(dst, col + 2));
+             i < 2;
+             i++, point?.Trace(dst, col + 2, Count(dst, col + 2)))
         {
             dst[col + 2] += 10;
         }
@@ -185,8 +187,8 @@ public static partial class RemovedCallDifferentialKernels
             return;
         }
 
-        int col = t * 9;
-        for (int c = 0; c < 9; c++)
+        int col = t * 11;
+        for (int c = 0; c < 11; c++)
         {
             dst[col + c] = 0;
         }
@@ -257,6 +259,18 @@ public static partial class RemovedCallDifferentialKernels
         Trace(dst, col + 8, CountPoint(dst, col + 8, a[t]) is { } structure ? structure.X : 0);
         structure = new RemovedCallPoint { X = 3 };
         dst[col + 8] += whole.Value * 10 + structure.X;
+
+        for (i = 0; i < 2; i++, Trace(dst, col + 9, Assign(out int step, 5)), step = i + 2, dst[col + 9] += step)
+        {
+            dst[col + 9] = dst[col + 9] * 10 + i;
+        }
+
+        // The variable of the incrementor and the local of the body are two variables
+        for (i = 0; i < 2; i++, Trace(dst, col + 10, Assign(out int same, 5)))
+        {
+            int same = i + 1;
+            dst[col + 10] = dst[col + 10] * 10 + same;
+        }
     }
 
     [GpuKernel]
@@ -309,8 +323,8 @@ public static partial class RemovedCallDifferentialKernels
     public static void DeclaredVariablesAcrossBarrierKernel(int[] a, int[] dst)
     {
         int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
-        int col = t * 5;
-        for (int c = 0; c < 5; c++)
+        int col = t * 6;
+        for (int c = 0; c < 6; c++)
         {
             dst[col + c] = 0;
         }
@@ -349,5 +363,11 @@ public static partial class RemovedCallDifferentialKernels
         structure = new RemovedCallPoint { X = 3 };
         Gpu.SyncThreads();
         dst[col + 4] += whole.Value * 10 + structure.X;
+
+        for (k = 0; k < 2; k++, Trace(dst, col + 5, Assign(out int step, 5)), step = k + 2, dst[col + 5] += step)
+        {
+            Gpu.SyncThreads();
+            dst[col + 5] = dst[col + 5] * 10 + k;
+        }
     }
 }

@@ -54,8 +54,8 @@ public class RemovedCallDifferentialTests
 
     internal static readonly DifferentialCase s_declaredVariables = Case(
         RemovedCallDifferentialKernels.LaunchDeclaredVariablesKernel,
-        ["out", "pattern", "conditional_access", "labeled", "switch_section", "for_initializer", "lambda", "local_function",
-            "unwritten_type"]);
+        ["out", "pattern", "conditional_access", "labeled", "switch_section", "for_initializer", "lambda",
+            "local_function", "unwritten_type", "for_incrementor", "same_name_in_body"]);
 
     internal static readonly DifferentialCase s_memberBodies = Case(
         RemovedCallDifferentialKernels.LaunchMemberBodiesKernel,
@@ -69,8 +69,8 @@ public class RemovedCallDifferentialTests
 
     internal static readonly DifferentialCase s_declaredVariablesAcrossBarrier = BarrierCase(
         RemovedCallDifferentialKernels.LaunchDeclaredVariablesAcrossBarrierKernel,
-        ["out", "loop_body", "for_initializer", "conditional_access", "unwritten_type"],
-        static a => [unchecked(1 + a), 12, 34, 7, 23]);
+        ["out", "loop_body", "for_initializer", "conditional_access", "unwritten_type", "for_incrementor"],
+        static a => [unchecked(1 + a), 12, 34, 7, 23, 35]);
 
     [SkippableFact]
     [TestTarget(ExecutionTarget.GpuExecution)]

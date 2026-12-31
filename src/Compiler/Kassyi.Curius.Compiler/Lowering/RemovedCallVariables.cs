@@ -13,8 +13,9 @@ namespace Kassyi.Curius.Compiler.Lowering;
 internal static class RemovedCallVariables
 {
     /// <summary>
-    /// The variables that <paramref name="statement"/>, a statement of a list, leaves to the code around it when it is a
-    /// removed call, labeled or not; empty for any other statement, and for an embedded one, whose variables end with it.
+    /// The variables that <paramref name="statement"/>, a statement of a list, leaves to the code around it when it is
+    /// a removed call, labeled or not; empty for any other statement, and for an embedded one, whose variables end with
+    /// it.
     /// </summary>
     public static ImmutableArray<SingleVariableDesignationSyntax> Find(StatementSyntax statement, SemanticModel model)
     {
@@ -38,25 +39,33 @@ internal static class RemovedCallVariables
             : ImmutableArray<SingleVariableDesignationSyntax>.Empty;
     }
 
-    /// <summary>The variables that the removed initializers of <paramref name="loop"/> leave to the loop.</summary>
-    public static ImmutableArray<SingleVariableDesignationSyntax> FindInInitializers(ForStatementSyntax loop,
+    /// <summary>
+    /// The variables that the removed initializers and incrementors of <paramref name="loop"/> leave to the loop: those
+    /// of an initializer to all of it, those of an incrementor to the other incrementors.
+    /// </summary>
+    public static ImmutableArray<SingleVariableDesignationSyntax> FindInLoopLists(ForStatementSyntax loop,
         SemanticModel model)
     {
         var found = ImmutableArray.CreateBuilder<SingleVariableDesignationSyntax>();
-        foreach (var initializer in loop.Initializers)
+        AddFrom(loop.Initializers);
+        AddFrom(loop.Incrementors);
+        return found.ToImmutable();
+
+        void AddFrom(SeparatedSyntaxList<ExpressionSyntax> expressions)
         {
-            if (RemovedCalls.IsRemovedCall(initializer, model))
+            foreach (var expression in expressions)
             {
-                found.AddRange(FindUsed(initializer, loop, model));
+                if (RemovedCalls.IsRemovedCall(expression, model))
+                {
+                    found.AddRange(FindUsed(expression, loop, model));
+                }
             }
         }
-
-        return found.ToImmutable();
     }
 
     /// <summary>
-    /// <paramref name="statements"/>, each visited by <paramref name="rewriter"/>, with the declarations of the variables
-    /// of a removed call after it, or <see langword="null"/> when there is none to declare.
+    /// <paramref name="statements"/>, each visited by <paramref name="rewriter"/>, with the declarations of the
+    /// variables of a removed call after it, or <see langword="null"/> when there is none to declare.
     /// </summary>
     public static SyntaxList<StatementSyntax>? TryVisit(SyntaxList<StatementSyntax> statements,
         CSharpSyntaxRewriter rewriter, SemanticModel model)
@@ -128,7 +137,7 @@ internal static class RemovedCallVariables
         var found = ImmutableArray.CreateBuilder<SingleVariableDesignationSyntax>();
         foreach (var node in call.DescendantNodes(static n => n is not AnonymousFunctionExpressionSyntax))
         {
-            if (node is SingleVariableDesignationSyntax variable && IsNamed(variable, scope, model))
+            if (node is SingleVariableDesignationSyntax variable && IsUsed(variable, scope, model))
             {
                 found.Add(variable);
             }
@@ -137,13 +146,16 @@ internal static class RemovedCallVariables
         return found.ToImmutable();
     }
 
-    // By name: a local of the same name in a function inside the scope counts as well, which only declares the variable
-    // where it is not needed
-    private static bool IsNamed(SingleVariableDesignationSyntax variable, SyntaxNode scope, SemanticModel model)
+    // By symbol: a member or another local of the same name is no use of the variable, and declaring it beside that
+    // local can be CS0136. A name that resolves to nothing (a copy without its original span) counts as a use
+    private static bool IsUsed(SingleVariableDesignationSyntax variable, SyntaxNode scope, SemanticModel model)
     {
+        var local = GetLocal(variable, model);
         foreach (var node in RemovedCalls.DescendantNodesThatRun(scope, model))
         {
-            if (node is IdentifierNameSyntax name && name.Identifier.ValueText == variable.Identifier.ValueText)
+            if (node is IdentifierNameSyntax name &&
+                name.Identifier.ValueText == local.Name &&
+                (model.GetSymbol(name) is not { } symbol || SymbolEqualityComparer.Default.Equals(symbol, local)))
             {
                 return true;
             }

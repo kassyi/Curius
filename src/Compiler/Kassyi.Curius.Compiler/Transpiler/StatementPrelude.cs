@@ -95,8 +95,9 @@ internal static class StatementPrelude
     }
 
     /// <summary>
-    /// Writes <c>&lt;type&gt; &lt;name&gt;;</c> for each variable that <paramref name="removed"/>, a call that C# removes,
-    /// leaves to the statements after it (<see cref="RemovedCallVariables"/>), unless its scope declares it earlier.
+    /// Writes <c>&lt;type&gt; &lt;name&gt;;</c> for each variable that <paramref name="removed"/>, a call that C#
+    /// removes, leaves to the statements after it (<see cref="RemovedCallVariables"/>), unless its scope declares it
+    /// earlier.
     /// </summary>
     public static void EmitVariablesOfRemovedCall(ExpressionStatementSyntax removed, ref TranspileContext context)
     {

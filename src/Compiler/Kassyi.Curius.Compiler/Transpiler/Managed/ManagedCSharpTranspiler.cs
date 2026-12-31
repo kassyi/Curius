@@ -495,7 +495,8 @@ internal static class ManagedCSharpTranspiler
     {
         // The generated file defines other symbols than the user's (RemovedCalls.GetSymbolsToDefine), so C# would keep
         // the call there
-        if (RemovedCallEraser.WithEmptyBodyIfRemoved(declaration, method, semanticModel) is MethodDeclarationSyntax emptied &&
+        if (RemovedCallEraser.WithEmptyBodyIfRemoved(declaration, method, semanticModel) is
+                MethodDeclarationSyntax emptied &&
             emptied != method)
         {
             return emptied;
