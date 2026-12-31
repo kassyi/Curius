@@ -29,6 +29,11 @@ public partial struct FormNumber
     public static implicit operator FormNumber(int value) => new() { Value = value };
 }
 
+public partial class FormObject
+{
+    public int First;
+}
+
 // One deconstructing assignment per method: the ones that are opened into plain statements
 [SkipSnapshotConsistency("Read by the tests of the opening, which turn it on")]
 public static partial class ListedDeconstructions
@@ -327,5 +332,38 @@ public static partial class OtherDeconstructions
     {
         int x, y;
         (x, y) = (p, p++);
+    }
+
+    [GpuDeviceFunction]
+    public static void FieldOfAnObject(FormObject item)
+    {
+        int y;
+        (item.First, y) = (1, 2);
+    }
+
+    [GpuDeviceFunction]
+    public static void FunctionInAValue(int p)
+    {
+        int x, y;
+        (x, y) = (((System.Func<int, int>)(static v => v + 1))(p), p);
+    }
+
+    [GpuDeviceFunction]
+    public static void ReferenceInAValue(bool c, int p, int q)
+    {
+        int x, y;
+        (x, y) = (c ? ref p : ref q, p);
+    }
+
+    public partial struct Holder
+    {
+        public int Value;
+
+        [GpuDeviceFunction]
+        public void InstanceMethod(int x, int y)
+        {
+            (x, y) = (y, x);
+            Value = x;
+        }
     }
 }

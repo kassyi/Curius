@@ -17998,6 +17998,8 @@
 - {file: "TestCases/NativeApi/GenericIntrinsicCalls.cu.cs", method: "GenericIntrinsicCallKernels.CopyAndReleaseKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "FormPair.Deconstruct", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "FormPair.Deconstruct", reason: "None", count: 1}
+- {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "Holder.InstanceMethod", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "Holder.InstanceMethod", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "ListedDeconstructions.Conversions", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "ListedDeconstructions.Conversions", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "ListedDeconstructions.DiscardedConstants", kind: "DeviceFunction", count: 1}
@@ -18036,8 +18038,12 @@
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.DeconstructMethod", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.ExpressionBody", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.ExpressionBody", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
+- {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.FieldOfAnObject", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.FieldOfAnObject", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.FromTheEnd", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.FromTheEnd", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
+- {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.FunctionInAValue", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.FunctionInAValue", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.Generic", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.Generic", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.InASwitchSection", kind: "DeviceFunction", count: 1}
@@ -18060,6 +18066,8 @@
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.PointerTarget", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.PropertyTarget", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.PropertyTarget", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
+- {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.ReferenceInAValue", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.ReferenceInAValue", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.ReferenceLocal", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.ReferenceLocal", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.ReferenceParameters", kind: "DeviceFunction", count: 1}

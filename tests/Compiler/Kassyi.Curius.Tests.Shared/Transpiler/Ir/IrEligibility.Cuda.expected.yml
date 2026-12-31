@@ -9062,6 +9062,7 @@
 - {file: "TestCases/Marshaling/ProtectedNestedLauncherSource.cs", method: "ProtectedLauncherBase.SumProtectedPayload", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Marshaling/ProtectedNestedLauncherSource.cs", method: "ProtectedLauncherBase.SumProtectedPayload", unsupported: "Cuda:IrDefaultValue/Default", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "FormPair.Deconstruct", reason: "None", count: 1}
+- {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "Holder.InstanceMethod", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "ListedDeconstructions.Conversions", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "ListedDeconstructions.DiscardedConstants", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "ListedDeconstructions.Discards", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
@@ -9085,7 +9086,9 @@
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.ConditionalTuple", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.DeconstructMethod", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.ExpressionBody", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
+- {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.FieldOfAnObject", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.FromTheEnd", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
+- {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.FunctionInAValue", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.Generic", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.InASwitchSection", reason: "OpaqueNode", detail: "UnsupportedOperation/SwitchStatement", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.InTheHeadOfALoop", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
@@ -9097,6 +9100,7 @@
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.PatternInAValue", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.PointerTarget", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.PropertyTarget", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
+- {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.ReferenceInAValue", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.ReferenceLocal", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.ReferenceParameters", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.Select", reason: "None", count: 1}

@@ -45,13 +45,13 @@ public class DeconstructionScopeTests
     {
         var others = OpenedCompilations.GetMethod(s_forms.Value, "HostMethod").Parent;
         Assert.NotNull(others);
-        var forms = others.ChildNodes()
+        var forms = others.DescendantNodes()
             .OfType<MethodDeclarationSyntax>()
             .Where(static method => method.DescendantNodes().Any(DeconstructionScope.IsDeconstruction))
             .ToArray();
 
         // A form that is added to the test case is checked without a row of its own
-        Assert.Equal(27, forms.Length);
+        Assert.Equal(31, forms.Length);
         Assert.Equal(OtherForms, ((ClassDeclarationSyntax)others).Identifier.ValueText);
         Assert.All(forms, static form =>
             Assert.True(form.IsEquivalentTo(OpenedCompilations.Open(s_forms.Value, form.Identifier.ValueText)),
