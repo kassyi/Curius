@@ -32,6 +32,8 @@ export function makeRemote(overrides: Partial<RemoteSpec> = {}): RemoteSpec {
     maxJobMinutes: 30,
     sshOptions: ["-o", "ConnectTimeout=5"],
     keepBuildServersWarm: true,
+    folders: 1,
+    minFreeMb: 40 * 1024,
     probe: null,
     ...overrides,
   };

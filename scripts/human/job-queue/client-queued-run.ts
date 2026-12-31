@@ -107,6 +107,7 @@ export class QueuedRun {
   private worktree: string | null = null;
   /** Where the command's projects and scripts lie (git), for the estimate keys; resolved at the first registration. */
   private places: Record<string, PathPlace> | null = null;
+  private declaredScript = false;
   /** Precomputed estimate keys when plugins are active; resolved once at the first registration. */
   private keys: CommandKeys | null = null;
   /** Precomputed memory budget when plugins are active and !gpuTurn; resolved once at the first registration. */
@@ -456,6 +457,7 @@ export class QueuedRun {
         plugins: this.plugins,
         context: this.plugins !== undefined ? this.contextOf(this.plugins) : undefined,
         remoteName,
+        declaredScript: this.declaredScript,
         marker: this.mark,
       },
       (c) => this.started(c),
@@ -878,6 +880,7 @@ export class QueuedRun {
     resolvedMemoryMb?: number;
     offload?: OffloadPreference;
     reason?: string;
+    declaredScript?: boolean;
   } {
     if (this.gpuTurn) {
       return { done: true, ok: true };
@@ -931,6 +934,7 @@ export class QueuedRun {
       resolvedMemoryMb,
       offload: decision.offload,
       reason: decision.reason,
+      declaredScript: decision.declaredScript,
     };
   }
 
@@ -947,7 +951,8 @@ export class QueuedRun {
     const hasPlugins = this.plugins !== undefined && this.plugins.plugins.length > 0;
     let offload = sync.offload ?? "never";
     let reason = sync.reason;
-    if (offload !== "never" && hasPlugins) {
+    // The author of a declared script answered for it: the plugins judge test commands
+    if (offload !== "never" && hasPlugins && sync.declaredScript !== true) {
       const answer = await (this.plugins as PluginHost).checkOffload(
         options.command,
         { remoteForced: options.remote === true, places: sync.places ?? {} },
@@ -977,6 +982,7 @@ export class QueuedRun {
       prefix(reason);
     }
     this.offload = offload;
+    this.declaredScript = sync.declaredScript === true;
     return true;
   }
 

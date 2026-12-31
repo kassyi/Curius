@@ -76,8 +76,8 @@ function lstatOrNull(target: string): fs.Stats | null {
   }
 }
 
-/** Writes `text` to the local file of `log`; throws when a link or a folder stands in the way. */
-function writeLocal(log: RemoteLogFile, text: string): void {
+/** Writes `content` to the local file of `log`; throws when a link or a folder stands in the way. */
+export function writeLocal(log: Pick<RemoteLogFile, "root" | "local">, content: string | Buffer): void {
   const segments = log.local.split("/");
   let current = log.root;
   for (const [index, segment] of segments.entries()) {
@@ -94,7 +94,7 @@ function writeLocal(log: RemoteLogFile, text: string): void {
   }
   const target = path.join(log.root, ...segments);
   fs.mkdirSync(path.dirname(target), { recursive: true });
-  fs.writeFileSync(target, text);
+  fs.writeFileSync(target, content);
 }
 
 /** Keeps the local files of a remote run's logs true from its start to its end. */
