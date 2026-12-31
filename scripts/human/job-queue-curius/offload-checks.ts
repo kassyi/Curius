@@ -416,6 +416,8 @@ export function checkOffloadClassification(assert: AssertModule, host: PluginHos
     maxJobMinutes: 30,
     sshOptions: [],
     keepBuildServersWarm: true,
+    folders: 1,
+    minFreeMb: 0,
     probe: null,
   };
 
@@ -674,6 +676,8 @@ export function checkCuriusEnvAllowlist(assert: AssertModule, host: PluginHost, 
     maxJobMinutes: 30,
     sshOptions: [],
     keepBuildServersWarm: true,
+    folders: 1,
+    minFreeMb: 0,
     probe: null,
   };
 

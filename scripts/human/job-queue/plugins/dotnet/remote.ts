@@ -232,7 +232,9 @@ export function dotnetRemoteOffload(): RemoteOffloadContribution {
       program === "dotnet" && option === "-p" ? subcommand === "run" : undefined,
     pathExtensions: DotnetPathExtensions,
     collectDirOptions: ["--results-directory"],
-    defaultEnv: { DiffEngine_Disabled: "true" },
+    // A worker without internet access waits for the vulnerability data in every restore and never gets it, so the audit
+    // finds nothing there; it runs here and in CI
+    defaultEnv: { DiffEngine_Disabled: "true", NuGetAudit: "false" },
     allowedEnv: DotnetAllowedEnv,
     localOnlyEnv: DotnetLocalOnlyEnv,
     syncExcludePrefixes: ["TestResults/", "BenchmarkDotNet.Artifacts/"],
