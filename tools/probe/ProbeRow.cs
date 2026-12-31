@@ -7,6 +7,7 @@ namespace Kassyi.Curius.Tools.Probe;
 /// <param name="Managed">The result of the managed path.</param>
 /// <param name="Native">The result of the native path.</param>
 /// <param name="Expected">The result of the kernel run as C#, or <see langword="null"/> without one.</param>
+/// <param name="Oracle">The result of the kernel run as plain C# by threads, or why it has none.</param>
 /// <param name="Detail">What the columns do not say, such as the text of a build error.</param>
 internal sealed record ProbeRow(
     string Kernel,
@@ -15,7 +16,8 @@ internal sealed record ProbeRow(
     string Managed,
     string Native,
     string Detail = "",
-    string? Expected = null)
+    string? Expected = null,
+    string? Oracle = null)
 {
     /// <summary>The result of a kernel that did not run although nothing reported it.</summary>
     public const string NotRun = "not run";

@@ -17,6 +17,7 @@ internal sealed class ProbeCase
     private readonly int _startOfTypes;
     private readonly Dictionary<ProbeKernel, List<TextSpan>> _spans = [];
     private readonly List<(TextSpan Span, string Id)> _renames = [];
+    private readonly Dictionary<ProbeKernel, string> _launchers = [];
 
     private ProbeCase(string name, SourceText text, int endOfStatements, int startOfTypes)
     {
@@ -117,6 +118,7 @@ internal sealed class ProbeCase
             var kernel = new ProbeKernel(id, name, methodName);
             result.Kernels.Add(kernel);
             result._spans.Add(kernel, [statement.Span, methods[methodName].Span]);
+            result._launchers.Add(kernel, Launcher(kernel, methods[methodName]));
         }
 
         foreach (string methodName in methods.Keys)
@@ -141,9 +143,10 @@ internal sealed class ProbeCase
 
     /// <summary>
     /// Returns the source with only <paramref name="kernels"/>. No line moves: a kernel left out leaves empty lines, and
-    /// the markers stand in comments on the first and last line of what belongs to a kernel.
+    /// the markers stand in comments on the first and last line of what belongs to a kernel. With
+    /// <paramref name="withLaunchers"/>, each kernel is followed by a launcher that runs it as plain C#.
     /// </summary>
-    public string Render(IReadOnlyList<ProbeKernel> kernels)
+    public string Render(IReadOnlyList<ProbeKernel> kernels, bool withLaunchers = false)
     {
         var kept = new HashSet<ProbeKernel>(kernels);
         string barrier = kernels.Count > 1 ? $" /*{kernels[0].Id} {kernels[1].Id}*/" : string.Empty;
@@ -163,7 +166,8 @@ internal sealed class ProbeCase
                 if (kept.Contains(kernel))
                 {
                     changes.Add(new TextChange(new TextSpan(span.Start, 0), $"/*{kernel.Id}*/ "));
-                    changes.Add(new TextChange(new TextSpan(span.End, 0), $" /*{kernel.Id}*/"));
+                    string launcher = withLaunchers && span == _spans[kernel][^1] ? _launchers[kernel] : string.Empty;
+                    changes.Add(new TextChange(new TextSpan(span.End, 0), $"{launcher} /*{kernel.Id}*/"));
                 }
                 else
                 {
@@ -199,6 +203,25 @@ internal sealed class ProbeCase
 
         writer.Write(_text.ToString(TextSpan.FromBounds(position, _text.Length)));
         return writer.ToString();
+    }
+
+    // Parameters by reference make the lambda an error of the C# compiler: such a kernel has no expected value
+    private static string Launcher(ProbeKernel kernel, MethodDeclarationSyntax method)
+    {
+        var parameters = new List<string>();
+        var arguments = new List<string>();
+        foreach (var parameter in method.ParameterList.Parameters)
+        {
+            parameters.Add($"{parameter.Modifiers} {parameter.Type} {parameter.Identifier}, ");
+            arguments.Add(parameter.Identifier.Text);
+        }
+
+        return $" public static void Launch{kernel.MethodName}{kernel.Id}({string.Concat(parameters)}" +
+            "int gridDimX = 1, int gridDimY = 1, int gridDimZ = 1, " +
+            "int blockDimX = 1, int blockDimY = 1, int blockDimZ = 1) => " +
+            "global::Kassyi.Curius.Core.OracleBlock.Launch(" +
+            $"() => {kernel.MethodName}{kernel.Id}({string.Join(", ", arguments)}), " +
+            "(gridDimX, gridDimY, gridDimZ), (blockDimX, blockDimY, blockDimZ));";
     }
 
     private static bool IsKernel(MethodDeclarationSyntax method)

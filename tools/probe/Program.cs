@@ -20,9 +20,20 @@ try
     bool isMissing = false;
     foreach (var probeCase in cases)
     {
+        var oracle = ProbeOracle.None;
+        if (Array.IndexOf(options.Skip, "oracle") < 0)
+        {
+            var oracleClock = Stopwatch.StartNew();
+            oracle = ProbeOracle.Run(
+                Path.Combine(options.OutDir, $"{probeCase.Name}.oracle"), probeCase, KernelsOf(options, probeCase));
+            Log(string.Create(
+                CultureInfo.InvariantCulture,
+                $"{probeCase.Name}: {oracle.Expected.Count} expected values from C# in {oracleClock.Elapsed.TotalSeconds:F1} s"));
+        }
+
         foreach (string config in options.Configs)
         {
-            isMissing |= RunCase(repoRoot, options, probeCase, config);
+            isMissing |= RunCase(repoRoot, options, probeCase, oracle, config);
         }
     }
 
@@ -34,41 +45,23 @@ catch (KernelBatchAbortException ex)
     return 2;
 }
 
-bool RunCase(string repoRoot, ProbeOptions options, ProbeCase probeCase, string config)
+bool RunCase(string repoRoot, ProbeOptions options, ProbeCase probeCase, ProbeOracle oracle, string config)
 {
     var clock = Stopwatch.StartNew();
-    var kernels = options.Only.Length == 0
-        ? probeCase.Kernels
-        : probeCase.Kernels.FindAll(k => Array.IndexOf(options.Only, k.Name) >= 0);
-    if (kernels.Count == 0)
-    {
-        throw new KernelBatchAbortException($"{probeCase.Name}: no kernel to run.");
-    }
+    var kernels = KernelsOf(options, probeCase);
 
     string workDir = Path.Combine(options.OutDir, $"{probeCase.Name}.{config}");
     var project = new ProbeProject(repoRoot, workDir, probeCase.Name, config);
-    string source = probeCase.Render(kernels);
-    var diagProject = project.WriteDiagnostics(source);
-    var build = KernelBatchProcess.Run(
-        "dotnet",
-        KernelBatchBuild.BuildArguments(
-            diagProject.ProjectPath, File.Exists(diagProject.AssetsFile), "--no-dependencies"),
-        repoRoot,
-        KernelBatchBuild.BuildTimeoutMs);
-    string output = build.Stdout + build.Stderr;
-    File.WriteAllText(Path.Combine(workDir, "diag-build.log"), output);
-    var diagnostics = ProbeDiagnostics.Read(output, project.CasePath, probeCase, kernels);
-    if (build.Status != 0 && diagnostics.Codes.Count == 0 && diagnostics.Shared.Count == 0)
-    {
-        throw new KernelBatchAbortException($"The build of {diagProject.ProjectPath} failed without an error line.");
-    }
-
+    var diagnostics = Array.IndexOf(options.Skip, "diag") < 0
+        ? Diagnose(repoRoot, workDir, project, probeCase, kernels)
+        : new ProbeDiagnostics([], []);
     double diagSeconds = clock.Elapsed.TotalSeconds;
+    Environment.SetEnvironmentVariable("CURIUS_PROBE_EXPECTED", oracle.ExpectedPath);
     var runner = new ProbeRunner(repoRoot, workDir, probeCase, project, diagnostics);
     var rows = new Dictionary<string, ProbeRow>(StringComparer.Ordinal);
     foreach (var row in runner.Run(kernels))
     {
-        rows.Add(row.Kernel, row);
+        rows.Add(row.Kernel, row with { Oracle = oracle.TextOf(row.Kernel) });
     }
 
     var ordered = kernels.ConvertAll(k => rows[k.Name]);
@@ -93,6 +86,41 @@ bool RunCase(string repoRoot, ProbeOptions options, ProbeCase probeCase, string 
         $"build {runner.BuildTime.TotalSeconds:F1} s, run {runner.RunTime.TotalSeconds:F1} s, " +
         $"total {clock.Elapsed.TotalSeconds:F1} s; {jsonPath}"));
     return missing > 0;
+}
+
+static List<ProbeKernel> KernelsOf(ProbeOptions options, ProbeCase probeCase)
+{
+    var kernels = options.Only.Length == 0
+        ? probeCase.Kernels
+        : probeCase.Kernels.FindAll(k => Array.IndexOf(options.Only, k.Name) >= 0);
+    return kernels.Count > 0
+        ? kernels
+        : throw new KernelBatchAbortException($"{probeCase.Name}: no kernel to run.");
+}
+
+static ProbeDiagnostics Diagnose(
+    string repoRoot,
+    string workDir,
+    ProbeProject project,
+    ProbeCase probeCase,
+    List<ProbeKernel> kernels)
+{
+    var diagProject = project.WriteDiagnostics(probeCase.Render(kernels));
+    var build = KernelBatchProcess.Run(
+        "dotnet",
+        KernelBatchBuild.BuildArguments(
+            diagProject.ProjectPath, File.Exists(diagProject.AssetsFile), "--no-dependencies"),
+        repoRoot,
+        KernelBatchBuild.BuildTimeoutMs);
+    string output = build.Stdout + build.Stderr;
+    File.WriteAllText(Path.Combine(workDir, "diag-build.log"), output);
+    var diagnostics = ProbeDiagnostics.Read(output, project.CasePath, probeCase, kernels);
+    if (build.Status != 0 && diagnostics.Codes.Count == 0 && diagnostics.Shared.Count == 0)
+    {
+        throw new KernelBatchAbortException($"The build of {diagProject.ProjectPath} failed without an error line.");
+    }
+
+    return diagnostics;
 }
 
 static void Log(string text) => Console.Out.WriteLine("[probe] " + text);

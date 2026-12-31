@@ -25,17 +25,19 @@ internal sealed class ProbeProject(string repoRoot, string workDir, string caseN
     {
         Directory.CreateDirectory(workDir);
         KernelBatchWorkspace.WriteIfChanged(CasePath, source);
-        KernelBatchWorkspace.WriteIfChanged(Path.Combine(workDir, "Probe.cs"), ReadHarness());
+        KernelBatchWorkspace.WriteIfChanged(Path.Combine(workDir, "Probe.cs"), ReadHarness("Probe.cs"));
+        KernelBatchWorkspace.WriteIfChanged(Path.Combine(workDir, "ProbeRun.cs"), ReadHarness("ProbeRun.cs"));
         KernelBatchWorkspace.WriteIfChanged(
             Path.Combine(workDir, "Directory.Build.props"), KernelBatchWorkspace.BuildDirectoryBuildProps());
         KernelBatchWorkspace.WriteIfChanged(Path.Combine(workDir, name + ".csproj"), BuildXml(property));
         return KernelBatchProject.Create(workDir, name);
     }
 
-    private static string ReadHarness()
+    /// <summary>Returns a file of the harness, which the projects compile.</summary>
+    public static string ReadHarness(string name)
     {
-        using var stream = typeof(ProbeProject).Assembly.GetManifestResourceStream("Probe.cs")
-            ?? throw new InvalidOperationException("The tool was built without its Probe.cs resource.");
+        using var stream = typeof(ProbeProject).Assembly.GetManifestResourceStream(name)
+            ?? throw new InvalidOperationException($"The tool was built without its {name} resource.");
         using var reader = new StreamReader(stream);
         return reader.ReadToEnd();
     }
@@ -68,6 +70,7 @@ internal sealed class ProbeProject(string repoRoot, string workDir, string caseN
                 <CompilerVisibleProperty Include="CuriusTargetDialect" />
                 <Compile Include="{caseName}.cu.cs" />
                 <Compile Include="Probe.cs" />
+                <Compile Include="ProbeRun.cs" />
                 <ProjectReference Include="{root}/src/Core/Kassyi.Curius.Core/Kassyi.Curius.Core.csproj" />
                 <ProjectReference Include="{root}/src/Runtime/Kassyi.Curius.Runtime/Kassyi.Curius.Runtime.csproj" />
                 <ProjectReference Include="{root}/src/ZeroAlloc/Kassyi.ZeroAlloc.Linq/Kassyi.ZeroAlloc.Linq.csproj" />
