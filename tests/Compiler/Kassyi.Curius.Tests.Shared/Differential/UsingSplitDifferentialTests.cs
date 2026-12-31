@@ -443,6 +443,16 @@ public class UsingSplitDifferentialTests
                     log, ones, blockDimX: Lanes),
             UsingSplitDifferentialOracle.FilledBeforeShuffleOnStateMachine);
 
+    // mutant: the check of ReadsPatternVariableAtSplit in IrSplitLoweringPass.Lower removed -> CS0103
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_PatternInFirstWait_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, ones) =>
+                UsingSplitDifferentialKernels.LaunchPatternInFirstWaitKernel(
+                    log, ones, blockDimX: Lanes),
+            UsingSplitDifferentialOracle.PatternInFirstWait);
+
     // mutant: UsingSplitOrder.AddAroundUsing empty -> the kernel runs on the state machine, which loses the write
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]

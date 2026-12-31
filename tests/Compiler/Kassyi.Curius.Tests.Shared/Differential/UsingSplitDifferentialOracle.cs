@@ -586,6 +586,17 @@ internal static class UsingSplitDifferentialOracle
         Log(log, t, 8);
     }
 
+    public static void PatternInFirstWait(int t, long[] log, int[] ones)
+    {
+        using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+            b = new UsingSplitRecorder
+            {
+                Log = log, Slot = t,
+                Value = ones[0] is int p ? Wait(log, t, p) : 0
+            };
+        Log(log, t, a.Value + b.Value);
+    }
+
     public static void PatternBeforeWait(int t, long[] log, int[] ones)
     {
         {

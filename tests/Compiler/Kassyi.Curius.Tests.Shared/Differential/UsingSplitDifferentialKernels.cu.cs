@@ -839,6 +839,20 @@ public static partial class UsingSplitDifferentialKernels
         Log(log, t, 8);
     }
 
+    // No split in front of the using, so only the pattern variable moves the kernel to stacks
+    [GpuKernel]
+    public static void PatternInFirstWaitKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+            b = new UsingSplitRecorder
+            {
+                Log = log, Slot = t,
+                Value = ones[0] is int p ? Wait(log, t, p) : 0
+            };
+        Log(log, t, a.Value + b.Value);
+    }
+
     [GpuKernel]
     public static void PatternBeforeWaitKernel(long[] log, int[] ones)
     {

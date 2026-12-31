@@ -5613,6 +5613,7 @@
 - {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.OutVariablesKernel", kind: "Kernel", count: 1}
 - {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.OverflowBeforeWaitKernel", kind: "Kernel", count: 1}
 - {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.PatternBeforeWaitKernel", kind: "Kernel", count: 1}
+- {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.PatternInFirstWaitKernel", kind: "Kernel", count: 1}
 - {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.RefReturnBesideCheckedBlockKernel", kind: "Kernel", count: 1}
 - {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.ReturnInScopeKernel", kind: "Kernel", count: 1}
 - {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.SameNameOfTwoTypesKernel", kind: "Kernel", count: 1}
