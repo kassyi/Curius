@@ -1,4 +1,5 @@
 #nullable enable
+#pragma warning disable RS0030, SA1611, SA1615, SA1618 // One file goes into each case and into the tests of the tool, not into a product
 using System;
 using System.Collections.Generic;
 

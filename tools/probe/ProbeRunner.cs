@@ -155,9 +155,9 @@ internal sealed class ProbeRunner(
 
     private static bool AreOfCurius(string codes)
     {
-        foreach (string code in codes.Split('+'))
+        foreach (var range in codes.AsSpan().Split('+'))
         {
-            if (!code.StartsWith("CURI", StringComparison.Ordinal))
+            if (!codes.AsSpan(range).StartsWith("CURI", StringComparison.Ordinal))
             {
                 return false;
             }
