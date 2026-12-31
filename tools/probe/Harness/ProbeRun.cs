@@ -18,18 +18,19 @@ public static partial class Probe
         bool hasNative = Directory.GetFiles(
             AppContext.BaseDirectory, "Kassyi.Curius.Kernels_*", SearchOption.AllDirectories).Length > 0;
 
-        // The results of the kernels run as plain C# by threads, for those that KernelExecution.CSharp refuses
-        var oracle = Environment.GetEnvironmentVariable("CURIUS_PROBE_EXPECTED") is { } path
-            ? JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(path)) ?? []
-            : [];
+        // The results of the kernels run as plain C# by threads; null when C# gives none
+        string path = Environment.GetEnvironmentVariable("CURIUS_PROBE_EXPECTED")
+            ?? throw new InvalidOperationException("Run this program through the probe tool.");
+        var oracle = JsonSerializer.Deserialize<Dictionary<string, string?>>(File.ReadAllText(path)) ?? [];
         for (int i = int.Parse(args[0], CultureInfo.InvariantCulture); i < s_entries.Count; i++)
         {
             var entry = s_entries[i];
             string? expected = null;
-            if (!entry.IsCheck)
+            if (!entry.IsCheck && !oracle.TryGetValue(entry.Name, out expected))
             {
+                // It calls more of Curius than that run knows, so only the runtime can run it as C#
                 expected = Launch(entry, KernelExecution.CSharp, out bool isUnsupported);
-                expected = isUnsupported ? oracle.GetValueOrDefault(entry.Name) : expected;
+                expected = isUnsupported ? null : expected;
             }
 
             string managed = Judge(entry, expected, Launch(entry, KernelExecution.Managed, out _));

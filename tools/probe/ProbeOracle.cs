@@ -8,17 +8,17 @@ namespace Kassyi.Curius.Tools.Probe;
 /// </summary>
 /// <param name="Expected">The result of each kernel that has one, by its registered name.</param>
 /// <param name="Reasons">Why the other kernels have none.</param>
-/// <param name="ExpectedPath">The JSON file of <paramref name="Expected"/>, or <see langword="null"/> without one.</param>
+/// <param name="ExpectedPath">
+/// The JSON file with the result of each kernel that ran, <see langword="null"/> for one that C# gives none. A kernel that
+/// is not in it did not compile without Curius, which says nothing about its result.
+/// </param>
 internal sealed record ProbeOracle(
     Dictionary<string, string> Expected,
     Dictionary<string, string> Reasons,
-    string? ExpectedPath)
+    string ExpectedPath)
 {
     // A kernel that does not compile as plain C# is taken out; errors in what is left show in the next build
     private const int MaxBuilds = 3;
-
-    /// <summary>No expected values.</summary>
-    public static ProbeOracle None => new([], [], ExpectedPath: null);
 
     /// <summary>Builds and runs the kernels as plain C#.</summary>
     public static ProbeOracle Run(string workDir, ProbeCase probeCase, List<ProbeKernel> kernels)
@@ -27,6 +27,7 @@ internal sealed record ProbeOracle(
         string casePath = Path.Combine(workDir, probeCase.Name + ".cs");
         var reasons = new Dictionary<string, string>(StringComparer.Ordinal);
         var expected = new Dictionary<string, string>(StringComparer.Ordinal);
+        var results = new Dictionary<string, string?>(StringComparer.Ordinal);
         KernelBatchWorkspace.WriteIfChanged(
             Path.Combine(workDir, "Directory.Build.props"), KernelBatchWorkspace.BuildDirectoryBuildProps());
         foreach (string name in (string[])["Probe.cs", "OracleRun.cs", "OracleShim.cs"])
@@ -40,6 +41,7 @@ internal sealed record ProbeOracle(
         {
             var run = KernelBatchProcess.Run(
                 "dotnet", ["exec", project.OutputDll], workDir, KernelBatchBuild.RunTimeoutMs);
+            var uncompiled = new HashSet<string>(reasons.Keys, StringComparer.Ordinal);
             foreach (var line in KernelBatchProcess.ParseJsonLines(run.Stdout))
             {
                 if (KernelBatchProcess.GetString(line, "name") is not { } name)
@@ -59,15 +61,20 @@ internal sealed record ProbeOracle(
 
             foreach (var kernel in kernels)
             {
-                if (!expected.ContainsKey(kernel.Name))
+                if (expected.TryGetValue(kernel.Name, out string? text))
                 {
+                    results.Add(kernel.Name, text);
+                }
+                else if (!uncompiled.Contains(kernel.Name))
+                {
+                    results.Add(kernel.Name, null);
                     reasons.TryAdd(kernel.Name, $"the C# run ended with {run.Status} before its result");
                 }
             }
         }
 
         string path = Path.Combine(workDir, "expected.json");
-        File.WriteAllText(path, JsonSerializer.Serialize(expected));
+        File.WriteAllText(path, JsonSerializer.Serialize(results));
         return new ProbeOracle(expected, reasons, path);
     }
 
@@ -90,19 +97,19 @@ internal sealed record ProbeOracle(
         for (int i = 0; i < MaxBuilds && left.Count > 0; i++)
         {
             KernelBatchWorkspace.WriteIfChanged(casePath, probeCase.Render(left, withLaunchers: true));
+            string errorLog = ProbeDiagnostics.PrepareErrorLog(project);
             var build = KernelBatchProcess.Run(
                 "dotnet",
                 KernelBatchBuild.BuildArguments(project.ProjectPath, File.Exists(project.AssetsFile)),
                 workDir,
                 KernelBatchBuild.BuildTimeoutMs);
-            string output = build.Stdout + build.Stderr;
-            File.WriteAllText(Path.Combine(workDir, "build.log"), output);
+            File.WriteAllText(Path.Combine(workDir, "build.log"), build.Stdout + build.Stderr);
             if (build.Status == 0)
             {
                 return true;
             }
 
-            var errors = ProbeDiagnostics.Read(output, casePath, probeCase, left);
+            var errors = ProbeDiagnostics.Read(errorLog, casePath, probeCase, left);
             if (errors.Shared.Count > 0 || errors.Codes.Count == 0)
             {
                 failure = errors.Shared.Count > 0 ? $"shared code: {errors.Shared[0]}" : failure;
@@ -144,6 +151,7 @@ internal sealed record ProbeOracle(
             <ImplicitUsings>enable</ImplicitUsings>
             <Nullable>enable</Nullable>
             <RunAnalyzers>false</RunAnalyzers>
+            {ProbeDiagnostics.ErrorLogProperty}
             <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
           </PropertyGroup>
 

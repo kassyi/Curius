@@ -16,6 +16,7 @@
   <ItemGroup>
     <ProjectReference Include="..\kernel-batch\Kassyi.Curius.Tools.KernelBatch.csproj" />
     <Using Include="Kassyi.Curius.Tools.KernelBatch" />
+    <InternalsVisibleTo Include="Kassyi.Curius.Tools.Probe.Tests" />
     <!-- Compiled into each probe project, not into this tool -->
     <Compile Remove="Harness\*.cs" />
     <EmbeddedResource Include="Harness\*.cs" LogicalName="%(Filename)%(Extension)" />

@@ -1,5 +1,5 @@
 #nullable enable
-#pragma warning disable CA1822, CS9113
+#pragma warning disable CA1822, CS9113, SA1402, SA1600, SA1611, SA1615 // One file goes into each case; its public types stand for documented ones of Curius
 using System;
 using System.Collections.Generic;
 using System.Runtime.ExceptionServices;

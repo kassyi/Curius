@@ -28,5 +28,6 @@ internal sealed record ProbeRow(
     /// <summary>Whether a path that should have run did not. An error of the C# compiler counts, since the case is wrong then;
     /// a diagnostic of Curius is a result.</summary>
     public bool IsMissing =>
-        Managed == NotRun || Native == NotRun || Diag.Contains("CS", StringComparison.Ordinal);
+        Managed == NotRun || Native == NotRun || Diag.Contains("CS", StringComparison.Ordinal) ||
+        Build.StartsWith("CS", StringComparison.Ordinal);
 }

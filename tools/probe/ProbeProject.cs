@@ -15,7 +15,7 @@ internal sealed class ProbeProject(string repoRoot, string workDir, string caseN
 
     /// <summary>Writes the project that only reports the diagnostics: analyzers on, no C++ build.</summary>
     public KernelBatchProject WriteDiagnostics(string source) =>
-        Write("Diag", source, "<CuriusSkipCpuCompilation>true</CuriusSkipCpuCompilation><EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>");
+        Write("Diag", source, "<CuriusSkipCpuCompilation>true</CuriusSkipCpuCompilation><EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>" + ProbeDiagnostics.ErrorLogProperty);
 
     /// <summary>Writes the project that builds and runs the kernels: analyzers off.</summary>
     public KernelBatchProject WriteRun(string source) =>
