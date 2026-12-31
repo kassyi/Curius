@@ -102,6 +102,30 @@ public struct EscapeThroughArgument<T>
     public T X;
 }
 
+// The operators, the conversion, the getter and the Deconstruct get a reference to the value
+public struct EscapeCell
+{
+    public int X;
+
+    public readonly int Next => X + 1;
+
+    public static int operator +(in EscapeCell cell, int value) => cell.X + value;
+
+    public static int operator -(in EscapeCell cell) => -cell.X;
+
+    public static implicit operator int(in EscapeCell cell) => cell.X;
+
+    public readonly void Deconstruct(out int x, out int next) => (x, next) = (X, Next);
+
+    public readonly unsafe ref readonly int GetPinnableReference() =>
+        ref System.Runtime.CompilerServices.Unsafe.AsRef<int>(null);
+}
+
+public sealed class EscapeCells : System.Collections.Generic.List<int>
+{
+    public void Add(in EscapeCell cell) => Add(cell.X);
+}
+
 public static unsafe partial class PointerEscapeCases
 {
     // --- Partial methods: the symbol is the defining part, which has no body; the implementing part decides ---
@@ -190,7 +214,69 @@ public static unsafe partial class PointerEscapeCases
         return local.X + p[0];
     }
 
+    public static int ReadAsConditions(ReadOnlySpan<int> p, int[] q)
+    {
+        var sum = p[0] > 1 ? p[1] : q[0];
+        while (sum < p[0])
+        {
+            sum += -p[1] + (int)(long)p[2]!;
+        }
+
+        switch (p[0])
+        {
+            case 1:
+                return sum;
+        }
+
+        return p[0] is 1 or 2 ? sum : p[1] switch { 3 => p[2], _ => q[1] };
+    }
+
+    public static int ReadIntoValues(ReadOnlySpan<EscapeCell> p, ReadOnlySpan<int> q)
+    {
+        EscapeCell[] cells = [];
+        cells[0] = p[0];
+        var point = new EscapePoint { X = p[0].X };
+        return point.X + cells[0].X + q[0];
+    }
+
+    // --- The parameter p is written, but does not escape ---
+    public static void WrittenByAssignment(int[] p) => p[0] = 1;
+
+    public static void WrittenByCompoundAssignment(int[] p) => (p[0]) += 1;
+
+    public static void WrittenByIncrement(int[] p) => p[0]++;
+
     // --- The parameter p escapes ---
+    public static void SuppressedRefArgument(int[] p) => TouchRef(ref p[0]!);
+
+    public static void ParenthesizedSuppressedRefArgument(int[] p) => TouchRef(ref (p[0])!);
+
+    public static int OperatorWithInParameter(ReadOnlySpan<EscapeCell> p) => p[0] + 1;
+
+    public static int UnaryOperatorWithInParameter(ReadOnlySpan<EscapeCell> p) => -p[0];
+
+    public static int ConversionWithInParameter(ReadOnlySpan<EscapeCell> p) => p[0];
+
+    public static bool PatternOverAStruct(ReadOnlySpan<EscapeCell> p) => p[0] is { Next: 1 };
+
+    public static int SwitchOverAStruct(ReadOnlySpan<EscapeCell> p) => p[0] switch { { Next: 1 } => 1, _ => 0 };
+
+    public static int DeconstructedStruct(ReadOnlySpan<EscapeCell> p)
+    {
+        var (x, next) = p[0];
+        return x + next;
+    }
+
+    public static void PinnedCell(ReadOnlySpan<EscapeCell> p)
+    {
+        fixed (int* q = p[0])
+        {
+            *q = 99;
+        }
+    }
+
+    public static object AddWithInParameter(ReadOnlySpan<EscapeCell> p) => new EscapeCells { p[0] };
+
     public static void PinnedSpan(ReadOnlySpan<int> p)
     {
         fixed (int* q = p)

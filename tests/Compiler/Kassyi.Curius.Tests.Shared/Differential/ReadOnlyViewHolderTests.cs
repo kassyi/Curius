@@ -510,6 +510,29 @@ public sealed class ReadOnlyViewHolderTests
         });
 
     [SkippableFact]
+    public void WriteHeldArray_ThroughASuppressedRefArgument_ReachesTheCaller() =>
+        RunWrite(static (l, o) => K.LaunchPassRefBehindViewKernel(new() { Leaves = l }, o, blockDimX: 1));
+
+    [SkippableFact]
+    public void WriteHeldArray_ThroughASuppressedOutArgument_ReachesTheCaller() =>
+        RunWrite(static (l, o) => K.LaunchPassOutBehindViewKernel(new() { Leaves = l }, o, blockDimX: 1));
+
+    [SkippableFact]
+    public void WriteHeldArray_ThroughASuppressedRefArgumentOfASpan_ReachesTheCaller() =>
+        RunWrite(static (l, o) => K.LaunchPassRefBehindSpanKernel(l, o, blockDimX: 1));
+
+#if CURIUS_CUDA
+    [SkippableFact]
+    public void WriteHeldArray_ThroughAPinnedCell_ReachesTheCaller() =>
+        HeldAliasRunner.Run("102", [102], static seen =>
+        {
+            CellLeaf[] leaves = [new() { Cells = [new() { Value = 2 }] }];
+            K.LaunchPinCellBehindViewKernel(new() { Leaves = leaves }, seen, blockDimX: 1);
+            return $"{leaves[0].Cells[0].Value}";
+        });
+#endif
+
+    [SkippableFact]
     public void ReadHeldArrays_NestedAndSecondView_KeepsTheArrays() =>
         HeldAliasRunner.Run("1,2,3|1,2,3", [4], static seen =>
         {

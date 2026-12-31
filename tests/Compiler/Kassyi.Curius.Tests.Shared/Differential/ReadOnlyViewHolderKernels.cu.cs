@@ -91,6 +91,18 @@ public struct NestedReadOnlyLeaves
     public ReadOnlyMemory<ViewedLeaf> Second;
 }
 
+/// <summary>An element that holds an array of cells that <c>fixed</c> pins through a method.</summary>
+public struct CellLeaf
+{
+    public DiffPinnedCell[] Cells;
+}
+
+/// <summary>A read-only view of <see cref="CellLeaf"/>.</summary>
+public struct ReadOnlyCells
+{
+    public ReadOnlyMemory<CellLeaf> Leaves;
+}
+
 /// <summary>A writable view of elements that hold arrays.</summary>
 public struct WritableLeaves
 {
@@ -801,6 +813,70 @@ public static partial class ReadOnlyViewHolderKernels
         if (ThreadIndex.X == 0)
         {
             h.Items = source;
+        }
+    }
+
+    [GpuDeviceFunction]
+    private static void AddHundred(ref int value) => value += 100;
+
+    [GpuDeviceFunction]
+    private static void SetTo(out int value) => value = 102;
+
+    // The ! stands between the argument and the element that it passes
+    [GpuKernel]
+    public static void PassRefBehindViewKernel(ReadOnlyLeaves h, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            AddHundred(ref h.Leaves.Span[1].Extra[0]!);
+            observed[0] = h.Leaves.Span[1].Extra[0];
+        }
+    }
+
+    [GpuKernel]
+    public static void PassOutBehindViewKernel(ReadOnlyLeaves h, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            SetTo(out h.Leaves.Span[1].Extra[0]!);
+            observed[0] = h.Leaves.Span[1].Extra[0];
+        }
+    }
+
+    [GpuKernel]
+    public static void PassRefBehindSpanKernel(ReadOnlySpan<ViewedLeaf> leaves, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            AddHundred(ref leaves[1].Extra[0]!);
+            observed[0] = leaves[1].Extra[0];
+        }
+    }
+
+#if CURIUS_CUDA
+    // GetPinnableReference takes the cell by reference; the managed path cannot compile it (CS1510)
+    [GpuKernel]
+    public static unsafe void PinCellBehindViewKernel(ReadOnlyCells h, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            fixed (int* p = h.Leaves.Span[0].Cells[0])
+            {
+                p[0] += 100;
+            }
+
+            observed[0] = h.Leaves.Span[0].Cells[0].Value;
+        }
+    }
+#endif
+
+    // The launch has no other argument whose copy back would wait for the kernel. A divisor of 0 fails it
+    [GpuKernel]
+    public static void ReadViewOfRefAloneKernel(ref ReadOnlyLeaves h, int divisor)
+    {
+        if (h.Leaves.Span[0].Extra[0] / divisor == 77)
+        {
+            Gpu.SyncThreads();
         }
     }
 
