@@ -14,13 +14,14 @@ import {
   RemoteLockFile,
   RemoteManifestDigestFile,
   RemoteManifestSha256File,
+  RemoteRunFolder,
   RemoteWorkspaceMarkerFile,
   type RemoteSpec,
 } from "./spec.ts";
 import { SshTransport, type RemoteTransport } from "./transport.ts";
 
 const BaseResetProcessNames = ["timeout", "sed"] as const;
-const BaseResetCleanDirs = ["tmp", ".claude/worktrees"] as const;
+const BaseResetCleanDirs = ["tmp", ".claude/worktrees", RemoteRunFolder] as const;
 
 function escapeAwkRegex(literal: string): string {
   return literal.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
