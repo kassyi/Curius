@@ -21,7 +21,9 @@ internal sealed record ProbeOptions(
         Usage: just probe <case.cs>... [--config auto,sm,stack] [--only <name>,...] [--diag] [--out <folder>]
 
         The results go to TestResults/probe. --out puts them and the projects into a folder below tmp/ or outside the
-        worktree.
+        worktree. Each JSON file and each summary line name the system and, when the kernels ran on the native path, the C++
+        compiler that built them; run.json holds the arguments and the exit code. A free remote worker may take the run: set
+        the environment variable CURIUS_JOB_QUEUE_OFFLOAD=0 to run it here.
 
         A case file registers kernels as top-level statements and then declares them:
 
@@ -41,6 +43,15 @@ internal sealed record ProbeOptions(
         Exit code: 0 when every kernel has a result on both paths or a diagnostic of Curius, also when a result is WRONG;
         1 when a kernel has none (a crash, a hang, no launch, a build error); 2 for a wrong command line or case.
         """;
+
+    /// <summary>The extension of the rows of a case.</summary>
+    public const string JsonExtension = ".json";
+
+    /// <summary>The extension of the output of the build with analyzers.</summary>
+    public const string DiagnosticsLogExtension = ".diag-build.log";
+
+    /// <summary>The extension of the output of a failed build that names no kernel.</summary>
+    public const string UnlocatedLogExtension = ".unlocated-build.log";
 
     /// <summary>Reads the arguments.</summary>
     /// <exception cref="KernelBatchAbortException">An argument is wrong.</exception>
@@ -103,6 +114,28 @@ internal sealed record ProbeOptions(
 
         string Value(ref int i) =>
             ++i < args.Length ? args[i] : throw new KernelBatchAbortException($"{args[i - 1]} needs a value.\n\n{Help}");
+    }
+
+    /// <summary>Returns the path of the results of a case and a configuration, without an extension.</summary>
+    public string ResultPath(string caseName, string config) => Path.Combine(ResultsDir, $"{caseName}.{config}");
+
+    /// <summary>
+    /// Deletes the results that an earlier run left for the cases and configurations of this one, so that a run that ends
+    /// early leaves none that look like its own.
+    /// </summary>
+    public void DeleteOldResults()
+    {
+        Directory.CreateDirectory(ResultsDir);
+        foreach (string file in Files)
+        {
+            foreach (string config in Configs)
+            {
+                foreach (string extension in (string[])[JsonExtension, DiagnosticsLogExtension, UnlocatedLogExtension])
+                {
+                    File.Delete(ResultPath(Path.GetFileNameWithoutExtension(file), config) + extension);
+                }
+            }
+        }
     }
 
     /// <summary>Checks that each name of <see cref="Only"/> is a kernel of a case.</summary>

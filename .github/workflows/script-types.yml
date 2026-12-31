@@ -127,6 +127,10 @@ jobs:
       - name: Duplicate review self-test
         run: node scripts/human/duplicate-review.js --self-test
 
+      # The arguments and the result folder of `just probe`, and the run.json of each run; the tool is not started
+      - name: Probe script self-test
+        run: node scripts/human/probe.js --self-test
+
       # The GPU lock (both seats, stale takeover, a run killed while it holds the seats) needs no GPU: without
       # nvidia-smi the hold is recorded as not sampled. It uses a private lock path, never the real lock.
       - name: GPU lock self-test

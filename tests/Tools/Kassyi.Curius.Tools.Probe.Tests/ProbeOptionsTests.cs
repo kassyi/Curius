@@ -1,5 +1,7 @@
 #nullable enable
 
+using System.Linq;
+
 namespace Kassyi.Curius.Tools.Probe.Tests;
 
 /// <summary>Tests the command line.</summary>
@@ -40,6 +42,25 @@ public sealed class ProbeOptionsTests
 
         Assert.Equal(Path.GetFullPath("r"), options.ResultsDir);
         Assert.Equal(Path.Combine("repo", "tmp", "tool-owned", "probe"), options.OutDir);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void DeleteOldResults_FilesOfOtherRuns_DeletesOnlyTheOnesOfThisRun()
+    {
+        using var directory = new TemporaryDirectory();
+        string[] old = ["A.sm.json", "A.sm.diag-build.log", "A.sm.unlocated-build.log"];
+        string[] kept = ["A.auto.json", "A.sm.txt", "B.sm.json", "run.json"];
+        foreach (string name in (string[])[.. old, .. kept])
+        {
+            File.WriteAllText(Path.Combine(directory.FullPath, name), string.Empty);
+        }
+
+        // The case file does not exist: its results are deleted before it is read
+        ProbeOptions.Parse(["x/A.cs", "--config", "sm", "--results", directory.FullPath], "repo").DeleteOldResults();
+
+        var left = Directory.GetFiles(directory.FullPath).Select(Path.GetFileName).Order(StringComparer.Ordinal);
+        Assert.Equal(kept, left);
     }
 
     [Theory]
