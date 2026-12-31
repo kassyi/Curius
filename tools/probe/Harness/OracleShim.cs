@@ -141,14 +141,22 @@ namespace Kassyi.Curius.Core
         public static void Launch(Action kernel, (long X, long Y, long Z) grid, (long X, long Y, long Z) size)
         {
             Launches++;
-            var blockCount = Dimensions(grid);
-            var blockSize = Dimensions(size);
-            int blocks = checked(blockCount.X * blockCount.Y * blockCount.Z);
-            Exception? error = null;
-            for (int i = 0; i < blocks; i++)
+
+            // The limits of every GPU, which the runtime checks before any launch
+            var blockCount = Dimensions(grid, (int.MaxValue, 65535, 65535));
+            var blockSize = Dimensions(size, (1024, 1024, 64));
+            if (blockSize.X * blockSize.Y * blockSize.Z > 1024)
             {
-                int block = Reverse ? blocks - 1 - i : i;
-                var index = (block % blockCount.X, block / blockCount.X % blockCount.Y, block / blockCount.X / blockCount.Y);
+                throw new ArgumentOutOfRangeException(nameof(size), "A block has at most 1024 threads.");
+            }
+
+            long blocks = (long)blockCount.X * blockCount.Y * blockCount.Z;
+            Exception? error = null;
+            for (long i = 0; i < blocks; i++)
+            {
+                long block = Reverse ? blocks - 1 - i : i;
+                long row = block / blockCount.X;
+                var index = ((int)(block % blockCount.X), (int)(row % blockCount.Y), (int)(row / blockCount.Y));
                 if (new OracleBlock(index, blockSize, blockCount).Run(kernel) is { } thrown)
                 {
                     error = First(error, thrown);
@@ -163,8 +171,8 @@ namespace Kassyi.Curius.Core
 
         public void EndTurn() => _turnEnded.Release();
 
-        private static (int X, int Y, int Z) Dimensions((long X, long Y, long Z) size) =>
-            size is { X: > 0 and <= int.MaxValue, Y: > 0 and <= int.MaxValue, Z: > 0 and <= int.MaxValue }
+        private static (int X, int Y, int Z) Dimensions((long X, long Y, long Z) size, (int X, int Y, int Z) limit) =>
+            size is { X: > 0, Y: > 0, Z: > 0 } && size.X <= limit.X && size.Y <= limit.Y && size.Z <= limit.Z
                 ? ((int)size.X, (int)size.Y, (int)size.Z)
                 : throw new ArgumentOutOfRangeException(nameof(size));
 
@@ -176,7 +184,7 @@ namespace Kassyi.Curius.Core
 
         private Exception? Run(Action kernel)
         {
-            int count = checked(size.X * size.Y * size.Z);
+            int count = size.X * size.Y * size.Z;
             var lanes = new OracleLane[count];
             for (int i = 0; i < count; i++)
             {

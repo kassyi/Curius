@@ -23,8 +23,9 @@ internal sealed record ProbeOptions(List<string> Files, List<string> Configs, Li
         result of one run into the next. A static field of a type does the same and is not refused, so do not write to one.
         Probe.Add compares each path with the kernel run as C#. A kernel that C# gives no result, such as one that calls
         Warp.ActiveMask, shows "? <value>", and "DIFFERS" when the paths do not agree. The JSON file says why.
-        A data race inside a block has no expected value. A race between blocks whose result does not depend on their order,
-        such as r[0]++ in every block, is not found: its expected value means nothing.
+        A kernel with a data race has no expected value when its result depends on the order of the threads, or when the
+        managed path reports the race. Other races are not found, such as r[0]++ in every block: "ok" means nothing there.
+        A registration that ends without a launch is found only for a kernel that compiles as plain C#.
         Probe.Check takes a verdict written by hand (Probe.Compare).
         --diag also builds each configuration with the analyzers, fills the diag column and does not run a kernel with an
         error; without it, the column stays "-".
