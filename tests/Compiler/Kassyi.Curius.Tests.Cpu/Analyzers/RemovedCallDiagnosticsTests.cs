@@ -58,7 +58,8 @@ public class RemovedCallDiagnosticsTests
                 (CuriusDiagnostics.BarrierAfterDivergentExit.Id, 126, 13, 126, 19),
                 (CuriusDiagnostics.UnsupportedSyntax.Id, 126, 28, 126, 40),
                 (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 126, 28, 126, 40),
-                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 145, 41, 145, 63)
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 145, 41, 145, 63),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 171, 28, 171, 49)
             ],
             actual);
     }

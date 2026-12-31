@@ -54994,6 +54994,11 @@
     "IrElementReference/NullChecked": {matched: 1}
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
+  "RemovedCallKernels.KeptAccessReceiverKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
   "RemovedCallKernels.KeptBranchBarrierKernel":
     "IrBinary/Plain": {matched: 1}
     "IrConstant/Literal": {matched: 2}
@@ -55032,6 +55037,11 @@
     "IrElementReference/NullChecked": {matched: 1}
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
+  "RemovedCallKernels.RemovedAccessReceiverKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
   "RemovedCallKernels.RemovedBranchBarrierKernel":
     "IrBinary/Plain": {matched: 1}
     "IrConstant/Literal": {matched: 2}
@@ -55059,6 +55069,11 @@
     "IrVariableReference/Parameter": {matched: 2}
   "RemovedCallKernels.RemovedValues":
     "IrVariableReference/Parameter": {matched: 2}
+  "RemovedCallKernels.TargetAfterBarrier":
+    "IrAssignment/Field": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
   "RemovedCallKernels.TraceShared":
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Local": {matched: 1}

@@ -146,6 +146,32 @@ public static partial class RemovedCallKernels
         Log(i);
         d[i] += 1;
     }
+
+    // The suspending call is the receiver of the access: it goes with the removed call
+    [GpuDeviceFunction]
+    public static RemovedCallTarget? TargetAfterBarrier(int[] d)
+    {
+        Gpu.SyncThreads();
+        return new RemovedCallTarget { Value = d[0] };
+    }
+
+    [GpuKernel]
+    public static void RemovedAccessReceiverKernel(int[] d)
+    {
+        int i = ThreadIndex.X;
+        void Log(int v) => TargetAfterBarrier(d)?.Trace(v);
+        Log(i);
+        d[i] += 1;
+    }
+
+    [GpuKernel]
+    public static void KeptAccessReceiverKernel(int[] d)
+    {
+        int i = ThreadIndex.X;
+        void Log(int v) => TargetAfterBarrier(d)?.Keep(v);
+        Log(i);
+        d[i] += 1;
+    }
 }
 
 public struct RemovedCallTarget
@@ -155,8 +181,25 @@ public struct RemovedCallTarget
 
 public static partial class RemovedCallTargetExtensions
 {
-    [GpuDeviceFunction][Conditional("NEVER_DEFINED")] public static void Trace(this RemovedCallTarget target, int value) { }
-    [GpuDeviceFunction] public static void Keep(this RemovedCallTarget target, int value) { }
-    [GpuDeviceFunction][Conditional("NEVER_DEFINED")] public static void TraceSync(this RemovedCallTarget target, int[] d) { Gpu.SyncThreads(); d[0] = 5; }
-    [GpuDeviceFunction] public static void KeepSync(this RemovedCallTarget target, int[] d) { Gpu.SyncThreads(); d[0] = 5; }
+    [GpuDeviceFunction]
+    [Conditional("NEVER_DEFINED")]
+    public static void Trace(this RemovedCallTarget target, int value) { }
+
+    [GpuDeviceFunction]
+    public static void Keep(this RemovedCallTarget target, int value) { }
+
+    [GpuDeviceFunction]
+    [Conditional("NEVER_DEFINED")]
+    public static void TraceSync(this RemovedCallTarget target, int[] d)
+    {
+        Gpu.SyncThreads();
+        d[0] = 5;
+    }
+
+    [GpuDeviceFunction]
+    public static void KeepSync(this RemovedCallTarget target, int[] d)
+    {
+        Gpu.SyncThreads();
+        d[0] = 5;
+    }
 }

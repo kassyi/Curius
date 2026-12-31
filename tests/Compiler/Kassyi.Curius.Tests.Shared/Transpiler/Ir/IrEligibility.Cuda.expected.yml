@@ -6272,6 +6272,12 @@
 - {file: "TestCases/Analyzers/RemovedCallDiagnostics.cs", method: "RemovedCallKernels.Keep", reason: "None", count: 1}
 - {file: "TestCases/Analyzers/RemovedCallDiagnostics.cs", method: "RemovedCallKernels.KeepSync", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analyzers/RemovedCallDiagnostics.cs", method: "RemovedCallKernels.KeepSync", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/RemovedCallDiagnostics.cs", method: "RemovedCallKernels.TargetAfterBarrier", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/RemovedCallDiagnostics.cs", method: "RemovedCallKernels.TargetAfterBarrier", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/RemovedCallDiagnostics.cs", method: "RemovedCallKernels.TargetAfterBarrier", unsupported: "Cuda:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Analyzers/RemovedCallDiagnostics.cs", method: "RemovedCallKernels.TargetAfterBarrier", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 1}
+- {file: "TestCases/Analyzers/RemovedCallDiagnostics.cs", method: "RemovedCallKernels.TargetAfterBarrier", unsupported: "Cuda:IrInitializedObject/-", count: 1}
+- {file: "TestCases/Analyzers/RemovedCallDiagnostics.cs", method: "RemovedCallKernels.TargetAfterBarrier", unsupported: "Cuda:IrStructCreation/-", count: 1}
 - {file: "TestCases/Analyzers/RemovedCallDiagnostics.cs", method: "RemovedCallKernels.Trace", reason: "None", count: 1}
 - {file: "TestCases/Analyzers/RemovedCallDiagnostics.cs", method: "RemovedCallKernels.TraceSync", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analyzers/RemovedCallDiagnostics.cs", method: "RemovedCallKernels.TraceSync", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
