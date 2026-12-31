@@ -912,7 +912,6 @@ public static partial class ReadOnlyViewHolderKernels
     [GpuKernel]
     public static void WriteThroughLibraryFunctionKernel(ReadOnlyLeaves h, [Out] int[] observed)
     {
-        LibMath.Exchange(h.Leaves.Span[1].Extra, ThreadIndex.X, 102);
-        observed[ThreadIndex.X] = h.Leaves.Span[1].Extra[0];
+        observed[ThreadIndex.X] = LibMath.Exchange(h.Leaves.Span[1].Extra, ThreadIndex.X, 102);
     }
 }
