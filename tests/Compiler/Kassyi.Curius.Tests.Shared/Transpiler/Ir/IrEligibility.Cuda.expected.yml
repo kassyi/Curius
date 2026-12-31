@@ -2097,6 +2097,17 @@
 - {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReturnedReferenceDifferentialKernels.Replaced", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
 - {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReturnedReferenceDifferentialKernels.ThroughCall", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
 - {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.Assign", reason: "None", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.AssignPoint", reason: "UnsupportedForm", detail: "Cuda:IrConversion/Unsupported", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.AssignPoint", unsupported: "Cuda:IrConversion/Unsupported", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.AssignPoint", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.AssignPoint", unsupported: "Cuda:IrInitializedObject/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.AssignPoint", unsupported: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.AssignPointAfterBarrier", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.AssignPointAfterBarrier", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.AssignPointAfterBarrier", unsupported: "Cuda:IrConversion/Unsupported", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.AssignPointAfterBarrier", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.AssignPointAfterBarrier", unsupported: "Cuda:IrInitializedObject/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.AssignPointAfterBarrier", unsupported: "Cuda:IrStructCreation/-", count: 1}
 - {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.Count", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
 - {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.Count", unsupported: "Cuda:IrIncrement/-", count: 1}
 - {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.CountAfterBarrier", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
@@ -2112,11 +2123,14 @@
 - {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.Trace", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.Trace", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.TraceBody", reason: "OpaqueNode", detail: "UnsupportedOperation/ConditionalAccessExpression", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.TraceText", reason: "RemovedCall", count: 1}
 - {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallExtensions.TraceArray", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
 - {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallExtensions.TraceArray", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallExtensions.TraceArray", unsupported: "Cuda:IrSequence/Store", count: 1}
 - {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallExtensions.TraceNumber", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallExtensions.TraceNumber", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallExtensions.TraceNumberWhenDefined", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallExtensions.TraceNumberWhenDefined", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallMembers.Arrow", reason: "RemovedCall", count: 1}
 - {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallMembers.ConditionalArrow", reason: "OpaqueNode", detail: "UnsupportedOperation/ConditionalAccessExpression", count: 1}
 - {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallMembers.KeepsVariable", reason: "RemovedCall", count: 1}

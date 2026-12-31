@@ -6,7 +6,9 @@ namespace Kassyi.Curius.Compiler.Lowering;
 /// but not the variables, whose scope is the statement list around it.
 /// </summary>
 /// <remarks>
-/// [WHY] The variable is unassigned after the call, as in C#, so its declaration has no value. One that only removed
+/// [WHY] The variables of the arguments are unassigned after the call, as in C#, so their declarations have no value.
+/// Those of the receiver of <c>?.</c> (<c>Find(out int z)?.Log()</c>) are different: C# removes the receiver too, but
+/// lets the code after it read them, and they are zero there (<see cref="IsReadable"/>). A variable that only removed
 /// calls name is not declared: its type need not exist on the device (<c>out string s</c>), and a local that nothing
 /// uses is CS0168 in the generated file.
 /// </remarks>
@@ -93,14 +95,16 @@ internal static class RemovedCallVariables
 
     /// <summary>
     /// <c>&lt;type&gt; &lt;name&gt;;</c> for each variable that <paramref name="statement"/> leaves
-    /// (<see cref="Find"/>).
+    /// (<see cref="Find"/>), with the value <c>default(&lt;type&gt;)</c> for one that can be read
+    /// (<see cref="IsReadable"/>).
     /// </summary>
     public static ImmutableArray<StatementSyntax> Declare(StatementSyntax statement, SemanticModel model) =>
         Declare(Find(statement, model), statement, model);
 
     /// <summary>
-    /// <c>&lt;type&gt; &lt;name&gt;;</c> for each of <paramref name="variables"/>, with the original spans of
-    /// <paramref name="origin"/> and of the variable, through which the passes after it find the symbol and its type.
+    /// <c>&lt;type&gt; &lt;name&gt;;</c>, or <c>&lt;type&gt; &lt;name&gt; = default(&lt;type&gt;);</c>, for each of
+    /// <paramref name="variables"/>, with the original spans of <paramref name="origin"/> and of the variable, through
+    /// which the passes after it find the symbol and its type.
     /// </summary>
     public static ImmutableArray<StatementSyntax> Declare(ImmutableArray<SingleVariableDesignationSyntax> variables,
         StatementSyntax origin, SemanticModel model)
@@ -108,11 +112,17 @@ internal static class RemovedCallVariables
         var declarations = ImmutableArray.CreateBuilder<StatementSyntax>(variables.Length);
         foreach (var variable in variables)
         {
-            var declarator = SyntaxFactory.VariableDeclarator(variable.Identifier.WithoutTrivia())
-                .WithOriginalSpanFrom(variable);
             var type = GetLocal(variable, model).Type
                 .ToCsharpTypeSyntax()
                 .WithSpilledTypeSpanFrom(variable, model.Compilation);
+            var declarator = SyntaxFactory.VariableDeclarator(variable.Identifier.WithoutTrivia());
+            if (IsReadable(variable, model))
+            {
+                declarator = declarator.WithInitializer(SyntaxFactory.EqualsValueClause(
+                    SyntaxFactory.DefaultExpression(type).WithSpilledTypeSpanFrom(variable, model.Compilation)));
+            }
+
+            declarator = declarator.WithOriginalSpanFrom(variable);
             declarations.Add(
                 SyntaxFactory.LocalDeclarationStatement(
                     SyntaxFactory.VariableDeclaration(type, SyntaxFactory.SingletonSeparatedList(declarator))
@@ -122,6 +132,28 @@ internal static class RemovedCallVariables
         }
 
         return declarations.ToImmutable();
+    }
+
+    /// <summary>
+    /// Whether C# lets the code after the removed call around <paramref name="variable"/> read it before assigning it:
+    /// it is declared in the receiver of a <c>?.</c>, which C# takes as evaluated when it checks assignments.
+    /// </summary>
+    public static bool IsReadable(SingleVariableDesignationSyntax variable, SemanticModel model)
+    {
+        SyntaxNode node = variable;
+        while (node.Parent is { } parent and not StatementSyntax)
+        {
+            if (parent is ConditionalAccessExpressionSyntax access &&
+                access.Expression == node &&
+                RemovedCalls.IsRemovedCall(access, model))
+            {
+                return true;
+            }
+
+            node = parent;
+        }
+
+        return false;
     }
 
     /// <summary>The local that <paramref name="variable"/> declares.</summary>

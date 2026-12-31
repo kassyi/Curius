@@ -20471,6 +20471,16 @@
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Parameter": {matched: 2}
     "IrVariableReference/RefParameter": {matched: 1}
+  "RemovedCallDifferentialKernels.AssignPoint":
+    "IrAssignment/Field": {unobservable: 1}
+    "IrAssignment/RefVariable": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "RemovedCallDifferentialKernels.AssignPointAfterBarrier":
+    "IrAssignment/Field": {unobservable: 1}
+    "IrAssignment/RefVariable": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 1}
   "RemovedCallDifferentialKernels.ConditionalAccessKernel":
     "IrAssignment/Element": {matched: 1}
     "IrAssignment/Field": {unobservable: 2}
@@ -20503,18 +20513,18 @@
     "IrElementReference/None": {matched: 1}
     "IrVariableReference/Parameter": {matched: 4}
   "RemovedCallDifferentialKernels.DeclaredVariablesAcrossBarrierKernel":
-    "IrAssignment/Element": {matched: 3, unobservable: 1}
+    "IrAssignment/Element": {matched: 4, unobservable: 1}
     "IrAssignment/Field": {unobservable: 2}
     "IrAssignment/Variable": {matched: 5, unobservable: 2}
-    "IrBinary/Helper": {matched: 18, unobservable: 4}
+    "IrBinary/Helper": {matched: 21, unobservable: 4}
     "IrBinary/Plain": {matched: 11}
     "IrConditional/Plain": {unobservable: 2}
-    "IrConstant/Literal": {matched: 40, unobservable: 1}
-    "IrElementReference/NullChecked": {matched: 12, unobservable: 1}
+    "IrConstant/Literal": {matched: 43, unobservable: 1}
+    "IrElementReference/NullChecked": {matched: 13, unobservable: 1}
     "IrFieldReference/Field": {matched: 2}
     "IrLogical/Logical": {unobservable: 1}
-    "IrVariableReference/Local": {matched: 44}
-    "IrVariableReference/Parameter": {matched: 19}
+    "IrVariableReference/Local": {matched: 46}
+    "IrVariableReference/Parameter": {matched: 20}
   "RemovedCallDifferentialKernels.DeclaredVariablesKernel":
     "IrAssignment/Element": {matched: 3}
     "IrAssignment/Field": {unobservable: 1}
@@ -20539,6 +20549,18 @@
     "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Local": {matched: 18}
     "IrVariableReference/Parameter": {matched: 10}
+  "RemovedCallDifferentialKernels.ReadableVariablesKernel":
+    "IrAssignment/Element": {matched: 1, unobservable: 1}
+    "IrAssignment/Variable": {matched: 4, unobservable: 1}
+    "IrBinary/Helper": {matched: 13, unobservable: 4}
+    "IrBinary/Plain": {matched: 8}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 29}
+    "IrElementReference/NullChecked": {matched: 8, unobservable: 1}
+    "IrLogical/Logical": {unobservable: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 34}
+    "IrVariableReference/Parameter": {matched: 13}
   "RemovedCallDifferentialKernels.SuspendingArgumentKernel":
     "IrAssignment/Element": {matched: 1}
     "IrAssignment/Field": {unobservable: 1}
@@ -20551,12 +20573,18 @@
   "RemovedCallDifferentialKernels.Trace":
     "IrElementReference/None": {matched: 1}
     "IrVariableReference/Parameter": {matched: 3}
+  "RemovedCallDifferentialKernels.TraceText":
+    "IrVariableReference/Parameter": {matched: 2}
   "RemovedCallExtensions.TraceArray":
     "IrBinary/Helper": {matched: 1}
     "IrConstant/Literal": {matched: 1}
     "IrElementReference/NullChecked": {matched: 2}
     "IrVariableReference/Parameter": {matched: 4}
   "RemovedCallExtensions.TraceNumber":
+    "IrBinary/Helper": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 4}
+  "RemovedCallExtensions.TraceNumberWhenDefined":
     "IrBinary/Helper": {matched: 1}
     "IrElementReference/NullChecked": {matched: 1}
     "IrVariableReference/Parameter": {matched: 4}
@@ -20582,6 +20610,17 @@
     "IrElementReference/None": {matched: 1}
     "IrFieldReference/Field": {matched: 1}
     "IrVariableReference/Parameter": {matched: 3}
+"Differential/RemovedCallUndefinedSymbolKernels.cu.cs":
+  "RemovedCallUndefinedSymbolKernels.UndefinedSymbolKernel":
+    "IrAssignment/Element": {matched: 1}
+    "IrAssignment/Field": {matched: 3}
+    "IrBinary/Helper": {matched: 4, unobservable: 2}
+    "IrBinary/Plain": {matched: 5}
+    "IrConstant/Literal": {matched: 14, unobservable: 1}
+    "IrElementReference/NullChecked": {matched: 6}
+    "IrFieldReference/Field": {matched: 3}
+    "IrVariableReference/Local": {matched: 17}
+    "IrVariableReference/Parameter": {matched: 8}
 "Differential/SameNameLabelDifferentialKernels.cu.cs":
   "SameNameLabelDifferentialKernels.SiblingLabelsKernel":
     "IrAssignment/Element": {matched: 1}

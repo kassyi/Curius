@@ -57,9 +57,18 @@ public class RemovedCallDifferentialTests
         ["out", "pattern", "conditional_access", "labeled", "switch_section", "for_initializer", "lambda",
             "local_function", "unwritten_type", "for_incrementor", "same_name_in_body"]);
 
+    internal static readonly DifferentialCase s_readableVariables = Case(
+        RemovedCallDifferentialKernels.LaunchReadableVariablesKernel,
+        ["receiver", "for_receiver", "switch_receiver", "for_pattern", "switch_pattern", "expression_body_host_type",
+            "for_host_type"]);
+
     internal static readonly DifferentialCase s_memberBodies = Case(
         RemovedCallDifferentialKernels.LaunchMemberBodiesKernel,
         ["log", "setter", "method", "conditional_access"]);
+
+    internal static readonly DifferentialCase s_undefinedSymbol = Case(
+        RemovedCallUndefinedSymbolKernels.LaunchUndefinedSymbolKernel,
+        ["copied_setter", "lambda", "local_function"]);
 
     internal static readonly DifferentialCase s_suspendingArgument = BarrierCase(
         RemovedCallDifferentialKernels.LaunchSuspendingArgumentKernel,
@@ -69,8 +78,9 @@ public class RemovedCallDifferentialTests
 
     internal static readonly DifferentialCase s_declaredVariablesAcrossBarrier = BarrierCase(
         RemovedCallDifferentialKernels.LaunchDeclaredVariablesAcrossBarrierKernel,
-        ["out", "loop_body", "for_initializer", "conditional_access", "unwritten_type", "for_incrementor"],
-        static a => [unchecked(1 + a), 12, 34, 7, 23, 35]);
+        ["out", "loop_body", "for_initializer", "conditional_access", "unwritten_type", "for_incrementor",
+            "receiver"],
+        static a => [unchecked(1 + a), 12, 34, 7, 23, 35, 1]);
 
     [SkippableFact]
     [TestTarget(ExecutionTarget.GpuExecution)]
@@ -97,8 +107,22 @@ public class RemovedCallDifferentialTests
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Differential)]
     [Scenario(TestScenario.Boundary)]
+    public void RemovedCall_DeclaringVariablesInItsReceiver_LeavesThemZero() =>
+        DifferentialRunner.Run(s_readableVariables);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
     public void RemovedCall_AsTheBodyOfAStructMember_DoesNotRun() =>
         DifferentialRunner.Run(s_memberBodies);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void RemovedCall_OfASymbolThatTheFileUndefines_DoesNotRun() =>
+        DifferentialRunner.Run(s_undefinedSymbol);
 
     [SkippableFact]
     [TestTarget(ExecutionTarget.GpuExecution)]

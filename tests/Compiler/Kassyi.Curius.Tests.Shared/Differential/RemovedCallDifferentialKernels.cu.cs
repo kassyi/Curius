@@ -1,5 +1,6 @@
 #nullable enable
 using System.Diagnostics;
+using System.Text;
 using Kassyi.Curius.Core;
 
 namespace Kassyi.Curius.Tests.Shared.Differential;
@@ -60,6 +61,12 @@ internal static partial class RemovedCallExtensions
     [Conditional("REMOVED_CALL_NEVER_DEFINED")]
     public static void TraceNumber(this int number, int[] log, int i, int value) => log[i] += number + value;
 
+    // Defined by the target framework of both test projects
+    [GpuDeviceFunction]
+    [Conditional("NETCOREAPP")]
+    public static void TraceNumberWhenDefined(this int number, int[] log, int i, int value) =>
+        log[i] += number + value;
+
     [GpuDeviceFunction]
     [Conditional("REMOVED_CALL_NEVER_DEFINED")]
     public static void TraceArray(this int[] array, int[] log, int i, int value) => log[i] += array[0] + value;
@@ -99,6 +106,31 @@ public static partial class RemovedCallDifferentialKernels
         log[i] += 1;
         return (value & 1) == 0 ? null : new RemovedCallPoint { X = value };
     }
+
+    [GpuDeviceFunction]
+    public static RemovedCallPoint? AssignPoint(out int target, int value)
+    {
+        target = value;
+        return new RemovedCallPoint { X = value };
+    }
+
+    [GpuDeviceFunction]
+    public static RemovedCallPoint? AssignPointAfterBarrier(out int target, int value)
+    {
+        Gpu.SyncThreads();
+        target = value;
+        return new RemovedCallPoint { X = value };
+    }
+
+    // Host code: a removed call may name a type that no device has
+    private static int AssignText(out StringBuilder text)
+    {
+        text = new StringBuilder();
+        return text.Length;
+    }
+
+    [GpuDeviceFunction]
+    public static void TraceText(int[] log, int i) => Trace(log, i, AssignText(out StringBuilder text));
 
     [GpuDeviceFunction]
     public static void TraceBody(RemovedCallPoint? point, int[] log, int i) => point?.Trace(log, i, Count(log, i));
@@ -273,6 +305,76 @@ public static partial class RemovedCallDifferentialKernels
         }
     }
 
+    // The receiver of ?. is removed too, but C# lets the code after it read its variables, which are zero
+    [GpuKernel]
+    public static void ReadableVariablesKernel(int[] a, int[] dst, int n)
+    {
+        int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (t >= n)
+        {
+            return;
+        }
+
+        int col = t * 7;
+        for (int c = 0; c < 7; c++)
+        {
+            dst[col + c] = 1;
+        }
+
+        AssignPoint(out int read, 5)?.Trace(dst, col + 0, 1);
+        dst[col + 0] += read * 10;
+
+        int i;
+        for (AssignPoint(out int loop, 5)?.Trace(dst, col + 1, 1), i = 0; i < 2; i++)
+        {
+            dst[col + 1] += loop + i;
+            loop = 4;
+        }
+
+        switch (a[t] & 1)
+        {
+            case 0:
+                AssignPoint(out int shared, 5)?.Trace(dst, col + 2, 1);
+                dst[col + 2] += shared * 10 + 2;
+                break;
+            default:
+                shared = 4;
+                dst[col + 2] += shared;
+                break;
+        }
+
+        int? nullable = (a[t] & 1) == 0 ? null : a[t];
+        for (Trace(dst, col + 3, nullable is var whole && whole == null ? 1 : 0), i = 0; i < 2; i++)
+        {
+            whole = i + 2;
+            dst[col + 3] = dst[col + 3] * 10 + whole.Value;
+        }
+
+        switch (a[t] & 1)
+        {
+            case 0:
+                Trace(dst, col + 4, nullable is var either && either == null ? 1 : 0);
+                Trace(dst, col + 4, CountPoint(dst, col + 4, a[t]) is { } structure ? structure.X : 0);
+                either = 3;
+                structure = new RemovedCallPoint { X = 5 };
+                dst[col + 4] += either.Value * 10 + structure.X;
+                break;
+            default:
+                either = 4;
+                structure = new RemovedCallPoint { X = 6 };
+                dst[col + 4] += either.Value * 10 + structure.X;
+                break;
+        }
+
+        TraceText(dst, col + 5);
+        dst[col + 5] += 1;
+
+        for (Trace(dst, col + 6, AssignText(out StringBuilder text)), i = 0; i < 2; i++)
+        {
+            dst[col + 6] += 3;
+        }
+    }
+
     [GpuKernel]
     public static void MemberBodiesKernel(int[] a, int[] dst, int n)
     {
@@ -323,8 +425,8 @@ public static partial class RemovedCallDifferentialKernels
     public static void DeclaredVariablesAcrossBarrierKernel(int[] a, int[] dst)
     {
         int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
-        int col = t * 6;
-        for (int c = 0; c < 6; c++)
+        int col = t * 7;
+        for (int c = 0; c < 7; c++)
         {
             dst[col + c] = 0;
         }
@@ -369,5 +471,9 @@ public static partial class RemovedCallDifferentialKernels
             Gpu.SyncThreads();
             dst[col + 5] = dst[col + 5] * 10 + k;
         }
+
+        AssignPointAfterBarrier(out int read, 5)?.Trace(dst, col + 6, 1);
+        Gpu.SyncThreads();
+        dst[col + 6] = read * 10 + 1;
     }
 }
