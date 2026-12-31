@@ -15,14 +15,15 @@ public sealed class ProbeCaseTests
     {
         var probeCase = ProbeCase.Read(TestCaseFiles.PathOf("Mixed.cs"));
 
-        Assert.Equal(["Next", "Last", "Mask", "Unknown", "ByHand"], probeCase.Kernels.Select(static k => k.Name));
+        Assert.Equal(["Next", "Last", "Mask", "Unknown", "Dies", "Unsigned", "Idle", "NoText", "ByHand"], probeCase.Kernels.Select(static k => k.Name));
     }
 
     [Theory]
     [Scenario(TestScenario.SadPath)]
     [InlineData("TwoKernels.cs", "launch one kernel")]
     [InlineData("NotRegistered.cs", "Second has no Probe.Add or Probe.Check")]
-    public void Read_KernelWithoutItsOwnRegistration_Throws(string file, string message)
+    [InlineData("SharedVariable.cs", "SharedVariable.cs(1): only Probe.Add")]
+    public void Read_WrongCase_Throws(string file, string message)
     {
         var error = Assert.Throws<KernelBatchAbortException>(() => ProbeCase.Read(TestCaseFiles.PathOf(file)));
 
@@ -37,7 +38,7 @@ public sealed class ProbeCaseTests
     {
         string path = TestCaseFiles.PathOf("Mixed.cs");
         var probeCase = ProbeCase.Read(path);
-        var kernel = probeCase.Kernels[4];
+        var kernel = probeCase.Kernels[^1];
 
         string[] rendered = Lines(probeCase.Render([kernel], withLaunchers));
 
@@ -49,6 +50,21 @@ public sealed class ProbeCaseTests
         Assert.Equal(withLaunchers, rendered[method].Contains($"LaunchByHand{kernel.Id}(", StringComparison.Ordinal));
         Assert.Equal(source[helper], rendered[helper]);
         Assert.DoesNotContain(rendered, static l => l.Contains("LaunchNext", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Render_KernelNamedLikeOtherMembers_RenamesOnlyTheKernelAndItsLaunch()
+    {
+        var probeCase = ProbeCase.Read(TestCaseFiles.PathOf("NamedLikeMembers.cs"));
+
+        string rendered = probeCase.Render(probeCase.Kernels);
+
+        Assert.Contains("Probe.Add(\"Add\"", rendered, StringComparison.Ordinal);
+        Assert.Contains("LaunchAddZp0000Z(", rendered, StringComparison.Ordinal);
+        Assert.Contains("void AddZp0000Z(", rendered, StringComparison.Ordinal);
+        Assert.Contains("void MaxZp0001Z(", rendered, StringComparison.Ordinal);
+        Assert.Contains("Math.Max(", rendered, StringComparison.Ordinal);
     }
 
     [Fact]

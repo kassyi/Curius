@@ -8,12 +8,14 @@ namespace Kassyi.Curius.Tools.Probe;
 /// <param name="probeCase">The case.</param>
 /// <param name="project">The projects of the configuration.</param>
 /// <param name="diagnostics">The diagnostics of each kernel.</param>
+/// <param name="oracle">The results of the kernels as plain C#.</param>
 internal sealed class ProbeRunner(
     string repoRoot,
     string workDir,
     ProbeCase probeCase,
     ProbeProject project,
-    ProbeDiagnostics diagnostics)
+    ProbeDiagnostics diagnostics,
+    ProbeOracle oracle)
     : KernelBatchRunner<ProbeKernel, ProbeRow>(repoRoot, workDir, "[probe]", buildPrerequisites: false)
 {
     private const string ManagedMark = "@managed ";
@@ -24,7 +26,16 @@ internal sealed class ProbeRunner(
     {
         if (diagnostics.Codes.TryGetValue(kernel, out string? codes))
         {
-            result = new ProbeRow(kernel.Name, codes, ProbeRow.None, ProbeRow.None, ProbeRow.None);
+            result = new ProbeRow(kernel.Name, codes, ProbeRow.None, ProbeRow.None, ProbeRow.None)
+            {
+                IsComplete = AreOfCurius(codes),
+            };
+            return true;
+        }
+
+        if (oracle.NotLaunched.Contains(kernel.Name))
+        {
+            result = NotRun(kernel, "no-launch", "its registration ends without a launch of the kernel");
             return true;
         }
 
@@ -60,7 +71,11 @@ internal sealed class ProbeRunner(
             "ok",
             managed,
             native,
-            Expected: KernelBatchProcess.GetString(line, "expected"));
+            Expected: KernelBatchProcess.GetString(line, "expected"),
+            Oracle: KernelBatchProcess.GetString(line, "reason"))
+        {
+            IsComplete = managed != ProbeRow.NotRun && native != ProbeRow.NotRun,
+        };
     }
 
     /// <inheritdoc/>
@@ -69,6 +84,7 @@ internal sealed class ProbeRunner(
         {
             Managed = error.Code == "unlocated" ? ProbeRow.NotRun : ProbeRow.None,
             Native = error.Code == "unlocated" ? ProbeRow.NotRun : ProbeRow.None,
+            IsComplete = AreOfCurius(error.Code),
         };
 
     /// <inheritdoc/>
@@ -78,7 +94,7 @@ internal sealed class ProbeRunner(
     /// <inheritdoc/>
     protected override ProbeRow ProcessFailed(ProbeKernel kernel, string code, string detail)
     {
-        // The managed path ran when the program printed its result before the end
+        // The managed path ran when the program printed the result of this kernel, not of an earlier one, before the end
         string? managed = null;
         foreach (var range in detail.AsSpan().Split('\n'))
         {
@@ -86,7 +102,7 @@ internal sealed class ProbeRunner(
             int mark = line.IndexOf(ManagedMark, StringComparison.Ordinal);
             if (mark >= 0)
             {
-                managed = Last(line[(mark + ManagedMark.Length)..].ToString(), detail);
+                managed = ManagedOf(kernel, line[(mark + ManagedMark.Length)..].ToString(), detail) ?? managed;
             }
         }
 
@@ -101,7 +117,12 @@ internal sealed class ProbeRunner(
 
     /// <inheritdoc/>
     protected override ProbeRow ProcessFailedAfter(ProbeRow result, string code, string detail) =>
-        result with { Native = $"{code} (its result was {result.Native})", Detail = detail };
+        result with
+        {
+            Native = $"{code} (its result was {result.Native})",
+            Detail = detail,
+            IsComplete = false,
+        };
 
     private static string Result(ProbeKernel kernel, JsonObject line, string path) =>
         KernelBatchProcess.GetString(line, path) is { } text ? WithoutId(kernel, text) : ProbeRow.NotRun;
@@ -119,8 +140,29 @@ internal sealed class ProbeRunner(
                 native.StartsWith(managed[..(managed.IndexOf(':', StringComparison.Ordinal) + 1)], StringComparison.Ordinal));
     }
 
-    private static string? Last(string json, string detail) =>
-        KernelBatchProcess.ParseJsonLines(json) is [var line]
-            ? KernelBatchProcess.GetString(line, "managed")
-            : throw new KernelBatchAbortException($"The program printed a line that is not JSON: {detail}");
+    private static string? ManagedOf(ProbeKernel kernel, string json, string detail)
+    {
+        if (KernelBatchProcess.ParseJsonLines(json) is not [var line])
+        {
+            throw new KernelBatchAbortException($"The program printed a line that is not JSON: {detail}");
+        }
+
+        return KernelBatchProcess.GetString(line, "name") == kernel.Name &&
+            KernelBatchProcess.GetString(line, "managed") is { } managed
+                ? WithoutId(kernel, managed)
+                : null;
+    }
+
+    private static bool AreOfCurius(string codes)
+    {
+        foreach (string code in codes.Split('+'))
+        {
+            if (!code.StartsWith("CURI", StringComparison.Ordinal))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
 }

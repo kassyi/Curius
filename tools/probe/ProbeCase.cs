@@ -8,7 +8,8 @@ namespace Kassyi.Curius.Tools.Probe;
 
 /// <summary>
 /// A hand-written case file: <c>Probe.Add</c> and <c>Probe.Check</c> as top-level statements, then the kernels. Each
-/// registration launches exactly one kernel, and no other registration launches it.
+/// registration launches exactly one kernel, and no other registration launches it. The kernels share no variable, since
+/// each one runs several times and a program holds more or fewer of them.
 /// </summary>
 internal sealed class ProbeCase
 {
@@ -102,9 +103,22 @@ internal sealed class ProbeCase
         var names = new HashSet<string>(StringComparer.Ordinal);
         foreach (var member in root.Members)
         {
-            if (member is not GlobalStatementSyntax statement || RegisteredName(statement) is not { } name)
+            if (member is not GlobalStatementSyntax statement)
             {
                 continue;
+            }
+
+            if (RegisteredName(statement) is not { } name)
+            {
+                if (statement.Statement is LocalFunctionStatementSyntax or LocalDeclarationStatementSyntax { IsConst: true })
+                {
+                    continue;
+                }
+
+                int line = text.Lines.GetLinePosition(statement.Span.Start).Line + 1;
+                throw new KernelBatchAbortException(
+                    $"{path}({line}): only Probe.Add, Probe.Check, functions and constants may be top-level statements. " +
+                    "A variable would carry the result of one run into the next; declare it inside the registration.");
             }
 
             string methodName = LaunchedKernel(statement, methods, path, name);
@@ -119,6 +133,7 @@ internal sealed class ProbeCase
             result.Kernels.Add(kernel);
             result._spans.Add(kernel, [statement.Span, methods[methodName].Span]);
             result._launchers.Add(kernel, Launcher(kernel, methods[methodName]));
+            result._renames.Add((new TextSpan(methods[methodName].Identifier.Span.End, 0), id));
         }
 
         foreach (string methodName in methods.Keys)
@@ -217,8 +232,9 @@ internal sealed class ProbeCase
         }
 
         return $" public static void Launch{kernel.MethodName}{kernel.Id}({string.Concat(parameters)}" +
-            "int gridDimX = 1, int gridDimY = 1, int gridDimZ = 1, " +
-            "int blockDimX = 1, int blockDimY = 1, int blockDimZ = 1) => " +
+            // long takes the int and the uint that a case gives the real launcher
+            "long gridDimX = 1, long gridDimY = 1, long gridDimZ = 1, " +
+            "long blockDimX = 1, long blockDimY = 1, long blockDimZ = 1) => " +
             "global::Kassyi.Curius.Core.OracleBlock.Launch(" +
             $"() => {kernel.MethodName}{kernel.Id}({string.Join(", ", arguments)}), " +
             "(gridDimX, gridDimY, gridDimZ), (blockDimX, blockDimY, blockDimZ));";
@@ -283,16 +299,11 @@ internal sealed class ProbeCase
         return found ?? throw new KernelBatchAbortException($"{path}: {name} launches no kernel of the file.");
     }
 
-    // The kernel whose method or launch wrapper has this name
+    // The kernel whose launch wrapper has this name. The bare name is not one: it can be another member, such as Math.Max
     private static string? KernelOf<T>(string identifier, Dictionary<string, T> kernels)
     {
         const string Launch = "Launch";
         const string Pointer = "Ptr";
-        if (kernels.ContainsKey(identifier))
-        {
-            return identifier;
-        }
-
         if (!identifier.StartsWith(Launch, StringComparison.Ordinal))
         {
             return null;

@@ -20,8 +20,15 @@ public static partial class Probe
     /// <param name="run">Launches the kernel and returns the verdict (<see cref="Compare{T}"/>).</param>
     public static void Check(string name, Func<string> run) => s_entries.Add(new Entry(name, run, IsCheck: true));
 
-    /// <summary>Returns the values separated by commas.</summary>
-    public static string Text<T>(T[] values) => string.Join(',', values);
+    /// <summary>
+    /// Returns the values separated by commas. A struct without a text of its own, which would hide a wrong value, is an
+    /// error of the C# compiler: give its fields.
+    /// </summary>
+    public static string Text<T>(T[] values)
+        where T : IFormattable => string.Join(',', values);
+
+    /// <inheritdoc cref="Text{T}(T[])"/>
+    public static string Text(bool[] values) => string.Join(',', values);
 
     /// <summary>Compares each value with the expected one; returns <c>ok</c> or the first difference.</summary>
     public static string Compare<T>(T[] actual, Func<int, T> expected)
@@ -39,6 +46,48 @@ public static partial class Probe
 
         return wrong == 0 ? Ok : $"WRONG {wrong}/{actual.Length}: {first}";
     }
+
+    /// <summary>
+    /// Returns the verdict on a result: a checked entry gives it itself, and a result without an expected one stays as
+    /// it is, after a question mark.
+    /// </summary>
+    internal static string Judge(bool isCheck, string? expected, string actual)
+    {
+        if (isCheck)
+        {
+            return actual;
+        }
+
+        if (expected is null)
+        {
+            return "? " + actual;
+        }
+
+        // The message of an exception differs between the paths, its type must not
+        if (actual == expected || (IsThrow(actual) && IsThrow(expected) && TypeOf(actual) == TypeOf(expected)))
+        {
+            return Ok;
+        }
+
+        string[] got = actual.Split(',');
+        string[] want = expected.Split(',');
+        if (IsThrow(actual) || IsThrow(expected) || got.Length != want.Length)
+        {
+            return $"WRONG {actual} expected {expected}";
+        }
+
+        int first = 0;
+        while (got[first] == want[first])
+        {
+            first++;
+        }
+
+        return $"WRONG [{first}]={got[first]} expected {want[first]}";
+    }
+
+    private static bool IsThrow(string text) => text.StartsWith(ThrowMark, StringComparison.Ordinal);
+
+    private static string TypeOf(string text) => text.Split(':')[0];
 
     private static string Thrown(Exception ex) =>
         $"{ThrowMark}{ex.GetType().Name}: {ex.Message.Split('\n')[0].TrimEnd('\r')}";

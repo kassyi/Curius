@@ -19,11 +19,17 @@ internal sealed record ProbeOptions(List<string> Files, List<string> Configs, Li
           Probe.Add("Swap", () => { var r = new int[32]; LaunchSwap(r, gridDimX: 1, blockDimX: 32); return Probe.Text(r); });
           static partial class K { [GpuKernel] public static void Swap(int[] r) { ... } }
 
-        Probe.Add compares each path with the kernel run as C#; a kernel that has no result in C#, such as one that calls
-        Warp.ActiveMask, shows "? <value>". Probe.Check takes a verdict written by hand (Probe.Compare).
+        Besides the registrations, the top-level statements may only be functions and constants: a variable would carry the
+        result of one run into the next. A static field of a type does the same and is not refused, so do not write to one.
+        Probe.Add compares each path with the kernel run as C#. A kernel that C# gives no result, such as one that calls
+        Warp.ActiveMask, shows "? <value>", and "DIFFERS" when the paths do not agree. The JSON file says why.
+        A data race inside a block has no expected value. A race between blocks whose result does not depend on their order,
+        such as r[0]++ in every block, is not found: its expected value means nothing.
+        Probe.Check takes a verdict written by hand (Probe.Compare).
         --diag also builds each configuration with the analyzers, fills the diag column and does not run a kernel with an
         error; without it, the column stays "-".
-        Exit code: 0, 1 when a kernel did not run or does not compile as C#, 2 for a wrong command line or case.
+        Exit code: 0 when every kernel has a result on both paths or a diagnostic of Curius, also when a result is WRONG;
+        1 when a kernel has none (a crash, a hang, no launch, a build error); 2 for a wrong command line or case.
         """;
 
     /// <summary>Reads the arguments.</summary>
@@ -67,12 +73,45 @@ internal sealed record ProbeOptions(List<string> Files, List<string> Configs, Li
             }
         }
 
+        var caseNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (string file in files)
+        {
+            // The folders and the JSON files are named after the case
+            if (!caseNames.Add(Path.GetFileNameWithoutExtension(file)))
+            {
+                throw new KernelBatchAbortException($"Two case files are named {Path.GetFileName(file)}; rename one.");
+            }
+        }
+
         return files.Count > 0
             ? new ProbeOptions(files, configs, only, hasDiagnostics, outDir)
             : throw new KernelBatchAbortException(Help);
 
         string Value(ref int i) =>
             ++i < args.Length ? args[i] : throw new KernelBatchAbortException($"{args[i - 1]} needs a value.\n\n{Help}");
+    }
+
+    /// <summary>Checks that each name of <see cref="Only"/> is a kernel of a case.</summary>
+    /// <exception cref="KernelBatchAbortException">A name is not registered.</exception>
+    public void CheckNames(List<ProbeCase> cases)
+    {
+        foreach (string name in Only)
+        {
+            if (!cases.Exists(c => c.Kernels.Exists(k => k.Name == name)))
+            {
+                throw new KernelBatchAbortException($"--only: no case registers a kernel named '{name}'.");
+            }
+        }
+    }
+
+    /// <summary>Returns the kernels of the case to run.</summary>
+    /// <exception cref="KernelBatchAbortException">There is none.</exception>
+    public List<ProbeKernel> KernelsOf(ProbeCase probeCase)
+    {
+        var kernels = Only.Count == 0 ? probeCase.Kernels : probeCase.Kernels.FindAll(k => Only.Contains(k.Name));
+        return kernels.Count > 0
+            ? kernels
+            : throw new KernelBatchAbortException($"{probeCase.Name}: no kernel to run.");
     }
 
     private static List<string> Names(string list)

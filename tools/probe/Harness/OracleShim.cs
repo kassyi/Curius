@@ -118,6 +118,9 @@ namespace Kassyi.Curius.Core
         /// <summary>Why the last run has no result, even when the case caught the exception.</summary>
         public static string? Reason { get; set; }
 
+        /// <summary>The number of launches, the refused ones included.</summary>
+        public static int Launches { get; set; }
+
         public static OracleLane Lane => t_lane ?? throw Unsupported("a kernel API was called outside a kernel");
 
         public (int X, int Y, int Z) Index => index;
@@ -134,22 +137,46 @@ namespace Kassyi.Curius.Core
             return new CSharpExecutionUnsupportedException(reason);
         }
 
-        /// <summary>Runs the kernel for every thread of the grid, one block after another.</summary>
-        public static void Launch(Action kernel, (int X, int Y, int Z) grid, (int X, int Y, int Z) size)
+        /// <summary>Runs the kernel for every thread of the grid, one block after another, also after a block failed.</summary>
+        public static void Launch(Action kernel, (long X, long Y, long Z) grid, (long X, long Y, long Z) size)
         {
-            int blocks = grid.X * grid.Y * grid.Z;
+            Launches++;
+            var blockCount = Dimensions(grid);
+            var blockSize = Dimensions(size);
+            int blocks = checked(blockCount.X * blockCount.Y * blockCount.Z);
+            Exception? error = null;
             for (int i = 0; i < blocks; i++)
             {
                 int block = Reverse ? blocks - 1 - i : i;
-                new OracleBlock((block % grid.X, block / grid.X % grid.Y, block / grid.X / grid.Y), size, grid).Run(kernel);
+                var index = (block % blockCount.X, block / blockCount.X % blockCount.Y, block / blockCount.X / blockCount.Y);
+                if (new OracleBlock(index, blockSize, blockCount).Run(kernel) is { } thrown)
+                {
+                    error = First(error, thrown);
+                }
+            }
+
+            if (error is not null)
+            {
+                ExceptionDispatchInfo.Throw(error);
             }
         }
 
         public void EndTurn() => _turnEnded.Release();
 
-        private void Run(Action kernel)
+        private static (int X, int Y, int Z) Dimensions((long X, long Y, long Z) size) =>
+            size is { X: > 0 and <= int.MaxValue, Y: > 0 and <= int.MaxValue, Z: > 0 and <= int.MaxValue }
+                ? ((int)size.X, (int)size.Y, (int)size.Z)
+                : throw new ArgumentOutOfRangeException(nameof(size));
+
+        // Which of several failing threads a launch reports is not fixed
+        private static Exception First(Exception? error, Exception thrown) =>
+            error is null || error.GetType() == thrown.GetType()
+                ? error ?? thrown
+                : throw Unsupported("the threads throw different exceptions");
+
+        private Exception? Run(Action kernel)
         {
-            int count = size.X * size.Y * size.Z;
+            int count = checked(size.X * size.Y * size.Z);
             var lanes = new OracleLane[count];
             for (int i = 0; i < count; i++)
             {
@@ -163,26 +190,22 @@ namespace Kassyi.Curius.Core
                 { IsBackground = true }.Start();
             }
 
-            var error = RunTurns(lanes);
-
-            // The threads that still wait end here, so that none outlives its launch
-            IsStopped = true;
-            foreach (var lane in lanes)
+            try
             {
-                if (!lane.IsDone)
+                var error = RunTurns(lanes);
+                return Reason is { } reason ? throw Unsupported(reason) : error;
+            }
+            finally
+            {
+                // The threads that still wait end here, so that none outlives its launch
+                IsStopped = true;
+                foreach (var lane in lanes)
                 {
-                    TakeTurn(lane);
+                    if (!lane.IsDone)
+                    {
+                        TakeTurn(lane);
+                    }
                 }
-            }
-
-            if (Reason is { } reason)
-            {
-                throw Unsupported(reason);
-            }
-
-            if (error is not null)
-            {
-                ExceptionDispatchInfo.Throw(error);
             }
         }
 
@@ -208,30 +231,11 @@ namespace Kassyi.Curius.Core
                 isWaiting |= !lane.IsDone;
                 if (lane.Error is { } thrown)
                 {
-                    if (error is not null && error.GetType() != thrown.GetType())
-                    {
-                        throw Stop(lanes, "the threads throw different exceptions");
-                    }
-
-                    error ??= thrown;
+                    error = First(error, thrown);
                 }
             }
 
-            return isWaiting && error is null ? throw Stop(lanes, "the threads do not all reach the same barrier") : error;
-        }
-
-        private CSharpExecutionUnsupportedException Stop(OracleLane[] lanes, string reason)
-        {
-            IsStopped = true;
-            foreach (var lane in lanes)
-            {
-                if (!lane.IsDone)
-                {
-                    TakeTurn(lane);
-                }
-            }
-
-            return Unsupported(reason);
+            return isWaiting ? throw Unsupported("the threads do not all reach the same barrier") : error;
         }
 
         private void TakeTurn(OracleLane lane)
@@ -240,10 +244,16 @@ namespace Kassyi.Curius.Core
             _turnEnded.Wait();
         }
 
-        // Every thread waits or has ended
+        // Every thread waits or has ended. A block barrier does not count the threads that an exception ended
         private static bool LetMeet(OracleLane[] lanes)
         {
             bool isAnyFree = false;
+            int failed = 0;
+            foreach (var lane in lanes)
+            {
+                failed += lane.Error is null ? 0 : 1;
+            }
+
             foreach (var first in lanes)
             {
                 if (!first.IsWaiting)
@@ -261,7 +271,7 @@ namespace Kassyi.Curius.Core
                 }
 
                 var (warp, mask) = first.Place;
-                if (group.Count != (warp < 0 ? lanes.Length : System.Numerics.BitOperations.PopCount(mask)))
+                if (group.Count != (warp < 0 ? lanes.Length - failed : System.Numerics.BitOperations.PopCount(mask)))
                 {
                     continue;
                 }

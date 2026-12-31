@@ -19,6 +19,7 @@
     <Using Include="Kassyi.Curius.Tools.KernelBatch" />
     <!-- The C# run of the tool, tested here without a build of its own -->
     <Compile Include="..\..\..\tools\probe\Harness\OracleShim.cs" Link="OracleShim.cs" />
+    <Compile Include="..\..\..\tools\probe\Harness\Probe.cs" Link="Probe.cs" />
     <!-- Case files that the tests read as input; they are not compiled into the test assembly -->
     <Compile Remove="TestCases\**\*.cs" />
     <None Include="TestCases\**\*.cs" />

@@ -185,11 +185,47 @@ public sealed class MatrixTests
         Assert.Same(b, Assert.Single(errors).Key);
         Assert.Same(a, Assert.Single(KernelBuildErrors.Locate("k.g.cpp:2:1: error: bad", files, [a, b], out _)).Key);
 
+        // An #error stops MSVC, a missing file stops g++
+        errors = KernelBuildErrors.Locate("k.g.cpp(6): fatal error C1189: #error: no", files, [a, b], out _);
+        Assert.Equal(new KernelBuildError(true, "C1189", "#error: no"), Assert.Single(errors).Value);
+        Assert.Same(a, Assert.Single(KernelBuildErrors.Locate("k.g.cpp:2:1: fatal error: bad", files, [a, b], out _)).Key);
+
         // Line 4 lies between the two kernels
         Assert.Empty(KernelBuildErrors.Locate("k.g.cpp(4): error C2059: syntax", files, [a, b], out string? shared));
         Assert.Null(shared);
         Assert.Empty(KernelBuildErrors.Locate("k.cu.cs(4,1): error CS0103: name", files, [a, b], out shared));
         Assert.Equal("CS0103: name", shared);
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.SadPath)]
+    public void Locate_FileOfErrorDirectives_BlamesEveryKernelThatCuriusCouldNotTranslate()
+    {
+        var a = new MatrixKernel(12, Cell("form=binary"), IsStack: false);
+        var b = new MatrixKernel(12, Cell("form=binary"), IsStack: true);
+        string[] source = [$"/*{a.Id}*/ bad; /*{a.Id}*/", "shared", $"/*{b.Id}*/ bad; /*{b.Id}*/"];
+        string[] directives =
+        [
+            """#error "X:\\__dummy__\\k.cu.cs(1,9): CURI0109: no '\"M\"' here" """.TrimEnd(),
+            """#error "X:\\__dummy__\\k.cu.cs(2,1): CURI0001: between the kernels" """.TrimEnd(),
+            """#error "X:\\__dummy__\\k.cu.cs(3,9): CURI0110: other" """.TrimEnd(),
+        ];
+        (string Path, string[] Lines, bool IsNative)[] files =
+            [(@"X:\__dummy__\k.cu.cs", source, false), ("k.g.cpp", directives, true)];
+
+        // The C++ compiler names only the first directive, on a line without a kernel
+        var errors = KernelBuildErrors.Locate("k.g.cpp(1): fatal error C1189: #error", files, [a, b], out string? shared);
+
+        Assert.Null(shared);
+        Assert.Equal(2, errors.Count);
+        Assert.Equal(new KernelBuildError(true, "CURI0109", "no '\"M\"' here"), errors[a]);
+        Assert.Equal(new KernelBuildError(true, "CURI0110", "other"), errors[b]);
+
+        // The C# build failed, so the C++ file is the one of an earlier build
+        errors = KernelBuildErrors.Locate(@"X:\__dummy__\k.cu.cs(3,9): error CS0103: name", files, [a, b], out _);
+        Assert.Equal(new KernelBuildError(false, "CS0103", "name"), Assert.Single(errors).Value);
     }
 
     [Fact]

@@ -12,8 +12,15 @@ public readonly record struct KernelBuildError(bool IsNative, string Code, strin
 public static class KernelBuildErrors
 {
     private const string ErrorMark = ": error";
+    private const string FatalErrorMark = ": fatal error";
+    private const string ErrorDirective = "#error \"";
 
     /// <summary>Returns the first error of each kernel. An error whose kernel is not certain is left out.</summary>
+    /// <remarks>
+    /// When the compiler of Curius cannot translate a kernel, the C++ file holds no kernel, only one <c>#error</c> for each
+    /// failure with its position in the C# file. MSVC stops at the first one, so they are all read from the file once the C++
+    /// compiler has reported one; without a report, the file can be of an earlier build.
+    /// </remarks>
     /// <param name="output">The output of the build.</param>
     /// <param name="files">The full path and lines of each generated file, and whether it is C++.</param>
     /// <param name="kernels">The kernels of the batch.</param>
@@ -38,7 +45,11 @@ public static class KernelBuildErrors
                     continue;
                 }
 
-                if (FindKernel(lines, number - 1, kernels) is { } kernel)
+                if (isNative && (uint)(number - 1) < (uint)lines.Length && IsDirective(lines[number - 1]))
+                {
+                    AddFailures(lines, files, kernels, errors);
+                }
+                else if (FindKernel(lines, number - 1, kernels) is { } kernel)
                 {
                     errors.TryAdd(kernel, new KernelBuildError(isNative, code, message));
                 }
@@ -96,11 +107,69 @@ public static class KernelBuildErrors
         }
     }
 
-    // Reads "(12,5): error CS0103: text", "(12): error C2672: text" (MSVC) or ":12:5: error: text" (g++, clang)
+    private static bool IsDirective(string line) => line.StartsWith(ErrorDirective, StringComparison.Ordinal);
+
+    private static void AddFailures<TKernel>(
+        string[] cppLines,
+        IReadOnlyList<(string Path, string[] Lines, bool IsNative)> files,
+        IReadOnlyList<TKernel> kernels,
+        Dictionary<TKernel, KernelBuildError> errors)
+        where TKernel : class, IBatchKernel
+    {
+        foreach (string line in cppLines)
+        {
+            if (IsDirective(line))
+            {
+                int end = Math.Max(ErrorDirective.Length, line.LastIndexOf('"'));
+                AddFailure(Unescape(line[ErrorDirective.Length..end]), files, kernels, errors);
+            }
+        }
+    }
+
+    // Adds "<C# file>(12,5): CURI0109: text"
+    private static void AddFailure<TKernel>(
+        string text,
+        IReadOnlyList<(string Path, string[] Lines, bool IsNative)> files,
+        IReadOnlyList<TKernel> kernels,
+        Dictionary<TKernel, KernelBuildError> errors)
+        where TKernel : class, IBatchKernel
+    {
+        foreach (var (path, lines, isNative) in files)
+        {
+            if (isNative || !text.StartsWith(path + "(", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            string rest = text[(path.Length + 1)..];
+            int comma = rest.IndexOf(',', StringComparison.Ordinal);
+            int position = rest.IndexOf("): ", StringComparison.Ordinal);
+            int code = position < 0 ? -1 : rest.IndexOf(": ", position + 3, StringComparison.Ordinal);
+            if (code >= 0 && comma > 0 && comma < position &&
+                int.TryParse(rest.AsSpan(0, comma), CultureInfo.InvariantCulture, out int number) &&
+                FindKernel(lines, number - 1, kernels) is { } kernel)
+            {
+                errors.TryAdd(kernel, new KernelBuildError(IsNative: true, rest[(position + 3)..code], rest[(code + 2)..]));
+            }
+        }
+    }
+
+    private static string Unescape(string text) =>
+        text.Replace("\\\"", "\"", StringComparison.Ordinal).Replace(@"\\", @"\", StringComparison.Ordinal);
+
+    // Reads "(12,5): error CS0103: text", "(12): error C2672: text" and "(12): fatal error C1189: text" (MSVC), or
+    // ":12:5: error: text" and ":12:5: fatal error: text" (g++, clang)
     private static bool TryReadError(ReadOnlySpan<char> text, out int number, out string code, out string message)
     {
         (number, code, message) = (0, string.Empty, string.Empty);
+        string kind = ErrorMark;
         int mark = text.IndexOf(ErrorMark, StringComparison.Ordinal);
+        int fatal = text.IndexOf(FatalErrorMark, StringComparison.Ordinal);
+        if (fatal >= 0 && (mark < 0 || fatal < mark))
+        {
+            (kind, mark) = (FatalErrorMark, fatal);
+        }
+
         if (mark < 2 || text[0] is not ('(' or ':'))
         {
             return false;
@@ -113,7 +182,7 @@ public static class KernelBuildErrors
             return false;
         }
 
-        var rest = text[(mark + ErrorMark.Length)..];
+        var rest = text[(mark + kind.Length)..];
         int colon = rest.IndexOf(':');
         code = colon > 1 ? rest[..colon].Trim().ToString() : "error";
         message = rest[(colon + 1)..].Trim().ToString();

@@ -37,10 +37,23 @@ public sealed class ProbeOptionsTests
     [InlineData("Unknown configuration 'smm'", "A.cs", "--config", "smm")]
     [InlineData("Unknown option '--dig'", "A.cs", "--dig")]
     [InlineData("--only needs a value", "A.cs", "--only")]
+    [InlineData("Two case files are named a.cs", "x/A.cs", "y/a.cs")]
     public void Parse_WrongArguments_Throws(string message, params string[] args)
     {
         var error = Assert.Throws<KernelBatchAbortException>(() => ProbeOptions.Parse(args, "repo"));
 
         Assert.Contains(message, error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void CheckNames_NameThatNoCaseRegisters_Throws()
+    {
+        List<ProbeCase> cases = [ProbeCase.Read(TestCaseFiles.PathOf("Mixed.cs"))];
+
+        var error = Assert.Throws<KernelBatchAbortException>(
+            () => ProbeOptions.Parse(["Mixed.cs", "--only", "Next,Nxet"], "repo").CheckNames(cases));
+
+        Assert.Contains("'Nxet'", error.Message, StringComparison.Ordinal);
     }
 }

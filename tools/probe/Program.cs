@@ -20,26 +20,27 @@ try
     string repoRoot = FindRepoRoot();
     var options = ProbeOptions.Parse(args, repoRoot);
     var cases = options.Files.ConvertAll(ProbeCase.Read);
+    options.CheckNames(cases);
     var clock = Stopwatch.StartNew();
     KernelBatchBuild.BuildPrerequisites(repoRoot);
     Log(string.Create(CultureInfo.InvariantCulture, $"compiler and runtime built in {clock.Elapsed.TotalSeconds:F1} s"));
-    bool isMissing = false;
+    bool isIncomplete = false;
     foreach (var probeCase in cases)
     {
         clock.Restart();
         var oracle = ProbeOracle.Run(
-            Path.Combine(options.OutDir, $"{probeCase.Name}.oracle"), probeCase, KernelsOf(options, probeCase));
+            Path.Combine(options.OutDir, $"{probeCase.Name}.oracle"), probeCase, options.KernelsOf(probeCase));
         Log(string.Create(
             CultureInfo.InvariantCulture,
             $"{probeCase.Name}: {oracle.Expected.Count} expected values from C# in {clock.Elapsed.TotalSeconds:F1} s"));
 
         foreach (string config in options.Configs)
         {
-            isMissing |= RunCase(repoRoot, options, probeCase, oracle, config);
+            isIncomplete |= RunCase(repoRoot, options, probeCase, oracle, config);
         }
     }
 
-    return isMissing ? 1 : 0;
+    return isIncomplete ? 1 : 0;
 }
 catch (KernelBatchAbortException ex)
 {
@@ -50,7 +51,7 @@ catch (KernelBatchAbortException ex)
 bool RunCase(string repoRoot, ProbeOptions options, ProbeCase probeCase, ProbeOracle oracle, string config)
 {
     var clock = Stopwatch.StartNew();
-    var kernels = KernelsOf(options, probeCase);
+    var kernels = options.KernelsOf(probeCase);
 
     string workDir = Path.Combine(options.OutDir, $"{probeCase.Name}.{config}");
     var project = new ProbeProject(repoRoot, workDir, probeCase.Name, config);
@@ -59,11 +60,11 @@ bool RunCase(string repoRoot, ProbeOptions options, ProbeCase probeCase, ProbeOr
         : new ProbeDiagnostics([], []);
     double diagSeconds = clock.Elapsed.TotalSeconds;
     Environment.SetEnvironmentVariable("CURIUS_PROBE_EXPECTED", oracle.ExpectedPath);
-    var runner = new ProbeRunner(repoRoot, workDir, probeCase, project, diagnostics);
+    var runner = new ProbeRunner(repoRoot, workDir, probeCase, project, diagnostics, oracle);
     var rows = new Dictionary<string, ProbeRow>(StringComparer.Ordinal);
     foreach (var row in runner.Run(kernels))
     {
-        rows.Add(row.Kernel, row with { Oracle = oracle.TextOf(row.Kernel) });
+        rows.Add(row.Kernel, row with { Oracle = row.Oracle ?? oracle.TextOf(row.Kernel) });
     }
 
     var ordered = kernels.ConvertAll(k => rows[k.Name]);
@@ -86,23 +87,13 @@ bool RunCase(string repoRoot, ProbeOptions options, ProbeCase probeCase, ProbeOr
 
     string jsonPath = Path.Combine(options.OutDir, $"{probeCase.Name}.{config}.json");
     File.WriteAllText(jsonPath, JsonSerializer.Serialize(new { rows = ordered, shared = diagnostics.Shared }, json));
-    int missing = ordered.FindAll(static r => r.IsMissing).Count;
+    int incomplete = ordered.FindAll(static r => !r.IsComplete).Count;
     Log(string.Create(
         CultureInfo.InvariantCulture,
-        $"{probeCase.Name} {config}: {ordered.Count} kernels, {missing} not run; diagnostics {diagSeconds:F1} s, " +
+        $"{probeCase.Name} {config}: {ordered.Count} kernels, {incomplete} without a result on both paths; diagnostics {diagSeconds:F1} s, " +
         $"build {runner.BuildTime.TotalSeconds:F1} s, run {runner.RunTime.TotalSeconds:F1} s, " +
         $"total {clock.Elapsed.TotalSeconds:F1} s; {jsonPath}"));
-    return missing > 0;
-}
-
-static List<ProbeKernel> KernelsOf(ProbeOptions options, ProbeCase probeCase)
-{
-    var kernels = options.Only.Count == 0
-        ? probeCase.Kernels
-        : probeCase.Kernels.FindAll(k => options.Only.Contains(k.Name));
-    return kernels.Count > 0
-        ? kernels
-        : throw new KernelBatchAbortException($"{probeCase.Name}: no kernel to run.");
+    return incomplete > 0;
 }
 
 static ProbeDiagnostics Diagnose(

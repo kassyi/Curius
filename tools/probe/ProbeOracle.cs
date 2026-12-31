@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 
 namespace Kassyi.Curius.Tools.Probe;
@@ -8,13 +9,12 @@ namespace Kassyi.Curius.Tools.Probe;
 /// </summary>
 /// <param name="Expected">The result of each kernel that has one, by its registered name.</param>
 /// <param name="Reasons">Why the other kernels have none.</param>
-/// <param name="ExpectedPath">
-/// The JSON file with the result of each kernel that ran, <see langword="null"/> for one that C# gives none. A kernel that
-/// is not in it did not compile without Curius, which says nothing about its result.
-/// </param>
+/// <param name="NotLaunched">The kernels whose registration ends without a launch.</param>
+/// <param name="ExpectedPath">The JSON file of <paramref name="Expected"/>.</param>
 internal sealed record ProbeOracle(
     Dictionary<string, string> Expected,
     Dictionary<string, string> Reasons,
+    HashSet<string> NotLaunched,
     string ExpectedPath)
 {
     // A kernel that does not compile as plain C# is taken out; errors in what is left show in the next build
@@ -27,7 +27,7 @@ internal sealed record ProbeOracle(
         string casePath = Path.Combine(workDir, probeCase.Name + ".cs");
         var reasons = new Dictionary<string, string>(StringComparer.Ordinal);
         var expected = new Dictionary<string, string>(StringComparer.Ordinal);
-        var results = new Dictionary<string, string?>(StringComparer.Ordinal);
+        var notLaunched = new HashSet<string>(StringComparer.Ordinal);
         KernelBatchWorkspace.WriteIfChanged(
             Path.Combine(workDir, "Directory.Build.props"), KernelBatchWorkspace.BuildDirectoryBuildProps());
         foreach (string name in (string[])["Probe.cs", "OracleRun.cs", "OracleShim.cs"])
@@ -37,18 +37,24 @@ internal sealed record ProbeOracle(
 
         KernelBatchWorkspace.WriteIfChanged(Path.Combine(workDir, "Oracle.csproj"), BuildXml(probeCase.Name));
         var project = KernelBatchProject.Create(workDir, "Oracle");
-        if (Build(project, workDir, casePath, probeCase, kernels, reasons))
+        var built = Build(project, workDir, casePath, probeCase, kernels, reasons);
+        int next = 0;
+        while (next < built.Count)
         {
             var run = KernelBatchProcess.Run(
-                "dotnet", ["exec", project.OutputDll], workDir, KernelBatchBuild.RunTimeoutMs);
-            var uncompiled = new HashSet<string>(reasons.Keys, StringComparer.Ordinal);
+                "dotnet",
+                ["exec", project.OutputDll, next.ToString(CultureInfo.InvariantCulture)],
+                workDir,
+                KernelBatchBuild.RunTimeoutMs);
             foreach (var line in KernelBatchProcess.ParseJsonLines(run.Stdout))
             {
-                if (KernelBatchProcess.GetString(line, "name") is not { } name)
+                if (next >= built.Count || KernelBatchProcess.GetString(line, "name") != built[next].Name)
                 {
-                    throw new KernelBatchAbortException("The C# run printed a result without a name.");
+                    throw new KernelBatchAbortException(
+                        $"The C# run printed {line.ToJsonString()} out of order; no result can be trusted.");
                 }
 
+                string name = built[next++].Name;
                 if (KernelBatchProcess.GetString(line, "expected") is { } text)
                 {
                     expected.Add(name, WithoutIds(text, kernels));
@@ -57,25 +63,25 @@ internal sealed record ProbeOracle(
                 {
                     reasons[name] = KernelBatchProcess.GetString(line, "reason") ?? "no reason given";
                 }
+
+                if (line["launched"]?.GetValue<bool>() != true)
+                {
+                    notLaunched.Add(name);
+                }
             }
 
-            foreach (var kernel in kernels)
+            if (next < built.Count)
             {
-                if (expected.TryGetValue(kernel.Name, out string? text))
-                {
-                    results.Add(kernel.Name, text);
-                }
-                else if (!uncompiled.Contains(kernel.Name))
-                {
-                    results.Add(kernel.Name, null);
-                    reasons.TryAdd(kernel.Name, $"the C# run ended with {run.Status} before its result");
-                }
+                // The process ended inside this kernel; the next process goes on with the one after it
+                reasons[built[next++].Name] = run.TimedOut
+                    ? "the C# run did not end in time"
+                    : $"the C# run ended with {run.Status} before its result";
             }
         }
 
         string path = Path.Combine(workDir, "expected.json");
-        File.WriteAllText(path, JsonSerializer.Serialize(results));
-        return new ProbeOracle(expected, reasons, path);
+        File.WriteAllText(path, JsonSerializer.Serialize(expected));
+        return new ProbeOracle(expected, reasons, notLaunched, path);
     }
 
     /// <summary>Returns the result of the kernel, or the reason why it has none in parentheses.</summary>
@@ -84,7 +90,8 @@ internal sealed record ProbeOracle(
         : Reasons.TryGetValue(kernel, out string? reason) ? $"({reason})"
         : null;
 
-    private static bool Build(
+    // Returns the kernels of the program in the order it runs them, or none when there is no program
+    private static List<ProbeKernel> Build(
         KernelBatchProject project,
         string workDir,
         string casePath,
@@ -106,7 +113,7 @@ internal sealed record ProbeOracle(
             File.WriteAllText(Path.Combine(workDir, "build.log"), build.Stdout + build.Stderr);
             if (build.Status == 0)
             {
-                return true;
+                return left;
             }
 
             var errors = ProbeDiagnostics.Read(errorLog, casePath, probeCase, left);
@@ -128,7 +135,7 @@ internal sealed record ProbeOracle(
             reasons[kernel.Name] = failure;
         }
 
-        return false;
+        return [];
     }
 
     private static string WithoutIds(string text, List<ProbeKernel> kernels)

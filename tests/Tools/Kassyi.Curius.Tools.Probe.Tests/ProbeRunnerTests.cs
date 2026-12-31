@@ -1,0 +1,80 @@
+#nullable enable
+
+namespace Kassyi.Curius.Tools.Probe.Tests;
+
+/// <summary>Tests how the output of a process becomes one row for each kernel, without a build.</summary>
+[TestTarget(ExecutionTarget.CpuExecution)]
+[Category(TestCategory.Unit)]
+public sealed class ProbeRunnerTests
+{
+    private const string FirstManaged = """@managed {"name":"First","managed":"ok"}""";
+    private const string SecondManaged = """@managed {"name":"Second","managed":"WRONG [0]=1 expected 2"}""";
+    private const string FirstLine = """{"index":0,"name":"First","managed":"ok","native":"ok","expected":"1","reason":null}""";
+
+    private static readonly ProbeKernel[] s_kernels = [new("Zp0000Z", "First", "First"), new("Zp0001Z", "Second", "Second")];
+
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData(FirstManaged, false, "crash", "not run")]
+    [InlineData(FirstManaged, true, "hang", "not run")]
+    [InlineData(FirstManaged + "\n" + SecondManaged, false, "WRONG [0]=1 expected 2", "crash")]
+    [InlineData(FirstManaged + "\n" + SecondManaged, true, "WRONG [0]=1 expected 2", "hang")]
+    public void AddRun_ProcessEndsInTheSecondKernel_NamesThePathThatEndedIt(
+        string stderr, bool isHang, string managed, string native)
+    {
+        var rows = new List<ProbeRow>();
+
+        int next = CreateRunner().AddRun(s_kernels, 0, new KernelProcessResult(isHang ? 0 : 3, isHang, FirstLine, stderr), rows);
+
+        Assert.Equal(2, next);
+        Assert.Equal(("ok", "ok", true), (rows[0].Managed, rows[0].Native, rows[0].IsComplete));
+        Assert.Equal((managed, native, false), (rows[1].Managed, rows[1].Native, rows[1].IsComplete));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void AddRun_CrashAfterTheLastResult_LeavesTheLastRowIncomplete()
+    {
+        var rows = new List<ProbeRow>();
+
+        CreateRunner().AddRun([s_kernels[0]], 0, new KernelProcessResult(3, false, FirstLine, FirstManaged), rows);
+
+        var row = Assert.Single(rows);
+        Assert.Equal("crash after the last result (its result was ok)", row.Native);
+        Assert.False(row.IsComplete);
+    }
+
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("\"? 1\"", "\"? 1\"", "? 1", "? 1", true)]
+    [InlineData("\"? 1\"", "\"? 2\"", "? 1", "DIFFERS ? 2", true)]
+    [InlineData("\"ok\"", "null", "ok", "not run", false)]
+    public void AddResults_ResultsOfBothPaths_ComparesThemWithoutAnExpectedValue(
+        string managedJson, string nativeJson, string managed, string native, bool isComplete)
+    {
+        var rows = new List<ProbeRow>();
+
+        CreateRunner().AddResults(
+            [s_kernels[0]],
+            0,
+            $$"""{"index":0,"name":"First","managed":{{managedJson}},"native":{{nativeJson}},"expected":null,"reason":"why"}""",
+            rows);
+
+        var row = Assert.Single(rows);
+        Assert.Equal((managed, native, isComplete), (row.Managed, row.Native, row.IsComplete));
+        Assert.Equal("why", row.Oracle);
+    }
+
+    private static ProbeRunner CreateRunner()
+    {
+        var probeCase = ProbeCase.Read(TestCaseFiles.PathOf("Mixed.cs"));
+        string root = Path.GetTempPath();
+        return new ProbeRunner(
+            root,
+            root,
+            probeCase,
+            new ProbeProject(root, root, probeCase.Name, "auto"),
+            new ProbeDiagnostics([], []),
+            new ProbeOracle([], [], [], string.Empty));
+    }
+}

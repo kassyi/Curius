@@ -77,6 +77,68 @@ public sealed class OracleBlockTests : IDisposable
         Assert.Null(OracleBlock.Reason);
     }
 
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void Launch_CaughtExceptionBeforeABarrier_LetsTheOtherThreadsGoOn()
+    {
+        int[] r = new int[4];
+
+        Assert.Throws<DivideByZeroException>(() => Launch(4, () =>
+        {
+            int t = ThreadIndex.X;
+            r[t] = 10 / t;
+            Gpu.SyncThreads();
+            r[t] += 100;
+        }));
+
+        Assert.Equal([0, 110, 105, 103], r);
+        Assert.Null(OracleBlock.Reason);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void Launch_FirstBlockThrows_RunsTheOtherBlocks()
+    {
+        int[] r = new int[3];
+
+        Assert.Throws<DivideByZeroException>(() => OracleBlock.Launch(
+            () => r[BlockIndex.X] = 6 / BlockIndex.X, (3, 1, 1), (1, 1, 1)));
+
+        Assert.Equal([0, 6, 3], r);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void Launch_ThreadThrowsAndAnotherReturnsBeforeTheBarrier_HasNoResult()
+    {
+        Assert.Throws<CSharpExecutionUnsupportedException>(() => Launch(4, static () =>
+        {
+            int t = ThreadIndex.X;
+            t = 1 / t;
+            if (ThreadIndex.X != 1)
+            {
+                Gpu.SyncThreads();
+            }
+        }));
+
+        Assert.Equal("the threads do not all reach the same barrier", OracleBlock.Reason);
+    }
+
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData((long)int.MaxValue + 1)]
+    public void Launch_DimensionOutOfRange_ThrowsAsTheRuntimeDoes(long blockDimX)
+    {
+        int before = OracleBlock.Launches;
+
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => OracleBlock.Launch(static () => { }, (1, 1, 1), (blockDimX, 1, 1)));
+
+        Assert.Equal(before + 1, OracleBlock.Launches);
+    }
+
     [Theory]
     [Scenario(TestScenario.SadPath)]
     [InlineData("the threads do not all reach the same barrier")]

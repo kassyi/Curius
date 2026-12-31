@@ -23,11 +23,15 @@ public sealed class ProbeOracleTests
         Assert.Equal("(the result depends on the order of the threads)", oracle.TextOf("Last"));
         Assert.Equal("(Warp.ActiveMask has no value in C#)", oracle.TextOf("Mask"));
         Assert.Equal("(does not compile as plain C#: CS0117)", oracle.TextOf("Unknown"));
+        Assert.Equal("(does not compile as plain C#: CS0315)", oracle.TextOf("NoText"));
+        Assert.Equal("(no kernel was launched)", oracle.TextOf("Idle"));
+        Assert.Equal(["Idle"], oracle.NotLaunched);
 
-        // null stops the runtime from giving a value of its own; a kernel that did not compile here is left to it
-        var results = JsonSerializer.Deserialize<Dictionary<string, string?>>(File.ReadAllText(oracle.ExpectedPath));
-        Assert.NotNull(results);
-        Assert.Null(Assert.Contains("Last", (IReadOnlyDictionary<string, string?>)results));
-        Assert.DoesNotContain("Unknown", (IReadOnlyDictionary<string, string?>)results);
+        // The process ends inside Dies; the kernels after it still run
+        Assert.StartsWith("(the C# run ended with ", oracle.TextOf("Dies"), StringComparison.Ordinal);
+        Assert.Equal("1,1,1,1", oracle.TextOf("Unsigned"));
+
+        var results = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(oracle.ExpectedPath));
+        Assert.Equal(oracle.Expected, results);
     }
 }

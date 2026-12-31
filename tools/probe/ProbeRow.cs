@@ -25,9 +25,9 @@ internal sealed record ProbeRow(
     /// <summary>A column that does not apply.</summary>
     public const string None = "-";
 
-    /// <summary>Whether a path that should have run did not. An error of the C# compiler counts, since the case is wrong then;
-    /// a diagnostic of Curius is a result.</summary>
-    public bool IsMissing =>
-        Managed == NotRun || Native == NotRun || Diag.Contains("CS", StringComparison.Ordinal) ||
-        Build.StartsWith("CS", StringComparison.Ordinal);
+    /// <summary>
+    /// Whether both paths gave a result, or a diagnostic of Curius is the result. Only a row that says so is complete:
+    /// a crash, a hang, a build error and an error of the C# compiler are not.
+    /// </summary>
+    public bool IsComplete { get; init; }
 }
