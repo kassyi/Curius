@@ -9,6 +9,12 @@ var json = new JsonSerializerOptions
     WriteIndented = true,
     Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
 };
+if (Array.IndexOf(args, "--help") >= 0)
+{
+    Console.Out.WriteLine(ProbeOptions.Help);
+    return 0;
+}
+
 try
 {
     string repoRoot = FindRepoRoot();
