@@ -126,19 +126,26 @@ function save(context, index) {
     index.entries.sort((a, b) => (a.folder < b.folder ? -1 : a.folder > b.folder ? 1 : 0));
     const list = path.join(context.root, listName);
     const file = path.join(context.root, indexName);
-    if (fs.existsSync(list) && fs.existsSync(file)) {
-        const written = fs.readFileSync(list, 'utf8');
+    const written = fs.existsSync(list) ? fs.readFileSync(list, 'utf8') : null;
+    if (written !== null && fs.existsSync(file)) {
         if (written !== render(JSON.parse(fs.readFileSync(file, 'utf8')))) {
             const kept = path.join(context.stateDir, `INDEX-${context.now().getTime()}.md`);
             fs.writeFileSync(kept, written, { flag: 'wx' });
             context.print(`${listName} was changed by hand; that text is kept in ${kept}`);
         }
     }
-    // The record is replaced last: when either step fails, it still says what it said before
-    for (const [target, text] of [[list, render(index)], [file, `${JSON.stringify(index, null, 2)}\n`]]) {
-        const temporary = `${target}.${process.pid}.tmp`;
-        fs.writeFileSync(temporary, text);
-        context.rename(temporary, target);
+    // The record is replaced last: when either step fails, it still says what it said before, and so does the list
+    const temporary = target => `${target}.${process.pid}.tmp`;
+    try {
+        for (const [target, text] of [[list, render(index)], [file, `${JSON.stringify(index, null, 2)}\n`]]) {
+            fs.writeFileSync(temporary(target), text);
+            context.rename(temporary(target), target);
+        }
+    } catch (error) {
+        for (const target of [list, file]) fs.rmSync(temporary(target), { force: true });
+        if (written === null) fs.rmSync(list, { force: true });
+        else fs.writeFileSync(list, written);
+        throw error;
     }
 }
 
@@ -241,14 +248,15 @@ function check(context) {
     }
     // An unregistered folder that holds registered ones is looked into; any other one is reported when it holds a file
     const holdsFile = full => fs.readdirSync(full, { withFileTypes: true })
-        .some(item => !item.isDirectory() || holdsFile(path.join(full, item.name)));
+        .some(item => !item.isDirectory() || isSealed(item.name) || holdsFile(path.join(full, item.name)));
     const visit = parent => {
         for (const item of fs.readdirSync(path.join(context.root, parent), { withFileTypes: true })) {
             const name = parent === '' ? item.name : `${parent}/${item.name}`;
             if (parent === '' && (rootFiles.has(name) || name === trashName) || registered.includes(name)) continue;
             if (!item.isDirectory()) problems.push(`not registered: ${name}`);
+            else if (isSealed(name)) problems.push(`not registered: ${name}`);
             else if (registered.some(folder => isInside(folder, name))) visit(name);
-            else if (isSealed(name) || holdsFile(path.join(context.root, name))) problems.push(`not registered: ${name}`);
+            else if (holdsFile(path.join(context.root, name))) problems.push(`not registered: ${name}`);
         }
     };
     visit('');
@@ -262,6 +270,6 @@ function check(context) {
 }
 
 module.exports = {
-    add, check, isDue, isInside, isSealed, list, load, localDate, parseCondition, pause, renameWithRetry, render,
-    resolveFolder, save, slashes, trashName, unlock, withLock, indexName, listName, dayMs,
+    add, check, describeCondition, isDue, isInside, isSealed, list, load, localDate, parseCondition, pause, renameWithRetry, render,
+    resolveFolder, rootFiles, save, slashes, trashName, unlock, withLock, indexName, listName, dayMs,
 };

@@ -16,9 +16,10 @@
 //                                                        checks the plan again, then moves the folders to the trash.
 //                                                        --include-unique: the owner approved losing the files that the
 //                                                        list shows as existing only here
-//   node scripts/agent/evidence.js trash [--empty <id>...]
+//   node scripts/agent/evidence.js trash [--empty <id>... [--include-unique]]
 //                                                        lists the trash; --empty deletes the named items for good, only
-//                                                        after 30 days and with the approval of the owner
+//                                                        after 30 days and with the approval of the owner. Refused
+//                                                        when a copy is gone since, unless --include-unique is given
 //   node scripts/agent/evidence.js unlock                removes the lock of a run that was killed
 //   node scripts/agent/evidence.js --self-test           runs in a temporary folder, never on the real evidence
 // Files: tmp/evidence/index.json is the record; INDEX.md is generated from it. Plans are in
@@ -35,7 +36,7 @@ const discard = require('./evidence/discard.js');
 
 const usage = 'Usage: evidence.js (add <folder> --what <text> --why <text> --owner <name> --discard-when <condition> '
     + '[--update] | list [--due] | check | discard plan <folder>... [--copies <dir>]... '
-    + '| discard apply <plan> [--include-unique] | trash [--empty <id>...] | unlock | --self-test | --help)';
+    + '| discard apply <plan> [--include-unique] | trash [--empty <id>... [--include-unique]] | unlock | --self-test | --help)';
 
 // An issue or pull request of the repository: its title and when it was closed (null while it is open).
 function readIssue(number) {
@@ -113,9 +114,9 @@ function run(argv, context) {
         return 0;
     }
     if (command === 'trash') {
-        const { words, options } = parseArguments(rest, { '--empty': 'flag' });
+        const { words, options } = parseArguments(rest, { '--empty': 'flag', '--include-unique': 'flag' });
         if (options['--empty'] !== true && words.length > 0) throw new Error(`trash takes no item\n${usage}`);
-        if (options['--empty'] === true) discard.emptyTrash(context, words);
+        if (options['--empty'] === true) discard.emptyTrash(context, words, options['--include-unique'] === true);
         else discard.listTrash(context);
         return 0;
     }

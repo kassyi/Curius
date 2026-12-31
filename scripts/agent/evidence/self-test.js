@@ -171,6 +171,48 @@ function run(evidence) {
             t.plan('gone'); // the same content in the sealed folder is not looked at
             assert.match(t.output.join('\n'), /Only here \(1\):\n\n- one\.txt/);
         },
+        'the index is no copy: apply rewrites it'() {
+            const t = setup();
+            t.write('backup/index.json', '');
+            t.add('backup');
+            fs.copyFileSync(t.at('index.json'), t.at('backup/index.json'));
+            refused(t, t.plan('backup'), /exists only here: backup\/index\.json/);
+        },
+        'a sealed folder given with --copies is refused'() {
+            const t = setup();
+            t.write('a-heldout-1/in/secret', 'first');
+            fs.symlinkSync(t.at('a-heldout-1/in'), path.join(t.context.stateDir, 'alias'), 'junction');
+            for (const folder of [t.at('a-heldout-1'), t.at('a-heldout-1/in'), path.join(t.context.stateDir, 'alias')]) {
+                assert.throws(() => t.call('discard', 'plan', 'gone', '--copies', folder), /sealed/);
+            }
+        },
+        'a folder is no copy of itself under another spelling'() {
+            const t = setup();
+            const share = t.at('gone').replace(/^([A-Za-z]):/, '\\\\localhost\\$1$');
+            fs.rmSync(t.at('kept'), { recursive: true });
+            for (const folder of [t.at('gone'), t.root, ...(process.platform === 'win32' && fs.existsSync(share) ? [share] : [])]) {
+                t.output.length = 0;
+                t.call('discard', 'plan', 'gone', '--copies', folder);
+                assert.match(t.output.join('\n'), /2 only here/, folder);
+            }
+        },
+        'the list for the owner shows the entry and whether its condition is met'() {
+            const t = setup();
+            const shown = when => {
+                t.call('add', 'gone', '--update', '--discard-when', when);
+                t.output.length = 0;
+                t.plan('gone');
+                return t.output.join('\n');
+            };
+            assert.match(shown('closed:#1'), /What: w\nWhy it is kept: y\nDiscard when: 7 days after all are closed: #1 .*\nCondition: NOT met/);
+            assert.match(shown('closed:#2'), /Condition: met/);
+            assert.match(shown('owner:x'), /Condition: the owner decides/);
+            t.call('add', 'gone', '--update', '--discard-when', 'closed:#2');
+            t.context.readIssue = () => { throw new Error('offline'); };
+            t.output.length = 0;
+            t.plan('gone');
+            assert.match(t.output.join('\n'), /Condition: not known \(offline\)/);
+        },
         'the trash is emptied by name and only after 30 days'() {
             const t = setup();
             const id = t.plan('gone');
@@ -225,17 +267,80 @@ function run(evidence) {
             const file = path.join(t.context.stateDir, 'plans', `${id}.json`);
             fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('kept/one.txt', 'only/three.txt'));
         }, /the plan was changed/],
+        'its condition is no longer met': [t => t.call('add', 'gone', '--update', '--discard-when', 'closed:#1'),
+            /its condition was met when the plan was made, now it is NOT met: gone/],
+        'the trash is a junction': [t => {
+            fs.mkdirSync(path.join(t.context.stateDir, 'far'), { recursive: true });
+            fs.symlinkSync(path.join(t.context.stateDir, 'far'), t.at('.trash'), 'junction');
+        }, /\.trash is a link/],
         'an entry was added inside the folder': [t => t.add('gone/sub'), /holds gone\/sub/],
     };
     for (const [name, [change, message]] of Object.entries(stops)) {
         cases[`apply stops: ${name}`] = () => {
             const t = setup();
+            t.call('add', 'gone', '--update', '--discard-when', 'closed:#2');
             const id = t.plan('gone');
             change(t, id);
             // Approving the files that are only here does not approve a failed comparison
             refused(t, id, message, '--include-unique');
         };
     }
+    cases['a junction in the place of the folder does not move another one'] = () => {
+        const t = setup();
+        t.write('twin/one.txt', 'first');
+        t.write('twin/sub/two.txt', 'second');
+        t.add('twin');
+        const id = t.plan('gone');
+        fs.rmSync(t.at('gone'), { recursive: true });
+        fs.symlinkSync(t.at('twin'), t.at('gone'), 'junction');
+        refused(t, id, /gone now leads to twin/);
+    };
+    cases['the trash does not lead a delete out of the folder'] = () => {
+        const t = setup();
+        const id = t.plan('gone');
+        t.call('discard', 'apply', id);
+        t.context.now = () => new Date(2027, 1, 5, 12);
+        const far = path.join(t.context.stateDir, 'far');
+        fs.renameSync(t.at('.trash/2026-12-31'), far);
+        fs.symlinkSync(far, t.at('.trash/2026-12-31'), 'junction');
+        assert.throws(() => t.call('trash', '--empty', id), /2026-12-31 is a link/);
+        assert.ok(fs.existsSync(path.join(far, id, 'gone/one.txt')));
+    };
+    cases['the last copy in the trash needs its own approval'] = () => {
+        for (const lose of [t => fs.rmSync(t.at('kept/one.txt')), t => t.write('kept/one.txt', 'fIrst'),
+            t => fs.rmSync(path.join(t.context.stateDir, 'plans'), { recursive: true })]) {
+            const t = setup();
+            const id = t.plan('gone');
+            t.call('discard', 'apply', id);
+            t.context.now = () => new Date(2027, 1, 5, 12);
+            lose(t);
+            const before = snapshot(t.root);
+            t.output.length = 0;
+            t.call('trash');
+            assert.match(t.output.join('\n'), /its copy (?:is gone|differs): gone\/one\.txt|cannot be checked/);
+            assert.throws(() => t.call('trash', '--empty', id), /holds the last copy/);
+            assert.strictEqual(snapshot(t.root), before);
+            t.call('trash', '--empty', id, '--include-unique');
+            assert.ok(!fs.existsSync(t.at(`.trash/2026-12-31/${id}`)));
+        }
+    };
+    cases['check does not open a sealed folder'] = () => {
+        const t = setup();
+        t.write('group/a-heldout-1/in/secret', 'x');
+        t.write('b-heldout-2/in/secret', 'x');
+        t.add('b-heldout-2/in');
+        const opened = [];
+        const { readdirSync } = fs;
+        fs.readdirSync = (at, ...rest) => { opened.push(String(at)); return readdirSync(at, ...rest); };
+        try {
+            t.output.length = 0;
+            t.call('check');
+        } finally {
+            fs.readdirSync = readdirSync;
+        }
+        assert.deepStrictEqual(t.output.slice(0, -1), ['not registered: b-heldout-2', 'not registered: group']);
+        assert.deepStrictEqual(opened.filter(at => /heldout/.test(at)), []);
+    };
     cases['the copies of two folders of one plan do not count for each other'] = () => {
         const t = setup();
         const id = t.plan('gone', 'kept');
@@ -257,11 +362,11 @@ function run(evidence) {
         for (const [name, rename] of Object.entries(failing)) {
             const t = setup();
             const id = t.plan('gone', 'only');
-            const before = snapshot(t.root).replace(/^INDEX\.md: [\s\S]*?(?=^index\.json)/m, '');
+            const before = snapshot(t.root);
             let n = 0;
             t.context.rename = (from, to) => rename(from, to, ++n);
             assert.throws(() => t.call('discard', 'apply', id, '--include-unique'), /every folder is back/, name);
-            const after = snapshot(t.root).replace(/^INDEX\.md: [\s\S]*?(?=^index\.json)/m, '').replace(/^\.trash[^\n]*\n/gm, '');
+            const after = snapshot(t.root).replace(/^\.trash[^\n]*\n/gm, '');
             assert.strictEqual(after, before, name);
         }
     };
@@ -272,6 +377,25 @@ function run(evidence) {
         t.context.rename = (from, to) => { if (++n > 1) throw new Error('in use'); fs.renameSync(from, to); };
         assert.throws(() => t.call('discard', 'apply', id, '--include-unique'), /NOT PUT BACK:\ngone is still in \.trash/);
         assert.ok(fs.existsSync(t.at(`.trash/2026-12-31/${id}/gone/one.txt`)));
+    };
+    cases['a failed cleanup does not hide where a folder is'] = () => {
+        const t = setup();
+        const id = t.plan('gone', 'only');
+        let n = 0;
+        const { readdirSync } = fs;
+        t.context.rename = (from, to) => {
+            if (++n > 1) {
+                fs.readdirSync = () => { throw new Error('no access'); };
+                throw new Error('in use');
+            }
+            fs.renameSync(from, to);
+        };
+        try {
+            assert.throws(() => t.call('discard', 'apply', id, '--include-unique'),
+                /NOT PUT BACK:\ngone is still in \.trash.*\nempty folders are left in \.trash: no access/);
+        } finally {
+            fs.readdirSync = readdirSync;
+        }
     };
 
     const failures = [];

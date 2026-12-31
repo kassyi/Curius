@@ -7,12 +7,15 @@
 //   { separator }  ; newline & && || | and the brackets ( ) { }
 //   { words, redirects: [{ operator, word }], heredocs: [text], nested: [list], called }
 //                  `called`: PowerShell's & stands before it, so a variable at its start is a program and not a value
-// A word is a list of parts: { text } as the program gets it, { variable } (null: not known), { glob } (* ? [ ]).
+// A word is a list of parts: { text } as the program gets it, { variable } (null: not known), { glob } (* ? [ ]). A
+// variable has `quoted` inside double quotes, and `spelled` where PowerShell calls or names a member ($.Delete, ($)).
 // `nested` are the bodies of the substitutions in the command, which run before it.
 
 class Unreadable extends Error {}
 
 const nameAt = /[A-Za-z_][\w]*/y;
+// PowerShell reads the typographic quotes as quotes
+const otherQuote = /[\u2018-\u201e]/;
 
 function read(command, dialect) {
     const bash = dialect === 'bash';
@@ -55,13 +58,13 @@ function read(command, dialect) {
             current = null;
             if (separator !== null) items.push({ separator });
         };
-        const nest = opener => {
+        const nest = (opener, spelled) => {
             i += opener;
             segment().nested.push(readList(')'));
-            part({ variable: null });
+            part({ variable: null, spelled });
         };
         // $ at i, in or outside double quotes
-        const dollar = () => {
+        const dollar = quoted => {
             const next = command[i + 1];
             if (next === '(') return nest(2);
             i++;
@@ -70,14 +73,16 @@ function read(command, dialect) {
                 const inner = command.slice(i + 1, end);
                 if (end < 0 || /[`$(){]/.test(inner)) throw new Unreadable('an expansion that is not read');
                 i = end + 1;
-                return part({ variable: /^\w+$/.test(inner) ? inner : null });
+                return part({ variable: /^\w+$/.test(inner) ? inner : null, quoted });
             }
             const variable = name();
             if (variable !== null) {
                 // $env:NAME and $x.Name are values this reader does not know
                 const member = !bash && /[:.[]/.test(command[i] || ' ') && /\w/.test(command[i + 1] || ' ');
-                if (member) while (/[\w:.[\]]/.test(command[i] || ' ')) i++;
-                return part({ variable: member ? null : variable });
+                if (!member) return part({ variable, quoted });
+                const start = i;
+                while (/[\w:.[\]]/.test(command[i] || ' ')) i++;
+                return part({ variable: null, spelled: `$${command.slice(start, i)}` });
             }
             if (/[0-9@*#?$!_-]/.test(next || ' ')) {
                 i++;
@@ -95,7 +100,7 @@ function read(command, dialect) {
                     i++;
                     return;
                 }
-                if (ch === '$') dollar();
+                if (ch === '$') dollar(true);
                 else if (ch === escape) {
                     const next = command[i + 1];
                     if (next === undefined) throw new Unreadable('an open quote');
@@ -103,6 +108,7 @@ function read(command, dialect) {
                     else text(!bash || '$`"\\'.includes(next) ? next : ch + next);
                     i += 2;
                 } else if (ch === '`') throw new Unreadable('a backtick substitution');
+                else if (!bash && otherQuote.test(ch)) throw new Unreadable('a typographic quote');
                 else { text(ch); i++; }
             }
         };
@@ -110,6 +116,7 @@ function read(command, dialect) {
             for (i++; ;) {
                 const end = command.indexOf("'", i);
                 if (end < 0) throw new Unreadable('an open quote');
+                if (!bash && otherQuote.test(command.slice(i, end))) throw new Unreadable('a typographic quote');
                 text(command.slice(i, end));
                 i = end + 1;
                 if (bash || command[i] !== "'") return;
@@ -161,8 +168,9 @@ function read(command, dialect) {
             else if (ch === '"') doubleQuoted();
             else if (ch === '$') {
                 if (bash && (command[i + 1] === "'" || command[i + 1] === '"')) throw new Unreadable('a $ quote');
-                dollar();
-            } else if (ch === '\n') {
+                dollar(false);
+            } else if (!bash && otherQuote.test(ch)) throw new Unreadable('a typographic quote');
+            else if (ch === '\n') {
                 endSegment('\n');
                 i++;
                 heredocBodies();
@@ -194,7 +202,7 @@ function read(command, dialect) {
             } else if (ch === '(') {
                 if (word === null && (current === null || current.words.length === 0)) { endSegment('('); i++; }
                 else if (bash) throw new Unreadable('a bracket inside a command');
-                else nest(1);
+                else nest(1, '($)');
             } else if (ch === ')') {
                 if (close === ')' && !items.reduce((depth, item) =>
                     depth + (item.separator === '(' ? 1 : item.separator === ')' ? -1 : 0), 0)) {

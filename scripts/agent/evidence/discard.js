@@ -68,11 +68,19 @@ function checkFolders(context, index, folders) {
     return names;
 }
 
-// Whether a file lies, after its links are resolved, in a folder of the plan or in the trash.
+// Whether a file is no lasting copy: it lies in a folder of the plan or in the trash, or it is the index, which apply
+// rewrites. Files and folders are compared by their identity, since a share or a junction gives one a second path.
 function isGoing(context, names, file) {
-    const root = fs.realpathSync.native(context.root);
-    const real = slashes(path.relative(root, fs.realpathSync.native(file)));
-    return [...names, store.trashName].some(name => isInside(real, name));
+    const identity = at => {
+        const stat = fs.statSync(at, { bigint: true });
+        return `${stat.dev}:${stat.ino}`;
+    };
+    const going = new Set([...names, store.trashName, ...store.rootFiles].map(name => path.join(context.root, name))
+        .filter(at => fs.existsSync(at)).map(identity));
+    for (let at = fs.realpathSync.native(file); ; at = path.dirname(at)) {
+        if (going.has(identity(at))) return true;
+        if (path.dirname(at) === at) return false;
+    }
 }
 
 function digestOf(plan) {
@@ -83,12 +91,30 @@ function digestOf(plan) {
 const planFolder = context => path.join(context.stateDir, 'plans');
 const count = (n, noun) => `${n} ${noun}${n === 1 ? '' : 's'}`;
 
-function describePlan(plan) {
+const entryOf = (index, name) => index.entries.find(entry => isInside(name, entry.folder));
+
+function conditionState(context, condition) {
+    if (condition.kind === 'owner') return 'the owner decides';
+    try {
+        return store.isDue(condition, context.now(), context.readIssue) ? 'met' : 'NOT met';
+    } catch (error) {
+        return `not known (${error.message.trim().split('\n').pop()})`;
+    }
+}
+
+// What the owner needs to judge a folder, above its files.
+function describeEntry({ what, why, condition }, state) {
+    return [`What: ${what}`, `Why it is kept: ${why}`, `Discard when: ${store.describeCondition(condition)}`,
+        `Condition: ${state}`];
+}
+
+function describePlan(plan, index) {
     const lines = [`# Discard plan ${plan.id}`, ''];
     for (const item of plan.folders) {
         const only = item.files.filter(file => file.copy === null);
         const copied = item.files.filter(file => file.copy !== null);
-        lines.push(`## ${item.folder}`, '', `${count(item.files.length, 'file')}: ${only.length} only here, `
+        lines.push(`## ${item.folder}`, '', ...describeEntry(entryOf(index, item.folder), item.condition), '');
+        lines.push(`${count(item.files.length, 'file')}: ${only.length} only here, `
             + `${copied.length} with a copy whose SHA-256 is the same.`, '', `Only here (${only.length}):`, '',
         ...only.map(file => `- ${file.path} (${file.size} bytes)`), '', `With a copy (${copied.length}):`, '',
         ...copied.map(file => `- ${file.path} (${file.size} bytes) = ${file.copy}`), '');
@@ -99,6 +125,12 @@ function describePlan(plan) {
 function plan(context, inputs, copyFolders) {
     const index = store.load(context);
     const names = checkFolders(context, index, inputs);
+    for (const folder of copyFolders) {
+        const full = path.resolve(folder);
+        if ([full, fs.realpathSync.native(full)].some(at => store.isSealed(slashes(at)))) {
+            throw new Error(`${folder} is sealed: it is not read`);
+        }
+    }
     const walked = names.map(name => ({ name, ...walk(path.join(context.root, name)) }));
     const wanted = new Set(walked.flatMap(item => item.files.map(file => file.size)));
 
@@ -123,6 +155,7 @@ function plan(context, inputs, copyFolders) {
     };
     const folders = walked.map(item => ({
         folder: item.name,
+        condition: conditionState(context, entryOf(index, item.name).condition),
         subfolders: item.folders,
         files: item.files.map(file => {
             const sha256 = hashFile(path.join(context.root, item.name, file.path));
@@ -136,7 +169,7 @@ function plan(context, inputs, copyFolders) {
     result.digest = digestOf(result);
     fs.mkdirSync(planFolder(context), { recursive: true });
     const file = path.join(planFolder(context), `${id}.json`);
-    const text = describePlan(result);
+    const text = describePlan(result, index);
     fs.writeFileSync(file, `${JSON.stringify(result, null, 2)}\n`, { flag: 'wx' });
     fs.writeFileSync(file.replace(/\.json$/, '.md'), text, { flag: 'wx' });
     context.print(text);
@@ -155,11 +188,29 @@ function readPlan(context, input) {
     return result;
 }
 
-// Everything that differs from the plan. Returns the walks, which the move is compared with afterwards.
-function verify(context, plan, names, includeUnique) {
-    const problems = [];
+// Returns what is wrong with the copy of a file, or null. `going`: the folders that are no place for a copy.
+function copyChecker(context, going) {
     const hashes = new Map(); // one copy can stand for many files
-    const walks = plan.folders.map(item => {
+    return file => {
+        const copy = path.resolve(context.root, file.copy);
+        if (!fs.existsSync(copy)) return 'its copy is gone';
+        if (isGoing(context, going, copy)) return 'its copy is discarded too';
+        if (!hashes.has(copy)) hashes.set(copy, hashFile(copy));
+        return hashes.get(copy) === file.sha256 ? null : 'its copy differs';
+    };
+}
+
+// Everything that differs from the plan. Returns the walks, which the move is compared with afterwards.
+function verify(context, plan, index, names, includeUnique) {
+    const problems = [];
+    const checkCopy = copyChecker(context, names);
+    const walks = plan.folders.map((item, i) => {
+        // A junction put in the place of the folder would lead the move to another one
+        if (names[i] !== item.folder) throw new Error(`nothing was moved: ${item.folder} now leads to ${names[i]}`);
+        const state = conditionState(context, entryOf(index, item.folder).condition);
+        if (item.condition === 'met' && state !== 'met') {
+            problems.push(`its condition was met when the plan was made, now it is ${state}: ${item.folder}`);
+        }
         const full = path.join(context.root, item.folder);
         const now = walk(full);
         const before = new Map(item.files.map(file => [file.path, file]));
@@ -180,15 +231,8 @@ function verify(context, plan, names, includeUnique) {
                 if (!includeUnique) problems.push(`exists only here: ${item.folder}/${file.path}`);
                 continue;
             }
-            const copy = path.resolve(context.root, file.copy);
-            if (!fs.existsSync(copy)) {
-                problems.push(`its copy is gone: ${item.folder}/${file.path} = ${file.copy}`);
-            } else if (isGoing(context, names, copy)) {
-                problems.push(`its copy is discarded too: ${item.folder}/${file.path} = ${file.copy}`);
-            } else {
-                if (!hashes.has(copy)) hashes.set(copy, hashFile(copy));
-                if (hashes.get(copy) !== file.sha256) problems.push(`its copy differs: ${item.folder}/${file.path} = ${file.copy}`);
-            }
+            const problem = checkCopy(file);
+            if (problem !== null) problems.push(`${problem}: ${item.folder}/${file.path} = ${file.copy}`);
         }
         return now;
     });
@@ -210,10 +254,11 @@ function apply(context, input, includeUnique) {
         const plan = readPlan(context, input);
         const index = store.load(context);
         const names = checkFolders(context, index, plan.folders.map(item => item.folder));
-        const walks = verify(context, plan, names, includeUnique);
+        const walks = verify(context, plan, index, names, includeUnique);
 
         const date = store.localDate(context.now());
         const trash = path.join(context.root, store.trashName, date, plan.id);
+        checkTrashFolders(context, date);
         if (fs.existsSync(trash)) throw new Error('nothing was moved: this plan has a folder in the trash already');
         const moved = [];
         try {
@@ -226,9 +271,8 @@ function apply(context, input, includeUnique) {
                 // A file written between the check and the move was never compared
                 if (JSON.stringify(walk(to)) !== JSON.stringify(walks[i])) throw new Error(`${name} changed during the move`);
             });
-            const why = name => index.entries.find(entry => isInside(name, entry.folder)).condition;
             const discarded = names.map(folder => ({
-                date, folder, why: describe(why(folder)), trash: `${store.trashName}/${date}/${plan.id}`,
+                date, folder, why: describe(entryOf(index, folder).condition), trash: `${store.trashName}/${date}/${plan.id}`,
             }));
             store.save(context, {
                 ...index,
@@ -244,9 +288,15 @@ function apply(context, input, includeUnique) {
                     lost.push(`${name} is still in ${store.trashName}/${date}/${plan.id}: ${failure.code || failure.message}`);
                 }
             }
-            if (fs.existsSync(trash)) removeEmptyFolders(trash);
-            throw new Error(lost.length === 0 ? `every folder is back in its place: ${error.message}`
-                : `${error.message}\nNOT PUT BACK:\n${lost.join('\n')}`);
+            let rest = '';
+            try {
+                if (fs.existsSync(trash)) removeEmptyFolders(trash);
+            } catch (failure) {
+                // Must not hide where the folders are
+                rest = `\nempty folders are left in ${store.trashName}: ${failure.code || failure.message}`;
+            }
+            throw new Error(lost.length === 0 ? `every folder is back in its place: ${error.message}${rest}`
+                : `${error.message}\nNOT PUT BACK:\n${lost.join('\n')}${rest}`);
         }
         names.forEach(name => context.print(`moved to the trash: ${name}`));
     });
@@ -255,15 +305,46 @@ function apply(context, input, includeUnique) {
 const describe = condition => (condition.kind === 'closed' ? condition.refs.map(ref => `#${ref.number} (${ref.title})`).join(', ')
     : condition.kind === 'date' ? condition.date : condition.reason);
 
+// Throws when the trash or a folder of it is a link, which would lead a move or a delete out of the evidence folder.
+function checkTrashFolders(context, ...parts) {
+    let at = path.join(context.root, store.trashName);
+    for (const part of [null, ...parts]) {
+        if (part !== null) at = path.join(at, part);
+        const stat = fs.lstatSync(at, { throwIfNoEntry: false });
+        if (stat !== undefined && !stat.isDirectory()) {
+            throw new Error(`${slashes(path.relative(context.root, at))} is a link or no folder: nothing was changed`);
+        }
+    }
+}
+
 // The items of the trash: <date>/<plan>, with the days since the move.
 function trashItems(context) {
     const root = path.join(context.root, store.trashName);
+    checkTrashFolders(context);
     if (!fs.existsSync(root)) return [];
-    return fs.readdirSync(root).filter(date => /^\d{4}-\d{2}-\d{2}$/.test(date)).flatMap(date =>
+    const dates = fs.readdirSync(root).filter(date => /^\d{4}-\d{2}-\d{2}$/.test(date));
+    for (const date of dates) {
+        for (const id of fs.readdirSync(path.join(root, date))) checkTrashFolders(context, date, id);
+    }
+    return dates.flatMap(date =>
         fs.readdirSync(path.join(root, date)).map(id => ({
             id, full: path.join(root, date, id),
             days: Math.round((Date.parse(store.localDate(context.now())) - Date.parse(date)) / store.dayMs),
         })));
+}
+
+// The files of an item whose copy, checked when the item was discarded, is not there any more.
+function lostCopies(context, item) {
+    let plan;
+    try {
+        plan = readPlan(context, item.id);
+    } catch (error) {
+        return [`the copies cannot be checked: ${error.code || error.message}`];
+    }
+    const checkCopy = copyChecker(context, []);
+    return plan.folders.flatMap(folder => folder.files.filter(file => file.copy !== null)
+        .map(file => ({ file, problem: checkCopy(file) })).filter(({ problem }) => problem !== null)
+        .map(({ file, problem }) => `${problem}: ${folder.folder}/${file.path} = ${file.copy}`));
 }
 
 function listTrash(context) {
@@ -273,11 +354,12 @@ function listTrash(context) {
         const size = files.reduce((sum, file) => sum + file.size, 0);
         context.print(`${item.id}: ${count(item.days, 'day')}, ${count(files.length, 'file')}, ${size} bytes`
             + (item.days > trashDays ? ', may be emptied' : ''));
+        if (item.days > trashDays) lostCopies(context, item).forEach(line => context.print(`  ${line}`));
     }
     context.print(`${count(items.length, 'item')} in the trash`);
 }
 
-function emptyTrash(context, ids) {
+function emptyTrash(context, ids, includeUnique) {
     if (ids.length === 0) throw new Error('trash --empty needs the ids that the owner approved');
     store.withLock(context, () => {
         const items = trashItems(context);
@@ -288,6 +370,8 @@ function emptyTrash(context, ids) {
                 throw new Error(`nothing was deleted: ${id} is ${count(item.days, 'day')} old, not over ${trashDays}`);
             }
             walk(item.full); // throws on a link
+            const lost = includeUnique ? [] : lostCopies(context, item);
+            if (lost.length > 0) throw new Error(`nothing was deleted: ${id} holds the last copy\n${lost.join('\n')}`);
             return item;
         });
         for (const item of chosen) {

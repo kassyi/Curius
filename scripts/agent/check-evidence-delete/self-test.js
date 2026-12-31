@@ -86,6 +86,56 @@ const denied = {
         'python -I -c "open(\'tmp/evidence/INDEX.md\', \'w\')"',
         'git commit -m "x" && rm -rf tmp/evidence/a',
         'cat <<\'X\'\n\'\nX\nrm -rf tmp/evidence/a',
+        // The name of the folder on its own, joined to a path by the program
+        'node -e "fs.rmSync(path.join(\'tmp\', \'evidence\', \'a\'), {recursive: true})"',
+        'python -I - <<\'X\'\nshutil.rmtree(Path(\'tmp\') / \'evidence\' / \'a\')\nX',
+        'cd "$(git rev-parse --show-toplevel)/tmp" && rm -rf evidence',
+        // A program that reads its code from the pipe
+        'cat <<\'X\' | python -I -\nshutil.rmtree(\'tmp/evidence/a\')\nX',
+        'echo "rm -rf tmp/evidence/a" | bash -s',
+        'python - <<< "shutil.rmtree(\'tmp/evidence/a\')"',
+        // An unquoted variable is split at spaces and read as a glob
+        'OLD="tmp/other tmp/evidence/a"; rm -rf $OLD',
+        'DIRS="tmp/other tmp/evidence/a"; for d in $DIRS; do rm -rf "$d"; done',
+        'P="tmp/ev*"; rm -rf $P',
+        'RM="rm -rf"; $RM tmp/evidence/a',
+        'RM=ls; RM="rm -rf"; $RM tmp/evidence/a',
+        'X=$NONE; rm -rf tmp/evidence/a$X',
+        'for f; do rm -rf "$f"; done; ls tmp/evidence',
+        'git clean -fdx -e .vs',
+        'git clean -fdxe .vs',
+        'git clean -fdx --exclude=.vs',
+        'git clean -fdX -e tmp',
+        'git clean -fdx -e tmp -e "!tmp"',
+        'mv -T tmp/evidence/a tmp/other/a',
+        'mv -vt /somewhere tmp/evidence/a',
+        'mv --target-directory=/somewhere tmp/other/a tmp/evidence/a',
+        'npx rimraf tmp/evidence/a',
+        '7z a -sdel x.7z tmp/evidence/a',
+        // tmp as a whole, also next to something that is not read
+        'rm -rf tmp; keep=(a b)',
+        'rm -rf tmp/* && echo `date`',
+        'rm -rf tmp/!(worktree)',
+        'cd tmp && rm -rf !(worktree)',
+        'find tmp -mindepth 1 -maxdepth 1 -exec rm -rf {} +',
+        'find tmp -name "ev*" -exec rm -rf {} +',
+        'find . ! -name x -delete',
+        'find <real>/.. -name "*.log" -delete',
+        'find tmp/other -name x -exec rm -rf tmp/evidence/a {} +',
+        'find tmp/other -name x -exec rm -rf <main> \\;',
+        'find tmp/other -name x -exec bash -c "rm -rf tmp/evidence/a" \\;',
+        // Another link to the same folder
+        'rm -rf tmp/alias/a',
+        'rm -rf tmp/alias/*',
+        'find tmp/alias/a -name x -delete',
+        'cd tmp/alias && rm -rf a',
+        'cd tmp/alias && rm -rf "$X"',
+        'echo x > tmp/alias/INDEX.md',
+        'sort -o tmp/evidence/INDEX.md x',
+        'sort x --output=tmp/evidence/INDEX.md',
+        // A cd holds only while its && chain goes on
+        'cd tmp/evidence/a && cd ../../other && ls; rm -rf x',
+        'cd tmp/evidence/a; true || cd <main> && rm -rf x',
     ],
     pwsh: [
         'Remove-Item -Recurse -Force tmp\\evidence\\a',
@@ -108,6 +158,18 @@ const denied = {
         'robocopy empty tmp\\evidence /MIR',
         'Set-Content tmp/evidence/INDEX.md x',
         'Remove-Item (Join-Path tmp evidence)',
+        'New-Item -Force tmp/evidence/INDEX.md',
+        '$e = Join-Path $root \'evidence\'; Remove-Item $e',
+        'Get-ChildItem tmp/evidence -Recurse -File | ForEach-Object { $_.Delete() }',
+        'Get-ChildItem tmp/evidence | % { $_.MoveTo("x/" + $_.Name) }',
+        'Get-ChildItem tmp/evidence | % Delete',
+        '(Get-Item tmp/evidence/a).Delete($true)',
+        '$d = Get-Item tmp/evidence/a; $d.Delete($true)',
+        'Move-Item -Dest x tmp/evidence/a',
+        'Remove-Item -Path:tmp/evidence/a x',
+        '$p = @{ Path = \'tmp/evidence/a\' }; Remove-Item @p',
+        'Remove-Item \u201ctmp/evidence/a\u201d',
+        'echo "x\u201d; Remove-Item tmp/evidence/a; echo \u201cy"',
     ],
 };
 
@@ -142,6 +204,26 @@ const allowed = {
         'node -e "console.log(require(\'fs\').readFileSync(\'tmp/evidence/INDEX.md\', \'utf8\'))"',
         'N=$(ls tmp/evidence | wc -l); echo $N 2>&1; rm -f tmp/other/x',
         'echo "evidence" && rm -rf bin obj',
+        'python -I -c "import json; print(len(json.load(open(\'tmp/evidence/index.json\'))[\'entries\']))"',
+        'cd tmp/evidence && ls && cd ../.. && rm -rf bin obj',
+        'cd tmp/evidence/a && cat one.txt && cd <main> && rm -f tmp/other/x',
+        'find tmp/evidence -iname "*move*"',
+        'find tmp/evidence -name "*.md" -exec grep -l rename {} +',
+        'find . \\( -name bin -o -name obj \\) -exec rm -rf {} +',
+        'find tmp -type f -name "*.log" -delete',
+        'find tmp/other -name x -exec rm -rf {} +',
+        'sort tmp/evidence/INDEX.md -o tmp/other/x',
+        'node scripts/agent/evidence.js --self-test > "$LOG"; rm -f "$LOG"',
+        'git diff scripts/agent/evidence/store.js; rm -f "$LOG"',
+        'git clean -fdx -e tmp',
+        'cd tmp && rm -f other/x; cp other/{a,b} other/c',
+        'node -e "if (require(\'./tmp/evidence/index.json\').entries.length > 3) console.log(1)"',
+        'git clean -fdx -e tmp/ -e .vs',
+        'F="one two"; rm -f $F tmp/other/x',
+        'Q="node x.js"; $Q status 1; ls tmp/evidence',
+        'rm -rf tmp/other/{a,b}',
+        'rm -f tmp/*.received.*; echo {a,b}',
+        'mv -T tmp/other/a tmp/evidence/a/new',
     ],
     pwsh: [
         'Get-Content tmp/evidence/INDEX.md | Select-Object -First 5',
@@ -163,6 +245,7 @@ function run() {
             fs.mkdirSync(folder, { recursive: true });
         }
         fs.symlinkSync(real, path.join(main, 'tmp', 'evidence'), 'junction');
+        fs.symlinkSync(real, path.join(main, 'tmp', 'alias'), 'junction');
         const evidence = { folder: path.join(main, 'tmp', 'evidence'), real, indexNames: ['index.json', 'INDEX.md'] };
         const fill = text => text.replaceAll('<main>', main.replaceAll('\\', '/')).replaceAll('<real>', real.replaceAll('\\', '/'));
         const answer = (tool, input, cwd = main) =>
@@ -183,6 +266,7 @@ function run() {
         expect('rm in a worktree', answer('Bash', { command: 'rm -rf tmp' }, path.join(main, 'tmp', 'worktree', 'one')), false);
         expect('Edit of the index', answer('Edit', { file_path: path.join(main, 'tmp', 'evidence', 'INDEX.md') }), true);
         expect('Write of the index by its real path', answer('Write', { file_path: path.join(real, 'index.json') }), true);
+        expect('Edit of the index by another link', answer('Edit', { file_path: path.join(main, 'tmp', 'alias', 'INDEX.md') }), true);
         expect('Write of a note', answer('Write', { file_path: path.join(real, 'a', 'INDEX.md') }), false);
         const antigravity = hookAnswer(JSON.stringify({
             toolCall: { name: 'run_command', args: { CommandLine: 'Remove-Item tmp/evidence/a -Recurse', Cwd: main } },
