@@ -3,7 +3,8 @@
 # an issue removes its entry.
 #
 #   kind:       diagnostic (the compiler refuses the kernel), managed-build (the C# that it generated does not build),
-#               native-build (its C++ does not) or mismatch. A managed-build kernel never reaches the native build
+#               native-build (its C++ does not) or mismatch. A managed-build kernel never reaches the native build. An
+#               error in the generated C# also hides the diagnostics of the analyzers, which run after it
 #   code:       the diagnostic ID, the C# or C++ error code, or for a mismatch the paths and every wrong column as the report
 #               prints them: "managed+native log". Another set of wrong columns, a crash or a hang is a new failure
 #   lowering:   optional: state-machine or stack, when only the kernels lowered that way fail
@@ -38,6 +39,36 @@ entries:
     reference: "#3229 (A pointer element is selected after a split in the value or in a later argument)"
     cells: form=call+named-arguments,place=pointer,first=in,later=index,split=shuffle-after
   - kind: mismatch
+    code: "managed+native log"
+    model: Stack
+    reference: "#3461 (The pointer expression of p[index] is evaluated after a split in the index in a kernel that reads Warp.ActiveMask())"
+    cells: form=pointer-element,split=shuffle-value+barrier-before+shuffle-after
+  - kind: mismatch
+    code: "managed+native log"
+    model: Auto
+    reference: "#3461 (The pointer expression of p[index] is evaluated after a split in the index in a kernel that reads Warp.ActiveMask())"
+    cells: form=pointer-element,mask=yes,split=shuffle-value+barrier-before+shuffle-after
+  - kind: mismatch
+    code: "managed+native value"
+    model: Stack
+    reference: "#3461 (The pointer expression of p[index] is evaluated after a split in the index in a kernel that reads Warp.ActiveMask())"
+    cells: form=pointer-element,split=shuffle-value+barrier-before+shuffle-after
+  - kind: mismatch
+    code: "managed+native value"
+    model: Auto
+    reference: "#3461 (The pointer expression of p[index] is evaluated after a split in the index in a kernel that reads Warp.ActiveMask())"
+    cells: form=pointer-element,mask=yes,split=shuffle-value+barrier-before+shuffle-after
+  - kind: mismatch
+    code: "managed+native log+value"
+    model: Stack
+    reference: "#3461 (The pointer expression of p[index] is evaluated after a split in the index in a kernel that reads Warp.ActiveMask())"
+    cells: form=pointer-element,split=shuffle-value+barrier-before+shuffle-after
+  - kind: mismatch
+    code: "managed+native log+value"
+    model: Auto
+    reference: "#3461 (The pointer expression of p[index] is evaluated after a split in the index in a kernel that reads Warp.ActiveMask())"
+    cells: form=pointer-element,mask=yes,split=shuffle-value+barrier-before+shuffle-after
+  - kind: mismatch
     code: "managed value"
     reference: "#3247 (The managed path iterates a copy of an [InlineArray] variable in a foreach by value and misses the writes of the loop body)"
     cells: surround=foreach-source,place=held-inline-array
@@ -53,10 +84,16 @@ entries:
     code: CS0103
     reference: "#3424 (A local whose own initializer waits at a barrier and reads the local again fails the managed state machine build (CS0103, CS0165) without a diagnostic)"
     cells: form=self-initializer,declaration=plain,split=shuffle-value+barrier-before+shuffle-after
+  - kind: managed-build
+    code: CS0841
+    model: Stack
+    reference: "#3458 (A local assigned in its own initializer fails the managed build (CS0841) in a stack kernel that reads Warp.ActiveMask() and splits there)"
+    cells: form=self-initializer,split=shuffle-value+barrier-before+shuffle-after
   - kind: native-build
     code: C2440
+    model: Auto
     reference: "#3433 (A lifted operator whose right operand waits at a barrier and assigns the left variable fails the native build (C2440) on the CPU state machine without a diagnostic)"
-    cells: form=lifted-or,first=read,split=shuffle-value+barrier-before+shuffle-after
+    cells: form=lifted-or,split=shuffle-value+barrier-before+shuffle-after
   - kind: diagnostic
     code: CURI0062
     reference: "docs/spec/en/03_bcl_api/diagnostics/CURI0062.md"
@@ -68,7 +105,7 @@ entries:
   - kind: diagnostic
     code: CURI0062
     reference: "docs/spec/en/03_bcl_api/diagnostics/CURI0062.md"
-    cells: place=ref-property,later=ref,split=shuffle-value+barrier-before+shuffle-after
+    cells: place=ref-property,later=ref,split=barrier-before+shuffle-after
   - kind: diagnostic
     code: CURI0062
     reference: "#3452 (CURI0062 rejects a barrier in a value assigned through a ref property or ref-returning call when the kernel reads Warp.ActiveMask())"
@@ -86,3 +123,7 @@ entries:
     code: CURI0003
     reference: "docs/spec/en/03_bcl_api/diagnostics/CURI0003.md"
     cells: surround=using+using-declaration,split=barrier-before
+  - kind: managed-build
+    code: CS0708
+    reference: "docs/spec/en/03_bcl_api/diagnostics/CURI0066.md"
+    cells: later=extension-block

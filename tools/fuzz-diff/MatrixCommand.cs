@@ -35,6 +35,9 @@ public sealed class MatrixCommand : IFuzzCommand
           1 a new failure, an entry that no longer fails, a cell without a result or no comparison at all, 2 usage error.
         """;
 
+    private static readonly string[] s_pinnedKeys = ["reference", "cells"];
+    private static readonly string[] s_expectationKeys = ["kind", "code", "lowering", "model", "reference", "cells"];
+
     private static readonly Dictionary<string, FuzzOptionSpec> s_options = FuzzOptionTable.CreateTable(
         new("--strength", FuzzOptionTable.Value(ParseStrength)),
         new("--seed", FuzzOptionTable.Value(FuzzOptionTable.ParseFuzzSeed)),
@@ -142,7 +145,7 @@ public sealed class MatrixCommand : IFuzzCommand
     internal static List<int[]> LoadPinned(string text)
     {
         var pinned = new List<int[]>();
-        foreach (var item in ReadEntries(text, "matrix-pinned.yml"))
+        foreach (var item in ReadEntries(text, "matrix-pinned.yml", s_pinnedKeys))
         {
             if (!item.TryGetScalar("reference", out _) || !item.TryGetScalar("cells", out var values))
             {
@@ -166,7 +169,7 @@ public sealed class MatrixCommand : IFuzzCommand
     internal static List<MatrixExpectation> LoadExpectations(string text)
     {
         var expectations = new List<MatrixExpectation>();
-        foreach (var item in ReadEntries(text, "matrix-expected.yml"))
+        foreach (var item in ReadEntries(text, "matrix-expected.yml", s_expectationKeys))
         {
             if (!item.TryGetScalar("kind", out var kindName) ||
                 !item.TryGetScalar("code", out var code) ||
@@ -212,7 +215,8 @@ public sealed class MatrixCommand : IFuzzCommand
         return expectations;
     }
 
-    private static List<YamlMapping> ReadEntries(string text, string file)
+    // A key that is misspelled or holds no single value is an error: read as absent, it would widen the entry
+    private static List<YamlMapping> ReadEntries(string text, string file, string[] keys)
     {
         if (YamlSubsetParser.Parse(text) is not YamlMapping root ||
             !root.TryGetValue("entries", out var list) ||
@@ -224,8 +228,22 @@ public sealed class MatrixCommand : IFuzzCommand
         var entries = new List<YamlMapping>();
         foreach (var node in items.Items)
         {
-            entries.Add(node as YamlMapping ??
-                throw new InvalidDataException($"{file}({node.Line}): an entry must be a mapping."));
+            var entry = node as YamlMapping ??
+                throw new InvalidDataException($"{file}({node.Line}): an entry must be a mapping.");
+            foreach (var (key, value) in entry.Entries)
+            {
+                if (Array.IndexOf(keys, key) < 0)
+                {
+                    throw new InvalidDataException($"{file}({value.Line}): unknown key '{key}'.");
+                }
+
+                if (!entry.TryGetScalar(key, out _))
+                {
+                    throw new InvalidDataException($"{file}({value.Line}): '{key}' needs one value.");
+                }
+            }
+
+            entries.Add(entry);
         }
 
         return entries;
@@ -319,8 +337,8 @@ public sealed class MatrixCommand : IFuzzCommand
         return tally.ExitCode;
     }
 
-    // The declaration of an extension block breaks the managed build of the kernels beside it, so the kernels that use one
-    // are built apart
+    // The compiler refuses the instance method of an extension block (CURI0066), but its generated C# fails first (CS0708),
+    // outside every kernel. So the kernels that use one are built apart from those beside them
     private static List<MatrixResult> RunBatches(MatrixRunner runner, IReadOnlyList<MatrixKernel> kernels)
     {
         var (plain, extending) = (new List<MatrixKernel>(), new List<MatrixKernel>());

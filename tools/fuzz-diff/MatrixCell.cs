@@ -47,20 +47,28 @@ internal sealed class MatrixCell
     internal string Value(MatrixAxisId axis) => MatrixAxes.Value(_values, axis);
 
     /// <summary>Returns the statement of the form with its operands.</summary>
-    internal string RenderForm()
+    internal string RenderForm() => RenderForm(RenderLater());
+
+    /// <summary>Returns the later operand; for <c>ref-and-value</c> it is the whole call.</summary>
+    internal string RenderLater()
+    {
+        if (_form.Name == MatrixAxes.RefAndValue)
+        {
+            return BothArguments();
+        }
+
+        string q = Later(_form.Logs || Value(MatrixAxisId.First) == MatrixAxes.LogOrder);
+        return Value(MatrixAxisId.Parens) == MatrixAxes.Yes ? $"({q})" : q;
+    }
+
+    /// <summary>Returns the statement of the form with <paramref name="q"/> as its later operand.</summary>
+    internal string RenderForm(string q)
     {
         var c = Names;
         string first = Value(MatrixAxisId.First);
-        bool logs = _form.Logs || first == MatrixAxes.LogOrder;
         if (_form.Name == MatrixAxes.RefAndValue)
         {
-            return _form.Render(c, _x, BothArguments());
-        }
-
-        string q = Later(logs);
-        if (Value(MatrixAxisId.Parens) == MatrixAxes.Yes)
-        {
-            q = $"({q})";
+            return _form.Render(c, _x, q);
         }
 
         if (_form.Name == MatrixAxes.Compound)

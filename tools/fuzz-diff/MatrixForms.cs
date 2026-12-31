@@ -8,7 +8,9 @@ namespace Kassyi.Curius.Tools.FuzzDiff;
 /// <param name="Logs">Whether the form has a side effect of its own between the operands.</param>
 /// <param name="RenderRead">Writes the statement when <c>p</c> only reads <c>x</c>, or <see langword="null"/> when
 /// <paramref name="Render"/> does. The forms that use <c>p</c> after <c>q</c> need it: an assignment of <c>p</c> to another
-/// variable would hide a path that reads <c>x</c> too late.</param>
+/// variable would hide a path that reads <c>x</c> too late. Such a form compares the lowest bit of <c>x</c>. The later
+/// operands add an odd number to <c>x</c>, assign an odd one or select an element that holds an even one, so a late read
+/// shows for every other value of <c>x</c>.</param>
 internal sealed record MatrixForm(
     string Name,
     Func<MatrixCellNames, string, string, string> Render,
@@ -97,7 +99,7 @@ internal static class MatrixForms
         new(
             "tuple-equality",
             static (c, p, q) => Kept(c, $"({K(c)} = {p}, 1) == (77, {q} - 76) ? 1 : 2"),
-            RenderRead: static (c, x, q) => $"{R(c)} = ({x}, 1) == (77, {q} - 76) ? 1 : 2;"),
+            RenderRead: static (c, x, q) => $"{R(c)} = ({x} & 1, 1) == (0, {q} & 1) ? 1 : 2;"),
         new(
             "constructor-initializer",
             static (c, p, q) => $"var {c.Local("o")} = new Duo({p}, 1) {{ B = {q} }}; {ReadDuo(c)}"),
@@ -119,7 +121,7 @@ internal static class MatrixForms
             static (c, p, q) =>
                 Kept(c, $"(({K(c)} = {p}) < 70 ? inA : inB)[({q} & 1) + {c.Local("gid")} - ({c.Local("gid")} & 1)]"),
             RenderRead: static (c, x, q) =>
-                $"{R(c)} = ({x} < 70 ? inA : inB)[({q} & 1) + {c.Local("gid")} - ({c.Local("gid")} & 1)];"),
+                $"{R(c)} = (({x} & 1) == 1 ? inA : inB)[({q} & 1) + {c.Local("gid")} - ({c.Local("gid")} & 1)];"),
         new("indexer-receiver", static (c, p, q) => $"{R(c)} = new Grid({p})[{q}];"),
         new("indexer-arguments", static (c, p, q) => $"{R(c)} = new Grid(5)[{p}, {q}];"),
         new(

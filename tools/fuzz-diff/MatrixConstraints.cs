@@ -146,7 +146,7 @@ internal static class MatrixConstraints
             static later => later == MatrixAxes.ExtensionBlock,
             MatrixAxisId.Place,
             static place => true,
-            "the declaration of an extension block breaks the managed build of its whole batch",
+            "an instance method of an extension block is no device function (CURI0066)",
             IsWritable: true),
     ];
 

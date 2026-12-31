@@ -80,7 +80,7 @@ internal static class MatrixCellEmitter
             else
             {
                 writer.AppendLineIf(masked, $"{c.Local("r")} ^= (int)({c.Local("mask")} & 1u);");
-                writer.AppendLine(WriteChecksum(c));
+                writer.AppendLine(WriteChecksum(c, repeats: false));
             }
         }
 
@@ -234,8 +234,16 @@ internal static class MatrixCellEmitter
 
     private static string DeclareResults(MatrixCellNames c) => $"int {c.Local("r")} = 0, {c.Local("z")} = 0;";
 
-    private static string WriteChecksum(MatrixCellNames c) =>
-        $"checksum[{c.Local("gid")}] = ((ulong)(uint){c.Local("r")} << 32) | (uint){c.Local("z")};";
+    // A member that runs once per lap has r and z of its own each time, so it adds them to those of the laps before
+    private static string WriteChecksum(MatrixCellNames c, bool repeats)
+    {
+        string output = $"checksum[{c.Local("gid")}]";
+        string value = $"((ulong)(uint){c.Local("r")} << 32) | (uint){c.Local("z")}";
+        return repeats ? $"{output} = {output} * 31 + ({value});" : $"{output} = {value};";
+    }
+
+    // Every lap sets r again, so z keeps the r of each one
+    private static string KeepResult(MatrixCellNames c) => $"{c.Local("z")} = {c.Local("z")} * 31 + {c.Local("r")};";
 
     // The declaration of x, the statement and the outputs, or the use of the struct that holds them; the caller opens the
     // scope
@@ -276,7 +284,7 @@ internal static class MatrixCellEmitter
     {
         writer.AppendLine(DeclareResults(cell.Names));
         AppendStatement(writer, cell, cell.Value(MatrixAxisId.Surround));
-        writer.AppendLine(WriteChecksum(cell.Names));
+        writer.AppendLine(WriteChecksum(cell.Names, cell.Value(MatrixAxisId.Split) == MatrixAxes.Around));
     }
 
     // Declares v, the initial value of x
@@ -333,18 +341,20 @@ internal static class MatrixCellEmitter
                     }
                     else
                     {
-                        // C# enumerates the storage itself, so the third lap reads what the first one writes
+                        // C# enumerates the storage itself, so the third lap reads what the first one writes. The factor
+                        // is odd: an even one would shift the first laps out of z
                         writer.AppendLineIf(
                             surround == MatrixAxes.ForeachSource,
-                            $"{c.Local("z")} = {c.Local("z")} * 100 + (int){c.Local("l")}{(c.Counted ? ".V" : string.Empty)}; " +
+                            $"{c.Local("z")} = {c.Local("z")} * 101 + (int){c.Local("l")}{(c.Counted ? ".V" : string.Empty)}; " +
                             $"{place.Storage(c)}[2] = {c.Make("77")};");
                         writer.AppendLine(statement);
+                        writer.AppendLineIf(surround != MatrixAxes.UsingStatement, KeepResult(c));
                     }
                 }
             }
 
             AppendLast(writer, cell, repeats);
-            writer.AppendLineIf(repeats, $"{c.Local("z")} = {c.Local("z")} * 31 + {c.Local("r")};");
+            writer.AppendLineIf(repeats, KeepResult(c));
         }
     }
 

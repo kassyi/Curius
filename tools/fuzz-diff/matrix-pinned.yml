@@ -1,6 +1,7 @@
 # Cells that every run of a whole table of "fuzz-diff matrix" adds, read by MatrixCommand.LoadPinned: the smallest cells
 # of failures that were found, and the pairs that MatrixConstraints leaves out of the table although they are valid C#.
-# matrix-expected.yml says which of them fail.
+# matrix-expected.yml says which of them fail. Every entry there needs a cell here that fails: the cells that the table
+# picks for an entry can all be ones that work, and the entry would then look fixed.
 #
 #   reference:  the issue, or why the table does not hold the cells
 #   cells:      the cells, written as for --cells; the other axes have their plainest value
@@ -21,5 +22,25 @@ entries:
     cells: surround=using+using-declaration,split=shuffle-value+barrier-before+shuffle-after
   - reference: "checked(x) as the target of an assignment"
     cells: later=checked-target,place=array+span+pointer+fixed-buffer+held-inline-array+ref-local+this-field+ref-property
-  - reference: "an extension block breaks the managed build of its batch"
+  - reference: "an instance method of an extension block, which the compiler refuses (CURI0066)"
     cells: later=extension-block
+  - reference: "#3321 (A setter in an object initializer or a with expression runs after the barrier of a later member's value)"
+    cells: form=setter-initializer,split=barrier-before
+  - reference: "#3283 (A call before a suspending call runs after it in tuples and collection expressions)"
+    cells: form=collection,first=log,split=barrier-before
+  - reference: "#3229 (A pointer element is selected after a split in the value or in a later argument)"
+    cells: form=compound,place=pointer,later=index,split=shuffle-after
+  - reference: "#3229 (A pointer element is selected after a split in the value or in a later argument)"
+    cells: form=call,place=pointer,first=in,later=index,split=shuffle-after
+  - reference: "#3461 (The pointer expression of p[index] is evaluated after a split in the index in a kernel that reads Warp.ActiveMask())"
+    cells: form=pointer-element,first=log,mask=yes,split=barrier-before
+  - reference: "#3423 (A member that changes its struct, called on a readonly field in an init accessor, runs on a copy on the native CPU and CUDA paths)"
+    cells: place=init-readonly-field,later=getter
+  - reference: "#3424 (A local whose own initializer waits at a barrier and reads the local again fails the managed state machine build (CS0103, CS0165) without a diagnostic)"
+    cells: form=self-initializer,split=barrier-before
+  - reference: "#3433 (A lifted operator whose right operand waits at a barrier and assigns the left variable fails the native build (C2440) on the CPU state machine without a diagnostic)"
+    cells: form=lifted-or,split=barrier-before
+  - reference: "#3452 (CURI0062 rejects a barrier in a value assigned through a ref property or ref-returning call when the kernel reads Warp.ActiveMask())"
+    cells: form=checked,place=ref-property,mask=yes,split=barrier-before
+  - reference: "a split point that the compiler refuses"
+    cells: place=ref-property,later=ref,split=barrier-before+shuffle-after
