@@ -16,11 +16,11 @@ public sealed class MatrixAxisShapeTests
         """
         none:
         for: ForStatement
-        foreach: ForEachStatement
+        foreach: ForEachStatement over an array of laps
         using: UsingStatement
         switch: SwitchStatement
         using-declaration: using declaration
-        foreach-source: ForEachStatement
+        foreach-source: ForEachStatement over the place
         """;
 
     // The node that declares v and the three around it
@@ -32,25 +32,25 @@ public sealed class MatrixAxisShapeTests
         deconstruction-typed: SingleVariableDesignation DeclarationExpression Argument TupleExpression
         """;
 
-    // The variable that holds x
+    // The variable that holds x, and what the later operand assigns to; an element has no symbol of its own
     private const string ExpectedPlaces =
         """
-        local: Local None int
-        field: Local None HoldInt
-        nested-field: Local None OuterInt
-        array: Local None int[]
-        pointer: Local None int*
-        span: Local None Span<int>
-        inline-array: Local None InlineInt
-        fixed-buffer: Local None FixedInt
-        tuple-field: Local None (int A, int B)
-        ref-local: Local Ref int
-        foreach-variable-field: Local None HoldCountInt
-        held-inline-array: Local None HoldInlineInt*
-        primary-parameter: Parameter int
-        this-field: Field int
-        ref-property: Local None RefHoldInt
-        init-readonly-field: Field readonly int
+        local: Local None int, written as Local
+        field: Local None HoldInt, written as Field
+        nested-field: Local None OuterInt, written as Field
+        array: Local None int[], written as element
+        pointer: Local None int*, written as element
+        span: Local None Span<int>, written as Property
+        inline-array: Local None InlineInt, written as element
+        fixed-buffer: Local None FixedInt, written as element
+        tuple-field: Local None (int A, int B), written as Field
+        ref-local: Local Ref int, written as Local
+        foreach-variable-field: foreach Local None HoldCountInt, not written
+        held-inline-array: Local None HoldInlineInt*, written as element
+        primary-parameter: Parameter int, written as Parameter
+        this-field: Field int, written as Field
+        ref-property: Local None RefHoldInt, written as Property
+        init-readonly-field: Field readonly int, written as Field
         """;
 
     [Fact]
@@ -61,12 +61,18 @@ public sealed class MatrixAxisShapeTests
         // mutant: surround=switch renders the statement alone
         AssertTable(ExpectedSurrounds, MatrixAxisId.Surround, "place=array", static (kernel, method, _) =>
         {
-            string form = new MatrixCell(kernel).RenderForm();
+            var cell = new MatrixCell(kernel);
+            string form = cell.RenderForm();
+            string storage = cell.Place.Storage(cell.Names);
             var block = method.DescendantNodes().OfType<BlockSyntax>().Last(b => IsForm(b, form));
             var around = block.Ancestors().TakeWhile(a => a != method)
-                .Where(static a => a is StatementSyntax and not BlockSyntax).Select(static a => a.Kind().ToString());
+                .Where(static a => a is StatementSyntax and not BlockSyntax)
+                .Select(a => a is ForEachStatementSyntax { Expression: IdentifierNameSyntax source }
+                    ? $"{a.Kind()} over {(source.Identifier.ValueText == storage ? "the place" : "an array of laps")}"
+                    : a.Kind().ToString());
             var declarations = method.DescendantNodes().OfType<LocalDeclarationStatementSyntax>()
-                .Where(static d => d.UsingKeyword.IsKind(SyntaxKind.UsingKeyword)).Select(static _ => "using declaration");
+                .Where(static d => d.UsingKeyword.IsKind(SyntaxKind.UsingKeyword))
+                .Select(static _ => "using declaration");
             return string.Join(' ', around.Concat(declarations));
         });
 
@@ -88,7 +94,7 @@ public sealed class MatrixAxisShapeTests
     [Category(TestCategory.Unit)]
     [Scenario(TestScenario.HappyPath)]
     public void RenderKernel_EveryPlace_HoldsTheValueInTheVariableOfItsName() =>
-        // mutant: place=ref-local declares a copy
+        // mutant: place=ref-local declares a copy, or place=ref-property is written as the field behind it
         AssertTable(ExpectedPlaces, MatrixAxisId.Place, "form=binary", static (kernel, method, model) =>
         {
             var cell = new MatrixCell(kernel);
@@ -97,13 +103,28 @@ public sealed class MatrixAxisShapeTests
             var root = scope.DescendantNodes().OfType<VariableDeclaratorSyntax>()
                 .Single(d => d.Identifier.ValueText == cell.Names.Local("e") + "N0");
             var name = root.DescendantNodes().OfType<IdentifierNameSyntax>().First();
-            return model.GetSymbolInfo(name).Symbol switch
+            string variable = model.GetSymbolInfo(name).Symbol switch
             {
-                ILocalSymbol local => $"Local {local.RefKind} {local.Type.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat)}",
-                IFieldSymbol field => $"Field {(field.IsReadOnly ? "readonly " : "")}{field.Type.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat)}",
-                IParameterSymbol parameter => $"Parameter {parameter.Type.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat)}",
+                ILocalSymbol local => $"{Loop(local)}Local {local.RefKind} {NameOf(local.Type)}",
+                IFieldSymbol field => $"Field {(field.IsReadOnly ? "readonly " : "")}{NameOf(field.Type)}",
+                IParameterSymbol parameter => $"Parameter {NameOf(parameter.Type)}",
                 var symbol => $"{symbol?.Kind}",
             };
+            if (cell.Value(MatrixAxisId.Later) != MatrixAxes.Assign)
+            {
+                return variable + ", not written";
+            }
+
+            var member = root.Ancestors().First(static a => a is MethodDeclarationSyntax or AccessorDeclarationSyntax);
+            var target = member.DescendantNodes().OfType<AssignmentExpressionSyntax>().Single(static a =>
+                a.Right is CastExpressionSyntax { Expression: LiteralExpressionSyntax { Token.ValueText: "77" } }).Left;
+            return $"{variable}, written as {model.GetSymbolInfo(target).Symbol?.Kind.ToString() ?? "element"}";
+
+            static string Loop(ILocalSymbol local) =>
+                local.DeclaringSyntaxReferences.Single().GetSyntax() is ForEachStatementSyntax ? "foreach " : "";
+#pragma warning disable RS0030 // The table of the places shows the type names to people, as C# writes them
+            static string NameOf(ITypeSymbol t) => t.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat);
+#pragma warning restore RS0030
         });
 
     [Theory]
@@ -116,7 +137,8 @@ public sealed class MatrixAxisShapeTests
     [Scenario(TestScenario.Boundary)]
     public void RenderKernel_Mask_IsReadByEveryStackKernel(bool isStack, string mask, int reads)
     {
-        var method = Method(MatrixCellEmitter.RenderKernel(new MatrixKernel(0, MatrixTests.Cell($"mask={mask}"), isStack)));
+        var kernel = new MatrixKernel(0, MatrixTests.Cell($"mask={mask}"), isStack);
+        var method = Method(MatrixCellEmitter.RenderKernel(kernel));
 
         // mutant: a Stack kernel reads the mask only with mask=yes, so that the way it suspends then is not compared
         Assert.Equal(reads, method.DescendantNodes().OfType<InvocationExpressionSyntax>().Count(static call =>

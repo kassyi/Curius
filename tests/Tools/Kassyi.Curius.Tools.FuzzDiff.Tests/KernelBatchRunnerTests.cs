@@ -51,13 +51,25 @@ public sealed class KernelBatchRunnerTests : IDisposable
             results.OrderBy(static r => r.Index));
     }
 
-    [Fact]
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Category(TestCategory.Unit)]
     [Scenario(TestScenario.SadPath)]
-    public void Run_BuildThatFailsWithoutKernels_StopsInsteadOfBlamingThem()
+    public void Run_BuildThatFailsWithoutKernels_StopsInsteadOfBlamingThem(bool isInSharedCode)
     {
         var runner = new FakeRunner(_workDir) { FailsAlways = true };
+        if (isInSharedCode)
+        {
+            // The error has a place, but in C++ that belongs to no kernel
+            string assets = KernelBatchProject.Create(_workDir, "Fake").AssetsFile;
+            string directory = Path.GetDirectoryName(assets) ?? _workDir;
+            string path = Path.Combine(directory, "Fake.g.cpp");
+            Directory.CreateDirectory(directory);
+            File.WriteAllText(path, "shared");
+            runner.Error = $"{path}(1): error C2065: shared";
+        }
 
         // mutant: every kernel is built alone and blamed for a missing compiler or a full disk
         Assert.Throws<KernelBatchAbortException>(() => runner.Run(Kernels(256, static _ => 0)));
@@ -92,8 +104,9 @@ public sealed class KernelBatchRunnerTests : IDisposable
     private static FakeKernel[] Kernels(int count, Func<int, int> wave) =>
         [.. Enumerable.Range(0, count).Select(i => new FakeKernel(i, wave(i)))];
 
-    /// <summary>A kernel that builds when <paramref name="Wave"/> is 0. The error of any other shows only when no kernel
-    /// of a lower wave is in the batch, as a compiler that stops early hides the errors behind the first ones.</summary>
+    /// <summary>A kernel that builds when <paramref name="Wave"/> is 0. The error of any other shows only when no
+    /// kernel of a lower wave is in the batch, as a compiler that stops early hides the errors behind the first
+    /// ones.</summary>
     private sealed record FakeKernel(int Index, int Wave) : IBatchKernel
     {
         public string Id { get; } = string.Create(CultureInfo.InvariantCulture, $"Fake{Index:D5}K");
@@ -107,6 +120,7 @@ public sealed class KernelBatchRunnerTests : IDisposable
         /// <summary>The wave of a kernel whose error names no file.</summary>
         internal const int Unlocated = -1;
 
+        private readonly KernelBatchProject _project = KernelBatchProject.Create(workDir, "Fake");
         private readonly string _kernelsPath = Path.Combine(workDir, "Kernels.cs");
         private IReadOnlyList<FakeKernel> _batch = [];
 
@@ -115,6 +129,8 @@ public sealed class KernelBatchRunnerTests : IDisposable
         internal int Builds => BatchSizes.Count;
 
         internal bool FailsAlways { get; init; }
+
+        internal string Error { get; set; } = "error: no file";
 
         protected override bool TryRefuse(FakeKernel kernel, out (int Index, string Code) result)
         {
@@ -125,8 +141,9 @@ public sealed class KernelBatchRunnerTests : IDisposable
         protected override KernelBatchSources WriteBatch(IReadOnlyList<FakeKernel> kernels)
         {
             _batch = kernels;
-            File.WriteAllLines(_kernelsPath, kernels.SelectMany(static k => new[] { "// " + k.Id, "body", "// " + k.Id }));
-            return new KernelBatchSources(KernelBatchProject.Create(workDir, "Fake"), _kernelsPath);
+            File.WriteAllLines(
+                _kernelsPath, kernels.SelectMany(static k => new[] { "// " + k.Id, "body", "// " + k.Id }));
+            return new KernelBatchSources(_project, _kernelsPath);
         }
 
         protected override void BuildPrerequisites()
@@ -138,7 +155,7 @@ public sealed class KernelBatchRunnerTests : IDisposable
             BatchSizes.Add(_batch.Count);
             if (FailsAlways || _batch.Any(static k => k.Wave == Unlocated))
             {
-                return new KernelProcessResult(1, false, "error: no file", string.Empty);
+                return new KernelProcessResult(1, false, Error, string.Empty);
             }
 
             var broken = _batch.Where(static k => k.Wave != 0).ToArray();
@@ -157,7 +174,8 @@ public sealed class KernelBatchRunnerTests : IDisposable
             new(0, false, string.Join('\n', Enumerable.Range(first, _batch.Count - first).Select(static i =>
                 string.Create(CultureInfo.InvariantCulture, $$"""{"index":{{i}}}"""))), string.Empty);
 
-        protected override (int Index, string Code) ReadResult(FakeKernel kernel, JsonObject line) => (kernel.Index, "ran");
+        protected override (int Index, string Code) ReadResult(FakeKernel kernel, JsonObject line) =>
+            (kernel.Index, "ran");
 
         protected override (int Index, string Code) BuildFailed(FakeKernel kernel, KernelBuildError error) =>
             (kernel.Index, error.Code);

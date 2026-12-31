@@ -34,8 +34,8 @@ internal enum MatrixOutcome
 /// <c>managed+native log+value</c>, or <c>crash</c> or <c>hang</c>.</param>
 /// <param name="Detail">The values or the message.</param>
 /// <param name="RanOnStack">Whether the kernel ran on a stack; for an <c>Auto</c> kernel this repeats the comparison of
-/// the <c>Stack</c> kernel of the same cell. <see langword="null"/> when no comparison came back to tell: the kernel did
-/// not build, or it crashed or hung.</param>
+/// the <c>Stack</c> kernel of the same cell. <see langword="null"/> when no comparison came back to tell: the kernel
+/// did not build, or it crashed or hung.</param>
 internal sealed record MatrixResult(
     MatrixKernel Kernel,
     MatrixOutcome Outcome,
@@ -214,12 +214,13 @@ internal sealed class MatrixTally
         return isPast;
     }
 
-    // Whether the kernel got far enough to show that a failure of this kind is gone. An error in the generated C# hides the
-    // diagnostics of the analyzers and a diagnostic hides that error, so neither says anything about the other
+    // Whether the kernel got far enough to show that a failure of this kind is gone. An error in the generated C# hides
+    // the diagnostics of the analyzers and a diagnostic hides that error, so neither says anything about the other
     private static bool IsPast(MatrixResult result, MatrixOutcome kind) => kind switch
     {
         MatrixOutcome.Mismatch => result.RanOnStack is not null,
         MatrixOutcome.NativeBuildFailure => result.Outcome is MatrixOutcome.Match or MatrixOutcome.Mismatch,
-        _ => result.Outcome is MatrixOutcome.Match or MatrixOutcome.Mismatch or MatrixOutcome.NativeBuildFailure,
+        _ => result.Outcome is MatrixOutcome.Match or MatrixOutcome.Mismatch ||
+            (result.Outcome == MatrixOutcome.NativeBuildFailure && result.Code != KernelBuildError.Unlocated),
     };
 }

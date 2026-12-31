@@ -210,8 +210,8 @@ public abstract class KernelBatchRunner<TKernel, TResult>(string repoRoot, strin
             repoRoot,
             KernelBatchBuild.RunTimeoutMs);
 
-    // Builds the kernels, takes out the ones that do not build, and runs the rest. Every failed build takes out a kernel or
-    // halves the batch, so each kernel ends up with a result of its own
+    // Builds the kernels, takes out the ones that do not build, and runs the rest. Every failed build drops a kernel
+    // or halves the batch, so each kernel ends up with a result of its own
     private void RunBatch(List<TKernel> kernels)
     {
         for (int builds = 0; kernels.Count > 0; builds++)
@@ -240,7 +240,8 @@ public abstract class KernelBatchRunner<TKernel, TResult>(string repoRoot, strin
 
             if (errors.Count == 0 && kernels.Count > 1)
             {
-                Console.Out.WriteLine($"{logPrefix} The build failed without a kernel to blame ({log}); halving the batch.");
+                Console.Out.WriteLine(
+                    $"{logPrefix} The build failed without a kernel to blame ({log}); halving the batch.");
                 RunHalves(kernels);
                 return;
             }
@@ -253,7 +254,9 @@ public abstract class KernelBatchRunner<TKernel, TResult>(string repoRoot, strin
                     CheckBuildWithoutKernels();
                 }
 
-                errors.Add(kernels[0], error ?? new KernelBuildError(IsNative: true, "unlocated", $"see {log}"));
+                errors.Add(
+                    kernels[0],
+                    error ?? new KernelBuildError(IsNative: true, KernelBuildError.Unlocated, $"see {log}"));
             }
 
             foreach (var (kernel, error) in errors)
@@ -272,7 +275,8 @@ public abstract class KernelBatchRunner<TKernel, TResult>(string repoRoot, strin
         RunBatch(kernels.GetRange(half, kernels.Count - half));
     }
 
-    // A missing compiler or a full disk fails every build. Without this check each kernel would be built alone and blamed
+    // A missing compiler or a full disk fails every build. Without this check each kernel would be built alone and
+    // blamed
     private void CheckBuildWithoutKernels()
     {
         Build(WriteBatch([]).Project, [], out _buildsWithoutKernels, out string log);
@@ -289,7 +293,9 @@ public abstract class KernelBatchRunner<TKernel, TResult>(string repoRoot, strin
         var build = BuildProject(project, _restored);
         _buildTime.Stop();
         string output = build.Stdout + build.Stderr;
-        string content = kernels.Count == 0 ? "0 kernels" : $"{kernels.Count} kernels, {kernels[0].Name} to {kernels[^1].Name}";
+        string content = kernels.Count == 0
+            ? "0 kernels"
+            : $"{kernels.Count} kernels, {kernels[0].Name} to {kernels[^1].Name}";
         log = Path.Combine(LogDirectory, string.Create(CultureInfo.InvariantCulture, $"build-{++_builds:D4}.log"));
         File.WriteAllText(log, content + Environment.NewLine + output);
         if (build.TimedOut)
@@ -311,6 +317,12 @@ public abstract class KernelBatchRunner<TKernel, TResult>(string repoRoot, strin
             var run = RunProject(project, next);
             _runTime.Stop();
             next = AddRun(kernels, next, run, _results);
+            if (run.TimedOut && next < kernels.Count)
+            {
+                // A kernel can also hang because of one before it, and then it passes in a process of its own
+                Console.Out.WriteLine(
+                    $"{logPrefix} A process reached the time limit; going on with {kernels[next].Name} in a new one.");
+            }
         }
     }
 

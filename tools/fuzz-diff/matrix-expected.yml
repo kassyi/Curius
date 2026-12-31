@@ -7,7 +7,8 @@
 #               error in the generated C# also hides the diagnostics of the analyzers, which run after it
 #   code:       the diagnostic ID, the C# or C++ error code, or for a mismatch the paths and every wrong column as the report
 #               prints them: "managed+native log". Another set of wrong columns, a crash or a hang is a new failure
-#   lowering:   optional, for a mismatch: state-machine or stack, when only the kernels lowered that way fail
+#   lowering:   optional, for a mismatch without a crash or a hang: state-machine or stack, when only the kernels
+#               lowered that way fail
 #   model:      optional: Auto or Stack, when only the kernels that ask for that execution model fail. A Stack kernel reads
 #               Warp.ActiveMask() whatever its "mask" value says
 #   reference:  the issue, or the section of the specification that rules the form out

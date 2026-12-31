@@ -367,7 +367,8 @@ public sealed class MatrixTests
         // mutant: a cell counts although one of its two kernels has no result
         Assert.Equal(1, new MatrixTally(1, 2, [match], []).ExitCode);
         // mutant: UnaccountedCells is not checked, so that a lost cell passes
-        Assert.Equal(1, new MatrixTally(2, 2, [match], []).ExitCode);
+        Assert.Equal(1, new MatrixTally(2, 1, [match], []).ExitCode);
+        // mutant: a kernel without a comparison is no failure
         Assert.Equal(1, new MatrixTally(2, 2, [match, Result(1, "form=call", MatrixOutcome.NotCompared)], []).ExitCode);
         // mutant: a fixed entry of matrix-expected.yml stays unnoticed
         MatrixResult[] isFixed = [match, Result(1, "form=tuple", MatrixOutcome.Match)];
@@ -406,10 +407,17 @@ public sealed class MatrixTests
         var known = MatrixCommand.LoadExpectations(
             $"entries:\n  - kind: {kind}\n    code: listed\n    reference: r\n    cells: form=tuple" +
             (lowering is null ? "" : $"\n    lowering: {lowering}"));
-        var result = Result(0, "form=tuple", Enum.Parse<MatrixOutcome>(outcome), "other") with { RanOnStack = ranOnStack };
+        var result = Result(0, "form=tuple", Enum.Parse<MatrixOutcome>(outcome), "other") with
+        {
+            RanOnStack = ranOnStack,
+        };
 
         // mutant: IsPast() is true for every result, so that a kernel that does not build closes an entry of a mismatch
         Assert.Equal(isStale ? known : [], new MatrixTally(1, 1, [result], known).Stale);
+
+        // mutant: a failure without a place counts as one of the C++ compiler, which only runs after the C# built
+        var unlocated = Result(0, "form=tuple", MatrixOutcome.NativeBuildFailure, "unlocated");
+        Assert.Empty(new MatrixTally(1, 1, [unlocated], known).Stale);
     }
 
     [Theory]
@@ -419,6 +427,8 @@ public sealed class MatrixTests
     [InlineData("mismatch\n    code: c\n    reference: r\n    cells: \",\"")]
     [InlineData("mismatch\n    code: c\n    reference: r\n    cells: form=tuple\n    lowering: other")]
     [InlineData("native-build\n    code: c\n    reference: r\n    cells: form=tuple\n    lowering: stack")]
+    [InlineData("mismatch\n    code: crash\n    reference: r\n    cells: form=tuple\n    lowering: stack")]
+    [InlineData("mismatch\n    code: hang\n    reference: r\n    cells: form=tuple\n    lowering: state-machine")]
     [InlineData("mismatch\n    code: c\n    reference: r\n    cells: form=tuple\n    model: other")]
     [InlineData("mismatch\n    code: c\n    reference: r\n    cells: form=tuple\n    model:")]
     [InlineData("mismatch\n    code: c\n    reference: r\n    cells: form=tuple\n    model: [Stack]")]
@@ -594,7 +604,8 @@ public sealed class MatrixTests
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Category(TestCategory.Unit)]
     [Scenario(TestScenario.Boundary)]
-    public void AddRun_TimeLimit_BlamesOnlyTheKernelThatTheProcessStartedWith(int first, int printed, int next, string code)
+    public void AddRun_TimeLimit_BlamesOnlyTheKernelThatTheProcessStartedWith(
+        int first, int printed, int next, string code)
     {
         MatrixKernel[] kernels =
             [.. Enumerable.Range(0, 3).Select(static i => new MatrixKernel(i, Cell("form=binary"), true))];
@@ -603,7 +614,8 @@ public sealed class MatrixTests
             $$"""{"index":{{i}},"status":"match","compared":2}"""));
 
         // mutant: AddRun() blames the kernel after the last result, or the last one
-        Assert.Equal(next, s_runner.AddRun(kernels, first, new KernelProcessResult(124, true, output, "gone"), results));
+        var run = new KernelProcessResult(124, true, output, "gone");
+        Assert.Equal(next, s_runner.AddRun(kernels, first, run, results));
         Assert.Equal(Enumerable.Range(first, next - first), results.Select(static r => r.Kernel.Cell));
         Assert.Equal(code, results[^1].Code);
     }

@@ -195,10 +195,11 @@ public sealed class MatrixCommand : IFuzzCommand
                 _ => throw new InvalidDataException(
                     $"matrix-expected.yml({item.Line}): unknown lowering '{lowering}'."),
             };
-            if (onStack is not null && kind != MatrixOutcome.Mismatch)
+            if (onStack is not null && (kind != MatrixOutcome.Mismatch || code is "crash" or "hang"))
             {
                 throw new InvalidDataException(
-                    $"matrix-expected.yml({item.Line}): a kernel that does not build has no lowering; use 'model'.");
+                    $"matrix-expected.yml({item.Line}): a kernel that does not build, crashes or hangs does not tell " +
+                    "its lowering; use 'model'.");
             }
 
             bool? asksForStack = !item.TryGetScalar("model", out var model) ? null : model switch
