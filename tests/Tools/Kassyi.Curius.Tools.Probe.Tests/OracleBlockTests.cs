@@ -124,17 +124,32 @@ public sealed class OracleBlockTests : IDisposable
         Assert.Equal("the threads do not all reach the same barrier", OracleBlock.Reason);
     }
 
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Launch_LargestBlock_Runs()
+    {
+        int threads = 0;
+
+        OracleBlock.Launch(() => threads++, (1, 1, 1), (8, 2, 64));
+
+        Assert.Equal(1024, threads);
+    }
+
     [Theory]
     [Scenario(TestScenario.Boundary)]
-    [InlineData(0)]
-    [InlineData(-1)]
-    [InlineData((long)int.MaxValue + 1)]
-    public void Launch_DimensionOutOfRange_ThrowsAsTheRuntimeDoes(long blockDimX)
+    [InlineData(1, 0, 1, 1)]
+    [InlineData(1, -1, 1, 1)]
+    [InlineData(1, 1025, 1, 1)]
+    [InlineData(1, 1, 1025, 1)]
+    [InlineData(1, 1, 1, 65)]
+    [InlineData(1, 513, 2, 1)]
+    [InlineData(65536, 1, 1, 1)]
+    public void Launch_DimensionOutOfRange_ThrowsAsTheRuntimeDoes(long gridDimY, long blockDimX, long blockDimY, long blockDimZ)
     {
         int before = OracleBlock.Launches;
 
         Assert.Throws<ArgumentOutOfRangeException>(
-            () => OracleBlock.Launch(static () => { }, (1, 1, 1), (blockDimX, 1, 1)));
+            () => OracleBlock.Launch(static () => { }, (1, gridDimY, 1), (blockDimX, blockDimY, blockDimZ)));
 
         Assert.Equal(before + 1, OracleBlock.Launches);
     }

@@ -6,7 +6,15 @@ namespace Kassyi.Curius.Tools.FuzzDiff;
 internal static class MatrixReport
 {
     /// <summary>Returns the report of <paramref name="tally"/>.</summary>
-    internal static string Render(MatrixTally tally)
+    /// <param name="tally">The counts.</param>
+    /// <param name="coverage">The combinations that were compared, or <see langword="null"/> for a part of a table.</param>
+    /// <param name="causes">The settled causes, or <see langword="null"/> when they were not looked for.</param>
+    /// <param name="batchesAtBuildLimit">The batches whose kernels did not run because the builds ran out.</param>
+    internal static string Render(
+        MatrixTally tally,
+        MatrixCoverage? coverage = null,
+        IReadOnlyList<MatrixCause>? causes = null,
+        int batchesAtBuildLimit = 0)
     {
         using var writer = new SourceWriter();
         var repeated = Repeated(tally.Results);
@@ -15,7 +23,11 @@ internal static class MatrixReport
         writer.Append(Text($" + mismatch {tally.Count(MatrixOutcome.Mismatch)}"));
         writer.Append(Text($" + expected diagnostic {tally.Count(MatrixOutcome.ExpectedDiagnostic)}"));
         writer.Append(Text($" + unexpected diagnostic {tally.Count(MatrixOutcome.UnexpectedDiagnostic)}"));
+        writer.Append(Text($" + managed build failure {tally.Count(MatrixOutcome.ManagedBuildFailure)}"));
         writer.AppendLine(Text($" + native build failure {tally.Count(MatrixOutcome.NativeBuildFailure)}"));
+        writer.AppendLineIf(
+            tally.Count(MatrixOutcome.ManagedBuildFailure) > 0,
+            "the native path of a kernel with a managed build failure is not checked");
         writer.AppendLineIf(
             tally.UnaccountedCells != 0,
             Text($"ERROR: {tally.UnaccountedCells} cells have no result, so the sum does not hold"));
@@ -23,14 +35,59 @@ internal static class MatrixReport
         writer.AppendLineIf(tally.ComparedCells == 0, "ERROR: no cell was compared");
         writer.AppendLine(Text(
             $"compared {tally.ComparedCells} cells; {repeated.Count} Auto kernels ran like the Stack kernel of their cell and are grouped once"));
+        writer.AppendLineIf(
+            batchesAtBuildLimit > 0,
+            Text($"ERROR: {batchesAtBuildLimit} batches still failed to build after the last rebuild"));
+        if (coverage is not null)
+        {
+            AppendCoverage(writer, coverage);
+        }
+
         foreach (var stale in tally.Stale)
         {
             writer.AppendLine($"ERROR: an entry of matrix-expected.yml no longer fails: {stale.Reference}");
         }
 
         writer.AppendLine(Text($"failing kernels that matrix-expected.yml does not list: {tally.NewFailures}"));
+        if (causes is not null)
+        {
+            AppendCauses(writer, tally, causes);
+        }
+
         AppendGroups(writer, tally, repeated);
         return writer.ToString();
+    }
+
+    private static void AppendCoverage(SourceWriter writer, MatrixCoverage coverage)
+    {
+        writer.AppendLine(Text(
+            $"combinations compared: state machine {coverage.Compared.StateMachine}, stack {coverage.Compared.Stack}, ") +
+            Text($"of {coverage.Combinations} each; {coverage.AddedCells} cells added in {coverage.Rounds} rounds"));
+        foreach (var (reason, count) in coverage.Gaps)
+        {
+            writer.AppendLine(Text($"  {count} not compared, {reason}"));
+        }
+    }
+
+    private static void AppendCauses(SourceWriter writer, MatrixTally tally, IReadOnlyList<MatrixCause> causes)
+    {
+        foreach (var cause in causes)
+        {
+            writer.AppendLine();
+            string values = cause.Values is null ? "the cause is not settled" : MatrixAxes.Describe(cause.Values);
+            writer.AppendLine(Text($"cause of {cause.Outcome} {cause.Code}: {values}; {cause.Failures} failing kernels"));
+            writer.AppendLine($"  listed as: {tally.Find(cause.Plainest)?.Reference ?? "not listed"}");
+            AppendKernel(writer, cause.Plainest);
+        }
+    }
+
+    private static void AppendKernel(SourceWriter writer, MatrixResult result)
+    {
+        writer.AppendLine($"  {result.Detail}");
+        foreach (string line in FuzzSyntaxHelpers.SplitNonEmpty(MatrixCellEmitter.RenderKernel(result.Kernel), "\r\n"))
+        {
+            writer.AppendLine("  " + line);
+        }
     }
 
     // The Auto kernels that ran on a stack, read the mask as the Stack kernel of the same cell does, and gave the same
@@ -105,15 +162,7 @@ internal static class MatrixReport
         List<MatrixResult> members)
     {
         writer.AppendLine();
-        writer.Append(Text($"{outcome} {code}, {group.Rows.Count} kernels:"));
-        foreach (var (axis, value) in group.Values)
-        {
-            writer.Append(axis == MatrixAxes.All.Count
-                ? $" model={(value == 1 ? "Stack" : "Auto")}"
-                : $" {MatrixAxes.All[axis].Name}={MatrixAxes.All[axis].Values[value]}");
-        }
-
-        writer.AppendLine();
+        writer.AppendLine(Text($"{outcome} {code}, {group.Rows.Count} kernels: {MatrixAxes.Describe(group.Values)}"));
         var references = new SortedSet<string>(StringComparer.Ordinal);
         var plainest = members[group.Rows[0]];
         int unlisted = 0;
@@ -133,11 +182,7 @@ internal static class MatrixReport
         }
 
         writer.AppendLine(Text($"  listed as: {string.Join("; ", references)}; not listed: {unlisted}"));
-        writer.AppendLine($"  {plainest.Detail}");
-        foreach (string line in FuzzSyntaxHelpers.SplitNonEmpty(MatrixCellEmitter.RenderKernel(plainest.Kernel), "\r\n"))
-        {
-            writer.AppendLine("  " + line);
-        }
+        AppendKernel(writer, plainest);
     }
 
     // The number of axes on which the kernel does not have the plainest value
