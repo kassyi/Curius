@@ -476,6 +476,7 @@ public class GpuKernelGenerator : IIncrementalGenerator
                 methodSymbol,
                 context.SemanticModel
             );
+            OpeningFailure.ThrowIfMarked(bodyDeclaration, failureNode);
             var plan = MethodEmissionPlan.Create(bodyDeclaration, bodyModel, isKernel: true, failureNode);
 
             var cudaStructs = new StructSourceCollector();
@@ -605,6 +606,7 @@ public class GpuKernelGenerator : IIncrementalGenerator
             methodSymbol,
             context.SemanticModel
         );
+        OpeningFailure.ThrowIfMarked(bodyDeclaration, failureNode);
         var plan = MethodEmissionPlan.Create(bodyDeclaration, bodyModel, isKernel: false, failureNode);
         var texts = DeviceFunctionTexts.Transpile(in plan);
         StateMachineKeeping.RecordLowered(in plan);

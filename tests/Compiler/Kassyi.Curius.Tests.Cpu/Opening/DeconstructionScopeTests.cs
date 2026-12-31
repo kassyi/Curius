@@ -57,15 +57,17 @@ public class DeconstructionScopeTests
                 form.Identifier.ValueText));
     }
 
-    // Code that is being written, and a directive that the opened statements could not keep
+    // Code that is being written, and a directive that also holds for what follows
     [Theory]
     [InlineData("(x, y, z) = (p, 1);")]
     [InlineData("(x, y) = (p, 1, 2);")]
     [InlineData("(x, y, z) = MakePair(p);")]
     [InlineData("var (v, w, u) = (p, 1);")]
     [InlineData("(x, y) = (p,\n#line 100\n1);")]
+    [InlineData("(x, y) = (p,\n#pragma warning disable CURI5001\n1);")]
+    [InlineData("(x, y) = (p,\n#nullable disable\n1);")]
     [Scenario(TestScenario.Boundary)]
-    public void Open_OtherCountOrLineDirective_KeepsItsText(string statement)
+    public void Open_OtherCountOrLastingDirective_KeepsItsText(string statement)
     {
         var compilation = OpenedCompilations.Create($$"""
             using Kassyi.Curius.Core;

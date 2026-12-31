@@ -18,7 +18,7 @@ namespace Kassyi.Curius.Compiler.Opening;
 /// <item><term>Type</term><description>an unmanaged type that is no pointer</description></item>
 /// <item><term>Conversion</term><description>none, numeric, or of a constant</description></item>
 /// <item><term>Writes inside</term><description><c>=</c>, <c>++</c> and <c>--</c> on what can be a target; no reference
-/// is bound, no pattern, no function; no <c>#line</c></description></item>
+/// is bound, no pattern, no function; no directive but <c>#if</c> and its branches</description></item>
 /// </list>
 /// </remarks>
 internal static class DeconstructionScope
@@ -47,7 +47,7 @@ internal static class DeconstructionScope
     public static MethodDeclarationSyntax? FindMethod(AssignmentExpressionSyntax node, SemanticModel model) =>
         node.Parent is ExpressionStatementSyntax { Parent: BlockSyntax } statement &&
         GetEnclosingFunction(statement) is MethodDeclarationSyntax method &&
-        IsPlainGpuMethod(method, model) && !HasLineDirective(statement) && HasOnlyPlainParts(node, model) &&
+        IsPlainGpuMethod(method, model) && !HasLastingDirective(statement) && HasOnlyPlainParts(node, model) &&
         HasListedTargets(node.Left, model) && HasListedValues(node, model)
             ? method
             : null;
@@ -70,13 +70,15 @@ internal static class DeconstructionScope
         model.GetDeclaredSymbol(method) is { IsStatic: true, IsGenericMethod: false } symbol &&
         !symbol.ContainingType.IsGenericType && GpuExecutionSpace.IsGpuFunction(symbol);
 
-    // The opened statements drop the directives inside the statement, and #line changes what [CallerLineNumber] gives
-    private static bool HasLineDirective(StatementSyntax statement)
+    // The opened statements drop the directives inside the statement. Any but those of #if hold for what follows as
+    // well: #line changes what [CallerLineNumber] gives, and #pragma warning and #nullable what is reported
+    private static bool HasLastingDirective(StatementSyntax statement)
     {
         foreach (var trivia in statement.DescendantTrivia())
         {
-            if (trivia.SpanStart >= statement.SpanStart &&
-                trivia.Kind() is SyntaxKind.LineDirectiveTrivia or SyntaxKind.LineSpanDirectiveTrivia)
+            if (trivia.IsDirective && statement.Span.Contains(trivia.Span) &&
+                trivia.Kind() is not (SyntaxKind.IfDirectiveTrivia or SyntaxKind.ElifDirectiveTrivia
+                    or SyntaxKind.ElseDirectiveTrivia or SyntaxKind.EndIfDirectiveTrivia))
             {
                 return true;
             }
@@ -93,7 +95,8 @@ internal static class DeconstructionScope
         {
             var isPlain = part switch
             {
-                AnonymousFunctionExpressionSyntax or RefExpressionSyntax or PatternSyntax or QueryExpressionSyntax => false,
+                AnonymousFunctionExpressionSyntax or RefExpressionSyntax or PatternSyntax
+                    or QueryExpressionSyntax => false,
                 DeclarationExpressionSyntax => part.SpanStart < node.Right.SpanStart,
                 AssignmentExpressionSyntax inner => IsTarget(inner.Left, model),
                 PrefixUnaryExpressionSyntax before when before.Kind() is SyntaxKind.PreIncrementExpression

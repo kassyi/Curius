@@ -77,7 +77,8 @@ public class OpenedKernelRunTests
 
     private static Assembly Build(string model)
     {
-        var compilation = OpenedCompilations.Create(RoslynTestUtility.ReadTestCase("Opening/DeconstructionValues.cu.cs"));
+        var compilation = OpenedCompilations.Create(
+            RoslynTestUtility.ReadTestCase("Opening/DeconstructionValues.cu.cs"));
         var (_, output, _) = GeneratorTestRunner.RunGenerator(compilation, "Cpu",
             new Dictionary<string, string> { ["build_property.CuriusManagedBarrierModel"] = model },
             OpenedCompilations.Options);

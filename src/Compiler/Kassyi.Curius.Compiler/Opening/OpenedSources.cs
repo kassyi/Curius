@@ -130,8 +130,7 @@ internal static class OpenedSources
                 names.Add(method, namesOfMethod);
             }
 
-            var opener = new DeconstructionOpener(model, namesOfMethod, statements.Count);
-            replacements.Add(statement, opener.Open(assignment));
+            replacements.Add(statement, Open(assignment, statement, model, namesOfMethod, statements.Count));
             statements.Add(statement.Span);
         }
 
@@ -139,6 +138,25 @@ internal static class OpenedSources
             ? null
             : new OpenedTree(tree.WithRootAndOptions(new Replacer(replacements).Visit(root), tree.Options),
                 statements.ToImmutable());
+    }
+
+    private static ImmutableArray<StatementSyntax> Open(AssignmentExpressionSyntax node,
+        ExpressionStatementSyntax statement, SemanticModel model, OpenedNames names, int edit)
+    {
+        try
+        {
+            return new DeconstructionOpener(model, names, edit).Open(node);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            // [WHY] Not swallowed: the statement carries the failure, which the generator reports as CURI0048 at it.
+            // Letting it escape would lose the code and the diagnostics of every method (CS8785, AD0001: warnings)
+            return
+            [
+                OpeningFailure.Mark(statement, exception)
+                    .WithAdditionalAnnotations(OpenedOrigins.CreateEdit(edit, statement.Span))
+            ];
+        }
     }
 
     // Puts the opened statements of a block in the place of the old ones

@@ -58,7 +58,8 @@ public class OpenedSourcesTests
         var body = OpenedCompilations.Open(OpenedCompilations.Create(ReadForms()), name).Body;
 
         Assert.NotNull(body);
-        Assert.True(SyntaxFactory.AreEquivalent(SyntaxFactory.ParseStatement($"{{ {expected} }}"), body), $"{name}: {body}");
+        Assert.True(SyntaxFactory.AreEquivalent(SyntaxFactory.ParseStatement($"{{ {expected} }}"), body),
+            $"{name}: {body}");
     }
 
     // The calls and the statement behind them stay on their lines, and the method behind them is found
@@ -74,6 +75,10 @@ public class OpenedSourcesTests
     [InlineData("(x, y) = (F(\n#if true\n1 +\n#endif\nF(2)), 1);")]
     [InlineData("(x, y) = (F(1), /* two\nlines */ F(2));")]
     [InlineData("(_, _) = (1,\n2);")]
+    [InlineData("(x, y) = (@\"a\nb\" == \"q\" ? 1 : 2, F(1));")]
+    [InlineData("(b, y) = (@\"a\nb\" == \"q\" ? 1 : 2, F(1));")]
+    [InlineData("(a[@\"a\nb\" == \"q\" ? 1 : 2], x) = (F(1),\nF(2));")]
+    [InlineData("(x, y) = (F(1), @\"a\nb\" ==\n@\"\n\" ? 1 : 2);")]
     [Scenario(TestScenario.Boundary)]
     public void Open_StatementOverSeveralLines_KeepsTheLines(string statement)
     {
@@ -88,8 +93,9 @@ public class OpenedSourcesTests
                 public static int Run(int[] a, (int, int) pair)
                 {
                     int x = 0, y = 0;
+                    byte b = 0;
                     {{statement}}
-                    return F(x + y + pair.Item1);
+                    return F(x + y + b + pair.Item1);
                 }
 
                 [GpuDeviceFunction]
@@ -100,6 +106,8 @@ public class OpenedSourcesTests
 
         Assert.DoesNotContain(opened.DescendantNodes(), DeconstructionScope.IsDeconstruction);
         Assert.Equal(GetLinesOfCalls(OpenedCompilations.GetMethod(compilation, "Run")), GetLinesOfCalls(opened));
+        Assert.DoesNotContain(OpenedSources.Of(compilation).GetDiagnostics(),
+            static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
 
         var behind = OpenedCompilations.GetMethod(compilation, "Behind");
         var openedBehind = OpenedCompilations.Open(compilation, "Behind");

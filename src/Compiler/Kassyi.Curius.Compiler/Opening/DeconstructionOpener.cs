@@ -105,7 +105,7 @@ internal sealed class DeconstructionOpener(SemanticModel model, OpenedNames name
             // A constant stays, for the rules that ask for one
             var index = argument.Expression;
             indices.Add(Argument(model.GetConstantValue(index).HasValue
-                ? CopyOnOneLine(index)
+                ? ReadConstant(index, _locations)
                 : Mark(index, ReadNow(index, "Index"))));
         }
 
@@ -123,6 +123,22 @@ internal sealed class DeconstructionOpener(SemanticModel model, OpenedNames name
         var name = names.Next(role);
         _locations.Add(new Step(Declare(IdentifierName("var"), Identifier(name), Copy(e)), e));
         return IdentifierName(name);
+    }
+
+    // A constant is written where it is used. One with a line break in a string becomes a constant variable on its own
+    // lines: it is a constant for the rules and the conversions all the same
+    private ExpressionSyntax ReadConstant(ExpressionSyntax e, ImmutableArray<Step>.Builder steps)
+    {
+        var copy = CopyOnOneLine(e);
+        if (CountLineBreaks(copy.GetText()) == 0)
+        {
+            return copy;
+        }
+
+        var name = names.Next("Constant");
+        steps.Add(new Step(Declare(Name(GetTypeOf(e)), Identifier(name), Copy(e),
+            TokenList(Keyword(SyntaxKind.ConstKeyword))), e));
+        return Mark(e, IdentifierName(name));
     }
 
     private void AddValues(ImmutableArray<Target> targets, ExpressionSyntax right)
@@ -159,7 +175,7 @@ internal sealed class DeconstructionOpener(SemanticModel model, OpenedNames name
         if (model.GetConstantValue(value).HasValue)
         {
             // A constant has no order, and it converts only as the constant it is (byte x = 1)
-            Store(target, CopyOnOneLine(value));
+            Store(target, ReadConstant(value, _values));
             return;
         }
 
@@ -229,12 +245,13 @@ internal sealed class DeconstructionOpener(SemanticModel model, OpenedNames name
     private static TypeSyntax Name(ITypeSymbol type) =>
         ParseTypeName(type.SpecialType.GetCsharpKeyword() ?? type.GetFullyQualifiedCsharpName());
 
-    private static StatementSyntax Declare(TypeSyntax type, SyntaxToken name, ExpressionSyntax value) =>
-        LocalDeclarationStatement(VariableDeclaration(type.WithTrailingTrivia(Space), SingletonSeparatedList(
+    private static StatementSyntax Declare(TypeSyntax type, SyntaxToken name, ExpressionSyntax value,
+        SyntaxTokenList modifiers = default) =>
+        LocalDeclarationStatement(modifiers, VariableDeclaration(type.WithTrailingTrivia(Space), SingletonSeparatedList(
             VariableDeclarator(name.WithoutTrivia(), null, EqualsValueClause(EqualsSign, value)))));
 
-    // The statements between the trivia of the one they replace, each part of the source on its own line (a call can ask for
-    // it: [CallerLineNumber]), and with as many lines, so that what follows stays on its line
+    // The statements between the trivia of the one they replace, each part of the source on its own line (a call can
+    // ask for it: [CallerLineNumber]), and with as many lines, so that what follows stays on its line
     private ImmutableArray<StatementSyntax> PutInPlace(StatementSyntax old, ImmutableArray<Step>.Builder steps)
     {
         var lines = model.SyntaxTree.GetText().Lines;
@@ -273,8 +290,8 @@ internal sealed class DeconstructionOpener(SemanticModel model, OpenedNames name
     // Counted in the text: a comment or a string can hold line breaks too
     private static int CountLineBreaks(SourceText text) => text.Lines.Count - 1;
 
-    // A directive inside the old statement has done its work: the parser has read it, and left out what it leaves out.
-    // Its lines stay
+    // A directive inside the old statement is one of #if (DeconstructionScope), which has done its work: the parser has
+    // read it, and left out what it leaves out. Its lines stay
     private static StatementSyntax WithoutDirectives(StatementSyntax statement)
     {
         var dropped = ImmutableArray.CreateBuilder<SyntaxTrivia>();

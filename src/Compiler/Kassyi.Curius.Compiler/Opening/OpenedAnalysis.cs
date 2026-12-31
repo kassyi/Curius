@@ -11,6 +11,7 @@ internal static class OpenedAnalysis
     /// for the declaration of the method looks at the node in the opened form.
     /// </summary>
     public static bool IsMoved(SyntaxNodeAnalysisContext context) =>
+        DeconstructionScope.IsOn(context.Node.SyntaxTree) &&
         context.Node.FirstAncestorOrSelf<MethodDeclarationSyntax>() is { } method && IsMoved(context, method);
 
     /// <summary>
@@ -72,8 +73,10 @@ internal static class OpenedAnalysis
             descriptor.HelpLinkUri, location, additional, descriptor.CustomTags, diagnostic.Properties);
     }
 
-    // The opened compilation is asked for by GPU functions only: every other thread waits while it is made
+    // The switch comes first, which costs nothing when it is off. The opened compilation is asked for by GPU functions
+    // only: every other thread waits while it is made
     private static bool IsMoved(SyntaxNodeAnalysisContext context, SyntaxNode member) =>
+        DeconstructionScope.IsOn(member.SyntaxTree) &&
         context.SemanticModel.GetDeclaredSymbol(member) is IMethodSymbol symbol &&
         GpuExecutionSpace.IsGpuFunction(symbol) &&
         OpenedSources.Of(context.SemanticModel.Compilation) != context.SemanticModel.Compilation;
