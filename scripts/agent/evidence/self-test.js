@@ -332,11 +332,87 @@ function run(evidence) {
         const before = snapshot(t.root);
         t.output.length = 0;
         t.call('trash');
-        assert.match(t.output.join('\n'), /exists only here: only\/three\.txt/);
-        assert.throws(() => t.call('trash', '--empty', id), /holds the last copy\nexists only here: only\/three\.txt/);
+        assert.match(t.output.join('\n'), /had no copy when it was discarded: only\/three\.txt/);
+        assert.throws(() => t.call('trash', '--empty', id), /last copy.*\nhad no copy when it was discarded: only\/three\.txt$/);
         assert.strictEqual(snapshot(t.root), before);
         t.call('trash', '--empty', id, '--include-unique');
         assert.ok(!fs.existsSync(t.at(`.trash/2026-12-31/${id}`)));
+    };
+    // Expects `trash` to print exactly `lines`, a plain --empty to change nothing and name them too, and the approved
+    // one to print them again and delete
+    function expectLost(t, id, lines) {
+        t.context.now = () => new Date(2027, 1, 5, 12);
+        const before = snapshot(t.root);
+        t.output.length = 0;
+        t.call('trash');
+        assert.deepStrictEqual(t.output.filter(line => line.startsWith('  ')).map(line => line.trim()), lines);
+        assert.throws(() => t.call('trash', '--empty', id),
+            error => error.message.split('\n').slice(1).join('\n') === lines.join('\n'));
+        assert.strictEqual(snapshot(t.root), before);
+        t.output.length = 0;
+        t.call('trash', '--empty', id, '--include-unique');
+        assert.deepStrictEqual(t.output, [...lines.map(line => `lost for good: ${line}`), `deleted for good: ${id}`]);
+    }
+    cases['the trash names every file that would be lost, in every folder'] = () => {
+        const t = setup();
+        t.write('gone/zero.txt', '');
+        t.write('only/more.txt', 'fourth');
+        const id = t.plan('gone', 'only');
+        t.call('discard', 'apply', id, '--include-unique');
+        fs.rmSync(t.at('kept/other.txt'));
+        expectLost(t, id, ['its copy is gone: gone/sub/two.txt = kept/other.txt', 'had no copy when it was discarded: gone/zero.txt',
+            'had no copy when it was discarded: only/more.txt', 'had no copy when it was discarded: only/three.txt']);
+    };
+    cases['a file written during a move that could not be undone is not deleted unseen'] = () => {
+        const t = setup();
+        const id = t.plan('gone');
+        let n = 0;
+        t.context.rename = (from, to) => {
+            if (++n > 1) throw new Error('in use');
+            t.write('gone/late.txt', 'late');
+            t.write('gone/one.txt', 'rewritten');
+            fs.renameSync(from, to);
+        };
+        assert.throws(() => t.call('discard', 'apply', id), /NOT PUT BACK/);
+        expectLost(t, id, ['not in the plan: gone/late.txt', 'changed since the plan: gone/one.txt']);
+    };
+    cases['a file changed in the trash is not deleted unseen'] = () => {
+        const t = setup();
+        const id = t.plan('gone');
+        t.call('discard', 'apply', id);
+        t.write(`.trash/2026-12-31/${id}/gone/one.txt`, 'fIrst');
+        t.write(`.trash/2026-12-31/${id}/note.txt`, 'x');
+        expectLost(t, id, ['changed since the plan: gone/one.txt', 'not in the plan: note.txt']);
+    };
+    cases['a file that stayed in its place is not reported as lost'] = () => {
+        const t = setup();
+        const id = t.plan('gone', 'only');
+        let n = 0;
+        t.context.rename = (from, to) => { if (++n > 1) throw new Error('in use'); fs.renameSync(from, to); };
+        assert.throws(() => t.call('discard', 'apply', id, '--include-unique'), /NOT PUT BACK/);
+        t.context.now = () => new Date(2027, 1, 5, 12);
+        t.output.length = 0;
+        t.call('trash');
+        assert.deepStrictEqual(t.output.filter(line => line.startsWith('  ')), []);
+        t.call('trash', '--empty', id);
+        assert.ok(fs.existsSync(t.at('only/three.txt')));
+    };
+    cases['a copy that cannot be read is named and does not stop the list'] = () => {
+        const t = setup();
+        const id = t.plan('gone');
+        t.call('discard', 'apply', id);
+        fs.rmSync(t.at('kept/one.txt'));
+        fs.mkdirSync(t.at('kept/one.txt'));
+        expectLost(t, id, ['its copy cannot be read (EISDIR): gone/one.txt = kept/one.txt']);
+    };
+    cases['an item named twice is deleted once'] = () => {
+        const t = setup();
+        const id = t.plan('gone');
+        t.call('discard', 'apply', id);
+        t.context.now = () => new Date(2027, 1, 5, 12);
+        t.output.length = 0;
+        t.call('trash', '--empty', id, id);
+        assert.deepStrictEqual(t.output, [`deleted for good: ${id}`]);
     };
     cases['check does not open a sealed folder'] = () => {
         const t = setup();

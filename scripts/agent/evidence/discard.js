@@ -195,7 +195,11 @@ function copyChecker(context, going) {
         const copy = path.resolve(context.root, file.copy);
         if (!fs.existsSync(copy)) return 'its copy is gone';
         if (isGoing(context, going, copy)) return 'its copy is discarded too';
-        if (!hashes.has(copy)) hashes.set(copy, hashFile(copy));
+        try {
+            if (!hashes.has(copy)) hashes.set(copy, hashFile(copy));
+        } catch (error) {
+            return `its copy cannot be read (${error.code || error.message})`;
+        }
         return hashes.get(copy) === file.sha256 ? null : 'its copy differs';
     };
 }
@@ -333,8 +337,9 @@ function trashItems(context) {
         })));
 }
 
-// The files of an item that would be lost for good: the copy checked when the item was discarded is not there any more,
-// or there never was one. The approval to move such a file to the trash does not cover deleting it.
+// The files of an item that would be lost for good. It goes by what the trash holds, not by the plan: every file that is
+// there needs a copy that is the same now, and any other one is named, also when nobody planned to move it. The approval
+// to move a file to the trash does not cover deleting it.
 function lostCopies(context, item) {
     let plan;
     try {
@@ -343,12 +348,15 @@ function lostCopies(context, item) {
         return [`the copies cannot be checked: ${error.code || error.message}`];
     }
     const checkCopy = copyChecker(context, []);
-    return plan.folders.flatMap(folder => folder.files.flatMap(file => {
-        const name = `${folder.folder}/${file.path}`;
-        if (file.copy === null) return [`exists only here: ${name}`];
+    const planned = new Map(plan.folders.flatMap(folder => folder.files.map(file => [`${folder.folder}/${file.path}`, file])));
+    return walk(item.full).files.flatMap(({ path: name }) => {
+        const file = planned.get(name);
+        if (file === undefined) return [`not in the plan: ${name}`];
+        if (hashFile(path.join(item.full, name)) !== file.sha256) return [`changed since the plan: ${name}`];
+        if (file.copy === null) return [`had no copy when it was discarded: ${name}`];
         const problem = checkCopy(file);
         return problem === null ? [] : [`${problem}: ${name} = ${file.copy}`];
-    }));
+    });
 }
 
 function listTrash(context) {
@@ -367,18 +375,22 @@ function emptyTrash(context, ids, includeUnique) {
     if (ids.length === 0) throw new Error('trash --empty needs the ids that the owner approved');
     store.withLock(context, () => {
         const items = trashItems(context);
-        const chosen = ids.map(id => {
+        const chosen = [...new Set(ids)].map(id => {
             const item = items.find(other => other.id === id);
             if (item === undefined) throw new Error(`nothing was deleted: ${id} is not in the trash`);
             if (item.days <= trashDays) {
                 throw new Error(`nothing was deleted: ${id} is ${count(item.days, 'day')} old, not over ${trashDays}`);
             }
             walk(item.full); // throws on a link
-            const lost = includeUnique ? [] : lostCopies(context, item);
-            if (lost.length > 0) throw new Error(`nothing was deleted: ${id} holds the last copy\n${lost.join('\n')}`);
-            return item;
+            const lost = lostCopies(context, item);
+            if (lost.length > 0 && !includeUnique) {
+                throw new Error(`nothing was deleted: ${id} holds the last copy of these files, so it needs an approval of `
+                    + `its own and --include-unique\n${lost.join('\n')}`);
+            }
+            return { ...item, lost };
         });
         for (const item of chosen) {
+            item.lost.forEach(line => context.print(`lost for good: ${line}`));
             fs.rmSync(item.full, { recursive: true });
             context.print(`deleted for good: ${item.id}`);
         }
