@@ -150,7 +150,7 @@ function queuedStep(queueArgs, command, args, meta) {
 
 function buildWslSanitizedStep() {
   return queuedStep(
-    ['--local'],
+    ['--local=windows'],
     'wsl.exe',
     process.platform === 'win32'
       ? ['--', 'bash', '-lc', `cd '${toWslPath(repoRoot)}' && node scripts/human/test-sanitized.js`]
@@ -183,7 +183,7 @@ function buildSteps(options, outDir, isolateMutateCompiler) {
 
   return {
     'bench-generator': queuedStep(
-      ['--local'], 'dotnet', benchRun('generator-bench', '--artifacts', path.join(outDir, 'bench', 'generator')),
+      ['--local=timing'], 'dotnet', benchRun('generator-bench', '--artifacts', path.join(outDir, 'bench', 'generator')),
       { gpu: false, lane: 'bench', target: 'local' },
     ),
     'bench-compute': queuedStep(
@@ -194,9 +194,12 @@ function buildSteps(options, outDir, isolateMutateCompiler) {
       ['--gpu-exclusive'], 'dotnet', benchRun('gpu-pi', options.piDigits),
       { gpu: true, lane: 'bench', target: 'local:gpu' },
     ),
-    fuzz: queuedStep(['--local', '--weight', '2'], 'node', fuzzArgs, { gpu: true, lane: 'gpu', target: 'local:gpu' }),
+    fuzz: queuedStep(
+      ['--local=msvc', '--weight', '2'], 'node', fuzzArgs,
+      { gpu: true, lane: 'gpu', target: 'local:gpu' },
+    ),
     sanitized: queuedStep(
-      ['--local'], 'node', [path.join('scripts', 'human', 'test-sanitized.js')],
+      ['--local=msvc'], 'node', [path.join('scripts', 'human', 'test-sanitized.js')],
       { gpu: false, lane: 'local-pre', target: 'local' },
     ),
     'sanitized-linux': sanitizedLinuxStep,
@@ -210,7 +213,7 @@ function buildSteps(options, outDir, isolateMutateCompiler) {
       { gpu: true, lane: 'gpu', target: 'local:gpu' },
     ),
     'mutate-compiler': queuedStep(
-      isolateMutateCompiler ? ['--local', '--weight', String(ParallelMutateCompilerWeight)] : ['--local'],
+      isolateMutateCompiler ? ['--local=files', '--weight', String(ParallelMutateCompilerWeight)] : ['--local=files'],
       'node',
       mutateCompilerArgs,
       {
@@ -225,7 +228,7 @@ function buildSteps(options, outDir, isolateMutateCompiler) {
       { gpu: true, lane: 'gpu', target: 'local:gpu' },
     ),
     'mutate-compiler-cuda': queuedStep(
-      ['--local'], 'just', ['mutate', 'compiler-cuda'],
+      ['--local=files'], 'just', ['mutate', 'compiler-cuda'],
       { gpu: false, lane: 'gpu', target: 'local' },
     ),
   };

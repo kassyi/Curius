@@ -38,7 +38,7 @@ export interface OffloadListLimits {
   readonly signal?: AbortSignal;
 }
 
-/** Runs a `--list-tests` command argv through `job-queue.js run --local`; replaceable in self-tests. */
+/** Runs a `--list-tests` command argv through `job-queue.js run --local=files`; replaceable in self-tests. */
 export type OffloadListRunner = (
   listArgs: readonly string[],
   context: ClientContext,
@@ -655,9 +655,9 @@ export function combineFilterWithWindowsPlatform(filters: readonly string[], unr
   return `(${trimmed})&Platform=Windows`;
 }
 
-/** Builds the `job-queue.js run --local` argv for `--list-tests` (`--local` prevents recursive `checkOffload`). */
+/** Builds the `job-queue.js run` argv for `--list-tests`, which reads the build output here. */
 export function buildOffloadListJobArgs(listArgs: readonly string[], shell: ShellName): string[] {
-  return [EntryScript, "run", "--local", "--shell", shell, "--", ...listArgs];
+  return [EntryScript, "run", "--local=files", "--shell", shell, "--", ...listArgs];
 }
 
 /**

@@ -921,7 +921,7 @@ export async function checkCuriusOffloadProbe(assert: AssertModule, repoRoot: st
   assert.deepStrictEqual(listJobArgs, [
     EntryScript,
     "run",
-    "--local",
+    "--local=files",
     "--shell",
     "pwsh",
     "--",

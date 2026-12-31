@@ -80,8 +80,8 @@
 // (see `scripts/human/job-queue/remotes.local.example.json` and `scripts/human/provision-remote-worker.js`).
 // Self-contained CPU test commands are delta-synced with pre-run SHA-256 + file-set verification, run over hardened
 // SSH under `flock` with sanitized live stdout/stderr and zero-tar validated artifact pull-back, and tracked in
-// separate `history-remote-<name>.json` / `accuracy-remote-<name>.json`. --local disables offload; --remote requires
-// it; `remote-reset [<name>] [--clean]` stops stuck remote processes (and wipes bin/obj on --clean).
+// separate `history-remote-<name>.json` / `accuracy-remote-<name>.json`. --local=<reason> disables offload;
+// --remote requires it; `remote-reset [<name>] [--clean]` stops stuck remote processes (and wipes bin/obj on --clean).
 //
 // Screenshots: `--screenshots <dir>` draws the live view (status --watch) from a fixed sample status as SVG files,
 // the images of job-queue/README.md, with no scheduler.

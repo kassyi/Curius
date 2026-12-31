@@ -48,6 +48,8 @@ export interface RunOptions extends Endpoint {
   defaultTestMemoryMb?: number;
   /** --local: disable transparent remote CPU offload for this run. */
   local?: boolean;
+  /** The word of --local=<reason>, for the count of local runs. */
+  localReason?: string;
   /** --remote: require execution on a configured remote CPU worker (refuse if ineligible). */
   remote?: boolean;
   /** Configured remote CPU workers from job-queue.config.json. */

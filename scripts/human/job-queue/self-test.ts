@@ -13,6 +13,7 @@ import { request } from "./client-connect.ts";
 import { RunHistory } from "./history.ts";
 import { type StatusJob, type StatusReply } from "./protocol.ts";
 import { JobIdChecks } from "./job-id-checks.ts";
+import { LocalReasonChecks } from "./local-reason-checks.ts";
 import { MemoryChecks } from "./memory-checks.ts";
 import { QueueHintChecks } from "./queue-hint-checks.ts";
 import { SchedulerChecks } from "./scheduler-checks.ts";
@@ -292,6 +293,7 @@ async function selfTestChecks(options?: { languageFuzz?: number }): Promise<void
       for (const [name, check] of Object.entries({
         ...JobServerChecks,
         ...MemoryChecks,
+        ...LocalReasonChecks,
         ...QueueHintChecks,
         ...SharedServerChecks,
         ...StartTurnServerChecks,
