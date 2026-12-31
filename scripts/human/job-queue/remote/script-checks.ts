@@ -791,6 +791,7 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
           .map((entry) => path.relative(folder, path.join(entry.parentPath, entry.name)).split(path.sep).join("/"))
           .sort();
       const results = [{ path: "probe/out", kind: "dir" as const }];
+      const marks = ["obj/marks/*.used"];
       let sources: Record<string, string> = {};
       const send = (files: Record<string, string>): void => {
         Object.keys(sources).forEach((name) => fs.rmSync(at(name)));
@@ -804,11 +805,12 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
       };
       /** Runs `body` as the script of a declaration with this key; the files it found and the exit code. */
       const run = (key: string, body = ":"): { code: number | null; saw: string[]; stderr: string } => {
-        const build = `mkdir -p App/bin && echo built >> App/bin/a.dll && ${rememberBuildOutput("")}`;
+        const make = "mkdir -p App/bin obj/marks && echo built >> App/bin/a.dll && touch obj/marks/1.used obj/stamp";
+        const build = `${make} && ${rememberBuildOutput("", marks)}`;
         const lines = [
           "set -euo pipefail",
           'cd "$WS"',
-          ...enterCleanRun(key, results),
+          ...enterCleanRun(key, results, marks),
           ...(key === "" ? [] : [build]),
           'find . ! -type d | LC_ALL=C sort > "$WS/../saw"',
           body,
@@ -844,7 +846,7 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
       ].join("\n");
       fs.writeFileSync(path.join(top, "outside"), "of the machine");
       fs.writeFileSync(path.join(top, "same"), first["probe/go.sh"]);
-      const built = [...names, "App/bin/a.dll"].sort();
+      const built = [...names, "App/bin/a.dll", "obj/marks/1.used", "obj/stamp"].sort();
       const tree = at(RemoteRunFolder, "tree");
       const key = cleanRunKey("/wt/a", "App/App.csproj", "Debug");
       assert.strictEqual(key === cleanRunKey("/wt/A", "App/App.csproj", "Debug"), process.platform === "win32");
@@ -865,18 +867,27 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
       assert.ok(!fs.existsSync(path.join(tree, "empty")));
       assert.ok(!fs.existsSync(at("probe", "out")), "no result of the run before");
 
+      // What a build of the script does to the mark of a use is no change of the output
+      assert.strictEqual(run(key, "touch -d 2099-01-01 obj/marks/1.used").code, 0);
+      assert.deepStrictEqual(run(key).saw.sort(), built, "the mark stays");
+      assert.strictEqual(fs.readFileSync(path.join(tree, "App", "bin", "a.dll"), "utf8"), "built\n".repeat(4), "kept");
+
       // A build takes its output for up to date, whatever a script made of it: then the whole folder is built anew
       const dll = path.join(tree, "App", "bin", "a.dll");
       for (const change of [
+        // The same size and time of writing: only the change time tells
+        "touch -r App/bin/a.dll k; printf X | dd of=App/bin/a.dll conv=notrunc status=none; touch -r k App/bin/a.dll",
         "cp -p App/bin/a.dll k; echo hacke > App/bin/a.dll; touch -r k App/bin/a.dll",
         "cp App/bin/a.dll k; mv k App/bin/a.dll",
         "touch -d 2099-01-01 App/bin/a.dll",
         "mv App/bin/a.dll k; ln -s ../../k App/bin/a.dll",
         "rm App/bin/a.dll",
         "rm -r App/bin",
+        "echo x > obj/marks/1.used",
+        "rm obj/marks/1.used",
+        "ln -sf ../../App/a.cs obj/marks/1.used",
+        "touch obj/stamp",
       ]) {
-        // The same size and time of writing: only the change time tells
-        "touch -r App/bin/a.dll k; printf X | dd of=App/bin/a.dll conv=notrunc status=none; touch -r k App/bin/a.dll",
         assert.strictEqual(run(key, change).code, 0, change);
         assert.strictEqual(run(key).code, 0, change);
         assert.strictEqual(fs.readFileSync(dll, "utf8"), "built\n", change);

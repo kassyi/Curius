@@ -1190,7 +1190,7 @@ export function translateForRemote(command: string, options: TranslateOptions): 
       bashParts.unshift(
         `dotnet build ${bashQuote(project)} -c ${config ?? "Debug"} -v q -nologo -m:${Math.max(1, options.cpus)}`,
         "&&",
-        rememberBuildOutput(target.remoteCwdRel),
+        rememberBuildOutput(target.remoteCwdRel, rules.buildUseMarks),
         "&&",
       );
     }

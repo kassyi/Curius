@@ -152,7 +152,9 @@ export function buildExecScript(options: ExecScriptOptions): string {
     integrityCheck,
     ...buildCleanupLines(options.remoteRules),
     options.plan.resultsOut !== undefined ? `rm -rf -- ${bashQuote(options.plan.resultsOut)}` : "",
-    ...(cleanRun !== undefined ? enterCleanRun(cleanRun, options.plan.collectPaths) : []),
+    ...(cleanRun !== undefined
+      ? enterCleanRun(cleanRun, options.plan.collectPaths, options.remoteRules.buildUseMarks)
+      : []),
     mkdirDirs,
     removeOldLogs,
     cdSubdir,

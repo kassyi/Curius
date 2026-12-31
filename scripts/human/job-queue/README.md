@@ -815,7 +815,9 @@ worktree:
     that another job left in the workspace.) The folder is filled again before each run. The build output is kept for the
     next run with the same worktree, `build=` and `config=`; what the script itself added to it is deleted. When the
     script changed, replaced or deleted a file of it, the next run begins with a full build, as another worktree or
-    project does: `built` holds the inode and the change time of each file, which a script cannot set back.
+    project does: `built` holds the inode and the change time of each file, which a script cannot set back. The one
+    exception is an empty file that a plugin names in `buildUseMarks` (here `obj/analyzers/*.used`): every build touches
+    it, so a script that builds would never find the output again. It only has to be there and be empty.
 -   **What nothing here notices:** a script that reads a file which is not sent (`tmp/`, a `*.log`, a file that git
     ignores), asks git, or reads a variable whose name its text does not show, and that takes "not there" for an answer
     instead of failing. Its author answers for that with the line.
