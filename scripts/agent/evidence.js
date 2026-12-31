@@ -19,7 +19,8 @@
 //   node scripts/agent/evidence.js trash [--empty <id>... [--include-unique]]
 //                                                        lists the trash; --empty deletes the named items for good, only
 //                                                        after 30 days and with the approval of the owner. Refused
-//                                                        when a copy is gone since, unless --include-unique is given
+//                                                        when a file has no copy or its copy is gone since, unless
+//                                                        --include-unique is given again
 //   node scripts/agent/evidence.js unlock                removes the lock of a run that was killed
 //   node scripts/agent/evidence.js --self-test           runs in a temporary folder, never on the real evidence
 // Files: tmp/evidence/index.json is the record; INDEX.md is generated from it. Plans are in

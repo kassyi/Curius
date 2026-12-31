@@ -333,7 +333,8 @@ function trashItems(context) {
         })));
 }
 
-// The files of an item whose copy, checked when the item was discarded, is not there any more.
+// The files of an item that would be lost for good: the copy checked when the item was discarded is not there any more,
+// or there never was one. The approval to move such a file to the trash does not cover deleting it.
 function lostCopies(context, item) {
     let plan;
     try {
@@ -342,9 +343,12 @@ function lostCopies(context, item) {
         return [`the copies cannot be checked: ${error.code || error.message}`];
     }
     const checkCopy = copyChecker(context, []);
-    return plan.folders.flatMap(folder => folder.files.filter(file => file.copy !== null)
-        .map(file => ({ file, problem: checkCopy(file) })).filter(({ problem }) => problem !== null)
-        .map(({ file, problem }) => `${problem}: ${folder.folder}/${file.path} = ${file.copy}`));
+    return plan.folders.flatMap(folder => folder.files.flatMap(file => {
+        const name = `${folder.folder}/${file.path}`;
+        if (file.copy === null) return [`exists only here: ${name}`];
+        const problem = checkCopy(file);
+        return problem === null ? [] : [`${problem}: ${name} = ${file.copy}`];
+    }));
 }
 
 function listTrash(context) {

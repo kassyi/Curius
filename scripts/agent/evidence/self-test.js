@@ -324,6 +324,20 @@ function run(evidence) {
             assert.ok(!fs.existsSync(t.at(`.trash/2026-12-31/${id}`)));
         }
     };
+    cases['a file that never had a copy needs an approval for the move and another one for the delete'] = () => {
+        const t = setup();
+        const id = t.plan('only');
+        t.call('discard', 'apply', id, '--include-unique');
+        t.context.now = () => new Date(2027, 1, 5, 12);
+        const before = snapshot(t.root);
+        t.output.length = 0;
+        t.call('trash');
+        assert.match(t.output.join('\n'), /exists only here: only\/three\.txt/);
+        assert.throws(() => t.call('trash', '--empty', id), /holds the last copy\nexists only here: only\/three\.txt/);
+        assert.strictEqual(snapshot(t.root), before);
+        t.call('trash', '--empty', id, '--include-unique');
+        assert.ok(!fs.existsSync(t.at(`.trash/2026-12-31/${id}`)));
+    };
     cases['check does not open a sealed folder'] = () => {
         const t = setup();
         t.write('group/a-heldout-1/in/secret', 'x');
