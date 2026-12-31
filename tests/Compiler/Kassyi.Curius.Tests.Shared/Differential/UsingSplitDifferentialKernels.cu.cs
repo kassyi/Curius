@@ -853,6 +853,82 @@ public static partial class UsingSplitDifferentialKernels
         Log(log, t, a.Value + b.Value);
     }
 
+    // The left operand of the sum moves in front of the statement with the wait, and changes the first argument
+    [GpuKernel]
+    public static void LeftOperandMovedWithWaitKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        int k = 2;
+        using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+            b = new UsingSplitRecorder
+            {
+                Log = log, Slot = t,
+                Value = checked(Join(k, ++k + Wait(log, t, 5)))
+            };
+        Log(log, t, a.Value + b.Value + k);
+    }
+
+    // The condition moves in front of the statement with the wait, and changes the first argument
+    [GpuKernel]
+    public static void ConditionMovedWithWaitKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        int k = 2;
+        using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+            b = new UsingSplitRecorder
+            {
+                Log = log, Slot = t,
+                Value = checked(Join(k, k++ > 1 ? Wait(log, t, 5) : 1))
+            };
+        Log(log, t, a.Value + b.Value + k);
+    }
+
+    // No split in front of the using, so only the conversion moves the kernel to stacks
+    [GpuKernel]
+    public static void ConversionInFirstWaitKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+            b = new UsingSplitRecorder
+            {
+                Log = log, Slot = t,
+                Value = Join(new UsingSplitConversion { Log = log, Slot = t, Value = 4 }, Wait(log, t, 5))
+            };
+        Log(log, t, a.Value + b.Value);
+    }
+
+    // The state machine saves the left operand of the sum in front of the statement, where p is not declared
+    [GpuKernel]
+    public static void PatternReadBeforeWaitKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+            b = new UsingSplitRecorder
+            {
+                Log = log, Slot = t,
+                Value = ones[0] is int p ? p + Wait(log, t, 5) : 0
+            };
+        Log(log, t, a.Value + b.Value);
+    }
+
+    // Pattern variables spelled like a member and like a parameter: the names after the wait are not the variables
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void PatternNamedLikeMemberOnStateMachineKernel(long[] log, int[] ones)
+    {
+        int t = ThreadIndex.X;
+        using UsingSplitRecorder a = new UsingSplitRecorder
+            {
+                Log = log,
+                Value = Join(ones[0] is int Value ? Value : 0, Wait(log, t, 5)),
+                Slot = t
+            },
+            b = new UsingSplitRecorder
+            {
+                Log = log, Value = Join(first: ones[0] is int second ? 4 : 0, second: Wait(log, t, 6)), Slot = t
+            };
+        Log(log, t, a.Value + b.Value);
+    }
+
     [GpuKernel]
     public static void PatternBeforeWaitKernel(long[] log, int[] ones)
     {

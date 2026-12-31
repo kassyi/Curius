@@ -597,6 +597,67 @@ internal static class UsingSplitDifferentialOracle
         Log(log, t, a.Value + b.Value);
     }
 
+    public static void LeftOperandMovedWithWait(int t, long[] log, int[] ones)
+    {
+        int k = 2;
+        using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+            b = new UsingSplitRecorder
+            {
+                Log = log, Slot = t,
+                Value = checked(Join(k, ++k + Wait(log, t, 5)))
+            };
+        Log(log, t, a.Value + b.Value + k);
+    }
+
+    public static void ConditionMovedWithWait(int t, long[] log, int[] ones)
+    {
+        int k = 2;
+        using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+            b = new UsingSplitRecorder
+            {
+                Log = log, Slot = t,
+                Value = checked(Join(k, k++ > 1 ? Wait(log, t, 5) : 1))
+            };
+        Log(log, t, a.Value + b.Value + k);
+    }
+
+    public static void ConversionInFirstWait(int t, long[] log, int[] ones)
+    {
+        using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+            b = new UsingSplitRecorder
+            {
+                Log = log, Slot = t,
+                Value = Join(new UsingSplitConversion { Log = log, Slot = t, Value = 4 }, Wait(log, t, 5))
+            };
+        Log(log, t, a.Value + b.Value);
+    }
+
+    public static void PatternReadBeforeWait(int t, long[] log, int[] ones)
+    {
+        using UsingSplitRecorder a = new UsingSplitRecorder { Log = log, Slot = t, Value = Log(log, t, 3) },
+            b = new UsingSplitRecorder
+            {
+                Log = log, Slot = t,
+                Value = ones[0] is int p ? p + Wait(log, t, 5) : 0
+            };
+        Log(log, t, a.Value + b.Value);
+    }
+
+    public static void PatternNamedLikeMemberOnStateMachine(int t, long[] log, int[] ones)
+    {
+        using UsingSplitRecorder a = new UsingSplitRecorder
+            {
+                Log = log,
+                Value = Join(ones[0] is int Value ? Value : 0, Wait(log, t, 5)),
+                Slot = t
+            },
+            b = new UsingSplitRecorder
+            {
+                Log = log, Value = Join(first: ones[0] is int second ? 4 : 0, second: Wait(log, t, 6)), Slot = t
+            };
+        Log(log, t, a.Value + b.Value);
+    }
+
     public static void PatternBeforeWait(int t, long[] log, int[] ones)
     {
         {

@@ -68,7 +68,7 @@ internal sealed class IrSplitLoweringPass(SemanticModel semanticModel, IMethodSy
         // [WHY] Read from the output, whatever the reason a using was left for: no IR, no plan, or a plan not applied
         Usings = UsingSplitDecision.Read(rewritten,
             SemanticModelExtensions.GetSyntaxTreeOrdinal(_semanticModel.Compilation, body.SyntaxTree));
-        UnkeptUsingSplits = UsingSplitOrder.FindUnkept(block);
+        UnkeptUsingSplits = UsingSplitOrder.FindUnkept(block, _semanticModel);
         IsUsingOrderProven = UsingSplitOrder.IsProven(block, rewritten, _semanticModel);
         return rewritten;
     }
@@ -423,7 +423,7 @@ internal sealed class IrSplitLoweringPass(SemanticModel semanticModel, IMethodSy
 
             // The same as for a pattern variable above, for a using declaration and the scope of a using, which run on
             // stacks then (UsingSplitOrder.IsProven)
-            if (_isInUsingScope && UsingSplitOrder.ReadsPatternVariableAtSplit(statement))
+            if (_isInUsingScope && UsingSplitOrder.ReadsPatternVariableAtSplit(statement, pass._semanticModel))
             {
                 return Left(source, IrSpillFallback.None, IrSpillApplySkip.NotMapped, plans);
             }

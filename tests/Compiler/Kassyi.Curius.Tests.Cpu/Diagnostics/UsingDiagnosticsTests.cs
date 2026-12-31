@@ -111,6 +111,26 @@ public class UsingDiagnosticsTests
         Assert.DoesNotContain(ranges, static range => range.Item2 >= 124);
     }
 
+    // PatternVariableOnStateMachine asks for the state machine; PatternVariableOnStacks is the same without the model
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task UsingDeclaration_WaitReadsAPatternVariableOnTheStateMachine_ReportsCuri0062AtSplit()
+    {
+        var compilation = RoslynTestUtility.CreateCompilation(
+            RoslynTestUtility.ReadTestCase("Diagnostics/UsingSplitPattern.cu.cs"));
+
+        var run = await KernelDiagnostics.RunCompilationAsync(compilation, "Cpu",
+            new Dictionary<string, string> { ["build_property.CuriusNativeStacksAvailable"] = "true" });
+
+        // mutant: UsingSplitOrder.FindUnkept without the pattern variables -> only CS0103 in the generated code
+        Assert.Equal(
+            [(DiagnosticOrigin.Generator, 29, 81, 29, 88)],
+            run.Generator
+                .Select(static d => ReportedDiagnostic.From(DiagnosticOrigin.Generator, d))
+                .ToImmutableArray()
+                .Ranges(CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id));
+    }
+
     // UsingInSwitchWithWhen: the state machine does not flatten a switch with a when clause, which is reported at its
     // label. The using in its section adds no error to that
     [Fact]

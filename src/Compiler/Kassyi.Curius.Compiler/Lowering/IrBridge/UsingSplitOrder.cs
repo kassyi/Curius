@@ -24,19 +24,28 @@ internal static class UsingSplitOrder
 {
     /// <summary>
     /// The split points that the state machine never keeps: those in a later initializer in a <c>checked</c> block, or
-    /// after a split point in a nested block, and those in the scope of a labeled declaration. The flat list of the
-    /// state machine would not end the scope of the <c>using</c> there.
+    /// after a split point in a nested block, those in the scope of a labeled declaration, and those of a <c>using</c>
+    /// that reads a pattern variable at one (<see cref="ReadsPatternVariableAtSplit"/>). The flat list of the state
+    /// machine would not end the scope of the <c>using</c> in the first ones, and the state after the split does not
+    /// have the variable in the last.
     /// </summary>
     /// <param name="prepared">The body before the split pass of the IR.</param>
+    /// <param name="model">The semantic model of the method.</param>
     /// <remarks>
-    /// [WHY] Refused whatever else the kernel holds, although the state machine could keep many of them. Such a kernel
-    /// runs on stacks, and moving it to the state machine would hand all its other statements to the state machine too.
+    /// [WHY] The splits in a block or a labeled scope are refused whatever else the kernel holds, although the state
+    /// machine could keep many of them. Such a kernel runs on stacks, and moving it to the state machine would hand all
+    /// its other statements to the state machine too.
     /// </remarks>
-    public static ImmutableArray<InvocationExpressionSyntax> FindUnkept(BlockSyntax prepared)
+    public static ImmutableArray<InvocationExpressionSyntax> FindUnkept(BlockSyntax prepared, SemanticModel model)
     {
         var found = ImmutableArray.CreateBuilder<InvocationExpressionSyntax>();
         foreach (var node in prepared.DescendantNodesAndSelf(static node => !IsFunction(node)))
         {
+            if (GetResources(node) is { } resources && ReadsPatternVariableAtSplit(resources, model))
+            {
+                AddSplits(resources, found);
+            }
+
             if (node is not BlockSyntax block)
             {
                 continue;
@@ -73,6 +82,14 @@ internal static class UsingSplitOrder
         return found.ToImmutable();
     }
 
+    // The resources of a using, null for another node. A split in the scope of a using is reported whatever it reads
+    private static SyntaxNode? GetResources(SyntaxNode node) => node switch
+    {
+        UsingStatementSyntax @using => (SyntaxNode?)@using.Declaration ?? @using.Expression,
+        LocalDeclarationStatementSyntax declaration when UsingTranspiler.IsUsingDeclaration(declaration) => declaration,
+        _ => null
+    };
+
     /// <summary>
     /// Whether the resources of each <c>using</c> declaration of the body, and each statement in its scope that reads a
     /// pattern variable at a split, are known to run in the C# order.
@@ -85,6 +102,11 @@ internal static class UsingSplitOrder
         // [WHY] Asked before the pass: what it writes no longer shows which member the split was in
         foreach (var node in prepared.DescendantNodes(static node => !IsFunction(node)))
         {
+            if (GetResources(node) is { } resources && ReadsPatternVariableBeforeSplit(resources, model))
+            {
+                return false;
+            }
+
             if (node is LocalDeclarationStatementSyntax declaration && UsingTranspiler.IsUsingDeclaration(declaration) &&
                 RunsMemberBeforeSplit(declaration, model))
             {
@@ -105,7 +127,7 @@ internal static class UsingSplitOrder
         foreach (var node in rewritten.DescendantNodes(static node => !IsFunction(node)))
         {
             if (node is InvocationExpressionSyntax split && BarrierHelper.IsPhaseBarrier(split) &&
-                !IsWritten(split, out var part) && IsChecked(part, split) && !IsOrdered(part, split, model))
+                !IsWritten(split, out var part) && IsChecked(part, split, model) && !IsOrdered(part, split, model))
             {
                 return true;
             }
@@ -119,7 +141,7 @@ internal static class UsingSplitOrder
     /// after it, reads a pattern variable that it declares before the split: the variable stays in the expression, and
     /// the state after the split does not have it. Of an <c>if</c>, only the condition is asked.
     /// </summary>
-    public static bool ReadsPatternVariableAtSplit(SyntaxNode part)
+    public static bool ReadsPatternVariableAtSplit(SyntaxNode part, SemanticModel model)
     {
         var declared = new HashSet<string>(StringComparer.Ordinal);
         var lost = new HashSet<string>(StringComparer.Ordinal);
@@ -134,7 +156,36 @@ internal static class UsingSplitOrder
                 case InvocationExpressionSyntax call when BarrierHelper.IsPhaseBarrier(call):
                     lost.UnionWith(declared);
                     break;
-                case IdentifierNameSyntax name when lost.Contains(name.Identifier.ValueText):
+                case IdentifierNameSyntax name when lost.Contains(name.Identifier.ValueText) && IsVariable(name, model):
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
+    // Whether name, spelled like a pattern variable, is one: a member in an initializer or after a dot, or the name of
+    // an argument, may be spelled the same. A name without a symbol counts as the variable
+    private static bool IsVariable(IdentifierNameSyntax name, SemanticModel model) =>
+        model.GetSymbol(name) is null or ILocalSymbol;
+
+    // Whether part reads a pattern variable that it declares, and splits after that. The passes may save the operand
+    // that reads it in front of the statement, where the variable is not declared: x is int p ? p + <split> : 0
+    private static bool ReadsPatternVariableBeforeSplit(SyntaxNode part, SemanticModel model)
+    {
+        var declared = new HashSet<string>(StringComparer.Ordinal);
+        var isRead = false;
+        foreach (var node in part.DescendantNodesAndSelf(static node => !IsFunction(node)))
+        {
+            switch (node)
+            {
+                case SingleVariableDesignationSyntax { Parent: not DeclarationExpressionSyntax } variable:
+                    declared.Add(variable.Identifier.ValueText);
+                    break;
+                case IdentifierNameSyntax name:
+                    isRead |= declared.Contains(name.Identifier.ValueText) && IsVariable(name, model);
+                    break;
+                case InvocationExpressionSyntax call when isRead && BarrierHelper.IsPhaseBarrier(call):
                     return true;
             }
         }
@@ -221,15 +272,16 @@ internal static class UsingSplitOrder
                statement.HasAnnotations(LoweringAnnotations.IrLoweredAnnotationKind);
     }
 
-    private static bool IsChecked(SyntaxNode part, InvocationExpressionSyntax split) => part.Parent switch
-    {
-        UsingStatementSyntax => true,
-        LocalDeclarationStatementSyntax declaration when UsingTranspiler.IsUsingDeclaration(declaration) =>
-            !declaration.Declaration.Variables[0].Span.Contains(split.Span) ||
-            ReadsPatternVariableAtSplit(declaration),
-        StatementSyntax statement => IsInUsingScope(statement) && ReadsPatternVariableAtSplit(statement),
-        _ => false
-    };
+    private static bool IsChecked(SyntaxNode part, InvocationExpressionSyntax split, SemanticModel model) =>
+        part.Parent switch
+        {
+            UsingStatementSyntax => true,
+            LocalDeclarationStatementSyntax declaration when UsingTranspiler.IsUsingDeclaration(declaration) =>
+                !declaration.Declaration.Variables[0].Span.Contains(split.Span) ||
+                ReadsPatternVariableAtSplit(declaration, model),
+            StatementSyntax statement => IsInUsingScope(statement) && ReadsPatternVariableAtSplit(statement, model),
+            _ => false
+        };
 
     private static bool IsInUsingScope(StatementSyntax statement)
     {
@@ -255,7 +307,7 @@ internal static class UsingSplitOrder
         // The header of a loop and the operand of a switch or foreach are rewritten by passes that are not asked here
         if (part.Parent is not (ExpressionStatementSyntax or LocalDeclarationStatementSyntax or ReturnStatementSyntax or
                 IfStatementSyntax or UsingStatementSyntax) ||
-            ReadsPatternVariableAtSplit(part) || RunsMemberBeforeSplit(part, model))
+            ReadsPatternVariableAtSplit(part, model) || RunsMemberBeforeSplit(part, model))
         {
             return false;
         }
@@ -264,6 +316,8 @@ internal static class UsingSplitOrder
         var wait = ExpressionEffects.Of(split, model)
             .Union(new ExpressionEffects(default, new VariableSet { Memory = true }));
         var isInBranch = false;
+        // [WHY] What is moved in front of the operands further out grows on the way: a tested condition and a saved left
+        // operand go there with the split, so those operands must not be changed by them either
         for (SyntaxNode node = split; node != part; node = node.Parent)
         {
             switch (node.Parent)
@@ -278,6 +332,7 @@ internal static class UsingSplitOrder
                 // ConditionalEvaluationRewriter tests the condition first, in front of everything around the operator
                 case ConditionalExpressionSyntax conditional when conditional.Condition != node:
                     isInBranch = true;
+                    wait = wait.Union(ExpressionEffects.Of(conditional.Condition, model));
                     break;
                 case BinaryExpressionSyntax binary when binary.Right == node && model.GetSymbol(binary) is not
                     IMethodSymbol { MethodKind: MethodKind.UserDefinedOperator }:
@@ -295,6 +350,7 @@ internal static class UsingSplitOrder
                         }
                     }
 
+                    wait = wait.Union(ExpressionEffects.Of(binary.Left, model));
                     break;
                 case var parent:
                     foreach (var child in parent.ChildNodes())

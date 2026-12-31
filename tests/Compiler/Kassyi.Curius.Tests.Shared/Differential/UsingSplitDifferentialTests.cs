@@ -453,7 +453,57 @@ public class UsingSplitDifferentialTests
                     log, ones, blockDimX: Lanes),
             UsingSplitDifferentialOracle.PatternInFirstWait);
 
-    // mutant: UsingSplitOrder.AddAroundUsing empty -> the kernel runs on the state machine, which loses the write
+    // mutant: the effects of the left operand not added to the wait in UsingSplitOrder.IsOrdered -> k is read after ++k
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_LeftOperandMovedWithWait_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, ones) =>
+                UsingSplitDifferentialKernels.LaunchLeftOperandMovedWithWaitKernel(
+                    log, ones, blockDimX: Lanes),
+            UsingSplitDifferentialOracle.LeftOperandMovedWithWait);
+
+    // mutant: the effects of the condition not added to the wait in UsingSplitOrder.IsOrdered -> k is read after k++
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_ConditionMovedWithWait_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, ones) =>
+                UsingSplitDifferentialKernels.LaunchConditionMovedWithWaitKernel(
+                    log, ones, blockDimX: Lanes),
+            UsingSplitDifferentialOracle.ConditionMovedWithWait);
+
+    // mutant: UsingSplitOrder.HoldsPlainReads true for every expression -> the conversion runs after the wait
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_ConversionInFirstWait_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, ones) =>
+                UsingSplitDifferentialKernels.LaunchConversionInFirstWaitKernel(
+                    log, ones, blockDimX: Lanes),
+            UsingSplitDifferentialOracle.ConversionInFirstWait);
+
+    // mutant: UsingSplitOrder.ReadsPatternVariableBeforeSplit false -> CS0103
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_PatternReadBeforeWait_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, ones) =>
+                UsingSplitDifferentialKernels.LaunchPatternReadBeforeWaitKernel(
+                    log, ones, blockDimX: Lanes),
+            UsingSplitDifferentialOracle.PatternReadBeforeWait);
+
+    // mutant: UsingSplitOrder.IsVariable true for every name -> CURI0062
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_PatternNamedLikeMemberOnStateMachine_RunsLikeCSharp() =>
+        AssertRunsLikeCSharp(
+            static (log, ones) =>
+                UsingSplitDifferentialKernels.LaunchPatternNamedLikeMemberOnStateMachineKernel(
+                    log, ones, blockDimX: Lanes),
+            UsingSplitDifferentialOracle.PatternNamedLikeMemberOnStateMachine);
+
+    // mutant: UsingSplitOrder.FindUnkept empty -> the kernel runs on the state machine, which loses the write
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
     public void Using_RefReturnBesideCheckedBlock_RunsLikeCSharp() =>

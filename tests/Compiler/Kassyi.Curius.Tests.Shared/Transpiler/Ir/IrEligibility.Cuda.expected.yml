@@ -7643,6 +7643,8 @@
 - {file: "TestCases/Diagnostics/UsingSplitInitializer.cu.cs", method: "UsingSplitInitializerKernels.Wait", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Diagnostics/UsingSplitInitializer.cu.cs", method: "UsingSplitInitializerKernels.WaitAfterWrite", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Diagnostics/UsingSplitInitializer.cu.cs", method: "UsingSplitInitializerKernels.WaitAfterWrite", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Diagnostics/UsingSplitPattern.cu.cs", method: "UsingSplitPatternKernels.Wait", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Diagnostics/UsingSplitPattern.cu.cs", method: "UsingSplitPatternKernels.Wait", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Diagnostics/WithExpressionUnsupported.cu.cs", method: "WithExpressionUnsupportedKernels.ClassRecord", reason: "OpaqueNode", detail: "UnsupportedOperation/WithExpression", count: 1}
 - {file: "TestCases/Extensions/DeviceFunctionPartialCases.cs", method: "Functions.OnDefinition", reason: "None", count: 1}
 - {file: "TestCases/Extensions/DeviceFunctionPartialCases.cs", method: "Functions.OnImplementation", reason: "None", count: 1}
