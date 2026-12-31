@@ -13,7 +13,8 @@ import { sanitizeRemoteLogText } from "./artifact-collector.ts";
 import {
   bashQuote,
   bashWorkspaceExpr,
-  RemoteLockFile,
+  lockWorkspaceLines,
+  remoteManifestCachePath,
   RemoteManifestDigestFile,
   RemoteManifestSha256File,
   RemoteMetadataFiles,
@@ -244,7 +245,7 @@ export function parseRemoteSha256Output(stdout: string, _rules?: RemoteSyncRules
   return files;
 }
 
-function loadJson<T>(filePath: string): T | null {
+export function loadJson<T>(filePath: string): T | null {
   try {
     return JSON.parse(fs.readFileSync(filePath, "utf8")) as T;
   } catch {
@@ -252,7 +253,7 @@ function loadJson<T>(filePath: string): T | null {
   }
 }
 
-function saveJsonAtomic(filePath: string, value: unknown): void {
+export function saveJsonAtomic(filePath: string, value: unknown): void {
   const temp = `${filePath}.${process.pid}.${crypto.randomUUID()}.tmp`;
   try {
     fs.mkdirSync(path.dirname(filePath), { recursive: true });
@@ -375,7 +376,7 @@ export class WorkspaceSyncer {
   }
 
   private get remoteCachePath(): string {
-    return path.join(this.stateDir, `remote-manifest-${this.transport.spec.name}.json`);
+    return remoteManifestCachePath(this.stateDir, this.transport.spec);
   }
 
   private get statCachePath(): string {
@@ -432,9 +433,7 @@ export class WorkspaceSyncer {
           "set -euo pipefail",
           `WS=${ws}`,
           ...buildWorkspacePrepLines(),
-          `exec 9>"$WS/${RemoteLockFile}"`,
-          "flock 9",
-          `cd "$WS"`,
+          ...lockWorkspaceLines(),
           `if [ ! -f ${RemoteWorkspaceMarkerFile} ]; then exit 1; fi`,
           guard,
           "IFS= read -r DEL_BYTES",
@@ -458,7 +457,7 @@ export class WorkspaceSyncer {
 
     const res = await this.transport.streamUpload(remoteCmd, headerChunks, worktree, diff.toUpload, signal);
     if (res.code === 254) {
-      return { ok: false, stale: true };
+      return { ok: false, stale: true, error: "another job changed the workspace meanwhile" };
     }
     return res.code === 0 ? { ok: true } : { ok: false, error: res.stderr.trim() || `ssh exit ${res.code}` };
   }

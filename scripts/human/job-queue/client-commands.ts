@@ -28,6 +28,7 @@ import { clientContext, ownChatName } from "./client.ts";
 import type { NamedChat } from "./plugin-api.ts";
 import type { PluginHost } from "./plugin-host.ts";
 import { describeExclusive } from "./exclusive.ts";
+import { describeFolders } from "./remote/folders.ts";
 import { describeGrantMode, type GrantModeName, type GrantModeStatus } from "./grant-mode.ts";
 import {
   chosenBudget,
@@ -310,6 +311,12 @@ export async function status(port: number, id: number, json: boolean, here: stri
       })
       .join(", ");
     lines.push(`remotes: ${summary}`);
+    for (const remote of reply.remotes) {
+      const held = describeFolders(resolveStateDirectory(), remote.name);
+      if (held !== null) {
+        lines.push(held);
+      }
+    }
   }
   if (reply.paused === true) {
     const since = reply.pausedAt ? ` since ${new Date(reply.pausedAt).toTimeString().slice(0, 5)}` : "";

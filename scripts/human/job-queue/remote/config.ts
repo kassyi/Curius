@@ -6,7 +6,7 @@ import * as path from "node:path";
 import type { ResourceProbeConfig } from "../config.ts";
 import { isRemoteMode, type RemoteMode } from "../constants.ts";
 import { errorMessage } from "../history.ts";
-import { isValidRemoteWorkspace, MaxRemoteSlots } from "./spec.ts";
+import { isValidRemoteWorkspace, MaxRemoteSlots, MaxWorkerFolders } from "./spec.ts";
 
 export interface RemoteWorkerConfig {
   /** SSH host (e.g. "jobrunner@ubuntu-server.lan"). */
@@ -27,6 +27,10 @@ export interface RemoteWorkerConfig {
   sshOptions?: string[];
   /** Strip Windows build-server workarounds on remote Linux runs to keep build servers warm. Default true. */
   keepBuildServersWarm?: boolean;
+  /** Worktrees that keep a folder of their own (`<workspace>-w2`, ...). Default 12 below `~/`, else 1. */
+  folders?: number;
+  /** Folders are deleted, oldest first, while the worker has less free disk space (MB) than this. Default 40960. */
+  minFreeMb?: number;
   /** Optional health/free-memory probe run by the scheduler via ProbeRunner (must invoke ssh). */
   probe?: ResourceProbeConfig;
 }
@@ -46,6 +50,8 @@ const RemoteKeys = new Set([
   "maxJobMinutes",
   "sshOptions",
   "keepBuildServersWarm",
+  "folders",
+  "minFreeMb",
   "probe",
 ]);
 
@@ -318,6 +324,23 @@ export function validateRemote(
       throw new Error(`config remotes.${name}.keepBuildServersWarm must be a boolean`);
     }
     remote.keepBuildServersWarm = raw.keepBuildServersWarm;
+  }
+  if (raw.folders !== undefined) {
+    if (
+      typeof raw.folders !== "number" ||
+      !Number.isInteger(raw.folders) ||
+      raw.folders < 1 ||
+      raw.folders > MaxWorkerFolders
+    ) {
+      throw new Error(`config remotes.${name}.folders must be an integer between 1 and ${MaxWorkerFolders}`);
+    }
+    remote.folders = raw.folders;
+  }
+  if (raw.minFreeMb !== undefined) {
+    if (typeof raw.minFreeMb !== "number" || !Number.isInteger(raw.minFreeMb) || raw.minFreeMb < 0) {
+      throw new Error(`config remotes.${name}.minFreeMb must be a non-negative integer`);
+    }
+    remote.minFreeMb = raw.minFreeMb;
   }
   if (raw.probe !== undefined) {
     const probe = validateProbe(`remotes.${name}.probe`, raw.probe, warn);
