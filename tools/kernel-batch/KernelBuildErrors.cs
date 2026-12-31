@@ -19,7 +19,8 @@ public static class KernelBuildErrors
     /// <remarks>
     /// When the compiler of Curius cannot translate a kernel, the C++ file holds no kernel, only one <c>#error</c> for each
     /// failure with its position in the C# file. MSVC stops at the first one, so they are all read from the file once the C++
-    /// compiler has reported one; without a report, the file can be of an earlier build.
+    /// compiler has reported one; without a report, the file can be of an earlier build. g++ goes on and reports each use of
+    /// a helper that is not translated; those errors are left out, since they say nothing about the kernel.
     /// </remarks>
     /// <param name="output">The output of the build.</param>
     /// <param name="files">The full path and lines of each generated file, and whether it is C++.</param>
@@ -47,7 +48,10 @@ public static class KernelBuildErrors
 
                 if (isNative && (uint)(number - 1) < (uint)lines.Length && IsDirective(lines[number - 1]))
                 {
+                    // C++ is compiled only after C#, so no error of the C# compiler is lost
+                    errors.Clear();
                     AddFailures(lines, files, kernels, errors);
+                    return errors;
                 }
                 else if (FindKernel(lines, number - 1, kernels) is { } kernel)
                 {

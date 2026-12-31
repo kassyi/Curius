@@ -223,6 +223,17 @@ public sealed class MatrixTests
         Assert.Equal(new KernelBuildError(true, "CURI0109", "no '\"M\"' here"), errors[a]);
         Assert.Equal(new KernelBuildError(true, "CURI0110", "other"), errors[b]);
 
+        // g++ goes on after #error and reports the uses of what is not translated, in any order
+        // mutant: the errors before or after the directive stay
+        (string Path, string[] Lines, bool IsNative)[] withUses =
+            [files[0], ("k.g.cpp", [$"use({a.Id});", directives[2], $"use({a.Id});"], true)];
+        errors = KernelBuildErrors.Locate(
+            "k.g.cpp:1:5: error: not declared\nk.g.cpp:2:2: error: #error \nk.g.cpp:3:5: error: not declared",
+            withUses,
+            [a, b],
+            out _);
+        Assert.Equal((b, "CURI0110"), (Assert.Single(errors).Key, Assert.Single(errors).Value.Code));
+
         // The C# build failed, so the C++ file is the one of an earlier build
         errors = KernelBuildErrors.Locate(@"X:\__dummy__\k.cu.cs(3,9): error CS0103: name", files, [a, b], out _);
         Assert.Equal(new KernelBuildError(false, "CS0103", "name"), Assert.Single(errors).Value);
