@@ -50,6 +50,9 @@ public abstract class KernelBatchRunner<TKernel, TResult>(
     /// <summary>The time of the runs.</summary>
     public TimeSpan RunTime => _runTime.Elapsed;
 
+    /// <summary>The file for the output of a failed build that names no kernel.</summary>
+    protected virtual string UnlocatedLog => Path.Combine(workDir, "unlocated-build.log");
+
     /// <summary>Builds and runs every kernel and returns one result for each.</summary>
     public IReadOnlyList<TResult> Run(IReadOnlyList<TKernel> kernels)
     {
@@ -217,8 +220,8 @@ public abstract class KernelBatchRunner<TKernel, TResult>(
 
     private void Bisect(List<TKernel> kernels, string output)
     {
-        string log = Path.Combine(workDir, "unlocated-build.log");
-        File.WriteAllText(log, output);
+        File.WriteAllText(UnlocatedLog, output);
+        string log = KernelBatchWorkspace.PathIn(repoRoot, UnlocatedLog);
         if (kernels.Count == 1)
         {
             _results.Add(BuildFailed(kernels[0], new KernelBuildError(IsNative: true, "unlocated", $"see {log}")));

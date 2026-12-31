@@ -23,6 +23,7 @@ public sealed class ProbeCaseTests
     [InlineData("TwoKernels.cs", "launch one kernel")]
     [InlineData("NotRegistered.cs", "Second has no Probe.Add or Probe.Check")]
     [InlineData("SharedVariable.cs", "SharedVariable.cs(1): only Probe.Add")]
+    [InlineData("NoSuchFile.cs", "There is no case file")]
     public void Read_WrongCase_Throws(string file, string message)
     {
         var error = Assert.Throws<KernelBatchAbortException>(() => ProbeCase.Read(TestCaseFiles.PathOf(file)));

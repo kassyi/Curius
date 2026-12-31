@@ -5,13 +5,23 @@ namespace Kassyi.Curius.Tools.Probe;
 /// <param name="Configs">The configurations to run.</param>
 /// <param name="Only">The names of the kernels to run; empty for all.</param>
 /// <param name="HasDiagnostics">Whether a build with analyzers reports the diagnostics first.</param>
-/// <param name="OutDir">Where the projects and the JSON results go.</param>
-internal sealed record ProbeOptions(List<string> Files, List<string> Configs, List<string> Only, bool HasDiagnostics, string OutDir)
+/// <param name="OutDir">Where the projects go.</param>
+/// <param name="ResultsDir">Where the JSON results and the logs go.</param>
+internal sealed record ProbeOptions(
+    List<string> Files,
+    List<string> Configs,
+    List<string> Only,
+    bool HasDiagnostics,
+    string OutDir,
+    string ResultsDir)
 {
     /// <summary>The help text.</summary>
     public const string Help =
         """
         Usage: just probe <case.cs>... [--config auto,sm,stack] [--only <name>,...] [--diag] [--out <folder>]
+
+        The results go to TestResults/probe. --out puts them and the projects into a folder below tmp/ or outside the
+        worktree.
 
         A case file registers kernels as top-level statements and then declares them:
 
@@ -41,6 +51,7 @@ internal sealed record ProbeOptions(List<string> Files, List<string> Configs, Li
         List<string> only = [];
         bool hasDiagnostics = false;
         string outDir = Path.Combine(repoRoot, "tmp", "tool-owned", "probe");
+        string? resultsDir = null;
         for (int i = 0; i < args.Length; i++)
         {
             switch (args[i])
@@ -56,6 +67,9 @@ internal sealed record ProbeOptions(List<string> Files, List<string> Configs, Li
                     break;
                 case "--out":
                     outDir = Path.GetFullPath(Value(ref i));
+                    break;
+                case "--results": // set by scripts/human/probe.js
+                    resultsDir = Path.GetFullPath(Value(ref i));
                     break;
                 case ['-', ..] unknown:
                     throw new KernelBatchAbortException($"Unknown option '{unknown}'.\n\n{Help}");
@@ -84,7 +98,7 @@ internal sealed record ProbeOptions(List<string> Files, List<string> Configs, Li
         }
 
         return files.Count > 0
-            ? new ProbeOptions(files, configs, only, hasDiagnostics, outDir)
+            ? new ProbeOptions(files, configs, only, hasDiagnostics, outDir, resultsDir ?? outDir)
             : throw new KernelBatchAbortException(Help);
 
         string Value(ref int i) =>

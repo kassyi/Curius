@@ -29,6 +29,17 @@ public sealed class ProbeOptionsTests
         Assert.Equal(["X", "Y"], options.Only);
         Assert.True(options.HasDiagnostics);
         Assert.Equal(Path.GetFullPath("o"), options.OutDir);
+        Assert.Equal(options.OutDir, options.ResultsDir);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Parse_Results_KeepsThemApartFromTheProjects()
+    {
+        var options = ProbeOptions.Parse(["A.cs", "--results", "r"], "repo");
+
+        Assert.Equal(Path.GetFullPath("r"), options.ResultsDir);
+        Assert.Equal(Path.Combine("repo", "tmp", "tool-owned", "probe"), options.OutDir);
     }
 
     [Theory]

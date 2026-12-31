@@ -63,6 +63,11 @@ internal sealed class ProbeCase
     /// <exception cref="KernelBatchAbortException">The file is not a case.</exception>
     public static ProbeCase Read(string path)
     {
+        if (!File.Exists(path))
+        {
+            throw new KernelBatchAbortException($"There is no case file {path}.");
+        }
+
         var text = SourceText.From(File.ReadAllText(path));
         var options = new CSharpParseOptions(LanguageVersion.Preview);
         var root = CSharpSyntaxTree.ParseText(text, options).GetCompilationUnitRoot();

@@ -9,17 +9,22 @@ namespace Kassyi.Curius.Tools.Probe;
 /// <param name="project">The projects of the configuration.</param>
 /// <param name="diagnostics">The diagnostics of each kernel.</param>
 /// <param name="oracle">The results of the kernels as plain C#.</param>
+/// <param name="unlocatedLog">The log of a failed build that names no kernel.</param>
 internal sealed class ProbeRunner(
     string repoRoot,
     string workDir,
     ProbeCase probeCase,
     ProbeProject project,
     ProbeDiagnostics diagnostics,
-    ProbeOracle oracle)
+    ProbeOracle oracle,
+    string unlocatedLog)
     : KernelBatchRunner<ProbeKernel, ProbeRow>(repoRoot, workDir, "[probe]", buildPrerequisites: false)
 {
     private const string ManagedMark = "@managed ";
     private const string NoExpected = "? ";
+
+    /// <inheritdoc/>
+    protected override string UnlocatedLog => unlocatedLog;
 
     /// <inheritdoc/>
     protected override bool TryRefuse(ProbeKernel kernel, out ProbeRow result)

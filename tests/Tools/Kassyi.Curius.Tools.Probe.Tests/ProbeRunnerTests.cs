@@ -65,6 +65,17 @@ public sealed class ProbeRunnerTests
         Assert.Equal("why", row.Oracle);
     }
 
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void PathIn_FileOfTheRepositoryAndAnother_ShortensOnlyTheFirst()
+    {
+        string root = Path.Combine(Path.GetTempPath(), "repo");
+        string sibling = Path.Combine(Path.GetTempPath(), "repo2", "a.log");
+
+        Assert.Equal("TestResults/probe/a.log", KernelBatchWorkspace.PathIn(root, Path.Combine(root, "TestResults", "probe", "a.log")));
+        Assert.Equal(sibling, KernelBatchWorkspace.PathIn(root, sibling));
+    }
+
     private static ProbeRunner CreateRunner()
     {
         var probeCase = ProbeCase.Read(TestCaseFiles.PathOf("Mixed.cs"));
@@ -75,6 +86,7 @@ public sealed class ProbeRunnerTests
             probeCase,
             new ProbeProject(root, root, probeCase.Name, "auto"),
             new ProbeDiagnostics([], []),
-            new ProbeOracle([], [], [], string.Empty));
+            new ProbeOracle([], [], [], string.Empty),
+            Path.Combine(root, "unlocated-build.log"));
     }
 }
