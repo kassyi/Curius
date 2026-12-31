@@ -49,12 +49,16 @@ internal sealed record MatrixResult(
 /// <param name="Cells">The allowed values per axis; an axis that is not named allows every value.</param>
 /// <param name="OnStack">Whether only kernels that ran on a stack are known to fail, or only the others;
 /// <see langword="null"/> for both.</param>
+/// <param name="AsksForStack">Whether only kernels that ask for a stack are known to fail, or only the others;
+/// <see langword="null"/> for both. A kernel that does not build never ran, so <paramref name="OnStack"/> cannot tell.
+/// </param>
 internal sealed record MatrixExpectation(
     MatrixOutcome Kind,
     string Code,
     string Reference,
     IReadOnlyDictionary<int, HashSet<int>> Cells,
-    bool? OnStack = null)
+    bool? OnStack = null,
+    bool? AsksForStack = null)
 {
     /// <summary>Whether this entry accounts for <paramref name="result"/>.</summary>
     internal bool Covers(MatrixResult result) =>
@@ -64,7 +68,9 @@ internal sealed record MatrixExpectation(
 
     /// <summary>Whether <paramref name="result"/> is of a kernel this entry describes, whatever its outcome.</summary>
     internal bool IsAbout(MatrixResult result) =>
-        (OnStack is null || OnStack == result.RanOnStack) && MatrixAxes.Matches(result.Kernel.Values, Cells);
+        (OnStack is null || OnStack == result.RanOnStack) &&
+        (AsksForStack is null || AsksForStack == result.Kernel.IsStack) &&
+        MatrixAxes.Matches(result.Kernel.Values, Cells);
 
     // The file says "diagnostic"; whether one is expected is what the entry decides
     private static MatrixOutcome Normalize(MatrixOutcome outcome) =>

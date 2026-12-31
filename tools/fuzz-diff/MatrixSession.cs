@@ -43,4 +43,17 @@ internal sealed class MatrixSession(Func<IReadOnlyList<MatrixKernel>, IReadOnlyL
 
         Run(kernels, kernels.Count);
     }
+
+    /// <summary>Runs both kernels of each of <paramref name="cells"/>.</summary>
+    internal void RunPinned(IReadOnlyList<int[]> cells)
+    {
+        var kernels = new List<MatrixKernel>(cells.Count * 2);
+        for (int cell = 0; cell < cells.Count; cell++)
+        {
+            kernels.Add(new MatrixKernel(NextCell + cell, cells[cell], IsStack: false));
+            kernels.Add(new MatrixKernel(NextCell + cell, cells[cell], IsStack: true));
+        }
+
+        Run(kernels, cells.Count);
+    }
 }

@@ -1,9 +1,11 @@
 #nullable enable
 
 using System.Linq;
+using Kassyi.Curius.Compiler;
 using Kassyi.Curius.Tests.Shared.Differential;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Kassyi.Curius.Tools.FuzzDiff.Tests;
 
@@ -12,6 +14,61 @@ namespace Kassyi.Curius.Tools.FuzzDiff.Tests;
 public sealed class MatrixTests
 {
     // Reads the output of batch programs only; it builds and runs nothing
+    // The children of a loop are its initializers, the condition, the body and the increments
+    private const string ExpectedShapes =
+        """
+        binary: Binary 0 1
+        call: Invocation 0 1
+        named-arguments: Invocation 0 1
+        constructor: ObjectCreation 0 1
+        tuple: Tuple 0 1
+        deconstruction: Tuple 0 1
+        nested-deconstruction: Tuple 0 1
+        object-initializer: ObjectOrCollectionInitializer 0 1
+        with: ObjectOrCollectionInitializer 0 1
+        checked: Binary 0 1
+        index: SimpleAssignment 0 1
+        compound: CompoundAssignment 0 1
+        conditional: Binary 0 1
+        coalesce-assign: Binary 0 1
+        collection: CollectionExpression 0 1
+        lifted: Binary 0 1
+        receiver: Invocation 0 1
+        for-init: Binary 0 1
+        setter-initializer: ObjectOrCollectionInitializer 2 3
+        setter-with: ObjectOrCollectionInitializer 0 1
+        conditional-true: Conditional 0 1
+        conditional-false: Conditional 0 2
+        coalesce: Coalesce 0 1
+        coalesce-assign-target: CoalesceAssignment 0 1
+        logical-and-or: Binary 0 1
+        tuple-equality: TupleBinaryOperator 0 1
+        constructor-initializer: ObjectCreation 0 2
+        with-receiver: With 0 1
+        deconstruction-target: DeconstructionAssignment 0 1
+        declarators: VariableDeclaration 0 1
+        array-initializer: ArrayInitializer 0 1
+        array-receiver: ArrayElementReference 0 1
+        indexer-receiver: PropertyReference 0 1
+        indexer-arguments: PropertyReference 1 2
+        inline-array-receiver: InlineArrayAccess 0 1
+        pointer-element: None 0 1
+        for-init-condition: Loop 0 1
+        for-init-increment: Loop 0 3
+        for-condition-increment: Loop 1 3
+        for-increment-condition: Loop 3 1
+        for-init-list: Loop 0 1
+        for-increment-list: Loop 3 4
+        self-initializer: Binary 0 1
+        lifted-or: Binary 0 1
+        conditional-access: ConditionalAccess 0 1
+        element-field-target: SimpleAssignment 0 1
+        """;
+
+    // 44 forms, 6 indexed places and 3 split points inside the operand. Of the 47 forms, one passes x by reference only and
+    // two take no split point.
+    private const int MovedIndexCells = 44 * 6 * 3;
+
     private static readonly MatrixRunner s_runner = new(string.Empty, string.Empty);
 
     [Theory]
@@ -27,7 +84,7 @@ public sealed class MatrixTests
 
         // mutant: Build() drops a row or marks a combination as covered that no row holds
         Assert.Empty(expected.Except(HeldCombinations(array.Rows, strength)));
-        Assert.Equal(expected.Count + (strength == 3 ? 20 * 5 * 3 : 0), array.CoveredTuples);
+        Assert.Equal(expected.Count + (strength == 3 ? MovedIndexCells : 0), array.CoveredTuples);
         Assert.All(array.Rows, static row => Assert.True(IsFeasible(row)));
 
         // The check itself can fail
@@ -42,13 +99,12 @@ public sealed class MatrixTests
     {
         var held = MatrixCommand.BuildArray(3, 1).Rows
             .Where(static row => MatrixAxes.Value(row, MatrixAxisId.Later) == "index" &&
-                MatrixAxes.Value(row, MatrixAxisId.Split) != "none")
+                MatrixAxes.Value(row, MatrixAxisId.Split) is not ("none" or "around"))
             .Select(static row => (row[(int)MatrixAxisId.Form], row[(int)MatrixAxisId.Place], row[(int)MatrixAxisId.Split]))
             .Distinct();
 
-        // 20 forms, 5 indexed places, 3 split points
         // mutant: BuildArray() leaves out the extra axes
-        Assert.Equal(20 * 5 * 3, held.Count());
+        Assert.Equal(MovedIndexCells, held.Count());
     }
 
     [Fact]
@@ -64,7 +120,7 @@ public sealed class MatrixTests
     [Scenario(TestScenario.HappyPath)]
     public void BuildBatch_EveryPairOfValues_IsValidCSharp()
     {
-        var kernels = MatrixCommand.BuildArray(2, 1).Rows
+        var kernels = MatrixCommand.BuildArray(2, 1).Rows.Concat(PinnedCells())
             .SelectMany(static (row, cell) => new[] { new MatrixKernel(cell, row, false), new MatrixKernel(cell, row, true) })
             .ToArray();
 
@@ -104,24 +160,79 @@ public sealed class MatrixTests
     }
 
     // r and the elements of x (a single value for a place without an index) were computed by hand for v = 7, evaluating
-    // the operands from left to right. A float is written as its bits: 77 is 0x429A0000, 11 is 0x41300000 and so on.
+    // the operands from left to right. z holds what does not fit into r: r of every lap, and what a foreach read. A float is written as its bits: 77 is 0x429A0000, 11 is 0x41300000 and so on.
     [Theory]
-    [InlineData("form=binary", 98, "77 0 0 0", 0)]
-    [InlineData("form=binary,split=barrier-before", 98, "77 0 0 0", 0)]
-    [InlineData("form=binary,split=shuffle-value,mask=yes", 99, "77 0 0 0", 0)]
-    [InlineData("form=call,later=add-assign", 9, "12 0 0 0", 0)]
-    [InlineData("form=named-arguments,split=shuffle-after", 224, "77 0 0 0", 0)]
-    [InlineData("form=tuple,first=increment", 98, "77 0 0 0", 0)]
-    [InlineData("form=compound,later=add-assign", 0, "19 0 0 0", 0)]
-    [InlineData("form=for-init,split=barrier-before", 392, "77 0 0 0", 0)]
-    [InlineData("form=binary,type=float", 98, "1117388800 0 0 0", 0)]
-    [InlineData("form=binary,place=array,later=index", 28, "3 7 20 11", 0)]
-    [InlineData("form=binary,place=pointer,type=float", 98, "1077936128 1117388800 1101004800 1093664768", 0)]
-    [InlineData("form=setter-initializer,first=log,split=barrier-before", 98, "77 0 0 0", 132)]
+    [InlineData("form=binary", 98, "77 0 0 0", 0, 0)]
+    [InlineData("form=binary,split=barrier-before", 98, "77 0 0 0", 0, 0)]
+    [InlineData("form=binary,split=shuffle-value,mask=yes", 99, "77 0 0 0", 0, 0)]
+    [InlineData("form=call,later=add-assign", 9, "12 0 0 0", 0, 0)]
+    [InlineData("form=named-arguments,split=shuffle-after", 224, "77 0 0 0", 0, 0)]
+    [InlineData("form=tuple,first=increment", 98, "77 0 0 0", 0, 0)]
+    [InlineData("form=compound,later=add-assign", 0, "19 0 0 0", 0, 0)]
+    [InlineData("form=for-init,split=barrier-before", 392, "77 0 0 0", 0, 0)]
+    [InlineData("form=binary,type=float", 98, "1117388800 0 0 0", 0, 0)]
+    [InlineData("form=binary,place=array,later=index", 28, "3 7 20 11", 0, 0)]
+    [InlineData("form=binary,place=pointer,type=float", 98, "1077936128 1117388800 1101004800 1093664768", 0, 0)]
+    [InlineData("form=setter-initializer,first=log,split=barrier-before", 98, "77 0 0 0", 132, 0)]
+    [InlineData("form=conditional-true", 98, "77 0 0 0", 0, 0)]
+    [InlineData("form=conditional-false", 98, "77 0 0 0", 0, 0)]
+    [InlineData("form=coalesce", 99, "77 0 0 0", 0, 0)]
+    [InlineData("form=coalesce-assign-target", 542, "77 0 0 0", 0, 0)]
+    [InlineData("form=logical-and-or", 22, "77 0 0 0", 0, 0)]
+    [InlineData("form=tuple-equality", 2, "77 0 0 0", 0, 0)]
+    [InlineData("form=tuple-equality,first=increment", 23, "77 0 0 0", 0, 0)]
+    [InlineData("form=constructor-initializer", 98, "77 0 0 0", 0, 0)]
+    [InlineData("form=with-receiver", 98, "77 0 0 0", 0, 0)]
+    [InlineData("form=deconstruction-target", 540, "77 0 0 0", 0, 0)]
+    [InlineData("form=declarators", 98, "77 0 0 0", 0, 0)]
+    [InlineData("form=array-initializer", 98, "77 0 0 0", 0, 0)]
+    [InlineData("form=array-receiver", 7, "77 0 0 0", 0, 0)]
+    [InlineData("form=array-receiver,first=increment", 28, "77 0 0 0", 0, 0)]
+    [InlineData("form=indexer-receiver", 98, "77 0 0 0", 0, 0)]
+    [InlineData("form=indexer-arguments", 103, "77 0 0 0", 0, 0)]
+    [InlineData("form=inline-array-receiver", 25, "77 0 0 0", 0, 0)]
+    [InlineData("form=pointer-element", 16, "77 0 0 0", 0, 0)]
+    [InlineData("form=for-init-condition", 32, "77 0 0 0", 0, 0)]
+    [InlineData("form=for-init-increment", 32, "77 0 0 0", 0, 0)]
+    [InlineData("form=for-condition-increment", 103, "77 0 0 0", 0, 0)]
+    [InlineData("form=for-increment-condition", 11, "77 0 0 0", 0, 0)]
+    [InlineData("form=for-init-list", 32, "77 0 0 0", 0, 0)]
+    [InlineData("form=for-increment-list", 11, "77 0 0 0", 0, 0)]
+    [InlineData("form=self-initializer", 91, "77 0 0 0", 0, 0)]
+    [InlineData("form=lifted-or", 79, "77 0 0 0", 0, 0)]
+    [InlineData("form=conditional-access", 99, "77 0 0 0", 0, 0)]
+    [InlineData("form=element-field-target", 242, "77 0 0 0", 0, 0)]
+    [InlineData("form=ref-and-value,later=ref", 55, "16 0 0 0", 0, 0)]
+    [InlineData("form=ref-and-value,later=ref,split=shuffle-after", 55, "16 0 0 0", 0, 0)]
+    [InlineData("first=in-implicit", 98, "77 0 0 0", 0, 0)]
+    [InlineData("form=call,first=in-implicit", 154, "77 0 0 0", 0, 0)]
+    [InlineData("later=pre-increment,split=barrier-before", 29, "8 0 0 0", 0, 0)]
+    [InlineData("later=checked-target", 98, "77 0 0 0", 0, 0)]
+    [InlineData("later=extension-block", 37, "16 0 0 0", 0, 0)]
+    [InlineData("place=foreach-variable-field,later=getter", 39, "224 0 0 0", 0, 1248)]
+    [InlineData("place=held-inline-array", 98, "3 77 20 11", 0, 0)]
+    [InlineData("place=primary-parameter", 98, "77 0 0 0", 0, 0)]
+    [InlineData("form=compound,place=primary-parameter,later=this-method", 0, "23 0 0 0", 0, 0)]
+    [InlineData("place=this-field,later=this-method,mask=yes", 37, "16 0 0 0", 0, 1)]
+    [InlineData("place=ref-property", 98, "77 0 0 0", 0, 0)]
+    [InlineData("place=init-readonly-field", 98, "77 0 0 0", 0, 0)]
+    [InlineData("place=init-readonly-field,form=conditional", 98, "77 0 0 0", 0, 0)]
+    [InlineData("place=init-readonly-field,surround=switch", 98, "77 0 0 0", 0, 0)]
+    [InlineData("surround=for", 308, "77 0 0 0", 0, 3346)]
+    [InlineData("surround=foreach", 308, "77 0 0 0", 0, 3346)]
+    [InlineData("surround=using", 98, "77 0 0 0", 4, 0)]
+    [InlineData("surround=switch", 98, "77 0 0 0", 0, 0)]
+    [InlineData("surround=using-declaration", 98, "77 0 0 0", 4, 0)]
+    [InlineData("surround=using-declaration,split=around", 98, "2464 0 0 0", 44, 3136)]
+    [InlineData("surround=foreach-source,place=held-inline-array", 308, "3 77 77 11", 0, 523939154)]
+    [InlineData("declaration=out-var", 98, "77 0 0 0", 0, 0)]
+    [InlineData("declaration=deconstruction-var", 98, "77 0 0 0", 0, 3)]
+    [InlineData("declaration=deconstruction-typed", 98, "77 0 0 0", 0, 3)]
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Category(TestCategory.Unit)]
     [Scenario(TestScenario.HappyPath)]
-    public void RenderTwin_OperandsInOrder_GivesTheHandComputedValue(string values, int r, string x, int order)
+    public void RenderTwin_OperandsInOrder_GivesTheHandComputedValue(
+        string values, int r, string x, int order, int z)
     {
         var kernel = new MatrixKernel(0, Cell(values), IsStack: false);
         var assembly = FuzzTestCompilationHelper.CompileToInMemoryAssembly(
@@ -139,7 +250,7 @@ public sealed class MatrixTests
         SequentialOracle.RunEachThread(shape, ThreadOrder.Forward, () => twin(inA, inB, log, last, checksum));
 
         // mutant: Build() keeps a split point, a form evaluates q before p, or WriteBits() casts a float to int
-        Assert.All(checksum, actual => Assert.Equal((ulong)(uint)r, actual));
+        Assert.All(checksum, actual => Assert.Equal(((ulong)(uint)r << 32) | (uint)z, actual));
         Assert.All(last.Chunk(4), actual => Assert.Equal(x, string.Join(' ', actual)));
         Assert.All(log, actual => Assert.Equal(order, actual));
     }
@@ -240,6 +351,11 @@ public sealed class MatrixTests
         // mutant: ExitCode ignores new failures
         Assert.Equal(1, new MatrixTally(2, 2, [match, mismatch], []).ExitCode);
         Assert.Equal(1, new MatrixTally(2, 2, [match, diagnostic], []).ExitCode);
+        // mutant: Covers() ignores the model, which is all that a kernel without a run can tell
+        var onlyAuto = known[1] with { AsksForStack = false };
+        Assert.True(diagnostic.Kernel.IsStack);
+        Assert.Equal(0, new MatrixTally(2, 2, [match, diagnostic], [known[1] with { AsksForStack = true }]).ExitCode);
+        Assert.Equal(1, new MatrixTally(2, 2, [match, diagnostic], [onlyAuto]).ExitCode);
         // mutant: a native build failure passes as the managed one that is listed
         var managed = Result(1, "form=index", MatrixOutcome.ManagedBuildFailure, "CS0131");
         Assert.Equal(0, new MatrixTally(2, 2, [match, managed], [known[2]]).ExitCode);
@@ -270,6 +386,11 @@ public sealed class MatrixTests
     [InlineData("mismatch\n    code: c\n    reference: r\n    cells: form=nothing")]
     [InlineData("mismatch\n    code: c\n    reference: r\n    cells: \",\"")]
     [InlineData("mismatch\n    code: c\n    reference: r\n    cells: form=tuple\n    lowering: other")]
+    [InlineData("mismatch\n    code: c\n    reference: r\n    cells: form=tuple\n    model: other")]
+    [InlineData("mismatch\n    code: c\n    reference: r\n    cells: form=tuple\n    model:")]
+    [InlineData("mismatch\n    code: c\n    reference: r\n    cells: form=tuple\n    model: [Stack]")]
+    [InlineData("mismatch\n    code: c\n    reference: r\n    cells: form=tuple\n    lowering:")]
+    [InlineData("mismatch\n    code: c\n    reference: r\n    cells: form=tuple\n    modle: Stack")]
     [InlineData("other\n    code: c\n    reference: r\n    cells: form=tuple")]
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Category(TestCategory.Unit)]
@@ -687,6 +808,237 @@ public sealed class MatrixTests
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Category(TestCategory.Unit)]
     [Scenario(TestScenario.Boundary)]
+    public void RenderKernel_UsingDeclarationBetweenBarriers_StandsInTheBodyOfTheLoop()
+    {
+        var kernel = new MatrixKernel(0, Cell("surround=using-declaration,split=around"), IsStack: false);
+
+        var method = FuzzSyntaxHelpers.ParseFirstMethod($"class C {{ {MatrixCellEmitter.RenderKernel(kernel)} }}");
+
+        // mutant: a block of its own around the declarations. It ends their scope before the next barrier, and the missing
+        // Dispose calls of #3205 (A using declaration after a barrier in a loop or branch never calls Dispose on the CPU
+        // paths when another split point follows) no longer show
+        Assert.NotNull(method);
+        var loop = Assert.Single(method.DescendantNodes().OfType<ForStatementSyntax>());
+        var body = Assert.IsType<BlockSyntax>(loop.Statement);
+        Assert.IsType<ExpressionStatementSyntax>(body.Statements[0]);
+        Assert.Equal("using", Assert.IsType<LocalDeclarationStatementSyntax>(body.Statements[1]).UsingKeyword.ValueText);
+        Assert.IsType<ExpressionStatementSyntax>(Assert.IsType<BlockSyntax>(loop.Parent).Statements.SkipWhile(s => s != loop).ElementAt(1));
+    }
+
+    // The forms that use p after q decide by p itself: a copy of p in another variable would be read in time
+    [Theory]
+    [InlineData("tuple-equality")]
+    [InlineData("array-receiver")]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.Boundary)]
+    public void RenderKernel_FormThatUsesTheFirstOperandLast_ReadsXItself(string form) =>
+        // mutant: the form has no RenderRead
+        Assert.DoesNotContain(
+            "(kCell",
+            MatrixCellEmitter.RenderKernel(new MatrixKernel(0, Cell($"form={form}"), IsStack: false)),
+            StringComparison.Ordinal);
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.Boundary)]
+    public void RenderTwin_FirstOperandReadAtTheWrongTime_ChangesTheOutput()
+    {
+        // The call of ref-and-value has no later operand that can stand before it
+        var rows = Combine(
+            MatrixForms.All.Select(static f => f.Name).Where(static f => f != MatrixAxes.RefAndValue),
+            Values(MatrixAxisId.First),
+            [MatrixAxes.None]);
+        // In a loop, the last lap can be right although an earlier one was not
+        rows = rows.Concat(Combine(["binary"], [MatrixAxes.Read], ["for", "foreach", MatrixAxes.ForeachSource]));
+
+        // mutant: tuple-equality compares x with 77, or a loop keeps only the r of its last lap
+        AssertOutputsDiffer([.. rows], static cell =>
+        {
+            string first = cell.Value(MatrixAxisId.First);
+            bool isMovedIndex = cell.Value(MatrixAxisId.Later) == MatrixAxes.MoveIndex;
+            var form = MatrixForms.All.Single(f => f.Name == cell.Value(MatrixAxisId.Form));
+            if (form.RenderIn is { } renderIn && first is MatrixAxes.InArgument or "in-implicit" && !isMovedIndex)
+            {
+                // C# passes x itself, so the wrong way is to copy it before the later operand changes it
+                string x = cell.Place.Storage(cell.Names) + (cell.Place.IsIndexed ? $"[{cell.Names.Local("at")}]" : "") +
+                    (cell.Names.Counted ? ".V" : "");
+                return $"var early = {x}; {renderIn(cell.Names, "early", cell.RenderLater())}";
+            }
+
+            return $"int late = {cell.RenderLater()}; {cell.RenderForm("late")}";
+        });
+
+        static IEnumerable<int[]> Combine(IEnumerable<string> forms, IEnumerable<string> firsts, string[] surrounds) =>
+            from form in forms
+            from first in firsts
+            from later in Values(MatrixAxisId.Later)
+            from surround in surrounds
+            let place = later switch
+            {
+                MatrixAxes.ThisMethod => "this-field",
+                MatrixAxes.MoveIndex => "array",
+                _ => surround == MatrixAxes.ForeachSource ? "array" : "local",
+            }
+            let cell = Cell($"form={form},first={first},later={later},surround={surround},place={place}")
+            where MatrixConstraints.Find(cell) is null
+            select cell;
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.Boundary)]
+    public void RenderTwin_WrongResultInTheFirstLapOnly_ChangesTheOutput()
+    {
+        var rows =
+            from place in Values(MatrixAxisId.Place)
+            from surround in Values(MatrixAxisId.Surround)
+            from split in new[] { MatrixAxes.None, MatrixAxes.Around }
+            let cell = Cell($"place={place},surround={surround},split={split}")
+            where MatrixConstraints.Find(cell) is null
+            where split == MatrixAxes.Around || place == MatrixAxes.ForeachVariableField ||
+                surround is "for" or "foreach" or MatrixAxes.ForeachSource
+            select cell;
+
+        // The fourth element of "last" is still 0 when the first lap gets here.
+        // mutant: a member writes only the checksum of its last call
+        AssertOutputsDiffer([.. rows], static cell =>
+        {
+            string output = $"last[{cell.Names.Local("gid")} * 4 + 3]";
+            return $"{cell.RenderForm()} if ({output} == 0) {{ {output} = 1; {cell.Names.Local("r")} += 1000; }}";
+        }, checksumOnly: true);
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.SadPath)]
+    public async Task BuildBatch_ExtensionBlock_IsRefusedByTheAnalyzer()
+    {
+        var compilation = FuzzTestCompilationHelper.CreateCompilation(
+            MatrixCellEmitter.BuildBatch([new MatrixKernel(0, Cell("later=extension-block"), IsStack: false)]).KernelsSource,
+            "MatrixExtension",
+            OptimizationLevel.Debug,
+            out _);
+        var diagnostics = await compilation
+            .WithAnalyzers(
+                FuzzTestCompilationHelper.KernelAnalyzers,
+                new AnalyzerOptions([], new FuzzTestCompilationHelper.FuzzTestAnalyzerConfigOptionsProvider("Cpu")))
+            .GetAnalyzerDiagnosticsAsync();
+
+        // The build shows CS0708 instead. When this fails, matrix-expected.yml and the reason of the constraint are wrong
+        Assert.Contains(diagnostics, static d => d.Id == "CURI0066" && d.Severity == DiagnosticSeverity.Error);
+    }
+
+    // The innermost operation that holds both operands, and the numbers of its child operations with p and with q. A form
+    // whose name promises another operation than it has would leave that operation unchecked.
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.HappyPath)]
+    public void MatrixForms_EveryForm_HoldsTheOperandsInTheOperationOfItsName()
+    {
+        // The operand of ref-and-value is the whole call, so it has no two operands to look at
+        var forms = MatrixForms.All.Where(static f => f.Name != "ref-and-value").ToArray();
+        var names = new MatrixCellNames("Shape", "int", "Int", Counted: false);
+        var methods = forms.Select((form, i) =>
+            $"static void Form{i}(int[] inA, int[] inB, int[] log) {{ int gidShape = 0; int rShape; {form.Render(names, "P()", "Q()")} }}");
+        string source = MatrixCellEmitter.BuildBatch([new MatrixKernel(0, Cell("form=binary"), false)]).KernelsSource +
+            "public static unsafe class Shapes { static int s_x; static ref int P() => ref s_x; static int Q() => 1; " +
+            string.Join('\n', methods) + " }";
+        var compilation = FuzzTestCompilationHelper.CreateCompilation(source, "MatrixForms", OptimizationLevel.Debug, out _);
+        Assert.Empty(compilation.GetDiagnostics().Where(static d => d.Severity == DiagnosticSeverity.Error));
+        var tree = compilation.SyntaxTrees.Single(static t =>
+            t.GetRoot().DescendantNodes().OfType<ClassDeclarationSyntax>().Any(static c => c.Identifier.ValueText == "Shapes"));
+        var model = compilation.GetSemanticModel(tree);
+        var calls = tree.GetRoot().DescendantNodes().OfType<InvocationExpressionSyntax>().ToArray();
+
+        // mutant: conditional-true becomes "p * 3 + (c ? q : 1)", whose operation is a Binary
+        Assert.Equal(
+            ExpectedShapes.ReplaceLineEndings("\n"),
+            string.Join('\n', forms.Select((form, i) => $"{form.Name}: {Shape(PathOf(i, "P"), PathOf(i, "Q"))}")));
+
+        List<IOperation> PathOf(int form, string name)
+        {
+            var call = calls.Single(c => c.Expression is IdentifierNameSyntax id && id.Identifier.ValueText == name &&
+                c.Ancestors().OfType<MethodDeclarationSyntax>().First().Identifier.ValueText == $"Form{form}");
+            var path = new List<IOperation>();
+            for (var operation = model.GetOperation(call); operation is not null; operation = operation.Parent)
+            {
+                path.Add(operation);
+            }
+
+            return path;
+        }
+
+        static string Shape(List<IOperation> p, List<IOperation> q)
+        {
+            var common = p.First(q.Contains);
+            return $"{common.Kind} {ChildOf(p)} {ChildOf(q)}";
+
+            int ChildOf(List<IOperation> path) =>
+                common.ChildOperations.ToList().IndexOf(path[path.IndexOf(common) - 1]);
+        }
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.HappyPath)]
+    public void LoadPinned_PairsLeftOutOfTheTable_AreAllPinned()
+    {
+        var pinned = PinnedCells();
+
+        foreach (var constraint in MatrixConstraints.All.Where(static c => c.IsWritable))
+        {
+            var (left, right) = ((int)constraint.Left, (int)constraint.Right);
+            var pairs = pinned.Where(cell => constraint.Excludes(left, cell[left], right, cell[right]))
+                .Select(cell => (cell[left], cell[right])).Distinct();
+
+            // One cell stands for an extension block, since the compiler refuses its method wherever it is called.
+            // mutant: matrix-pinned.yml misses a split point or a place
+            bool isExtension = constraint.Reason.Contains("extension block", StringComparison.Ordinal);
+            Assert.Equal(isExtension ? 1 : MatrixConstraints.CountPairs(constraint), pairs.Count());
+        }
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.HappyPath)]
+    public void LoadPinned_EveryKnownFailure_HasAPinnedCell()
+    {
+        var pinned = PinnedCells();
+        var known = MatrixCommand.LoadExpectations(
+            File.ReadAllText(RepositoryPaths.Combine("tools", "fuzz-diff", "matrix-expected.yml")));
+
+        // mutant: matrix-pinned.yml has no cell of #3452 (CURI0062 rejects a barrier in a value assigned through a ref
+        // property or ref-returning call when the kernel reads Warp.ActiveMask()) that reads the mask
+        Assert.Empty(known.Where(entry => !pinned.Exists(cell => MatrixAxes.Matches(cell, entry.Cells)))
+            .Select(static entry => $"{entry.Reference}: {MatrixAxes.Describe(entry.Cells)}"));
+    }
+
+    [Theory]
+    [InlineData("entries:\n  - cells: form=tuple", "needs reference and cells")]
+    [InlineData("entries:\n  - reference: r\n    cells: form=nothing", "no value 'nothing'")]
+    [InlineData("entries:\n  - reference: r\n    cells: form=compound,first=log", "compound assignment")]
+    [InlineData("entries:\n  - reference: r\n    cells: form=tuple\n    model: Stack", "unknown key 'model'")]
+    [InlineData("cells: form=tuple", "must hold a list")]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.SadPath)]
+    public void LoadPinned_IncompleteOrUnwritableEntry_Throws(string text, string message) =>
+        Assert.Contains(
+            message,
+            Assert.Throws<InvalidDataException>(() => MatrixCommand.LoadPinned(text)).Message,
+            StringComparison.Ordinal);
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.Boundary)]
     public void TryListCells_SomeValues_GivesEveryCombinationOrTheBrokenConstraint()
     {
         var values = new Dictionary<int, HashSet<int>>();
@@ -716,6 +1068,9 @@ public sealed class MatrixTests
     public void MatrixCommand_InvalidOption_IsAUsageError(string option, string value) =>
         Assert.Equal(2, ((IFuzzCommand)MatrixCommand.Instance).Run([option, value]));
 
+    private static List<int[]> PinnedCells() =>
+        MatrixCommand.LoadPinned(File.ReadAllText(RepositoryPaths.Combine("tools", "fuzz-diff", "matrix-pinned.yml")));
+
     private static int[] Cell(string values)
     {
         var filter = new Dictionary<int, HashSet<int>>();
@@ -723,36 +1078,115 @@ public sealed class MatrixTests
         return [.. MatrixAxes.All.Select((_, axis) => filter.TryGetValue(axis, out var set) ? set.Single() : 0)];
     }
 
+    private static IEnumerable<string> Values(MatrixAxisId axis) => MatrixAxes.All[(int)axis].Values;
+
+    // Runs the twin of every cell as it is and with another statement in the place of its form, for x = 0..63
+    private static void AssertOutputsDiffer(
+        int[][] rows, Func<MatrixCell, string> renderWrong, bool checksumOnly = false)
+    {
+        Assert.NotEmpty(rows);
+        var kernels = rows.Select(static (row, i) => new MatrixKernel(i, row, IsStack: false)).ToArray();
+        var right = Run(static text => text.RenderForm(), "Right");
+        var wrong = Run(renderWrong, "Wrong");
+        Assert.Empty(kernels.Where((_, i) => right[i] == wrong[i]).Select(static k => MatrixAxes.Describe(k.Values)));
+
+        string[] Run(Func<MatrixCell, string> render, string name)
+        {
+            using var source = new SourceWriter();
+            source.AppendLine(MatrixCellEmitter.BuildBatch(
+                [new MatrixKernel(rows.Length, Cell("later=extension-block"), IsStack: false)]).KernelsSource);
+            using (source.Scope("public static unsafe class Twins"))
+            {
+                foreach (var kernel in kernels)
+                {
+                    var cell = new MatrixCell(kernel);
+                    string? owner = MatrixCellEmitter.RenderOwner(kernel);
+                    string? twin = MatrixCellEmitter.RenderTwin(kernel, out _);
+                    Assert.NotNull(twin);
+                    source.AppendLine(owner is null ? WithForm(twin, cell, render) : twin);
+                    source.AppendLineIf(owner is not null, owner is null ? null : WithForm(owner, cell, render));
+                }
+            }
+
+            var type = Assert.Single(
+                FuzzTestCompilationHelper.CompileToInMemoryAssembly($"Matrix{name}{Guid.NewGuid():N}", source.ToString()).GetTypes(),
+                static t => t.Name == "Twins");
+            return [.. kernels.Select(kernel => Outputs(
+                FuzzTestCompilationHelper.CreateStaticDelegate<Action<int[], int[], int[], ulong[], ulong[]>>(
+                    type, FuzzSplitOracle.OracleName(kernel.Name))))];
+        }
+
+        string Outputs(Action<int[], int[], int[], ulong[], ulong[]> twin)
+        {
+            var shape = LaunchShapes.Grid1D(1, 64);
+            int[] inA = [.. Enumerable.Range(0, shape.Rows)];
+            int[] inB = [.. Enumerable.Range(1000, shape.Rows)];
+            int[] log = new int[shape.Rows];
+            ulong[] last = new ulong[shape.Rows * 4];
+            ulong[] checksum = new ulong[shape.Rows];
+            SequentialOracle.RunEachThread(shape, ThreadOrder.Forward, () => twin(inA, inB, log, last, checksum));
+            return string.Join(' ', checksum) + (checksumOnly ? "" : $" {string.Join(' ', last)} {string.Join(' ', log)}");
+        }
+
+        static string WithForm(string text, MatrixCell cell, Func<MatrixCell, string> render)
+        {
+            string form = cell.RenderForm();
+            int start = text.IndexOf(form, StringComparison.Ordinal);
+            Assert.True(start >= 0, form);
+            return string.Concat(text.AsSpan(0, start), render(cell), text.AsSpan(start + form.Length));
+        }
+    }
+
     private static MatrixResult Result(int cell, string values, MatrixOutcome outcome, string code = "") =>
         new(new MatrixKernel(cell, Cell(values), IsStack: true), outcome, code);
 
-    // Every combination of the values of `strength` axes that some whole row can hold, found by going through all rows
-    // of the axes that the constraints name and leaving out the others, which fit everything
+    // Every combination of the values of `strength` axes that some whole row can hold. The axes that no constraint names
+    // fit everything; of the others, every row is tried.
     private static HashSet<string> FeasibleCombinations(int strength)
     {
         var sizes = MatrixAxes.All.Select(static a => a.Values.Count).ToArray();
-        int[] bound = [(int)MatrixAxisId.Form, (int)MatrixAxisId.Place, (int)MatrixAxisId.First, (int)MatrixAxisId.Later];
-        var rows = new List<int[]> { new int[sizes.Length] };
-        foreach (int axis in bound)
+        int[] free = [(int)MatrixAxisId.Type, (int)MatrixAxisId.Mask, (int)MatrixAxisId.Declaration];
+        int[] bound = [.. Enumerable.Range(0, sizes.Length).Except(free)];
+        var sets = AxisSets(sizes.Length, strength).ToArray();
+        var held = sets.Select(static _ => new HashSet<long>()).ToArray();
+        int[] row = new int[sizes.Length];
+        Fill(0);
+        return
+        [
+            .. sets.SelectMany((axes, i) => held[i].Select(key => Values(axes, key)).SelectMany(values => Free(axes, values))),
+        ];
+
+        void Fill(int position)
         {
-            rows = [.. rows.SelectMany(row => Enumerable.Range(0, sizes[axis]).Select(value => With(row, axis, value)))];
+            if (position < bound.Length)
+            {
+                for (row[bound[position]] = 0; row[bound[position]] < sizes[bound[position]]; row[bound[position]]++)
+                {
+                    Fill(position + 1);
+                }
+            }
+            else if (IsFeasible(row))
+            {
+                for (int i = 0; i < sets.Length; i++)
+                {
+                    held[i].Add(sets[i].Aggregate(0L, (key, axis) => (key * 64) + (free.Contains(axis) ? 0 : row[axis])));
+                }
+            }
         }
 
-        rows.RemoveAll(static row => !IsFeasible(row));
-        var held = new HashSet<string>();
-        foreach (var axes in AxisSets(sizes.Length, strength))
+        static int[] Values(int[] axes, long key) =>
+            [.. axes.Select((_, i) => (int)(key >> (6 * (axes.Length - 1 - i)) & 63))];
+
+        IEnumerable<string> Free(int[] axes, int[] values)
         {
-            var partial = rows.Select(row => axes.Select(a => bound.Contains(a) ? row[a] : 0).ToArray())
-                .DistinctBy(static values => string.Join(',', values));
-            foreach (int free in Enumerable.Range(0, axes.Length).Where(i => !bound.Contains(axes[i])))
+            IEnumerable<int[]> partial = [values];
+            foreach (int index in Enumerable.Range(0, axes.Length).Where(i => free.Contains(axes[i])))
             {
-                partial = partial.SelectMany(p => Enumerable.Range(0, sizes[axes[free]]).Select(value => With(p, free, value)));
+                partial = partial.SelectMany(p => Enumerable.Range(0, sizes[axes[index]]).Select(value => With(p, index, value)));
             }
 
-            held.UnionWith(partial.Select(p => Text(axes, p)));
+            return partial.Select(p => Text(axes, p));
         }
-
-        return held;
     }
 
     private static HashSet<string> HeldCombinations(IReadOnlyList<int[]> rows, int strength) =>
@@ -765,10 +1199,24 @@ public sealed class MatrixTests
     // The constraints written out a second time, by value name
     private static bool IsFeasible(int[] row)
     {
-        string form = Value(MatrixAxisId.Form), place = Value(MatrixAxisId.Place), later = Value(MatrixAxisId.Later);
-        return (form != "compound" || Value(MatrixAxisId.First) == "read") &&
+        string form = Value(MatrixAxisId.Form), place = Value(MatrixAxisId.Place), first = Value(MatrixAxisId.First);
+        string later = Value(MatrixAxisId.Later), split = Value(MatrixAxisId.Split), surround = Value(MatrixAxisId.Surround);
+        bool isIndexed = place is "array" or "pointer" or "span" or "inline-array" or "fixed-buffer" or "held-inline-array";
+        bool isMember = place is "primary-parameter" or "this-field";
+        bool splits = split is not ("none" or "around");
+        return (form != "compound" || first == "read") &&
+            (form != "ref-and-value" ||
+                (first == "read" && later == "ref" && split != "shuffle-value" && Value(MatrixAxisId.Parens) == "no")) &&
             (later != "getter" || place != "fixed-buffer") &&
-            (later != "index" || place is "array" or "pointer" or "span" or "inline-array" or "fixed-buffer");
+            (later != "index" || isIndexed) &&
+            (later != "this-method" || isMember) &&
+            later != "extension-block" &&
+            (later != "checked-target" || place is "local" or "field" or "nested-field" or "inline-array" or "tuple-field" or
+                "primary-parameter" or "init-readonly-field") &&
+            (place != "foreach-variable-field" || (later == "getter" && first != "increment" && form != "compound")) &&
+            (surround != "foreach-source" || place is "array" or "span" or "inline-array" or "held-inline-array") &&
+            (!splits || !(isMember || place == "init-readonly-field" || form is "coalesce" or "conditional-access" ||
+                surround is "using" or "using-declaration"));
 
         string Value(MatrixAxisId axis) => MatrixAxes.Value(row, axis);
     }
