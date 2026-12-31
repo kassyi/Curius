@@ -317,10 +317,10 @@ function run(evidence) {
             const before = snapshot(t.root);
             t.output.length = 0;
             t.call('trash');
-            assert.match(t.output.join('\n'), /its copy (?:is gone|differs): gone\/one\.txt|cannot be checked/);
+            assert.match(t.output.join('\n'), /its copy (?:is gone|differs): gone\/one\.txt|cannot be read \(ENOENT\): gone\/one\.txt/);
             assert.throws(() => t.call('trash', '--empty', id), /holds the last copy/);
             assert.strictEqual(snapshot(t.root), before);
-            t.call('trash', '--empty', id, '--include-unique');
+            t.call('trash', '--empty', id, '--include-unique', codeOf(t));
             assert.ok(!fs.existsSync(t.at(`.trash/2026-12-31/${id}`)));
         }
     };
@@ -333,11 +333,15 @@ function run(evidence) {
         t.output.length = 0;
         t.call('trash');
         assert.match(t.output.join('\n'), /had no copy when it was discarded: only\/three\.txt/);
-        assert.throws(() => t.call('trash', '--empty', id), /last copy.*\nhad no copy when it was discarded: only\/three\.txt$/);
+        assert.throws(() => t.call('trash', '--empty', id), /last copy.*\nhad no copy when it was discarded: only\/three\.txt\n/);
         assert.strictEqual(snapshot(t.root), before);
-        t.call('trash', '--empty', id, '--include-unique');
+        t.call('trash', '--empty', id, '--include-unique', codeOf(t));
         assert.ok(!fs.existsSync(t.at(`.trash/2026-12-31/${id}`)));
     };
+    // The code that `trash` printed last
+    function codeOf(t) {
+        return /--include-unique ([0-9a-f]{12})$/m.exec(t.output.join('\n'))[1];
+    }
     // Expects `trash` to print exactly `lines`, a plain --empty to change nothing and name them too, and the approved
     // one to print them again and delete
     function expectLost(t, id, lines) {
@@ -345,12 +349,15 @@ function run(evidence) {
         const before = snapshot(t.root);
         t.output.length = 0;
         t.call('trash');
-        assert.deepStrictEqual(t.output.filter(line => line.startsWith('  ')).map(line => line.trim()), lines);
+        assert.deepStrictEqual(t.output.filter(line => line.startsWith('  ')).map(line => line.trim()).slice(0, -1), lines);
+        const code = codeOf(t);
         assert.throws(() => t.call('trash', '--empty', id),
-            error => error.message.split('\n').slice(1).join('\n') === lines.join('\n'));
+            error => error.message.split('\n').slice(1, -1).join('\n') === lines.join('\n'));
+        assert.throws(() => t.call('trash', '--empty', id, '--include-unique'), /needs a value/);
+        assert.throws(() => t.call('trash', '--empty', id, '--include-unique', '0123456789ab'), /holds the last copy/);
         assert.strictEqual(snapshot(t.root), before);
         t.output.length = 0;
-        t.call('trash', '--empty', id, '--include-unique');
+        t.call('trash', '--empty', id, '--include-unique', code);
         assert.deepStrictEqual(t.output, [...lines.map(line => `lost for good: ${line}`), `deleted for good: ${id}`]);
     }
     cases['the trash names every file that would be lost, in every folder'] = () => {
@@ -404,6 +411,145 @@ function run(evidence) {
         fs.rmSync(t.at('kept/one.txt'));
         fs.mkdirSync(t.at('kept/one.txt'));
         expectLost(t, id, ['its copy cannot be read (EISDIR): gone/one.txt = kept/one.txt']);
+    };
+    // An item of the trash with one file that never had a copy, 36 days later, and the code of its list
+    function approved() {
+        const t = setup();
+        t.write('only/again.txt', 'first');
+        const id = t.plan('only');
+        t.call('discard', 'apply', id, '--include-unique');
+        t.context.now = () => new Date(2027, 1, 5, 12);
+        t.output.length = 0;
+        t.call('trash');
+        return { t, id, code: codeOf(t), item: `.trash/2026-12-31/${id}` };
+    }
+    cases['an approval covers only the files and the content that the owner saw'] = () => {
+        const changes = {
+            'another file': ({ t, item }) => t.write(`${item}/only/new.txt`, 'new'),
+            'other content': ({ t, item }) => t.write(`${item}/only/three.txt`, 'thirD'),
+            'another name': ({ t, item }) => fs.renameSync(t.at(`${item}/only/three.txt`), t.at(`${item}/only/four.txt`)),
+            'a lost copy': ({ t }) => ['kept', 'gone'].forEach(folder => fs.rmSync(t.at(`${folder}/one.txt`))),
+        };
+        for (const [name, change] of Object.entries(changes)) {
+            const a = approved();
+            change(a);
+            const before = snapshot(a.t.root);
+            assert.throws(() => a.t.call('trash', '--empty', a.id, '--include-unique', a.code), /holds the last copy/, name);
+            assert.strictEqual(snapshot(a.t.root), before, name);
+        }
+        // A second change of a file that was named already keeps its line, and still needs another approval
+        const { t, id, item } = approved();
+        t.write(`${item}/only/three.txt`, 'thirD');
+        t.output.length = 0;
+        t.call('trash');
+        const code = codeOf(t);
+        t.write(`${item}/only/three.txt`, 'tHird');
+        assert.throws(() => t.call('trash', '--empty', id, '--include-unique', code), /holds the last copy/);
+    };
+    cases['an approval covers only the item that it was given for'] = () => {
+        const { t, id, code } = approved();
+        t.write('only/three.txt', 'third');
+        t.add('only');
+        t.context.now = () => new Date(2026, 11, 31, 12);
+        const second = t.plan('only');
+        t.call('discard', 'apply', second, '--include-unique');
+        t.context.now = () => new Date(2027, 1, 5, 12);
+        assert.throws(() => t.call('trash', '--empty', second, '--include-unique', code), /holds the last copy/);
+        t.call('trash', '--empty', id, '--include-unique', code);
+    };
+    // Runs `change` just before the first file is deleted
+    function duringDelete(change, work) {
+        const { unlinkSync } = fs;
+        let done = false;
+        fs.unlinkSync = file => {
+            if (!done) {
+                done = true;
+                change();
+            }
+            unlinkSync(file);
+        };
+        try {
+            work();
+        } finally {
+            fs.unlinkSync = unlinkSync;
+        }
+        assert.ok(done);
+    }
+    cases['what changes while the trash is emptied stays'] = () => {
+        const changes = {
+            'late.txt': [({ t, item }) => t.write(`${item}/only/late.txt`, 'late'), 'only/late.txt'],
+            'other content': [({ t, item }) => t.write(`${item}/only/three.txt`, 'rewritten'), 'only/three.txt'],
+        };
+        for (const [name, [change, stays]] of Object.entries(changes)) {
+            const a = approved();
+            duringDelete(() => change(a), () => assert.throws(
+                () => a.t.call('trash', '--empty', a.id, '--include-unique', a.code), /not emptied completely/, name));
+            assert.ok(fs.existsSync(a.t.at(`${a.item}/${stays}`)), name);
+        }
+        const t = setup();
+        const id = t.plan('gone');
+        t.call('discard', 'apply', id);
+        t.context.now = () => new Date(2027, 1, 5, 12);
+        duringDelete(() => fs.rmSync(t.at('kept/other.txt')), () => assert.throws(
+            () => t.call('trash', '--empty', id), /not emptied completely: the copy of gone\/sub\/two\.txt/));
+        assert.ok(fs.existsSync(t.at(`.trash/2026-12-31/${id}/gone/sub/two.txt`)));
+    };
+    cases['a file in the trash that cannot be read is named and can be deleted'] = () => {
+        const t = setup();
+        const id = t.plan('gone');
+        t.call('discard', 'apply', id);
+        const { openSync } = fs;
+        fs.openSync = (file, ...rest) => {
+            if (/\.trash.*one\.txt$/.test(file)) throw Object.assign(new Error('no access'), { code: 'EPERM' });
+            return openSync(file, ...rest);
+        };
+        try {
+            expectLost(t, id, ['cannot be read (EPERM): gone/one.txt']);
+        } finally {
+            fs.openSync = openSync;
+        }
+    };
+    cases['without its plan, every file of an item is named'] = () => {
+        const t = setup();
+        const id = t.plan('gone');
+        t.call('discard', 'apply', id);
+        fs.rmSync(path.join(t.context.stateDir, 'plans'), { recursive: true });
+        expectLost(t, id, ['the plan cannot be read (ENOENT): gone/one.txt', 'the plan cannot be read (ENOENT): gone/sub/two.txt']);
+    };
+    cases['a delete that fails is not reported as done'] = () => {
+        const { t, id, code } = approved();
+        const { unlinkSync } = fs;
+        fs.unlinkSync = () => { throw Object.assign(new Error('in use'), { code: 'EBUSY' }); };
+        t.output.length = 0;
+        try {
+            assert.throws(() => t.call('trash', '--empty', id, '--include-unique', code), /not emptied completely: .*EBUSY/);
+        } finally {
+            fs.unlinkSync = unlinkSync;
+        }
+        assert.deepStrictEqual(t.output, []);
+    };
+    cases['a copy that now leads into the trash is no copy'] = () => {
+        const t = setup();
+        const id = t.plan('gone');
+        t.call('discard', 'apply', id);
+        fs.rmSync(t.at('kept'), { recursive: true });
+        fs.symlinkSync(t.at(`.trash/2026-12-31/${id}/gone`), t.at('kept'), 'junction');
+        expectLost(t, id, ['its copy is discarded too: gone/one.txt = kept/one.txt', 'its copy is gone: gone/sub/two.txt = kept/other.txt']);
+    };
+    cases['nothing is deleted before every item was checked'] = () => {
+        const t = setup();
+        const good = t.plan('gone');
+        t.call('discard', 'apply', good);
+        const bad = t.plan('only');
+        t.call('discard', 'apply', bad, '--include-unique');
+        t.context.now = () => new Date(2027, 1, 5, 12);
+        const before = snapshot(t.root);
+        assert.throws(() => t.call('trash', '--empty', good, bad), /holds the last copy/);
+        assert.strictEqual(snapshot(t.root), before);
+        t.output.length = 0;
+        t.call('trash');
+        t.call('trash', '--empty', good, bad, '--include-unique', codeOf(t));
+        assert.deepStrictEqual(fs.readdirSync(t.at('.trash/2026-12-31')), []);
     };
     cases['an item named twice is deleted once'] = () => {
         const t = setup();
