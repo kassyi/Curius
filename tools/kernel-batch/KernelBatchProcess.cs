@@ -73,7 +73,9 @@ public static class KernelBatchProcess
                 Trace.WriteLine($"Could not kill {psi.FileName} after the timeout: {ex.Message}");
             }
 
+            // The end of the process does not wait for the readers, and what it printed tells how far it came
             proc.WaitForExit(5_000);
+            Task.WaitAll([stdoutTask, stderrTask], 5_000);
             stdout = stdoutTask.IsCompletedSuccessfully ? stdoutTask.Result : string.Empty;
             stderr = stderrTask.IsCompletedSuccessfully ? stderrTask.Result : string.Empty;
             return 124;

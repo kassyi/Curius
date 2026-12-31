@@ -28,15 +28,16 @@ public abstract class KernelBatchRunner<TKernel, TResult>(string repoRoot, strin
     /// <summary>The kernels of one build.</summary>
     private const int KernelsPerBatch = 400;
 
-    // The first build and three more
-    private const int MaxBuildsPerBatch = 4;
+    // Errors that show only after others are fixed cost one build each. Halves of the batch need less time per build
+    private const int BuildsBeforeHalving = 4;
 
     private readonly Stopwatch _buildTime = new();
     private readonly Stopwatch _runTime = new();
     private List<TResult> _results = [];
     private bool _hasPrerequisites;
     private bool _restored;
-    private int _buildsLeft;
+    private bool _buildsWithoutKernels;
+    private int _builds;
 
     /// <summary>The time of the builds.</summary>
     public TimeSpan BuildTime => _buildTime.Elapsed;
@@ -44,9 +45,8 @@ public abstract class KernelBatchRunner<TKernel, TResult>(string repoRoot, strin
     /// <summary>The time of the runs.</summary>
     public TimeSpan RunTime => _runTime.Elapsed;
 
-    /// <summary>The batches with kernels that did not run because the batch still failed to build after the last
-    /// rebuild.</summary>
-    public int BatchesAtBuildLimit { get; private set; }
+    // One file per build, so that the errors of an earlier build can still be read
+    private string LogDirectory => Path.Combine(workDir, "build-logs");
 
     /// <summary>
     /// Builds and runs every kernel and returns one result for each. The first call also builds the compiler and the
@@ -57,8 +57,14 @@ public abstract class KernelBatchRunner<TKernel, TResult>(string repoRoot, strin
         _results = new List<TResult>(kernels.Count);
         if (!_hasPrerequisites)
         {
+            Directory.CreateDirectory(LogDirectory);
+            foreach (string log in Directory.EnumerateFiles(LogDirectory, "build-*.log"))
+            {
+                File.Delete(log);
+            }
+
             _buildTime.Start();
-            KernelBatchBuild.BuildPrerequisites(repoRoot);
+            BuildPrerequisites();
             _buildTime.Stop();
             _hasPrerequisites = true;
         }
@@ -78,9 +84,7 @@ public abstract class KernelBatchRunner<TKernel, TResult>(string repoRoot, strin
 
         for (int start = 0; start < accepted.Count; start += KernelsPerBatch)
         {
-            _buildsLeft = MaxBuildsPerBatch;
-            BatchesAtBuildLimit +=
-                RunBatch(accepted.GetRange(start, Math.Min(KernelsPerBatch, accepted.Count - start))) ? 0 : 1;
+            RunBatch(accepted.GetRange(start, Math.Min(KernelsPerBatch, accepted.Count - start)));
             Console.Out.WriteLine(string.Create(
                 CultureInfo.InvariantCulture,
                 $"{logPrefix} {_results.Count}/{kernels.Count} kernels done, " +
@@ -93,11 +97,24 @@ public abstract class KernelBatchRunner<TKernel, TResult>(string repoRoot, strin
     /// <summary>
     /// Adds the results of one process that ran <paramref name="kernels"/> from <paramref name="next"/> on, and
     /// returns the index where the next process goes on. A process that fails after its last result fails the last
-    /// kernel, because a kernel can break the process without a wrong value.
+    /// kernel, because a kernel can break the process without a wrong value. The time limit is for the whole process,
+    /// so only the kernel it started with has had all of that time: a later one gets a process of its own first.
     /// </summary>
     public int AddRun(IReadOnlyList<TKernel> kernels, int next, KernelProcessResult run, List<TResult> results)
     {
+        int first = next;
         next = AddResults(kernels, next, run.Stdout, results);
+        if (run.TimedOut && next > first && next < kernels.Count)
+        {
+            return next;
+        }
+
+        if (run.TimedOut && next > first + 1)
+        {
+            results.RemoveAt(results.Count - 1);
+            return next - 1;
+        }
+
         string stderr = run.Stderr.AsSpan().Trim().ToString();
         string detail = string.Create(CultureInfo.InvariantCulture, $"exit code {run.Status}: {stderr}");
         bool failed = run.Status != 0 || run.TimedOut;
@@ -152,7 +169,8 @@ public abstract class KernelBatchRunner<TKernel, TResult>(string repoRoot, strin
     /// </summary>
     protected abstract bool TryRefuse(TKernel kernel, out TResult result);
 
-    /// <summary>Writes the project of <paramref name="kernels"/> into the directory of the batch project.</summary>
+    /// <summary>Writes the project of <paramref name="kernels"/> into the directory of the batch project. The list is
+    /// empty when the runner checks whether the build works at all.</summary>
     protected abstract KernelBatchSources WriteBatch(IReadOnlyList<TKernel> kernels);
 
     /// <summary>Reads the line that the batch program printed for <paramref name="kernel"/>.</summary>
@@ -164,7 +182,7 @@ public abstract class KernelBatchRunner<TKernel, TResult>(string repoRoot, strin
     /// </summary>
     protected abstract TResult BuildFailed(TKernel kernel, KernelBuildError error);
 
-    /// <summary>Returns the result of a kernel that did not run: <c>build-limit</c> or <c>no-output</c>.</summary>
+    /// <summary>Returns the result of a kernel that did not run: <c>no-output</c>.</summary>
     protected abstract TResult NotRun(TKernel kernel, string code, string detail);
 
     /// <summary>Returns the result of a kernel in which the process ended: <c>crash</c> or <c>hang</c>.</summary>
@@ -173,29 +191,44 @@ public abstract class KernelBatchRunner<TKernel, TResult>(string repoRoot, strin
     /// <summary>Returns the result of the last kernel when the process failed after it had printed <paramref name="result"/>.</summary>
     protected abstract TResult ProcessFailedAfter(TResult result, string code, string detail);
 
-    // Builds the kernels, takes out the ones that do not build, and runs the rest; false when the builds ran out
-    private bool RunBatch(List<TKernel> kernels)
-    {
-        while (kernels.Count > 0)
-        {
-            if (_buildsLeft <= 0)
-            {
-                foreach (var kernel in kernels)
-                {
-                    _results.Add(NotRun(
-                        kernel, "build-limit", "the batch still failed to build after the last rebuild"));
-                }
+    /// <summary>Builds the projects that every batch references.</summary>
+    protected virtual void BuildPrerequisites() => KernelBatchBuild.BuildPrerequisites(repoRoot);
 
-                return false;
+    /// <summary>Builds <paramref name="project"/>; without a restore when <paramref name="restored"/>.</summary>
+    protected virtual KernelProcessResult BuildProject(KernelBatchProject project, bool restored) =>
+        KernelBatchProcess.Run(
+            "dotnet",
+            KernelBatchBuild.BuildArguments(project.ProjectPath, restored, "--no-dependencies"),
+            repoRoot,
+            KernelBatchBuild.BuildTimeoutMs);
+
+    /// <summary>Runs the program of <paramref name="project"/> from the kernel <paramref name="first"/> on.</summary>
+    protected virtual KernelProcessResult RunProject(KernelBatchProject project, int first) =>
+        KernelBatchProcess.Run(
+            "dotnet",
+            ["exec", project.OutputDll, first.ToString(CultureInfo.InvariantCulture)],
+            repoRoot,
+            KernelBatchBuild.RunTimeoutMs);
+
+    // Builds the kernels, takes out the ones that do not build, and runs the rest. Every failed build takes out a kernel or
+    // halves the batch, so each kernel ends up with a result of its own
+    private void RunBatch(List<TKernel> kernels)
+    {
+        for (int builds = 0; kernels.Count > 0; builds++)
+        {
+            if (builds >= BuildsBeforeHalving && kernels.Count > 1)
+            {
+                Console.Out.WriteLine($"{logPrefix} The batch still fails after {builds} builds; halving it.");
+                RunHalves(kernels);
+                return;
             }
 
-            _buildsLeft--;
             var sources = WriteBatch(kernels);
-            string output = Build(sources.Project, out bool succeeded);
+            string output = Build(sources.Project, kernels, out bool succeeded, out string log);
             if (succeeded)
             {
                 RunProcesses(sources.Project, kernels);
-                return true;
+                return;
             }
 
             var files = GeneratedFiles(sources);
@@ -205,9 +238,22 @@ public abstract class KernelBatchRunner<TKernel, TResult>(string repoRoot, strin
                 throw new KernelBatchAbortException($"The code that all kernels share does not build: {sharedError}");
             }
 
+            if (errors.Count == 0 && kernels.Count > 1)
+            {
+                Console.Out.WriteLine($"{logPrefix} The build failed without a kernel to blame ({log}); halving the batch.");
+                RunHalves(kernels);
+                return;
+            }
+
             if (errors.Count == 0)
             {
-                return Bisect(kernels, output, KernelBuildErrors.First(output, files));
+                var error = KernelBuildErrors.First(output, files);
+                if (error is null || !_buildsWithoutKernels)
+                {
+                    CheckBuildWithoutKernels();
+                }
+
+                errors.Add(kernels[0], error ?? new KernelBuildError(IsNative: true, "unlocated", $"see {log}"));
             }
 
             foreach (var (kernel, error) in errors)
@@ -217,43 +263,43 @@ public abstract class KernelBatchRunner<TKernel, TResult>(string repoRoot, strin
 
             kernels = kernels.FindAll(kernel => !errors.ContainsKey(kernel));
         }
-
-        return true;
     }
 
-    private bool Bisect(List<TKernel> kernels, string output, KernelBuildError? error)
+    private void RunHalves(List<TKernel> kernels)
     {
-        string log = Path.Combine(workDir, "unlocated-build.log");
-        File.WriteAllText(log, output);
-        if (kernels.Count == 1)
-        {
-            _results.Add(BuildFailed(
-                kernels[0],
-                error ?? new KernelBuildError(IsNative: true, "unlocated", $"see {log}")));
-            return true;
-        }
-
-        Console.Out.WriteLine($"{logPrefix} The build failed without a kernel to blame ({log}); halving the batch.");
         int half = kernels.Count / 2;
-        bool isFirstDone = RunBatch(kernels.GetRange(0, half));
-        return RunBatch(kernels.GetRange(half, kernels.Count - half)) && isFirstDone;
+        RunBatch(kernels.GetRange(0, half));
+        RunBatch(kernels.GetRange(half, kernels.Count - half));
+    }
+
+    // A missing compiler or a full disk fails every build. Without this check each kernel would be built alone and blamed
+    private void CheckBuildWithoutKernels()
+    {
+        Build(WriteBatch([]).Project, [], out _buildsWithoutKernels, out string log);
+        if (!_buildsWithoutKernels)
+        {
+            throw new KernelBatchAbortException($"A batch without kernels does not build either; see {log}");
+        }
     }
 
     // The batch project uses the compiler and the runtime that BuildPrerequisites has just built
-    private string Build(KernelBatchProject project, out bool succeeded)
+    private string Build(KernelBatchProject project, List<TKernel> kernels, out bool succeeded, out string log)
     {
-        var arguments = KernelBatchBuild.BuildArguments(project.ProjectPath, _restored, "--no-dependencies");
         _buildTime.Start();
-        var build = KernelBatchProcess.Run("dotnet", arguments, repoRoot, KernelBatchBuild.BuildTimeoutMs);
+        var build = BuildProject(project, _restored);
         _buildTime.Stop();
+        string output = build.Stdout + build.Stderr;
+        string content = kernels.Count == 0 ? "0 kernels" : $"{kernels.Count} kernels, {kernels[0].Name} to {kernels[^1].Name}";
+        log = Path.Combine(LogDirectory, string.Create(CultureInfo.InvariantCulture, $"build-{++_builds:D4}.log"));
+        File.WriteAllText(log, content + Environment.NewLine + output);
         if (build.TimedOut)
         {
-            throw new KernelBatchAbortException($"The build of {project.ProjectPath} did not end in time.");
+            throw new KernelBatchAbortException($"The build of {project.ProjectPath} did not end in time; see {log}");
         }
 
         succeeded = build.Status == 0;
         _restored |= File.Exists(project.AssetsFile);
-        return build.Stdout + build.Stderr;
+        return output;
     }
 
     private void RunProcesses(KernelBatchProject project, List<TKernel> kernels)
@@ -262,11 +308,7 @@ public abstract class KernelBatchRunner<TKernel, TResult>(string repoRoot, strin
         while (next < kernels.Count)
         {
             _runTime.Start();
-            var run = KernelBatchProcess.Run(
-                "dotnet",
-                ["exec", project.OutputDll, next.ToString(CultureInfo.InvariantCulture)],
-                repoRoot,
-                KernelBatchBuild.RunTimeoutMs);
+            var run = RunProject(project, next);
             _runTime.Stop();
             next = AddRun(kernels, next, run, _results);
         }
