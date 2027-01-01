@@ -114,8 +114,10 @@ has confirmed every point below. When one fails, or cannot be confirmed, it does
   says `blocking: none`.
 - **Local tests**: `just test` on a machine with a GPU and the variant tests of the batch rule passed on the final tree.
   CI has no GPU and runs no CUDA kernel.
-- **Wishes of the user**: the body and the comments of the batch and of each pull request in it were read just before the
-  merge, and none asks to see or to hold it. Every chat writes such a wish there (`AGENTS.md` §2).
+- **No drafts**: just before the merge, neither the batch, nor a pull request in it, nor one whose head commit it
+  contains is a draft (`gh pr view <n> --json isDraft`). A draft is unfinished, or the user wants to see or hold it
+  (`AGENTS.md` §2). GitHub does not stop a batch that contains one. When a pull request in the batch became a draft,
+  leave it out or ask the user.
 - **Just before the merge**: the head of each pull request is the commit that was merged into the batch,
   `check-issue-refs.js --closing <batch>` passes and lists only the intended issues, and, checked last, the head of
   the batch contains the current `main`, which has not moved since the CI run started. The merge names the checked head
@@ -126,7 +128,7 @@ The user is still asked before the merge of a batch that holds:
 
 - a breaking change, a question of the semantics charter that a review raised, or a form that worked on `main` and is
   now rejected;
-- a decision that is still open, or a pull request that the user asked to see or to hold;
+- a decision that is still open, or a pull request that the user still wants to see or to hold;
 - a pull request from a fork, or one with a condition of its own (§5);
 - a new or updated dependency (a package, an SDK, an action);
 - a measured loss of performance, or a raised time limit or memory budget;
