@@ -36,7 +36,8 @@ internal sealed record ProbeOptions(
         Probe.Add compares each path with the kernel run as C#. A kernel that C# gives no result, such as one that calls
         Warp.ActiveMask, shows "? <value>", and "DIFFERS" when the paths do not agree. The JSON file says why.
         A kernel with a data race has no expected value when its result depends on the order of the threads, or when the
-        managed path reports the race. Other races are not found, such as r[0]++ in every block: "ok" means nothing there.
+        managed path reports the race. Other races are not found, such as r[0]++ in every block: there, neither "ok" nor
+        "WRONG" means anything.
         A registration that ends without a launch is found only for a kernel that compiles as plain C#.
         Probe.Check takes a verdict written by hand (Probe.Compare).
         --diag also builds each configuration with the analyzers, fills the diag column and does not run a kernel with an
@@ -158,12 +159,12 @@ internal sealed record ProbeOptions(
         }
     }
 
-    /// <summary>Returns the kernels of the case to run.</summary>
-    /// <exception cref="KernelBatchAbortException">There is none.</exception>
+    /// <summary>Returns the kernels of the case to run; none when <see cref="Only"/> names kernels of other cases.</summary>
+    /// <exception cref="KernelBatchAbortException">The case registers no kernel.</exception>
     public List<ProbeKernel> KernelsOf(ProbeCase probeCase)
     {
         var kernels = Only.Count == 0 ? probeCase.Kernels : probeCase.Kernels.FindAll(k => Only.Contains(k.Name));
-        return kernels.Count > 0
+        return kernels.Count > 0 || Only.Count > 0
             ? kernels
             : throw new KernelBatchAbortException($"{probeCase.Name}: no kernel to run.");
     }

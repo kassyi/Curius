@@ -28,12 +28,19 @@ try
     bool isIncomplete = false;
     foreach (var probeCase in cases)
     {
+        var kernels = options.KernelsOf(probeCase);
+        if (kernels.Count == 0)
+        {
+            Log($"{probeCase.Name}: skipped, --only names none of its kernels");
+            continue;
+        }
+
         clock.Restart();
         var oracle = ProbeOracle.Run(
             Path.Combine(options.OutDir, $"{probeCase.Name}.oracle"),
             new ProbeLog(repoRoot, options.OracleLogPath(probeCase.Name)),
             probeCase,
-            options.KernelsOf(probeCase));
+            kernels);
         Log(string.Create(
             CultureInfo.InvariantCulture,
             $"{probeCase.Name}: {oracle.Expected.Count} expected values from C# in {clock.Elapsed.TotalSeconds:F1} s"));
