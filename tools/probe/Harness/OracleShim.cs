@@ -115,7 +115,7 @@ namespace Kassyi.Curius.Core
         {
             if (s_isOptimized)
             {
-                throw new InvalidOperationException("Build the C# run with <Optimize>false</Optimize>.");
+                throw OracleBlock.Unsupported("the C# run needs a build with <Optimize>false</Optimize>");
             }
 
             var place = new System.Text.StringBuilder();
