@@ -11,7 +11,11 @@ namespace Kassyi.Curius.Tools.KernelBatch;
 /// <param name="Code">The error code, or <c>error</c> when the compiler gives none.</param>
 /// <param name="Message">The rest of the line.</param>
 /// <param name="IsGenerated">Whether the C# compiler reported it in a file that a source generator wrote.</param>
-public readonly record struct KernelBuildError(bool IsNative, string Code, string Message, bool IsGenerated = false);
+public readonly record struct KernelBuildError(bool IsNative, string Code, string Message, bool IsGenerated = false)
+{
+    /// <summary>The code of a failure whose place no output names: any step of the build may have failed.</summary>
+    public const string Unlocated = "unlocated";
+}
 
 /// <summary>Finds the kernels that the errors of a failed batch build belong to.</summary>
 public static class KernelBuildErrors

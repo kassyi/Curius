@@ -23,8 +23,15 @@ public sealed class ProbeRunnerTests
         string stderr, bool isHang, string managed, string native)
     {
         var rows = new List<ProbeRow>();
+        var runner = CreateRunner();
 
-        int next = CreateRunner().AddRun(s_kernels, 0, new KernelProcessResult(isHang ? 0 : 3, isHang, FirstLine, stderr), rows);
+        int next = runner.AddRun(s_kernels, 0, new KernelProcessResult(isHang ? 0 : 3, isHang, FirstLine, stderr), rows);
+        if (isHang)
+        {
+            // The time limit is for the whole process, so the second kernel first gets a process of its own
+            Assert.Equal(1, next);
+            next = runner.AddRun(s_kernels, next, new KernelProcessResult(0, true, string.Empty, stderr), rows);
+        }
 
         Assert.Equal(2, next);
         Assert.Equal(("ok", "ok", true), (rows[0].Managed, rows[0].Native, rows[0].IsComplete));
@@ -76,7 +83,20 @@ public sealed class ProbeRunnerTests
         Assert.Equal(sibling, KernelBatchWorkspace.PathIn(root, sibling));
     }
 
-    private static ProbeRunner CreateRunner()
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Run_LogDirectoryOfTheResults_KeepsTheLogsOutOfTheProjects()
+    {
+        using var directory = new TemporaryDirectory();
+        string logs = Path.Combine(directory.FullPath, "A.sm.build-logs");
+
+        // mutant: the logs stay in the directory of the projects, which a worker does not send back
+        CreateRunner(logs).Run([]);
+
+        Assert.True(Directory.Exists(logs));
+    }
+
+    private static ProbeRunner CreateRunner(string? logDirectory = null)
     {
         var probeCase = ProbeCase.Read(TestCaseFiles.PathOf("Mixed.cs"));
         string root = Path.GetTempPath();
@@ -87,6 +107,6 @@ public sealed class ProbeRunnerTests
             new ProbeProject(root, root, probeCase.Name, "auto"),
             new ProbeDiagnostics([], []),
             new ProbeOracle([], [], [], string.Empty),
-            Path.Combine(root, "unlocated-build.log"));
+            logDirectory ?? Path.Combine(root, "build-logs"));
     }
 }

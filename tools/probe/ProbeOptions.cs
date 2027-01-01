@@ -51,8 +51,8 @@ internal sealed record ProbeOptions(
     /// <summary>The extension of the output of the build with analyzers.</summary>
     public const string DiagnosticsLogExtension = ".diag-build.log";
 
-    /// <summary>The extension of the output of a failed build that names no kernel.</summary>
-    public const string UnlocatedLogExtension = ".unlocated-build.log";
+    /// <summary>The extension of the directory with the output of each build of the kernels.</summary>
+    public const string BuildLogsExtension = ".build-logs";
 
     /// <summary>Reads the arguments.</summary>
     /// <exception cref="KernelBatchAbortException">An argument is wrong.</exception>
@@ -131,9 +131,13 @@ internal sealed record ProbeOptions(
         {
             foreach (string config in Configs)
             {
-                foreach (string extension in (string[])[JsonExtension, DiagnosticsLogExtension, UnlocatedLogExtension])
+                string path = ResultPath(Path.GetFileNameWithoutExtension(file), config);
+                File.Delete(path + JsonExtension);
+                File.Delete(path + DiagnosticsLogExtension);
+                string logs = path + BuildLogsExtension;
+                if (Directory.Exists(logs))
                 {
-                    File.Delete(ResultPath(Path.GetFileNameWithoutExtension(file), config) + extension);
+                    Directory.Delete(logs, recursive: true);
                 }
             }
         }

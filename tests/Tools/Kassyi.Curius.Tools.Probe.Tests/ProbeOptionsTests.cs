@@ -49,11 +49,17 @@ public sealed class ProbeOptionsTests
     public void DeleteOldResults_FilesOfOtherRuns_DeletesOnlyTheOnesOfThisRun()
     {
         using var directory = new TemporaryDirectory();
-        string[] old = ["A.sm.json", "A.sm.diag-build.log", "A.sm.unlocated-build.log"];
+        string[] old = ["A.sm.json", "A.sm.diag-build.log"];
         string[] kept = ["A.auto.json", "A.sm.txt", "B.sm.json", "run.json"];
         foreach (string name in (string[])[.. old, .. kept])
         {
             File.WriteAllText(Path.Combine(directory.FullPath, name), string.Empty);
+        }
+
+        foreach (string name in (string[])["A.sm.build-logs", "B.sm.build-logs"])
+        {
+            string logs = Directory.CreateDirectory(Path.Combine(directory.FullPath, name)).FullName;
+            File.WriteAllText(Path.Combine(logs, "build-0001.log"), string.Empty);
         }
 
         // The case file does not exist: its results are deleted before it is read
@@ -61,6 +67,7 @@ public sealed class ProbeOptionsTests
 
         var left = Directory.GetFiles(directory.FullPath).Select(Path.GetFileName).Order(StringComparer.Ordinal);
         Assert.Equal(kept, left);
+        Assert.Equal("B.sm.build-logs", Path.GetFileName(Assert.Single(Directory.GetDirectories(directory.FullPath))));
     }
 
     [Theory]

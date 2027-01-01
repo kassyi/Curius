@@ -62,7 +62,8 @@ bool RunCase(string repoRoot, ProbeOptions options, ProbeCase probeCase, ProbeOr
         : new ProbeDiagnostics([], []);
     double diagSeconds = clock.Elapsed.TotalSeconds;
     Environment.SetEnvironmentVariable("CURIUS_PROBE_EXPECTED", oracle.ExpectedPath);
-    var runner = new ProbeRunner(repoRoot, workDir, probeCase, project, diagnostics, oracle, resultPath + ProbeOptions.UnlocatedLogExtension);
+    string logDirectory = resultPath + ProbeOptions.BuildLogsExtension;
+    var runner = new ProbeRunner(repoRoot, workDir, probeCase, project, diagnostics, oracle, logDirectory);
     var rows = new Dictionary<string, ProbeRow>(StringComparer.Ordinal);
     foreach (var row in runner.Run(kernels))
     {

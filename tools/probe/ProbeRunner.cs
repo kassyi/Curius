@@ -9,7 +9,7 @@ namespace Kassyi.Curius.Tools.Probe;
 /// <param name="project">The projects of the configuration.</param>
 /// <param name="diagnostics">The diagnostics of each kernel.</param>
 /// <param name="oracle">The results of the kernels as plain C#.</param>
-/// <param name="unlocatedLog">The log of a failed build that names no kernel.</param>
+/// <param name="logDirectory">The directory of the build logs.</param>
 internal sealed class ProbeRunner(
     string repoRoot,
     string workDir,
@@ -17,14 +17,14 @@ internal sealed class ProbeRunner(
     ProbeProject project,
     ProbeDiagnostics diagnostics,
     ProbeOracle oracle,
-    string unlocatedLog)
+    string logDirectory)
     : KernelBatchRunner<ProbeKernel, ProbeRow>(repoRoot, workDir, "[probe]", buildPrerequisites: false)
 {
     private const string ManagedMark = "@managed ";
     private const string NoExpected = "? ";
 
     /// <inheritdoc/>
-    protected override string UnlocatedLog => unlocatedLog;
+    protected override string LogDirectory => logDirectory;
 
     /// <inheritdoc/>
     protected override bool TryRefuse(ProbeKernel kernel, out ProbeRow result)
@@ -87,8 +87,8 @@ internal sealed class ProbeRunner(
     protected override ProbeRow BuildFailed(ProbeKernel kernel, KernelBuildError error) =>
         new(kernel.Name, ProbeRow.None, error.Code, ProbeRow.None, ProbeRow.None, WithoutId(kernel, error.Message))
         {
-            Managed = error.Code == "unlocated" ? ProbeRow.NotRun : ProbeRow.None,
-            Native = error.Code == "unlocated" ? ProbeRow.NotRun : ProbeRow.None,
+            Managed = error.Code == KernelBuildError.Unlocated ? ProbeRow.NotRun : ProbeRow.None,
+            Native = error.Code == KernelBuildError.Unlocated ? ProbeRow.NotRun : ProbeRow.None,
             IsComplete = AreOfCurius(error.Code),
         };
 
