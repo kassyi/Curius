@@ -37,6 +37,8 @@ internal sealed record ProbeOptions(
         result of one run into the next. A static field of a type does the same and is not refused, so do not write to one.
         Probe.Add compares each path with the kernel run as C#. A kernel that C# gives no result, such as one that calls
         Warp.ActiveMask, shows "? <value>", and "DIFFERS" when the paths do not agree. The JSON file says why.
+        The expected value is the one .NET gives. In the few forms where .NET differs from the C# standard, a correct path is
+        "WRONG" and a path that follows .NET is "ok": see section 6.2 of docs/spec/en/01_language/06_semantics.md.
         A kernel with a data race has no expected value when its result depends on the order of the threads, or when the
         managed path reports the race. Other races are not found, such as r[0]++ in every block: there, neither "ok" nor
         "WRONG" means anything.
