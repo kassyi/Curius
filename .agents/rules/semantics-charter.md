@@ -33,6 +33,13 @@ kernel that ends normally gives the same result under both orders. It covers thi
 expression itself follow the table. The user decides any further exception. .NET behaving differently from the standard, or
 the cost of following the standard, is not a reason for one.
 
+**What "follow C#" means when .NET differs from the C# standard** (decided 2027-01-01): follow the text of the standard.
+Where the text decides the result, it wins even when .NET gives another value. Where the text can be read in more than one
+way, choose one reading for each clause and apply it to every form that the clause covers. The value .NET gives is evidence
+for choosing the reading, not the definition. List each known form whose value then differs from .NET in §6.2 of the
+user-facing text. Where the standard does not define the result, the table applies as before. The members of the .NET
+libraries follow their documented behavior.
+
 ## 3. Undefined behavior (treated like `1 / 0`)
 
 - A form that is certain at compile time is a compile error; the message shows the explicit form that does what the user meant.

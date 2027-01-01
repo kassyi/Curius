@@ -13,7 +13,8 @@ second most common reason a bug was missed (about 320 commits). Every entry belo
 ## 1. Procedure: oracle first
 
 1. Write the smallest C# program that exercises the construct with hostile values (0, -1, MinValue, MaxValue,
-   NaN, -0.0, an aliased `ref`, a throwing operand) and run it with `dotnet run`. Its output is the expected value.
+   NaN, -0.0, an aliased `ref`, a throwing operand) and run it with `dotnet run`. Its output is the expected value,
+   except where .NET differs from the C# standard (§6.2 of `docs/spec/en/01_language/06_semantics.md`).
 2. Run the same program through Curius on all three paths (CUDA, native, managed) and compare.
 3. Compile the native C++ output with MSVC and g++, and the CUDA output with nvcc (the CUDA prelude refuses a
    compiler without the nvcc version macro). Each compiler has accepted code another rejected.
@@ -132,7 +133,7 @@ written, each for one more position. Check every new form against this list:
 
 ## 8. Checklist
 
-- [ ] A `dotnet run` oracle with hostile values gives the expected output, and all three paths match it
+- [ ] A `dotnet run` oracle with hostile values gives the expected output (except where .NET differs from the C# standard), and all three paths match it
 - [ ] The native C++ output compiles with MSVC and g++, the CUDA output with nvcc
 - [ ] Every operand position of the new form goes through `EvaluationOrder` (or is one C++17 already sequences)
 - [ ] Integer forms were checked against the table in §3, floating forms against §4
