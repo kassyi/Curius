@@ -26,6 +26,20 @@ Every design, compiler change and new diagnostic follows it. The full user-facin
 | Does not define it (Curius-specific APIs) | Defines the result | The GPU, even where the CPU leaves it undefined or gives a different result |
 | Does not define it | Undefined | Error (§3) |
 
+**The one exception, for a simple assignment to an array element** (decided 2026-12-30): `a[i] = F()` makes the null and
+bounds check of the element after `F`, as .NET does, although the C# standard makes it before. It was accepted because a
+kernel that ends normally gives the same result under both orders. It covers this check only: compound assignments,
+`a[i].X = F()`, by-reference arguments, deconstruction targets, spans, inline arrays, and errors of the array or index
+expression itself follow the table. The user decides any further exception. .NET behaving differently from the standard, or
+the cost of following the standard, is not a reason for one.
+
+**What "follow C#" means when .NET differs from the C# standard** (decided 2027-01-01): follow the text of the standard.
+Where the text decides the result, it wins even when .NET gives another value. Where the text can be read in more than one
+way, choose one reading for each clause and apply it to every form that the clause covers. The value .NET gives is evidence
+for choosing the reading, not the definition. List each known form whose value then differs from .NET in §6.2 of the
+user-facing text. Where the standard does not define the result, the table applies as before. The members of the .NET
+libraries follow their documented behavior.
+
 ## 3. Undefined behavior (treated like `1 / 0`)
 
 - A form that is certain at compile time is a compile error; the message shows the explicit form that does what the user meant.
@@ -61,7 +75,8 @@ Every design, compiler change and new diagnostic follows it. The full user-facin
   1. research: the CUDA and PTX documents, the C# specification, other compilers and libraries, papers. It tells a solved
      problem (use the known answer), one proven impossible (cite the proof) and an open one (stop and report it; do not try to
      solve it) apart;
-  2. an experiment: a version that works, built and run.
+  2. an experiment: a version that works, built and run. To compare kernel values with C# on the CPU paths, start with
+     `just probe` (`--help`), not your own harness. The values it expects are .NET's: evidence, not the definition (§2).
 
   If it works, implement it. If not, show why it is impossible in principle, or quote the document that leaves it undefined.
   With neither, the answer is "not known yet": say what to try next.

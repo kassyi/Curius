@@ -26,6 +26,8 @@
 - "RecursionCycles (Analysis/RecursionCycles.cs) -> DeviceExportTable (Transpiler/DeviceExportTable.cs)"
 - "RecursionCycles (Analysis/RecursionCycles.cs) -> ImportedDeviceRecord (Transpiler/ImportedDeviceRecord.cs)"
 - "RecursionCycles (Analysis/RecursionCycles.cs) -> ManagedMemberCopies (Transpiler/Managed/ManagedMemberCopies.cs)"
+- "ReferenceWrites (Analysis/ReferenceWrites.cs) -> DeviceExportTable (Transpiler/DeviceExportTable.cs)"
+- "ReferenceWrites (Analysis/ReferenceWrites.cs) -> ImportedDeviceRecord (Transpiler/ImportedDeviceRecord.cs)"
 - "SemanticModelExtensions (Extensions/SemanticModelExtensions.cs) -> LoweringAnnotations (Lowering/LoweringAnnotations.cs)"
 - "SpanWriteClassifier (Analysis/SpanWriteClassifier.cs) -> Query (Transpiler/Query.cs)"
 - "SpanWriteClassifier (Analysis/SpanWriteClassifier.cs) -> Reporter (Transpiler/Reporter.cs)"

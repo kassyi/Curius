@@ -498,6 +498,18 @@
   IrElementBindingCases.cs Cases.ArrayCompound: a[t] += (a = log).Length * Warp.ShuffleSync(Full, 5, 0);
     ir:     spill(a) spill(a[t]) spill((a = log).Length) split(Warp.ShuffleSync(Full, 5, 0))
     syntax: spill((a = log).Length) split(Warp.ShuffleSync(Full, 5, 0))
+#991 a part of a target location that the split may change + #991 the read of a compound assignment target
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.CompoundValueKernel: other[i] += Join((p, Warp.ShuffleSync(Full, i = 0, t) + 7));
+    ir:     spill(i) spill(other[i]) spill(i = 0) split(Warp.ShuffleSync(Full, i = 0, t))
+    syntax: spill(i = 0) split(Warp.ShuffleSync(Full, i = 0, t))
+#991 a part of a target location that the split may change + #991 the read of a compound assignment target
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.CompoundValueOnStateMachineKernel: other[i] += Join((p, Warp.ShuffleSync(Full, i = 0, t) + 7));
+    ir:     spill(i) spill(other[i]) spill(i = 0) split(Warp.ShuffleSync(Full, i = 0, t))
+    syntax: spill(i = 0) split(Warp.ShuffleSync(Full, i = 0, t))
+#991 a part of a target location that the split may change + #991 the read of a compound assignment target
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.CompoundValueWithMaskKernel: other[i] += Join((p, Warp.ShuffleSync(Full, i = 0, t) + 7));
+    ir:     spill(i) spill(other[i]) spill(i = 0) split(Warp.ShuffleSync(Full, i = 0, t))
+    syntax: spill(i = 0) split(Warp.ShuffleSync(Full, i = 0, t))
 #991 an earlier operand of an operation that does not split
   GenericDeviceFunction.cu.cs GenericDeviceFunctionCases.K: xs[tid] = Pick(xs[tid], AfterSync(tid), true) + GenericDeviceFunctionHolder<long>.Twice(tid);
     ir:     spill(xs[tid]) split(AfterSync(tid))
@@ -571,6 +583,22 @@
     ir:     spill(data[l]) split(SuspendWithOut(out int y))
     syntax: split(SuspendWithOut(out int y))
 #991 an earlier operand of an operation that does not split
+  IrSpillPlannerCases.cs Cases.ArithmeticBesideCheckedOperands: result[0] = TakePair((v + w, null), checked(TakePair((v = w, null), Suspend())));
+    ir:     spill(v + w) spill(v = w) split(Suspend())
+    syntax: split(Suspend())
+#991 an earlier operand of an operation that does not split
+  IrSpillPlannerCases.cs Cases.CheckedOperandsWithArithmetic: result[0] = checked(TakePair((v = w, null), SuspendWith(v + w, 0)));
+    ir:     spill(v = w) spill(v + w) split(SuspendWith(v + w, 0))
+    syntax: spill(v + w) split(SuspendWith(v + w, 0))
+#991 an earlier operand of an operation that does not split
+  IrSpillPlannerCases.cs Cases.CheckedOperandsWithoutArithmetic: result[0] = checked(TakePair((v = w, null), Suspend()));
+    ir:     spill(v = w) split(Suspend())
+    syntax: split(Suspend())
+#991 an earlier operand of an operation that does not split
+  IrSpillPlannerCases.cs Cases.CheckedTupleElementBeforeASplit: var pair = checked(((byte, byte))(a[0], Suspend()));
+    ir:     spill(a[0]) split(Suspend())
+    syntax: split(Suspend())
+#991 an earlier operand of an operation that does not split
   IrSpillPlannerCases.cs Cases.EarlierArgumentOfACallThatDoesNotSplit: result[0] = Pair(a[0], Suspend());
     ir:     spill(a[0]) split(Suspend())
     syntax: split(Suspend())
@@ -578,6 +606,34 @@
   IrSpillPlannerCases.cs Cases.EarlierOperandBeforeAnUnconditionalSplit: result[0] = Triple(a[0], Warp.ShuffleSync(0xffffffffu, x, 0), c ? Suspend() : 0);
     ir:     spill(a[0]) split(Warp.ShuffleSync(0xffffffffu, x, 0)) cond{split(Suspend())|}
     syntax: cond{split(Suspend())|} split(Warp.ShuffleSync(0xffffffffu, x, 0))
+#991 an earlier operand of an operation that does not split
+  IrSpillPlannerCases.cs Cases.NarrowedTupleElementBeforeASplit: var pair = ((byte, byte))(a[0], Suspend());
+    ir:     spill(a[0]) split(Suspend())
+    syntax: split(Suspend())
+#991 an earlier operand of an operation that does not split
+  IrSpillPlannerCases.cs Cases.NestedTupleCastBeforeASplit: var pair = (((byte, long), int))((a[0], a[1]), Suspend());
+    ir:     spill(a[0]) spill(a[1]) split(Suspend())
+    syntax: split(Suspend())
+#991 an earlier operand of an operation that does not split
+  IrSpillPlannerCases.cs Cases.NullableTupleElementBeforeASplit: var pair = ((byte?, byte))(a[0], Suspend());
+    ir:     spill(a[0]) split(Suspend())
+    syntax: split(Suspend())
+#991 an earlier operand of an operation that does not split
+  IrSpillPlannerCases.cs Cases.TupleBeforeASplit: result[0] = TakePair((a[0], null), Suspend());
+    ir:     spill(a[0]) split(Suspend())
+    syntax: split(Suspend())
+#991 an earlier operand of an operation that does not split
+  IrSpillPlannerCases.cs Cases.TupleElementBeforeASplit: var pair = (a[0], Suspend(), a[1]);
+    ir:     spill(a[0]) split(Suspend())
+    syntax: split(Suspend())
+#991 an earlier operand of an operation that does not split
+  IrSpillPlannerCases.cs Cases.TupleThatWritesBeforeASplit: result[0] = TakePair((i, Inc(ref i)), Suspend());
+    ir:     spill(i) spill(Inc(ref i)) split(Suspend())
+    syntax: split(Suspend())
+#991 an earlier operand of an operation that does not split
+  IrSpillPlannerCases.cs Cases.UnwrappedTupleElementBeforeASplit: var pair = ((int, int))(n, Suspend());
+    ir:     spill(n) split(Suspend())
+    syntax: split(Suspend())
 #991 an earlier operand of an operation that does not split
   IrSpillPlannerCases.cs Cases.UserDefinedConversionBeforeASplit: result[0] = Take(a[0], Suspend());
     ir:     spill(a[0]) split(Suspend())
@@ -591,71 +647,131 @@
     ir:     spill(c ? 1u : -1) split(Suspend())
     syntax: split(Suspend())
 #991 an earlier operand of an operation that does not split
+  KeptParameterOperandKernels.cu.cs KeptParameterOperandKernels.AutoProperty: => Add(c.M = t + 5, Wait(100)) + c.M
+    ir:     spill(c.M = t + 5) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  KeptParameterOperandKernels.cu.cs KeptParameterOperandKernels.SpanBesideAReplacedSpan: => Add(c.SkipOne(), Wait(100)) + c.Other[0]
+    ir:     spill(c.SkipOne()) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  KeptParameterOperandKernels.cu.cs KeptParameterOperandKernels.SpanReplacedByTheOther: => Add((c.Other = c.Data.Slice(1))[0], Wait(100)) + c.Data[0]
+    ir:     spill((c.Other = c.Data.Slice(1))[0]) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  KeptParameterOperandKernels.cu.cs KeptParameterOperandKernels.Value: => Add(c.N = t + 7, Wait(100)) + c.N
+    ir:     spill(c.N = t + 7) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  KeptParameterOperandKernels.cu.cs KeptParameterOperandKernels.ValueBesideAReplacedSpan: => Add((c.Data = c.Data.Slice(1))[0] + (c.N = t), Wait(100)) + c.N
+    ir:     spill((c.Data = c.Data.Slice(1))[0] + (c.N = t)) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  KeptParameterOperandKernels.cu.cs KeptParameterOperandKernels.ValueOfAReplacedStruct: => Add(c.Reset(6), Wait(100)) + c.N
+    ir:     spill(c.Reset(6)) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
   ParameterAcrossStates.cu.cs ParameterAcrossStatesKernels.EarlierArgument: int joined = Join(x = ref y, Suspend(2));
     ir:     spill(x = ref y) split(Suspend(2))
     syntax: split(Suspend(2))
 #991 an earlier operand of an operation that does not split
-  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.ChangedByMethod: => Add(c.NextTwice(), Wait(100)) + c.X
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.ChangedByMethod: => Add(c.NextTwice(), Wait(100)) + c.X[0]
     ir:     spill(c.NextTwice()) split(Wait(100))
     syntax: split(Wait(100))
 #991 an earlier operand of an operation that does not split
-  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.FieldThatTheMethodReads: => Add(c.NextByY(), Wait(100)) + c.Y
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.ElementAssigned: => Add(c.Items[1].Key = 9, Wait(100)) + c.Items[1].Key
+    ir:     spill(c.Items[1].Key = 9) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.ElementChangedByMethod: => Add(c.Items[1].Set(), Wait(100)) + c.Items[1].Key
+    ir:     spill(c.Items[1].Set()) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.ElementIncremented: => Add(c.Items[1].Key++, Wait(100)) + c.Items[1].Key
+    ir:     spill(c.Items[1].Key++) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.ElementOnlyRead: => Add(c.Items[1].Key, Wait(100)) + c.Items[1].Key
+    ir:     spill(c.Items[1].Key) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.ElementPassedByRef: => Add(Set(ref c.Items[1].Key), Wait(100)) + c.Items[1].Key
+    ir:     spill(Set(ref c.Items[1].Key)) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.FieldThatTheMethodReads: => Add(c.NextByY(), Wait(100)) + c.Y[0]
     ir:     spill(c.NextByY()) split(Wait(100))
     syntax: split(Wait(100))
 #991 an earlier operand of an operation that does not split
-  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.OtherAutoProperty: => Add(c.Z = 7, Wait(100)) + c.X
-    ir:     spill(c.Z = 7) split(Wait(100))
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.OtherAutoProperty: => Add((c.Z = c.X)[0], Wait(100)) + c.X[0]
+    ir:     spill((c.Z = c.X)[0]) split(Wait(100))
     syntax: split(Wait(100))
 #991 an earlier operand of an operation that does not split
-  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.OtherField: => Add(c.Y = 7, Wait(100)) + c.X + c.D[0]
-    ir:     spill(c.Y = 7) split(Wait(100))
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.OtherField: => Add((c.Y = c.X)[0], Wait(100)) + c.X[0] + c.P.A[0]
+    ir:     spill((c.Y = c.X)[0]) split(Wait(100))
     syntax: split(Wait(100))
 #991 an earlier operand of an operation that does not split
-  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.OtherFieldThanTheGetterChanges: => Add(c.Tick, Wait(100)) + c.Y
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.OtherFieldThanTheGetterChanges: => Add(c.Tick, Wait(100)) + c.Y[0]
     ir:     spill(c.Tick) split(Wait(100))
     syntax: split(Wait(100))
 #991 an earlier operand of an operation that does not split
-  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.OtherFieldThanTheMethodChanges: => Add(c.NextTwice(), Wait(100)) + c.Y
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.OtherFieldThanTheMethodChanges: => Add(c.NextTwice(), Wait(100)) + c.Y[0]
     ir:     spill(c.NextTwice()) split(Wait(100))
     syntax: split(Wait(100))
 #991 an earlier operand of an operation that does not split
-  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.OtherFieldThanTheRecursionReads: => Add(c.Y = 7, Wait(100)) + c.CountDown(2)
-    ir:     spill(c.Y = 7) split(Wait(100))
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.OtherFieldThanTheRecursionReads: => Add((c.Y = c.X)[0], Wait(100)) + c.CountDown(2)
+    ir:     spill((c.Y = c.X)[0]) split(Wait(100))
     syntax: split(Wait(100))
 #991 an earlier operand of an operation that does not split
-  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.OtherNestedField: => Add(c.P.A = 7, Wait(100)) + c.P.B
-    ir:     spill(c.P.A = 7) split(Wait(100))
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.OtherNestedField: => Add((c.P.A = c.X)[0], Wait(100)) + c.P.B[0]
+    ir:     spill((c.P.A = c.X)[0]) split(Wait(100))
     syntax: split(Wait(100))
 #991 an earlier operand of an operation that does not split
-  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.OuterField: => Add(c.P.A = 7, Wait(100)) + Read(c.P)
-    ir:     spill(c.P.A = 7) split(Wait(100))
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.OuterField: => Add((c.P.A = c.X)[0], Wait(100)) + Read(c.P)
+    ir:     spill((c.P.A = c.X)[0]) split(Wait(100))
     syntax: split(Wait(100))
 #991 an earlier operand of an operation that does not split
-  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.OverlappingField: => Add(c.Low = 7, Wait(100)) + c.All
-    ir:     spill(c.Low = 7) split(Wait(100))
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.OverlappingField: => Add((c.Low = s)[0], Wait(100)) + c.All[0]
+    ir:     spill((c.Low = s)[0]) split(Wait(100))
     syntax: split(Wait(100))
 #991 an earlier operand of an operation that does not split
-  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.ReadByGetter: => Add(c.Y = 7, Wait(100)) + c.Sum
-    ir:     spill(c.Y = 7) split(Wait(100))
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.ReadByGetter: => Add((c.Y = c.X)[0], Wait(100)) + c.Sum
+    ir:     spill((c.Y = c.X)[0]) split(Wait(100))
     syntax: split(Wait(100))
 #991 an earlier operand of an operation that does not split
-  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.ReplacedWithTheOuterField: => Add(c.P.A = 7, Wait(100)) + Read(c.P = p) + c.P.A
-    ir:     spill(c.P.A = 7) split(Wait(100))
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.ReplacedWithTheOuterField: => Add((c.P.A = c.X)[0], Wait(100)) + Read(c.P = p) + c.P.A[0]
+    ir:     spill((c.P.A = c.X)[0]) split(Wait(100))
     syntax: split(Wait(100))
 #991 an earlier operand of an operation that does not split
-  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.SameAutoProperty: => Add(c.Z = 7, Wait(100)) + c.Z
-    ir:     spill(c.Z = 7) split(Wait(100))
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.SameAutoProperty: => Add((c.Z = c.X)[0], Wait(100)) + c.Z[0]
+    ir:     spill((c.Z = c.X)[0]) split(Wait(100))
     syntax: split(Wait(100))
 #991 an earlier operand of an operation that does not split
-  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.SameField: => Add(c.Y = 7, Wait(100)) + c.Y
-    ir:     spill(c.Y = 7) split(Wait(100))
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.SameField: => Add((c.Y = c.X)[0], Wait(100)) + c.Y[0]
+    ir:     spill((c.Y = c.X)[0]) split(Wait(100))
     syntax: split(Wait(100))
 #991 an earlier operand of an operation that does not split
-  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.SameNestedField: => Add(c.P.A = 7, Wait(100)) + c.P.A
-    ir:     spill(c.P.A = 7) split(Wait(100))
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.SameNestedField: => Add((c.P.A = c.X)[0], Wait(100)) + c.P.A[0]
+    ir:     spill((c.P.A = c.X)[0]) split(Wait(100))
     syntax: split(Wait(100))
 #991 an earlier operand of an operation that does not split
-  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.WholeChangedByMethod: => Add(c.Clear(), Wait(100)) + c.Y
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.ValueBesideAChangedElement: => Add(c.Items[1].Key = 9, Wait(100)) + c.N + c.X[0]
+    ir:     spill(c.Items[1].Key = 9) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.ValueBesideAReplacedField: => Add((c.Y = c.X)[0] + (c.N = 7), Wait(100)) + c.N
+    ir:     spill((c.Y = c.X)[0] + (c.N = 7)) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.ValueOfAnOverlappingStruct: => Add(c.N = 7, Wait(100)) + c.N
+    ir:     spill(c.N = 7) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.ValueOfTheWholeChangedByMethod: => Add(c.Clear(), Wait(100)) + c.N
+    ir:     spill(c.Clear()) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  ParameterFieldAcrossStates.cu.cs ParameterFieldAcrossStatesKernels.WholeChangedByMethod: => Add(c.Clear(), Wait(100)) + c.Y[0]
     ir:     spill(c.Clear()) split(Wait(100))
     syntax: split(Wait(100))
 #991 an earlier operand of an operation that does not split
@@ -838,6 +954,334 @@
   SuspendingCallFrameSadPath.cs SpillOwner.SpillF: => SpillUse(SpillMake(data), SpillWait(data))
     ir:     spill(SpillMake(data)) split(SpillWait(data))
     syntax: split(SpillWait(data))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.ArgumentKernel: int r = Weigh(p, Join((p, Warp.ShuffleSync(Full, p = 3, t))));
+    ir:     spill(p) spill(p) spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+    syntax: spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.ArgumentOnStateMachineKernel: int r = Weigh(p, Join((p, Warp.ShuffleSync(Full, p = 3, t))));
+    ir:     spill(p) spill(p) spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+    syntax: spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.ArgumentWithMaskKernel: int r = Weigh(p, Join((p, Warp.ShuffleSync(Full, p = 3, t))));
+    ir:     spill(p) spill(p) spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+    syntax: spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.AssignsBeforeASplitKernel: int r = WeighPair((p, p = 5), Warp.ShuffleSync(Full, p = 3, t)) * 10 + p;
+    ir:     spill(p) spill(p = 5) spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+    syntax: spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.AssignsBeforeASplitOnStateMachineKernel: int r = WeighPair((p, p = 5), Warp.ShuffleSync(Full, p = 3, t)) * 10 + p;
+    ir:     spill(p) spill(p = 5) spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+    syntax: spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.AssignsBeforeASplitWithMaskKernel: int r = WeighPair((p, p = 5), Warp.ShuffleSync(Full, p = 3, t)) * 10 + p;
+    ir:     spill(p) spill(p = 5) spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+    syntax: spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.BeforeASplitKernel: int r = WeighNullable((p, null), Warp.ShuffleSync(Full, p = 3, t));
+    ir:     spill(p) spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+    syntax: spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.BeforeASplitOnStateMachineKernel: int r = WeighNullable((p, null), Warp.ShuffleSync(Full, p = 3, t));
+    ir:     spill(p) spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+    syntax: spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.BeforeASplitWithMaskKernel: int r = WeighNullable((p, null), Warp.ShuffleSync(Full, p = 3, t));
+    ir:     spill(p) spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+    syntax: spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.BranchKernel: var u = t >= 0 ? (p, Warp.ShuffleSync(Full, p = 3, t)) : (0, 0);
+    ir:     cond{spill(p) spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))|}
+    syntax: cond{spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))|}
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.BranchOnStateMachineKernel: var u = t >= 0 ? (p, Warp.ShuffleSync(Full, p = 3, t)) : (0, 0);
+    ir:     cond{spill(p) spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))|}
+    syntax: cond{spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))|}
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.BranchWithMaskKernel: var u = t >= 0 ? (p, Warp.ShuffleSync(Full, p = 3, t)) : (0, 0);
+    ir:     cond{spill(p) spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))|}
+    syntax: cond{spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))|}
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.CastBetweenNullablesKernel: var u = ((byte?, int))(some, (some = 5).GetValueOrDefault() + WriteAndWait(data, t));
+    ir:     spill(some) spill((some = 5).GetValueOrDefault()) split(WriteAndWait(data, t))
+    syntax: spill((some = 5).GetValueOrDefault()) split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.CastBetweenNullablesOnStateMachineKernel: var u = ((byte?, int))(some, (some = 5).GetValueOrDefault() + WriteAndWait(data, t));
+    ir:     spill(some) spill((some = 5).GetValueOrDefault()) split(WriteAndWait(data, t))
+    syntax: spill((some = 5).GetValueOrDefault()) split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.CastBetweenNullablesWithMaskKernel: var u = ((byte?, int))(some, (some = 5).GetValueOrDefault() + WriteAndWait(data, t));
+    ir:     spill(some) spill((some = 5).GetValueOrDefault()) split(WriteAndWait(data, t))
+    syntax: spill((some = 5).GetValueOrDefault()) split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.CastFromFloatKernel: var u = ((int, int))(f, (f = 5) + WriteAndWait(data, t));
+    ir:     spill(f) spill(f = 5) split(WriteAndWait(data, t))
+    syntax: spill(f = 5) split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.CastFromFloatOnStateMachineKernel: var u = ((int, int))(f, (f = 5) + WriteAndWait(data, t));
+    ir:     spill(f) spill(f = 5) split(WriteAndWait(data, t))
+    syntax: spill(f = 5) split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.CastFromFloatWithMaskKernel: var u = ((int, int))(f, (f = 5) + WriteAndWait(data, t));
+    ir:     spill(f) spill(f = 5) split(WriteAndWait(data, t))
+    syntax: spill(f = 5) split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.CastNestedLiteralKernel: var u = (((byte, byte), int))((big, p), (big = 5) + WriteAndWait(data, t));
+    ir:     spill(big) spill(big = 5) split(WriteAndWait(data, t))
+    syntax: spill(big = 5) split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.CastNestedLiteralOnStateMachineKernel: var u = (((byte, byte), int))((big, p), (big = 5) + WriteAndWait(data, t));
+    ir:     spill(big) spill(big = 5) split(WriteAndWait(data, t))
+    syntax: spill(big = 5) split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.CastNestedLiteralWithMaskKernel: var u = (((byte, byte), int))((big, p), (big = 5) + WriteAndWait(data, t));
+    ir:     spill(big) spill(big = 5) split(WriteAndWait(data, t))
+    syntax: spill(big = 5) split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.CastToNarrowerKernel: var u = ((byte, byte))(big, (big = 5) + WriteAndWait(data, t));
+    ir:     spill(big) spill(big = 5) split(WriteAndWait(data, t))
+    syntax: spill(big = 5) split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.CastToNarrowerOnStateMachineKernel: var u = ((byte, byte))(big, (big = 5) + WriteAndWait(data, t));
+    ir:     spill(big) spill(big = 5) split(WriteAndWait(data, t))
+    syntax: spill(big = 5) split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.CastToNarrowerWithMaskKernel: var u = ((byte, byte))(big, (big = 5) + WriteAndWait(data, t));
+    ir:     spill(big) spill(big = 5) split(WriteAndWait(data, t))
+    syntax: spill(big = 5) split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.CastToNullableKernel: var u = ((byte?, int))(big, (big = 5) + WriteAndWait(data, t));
+    ir:     spill(big) spill(big = 5) split(WriteAndWait(data, t))
+    syntax: spill(big = 5) split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.CastToNullableOnStateMachineKernel: var u = ((byte?, int))(big, (big = 5) + WriteAndWait(data, t));
+    ir:     spill(big) spill(big = 5) split(WriteAndWait(data, t))
+    syntax: spill(big = 5) split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.CastToNullableWithMaskKernel: var u = ((byte?, int))(big, (big = 5) + WriteAndWait(data, t));
+    ir:     spill(big) spill(big = 5) split(WriteAndWait(data, t))
+    syntax: spill(big = 5) split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.CheckedBesideArithmeticKernel: int r = Weigh(p * 2, checked(Weigh(p, Raise(ref p))));
+    ir:     spill(p * 2) spill(p) split(Raise(ref p))
+    syntax: split(Raise(ref p))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.CheckedBesideArithmeticOnStateMachineKernel: int r = Weigh(p * 2, checked(Weigh(p, Raise(ref p))));
+    ir:     spill(p * 2) spill(p) split(Raise(ref p))
+    syntax: split(Raise(ref p))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.CheckedBesideArithmeticWithMaskKernel: int r = Weigh(p * 2, checked(Weigh(p, Raise(ref p))));
+    ir:     spill(p * 2) spill(p) split(Raise(ref p))
+    syntax: split(Raise(ref p))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.CheckedCastToWiderKernel: var u = checked(((long, long))(p, (p = 5) + WriteAndWait(data, t)));
+    ir:     spill(p) spill(p = 5) split(WriteAndWait(data, t))
+    syntax: spill(p = 5) split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.CheckedCastToWiderOnStateMachineKernel: var u = checked(((long, long))(p, (p = 5) + WriteAndWait(data, t)));
+    ir:     spill(p) spill(p = 5) split(WriteAndWait(data, t))
+    syntax: spill(p = 5) split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.CheckedCastToWiderWithMaskKernel: var u = checked(((long, long))(p, (p = 5) + WriteAndWait(data, t)));
+    ir:     spill(p) spill(p = 5) split(WriteAndWait(data, t))
+    syntax: spill(p = 5) split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.DeclarationKernel: (int, int) u = (data[t], WriteAndWait(data, t));
+    ir:     spill(data[t]) split(WriteAndWait(data, t))
+    syntax: split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.DeclarationOnStateMachineKernel: (int, int) u = (data[t], WriteAndWait(data, t));
+    ir:     spill(data[t]) split(WriteAndWait(data, t))
+    syntax: split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.DeclarationWithMaskKernel: (int, int) u = (data[t], WriteAndWait(data, t));
+    ir:     spill(data[t]) split(WriteAndWait(data, t))
+    syntax: split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.ElementOfAnotherThreadKernel: var u = (data[t ^ 1], WriteAndWait(data, t));
+    ir:     spill(data[t ^ 1]) split(WriteAndWait(data, t))
+    syntax: split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.ElementOfAnotherThreadOnStateMachineKernel: var u = (data[t ^ 1], WriteAndWait(data, t));
+    ir:     spill(data[t ^ 1]) split(WriteAndWait(data, t))
+    syntax: split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.ElementOfAnotherThreadWithMaskKernel: var u = (data[t ^ 1], WriteAndWait(data, t));
+    ir:     spill(data[t ^ 1]) split(WriteAndWait(data, t))
+    syntax: split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.FieldKernel: int r = (p, Warp.ShuffleSync(Full, p = 3, t)).Item1 * 10 + p;
+    ir:     spill(p) spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+    syntax: spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.FieldOnStateMachineKernel: int r = (p, Warp.ShuffleSync(Full, p = 3, t)).Item1 * 10 + p;
+    ir:     spill(p) spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+    syntax: spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.FieldWithMaskKernel: int r = (p, Warp.ShuffleSync(Full, p = 3, t)).Item1 * 10 + p;
+    ir:     spill(p) spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+    syntax: spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.NestedKernel: var u = ((p, q), Warp.ShuffleSync(Full, p = 3, t));
+    ir:     spill(p) spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+    syntax: spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.NestedOnStateMachineKernel: var u = ((p, q), Warp.ShuffleSync(Full, p = 3, t));
+    ir:     spill(p) spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+    syntax: spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.NestedSplitKernel: var u = ((p, Warp.ShuffleSync(Full, p = 3, t)), p);
+    ir:     spill(p) spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+    syntax: spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.NestedSplitOnStateMachineKernel: var u = ((p, Warp.ShuffleSync(Full, p = 3, t)), p);
+    ir:     spill(p) spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+    syntax: spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.NestedSplitWithMaskKernel: var u = ((p, Warp.ShuffleSync(Full, p = 3, t)), p);
+    ir:     spill(p) spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+    syntax: spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.NestedWithMaskKernel: var u = ((p, q), Warp.ShuffleSync(Full, p = 3, t));
+    ir:     spill(p) spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+    syntax: spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.NineElementsKernel: var u = (p, 1, 2, 3, 4, 5, 6, q, Warp.ShuffleSync(Full, p = 3, t));
+    ir:     spill(p) spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+    syntax: spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.NineElementsOnStateMachineKernel: var u = (p, 1, 2, 3, 4, 5, 6, q, Warp.ShuffleSync(Full, p = 3, t));
+    ir:     spill(p) spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+    syntax: spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.NineElementsWithMaskKernel: var u = (p, 1, 2, 3, 4, 5, 6, q, Warp.ShuffleSync(Full, p = 3, t));
+    ir:     spill(p) spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+    syntax: spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.ParenthesizedArgumentKernel: int r = Weigh(p, (Raise(ref p)));
+    ir:     spill(p) split(Raise(ref p))
+    syntax: split(Raise(ref p))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.ParenthesizedArgumentOnStateMachineKernel: int r = Weigh(p, (Raise(ref p)));
+    ir:     spill(p) split(Raise(ref p))
+    syntax: split(Raise(ref p))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.ParenthesizedArgumentWithMaskKernel: int r = Weigh(p, (Raise(ref p)));
+    ir:     spill(p) split(Raise(ref p))
+    syntax: split(Raise(ref p))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.ParenthesizedCastKernel: int r = Weigh(p, (int)(long)(Raise(ref p)));
+    ir:     spill(p) split(Raise(ref p))
+    syntax: split(Raise(ref p))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.ParenthesizedCastOnStateMachineKernel: int r = Weigh(p, (int)(long)(Raise(ref p)));
+    ir:     spill(p) split(Raise(ref p))
+    syntax: split(Raise(ref p))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.ParenthesizedCastWithMaskKernel: int r = Weigh(p, (int)(long)(Raise(ref p)));
+    ir:     spill(p) split(Raise(ref p))
+    syntax: split(Raise(ref p))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.ParenthesizedCheckedKernel: int r = Weigh(p, checked((Raise(ref p))));
+    ir:     spill(p) split(Raise(ref p))
+    syntax: split(Raise(ref p))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.ParenthesizedCheckedOnStateMachineKernel: int r = Weigh(p, checked((Raise(ref p))));
+    ir:     spill(p) split(Raise(ref p))
+    syntax: split(Raise(ref p))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.ParenthesizedCheckedWithMaskKernel: int r = Weigh(p, checked((Raise(ref p))));
+    ir:     spill(p) split(Raise(ref p))
+    syntax: split(Raise(ref p))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.ParenthesizedElementKernel: var u = ((p), (Raise(ref p)));
+    ir:     spill(p) split(Raise(ref p))
+    syntax: split(Raise(ref p))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.ParenthesizedElementOnStateMachineKernel: var u = ((p), (Raise(ref p)));
+    ir:     spill(p) split(Raise(ref p))
+    syntax: split(Raise(ref p))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.ParenthesizedElementWithMaskKernel: var u = ((p), (Raise(ref p)));
+    ir:     spill(p) split(Raise(ref p))
+    syntax: split(Raise(ref p))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.ParenthesizedOutKernel: int r = Weigh(p, (RaiseOut(ref p, out int w))) * 100 + w;
+    ir:     spill(p) split(RaiseOut(ref p, out int w))
+    syntax: split(RaiseOut(ref p, out int w))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.ParenthesizedOutOnStateMachineKernel: int r = Weigh(p, (RaiseOut(ref p, out int w))) * 100 + w;
+    ir:     spill(p) split(RaiseOut(ref p, out int w))
+    syntax: split(RaiseOut(ref p, out int w))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.ParenthesizedOutWithMaskKernel: int r = Weigh(p, (RaiseOut(ref p, out int w))) * 100 + w;
+    ir:     spill(p) split(RaiseOut(ref p, out int w))
+    syntax: split(RaiseOut(ref p, out int w))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.ParenthesizedTwiceKernel: int r = Weigh(p, ((Raise(ref p))));
+    ir:     spill(p) split(Raise(ref p))
+    syntax: split(Raise(ref p))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.ParenthesizedTwiceOnStateMachineKernel: int r = Weigh(p, ((Raise(ref p))));
+    ir:     spill(p) split(Raise(ref p))
+    syntax: split(Raise(ref p))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.ParenthesizedTwiceWithMaskKernel: int r = Weigh(p, ((Raise(ref p))));
+    ir:     spill(p) split(Raise(ref p))
+    syntax: split(Raise(ref p))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.ReturnPair: => (data[t], WriteAndWait(data, t))
+    ir:     spill(data[t]) split(WriteAndWait(data, t))
+    syntax: split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.SameVariableTwiceKernel: var u = (p, Warp.ShuffleSync(Full, p = 3, t), p);
+    ir:     spill(p) spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+    syntax: spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.SameVariableTwiceOnStateMachineKernel: var u = (p, Warp.ShuffleSync(Full, p = 3, t), p);
+    ir:     spill(p) spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+    syntax: spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.SameVariableTwiceWithMaskKernel: var u = (p, Warp.ShuffleSync(Full, p = 3, t), p);
+    ir:     spill(p) spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+    syntax: spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.SplitsBeforeASplitKernel: int r = WeighPair((p, Warp.ShuffleSync(Full, p = 4, t)), Warp.ShuffleSync(Full, p = 3, t));
+    ir:     spill(p) spill(p = 4) split(Warp.ShuffleSync(Full, p = 4, t)) spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+    syntax: spill(p = 4) split(Warp.ShuffleSync(Full, p = 4, t)) spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.SplitsBeforeASplitOnStateMachineKernel: int r = WeighPair((p, Warp.ShuffleSync(Full, p = 4, t)), Warp.ShuffleSync(Full, p = 3, t));
+    ir:     spill(p) spill(p = 4) split(Warp.ShuffleSync(Full, p = 4, t)) spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+    syntax: spill(p = 4) split(Warp.ShuffleSync(Full, p = 4, t)) spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.SplitsBeforeASplitWithMaskKernel: int r = WeighPair((p, Warp.ShuffleSync(Full, p = 4, t)), Warp.ShuffleSync(Full, p = 3, t));
+    ir:     spill(p) spill(p = 4) split(Warp.ShuffleSync(Full, p = 4, t)) spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+    syntax: spill(p = 4) split(Warp.ShuffleSync(Full, p = 4, t)) spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.TwoDeclaratorsKernel: (int, int) w = (p, 2), u = (p, Warp.ShuffleSync(Full, p = 3, t));
+    ir:     spill(p) spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+    syntax: spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.TwoDeclaratorsOnStateMachineKernel: (int, int) w = (p, 2), u = (p, Warp.ShuffleSync(Full, p = 3, t));
+    ir:     spill(p) spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+    syntax: spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.TwoDeclaratorsWithMaskKernel: (int, int) w = (p, 2), u = (p, Warp.ShuffleSync(Full, p = 3, t));
+    ir:     spill(p) spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+    syntax: spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.WidenedKernel: (long, long) u = (p, Warp.ShuffleSync(Full, p = 3, t));
+    ir:     spill(p) spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+    syntax: spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.WidenedOnStateMachineKernel: (long, long) u = (p, Warp.ShuffleSync(Full, p = 3, t));
+    ir:     spill(p) spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+    syntax: spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+#991 an earlier operand of an operation that does not split
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.WidenedWithMaskKernel: (long, long) u = (p, Warp.ShuffleSync(Full, p = 3, t));
+    ir:     spill(p) spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
+    syntax: spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))
 #991 an earlier operand of an operation that does not split + #991 the copy of a read-only receiver that the method writes
   IrReceiverOrderCases.cs Cases.TwoCopiedCallsOnTheSameInReceiver: => Pair(p.AddGet(Suspend()), p.AddGet(SuspendValue(SetXAndReturn(ref alias, 500))))
     ir:     spill(p) split(Suspend()) spill(p.AddGet(Suspend())) spill(p) spill(SetXAndReturn(ref alias, 500)) split(SuspendValue(SetXAndReturn(ref alias, 500)))
@@ -862,6 +1306,42 @@
   SplitOperandOrderReceiverDifferentialKernels.cu.cs SplitOperandOrderReceiverDifferentialKernels.AddOnInReceiverWithMask: return p.AddGet(c ? Warp.ShuffleSync(Full, SetXAndReturn(ref alias, 500), 0) : 0);
     ir:     spill(p) cond{spill(SetXAndReturn(ref alias, 500)) split(Warp.ShuffleSync(Full, SetXAndReturn(ref alias, 500), 0))|}
     syntax: cond{spill(SetXAndReturn(ref alias, 500)) split(Warp.ShuffleSync(Full, SetXAndReturn(ref alias, 500), 0))|}
+#991 an operand before a split inside ?: / && / || is evaluated before it
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.AndAlsoKernel: var u = (p, p == 1 && Warp.ShuffleSync(Full, p = 3, t) == 3);
+    ir:     spill(p) cond{spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))}
+    syntax: cond{spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))}
+#991 an operand before a split inside ?: / && / || is evaluated before it
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.AndAlsoOnStateMachineKernel: var u = (p, p == 1 && Warp.ShuffleSync(Full, p = 3, t) == 3);
+    ir:     spill(p) cond{spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))}
+    syntax: cond{spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))}
+#991 an operand before a split inside ?: / && / || is evaluated before it
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.AndAlsoWithMaskKernel: var u = (p, p == 1 && Warp.ShuffleSync(Full, p = 3, t) == 3);
+    ir:     spill(p) cond{spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))}
+    syntax: cond{spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))}
+#991 an operand before a split inside ?: / && / || is evaluated before it
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.ParenthesizedBranchKernel: int r = Weigh(p, t >= 0 ? (Raise(ref p)) : 0);
+    ir:     spill(p) cond{split(Raise(ref p))|}
+    syntax: cond{split(Raise(ref p))|}
+#991 an operand before a split inside ?: / && / || is evaluated before it
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.ParenthesizedBranchOnStateMachineKernel: int r = Weigh(p, t >= 0 ? (Raise(ref p)) : 0);
+    ir:     spill(p) cond{split(Raise(ref p))|}
+    syntax: cond{split(Raise(ref p))|}
+#991 an operand before a split inside ?: / && / || is evaluated before it
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.ParenthesizedBranchWithMaskKernel: int r = Weigh(p, t >= 0 ? (Raise(ref p)) : 0);
+    ir:     spill(p) cond{split(Raise(ref p))|}
+    syntax: cond{split(Raise(ref p))|}
+#991 an operand before a split inside ?: / && / || is evaluated before it
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.RightOperandConditionalKernel: int r = p + Join((p, t >= 0 ? Warp.ShuffleSync(Full, p = 3, t) : 0));
+    ir:     spill(p) spill(p) cond{spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))|}
+    syntax: cond{spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))|}
+#991 an operand before a split inside ?: / && / || is evaluated before it
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.RightOperandConditionalOnStateMachineKernel: int r = p + Join((p, t >= 0 ? Warp.ShuffleSync(Full, p = 3, t) : 0));
+    ir:     spill(p) spill(p) cond{spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))|}
+    syntax: cond{spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))|}
+#991 an operand before a split inside ?: / && / || is evaluated before it
+  TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.RightOperandConditionalWithMaskKernel: int r = p + Join((p, t >= 0 ? Warp.ShuffleSync(Full, p = 3, t) : 0));
+    ir:     spill(p) spill(p) cond{spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))|}
+    syntax: cond{spill(p = 3) split(Warp.ShuffleSync(Full, p = 3, t))|}
 #991 the copy of a read-only receiver that the method writes
   IrReceiverOrderCases.cs Cases.InReceiverOfASplitArgument: => p.AddGet(c ? SuspendValue(SetXAndReturn(ref alias, 500)) : 0)
     ir:     spill(p) cond{spill(SetXAndReturn(ref alias, 500)) split(SuspendValue(SetXAndReturn(ref alias, 500)))|}

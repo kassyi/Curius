@@ -1085,7 +1085,7 @@ public static partial class LabeledJumpDifferentialKernels
 
         result[(t * 8) + 6] = Warp.ActiveMask();
     }
-
+#pragma warning disable CS0164 // The outer of two labels on one loop, which no jump names, is a form under test
 #pragma warning disable CURI0033 // Dynamic control flow inside Gpu.Hint.Unroll is the subject of this test
     [GpuKernel]
     public static void UnrolledLabeledLoops(int[] xs, int[] r)
@@ -1198,4 +1198,5 @@ public static partial class LabeledJumpDifferentialKernels
         r[tid] = acc;
     }
 #pragma warning restore CURI0033
+#pragma warning restore CS0164
 }

@@ -518,12 +518,12 @@ public partial struct PrivateItemsHolder
     /// <summary>Assigns the array.</summary>
     [GpuDeviceFunction]
     public void Set(int[] items) => _items = items;
-
+#pragma warning disable CS0436 // The compiler assemblies also define UnscopedRefAttribute; the source definition wins
     /// <summary>The field as a variable, for a struct that holds this one.</summary>
     [System.Diagnostics.CodeAnalysis.UnscopedRef]
     public ref int[] ItemsVariable => ref _items;
 }
-
+#pragma warning restore CS0436
 /// <summary>A struct whose private field is a struct with a private array.</summary>
 public partial struct NestedPrivateItemsHolder
 {

@@ -912,16 +912,20 @@ source.X = 7;
 
 for (int i = 0; i < 3; i++)
 {
+{
 global::Kassyi.Curius.Tests.Shared.Syntax.MemberCopyScope first = new(result, 3, i);
 using global::Kassyi.Curius.Tests.Shared.Syntax.MemberCopyScope.__curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberCopyScope__Dispose __curius_using_resource_3 = new global::Kassyi.Curius.Tests.Shared.Syntax.MemberCopyScope.__curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberCopyScope__Dispose(ref first);
 global::Kassyi.Curius.Tests.Shared.Syntax.MemberCopyScope second = new(result, 4, i + 1);
 using global::Kassyi.Curius.Tests.Shared.Syntax.MemberCopyScope.__curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberCopyScope__Dispose __curius_using_resource_4 = new global::Kassyi.Curius.Tests.Shared.Syntax.MemberCopyScope.__curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberCopyScope__Dispose(ref second);
+{
 if (i == 1)
 {
 continue;
 }
 
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_update_ref(ref result[5], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberCopyKernels__UsingKernel + 1) += global::Kassyi.Curius.Tests.Shared.Syntax.MemberCopyScope.__curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberCopyScope__Dispose.AsReadOnly(in second).X;
+}
+}
 }
 
 __curius_ctx.__curius_state = -1;
@@ -1190,8 +1194,8 @@ __curius_switch_1_state_0:
 auto __curius_id_1_scope = __curius_ctor_Kassyi__Curius__Tests__Shared__Syntax__MemberCopyScope(__curius_id_0_result, 0, 3);
 try
 {
-__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__MemberCopyCounter__Bump(&__curius_id_1_scope.__curius_mb_Shared);
-__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__MemberCopyCounter__Bump(&(__curius_id_1_scope).__curius_mb_Shared);
+__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__MemberCopyCounter__Bump(__curius_temp_mutable_address(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberCopyCounter(__curius_id_1_scope.__curius_mb_Shared)));
+__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__MemberCopyCounter__Bump(__curius_temp_mutable_address(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberCopyCounter((__curius_id_1_scope).__curius_mb_Shared)));
 __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__MemberCopyScope__Raise(&__curius_id_1_scope);
 __curius_array_at(__curius_id_0_result, 1, 353866730u)=__curius_add_i32(__curius_mul_i32(__curius_id_1_scope.__curius_mb_X,10),__curius_id_1_scope.__curius_mb_Shared.__curius_mb_N);
 auto __curius_id_2_copy = __curius_id_1_scope.__curius_mb_Shared;
@@ -1329,8 +1333,8 @@ case 0:
 global::Kassyi.Curius.Tests.Shared.Syntax.MemberCopyScope scope = new global::Kassyi.Curius.Tests.Shared.Syntax.MemberCopyScope(result, 0, 3);
 using global::Kassyi.Curius.Tests.Shared.Syntax.MemberCopyScope.__curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberCopyScope__Dispose __curius_using_resource_0 = new global::Kassyi.Curius.Tests.Shared.Syntax.MemberCopyScope.__curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberCopyScope__Dispose(ref scope);
 {
-global::Kassyi.Curius.Tests.Shared.Syntax.MemberCopyScope.__curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberCopyScope__Dispose.AsReadOnly(in scope).Shared.__curius_managed_Kassyi__Curius__Tests__Shared__Syntax__MemberCopyCounter__Bump();
-(global::Kassyi.Curius.Tests.Shared.Syntax.MemberCopyScope.__curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberCopyScope__Dispose.AsReadOnly(in scope)).Shared.__curius_managed_Kassyi__Curius__Tests__Shared__Syntax__MemberCopyCounter__Bump();
+((global::Kassyi.Curius.Tests.Shared.Syntax.MemberCopyCounter)(global::Kassyi.Curius.Tests.Shared.Syntax.MemberCopyScope.__curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberCopyScope__Dispose.AsReadOnly(in scope).Shared)).__curius_managed_Kassyi__Curius__Tests__Shared__Syntax__MemberCopyCounter__Bump();
+((global::Kassyi.Curius.Tests.Shared.Syntax.MemberCopyCounter)((global::Kassyi.Curius.Tests.Shared.Syntax.MemberCopyScope.__curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberCopyScope__Dispose.AsReadOnly(in scope)).Shared)).__curius_managed_Kassyi__Curius__Tests__Shared__Syntax__MemberCopyCounter__Bump();
 scope.__curius_managed_Kassyi__Curius__Tests__Shared__Syntax__MemberCopyScope__Raise();
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref result[1], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberCopyKernels__UsingVariableKernel) = global::Kassyi.Curius.Tests.Shared.Syntax.MemberCopyScope.__curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberCopyScope__Dispose.AsReadOnly(in scope).X * 10 + global::Kassyi.Curius.Tests.Shared.Syntax.MemberCopyScope.__curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberCopyScope__Dispose.AsReadOnly(in scope).Shared.N;
 var copy = global::Kassyi.Curius.Tests.Shared.Syntax.MemberCopyScope.__curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberCopyScope__Dispose.AsReadOnly(in scope).Shared;
@@ -1608,7 +1612,6 @@ case 0:
 __curius_switch_1_state_0:
 {
 {
-{
 auto __curius_id_1_scope = __curius_ctor_Kassyi__Curius__Tests__Shared__Syntax__MemberCopyScope(__curius_ctx->__curius_id_0_result, (int)threadIdx.x, 3);
 try
 {
@@ -1628,7 +1631,6 @@ __curius_using_leave(__curius_using_outer);
 throw;
 }
 __curius_id_1_scope.__curius_dispose();
-}
 }
 __curius_yielded_for_block_barrier=true;
 __curius_state=1;
@@ -1753,8 +1755,12 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 {
+{
 global::Kassyi.Curius.Tests.Shared.Syntax.MemberCopyScope scope = new global::Kassyi.Curius.Tests.Shared.Syntax.MemberCopyScope(__curius_ctx.result, global::Kassyi.Curius.Core.ThreadIndex.X, 3);
 using global::Kassyi.Curius.Tests.Shared.Syntax.MemberCopyScope.__curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberCopyScope__Dispose __curius_using_resource_0 = new global::Kassyi.Curius.Tests.Shared.Syntax.MemberCopyScope.__curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberCopyScope__Dispose(ref scope);
+{
+}
+}
 }
 
 global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested = true;
@@ -2136,52 +2142,42 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberCopyOuter_g1_bSystem__I
 ());
 try
 {
+}
+catch (...)
+{
+int __curius_using_outer = __curius_using_enter();
+try
+{
+__curius_id_3_longs.__curius_dispose();
+}
+catch (...)
+{
+__curius_using_dispose_failed();
+}
+__curius_using_leave(__curius_using_outer);
+throw;
+}
+__curius_id_3_longs.__curius_dispose();
+}
+}
+catch (...)
+{
+int __curius_using_outer = __curius_using_enter();
+try
+{
+__curius_id_2_ints.__curius_dispose();
+}
+catch (...)
+{
+__curius_using_dispose_failed();
+}
+__curius_using_leave(__curius_using_outer);
+throw;
+}
+__curius_id_2_ints.__curius_dispose();
+}
 __curius_state=-1;
-goto __curius_using_exit_4_0;
-goto __curius_using_done_4;
-}
-catch (...)
-{
-int __curius_using_outer = __curius_using_enter();
-try
-{
-__curius_id_3_longs.__curius_dispose();
-}
-catch (...)
-{
-__curius_using_dispose_failed();
-}
-__curius_using_leave(__curius_using_outer);
-throw;
-}
-__curius_using_exit_4_0:
-__curius_id_3_longs.__curius_dispose();
-goto __curius_using_exit_3_0;
-__curius_using_done_4:
-__curius_id_3_longs.__curius_dispose();
-}
-goto __curius_using_done_3;
-}
-catch (...)
-{
-int __curius_using_outer = __curius_using_enter();
-try
-{
-__curius_id_2_ints.__curius_dispose();
-}
-catch (...)
-{
-__curius_using_dispose_failed();
-}
-__curius_using_leave(__curius_using_outer);
-throw;
-}
-__curius_using_exit_3_0:
-__curius_id_2_ints.__curius_dispose();
 return;
-__curius_using_done_3:
-__curius_id_2_ints.__curius_dispose();
-}
 }
 }
 #undef __curius_state
@@ -2309,18 +2305,27 @@ scope.__curius_managed_Kassyi__Curius__Tests__Shared__Syntax__MemberCopyRefScope
 }
 }
 
+{
 global::Kassyi.Curius.Tests.Shared.Syntax.MemberCopyOuter<int>.Scope ints = new global::Kassyi.Curius.Tests.Shared.Syntax.MemberCopyOuter<int>.Scope
 {
 Log = result,
 Slot = 2
 };
 using global::Kassyi.Curius.Tests.Shared.Syntax.MemberCopyOuter<global::System.Int32>.Scope.__curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberCopyOuter_a1__Scope__System_x00002eIDisposable_x00002eDispose __curius_using_resource_3 = new global::Kassyi.Curius.Tests.Shared.Syntax.MemberCopyOuter<global::System.Int32>.Scope.__curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberCopyOuter_a1__Scope__System_x00002eIDisposable_x00002eDispose(ref ints);
+{
+{
 global::Kassyi.Curius.Tests.Shared.Syntax.MemberCopyOuter<long>.Scope longs = new global::Kassyi.Curius.Tests.Shared.Syntax.MemberCopyOuter<long>.Scope
 {
 Log = result,
 Slot = 3
 };
 using global::Kassyi.Curius.Tests.Shared.Syntax.MemberCopyOuter<global::System.Int64>.Scope.__curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberCopyOuter_a1__Scope__System_x00002eIDisposable_x00002eDispose __curius_using_resource_4 = new global::Kassyi.Curius.Tests.Shared.Syntax.MemberCopyOuter<global::System.Int64>.Scope.__curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberCopyOuter_a1__Scope__System_x00002eIDisposable_x00002eDispose(ref longs);
+{
+}
+}
+}
+}
+
 __curius_ctx.__curius_state = -1;
 return;
 }
@@ -3610,9 +3615,6 @@ __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibMacroGuard __curius_tmp{}; 
 ());
 try
 {
-__curius_state=-1;
-goto __curius_using_exit_0_0;
-goto __curius_using_done_0;
 }
 catch (...)
 {
@@ -3628,12 +3630,10 @@ __curius_using_dispose_failed();
 __curius_using_leave(__curius_using_outer);
 throw;
 }
-__curius_using_exit_0_0:
-__curius_id_1_guard.__curius_dispose();
-return;
-__curius_using_done_0:
 __curius_id_1_guard.__curius_dispose();
 }
+__curius_state=-1;
+return;
 }
 }
 #undef __curius_state
@@ -3742,12 +3742,17 @@ switch (__curius_ctx.__curius_state)
 {
 case 0:
 {
+{
 global::Kassyi.Curius.Tests.DeviceLibrary.LibMacroGuard guard = new global::Kassyi.Curius.Tests.DeviceLibrary.LibMacroGuard
 {
 Log = result,
 X = 10
 };
 using global::Kassyi.Curius.Tests.DeviceLibrary.LibMacroGuard.__curius_managed_using_Kassyi__Curius__Tests__DeviceLibrary__LibMacroGuard__Dispose __curius_using_resource_0 = new global::Kassyi.Curius.Tests.DeviceLibrary.LibMacroGuard.__curius_managed_using_Kassyi__Curius__Tests__DeviceLibrary__LibMacroGuard__Dispose(ref guard);
+{
+}
+}
+
 __curius_ctx.__curius_state = -1;
 return;
 }
@@ -5650,9 +5655,6 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberCopyOptionalScope __cur
 ());
 try
 {
-__curius_state=-1;
-goto __curius_using_exit_0_0;
-goto __curius_using_done_0;
 }
 catch (...)
 {
@@ -5668,12 +5670,10 @@ __curius_using_dispose_failed();
 __curius_using_leave(__curius_using_outer);
 throw;
 }
-__curius_using_exit_0_0:
-__curius_id_3_scope.__curius_dispose();
-return;
-__curius_using_done_0:
 __curius_id_3_scope.__curius_dispose();
 }
+__curius_state=-1;
+return;
 }
 }
 #undef __curius_state
@@ -5797,12 +5797,17 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(result, 2,
 some?.__curius_managed_Kassyi__Curius__Tests__Shared__Syntax__MemberCopyOptional__Store(result, 3);
 none?.__curius_managed_Kassyi__Curius__Tests__Shared__Syntax__MemberCopyOptional__Store(result, 4);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(result, 5, some?.__curius_managed_Kassyi__Curius__Tests__Shared__Syntax__MemberCopyOptional__Plus_a1<int>(1) ?? -5, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberCopyKernels__ConditionalCallKernel + 4);
+{
 global::Kassyi.Curius.Tests.Shared.Syntax.MemberCopyOptionalScope scope = new global::Kassyi.Curius.Tests.Shared.Syntax.MemberCopyOptionalScope
 {
 Log = result,
 Value = some
 };
 using global::Kassyi.Curius.Tests.Shared.Syntax.MemberCopyOptionalScope.__curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberCopyOptionalScope__Dispose __curius_using_resource_0 = new global::Kassyi.Curius.Tests.Shared.Syntax.MemberCopyOptionalScope.__curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberCopyOptionalScope__Dispose(ref scope);
+{
+}
+}
+
 __curius_ctx.__curius_state = -1;
 return;
 }

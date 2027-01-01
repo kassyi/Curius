@@ -10,6 +10,7 @@ namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 public class SpanAcrossStatesDiagnosticsTests
 {
     private const string TestCase = "Diagnostics/SpanAcrossStates.cu.cs";
+    private const string ArgumentTestCase = "Diagnostics/RefStructArgumentAcrossStates.cu.cs";
 
     private static string Curi0039 => CuriusDiagnostics.CrossBarrierRefStructProhibited.Id;
 
@@ -56,5 +57,37 @@ public class SpanAcrossStatesDiagnosticsTests
 
         // The CUDA dialect keeps every thread on the GPU and splits nothing (#929): only the analyzer reports
         Assert.Equal([(DiagnosticOrigin.Analyzer, 18, 19, 18, 22)], diagnostics.Ranges(Curi0039));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task RefStructArgument_WithoutCpuStacks_ReportsCuri0039WithTheTextOfTheArgument()
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(ArgumentTestCase, "Cpu");
+
+        // mutant: SpanAcrossStates.EventWalker.TryGetKey asking for a symbol -> nothing is reported (CS1061 in a build)
+        // mutant: StateMachineOnlyFormFinder.GetReportedName always the identifier -> __curius_arg_temp_0 in the message
+        Assert.Equal(
+            [
+                (DiagnosticOrigin.Generator, 34, 21, 37, 10),
+                (DiagnosticOrigin.Generator, 44, 22, 44, 39)
+            ],
+            diagnostics.Ranges(Curi0039));
+        var messages = diagnostics.Where(static d => d.Id == Curi0039).Select(static d => d.Message).ToArray();
+        Assert.Contains("'new ArgumentCursor { Position = t }'", messages[0], StringComparison.Ordinal);
+        Assert.Contains("'data.AsSpan(t, 1)'", messages[1], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public async Task RefStructArgument_WithCpuStacks_IsNotReported()
+    {
+        var compilation = RoslynTestUtility.CreateCompilation(RoslynTestUtility.ReadTestCase(ArgumentTestCase));
+
+        var run = await KernelDiagnostics.RunCompilationAsync(
+            compilation, "Cpu",
+            new Dictionary<string, string> { ["build_property.CuriusNativeStacksAvailable"] = "true" });
+
+        Assert.DoesNotContain(run.Analyzer.Concat(run.Generator), static d => d.Severity == DiagnosticSeverity.Error);
     }
 }

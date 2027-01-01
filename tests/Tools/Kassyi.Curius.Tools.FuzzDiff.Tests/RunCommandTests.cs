@@ -201,13 +201,13 @@ public class RunCommandTests
     [Scenario(TestScenario.Boundary)]
     public void ParseJsonLines_MixedConsoleOutput_KeepsOnlyJsonObjects()
     {
-        var events = FuzzRunProcess.ParseJsonLines(
+        var events = KernelBatchProcess.ParseJsonLines(
             "building...\r\n{\"status\":\"failed\",\"kernel\":\"K1\"}\n{not json}\n[1,2]\n  {\"status\":\"ok\"}  \n");
 
         // mutant: a line that starts and ends with a brace but is not JSON throws, or an array is read as an event
         Assert.Equal(2, events.Count);
-        Assert.Equal("K1", FuzzRunProcess.GetString(events[0], "kernel"));
-        Assert.Equal("ok", FuzzRunProcess.GetString(events[1], "status"));
+        Assert.Equal("K1", KernelBatchProcess.GetString(events[0], "kernel"));
+        Assert.Equal("ok", KernelBatchProcess.GetString(events[1], "status"));
     }
 
     [Fact]

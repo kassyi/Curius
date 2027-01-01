@@ -57,7 +57,7 @@ public static partial class GenericShadowNameKernels
         r[0] = a.V.Y + a.Extra;
         r[1] = b.V.Y + b.Extra;
     }
-
+#pragma warning disable CS8629 // Value read through an array element, which C# does not track, is the form under test
     // r = [xs[0].V.Y + xs[0].Extra, ys[0].V.Y + ys[0].Extra]
     [GpuKernel]
     public static void NullableArraysKernel(float[] r, ShadowBox<int>?[] xs, ShadowBox<long>?[] ys)
@@ -65,7 +65,7 @@ public static partial class GenericShadowNameKernels
         r[0] = xs[0].HasValue ? xs[0].Value.V.Y + xs[0].Value.Extra : -1f;
         r[1] = ys[0].HasValue ? ys[0].Value.V.Y + ys[0].Value.Extra : -1f;
     }
-
+#pragma warning restore CS8629
     // r = [a.W.Y + a.Extra, b.W.Y + b.Extra]
     [GpuKernel]
     public static void NestedInGenericStructKernel(float[] r, ShadowParent<int>.Inner a, ShadowParent<long>.Inner b)

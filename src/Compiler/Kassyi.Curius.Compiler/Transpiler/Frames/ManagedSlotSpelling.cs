@@ -12,6 +12,7 @@ namespace Kassyi.Curius.Compiler.Transpiler.Frames;
 /// </param>
 /// <param name="Initializer">
 /// For a <see cref="FrameSlotKind.SharedMemory"/> slot, the initializer (<c>= ...</c>) written with its declaration
-/// before the state switch, without trivia; otherwise null.
+/// before the state switch, without trivia; for a <see cref="FrameSlotKind.Redeclared"/> slot that is a copy of a
+/// parameter, that parameter (<see cref="LoweredStateMachine.ParameterCopies"/>); otherwise null.
 /// </param>
 internal sealed record ManagedSlotSpelling(string? WrittenType, bool NamesPointer, string? Initializer);

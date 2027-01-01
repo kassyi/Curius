@@ -69,12 +69,14 @@ async function readOpen(repo, signal, run = gh) {
     return Promise.all(nodes.map(async node => {
         const at = `repos/${repo}/pulls/${node.number}`;
         let unreadable;
+        let commitsCut = false;
         const whole = async (first, total, endpoint, filter) => {
             if (total <= first.length) return first;
             try {
                 return await restList(`${at}/${endpoint}`, filter, total, signal, run);
             } catch (error) {
                 unreadable = error.message;
+                if (endpoint === 'commits') commitsCut = true;
                 return first;
             }
         };
@@ -85,7 +87,7 @@ async function readOpen(repo, signal, run = gh) {
         ]);
         return {
             number: node.number, title: node.title, draft: node.isDraft, mergeable: node.mergeable,
-            base: node.baseRefName, head: node.headRefOid, commits, files, unreadable,
+            base: node.baseRefName, head: node.headRefOid, commits, files, unreadable, commitsCut,
             failing: rules.hasFailedCheck(node.last.nodes[0]?.commit.statusCheckRollup?.contexts.nodes || []),
             reviewed: node.labels.nodes.some(l => l.name === 'agent-reviewed' || l.name === 'human-reviewed'),
         };
@@ -137,6 +139,24 @@ function defaultEnvironment() {
     return { repo, originRepo: originOnce, currentName, readOpen, isManager, log: defaultLog() };
 }
 
+// The denial of a merge that contains drafts, or for which nobody can tell.
+function draftText(pr, { why, drafts }) {
+    const taken = new Set(pr.commits);
+    const moved = drafts.filter(draft => !taken.has(draft.head));
+    return [
+        `#${pr.number} (${pr.title}) is not merged: ${why}. A recorded exception does not count here.`,
+        ...drafts.map(draft => `- #${draft.number} (${draft.title}): ${taken.has(draft.head) ? 'all its commits' : 'some of its commits'}`),
+        ...(drafts.length === 0 ? ['Try again; if it stays, ask the user.'] : [
+            'A draft is unfinished, or the user wants to see or hold it. Build the batch again without it, or ask the user. Do '
+                + 'not mark it ready to get past this check.']),
+        ...(moved.length === 0 ? [] : [
+            `${moved.map(draft => `#${draft.number}`).join(', ')} may only be stacked on an older head of a pull request in this `
+                + 'merge. Then the chat of the draft merges the current head of that pull request into it, or closes the draft '
+                + 'when it is an old batch; after that, try again. Never do so when that pull request is stacked on the '
+                + 'draft: the merge would still contain commits of the draft.']),
+    ].join('\n');
+}
+
 function denialText(pr, verdict) {
     return [
         `#${pr.number} (${pr.title}), ${rules.countedLines(pr)} lines, is not merged alone: ${verdict.why}.`,
@@ -156,9 +176,11 @@ async function isHere(merge, env, signal) {
     return same(name.split('/')[0], env.repo.split('/')[0]) && same(await env.currentName(name, signal), env.repo);
 }
 
-// The reason to deny a command that runs the merges `found`, or null. Throws when GitHub cannot be read; the caller
+// The reason to deny a command that runs the merges `all`, or null. Throws when GitHub cannot be read; the caller
 // denies then.
-async function mergeProblem(found, session, env, signal) {
+async function mergeProblem(all, session, env, signal) {
+    // The same merge can be found many times, and isHere may start git for each
+    const found = [...new Map(all.map(merge => [JSON.stringify([merge.number, merge.repo, merge.dir]), merge])).values()];
     const here = await Promise.all(found.map(merge => isHere(merge, env, signal)));
     const merges = found.filter((_, i) => here[i]);
     if (merges.length === 0) return null;
@@ -175,6 +197,10 @@ async function mergeProblem(found, session, env, signal) {
         const pr = open.find(p => p.number === number);
         if (pr === undefined) {
             problems.push(`#${number} is not an open pull request of ${env.repo}. Name another repository with -R.`);
+            continue;
+        }
+        if (verdict.drafts !== undefined) {
+            problems.push(draftText(pr, verdict));
             continue;
         }
         const exception = env.log.read().find(r => r.event === 'allow' && r.number === number && r.head === pr.head);

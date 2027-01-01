@@ -178,7 +178,7 @@ public abstract class StateMachineTestBase
 | `tests/Compiler/` | Curius end-to-end suites: `Kassyi.Curius.Tests.Shared` (shared project), `.Cpu`, `.Cuda`, `.Integration`, `Kassyi.Curius.DocTest`; `Kassyi.Curius.Compiler.Generators.Tests` (the build-time generator tool `src/Compiler/Kassyi.Curius.Compiler.Generators`, run in process) |
 | `tests/Shared/` | Test infrastructure: `Kassyi.Curius.Tests.Infrastructure`, `Kassyi.Curius.Tests.Infrastructure.Tests` (the memory budget watchdog, including a child `dotnet test` run that breaches a small budget), `Kassyi.Curius.Tests.Generators` |
 | `tests/Stdlib/` | `Kassyi.Curius.Stdlib.GpuMath.Tests` |
-| `tests/Tools/` | `Kassyi.Curius.Tools.CollectEnv.Tests` (runs `tools/collect-env/collect-env.cs` as a process), `Kassyi.Curius.Tools.FuzzDiff.Tests` (in-memory determinism, Roslyn/Curius diagnostics, oracle guard, and mutant-catching tests for `tools/fuzz-diff/`) |
+| `tests/Tools/` | `Kassyi.Curius.Tools.CollectEnv.Tests` (runs `tools/collect-env/collect-env.cs` as a process), `Kassyi.Curius.Tools.FuzzDiff.Tests` (in-memory determinism, Roslyn/Curius diagnostics, oracle guard, and mutant-catching tests for `tools/fuzz-diff/`), `Kassyi.Curius.Tools.Probe.Tests` (case files, options, error logs and the C# run of `tools/probe/`; to try a few kernels on the CPU paths against plain C# without a project, run `just probe <case.cs>`) |
 | `tests/ZeroAlloc/` | `Kassyi.ZeroAlloc.Linq.Tests` |
 | `tests/Apps/` | `Kassyi.Curius.Benchmarks.Tests` |
 

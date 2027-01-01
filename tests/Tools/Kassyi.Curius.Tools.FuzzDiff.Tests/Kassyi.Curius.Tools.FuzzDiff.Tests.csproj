@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <Using Include="Kassyi.Curius.Tools.KernelBatch" />
     <Using Include="Kassyi.Curius.Tests.Shared.Helpers" />
     <Compile Include="..\..\Compiler\Kassyi.Curius.Tests.Shared\Differential\Harness\*.cs" Exclude="..\..\Compiler\Kassyi.Curius.Tests.Shared\Differential\Harness\KnownDivergences.cs" />
     <Compile Include="..\..\Compiler\Kassyi.Curius.Tests.Cpu\Differential\Harness\*.Cpu.cs" />

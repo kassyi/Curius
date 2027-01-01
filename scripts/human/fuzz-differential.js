@@ -3,9 +3,10 @@
 
 /*
  * fuzz-differential.js - facade of the differential kernel fuzzer.
- * Builds tools/fuzz-diff and passes every argument to `fuzz-diff run` (which also handles --compare-base), then
- * returns its exit code. All logic (options, batches, builds, runs, reduction, findings) is in tools/fuzz-diff;
- * run with --help for the options. Usage: node scripts/human/fuzz-differential.js [options]
+ * Builds tools/fuzz-diff and passes every argument to `fuzz-diff run` (which also handles --compare-base), or to
+ * `fuzz-diff matrix` when the first one is `matrix`, then returns its exit code. All logic (options, batches, builds,
+ * runs, reduction, findings) is in tools/fuzz-diff; run with --help for the options.
+ * Usage: node scripts/human/fuzz-differential.js [matrix] [options]
  */
 
 const path = require('path');
@@ -34,6 +35,7 @@ function buildTool() {
 }
 
 const argv = process.argv.slice(2);
+const command = argv[0] === 'matrix' ? argv.shift() : 'run';
 const isHelp = argv.includes('--help') || argv.includes('-h');
 const isCompare = argv.some((a) => a === '--compare-base' || a.startsWith('--compare-base='));
 if (!isHelp) {
@@ -47,7 +49,7 @@ buildTool();
 // process and its parent let the tool recognize a GPU lock that scripts/human/gpu-lock.js took for this run.
 const runArgs = [
   'run', '--project', toolProject, '-c', 'Debug', '--no-build', '--',
-  'run', '--repo-root', repoRoot, ...argv,
+  command, '--repo-root', repoRoot, ...argv,
 ];
 const result = spawnSync('dotnet', runArgs, {
   cwd: repoRoot,

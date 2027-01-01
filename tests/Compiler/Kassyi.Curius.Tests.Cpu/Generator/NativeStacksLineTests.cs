@@ -10,7 +10,7 @@ namespace Kassyi.Curius.Tests.Cpu.Generator;
 
 /// <summary>
 /// The generator decides per native module whether it runs on native stacks, and the prelude and the line on line 2 of
-/// each unit (<see cref="NativeStacksLine"/>, which the build task reads) follow that one decision.
+/// each unit (<c>NativeStacksLine</c>, which the build task reads) follow that one decision.
 /// </summary>
 [Category(TestCategory.Compiler)]
 [TestTarget(ExecutionTarget.CpuExecution)]

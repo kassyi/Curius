@@ -419,6 +419,14 @@ internal sealed class IrSpillPlanner
             return;
         }
 
+        // [WHY] Building a tuple has no effect of its own, so its elements are kept instead of the tuple: (p, null)
+        // has no natural type for a temporary, and an element that stays in place needs none
+        if (IrStayInPlace.WithoutBuiltInImplicitConversions(operand) is IrTuple tuple)
+        {
+            PlanTupleElements(tuple, context, steps);
+            return;
+        }
+
         if (_marks.Holds(operand))
         {
             PlanValue(operand, steps);
@@ -433,6 +441,21 @@ internal sealed class IrSpillPlanner
         if (!IrStayInPlace.Stays(operand, context.Others, context.Later, Compilation))
         {
             Spill(operand, context, steps);
+        }
+    }
+
+    // Each element is evaluated before the later elements and before what comes after the tuple
+    private void PlanTupleElements(IrTuple tuple, in IrSpillContext context,
+        ImmutableArray<IrSpillStep>.Builder steps)
+    {
+        IrExpression[] elements = [.. tuple.Elements];
+        var effects = IrOperandLists.EffectsOf(elements, Compilation);
+        for (var index = 0; index < elements.Length; index++)
+        {
+            var later = IrOperandLists.Union(effects, index + 1, effects.Length);
+            var others = IrOperandLists.Union(effects, 0, index).Union(later);
+            PlanValueBefore(elements[index],
+                context with { Others = context.Others.Union(others), Later = context.Later.Union(later) }, steps);
         }
     }
 
@@ -454,7 +477,7 @@ internal sealed class IrSpillPlanner
             return;
         }
 
-        steps.Add(new IrSpillValue(operand, context.Role, context.ForcedByConditional));
+        steps.Add(new IrSpillValue(IrStayInPlace.ValueToKeep(operand), context.Role, context.ForcedByConditional));
     }
 
     // C# finds the target, reads it, then evaluates the value: with a split in the value, the parts of the target and

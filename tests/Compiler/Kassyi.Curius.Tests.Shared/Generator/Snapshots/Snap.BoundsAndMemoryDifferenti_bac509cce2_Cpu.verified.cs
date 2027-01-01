@@ -3492,7 +3492,7 @@ bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_indices;
 CuriusArray<int> __curius_id_1_dst;
 int __curius_id_2_rows;
-int* __curius_id_3_smem;
+__curius_shared_memory<int> __curius_id_3_smem;
 int __curius_id_4_tid;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Differential__BoundsAndMemoryDifferentialKernels__SharedMemoryBoundsKernel(const CuriusArray<int>& __curius_in___curius_id_0_indices, const CuriusArray<int>& __curius_in___curius_id_1_dst, int __curius_in___curius_id_2_rows, __curius_context_Kassyi__Curius__Tests__Shared__Differential__BoundsAndMemoryDifferentialKernels__SharedMemoryBoundsKernel* __curius_ctx){
@@ -3510,7 +3510,7 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-__curius_ctx->__curius_id_3_smem={ (int*)__curius_allocate_smem_static(0xa22f252774fc2ff3ull, (16) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_3_smem={ __curius_new_smem_static<int>(0xa22f252774fc2ff3ull, 16) };
 __curius_ctx->__curius_id_4_tid=(int)(int)threadIdx.x;
 if(__curius_ctx->__curius_id_4_tid<16)
 {

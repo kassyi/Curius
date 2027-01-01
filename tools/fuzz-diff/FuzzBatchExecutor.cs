@@ -25,32 +25,11 @@ internal sealed record FuzzBatchResult(
 /// </summary>
 internal sealed class FuzzBatchExecutor(RunCommandOptions options, string? cudaArch)
 {
-    internal const int BuildTimeoutMs = 240_000;
-    internal const int RunTimeoutMs = 120_000;
-
     /// <summary>
     /// How long the CUDA run waits for the shared GPU lock before the CUDA stage of the batch is skipped. The run
-    /// itself still has <see cref="RunTimeoutMs"/> once it holds the lock.
+    /// itself still has <see cref="KernelBatchBuild.RunTimeoutMs"/> once it holds the lock.
     /// </summary>
     internal const int GpuLockWaitMinutes = 10;
-
-    /// <summary>
-    /// Gets the arguments of a Debug <c>dotnet build</c>; <c>--no-restore</c> when <paramref name="restoredAssets"/>.
-    /// </summary>
-    internal static List<string> BuildArguments(string project, bool restoredAssets, params string[] extra)
-    {
-        var args = new List<string>
-        {
-            "build", project, "-c", FuzzBatchWorkspaceWriter.Configuration, "-m:1", "-nodeReuse:false",
-        };
-        args.AddRange(extra);
-        if (restoredAssets)
-        {
-            args.Add("--no-restore");
-        }
-
-        return args;
-    }
 
     /// <summary>Generates, builds and runs the batch with the fuzz seed <paramref name="seedHex"/>.</summary>
     internal FuzzBatchResult RunSingleBatch(int batchIndex, string seedHex)
@@ -73,7 +52,7 @@ internal sealed class FuzzBatchExecutor(RunCommandOptions options, string? cudaA
     {
         if (!FuzzRandom.TryParseSeed(seedHex, out ulong seed))
         {
-            throw new FuzzRunAbortException($"Invalid batch seed {seedHex}.");
+            throw new KernelBatchAbortException($"Invalid batch seed {seedHex}.");
         }
 
         var generation = options.Generation;
@@ -95,11 +74,11 @@ internal sealed class FuzzBatchExecutor(RunCommandOptions options, string? cudaA
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or ArgumentException)
         {
-            throw new FuzzRunAbortException($"fuzz-diff gen failed on seed {seedHex}: {ex.Message}");
+            throw new KernelBatchAbortException($"fuzz-diff gen failed on seed {seedHex}: {ex.Message}");
         }
     }
 
-    private BatchStage CpuStage(FuzzBatchProject project)
+    private BatchStage CpuStage(KernelBatchProject project)
     {
         bool managedOnly = options.Profile == FuzzProfile.Managed;
         string firstPath = managedOnly ? "Managed" : "Native";
@@ -123,10 +102,10 @@ internal sealed class FuzzBatchExecutor(RunCommandOptions options, string? cudaA
             BuildFailurePaths: [firstPath],
             HangPaths: managedOnly ? ["Managed"] : ["Managed", "Native"],
             CrashPaths: [firstPath],
-            Run: () => FuzzRunProcess.Run("dotnet", runArgs, options.Paths.RepoRoot, RunTimeoutMs));
+            Run: () => KernelBatchProcess.Run("dotnet", runArgs, options.Paths.RepoRoot, KernelBatchBuild.RunTimeoutMs));
     }
 
-    private BatchStage CudaStage(FuzzBatchProject project) =>
+    private BatchStage CudaStage(KernelBatchProject project) =>
         new(
             Name: "cuda",
             Dialect: "Cuda",
@@ -147,8 +126,8 @@ internal sealed class FuzzBatchExecutor(RunCommandOptions options, string? cudaA
         List<FuzzStageFailure> stageFailures)
     {
         var project = stage.Project;
-        var buildArgs = BuildArguments(project.ProjectPath, File.Exists(project.AssetsFile), stage.ExtraBuildArguments);
-        var build = FuzzRunProcess.Run("dotnet", buildArgs, options.Paths.RepoRoot, BuildTimeoutMs);
+        var buildArgs = KernelBatchBuild.BuildArguments(project.ProjectPath, File.Exists(project.AssetsFile), stage.ExtraBuildArguments);
+        var build = KernelBatchProcess.Run("dotnet", buildArgs, options.Paths.RepoRoot, KernelBatchBuild.BuildTimeoutMs);
         if (build.Status != 0)
         {
             string status = build.TimedOut ? "hang" : "compile_error";
@@ -161,17 +140,17 @@ internal sealed class FuzzBatchExecutor(RunCommandOptions options, string? cudaA
             return [];
         }
 
-        if (stage.Run() is not FuzzProcessResult run)
+        if (stage.Run() is not KernelProcessResult run)
         {
             Console.Out.WriteLine(
                 $"[fuzz-diff] Batch {batchIndex + 1} ({seedHex}): {stage.Label} stage skipped (GPU busy).");
             return [];
         }
 
-        var events = FuzzRunProcess.ParseJsonLines(run.Stdout);
+        var events = KernelBatchProcess.ParseJsonLines(run.Stdout);
         if (run.TimedOut)
         {
-            var timeout = new JsonObject { ["timeoutMs"] = RunTimeoutMs };
+            var timeout = new JsonObject { ["timeoutMs"] = KernelBatchBuild.RunTimeoutMs };
             var details = StageDetails(stage, "hang", stage.HangPaths, seedHex, run, timeout);
             stageFailures.Add(new FuzzStageFailure($"{stage.Name}_hang", details));
         }
@@ -187,15 +166,15 @@ internal sealed class FuzzBatchExecutor(RunCommandOptions options, string? cudaA
 
     // Runs the CUDA batch, under scripts/human/gpu-lock.js unless the lock is skipped or already held. Returns null
     // when the lock wait timed out: the GPU was busy, which is no finding.
-    private FuzzProcessResult? RunCuda(FuzzBatchProject project)
+    private KernelProcessResult? RunCuda(KernelBatchProject project)
     {
         string repoRoot = options.Paths.RepoRoot;
-        bool useLock = !options.NoGpuLock && !FuzzRunProcess.IsAlreadyInsideGpuLock(repoRoot);
+        bool useLock = !options.NoGpuLock && !FuzzGpuLock.IsAlreadyInsideGpuLock(repoRoot);
         if (!useLock)
         {
             var runArgs = new List<string> { "exec", project.OutputDll };
             AddInputSeed(runArgs);
-            return FuzzRunProcess.Run("dotnet", runArgs, repoRoot, RunTimeoutMs);
+            return KernelBatchProcess.Run("dotnet", runArgs, repoRoot, KernelBatchBuild.RunTimeoutMs);
         }
 
         string lockScript = Path.Combine(repoRoot, "scripts", "human", "gpu-lock.js");
@@ -208,8 +187,8 @@ internal sealed class FuzzBatchExecutor(RunCommandOptions options, string? cudaA
             "--timeout-minutes", GpuLockWaitMinutes.ToString(CultureInfo.InvariantCulture),
             "--", $"dotnet exec \"{project.OutputDll}\"{inputSeedArg}",
         ];
-        var run = FuzzRunProcess.Run("node", lockArgs, repoRoot, (GpuLockWaitMinutes * 60_000) + RunTimeoutMs);
-        return FuzzRunProcess.IsGpuLockWaitTimeout(run) ? null : run;
+        var run = KernelBatchProcess.Run("node", lockArgs, repoRoot, (GpuLockWaitMinutes * 60_000) + KernelBatchBuild.RunTimeoutMs);
+        return FuzzGpuLock.IsGpuLockWaitTimeout(run) ? null : run;
     }
 
     private void AddInputSeed(List<string> args)
@@ -227,7 +206,7 @@ internal sealed class FuzzBatchExecutor(RunCommandOptions options, string? cudaA
         string status,
         string[] failingPaths,
         string seedHex,
-        FuzzProcessResult result,
+        KernelProcessResult result,
         JsonObject? extra = null)
     {
         var paths = new JsonArray();
@@ -268,12 +247,12 @@ internal sealed class FuzzBatchExecutor(RunCommandOptions options, string? cudaA
         string Name,
         string Dialect,
         string Label,
-        FuzzBatchProject Project,
+        KernelBatchProject Project,
         string[] ExtraBuildArguments,
         string[] BuildFailurePaths,
         string[] HangPaths,
         string[] CrashPaths,
-        Func<FuzzProcessResult?> Run);
+        Func<KernelProcessResult?> Run);
 }
 
 /// <summary>Merges the failures that the CPU and the CUDA run report for the same kernel into one failure.</summary>
@@ -310,13 +289,13 @@ internal sealed class FuzzFailureMerger
     {
         foreach (var ev in events)
         {
-            string? status = FuzzRunProcess.GetString(ev, "status");
+            string? status = KernelBatchProcess.GetString(ev, "status");
             if (status is not ("failed" or "harness_error"))
             {
                 continue;
             }
 
-            string? kernel = FuzzRunProcess.GetString(ev, "kernel");
+            string? kernel = KernelBatchProcess.GetString(ev, "kernel");
             if (string.IsNullOrEmpty(kernel))
             {
                 _batchFailures.Add(new FuzzStageFailure($"{stagePrefix}_batch", ev));

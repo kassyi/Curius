@@ -548,11 +548,13 @@ public class ManagedRaceDetectorRangeTests
         const long length = 2_147_483_000L;
         var probe = new ManagedRaceProbe();
 
+#pragma warning disable CS8778 // The case needs addresses above 4 GB, and nint has 64 bits on every supported platform
         probe.BeginLaunch(new ManagedRaceRange((nint)start, (nint)length, 1, "big"));
         probe.BeginBlock();
         probe.Write(0, (nint)(start + length - 1), 1);
 
         var exception = Race(() => probe.Write(33, (nint)(start + length - 1), 1));
+#pragma warning restore CS8778
         Assert.Contains("element 2147482999 of big (1 bytes)", exception.Message, StringComparison.Ordinal);
     }
 
@@ -561,6 +563,7 @@ public class ManagedRaceDetectorRangeTests
     public void Access_OverlappingArgumentsThatMergeToMoreThanIntMaxValueElements_IsCheckedAtItsElement()
     {
         const long start = 0x1000000000L;
+#pragma warning disable CS8778 // The case needs addresses above 4 GB, and nint has 64 bits on every supported platform
         var probe = Start(
             new ManagedRaceRange((nint)start, (nint)1_500_000_000L, 1, "a"),
             new ManagedRaceRange((nint)(start + 1_450_000_000L), (nint)1_500_000_000L, 1, "b"),
@@ -571,6 +574,7 @@ public class ManagedRaceDetectorRangeTests
 
         var first = Race(() => probe.Write(33, (nint)(start + 200_000_000L), 1));
         var second = Race(() => probe.Write(33, (nint)(start + 4_000_000_000L), 1));
+#pragma warning restore CS8778
 
         Assert.Contains("element 200000000 of a (1 bytes)", first.Message, StringComparison.Ordinal);
         Assert.Contains("element 1100000000 of c (1 bytes)", second.Message, StringComparison.Ordinal);

@@ -591,10 +591,9 @@ internal static class CyclePlanner
                 headerNode,
                 new RangeCheck(statements, region.First, region.Last).Contains);
             var backOnlyGates = FindBackOnlyBranchGates(members, backJumps, constantCondition, enterScopedStatements);
-            if (!HasOnlyAllowedParents(backJumps, members, flow, owner, switchesWithJoins, enterScopedStatements) ||
+            if (!HasOnlyAllowedParents(backJumps, members, flow, owner, switchesWithJoins) ||
                 !TryKeepAllowedExitGates(
-                    exitGates, backOnlyGates, members, flow, owner, switchesWithJoins, enterScopedStatements,
-                    out exitGates))
+                    exitGates, backOnlyGates, members, flow, owner, switchesWithJoins, out exitGates))
             {
                 continue;
             }
@@ -632,14 +631,13 @@ internal static class CyclePlanner
         StatementFlow flow,
         SyntaxNode owner,
         HashSet<SwitchStatementSyntax> switchesWithJoins,
-        bool enterScopedStatements,
         out ImmutableHashSet<StatementSyntax> kept)
     {
         var keptBuilder = ImmutableHashSet.CreateBuilder<StatementSyntax>();
         kept = exitGates;
         foreach (var gate in exitGates)
         {
-            if (HasAllowedAncestors(gate, owner, switchesWithJoins, enterScopedStatements) &&
+            if (HasAllowedAncestors(gate, owner, switchesWithJoins) &&
                 !IsInsideNonNaturalLoopWithJump(gate, owner, flow, members))
             {
                 keptBuilder.Add(gate);
@@ -1121,12 +1119,11 @@ internal static class CyclePlanner
         ImmutableHashSet<FlowNode> members,
         StatementFlow flow,
         SyntaxNode owner,
-        HashSet<SwitchStatementSyntax> switchesWithJoins,
-        bool enterScopedStatements)
+        HashSet<SwitchStatementSyntax> switchesWithJoins)
     {
         foreach (var backJump in backJumps)
         {
-            if (!HasAllowedAncestors(backJump, owner, switchesWithJoins, enterScopedStatements))
+            if (!HasAllowedAncestors(backJump, owner, switchesWithJoins))
             {
                 return false;
             }
@@ -1144,7 +1141,7 @@ internal static class CyclePlanner
 
             var candidateGate = list[index + 1];
             if (CyclePlan.IsGateTransition(flow, members, backJumps, memberStatement, candidateGate) &&
-                (!HasAllowedAncestors(candidateGate, owner, switchesWithJoins, enterScopedStatements) ||
+                (!HasAllowedAncestors(candidateGate, owner, switchesWithJoins) ||
                  IsInsideNonNaturalLoopWithJump(candidateGate, owner, flow, members)))
             {
                 return false;
@@ -1179,8 +1176,7 @@ internal static class CyclePlanner
     private static bool HasAllowedAncestors(
         SyntaxNode node,
         SyntaxNode owner,
-        HashSet<SwitchStatementSyntax> switchesWithJoins,
-        bool enterScopedStatements)
+        HashSet<SwitchStatementSyntax> switchesWithJoins)
     {
         for (var current = node.Parent; current != null; current = current.Parent)
         {
@@ -1199,7 +1195,7 @@ internal static class CyclePlanner
                 continue;
             }
 
-            if (enterScopedStatements && current is UsingStatementSyntax or FixedStatementSyntax)
+            if (current is UsingStatementSyntax or FixedStatementSyntax)
             {
                 continue;
             }
@@ -1297,6 +1293,7 @@ internal static class CyclePlanner
                      n is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax)))
         {
             if (node is GotoStatementSyntax gotoStatement &&
+                !StaysInside(gotoStatement, inner) &&
                 IsForwardGotoIntoLexicalRange(gotoStatement, flow, statements, region, members))
             {
                 return true;
@@ -1305,6 +1302,12 @@ internal static class CyclePlanner
 
         return false;
     }
+
+    // Whether the goto jumps to a label of statement, which the flow graph keeps as one node
+    private static bool StaysInside(GotoStatementSyntax gotoStatement, StatementSyntax statement) =>
+        gotoStatement.Expression is IdentifierNameSyntax { Identifier.ValueText: var labelName } &&
+        ReconvergenceSyntax.FindLabel(gotoStatement, labelName) is { } label &&
+        ReconvergenceSyntax.IsInside(label, statement);
 
     private static bool IsForwardGotoIntoLexicalRange(
         GotoStatementSyntax gotoStatement,
@@ -1415,7 +1418,7 @@ internal static class CyclePlanner
             }
 
             var backJumps = liveBackJumps.ToImmutable();
-            if (!HasOnlyRewritableLoopBackJumpParents(backJumps, loop, enterScopedStatements))
+            if (!HasOnlyRewritableLoopBackJumpParents(backJumps, loop))
             {
                 continue;
             }
@@ -1442,7 +1445,7 @@ internal static class CyclePlanner
                 if (CyclePlan.IsGateTransition(flow, members, memberStatement, candidateGate) &&
                     CyclePlan.HasBackJumpInside(backJumps, memberStatement))
                 {
-                    if (!HasAllowedLoopGateAncestors(candidateGate, loop, enterScopedStatements))
+                    if (!HasAllowedLoopGateAncestors(candidateGate, loop))
                     {
                         hasDisallowedGate = true;
                         break;
@@ -1460,9 +1463,9 @@ internal static class CyclePlanner
                 foreach (var exitGate in LoopExitGates.Find(
                              flow, members, headerNode, backTarget, statement => ReconvergenceSyntax.IsInside(statement, body)))
                 {
-                    if (HasAllowedLoopGateAncestors(exitGate, loop, enterScopedStatements) ||
+                    if (HasAllowedLoopGateAncestors(exitGate, loop) ||
                         (!backOnlyGates.Contains(exitGate) &&
-                         HasAllowedLoopGateAncestors(exitGate, loop, enterScopedStatements, switchesWithJoins)))
+                         HasAllowedLoopGateAncestors(exitGate, loop, switchesWithJoins)))
                     {
                         gates.Add(exitGate);
                     }
@@ -1522,7 +1525,6 @@ internal static class CyclePlanner
     private static bool HasAllowedLoopGateAncestors(
         SyntaxNode node,
         StatementSyntax loop,
-        bool enterScopedStatements,
         HashSet<SwitchStatementSyntax>? switchesWithJoins = null)
     {
         for (var current = node.Parent; current != null; current = current.Parent)
@@ -1547,7 +1549,7 @@ internal static class CyclePlanner
                 continue;
             }
 
-            if (enterScopedStatements && current is UsingStatementSyntax or FixedStatementSyntax)
+            if (current is UsingStatementSyntax or FixedStatementSyntax)
             {
                 continue;
             }
@@ -1564,14 +1566,12 @@ internal static class CyclePlanner
 
     private static bool HasOnlyRewritableLoopBackJumpParents(
         ImmutableArray<ContinueStatementSyntax> backJumps,
-        StatementSyntax loop,
-        bool enterScopedStatements) =>
+        StatementSyntax loop) =>
         backJumps
             .AsStackEnumerable()
-            .All((loop, enterScopedStatements), static (backJump, state) =>
-                HasRewritableLoopAncestors(backJump, state.loop, state.enterScopedStatements));
+            .All(loop, static (backJump, target) => HasRewritableLoopAncestors(backJump, target));
 
-    private static bool HasRewritableLoopAncestors(SyntaxNode node, StatementSyntax loop, bool enterScopedStatements)
+    private static bool HasRewritableLoopAncestors(SyntaxNode node, StatementSyntax loop)
     {
         for (var current = node.Parent; current != null; current = current.Parent)
         {
@@ -1580,7 +1580,7 @@ internal static class CyclePlanner
                 return true;
             }
 
-            if (enterScopedStatements && current is UsingStatementSyntax or FixedStatementSyntax)
+            if (current is UsingStatementSyntax or FixedStatementSyntax)
             {
                 continue;
             }
@@ -1672,6 +1672,7 @@ internal static class CyclePlanner
                      n is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax)))
         {
             if (node is GotoStatementSyntax gotoStatement &&
+                !StaysInside(gotoStatement, inner) &&
                 IsForwardGotoToNonMemberInBody(gotoStatement, flow, body, members))
             {
                 return true;

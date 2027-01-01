@@ -37,4 +37,5 @@ Kassyi.Curius.Tests.Infrastructure.Tests: 320
 Kassyi.Curius.Tests.Integration: 128
 Kassyi.Curius.Tools.CollectEnv.Tests: 64
 Kassyi.Curius.Tools.FuzzDiff.Tests: 1728
+Kassyi.Curius.Tools.Probe.Tests: 128
 Kassyi.ZeroAlloc.Linq.Tests: 128

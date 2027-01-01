@@ -21,8 +21,10 @@ public class HostAliasGroupsTests
     // An element that holds a reference, 16 bytes
     private struct ReferenceHolder
     {
+#pragma warning disable CS0649 // Never assigned: the tests use only the size of the type and that it holds a reference
         public object? Value;
         public long Tag;
+#pragma warning restore CS0649
     }
 
     // (address, byte length, element size) per argument, read by the device as it is, alignment from the size

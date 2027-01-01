@@ -116,7 +116,7 @@ public static partial class LocalConstAcrossBarrierKernels
         Gpu.SyncThreads();
         result[tid] = Math.Max(ByteMax, tid);
     }
-
+#pragma warning disable CS1718 // Comparing a NaN constant with itself is the form under test
     [GpuKernel]
     public static void NanConstKernel(int[] result)
     {
@@ -125,7 +125,7 @@ public static partial class LocalConstAcrossBarrierKernels
         Gpu.SyncThreads();
         result[tid] = (NaN != NaN) ? 1 : 0;
     }
-
+#pragma warning restore CS1718
     [GpuKernel]
     public static void UlongConstMaskKernel(ulong[] result)
     {

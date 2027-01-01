@@ -72,6 +72,19 @@ jobs:
         if: runner.os == 'Windows'
         run: git config --system core.longpaths true
 
+      # The runner of GitHub has the priority class BelowNormal on Windows, and a process inherits it. MSBuild starts
+      # its worker nodes with Normal, so of the test hosts that "dotnet test" runs side by side, the one that its
+      # first process starts itself got almost no processor while the others filled all four. The steps are children
+      # of the runner, so raising it here gives every later step Normal
+      - name: Give the steps normal priority (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $runner = (Get-Process -Id $PID).Parent
+          Write-Output "$($runner.ProcessName): $($runner.PriorityClass)"
+          $runner.PriorityClass = 'Normal'
+
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

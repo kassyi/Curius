@@ -138,7 +138,11 @@ internal static class StructLayoutMethodEmitter
         using (writer.Scope())
         {
             writer.AppendLine("ref var origin = ref host;");
-            writer.AppendLine($"fixed (void* start = &origin, field = &origin.{name.Substring("host.".Length)})");
+            // The name without its "host."
+            var member = "host.".Length;
+            writer.Append("fixed (void* start = &origin, field = &origin.")
+                .Append(name, member, name.Length - member)
+                .AppendLine(")");
             using (writer.Scope())
             {
                 WriteBytes(writer, typeName, $"{HostStart} + (nint)((byte*)field - (byte*)start)", device);

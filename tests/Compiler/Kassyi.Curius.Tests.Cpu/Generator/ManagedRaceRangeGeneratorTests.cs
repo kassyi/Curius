@@ -67,9 +67,27 @@ public class ManagedRaceRangeGeneratorTests
     {
         var kernelFile = GetKernelFile(barrierModel: null);
 
-        Assert.Contains("ManagedGpuContext.ResetWarpExchange();\nglobal::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_begin_block();",
-            kernelFile.Replace("\r\n", "\n"), StringComparison.Ordinal);
+        Assert.True(HasAdjacentLines(kernelFile, "ManagedGpuContext.ResetWarpExchange();",
+            "global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_begin_block();"),
+            "no begin_block line right after ResetWarpExchange");
         Assert.Contains("__curius_race_barrier();", kernelFile, StringComparison.Ordinal);
+    }
+
+    // Whether a line that ends with firstEnd comes right before a line that starts with nextStart
+    private static bool HasAdjacentLines(string text, string firstEnd, string nextStart)
+    {
+        var isAfterFirst = false;
+        foreach (var line in text.AsSpan().EnumerateLines())
+        {
+            if (isAfterFirst && line.StartsWith(nextStart, StringComparison.Ordinal))
+            {
+                return true;
+            }
+
+            isAfterFirst = line.EndsWith(firstEnd, StringComparison.Ordinal);
+        }
+
+        return false;
     }
 
     [Fact]

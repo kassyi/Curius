@@ -36,6 +36,10 @@ namespace Kassyi.Curius.Compiler.Models;
 /// <param name="RunsOnNativeStack">
 /// Whether <see cref="NativeStackTranslator.ForKernel"/> emitted the native stack form for this kernel.
 /// </param>
+/// <param name="MemberCopies">
+/// The managed copies of the struct members that C# itself runs and the kernel reaches
+/// (<see cref="Transpiler.ManagedMemberCopyWriter"/>).
+/// </param>
 internal readonly record struct TranspiledKernelResult(
     HostClassHeader Class,
     KernelHostModel Host,

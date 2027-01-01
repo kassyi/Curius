@@ -47,7 +47,7 @@ internal static class ManagedCSharpTranspiler
         // A callee without a frame (a file-local type, CURI0119, or the diagnostics of the callee) leaves a body that
         // throws, and no call frames
         var callFrames = ManagedStateMachineAvailability.PlanCallFrames(callees, ExtensionBlocks.GetHostType(methodSymbol),
-            compilation, out var unavailable) ?? ImmutableArray<ManagedCallFrame>.Empty;
+            isUnsafe, compilation, out var unavailable) ?? ImmutableArray<ManagedCallFrame>.Empty;
         var raceNames = ManagedRaceSiteNames.Create(ManagedRaceSiteNames.StateMachineTag, methodSymbol);
         var rewriter = new ManagedExecutionRewriter(semanticModel, ManagedBodyKind.Kernel, accessors, isUnsafe,
             callFrames) { RaceFirstSiteName = raceNames.FirstSite, FailureNode = plan.FailureNode };
@@ -166,10 +166,14 @@ internal static class ManagedCSharpTranspiler
 
         var (localInits, regularFields, unhoistedLocals, renamedLocals, slots) =
             ManagedContextFields.ProcessContextFields(
-                lowered.ContextFields, semanticModel, functionName, lowered.LoweredBody);
+                lowered.ContextFields, semanticModel, functionName, lowered.LoweredBody, lowered.ParameterCopies);
         var copiedParameters = plan.GetCopiedParameters(lowered);
         var callees = GetCallees(lowered.CallSites, semanticModel);
-        var frame = new StateMachineFrame(copiedParameters, slots, callees, lowered.WarpSiteCount);
+        var frame = new StateMachineFrame(copiedParameters, slots, callees, lowered.WarpSiteCount)
+        {
+            KeptParameters = lowered.KeptParameters,
+            KeptArguments = ManagedKeptArguments.Plan(callees, methodSymbol, semanticModel.Compilation)
+        };
 
         var isUnsafe = ManagedStateMachineAvailability.NeedsUnsafe(methodSymbol, methodDecl) ||
                        ManagedStateMachineEmitter.HasPointerField(frame);
@@ -177,14 +181,21 @@ internal static class ManagedCSharpTranspiler
         var accessors = new ManagedAccessorSet(methodSymbol, compilation);
         // The generator emits a state machine only when every callee has a frame (ManagedStateMachineAvailability)
         var callFrames = ManagedStateMachineAvailability.PlanCallFrames(callees,
-                             ExtensionBlocks.GetHostType(methodSymbol), compilation, out _)
+                             ExtensionBlocks.GetHostType(methodSymbol), isUnsafe, compilation, out _)
                          ?? throw new InvalidOperationException(
                              $"The managed state machine of '{functionName}' calls a function without a frame.");
         var raceNames = ManagedRaceSiteNames.Create(ManagedRaceSiteNames.StateMachineTag, methodSymbol);
+        var keptArguments = ManagedKeptArguments.Create(frame.KeptArguments, methodSymbol, isUnsafe);
         var rewriter = new ManagedExecutionRewriter(semanticModel, ManagedBodyKind.SuspendingDeviceFunction, accessors,
-            isUnsafe, callFrames) { RaceFirstSiteName = raceNames.FirstSite, FailureNode = plan.FailureNode };
+            isUnsafe, callFrames)
+        {
+            RaceFirstSiteName = raceNames.FirstSite,
+            FailureNode = plan.FailureNode,
+            KeptArguments = keptArguments
+        };
         var bodySource = CreateBody(lowered, unhoistedLocals, renamedLocals, semanticModel, functionName,
             methodSymbol.AreLocalsZeroed(), rewriter);
+        var keptParameters = ManagedKeptParameters.Create(frame.KeptParameters, accessors, methodSymbol, compilation);
 
         // As visible as the function, narrowed to the types its frame holds: the one answer that every caller uses
         // (ManagedStateMachineAvailability), so the frame, its entries and its callers cannot disagree
@@ -194,15 +205,16 @@ internal static class ManagedCSharpTranspiler
             writer, frameName, frame, callFrames, accessibility, Accessibility.Internal,
             isUnsafe: isUnsafe);
         ManagedStateMachineEmitter.EmitDeviceStateMachineMethod(
-            writer, frameName, stateMachineName, methodSymbol, frame, bodySource, accessibility,
-            isUnsafe: isUnsafe);
-        if (ManagedStateMachineAvailability.HasEntries(methodSymbol, accessibility))
+            writer, frameName, stateMachineName, methodSymbol, frame, bodySource, accessibility, isUnsafe,
+            keptParameters);
+        if (ManagedStateMachineAvailability.EmitsEntries(methodSymbol, accessibility, compilation))
         {
             // With the function's declared accessibility: the callers of other classes run the private frame through
-            // them
+            // them, and safe callers an unsafe frame
             ManagedStateMachineEmitter.EmitFrameEntries(writer, frameName, stateMachineName, methodSymbol,
                 frame.CopiedParameters, methodSymbol.DeclaredAccessibility, isUnsafe);
         }
+        keptArguments.WriteMethods(writer, accessors, compilation);
         ManagedRaceSiteTable.Write(writer, raceNames, rewriter.RaceSites, functionName);
         accessors.WriteTo(writer);
         ManagedWarningRestore.Append(writer, ManagedWarningRestore.Create(plan.Declaration));
@@ -411,9 +423,19 @@ internal static class ManagedCSharpTranspiler
             .WithParameterList(WithWarpFrameParameter(
                 GetManagedVersionParameters(declaration.ParameterList, semanticModel), warpLayout, isKernel))
             .WithConstraintClauses(GetManagedVersionConstraints(declaration.ConstraintClauses, semanticModel));
-        method = stackBody is null
-            ? WriteBody(method, declaration, rewriter, semanticModel)
-            : WriteStackBody(method, stackBody, rewriter, isKernel);
+        if (stackBody is not null)
+        {
+            method = WriteStackBody(method, stackBody, rewriter, isKernel);
+        }
+        else if (bodyKind == ManagedBodyKind.ManagedVersion && IrManagedMethodBodies.TryWrite(in plan) is { } irBody)
+        {
+            method = method.WithExpressionBody(null).WithSemicolonToken(default).WithBody(irBody);
+        }
+        else
+        {
+            method = WriteBody(method, declaration, rewriter, semanticModel);
+        }
+
         if (warpLayout is not null && isKernel)
         {
             method = WithWarpBegin(method, warpLayout.Size, methodSymbol.ReturnsVoid);
@@ -652,6 +674,11 @@ internal static class ManagedCSharpTranspiler
 
         var body = RewriteResumeLocals(lowered.LoweredBody, unhoistedLocals, renamedLocals, semanticModel, methodName,
             zeroFill);
+        if (lowered.FlattensOverflowContext)
+        {
+            body = ManagedOverflowContexts.Restore(body, semanticModel);
+        }
+
         return RewriteAndNormalizeBody(body, rewriter);
     }
 

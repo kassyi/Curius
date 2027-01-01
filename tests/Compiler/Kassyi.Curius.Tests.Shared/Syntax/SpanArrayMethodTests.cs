@@ -165,7 +165,9 @@ public partial class SpanArrayMethodTests : SpanKernelPathTestBase
         Assert.IsType(pastEnd ? typeof(ArgumentException) : typeof(ArgumentOutOfRangeException), oracle);
 
         // Recorded inside Run, so that the skip of Run reaches xUnit instead of being taken for the launch's exception
+#nullable enable annotations
         Exception? actual = null;
+#nullable restore
         Run(managed, () => actual = Record.Exception(
             () => SpanWriteKernels.LaunchArrayReverseRangeKernel(a, index, count, gridDimX: 1, blockDimX: 1)));
 

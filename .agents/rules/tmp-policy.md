@@ -27,18 +27,25 @@ only what may vanish there.
 
 ## 2. What agents never do
 
-- Never delete, move or overwrite anything in `tmp/evidence/`, and never touch another chat's topic folder there.
+- Never delete, move or overwrite anything in `tmp/evidence/` except as §3 says, and never touch another chat's topic folder there.
 - Never write the real path of the evidence folder (where the junction points) into the repository, an issue, a pull
   request or a commit message.
 - Never treat `test-memory`, heap snapshots, breach reports or crash dumps as rebuildable. "Rebuildable" means a file
-  the next run reproduces byte for byte. When such a file is in a folder a script owns (§3), copy it to evidence;
+  the next run reproduces byte for byte. When such a file is in a folder a script owns (§4), copy it to evidence;
   never move it.
 - Before deleting a worktree or a folder under `tmp/agent-workspace/`, search `tmp/` for references to it and look for
   evidence inside it. The `/cleanup` skill, which `just update-agents` installs, does both and never touches
   `tmp/evidence/`.
 - `git worktree remove` deletes ignored files without a warning; check the worktree's `tmp/` first.
 
-## 3. Other places under tmp/
+## 3. Registering and discarding evidence
+
+Read [evidence-registry.md](evidence-registry.md) before either. Register each folder you put into `tmp/evidence/`. Discard
+only through `scripts/agent/evidence.js`, after the user approved the list that its `discard plan` prints; never with `rm`,
+a move or a script of your own. `--include-unique` (files that exist only there) and emptying its trash each need an
+approval of their own.
+
+## 4. Other places under tmp/
 
 Scripts own `tmp/tool-owned/`, `tmp/job-queue/` and `tmp/differential-fuzz/`: never write, move or delete anything
 there. `tmp/status/`, `tmp/worktree/` and `tmp/handoff/` keep their places.

@@ -208,7 +208,7 @@ public static class MethodTranspiler
         if (isSuspendingDevice && lowered != null && plan.Symbol is { } suspendingSymbol)
         {
             MethodSignatureTranspiler.WriteSuspendingDeviceSignature(
-                plan.Declaration, suspendingSymbol, lowered.CopiedParameters, ref context);
+                plan.Declaration, suspendingSymbol, KeptParameterEmitter.GetRenamed(lowered), ref context);
         }
         else
         {
@@ -424,6 +424,11 @@ public static class MethodTranspiler
                 WriteCopiedParameterMember(parameter, ref context);
             }
 
+            foreach (var kept in frame.KeptParameters)
+            {
+                WriteCopiedParameterMember(kept.Parameter, ref context);
+            }
+
             foreach (var slot in frame.Slots)
             {
                 if (slot.Kind is FrameSlotKind.Field or FrameSlotKind.SharedMemory or FrameSlotKind.HeldRef)
@@ -520,8 +525,8 @@ public static class MethodTranspiler
     }
 
     // <type> <name>;
-    // A SharedMemory<T> slot is the pointer to its memory, as a local and a parameter are, so that the address of the
-    // slot is a T** that an in or ref parameter takes (#2406)
+    // A SharedMemory<T> slot is the handle, as a local and a parameter are, so that an in or ref parameter takes
+    // the address of the slot (#2406)
     private static void WriteMember(ITypeSymbol type, string name, ref TranspileContext context)
     {
         StructOrdering.RegisterUsedStructIfApplicable(type, ref context);
@@ -672,6 +677,7 @@ public static class MethodTranspiler
         }
 
         WriteCopiedParameterInitialization(frame.CopiedParameters, ref context);
+        KeptParameterEmitter.WriteDeclarations(frame.KeptParameters, ref context);
         ResumeLocalEmitter.WriteDeclarations(frame, resumeLocals, ref context);
         context.Visitor.Visit(lowered.LoweredBody);
 

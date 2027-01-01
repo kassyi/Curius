@@ -295,6 +295,11 @@ export interface RemoteOffloadContribution {
   readonly resetProcessNames?: readonly string[];
   /** Worktree-relative directories to wipe during `remote-reset --clean` (e.g. ["TestResults"]). */
   readonly resetCleanDirs?: readonly string[];
+  /**
+   * Empty files below `bin/` or `obj/` whose time says when a build last used something (`<folder>/<name>`, with `*` in
+   * the name). Every build touches them, so their time does not count as a change that a declared script made.
+   */
+  readonly buildUseMarks?: readonly string[];
 }
 
 /** Which holder a process is (ExternalMemoryHolder.identify). */

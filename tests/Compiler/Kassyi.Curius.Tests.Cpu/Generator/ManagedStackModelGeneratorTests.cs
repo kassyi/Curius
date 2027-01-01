@@ -227,9 +227,11 @@ public class ManagedStackModelGeneratorTests
                 public static void UsingResourceCapturedKernel(uint[] result)
                 {
                     int t = ThreadIndex.X;
-                    if (false)
+                    switch (1)
                     {
-                        _ = ReadGuard();
+                        case 2:
+                            _ = ReadGuard();
+                            break;
                     }
 
                     using var guard = new ScopeGuard { Arr = result, I = t };
@@ -518,18 +520,19 @@ public class ManagedStackModelGeneratorTests
     [Scenario(TestScenario.Boundary)]
     public void LocalsOutOfTheirScope_StackModel_CompileAndRunOnTheStacks()
     {
-        var tree = CSharpSyntaxTree.ParseText(
-            File.ReadAllText(RepositoryPaths.Combine(
-                "tests", "Compiler", "Kassyi.Curius.Tests.Cpu", "Runtime", "StackBodyLocalsKernels.cu.cs")),
-            s_parseOptions,
-            "StackBodyLocalsKernels.cu.cs");
+        var compilation = RoslynTestUtility.CreateCompilationAt(
+                "StackBodyLocalsKernels.cu.cs",
+                File.ReadAllText(RepositoryPaths.Combine(
+                    "tests", "Compiler", "Kassyi.Curius.Tests.Cpu", "Runtime", "StackBodyLocalsKernels.cu.cs")))
+            .WithAssemblyName("ManagedStackModelCase");
 
-        var stack = Run(barrierModel: "Stack", tree);
+        var stack = Run(barrierModel: "Stack", compilation);
 
         Assert.DoesNotContain(stack, static s => s.HintName == StateMachineFallbackPipeline.HintName);
         var kernelFile = Assert.Single(stack, static s => s.HintName.EndsWith("__StackBodyLocalsKernels.g.cs",
             StringComparison.Ordinal));
-        var kernels = tree.GetRoot()
+        var kernels = compilation.SyntaxTrees.Single()
+            .GetRoot()
             .DescendantNodes()
             .OfType<MethodDeclarationSyntax>()
             .Where(static m => m.AttributeLists.SelectMany(static l => l.Attributes)

@@ -616,9 +616,11 @@ Plus(&(__curius_args{__curius_temp_address<int>(i + 1), __curius_temp_address<in
         return MaxOf(__curius_seq_0,__curius_seq_1); })), 3);
 ```
 
-The element of a simple assignment is stored through the array and the index in temporaries: C# checks the element
-(null, bounds) when it stores the value, after the right side (C# spec §12.21.2, and the CLR for an element of every
-type, a struct included), so it is not bound before the right side is evaluated.
+The element of a simple assignment is stored through the array and the index in temporaries. Curius checks
+the element (null, bounds) when it stores the value, after the right side, as the CLR does for an element of every type,
+a struct included. So the element is not bound before the right side is evaluated. The C# standard makes the check before
+the right side; [Storing to an Array Element](../01_language/06_semantics.md#one-exception-storing-to-an-array-element)
+states this exception.
 
 A check that may throw (`ExpressionTraps`: the null check of an array read, an integer division, a checked operation,
 the value of a `Nullable<T>`, a call) interferes with a write to memory in another operand
@@ -646,7 +648,7 @@ A kernel can call a `[GpuDeviceFunction]` of a referenced assembly and use its s
 | **Versioning** | Each record carries a hash of the preludes, `InternalNames.yml`, and record format. Records from another Curius version or failed dialect transpilations are skipped. |
 | **Diagnostics** | Unimportable transitive uses report at the call/use site: missing record ([CURI0088](../03_bcl_api/diagnostics/CURI0088.md)), version mismatch or dialect failure ([CURI0089](../03_bcl_api/diagnostics/CURI0089.md)), duplicate C++ name across assemblies ([CURI0090](../03_bcl_api/diagnostics/CURI0090.md)), or cross-assembly iterator ([CURI0003](../03_bcl_api/diagnostics/CURI0003.md)). |
 
-For the managed fallback, the library emits a managed state machine for each suspending function. It goes in the declaring `partial` class, with the function's accessibility (`public` if all enclosing types are `public`, else `internal`). If the frame holds a `private` nested type, the frame stays `private`. The library then exports `__curius_number_frame_` and `__curius_enter_` entry points (`PrivateManagedFrame`), which let consumers hold the frame as `object?`.
+For the managed fallback, the library emits a managed state machine for each suspending function. It goes in the declaring `partial` class, with the function's accessibility (`public` if all enclosing types are `public`, else `internal`). If the frame holds a `private` nested type, the frame stays `private`. The frame of an `unsafe` function is a struct that must not move, which a consumer cannot hold in a class. In both cases the library exports `__curius_number_frame_` and `__curius_enter_` entry points (`PrivateManagedFrame`), which let consumers hold the frame as `object?`.
 
 A state machine is omitted if a containing type is non-`partial`, a file-local type appears in the body or frame, or a suspending callee lacks one. Consumers that need it then report [CURI0089](../03_bcl_api/diagnostics/CURI0089.md). Non-suspending functions that expand an operator macro emit `__curius_managed_{path}` (`ManagedVersion`) for managed callers. An exported struct holds the copies of its `Dispose`, `CompareTo` and `Compare` even when no device code of the library runs them. The members that need a copy which a consumer cannot call are listed in the struct's record (`MembersWithoutManagedCopy`), and the record of a device function says when it runs one (`RunsMemberWithoutManagedCopy`). A consumer that runs either reports [CURI0138](../03_bcl_api/diagnostics/CURI0138.md), and its managed launch throws.
 

@@ -142,6 +142,11 @@ function ranOnWorker(messages) {
   return grants.at(-1)?.[1] !== undefined;
 }
 
+/** The option that keeps the next job on the machine of the job with these messages. */
+function placeOf(messages) {
+  return ranOnWorker(messages) ? '--remote' : '--local=compare';
+}
+
 /** Queues one build and test in the copy, at `place` when given; its output also goes to the log. */
 function queued(copy, command, log, place) {
   const env = { ...process.env, DiffEngine_Disabled: 'true', DOTNET_CLI_UI_LANGUAGE: 'en', VSLANG: '1033' };
@@ -164,8 +169,7 @@ function queued(copy, command, log, place) {
     child.on('error', (error) => file.write(`${error.message}\n`));
     child.on('close', (code) => {
       file.end();
-      const ranOn = ranOnWorker(messages) ? '--remote' : '--local';
-      resolve({ code: code ?? 1, output: Buffer.concat(chunks).toString('utf8'), ranOn });
+      resolve({ code: code ?? 1, output: Buffer.concat(chunks).toString('utf8'), ranOn: placeOf(messages) });
     });
   });
 }
@@ -269,6 +273,10 @@ function selfTest() {
   assert.strictEqual(ranOnWorker(grant('')), false);
   assert.strictEqual(ranOnWorker(`[job-queue] waiting j12: on remote \n${grant(' on remote u (a@b)')}`), true);
   assert.strictEqual(ranOnWorker(grant(' on remote u (a@b)') + grant('')), false);
+  assert.strictEqual(placeOf(grant(' on remote u (a@b)')), '--remote');
+  // The queue refuses a word that it does not know
+  const { LocalReasons } = require('./job-queue/local-reason.ts');
+  assert.ok(Object.hasOwn(LocalReasons, placeOf(grant('')).replace('--local=', '')), placeOf(grant('')));
 
   const passed = 'Passed!  - Failed:     0, Passed:    12, Skipped:     0, Total:    12';
   const failed = '  Failed N.C.T(x: 1) [1 s]\nFailed!  - Failed:     1, Passed:    11, Skipped:     0, Total:    12';

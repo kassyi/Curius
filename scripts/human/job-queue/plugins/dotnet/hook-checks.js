@@ -145,7 +145,6 @@ function checks(assert, { createEngine }) {
       "cat > tmp/a.md <<'EOF'\nnot a command\nEOF\ndotnet test",
       'Set-Location x; dotnet test',
       'dotnet \\\n  test --filter X',
-      'dotnet `\r\n  build x',
       'powershell -NoProfile -Command "dotnet test"',
       'pwsh -NoProfile -c "dotnet build"',
       'bash -lc "dotnet test"',
@@ -224,6 +223,7 @@ function checks(assert, { createEngine }) {
     }
 
     const deniedPowerShell = [
+      'dotnet `\r\n  build x',
       'Set-Location "tmp\\"; dotnet test',
       'Remove-Item -Recurse -Force "obj\\"; dotnet build',
       'Write-Output "it\'s starting"; Write-Output "$(dotnet test)"',

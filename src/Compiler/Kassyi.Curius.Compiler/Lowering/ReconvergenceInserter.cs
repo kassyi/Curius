@@ -43,9 +43,15 @@ namespace Kassyi.Curius.Compiler.Lowering;
 /// <para>
 /// Runs after <see cref="ConditionalEvaluationRewriter"/> and <see cref="WarpInstructionRewriter"/> have turned the
 /// operands of <c>&amp;&amp;</c>, <c>||</c> and <c>?:</c> into statements, and before <see cref="BranchRewriter"/> and
-/// <see cref="LoopRewriter"/> flatten the branches and loops: the regions follow the structure of the C# source. In the
-/// stack form (<c>stackForm: true</c>), it also enters <c>using</c> and <c>fixed</c> statements so that branches and
-/// jumps inside their bodies keep their reconvergence regions.
+/// <see cref="LoopRewriter"/> flatten the branches and loops: the regions follow the structure of the C# source. It
+/// enters <c>using</c> and <c>fixed</c> statements, whose jumps leave regions like any other.
+/// </para>
+/// <para>
+/// The state machine cannot split inside a <c>using</c> or <c>fixed</c> statement, so its lanes never wait there. A
+/// lane that leaves a goto loop inside one waits after the statement (<see cref="StatementFlow"/> has one node for it),
+/// and a jump that waits before it lands goes to a place after the outermost such statement first, and waits and jumps
+/// on from there (<see cref="ScopeExits"/>). Its <c>Dispose</c> calls have then run, as in C#. In the stack form
+/// (<c>stackForm: true</c>) a lane waits where it is.
 /// </para>
 /// </remarks>
 internal sealed class ReconvergenceInserter : IBlockLoweringPass
@@ -70,6 +76,13 @@ internal sealed class ReconvergenceInserter : IBlockLoweringPass
 
     // Whether control reaches the current statement in the active rewrite walk
     private bool _reaches = true;
+
+    // The jumps that wait after the outermost using or fixed statement being rewritten; null outside one and in the
+    // stack form
+    private ScopeExits? _scopeExits;
+
+    // The labels numbered for the places of _scopeExits
+    private int _exitLabels;
 
     private ReconvergenceInserter(SemanticModel? model, UniformityAnalysis? uniformity,
         MethodDeclarationSyntax? declaration, bool isDeviceFunction, bool stackForm)
@@ -134,6 +147,8 @@ internal sealed class ReconvergenceInserter : IBlockLoweringPass
     {
         _labelEntryOpen.Clear();
         _reaches = true;
+        _scopeExits = null;
+        _exitLabels = 0;
         _cycles = CyclePlanner.Plan(
             block,
             BarrierHelper.ContainsPhaseBarrier,
@@ -679,18 +694,20 @@ internal sealed class ReconvergenceInserter : IBlockLoweringPass
             case CheckedStatementSyntax checkedStatement:
                 return checkedStatement.WithBlock(
                     checkedStatement.Block.WithStatements(RewriteList(checkedStatement.Block.Statements, isKernelBody: false)));
-            case UsingStatementSyntax usingStatement when _stackForm:
+            case UsingStatementSyntax usingStatement:
                 return RewriteScopedStatement(
                     usingStatement,
                     (SyntaxNode?)usingStatement.Declaration ?? usingStatement.Expression,
                     usingStatement.Statement,
-                    static (u, body) => u.WithStatement(body));
-            case FixedStatementSyntax fixedStatement when _stackForm:
+                    static (u, body) => u.WithStatement(body),
+                    out afterStatements);
+            case FixedStatementSyntax fixedStatement:
                 return RewriteScopedStatement(
                     fixedStatement,
                     fixedStatement.Declaration,
                     fixedStatement.Statement,
-                    static (f, body) => f.WithStatement(body));
+                    static (f, body) => f.WithStatement(body),
+                    out afterStatements);
             default:
                 return statement;
         }
@@ -700,14 +717,69 @@ internal sealed class ReconvergenceInserter : IBlockLoweringPass
         T statement,
         SyntaxNode? header,
         StatementSyntax body,
-        Func<T, StatementSyntax, T> withBody) where T : StatementSyntax
+        Func<T, StatementSyntax, T> withBody,
+        out ImmutableArray<StatementSyntax> afterStatements) where T : StatementSyntax
     {
         GuardScopedHeader(header);
-        var rewrittenBody = body is BlockSyntax block
-            ? block.WithStatements(RewriteList(block.Statements, isKernelBody: false))
-            : RewriteEmbedded(body);
+        afterStatements = ImmutableArray<StatementSyntax>.Empty;
+        if (_stackForm || _scopeExits != null)
+        {
+            return withBody(statement, RewriteScopedBody(body));
+        }
+
+        var exits = new ScopeExits();
+        _scopeExits = exits;
+        var rewrittenBody = RewriteScopedBody(body);
+        _scopeExits = null;
+
+        // A split point that the user wrote there is reported by the analyzer
+        if (BarrierHelper.ContainsPhaseBarrier(rewrittenBody) && !BarrierHelper.ContainsPhaseBarrier(body))
+        {
+            throw new InvalidOperationException(
+                "Curius: internal error: the lanes would wait inside a using or fixed statement, where the state " +
+                "machine cannot split (please report this Curius bug).");
+        }
+
+        afterStatements = WriteScopeExits(exits, ReachesEnd(statement));
         return withBody(statement, rewrittenBody);
     }
+
+    private StatementSyntax RewriteScopedBody(StatementSyntax body) =>
+        body is BlockSyntax block
+            ? block.WithStatements(RewriteList(block.Statements, isKernelBody: false))
+            : RewriteEmbedded(body);
+
+    // goto __curius_ReconvergeExit_<end>; __curius_ReconvergeExit_<n>: ; <wait> <jump> ...
+    // __curius_ReconvergeExit_<end>: ;
+    private ImmutableArray<StatementSyntax> WriteScopeExits(ScopeExits exits, bool reachesEnd)
+    {
+        if (exits.Places.Count == 0)
+        {
+            return ImmutableArray<StatementSyntax>.Empty;
+        }
+
+        var written = ImmutableArray.CreateBuilder<StatementSyntax>();
+        var endLabel = reachesEnd ? NextExitLabel() : null;
+        if (endLabel != null)
+        {
+            written.Add(LoweringSyntax.Goto(endLabel));
+        }
+
+        foreach (var (label, statements) in exits.Places)
+        {
+            written.Add(LoweringSyntax.EmptyLabel(label));
+            written.AddRange(statements);
+        }
+
+        if (endLabel != null)
+        {
+            written.Add(LoweringSyntax.EmptyLabel(endLabel));
+        }
+
+        return written.ToImmutable();
+    }
+
+    private string NextExitLabel() => $"{CuriusInternalNames.Lowering.ReconvergeExitLabelPrefix}{_exitLabels++}";
 
     private static void GuardScopedHeader(SyntaxNode? header)
     {
@@ -810,7 +882,8 @@ internal sealed class ReconvergenceInserter : IBlockLoweringPass
     }
 
     private bool ReachesEnd(StatementSyntax statement) =>
-        StatementFlow.ReachesEnd(statement, condition => _model.GetConstantCondition(condition), _stackForm);
+        StatementFlow.ReachesEnd(
+            statement, condition => _model.GetConstantCondition(condition), enterScopedStatements: true);
 
     private ImmutableArray<Region> SliceOpen(int count)
     {
@@ -1221,8 +1294,37 @@ internal sealed class ReconvergenceInserter : IBlockLoweringPass
             _ => throw new InvalidOperationException($"Not a loop: {loop.Kind()}")
         };
 
-    // A jump out of regions leaves them, innermost first; a continue of a loop with a body region goes to its end
+    // The jump with the leaves in front of it. One that also waits does both after the using or fixed statement it is
+    // in: goto __curius_ReconvergeExit_<n>;
     private bool TryRewriteJump(StatementSyntax statement, ImmutableArray<StatementSyntax>.Builder statements)
+    {
+        if (_scopeExits == null)
+        {
+            return TryWriteJump(statement, statements);
+        }
+
+        var written = ImmutableArray.CreateBuilder<StatementSyntax>();
+        if (!TryWriteJump(statement, written))
+        {
+            return false;
+        }
+
+        if (!written
+                .AsStackEnumerable()
+                .Any(BarrierHelper.ContainsPhaseBarrier))
+        {
+            statements.AddRange(written);
+            return true;
+        }
+
+        var label = NextExitLabel();
+        _scopeExits.Places.Add((label, written.ToImmutable()));
+        statements.Add(LoweringSyntax.Goto(label).WithTriviaFrom(statement).WithOriginalSpanFrom(statement));
+        return true;
+    }
+
+    // A jump out of regions leaves them, innermost first; a continue of a loop with a body region goes to its end
+    private bool TryWriteJump(StatementSyntax statement, ImmutableArray<StatementSyntax>.Builder statements)
     {
         int leaveFrom;
         StatementSyntax jump = statement;
@@ -1777,6 +1879,13 @@ internal sealed class ReconvergenceInserter : IBlockLoweringPass
                 SyntaxFactory.Argument(SyntaxFactory.IdentifierName(CuriusInternalNames.StateMachine.Context)),
                 siteArgument
             ]);
+    }
+
+    // The places after a using or fixed statement that jumps out of it go to: a label, the wait and the jump itself
+    private sealed class ScopeExits
+    {
+        public ImmutableArray<(string Label, ImmutableArray<StatementSyntax> Statements)>.Builder Places { get; } =
+            ImmutableArray.CreateBuilder<(string, ImmutableArray<StatementSyntax>)>();
     }
 
     private enum RegionCall

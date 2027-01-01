@@ -20,9 +20,10 @@ internal static class RemovedCalls
     /// one; a call that lowering synthesized is never removed.
     /// </summary>
     public static bool IsRemoved(InvocationExpressionSyntax call, SemanticModel model) =>
-        model.GetSymbol(call) is IMethodSymbol called &&
-        GetUserTree(call, model) is { } tree &&
-        IsRemoved(called, tree);
+        (model.GetSymbol(call) is IMethodSymbol called &&
+         GetUserTree(call, model) is { } tree &&
+         IsRemoved(called, tree)) ||
+        NeverRunCode.IsLeftOut(call, model);
 
     /// <summary>Whether C# removes a call of <paramref name="called"/> written in <paramref name="tree"/>.</summary>
     public static bool IsRemoved(IMethodSymbol called, SyntaxTree tree)

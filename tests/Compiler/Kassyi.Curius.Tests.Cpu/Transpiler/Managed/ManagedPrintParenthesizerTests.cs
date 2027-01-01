@@ -137,6 +137,42 @@ public class ManagedPrintParenthesizerTests
         Assert.Equal($"({inner})!", printed);
     }
 
+    // The text without the parentheses is the call of a generic method with one argument
+    // mutant: ToSource without VisitBinaryExpression
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("M(a < f(), d > (e))", "M(a < (tmp), d > (e))")]
+    [InlineData("M(a < f().C, d > (e))", "M(a < (tmp.C), d > (e))")]
+    [InlineData("M(x && a < f(), g, d > (e))", "M(x && a < (tmp), g, d > (e))")]
+    [InlineData("M(a < f(), (g, h), d > (e))", "M(a < (tmp), (g, h), d > (e))")]
+    [InlineData("M(a < f(), 1, d > (e))", "M(a < tmp, 1, d > (e))")]
+    [InlineData("M(a < b, f() > (e))", "M(a < (b), tmp > (e))")]
+    [InlineData("M(f() < b, d >> (e))", "M(tmp < (b), d >> (e))")]
+    [InlineData("(a < f(), d > e, 1)", "(a < (tmp), d > e, 1)")]
+    [InlineData("(1, a < f(), d > e)", "(1, a < (tmp), d > e)")]
+    [InlineData("M((a < f(), d > e, 1))", "M((a < (tmp), d > e, 1))")]
+    [InlineData("(a < f(), d > e.C, 1)", "(a < tmp, d > e.C, 1)")]
+    [InlineData("M(a < f(), d > e)", "M(a < tmp, d > e)")]
+    [InlineData("M(a < f(), d)", "M(a < tmp, d)")]
+    [InlineData("M(d > (e), a < f())", "M(d > (e), a < tmp)")]
+    [InlineData("a < f()", "a < tmp")]
+    public void ToSource_CallReplacedByANameNextToLessThan_ReadsAsTheSameComparisons(string source, string expected)
+    {
+        var parsed = SyntaxFactory.ParseExpression(source);
+        var call = parsed.DescendantNodes().OfType<InvocationExpressionSyntax>()
+            .Single(static invocation => invocation.Expression.ToString() == "f");
+        var lowered = parsed.ReplaceNode(call, SyntaxFactory.IdentifierName("tmp").WithTriviaFrom(call));
+
+        var printed = ManagedStateMachineEmitter.ToSource(lowered);
+
+        Assert.Equal(expected, printed);
+        Assert.Equal(Arguments(parsed), Arguments(SyntaxFactory.ParseExpression(printed)));
+    }
+
+    private static int Arguments(ExpressionSyntax expression) =>
+        expression.DescendantNodesAndSelf().OfType<ArgumentSyntax>()
+            .Count(static argument => argument.Expression is not ParenthesizedExpressionSyntax);
+
     // a < (b).C, d > (e) is two comparisons; with b.C unparenthesized it is the call of a generic method
     [Theory]
     [Scenario(TestScenario.Boundary)]

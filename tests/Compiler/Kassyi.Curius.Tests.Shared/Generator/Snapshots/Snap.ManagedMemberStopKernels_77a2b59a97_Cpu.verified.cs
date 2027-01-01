@@ -1470,9 +1470,6 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopTargetScope __curiu
 ());
 try
 {
-__curius_state=-1;
-goto __curius_using_exit_0_0;
-goto __curius_using_done_0;
 }
 catch (...)
 {
@@ -1488,12 +1485,10 @@ __curius_using_dispose_failed();
 __curius_using_leave(__curius_using_outer);
 throw;
 }
-__curius_using_exit_0_0:
-__curius_id_1_scope.__curius_dispose();
-return;
-__curius_using_done_0:
 __curius_id_1_scope.__curius_dispose();
 }
+__curius_state=-1;
+return;
 }
 }
 #undef __curius_state
@@ -3385,9 +3380,6 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopScope __curius_tmp{
 try
 {
 __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__MemberStopScope__Raise(&__curius_id_1_scope);
-__curius_state=-1;
-goto __curius_using_exit_0_0;
-goto __curius_using_done_0;
 }
 catch (...)
 {
@@ -3403,12 +3395,10 @@ __curius_using_dispose_failed();
 __curius_using_leave(__curius_using_outer);
 throw;
 }
-__curius_using_exit_0_0:
-__curius_id_1_scope.__curius_dispose();
-return;
-__curius_using_done_0:
 __curius_id_1_scope.__curius_dispose();
 }
+__curius_state=-1;
+return;
 }
 }
 #undef __curius_state
@@ -3517,13 +3507,18 @@ switch (__curius_ctx.__curius_state)
 {
 case 0:
 {
+{
 global::Kassyi.Curius.Tests.Shared.Syntax.MemberStopScope scope = new global::Kassyi.Curius.Tests.Shared.Syntax.MemberStopScope
 {
 Log = result,
 X = 3
 };
 using global::Kassyi.Curius.Tests.Shared.Syntax.MemberStopScope.__curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberStopScope__Dispose __curius_using_resource_0 = new global::Kassyi.Curius.Tests.Shared.Syntax.MemberStopScope.__curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberStopScope__Dispose(ref scope);
+{
 scope.__curius_managed_Kassyi__Curius__Tests__Shared__Syntax__MemberStopScope__Raise();
+}
+}
+
 __curius_ctx.__curius_state = -1;
 return;
 }
@@ -4129,73 +4124,58 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopScope __curius_tmp{
 try
 {
 __curius_array_at(__curius_id_0_result, 1, 850965958u)=0;
+}
+catch (...)
+{
+int __curius_using_outer = __curius_using_enter();
+try
+{
+__curius_id_3_third.__curius_dispose();
+}
+catch (...)
+{
+__curius_using_dispose_failed();
+}
+__curius_using_leave(__curius_using_outer);
+throw;
+}
+__curius_id_3_third.__curius_dispose();
+}
+}
+catch (...)
+{
+int __curius_using_outer = __curius_using_enter();
+try
+{
+__curius_id_2_second.__curius_dispose();
+}
+catch (...)
+{
+__curius_using_dispose_failed();
+}
+__curius_using_leave(__curius_using_outer);
+throw;
+}
+__curius_id_2_second.__curius_dispose();
+}
+catch (...)
+{
+int __curius_using_outer = __curius_using_enter();
+try
+{
+__curius_id_1_first.__curius_dispose();
+}
+catch (...)
+{
+__curius_using_dispose_failed();
+}
+__curius_using_leave(__curius_using_outer);
+throw;
+}
+__curius_id_1_first.__curius_dispose();
+}
 __curius_state=-1;
-goto __curius_using_exit_2_0;
-goto __curius_using_done_2;
-}
-catch (...)
-{
-int __curius_using_outer = __curius_using_enter();
-try
-{
-__curius_id_3_third.__curius_dispose();
-}
-catch (...)
-{
-__curius_using_dispose_failed();
-}
-__curius_using_leave(__curius_using_outer);
-throw;
-}
-__curius_using_exit_2_0:
-__curius_id_3_third.__curius_dispose();
-goto __curius_using_exit_1_0;
-__curius_using_done_2:
-__curius_id_3_third.__curius_dispose();
-}
-goto __curius_using_done_1;
-}
-catch (...)
-{
-int __curius_using_outer = __curius_using_enter();
-try
-{
-__curius_id_2_second.__curius_dispose();
-}
-catch (...)
-{
-__curius_using_dispose_failed();
-}
-__curius_using_leave(__curius_using_outer);
-throw;
-}
-__curius_using_exit_1_0:
-__curius_id_2_second.__curius_dispose();
-goto __curius_using_exit_0_0;
-__curius_using_done_1:
-__curius_id_2_second.__curius_dispose();
-goto __curius_using_done_0;
-}
-catch (...)
-{
-int __curius_using_outer = __curius_using_enter();
-try
-{
-__curius_id_1_first.__curius_dispose();
-}
-catch (...)
-{
-__curius_using_dispose_failed();
-}
-__curius_using_leave(__curius_using_outer);
-throw;
-}
-__curius_using_exit_0_0:
-__curius_id_1_first.__curius_dispose();
 return;
-__curius_using_done_0:
-__curius_id_1_first.__curius_dispose();
-}
 }
 }
 #undef __curius_state
@@ -4304,6 +4284,7 @@ switch (__curius_ctx.__curius_state)
 {
 case 0:
 {
+{
 #pragma warning disable CS0612
 global::Kassyi.Curius.Tests.Shared.Syntax.MemberStopResource first = new global::Kassyi.Curius.Tests.Shared.Syntax.MemberStopResource
 {
@@ -4320,6 +4301,8 @@ Slot = 1,
 X = 4
 };
 using global::Kassyi.Curius.Tests.Shared.Syntax.MemberStopResource.__curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberStopResource__Dispose __curius_using_resource_1 = new global::Kassyi.Curius.Tests.Shared.Syntax.MemberStopResource.__curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberStopResource__Dispose(ref second);
+{
+{
 #pragma warning disable CS0618
 global::Kassyi.Curius.Tests.Shared.Syntax.MemberStopScope third = new global::Kassyi.Curius.Tests.Shared.Syntax.MemberStopScope
 {
@@ -4327,7 +4310,13 @@ Log = result,
 X = 5
 };
 using global::Kassyi.Curius.Tests.Shared.Syntax.MemberStopScope.__curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberStopScope__Dispose __curius_using_resource_2 = new global::Kassyi.Curius.Tests.Shared.Syntax.MemberStopScope.__curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberStopScope__Dispose(ref third);
+{
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref result[1], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__DirectiveUsingKernel) = 0;
+}
+}
+}
+}
+
 __curius_ctx.__curius_state = -1;
 return;
 }

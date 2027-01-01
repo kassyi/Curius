@@ -7,22 +7,27 @@ namespace Kassyi.Curius.Compiler.Lowering;
 /// again, field by field (<see cref="ParameterParts"/>).
 /// </summary>
 /// <param name="parameters">The parameters to follow.</param>
+/// <param name="kept">The parameters of which the frame keeps parts.</param>
 /// <param name="body">The state switch of the lowered state machine.</param>
 /// <param name="semanticModel">The semantic model of the tree that declares the kernel or device function.</param>
 internal sealed class ParameterStateFlow(
     ImmutableArray<IParameterSymbol> parameters,
+    ImmutableArray<KeptParameter> kept,
     SwitchStatementSyntax body,
     SemanticModel semanticModel) : LoweredStateFlow(semanticModel)
 {
-    private readonly ParameterParts _parts = new(parameters, body, semanticModel);
+    private readonly ParameterParts _parts = new(parameters, kept, body, semanticModel);
 
     // The parts that the call around the visited arguments writes, and whether it leaves the value there
     private ImmutableArray<(ParameterPart Part, bool KeepsValue)>.Builder _outArguments =
         ImmutableArray.CreateBuilder<(ParameterPart Part, bool KeepsValue)>();
 
+    // Of the body that the last use was in: the copies of an inlined iterator have a body of their own
+    private (IOperation Root, ReferenceWrites Writes)? _references;
+
     /// <summary>
     /// The parameters with a part whose change reaches a split and that some path from the next state reads before it
-    /// replaces it.
+    /// replaces it, without the parts that the frame keeps.
     /// </summary>
     public ImmutableArray<ISymbol>.Builder FindLostChanges()
     {
@@ -31,13 +36,9 @@ internal sealed class ParameterStateFlow(
         var lost = ImmutableArray.CreateBuilder<ISymbol>();
         for (var i = 0; i < parameters.Length; i++)
         {
-            for (var key = _parts[i].FirstKey; key < _parts[i].EndKey; key++)
+            if (_parts[i].IsLostIn(lostKeys))
             {
-                if (SplitLiveness.IsSet(lostKeys, key))
-                {
-                    lost.Add(parameters[i]);
-                    break;
-                }
+                lost.Add(parameters[i]);
             }
         }
 
@@ -125,10 +126,33 @@ internal sealed class ParameterStateFlow(
 
         // A reference keeps its binding whatever is written through it
         if (!part.IsReference &&
-            (SemanticModel.GetSafeOperation(node) is not { } use || ParameterChanges.MayChange(use)))
+            (SemanticModel.GetSafeOperation(node) is not { } use || MayChange(use)))
         {
             AddChange(part);
         }
+    }
+
+    // The use itself, or a write of an element inside the parameter, which the analyzer asks in the same way
+    private bool MayChange(IOperation use)
+    {
+        if (ParameterChanges.MayChange(use))
+        {
+            return true;
+        }
+
+        var root = use;
+        while (root.Parent is { } parent)
+        {
+            root = parent;
+        }
+
+        if (_references is not { } references || references.Root != root)
+        {
+            references = (root, new ReferenceWrites(root, SemanticModel.Compilation));
+            _references = references;
+        }
+
+        return ParameterPartChanges.FindWrites(references.Writes, use).Length > 0;
     }
 
     private void AddRead(ParameterPart part)

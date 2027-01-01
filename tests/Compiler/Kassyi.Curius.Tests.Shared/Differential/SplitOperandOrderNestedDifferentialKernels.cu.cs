@@ -1072,7 +1072,7 @@ public static partial class SplitOperandOrderNestedDifferentialKernels
         }
     }
 
-    // An unsafe block; its callee is unsafe too, since the two must agree (#1253)
+    // An unsafe block whose callee is unsafe too
     [GpuKernel]
     public static void UnsafeKernel(int[] data, int[] other)
     {
@@ -1095,6 +1095,57 @@ public static partial class SplitOperandOrderNestedDifferentialKernels
         unsafe
         {
             data[t] = Combine(data[t], WriteAndWaitUnsafe(data, t));
+        }
+    }
+
+    // A checked and an unchecked block (#3150)
+    [GpuKernel]
+    public static void CheckedKernel(int[] data, int[] other)
+    {
+        int t = ThreadIndex.X;
+        checked
+        {
+            data[t] = Combine(data[t], WriteAndWait(data, t));
+        }
+    }
+
+    [GpuKernel]
+    public static void CheckedWithMaskKernel(int[] data, int[] other)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int t = ThreadIndex.X;
+        checked
+        {
+            data[t] = Combine(data[t], WriteAndWait(data, t));
+        }
+    }
+
+    [GpuKernel]
+    public static void UncheckedKernel(int[] data, int[] other)
+    {
+        int t = ThreadIndex.X;
+        unchecked
+        {
+            data[t] = Combine(data[t], WriteAndWait(data, t));
+        }
+    }
+
+    [GpuKernel]
+    public static void UncheckedWithMaskKernel(int[] data, int[] other)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int t = ThreadIndex.X;
+        unchecked
+        {
+            data[t] = Combine(data[t], WriteAndWait(data, t));
         }
     }
 

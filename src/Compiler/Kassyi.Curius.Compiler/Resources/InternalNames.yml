@@ -25,6 +25,18 @@ StateMachine:
     YieldedForBlockBarrier: __curius_yielded_for_block_barrier
     # The incoming value of a by-value parameter that the body writes; the state machine reads the copy in its context
     CopiedParameterPrefix: __curius_in_
+    # The bytes of a changed by-value ref struct parameter, which the managed frame cannot hold itself: a field per part,
+    # and the entries that write it when the function suspends and read it when it resumes
+    KeptParameterPrefix: __curius_kept_
+    KeepParameter: { Value: __curius_keep, Managed: ManagedGpuContext.KeptParameters.cs }
+    RestoreParameter: { Value: __curius_restore, Managed: ManagedGpuContext.KeptParameters.cs }
+    # The same for the by-value arguments of a suspending call that the managed callee cannot reach: the caller's frame
+    # holds a field per part and whether the call is suspended, a method of its class passes the argument, and an entry
+    # records how the call ended
+    KeptArgumentPrefix: __curius_argument_
+    KeepArgumentPrefix: __curius_keep_argument_
+    SuspendedCallPrefix: __curius_suspended_
+    EndCall: { Value: __curius_end_call, Managed: ManagedGpuContext.KeptParameters.cs }
     AllContexts: { Value: __curius_all_contexts, Prelude: WarpAndHints.hpp }
     # The warp collectives of a thread (#1468): the two values it published last, which slot it writes next, the round
     # of the launcher it runs in, and whether it waits for the lanes of a mask
@@ -186,6 +198,8 @@ Lowering:
     # The operands of a call after the first seven, which go into a nested __curius_args (SequencedOperands)
     SequenceRest: __curius_seq_rest
     ConditionTempPrefix: __curius_cond_temp_
+    # The variable of x is T v when v is declared elsewhere and takes the value after a match (LocalDeclarationMover)
+    PatternTempPrefix: __curius_pattern_temp_
     # Marks the operator false or true test of a lowered user-defined && or ||: __curius_truth_test(<left temporary>).
     TruthTest: __curius_truth_test
     # The receiver of a null-conditional access that the managed copy writes as a pattern variable, so that an extension
@@ -244,6 +258,9 @@ Lowering:
     ReconvergeContinueLabelPrefix: __curius_ReconvergeContinue_
     # The rendezvous point at a forward goto target (__curius_ReconvergeJoin_<site>)
     ReconvergeJoinLabelPrefix: __curius_ReconvergeJoin_
+    # The place after a using or fixed statement where the lanes that jump out of it wait before they jump on, and the
+    # end of those places (__curius_ReconvergeExit_<n>, state machine only)
+    ReconvergeExitLabelPrefix: __curius_ReconvergeExit_
     # The continue and break targets that the emitter writes for a labeled loop or switch that a labeled break or
     # continue jumps to (__curius_LabeledContinue_<id>_<name>, __curius_LabeledBreak_<id>_<name>, #1990)
     LabeledBreakLabelPrefix: __curius_LabeledBreak_
@@ -613,8 +630,10 @@ Prelude:
     ReportPhaseBlocks: { Value: __curius_report_phase_blocks, Prelude: ThreadAndMemory.hpp }
     # A CPU SharedMemory<T> declaration: a constant count is static (a buffer of its own), any other count is dynamic (a
     # region of the launch's sharedMemBytes); the native launcher resets the arena of each block
-    AllocateStaticSharedMemory: { Value: __curius_allocate_smem_static, Prelude: ThreadAndMemory.hpp }
-    AllocateDynamicSharedMemory: { Value: __curius_allocate_smem_dynamic, Prelude: ThreadAndMemory.hpp }
+    AllocateStaticSharedMemory: { Value: __curius_new_smem_static, Prelude: ThreadAndMemory.hpp }
+    AllocateDynamicSharedMemory: { Value: __curius_new_smem_dynamic, Prelude: ThreadAndMemory.hpp }
+    # The CPU type of a SharedMemory<T>: the pointer and the count, which its indexer checks (T* on CUDA)
+    SharedMemory: { Value: __curius_shared_memory, Prelude: ThreadAndMemory.hpp }
     # A warp collective publishes the value of the lane before its state boundary; the launcher runs the lane again when
     # the lanes of the mask have met, and reports lanes that never meet (#1468)
     WarpPublish: { Value: __curius_warp_publish, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.WarpRendezvous.cs }

@@ -347,7 +347,9 @@ public sealed class NativeStackToolchainTests(ITestOutputHelper output)
         {
             try
             {
+#pragma warning disable CS8604 // The null dereference is the fault under test
                 Assert.Throws<NullReferenceException>(() => DereferenceNullValues(default(NullArrayHolder).Values));
+#pragma warning restore CS8604
             }
             catch (Exception ex)
             {
@@ -381,7 +383,9 @@ public sealed class NativeStackToolchainTests(ITestOutputHelper output)
             AssertProbeOverflowReuse(firstNoUnique);
             AssertProbeOverflowReuse(defaultUnique);
 
+#pragma warning disable CS8604 // The null dereference is the fault under test
             Assert.Throws<NullReferenceException>(() => DereferenceNullValues(default(NullArrayHolder).Values));
+#pragma warning restore CS8604
 
             Exception? workerFailure = null;
             var worker = new Thread(() =>
@@ -391,7 +395,9 @@ public sealed class NativeStackToolchainTests(ITestOutputHelper output)
                     AssertProbeOverflowReuse(secondNoUnique);
                     AssertProbeOverflowReuse(firstNoUnique);
                     AssertProbeOverflowReuse(secondNoUnique);
+#pragma warning disable CS8604 // The null dereference is the fault under test
                     Assert.Throws<NullReferenceException>(() => DereferenceNullValues(default(NullArrayHolder).Values));
+#pragma warning restore CS8604
                 }
                 catch (Exception ex)
                 {
@@ -403,14 +409,18 @@ public sealed class NativeStackToolchainTests(ITestOutputHelper output)
             Assert.Null(workerFailure);
         }
 
+#pragma warning disable CS8604 // The null dereference is the fault under test
         Assert.Throws<NullReferenceException>(() => DereferenceNullValues(default(NullArrayHolder).Values));
+#pragma warning restore CS8604
 
         Exception? postUnloadFailure = null;
         var postUnloadThread = new Thread(() =>
         {
             try
             {
+#pragma warning disable CS8604 // The null dereference is the fault under test
                 Assert.Throws<NullReferenceException>(() => DereferenceNullValues(default(NullArrayHolder).Values));
+#pragma warning restore CS8604
             }
             catch (Exception ex)
             {
@@ -567,6 +577,8 @@ public sealed class NativeStackToolchainTests(ITestOutputHelper output)
 
     private struct NullArrayHolder
     {
+#pragma warning disable CS0649 // Never assigned: the tests dereference the null of its default value
         public int[] Values;
+#pragma warning restore CS0649
     }
 }

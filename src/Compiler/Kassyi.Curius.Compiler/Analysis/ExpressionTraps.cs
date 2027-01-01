@@ -36,7 +36,7 @@ internal static class ExpressionTraps
 
     /// <summary>
     /// Whether evaluating <paramref name="expression"/> runs a check that the emitted C++ writes: <see cref="MayTrap"/>
-    /// without the errors that no writer checks yet (the index of a <c>SharedMemory&lt;T&gt;</c>).
+    /// without the errors that no writer checks yet (the access through a pointer).
     /// </summary>
     public static bool EmitsCheck(ExpressionSyntax expression, SemanticModel model) =>
         MayTrap(expression, model, written: true);
@@ -57,9 +57,10 @@ internal static class ExpressionTraps
     /// <summary>
     /// Whether evaluating <paramref name="target"/>, the target of a simple assignment, to its location may raise a
     /// run-time error before the right operand is evaluated: the traps of its receiver and index, without the null and
-    /// bounds check of an array element, which C# makes when it stores the value (C# spec §12.21.2: the array instance
-    /// and the index are evaluated, then the right operand, then the element is checked). The CLR does the same for an
-    /// element of every type, a struct included (<c>ThrowOrderDifferentialTests</c>).
+    /// bounds check of an array element, which is made when the value is stored: the array instance and the index are
+    /// evaluated, then the right operand, then the element is checked. The CLR does this for an element of every type, a
+    /// struct included (<c>ThrowOrderDifferentialTests</c>). The C# standard makes the check before the right operand
+    /// (§12.8.12.2, §12.21.2); the semantics charter follows the CLR here as its one exception.
     /// </summary>
     public static bool MayTrapBeforeStore(ExpressionSyntax target, SemanticModel model) =>
         MayTrapBeforeStore(target, model, written: false);
@@ -252,7 +253,8 @@ internal static class ExpressionTraps
     {
         ILiteralOperation or ILocalReferenceOperation or IParameterReferenceOperation or IDefaultValueOperation or
             IParenthesizedOperation or IConditionalOperation or IArgumentOperation or IInstanceReferenceOperation or
-            ISimpleAssignmentOperation or IDeclarationExpressionOperation or IDiscardOperation => true,
+            ISimpleAssignmentOperation or IDeclarationExpressionOperation or IDiscardOperation or
+            ITupleOperation => true,
         IFieldReferenceOperation field => !MayRaiseOnNullReceiver(field.Instance),
         IPropertyReferenceOperation { Property: var property } reference =>
             IsTrapFreeProperty(property) && !ReadsArrayThatMayBeNull(reference) &&
@@ -283,9 +285,8 @@ internal static class ExpressionTraps
         _ => false
     };
 
-    // The errors C# defines that no writer checks yet: the access through a pointer (*p, p[i]) and the index of a
-    // SharedMemory<T>. Remove a line when its writer starts to check the error. Nullable<T>.HasValue never fails, so
-    // there is no check to write.
+    // The errors C# defines that no writer checks yet: the access through a pointer (*p, p[i]). Remove a line when its
+    // writer starts to check the error. Nullable<T>.HasValue never fails, so there is no check to write.
     private static bool IsUnchecked(IOperation operation) => operation switch
     {
         IPropertyReferenceOperation
@@ -295,8 +296,6 @@ internal static class ExpressionTraps
                 Name: "HasValue", ContainingType.OriginalDefinition.SpecialType: SpecialType.System_Nullable_T
             }
         } => true,
-        IPropertyReferenceOperation { Property: { IsIndexer: true, ContainingType: var container } } =>
-            container.IsSharedMemoryType(),
         _ => IsPointerAccess(operation)
     };
 

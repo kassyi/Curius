@@ -9,6 +9,10 @@ namespace Kassyi.Curius.Runtime.Aot;
 /// <param name="Column">The 1-based source column number.</param>
 /// <param name="MemberName">The enclosing kernel or device method name.</param>
 /// <param name="DefaultMessage">The base diagnostic message for this site.</param>
+/// <param name="ExceptionType">
+/// The assembly-qualified CLR name of the exception type that a <c>throw</c> at this site names, or empty when the
+/// error code decides the type.
+/// </param>
 public readonly record struct CuriusErrorSite(
     uint SiteId,
     string File,

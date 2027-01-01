@@ -44,21 +44,29 @@ public partial class EmissionShapeTests
 
     private static void AssertPragmasLeadLoops(string source, int hints)
     {
-        var lines = source.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
-
         var pragmas = 0;
-        for (var i = 0; i < lines.Length; i++)
+        var followsPragma = false;
+        foreach (var rawLine in source.AsSpan().EnumerateLines())
         {
-            if (!lines[i].StartsWith("#pragma unroll", StringComparison.Ordinal))
+            var line = rawLine.Trim();
+            if (line.IsEmpty)
             {
                 continue;
             }
 
-            pragmas++;
-            Assert.True(i + 1 < lines.Length, "The pragma ends the kernel.");
-            Assert.Matches(UnrollLoopKeywordRegex(), lines[i + 1]);
+            if (followsPragma)
+            {
+                Assert.Matches(UnrollLoopKeywordRegex(), line.ToString());
+            }
+
+            followsPragma = line.StartsWith("#pragma unroll", StringComparison.Ordinal);
+            if (followsPragma)
+            {
+                pragmas++;
+            }
         }
 
+        Assert.False(followsPragma, "The pragma ends the kernel.");
         Assert.Equal(hints, pragmas);
     }
 

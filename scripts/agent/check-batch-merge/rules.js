@@ -5,9 +5,11 @@
 // one batch. Titles, branch names and message wording decide nothing.
 //
 // A pull request here is { number, title, draft, mergeable, base, reviewed, failing, head, commits: [oid],
-// files: [[path, lines]] }, with `unreadable` (why) when its commits or files are not complete.
+// files: [[path, lines]] }, with `unreadable` (why) when its commits or files are not complete, and `commitsCut` when its
+// commits are not.
 
 const { firstCommandProblem, firstGhProblem, ghArguments } = require('../gh-commands.js');
+const shellReader = require('../check-queued-command/shell-reader.js');
 
 const limits = {
     small: 500, // changed lines up to which documents and scripts may be merged alone
@@ -52,6 +54,30 @@ function containedIn(pr, open) {
     return open.filter(other => other.number !== pr.number && commits.has(other.head));
 }
 
+// The open drafts whose commits a merge of `pr` would bring into main: unfinished work, or one that the user wants to see
+// or hold. GitHub refuses to merge a draft alone, but not a pull request that contains its commits. A draft that got more
+// commits after the batch took it is found by the commits it shares with `pr`, leaving out those of a contained pull
+// request it is stacked on. A draft stacked on an older head of such a pull request looks the same and is found as well.
+function draftsIn(pr, open) {
+    const contained = containedIn(pr, open);
+    const commits = new Set(pr.commits);
+    const sharesOwnCommit = draft => {
+        const own = new Set(draft.commits);
+        const ofBases = new Set(contained.filter(other => own.has(other.head)).flatMap(other => other.commits));
+        return !own.has(pr.head) && draft.commits.some(oid => commits.has(oid) && !ofBases.has(oid));
+    };
+    return open.filter(other => other.number !== pr.number && other.draft
+        && (contained.includes(other) || sharesOwnCommit(other)));
+}
+
+// Why nobody can tell whether `pr` contains a draft, or null: a list of commits that GitHub did not give in full.
+function unknownDrafts(pr, open) {
+    const drafts = open.filter(other => other.number !== pr.number && other.draft);
+    if (pr.commitsCut && drafts.length > 0) return `its commits were not read in full (${pr.unreadable})`;
+    const cut = containedIn(pr, open).length > 0 ? drafts.find(draft => draft.commitsCut) : undefined;
+    return cut === undefined ? null : `the commits of the draft #${cut.number} were not read in full (${cut.unreadable})`;
+}
+
 function isBatch(pr, open) {
     return containedIn(pr, open).length >= 2;
 }
@@ -91,11 +117,19 @@ function partnersOf(pr, open) {
         .sort((a, b) => b.shared.length - a.shared.length || a.pr.number - b.pr.number);
 }
 
-// { allow, why, partners } for a merge of the open pull request `number`.
+// { allow, why, partners } for a merge of the open pull request `number`, with `drafts` when it contains drafts or nobody
+// can tell (then the list is empty). A recorded exception does not count for a verdict with `drafts`.
 function judgeMerge(number, open) {
     const pr = open.find(p => p.number === number);
     if (pr === undefined) return { allow: false, why: 'it is not an open pull request', partners: [] };
     if (pr.base !== 'main') return { allow: true, why: `it merges into ${pr.base}, not main`, partners: [] };
+    const drafts = draftsIn(pr, open);
+    if (drafts.length > 0) {
+        const why = `it contains commits of ${drafts.map(p => `#${p.number}`).join(', ')}, still a draft`;
+        return { allow: false, why, partners: [], drafts };
+    }
+    const unknown = unknownDrafts(pr, open);
+    if (unknown !== null) return { allow: false, why: unknown, partners: [], drafts };
     if (pr.unreadable !== undefined) return { allow: false, why: `it was not read in full (${pr.unreadable})`, partners: [] };
     const contained = containedIn(pr, open);
     const lines = countedLines(pr);
@@ -190,20 +224,33 @@ function mergesFromElsewhere(words, command) {
         : /^[$@]/.test(args[0] || '') && /\bpr\b[\s\S]*\bmerge\b/.test(command);
 }
 
-// The scripts a bash command writes to a script file or feeds to a shell as a heredoc: [{ body, dialect }].
+// The scripts a bash command writes to a script file or feeds to a shell as a heredoc: [{ body, dialect, closed }].
 function heredocScripts(command) {
-    const heredoc = /(?<!<)<<-?[ \t]*(?:'([^'\n]+)'|"([^"\n]+)"|\\?([A-Za-z_][\w-]*))([^\n]*)\n([\s\S]*?)^\t*\1\2\3\r?$/gm;
-    return [...command.matchAll(heredoc)].flatMap(match => {
+    const scripts = [];
+    const openers = /(?<!<)<<(?!<)/g;
+    for (let match = openers.exec(command); match !== null; match = openers.exec(command)) {
+        const opener = shellReader.heredocOpener(command.slice(match.index));
+        if (opener === null) continue;
+        const [first, ...lines] = command.slice(match.index + opener.length).split('\n');
+        const isClosing = line => (opener.stripTabs ? line.replace(/^\t+/, '') : line).replace(/\r$/, '') === opener.word;
+        const closing = lines.findIndex(isClosing);
+        // bash ends a heredoc without its closing line at the end of the command, with a warning. The << may also be a
+        // shift, so the search goes on after it
+        const body = (closing < 0 ? lines : lines.slice(0, closing)).map(line => line + '\n').join('');
+        if (closing >= 0) openers.lastIndex = match.index + opener.length + first.length + 1 + body.length;
         // The command the heredoc belongs to, with what it pipes into; the & of 2>&1 and &> separates nothing
         const before = command.slice(command.lastIndexOf('\n', match.index) + 1, match.index);
-        const line = before.split(/[;|]|(?<!>)&(?!>)/).pop() + match[4].split(/;|&&|\|\|/)[0];
+        const line = before.split(/[;|]|(?<!>)&(?!>)/).pop() + first.split(/;|&&|\|\|/)[0];
         const script = /\.(sh|bash|ps1)\b/.exec(line) || /(?:^|\s)(bash|sh|zsh|pwsh|powershell)\b/.exec(line);
-        return script === null ? [] : [{ body: match[5], dialect: /^p/.test(script[1]) ? 'pwsh' : 'bash' }];
-    });
+        if (script !== null) scripts.push({ body, dialect: /^p/.test(script[1]) ? 'pwsh' : 'bash', closed: closing >= 0 });
+    }
+    return scripts;
 }
 
-// Every merge a command line runs, with the directory it runs in.
-function mergesIn(command, dialect, cwd) {
+// Every merge a command line runs, with the directory it runs in. Without `readsScripts` the heredocs in it are left
+// out: heredocScripts searches the rest of the command after a heredoc without a closing line, so reading those again
+// inside its body would double the work with each such line.
+function mergesIn(command, dialect, cwd, readsScripts = true) {
     if (!mayMerge(command)) return [];
     const merges = [];
     const collect = (words, dir) => {
@@ -224,8 +271,8 @@ function mergesIn(command, dialect, cwd) {
         });
         return null;
     }, cwd);
-    const scripts = dialect === 'bash' ? heredocScripts(command) : [];
-    return [...merges, ...scripts.flatMap(script => mergesIn(script.body, script.dialect, cwd))];
+    const scripts = dialect === 'bash' && readsScripts ? heredocScripts(command) : [];
+    return [...merges, ...scripts.flatMap(script => mergesIn(script.body, script.dialect, cwd, script.closed))];
 }
 
 // Whether a text can hold a merge at all: the cheap test that lets every other command through.

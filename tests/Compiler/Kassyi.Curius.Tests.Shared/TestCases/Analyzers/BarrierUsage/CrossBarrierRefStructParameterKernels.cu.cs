@@ -97,7 +97,7 @@ public static partial class CrossBarrierRefStructParameterKernels
         return s[0];
     }
 
-    // CURI0039: a field of a ref struct parameter is part of its value
+    // Not reported: the CPU paths keep the values of a changed ref struct parameter
     [GpuDeviceFunction]
     public static int MoveCursor(ParameterCursor cursor)
     {
@@ -106,7 +106,7 @@ public static partial class CrossBarrierRefStructParameterKernels
         return cursor.Position;
     }
 
-    // CURI0039: a conditional value is assigned to a field of the parameter
+    // Not reported: the same for a conditional value
     [GpuDeviceFunction]
     public static int PlaceCursor(ParameterCursor cursor, bool skip)
     {
@@ -206,9 +206,9 @@ public static partial class CrossBarrierRefStructParameterKernels
         return tail[Broadcast(0)];
     }
 
-    // --- Reported: a property changes the parameter ---
+    // --- Not reported: a property changes the value of the parameter, which the CPU paths keep ---
 
-    // CURI0039: a property setter
+    // A property setter
     [GpuDeviceFunction]
     public static int SetProperty(PropertyCursor cursor)
     {
@@ -217,7 +217,7 @@ public static partial class CrossBarrierRefStructParameterKernels
         return cursor.Value;
     }
 
-    // CURI0039: an increment calls the setter
+    // An increment calls the setter
     [GpuDeviceFunction]
     public static int IncrementProperty(PropertyCursor cursor)
     {
@@ -226,7 +226,7 @@ public static partial class CrossBarrierRefStructParameterKernels
         return cursor.Value;
     }
 
-    // CURI0039: a conditional value is assigned through the setter
+    // A conditional value is assigned through the setter
     [GpuDeviceFunction]
     public static int SetPropertyIf(PropertyCursor cursor, bool skip)
     {
@@ -235,7 +235,7 @@ public static partial class CrossBarrierRefStructParameterKernels
         return cursor.Value;
     }
 
-    // CURI0039: a getter that is not readonly may change the struct
+    // A getter that is not readonly may change the struct
     [GpuDeviceFunction]
     public static int ReadAdvancingProperty(PropertyCursor cursor)
     {
@@ -361,7 +361,7 @@ public static partial class CrossBarrierRefStructParameterKernels
         return s[0];
     }
 
-    // CURI0039: a mutating suspending instance method changes the struct before its barrier and is called again on resume (#1004)
+    // Not reported: a mutating suspending method changes the value of the parameter, which the CPU paths keep (#1004)
     [GpuDeviceFunction]
     public static int CallMutatingSuspendingMethod(SuspendingCursor cursor)
     {
@@ -402,7 +402,7 @@ public static partial class CrossBarrierRefStructParameterKernels
         (c ? ref s[0] : ref other[0]) = Broadcast(99);
     }
 
-    // CURI0039: multi-branch ref ternary mutation marks all captured parameter targets as changed (#1004)
+    // Not reported: a change through a ref conditional, of values that the CPU paths keep (#1004)
     [GpuDeviceFunction]
     public static int MultiBranchRefCapturePropertyMutation(PropertyCursor a, PropertyCursor b, bool c)
     {

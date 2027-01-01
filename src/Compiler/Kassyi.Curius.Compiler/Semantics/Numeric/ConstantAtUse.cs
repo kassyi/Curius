@@ -7,10 +7,10 @@ namespace Kassyi.Curius.Compiler.Semantics;
 /// literal of the type C# gives it where it is used (#859).
 /// </summary>
 /// <remarks>
-/// A narrow constant keeps its type in C++ (<c>(unsigned char)255</c>, <see cref="ConstexprLiteral"/>) so that
-/// <c>auto</c> takes the C# type. Where C# has already converted the constant implicitly (<c>Math.Max(ByteMax, x)</c>
-/// calls <c>Max(int, int)</c>), the C++ is the converted type: a template that deduces from the argument
-/// (<c>max(T, T)</c>) would otherwise see a type C# never uses there.
+/// A narrow constant keeps its type in C++ (<c>(unsigned char)255</c>, <see cref="Backends.Cpp.ConstexprLiteral"/>) so
+/// that <c>auto</c> takes the C# type. Where C# has already converted the constant implicitly
+/// (<c>Math.Max(ByteMax, x)</c> calls <c>Max(int, int)</c>), the C++ is the converted type: a template that deduces
+/// from the argument (<c>max(T, T)</c>) would otherwise see a type C# never uses there.
 /// </remarks>
 internal static class ConstantAtUse
 {

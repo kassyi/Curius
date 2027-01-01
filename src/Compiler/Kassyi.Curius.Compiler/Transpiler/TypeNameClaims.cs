@@ -25,36 +25,7 @@ internal static class TypeNameClaims
                 return null;
             }
 
-            return IsSameType(first, type) ? null : first;
+            return first.IsEqualToIgnoringTupleNames(type) ? null : first;
         }
-    }
-
-    // [WHY] IsEqualTo tells G<(int A, int B)> from G<(int C, int D)>, which have one layout and rightly one C++ name
-    private static bool IsSameType(ITypeSymbol a, ITypeSymbol b) => (a, b) switch
-    {
-        (INamedTypeSymbol x, INamedTypeSymbol y) => IsSameNamedType(x, y),
-        (IArrayTypeSymbol x, IArrayTypeSymbol y) => x.Rank == y.Rank && IsSameType(x.ElementType, y.ElementType),
-        (IPointerTypeSymbol x, IPointerTypeSymbol y) => IsSameType(x.PointedAtType, y.PointedAtType),
-        _ => a.IsEqualTo(b)
-    };
-
-    private static bool IsSameNamedType(INamedTypeSymbol a, INamedTypeSymbol b)
-    {
-        a = a.IsTupleType ? a.TupleUnderlyingType ?? a : a;
-        b = b.IsTupleType ? b.TupleUnderlyingType ?? b : b;
-        if (!a.OriginalDefinition.IsEqualTo(b.OriginalDefinition) || a.TypeArguments.Length != b.TypeArguments.Length)
-        {
-            return false;
-        }
-
-        for (var i = 0; i < a.TypeArguments.Length; i++)
-        {
-            if (!IsSameType(a.TypeArguments[i], b.TypeArguments[i]))
-            {
-                return false;
-            }
-        }
-
-        return a.ContainingType is not { } outer || (b.ContainingType is { } other && IsSameNamedType(outer, other));
     }
 }

@@ -15,11 +15,11 @@ public static class UnrollPragmaShape
     {
         var lineNumber = 0;
         var pragmaLine = 0;
-        var pragma = "";
+        ReadOnlySpan<char> pragma = "";
         foreach (var raw in lines)
         {
             lineNumber++;
-            var line = raw.Trim();
+            var line = raw.AsSpan().Trim();
             if (line.Length == 0)
             {
                 continue;
@@ -42,10 +42,10 @@ public static class UnrollPragmaShape
         return pragmaLine == 0 ? null : $"{name}({pragmaLine}): '{pragma}' ends the text";
     }
 
-    private static bool IsLoopStart(string line) =>
+    private static bool IsLoopStart(ReadOnlySpan<char> line) =>
         StartsWithKeyword(line, "for") || StartsWithKeyword(line, "while") || StartsWithKeyword(line, "do");
 
-    private static bool StartsWithKeyword(string line, string keyword) =>
+    private static bool StartsWithKeyword(ReadOnlySpan<char> line, string keyword) =>
         line.StartsWith(keyword, StringComparison.Ordinal) &&
         (line.Length == keyword.Length || !char.IsLetterOrDigit(line[keyword.Length]) && line[keyword.Length] != '_');
 }

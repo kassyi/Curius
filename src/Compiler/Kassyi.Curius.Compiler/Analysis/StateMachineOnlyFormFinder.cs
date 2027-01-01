@@ -100,7 +100,8 @@ internal static class StateMachineOnlyFormFinder
     public static ImmutableArray<StateMachineOnlyForm> LoweringForms { get; } =
     [
         StateMachineOnlyForm.HeldRefStruct,
-        StateMachineOnlyForm.HeldRefLocal
+        StateMachineOnlyForm.HeldRefLocal,
+        StateMachineOnlyForm.SplitPointInUnsplitStatement
     ];
 
     /// <summary>
@@ -304,7 +305,8 @@ internal static class StateMachineOnlyFormFinder
 
     /// <summary>
     /// The forms of <see cref="LoweringForms"/> in <paramref name="lowered"/>, the state machine of one method: the
-    /// held ref locals and spans (<see cref="FindHeldRefForms"/>). An array that lives across a barrier is not one of
+    /// held ref locals and spans (<see cref="FindHeldRefForms"/>), then the split points that no state boundary was made
+    /// for (<see cref="FindUnsplitPoints"/>). An array that lives across a barrier is not one of
     /// them: the frame holds its elements (<c>FrameSlotKind.StackStorage</c>).
     /// </summary>
     /// <param name="lowered">The method lowered to a state machine.</param>
@@ -312,7 +314,53 @@ internal static class StateMachineOnlyFormFinder
     public static ImmutableArray<StateMachineOnlyFinding> FindAfterLowering(
         LoweredStateMachine lowered,
         SemanticModel model) =>
-        FindHeldRefForms(lowered, model);
+        FindHeldRefForms(lowered, model).AddRange(FindUnsplitPoints(lowered, model));
+
+    /// <summary>
+    /// The split points that <paramref name="lowered"/> holds in a statement it does not split
+    /// (<see cref="StateMachineOnlyForm.SplitPointInUnsplitStatement"/>, CURI0062). The location is the call; the end
+    /// of a branch, where the lanes of a warp meet again, is found at the branch as the
+    /// <c>Warp.ActiveMask()</c> it is for.
+    /// </summary>
+    /// <remarks>
+    /// [WHY] One diagnostic for one mistake: a split point that the analyzer reports where it is written, on every model,
+    /// is not found again (<see cref="SplitPointPlacement.IsReportedInSource"/>), as another model does not help. The end
+    /// of a branch is found only when no call is left unsplit, as it is a consequence of the same statement.
+    /// </remarks>
+    internal static ImmutableArray<StateMachineOnlyFinding> FindUnsplitPoints(
+        LoweredStateMachine lowered,
+        SemanticModel model)
+    {
+        var hasUnsplitCall = lowered.UnsplitPoints
+            .AsStackEnumerable()
+            .Any(static call => !BarrierHelper.IsReconvergence(call));
+        var found = ImmutableArray.CreateBuilder<StateMachineOnlyFinding>();
+        foreach (var call in lowered.UnsplitPoints)
+        {
+            var isReconvergence = BarrierHelper.IsReconvergence(call);
+            if ((isReconvergence && hasUnsplitCall) || SplitPointPlacement.IsReportedInSource(call, model))
+            {
+                continue;
+            }
+
+            found.Add(new StateMachineOnlyFinding(
+                StateMachineOnlyForm.SplitPointInUnsplitStatement,
+                model.GetReportLocation(call),
+                isReconvergence ? TypeConstants.ActiveMaskMethod : CalleeName(call),
+                SplitPointPlacement.DescribeCallee(call),
+                call));
+        }
+
+        return found.ToImmutable();
+    }
+
+    // <name>(...), <receiver>.<name>(...)
+    private static string CalleeName(InvocationExpressionSyntax call) => call.Expression switch
+    {
+        MemberAccessExpressionSyntax access => access.Name.Identifier.ValueText,
+        SimpleNameSyntax name => name.Identifier.ValueText,
+        _ => call.Expression.ToString()
+    };
 
     /// <summary>
     /// The ref locals that <paramref name="lowered"/> keeps in its frame and that the analyzer does not report as
@@ -320,7 +368,7 @@ internal static class StateMachineOnlyFormFinder
     /// state, or a <c>ref</c> foreach variable that holds no split), then the span locals that a state reads before it
     /// writes them (<see cref="StateMachineOnlyForm.HeldRefStruct"/>, CURI0039 of the generator), in the order of the
     /// frame, then the parameters whose change a split loses (the same form). The name of a span or a parameter is its
-    /// identifier.
+    /// identifier, and that of a temporary of the lowering the expression it holds.
     /// </summary>
     internal static ImmutableArray<StateMachineOnlyFinding> FindHeldRefForms(
         LoweredStateMachine lowered,
@@ -339,9 +387,12 @@ internal static class StateMachineOnlyFormFinder
 
         foreach (var span in lowered.SpansAcrossStates)
         {
-            found.Add(new StateMachineOnlyFinding(
-                StateMachineOnlyForm.HeldRefStruct, HeldRefLocalSite.IdentifierLocation(span, model),
-                span.Identifier.ValueText, Node: span));
+            var location = HeldRefLocalSite.IdentifierLocation(span, model);
+            if (!IsSourceOfAReportedLoop(span, location, lowered, model))
+            {
+                found.Add(new StateMachineOnlyFinding(
+                    StateMachineOnlyForm.HeldRefStruct, location, GetReportedName(span, location, model), Node: span));
+            }
         }
 
         foreach (var parameter in lowered.ParametersAcrossStates)
@@ -352,5 +403,62 @@ internal static class StateMachineOnlyFormFinder
         }
 
         return found.ToImmutable();
+    }
+
+    // Whether the span is the source that ForEachRewriter keeps for a ref foreach whose variable is a held ref local:
+    // the analyzer (CURI0039) or the loop above (CURI0003) reports that variable, so the source would be a second
+    // report of the same loop. The source of a loop by value has no such variable and is reported
+    private static bool IsSourceOfAReportedLoop(VariableDeclaratorSyntax span, Location location,
+        LoweredStateMachine lowered, SemanticModel model)
+    {
+        if (!span.Identifier.ValueText.StartsWith(CuriusInternalNames.Lowering.ForEachSourcePrefix,
+                StringComparison.Ordinal) ||
+            FindLoop(location) is not { } loop)
+        {
+            return false;
+        }
+
+        foreach (var held in lowered.HeldRefLocals)
+        {
+            if (FindLoop(model.GetReportLocation(held.Declarator)) == loop)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // The innermost foreach statement of the user's source around a location
+    private static ForEachStatementSyntax? FindLoop(Location location) =>
+        location.SourceTree?.GetRoot().FindNode(location.SourceSpan, getInnermostNodeForTie: true)
+            .FirstAncestorOrSelf<ForEachStatementSyntax>();
+
+    // What the message calls the span: the user's local, or for a temporary of the lowering, whose name the user never
+    // wrote, the expression whose value it holds, on one line
+    private static string GetReportedName(VariableDeclaratorSyntax span, Location location, SemanticModel model)
+    {
+        if (LoweringIdentity.ForDeclaration(span, model).Symbol != null || location.SourceTree is not { } tree)
+        {
+            return span.Identifier.ValueText;
+        }
+
+        // Runs of white space, line breaks included, become one space
+        var text = tree.GetText();
+        var name = new char[location.SourceSpan.Length];
+        var length = 0;
+        for (var i = location.SourceSpan.Start; i < location.SourceSpan.End; i++)
+        {
+            if (!char.IsWhiteSpace(text[i]))
+            {
+                name[length++] = text[i];
+            }
+            else if (!char.IsWhiteSpace(text[i - 1]))
+            {
+                name[length++] = ' ';
+            }
+        }
+
+        return new string(name, 0, length);
     }
 }

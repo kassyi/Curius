@@ -250,7 +250,7 @@ export async function checkRepoBaselineConfig(assert: AssertModule): Promise<voi
         },
       },
     ]);
-    assert.deepStrictEqual(repoConfig.config.compilerMemory, { largeBuilds: {} });
+    assert.deepStrictEqual(repoConfig.config.compilerMemory, { largeBuilds: { spareMb: 4096 } });
     assert.strictEqual(repoConfig.config.resources?.gpu?.slots, 2);
     assert.strictEqual(repoConfig.config.resources?.gpu?.lock?.seats.length, 2);
     assert.deepStrictEqual(repoConfig.config.resources?.gpu?.probe, {
@@ -379,6 +379,9 @@ export function checkOffloadClassification(assert: AssertModule, host: PluginHos
   assert.strictEqual(rules.defaultEnv.DiffEngine_Disabled, "true");
   assert.ok(rules.allowedPrograms.has("dotnet"));
   assert.ok(rules.allowedPrograms.has("just"));
+  assert.deepStrictEqual(rules.buildUseMarks, ["obj/analyzers/*.used"]);
+  const targets = fs.readFileSync(path.join(repoRoot, "Directory.Build.targets"), "utf8");
+  assert.ok(targets.includes("'obj', 'analyzers'") && targets.includes("%(ContentDir).used"), "the marks it touches");
   const syncRules = { excludePrefixes: rules.syncExcludePrefixes, excludeFindNames: rules.syncExcludeFindNames };
   assert.strictEqual(
     isExcludedSyncPath("src/Compiler/Kassyi.Curius.Compiler/StackLinqEmbedded/Linq.cs", syncRules),
@@ -416,6 +419,8 @@ export function checkOffloadClassification(assert: AssertModule, host: PluginHos
     maxJobMinutes: 30,
     sshOptions: [],
     keepBuildServersWarm: true,
+    folders: 1,
+    minFreeMb: 0,
     probe: null,
   };
 
@@ -674,6 +679,8 @@ export function checkCuriusEnvAllowlist(assert: AssertModule, host: PluginHost, 
     maxJobMinutes: 30,
     sshOptions: [],
     keepBuildServersWarm: true,
+    folders: 1,
+    minFreeMb: 0,
     probe: null,
   };
 
@@ -917,7 +924,7 @@ export async function checkCuriusOffloadProbe(assert: AssertModule, repoRoot: st
   assert.deepStrictEqual(listJobArgs, [
     EntryScript,
     "run",
-    "--local",
+    "--local=files",
     "--shell",
     "pwsh",
     "--",
