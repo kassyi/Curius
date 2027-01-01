@@ -66,18 +66,18 @@ To follow C# means to follow the text of the C# standard. Where the text decides
 
 Some clauses can be read in more than one way. Curius then chooses one reading for the clause and applies it to every form the clause covers. The value .NET gives is evidence for choosing the reading, not the definition. Where the standard does not define the result, the table above applies.
 
-These are the known forms whose value differs from .NET. Other forms may exist.
+These are the known forms in kernel code whose value differs from .NET. Other forms may exist.
 
 | Form | The C# standard, as Curius reads it | .NET |
 | :--- | :--- | :--- |
 | An element that is a value of a tuple type, assigned to a nested target: `((x, y), z) = (u, F())` | Evaluates `u` and converts its elements before `F` runs | Evaluates `u` and converts its elements after `F` runs |
-| A deconstruction that rebinds its own `ref` target: `(r, x) = ((r = ref b) + 1, 2)` | Stores into the variable `r` referred to before the statement | Stores into the variable `r` refers to after the rebinding |
+| A deconstruction that rebinds a `ref` local or `ref` parameter that is also its target: `(r, x) = ((r = ref b) + 1, 2)` | Stores into the variable `r` referred to before the statement | Stores into the variable `r` refers to after the rebinding |
 
 `KernelExecution.CSharp` runs the method that the C# compiler built, so it always gives the .NET value for these forms.
 
 #### Order in a Nested Deconstruction
 
-In the first form, `u` is a variable, a call or a conditional, not a tuple literal. The two orders give different values when `u` or a conversion of its elements reads what a later element writes, or writes what a later element reads.
+In the first form, `u` is any expression of a tuple type other than a tuple literal: a variable, a call, a conditional, a `switch` expression, or a cast. A cast of a tuple literal counts only when it converts an element, as `((long, long))(p[0], 2)` does. The two orders give different values when `u` or a conversion of its elements reads what a later element writes, or writes what a later element reads.
 
 ```csharp
 // First(p) returns (p[0], 2). Converting a Cell to int reads the memory that it points to.
@@ -90,9 +90,11 @@ In the first form, `u` is a variable, a call or a conditional, not a tuple liter
 ((x, y), z) = (u, p[0] = 3);                   // x is 1 by the standard, 3 in .NET
 ```
 
-The standard converts the right side to the type of the targets ("Deconstructing assignment"). For a tuple literal, the result of that conversion is "the tuple value `((T₁)e₁, ..., (Tₙ)eₙ)`" ("Implicit tuple conversions"). The value of a tuple literal is obtained by "evaluating each of its element expressions in order from left to right" ("Values of expressions"). The wording is from the draft of the 8th edition.
+Curius converts a tuple literal one element at a time: evaluate the element, convert it, then go to the next element. The 7th edition of the standard says so in "Implicit tuple conversions" (§10.2.13). The conversion initializes the fields of the tuple "in order from left to right by evaluating the corresponding tuple element expression of `E`, converting it to the corresponding element type of `T` using the implicit conversion found, and initializing the field with the result".
 
-Curius reads this as one step for each element: evaluate the element, convert it, then go to the next element. The text does not rule out a second reading, which evaluates every element before it converts any. .NET follows the first reading in the first two statements above. In the third statement it follows neither reading, because it evaluates the first element after the second one.
+The draft of the 8th edition describes the deconstructing assignment itself. Every target and every element "must be evaluated exactly once in order left to right", and the right side is then converted to the type of the targets. The draft no longer states when each element converts, so its text alone also allows a second reading: evaluate every element, then convert them. Curius keeps the order of the 7th edition.
+
+.NET follows the order of the 7th edition in the first two statements above. In the third statement it follows neither reading, because it evaluates the first element after the second one. The value of the fourth statement alone would fit the second reading, but .NET treats `u` there as it treats the call in the third.
 
 When the whole right side is one value, such as a call that returns a tuple, its elements convert after that value is complete. .NET gives the same result.
 
