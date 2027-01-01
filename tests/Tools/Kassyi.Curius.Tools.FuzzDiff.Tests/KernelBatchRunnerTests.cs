@@ -79,6 +79,34 @@ public sealed class KernelBatchRunnerTests : IDisposable
         Assert.EndsWith("see build-logs/build-0010.log", error.Message, StringComparison.Ordinal);
     }
 
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.SadPath)]
+    public void Run_NoNativeCompiler_StopsInsteadOfBlamingAKernel()
+    {
+        var runner = new FakeRunner(_workDir) { HasNativeCompiler = false };
+
+        // mutant: the batch that checks the build holds no kernel, so that nothing asks for the native compiler
+        Assert.Throws<KernelBatchAbortException>(() => runner.Run(Kernels(2, static _ => 0)));
+        Assert.Equal([2, 1, 0], runner.BatchSizes);
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.SadPath)]
+    public void BuildPrerequisites_ProjectThatDoesNotBuild_NamesItsLog()
+    {
+        // The directory holds no project, so the first build fails at once
+        var error = Assert.Throws<KernelBatchAbortException>(
+            () => KernelBatchBuild.BuildPrerequisites(_workDir, _workDir));
+
+        string log = Assert.Single(Directory.GetFiles(_workDir, "build-prerequisite-*.log"));
+        Assert.EndsWith($"; see {Path.GetFileName(log)}", error.Message, StringComparison.Ordinal);
+        Assert.Contains("MSB1009", File.ReadAllText(log), StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -138,6 +166,8 @@ public sealed class KernelBatchRunnerTests : IDisposable
 
         internal bool FailsAlways { get; init; }
 
+        internal bool HasNativeCompiler { get; init; } = true;
+
         internal string Error { get; set; } = "error: no file";
 
         protected override bool TryRefuse(FakeKernel kernel, out (int Index, string Code) result)
@@ -159,7 +189,9 @@ public sealed class KernelBatchRunnerTests : IDisposable
         protected override KernelProcessResult BuildProject(KernelBatchProject project, bool restored)
         {
             BatchSizes.Add(_batch.Count);
-            if (FailsAlways || _batch.Any(static k => k.Wave == Unlocated))
+            bool hasKernels = _batch.Count > 0 ||
+                File.ReadAllText(_kernelsPath).Contains("GpuKernel]", StringComparison.Ordinal);
+            if (FailsAlways || (hasKernels && !HasNativeCompiler) || _batch.Any(static k => k.Wave == Unlocated))
             {
                 return new KernelProcessResult(1, false, Error, string.Empty);
             }

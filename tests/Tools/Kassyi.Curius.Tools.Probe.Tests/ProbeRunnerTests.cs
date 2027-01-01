@@ -97,7 +97,7 @@ public sealed class ProbeRunnerTests
         File.WriteAllText(log, "an earlier run");
         var probeCase = ProbeCase.Read(TestCaseFiles.PathOf("Mixed.cs"));
 
-        // The build of the kernel fails without a place, and then the one without kernels succeeds
+        // The build of the kernel fails without a place, and then the one with only the trivial kernel succeeds
         var rows = new FirstBuildFailsRunner(
             directory.FullPath, projects, probeCase, new ProbeLog(directory.FullPath, log)).Run([probeCase.Kernels[0]]);
 
@@ -105,7 +105,7 @@ public sealed class ProbeRunnerTests
         string text = File.ReadAllText(log);
         Assert.StartsWith("=== build 1: 1 kernels", text, StringComparison.Ordinal);
         Assert.Contains("output of 1", text, StringComparison.Ordinal);
-        Assert.Contains("=== build 2: 0 kernels", text, StringComparison.Ordinal);
+        Assert.Contains("=== build 2: only the trivial kernel", text, StringComparison.Ordinal);
         Assert.Contains("output of 2", text, StringComparison.Ordinal);
         // mutant: a log goes to the directory of the projects, which a worker does not send back
         Assert.False(Directory.Exists(Path.Combine(projects, "build-logs")));

@@ -81,6 +81,9 @@ internal sealed record MatrixExpectation(
 /// <summary>Counts the outcomes of a run and decides its exit code.</summary>
 internal sealed class MatrixTally
 {
+    // The column that MatrixBatchProgram names for a path that threw
+    private const string ExceptionColumn = "exception";
+
     private readonly SortedDictionary<int, MatrixOutcome> _cells = [];
     private readonly IReadOnlyList<MatrixExpectation> _expectations;
 
@@ -200,11 +203,11 @@ internal sealed class MatrixTally
                 continue;
             }
 
-            isPast |= IsPast(result, expectation.Kind);
+            isPast |= IsPast(result, expectation);
             foreach (var other in _expectations)
             {
                 if (string.Equals(other.Reference, expectation.Reference, StringComparison.Ordinal) &&
-                    other.Covers(result))
+                    (other.Covers(result) || IsWider(result, other)))
                 {
                     return false;
                 }
@@ -216,11 +219,50 @@ internal sealed class MatrixTally
 
     // Whether the kernel got far enough to show that a failure of this kind is gone. An error in the generated C# hides
     // the diagnostics of the analyzers and a diagnostic hides that error, so neither says anything about the other
-    private static bool IsPast(MatrixResult result, MatrixOutcome kind) => kind switch
+    private static bool IsPast(MatrixResult result, MatrixExpectation expectation) => expectation.Kind switch
     {
-        MatrixOutcome.Mismatch => result.RanOnStack is not null,
+        MatrixOutcome.Mismatch => result.Outcome == MatrixOutcome.Match ||
+            (result.Outcome == MatrixOutcome.Mismatch && ShowsValues(result.Code)),
         MatrixOutcome.NativeBuildFailure => result.Outcome is MatrixOutcome.Match or MatrixOutcome.Mismatch,
         _ => result.Outcome is MatrixOutcome.Match or MatrixOutcome.Mismatch ||
             (result.Outcome == MatrixOutcome.NativeBuildFailure && result.Code != KernelBuildError.Unlocated),
     };
+
+    // Whether the kernel is one of the entry and shows all that the entry lists, and more. Its code is a new failure,
+    // but the listed one is not gone
+    private static bool IsWider(MatrixResult result, MatrixExpectation expectation) =>
+        expectation.Kind == MatrixOutcome.Mismatch && result.Outcome == MatrixOutcome.Mismatch &&
+        expectation.IsAbout(result) && Includes(result.Code, expectation.Code);
+
+    // Whether each path gave its values, so that a listed path or column that the code lacks is right. A crash or a hang
+    // has no columns and hides what was compared. IsWider tells a code that lacks none
+    private static bool ShowsValues(string code) =>
+        TryReadMismatch(code, out _, out var columns) && !columns.Contains(ExceptionColumn);
+
+    // Whether every path and column of the listed code is wrong in this one too
+    private static bool Includes(string code, string listed) =>
+        TryReadMismatch(code, out var paths, out var columns) &&
+        TryReadMismatch(listed, out var listedPaths, out var listedColumns) &&
+        listedPaths.IsSubsetOf(paths) && listedColumns.IsSubsetOf(columns);
+
+    // Reads "managed+native log+value"
+    private static bool TryReadMismatch(string code, out HashSet<string> paths, out HashSet<string> columns)
+    {
+        int space = code.IndexOf(' ', StringComparison.Ordinal);
+        bool isMismatch = space > 0 && space == code.LastIndexOf(' ');
+        paths = isMismatch ? ReadNames(code.AsSpan(0, space)) : [];
+        columns = isMismatch ? ReadNames(code.AsSpan(space + 1)) : [];
+        return isMismatch;
+    }
+
+    private static HashSet<string> ReadNames(ReadOnlySpan<char> names)
+    {
+        var read = new HashSet<string>(StringComparer.Ordinal);
+        foreach (Range range in names.Split('+'))
+        {
+            read.Add(names[range].ToString());
+        }
+
+        return read;
+    }
 }

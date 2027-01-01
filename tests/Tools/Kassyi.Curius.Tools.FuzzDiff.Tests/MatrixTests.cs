@@ -322,13 +322,13 @@ public sealed class MatrixTests
     public void MatrixTally_OutcomesOfARun_DecideTheExitCode()
     {
         var match = Result(0, "form=binary", MatrixOutcome.Match);
-        var mismatch = Result(1, "form=tuple", MatrixOutcome.Mismatch, "Native");
+        var mismatch = Result(1, "form=tuple", MatrixOutcome.Mismatch, "native value");
         var diagnostic = Result(2, "form=with", MatrixOutcome.UnexpectedDiagnostic, "CURI0001");
         var known = MatrixCommand.LoadExpectations(
             """
             entries:
               - kind: mismatch
-                code: Native
+                code: native value
                 lowering: state-machine
                 reference: "a known mismatch"
                 cells: form=tuple
@@ -375,7 +375,7 @@ public sealed class MatrixTests
         Assert.Equal(1, new MatrixTally(2, 2, isFixed, [known[0]]).ExitCode);
         Assert.Equal(0, new MatrixTally(2, 2, isFixed, [known[0]], isWholeArray: false).ExitCode);
         // mutant: an entry counts as fixed although its cells still show the other symptom of the same issue
-        var symptom = known[0] with { Code = "other symptom" };
+        var symptom = known[0] with { Code = "native log" };
         Assert.Equal(0, new MatrixTally(2, 2, [match, mismatch], [symptom, known[0]]).ExitCode);
         Assert.Equal(1, new MatrixTally(
             2, 2, [match, mismatch], [symptom with { Reference = "another issue" }, known[0]]).ExitCode);
@@ -389,7 +389,6 @@ public sealed class MatrixTests
     [InlineData("mismatch", "stack", nameof(MatrixOutcome.ManagedBuildFailure), null, false)]
     [InlineData("mismatch", null, nameof(MatrixOutcome.NativeBuildFailure), null, false)]
     [InlineData("mismatch", null, nameof(MatrixOutcome.Mismatch), null, false)]
-    [InlineData("mismatch", null, nameof(MatrixOutcome.Mismatch), true, true)]
     [InlineData("native-build", null, nameof(MatrixOutcome.UnexpectedDiagnostic), null, false)]
     [InlineData("native-build", null, nameof(MatrixOutcome.ManagedBuildFailure), null, false)]
     [InlineData("native-build", null, nameof(MatrixOutcome.Mismatch), null, true)]
@@ -418,6 +417,106 @@ public sealed class MatrixTests
         // mutant: a failure without a place counts as one of the C++ compiler, which only runs after the C# built
         var unlocated = Result(0, "form=tuple", MatrixOutcome.NativeBuildFailure, "unlocated");
         Assert.Empty(new MatrixTally(1, 1, [unlocated], known).Stale);
+    }
+
+    // Another wrong value shows that the listed one is gone, unless it is among the wrong ones or could not show
+    [Theory]
+    [InlineData("managed+native log", "managed+native value", true)]
+    [InlineData("managed+native log", "managed log", true)]
+    [InlineData("managed value", "native value", true)]
+    [InlineData("crash", "managed value", true)]
+    [InlineData("managed+native log", "managed+native log+value", false)]
+    [InlineData("managed value", "managed+native last+value", false)]
+    [InlineData("managed value", "managed exception", false)]
+    [InlineData("managed value", "managed+native exception+last", false)]
+    [InlineData("managed value", "crash after the last result", false)]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.Boundary)]
+    public void MatrixTally_AnotherMismatch_ClosesOnlyAnEntryThatItDisproves(string listed, string seen, bool isStale)
+    {
+        var known = MatrixCommand.LoadExpectations(
+            $"entries:\n  - kind: mismatch\n    code: {listed}\n    reference: r\n    cells: form=tuple");
+
+        var tally = new MatrixTally(1, 1, [Result(0, "form=tuple", MatrixOutcome.Mismatch, seen)], known);
+
+        // mutant: every comparison closes the entry, so that a path that throws instead reads as a fix
+        Assert.Equal(isStale ? known : [], tally.Stale);
+        Assert.Equal(1, tally.NewFailures);
+    }
+
+    // One kernel of the entry matches. Another one that shows all that is listed, and more, keeps the entry open. One
+    // that hides its values says nothing about the entry, and is a new failure of its own
+    [Theory]
+    [InlineData("managed+native log", "managed+native log+value", false)]
+    [InlineData("managed value", "managed+native value", false)]
+    [InlineData("managed value", "managed exception+value", false)]
+    [InlineData("managed+native log", "managed log", true)]
+    [InlineData("crash", "managed value", true)]
+    [InlineData("managed value", "managed exception", true)]
+    [InlineData("managed value", "crash", true)]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.Boundary)]
+    public void MatrixTally_MatchNextToAMismatch_ClosesUnlessAllThatIsListedStillShows(
+        string listed, string seen, bool isStale)
+    {
+        var known = MatrixCommand.LoadExpectations(
+            $"entries:\n  - kind: mismatch\n    code: {listed}\n    reference: r\n    cells: form=tuple");
+        MatrixResult[] results =
+        [
+            Result(0, "form=tuple", MatrixOutcome.Match),
+            Result(1, "form=tuple", MatrixOutcome.Mismatch, seen),
+        ];
+
+        // mutant: only the listed code itself keeps the entry open, so that a wider mismatch next to a match closes it
+        var tally = new MatrixTally(2, 2, results, known);
+        Assert.Equal(isStale ? known : [], tally.Stale);
+        Assert.Equal(1, tally.NewFailures);
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.Boundary)]
+    public void MatrixTally_WiderThanAnEntryOfOtherCells_ClosesTheEntryOfItsOwn()
+    {
+        var known = MatrixCommand.LoadExpectations(
+            """
+            entries:
+              - kind: mismatch
+                code: managed value
+                reference: r
+                cells: form=tuple
+              - kind: mismatch
+                code: native value
+                reference: r
+                cells: form=index
+            """);
+        var result = Result(0, "form=tuple", MatrixOutcome.Mismatch, "native log+value");
+
+        // mutant: an entry of the same issue keeps another one open because of a kernel that it does not describe
+        Assert.Equal([known[0]], new MatrixTally(1, 1, [result], known).Stale);
+    }
+
+    [Theory]
+    [InlineData(true, 0)]
+    [InlineData(false, 1)]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.Boundary)]
+    public void MatrixTally_CrashAfterTheLastResult_IsListedWithItsLowering(bool ranOnStack, int newFailures)
+    {
+        // The result came back before the crash, so unlike a crash inside a kernel it tells the lowering
+        var known = MatrixCommand.LoadExpectations(
+            "entries:\n  - kind: mismatch\n    code: crash after the last result\n    reference: r\n" +
+            "    cells: form=tuple\n    lowering: stack");
+        var result = Result(0, "form=tuple", MatrixOutcome.Mismatch, "crash after the last result") with
+        {
+            RanOnStack = ranOnStack,
+        };
+
+        Assert.Equal(newFailures, new MatrixTally(1, 1, [result], known).NewFailures);
     }
 
     [Theory]
