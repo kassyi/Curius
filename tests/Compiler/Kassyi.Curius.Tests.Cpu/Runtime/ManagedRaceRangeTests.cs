@@ -173,6 +173,24 @@ public class ManagedRaceRangeTests
         Assert.NotNull(failure);
     }
 
+    // A write whose value waits in a setter or in the operator true of a condition is no race with a read before it
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void WaitingMemberKernel_ValueThatWaitsInAStructMember_ReportsNoRace()
+    {
+        var targets = Enumerable.Range(0, 5).Select(static _ => Enumerable.Repeat(1, Threads).ToArray()).ToArray();
+        var seen = new int[Threads];
+
+        ManagedKernelRun.Run(() => ManagedRaceRangeKernels.LaunchWaitingMemberKernel(
+            targets[0], targets[1], targets[2], targets[3], targets[4], seen, blockDimX: Threads));
+
+        for (var t = 0; t < Threads; t++)
+        {
+            Assert.Equal(5, seen[t]);
+            Assert.Equal([t + 10, t + 10, t + 20, t + 30, 40], targets.Select(target => target[t]));
+        }
+    }
+
     // The write is reported when it happens, in the epoch after the barrier that its value waited at: the first target
     // after one release, the chained pair after two, the field of the array element after three
     [Fact]

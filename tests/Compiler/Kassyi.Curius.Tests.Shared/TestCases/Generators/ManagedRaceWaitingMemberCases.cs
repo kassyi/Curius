@@ -8,8 +8,7 @@ public struct Cell
     public int Value;
 }
 
-// The members that wait are device functions: a member of a struct that reaches a barrier without the attribute puts
-// its kernel in the state machine form (a constructor cannot carry the attribute, so none is used here)
+// The members that wait: a kernel that calls one runs on stacks
 public partial struct WaitingBox
 {
     public int V;
@@ -21,6 +20,18 @@ public partial struct WaitingBox
         {
             Gpu.SyncThreads();
             return V;
+        }
+    }
+
+    public int WaitedOnSet
+    {
+        readonly get => V;
+
+        [GpuDeviceFunction]
+        set
+        {
+            Gpu.SyncThreads();
+            V = value;
         }
     }
 
@@ -77,6 +88,48 @@ public static partial class WaitingMemberKernels
         cells[t].Value = box;
         cells[t].Value = (box && box).V;
         cells[t].Value = (box || box).V;
+        a[t] = 1;
+        Gpu.SyncThreads();
+    }
+
+    // The wait is behind a setter: of an assignment, ++, an object initializer and a with expression inside the value
+    [GpuKernel]
+    public static void SetterKernel(Span<Cell> cells, WaitingBox box, int[] a)
+    {
+        int t = ThreadIndex.X;
+        cells[t].Value = box.WaitedOnSet = t;
+        cells[t].Value = box.WaitedOnSet++;
+        cells[t].Value = new WaitingBox { WaitedOnSet = t }.V;
+        cells[t].Value = (box with { WaitedOnSet = t }).V;
+        a[t] = 1;
+        Gpu.SyncThreads();
+    }
+}
+
+/// <summary>A condition whose operator true waits.</summary>
+public partial struct WaitingFlag
+{
+    public int V;
+
+    [GpuDeviceFunction]
+    public static bool operator true(WaitingFlag flag)
+    {
+        Gpu.SyncThreads();
+        return flag.V != 0;
+    }
+
+    public static bool operator false(WaitingFlag flag) => flag.V == 0;
+}
+
+[SkipSnapshotConsistency("Input for ManagedRaceRangeGeneratorTests")]
+public static partial class WaitingConditionKernels
+{
+    // The wait is behind the operator true of the condition of ?:
+    [GpuKernel]
+    public static void ConditionKernel(Span<Cell> cells, WaitingFlag flag, int[] a)
+    {
+        int t = ThreadIndex.X;
+        cells[t].Value = flag ? 1 : 2;
         a[t] = 1;
         Gpu.SyncThreads();
     }

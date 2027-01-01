@@ -66852,6 +66852,15 @@
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/This": {matched: 1}
 "TestCases/Generators/ManagedRaceWaitingMemberCases.cs":
+  "WaitingConditionKernels.ConditionKernel":
+    "IrAssignment/Element": {matched: 1}
+    "IrAssignment/RefVariable": {unobservable: 1}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrFieldReference/Field": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
   "WaitingMemberKernels.ImplicitConversionAndTruthKernel":
     "IrAssignment/Element": {matched: 1}
     "IrAssignment/RefVariable": {unobservable: 3}
@@ -66868,6 +66877,14 @@
     "IrFieldReference/Field": {unobservable: 3}
     "IrVariableReference/Local": {matched: 3}
     "IrVariableReference/Parameter": {matched: 6}
+  "WaitingMemberKernels.SetterKernel":
+    "IrAssignment/Element": {matched: 1}
+    "IrAssignment/RefVariable": {unobservable: 4}
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrFieldReference/Field": {unobservable: 6}
+    "IrVariableReference/Local": {matched: 7}
+    "IrVariableReference/Parameter": {matched: 7}
 "TestCases/Generators/ManagedRaceWaitingValueCases.cs":
   "WaitingValueKernels.MarksKernel":
     "IrAssignment/Element": {unobservable: 1}

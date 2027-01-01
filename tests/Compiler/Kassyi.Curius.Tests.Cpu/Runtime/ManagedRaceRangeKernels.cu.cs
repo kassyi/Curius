@@ -17,6 +17,33 @@ public struct RaceCell
     public int Value;
 }
 
+/// <summary>A struct that waits for the block in a setter and in its operator true, for <see cref="ManagedRaceRangeKernels"/>.</summary>
+public partial struct RaceWaitingBox
+{
+    public int V;
+
+    public int WaitedOnSet
+    {
+        readonly get => V;
+
+        [GpuDeviceFunction]
+        set
+        {
+            Gpu.SyncThreads();
+            V = value;
+        }
+    }
+
+    [GpuDeviceFunction]
+    public static bool operator true(RaceWaitingBox box)
+    {
+        Gpu.SyncThreads();
+        return box.V != 0;
+    }
+
+    public static bool operator false(RaceWaitingBox box) => box.V == 0;
+}
+
 /// <summary>Kernels whose arguments of each kind are registered with the race detector when the grid starts.</summary>
 [SkipSnapshotConsistency("Run by ManagedRaceRangeTests, which checks the ranges the managed path registers")]
 public static partial class ManagedRaceRangeKernels
@@ -40,6 +67,24 @@ public static partial class ManagedRaceRangeKernels
         s[t] = WaitAndGet(a[t]);
         chained[t] = s[t] = WaitAndGet(a[t]);
         cells[t].Value = WaitAndGet(a[t]);
+    }
+
+    // Each thread reads the element of its neighbor, and then writes its own with a value that waits in a struct member:
+    // the barrier in the member is all that orders the read and the write
+    [GpuKernel]
+    public static void WaitingMemberKernel(Span<int> set, Span<int> increment, Span<int> initializer, Span<int> with,
+        Span<int> condition, int[] seen)
+    {
+        int t = ThreadIndex.X;
+        int next = (t + 1) % BlockDimension.X;
+        RaceWaitingBox box = default;
+        box.V = t;
+        seen[t] = set[next] + increment[next] + initializer[next] + with[next] + condition[next];
+        set[t] = box.WaitedOnSet = t + 10;
+        increment[t] = box.WaitedOnSet++;
+        initializer[t] = new RaceWaitingBox { WaitedOnSet = t + 20 }.V;
+        with[t] = (box with { WaitedOnSet = t + 30 }).V;
+        condition[t] = box ? 40 : 50;
     }
 
     [GpuDeviceFunction]

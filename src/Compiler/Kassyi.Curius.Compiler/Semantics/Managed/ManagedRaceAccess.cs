@@ -174,50 +174,37 @@ internal static class ManagedRaceAccess
 
     /// <summary>
     /// Whether evaluating <paramref name="expression"/> in a stack form may make the GPU thread wait through a call that
-    /// the syntax does not show: an operator or conversion that the user defined, a constructor, or a get accessor of
-    /// a property or indexer that reaches a barrier or a warp collective (<see cref="MayWaitOnStack(ExpressionSyntax, SemanticModel)"/>
-    /// sees only the calls the user wrote).
+    /// the syntax does not show: an accessor, a constructor, or an operator or conversion that the user defined, which
+    /// reaches a barrier or a warp collective (<see cref="MayWaitOnStack(ExpressionSyntax, SemanticModel)"/> sees only the
+    /// calls the user wrote).
     /// </summary>
+    /// <remarks>
+    /// [WHY] The calls come from <see cref="DirectCallees"/>, which also finds the struct members that wait for the choice
+    /// of the CPU model (<see cref="SuspendingStructMembers"/>): a kind of call that one of them knew and the other did
+    /// not would run on stacks and then be reported as a race.
+    /// </remarks>
     /// <param name="expression">The expression.</param>
     /// <param name="model">The semantic model of the tree that holds it.</param>
     /// <returns>Whether one of the implicit calls may wait.</returns>
     public static bool MayWaitImplicitly(ExpressionSyntax expression, SemanticModel model)
     {
-        foreach (var node in expression.DescendantNodesAndSelf(static child =>
-                     child is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax)))
+        var compilation = model.Compilation;
+        var called = ImmutableArray.CreateBuilder<CalleeSite>();
+        DirectCallees.AddBodyCalls([expression], TypeArgumentMap.None, compilation, called);
+        if (called
+            .AsStackEnumerable()
+            .Any(compilation, static (site, c) => MayWaitOnStack(site.Callee, c)))
         {
-            var operation = model.GetSafeOperation(node);
-            var implicitCallee = operation switch
-            {
-                IBinaryOperation { OperatorMethod: { } method } => method,
-                IUnaryOperation { OperatorMethod: { } method } => method,
-                IConversionOperation { OperatorMethod: { } method } => method,
-                ICompoundAssignmentOperation { OperatorMethod: { } method } => method,
-                IIncrementOrDecrementOperation { OperatorMethod: { } method } => method,
-                IObjectCreationOperation { Constructor: { } constructor } => constructor,
-                IPropertyReferenceOperation { Property.GetMethod: { } getter } => getter,
-                _ => null
-            };
-            if (implicitCallee is not null && MayWaitOnStack(implicitCallee, model.Compilation))
-            {
-                return true;
-            }
+            return true;
+        }
 
-            // The operator false or true that && or || calls on the left operand, which the binary operation does not hold:
-            // it names the operator & or | only
-            if (operation is IBinaryOperation
-                {
-                    OperatorKind: BinaryOperatorKind.ConditionalAnd or BinaryOperatorKind.ConditionalOr
-                } conditional && OperatorMacroSyntax.FindTest(conditional) is { } truth &&
-                MayWaitOnStack(truth, model.Compilation))
-            {
-                return true;
-            }
-
-            // The operation of an operand that converts implicitly is the operand's own: the conversion that calls the
-            // user's operator is its parent (an explicit cast is the node of its own conversion and is seen above)
-            if (operation is { Parent: IConversionOperation { OperatorMethod: { } conversion } } &&
-                MayWaitOnStack(conversion, model.Compilation))
+        // The operation of a value that converts implicitly is the value's own: the conversion that calls the user's
+        // operator is its parent, outside the walk above
+        for (var operation = model.GetSafeOperation(expression)?.Parent;
+             operation is IConversionOperation { IsImplicit: true } conversion;
+             operation = conversion.Parent)
+        {
+            if (conversion.OperatorMethod is { } method && MayWaitOnStack(method, compilation))
             {
                 return true;
             }

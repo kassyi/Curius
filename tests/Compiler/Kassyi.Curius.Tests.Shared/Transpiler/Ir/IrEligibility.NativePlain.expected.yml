@@ -16465,8 +16465,10 @@
 - {file: "TestCases/Generators/ManagedRaceVersionCases.cs", method: "HitCounter.TwiceHit", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Generators/ManagedRaceVersionCases.cs", method: "HitCounter.TwiceHit", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/Getter", count: 1}
 - {file: "TestCases/Generators/ManagedRaceVersionCases.cs", method: "HitCounter.TwiceHit", unsupported: "NativePlain:IrPropertyReference/Getter", count: 1}
+- {file: "TestCases/Generators/ManagedRaceWaitingMemberCases.cs", method: "WaitingConditionKernels.ConditionKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Generators/ManagedRaceWaitingMemberCases.cs", method: "WaitingMemberKernels.ImplicitConversionAndTruthKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Generators/ManagedRaceWaitingMemberCases.cs", method: "WaitingMemberKernels.ImplicitMarksKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Generators/ManagedRaceWaitingMemberCases.cs", method: "WaitingMemberKernels.SetterKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Generators/ManagedRaceWaitingValueCases.cs", method: "WaitingValueKernels.MarksKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Generators/ManagedRaceWaitingValueCases.cs", method: "WaitingValueKernels.WaitFor", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Generators/ManagedStackFallbackCases.cs", method: "FallbackKernels.AddShuffled", kind: "SuspendingDeviceFunction", count: 1}
