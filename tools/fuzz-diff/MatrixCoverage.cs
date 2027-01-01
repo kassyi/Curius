@@ -217,7 +217,7 @@ internal sealed record MatrixCoverage(
             {
                 var result = Members[row];
                 outcomes.Add(
-                    !OnStack && result.RanOnStack ? "a run on a stack"
+                    !OnStack && result.RanOnStack == true ? "a run on a stack"
                     : result.Outcome == MatrixOutcome.Match ? "a run without a stack"
                     : $"{result.Outcome} {result.Code}");
             }
