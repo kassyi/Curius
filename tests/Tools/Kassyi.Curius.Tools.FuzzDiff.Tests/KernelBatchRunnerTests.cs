@@ -99,7 +99,8 @@ public sealed class KernelBatchRunnerTests : IDisposable
     public void BuildPrerequisites_ProjectThatDoesNotBuild_NamesItsLog()
     {
         // The directory holds no project, so the first build fails at once
-        var error = Assert.Throws<KernelBatchAbortException>(() => KernelBatchBuild.BuildPrerequisites(_workDir, _workDir));
+        var error = Assert.Throws<KernelBatchAbortException>(
+            () => KernelBatchBuild.BuildPrerequisites(_workDir, _workDir));
 
         string log = Assert.Single(Directory.GetFiles(_workDir, "build-prerequisite-*.log"));
         Assert.EndsWith($"; see {Path.GetFileName(log)}", error.Message, StringComparison.Ordinal);

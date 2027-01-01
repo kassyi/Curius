@@ -35,11 +35,12 @@ public abstract class KernelBatchRunner<TKernel, TResult>(
     /// <summary>The kernels of one build.</summary>
     private const int KernelsPerBatch = 400;
 
-    // The C++ compiler runs only for a kernel. One of this kind builds wherever the tools work at all
+    // The C++ compiler runs only for a kernel. One of this kind builds wherever the tools work at all. Its class stands
+    // next to the types of a probe, so the name is one that no probe is likely to use
     private const string CheckKernel =
         """
 
-        internal static partial class KernelBatchCheck
+        internal static partial class KernelBatchRunnerTrivialBuildCheck
         {
             [global::Kassyi.Curius.Core.GpuKernel]
             public static void StoreKernel(int[] output) => output[0] = 1;
@@ -336,7 +337,7 @@ public abstract class KernelBatchRunner<TKernel, TResult>(
         _buildTime.Stop();
         string output = build.Stdout + build.Stderr;
         string content = kernels.Count == 0
-            ? "0 kernels"
+            ? "only the trivial kernel of the check"
             : $"{kernels.Count} kernels, {kernels[0].Name} to {kernels[^1].Name}";
         log = WriteLog(++_builds, content + Environment.NewLine + output);
         if (build.TimedOut)
