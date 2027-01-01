@@ -161,6 +161,7 @@ internal sealed record ProbeOracle(
             <ImplicitUsings>enable</ImplicitUsings>
             <Nullable>enable</Nullable>
             <RunAnalyzers>false</RunAnalyzers>
+            <Optimize>false</Optimize>
             {ProbeDiagnostics.ErrorLogProperty}
             <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
           </PropertyGroup>

@@ -35,7 +35,7 @@ public sealed class ProbeOracleTests
         Assert.Equal("1,1,1,1", oracle.TextOf("Unsigned"));
 
         // The marker stays: the program compares the value with results that hold it too
-        string named = $"LaunchNamed{probeCase.Kernels[^2].Id}:1,1,1,1";
+        string named = $"LaunchNamed{probeCase.Kernels.Find(static k => k.Name == "Named")?.Id}:1,1,1,1";
         Assert.Equal(named, oracle.TextOf("Named"));
         Assert.Equal("ok", global::Probe.Judge(isCheck: false, oracle.TextOf("Named"), named));
 

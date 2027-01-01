@@ -20,6 +20,8 @@ internal sealed record ProbeOptions(
         """
         Usage: just probe <case.cs>... [--config auto,sm,stack] [--only <name>,...] [--diag] [--out <folder>]
 
+        --only skips a file that has none of the named kernels.
+
         The results go to TestResults/probe. --out puts them and the projects into a folder below tmp/ or outside the
         worktree. Each JSON file and each summary line name the system and, when the kernels ran on the native path, the
         C++ compiler that built them; run.json holds the arguments and the exit code. A free remote worker may take the

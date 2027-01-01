@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
+using System.Reflection;
 using System.Runtime.ExceptionServices;
 using System.Threading;
 
@@ -76,6 +77,9 @@ namespace Kassyi.Curius.Core
 
     public static class Warp
     {
+        private static readonly bool s_isOptimized =
+            typeof(Warp).Assembly.GetCustomAttribute<DebuggableAttribute>() is not { IsJITOptimizerDisabled: true };
+
         // C# does not say which threads run together
         public static uint ActiveMask() => throw OracleBlock.Unsupported("Warp.ActiveMask has no value in C#");
 
@@ -105,9 +109,15 @@ namespace Kassyi.Curius.Core
         }
 
         // The lanes of a mask meet only in the same call of the source, reached through the same calls. A line number
-        // does not tell two calls on one line apart
+        // does not tell two calls on one line apart. Optimized code changes while it runs (tiers, inlining): lanes at the
+        // same call would then have different stacks
         private static string PlaceOfCall()
         {
+            if (s_isOptimized)
+            {
+                throw new InvalidOperationException("Build the C# run with <Optimize>false</Optimize>.");
+            }
+
             var place = new System.Text.StringBuilder();
             foreach (var frame in new StackTrace().GetFrames())
             {

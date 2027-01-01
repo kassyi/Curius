@@ -20,7 +20,6 @@ Probe.Check("ByHand", () =>
     return Probe.Compare(r, static i => i * 2);
 });
 
-
 public struct P { public int A; }
 
 public static partial class K
