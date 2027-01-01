@@ -731,12 +731,7 @@ export async function main(argv: string[]): Promise<void> {
         if (plugins === undefined) {
           throw new Error("run: the plugins were not loaded");
         }
-        noteLocalRun(
-          options.stateDir || resolveStateDirectory(),
-          options,
-          resolveWorktree(process.cwd()),
-          Date.now(),
-        );
+        noteLocalRun(options, Date.now());
         await run(options, plugins);
         break;
       case "status":
