@@ -246,7 +246,7 @@ internal sealed class ManagedAccessorSet(IMethodSymbol caller, Compilation compi
     private static void AppendDeclaringTypeMarker(SourceWriter writer, IMethodSymbol target, int typeParameterCount,
         string? prefix, INamedTypeSymbol? within)
     {
-        var declaringType = target.ContainingType;
+        var declaringType = ExtensionBlocks.GetHostType(target);
         var holder = ManagedHolder.Holds(target, prefix, within) ? ManagedHolder.GetName(target) : null;
         // [WHY] The holder is a static class, which no parameter can have as its type: it is named by its runtime name
         if (declaringType.IsValueType && holder is null)

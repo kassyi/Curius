@@ -414,6 +414,65 @@ public class ManagedRoutingTests
         Assert.Equal(expected, ManagedHolder.IsHeld(method));
     }
 
+    // A member of an extension block is a static method of the class around the block: that class decides where its
+    // copies are, in this compilation and in a library, whose copies stay members of the class here
+    [Theory]
+    [InlineData("static Host() { }", true, true)]
+    [InlineData("private static readonly int[] s_values = new int[1];", true, false)]
+    [InlineData("", false, false)]
+    [Scenario(TestScenario.Boundary)]
+    public void Holds_StaticFunctionOfAnExtensionBlock_FollowsTheClassAroundTheBlock(string member, bool isHeld,
+        bool hasForwarder)
+    {
+        const string prefix = CuriusInternalNames.ManagedVersion.MethodPrefix;
+        var source = $$"""
+            using Kassyi.Curius.Core;
+
+            namespace BlockCases;
+
+            public static partial class Host
+            {
+                {{member}}
+
+                extension(int)
+                {
+                    [GpuDeviceFunction]
+                    public static int Next(int x) => x + 1;
+                }
+            }
+
+            public static class Other { }
+            """;
+        var compilation = RoslynTestUtility.CreateCompilation(source);
+        var method = GetNext(compilation);
+
+        Assert.Equal(isHeld, ManagedHolder.IsHeld(method));
+        Assert.Equal(hasForwarder, ManagedHolder.HasForwarder(method));
+        // The code of the block is code of the class around it
+        Assert.Equal(isHeld, ManagedHolder.Holds(method, prefix, method.ContainingType));
+        Assert.Equal(isHeld, ManagedHolder.Holds(method, prefix, GetType(compilation, "BlockCases.Host")));
+        Assert.Equal(isHeld && !hasForwarder,
+            ManagedHolder.Holds(method, prefix, GetType(compilation, "BlockCases.Other")));
+
+        var library = compilation
+            .AddSyntaxTrees(CSharpSyntaxTree.ParseText(
+                "namespace BlockCases; public static partial class Host { public static int " +
+                $"{GlobalCppNames.GetKernelDerivedName(prefix, method)}(int x) => x + 1; }}",
+                (CSharpParseOptions)compilation.SyntaxTrees[0].Options))
+            .WithAssemblyName("BlockLibrary");
+        var consumer = RoslynTestUtility.CreateCompilation("public static class Consumer { }")
+            .AddReferences(library.ToMetadataReference());
+        Assert.False(ManagedHolder.Holds(GetNext(consumer), prefix, GetType(consumer, "Consumer")));
+
+        static INamedTypeSymbol GetType(Compilation compilation, string name) =>
+            compilation.GetTypeByMetadataName(name) ?? throw new InvalidOperationException($"{name} not found.");
+
+        static IMethodSymbol GetNext(Compilation compilation) =>
+            GetType(compilation, "BlockCases.Host").GetTypeMembers()
+                .Single(static type => type.TypeKind == TypeKind.Extension)
+                .GetMembers("Next").OfType<IMethodSymbol>().Single();
+    }
+
     // An interface with a variant type parameter cannot declare a class (CS8427), so it has no holder
     [Theory]
     [InlineData("IProducer`1", false)]

@@ -140,3 +140,90 @@ public static partial class LibraryStaticConstructorKernels
         values[tid] = LibStaticConstructor.Load(values, tid);
     }
 }
+
+/// <summary>A stack-model kernel that reads its array through a function of an extension block of its own class,
+/// launched from the explicit static constructor of the class.</summary>
+[SkipSnapshotConsistency("Verified by StaticConstructorStackLaunchTests")]
+public static partial class BlockFunctionConstructorKernels
+{
+    extension(int)
+    {
+        [GpuDeviceFunction]
+        public static int LoadInConstructor(int[] values, int index) => values[index] + 1;
+    }
+
+    [GpuKernel(CpuExecutionModel.Stack)]
+    public static void CountKernel(int[] values)
+    {
+        int tid = ThreadIndex.X;
+        values[tid] = tid;
+        Gpu.SyncThreads();
+        values[tid] = int.LoadInConstructor(values, tid);
+    }
+}
+
+/// <summary>The same kernel, launched from a static field initializer.</summary>
+[SkipSnapshotConsistency("Verified by StaticConstructorStackLaunchTests")]
+public static partial class BlockFunctionInitializerKernels
+{
+    extension(int)
+    {
+        [GpuDeviceFunction]
+        public static int LoadInInitializer(int[] values, int index) => values[index] + 1;
+    }
+
+    [GpuKernel(CpuExecutionModel.Stack)]
+    public static void CountKernel(int[] values)
+    {
+        int tid = ThreadIndex.X;
+        values[tid] = tid;
+        Gpu.SyncThreads();
+        values[tid] = int.LoadInInitializer(values, tid);
+    }
+}
+
+/// <summary>A stack-model kernel whose function of an extension block of its own class waits at the barrier, launched from
+/// the explicit static constructor of the class.</summary>
+[SkipSnapshotConsistency("Verified by StaticConstructorStackLaunchTests")]
+public static partial class BlockWaitConstructorKernels
+{
+    extension(int)
+    {
+        [GpuDeviceFunction]
+        public static int WaitInConstructor(int value)
+        {
+            Gpu.SyncThreads();
+            return value + 1;
+        }
+    }
+
+    [GpuKernel(CpuExecutionModel.Stack)]
+    public static void CountKernel(int[] values)
+    {
+        int tid = ThreadIndex.X;
+        values[tid] = int.WaitInConstructor(tid);
+    }
+}
+
+/// <summary>Kernels that call functions of extension blocks of classes of another assembly.</summary>
+[SkipSnapshotConsistency("Verified by StaticConstructorStackLaunchTests")]
+public static partial class LibraryBlockKernels
+{
+    [GpuKernel]
+    public static void LoadKernel(int[] values, int[] source)
+    {
+        values[0] = int.LoadPlain(source, 0);
+        values[1] = int.LoadInitializer(source, 0);
+        values[2] = int.LoadConstructor(source, 0);
+    }
+
+    [GpuKernel(CpuExecutionModel.Stack)]
+    public static void WaitKernel(int[] values)
+    {
+        int tid = ThreadIndex.X;
+        int plain = int.WaitPlain(tid);
+        int initializer = int.WaitInitializer(tid);
+        int constructor = int.WaitConstructor(tid);
+        values[tid] = plain * 100 + initializer * 10 + constructor;
+    }
+}

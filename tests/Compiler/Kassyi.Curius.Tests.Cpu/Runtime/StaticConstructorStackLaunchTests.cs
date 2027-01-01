@@ -97,4 +97,44 @@ public sealed class StaticConstructorStackLaunchTests
         Assert.Equal([1, 1], values);
         Assert.Equal(1, LibStaticConstructorLog.Count);
     }
+
+    // A member of an extension block is a static method of the class around the block, and so are its copies
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Launch_StackKernelCallsABlockFunctionOfItsClassFromTheStaticConstructor_ReturnsTheKernelValues()
+    {
+        Assert.Equal([1, 2, 3, 4], ReadUnderManaged(static () => BlockFunctionConstructorKernels.Values));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Launch_StackKernelCallsABlockFunctionOfItsClassFromAStaticFieldInitializer_ReturnsTheKernelValues()
+    {
+        Assert.Equal([1, 2, 3, 4], ReadUnderManaged(static () => BlockFunctionInitializerKernels.Values));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Launch_StackKernelCallsAWaitingBlockFunctionOfItsClassFromTheStaticConstructor_ReturnsTheKernelValues()
+    {
+        Assert.Equal([1, 2, 3, 4], ReadUnderManaged(static () => BlockWaitConstructorKernels.Values));
+    }
+
+    // The classes of the library have no static initialization, a static field initializer and a static constructor
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Launch_KernelsCallBlockFunctionsOfAnotherAssembly_ReturnTheirValuesAndRunTheConstructorOnce()
+    {
+        var loaded = new int[3];
+        var waited = new int[2];
+        using (GpuExecution.Use(KernelExecution.Managed))
+        {
+            LibraryBlockKernels.LaunchLoadKernel(loaded, [10], blockDimX: 1);
+            LibraryBlockKernels.LaunchWaitKernel(waited, blockDimX: 2);
+        }
+
+        Assert.Equal([11, 12, 13], loaded);
+        Assert.Equal([123, 234], waited);
+        Assert.Equal(1, LibStaticConstructorLog.BlockCount);
+    }
 }

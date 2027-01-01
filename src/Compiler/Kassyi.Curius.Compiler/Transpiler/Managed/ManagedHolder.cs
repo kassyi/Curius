@@ -17,6 +17,11 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// initialization: a function without a copy of a type with a static constructor, the user's type included, and an
 /// instance method of a struct. A static class cannot have a protected member (CS1057), so the accessibility of the
 /// method goes to the class: the copy stays exactly as accessible as the method.
+/// <para>
+/// The declaring type of a member of an extension block is the class around the block, which holds the member and its
+/// copies in emitted code (<see cref="ExtensionBlocks.GetHostType(IMethodSymbol)"/>): the block itself has neither a
+/// static constructor nor the copies.
+/// </para>
 /// </remarks>
 internal static class ManagedHolder
 {
@@ -28,13 +33,14 @@ internal static class ManagedHolder
     /// </summary>
     public static bool IsHeld(IMethodSymbol method)
     {
+        var declaringType = ExtensionBlocks.GetHostType(method);
         // Roslyn gives a type of source a static constructor for its initializers as well, an implicitly declared one
-        if (!method.IsStatic || method.ContainingType.StaticConstructors.IsEmpty)
+        if (!method.IsStatic || declaringType.StaticConstructors.IsEmpty)
         {
             return false;
         }
 
-        for (var type = method.ContainingType; type is not null; type = type.ContainingType)
+        for (var type = declaringType; type is not null; type = type.ContainingType)
         {
             if (type.TypeKind == TypeKind.Interface &&
                 type.TypeParameters
@@ -69,16 +75,17 @@ internal static class ManagedHolder
             return false;
         }
 
-        var type = method.ContainingType;
+        var type = ExtensionBlocks.GetHostType(method);
+        var caller = within is null ? null : ExtensionBlocks.GetHostType(within);
         // The syntax does not tell a type of another assembly: a project reference in an IDE is a compilation, whose
         // types have declarations and whose generated tables look like static initializers of the user
-        var isImported = within is null
+        var isImported = caller is null
             ? type.DeclaringSyntaxReferences.IsEmpty
-            : !SymbolEqualityComparer.Default.Equals(type.ContainingAssembly, within.ContainingAssembly);
+            : !SymbolEqualityComparer.Default.Equals(type.ContainingAssembly, caller.ContainingAssembly);
         return isImported
             ? type.GetMembers(ManagedRouting.GetMemberName(method, prefix)).IsEmpty
             : IsHeld(method) &&
-              (SymbolEqualityComparer.Default.Equals(type, within) ||
+              (SymbolEqualityComparer.Default.Equals(type, caller) ||
                !HasStaticConstructor(type));
     }
 
@@ -88,7 +95,7 @@ internal static class ManagedHolder
     /// from another type must start as a call of the user's method does (ECMA-335 II.10.5.3.1).
     /// </summary>
     public static bool HasForwarder(IMethodSymbol method) =>
-        IsHeld(method) && HasStaticConstructor(method.ContainingType);
+        IsHeld(method) && HasStaticConstructor(ExtensionBlocks.GetHostType(method));
 
     // Whether the type declares a static constructor, so that the runtime initializes it before the first call of one of
     // its static methods (it is not beforefieldinit)
@@ -102,9 +109,9 @@ internal static class ManagedHolder
     /// class with a base class, or an interface with a base interface.
     /// </summary>
     public static bool MayHideInherited(IMethodSymbol method) =>
-        method.ContainingType is { TypeKind: TypeKind.Interface } type
+        ExtensionBlocks.GetHostType(method) is { TypeKind: TypeKind.Interface } type
             ? !type.Interfaces.IsEmpty
-            : method.ContainingType is
+            : ExtensionBlocks.GetHostType(method) is
                 { TypeKind: TypeKind.Class, BaseType.SpecialType: not SpecialType.System_Object };
 
     /// <summary>The name of the holder of the copies of <paramref name="method"/>.</summary>

@@ -99,3 +99,45 @@ public static partial class OwnFunctionInitializerKernels
         return values;
     }
 }
+
+public static partial class BlockFunctionConstructorKernels
+{
+    public const int Count = 4;
+
+    public static readonly int[] Values;
+
+    static BlockFunctionConstructorKernels()
+    {
+        var values = new int[Count];
+        LaunchCountKernel(values, blockDimX: Count);
+        Values = values;
+    }
+}
+
+public static partial class BlockWaitConstructorKernels
+{
+    public const int Count = 4;
+
+    public static readonly int[] Values;
+
+    static BlockWaitConstructorKernels()
+    {
+        var values = new int[Count];
+        LaunchCountKernel(values, blockDimX: Count);
+        Values = values;
+    }
+}
+
+public static partial class BlockFunctionInitializerKernels
+{
+    public const int Count = 4;
+
+    public static readonly int[] Values = LaunchFromInitializer();
+
+    private static int[] LaunchFromInitializer()
+    {
+        var values = new int[Count];
+        LaunchCountKernel(values, blockDimX: Count);
+        return values;
+    }
+}
