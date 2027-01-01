@@ -87,6 +87,18 @@ public class StructMemberBarrierDifferentialTests
         ],
         static thread => thread);
 
+    internal static readonly DifferentialCase s_onlyImportedInMember = Case(
+        StructMemberBarrierDifferentialKernels.LaunchOnlyImportedInMemberKernel,
+        ["neighbor"],
+        static next => [next + 2003],
+        static thread => thread + 3);
+
+    internal static readonly DifferentialCase s_onlyImportedInFunction = Case(
+        StructMemberBarrierDifferentialKernels.LaunchOnlyImportedInFunctionKernel,
+        ["neighbor"],
+        static next => [next + 3003],
+        static thread => thread + 3);
+
     internal static readonly DifferentialCase s_sharedStruct = Case(
         StructMemberBarrierDifferentialKernels.LaunchSharedStructKernel,
         ["neighbor"],
@@ -137,6 +149,8 @@ public class StructMemberBarrierDifferentialTests
     {
         DifferentialRunner.Run(s_onlyImported);
         DifferentialRunner.Run(s_onlyImportedForwarded);
+        DifferentialRunner.Run(s_onlyImportedInMember);
+        DifferentialRunner.Run(s_onlyImportedInFunction);
     }
 
     [SkippableFact]

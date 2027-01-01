@@ -81,8 +81,10 @@ public class OnDemandPreludeTests
         var prelude = NativeModuleAssembler.GetPreludeSource(in config, runsOnNativeStacks, deviceSource);
 
         Assert.Equal(expected, CountOf("inline void __curius_stack_member_barrier() {"));
+        Assert.Equal(runsOnNativeStacks ? 1 : 0, CountOf(
+            "inline void __curius_stack_member_barrier() {\nif (__curius_stack_current == nullptr) {\n__curius_trap("));
         Assert.Equal(expected, CountOf("ran outside a native stack"));
 
-        int CountOf(string text) => prelude.Split(text).Length - 1;
+        int CountOf(string text) => prelude.ReplaceLineEndings("\n").Split(text).Length - 1;
     }
 }

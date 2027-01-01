@@ -2403,6 +2403,8 @@
 - {file: "Differential/StructDifferentialKernels.cu.cs", method: "StructDifferentialKernels.ReadInCopyMutatedLocally", unsupported: "Cuda:IrPropertyReference/Getter", count: 2}
 - {file: "Differential/StructHeldArrayDifferentialKernels.cu.cs", method: "HeldMethodPair.Replace", reason: "None", count: 1}
 - {file: "Differential/StructHeldArrayDifferentialKernels.cu.cs", method: "StructHeldArrayDifferentialKernels.Store", reason: "None", count: 1}
+- {file: "Differential/StructMemberBarrierDifferentialKernels.cu.cs", method: "StructMemberBarrierDifferentialKernels.ReadImportedNeighbor", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/Getter", count: 1}
+- {file: "Differential/StructMemberBarrierDifferentialKernels.cu.cs", method: "StructMemberBarrierDifferentialKernels.ReadImportedNeighbor", unsupported: "Cuda:IrPropertyReference/Getter", count: 1}
 - {file: "Differential/StructMemberBarrierDifferentialKernels.cu.cs", method: "StructMemberBarrierDifferentialKernels.ReadNeighbor", reason: "UnsupportedForm", detail: "Cuda:IrDefaultValue/Default", count: 1}
 - {file: "Differential/StructMemberBarrierDifferentialKernels.cu.cs", method: "StructMemberBarrierDifferentialKernels.ReadNeighbor", unsupported: "Cuda:IrDefaultValue/Default", count: 1}
 - {file: "Differential/StructMemberBarrierDifferentialKernels.cu.cs", method: "StructMemberBarrierDifferentialKernels.ReadNeighbor", unsupported: "Cuda:IrPropertyReference/DialectIntrinsic", count: 2}

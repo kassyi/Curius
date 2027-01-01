@@ -115,9 +115,21 @@ public partial struct TwoModelCells
     }
 }
 
+/// <summary>Holds a struct of another assembly and reaches its barrier through a member of this assembly.</summary>
+public partial struct LocalOverImported
+{
+    public LibWaitingCells Cells;
+
+    public readonly int Neighbor => Cells.Neighbor + 2000;
+}
+
 [SkipSnapshotConsistency("Verified by StructMemberBarrierDifferentialTests on the managed, native and CUDA paths")]
 public static partial class StructMemberBarrierDifferentialKernels
 {
+    // The member of the other assembly is called only here, not in the kernel
+    [GpuDeviceFunction]
+    private static int ReadImportedNeighbor(LibWaitingCells cells) => cells.Neighbor + 3000;
+
     [GpuKernel(CpuExecutionModel.StateMachine)]
     public static void FirstModelKernel(int[] scratch, int[] dst)
     {
@@ -243,6 +255,30 @@ public static partial class StructMemberBarrierDifferentialKernels
         cells.Next = start + (ThreadIndex.X + 1) % NeighborCells.Threads;
         cells.Value = ThreadIndex.X + 3;
         dst[cells.Cell] = cells.Forwarded;
+    }
+
+    [GpuKernel]
+    public static void OnlyImportedInMemberKernel(int[] scratch, int[] dst)
+    {
+        int start = BlockIndex.X * NeighborCells.Threads;
+        LocalOverImported local = default;
+        local.Cells.Scratch = scratch;
+        local.Cells.Cell = start + ThreadIndex.X;
+        local.Cells.Next = start + (ThreadIndex.X + 1) % NeighborCells.Threads;
+        local.Cells.Value = ThreadIndex.X + 3;
+        dst[start + ThreadIndex.X] = local.Neighbor;
+    }
+
+    [GpuKernel]
+    public static void OnlyImportedInFunctionKernel(int[] scratch, int[] dst)
+    {
+        int start = BlockIndex.X * NeighborCells.Threads;
+        LibWaitingCells cells = default;
+        cells.Scratch = scratch;
+        cells.Cell = start + ThreadIndex.X;
+        cells.Next = start + (ThreadIndex.X + 1) % NeighborCells.Threads;
+        cells.Value = ThreadIndex.X + 3;
+        dst[cells.Cell] = ReadImportedNeighbor(cells);
     }
 
     [GpuKernel]

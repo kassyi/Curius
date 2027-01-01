@@ -451,6 +451,10 @@
     ir:     spill(result) spill(tid) spill(LocalSplit() ^ lambdaSplit()) split(Warp.ActiveMask())
     syntax: spill(LocalSplit() ^ lambdaSplit()) split(Warp.ActiveMask())
 #991 a part of a target location that the split may change
+  StructMemberBarrierDifferentialKernels.cu.cs StructMemberBarrierDifferentialKernels.OnlyImportedInFunctionKernel: dst[cells.Cell] = ReadImportedNeighbor(cells);
+    ir:     spill(cells.Cell) split(ReadImportedNeighbor(cells))
+    syntax: split(ReadImportedNeighbor(cells))
+#991 a part of a target location that the split may change
   WarpActiveMaskDifferentialKernels.cu.cs WarpActiveMaskDifferentialKernels.GotoLoopThroughConstantEightForLoopKernel: result[t + 32 * (3 + (i == 0 ? 0 : i == 7 ? 2 : 1))] = Warp.ActiveMask();
     ir:     spill(t + 32 * (3 + (i == 0 ? 0 : i == 7 ? 2 : 1))) split(Warp.ActiveMask())
     syntax: split(Warp.ActiveMask())
