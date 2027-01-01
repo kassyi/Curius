@@ -77,20 +77,24 @@ public sealed class KernelBatchRunnerTests : IDisposable
         Assert.Equal(10, runner.Builds);
     }
 
-    [Fact]
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Category(TestCategory.Unit)]
     [Scenario(TestScenario.HappyPath)]
-    public void Run_SeveralBuilds_KeepsTheLogOfEachAndNoneOfAnEarlierRun()
+    public void Run_SeveralBuilds_KeepsTheLogOfEachAndNoneOfAnEarlierRun(bool buildPrerequisites)
     {
         string logs = Path.Combine(_workDir, "build-logs");
         Directory.CreateDirectory(logs);
         File.WriteAllText(Path.Combine(logs, "build-0009.log"), "an earlier run");
-        var runner = new FakeRunner(_workDir);
+        var runner = new FakeRunner(_workDir, buildPrerequisites);
 
         runner.Run(Kernels(4, static i => i));
 
-        // mutant: every build writes the same file, or the logs of an earlier run stay beside the new ones
+        Assert.Equal(buildPrerequisites ? 1 : 0, runner.PrerequisiteBuilds);
+        // mutant: every build writes the same file, or the logs of an earlier run stay beside the new ones, or the
+        // directory is prepared only when the prerequisites are built
         Assert.Equal(4, runner.Builds);
         string[] files = [.. Directory.GetFiles(logs).Order(StringComparer.Ordinal)];
         Assert.Equal(
@@ -114,8 +118,8 @@ public sealed class KernelBatchRunnerTests : IDisposable
         public string Name => Id;
     }
 
-    private sealed class FakeRunner(string workDir)
-        : KernelBatchRunner<FakeKernel, (int Index, string Code)>(workDir, workDir, "[fake]")
+    private sealed class FakeRunner(string workDir, bool buildPrerequisites = true)
+        : KernelBatchRunner<FakeKernel, (int Index, string Code)>(workDir, workDir, "[fake]", buildPrerequisites)
     {
         /// <summary>The wave of a kernel whose error names no file.</summary>
         internal const int Unlocated = -1;
@@ -127,6 +131,8 @@ public sealed class KernelBatchRunnerTests : IDisposable
         internal List<int> BatchSizes { get; } = [];
 
         internal int Builds => BatchSizes.Count;
+
+        internal int PrerequisiteBuilds { get; private set; }
 
         internal bool FailsAlways { get; init; }
 
@@ -146,9 +152,7 @@ public sealed class KernelBatchRunnerTests : IDisposable
             return new KernelBatchSources(_project, _kernelsPath);
         }
 
-        protected override void BuildPrerequisites()
-        {
-        }
+        protected override void BuildPrerequisites() => PrerequisiteBuilds++;
 
         protected override KernelProcessResult BuildProject(KernelBatchProject project, bool restored)
         {

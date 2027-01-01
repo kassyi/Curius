@@ -62,14 +62,17 @@ public abstract class KernelBatchRunner<TKernel, TResult>(
     public IReadOnlyList<TResult> Run(IReadOnlyList<TKernel> kernels)
     {
         _results = new List<TResult>(kernels.Count);
-        if (!_hasPrerequisites)
+        if (_builds == 0)
         {
             Directory.CreateDirectory(LogDirectory);
             foreach (string log in Directory.EnumerateFiles(LogDirectory, "build-*.log"))
             {
                 File.Delete(log);
             }
+        }
 
+        if (!_hasPrerequisites)
+        {
             _buildTime.Start();
             BuildPrerequisites();
             _buildTime.Stop();
