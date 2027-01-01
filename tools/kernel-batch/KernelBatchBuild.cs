@@ -61,7 +61,7 @@ public static class KernelBatchBuild
                 string log = Path.Combine(
                     logDirectory, $"build-prerequisite-{Path.GetFileNameWithoutExtension(relativePath)}.log");
                 File.WriteAllText(log, result.Stdout + result.Stderr);
-                place = $"; see {log}";
+                place = $"; see {KernelBatchWorkspace.PathIn(repoRoot, log)}";
             }
 
             if (result.Status != 0)

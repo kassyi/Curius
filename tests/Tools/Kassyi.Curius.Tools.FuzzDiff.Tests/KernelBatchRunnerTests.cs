@@ -102,7 +102,7 @@ public sealed class KernelBatchRunnerTests : IDisposable
         var error = Assert.Throws<KernelBatchAbortException>(() => KernelBatchBuild.BuildPrerequisites(_workDir, _workDir));
 
         string log = Assert.Single(Directory.GetFiles(_workDir, "build-prerequisite-*.log"));
-        Assert.Contains(log, error.Message, StringComparison.Ordinal);
+        Assert.EndsWith($"; see {Path.GetFileName(log)}", error.Message, StringComparison.Ordinal);
         Assert.Contains("MSB1009", File.ReadAllText(log), StringComparison.Ordinal);
     }
 
