@@ -10,7 +10,7 @@ __forceinline__ float __curius_fn_DebugReduc__ComprehensiveSpecKernel__ComputeMa
 ", CppBody = @"__forceinline__ float __curius_fn_DebugReduc__ComprehensiveSpecKernel__ComputeMagnitude(__curius_ty_DebugReduc__PhysicsVector __curius_id_0_v){
 return (float)sqrt((double)(__curius_id_0_v.__curius_mb_X*__curius_id_0_v.__curius_mb_X+__curius_id_0_v.__curius_mb_Y*__curius_id_0_v.__curius_mb_Y+__curius_id_0_v.__curius_mb_Z*__curius_id_0_v.__curius_mb_Z));
 }
-", MayThrow = false)]
+", MayThrow = false, EscapingReferences = 0)]
 [assembly: global::Kassyi.Curius.Core.GpuDeviceExportAttribute({FormatVersion}, @"{PreludeHash}", @"Function", @"M:DebugReduc.ComprehensiveSpecKernel.IsPositive(System.Single)", CppName = @"__curius_fn_DebugReduc__ComprehensiveSpecKernel__IsPositive", Effect = @"None", CudaSignature = @"__noinline__ __device__ bool __curius_fn_DebugReduc__ComprehensiveSpecKernel__IsPositive(float __curius_id_0_value);
 ", CudaBody = @"__noinline__ __device__ bool __curius_fn_DebugReduc__ComprehensiveSpecKernel__IsPositive(float __curius_id_0_value){
 return __curius_id_0_value>0;
@@ -19,7 +19,7 @@ return __curius_id_0_value>0;
 ", CppBody = @"inline __noinline__ bool __curius_fn_DebugReduc__ComprehensiveSpecKernel__IsPositive(float __curius_id_0_value){
 return __curius_id_0_value>0;
 }
-", MayThrow = false)]
+", MayThrow = false, EscapingReferences = 0)]
 [assembly: global::Kassyi.Curius.Core.GpuDeviceExportAttribute({FormatVersion}, @"{PreludeHash}", @"Struct", @"T:DebugReduc.ComprehensiveSpecKernel.PhysicsState", CppName = @"__curius_ty_DebugReduc__ComprehensiveSpecKernel__PhysicsState", Effect = @"Memory", CudaBody = @"#ifndef __CURIUS_STRUCT___curius_ty_DebugReduc__ComprehensiveSpecKernel__PhysicsState__
 #define __CURIUS_STRUCT___curius_ty_DebugReduc__ComprehensiveSpecKernel__PhysicsState__
 struct __curius_ty_DebugReduc__ComprehensiveSpecKernel__PhysicsState

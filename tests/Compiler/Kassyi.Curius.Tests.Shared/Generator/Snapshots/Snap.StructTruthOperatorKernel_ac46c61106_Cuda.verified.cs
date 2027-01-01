@@ -84,7 +84,7 @@ __device__ inline bool __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__Truthy
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__TruthyMacro
 {
 int __curius_mb_V;
-__device__ inline int __curius_mb_AndTwo() {
+__device__ inline int __curius_mb_AndTwo() const {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__TruthyMacro __curius_id_0_r = {};
 {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__TruthyMacro __curius_seq_0 = (*this);
@@ -125,7 +125,7 @@ __device__ inline bool __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__Truthy
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__TruthyMacro
 {
 int __curius_mb_V;
-__device__ inline int __curius_mb_AndTwo() {
+__device__ inline int __curius_mb_AndTwo() const {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__TruthyMacro __curius_id_0_r = {};
 {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__TruthyMacro __curius_seq_0 = (*this);
@@ -1445,7 +1445,7 @@ __device__ inline bool __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__Truthy
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__TruthyMacro
 {
 int __curius_mb_V;
-__device__ inline int __curius_mb_AndTwo() {
+__device__ inline int __curius_mb_AndTwo() const {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__TruthyMacro __curius_id_0_r = {};
 {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__TruthyMacro __curius_seq_1 = (*this);
@@ -1647,7 +1647,7 @@ __device__ inline bool __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__Truthy
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__TruthyMacro
 {
 int __curius_mb_V;
-__device__ inline int __curius_mb_AndTwo() {
+__device__ inline int __curius_mb_AndTwo() const {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__TruthyMacro __curius_id_0_r = {};
 {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__TruthyMacro __curius_seq_0 = (*this);

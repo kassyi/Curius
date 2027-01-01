@@ -718,9 +718,11 @@ __curius_id_0_c.__curius_mb_Cells[0]=3;
 __curius_id_0_c.__curius_mb_N=9;
 __syncthreads();
 return ([&]() {
-auto __curius_seq_0 = __curius_add_i32(__curius_add_i32(__curius_mul_i32(__curius_id_0_c.__curius_mb_Cells[0],100),__curius_mul_i32(__curius_id_0_c.__curius_mb_N,10)),__curius_id_0_c.__curius_mb_W);
-auto __curius_seq_1 = __curius_id_0_c.__curius_mb_Data[__curius_id_1_t];
-return __curius_add_i32(__curius_seq_0,__curius_seq_1);
+auto __curius_seq_0 = __curius_add_i32(__curius_mul_i32(__curius_id_0_c.__curius_mb_Cells[0],100),__curius_mul_i32(__curius_id_0_c.__curius_mb_N,10));
+auto __curius_seq_1 = __curius_id_0_c.__curius_mb_W;
+auto __curius_seq_2 = __curius_add_i32(__curius_seq_0,__curius_seq_1);
+auto __curius_seq_3 = __curius_id_0_c.__curius_mb_Data[__curius_id_1_t];
+return __curius_add_i32(__curius_seq_2,__curius_seq_3);
 }());
 }
 

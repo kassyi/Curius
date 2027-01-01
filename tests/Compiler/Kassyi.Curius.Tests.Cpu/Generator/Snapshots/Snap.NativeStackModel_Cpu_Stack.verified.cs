@@ -400,7 +400,7 @@ __curius_array_at(__curius_id_0_scratch, __curius_id_2_tid, ""Curius: a null arr
 __curius_stack_barrier();
 return __curius_array_at(__curius_id_0_scratch, (__curius_add_i32(__curius_id_2_tid,1))%(int)blockDim.x, ""Curius: a null array is read at NativeStackKernels.cu.cs(39,16)"");
 }
-", ManagedStateMachine = true, ManagedStackForm = true)]
+", ManagedStateMachine = true, ManagedStackForm = true, EscapingReferences = 0)]
 [assembly: global::Kassyi.Curius.Core.GpuDeviceExportAttribute({FormatVersion}, @"{PreludeHash}", @"Function", @"M:Kassyi.Curius.Tests.Cpu.Core.NativeStackKernels.OuterExchangeAndBias(System.Int32[],System.Int32,System.Int32)", CppName = @"__curius_fn_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__OuterExchangeAndBias", CudaReferences = new string[] {@"__curius_fn_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__ExchangeWithNeighbour"}, CppReferences = new string[] {@"__curius_fn_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__ExchangeWithNeighbour"}, CppStackReferences = new string[] {@"__curius_fn_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__ExchangeWithNeighbour"}, FrameName = @"__curius_frame_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__OuterExchangeAndBias", FrameDependencies = new string[] {@"__curius_frame_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__ExchangeWithNeighbour"}, Suspends = true, ReachesBlockBarrier = true, IsParallelDependent = true, Effect = @"Memory", CudaSignature = @"inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__OuterExchangeAndBias(CuriusArray<int> __curius_id_0_scratch, int __curius_id_1_value, int __curius_id_2_bias);
 ", CudaBody = @"inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__OuterExchangeAndBias(CuriusArray<int> __curius_id_0_scratch, int __curius_id_1_value, int __curius_id_2_bias){
 int __curius_id_3_neighbour = __curius_fn_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__ExchangeWithNeighbour(__curius_id_0_scratch,__curius_id_1_value);
@@ -478,7 +478,7 @@ __curius_array_at(__curius_id_0_scratch, (int)threadIdx.x, ""Curius: a null arra
 __curius_stack_barrier();
 return __curius_array_at(__curius_id_0_scratch, ((int)threadIdx.x+2)%(int)blockDim.x, ""Curius: a null array is read at NativeStackKernels.cu.cs(49,16)"");
 }
-", ManagedStateMachine = true, ManagedStackForm = true)]
+", ManagedStateMachine = true, ManagedStackForm = true, EscapingReferences = 0)]
 [assembly: global::Kassyi.Curius.Core.GpuDeviceExportAttribute({FormatVersion}, @"{PreludeHash}", @"Function", @"M:Kassyi.Curius.Tests.Cpu.Core.NativeStackKernels.ReadElement(System.Int32[],System.Int32)", CppName = @"__curius_fn_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__ReadElement", Effect = @"None", CudaSignature = @"inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__ReadElement(CuriusArray<int> __curius_id_0_source, int __curius_id_1_index);
 ", CudaBody = @"inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__ReadElement(CuriusArray<int> __curius_id_0_source, int __curius_id_1_index){
 return __curius_array_at(__curius_id_0_source, (long long)__curius_id_1_index, ""Curius: a null array is read at NativeStackKernels.cu.cs(28,63)"");
@@ -487,7 +487,7 @@ return __curius_array_at(__curius_id_0_source, (long long)__curius_id_1_index, "
 ", CppBody = @"inline int __curius_fn_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__ReadElement(CuriusArray<int> __curius_id_0_source, int __curius_id_1_index){
 return __curius_array_at(__curius_id_0_source, (long long)__curius_id_1_index, ""Curius: a null array is read at NativeStackKernels.cu.cs(28,63)"");
 }
-", ManagedVersion = true, ReachesGeneratedMeaning = false)]
+", ManagedVersion = true, ReachesGeneratedMeaning = false, EscapingReferences = 0)]
 [assembly: global::Kassyi.Curius.Core.GpuDeviceExportAttribute({FormatVersion}, @"{PreludeHash}", @"Function", @"M:Kassyi.Curius.Tests.Cpu.Core.NativeStackKernels.ReadElementNested(System.Int32[],System.Int32)", CppName = @"__curius_fn_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__ReadElementNested", CudaReferences = new string[] {@"__curius_fn_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__ReadElement"}, CppReferences = new string[] {@"__curius_fn_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__ReadElement"}, Effect = @"None", CudaSignature = @"inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__ReadElementNested(CuriusArray<int> __curius_id_0_source, int __curius_id_1_index);
 ", CudaBody = @"inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__ReadElementNested(CuriusArray<int> __curius_id_0_source, int __curius_id_1_index){
 return __curius_fn_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__ReadElement(__curius_id_0_source,__curius_id_1_index);
@@ -496,7 +496,7 @@ return __curius_fn_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__ReadEle
 ", CppBody = @"inline int __curius_fn_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__ReadElementNested(CuriusArray<int> __curius_id_0_source, int __curius_id_1_index){
 return __curius_fn_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__ReadElement(__curius_id_0_source,__curius_id_1_index);
 }
-", ManagedVersion = true, ReachesGeneratedMeaning = false)]
+", ManagedVersion = true, ReachesGeneratedMeaning = false, EscapingReferences = 0)]
 [assembly: global::Kassyi.Curius.Core.GpuDeviceExportAttribute({FormatVersion}, @"{PreludeHash}", @"Function", @"M:Kassyi.Curius.Tests.Cpu.Core.NativeStackKernels.ShuffleDeviceHelper(System.Int32)", CppName = @"__curius_fn_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__ShuffleDeviceHelper", FrameName = @"__curius_frame_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__ShuffleDeviceHelper", Suspends = true, Effect = @"Memory", CudaSignature = @"inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__ShuffleDeviceHelper(int __curius_id_0_x);
 ", CudaBody = @"inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__ShuffleDeviceHelper(int __curius_id_0_x){
 return __shfl_xor_sync(0xFFFFFFFFu,__curius_id_0_x,1,32);
@@ -542,7 +542,7 @@ return false;
 ", CppStackBody = @"inline int __curius_fn_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__ShuffleDeviceHelper(int __curius_id_0_x, uint32_t __curius_warp_frame){
 return __curius_stack_warp_shuffle_xor_sync(__curius_warp_frame,0u,""NativeStackKernels.cu.cs(55,16)"",0xFFFFFFFFu,__curius_id_0_x,1,32);
 }
-", ManagedStateMachine = true, ReachesWarpShuffle = true, ManagedStackForm = true, MayThrow = false)]
+", ManagedStateMachine = true, ReachesWarpShuffle = true, ManagedStackForm = true, MayThrow = false, EscapingReferences = 0)]
 [assembly: global::Kassyi.Curius.Core.GpuDeviceExportAttribute({FormatVersion}, @"{PreludeHash}", @"Function", @"M:Kassyi.Curius.Tests.Cpu.Core.NativeStackKernels.SuspendingWithUsingAfterBarrier(System.Int32[],System.Int32)", CppName = @"__curius_fn_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__SuspendingWithUsingAfterBarrier", CudaReferences = new string[] {@"__curius_ty_Kassyi__Curius__Tests__Cpu__Core__NativeStackRecorder"}, CppReferences = new string[] {@"__curius_ty_Kassyi__Curius__Tests__Cpu__Core__NativeStackRecorder"}, CppStackReferences = new string[] {@"__curius_ty_Kassyi__Curius__Tests__Cpu__Core__NativeStackRecorder"}, FrameName = @"__curius_frame_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__SuspendingWithUsingAfterBarrier", Suspends = true, ReachesBlockBarrier = true, IsParallelDependent = true, Effect = @"Memory", CudaSignature = @"inline __device__ void __curius_fn_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__SuspendingWithUsingAfterBarrier(CuriusArray<int> __curius_id_0_log, int __curius_id_1_marker);
 ", CudaBody = @"inline __device__ void __curius_fn_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__SuspendingWithUsingAfterBarrier(CuriusArray<int> __curius_id_0_log, int __curius_id_1_marker){
 int __curius_id_2_tid = (int)threadIdx.x;
@@ -657,7 +657,7 @@ __curius_id_3_recorder.__curius_dispose();
 }
 }
 }
-", ManagedStateMachine = true, ManagedStackForm = true)]
+", ManagedStateMachine = true, ManagedStackForm = true, EscapingReferences = 0)]
 [assembly: global::Kassyi.Curius.Core.GpuDeviceExportAttribute({FormatVersion}, @"{PreludeHash}", @"Struct", @"T:Kassyi.Curius.Tests.Cpu.Core.FailureAfterBarrierBuffers", CppName = @"__curius_ty_Kassyi__Curius__Tests__Cpu__Core__FailureAfterBarrierBuffers", Effect = @"Memory", CudaBody = @"#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Cpu__Core__FailureAfterBarrierBuffers__
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Cpu__Core__FailureAfterBarrierBuffers__
 struct __curius_ty_Kassyi__Curius__Tests__Cpu__Core__FailureAfterBarrierBuffers

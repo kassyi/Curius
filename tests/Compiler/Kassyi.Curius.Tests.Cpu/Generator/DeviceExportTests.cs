@@ -24,6 +24,9 @@ public class DeviceExportTests
     private static readonly SyntaxTree s_libraryTree =
         RoslynTestUtility.GetTestCaseContext("Generators/DeviceExportLibrary.cs").Tree;
 
+    private static readonly SyntaxTree s_orderTree =
+        RoslynTestUtility.GetTestCaseContext("Generators/DeviceExportOrderLibrary.cs").Tree;
+
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
@@ -447,7 +450,7 @@ public class DeviceExportTests
     [Scenario(TestScenario.Boundary)]
     public void CurrentFormatVersion_PropertiesOfTheRecord_ChangeTogether()
     {
-        const string versionAndProperties = "9 241b0681cee3fae4";
+        const string versionAndProperties = "10 7af8d025430a021a";
         var attribute = RoslynTestUtility.SharedCompilation
                             .GetTypeByMetadataName("Kassyi.Curius.Core.GpuDeviceExportAttribute")
                         ?? throw new InvalidOperationException("GpuDeviceExportAttribute symbol not found");
@@ -1021,6 +1024,41 @@ public class DeviceExportTests
         Assert.DoesNotContain("WaitClosed", machines, StringComparison.Ordinal);
         var newLine = Environment.NewLine;
         Assert.Contains($"partial class LibSm{newLine}{{{newLine}public partial class Inner", machines, StringComparison.Ordinal);
+    }
+
+    // A consumer sees no body, so the record alone says what a call writes and whether it keeps its place
+    [Theory]
+    [InlineData("Cpu", "Keep(System.Int32@)", "None")]
+    [InlineData("Cpu", "Read(System.Int32@)", "None")]
+    [InlineData("Cpu", "Set(System.Int32@)", "RefParameters")]
+    [InlineData("Cpu", "SetPointer(System.Int32*)", "Memory")]
+    [InlineData("Cpu", "ReadVolatile(DeviceExportOrderCase.OrderVolatile*)", "Ordered")]
+    [InlineData("Cpu", "CopyVolatile(System.Int32@,DeviceExportOrderCase.OrderVolatile*)", "OrderedRefParameters")]
+    [InlineData("Cpu", "Spin(System.Int32)", "Ordered")]
+    [InlineData("Cuda", "CopyVolatile(System.Int32@,DeviceExportOrderCase.OrderVolatile*)", "OrderedRefParameters")]
+    [Scenario(TestScenario.Boundary)]
+    public void FunctionRecord_WritesAndOrder_AreRecorded(string dialect, string function, string effect)
+    {
+        var record = Run(dialect, out _, out _, s_orderTree)
+            .Single(r => r.Id == $"M:DeviceExportOrderCase.LibOrder.{function}");
+
+        Assert.Equal(effect, record.GetString("Effect"));
+    }
+
+    // Bit n + 1 is parameter n (bit 0 is the receiver). A record without the property means that every reference escapes
+    [Theory]
+    [InlineData("Keep(System.Int32@)", 0b10)]
+    [InlineData("Pick(System.Int32@,System.Int32@,System.Int32)", 0b110)]
+    [InlineData("Read(System.Int32@)", 0)]
+    [InlineData("Set(System.Int32@)", 0)]
+    [Scenario(TestScenario.Boundary)]
+    public void FunctionRecord_ReferencesHandedOn_AreRecorded(string function, int escaping)
+    {
+        var record = Run("Cpu", out _, out _, s_orderTree)
+            .Single(r => r.Id == $"M:DeviceExportOrderCase.LibOrder.{function}");
+
+        Assert.True(record.HasNamedArgument("EscapingReferences"));
+        Assert.Equal(escaping, record.GetInt("EscapingReferences"));
     }
 
     private static List<ExportedRecord> Run(string dialect, out GeneratorRunResult result, out Compilation output,

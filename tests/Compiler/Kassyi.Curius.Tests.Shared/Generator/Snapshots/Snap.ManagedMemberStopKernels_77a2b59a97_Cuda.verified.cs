@@ -627,7 +627,7 @@ public const string ThroughCopyKernel_Source = @"#ifndef __CURIUS_STRUCT___curiu
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopHolder
 {
 int __curius_mb_X;
-__device__ inline int __curius_mb_Boxed() {
+__device__ inline int __curius_mb_Boxed() const {
 return __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__MemberStopBox__Box(__curius_mb_X);
 }
 }
@@ -638,9 +638,9 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Member
 #endif
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__ThroughCopyKernel(CuriusArray<int> __curius_id_0_result, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(__curius_id_0_result, (int)threadIdx.x, 1353667254u)=__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopHolder(([&]() {
+__curius_array_at(__curius_id_0_result, (int)threadIdx.x, 1353667254u)=([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopHolder __curius_tmp{}; __curius_tmp.__curius_mb_X = 3; return __curius_tmp; }
-())).__curius_mb_Boxed();
+()).__curius_mb_Boxed();
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -1358,7 +1358,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopGeneric_g1_b
 {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopResource __curius_mb_Inner;
 int __curius_mb_V;
-__device__ inline int __curius_mb_Value() const {
+__device__ inline int __curius_mb_Value() {
 {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopResource __curius_using_resource_1 = __curius_mb_Inner;
 __curius_using_scope<__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopResource> __curius_using_guard_1{__curius_using_resource_1};
@@ -1546,7 +1546,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopGeneric_g1_b
 {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopResource __curius_mb_Inner;
 int __curius_mb_V;
-__device__ inline int __curius_mb_Value() const {
+__device__ inline int __curius_mb_Value() {
 {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopResource __curius_using_resource_1 = __curius_mb_Inner;
 __curius_using_scope<__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopResource> __curius_using_guard_1{__curius_using_resource_1};
@@ -1736,7 +1736,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopGeneric_g1_b
 {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopResource __curius_mb_Inner;
 int __curius_mb_V;
-__device__ inline int __curius_mb_Value() const {
+__device__ inline int __curius_mb_Value() {
 {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopResource __curius_using_resource_3 = __curius_mb_Inner;
 __curius_using_scope<__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopResource> __curius_using_guard_3{__curius_using_resource_3};
@@ -1938,7 +1938,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopGeneric_g1_b
 {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopResource __curius_mb_Inner;
 int __curius_mb_V;
-__device__ inline int __curius_mb_Value() const {
+__device__ inline int __curius_mb_Value() {
 {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopResource __curius_using_resource_4 = __curius_mb_Inner;
 __curius_using_scope<__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopResource> __curius_using_guard_4{__curius_using_resource_4};
@@ -1969,7 +1969,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopGeneric_g1_b
 {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopGeneric_g1_bKassyi__Curius__Tests__Shared__Syntax__MemberStopResource_e __curius_mb_Inner;
 int __curius_mb_V;
-__device__ inline int __curius_mb_Value() const {
+__device__ inline int __curius_mb_Value() {
 {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopGeneric_g1_bKassyi__Curius__Tests__Shared__Syntax__MemberStopResource_e __curius_using_resource_6 = __curius_mb_Inner;
 __curius_using_scope<__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopGeneric_g1_bKassyi__Curius__Tests__Shared__Syntax__MemberStopResource_e> __curius_using_guard_6{__curius_using_resource_6};

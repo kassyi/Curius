@@ -21,6 +21,7 @@ public class DeviceFunctionEffectsTests
     [InlineData("LambdaLocal")]
     [InlineData("InitializerOnly")]
     [InlineData("QuietUsing")]
+    [InlineData("CloseByExpression")]
     [InlineData("GetterRead")]
     [InlineData("ExtensionOnLocal")]
     [InlineData("CapturedParameter")]
@@ -35,7 +36,6 @@ public class DeviceFunctionEffectsTests
     [InlineData("BumpField")]
     [InlineData("ForwardsRef")]
     [InlineData("CarryIntrinsic")]
-    [InlineData("CloseByExpression")]
     [InlineData("ExtensionWrite")]
     public void Classify_WritesThroughRefParameters_IsRefParameters(string name) =>
         Assert.Equal(DeviceFunctionEffect.RefParameters, Classify("EffectCases.Effects", name));

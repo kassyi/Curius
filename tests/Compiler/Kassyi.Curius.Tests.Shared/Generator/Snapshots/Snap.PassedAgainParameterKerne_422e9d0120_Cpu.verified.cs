@@ -980,9 +980,11 @@ case 1:
 __curius_switch_1_state_1:
 {
 *__curius_result = ([&]() {
-auto __curius_seq_0 = __curius_add_i32(__curius_add_i32(__curius_mul_i32(__curius_id_0_c.__curius_mb_Cells[0],100),__curius_mul_i32(__curius_id_0_c.__curius_mb_N,10)),__curius_id_0_c.__curius_mb_W);
-auto __curius_seq_1 = __curius_id_0_c.__curius_mb_Data[__curius_ctx->__curius_id_1_t];
-return __curius_add_i32(__curius_seq_0,__curius_seq_1);
+auto __curius_seq_0 = __curius_add_i32(__curius_mul_i32(__curius_id_0_c.__curius_mb_Cells[0],100),__curius_mul_i32(__curius_id_0_c.__curius_mb_N,10));
+auto __curius_seq_1 = __curius_id_0_c.__curius_mb_W;
+auto __curius_seq_2 = __curius_add_i32(__curius_seq_0,__curius_seq_1);
+auto __curius_seq_3 = __curius_id_0_c.__curius_mb_Data[__curius_ctx->__curius_id_1_t];
+return __curius_add_i32(__curius_seq_2,__curius_seq_3);
 }());
 __curius_state = 0;return true;
 __curius_state = 0;return true;

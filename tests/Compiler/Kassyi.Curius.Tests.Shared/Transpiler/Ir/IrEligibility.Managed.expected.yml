@@ -220,6 +220,136 @@
 - {file: "Core/UsingFailureKernels.cu.cs", method: "UsingFailureKernels.FailIf", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
 - {file: "Core/UsingFailureKernels.cu.cs", method: "UsingFailureKernels.FailIf", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
 - {file: "Core/UsingFailureKernels.cu.cs", method: "UsingFailureKernels.Returns", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalDeclarationStatement", count: 1}
+- {file: "Differential/ArgumentOrderHandOffKernels.cu.cs", method: "ArgumentOrderHandOffKernels.ReboundConditional", reason: "UnsupportedForm", detail: "Managed:IrLocalDeclaration/Ref", count: 1}
+- {file: "Differential/ArgumentOrderHandOffKernels.cu.cs", method: "ArgumentOrderHandOffKernels.ReboundConditional", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/ArgumentOrderHandOffKernels.cu.cs", method: "ArgumentOrderHandOffKernels.ReboundConditional", unsupported: "Managed:IrConditional/Location", count: 1}
+- {file: "Differential/ArgumentOrderHandOffKernels.cu.cs", method: "ArgumentOrderHandOffKernels.ReboundConditional", unsupported: "Managed:IrLocalDeclaration/Ref", count: 1}
+- {file: "Differential/ArgumentOrderHandOffKernels.cu.cs", method: "ArgumentOrderHandOffKernels.ReboundConditional", unsupported: "Managed:IrReturn/RefReturn", count: 1}
+- {file: "Differential/ArgumentOrderHandOffKernels.cu.cs", method: "ArgumentOrderHandOffKernels.ReboundConditional", unsupported: "Managed:IrVariableReference/ByReference", count: 5}
+- {file: "Differential/ArgumentOrderHandOffKernels.cu.cs", method: "ArgumentOrderHandOffKernels.SetTo", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/ArgumentOrderHandOffKernels.cu.cs", method: "ArgumentOrderHandOffKernels.SetTo", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/ArgumentOrderHandOffKernels.cu.cs", method: "ArgumentOrderHandOffKernels.SetTo", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/ArgumentOrderHandOffKernels.cu.cs", method: "HandOffExtensions.Set", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/ArgumentOrderHandOffKernels.cu.cs", method: "HandOffExtensions.Set", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/ArgumentOrderHandOffKernels.cu.cs", method: "HandOffExtensions.Set", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.AddrMa", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.AddrMb", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.AddrMb", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.AddrMb", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.AddrRec", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.AndTm", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.AndTm", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.AndTm", unsupported: "Managed:IrFieldReference/-", count: 3}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.AndTm", unsupported: "Managed:IrVariableReference/ByReference", count: 3}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.ArrA", reason: "UnsupportedForm", detail: "Managed:IrElementReference/None", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.ArrA", unsupported: "Managed:IrElementReference/None", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.ArrB", reason: "UnsupportedForm", detail: "Managed:IrElementReference/None", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.ArrB", unsupported: "Managed:IrElementReference/None", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.BumpP", reason: "OpaqueNode", detail: "UnsupportedOperation/IdentifierName", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.BumpR", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.BumpR", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.BumpR", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.FnBAnd", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.FnBBinary", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.FnBBinary", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.FnBDivRem", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.FnBLambda", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.FnBLocFn", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.FnRefMemberCmp", reason: "UnsupportedForm", detail: "Managed:IrDefaultValue/Default", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.FnRefMemberCmp", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.FnRefMemberCmp", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.FnRefMemberCmp", unsupported: "Managed:IrDefaultValue/Default", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.FnRefMemberCmp", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.FnRefMemberCmp", unsupported: "Managed:IrPropertyReference/Getter", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.FnRefMemberPar", reason: "UnsupportedForm", detail: "Managed:IrDefaultValue/Default", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.FnRefMemberPar", unsupported: "Managed:IrAssignment/-", count: 2}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.FnRefMemberPar", unsupported: "Managed:IrDefaultValue/Default", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.FnRefMemberPar", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.FnRefMemberPar", unsupported: "Managed:IrPropertyReference/Getter", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.FnRefMemberTup", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.GetPinnableReference", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 2}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.GetPinnableReference", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.OrTm", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.OrTm", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.OrTm", unsupported: "Managed:IrFieldReference/-", count: 3}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.OrTm", unsupported: "Managed:IrVariableReference/ByReference", count: 3}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.Ra", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.Rb", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.Rb", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.Rc", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.Rd", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.Rd", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.RdIn", reason: "UnsupportedForm", detail: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.RdIn", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.RdP", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.Se", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.Se", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.Se", unsupported: "Managed:IrElementReference/None", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.SetO", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.SetO", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.SetO", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.SetP", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.SetR", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.SetR", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.SetR", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.TIn", reason: "UnsupportedForm", detail: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.TIn", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.TakeB", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.TwoR", reason: "UnsupportedForm", detail: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.TwoR", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.WrA", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.WrA", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.WrA", unsupported: "Managed:IrPropertyReference/Getter", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.WrI", reason: "UnsupportedForm", detail: "Managed:IrIncrement/-", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.WrI", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.WrI", unsupported: "Managed:IrPropertyReference/Getter", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.WrV", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.WrV", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "ArgumentOrderKernels.WrV", unsupported: "Managed:IrPropertyReference/Getter", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "Dw.Dispose", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "NPinPriv.GetPinnableReference", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "Sv.Bump", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "Sv.Bump", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "Sv.Bump", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "Sv.Bump", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "Sv.Get", reason: "UnsupportedForm", detail: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "Sv.Get", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "Sv.Get", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "Sv.Self", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "Sv.Self", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "Sv.Self", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "Sv.Self", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/ArgumentOrderKernels.cu.cs", method: "Sv.Self", unsupported: "Managed:IrVariableReference/This", count: 2}
+- {file: "Differential/ArgumentOrderReferenceKernels.cu.cs", method: "ArgumentOrderReferenceKernels.Clear", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/ArgumentOrderReferenceKernels.cu.cs", method: "ArgumentOrderReferenceKernels.Clear", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/ArgumentOrderReferenceKernels.cu.cs", method: "ArgumentOrderReferenceKernels.Clear", unsupported: "Managed:IrDefaultValue/Default", count: 1}
+- {file: "Differential/ArgumentOrderReferenceKernels.cu.cs", method: "ArgumentOrderReferenceKernels.Clear", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/ArgumentOrderReferenceKernels.cu.cs", method: "ArgumentOrderReferenceKernels.ClearOut", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/ArgumentOrderReferenceKernels.cu.cs", method: "ArgumentOrderReferenceKernels.ClearOut", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/ArgumentOrderReferenceKernels.cu.cs", method: "ArgumentOrderReferenceKernels.ClearOut", unsupported: "Managed:IrDefaultValue/Default", count: 1}
+- {file: "Differential/ArgumentOrderReferenceKernels.cu.cs", method: "ArgumentOrderReferenceKernels.ClearOut", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/ArgumentOrderReferenceKernels.cu.cs", method: "ArgumentOrderReferenceKernels.Find", reason: "UnsupportedForm", detail: "Managed:IrForEach/-", count: 1}
+- {file: "Differential/ArgumentOrderReferenceKernels.cu.cs", method: "ArgumentOrderReferenceKernels.Find", unsupported: "Managed:IrForEach/-", count: 1}
+- {file: "Differential/ArgumentOrderReferenceKernels.cu.cs", method: "ArgumentOrderReferenceKernels.Find", unsupported: "Managed:IrReturn/RefReturn", count: 2}
+- {file: "Differential/ArgumentOrderReferenceKernels.cu.cs", method: "ArgumentOrderReferenceKernels.Find", unsupported: "Managed:IrVariableReference/ByReference", count: 4}
+- {file: "Differential/ArgumentOrderReferenceKernels.cu.cs", method: "ArgumentOrderReferenceKernels.FirstOfEither", reason: "OpaqueNode", detail: "UnsupportedShape/ForEachStatement", count: 1}
+- {file: "Differential/ArgumentOrderReferenceKernels.cu.cs", method: "ArgumentOrderReferenceKernels.Inner", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Differential/ArgumentOrderReferenceKernels.cu.cs", method: "ArgumentOrderReferenceKernels.Sum", reason: "UnsupportedForm", detail: "Managed:IrForEach/-", count: 1}
+- {file: "Differential/ArgumentOrderReferenceKernels.cu.cs", method: "ArgumentOrderReferenceKernels.Sum", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ArgumentOrderReferenceKernels.cu.cs", method: "ArgumentOrderReferenceKernels.Sum", unsupported: "Managed:IrForEach/-", count: 1}
+- {file: "Differential/ArgumentOrderReferenceKernels.cu.cs", method: "ArgumentOrderReferenceKernels.Sum", unsupported: "Managed:IrVariableReference/ByReference", count: 2}
+- {file: "Differential/ArgumentSuspendOrderKernels.cu.cs", method: "ArgumentSuspendOrderKernels.SetR", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/ArgumentSuspendOrderKernels.cu.cs", method: "ArgumentSuspendOrderKernels.SetR", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/ArgumentSuspendOrderKernels.cu.cs", method: "ArgumentSuspendOrderKernels.SetR", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/ArgumentSuspendOrderKernels.cu.cs", method: "ArgumentSuspendOrderKernels.UrVolRefUs", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ArgumentSuspendOrderKernels.cu.cs", method: "ArgumentSuspendOrderKernels.UrVolRefUs", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ArgumentSuspendOrderKernels.cu.cs", method: "ArgumentSuspendOrderKernels.UrVolRefUs", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/ArgumentSuspendOrderKernels.cu.cs", method: "ArgumentSuspendOrderKernels.UrVolRefUs", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/ArgumentSuspendOrderKernels.cu.cs", method: "Sv.Bump", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/ArgumentSuspendOrderKernels.cu.cs", method: "Sv.Bump", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/ArgumentSuspendOrderKernels.cu.cs", method: "Sv.Bump", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/ArgumentSuspendOrderKernels.cu.cs", method: "Sv.Bump", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "Differential/ArgumentSuspendOrderKernels.cu.cs", method: "UrVolRefS.M", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
 - {file: "Differential/ArrayRangeParamNameKernels.cu.cs", method: "ArrayRangeParamNameKernels.RangeCall", reason: "OpaqueNode", detail: "UnsupportedOperation/SwitchStatement", count: 1}
 - {file: "Differential/AssignmentFormsDifferentialKernels.cu.cs", method: "AssignmentFormsDifferentialKernels.Bump", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
 - {file: "Differential/AssignmentFormsDifferentialKernels.cu.cs", method: "AssignmentFormsDifferentialKernels.Bump", unsupported: "Managed:IrAssignment/-", count: 1}
@@ -735,6 +865,80 @@
 - {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.TakeCell", unsupported: "Managed:IrFieldReference/-", count: 2}
 - {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.TakeCell", unsupported: "Managed:IrStructCreation/-", count: 1}
 - {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.TakeCell", unsupported: "Managed:IrVariableReference/ByReference", count: 2}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GcThrCallNoneS.M", reason: "UnsupportedForm", detail: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GcThrCallNoneS.M", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GcThrCallNoneS.M", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GcThrCallWritesS.M", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GcThrCallWritesS.M", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GcThrCallWritesS.M", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GcThrCallWritesS.M", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GcThrCallWritesS.M", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GcThrRecvRoW.Get", reason: "UnsupportedForm", detail: "Managed:IrPropertyReference/Getter", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GcThrRecvRoW.Get", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GcThrRecvRoW.Get", unsupported: "Managed:IrPropertyReference/Getter", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GcThrRecvRoW.Get", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GetterReceiverKernels.Div", reason: "None", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GetterReceiverKernels.GcCtlRefNoneRd", reason: "UnsupportedForm", detail: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GetterReceiverKernels.GcCtlRefNoneRd", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GetterReceiverKernels.GcLambdaRefRd", reason: "UnsupportedForm", detail: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GetterReceiverKernels.GcLambdaRefRd", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GetterReceiverKernels.GcThrArgInRi", reason: "UnsupportedForm", detail: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GetterReceiverKernels.GcThrArgInRi", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GetterReceiverKernels.GcThrArgRefRd", reason: "UnsupportedForm", detail: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GetterReceiverKernels.GcThrArgRefRd", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GetterReceiverKernels.GcThrRecvInUs", reason: "UnsupportedForm", detail: "Managed:IrPropertyReference/Getter", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GetterReceiverKernels.GcThrRecvInUs", unsupported: "Managed:IrPropertyReference/Getter", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GetterReceiverKernels.GcThrRecvInUs", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GetterReceiverKernels.GcThrSelfInPk", reason: "UnsupportedForm", detail: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GetterReceiverKernels.GcThrSelfInPk", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GetterReceiverKernels.GcThrSelfInPk", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GetterReceiverKernels.GcThrSelfRefPk", reason: "UnsupportedForm", detail: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GetterReceiverKernels.GcThrSelfRefPk", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GetterReceiverKernels.GcThrSelfRefPk", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GetterReceiverKernels.GiPlainRefRd", reason: "UnsupportedForm", detail: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GetterReceiverKernels.GiPlainRefRd", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GetterReceiverKernels.GiRefRd", reason: "UnsupportedForm", detail: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GetterReceiverKernels.GiRefRd", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GetterReceiverKernels.GvVolInUs", reason: "UnsupportedForm", detail: "Managed:IrPropertyReference/Getter", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GetterReceiverKernels.GvVolInUs", unsupported: "Managed:IrPropertyReference/Getter", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GetterReceiverKernels.GvVolInUs", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GetterReceiverKernels.Se", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GetterReceiverKernels.Se", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GetterReceiverKernels.Se", unsupported: "Managed:IrElementReference/None", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GnCtlMethI.M", reason: "UnsupportedForm", detail: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GnCtlMethI.M", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GnCtlMethI.M", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GnCtlMethI.W", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GnCtlMethI.W", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GnCtlMethI.W", unsupported: "Managed:IrFieldReference/-", count: 3}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GnCtlMethI.W", unsupported: "Managed:IrVariableReference/This", count: 3}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GnThrMethI.M", reason: "UnsupportedForm", detail: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GnThrMethI.M", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GnThrMethI.M", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GnThrMethI.W", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GnThrMethI.W", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GnThrMethI.W", unsupported: "Managed:IrFieldReference/-", count: 3}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GnThrMethI.W", unsupported: "Managed:IrVariableReference/This", count: 3}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GnThrPropI.M", reason: "UnsupportedForm", detail: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GnThrPropI.M", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GnThrPropI.M", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GnThrPropI.W", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GnThrPropI.W", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GnThrPropI.W", unsupported: "Managed:IrFieldReference/-", count: 3}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GnThrPropI.W", unsupported: "Managed:IrVariableReference/This", count: 3}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GnThrWrI.M", reason: "UnsupportedForm", detail: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GnThrWrI.M", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GnThrWrI.M", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GnThrWrI.W", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GnThrWrI.W", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GnThrWrI.W", unsupported: "Managed:IrFieldReference/-", count: 3}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GnThrWrI.W", unsupported: "Managed:IrVariableReference/This", count: 3}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GvVolRoFieldW.Get", reason: "UnsupportedForm", detail: "Managed:IrPropertyReference/Getter", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GvVolRoFieldW.Get", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GvVolRoFieldW.Get", unsupported: "Managed:IrPropertyReference/Getter", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "GvVolRoFieldW.Get", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "Rr.Rd", reason: "UnsupportedForm", detail: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/GetterReceiverKernels.cu.cs", method: "Rr.Rd", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
 - {file: "Differential/GridSyncAndSingleThreadDifferentialKernels.cu.cs", method: "GridSyncAndSingleThreadDifferentialKernels.TryComputeOut", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
 - {file: "Differential/GridSyncAndSingleThreadDifferentialKernels.cu.cs", method: "GridSyncAndSingleThreadDifferentialKernels.TryComputeOut", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "Differential/GridSyncAndSingleThreadDifferentialKernels.cu.cs", method: "GridSyncAndSingleThreadDifferentialKernels.TryComputeOut", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
@@ -3290,6 +3494,733 @@
 - {file: "Syntax/ZeroInitKernels.cu.cs", method: "ZeroInitKernels.SumSpan", unsupported: "Managed:IrFor/-", count: 1}
 - {file: "Syntax/ZeroInitKernels.cu.cs", method: "ZeroInitKernels.SumSpan", unsupported: "Managed:IrIncrement/-", count: 1}
 - {file: "Syntax/ZeroInitKernels.cu.cs", method: "ZeroInitKernels.SumSpan", unsupported: "Managed:IrPropertyReference/Other", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.C_MAliasFldRd", reason: "OpaqueNode", detail: "UnsupportedOperation/IdentifierName", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.C_MAliasFldWr", reason: "OpaqueNode", detail: "UnsupportedOperation/IdentifierName", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.C_MAliasRd", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.C_MAliasWr", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.C_MCallWr", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.C_MRefParamRd", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.C_MRefParamWr", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.C_MThisRd", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.C_MTupConvRd", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.C_MTupConvWr", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MAndR", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MAndR", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MArg", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MArg", unsupported: "Managed:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MAsgHoPtr", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MAsgHoPtrEl", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MAsgOutDecl", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MAsgParen", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MAsgRefNested", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MAsgRefNested", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MAsgRefNested", unsupported: "Managed:IrFieldReference/-", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MAsgRefNested", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MAsgRefProp", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MAsgRefProp", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MAsgRefProp", unsupported: "Managed:IrPropertyReference/Getter", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MAsgRefProp", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MAsgRight", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MAsgRight", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MAsgRight", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MAsgTupRefFld", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MBinChainL", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MBinChainL", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MBinChainM", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MBinChainM", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MBinChainR", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MBinChainR", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MBinL", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MBinL", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MBinR", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MBinR", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MCast", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MCast", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MChecked", reason: "OpaqueNode", detail: "UnsupportedShape/CheckedStatement", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MCmpRight", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MCmpRight", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MCmpRight", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MCoalAsg", reason: "OpaqueNode", detail: "UnsupportedOperation/CoalesceAssignmentExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MCoalR", reason: "UnsupportedForm", detail: "Managed:IrCoalesce/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MCoalR", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MCoalR", unsupported: "Managed:IrCoalesce/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MCond", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MCond", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MCondElse", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MCondElse", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MCondTest", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MCondTest", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MDlgLocal", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MDo", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MElse", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MFinally", reason: "OpaqueNode", detail: "UnsupportedOperation/TryStatement", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MFixedBody", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MFor", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MForEachBody", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MForInc", reason: "UnsupportedForm", detail: "Managed:IrFor/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MForInc", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MForInc", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MForInc", unsupported: "Managed:IrFor/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MForInit", reason: "UnsupportedForm", detail: "Managed:IrFor/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MForInit", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MForInit", unsupported: "Managed:IrFor/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MForInit", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MIdx", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MIf", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MInitArg", reason: "UnsupportedForm", detail: "Managed:IrStructCreation/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MInitArg", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MInitArg", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MInitArg", unsupported: "Managed:IrFieldReference/-", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MInitArg", unsupported: "Managed:IrInitializedObject/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MInitArg", unsupported: "Managed:IrStructCreation/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MIsPat", reason: "OpaqueNode", detail: "UnsupportedShape/IsPatternExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MLamArg", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MLocFnRef", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MLocRec", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MLocalInit", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MLocalInit", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MNeg", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MNeg", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MNested", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MParen", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MParen", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MRecvHo", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MRecvHo", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MRecvHo", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MRecvHo", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MRecvPtrHo", reason: "OpaqueNode", detail: "UnsupportedOperation/IdentifierName", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MRecvRefNext", reason: "UnsupportedForm", detail: "Managed:IrPropertyReference/Getter", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MRecvRefNext", unsupported: "Managed:IrPropertyReference/Getter", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MRecvRefNext", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MRefLocalPtr", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MRefLocalRef", reason: "UnsupportedForm", detail: "Managed:IrLocalDeclaration/Ref", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MRefLocalRef", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MRefLocalRef", unsupported: "Managed:IrLocalDeclaration/Ref", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MRefLocalRef", unsupported: "Managed:IrVariableReference/ByReference", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MRefReturn", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MReturn", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MReturn", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MSwitch", reason: "OpaqueNode", detail: "UnsupportedOperation/SwitchStatement", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MSwitchExpr", reason: "OpaqueNode", detail: "UnsupportedOperation/SwitchExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MSwitchWhen", reason: "OpaqueNode", detail: "UnsupportedOperation/SwitchExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MThisFld", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MThisFld", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MThrowArg", reason: "OpaqueNode", detail: "UnsupportedOperation/ThrowStatement", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MTry", reason: "OpaqueNode", detail: "UnsupportedOperation/TryStatement", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MTuple", reason: "UnsupportedForm", detail: "Managed:IrTuple/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MTuple", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MTuple", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MTuple", unsupported: "Managed:IrTuple/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MUnsafe", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.F_MWhile", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.SetP", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.SetR", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.SetR", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Cases.SetR", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Dc7.Deconstruct", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "En3.GetEnumerator", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "It3.MoveNext", reason: "UnsupportedForm", detail: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "It3.MoveNext", unsupported: "Managed:IrFieldReference/-", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "It3.MoveNext", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "It3.MoveNext", unsupported: "Managed:IrVariableReference/This", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "It4.MoveNext", reason: "UnsupportedForm", detail: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "It4.MoveNext", unsupported: "Managed:IrFieldReference/-", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "It4.MoveNext", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "It4.MoveNext", unsupported: "Managed:IrVariableReference/This", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "It5.Dispose", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "It5.MoveNext", reason: "UnsupportedForm", detail: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "It5.MoveNext", unsupported: "Managed:IrFieldReference/-", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "It5.MoveNext", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "It5.MoveNext", unsupported: "Managed:IrVariableReference/This", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "It6.MoveNext", reason: "UnsupportedForm", detail: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "It6.MoveNext", unsupported: "Managed:IrFieldReference/-", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "It6.MoveNext", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "It6.MoveNext", unsupported: "Managed:IrVariableReference/This", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "It7.MoveNext", reason: "UnsupportedForm", detail: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "It7.MoveNext", unsupported: "Managed:IrFieldReference/-", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "It7.MoveNext", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "It7.MoveNext", unsupported: "Managed:IrVariableReference/This", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Sv.Bump", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Sv.Bump", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Sv.Bump", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderBodyCases.cs", method: "Sv.Bump", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.A_ChainedToElement", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.A_ChainedToElement", unsupported: "Managed:IrAssignment/-", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.A_ChainedToElement", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.A_ChainedToElement", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.A_ChainedToElement", unsupported: "Managed:IrPropertyReference/Getter", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.A_OperatorAndToElement", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.A_TupleCastIndex", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.A_WaitInIndex", reason: "OpaqueNode", detail: "UnsupportedOperation/IdentifierName", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.AddrMa", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.AddrMa", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.AddrMa", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.AddrMb", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.AddrRec", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.AndTm", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.AndTm", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.AndTm", unsupported: "Managed:IrFieldReference/-", count: 3}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.AndTm", unsupported: "Managed:IrVariableReference/ByReference", count: 3}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.C_AddressFld", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.C_AddressLong", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.C_AddressMut", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.C_AddressPtr", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.C_AddressRec", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.C_AddressRet", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.C_AddressStr", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.C_AddressUnroll", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.C_ChosenPin", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.C_ChosenUse", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.C_DirectArrow", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.C_DirectCond", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.C_DirectIn", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.C_ImplicitDisp", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.C_ImplicitPin", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.C_ImplicitSet", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.C_ImplicitTrue", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.C_InlineArrayElement", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.C_OperatorMacro", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.C_OperatorTup", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.C_RefMemberAsg", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.C_RefMemberCmp", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.C_RefMemberInc", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.C_RefMemberPar", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.C_RefMemberRef", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.C_RefMemberTup", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.C_TupleCastIn", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.C_WaitThenRead", reason: "OpaqueNode", detail: "UnsupportedOperation/IdentifierName", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.F_BodyIn", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.F_BodyIn", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.F_BodyIn", unsupported: "Managed:IrConversion/UserDefined", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.F_LibraryAsRef", reason: "OpaqueNode", detail: "UnsupportedShape/InvocationExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.F_OperatorMacro", reason: "OpaqueNode", detail: "UnsupportedShape/LogicalAndExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.F_RefMemberAsg", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.F_RefMemberAsg", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.F_RefMemberAsg", unsupported: "Managed:IrPropertyReference/Getter", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.F_RefMemberCmp", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.F_RefMemberCmp", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.F_RefMemberCmp", unsupported: "Managed:IrPropertyReference/Getter", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.F_RefMemberInc", reason: "UnsupportedForm", detail: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.F_RefMemberInc", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.F_RefMemberInc", unsupported: "Managed:IrPropertyReference/Getter", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.F_RefMemberPar", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.F_RefMemberPar", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.F_RefMemberPar", unsupported: "Managed:IrPropertyReference/Getter", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.F_RefMemberRef", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.F_RefMemberRef", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.F_RefMemberRef", unsupported: "Managed:IrPropertyReference/Getter", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.F_RefMemberTup", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.F_WaitLoop", reason: "OpaqueNode", detail: "UnsupportedOperation/IdentifierName", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.GetPinnableReference", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.OrTm", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.OrTm", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.OrTm", unsupported: "Managed:IrFieldReference/-", count: 3}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.OrTm", unsupported: "Managed:IrVariableReference/ByReference", count: 3}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.RdIn", reason: "UnsupportedForm", detail: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.RdIn", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.SetO", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.SetO", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.SetO", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.SetR", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.SetR", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.SetR", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.TIn", reason: "UnsupportedForm", detail: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.TIn", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Cases.Wait", reason: "OpaqueNode", detail: "UnsupportedOperation/IdentifierName", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Sv.Bump", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Sv.Bump", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Sv.Bump", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Sv.Bump", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Sv.C_NThis", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Sv.C_NThis", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Sv.C_NThis", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Sv.C_NThis", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Sv.C_NThis", unsupported: "Managed:IrVariableReference/This", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Sv.C_NThisCall", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Sv.C_NThisCall", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Sv.C_NThisCall", unsupported: "Managed:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Sv.C_NThisCall", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Sv.C_NThisCall", unsupported: "Managed:IrVariableReference/This", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Sv.C_NThisFld", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Sv.C_NThisFld", unsupported: "Managed:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Sv.C_NThisFld", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Sv.C_NThisFld", unsupported: "Managed:IrVariableReference/This", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Sv.Get", reason: "UnsupportedForm", detail: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Sv.Get", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderCallCases.cs", method: "Sv.Get", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderDeviceThreadCases.cs", method: "Cases.C_AtAddA", reason: "OpaqueNode", detail: "UnsupportedOperation/IdentifierName", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderDeviceThreadCases.cs", method: "Cases.C_AtAddB", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderDeviceThreadCases.cs", method: "Cases.C_BidxA", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderDeviceThreadCases.cs", method: "Cases.C_Clock64A", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderDeviceThreadCases.cs", method: "Cases.C_Clock64B", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderDeviceThreadCases.cs", method: "Cases.C_ClockA", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderDeviceThreadCases.cs", method: "Cases.C_FenceA", reason: "OpaqueNode", detail: "Invalid/InvocationExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderDeviceThreadCases.cs", method: "Cases.C_SyncTA", reason: "OpaqueNode", detail: "Invalid/InvocationExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderDeviceThreadCases.cs", method: "Cases.C_TidxA", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Bag.Add", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Bump.Slice", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Bump.Slice", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Bump.Slice", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Bump.Slice", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Cases.C_Addr", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Cases.C_AddrFn", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Cases.C_EscFe", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Cases.C_EscFp", reason: "OpaqueNode", detail: "UnsupportedShape/AddressOfExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Cases.C_EscRos", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Cases.C_LibAdd", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Cases.C_LibAdd", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Cases.C_LibAdd", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Cases.C_LibAdd", unsupported: "Managed:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Cases.C_LibAsPointer", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Cases.C_LibAsRef", reason: "UnsupportedForm", detail: "Managed:IrLocalDeclaration/Ref", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Cases.C_LibAsRef", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Cases.C_LibAsRef", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Cases.C_LibAsRef", unsupported: "Managed:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Cases.C_LibAsRef", unsupported: "Managed:IrLocalDeclaration/Ref", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Cases.C_LibAsRef", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Cases.C_LibCreateSpan", reason: "UnsupportedForm", detail: "Managed:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Cases.C_LibCreateSpan", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Cases.C_LibCreateSpan", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Cases.C_LibCreateSpan", unsupported: "Managed:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Cases.C_LibCreateSpan", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Cases.C_LibNullable", reason: "UnsupportedForm", detail: "Managed:IrLocalDeclaration/Ref", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Cases.C_LibNullable", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Cases.C_LibNullable", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Cases.C_LibNullable", unsupported: "Managed:IrCall/TargetNull", count: 3}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Cases.C_LibNullable", unsupported: "Managed:IrLocalDeclaration/Ref", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Cases.C_LibNullable", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Cases.C_LibRosCtor", reason: "UnsupportedForm", detail: "Managed:IrStructCreation/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Cases.C_LibRosCtor", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Cases.C_LibRosCtor", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Cases.C_LibRosCtor", unsupported: "Managed:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Cases.C_LibRosCtor", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Cases.C_LibRosCtor", unsupported: "Managed:IrStructCreation/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Cases.C_LibSpanCtor", reason: "UnsupportedForm", detail: "Managed:IrStructCreation/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Cases.C_LibSpanCtor", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Cases.C_LibSpanCtor", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Cases.C_LibSpanCtor", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Cases.C_LibSpanCtor", unsupported: "Managed:IrStructCreation/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Cases.Deconstruct", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Cases.LkDecRo", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Cases.LkList", reason: "OpaqueNode", detail: "UnsupportedShape/IsPatternExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Cases.LkPat", reason: "OpaqueNode", detail: "UnsupportedShape/IsPatternExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Cases.LkPatD", reason: "OpaqueNode", detail: "UnsupportedShape/IsPatternExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderEscapeCases.cs", method: "Cases.LkRos", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderHandOffCases.cs", method: "Cases.C_DefaultInterfaceMember", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderHandOffCases.cs", method: "Cases.C_ExtensionDeconstruct", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderHandOffCases.cs", method: "Cases.C_ExtensionDeconstructPattern", reason: "OpaqueNode", detail: "UnsupportedShape/IsPatternExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderHandOffCases.cs", method: "Cases.C_ForEachOverStruct", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderHandOffCases.cs", method: "Cases.C_InstanceGetterByClass", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderHandOffCases.cs", method: "Cases.C_InstanceMemberByClass", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderHandOffCases.cs", method: "Cases.C_ListPatternIndexer", reason: "OpaqueNode", detail: "UnsupportedShape/IsPatternExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderHandOffCases.cs", method: "Cases.C_ListPatternLength", reason: "OpaqueNode", detail: "UnsupportedShape/IsPatternExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderHandOffCases.cs", method: "Cases.C_ListPatternSlice", reason: "OpaqueNode", detail: "UnsupportedShape/IsPatternExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderHandOffCases.cs", method: "Cases.C_ListPatternSliceAlone", reason: "OpaqueNode", detail: "UnsupportedShape/IsPatternExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderHandOffCases.cs", method: "Cases.C_MacroParameterRebound", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderHandOffCases.cs", method: "Cases.C_RecordDeconstruct", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderHandOffCases.cs", method: "Cases.C_Spread", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderHandOffCases.cs", method: "Cases.C_StaticInterfaceMember", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderHandOffCases.cs", method: "Cases.C_StaticMemberByClass", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderHandOffCases.cs", method: "Cases.Walk", reason: "OpaqueNode", detail: "UnsupportedShape/ForEachStatement", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.C_ConversionByIn", reason: "UnsupportedForm", detail: "Managed:IrDefaultValue/Default", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.C_ConversionByIn", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.C_ConversionByIn", unsupported: "Managed:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.C_ConversionByIn", unsupported: "Managed:IrDefaultValue/Default", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.C_ConversionByIn", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.C_ConversionByIn", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.C_Deconstruct", reason: "UnsupportedForm", detail: "Managed:IrDefaultValue/Default", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.C_Deconstruct", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.C_Deconstruct", unsupported: "Managed:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.C_Deconstruct", unsupported: "Managed:IrDefaultValue/Default", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.C_Deconstruct", unsupported: "Managed:IrFieldReference/-", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.C_ForEach", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.C_IndexFromEnd", reason: "UnsupportedForm", detail: "Managed:IrDefaultValue/Default", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.C_IndexFromEnd", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.C_IndexFromEnd", unsupported: "Managed:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.C_IndexFromEnd", unsupported: "Managed:IrDefaultValue/Default", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.C_IndexFromEnd", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.C_IndexFromEnd", unsupported: "Managed:IrLocalDeclaration/Ref", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.C_IndexFromEnd", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.C_NDeconstruct", reason: "UnsupportedForm", detail: "Managed:IrDefaultValue/Default", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.C_NDeconstruct", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.C_NDeconstruct", unsupported: "Managed:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.C_NDeconstruct", unsupported: "Managed:IrDefaultValue/Default", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.C_NDeconstruct", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.C_NForEach", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.C_OperatorByIn", reason: "UnsupportedForm", detail: "Managed:IrDefaultValue/Default", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.C_OperatorByIn", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.C_OperatorByIn", unsupported: "Managed:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.C_OperatorByIn", unsupported: "Managed:IrDefaultValue/Default", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.C_OperatorByIn", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.C_OperatorByIn", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.C_RangeBySlice", reason: "UnsupportedForm", detail: "Managed:IrDefaultValue/Default", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.C_RangeBySlice", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.C_RangeBySlice", unsupported: "Managed:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.C_RangeBySlice", unsupported: "Managed:IrDefaultValue/Default", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.C_RangeBySlice", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.C_RangeBySlice", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.C_ScopedForEach", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.C_SliceOfIn", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.C_SpanInField", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.C_SpanInLocal", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.C_SpanOfInlineArray", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.C_SpanOfWritableSpan", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.G_ConversionByIn", reason: "UnsupportedForm", detail: "Managed:IrConversion/UserDefined", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.G_ConversionByIn", unsupported: "Managed:IrConversion/UserDefined", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.G_ConversionByIn", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.G_Deconstruct", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.G_NDeconstruct", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.G_NForEach", reason: "UnsupportedForm", detail: "Managed:IrForEach/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.G_NForEach", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.G_NForEach", unsupported: "Managed:IrForEach/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.G_NForEach", unsupported: "Managed:IrVariableReference/ByReference", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.G_OperatorByIn", reason: "UnsupportedForm", detail: "Managed:IrBinary/UserDefined", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.G_OperatorByIn", unsupported: "Managed:IrBinary/UserDefined", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.G_OperatorByIn", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.G_SpanInLocal", reason: "UnsupportedForm", detail: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.G_SpanInLocal", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.G_SpanInLocal", unsupported: "Managed:IrReturn/RefReturn", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.G_SpanInLocal", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.G_SpanOfInlineArray", reason: "UnsupportedForm", detail: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.G_SpanOfInlineArray", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.G_SpanOfWritableSpan", reason: "UnsupportedForm", detail: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReferenceCases.cs", method: "Cases.G_SpanOfWritableSpan", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReviewCases.cs", method: "Cases.C_ElementAfterNullTest", reason: "OpaqueNode", detail: "UnsupportedOperation/ConditionalAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderReviewCases.cs", method: "Cases.C_WriteBeforeElementAfterNullTest", reason: "OpaqueNode", detail: "UnsupportedOperation/ConditionalAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderThreadCases.cs", method: "Cases.C_CancelA", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderThreadCases.cs", method: "Cases.C_IlkBarrierA", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderThreadCases.cs", method: "Cases.C_IlkBarrierB", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderThreadCases.cs", method: "Cases.C_IlkReadA", reason: "OpaqueNode", detail: "UnsupportedOperation/IdentifierName", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderThreadCases.cs", method: "Cases.C_IlkReadB", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderThreadCases.cs", method: "Cases.C_MreSetA", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderThreadCases.cs", method: "Cases.C_SemCountA", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderThreadCases.cs", method: "Cases.C_SwStampA", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderThreadCases.cs", method: "Cases.C_Tick64A", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderThreadCases.cs", method: "Cases.C_TickA", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderThreadCases.cs", method: "Cases.C_VolA", reason: "OpaqueNode", detail: "UnsupportedOperation/IdentifierName", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderThreadCases.cs", method: "Cases.C_VolB", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderThreadCases.cs", method: "Cases.C_VolDataA", reason: "OpaqueNode", detail: "UnsupportedOperation/IdentifierName", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderThreadCases.cs", method: "Cases.C_VolLocalA", reason: "OpaqueNode", detail: "UnsupportedOperation/IdentifierName", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderThreadCases.cs", method: "Cases.C_VolReadA", reason: "OpaqueNode", detail: "UnsupportedOperation/IdentifierName", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderThreadCases.cs", method: "Cases.C_VolReadB", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderThreadCases.cs", method: "Cases.C_VolReadLA", reason: "OpaqueNode", detail: "UnsupportedOperation/IdentifierName", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderThreadCases.cs", method: "Cases.C_VolReadLB", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderThreadCases.cs", method: "Cases.C_VolReadLocalA", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderThreadCases.cs", method: "Cases.F_IlkRead", reason: "OpaqueNode", detail: "UnsupportedOperation/IdentifierName", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderThreadCases.cs", method: "Cases.F_Vol", reason: "OpaqueNode", detail: "UnsupportedOperation/IdentifierName", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderThreadCases.cs", method: "Cases.F_VolRead", reason: "OpaqueNode", detail: "UnsupportedOperation/IdentifierName", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderThreadCases.cs", method: "Cases.TIn", reason: "UnsupportedForm", detail: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderThreadCases.cs", method: "Cases.TIn", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderThreadCases.cs", method: "Cases.TInL", reason: "UnsupportedForm", detail: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderThreadCases.cs", method: "Cases.TInL", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.A_NAsgIdx", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.A_NAsgIdxW", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.BumpP", reason: "OpaqueNode", detail: "UnsupportedOperation/IdentifierName", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.BumpR", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.BumpR", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.BumpR", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NAddrFld", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NAddrOf2", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NArrow", reason: "OpaqueNode", detail: "UnsupportedOperation/IdentifierName", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NArrowAl", reason: "OpaqueNode", detail: "UnsupportedOperation/IdentifierName", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NArrowGet", reason: "OpaqueNode", detail: "UnsupportedOperation/IdentifierName", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NArrowMut", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NBodyConv", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NBodyCtor", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NBodyGet", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NBodyPtrRecv", reason: "OpaqueNode", detail: "UnsupportedOperation/IdentifierName", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NBodyRec", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NBodyRefRecv", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NBodyRefRecv", unsupported: "Managed:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NBodyRefRecv", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NBufAddr", reason: "OpaqueNode", detail: "UnsupportedShape/SimpleMemberAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NBufEl", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NBufIdx", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NCallMem", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NCallRd", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NCallRdW", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NCondRefC", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NCondRefC", unsupported: "Managed:IrAssignment/-", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NCondRefC", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NCondRefC", unsupported: "Managed:IrConditional/Location", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NCondRefF", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NCondRefF", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NCondRefF", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NCondRefF", unsupported: "Managed:IrConditional/Location", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NCondRefT", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NCondRefT", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NCondRefT", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NCondRefT", unsupported: "Managed:IrConditional/Location", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NConvRd", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NConvRdCast", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NConvWrCast", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NCtor", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NCtorAddr", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NDeclOut", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NDeclOut", unsupported: "Managed:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NDeclOut", unsupported: "Managed:IrVariableReference/Declaration", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NDeclOutW", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NDeclOutW", unsupported: "Managed:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NDeref", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NDerefAl", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NDlgAddr", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NDlgParam", reason: "OpaqueNode", detail: "UnsupportedShape/InvocationExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NElem", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NElemIdx", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NElemIdxW", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NEscRefLoc", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NExtAddr", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NForEachRef", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NGetAddr", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NInArg", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NInArg", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NInArg", unsupported: "Managed:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NInArgAddr", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NInArgPlain", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NInArgPlain", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NInArgPlain", unsupported: "Managed:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NLocFnArg", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NMacroRef", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NMathRd", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NNoEsc", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NNoEsc", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NNoEsc", unsupported: "Managed:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NNoEscRd", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NNoEscRd", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NNoEscRd", unsupported: "Managed:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NOpAddr", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NOutArg", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NOutArg", unsupported: "Managed:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NPassRecv", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NPinAlias", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NPropAddr", reason: "UnsupportedForm", detail: "Managed:IrLocalDeclaration/Ref", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NPropAddr", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NPropAddr", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NPropAddr", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NPropAddr", unsupported: "Managed:IrLocalDeclaration/Ref", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NPropAddr", unsupported: "Managed:IrPropertyReference/Getter", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NPropAddr", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRebind", reason: "UnsupportedForm", detail: "Managed:IrLocalDeclaration/Ref", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRebind", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRebind", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRebind", unsupported: "Managed:IrLocalDeclaration/Ref", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRebind", unsupported: "Managed:IrVariableReference/ByReference", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRebindArg", reason: "UnsupportedForm", detail: "Managed:IrLocalDeclaration/Ref", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRebindArg", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRebindArg", unsupported: "Managed:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRebindArg", unsupported: "Managed:IrLocalDeclaration/Ref", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRebindArg", unsupported: "Managed:IrVariableReference/ByReference", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRebindW", reason: "UnsupportedForm", detail: "Managed:IrLocalDeclaration/Ref", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRebindW", unsupported: "Managed:IrAssignment/-", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRebindW", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRebindW", unsupported: "Managed:IrLocalDeclaration/Ref", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRebindW", unsupported: "Managed:IrVariableReference/ByReference", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRecv", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRecv", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRecv", unsupported: "Managed:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRecv", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRecvAddr", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRecvAddrFld", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRecvParen", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRecvParen", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRecvParen", unsupported: "Managed:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRecvParen", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRecvPtr", reason: "OpaqueNode", detail: "UnsupportedOperation/IdentifierName", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRecvPtrW", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRecvW", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRecvW", unsupported: "Managed:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRecvW", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRefArg", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRefArg", unsupported: "Managed:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRefArgFld", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRefArgFld", unsupported: "Managed:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRefArgFld", unsupported: "Managed:IrFieldReference/-", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRefArgR", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRefArgR", unsupported: "Managed:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRefLoc", reason: "UnsupportedForm", detail: "Managed:IrLocalDeclaration/Ref", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRefLoc", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRefLoc", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRefLoc", unsupported: "Managed:IrLocalDeclaration/Ref", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRefLoc", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRefLocBuf", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRefLocFld", reason: "UnsupportedForm", detail: "Managed:IrLocalDeclaration/Ref", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRefLocFld", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRefLocFld", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRefLocFld", unsupported: "Managed:IrFieldReference/-", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRefLocFld", unsupported: "Managed:IrLocalDeclaration/Ref", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRefLocFld", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRefLocInl", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRefLocParen", reason: "UnsupportedForm", detail: "Managed:IrLocalDeclaration/Ref", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRefLocParen", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRefLocParen", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRefLocParen", unsupported: "Managed:IrLocalDeclaration/Ref", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRefLocParen", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRefLocal", reason: "UnsupportedForm", detail: "Managed:IrLocalDeclaration/Ref", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRefLocal", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRefLocal", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRefLocal", unsupported: "Managed:IrLocalDeclaration/Ref", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRefLocal", unsupported: "Managed:IrVariableReference/ByReference", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRefParam", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRefParam", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRefParam", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRefParam", unsupported: "Managed:IrVariableReference/ByReference", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRetRef", reason: "UnsupportedForm", detail: "Managed:IrLocalDeclaration/Ref", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRetRef", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRetRef", unsupported: "Managed:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRetRef", unsupported: "Managed:IrLocalDeclaration/Ref", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRetRef", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRetRefDirect", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRetRefDirect", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NRetRefDirect", unsupported: "Managed:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NSpanInl", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NStoreFld", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NUserIncW", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NUserNegW", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NUserOpW", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NXchg", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NXchg", unsupported: "Managed:IrCall/BclIntrinsicMap", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.C_NXchg", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NAsgArr", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NAsgArr", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NAsgArr", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NAsgArrow", reason: "OpaqueNode", detail: "UnsupportedOperation/IdentifierName", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NAsgElem", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NAsgOut", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NAsgOut", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NAsgOut", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NAsgPtr", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NAsgRebound", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NAsgRef", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NAsgRef", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NAsgRef", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NAsgRefBuf", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NAsgRefFld", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NAsgRefFld", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NAsgRefFld", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NAsgRefFld", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NAsgRefInl", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NAsgRefLocal", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NAtomic", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NCallMem", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NCallMem", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NCallOutPtr", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NCallRef", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NCallRef", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NCallRef", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NCallRefLocal", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NCallRefLocal", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NCallRefPtr", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NCmpPtr", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NCmpRef", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NCmpRef", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NCmpRef", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NCoalPtr", reason: "OpaqueNode", detail: "UnsupportedOperation/CoalesceAssignmentExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NDeconMut", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NDivRem", reason: "UnsupportedForm", detail: "Managed:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NDivRem", unsupported: "Managed:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NDivRem", unsupported: "Managed:IrVariableReference/Declaration", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NDivRemPtr", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NGetMutRef", reason: "UnsupportedForm", detail: "Managed:IrPropertyReference/Getter", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NGetMutRef", unsupported: "Managed:IrPropertyReference/Getter", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NGetMutRef", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NIncPtr", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NIncRef", reason: "UnsupportedForm", detail: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NIncRef", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NIncRef", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NInitFld", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NInitFld", unsupported: "Managed:IrAssignment/-", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NInitFld", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NInitFld", unsupported: "Managed:IrInitializedObject/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NInitFld", unsupported: "Managed:IrStructCreation/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NInitFld", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NLam", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NLocFn", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NPtrRecv", reason: "OpaqueNode", detail: "UnsupportedOperation/IdentifierName", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NRecA", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NRecA", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NRecB", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NRecC", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NRecC", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NRecD", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NRecD", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NRefRecv", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NRefRecv", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NRefRecv", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NSelf", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NSelf", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NSelf", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NSelf", unsupported: "Managed:IrVariableReference/ByReference", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NSetRef", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NSetRef", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NSetRef", unsupported: "Managed:IrPropertyReference/Getter", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NSetRef", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NSpanGet", reason: "UnsupportedForm", detail: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NSpanGet", unsupported: "Managed:IrPropertyReference/Other", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NSpanSet", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NSpanSet", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NSpanSet", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NTupPtr", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NTupRef", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NUnsafeAdd", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NUnsafeAdd", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NUnsafeAdd", unsupported: "Managed:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NUnsafeAdd", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NVolatile", reason: "OpaqueNode", detail: "UnsupportedOperation/IdentifierName", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NVolatileRef", reason: "OpaqueNode", detail: "UnsupportedOperation/IdentifierName", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NXchg", reason: "UnsupportedForm", detail: "Managed:IrCall/BclIntrinsicMap", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NXchg", unsupported: "Managed:IrCall/BclIntrinsicMap", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NXchg", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.F_NXchgPtr", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.GetPinnableReference", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.RdIn", reason: "UnsupportedForm", detail: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.RdIn", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.SetO", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.SetO", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.SetO", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.SetR", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.SetR", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.SetR", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.TIn", reason: "UnsupportedForm", detail: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Cases.TIn", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Dc.Deconstruct", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Dm.Deconstruct", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Dm.Deconstruct", unsupported: "Managed:IrAssignment/-", count: 3}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Dm.Deconstruct", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Dm.Deconstruct", unsupported: "Managed:IrVariableReference/ByReference", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Dm.Deconstruct", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "It2.MoveNext", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Sv.Bump", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Sv.Bump", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Sv.Bump", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Sv.Bump", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Sv.C_NThis", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Sv.C_NThis", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Sv.C_NThis", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Sv.C_NThis", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Sv.C_NThis", unsupported: "Managed:IrVariableReference/This", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Sv.C_NThisCall", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Sv.C_NThisCall", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Sv.C_NThisCall", unsupported: "Managed:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Sv.C_NThisCall", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Sv.C_NThisCall", unsupported: "Managed:IrVariableReference/This", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Sv.C_NThisFld", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Sv.C_NThisFld", unsupported: "Managed:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Sv.C_NThisFld", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Sv.C_NThisFld", unsupported: "Managed:IrVariableReference/This", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Sv.C_NThisNext", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Sv.C_NThisNext", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Sv.C_NThisNext", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Sv.C_NThisNext", unsupported: "Managed:IrPropertyReference/Getter", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Sv.C_NThisNext", unsupported: "Managed:IrVariableReference/This", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Sv.C_NThisProp", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Sv.C_NThisProp", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Sv.C_NThisProp", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Sv.C_NThisProp", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Sv.C_NThisProp", unsupported: "Managed:IrPropertyReference/Getter", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Sv.C_NThisProp", unsupported: "Managed:IrVariableReference/This", count: 2}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Sv.Get", reason: "UnsupportedForm", detail: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Sv.Get", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analysis/ArgumentOrderVariableCases.cs", method: "Sv.Get", unsupported: "Managed:IrVariableReference/This", count: 1}
 - {file: "TestCases/Analysis/CSharpExecutionCases.cs", method: "Kernels.Add", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Analysis/CSharpExecutionCases.cs", method: "Kernels.Add", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Analysis/CSharpExecutionCases.cs", method: "Kernels.Add", unsupported: "Managed:IrFieldReference/-", count: 3}
@@ -4383,6 +5314,11 @@
 - {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.NextTwice", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.NextTwice", unsupported: "Managed:IrCall/DeviceFunction", count: 2}
 - {file: "TestCases/Diagnostics/ParameterFieldAcrossStates.cu.cs", method: "Parts.NextTwice", unsupported: "Managed:IrVariableReference/This", count: 2}
+- {file: "TestCases/Diagnostics/ParameterRebindingAcrossStates.cu.cs", method: "ParameterRebindingAcrossStatesKernels.Get", reason: "UnsupportedForm", detail: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Diagnostics/ParameterRebindingAcrossStates.cu.cs", method: "ParameterRebindingAcrossStatesKernels.Get", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Diagnostics/ParameterRebindingAcrossStates.cu.cs", method: "ParameterRebindingAcrossStatesKernels.Set", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/ParameterRebindingAcrossStates.cu.cs", method: "ParameterRebindingAcrossStatesKernels.Set", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/ParameterRebindingAcrossStates.cu.cs", method: "ParameterRebindingAcrossStatesKernels.Set", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
 - {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.Second", reason: "UnsupportedForm", detail: "Managed:IrPropertyReference/Other", count: 1}
 - {file: "TestCases/Diagnostics/ParameterReplacedOnSomePaths.cu.cs", method: "ParameterReplacedOnSomePathsKernels.Second", unsupported: "Managed:IrPropertyReference/Other", count: 1}
 - {file: "TestCases/Diagnostics/ReadOnlyArrayWriteAliases.cu.cs", method: "ReadOnlyArrayWriteAliasKernels.GetArray", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
@@ -4529,6 +5465,14 @@
 - {file: "TestCases/Generators/DeviceExportManagedVersionLibrary.cs", method: "Ops.Twice", unsupported: "Managed:IrBinary/UserDefined", count: 1}
 - {file: "TestCases/Generators/DeviceExportManagedVersionLibrary.cs", method: "Ops.Twice", unsupported: "Managed:IrFieldReference/-", count: 1}
 - {file: "TestCases/Generators/DeviceExportManagedVersionLibrary.cs", method: "Ops.Twice", unsupported: "Managed:IrStructCreation/-", count: 2}
+- {file: "TestCases/Generators/DeviceExportOrderLibrary.cs", method: "LibOrder.CopyVolatile", reason: "OpaqueNode", detail: "UnsupportedOperation/IdentifierName", count: 1}
+- {file: "TestCases/Generators/DeviceExportOrderLibrary.cs", method: "LibOrder.Read", reason: "UnsupportedForm", detail: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Generators/DeviceExportOrderLibrary.cs", method: "LibOrder.Read", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Generators/DeviceExportOrderLibrary.cs", method: "LibOrder.ReadVolatile", reason: "OpaqueNode", detail: "UnsupportedOperation/IdentifierName", count: 1}
+- {file: "TestCases/Generators/DeviceExportOrderLibrary.cs", method: "LibOrder.Set", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Generators/DeviceExportOrderLibrary.cs", method: "LibOrder.Set", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Generators/DeviceExportOrderLibrary.cs", method: "LibOrder.Set", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Generators/DeviceExportOrderLibrary.cs", method: "LibOrder.SetPointer", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
 - {file: "TestCases/Generators/ExtensionBlockInArgumentNet.cs", method: "Ext.Pick", reason: "UnsupportedForm", detail: "Managed:IrVariableReference/ByReference", count: 1}
 - {file: "TestCases/Generators/ExtensionBlockInArgumentNet.cs", method: "Ext.Pick", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
 - {file: "TestCases/Generators/ExtensionBlockInForms.cs", method: "Ext.PickH", reason: "UnsupportedForm", detail: "Managed:IrFieldReference/-", count: 1}
