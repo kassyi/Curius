@@ -573,60 +573,9 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
       ["a.py", "os.environ[name]"],
       ["a.py", "from os import environ as e"],
       ["a.py", "os.getenv(name)"],
-      ["a.sh", "env | sort"],
-      ["a.sh", "x=$(env)"],
-      ["a.sh", "env -0 | sort -z"],
-      ["a.sh", "env --null > a.txt"],
-      ["a.sh", "env -u HOME"],
-      ["a.sh", "env A=1 B='x y'"],
-      ["a.sh", "env 2>/dev/null"],
-      ["a.sh", "command env"],
-      ["a.sh", "\\env"],
-      ["a.sh", "/bin/env"],
-      ["a.sh", "A=1 env"],
-      ["a.sh", 'A="x y" B=2 env | sort'],
-      ["a.sh", "if env; then :; fi"],
-      ["a.sh", "f() { env; }"],
-      ["a.sh", "case x in x) env;; esac"],
-      ["a.sh", "command set"],
-      ["a.sh", "export | sort"],
-      ["a.sh", "declare > a.txt"],
-      ...[
-        ...["'env'", '"env"', "env --", "env -- | sort", "env -S env", "env env", "env A=1 env", "env -u A env"],
-        ...["env bash -c env", "bash -c env", "sh -c 'env'", "eval env", "eval 'env -0'", "time -p env", "nice env"],
-        ...["coproc env; cat", "timeout 5 env", "xargs env </dev/null", "xargs -0 env </dev/null", "command -p env"],
-        ...["env\\\n", "env \\\n -0", "env #x", "A+=1 env", "2>/dev/null env", "</dev/null env", "cmd=env; $cmd"],
-        ...["$(echo env)", "eval set", 'bash -c "set"', "time -p export", "2>/dev/null declare", "/usr/bin/env"],
-        // An operand that a value takes away, or that is none
-        ...["env A=$(echo 1)", "env A=a\\ b", "env $empty", 'env "$@"', "env ${none}", "env $(true)", 'env "$tool" x'],
-        ...[
-          "set $empty",
-          'set "$@"',
-          "set 12>a",
-          "export $empty",
-          "export -n",
-          "export --",
-          "declare +x",
-          "declare --",
-        ],
-        // Another command gets the word
-        ...["trap env EXIT", "trap set EXIT", "trap ' ' env EXIT", "declare e=env f; $e", 'a=(env x); "${a[0]}"'],
-        // A comment goes on in no other line, and a line that looks like one may end a string
-        ...[
-          "# a \\\nenv",
-          "true # a\\\nenv",
-          "en\\\nv",
-          "echo '# \\'\nenv",
-          "echo '\n#'; env",
-          "echo a\\\n#b; env",
-          "env \\\n# x\ntrue",
-        ],
-        "awk 'BEGIN { for (k in ENVIRON) print k }'",
-        "perl -e 'print %ENV'",
-      ].map((body) => ["a.sh", body] as const),
+      ...["awk 'BEGIN { for (k in ENVIRON) print k }'", "perl -e 'print %ENV'"].map((body) => ["a.sh", body] as const),
       ["a.sh", "printenv"],
-      ["a.sh", "export -p"],
-      ["a.sh", "declare -x > a.txt"],
+      ["a.sh", "compgen -e"],
       ["a.sh", 'echo "${!name}"'],
       ["a.sh", "tr '\\0' '\\n' < /proc/self/environ"],
     ] as const) {
@@ -644,6 +593,8 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
         "# set a name\n(set -e; true); bash -c 'set -e'; x=$(env A=$y true); set -- $x; export A=\"$x\" B; ! env A=1 x",
       ],
       ["a.sh", "cat .env conf/env env.txt data-set; env=1; echo $env --env=2 ${set}; declare -a list; set +e"],
+      // A script that lists all variables is up to its author
+      ["a.sh", "env | sort; x=$(env -0); trap env EXIT; export -p; declare -x > a.txt; set"],
     ] as const) {
       assert.strictEqual(reasonOf(file, body, {}), "", body);
     }
@@ -799,11 +750,29 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
       fs.mkdirSync(path.join(quarantineDir, "out"), { recursive: true });
       const names = ["out/a.txt", "out/b.txt"];
       names.forEach((name) => fs.writeFileSync(path.join(quarantineDir, name), name));
-      for (const gone of ["", "out/a.txt", "out"]) {
+      const cases: readonly (readonly [gone: string, older: number, folderInstead?: boolean])[] = [
+        ["", 0],
+        ["", 1],
+        ["out/a.txt", 0],
+        ["out/a.txt", 1],
+        ["out/a.txt", 2],
+        ["out/a.txt", 0, true],
+        ["out", 1],
+      ];
+      for (const [gone, older, folderInstead] of cases) {
+        // Files of an earlier run, which must not stand in for a result that is gone
+        fs.rmSync(path.join(worktree, "out"), { recursive: true, force: true });
+        fs.mkdirSync(path.join(worktree, "out"));
+        for (let i = 0; i < older; i++) {
+          fs.writeFileSync(path.join(worktree, "out", `old${i}.txt`), "");
+        }
         const files = (function* (): Generator<string> {
           yield* names;
           if (gone !== "") {
             fs.rmSync(path.join(worktree, gone), { recursive: true });
+          }
+          if (folderInstead === true) {
+            fs.mkdirSync(path.join(worktree, gone));
           }
         })();
         const writtenFiles = { filter: () => files } as unknown as string[];
@@ -817,8 +786,10 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
         const said = await captureStderr(() => {
           all = copyResults(worktree, "out", pulled, "w", null);
         });
-        assert.strictEqual(all, gone === "", `${gone}: ${said}`);
+        assert.strictEqual(all, gone === "", `${gone}, ${older}: ${said}`);
         assert.strictEqual(said.includes("do not use them"), gone !== "", said);
+        assert.strictEqual(said.includes("out/a.txt: gone right after it was copied"), gone !== "", said);
+        assert.strictEqual(said.includes(`; ${older} other file(s)`), older > 0 && gone !== "out", said);
       }
     } finally {
       removeReadOnlyTree(top);

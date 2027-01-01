@@ -44,7 +44,10 @@ public static class KernelBatchBuild
     /// stale compiler; an up-to-date build takes a few seconds. The batch projects reference the built DLLs with
     /// <c>--no-dependencies</c>.
     /// </summary>
-    public static void BuildPrerequisites(string repoRoot)
+    /// <param name="repoRoot">The working tree.</param>
+    /// <param name="logDirectory">An existing directory that gets the output of each build, or <see langword="null"/>.
+    /// </param>
+    public static void BuildPrerequisites(string repoRoot, string? logDirectory = null)
     {
         foreach (string relativePath in s_prerequisiteProjects)
         {
@@ -52,11 +55,20 @@ public static class KernelBatchBuild
             var arguments = BuildArguments(project, restoredAssets: false);
             int timeoutMs = BuildTimeoutMs;
             var result = KernelBatchProcess.Run("dotnet", arguments, repoRoot, timeoutMs);
+            string place = string.Empty;
+            if (logDirectory is not null)
+            {
+                string log = Path.Combine(
+                    logDirectory, $"build-prerequisite-{Path.GetFileNameWithoutExtension(relativePath)}.log");
+                File.WriteAllText(log, result.Stdout + result.Stderr);
+                place = $"; see {KernelBatchWorkspace.PathIn(repoRoot, log)}";
+            }
+
             if (result.Status != 0)
             {
                 Console.Error.WriteLine(result.Stdout);
                 Console.Error.WriteLine(result.Stderr);
-                throw new KernelBatchAbortException($"Failed to build prerequisite project: {project}");
+                throw new KernelBatchAbortException($"Failed to build prerequisite project: {project}{place}");
             }
         }
     }

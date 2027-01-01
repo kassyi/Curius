@@ -5,7 +5,8 @@ worktrees and people share. One scheduler process grants slots of a CPU pool and
 its command through `run` and waits until it is granted.
 
 How to use it (commands, options, the `just` recipes, what an agent should do) is in
-[job-queue.md](../../../.agents/rules/job-queue.md) (the short form) and
+[job-queue.md](../../../.agents/rules/job-queue.md) (the short form),
+[job-queue-modes.md](../../../.agents/rules/job-queue-modes.md) (GPU modes, remote workers) and
 [job-queue-reference.md](../../../.agents/rules/job-queue-reference.md). This file is for changing the queue itself.
 
 ```sh
@@ -807,11 +808,8 @@ worktree:
     result files, or the script or project itself; a variable that is set in the caller's environment, that the script
     names and that is not sent under that name (on Windows also one that `node` or `python` reads under another case;
     write it in the command: `NAME=value bash ...`); and a script that reads variables without naming them
-    (`Object.keys(process.env)`, `os.environ[name]`, `printenv`). In a bash script the words `env`, `set`, `export`,
-    `declare` and `typeset` count as such a read wherever they stand, also in a string, unless the word starts a command
-    and a plain operand follows it: `env A=1 ./tool`, `set -e`, `export A="$x"`, but not `env "$tool"` (it may be empty or
-    `A=1`), `trap env EXIT` or `echo env`. A word that the script puts together from parts is not found. Only the script
-    itself is read, not the scripts it calls.
+    (`Object.keys(process.env)`, `os.environ[name]`, `printenv`). Only the script itself is read, not the
+    scripts it calls.
 -   **Where it runs (`remote/clean-run.ts`):** in a folder of its own inside the workspace (`.job-queue-run/tree`), which
     holds the files that were sent for this run and what its `build=` built, and nothing else. The workspace itself keeps
     the `bin/`, `obj/`, `tmp/` and logs of other jobs, and no reading of a script can tell whether it finds them (`find`,
@@ -825,7 +823,8 @@ worktree:
     it, so a script that builds would never find the output again. It only has to be there and be empty.
 -   **What nothing here notices:** a script that reads a file which is not sent (`tmp/`, a `*.log`, a file that git
     ignores), asks git, or reads a variable whose name its text does not show, and that takes "not there" for an answer
-    instead of failing. Its author answers for that with the line.
+    instead of failing. Nor a script, in bash or through a shell that it starts, whose result depends on the list of all
+    variables (`env`, `set`, `export -p`): a worker has others. Its author answers for that with the line.
 -   **Arguments** reach the script on the worker as they are written. PowerShell and cmd change some of them on the way to
     a program, and Git's `bash.exe` expands `*`, `?`, `[a]` and `{a,b}` itself when no other bash starts it. So a command
     for one of these shells goes to a worker only with words that are known to stay as they are (letters, digits and

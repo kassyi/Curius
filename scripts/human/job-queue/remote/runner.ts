@@ -206,6 +206,10 @@ function countFiles(folder: string): number {
   return fs.readdirSync(folder, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile()).length;
 }
 
+function isFile(file: string): boolean {
+  return fs.lstatSync(file, { throwIfNoEntry: false })?.isFile() === true;
+}
+
 /** Copies the results of a declared script into its worktree; false when some are missing there. */
 export function copyResults(
   worktree: string,
@@ -222,29 +226,29 @@ export function copyResults(
   if (cutOff !== null) {
     problems.push(`the run ${cutOff}`);
   }
-  let copied = 0;
+  const copied: string[] = [];
   for (const file of pulled.writtenFiles.filter(below)) {
     try {
       writeLocal({ root: worktree, local: file }, fs.readFileSync(path.join(pulled.quarantineDir, ...file.split("/"))));
-      copied++;
+      copied.push(file);
     } catch (error) {
       problems.push(`${file}: ${errorMessage(error)}`);
     }
   }
-  if (copied === 0 && problems.length === 0) {
+  if (copied.length === 0 && problems.length === 0) {
     problems.push("the script wrote no result file there");
   }
+  // By name: a file of an earlier run must not stand in for one that is gone again
+  const gone = copied.filter((file) => !isFile(path.join(worktree, ...file.split("/"))));
+  problems.push(...gone.map((file) => `${file}: gone right after it was copied`));
   let older = 0;
   try {
-    older = countFiles(path.join(worktree, ...out.split("/"))) - copied;
+    older = countFiles(path.join(worktree, ...out.split("/"))) - (copied.length - gone.length);
   } catch (error) {
     problems.push(`${out}: ${errorMessage(error)}`); // no folder
   }
-  if (older < 0) {
-    problems.push("something deleted files there right after they were copied");
-  }
   prefix(
-    `remote ${remoteName}: copied ${copied} result file(s) to ${out}` +
+    `remote ${remoteName}: copied ${copied.length} result file(s) to ${out}` +
       (older > 0 ? `; ${older} other file(s) there are from earlier runs` : ""),
   );
   if (problems.length > 0) {

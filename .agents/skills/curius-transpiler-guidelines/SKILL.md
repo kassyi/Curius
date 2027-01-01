@@ -1,6 +1,6 @@
 ---
 name: "Curius Transpiler & Source Generator Guidelines"
-description: "Guidelines and best practices for developing the Curius C#-to-CUDA Transpiler and Roslyn Source Generators."
+description: "Guidelines and best practices for developing the Curius C#-to-CUDA Transpiler and Roslyn Source Generators. Read before changing Roslyn syntax rewriters, AST visitors or generator pipelines, and when mangled C++ names in a log must be mapped back to C# symbols (*.csym.json, just curius-demangle)."
 ---
 
 # Transpiler & Source Generator Workflow
@@ -43,11 +43,11 @@ This skill is the **procedure**. The binding **rules** live in `.agents/rules/`;
 
 ## Symbol File Mapping & Demangling (`*.csym.json`)
 
-When Curius emits physical AOT artifacts (`.g.cu` / `.g.cpp`), it emits a sidecar symbol file (`.g.cu.csym.json` / `.g.cpp.csym.json`) using JSON Lines:
+When Curius emits physical AOT artifacts (`.g.cu` / `.g.cpp`), it emits a sidecar symbol file (`.g.cu.csym.json` / `.g.cpp.csym.json`) next to them in `obj/`, using JSON Lines:
 - Line 1: `{"curius_symbols":"<hash>","dialect":"<dialect>"}`
 - Entries: `{"cpp":"<identifier>","kind":"<kind>","cs":"<csName>","symbols":"<hash>","dialect":"<dialect>"}`
 
-Line 1 of physical AOT source files contains `// curius-symbols: <hash>`. To demangle compiler logs or CUDA errors back to C# symbols, run `just curius-demangle <log> [symbols_path]`.
+Line 1 of physical AOT source files contains `// curius-symbols: <hash>`, the same FNV-1a 64 source hash that the symbol file records. To demangle compiler logs or CUDA errors back to C# symbols, run `just curius-demangle <log> [symbols_path]` or `dotnet run --project src/Compiler/Kassyi.Curius.Compiler.Generators -- demangle <log> [symbols_path]`.
 
 > [!TIP]
 > The rules are not exhaustive. When unsure about supported syntax or design constraints, search `docs/spec/` before assuming.

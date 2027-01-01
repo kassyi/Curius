@@ -345,7 +345,7 @@ public class MemoryWatchdogTests
     [Scenario(TestScenario.SadPath)]
     public void SnapshotThatThrowsOrHangs_IsReported_NotSwallowed()
     {
-        using var never = new ManualResetEventSlim();
+        using var watchdogReturned = new ManualResetEventSlim();
         MemoryWatchdog throwing = CreateWithSnapshot(
             static () => throw new IOException("disk full"),
             TimeSpan.FromSeconds(30)
@@ -353,7 +353,8 @@ public class MemoryWatchdogTests
         MemoryWatchdog hanging = CreateWithSnapshot(
             () =>
             {
-                never.Wait(TimeSpan.FromSeconds(30));
+                // No time limit: a slow machine must not end the snapshot before the watchdog has given up on it
+                watchdogReturned.Wait();
                 return "late";
             },
             TimeSpan.FromMilliseconds(100)
@@ -363,8 +364,15 @@ public class MemoryWatchdogTests
 
         _peak = 200 * Megabyte;
         string? thrown = throwing.TestFinished("A.Throws");
-        string? hung = hanging.TestFinished("A.Hangs");
-        never.Set();
+        string? hung;
+        try
+        {
+            hung = hanging.TestFinished("A.Hangs");
+        }
+        finally
+        {
+            watchdogReturned.Set();
+        }
 
         Assert.EndsWith(" The memory snapshot failed: disk full", thrown, StringComparison.Ordinal);
         Assert.EndsWith(" The memory snapshot did not finish in 0 s.", hung, StringComparison.Ordinal);
