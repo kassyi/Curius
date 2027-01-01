@@ -69,12 +69,14 @@ async function readOpen(repo, signal, run = gh) {
     return Promise.all(nodes.map(async node => {
         const at = `repos/${repo}/pulls/${node.number}`;
         let unreadable;
+        let commitsCut = false;
         const whole = async (first, total, endpoint, filter) => {
             if (total <= first.length) return first;
             try {
                 return await restList(`${at}/${endpoint}`, filter, total, signal, run);
             } catch (error) {
                 unreadable = error.message;
+                if (endpoint === 'commits') commitsCut = true;
                 return first;
             }
         };
@@ -85,7 +87,7 @@ async function readOpen(repo, signal, run = gh) {
         ]);
         return {
             number: node.number, title: node.title, draft: node.isDraft, mergeable: node.mergeable,
-            base: node.baseRefName, head: node.headRefOid, commits, files, unreadable,
+            base: node.baseRefName, head: node.headRefOid, commits, files, unreadable, commitsCut,
             failing: rules.hasFailedCheck(node.last.nodes[0]?.commit.statusCheckRollup?.contexts.nodes || []),
             reviewed: node.labels.nodes.some(l => l.name === 'agent-reviewed' || l.name === 'human-reviewed'),
         };
@@ -137,13 +139,20 @@ function defaultEnvironment() {
     return { repo, originRepo: originOnce, currentName, readOpen, isManager, log: defaultLog() };
 }
 
-function draftText(pr, drafts) {
+// The denial of a merge that contains drafts, or for which nobody can tell.
+function draftText(pr, { why, drafts }) {
+    const taken = new Set(pr.commits);
+    const moved = drafts.filter(draft => !taken.has(draft.head));
     return [
-        `#${pr.number} (${pr.title}) is not merged: it contains the commits of ${drafts.length} draft(s).`,
-        ...drafts.map(draft => `- #${draft.number} (${draft.title})`),
-        'A draft is unfinished, or the user wants to see or hold it. Build the batch again without it, or ask the user '
-            + '("Batch pull requests" in .agents/rules/test-execution.md). Do not mark it ready to get past this check. '
-            + 'A recorded exception does not count here.',
+        `#${pr.number} (${pr.title}) is not merged: ${why}. A recorded exception does not count here.`,
+        ...drafts.map(draft => `- #${draft.number} (${draft.title}): ${taken.has(draft.head) ? 'all its commits' : 'some of its commits'}`),
+        ...(drafts.length === 0 ? ['Try again; if it stays, ask the user.'] : [
+            'A draft is unfinished, or the user wants to see or hold it. Build the batch again without it, or ask the user. Do '
+                + 'not mark it ready to get past this check.']),
+        ...(moved.length === 0 ? [] : [
+            `${moved.map(draft => `#${draft.number}`).join(', ')} may only be stacked on an older head of a pull request in this `
+                + 'merge. Then the chat of the draft merges the current head of that pull request into it, or closes the draft '
+                + 'when it is an old batch; after that, try again.']),
     ].join('\n');
 }
 
@@ -190,7 +199,7 @@ async function mergeProblem(all, session, env, signal) {
             continue;
         }
         if (verdict.drafts !== undefined) {
-            problems.push(draftText(pr, verdict.drafts));
+            problems.push(draftText(pr, verdict));
             continue;
         }
         const exception = env.log.read().find(r => r.event === 'allow' && r.number === number && r.head === pr.head);
