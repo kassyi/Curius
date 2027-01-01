@@ -179,9 +179,12 @@ internal static class ManagedRaceAccess
     /// calls the user wrote).
     /// </summary>
     /// <remarks>
-    /// [WHY] The calls come from <see cref="DirectCallees"/>, which also finds the struct members that wait for the choice
-    /// of the CPU model (<see cref="SuspendingStructMembers"/>): a kind of call that one of them knew and the other did
-    /// not would run on stacks and then be reported as a race.
+    /// [WHY] The calls of each operation come from <see cref="DirectCallees"/>, which also finds the struct members that wait
+    /// for the choice of the CPU model (<see cref="SuspendingStructMembers"/>): a kind of call that one of them knew and the
+    /// other did not would run on stacks and then be reported as a race. The walk is over the syntax: a lowered copy maps
+    /// to its source node by node, and parentheses, <c>checked(...)</c> and <c>a!</c> have no operation to walk from. A
+    /// lambda and a method group in the value count as called: a write not checked misses a race at most, one reported too
+    /// early stops a correct kernel.
     /// </remarks>
     /// <param name="expression">The expression.</param>
     /// <param name="model">The semantic model of the tree that holds it.</param>
@@ -190,27 +193,22 @@ internal static class ManagedRaceAccess
     {
         var compilation = model.Compilation;
         var called = ImmutableArray.CreateBuilder<CalleeSite>();
-        DirectCallees.AddBodyCalls([expression], TypeArgumentMap.None, compilation, called);
-        if (called
-            .AsStackEnumerable()
-            .Any(compilation, static (site, c) => MayWaitOnStack(site.Callee, c)))
+        var scratch = ImmutableArray.CreateBuilder<IMethodSymbol>();
+        foreach (var node in expression.DescendantNodesAndSelf(child => model.GetSafeOperation(child) is not INameOfOperation))
         {
-            return true;
-        }
-
-        // The operation of a value that converts implicitly is the value's own: the conversion that calls the user's
-        // operator is its parent, outside the walk above
-        for (var operation = model.GetSafeOperation(expression)?.Parent;
-             operation is IConversionOperation { IsImplicit: true } conversion;
-             operation = conversion.Parent)
-        {
-            if (conversion.OperatorMethod is { } method && MayWaitOnStack(method, compilation))
+            // The operation of a node is the one the user wrote: an operator or conversion that C# adds around it (the
+            // conversion to the type of the target, the operator true of a condition) is a parent without syntax of its own
+            var operation = model.GetSafeOperation(node);
+            while (operation is not null)
             {
-                return true;
+                DirectCallees.AddOwnCalls(operation, TypeArgumentMap.None, compilation, called, scratch);
+                operation = operation.Parent is { IsImplicit: true } parent ? parent : null;
             }
         }
 
-        return false;
+        return called
+            .AsStackEnumerable()
+            .Any(compilation, static (site, c) => MayWaitOnStack(site.Callee, c));
     }
 
     /// <summary>

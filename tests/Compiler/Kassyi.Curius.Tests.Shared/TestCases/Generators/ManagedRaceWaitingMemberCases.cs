@@ -104,6 +104,20 @@ public static partial class WaitingMemberKernels
         a[t] = 1;
         Gpu.SyncThreads();
     }
+
+    // The value that waits is in parentheses or checked(...); nameof does not run the getter that it names
+    [GpuKernel]
+    public static void WrappedKernel(Span<Cell> cells, WaitingBox box, int[] a)
+    {
+        int t = ThreadIndex.X;
+        cells[t].Value = (box.Waited);
+        cells[t].Value = ((box));
+        cells[t].Value = checked(box.Waited);
+        cells[t].Value = (box.WaitedOnSet = t);
+        cells[t].Value = nameof(box.Waited).Length;
+        a[t] = 1;
+        Gpu.SyncThreads();
+    }
 }
 
 /// <summary>A condition whose operator true waits.</summary>

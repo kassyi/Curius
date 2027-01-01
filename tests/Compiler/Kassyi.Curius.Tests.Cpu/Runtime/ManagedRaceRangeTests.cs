@@ -191,6 +191,58 @@ public class ManagedRaceRangeTests
         }
     }
 
+    // Parentheses and checked(...) around the value do not hide the wait
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void WrappedWaitingMemberKernel_ValueThatWaitsInParentheses_ReportsNoRace()
+    {
+        var targets = Enumerable.Range(0, 4).Select(static _ => Enumerable.Repeat(1, Threads).ToArray()).ToArray();
+        var seen = new int[Threads];
+
+        ManagedKernelRun.Run(() => ManagedRaceRangeKernels.LaunchWrappedWaitingMemberKernel(
+            targets[0], targets[1], targets[2], targets[3], seen, blockDimX: Threads));
+
+        for (var t = 0; t < Threads; t++)
+        {
+            Assert.Equal(4, seen[t]);
+            Assert.Equal([t, t, t + 1, t + 10], targets.Select(target => target[t]));
+        }
+    }
+
+    // A body that runs as a copy of its source does not hide the wait
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void UnrolledWaitingMemberKernel_ValueThatWaitsInACopiedBody_ReportsNoRace()
+    {
+        var get = new RaceCell[Threads];
+        var set = new RaceCell[Threads];
+        var seen = new int[Threads];
+
+        ManagedKernelRun.Run(() =>
+            ManagedRaceRangeKernels.LaunchUnrolledWaitingMemberKernel(get, set, seen, blockDimX: Threads));
+
+        Assert.Equal(new int[Threads], seen);
+        Assert.Equal(Enumerable.Range(0, Threads), get.Select(static cell => cell.Value));
+        Assert.Equal(Enumerable.Range(10, Threads), set.Select(static cell => cell.Value));
+    }
+
+    // Nor does the lowering of a body that reads the active mask
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void MaskedWaitingMemberKernel_ValueThatWaitsInALoweredBody_ReportsNoRace()
+    {
+        var get = new int[Threads];
+        var set = new int[Threads];
+        var seen = new int[Threads];
+
+        ManagedKernelRun.Run(() =>
+            ManagedRaceRangeKernels.LaunchMaskedWaitingMemberKernel(get, set, seen, blockDimX: Threads));
+
+        Assert.Equal(new int[Threads], seen);
+        Assert.Equal(Enumerable.Range(0, Threads), get);
+        Assert.Equal(Enumerable.Range(10, Threads), set);
+    }
+
     // The write is reported when it happens, in the epoch after the barrier that its value waited at: the first target
     // after one release, the chained pair after two, the field of the array element after three
     [Fact]

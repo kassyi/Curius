@@ -16469,6 +16469,7 @@
 - {file: "TestCases/Generators/ManagedRaceWaitingMemberCases.cs", method: "WaitingMemberKernels.ImplicitConversionAndTruthKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Generators/ManagedRaceWaitingMemberCases.cs", method: "WaitingMemberKernels.ImplicitMarksKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Generators/ManagedRaceWaitingMemberCases.cs", method: "WaitingMemberKernels.SetterKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Generators/ManagedRaceWaitingMemberCases.cs", method: "WaitingMemberKernels.WrappedKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Generators/ManagedRaceWaitingValueCases.cs", method: "WaitingValueKernels.MarksKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Generators/ManagedRaceWaitingValueCases.cs", method: "WaitingValueKernels.WaitFor", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Generators/ManagedStackFallbackCases.cs", method: "FallbackKernels.AddShuffled", kind: "SuspendingDeviceFunction", count: 1}

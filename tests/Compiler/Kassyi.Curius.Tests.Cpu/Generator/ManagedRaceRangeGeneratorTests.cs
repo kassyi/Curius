@@ -178,8 +178,9 @@ public class ManagedRaceRangeGeneratorTests
     // A compound assignment of a field and of an element, a deconstruction (two targets) and an out parameter, whose value
     // waits, are not checked (5 sites); so are the simple assignments whose value waits behind an operator
     // and a getter (2 sites), and behind an implicit conversion and the operator false of && (2 sites; the || of the same
-    // kernel waits nowhere and stays checked), behind a setter in the value (4 sites) and behind the operator true of a
-    // condition (1 site). The simple assignment of a call that waits is written after the value, an array
+    // kernel waits nowhere and stays checked), behind a setter in the value (4 sites), in parentheses or
+    // checked(...) (4 sites; the nameof of the same kernel stays checked) and behind the operator true of a condition
+    // (1 site). The simple assignment of a call that waits is written after the value, an array
     // element is stored with it, and a plain compound assignment is checked
     [Fact]
     [Scenario(TestScenario.Boundary)]
@@ -190,7 +191,7 @@ public class ManagedRaceRangeGeneratorTests
         var conditionFile = GetKernelFile("Stack", "WaitingConditionKernels", s_waitingMemberTree);
 
         Assert.Equal(5, Count(kernelFile, "global::Kassyi.Curius.Core.ManagedRaceSiteCheck.WaitingValue"));
-        Assert.Equal(8, Count(memberFile, "global::Kassyi.Curius.Core.ManagedRaceSiteCheck.WaitingValue"));
+        Assert.Equal(12, Count(memberFile, "global::Kassyi.Curius.Core.ManagedRaceSiteCheck.WaitingValue"));
         Assert.Equal(1, Count(conditionFile, "global::Kassyi.Curius.Core.ManagedRaceSiteCheck.WaitingValue"));
         Assert.Equal(1, Count(kernelFile, "__curius_race_assign<"));
     }

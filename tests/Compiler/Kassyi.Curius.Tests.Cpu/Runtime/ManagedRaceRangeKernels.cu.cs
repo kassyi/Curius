@@ -17,7 +17,7 @@ public struct RaceCell
     public int Value;
 }
 
-/// <summary>A struct that waits for the block in a setter and in its operator true, for <see cref="ManagedRaceRangeKernels"/>.</summary>
+/// <summary>A struct whose members wait for the block, for <see cref="ManagedRaceRangeKernels"/>.</summary>
 public partial struct RaceWaitingBox
 {
     public int V;
@@ -32,6 +32,23 @@ public partial struct RaceWaitingBox
             Gpu.SyncThreads();
             V = value;
         }
+    }
+
+    public readonly int WaitedOnGet
+    {
+        [GpuDeviceFunction]
+        get
+        {
+            Gpu.SyncThreads();
+            return V;
+        }
+    }
+
+    [GpuDeviceFunction]
+    public static implicit operator int(RaceWaitingBox box)
+    {
+        Gpu.SyncThreads();
+        return box.V;
     }
 
     [GpuDeviceFunction]
@@ -85,6 +102,52 @@ public static partial class ManagedRaceRangeKernels
         initializer[t] = new RaceWaitingBox { WaitedOnSet = t + 20 }.V;
         with[t] = (box with { WaitedOnSet = t + 30 }).V;
         condition[t] = box ? 40 : 50;
+    }
+
+    // As WaitingMemberKernel, with the value that waits inside parentheses and checked(...), which are no operations
+    [GpuKernel]
+    public static void WrappedWaitingMemberKernel(Span<int> get, Span<int> convert, Span<int> overflow, Span<int> set,
+        int[] seen)
+    {
+        int t = ThreadIndex.X;
+        int next = (t + 1) % BlockDimension.X;
+        RaceWaitingBox box = default;
+        box.V = t;
+        seen[t] = get[next] + convert[next] + overflow[next] + set[next];
+        get[t] = (box.WaitedOnGet);
+        convert[t] = (box);
+        overflow[t] = checked(box.WaitedOnGet + 1);
+        set[t] = (box.WaitedOnSet = t + 10);
+    }
+
+    // As WaitingMemberKernel, in the body of an unrolled loop, which runs as a copy of the lambda
+    [GpuKernel]
+    public static void UnrolledWaitingMemberKernel(RaceCell[] get, RaceCell[] set, int[] seen)
+    {
+        int t = ThreadIndex.X;
+        int next = (t + 1) % BlockDimension.X;
+        RaceWaitingBox box = default;
+        box.V = t;
+        seen[t] = get[next].Value + set[next].Value;
+        Gpu.ForUnroll(0, 1, i =>
+        {
+            get[t].Value = box.WaitedOnGet + i;
+            set[t].Value = box.WaitedOnSet = t + 10 + i;
+        });
+    }
+
+    // As WaitingMemberKernel, in a kernel that reads the active mask, whose body is lowered before it runs on stacks
+    [GpuKernel]
+    public static void MaskedWaitingMemberKernel(Span<int> get, Span<int> set, int[] seen)
+    {
+        int t = ThreadIndex.X;
+        int next = (t + 1) % BlockDimension.X;
+        RaceWaitingBox box = default;
+        box.V = t;
+        seen[t] = get[next] + set[next];
+        int none = (int)(Warp.ActiveMask() & 0u);
+        get[t] = box.WaitedOnGet + none;
+        set[t] = box.WaitedOnSet = t + 10 + none;
     }
 
     [GpuDeviceFunction]
