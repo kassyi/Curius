@@ -137,6 +137,16 @@ function defaultEnvironment() {
     return { repo, originRepo: originOnce, currentName, readOpen, isManager, log: defaultLog() };
 }
 
+function draftText(pr, drafts) {
+    return [
+        `#${pr.number} (${pr.title}) is not merged: it contains the commits of ${drafts.length} draft(s).`,
+        ...drafts.map(draft => `- #${draft.number} (${draft.title})`),
+        'A draft is unfinished, or the user wants to see or hold it. Build the batch again without it, or ask the user '
+            + '("Batch pull requests" in .agents/rules/test-execution.md). Do not mark it ready to get past this check. '
+            + 'A recorded exception does not count here.',
+    ].join('\n');
+}
+
 function denialText(pr, verdict) {
     return [
         `#${pr.number} (${pr.title}), ${rules.countedLines(pr)} lines, is not merged alone: ${verdict.why}.`,
@@ -177,6 +187,10 @@ async function mergeProblem(all, session, env, signal) {
         const pr = open.find(p => p.number === number);
         if (pr === undefined) {
             problems.push(`#${number} is not an open pull request of ${env.repo}. Name another repository with -R.`);
+            continue;
+        }
+        if (verdict.drafts !== undefined) {
+            problems.push(draftText(pr, verdict.drafts));
             continue;
         }
         const exception = env.log.read().find(r => r.event === 'allow' && r.number === number && r.head === pr.head);

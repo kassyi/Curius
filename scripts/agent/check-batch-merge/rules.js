@@ -53,6 +53,22 @@ function containedIn(pr, open) {
     return open.filter(other => other.number !== pr.number && commits.has(other.head));
 }
 
+// The open drafts whose commits a merge of `pr` would bring into main: unfinished work, or one that the user wants to see
+// or hold. GitHub refuses to merge a draft alone, but not a pull request that contains its commits. A draft that got more
+// commits after the batch took it is found by the commits it shares with `pr`, leaving out those of a contained pull
+// request it is stacked on. One with another base is found by its head alone, since it shares the commits of its base.
+function draftsIn(pr, open) {
+    const contained = containedIn(pr, open);
+    const commits = new Set(pr.commits);
+    const sharesOwnCommit = draft => {
+        const own = new Set(draft.commits);
+        const ofBases = new Set(contained.filter(other => own.has(other.head)).flatMap(other => other.commits));
+        return !own.has(pr.head) && draft.commits.some(oid => commits.has(oid) && !ofBases.has(oid));
+    };
+    return open.filter(other => other.number !== pr.number && other.draft
+        && (contained.includes(other) || (other.base === 'main' && sharesOwnCommit(other))));
+}
+
 function isBatch(pr, open) {
     return containedIn(pr, open).length >= 2;
 }
@@ -92,12 +108,17 @@ function partnersOf(pr, open) {
         .sort((a, b) => b.shared.length - a.shared.length || a.pr.number - b.pr.number);
 }
 
-// { allow, why, partners } for a merge of the open pull request `number`.
+// { allow, why, partners } for a merge of the open pull request `number`, with `drafts` when it contains drafts.
 function judgeMerge(number, open) {
     const pr = open.find(p => p.number === number);
     if (pr === undefined) return { allow: false, why: 'it is not an open pull request', partners: [] };
     if (pr.base !== 'main') return { allow: true, why: `it merges into ${pr.base}, not main`, partners: [] };
     if (pr.unreadable !== undefined) return { allow: false, why: `it was not read in full (${pr.unreadable})`, partners: [] };
+    const drafts = draftsIn(pr, open);
+    if (drafts.length > 0) {
+        const why = `it contains the commits of ${drafts.map(p => `#${p.number}`).join(', ')}, still a draft`;
+        return { allow: false, why, partners: [], drafts };
+    }
     const contained = containedIn(pr, open);
     const lines = countedLines(pr);
     if (contained.length >= 2) {
