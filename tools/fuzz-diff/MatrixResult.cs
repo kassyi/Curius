@@ -207,7 +207,7 @@ internal sealed class MatrixTally
             foreach (var other in _expectations)
             {
                 if (string.Equals(other.Reference, expectation.Reference, StringComparison.Ordinal) &&
-                    other.Covers(result))
+                    (other.Covers(result) || IsWider(result, other)))
                 {
                     return false;
                 }
@@ -222,24 +222,28 @@ internal sealed class MatrixTally
     private static bool IsPast(MatrixResult result, MatrixExpectation expectation) => expectation.Kind switch
     {
         MatrixOutcome.Mismatch => result.Outcome == MatrixOutcome.Match ||
-            (result.Outcome == MatrixOutcome.Mismatch && Disproves(result.Code, expectation.Code)),
+            (result.Outcome == MatrixOutcome.Mismatch && ShowsValues(result.Code)),
         MatrixOutcome.NativeBuildFailure => result.Outcome is MatrixOutcome.Match or MatrixOutcome.Mismatch,
         _ => result.Outcome is MatrixOutcome.Match or MatrixOutcome.Mismatch ||
             (result.Outcome == MatrixOutcome.NativeBuildFailure && result.Code != KernelBuildError.Unlocated),
     };
 
-    // Whether a mismatch of this code shows that the listed one is gone: each path gave its values, and not every path
-    // and column of the listed code is still wrong. A crash or a hang has no columns and hides what was compared
-    private static bool Disproves(string code, string listed)
-    {
-        if (!TryReadMismatch(code, out var paths, out var columns) || columns.Contains(ExceptionColumn))
-        {
-            return false;
-        }
+    // Whether the kernel is one of the entry and shows all that the entry lists, and more. Its code is a new failure,
+    // but the listed one is not gone
+    private static bool IsWider(MatrixResult result, MatrixExpectation expectation) =>
+        expectation.Kind == MatrixOutcome.Mismatch && result.Outcome == MatrixOutcome.Mismatch &&
+        expectation.IsAbout(result) && Includes(result.Code, expectation.Code);
 
-        return !TryReadMismatch(listed, out var listedPaths, out var listedColumns) ||
-            !listedPaths.IsSubsetOf(paths) || !listedColumns.IsSubsetOf(columns);
-    }
+    // Whether each path gave its values, so that a listed path or column that the code lacks is right. A crash or a hang
+    // has no columns and hides what was compared. IsWider tells a code that lacks none
+    private static bool ShowsValues(string code) =>
+        TryReadMismatch(code, out _, out var columns) && !columns.Contains(ExceptionColumn);
+
+    // Whether every path and column of the listed code is wrong in this one too
+    private static bool Includes(string code, string listed) =>
+        TryReadMismatch(code, out var paths, out var columns) &&
+        TryReadMismatch(listed, out var listedPaths, out var listedColumns) &&
+        listedPaths.IsSubsetOf(paths) && listedColumns.IsSubsetOf(columns);
 
     // Reads "managed+native log+value"
     private static bool TryReadMismatch(string code, out HashSet<string> paths, out HashSet<string> columns)

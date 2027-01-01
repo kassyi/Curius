@@ -445,6 +445,60 @@ public sealed class MatrixTests
         Assert.Equal(1, tally.NewFailures);
     }
 
+    // One kernel of the entry matches. Another one that shows all that is listed, and more, keeps the entry open. One
+    // that hides its values says nothing about the entry, and is a new failure of its own
+    [Theory]
+    [InlineData("managed+native log", "managed+native log+value", false)]
+    [InlineData("managed value", "managed+native value", false)]
+    [InlineData("managed value", "managed exception+value", false)]
+    [InlineData("managed+native log", "managed log", true)]
+    [InlineData("crash", "managed value", true)]
+    [InlineData("managed value", "managed exception", true)]
+    [InlineData("managed value", "crash", true)]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.Boundary)]
+    public void MatrixTally_MatchNextToAMismatch_ClosesUnlessAllThatIsListedStillShows(
+        string listed, string seen, bool isStale)
+    {
+        var known = MatrixCommand.LoadExpectations(
+            $"entries:\n  - kind: mismatch\n    code: {listed}\n    reference: r\n    cells: form=tuple");
+        MatrixResult[] results =
+        [
+            Result(0, "form=tuple", MatrixOutcome.Match),
+            Result(1, "form=tuple", MatrixOutcome.Mismatch, seen),
+        ];
+
+        // mutant: only the listed code itself keeps the entry open, so that a wider mismatch next to a match closes it
+        var tally = new MatrixTally(2, 2, results, known);
+        Assert.Equal(isStale ? known : [], tally.Stale);
+        Assert.Equal(1, tally.NewFailures);
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.Boundary)]
+    public void MatrixTally_WiderThanAnEntryOfOtherCells_ClosesTheEntryOfItsOwn()
+    {
+        var known = MatrixCommand.LoadExpectations(
+            """
+            entries:
+              - kind: mismatch
+                code: managed value
+                reference: r
+                cells: form=tuple
+              - kind: mismatch
+                code: native value
+                reference: r
+                cells: form=index
+            """);
+        var result = Result(0, "form=tuple", MatrixOutcome.Mismatch, "native log+value");
+
+        // mutant: an entry of the same issue keeps another one open because of a kernel that it does not describe
+        Assert.Equal([known[0]], new MatrixTally(1, 1, [result], known).Stale);
+    }
+
     [Theory]
     [InlineData(true, 0)]
     [InlineData(false, 1)]
