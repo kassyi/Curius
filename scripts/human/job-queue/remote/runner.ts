@@ -207,7 +207,7 @@ function countFiles(folder: string): number {
 }
 
 /** Copies the results of a declared script into its worktree; false when some are missing there. */
-function copyResults(
+export function copyResults(
   worktree: string,
   out: string,
   pulled: PullArtifactsResult,
@@ -238,7 +238,10 @@ function copyResults(
   try {
     older = countFiles(path.join(worktree, ...out.split("/"))) - copied;
   } catch (error) {
-    problems.push(`${out}: ${errorMessage(error)}`); // no folder any more
+    problems.push(`${out}: ${errorMessage(error)}`); // no folder
+  }
+  if (older < 0) {
+    problems.push("something deleted files there right after they were copied");
   }
   prefix(
     `remote ${remoteName}: copied ${copied} result file(s) to ${out}` +

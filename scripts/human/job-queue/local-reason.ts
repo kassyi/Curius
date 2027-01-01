@@ -4,7 +4,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { errorMessage } from "./history.ts";
-import { prefix } from "./system.ts";
+import { prefix, resolveStateDirectory, resolveWorktree } from "./system.ts";
 
 /** What a command needs of this machine. */
 export const LocalReasons: Readonly<Record<string, string>> = {
@@ -17,9 +17,6 @@ export const LocalReasons: Readonly<Record<string, string>> = {
 
 /** From here on `--local` without a reason is an error; until then it is a warning. */
 export const LocalReasonRequiredFrom = Date.UTC(2027, 0, 16);
-
-const LogName = "local-runs.jsonl";
-const MaxLogBytes = 1024 * 1024;
 
 /** The forms of the option, for a message. */
 export const LocalForm = `--local=${Object.keys(LocalReasons).join("|")}`;
@@ -40,8 +37,12 @@ export function localReasonProblem(reason: string | undefined, now: number): str
   return Object.hasOwn(LocalReasons, reason) ? undefined : `--local=${reason} is not a known reason: ${LocalForm}.`;
 }
 
-/** Warns when a `--local` run has no reason and counts it in `stateDir`; a log that cannot be written stops no job. */
-export function noteLocalRun(stateDir: string, run: LocalRun, worktree: string, now: number): void {
+/**
+ * Warns when a `--local` run has no reason and counts it in the state directory of the scheduler; a log that cannot be
+ * written stops no job. Each month has a log of its own: clients that run at once only ever append, and none has to
+ * move a full log away under another.
+ */
+export function noteLocalRun(run: LocalRun, now: number, directory = process.cwd()): void {
   if (run.local !== true || run.alone === true) {
     return;
   }
@@ -50,15 +51,14 @@ export function noteLocalRun(stateDir: string, run: LocalRun, worktree: string, 
     const day = new Date(LocalReasonRequiredFrom).toISOString().slice(0, 10);
     prefix(`warning: --local without a reason will be an error from ${day}: write ${LocalForm}`);
   }
-  const log = path.join(stateDir, LogName);
-  const line = { at: new Date(now).toISOString(), reason: reason ?? null, worktree: path.basename(worktree) };
+  const at = new Date(now).toISOString();
+  const logName = `local-runs-${at.slice(0, 7)}.jsonl`;
   try {
+    const stateDir = resolveStateDirectory();
     fs.mkdirSync(stateDir, { recursive: true });
-    if ((fs.statSync(log, { throwIfNoEntry: false })?.size ?? 0) > MaxLogBytes) {
-      fs.renameSync(log, `${log}.1`);
-    }
-    fs.appendFileSync(log, `${JSON.stringify(line)}\n`);
+    const line = { at, reason: reason ?? null, worktree: resolveWorktree(directory) };
+    fs.appendFileSync(path.join(stateDir, logName), `${JSON.stringify(line)}\n`);
   } catch (error) {
-    prefix(`warning: cannot count this run in ${LogName}: ${errorMessage(error)}`);
+    prefix(`warning: cannot count this run in ${logName}: ${errorMessage(error)}`);
   }
 }
