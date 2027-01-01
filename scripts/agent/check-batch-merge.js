@@ -11,7 +11,8 @@
 // A merge goes through when the pull request contains the heads of two or more other open ones, is a small change to
 // documents or scripts, fills a batch by itself, or when no ready pull request of its area fits into a batch with it.
 // One with a failed check is not ready; one whose checks still run is.
-// One that contains commits of a draft, or for which GitHub's lists cannot tell, is denied, also with a recorded exception.
+// One that contains commits of a draft is denied, also with a recorded exception. So is one for which nobody can tell,
+// because GitHub cut its list of commits, or that of a draft while the merge contains another pull request.
 // Otherwise it is denied with the ones that fit. The rules are in check-batch-merge/rules.js, the
 // reading of GitHub and the answers in check-batch-merge/main.js.
 // Failure: a merge whose pull request cannot be read, in time or at all, is denied. The hook gives its own answer after

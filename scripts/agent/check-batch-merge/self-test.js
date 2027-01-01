@@ -97,6 +97,8 @@ const ruleCases = {
         assert.strictEqual(judge({ ...batch, unreadable: 'files' }, draft).drafts, undefined);
         assert.match(judge(batch, { ...draft, ...cut }).why, /draft #2 were not read in full/);
         assert.strictEqual(judge(batch, draft).allow, true);
+        assert.match(judge({ ...batch, commits: ['h1', 'h9'] }, { ...draft, ...cut }).why, /draft #2 were not read/);
+        assert.strictEqual(judge(batch, { ...draft, unreadable: 'files' }).allow, true);
         // A merge that contains no other pull request is not stopped by such a draft
         assert.strictEqual(rules.judgeMerge(1, [small(1, 10), { ...draft, ...cut }]).allow, true);
     },
@@ -385,9 +387,9 @@ function hookCases({ hookAnswer, fileLog, readOpen, deadlineMs }) {
             // Without a record, the answer does not offer one
             assert.doesNotMatch(reasonOf(await answer(bash(`${merge} 9`), open)), /check-batch-merge\.js allow/);
             open[2] = { ...open[2], head: 'n', commits: ['h2', 'n'] };
-            assert.match(reasonOf(await answer(bash(`${merge} 9`), open, { log })), /some of its commits\n[\s\S]*older head/);
+            assert.match(reasonOf(await answer(bash(`${merge} 9`), open, { log })), /some of its commits\n[\s\S]*older head[\s\S]*Never do so when/);
             open[0] = { ...open[0], commits: ['h1', 'h9'], commitsCut: true, unreadable: 'too long' };
-            assert.match(reasonOf(await answer(bash(`${merge} 9`), open, { log })), /not read in full \(too long\)[\s\S]*ask the user/);
+            assert.match(reasonOf(await answer(bash(`${merge} 9`), open, { log })), /not read in full \(too long\)[^\n]*\nTry again; if it stays, ask the user\.$/);
         },
         'a message of the manager gets a note with the lines and is never denied': async () => {
             const a = await answer(send('Merge #1 first, then #2.'), pair);

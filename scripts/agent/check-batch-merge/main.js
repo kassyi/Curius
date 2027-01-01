@@ -152,7 +152,8 @@ function draftText(pr, { why, drafts }) {
         ...(moved.length === 0 ? [] : [
             `${moved.map(draft => `#${draft.number}`).join(', ')} may only be stacked on an older head of a pull request in this `
                 + 'merge. Then the chat of the draft merges the current head of that pull request into it, or closes the draft '
-                + 'when it is an old batch; after that, try again.']),
+                + 'when it is an old batch; after that, try again. Never do so when that pull request is stacked on the '
+                + 'draft: the merge would still contain commits of the draft.']),
     ].join('\n');
 }
 
