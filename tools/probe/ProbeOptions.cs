@@ -5,13 +5,25 @@ namespace Kassyi.Curius.Tools.Probe;
 /// <param name="Configs">The configurations to run.</param>
 /// <param name="Only">The names of the kernels to run; empty for all.</param>
 /// <param name="HasDiagnostics">Whether a build with analyzers reports the diagnostics first.</param>
-/// <param name="OutDir">Where the projects and the JSON results go.</param>
-internal sealed record ProbeOptions(List<string> Files, List<string> Configs, List<string> Only, bool HasDiagnostics, string OutDir)
+/// <param name="OutDir">Where the projects go.</param>
+/// <param name="ResultsDir">Where the JSON results and the logs go.</param>
+internal sealed record ProbeOptions(
+    List<string> Files,
+    List<string> Configs,
+    List<string> Only,
+    bool HasDiagnostics,
+    string OutDir,
+    string ResultsDir)
 {
     /// <summary>The help text.</summary>
     public const string Help =
         """
         Usage: just probe <case.cs>... [--config auto,sm,stack] [--only <name>,...] [--diag] [--out <folder>]
+
+        The results go to TestResults/probe. --out puts them and the projects into a folder below tmp/ or outside the
+        worktree. Each JSON file and each summary line name the system and, when the kernels ran on the native path, the
+        C++ compiler that built them; run.json holds the arguments and the exit code. A free remote worker may take the
+        run: set the environment variable CURIUS_JOB_QUEUE_OFFLOAD=0 to run it here.
 
         A case file registers kernels as top-level statements and then declares them:
 
@@ -30,8 +42,18 @@ internal sealed record ProbeOptions(List<string> Files, List<string> Configs, Li
         --diag also builds each configuration with the analyzers, fills the diag column and does not run a kernel with an
         error; without it, the column stays "-".
         Exit code: 0 when every kernel has a result on both paths or a diagnostic of Curius, also when a result is WRONG;
-        1 when a kernel has none (a crash, a hang, no launch, a build error); 2 for a wrong command line or case.
+        1 when a kernel has none (a crash, a hang, no launch, a build error); 2 for a wrong command line or case,
+        or when the tool cannot be built or stops early: results in the folder can then be of an earlier run.
         """;
+
+    /// <summary>The extension of the rows of a case.</summary>
+    public const string JsonExtension = ".json";
+
+    /// <summary>The extension of the output of the builds.</summary>
+    public const string LogExtension = ".log";
+
+    // Stands where the configuration does in the name of a file
+    private const string OracleName = "oracle";
 
     /// <summary>Reads the arguments.</summary>
     /// <exception cref="KernelBatchAbortException">An argument is wrong.</exception>
@@ -42,6 +64,7 @@ internal sealed record ProbeOptions(List<string> Files, List<string> Configs, Li
         List<string> only = [];
         bool hasDiagnostics = false;
         string outDir = Path.Combine(repoRoot, "tmp", "tool-owned", "probe");
+        string? resultsDir = null;
         for (int i = 0; i < args.Length; i++)
         {
             switch (args[i])
@@ -57,6 +80,9 @@ internal sealed record ProbeOptions(List<string> Files, List<string> Configs, Li
                     break;
                 case "--out":
                     outDir = Path.GetFullPath(Value(ref i));
+                    break;
+                case "--results": // set by scripts/human/probe.js
+                    resultsDir = Path.GetFullPath(Value(ref i));
                     break;
                 case ['-', ..] unknown:
                     throw new KernelBatchAbortException($"Unknown option '{unknown}'.\n\n{Help}");
@@ -85,11 +111,38 @@ internal sealed record ProbeOptions(List<string> Files, List<string> Configs, Li
         }
 
         return files.Count > 0
-            ? new ProbeOptions(files, configs, only, hasDiagnostics, outDir)
+            ? new ProbeOptions(files, configs, only, hasDiagnostics, outDir, resultsDir ?? outDir)
             : throw new KernelBatchAbortException(Help);
 
         string Value(ref int i) =>
             ++i < args.Length ? args[i] : throw new KernelBatchAbortException($"{args[i - 1]} needs a value.\n\n{Help}");
+    }
+
+    /// <summary>Returns the path of the results of a case and a configuration, without an extension.</summary>
+    public string ResultPath(string caseName, string config) => Path.Combine(ResultsDir, $"{caseName}.{config}");
+
+    /// <summary>Returns the path of the output of the builds of a case as plain C#.</summary>
+    public string OracleLogPath(string caseName) => ResultPath(caseName, OracleName) + LogExtension;
+
+    /// <summary>
+    /// Deletes the results that an earlier run left for the cases and configurations of this one, so that a run that
+    /// ends early leaves none that look like its own.
+    /// </summary>
+    /// <exception cref="KernelBatchAbortException">A file cannot be deleted.</exception>
+    public void DeleteOldResults()
+    {
+        Directory.CreateDirectory(ResultsDir);
+        foreach (string file in Files)
+        {
+            string caseName = Path.GetFileNameWithoutExtension(file);
+            DeleteOldResult(OracleLogPath(caseName));
+            foreach (string config in Configs)
+            {
+                string path = ResultPath(caseName, config);
+                DeleteOldResult(path + JsonExtension);
+                DeleteOldResult(path + LogExtension);
+            }
+        }
     }
 
     /// <summary>Checks that each name of <see cref="Only"/> is a kernel of a case.</summary>
@@ -113,6 +166,18 @@ internal sealed record ProbeOptions(List<string> Files, List<string> Configs, Li
         return kernels.Count > 0
             ? kernels
             : throw new KernelBatchAbortException($"{probeCase.Name}: no kernel to run.");
+    }
+
+    private static void DeleteOldResult(string path)
+    {
+        try
+        {
+            File.Delete(path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            throw new KernelBatchAbortException($"Cannot delete the result of an earlier run: {ex.Message}");
+        }
     }
 
     private static List<string> Names(string list)

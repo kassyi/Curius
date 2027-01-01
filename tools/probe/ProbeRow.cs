@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Kassyi.Curius.Tools.Probe;
 
 /// <summary>The line of one kernel in the result table.</summary>
@@ -24,6 +26,10 @@ internal sealed record ProbeRow(
 
     /// <summary>A column that does not apply.</summary>
     public const string None = "-";
+
+    /// <summary>Whether the native path ran, even when it ended the process.</summary>
+    [JsonIgnore]
+    public bool HasNativeRun => Native is not (NotRun or None);
 
     /// <summary>
     /// Whether both paths gave a result, or a diagnostic of Curius is the result. Only a row that says so is complete:
