@@ -7,7 +7,10 @@ namespace Kassyi.Curius.Tools.Probe;
 /// The results of the kernels of a case run as plain C#, without Curius: the threads of a block take turns and meet at the
 /// barriers. A kernel that C# gives no result has a reason instead.
 /// </summary>
-/// <param name="Expected">The result of each kernel that has one, by its registered name.</param>
+/// <param name="Expected">
+/// The result of each kernel that has one, by its registered name. It keeps the markers of the kernels, as the results
+/// that the program compares with it do.
+/// </param>
 /// <param name="Reasons">Why the other kernels have none.</param>
 /// <param name="NotLaunched">The kernels whose registration ends without a launch.</param>
 /// <param name="ExpectedPath">The JSON file of <paramref name="Expected"/>.</param>
@@ -65,7 +68,7 @@ internal sealed record ProbeOracle(
                 string name = built[next++].Name;
                 if (KernelBatchProcess.GetString(line, "expected") is { } text)
                 {
-                    expected.Add(name, WithoutIds(text, kernels));
+                    expected.Add(name, text);
                 }
                 else
                 {
@@ -146,16 +149,6 @@ internal sealed record ProbeOracle(
         }
 
         return [];
-    }
-
-    private static string WithoutIds(string text, List<ProbeKernel> kernels)
-    {
-        foreach (var kernel in kernels)
-        {
-            text = text.Replace(kernel.Id, string.Empty, StringComparison.Ordinal);
-        }
-
-        return text;
     }
 
     private static string BuildXml(string caseName) =>

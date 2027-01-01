@@ -84,7 +84,7 @@ internal class ProbeRunner(
             "ok",
             managed,
             native,
-            Expected: KernelBatchProcess.GetString(line, "expected"),
+            Expected: KernelBatchProcess.GetString(line, "expected") is { } expected ? kernel.WithoutId(expected) : null,
             Oracle: KernelBatchProcess.GetString(line, "reason"))
         {
             IsComplete = managed != ProbeRow.NotRun && native != ProbeRow.NotRun,
@@ -93,7 +93,7 @@ internal class ProbeRunner(
 
     /// <inheritdoc/>
     protected override ProbeRow BuildFailed(ProbeKernel kernel, KernelBuildError error) =>
-        new(kernel.Name, ProbeRow.None, error.Code, ProbeRow.None, ProbeRow.None, WithoutId(kernel, error.Message))
+        new(kernel.Name, ProbeRow.None, error.Code, ProbeRow.None, ProbeRow.None, kernel.WithoutId(error.Message))
         {
             Managed = error.Code == KernelBuildError.Unlocated ? ProbeRow.NotRun : ProbeRow.None,
             Native = error.Code == KernelBuildError.Unlocated ? ProbeRow.NotRun : ProbeRow.None,
@@ -138,11 +138,7 @@ internal class ProbeRunner(
         };
 
     private static string Result(ProbeKernel kernel, JsonObject line, string path) =>
-        KernelBatchProcess.GetString(line, path) is { } text ? WithoutId(kernel, text) : ProbeRow.NotRun;
-
-    // The marker is part of the method name in the build, not in the case
-    private static string WithoutId(ProbeKernel kernel, string text) =>
-        text.Replace(kernel.Id, string.Empty, StringComparison.Ordinal);
+        KernelBatchProcess.GetString(line, path) is { } text ? kernel.WithoutId(text) : ProbeRow.NotRun;
 
     // The message of an exception differs between the paths, its type must not
     private static bool IsSame(string managed, string native)
@@ -162,7 +158,7 @@ internal class ProbeRunner(
 
         return KernelBatchProcess.GetString(line, "name") == kernel.Name &&
             KernelBatchProcess.GetString(line, "managed") is { } managed
-                ? WithoutId(kernel, managed)
+                ? kernel.WithoutId(managed)
                 : null;
     }
 

@@ -12,12 +12,14 @@ Probe.Add("Dies", () => { Environment.FailFast("the C# run ends here"); return R
 Probe.Add("Unsigned", () => { uint threads = 4; return Run(r => K.LaunchUnsigned(r, blockDimX: threads)); });
 Probe.Add("Idle", () => { Action<int[]> run = r => K.LaunchIdle(r, blockDimX: 4); return run.Method.Name.Length > 0 ? "0" : "1"; });
 Probe.Add("NoText", () => { P[] r = new P[4]; K.LaunchNoText(r, blockDimX: 4); return Probe.Text(r); });
+Probe.Add("Named", () => nameof(K.LaunchNamed) + ":" + Run(r => K.LaunchNamed(r, blockDimX: 4)));
 Probe.Check("ByHand", () =>
 {
     int[] r = new int[4];
     K.LaunchByHand(r, blockDimX: 4);
     return Probe.Compare(r, static i => i * 2);
 });
+
 
 public struct P { public int A; }
 
@@ -61,4 +63,7 @@ public static partial class K
 
     [GpuKernel]
     public static void ByHand(int[] r) { r[ThreadIndex.X] = Twice(ThreadIndex.X); }
+
+    [GpuKernel]
+    public static void Named(int[] r) { r[ThreadIndex.X] = 1; }
 }

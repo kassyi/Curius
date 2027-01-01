@@ -70,10 +70,13 @@ bool RunCase(string repoRoot, ProbeOptions options, ProbeCase probeCase, ProbeOr
     var rows = new Dictionary<string, ProbeRow>(StringComparer.Ordinal);
     foreach (var row in runner.Run(kernels))
     {
-        rows.Add(row.Kernel, row with { Oracle = row.Oracle ?? oracle.TextOf(row.Kernel) });
+        rows.Add(row.Kernel, row);
     }
 
-    var ordered = kernels.ConvertAll(k => rows[k.Name]);
+    var ordered = kernels.ConvertAll(k => rows[k.Name] with
+    {
+        Oracle = rows[k.Name].Oracle ?? (oracle.TextOf(k.Name) is { } text ? k.WithoutId(text) : null),
+    });
     Console.Out.WriteLine($"{"kernel",-16} {"config",-6} {"diag",-10} {"build",-12} {"managed",-ColumnWidth} native");
     foreach (var row in ordered)
     {
