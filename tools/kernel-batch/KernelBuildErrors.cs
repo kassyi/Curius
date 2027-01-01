@@ -20,6 +20,8 @@ public static class KernelBuildErrors
     public const string GeneratedSuffix = ".g.cs";
 
     private const string ErrorMark = ": error";
+    private const string FatalErrorMark = ": fatal error";
+    private const string ErrorDirective = "#error \"";
 
     private static readonly CSharpParseOptions s_parseOptions = new(LanguageVersion.Preview);
 
@@ -195,11 +197,16 @@ public static class KernelBuildErrors
         {
             for (int file = 0; file < files.Count; file++)
             {
-                var (path, _, isNative) = files[file];
+                var (path, lines, isNative) = files[file];
                 int start = line.IndexOf(path, StringComparison.OrdinalIgnoreCase);
                 if (start >= 0 &&
                     TryReadError(line[(start + path.Length)..], out int number, out string code, out string message))
                 {
+                    if (isNative && (uint)(number - 1) < (uint)lines.Length && IsDirective(lines[number - 1]))
+                    {
+                        return ReadDirectives(lines, files);
+                    }
+
                     bool isGenerated = !isNative && path.EndsWith(GeneratedSuffix, StringComparison.OrdinalIgnoreCase);
                     errors.Add((file, number, new KernelBuildError(isNative, code, message, isGenerated)));
                 }
@@ -209,11 +216,74 @@ public static class KernelBuildErrors
         return errors;
     }
 
-    // Reads "(12,5): error CS0103: text", "(12): error C2672: text" (MSVC) or ":12:5: error: text" (g++, clang)
+    private static bool IsDirective(string line) => line.StartsWith(ErrorDirective, StringComparison.Ordinal);
+
+    // When Curius cannot translate a kernel, the C++ file holds no kernel, only one #error "<C# file>(12,5): CURI0109: text"
+    // for each failure. MSVC stops at the first one, so all are read from the file, but only after the C++ compiler has
+    // reported one: the file can be of an earlier build. g++ goes on and reports each use of what is not translated; those
+    // errors say nothing about the kernel. C++ is compiled only after C#, so no error of the C# compiler is lost.
+    private static List<(int File, int Number, KernelBuildError Error)> ReadDirectives(
+        string[] cppLines,
+        IReadOnlyList<(string Path, string[] Lines, bool IsNative)> files)
+    {
+        var errors = new List<(int File, int Number, KernelBuildError Error)>();
+        foreach (string line in cppLines)
+        {
+            if (!IsDirective(line))
+            {
+                continue;
+            }
+
+            int end = Math.Max(ErrorDirective.Length, line.LastIndexOf('"'));
+            string text = Unescape(line[ErrorDirective.Length..end]);
+            for (int file = 0; file < files.Count; file++)
+            {
+                var (path, _, isNative) = files[file];
+                if (!isNative && text.StartsWith(path + "(", StringComparison.OrdinalIgnoreCase) &&
+                    TryReadFailure(text[(path.Length + 1)..], out int number, out string code, out string message))
+                {
+                    errors.Add((file, number, new KernelBuildError(IsNative: true, code, message)));
+                }
+            }
+        }
+
+        return errors;
+    }
+
+    // Reads "12,5): CURI0109: text"
+    private static bool TryReadFailure(string text, out int number, out string code, out string message)
+    {
+        (number, code, message) = (0, string.Empty, string.Empty);
+        int comma = text.IndexOf(',', StringComparison.Ordinal);
+        int position = text.IndexOf("): ", StringComparison.Ordinal);
+        int colon = position < 0 ? -1 : text.IndexOf(": ", position + 3, StringComparison.Ordinal);
+        if (colon < 0 || comma < 0 || comma > position ||
+            !int.TryParse(text.AsSpan(0, comma), CultureInfo.InvariantCulture, out number))
+        {
+            return false;
+        }
+
+        code = text[(position + 3)..colon];
+        message = text[(colon + 2)..];
+        return true;
+    }
+
+    private static string Unescape(string text) =>
+        text.Replace("\\\"", "\"", StringComparison.Ordinal).Replace(@"\\", @"\", StringComparison.Ordinal);
+
+    // Reads "(12,5): error CS0103: text", "(12): error C2672: text" and "(12): fatal error C1189: text" (MSVC), or
+    // ":12:5: error: text" and ":12:5: fatal error: text" (g++, clang)
     private static bool TryReadError(ReadOnlySpan<char> text, out int number, out string code, out string message)
     {
         (number, code, message) = (0, string.Empty, string.Empty);
+        string kind = ErrorMark;
         int mark = text.IndexOf(ErrorMark, StringComparison.Ordinal);
+        int fatal = text.IndexOf(FatalErrorMark, StringComparison.Ordinal);
+        if (fatal >= 0 && (mark < 0 || fatal < mark))
+        {
+            (kind, mark) = (FatalErrorMark, fatal);
+        }
+
         if (mark < 2 || text[0] is not ('(' or ':'))
         {
             return false;
@@ -226,7 +296,7 @@ public static class KernelBuildErrors
             return false;
         }
 
-        var rest = text[(mark + ErrorMark.Length)..];
+        var rest = text[(mark + kind.Length)..];
         int colon = rest.IndexOf(':');
         code = colon > 1 ? rest[..colon].Trim().ToString() : "error";
         message = rest[(colon + 1)..].Trim().ToString();
