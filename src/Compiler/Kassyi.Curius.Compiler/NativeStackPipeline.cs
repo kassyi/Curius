@@ -30,7 +30,12 @@ internal static class NativeStackPipeline
     }
 
     /// <summary>
-    /// The transform of <c>ForAttributeWithMetadataName</c>: keeps the context for <see cref="Translate{TResult}"/>.
+    /// The transform of <c>ForAttributeWithMetadataName</c>: keeps the context for
+    /// <see cref="Translate{TResult}(IncrementalValuesProvider{AttributeTarget},
+    /// IncrementalValueProvider{CpuBarrierModels}, Func{NativeStackContext, CancellationToken, TResult})"/> and
+    /// <see cref="Translate{TResult}(IncrementalValuesProvider{AttributeTarget},
+    /// IncrementalValueProvider{CpuBarrierModels}, IncrementalValueProvider{bool},
+    /// Func{NativeStackContext, CancellationToken, TResult})"/>.
     /// </summary>
     public static AttributeTarget Capture(GeneratorAttributeSyntaxContext context,
         CancellationToken cancellationToken) =>

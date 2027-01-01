@@ -33,7 +33,10 @@ internal static class HostAliasPlacement
     /// its <see cref="HostAliasGroup.Leader"/> and <paramref name="offsets"/> are set before.
     /// </summary>
     /// <param name="group">The group.</param>
-    /// <param name="ranges">The range list of <see cref="HostAliasGroups.Find(ReadOnlySpan{nint}, ReadOnlySpan{byte}, string)"/>.</param>
+    /// <param name="ranges">
+    /// The range list of
+    /// <see cref="HostAliasGroups.Find(ReadOnlySpan{nint}, ReadOnlySpan{byte}, string, HostAliasLayoutSource)"/>.
+    /// </param>
     /// <param name="groupOf">The group of each argument.</param>
     /// <param name="g">The number of the group.</param>
     /// <param name="layouts">The layouts of the converted element types.</param>
@@ -443,21 +446,4 @@ internal static class HostAliasPlacement
     private static NotSupportedException NotPlaced(string names, string reason) =>
         new($"The arguments '{names}' overlap one memory, but no device region holds both: {reason}. Pass views that " +
             "share whole fields of the same types, or copy one of the arguments. " + HostAliasGrouping.ReadOnlyHint);
-}
-
-/// <summary>One argument in a group that <see cref="HostAliasPlacement"/> placed.</summary>
-internal struct HostAliasPlacedMember
-{
-    // The number of the argument in the launch
-    public int Index;
-    public int Key;
-
-    // Null for bytes that the device reads as they are
-    public HostAliasLayout? Layout;
-
-    // The start in the group and the length, on the host and on the device
-    public nint Host;
-    public nint HostLength;
-    public nint Device;
-    public nint DeviceLength;
 }

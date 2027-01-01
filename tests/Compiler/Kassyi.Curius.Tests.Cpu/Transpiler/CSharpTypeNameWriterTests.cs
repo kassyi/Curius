@@ -45,6 +45,19 @@ public class CSharpTypeNameWriterTests
         Assert.Equal(expected, writer.ToString());
     }
 
+    // dynamic belongs to no namespace: global::dynamic names nothing
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("Dynamic", "dynamic")]
+    [InlineData("DynamicArgument", "global::System.Collections.Generic.List<dynamic[]>")]
+    public void AppendCsharpTypeName_Dynamic_WritesTheKeywordAlone(string field, string expected)
+    {
+        using var writer = new SourceWriter();
+        writer.AppendCsharpTypeName(GetFieldType(field));
+
+        Assert.Equal(expected, writer.ToString());
+    }
+
     // A keyword name is spelled as C# source spells it, so the generated code that parses the name compiles
     [Theory]
     [Scenario(TestScenario.Boundary)]

@@ -148,7 +148,7 @@ internal static class LauncherSignatures
     /// </summary>
     public static bool TakesNullBuffer(in KernelParameterShape shape) =>
         shape.HasExplicitDefault ||
-        shape.IsOptional && PointerLaunchPlan.IsProxy(PointerLaunchPlan.Classify(shape));
+        (shape.IsOptional && PointerLaunchPlan.IsProxy(PointerLaunchPlan.Classify(shape)));
 
     /// <summary>The parameter types of the launcher <paramref name="kind"/> as C# compares them: <c>type, ref type</c>.</summary>
     public static string FormatParameterTypes(EquatableArray<KernelParameterShape> parameters, LauncherKind kind)

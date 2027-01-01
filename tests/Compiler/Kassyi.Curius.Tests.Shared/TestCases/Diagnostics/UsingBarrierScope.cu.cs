@@ -17,8 +17,8 @@ public sealed class ClassScopeResource : IDisposable
     }
 }
 
-// CURI0003 for a barrier in the scope of a using: in a using statement, after a using declaration of the same block, and
-// anywhere in a nested block that has a using declaration
+// CURI0003 for a barrier in the scope of a using: in a using statement, and after a using declaration of the same block,
+// the body or a nested one
 public static partial class UsingBarrierScopeKernels
 {
     [GpuKernel]
@@ -38,8 +38,8 @@ public static partial class UsingBarrierScopeKernels
     public static void BarrierInNestedBlockKernel(int[] log)
     {
         {
-            Gpu.SyncThreads();
             using var declaration = new BarrierScopeResource { Log = log };
+            Gpu.SyncThreads();
         }
     }
 

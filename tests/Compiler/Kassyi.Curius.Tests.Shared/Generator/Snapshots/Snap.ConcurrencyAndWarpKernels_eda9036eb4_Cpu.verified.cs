@@ -77,9 +77,9 @@ bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_data;
 int __curius_id_1_dynSize;
 int __curius_id_2_tid;
-int* __curius_id_3_sStatic;
-int* __curius_id_4_sDyn1;
-float* __curius_id_5_sDyn2;
+__curius_shared_memory<int> __curius_id_3_sStatic;
+__curius_shared_memory<int> __curius_id_4_sDyn1;
+__curius_shared_memory<float> __curius_id_5_sDyn2;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__ConcurrencyAndWarpKernels__SharedMemoryKernel(const CuriusArray<int>& __curius_in___curius_id_0_data, int __curius_in___curius_id_1_dynSize, __curius_context_Kassyi__Curius__Tests__Shared__Syntax__ConcurrencyAndWarpKernels__SharedMemoryKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
@@ -96,11 +96,19 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_2_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_3_sStatic={ (int*)__curius_allocate_smem_static(0xd50be37365844f91ull, (256) * sizeof(int), alignof(int)) };
-__curius_ctx->__curius_id_4_sDyn1={ (int*)__curius_allocate_smem_dynamic(0xd50be27365844ddeull, (long long)(__curius_ctx->__curius_id_1_dynSize), sizeof(int), alignof(int), ""ConcurrencyAndWarpKernels.cs(18,35)"") };
-__curius_ctx->__curius_id_5_sDyn2={ (float*)__curius_allocate_smem_dynamic(0xd50be17365844c2bull, (long long)(__curius_ctx->__curius_id_1_dynSize), sizeof(float), alignof(float), ""ConcurrencyAndWarpKernels.cs(19,37)"") };
-__curius_ctx->__curius_id_3_sStatic[__curius_ctx->__curius_id_2_tid]=__curius_array_at(__curius_ctx->__curius_id_0_data, __curius_ctx->__curius_id_2_tid, 816080162u);
-__curius_ctx->__curius_id_4_sDyn1[__curius_ctx->__curius_id_2_tid]=__curius_mul_i32(__curius_array_at(__curius_ctx->__curius_id_0_data, __curius_ctx->__curius_id_2_tid, 1232396550u),2);
+__curius_ctx->__curius_id_3_sStatic={ __curius_new_smem_static<int>(0xd50be37365844f91ull, 256) };
+__curius_ctx->__curius_id_4_sDyn1={ __curius_new_smem_dynamic<int>(0xd50be27365844ddeull, __curius_ctx->__curius_id_1_dynSize, ""ConcurrencyAndWarpKernels.cs(18,35)"") };
+__curius_ctx->__curius_id_5_sDyn2={ __curius_new_smem_dynamic<float>(0xd50be17365844c2bull, __curius_ctx->__curius_id_1_dynSize, ""ConcurrencyAndWarpKernels.cs(19,37)"") };
+([&]() {
+auto&& __curius_seq_0 = __curius_ctx->__curius_id_3_sStatic[__curius_ctx->__curius_id_2_tid];
+int __curius_seq_1 = __curius_array_at(__curius_ctx->__curius_id_0_data, __curius_ctx->__curius_id_2_tid, 816080162u);
+return __curius_seq_0 = __curius_seq_1;
+}());
+([&]() {
+auto&& __curius_seq_2 = __curius_ctx->__curius_id_4_sDyn1[__curius_ctx->__curius_id_2_tid];
+int __curius_seq_3 = __curius_mul_i32(__curius_array_at(__curius_ctx->__curius_id_0_data, __curius_ctx->__curius_id_2_tid, 1232396550u),2);
+return __curius_seq_2 = __curius_seq_3;
+}());
 __curius_ctx->__curius_id_5_sDyn2[__curius_ctx->__curius_id_2_tid]=3.14f;
 __curius_yielded_for_block_barrier=true;
 __curius_state=1;
@@ -109,7 +117,11 @@ return;
 case 1:
 __curius_switch_1_state_1:
 {
-__curius_array_at(__curius_ctx->__curius_id_0_data, __curius_ctx->__curius_id_2_tid, 1957542271u)=__curius_add_i32(__curius_ctx->__curius_id_3_sStatic[__curius_ctx->__curius_id_2_tid],__curius_ctx->__curius_id_4_sDyn1[__curius_ctx->__curius_id_2_tid]);
+__curius_array_at(__curius_ctx->__curius_id_0_data, __curius_ctx->__curius_id_2_tid, 1957542271u)=([&]() {
+auto __curius_seq_4 = __curius_ctx->__curius_id_3_sStatic[__curius_ctx->__curius_id_2_tid];
+auto __curius_seq_5 = __curius_ctx->__curius_id_4_sDyn1[__curius_ctx->__curius_id_2_tid];
+return __curius_add_i32(__curius_seq_4,__curius_seq_5);
+}());
 __curius_state=-1;
 return;
 }
@@ -415,7 +427,7 @@ bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_data;
 int __curius_id_1_size;
 int __curius_id_2_tid;
-int* __curius_id_3_sMem;
+__curius_shared_memory<int> __curius_id_3_sMem;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__ConcurrencyAndWarpKernels__SharedMemoryReverseKernel(const CuriusArray<int>& __curius_in___curius_id_0_data, int __curius_in___curius_id_1_size, __curius_context_Kassyi__Curius__Tests__Shared__Syntax__ConcurrencyAndWarpKernels__SharedMemoryReverseKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
@@ -432,10 +444,14 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_2_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_3_sMem={ (int*)__curius_allocate_smem_static(0xcbf03bebb3791aafull, (256) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_3_sMem={ __curius_new_smem_static<int>(0xcbf03bebb3791aafull, 256) };
 if(__curius_ctx->__curius_id_2_tid<__curius_ctx->__curius_id_1_size)
 {
-__curius_ctx->__curius_id_3_sMem[__curius_ctx->__curius_id_2_tid]=__curius_array_at(__curius_ctx->__curius_id_0_data, __curius_ctx->__curius_id_2_tid, 1213243930u);
+([&]() {
+auto&& __curius_seq_0 = __curius_ctx->__curius_id_3_sMem[__curius_ctx->__curius_id_2_tid];
+int __curius_seq_1 = __curius_array_at(__curius_ctx->__curius_id_0_data, __curius_ctx->__curius_id_2_tid, 1213243930u);
+return __curius_seq_0 = __curius_seq_1;
+}());
 }
 __curius_yielded_for_block_barrier=true;
 __curius_state=1;

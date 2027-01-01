@@ -16,8 +16,8 @@ public delegate int IrNullByRefFn(ref int total, out int doubled, in int step);
 /// <remarks>
 /// A value can be returned only from a device function that returns an unmanaged type, so only the nullables are
 /// observed through the device functions. The locals of a delegate and of an array cannot be tested for null in a
-/// function the IR route writes (the comparison and the assignment of a flag have no row of the writer yet), so the
-/// kernel tests the same forms itself, by the syntax route.
+/// function the IR route writes (the comparison with null has no row of the writer yet), so the kernel tests the same
+/// forms itself, by the syntax route.
 /// </remarks>
 [SkipSnapshotConsistency("Covered by IrNullSpellingTests; runs the native build of null forms")]
 public static partial class IrNullSpellingKernels
@@ -35,7 +35,7 @@ public static partial class IrNullSpellingKernels
         double? value = (double?)null;
         return value;
     }
-
+#pragma warning disable CS0219 // Each local only declares the form of null whose spelling is tested
     [GpuDeviceFunction]
     public static void NullDelegates()
     {
@@ -49,7 +49,7 @@ public static partial class IrNullSpellingKernels
         int[]? expression = default(int[]);
         int[]? cast = (int[]?)null;
     }
-
+#pragma warning restore CS0219
     [GpuKernel]
     public static void NullSpellingKernel(int[] flags)
     {

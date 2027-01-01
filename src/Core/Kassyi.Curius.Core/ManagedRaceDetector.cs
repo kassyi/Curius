@@ -2,12 +2,6 @@ using System.Globalization;
 
 namespace Kassyi.Curius.Core;
 
-/// <summary>Finds the place of a site of the race detector by its number.</summary>
-/// <param name="site">The site number.</param>
-/// <param name="place">The registered site.</param>
-/// <returns>Whether the site is registered.</returns>
-internal delegate bool RaceSiteResolver(int site, out ManagedRaceSite place);
-
 /// <summary>
 /// The race detector of the managed path for one block: it reports the accesses of the threads of the block to memory
 /// that the launch registered, and throws a <see cref="GpuDataRaceException"/> at the access that two threads make
@@ -701,7 +695,7 @@ internal sealed class ManagedRaceDetector
 
     private static int LockEntry(ref int word)
     {
-        var spin = new SpinWait();
+        var spin = default(SpinWait);
         while (true)
         {
             var current = Volatile.Read(ref word);
@@ -1046,8 +1040,10 @@ internal sealed class ManagedRaceDetector
 
     private sealed class WarpArrays
     {
+#pragma warning disable SA1401 // Read for each lane that an access or a SyncWarp is ordered against: fields for speed
         public readonly uint[] Vectors = new uint[MaxThreads * WarpSize];
         public readonly uint[] Arrival = new uint[ArrivalSlots * WarpSize];
         public readonly long[] ArrivalEpoch = new long[ArrivalSlots];
+#pragma warning restore SA1401
     }
 }

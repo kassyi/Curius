@@ -235,7 +235,7 @@ export function parseArtifactFrames(
 const ForbiddenPrefixes = [".git/", "scripts/", ".agents/", ".claude/", ".github/", ".vscode/", "node_modules/"];
 const ForbiddenSegment = /(?:^|\/)(?:bin|obj|node_modules)\//i;
 const VerifiedSnapshotPattern = /\.verified\.[^/]+$/i;
-const SafeTextExtension = /[^/]\.(?:trx|cobertura\.xml|coverage\.xml|xml|log|txt|json|md|csv|tsv)$/i;
+export const SafeTextExtension = /[^/]\.(?:trx|cobertura\.xml|coverage\.xml|xml|log|txt|json|md|csv|tsv)$/i;
 const ReceivedTextExtension = /[^/]\.received\.(?:txt|cs|cu|cpp|c|h|hpp|json|xml|yml|md)$/i;
 const SourceFilePattern = /\.(?:cs|cu|cpp|c|h|hpp)$/i;
 const ReceivedSourcePattern = /[^/]\.received\.(?:cs|cu|cpp|c|h|hpp)$/i;
@@ -1319,7 +1319,12 @@ export class ArtifactCollector {
     if (script === null) {
       return emptyPull(resolvedQuarantineDir, true);
     }
-    const payload = await this.transport.execBinary(script, MaxTotalArtifactBytes + 1024 * 1024, signal);
+    const payload = await this.transport.execBinary(
+      script,
+      MaxTotalArtifactBytes + 1024 * 1024,
+      signal,
+      (reason) => warn(`remote ${this.transport.spec.name}: cannot fetch the results: ${sanitizeRemoteLogText(reason)}`),
+    );
     if (signal?.aborted || payload === null || payload.length === 0) {
       return emptyPull(resolvedQuarantineDir, false);
     }

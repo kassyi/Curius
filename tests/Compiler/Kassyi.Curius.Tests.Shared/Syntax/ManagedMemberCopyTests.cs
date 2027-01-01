@@ -5,8 +5,6 @@ namespace Kassyi.Curius.Tests.Shared.Syntax;
 /// <summary>
 /// The kernels of <see cref="ManagedMemberCopyKernels"/> on the native target (CPU or CUDA), whose values the managed
 /// path must reproduce (<c>ManagedMemberCopyManagedTests</c>).
-/// <c>UsingVariableKernel</c> runs on the managed path only: the native code calls a member of a field of a using variable
-/// on the field itself, where C# calls it on a copy (#2833).
 /// </summary>
 [TestTarget(ExecutionTarget.GpuExecution)]
 [Category(TestCategory.Syntax)]
@@ -21,6 +19,17 @@ public class ManagedMemberCopyTests : TranspilerTestBase
         ManagedMemberCopyKernels.LaunchUsingKernel(result, blockDimX: 1);
 
         Assert.Equal(ManagedMemberCopyCases.Using, result);
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_FieldOfVariable_IsCalledOnACopy()
+    {
+        var result = new int[ManagedMemberCopyCases.UsingVariable.Length];
+
+        ManagedMemberCopyKernels.LaunchUsingVariableKernel(result, blockDimX: 1);
+
+        Assert.Equal(ManagedMemberCopyCases.UsingVariable, result);
     }
 
     [SkippableFact]

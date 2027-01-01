@@ -8,6 +8,7 @@
 // files: [[path, lines]] }, with `unreadable` (why) when its commits or files are not complete.
 
 const { firstCommandProblem, firstGhProblem, ghArguments } = require('../gh-commands.js');
+const shellReader = require('../check-queued-command/shell-reader.js');
 
 const limits = {
     small: 500, // changed lines up to which documents and scripts may be merged alone
@@ -190,20 +191,33 @@ function mergesFromElsewhere(words, command) {
         : /^[$@]/.test(args[0] || '') && /\bpr\b[\s\S]*\bmerge\b/.test(command);
 }
 
-// The scripts a bash command writes to a script file or feeds to a shell as a heredoc: [{ body, dialect }].
+// The scripts a bash command writes to a script file or feeds to a shell as a heredoc: [{ body, dialect, closed }].
 function heredocScripts(command) {
-    const heredoc = /(?<!<)<<-?[ \t]*(?:'([^'\n]+)'|"([^"\n]+)"|\\?([A-Za-z_][\w-]*))([^\n]*)\n([\s\S]*?)^\t*\1\2\3\r?$/gm;
-    return [...command.matchAll(heredoc)].flatMap(match => {
+    const scripts = [];
+    const openers = /(?<!<)<<(?!<)/g;
+    for (let match = openers.exec(command); match !== null; match = openers.exec(command)) {
+        const opener = shellReader.heredocOpener(command.slice(match.index));
+        if (opener === null) continue;
+        const [first, ...lines] = command.slice(match.index + opener.length).split('\n');
+        const isClosing = line => (opener.stripTabs ? line.replace(/^\t+/, '') : line).replace(/\r$/, '') === opener.word;
+        const closing = lines.findIndex(isClosing);
+        // bash ends a heredoc without its closing line at the end of the command, with a warning. The << may also be a
+        // shift, so the search goes on after it
+        const body = (closing < 0 ? lines : lines.slice(0, closing)).map(line => line + '\n').join('');
+        if (closing >= 0) openers.lastIndex = match.index + opener.length + first.length + 1 + body.length;
         // The command the heredoc belongs to, with what it pipes into; the & of 2>&1 and &> separates nothing
         const before = command.slice(command.lastIndexOf('\n', match.index) + 1, match.index);
-        const line = before.split(/[;|]|(?<!>)&(?!>)/).pop() + match[4].split(/;|&&|\|\|/)[0];
+        const line = before.split(/[;|]|(?<!>)&(?!>)/).pop() + first.split(/;|&&|\|\|/)[0];
         const script = /\.(sh|bash|ps1)\b/.exec(line) || /(?:^|\s)(bash|sh|zsh|pwsh|powershell)\b/.exec(line);
-        return script === null ? [] : [{ body: match[5], dialect: /^p/.test(script[1]) ? 'pwsh' : 'bash' }];
-    });
+        if (script !== null) scripts.push({ body, dialect: /^p/.test(script[1]) ? 'pwsh' : 'bash', closed: closing >= 0 });
+    }
+    return scripts;
 }
 
-// Every merge a command line runs, with the directory it runs in.
-function mergesIn(command, dialect, cwd) {
+// Every merge a command line runs, with the directory it runs in. Without `readsScripts` the heredocs in it are left
+// out: heredocScripts searches the rest of the command after a heredoc without a closing line, so reading those again
+// inside its body would double the work with each such line.
+function mergesIn(command, dialect, cwd, readsScripts = true) {
     if (!mayMerge(command)) return [];
     const merges = [];
     const collect = (words, dir) => {
@@ -224,8 +238,8 @@ function mergesIn(command, dialect, cwd) {
         });
         return null;
     }, cwd);
-    const scripts = dialect === 'bash' ? heredocScripts(command) : [];
-    return [...merges, ...scripts.flatMap(script => mergesIn(script.body, script.dialect, cwd))];
+    const scripts = dialect === 'bash' && readsScripts ? heredocScripts(command) : [];
+    return [...merges, ...scripts.flatMap(script => mergesIn(script.body, script.dialect, cwd, script.closed))];
 }
 
 // Whether a text can hold a merge at all: the cheap test that lets every other command through.

@@ -128,6 +128,22 @@ public class ContextHoister(
             );
         }
 
+        // [WHY] The assignment that replaces a hoisted declaration has no place for the using, so the Dispose would be
+        // lost without a word (#3205). UsingDeclarationScopes has turned the using declarations of the body into
+        // statements, except one with a split point in a later initializer, whose Dispose is still lost here (#3372).
+        // One in a lambda stays too, as the lambda is no state and a split point in it is reported
+        if (node.UsingKeyword.IsKind(SyntaxKind.UsingKeyword) &&
+            !UsingDeclarationScopes.WaitsInLaterInitializer(node.Declaration, semanticModel) &&
+            variables
+                .AsStackEnumerable()
+                .Any(this, static (variable, hoister) =>
+                    hoister.IsHoistedDeclarator(variable) && HoistedVariableAnalysis.IsBodyLocal(variable)))
+        {
+            throw new InvalidOperationException(
+                "Curius: internal error: the variable of a using declaration would move into the frame and lose its " +
+                "Dispose (please report this Curius bug).");
+        }
+
         var statements = SplitDeclaration(
             node.Declaration,
             visitedVariables.MoveToImmutable(),

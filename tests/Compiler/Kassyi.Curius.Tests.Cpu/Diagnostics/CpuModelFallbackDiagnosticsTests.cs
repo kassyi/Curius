@@ -92,6 +92,29 @@ public class CpuModelFallbackDiagnosticsTests
         return data;
     }
 
+    // The libraries that build without an error. For CUDA: each form without a kernel, with one that asks for no model
+    // and with one that asks for the state machine. For the CPU: the forms that are not reported where no kernel reaches
+    // them
+    public static TheoryData<string, string, string> UnsplitForms()
+    {
+        var data = new TheoryData<string, string, string>();
+        foreach (var form in s_unsplitForms.Keys)
+        {
+            var isGrid = IsGrid(form);
+            data.Add("Cuda", form, "");
+            data.Add("Cuda", form, isGrid ? "[GpuKernel(Cooperative = true)]" : "[GpuKernel]");
+            data.Add("Cuda", form, isGrid
+                ? "[GpuKernel(CpuExecutionModel.StateMachine, Cooperative = true)]"
+                : "[GpuKernel(CpuExecutionModel.StateMachine)]");
+            if (isGrid || form == "LabeledUsing")
+            {
+                data.Add("Cpu", form, "");
+            }
+        }
+
+        return data;
+    }
+
     [Theory]
     [MemberData(nameof(Configurations))]
     [Scenario(TestScenario.SadPath)]
@@ -139,6 +162,51 @@ public class CpuModelFallbackDiagnosticsTests
 
         Assert.Equal(native == "StateMachine" || managed == "StateMachine", reported);
         Assert.Equal(!reported, IsStackOnly(library, "Held"));
+    }
+
+    // A library that reports no split point that the state machine leaves unsplit must not offer that state machine in
+    // its record, whatever model a kernel of the library asks for: another assembly would run past the barrier in
+    // silence. A CUDA build reports none, and a CPU build no SyncGrid in a function that no kernel reaches.
+    // A consumer has no stacks for the warp collectives, which need no block barrier, nor for the cooperative kernel of
+    // a SyncGrid, and reports the use (CURI0089)
+    // mutant: asking the findings instead of the split points fails each form but LabeledUsing; not asking for the split
+    // points fails LabeledUsing under the StateMachine kernel too; asking only in a CUDA build fails SyncGrid for Cpu
+    [Theory]
+    [MemberData(nameof(UnsplitForms))]
+    [Scenario(TestScenario.SadPath)]
+    public async Task ExportRecord_SplitPointLeftUnsplitWithoutAReport_IsStackOnlyWhateverTheKernelAsksFor(
+        string dialect,
+        string form,
+        string kernel)
+    {
+        var source = UnsplitSource(s_unsplitForms[form], kernel);
+        var options = Options("", "");
+
+        var library = DeviceLibraryBuilder.BuildForDialect("ModelLib", dialect, options, source);
+
+        var build = await KernelDiagnostics.RunCompilationAsync(
+            RoslynTestUtility.CreateCompilation(source), dialect, options);
+        Assert.Empty(build.Analyzer.Concat(build.Generator).Where(static d => d.Severity == DiagnosticSeverity.Error));
+        Assert.Equal((true, true, false),
+            (IsStackOnly(library, "Held"), IsStackOnly(library, "CallsHeld"), IsStackOnly(library, "Kept")));
+
+        var consumer = DeviceLibraryBuilder.CreateConsumer($$"""
+            using Kassyi.Curius.Core;
+
+            namespace ModelConsumer;
+
+            public static partial class Kernels
+            {
+                [GpuKernel{{(IsGrid(form) ? "(Cooperative = true)" : "")}}]
+                public static void Kernel(int[] data) =>
+                    data[ThreadIndex.X] = ModelCases.Functions.Held(data, ThreadIndex.X);
+            }
+            """, library);
+        var use = await KernelDiagnostics.RunCompilationAsync(consumer, "Cpu", options);
+        Assert.Equal(form == "LabeledUsing" ? [] : [CuriusDiagnostics.DeviceExportUnusable.Id],
+            use.Analyzer.Concat(use.Generator)
+                .Where(static d => d.Severity == DiagnosticSeverity.Error)
+                .Select(static d => d.Id));
     }
 
     // CallsHeld is reached by no kernel; its state machine would call the one of Held, which is left out
@@ -355,6 +423,56 @@ public class CpuModelFallbackDiagnosticsTests
             }
 
             {{kernel}}
+        }
+        """;
+
+    // The body of Held for each split point that the state machine leaves in a statement it does not split
+    private static readonly Dictionary<string, string> s_unsplitForms = new()
+    {
+        ["ShuffleInFixed"] = "fixed (int* p = data) { p[t] = t + 5; return Warp.ShuffleXorSync(0xFFFFFFFFu, p[t], 1); }",
+        ["ShuffleInUsing"] =
+            "using var guard = new Guard { V = t }; return Warp.ShuffleXorSync(0xFFFFFFFFu, guard.V + 5, 1);",
+        ["MaskInUsing"] = "using var guard = new Guard { V = t }; return (int)Warp.ActiveMask() + guard.V;",
+        ["GridInUsing"] = "using var guard = new Guard { V = t }; Gpu.SyncGrid(); return guard.V;",
+        ["GridInUsingStatement"] = "using (var guard = new Guard { V = t }) { Gpu.SyncGrid(); return guard.V; }",
+        ["GridInFixed"] = "fixed (int* p = data) { p[t] = t + 5; Gpu.SyncGrid(); return p[t]; }",
+        ["LabeledUsing"] =
+            "data[t] = t + 5; labeled: using var guard = new Guard { V = t }; Gpu.SyncThreads(); return data[t ^ 1];"
+    };
+
+    private static bool IsGrid(string form) => form.StartsWith("Grid", StringComparison.Ordinal);
+
+    private static string UnsplitSource(string held, string attribute) => $$"""
+        using System;
+        using Kassyi.Curius.Core;
+
+        namespace ModelCases;
+
+        public struct Guard : IDisposable
+        {
+            public int V;
+
+            public void Dispose() => V = 0;
+        }
+
+        public static partial class Functions
+        {
+            [GpuDeviceFunction]
+            public static unsafe int Held(int[] data, int t) { {{held}} }
+
+            [GpuDeviceFunction]
+            public static int CallsHeld(int[] data, int t) => Held(data, t) + 1;
+
+            [GpuDeviceFunction]
+            public static int Kept(int t)
+            {
+                Gpu.SyncThreads();
+                return t;
+            }
+
+            {{(attribute.Length == 0
+                ? ""
+                : attribute + " public static void Kernel(int[] data) => data[ThreadIndex.X] = Held(data, ThreadIndex.X);")}}
         }
         """;
 

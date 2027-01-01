@@ -5,18 +5,6 @@ using System.Runtime.InteropServices;
 namespace Kassyi.Curius.Runtime.Interop;
 
 /// <summary>
-/// Describes to <see cref="HostAliasGroups.Find(ReadOnlySpan{nint}, ReadOnlySpan{byte}, string, HostAliasLayoutSource)"/>
-/// the converted element type that carries the number <paramref name="key"/>.
-/// </summary>
-/// <param name="key">The launcher's number of the element type.</param>
-/// <param name="layout">
-/// The layout to fill: <see cref="HostAliasLayout.Of{T, TShadow}"/> and the generated <c>AliasLayout_</c> of the type.
-/// A number that the launcher does not know leaves it empty.
-/// </param>
-[EditorBrowsable(EditorBrowsableState.Never)]
-public delegate void HostAliasLayoutSource(int key, HostAliasLayout layout);
-
-/// <summary>
 /// Where each field of a converted element type lies on the host and on the device, so that arguments of different
 /// element types that overlap one memory can share one device region (<see cref="HostAliasPlacement"/>).
 /// </summary>

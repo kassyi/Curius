@@ -114,6 +114,9 @@ internal sealed class IrEffectWalker(Compilation compilation)
             case IrArrayCreation array:
                 AddArrayCreation(array);
                 return;
+            case IrTuple tuple:
+                AddValues(tuple.Elements);
+                return;
             case IrSequence sequence:
                 AddSequence(sequence);
                 return;
@@ -149,6 +152,11 @@ internal sealed class IrEffectWalker(Compilation compilation)
                 // An array element; the IR has no other element reference
                 AddValue(element.Receiver);
                 AddValue(element.Index);
+                return new EffectRoot(null);
+            // The getter of a ref-returning property or indexer runs to find the location, which is memory
+            case IrPropertyReference { Property: { RefKind: not RefKind.None } symbol } getter
+                when MemberEffects.IsUserAccessorProperty(symbol):
+                AddValue(getter);
                 return new EffectRoot(null);
             case IrPropertyReference property:
                 return IrMemberEffects.AddPropertyLocation(this, property);
@@ -264,9 +272,14 @@ internal sealed class IrEffectWalker(Compilation compilation)
     private void AddArrayCreation(IrArrayCreation array)
     {
         AddValue(array.Length);
-        foreach (var element in array.Elements)
+        AddValues(array.Elements);
+    }
+
+    private void AddValues(ImmutableArray<IrExpression> values)
+    {
+        foreach (var value in values)
         {
-            AddValue(element);
+            AddValue(value);
         }
     }
 

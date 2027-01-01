@@ -9,12 +9,13 @@ namespace Kassyi.Curius.Compiler.Lowering;
 /// <remarks>
 /// A temporary without a symbol is identified by its name alone (<see cref="DeclarationKey"/>): two temporaries of one
 /// name would become one frame field and, in C++, one variable declared twice. The temporaries of a conditional
-/// expression written as an <see langword="if"/> are numbered by one counter; the operands, warp operations and calls
-/// that suspend share the other, and so do the references a stack keeps.
+/// expression written as an <see langword="if"/> are numbered by one counter, and the variables of the moved patterns by
+/// another; the operands, warp operations and calls that suspend share a third, and so do the references a stack keeps.
 /// </remarks>
 public sealed class LoweringTempNames
 {
     private int _conditions;
+    private int _patterns;
     private int _values;
 
     /// <summary>The next name of the temporary of a <c>?:</c>, <c>&amp;&amp;</c> or <c>||</c>.</summary>
@@ -36,6 +37,9 @@ public sealed class LoweringTempNames
     /// <summary>The next name of the temporary that holds a reference a stack keeps across a split.</summary>
     public string NextReference() => $"{CuriusInternalNames.Lowering.ReferenceTempPrefix}{_values++}";
 
+    /// <summary>The next name of the variable of an <c>is</c> pattern whose own variable is declared elsewhere.</summary>
+    public string NextPattern() => $"{CuriusInternalNames.Lowering.PatternTempPrefix}{_patterns++}";
+
     /// <summary>The next name of a temporary that holds <paramref name="kind"/>.</summary>
     internal string Next(IrTemporaryKind kind) => kind switch
     {
@@ -51,12 +55,18 @@ public sealed class LoweringTempNames
     /// A copy that continues from the same numbers, for names that are given only if a whole statement can be written
     /// (<see cref="Adopt"/>).
     /// </summary>
-    internal LoweringTempNames Fork() => new() { _conditions = _conditions, _values = _values };
+    internal LoweringTempNames Fork() => new()
+    {
+        _conditions = _conditions,
+        _patterns = _patterns,
+        _values = _values
+    };
 
     /// <summary>Continues from the numbers of <paramref name="fork"/>, whose names were used.</summary>
     internal void Adopt(LoweringTempNames fork)
     {
         _conditions = fork._conditions;
+        _patterns = fork._patterns;
         _values = fork._values;
     }
 }

@@ -3542,12 +3542,12 @@ int __curius_id_1_tid = (int)threadIdx.x;
 int __curius_id_2_sum = 0;
 // [GpuUnroll] start=0, count=2
 {
-int* __curius_id_4_smem = (int*)__curius_allocate_smem_static(0xe00ca8a1edc4c62eull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_4_smem = __curius_new_smem_static<int>(0xe00ca8a1edc4c62eull, 4);
 __curius_id_4_smem[__curius_id_1_tid]=__curius_add_i32(__curius_id_1_tid,0);
 __curius_id_2_sum=__curius_add_i32(__curius_id_2_sum,__curius_id_4_smem[__curius_id_1_tid]);
 }
 {
-int* __curius_id_4_smem = (int*)__curius_allocate_smem_static(0xe00ca8a1edc4c62eull, (4) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_4_smem = __curius_new_smem_static<int>(0xe00ca8a1edc4c62eull, 4);
 __curius_id_4_smem[__curius_id_1_tid]=__curius_add_i32(__curius_id_1_tid,1);
 __curius_id_2_sum=__curius_add_i32(__curius_id_2_sum,__curius_id_4_smem[__curius_id_1_tid]);
 }

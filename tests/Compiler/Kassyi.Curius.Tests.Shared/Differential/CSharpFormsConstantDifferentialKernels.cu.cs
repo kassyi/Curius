@@ -201,10 +201,10 @@ public static unsafe partial class CSharpFormsConstantDifferentialKernels
 
     [GpuDeviceFunction]
     public static int OptionalUnsignedMax(int t, ulong u = ulong.MaxValue) => u == ulong.MaxValue ? t : -t;
-
+#pragma warning disable CS1718 // Only a NaN differs from itself: the comparison shows that the default arrives as NaN
     [GpuDeviceFunction]
     public static int OptionalNotANumber(double d = double.NaN) => d != d ? 1 : 0;
-
+#pragma warning restore CS1718
     [GpuDeviceFunction]
     public static int OptionalPositiveInfinity(double d = double.PositiveInfinity) => d > double.MaxValue ? 1 : 0;
 

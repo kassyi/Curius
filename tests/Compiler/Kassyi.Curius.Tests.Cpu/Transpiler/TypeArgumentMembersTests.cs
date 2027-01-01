@@ -1,5 +1,5 @@
+#nullable enable
 using System.Text;
-using System.Text.RegularExpressions;
 using Kassyi.Curius.Compiler.Analysis;
 using Kassyi.Curius.Compiler.Transpiler;
 using Kassyi.Curius.Tests.Shared.Helpers;
@@ -36,17 +36,21 @@ public class TypeArgumentMembersTests
         return (uses, calls);
     }
 
-    private static HashSet<string> Find(BlockSyntax? block, ArrowExpressionClauseSyntax? arrow, Compilation compilation,
-        int budget)
+    private static HashSet<(int Site, IMethodSymbol Definition)> Find(BlockSyntax? block,
+        ArrowExpressionClauseSyntax? arrow, Compilation compilation, int budget)
     {
         var (uses, calls) = ListOwnUses(block, arrow, compilation);
         var own = uses.Count;
         TypeArgumentMembers.AddTo(uses, calls, compilation, budget);
         return uses.Skip(own)
             .Where(static use => use.Kind != ManagedMemberUseKind.Endless)
-            .Select(static use => use.Site.SpanStart + " " + use.Definition.ToDisplayString())
-            .ToHashSet(StringComparer.Ordinal);
+            .Select(static use => (use.Site.SpanStart, use.Definition))
+            .ToHashSet();
     }
+
+    // The getter of the property K of the struct Last
+    private static bool IsKOfLast((int Site, IMethodSymbol Definition) member) =>
+        member.Definition is { ContainingType.Name: "Last", AssociatedSymbol.Name: "K" };
 
     // mutant: TypeArgumentMembers.cs:Follow without `AddArgumentsOf(type)`
     // mutant: TypeArgumentMembers.cs:AddStruct without the targets
@@ -142,7 +146,7 @@ public class TypeArgumentMembersTests
 
         var (found, allocated) = Measure(method, compilation);
 
-        Assert.Contains(found, static member => member.Contains("Last.K", StringComparison.Ordinal));
+        Assert.Contains(found, IsKOfLast);
         Assert.InRange(allocated, 0, MaxAllocated);
     }
 
@@ -177,27 +181,28 @@ public class TypeArgumentMembersTests
     }
 
     // The names of a type argument count whatever form holds them: one more level at least doubles them
+    // [WHY] A tuple names its element twice, so a level makes 4 times the names: 10 levels would be a source of 8 MB
     // mutant: TypeArgumentMembers.cs:CountNames counts one name for an array, a pointer or a function pointer
     // mutant: TypeArgumentMembers.cs:CountNames without the containing type
     [Theory]
     [Scenario(TestScenario.Boundary)]
-    [InlineData("T")]
-    [InlineData("T[]")]
-    [InlineData("T[,]")]
-    [InlineData("T[][]")]
-    [InlineData("T*[]")]
-    [InlineData("delegate*<T, void>[]")]
-    [InlineData("delegate*<T>[]")]
-    [InlineData("(T, T)")]
-    [InlineData("T?")]
-    [InlineData("Outer<T>.Inner")]
-    public void CountNames_EachFormOfTypeArgument_CountsTheNamesInside(string argument)
+    [InlineData("{0}", 10)]
+    [InlineData("{0}[]", 10)]
+    [InlineData("{0}[,]", 10)]
+    [InlineData("{0}[][]", 10)]
+    [InlineData("{0}*[]", 10)]
+    [InlineData("delegate*<{0}, void>[]", 10)]
+    [InlineData("delegate*<{0}>[]", 10)]
+    [InlineData("({0}, {0})", 5)]
+    [InlineData("{0}?", 10)]
+    [InlineData("Outer<{0}>.Inner", 10)]
+    public void CountNames_EachFormOfTypeArgument_CountsTheNamesInside(string argumentFormat, int depth)
     {
-        const int Depth = 10;
+        const int MinNames = 1024;
         var type = "int";
-        for (var i = 0; i < Depth; i++)
+        for (var i = 0; i < depth; i++)
         {
-            var inner = Regex.Replace(argument, @"\bT\b", type);
+            var inner = string.Format(argumentFormat, type);
             type = $"Both<{inner}, {inner}>";
         }
 
@@ -210,7 +215,7 @@ public class TypeArgumentMembersTests
         var field = Assert.IsAssignableFrom<IFieldSymbol>(
             compilation.GetTypeByMetadataName("Body")?.GetMembers("Field").Single());
 
-        Assert.InRange(TypeArgumentMembers.CountNames(field.Type, int.MaxValue), 1 << Depth, int.MaxValue);
+        Assert.InRange(TypeArgumentMembers.CountNames(field.Type, int.MaxValue), MinNames, int.MaxValue);
         Assert.InRange(TypeArgumentMembers.CountNames(field.Type, 100), 100, int.MaxValue);
     }
 
@@ -223,8 +228,8 @@ public class TypeArgumentMembersTests
     }
 
     // [WHY] Not the time, which depends on what else the machine runs
-    private static (HashSet<string> Found, long Allocated) Measure(MethodDeclarationSyntax method,
-        Compilation compilation)
+    private static (HashSet<(int Site, IMethodSymbol Definition)> Found, long Allocated) Measure(
+        MethodDeclarationSyntax method, Compilation compilation)
     {
         var before = GC.GetAllocatedBytesForCurrentThread();
         var found = Find(method.Body, method.ExpressionBody, compilation, TypeArgumentMembers.ConstructionBudget);
@@ -245,6 +250,6 @@ public class TypeArgumentMembersTests
 
         var definitions = Find(method.Body, method.ExpressionBody, compilation, 0);
 
-        Assert.DoesNotContain(definitions, static member => member.Contains("Last.K", StringComparison.Ordinal));
+        Assert.DoesNotContain(definitions, IsKOfLast);
     }
 }

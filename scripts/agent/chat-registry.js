@@ -17,6 +17,8 @@
 //   node scripts/agent/chat-registry.js archive <live ref>... [--ended <session>[,<session>...]]
 //                                                                    moves the rows of ended chats to chat-registry-archive.md
 //   node scripts/agent/chat-registry.js show [--json]                prints the registry (--json: its rows, for the job queue)
+//   node scripts/agent/chat-registry.js compactions                  prints how often each active chat was compacted, its
+//                                        context size and its last compaction, and marks the chats that should hand over
 //   node scripts/agent/chat-registry.js --self-test                  checks the parser and the writer on a temporary file
 'use strict';
 
@@ -29,7 +31,7 @@ const usage = 'Usage: chat-registry.js (--hook | set --session <id> --ref <ref> 
     + '[--state <s>] [--role manager|batch|work] '
     + '| set --session <id> --ref <ref> --replace <old ref> [--call <call>] [--topic <topic>] '
     + '[--state <s>] [--role manager|batch|work] | resolve <call> '
-    + '| archive <live ref>... [--ended <session>[,<session>...]] | show [--json] | --help | --self-test)';
+    + '| archive <live ref>... [--ended <session>[,<session>...]] | show [--json] | compactions | --help | --self-test)';
 
 const header = [
     '# Chat registry (topics and send targets)',
@@ -269,6 +271,35 @@ function archiveRows(file, live, ended, ownSession) {
     });
 }
 
+// A call name is a path from the general to the specific: "<area>/<kind>[/<subject>[/<detail>]]".
+// The rule, with what each kind means, is in .agents/rules/chat-registry.md; the kinds here and there are the same list.
+const rootCalls = ['マネージャー', '雑談'];
+const callKinds = ['設計', '実装', '作業', '統合', '調査', '整理'];
+// Words that say nothing about the content of a chat.
+const vagueWords = ['残り', '小粒'];
+
+// The form as a person reads it, in the refusal of "set" and in the text of the SessionStart hook.
+const callForm = `"<area>/<kind>[/<subject>[/<detail>]]", kind = ${callKinds.join(', ')}; or ${rootCalls.join(', ')}`;
+
+// Why a new call name breaks the rule, or an empty string.
+function callNameProblem(call) {
+    if (rootCalls.includes(call)) return '';
+    // Marks such as 【終了】, (旧), (3代目), (fork) and ★ belong to session names or handoff files. The other characters
+    // cannot stand in a Windows file name, and a handoff file carries the call name with a space for each "/".
+    const mark = /[【】()（）★\\:*?"<>|]/.exec(call);
+    if (mark) return `"${mark[0]}" cannot stand in a call name`;
+    const levels = call.split('/');
+    if (levels.some((l) => !l || l !== l.trim())) return 'each "/" stands between two levels, without spaces around it';
+    if (levels.length < 2 || levels.length > 4) return `it has ${levels.length} level(s) instead of 2 to 4`;
+    if (callKinds.includes(levels[0])) return `it starts with the kind "${levels[0]}" instead of an area`;
+    if (!callKinds.includes(levels[1])) return `its second level "${levels[1]}" is not one of ${callKinds.join(', ')}`;
+    const vague = levels.slice(2).find((l) => vagueWords.includes(l));
+    if (vague) return `"${vague}" does not say what the chat is about`;
+    const last = levels[levels.length - 1];
+    if (levels.length > 2 && /^[A-Z]?\d*$/i.test(last)) return `"${last}" needs a word after it that says what it stands for`;
+    return '';
+}
+
 function sameCall(a, b) {
     return a.toLowerCase() === b.toLowerCase();
 }
@@ -297,10 +328,18 @@ function registerRow(file, session, fields, replace) {
                 'If this chat takes over from it, add --replace <its ref>. If this chat handed its work over to it, do not',
                 'register again. Otherwise choose another call name.'].join('\n'));
         }
+        // A name from before the rule stays usable for the chat that has it and for the one that takes over from it.
+        const own = model.rows.find((r) => r.session === session);
+        const known = [...replaced, ...(own ? [own] : [])].some((r) => sameCall(r.call, call));
+        const problem = known ? '' : callNameProblem(call);
+        if (problem) {
+            throw new Error([`the call name "${call}" breaks the naming rule: ${problem}; nothing was changed.`,
+                `  Form: ${callForm}.`,
+                '  Read "Chat names" in .agents/rules/chat-registry.md.'].join('\n'));
+        }
         if (replaced.length > 0) appendToArchive(archivePath(file), replaced);
         const kept = { ...model, rows: model.rows.filter((r) => !replaced.includes(r)) };
         // A role lost without a word would stop the hook from naming its rules: only --role or a takeover changes it.
-        const own = kept.rows.find((r) => r.session === session);
         const role = fields.role || (old && old.role) || (own && own.role);
         const stored = storedRoles.includes(role) ? role : undefined;
         save(file, upsert(kept, session, { ...fields, call, topic: fields.topic || old.topic, role: stored }));
@@ -343,6 +382,9 @@ function registerContext(session) {
         'In your first reply, summarize this chat\'s topic in one or two lines and ask the user to confirm the topic name.',
         'After the user agrees, get your own ref from ListAgents (the first line says "This session is ... [ref]"), then run:',
         `node scripts/agent/chat-registry.js set --session ${session} --ref <ref> --call "<call name>" --topic "<topic>"`,
+        `The call name is a path from the general to the specific: ${callForm}. `
+            + 'Examples: "M1/統合", "IR/設計/C/演算子マクロ". Rule: "Chat names" in .agents/rules/chat-registry.md. '
+            + 'A takeover keeps the old name.',
         'If this chat is the manager, add --role manager; if it builds batches of pull requests, add --role batch.',
         'If this chat takes over the work of another chat, add --replace <ref of that chat>: its row is archived, '
             + 'and its call name and topic are kept when you leave out --call and --topic.',
@@ -371,6 +413,165 @@ function mergeContext(role) {
         + 'Before you touch a pull request, its CI or a merge, read "Batch pull requests" in '
         + '.agents/rules/test-execution.md.';
     return role ? `${common}\n${roleContext(role)}` : common;
+}
+
+// A chat hands over at its next break after this many compactions: each one loses details of the conversation.
+const compactionLimit = 3;
+
+// The hook has 10 seconds from its start for everything it tells the chat, so it gives up counting at half of that.
+const hookEndMs = 5000;
+const listReadMs = 30000;
+
+// Calls onLine with each line of a file, as bytes: a transcript can be larger than the longest string. A last line
+// without a line break is left out, because the chat may still be writing it.
+function forEachLine(file, milliseconds, onLine) {
+    const deadline = Date.now() + milliseconds;
+    let fd;
+    try {
+        fd = fs.openSync(file, 'r');
+    } catch (err) {
+        // The message of the error holds the path of the home folder.
+        throw new Error(`the transcript cannot be opened (${err.code})`);
+    }
+    try {
+        const chunk = Buffer.allocUnsafe(1 << 22);
+        let rest = [];
+        for (;;) {
+            if (Date.now() > deadline) throw new Error('reading the transcript takes too long');
+            const read = chunk.subarray(0, fs.readSync(fd, chunk, 0, chunk.length, null));
+            if (read.length === 0) return;
+            let start = 0;
+            for (let end = read.indexOf(10); end >= 0; end = read.indexOf(10, start)) {
+                const piece = read.subarray(start, end);
+                onLine(rest.length > 0 ? Buffer.concat([...rest, piece]) : piece);
+                rest = [];
+                start = end + 1;
+            }
+            if (start < read.length) rest.push(Buffer.from(read.subarray(start)));
+        }
+    } finally {
+        fs.closeSync(fd);
+    }
+}
+
+// Counts the compactions in a transcript (JSON lines, a format that Claude Code does not document and may change).
+// Returns { count, atLeast, context, last }: atLeast says that earlier compactions are not in the file, context is the size of the last request in tokens, last the time of the last
+// compaction; both are undefined when not known. Throws when the count is not certain: 0 would read as "never".
+// "compacting" says that a compaction is running now. The SessionStart hook runs before its record is written, so a
+// reply after the last record means that this compaction is not in the file yet. Without a reply, the record counts as
+// that of the running compaction: two compactions in a row, which no known transcript has, would count as one.
+function readCompactions(file, milliseconds, compacting) {
+    const boundaries = new Set();
+    const summaries = new Set();
+    let last;
+    let context;
+    let replies = 0;
+    let repliedSince = false;
+    let broken = false;
+    let atLeast = false;
+    let hookRan = false;
+    forEachLine(file, milliseconds, (line) => {
+        const compaction = line.includes('compact_boundary') || line.includes('isCompactSummary');
+        if (!compaction && !line.includes('"assistant"') && !line.includes('SessionStart:compact')) return;
+        let record;
+        try {
+            record = JSON.parse(line.toString('utf8'));
+        } catch (_) {
+            // A broken reply changes nothing here, a broken compaction would be one too few.
+            broken = broken || compaction;
+            return;
+        }
+        if (!record || record.isSidechain) return;
+        if (record.type === 'system' && record.subtype === 'compact_boundary') {
+            const id = record.uuid || `#${boundaries.size}`;
+            if (boundaries.has(id)) return;
+            // A forked chat may start with the last compaction of its source, without the earlier ones.
+            if (replies === 0 && boundaries.size === 0) atLeast = true;
+            boundaries.add(id);
+            last = record.timestamp;
+            context = undefined;
+            repliedSince = false;
+        } else if (record.isCompactSummary === true) {
+            summaries.add(record.uuid || `#${summaries.size}`);
+        } else if (record.attachment && record.attachment.hookName === 'SessionStart:compact') {
+            hookRan = true;
+        } else if (record.type === 'assistant') {
+            replies++;
+            repliedSince = true;
+            const usage = (record.message && record.message.usage) || {};
+            const size = ['input_tokens', 'cache_read_input_tokens', 'cache_creation_input_tokens']
+                .reduce((sum, key) => sum + (Number(usage[key]) || 0), 0);
+            // A message that Claude Code writes itself (an API error) has a usage of zeros.
+            if (size > 0) context = size;
+        }
+    });
+    if (broken) throw new Error('a compaction record is broken');
+    if (replies === 0 && boundaries.size === 0) throw new Error('the transcript has no reply that can be read');
+    const count = boundaries.size + (compacting && repliedSince ? 1 : 0);
+    // The summary is written after its record, so the running compaction has neither.
+    if (summaries.size > boundaries.size) throw new Error('the transcript has a summary without its compaction record');
+    if (hookRan && boundaries.size === 0) throw new Error('the transcript has a compaction that cannot be read');
+    if (atLeast && count < compactionLimit) throw new Error(`at least ${count}, the start of the transcript is missing`);
+    return { count, atLeast, context, last };
+}
+
+// What the hook adds after a compaction. No failure here may cost the chat its other instructions.
+function compactionContext(input) {
+    // The compaction of a subagent runs the hook too, with the transcript of the chat that started it.
+    if (input.source !== 'compact' || input.agent_id) return '';
+    let count;
+    let atLeast;
+    try {
+        if (typeof input.transcript_path !== 'string') throw new Error('the hook got no transcript');
+        ({ count, atLeast } = readCompactions(input.transcript_path, hookEndMs - process.uptime() * 1000, true));
+    } catch (err) {
+        return `[Compactions] How often this chat was compacted is unknown: ${err.message}\n`;
+    }
+    if (count < compactionLimit) return '';
+    return `[Compactions] This chat was compacted ${atLeast ? 'at least ' : ''}${count} times (limit: ${compactionLimit}). `
+        + 'Go on with the current step. At its next break, write a handoff file, give the user the button that starts the successor, and tell the user.\n';
+}
+
+// The transcript of a session: <Claude folder>/projects/<folder of the project>/<session>.jsonl. Every project folder
+// is searched, because a chat that was started in a worktree has a folder of its own. The newest file wins.
+function findTranscript(session) {
+    const projects = path.join(process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude'), 'projects');
+    if (!/^[\w-]+$/.test(session)) throw new Error('the session ID is not valid');
+    const files = fs.readdirSync(projects).map((dir) => path.join(projects, dir, `${session}.jsonl`))
+        .filter((file) => fs.existsSync(file))
+        .map((file) => ({ file, time: fs.statSync(file).mtimeMs }))
+        .sort((a, b) => b.time - a.time);
+    if (files.length === 0) throw new Error('no transcript');
+    return files[0].file;
+}
+
+function localTime(timestamp) {
+    const date = new Date(timestamp);
+    return Number.isNaN(date.getTime()) ? 'unknown' : date.toLocaleString('sv-SE').slice(0, 16);
+}
+
+function runCompactions(args) {
+    if (args.length > 0) { console.error(`unknown argument ${args.join(' ')}\n${usage}`); return 1; }
+    const chats = load(registryPath()).rows.filter((r) => hasRef(r) && /^active\b/.test(r.state)).map((row) => {
+        try {
+            return { row, ...readCompactions(findTranscript(row.session), listReadMs, false) };
+        } catch (err) {
+            return { row, problem: err.message };
+        }
+    });
+    chats.sort((a, b) => (b.count ?? -1) - (a.count ?? -1));
+    const lines = chats.map(({ row, count, atLeast, context, last, problem }) => [
+        count >= compactionLimit ? 'yes' : '',
+        row.call,
+        row.ref,
+        problem ? `unknown (${problem})` : `${atLeast ? 'at least ' : ''}${count}`,
+        context === undefined ? 'unknown' : `${Math.round(context / 1000)}k`,
+        problem ? 'unknown' : count === 0 ? '-' : localTime(last),
+    ]);
+    console.log('| Hand over | Call name | Ref | Compactions | Context | Last compaction |');
+    console.log('| :--- | :--- | :--- | :--- | :--- | :--- |');
+    for (const cells of lines) console.log(`| ${cells.map(escapeCell).join(' | ')} |`);
+    return 0;
 }
 
 // The role of a chat for the hook. A registry that cannot be read must not cost the chat its other instructions, so the
@@ -407,12 +608,15 @@ function runHook() {
     try { input = JSON.parse(readStdin() || '{}'); } catch (_) { return 0; }
     const session = input.session_id;
     if (typeof session !== 'string' || !session) return 0;
+    // Counting comes last: it stops at a fixed time after the start, whatever the role took.
+    const rules = mergeContext(roleOf(session));
     // No row is written here: "set" adds it. Most chats that never register are closed before their first prompt, and at
     // this point they look like any new chat (the file of transcript_path does not exist yet), so their rows would pile up.
     process.stdout.write(JSON.stringify({
         hookSpecificOutput: {
             hookEventName: 'SessionStart',
-            additionalContext: `${registerContext(session)}\n${mergeContext(roleOf(session))}`,
+            additionalContext: `${registerContext(session)}\n${compactionContext(input)}`
+                + rules,
         },
     }));
     return 0;
@@ -583,6 +787,10 @@ function archiveSelfTest(dir) {
     check('the hook tells the chat to register', hook.status === 0
         && JSON.parse(hook.stdout).hookSpecificOutput.additionalContext.includes('--session new-1 ')
         && hook.stdout.includes('--role manager') && hook.stdout.includes('--role batch'));
+    // Written out here on purpose: the subject and the detail are optional, and two names stand without an area.
+    const told = JSON.parse(hook.stdout).hookSpecificOutput.additionalContext;
+    check('the hook tells the whole form of a call name', told.includes('"<area>/<kind>[/<subject>[/<detail>]]"')
+        && told.includes('設計, 実装, 作業, 統合, 調査, 整理; or マネージャー, 雑談'));
     for (const input of ['', '{', 'null', '[]', '{"session_id":1}']) {
         const bad = run(['--hook'], input);
         check(`the hook exits 0 on the input "${input}"`, bad.status === 0 && bad.stdout === '');
@@ -667,18 +875,18 @@ function setSelfTest(dir) {
     start();
     check('a taken call name shows the ref of its row',
         refuses('a taken call name in another case', ...chat, '--call', 'ALPHA', '--topic', 't').includes('[r1]'));
-    refuses('an unknown ref to replace', ...chat, '--call', 'New', '--topic', 't', '--replace', 'gone');
+    refuses('an unknown ref to replace', ...chat, '--call', 'M1/作業/新規', '--topic', 't', '--replace', 'gone');
     refuses('a pending row to replace', ...chat, '--replace', '-');
-    refuses('--replace without a ref', ...chat, '--call', 'New', '--topic', 't', '--replace');
+    refuses('--replace without a ref', ...chat, '--call', 'M1/作業/新規', '--topic', 't', '--replace');
     refuses('--call without a name', ...chat, '--replace', 'r1', '--call');
     refuses('a chat that replaces itself', '--session', 's1', '--ref', 'r1', '--replace', 'r1');
     refuses('a takeover with the name of a third chat', ...chat, '--replace', 'r1', '--call', 'beta');
     refuses('no call name without --replace', ...chat, '--topic', 't');
     refuses('a taken call name with spaces around it', ...chat, '--call', ' Alpha\n', '--topic', 't');
     refuses('a call name of spaces', ...chat, '--call', '  ', '--topic', 't');
-    refuses('--replace=<ref>', ...chat, '--call', 'New', '--topic', 't', '--replace=r1');
-    refuses('a misspelled option', ...chat, '--call', 'New', '--topic', 't', '--replce', 'r1');
-    refuses('an extra argument', ...chat, '--call', 'New', '--topic', 't', 'r1');
+    refuses('--replace=<ref>', ...chat, '--call', 'M1/作業/新規', '--topic', 't', '--replace=r1');
+    refuses('a misspelled option', ...chat, '--call', 'M1/作業/新規', '--topic', 't', '--replce', 'r1');
+    refuses('an extra argument', ...chat, '--call', 'M1/作業/新規', '--topic', 't', 'r1');
     check('resolve ignores spaces around the name', run('resolve', ' alpha ').stdout === 'r1\n');
     fs.appendFileSync(file, '| Delta | r4 | broken |\n');
     refuses('an unreadable row', ...chat, '--call', 'Delta', '--topic', 't');
@@ -699,8 +907,8 @@ function setSelfTest(dir) {
         && list(archive) === 's1=Alpha/r1');
     start();
     check('a takeover under another name archives the old row too',
-        set(...chat, '--replace', 'r1', '--call', 'Gamma', '--topic', 't').status === 0
-        && list(file) === 's2=Beta/r2,p1=(not set)/-,n1=Gamma/r9' && list(archive) === 's1=Alpha/r1');
+        set(...chat, '--replace', 'r1', '--call', 'M1/作業/別名', '--topic', 't').status === 0
+        && list(file) === 's2=Beta/r2,p1=(not set)/-,n1=M1/作業/別名/r9' && list(archive) === 's1=Alpha/r1');
     start();
     // The priority follows a takeover, and what the queue answers never changes the registration.
     env = { CHAT_REGISTRY_JOB_QUEUE: queue };
@@ -724,7 +932,7 @@ function setSelfTest(dir) {
     check('a ref of two sessions hands nothing over', shared.status === 0 && shared.stdout.includes('belongs to 2 sessions')
         && list(file) === 'p1=(not set)/-,n1=Beta/r9' && read(calls) === null);
     start();
-    const fresh = set(...chat, '--call', 'New', '--topic', 't');
+    const fresh = set(...chat, '--call', 'M1/作業/新規', '--topic', 't');
     check('a new chat asks the queue for nothing', fresh.status === 0 && read(calls) === null
         && !fresh.stdout.includes('priority'));
     env = {};
@@ -752,11 +960,157 @@ function setSelfTest(dir) {
     set('--session', 's2', '--ref', 'r2', '--call', 'Beta', '--topic', 't', '--role', 'manager');
     check('a takeover between two roles takes the role of the old chat',
         set('--session', 's2', '--ref', 'r2', '--replace', 'r9').status === 0 && roles() === 's2=batch,p1=');
-    check('a takeover from a work chat keeps the own role', set(...chat, '--call', 'New', '--topic', 't').status === 0
+    check('a takeover from a work chat keeps the own role', set(...chat, '--call', 'M1/作業/新規', '--topic', 't').status === 0
         && set('--session', 's2', '--ref', 'r2', '--replace', 'r9').status === 0 && roles() === 's2=batch,p1=');
-    set(...chat, '--replace', 'r2', '--call', 'Alpha');
-    check('--role work removes the role', set(...chat, '--call', 'Alpha', '--topic', 't', '--role', 'work').status === 0
+    set(...chat, '--replace', 'r2', '--call', 'M1/作業/新規');
+    check('--role work removes the role', set(...chat, '--call', 'M1/作業/新規', '--topic', 't', '--role', 'work').status === 0
         && roles() === 'p1=,n1=' && !read(file).includes('role='));
+
+    // The naming rule holds for new names only.
+    for (const name of ['マネージャー', '雑談', 'M1/統合', 'M1/作業/分割/checked', 'IR/設計/C/演算子マクロ', 'IR/実装/C++',
+        'M1/設計/using の作り直し']) {
+        start();
+        const result = set(...chat, '--call', name, '--topic', 't');
+        check(`the name "${name}" is accepted`, result.status === 0 && rowsOf(file)[3].call === name);
+    }
+    for (const name of ['掃除', 'M1統合', 'M1/統合/', '/M1/統合', '整理/worktree', '設計/整理/台帳', 'IR/C++', 'M1 作業 分割',
+        'M1/作業/分割/checked/if', 'M1//作業', 'M1/作業//分割', 'M1/ 作業/分割', 'M1/作業/分割　/checked', 'M1/作業/残り', 'M1/統合/A',
+        'IR/設計/A1', '★マネージャー', 'IR/設計/分解代入【終了】', 'IR/設計/分解代入(3代目)', 'IR/設計/分解代入 (fork)',
+        'IR/設計/a:b', 'IR/設計/a\\b']) {
+        start();
+        check(`the refusal of "${name}" names the rule`,
+            refuses(`the name "${name}"`, ...chat, '--call', name, '--topic', 't').includes('naming rule'));
+    }
+    start();
+    refuses('a takeover with a new name that breaks the rule', ...chat, '--replace', 'r1', '--call', 'Gamma');
+    check('a takeover may repeat the old name', set(...chat, '--replace', 'r1', '--call', 'Alpha').status === 0);
+    return failed;
+}
+
+// Returns the names of the failed checks of the compaction count, on transcripts in dir.
+function compactionSelfTest(dir) {
+    const failed = [];
+    const check = (name, passed) => { if (!passed) failed.push(name); };
+    const file = path.join(dir, 'compaction-case.md');
+    const project = path.join(dir, 'claude', 'projects', 'some-project');
+    fs.mkdirSync(project, { recursive: true });
+    const run = (args, input = '') => spawnSync(process.execPath, [__filename, ...args], {
+        encoding: 'utf8', input, env: { ...process.env, CHAT_REGISTRY_FILE: file, CLAUDE_CONFIG_DIR: path.join(dir, 'claude') },
+    });
+    let next = 0;
+    const line = (record) => `${JSON.stringify({ uuid: `u${next++}`, timestamp: '2026-01-02T03:04:05.678Z', ...record })}\n`;
+    const reply = (tokens = 1000, more = {}) => line({
+        type: 'assistant', message: { usage: { input_tokens: 1, cache_read_input_tokens: tokens, cache_creation_input_tokens: 1000 } }, ...more,
+    });
+    const boundary = (more = {}) => line({ type: 'system', subtype: 'compact_boundary', ...more });
+    const summary = () => line({ type: 'user', isCompactSummary: true });
+    // A chat that was compacted n times and has replied since.
+    const compacted = (n) => reply()
+        + Array.from({ length: n }, () => boundary() + summary() + reply()).join('');
+    const transcript = path.join(project, 'c1.jsonl');
+    const added = (text, source = 'compact', more = {}) => {
+        fs.writeFileSync(transcript, text);
+        const result = run(['--hook'], JSON.stringify({ session_id: 'c1', source, transcript_path: transcript, ...more }));
+        const context = result.status === 0 ? JSON.parse(result.stdout).hookSpecificOutput.additionalContext : '';
+        // The other instructions must be there in every case.
+        if (!context.includes('--session c1 ') || !context.includes('Do not merge')) return 'instructions lost';
+        return context.split('\n').filter((l) => l.startsWith('[Compactions]')).join('\n');
+    };
+    const says = (n) => new RegExp(`compacted ${n} times .*next break.*handoff file.*button.*tell the user`);
+    save(file, { before: [], rows: [], after: [] });
+
+    // The compaction that runs the hook is not in the file yet, so n records and a reply after them are n + 1. The
+    // numbers are written out here on purpose: a changed limit must fail.
+    check('the first compaction says nothing', added(compacted(0)) === '');
+    check('the second compaction says nothing', added(compacted(1)) === '');
+    check('the third compaction asks for a handover', says(3).test(added(compacted(2))));
+    check('the fourth compaction asks again', says(4).test(added(compacted(3))));
+    check('a running compaction that is recorded already counts once',
+        added(compacted(1) + boundary() + summary()) === ''
+        && says(3).test(added(compacted(2) + boundary() + summary())));
+    check('a resume and a start say nothing', added(compacted(5), 'resume') === ''
+        && added(compacted(5), 'startup') === '');
+
+    check('the compaction of a subagent says nothing', added(compacted(5), 'compact', { agent_id: 'a1' }) === ''
+        && added('', 'compact', { agent_id: 'a1' }) === '');
+    // A fork that starts with a compaction lacks the earlier ones: its count is a lower bound.
+    const forked = (n) => boundary() + summary() + reply() + compacted(n).slice(reply().length);
+    check('a fork below the limit is unknown', /is unknown: at least 2,/.test(added(forked(0))));
+    check('a fork at the limit asks for a handover', says(3).test(added(forked(1)).replace('at least ', ''))
+        && added(forked(1)).includes('compacted at least 3 times'));
+
+    // What does not count: a copy of a record, a subagent, a quoted record, a broken reply, a line still being written.
+    const copy = boundary();
+    const quoted = line({ type: 'user', message: { content: boundary() + summary() } });
+    check('only compactions of the chat itself count', added(reply() + copy + summary() + copy + reply() + quoted
+        + boundary({ isSidechain: true }) + reply(1, { isSidechain: true }) + '{"type":"assistant",\n' + boundary().slice(0, -3)) === '');
+    check('a copied record does not hide the reply before it',
+        says(3).test(added(compacted(1) + copy + summary() + reply() + copy)));
+    check('a reply of a subagent does not show a running compaction',
+        added(compacted(1) + boundary() + summary() + reply(1, { isSidechain: true })) === '');
+
+    // A count that is not certain is unknown, never a number.
+    const unknown = (text) => /is unknown: ./.test(added(text));
+    check('a broken compaction record is unknown', unknown(compacted(1) + `${boundary().slice(0, -3)}\n` + reply()));
+    check('a record broken inside its name is unknown',
+        unknown(compacted(1) + `${boundary().slice(0, -9)}\n` + summary()));
+    check('an empty transcript is unknown', unknown(''));
+    check('a transcript in another format is unknown', unknown(compacted(4).replaceAll('"type"', '"kind"')));
+    check('a renamed compaction record is unknown', unknown(compacted(4).replaceAll('compact_boundary', 'compacted')));
+    const hookRecord = line({ type: 'attachment', attachment: { hookName: 'SessionStart:compact' } });
+    check('a compaction that only its hook shows is unknown', unknown(reply() + hookRecord + reply()));
+    check('text that is not JSON is unknown', unknown('compact_boundary\nassistant\n'));
+    const hook = (input) => run(['--hook'], JSON.stringify({ session_id: 'c1', source: 'compact', ...input }));
+    for (const input of [{}, { transcript_path: 1 }, { transcript_path: path.join(dir, 'gone.jsonl') },
+        { transcript_path: dir }]) {
+        const result = hook(input);
+        check(`the hook works with the transcript ${typeof input.transcript_path}`, result.status === 0
+            && result.stdout.includes('is unknown: ') && !result.stdout.includes('gone.jsonl') && result.stdout.includes('Do not merge'));
+    }
+    let slow = '';
+    try { readCompactions(transcript, -1, true); } catch (err) { slow = err.message; }
+    check('a transcript that takes too long is unknown', slow.includes('takes too long'));
+    // A line that is longer than one read arrives whole.
+    check('a long line is read whole', says(3).test(added(line({ type: 'user', text: 'x'.repeat(9 << 20) })
+        + compacted(1) + boundary({ text: 'y'.repeat(5 << 20) }) + summary() + reply())));
+
+    // The list: the active chats of the registry, the most compacted first.
+    const row = (session, state = 'active, confirmed') => ({
+        call: `M1/作業/${session}`, ref: `r-${session}`, session, topic: 't', state,
+    });
+    const write = (session, text) => fs.writeFileSync(path.join(project, `${session}.jsonl`), text);
+    write('l0', compacted(0));
+    write('l2', compacted(2) + reply(41000));
+    write('l3', compacted(3) + reply(0, { message: { usage: { input_tokens: 0 } } }));
+    write('l4', compacted(3) + boundary() + summary());
+    write('fork', forked(3));
+    write('ended', compacted(9));
+    // The same session in two project folders: the newest file wins.
+    const other = path.join(dir, 'claude', 'projects', 'a-project');
+    fs.mkdirSync(other);
+    fs.writeFileSync(path.join(other, 'l3.jsonl'), compacted(7));
+    const old = new Date(Date.now() - 60000);
+    fs.utimesSync(path.join(other, 'l3.jsonl'), old, old);
+    // A session ID that is a path must not leave the project folders.
+    fs.writeFileSync(path.join(dir, 'claude', 'projects', 'outside.jsonl'), compacted(8));
+    write('broken', '{\n');
+    save(file, { before: [], after: [], rows: [row('gone'), row('l0'), row('l2'), row('l3'), row('l4'), row('broken'),
+        row('fork'), row('../outside'), row('ended', 'ended'), { ...row('l2'), ref: '-' }] });
+    const list = run(['compactions']);
+    const cells = list.stdout.trim().split('\n').slice(2).map((l) => l.split('|').slice(1, -1).map((c) => c.trim()));
+    const time = localTime('2026-01-02T03:04:05.678Z');
+    check('the list shows the counted chats', list.status === 0 && JSON.stringify(cells.slice(0, 5)) === JSON.stringify([
+        ['yes', 'M1/作業/l4', 'r-l4', '4', 'unknown', time],
+        ['yes', 'M1/作業/fork', 'r-fork', 'at least 4', '2k', time],
+        ['yes', 'M1/作業/l3', 'r-l3', '3', '2k', time],
+        ['', 'M1/作業/l2', 'r-l2', '2', '42k', time],
+        ['', 'M1/作業/l0', 'r-l0', '0', '2k', '-'],
+    ]));
+    check('the list shows unknown chats without a number', cells.length === 8 && cells.slice(5).every((c) => c[0] === ''
+        && /^unknown \(.+\)$/.test(c[3]) && c[4] === 'unknown' && c[5] === 'unknown'));
+    check('the list refuses an argument', run(['compactions', 'x']).status === 1
+        && run(['compactions', 'compactions']).status === 1
+        && run(['compactions', '--json']).status === 1);
     return failed;
 }
 
@@ -806,7 +1160,7 @@ function selfTest() {
     ok = ok && JSON.stringify(shown()) === JSON.stringify(kept);
     save(file, { before: header.slice(0, 4), rows: [], after: [] });
     ok = ok && shown().length === 0;
-    const failed = [...archiveSelfTest(dir), ...setSelfTest(dir)];
+    const failed = [...archiveSelfTest(dir), ...setSelfTest(dir), ...compactionSelfTest(dir)];
     for (const name of failed) console.error(`failed: ${name}`);
     ok = ok && failed.length === 0;
     fs.rmSync(dir, { recursive: true, force: true });
@@ -823,6 +1177,7 @@ function main(argv) {
     if (cmd === 'set') return runSet(opts);
     if (cmd === 'resolve') return runResolve(opts._[1]);
     if (cmd === 'archive') return runArchive(argv.slice(argv.indexOf('archive') + 1));
+    if (cmd === 'compactions') return runCompactions(argv.slice(argv.indexOf(cmd) + 1));
     if (cmd === 'show') {
         // Through load, so that rows still only in the older registry.md are shown as resolve sees them.
         const model = load(registryPath());

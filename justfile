@@ -103,6 +103,14 @@ test-gpu-trap pause_ms="3000" *args="":
 fuzz-diff profile="cpu" minutes="5" *args="":
     {{queue}} --weight 2 -- node scripts/human/fuzz-differential.js --profile {{profile}} --minutes {{minutes}} {{args}}
 
+# Compare every pair (strength 3: every triple) of expression forms, places, types and split points with C# on the CPU
+fuzz-matrix strength="2" *args="":
+    {{queue}} --weight 2 -- node scripts/human/fuzz-differential.js matrix --strength {{strength}} {{args}}
+
+# Build and run hand-written probe kernels on the managed and native CPU paths and compare them with C#; see --help
+probe *args:
+    {{queue}} -- dotnet run --project tools/probe -- {{args}}
+
 # Compare generated C++/CUDA of a base ref and the working tree on fuzzer kernels
 fuzz-compare base="origin/main" batches="20" *args="":
     {{queue}} --weight 2 -- node scripts/human/fuzz-differential.js --compare-base {{base}} \

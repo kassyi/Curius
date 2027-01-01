@@ -191,10 +191,18 @@ internal static class SplicedCallWalker
 
         var isLoop = macro.Kind == GpuMacroKind.ForUnroll;
         var spliced = new SplicedBody(SplicedBodyKind.Macro, body.Syntax, body.Symbol.Parameters,
-            HasUniformIndex: isLoop);
+            HasUniformIndex: isLoop, CallGraph: graph, Context: GetContext(invocation, macro));
         SplicedBodySplicer.SpliceGraph(context, spliced, graph.GetAnonymousFunctionControlFlowGraphInScope(body), gaps,
             isLoop);
     }
+
+    // ref ctx of Gpu.ForUnroll(ref ctx, start, count, body)
+    private static IArgumentOperation? GetContext(IInvocationOperation invocation, GpuMacroCall macro) =>
+        macro.HasContext
+            ? invocation.Arguments
+                .AsStackEnumerable()
+                .FirstOrDefault(static argument => argument.Parameter?.Ordinal == 0)
+            : null;
 
     // The arguments other than the body, walked; the body lambda, when the call has one
     private static IFlowAnonymousFunctionOperation? WalkMacroArguments(SplicedFlowContext context,

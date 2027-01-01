@@ -23,7 +23,9 @@ internal static class IrCppSupportLeaves
             // of that position yet
             IrDefaultValue => IrSupport.Unspelled("Default"),
             // A discard is part of the spelling of an assignment target or an out argument, never a value of its own
-            IrDiscard => IrSupport.Unspelled("Discard"),
+            IrDiscard => parent is IrAssignment assignment && assignment.Target == node
+                ? IrSupport.Spelled("AssignmentTarget")
+                : IrSupport.Unspelled("Discard"),
             IrRuntimeCall => IrSupport.Unspelled("NotInBody"),
             IrOpaqueExpression => IrSupport.Unspelled("Opaque"),
             _ => null

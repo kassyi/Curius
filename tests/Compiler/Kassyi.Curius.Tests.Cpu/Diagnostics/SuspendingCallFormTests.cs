@@ -70,15 +70,51 @@ public class SuspendingCallFormTests
         var relay = GetFunction("FrameRelay", "Relays");
         var fileLocal = GetFunction("FileLocalHolder", "HoldsFileLocal");
 
-        var plan = ManagedStateMachineAvailability.PlanCallFrames([relay, shared], within, s_compilation, out var none);
-        var missing = ManagedStateMachineAvailability.PlanCallFrames([shared, fileLocal], within, s_compilation,
-            out var unavailable);
+        var plan = ManagedStateMachineAvailability.PlanCallFrames([relay, shared], within, isUnsafe: false,
+            s_compilation, out var none);
+        var missing = ManagedStateMachineAvailability.PlanCallFrames([shared, fileLocal], within, isUnsafe: false,
+            s_compilation, out var unavailable);
 
         Assert.Equal([new ManagedCallFrame(relay, false), new ManagedCallFrame(shared, true)], plan);
         Assert.Null(none);
         Assert.Null(missing);
         Assert.True(SymbolEqualityComparer.Default.Equals(fileLocal, unavailable));
     }
+
+    private static readonly Compilation s_unsafeCompilation = RoslynTestUtility.CreateCompilation(
+        RoslynTestUtility.ReadTestCase("Analyzers/SuspendingCallUnsafeFrame.cs")
+    );
+
+    // An unsafe frame is a struct and a safe one a class. A class runs the struct through its entries, a struct creates
+    // the class on first use, and frames of one kind hold each other directly
+    [Theory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData("UnsafeFrameOwner", "InUnsafeClass", false, true, false, true)]
+    [InlineData("UnsafeFrameOwner", "InUnsafeClass", true, false, false, true)]
+    [InlineData("UnsafeFrameOwner", "HoldsPrivate", false, true, false, true)]
+    [InlineData("UnsafeFrameOwner", "HoldsPrivate", true, true, false, true)]
+    [InlineData("SafeFrameOwner", "Safe", false, false, false, false)]
+    [InlineData("SafeFrameOwner", "Safe", true, false, true, false)]
+    [InlineData("SafeFrameOwner", "UnsafeModifier", false, true, false, true)]
+    [InlineData("SafeFrameOwner", "PrivateUnsafeBlock", false, true, false, true)]
+    [InlineData("SafeFrameOwner", "PrivateUnsafeBlock", true, false, false, true)]
+    public void PlanCallFrames_UnsafeAndSafeFrames_HoldsEachKindInAFormThatFits(string calleeClass, string callee,
+        bool isUnsafeCaller, bool throughEntry, bool createdOnUse, bool emitsEntries)
+    {
+        var within = GetUnsafeCaseType("SafeFrameOwner");
+        var function = GetUnsafeCaseType(calleeClass).GetMembers(callee).OfType<IMethodSymbol>().Single();
+
+        var plan = ManagedStateMachineAvailability.PlanCallFrames([function], within, isUnsafeCaller,
+            s_unsafeCompilation, out _);
+
+        Assert.Equal([new ManagedCallFrame(function, throughEntry, createdOnUse)], plan);
+        var frame = ManagedStateMachineAvailability.GetFrameAccessibility(function, s_unsafeCompilation);
+        Assert.Equal(emitsEntries,
+            ManagedStateMachineAvailability.EmitsEntries(function, frame, s_unsafeCompilation));
+    }
+
+    private static INamedTypeSymbol GetUnsafeCaseType(string name) =>
+        Assert.IsAssignableFrom<INamedTypeSymbol>(s_unsafeCompilation.GetTypeByMetadataName(Namespace + name));
 
     private static readonly Compilation s_protectedCompilation = RoslynTestUtility.CreateCompilation(
         RoslynTestUtility.ReadTestCase("Analyzers/SuspendingCallProtectedFrame.cs")

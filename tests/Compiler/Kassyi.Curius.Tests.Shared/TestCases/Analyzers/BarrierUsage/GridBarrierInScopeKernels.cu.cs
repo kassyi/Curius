@@ -68,9 +68,9 @@ public static unsafe partial class GridBarrierInScopeKernels
         }
     }
 
-    // A nested block moves its statements into the enclosing block, so a using declaration after the call is in scope
+    // The scope of the declaration starts after the call, in a nested block too
     [GpuKernel(Cooperative = true)]
-    [SkipSnapshotConsistency("Sad Path")]
+    [SkipSnapshotConsistency("Happy Path")]
     public static void NestedBlockUsingDeclarationKernel(int[] data)
     {
         {

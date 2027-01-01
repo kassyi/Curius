@@ -51,7 +51,7 @@ internal static class CompareTools
             psi.ArgumentList.Add(argument);
         }
 
-        int exitCode = FuzzRunProcess.RunWithStartInfo(
+        int exitCode = KernelBatchProcess.RunWithStartInfo(
             psi,
             out string stdout,
             out string stderr,
@@ -160,8 +160,8 @@ internal sealed class CompareSide
     {
         _directory = directory;
         Directory.CreateDirectory(directory);
-        string relRepo = FuzzBatchWorkspaceWriter.NormalizeSlashes(Path.GetRelativePath(directory, repoRoot));
-        File.WriteAllText(Path.Combine(directory, "Directory.Build.props"), FuzzBatchWorkspaceWriter.BuildDirectoryBuildProps(), s_utf8NoBom);
+        string relRepo = KernelBatchWorkspace.NormalizeSlashes(Path.GetRelativePath(directory, repoRoot));
+        File.WriteAllText(Path.Combine(directory, "Directory.Build.props"), KernelBatchWorkspace.BuildDirectoryBuildProps(), s_utf8NoBom);
         File.WriteAllText(Path.Combine(directory, "FuzzCompareCpu.csproj"), BuildProjectXml("Cpu", relRepo), s_utf8NoBom);
         File.WriteAllText(Path.Combine(directory, "FuzzCompareCuda.csproj"), BuildProjectXml("Cuda", relRepo), s_utf8NoBom);
     }
@@ -174,8 +174,8 @@ internal sealed class CompareSide
     internal GeneratorBuildResult Build(string dialect, string kernelsSource)
     {
         string projectName = $"FuzzCompare{dialect}";
-        string objDir = Path.Combine(_directory, "obj", FuzzHostOs.Name, projectName, "Debug", "net10.0");
-        string binDir = Path.Combine(_directory, "bin", FuzzHostOs.Name, projectName, "Debug", "net10.0");
+        string objDir = Path.Combine(_directory, "obj", KernelBatchHostOs.Name, projectName, "Debug", "net10.0");
+        string binDir = Path.Combine(_directory, "bin", KernelBatchHostOs.Name, projectName, "Debug", "net10.0");
         string extension = string.Equals(dialect, "Cuda", StringComparison.Ordinal) ? "cu" : "cpp";
         string nativeModulePath = Path.Combine(objDir, $"Kassyi.Curius.Kernels_{projectName}.g.{extension}");
         string generatedDir = Path.Combine(objDir, "generated", "Kassyi.Curius.Compiler");
@@ -192,7 +192,7 @@ internal sealed class CompareSide
             "build", Path.Combine(_directory, $"{projectName}.csproj"), "-c", "Debug", "-m:1", "-nodeReuse:false",
             "--no-dependencies", "-p:CuriusSkipCpuCompilation=true", "-p:CuriusSkipCudaCompilation=true",
         };
-        if (File.Exists(Path.Combine(_directory, "obj", FuzzHostOs.Name, projectName, "project.assets.json")))
+        if (File.Exists(Path.Combine(_directory, "obj", KernelBatchHostOs.Name, projectName, "project.assets.json")))
         {
             args.Add("--no-restore");
         }
@@ -299,14 +299,4 @@ internal sealed class CompareSide
 
             """;
     }
-}
-
-/// <summary>The <c>bin/&lt;os&gt;</c> and <c>obj/&lt;os&gt;</c> folder name of this host, as <c>Directory.Build.props</c> sets <c>CuriusHostOs</c>.</summary>
-internal static class FuzzHostOs
-{
-    /// <summary>Gets <c>win</c>, <c>linux</c>, <c>osx</c> or <c>unix</c>.</summary>
-    internal static string Name { get; } =
-        OperatingSystem.IsWindows() ? "win" :
-        OperatingSystem.IsLinux() ? "linux" :
-        OperatingSystem.IsMacOS() ? "osx" : "unix";
 }

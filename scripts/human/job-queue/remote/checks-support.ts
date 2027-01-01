@@ -32,6 +32,8 @@ export function makeRemote(overrides: Partial<RemoteSpec> = {}): RemoteSpec {
     maxJobMinutes: 30,
     sshOptions: ["-o", "ConnectTimeout=5"],
     keepBuildServersWarm: true,
+    folders: 1,
+    minFreeMb: 40 * 1024,
     probe: null,
     ...overrides,
   };
@@ -105,6 +107,8 @@ export class FakeRemoteTransport implements RemoteTransport {
     stderr: "",
   });
   binaryHandler: (script: string, signal?: AbortSignal) => Buffer | null | Promise<Buffer | null> = () => null;
+  /** Reported as the reason when `binaryHandler` returns null. */
+  binaryFailure = "";
   uploadHandler: (
     files: readonly string[],
     signal?: AbortSignal,
@@ -127,8 +131,17 @@ export class FakeRemoteTransport implements RemoteTransport {
     return await this.execHandler(script, signal);
   }
 
-  async execBinary(script: string, _maxBytes: number, signal?: AbortSignal): Promise<Buffer | null> {
-    return await this.binaryHandler(script, signal);
+  async execBinary(
+    script: string,
+    _maxBytes: number,
+    signal?: AbortSignal,
+    onFailure?: (reason: string) => void,
+  ): Promise<Buffer | null> {
+    const payload = await this.binaryHandler(script, signal);
+    if (payload === null && this.binaryFailure !== "") {
+      onFailure?.(this.binaryFailure);
+    }
+    return payload;
   }
 
   async streamUpload(

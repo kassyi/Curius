@@ -1152,9 +1152,6 @@ __curius_using_resource_4.__curius_dispose();
 __curius_ty_MemberCopyRepro__Key __curius_id_6_keys[2]{};
 __curius_sort_comparable(__curius_id_6_keys,[](auto& __curius_left, auto& __curius_right) {return __curius_left.__curius_compare_to(__curius_right);});
 __curius_array_at(__curius_id_0_log, 2, 1101107496u)=__curius_add_i32(__curius_add_i32(__curius_id_3_c.__curius_mb_V,__curius_id_4_d.__curius_mb_V),__curius_id_6_keys[0].__curius_mb_V);
-__curius_state=-1;
-goto __curius_using_exit_1_0;
-goto __curius_using_done_1;
 }
 catch (...)
 {
@@ -1170,12 +1167,10 @@ __curius_using_dispose_failed();
 __curius_using_leave(__curius_using_outer);
 throw;
 }
-__curius_using_exit_1_0:
-__curius_id_2_b.__curius_dispose();
-return;
-__curius_using_done_1:
 __curius_id_2_b.__curius_dispose();
 }
+__curius_state=-1;
+return;
 }
 }
 #undef __curius_state
@@ -1410,52 +1405,42 @@ auto __curius_seq_2 = __curius_add_i32(__curius_seq_0,__curius_seq_1);
 auto __curius_seq_3 = __curius_fn_MemberCopyRepro__Sums__Twice(4);
 return __curius_add_i32(__curius_seq_2,__curius_seq_3);
 }());
+}
+catch (...)
+{
+int __curius_using_outer = __curius_using_enter();
+try
+{
+__curius_id_2_b.__curius_dispose();
+}
+catch (...)
+{
+__curius_using_dispose_failed();
+}
+__curius_using_leave(__curius_using_outer);
+throw;
+}
+__curius_id_2_b.__curius_dispose();
+}
+}
+catch (...)
+{
+int __curius_using_outer = __curius_using_enter();
+try
+{
+__curius_id_1_a.__curius_dispose();
+}
+catch (...)
+{
+__curius_using_dispose_failed();
+}
+__curius_using_leave(__curius_using_outer);
+throw;
+}
+__curius_id_1_a.__curius_dispose();
+}
 __curius_state=-1;
-goto __curius_using_exit_1_0;
-goto __curius_using_done_1;
-}
-catch (...)
-{
-int __curius_using_outer = __curius_using_enter();
-try
-{
-__curius_id_2_b.__curius_dispose();
-}
-catch (...)
-{
-__curius_using_dispose_failed();
-}
-__curius_using_leave(__curius_using_outer);
-throw;
-}
-__curius_using_exit_1_0:
-__curius_id_2_b.__curius_dispose();
-goto __curius_using_exit_0_0;
-__curius_using_done_1:
-__curius_id_2_b.__curius_dispose();
-}
-goto __curius_using_done_0;
-}
-catch (...)
-{
-int __curius_using_outer = __curius_using_enter();
-try
-{
-__curius_id_1_a.__curius_dispose();
-}
-catch (...)
-{
-__curius_using_dispose_failed();
-}
-__curius_using_leave(__curius_using_outer);
-throw;
-}
-__curius_using_exit_0_0:
-__curius_id_1_a.__curius_dispose();
 return;
-__curius_using_done_0:
-__curius_id_1_a.__curius_dispose();
-}
 }
 }
 #undef __curius_state
@@ -1564,21 +1549,30 @@ switch (__curius_ctx.__curius_state)
 {
 case 0:
 {
-using var a = new global::MemberCopyRepro.OnlyDivides
+using (var a = new global::MemberCopyRepro.OnlyDivides
 {
 Log = log,
 Two = 2
-};
+}
+
+)
+{
+{
 global::MemberCopyRepro.Copied b = new global::MemberCopyRepro.Copied
 {
 Log = log
 };
 using global::MemberCopyRepro.Copied.__curius_managed_using_MemberCopyRepro__Copied__Dispose __curius_using_resource_0 = new global::MemberCopyRepro.Copied.__curius_managed_using_MemberCopyRepro__Copied__Dispose(ref b);
+{
 var c = new global::MemberCopyRepro.WithProperties
 {
 V = 5
 };
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(log, 1, c.__curius_managed_property_Copied + "Backed".Length + global::MemberCopyRepro.Sums.__curius_managed_MemberCopyRepro__Sums__Twice(4), __curius_race_first_site_sm_MemberCopyRepro__Kernels__NotReported);
+}
+}
+}
+
 __curius_ctx.__curius_state = -1;
 return;
 }

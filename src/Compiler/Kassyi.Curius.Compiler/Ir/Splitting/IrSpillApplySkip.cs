@@ -29,6 +29,13 @@ internal enum IrSpillApplySkip
     UserDefinedImplicitConversionSpill,
 
     /// <summary>
+    /// An operand evaluated before a split is a conversion that can throw and that no one wrote: an element of a tuple
+    /// literal cast as a whole (<c>checked(((byte, byte))(i, j))</c>). A copy of the operand's syntax would run it
+    /// after the split.
+    /// </summary>
+    InsertedExplicitConversionSpill,
+
+    /// <summary>
     /// A node evaluated before a split, or replaced by a temporary, stands for no syntax of its own (a default
     /// argument, the array of a <see langword="params"/> argument, an implicit receiver), other than an implicit
     /// conversion without a user-defined operator: a copy of its syntax would be a different expression.

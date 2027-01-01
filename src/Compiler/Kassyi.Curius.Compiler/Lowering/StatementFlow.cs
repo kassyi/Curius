@@ -16,6 +16,12 @@ internal readonly record struct FlowNode(SyntaxNode? Syntax, FlowNodeKind Kind);
 /// <summary>
 /// Statement-level control-flow graph of a lowered method body, folding C# constant boolean conditions.
 /// </summary>
+/// <remarks>
+/// With <c>enterScopedStatements</c>, the statements inside a <c>using</c> or <c>fixed</c> statement are nodes of their
+/// own. Without it, such a statement is one node, from which the jumps in its body leave: a lane that leaves a loop
+/// inside it has left the loop at the statement after it. The state machine reads the graph this way, because it cannot
+/// split inside the statement.
+/// </remarks>
 internal sealed class StatementFlow
 {
     private static readonly FlowNode s_endNode = new(null, FlowNodeKind.End);
@@ -363,7 +369,12 @@ internal sealed class StatementFlow
                     _pendingJumps.Add(new PendingJump(node, inner, Container: null));
                     break;
                 default:
-                    AddEdge(node, after);
+                    if (ScopedBodyOf(inner) is not { } scopedBody ||
+                        StatementFlow.ReachesEnd(scopedBody, constantCondition, enterScopedStatements: true))
+                    {
+                        AddEdge(node, after);
+                    }
+
                     if (inner is not LocalFunctionStatementSyntax)
                     {
                         foreach (var descendant in inner.DescendantNodes(static n =>
@@ -382,6 +393,14 @@ internal sealed class StatementFlow
 
             return node;
         }
+
+        private static StatementSyntax? ScopedBodyOf(StatementSyntax statement) =>
+            statement switch
+            {
+                UsingStatementSyntax usingStatement => usingStatement.Statement,
+                FixedStatementSyntax fixedStatement => fixedStatement.Statement,
+                _ => null
+            };
 
         private void ResolveJump(PendingJump pending)
         {

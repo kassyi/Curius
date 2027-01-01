@@ -5,12 +5,15 @@
 
 import type { ChildProcess } from "node:child_process";
 import * as crypto from "node:crypto";
+import * as fs from "node:fs";
 import * as path from "node:path";
 import type { QuarantineSummary } from "../protocol.ts";
+import { errorMessage } from "../history.ts";
 import type { ShellResult } from "../shell.ts";
 import { prefix, resolveStateDirectory } from "../system.ts";
 import {
   ArtifactCollector,
+  type PullArtifactsResult,
   pruneQuarantineDirs,
   QuarantineFolderName,
   RemoteStreamSanitizer,
@@ -18,13 +21,15 @@ import {
   sanitizeRemoteLogText,
   validateQuarantineRootAncestors,
 } from "./artifact-collector.ts";
+import { enterCleanRun, leaveCleanRun } from "./clean-run.ts";
 import type { RemoteCommandPlan } from "./command-translator.ts";
-import { LogWriteBack } from "./log-writeback.ts";
+import { WorkerFolders } from "./folders.ts";
+import { LogWriteBack, writeLocal } from "./log-writeback.ts";
 import { EmptyRemoteRules, type ResolvedRemoteRules } from "./rules.ts";
 import {
   bashQuote,
   bashWorkspaceExpr,
-  RemoteLockFile,
+  lockWorkspaceLines,
   RemoteManifestDigestFile,
   RemoteManifestSha256File,
   RemoteWorkspaceMarkerFile,
@@ -54,6 +59,9 @@ export interface ExecScriptOptions {
   execStartToken?: string;
 }
 
+/** Processes that hash the synced files before a run: 8,228 files took 0.67 s in one and 0.27 s in four. */
+const HashCheckLanes = 4;
+
 function escapeSedBre(literal: string): string {
   return literal.replace(/[\\/.*[\]^$]/g, "\\$&");
 }
@@ -67,6 +75,27 @@ function buildCleanupLines(remoteRules: ResolvedRemoteRules): string[] {
     }
   }
   return lines;
+}
+
+/**
+ * Checks every file of the manifest against its hash, in HashCheckLanes processes at once. A lane without a line is not
+ * started, because `sha256sum -c` fails on empty input.
+ */
+function buildHashCheckLines(): string[] {
+  const lane = `awk -v lane="$LANE" 'NR % ${HashCheckLanes} == lane' ${RemoteManifestSha256File}`;
+  return [
+    `HASH_LINES=$(awk 'END {print NR}' ${RemoteManifestSha256File})`,
+    'HASH_PIDS=""',
+    `for LANE in ${Array.from({ length: HashCheckLanes }, (_, i) => (i + 1) % HashCheckLanes).join(" ")}; do`,
+    '  if [ "$HASH_LINES" -le 0 ]; then break; fi',
+    "  HASH_LINES=$((HASH_LINES - 1))",
+    `  { LC_ALL=C ${lane} | sha256sum --quiet -c - >/dev/null 2>&1; } &`,
+    '  HASH_PIDS="$HASH_PIDS $!"',
+    "done",
+    "HASH_OK=1",
+    'for HASH_PID in $HASH_PIDS; do wait "$HASH_PID" || HASH_OK=0; done',
+    'if [ "$HASH_OK" != 1 ]; then exit 254; fi',
+  ];
 }
 
 /**
@@ -109,23 +138,23 @@ export function buildExecScript(options: ExecScriptOptions): string {
         `find . ${options.pruneExpr} | tr '\\0' '\\n' | LC_ALL=C sort > "$ACTUAL_LIST"`,
         'if ! cmp -s "$EXPECTED_LIST" "$ACTUAL_LIST"; then rm -f "$EXPECTED_LIST" "$ACTUAL_LIST"; exit 254; fi',
         'rm -f "$EXPECTED_LIST" "$ACTUAL_LIST"',
-        `if [ -s ${RemoteManifestSha256File} ] &&`,
-        `  ! sha256sum --quiet -c ${RemoteManifestSha256File} >/dev/null 2>&1; then`,
-        "  exit 254",
-        "fi",
+        ...buildHashCheckLines(),
       ].join("\n")
     : "";
 
   const bashCmd = bashQuote(options.plan.bashCommand);
+  const { cleanRun } = options.plan;
   return [
     "set -euo pipefail",
     `WS=${ws}`,
     `if [ ! -f "$WS/${RemoteWorkspaceMarkerFile}" ]; then exit 254; fi`,
-    `exec 9>"$WS/${RemoteLockFile}"`,
-    "flock 9",
-    `cd "$WS"`,
+    ...lockWorkspaceLines(),
     integrityCheck,
     ...buildCleanupLines(options.remoteRules),
+    options.plan.resultsOut !== undefined ? `rm -rf -- ${bashQuote(options.plan.resultsOut)}` : "",
+    ...(cleanRun !== undefined
+      ? enterCleanRun(cleanRun, options.plan.collectPaths, options.remoteRules.buildUseMarks)
+      : []),
     mkdirDirs,
     removeOldLogs,
     cdSubdir,
@@ -163,17 +192,70 @@ export function buildExecScript(options: ExecScriptOptions): string {
     'wait "$PUMP_OUT" "$PUMP_ERR" 2>/dev/null || true',
     "exec 7<&- 8<&- 3<&-",
     'rm -rf "$FIFO_DIR"',
+    ...(cleanRun !== undefined ? leaveCleanRun(options.plan.collectPaths) : []),
     "exit $RC",
   ]
     .filter(Boolean)
     .join("\n");
 }
 
+function countFiles(folder: string): number {
+  if (!fs.existsSync(folder)) {
+    return 0;
+  }
+  return fs.readdirSync(folder, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile()).length;
+}
+
+/** Copies the results of a declared script into its worktree; false when some are missing there. */
+function copyResults(
+  worktree: string,
+  out: string,
+  pulled: PullArtifactsResult,
+  remoteName: string,
+  cutOff: string | null,
+): boolean {
+  const below = (file: string): boolean => file.startsWith(`${out}/`);
+  const problems = pulled.rejectedFiles.filter((f) => below(f.path)).map((f) => `${f.path}: ${f.reason}`);
+  if (!pulled.complete || pulled.quarantineBlocked === true) {
+    problems.push("not all files arrived");
+  }
+  if (cutOff !== null) {
+    problems.push(`the run ${cutOff}`);
+  }
+  let copied = 0;
+  for (const file of pulled.writtenFiles.filter(below)) {
+    try {
+      writeLocal({ root: worktree, local: file }, fs.readFileSync(path.join(pulled.quarantineDir, ...file.split("/"))));
+      copied++;
+    } catch (error) {
+      problems.push(`${file}: ${errorMessage(error)}`);
+    }
+  }
+  if (copied === 0 && problems.length === 0) {
+    problems.push("the script wrote no result file there");
+  }
+  let older = 0;
+  try {
+    older = countFiles(path.join(worktree, ...out.split("/"))) - copied;
+  } catch (error) {
+    problems.push(`${out}: ${errorMessage(error)}`); // no folder any more
+  }
+  prefix(
+    `remote ${remoteName}: copied ${copied} result file(s) to ${out}` +
+      (older > 0 ? `; ${older} other file(s) there are from earlier runs` : ""),
+  );
+  if (problems.length > 0) {
+    const shown = problems.slice(0, 3).map(sanitizeRemoteLogText).join("; ");
+    prefix(`remote ${remoteName}: ${problems.length} problem(s) with the results in ${out}, do not use them: ${shown}`);
+  }
+  return problems.length === 0;
+}
+
 /** Facade coordinating WorkspaceSyncer, RemoteTransport, and ArtifactCollector. */
 export class RemoteRunner {
   private readonly transport: RemoteTransport;
   private readonly stateDir: string;
-  private readonly syncer: WorkspaceSyncer;
+  private syncer: WorkspaceSyncer;
   private readonly collector: ArtifactCollector;
   private readonly remoteRules: ResolvedRemoteRules;
 
@@ -185,12 +267,14 @@ export class RemoteRunner {
     this.transport = transport;
     this.stateDir = stateDir;
     this.remoteRules = remoteRules;
-    this.syncer = new WorkspaceSyncer(
-      transport,
-      { excludePrefixes: remoteRules.syncExcludePrefixes, excludeFindNames: remoteRules.syncExcludeFindNames },
-      stateDir,
-    );
+    this.syncer = this.syncerOf([]);
     this.collector = new ArtifactCollector(transport, remoteRules);
+  }
+
+  private syncerOf(results: readonly string[]): WorkspaceSyncer {
+    const { syncExcludePrefixes, syncExcludeFindNames } = this.remoteRules;
+    const rules = { excludePrefixes: [...syncExcludePrefixes, ...results], excludeFindNames: syncExcludeFindNames };
+    return new WorkspaceSyncer(this.transport, rules, this.stateDir);
   }
 
   private async runOnce(
@@ -297,6 +381,8 @@ export class RemoteRunner {
     signal?: AbortSignal,
     jobId?: number,
   ): Promise<RemoteRunResult> {
+    // The results of the last run of a declared script are no sources: neither sent nor checked before the run
+    this.syncer = this.syncerOf(plan.resultsOut !== undefined ? [`${plan.resultsOut}/`] : []);
     const logs = new LogWriteBack(plan.logs ?? [], this.transport.spec.name, jobId, prefix);
     let why = "ended with an error";
     try {
@@ -356,6 +442,11 @@ export class RemoteRunner {
       }
       // Keep verifyIntegrity=true on retry so a racing workspace can never execute unverified sources.
       attempt = await this.runOnce(plan, synced.digest, true, onChild, signal);
+      if (attempt.code === 254 && !attempt.signaled && !attempt.execStarted && !signal?.aborted) {
+        // Nothing ran, and what lies in the workspace belongs to somebody else
+        prefix(`remote ${spec.name}: the workspace changed again before the start`);
+        return { code: 255, signaled: false, transportFailed: true };
+      }
     }
 
     const timedOut = attempt.code === 124 && !attempt.signaled;
@@ -410,6 +501,10 @@ export class RemoteRunner {
       if (notCopied > 0 && runResult.code === 0) {
         // The caller would read the missing log as an empty success
         runResult.code = 1;
+      }
+      if (plan.resultsOut !== undefined && !copyResults(plan.worktree, plan.resultsOut, pulled, spec.name, cutOff)) {
+        // The caller would read the results of an earlier run
+        runResult.code = runResult.code === 0 ? 1 : runResult.code;
       }
       if (pulled.crashedTests.length > 0) {
         prefix(
@@ -473,8 +568,8 @@ export class RemoteRunner {
   }
 }
 
-/** Convenience entry executing `plan` on `remote` over OpenSSH. */
-export function executeRemotePlan(
+/** Runs `plan` on `remote` over OpenSSH, in the folder that the worker keeps for its worktree. */
+export async function executeRemotePlan(
   remote: RemoteSpec,
   plan: RemoteCommandPlan,
   onChild: (child: ChildProcess) => void,
@@ -482,12 +577,25 @@ export function executeRemotePlan(
   remoteRules: ResolvedRemoteRules = EmptyRemoteRules,
   signal?: AbortSignal,
   jobId?: number,
+  connect: (spec: RemoteSpec) => RemoteTransport = (spec) => new SshTransport(spec),
 ): Promise<RemoteRunResult> {
-  return new RemoteRunner(new SshTransport(remote), stateDir, remoteRules).execute(
-    plan,
-    onChild,
-    undefined,
-    signal,
-    jobId,
-  );
+  const folders = new WorkerFolders(remote, stateDir);
+  let taken = folders.acquire(plan.worktree);
+  let nothingSent = false;
+  try {
+    const isShort = await folders.freeDisk(connect(remote), plan.worktree, taken.assigned, signal);
+    if (isShort && taken.isNew) {
+      prefix(`remote ${remote.name}: less than ${remote.minFreeMb} MB free, so no new folder`);
+      folders.release(plan.worktree, true);
+      taken = folders.acquire(plan.worktree, true);
+    }
+    nothingSent = signal?.aborted === true;
+    const runner = new RemoteRunner(connect(taken.spec), stateDir, remoteRules);
+    const result = await runner.execute(plan, onChild, undefined, signal, jobId);
+    nothingSent ||= result.transportFailed === true;
+    return result;
+  } finally {
+    // An assignment that never reached the worker would skip the look at the disk next time
+    folders.release(plan.worktree, nothingSent && taken.assigned);
+  }
 }

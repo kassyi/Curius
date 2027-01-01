@@ -122,10 +122,17 @@ public class AsyncDeviceCodeDiagnosticsTests
 
         var unreported = KernelDiagnostics.FindStatedFailures(run)
             .Where(static f => f.Failure.EndsWith("CURI0046", StringComparison.Ordinal) && !f.IsReported)
-            .Select(static f => f.Failure.Substring(f.Failure.LastIndexOf('(')).Split(':')[0])
+            .Select(static f => PlaceOf(f.Failure))
             .Order()
             .ToList();
 
         Assert.Equal(["(209,39)", "(213,39)"], unreported);
+    }
+
+    // The (line,column) of a stated failure, which is written path(line,column): ID
+    private static string PlaceOf(string failure)
+    {
+        var place = failure.AsSpan(failure.LastIndexOf('('));
+        return place[..place.IndexOf(':')].ToString();
     }
 }

@@ -43,10 +43,10 @@ public unsafe partial struct ReferenceFormCell
     public ReferenceFormPair I;
     public ReferenceFormPair J;
     public fixed int F[2];
-
+#pragma warning disable CS0436 // The compiler assemblies also define UnscopedRefAttribute; the source definition wins
     [UnscopedRef]
     public ref int RefToA => ref A;
-
+#pragma warning restore CS0436
     // --- A ref conditional or another reference to a field ---
 
     public int ConditionalStep { get { (B > 9 ? ref A : ref B)++; return 1; } }

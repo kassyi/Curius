@@ -22,9 +22,9 @@ namespace Kassyi.Curius.Compiler.Semantics;
 internal static class ArithmeticConversions
 {
     /// <summary>
-    /// The type C# converts the operands of <paramref name="operation"/> to, when the usual arithmetic conversions of C++
-    /// would pick another one (<see langword="uint"/> mixed with <see langword="int"/>, <see langword="short"/> or
-    /// <see langword="sbyte"/>: <see langword="long"/> in C#, <c>unsigned int</c> in C++).
+    /// The type C# converts the operands of a binary operator of <paramref name="kind"/> to, when the usual arithmetic
+    /// conversions of C++ would pick another one (<see langword="uint"/> mixed with <see langword="int"/>,
+    /// <see langword="short"/> or <see langword="sbyte"/>: <see langword="long"/> in C#, <c>unsigned int</c> in C++).
     /// </summary>
     /// <remarks>
     /// Covers the arithmetic, bitwise and comparison operators. The shifts promote each operand on its own in both
@@ -64,9 +64,9 @@ internal static class ArithmeticConversions
             out type);
 
     /// <summary>
-    /// The type C# converts the operand of <paramref name="operation"/> to, when the integral promotions of C++ would
-    /// keep another one (<see langword="uint"/> under unary minus: <see langword="long"/> in C# (C# spec §12.4.7.2),
-    /// <c>unsigned int</c> in C++).
+    /// The type C# converts the operand of a unary operator of <paramref name="kind"/> to, when the integral promotions
+    /// of C++ would keep another one (<see langword="uint"/> under unary minus: <see langword="long"/> in C#
+    /// (C# spec §12.4.7.2), <c>unsigned int</c> in C++).
     /// </summary>
     public static bool TryGetPromotedType(UnaryOperatorKind kind, bool isBuiltIn, ITypeSymbol? result,
         ITypeSymbol? source, [NotNullWhen(true)] out ITypeSymbol? type)
@@ -95,7 +95,7 @@ internal static class ArithmeticConversions
             out type);
 
     /// <summary>
-    /// The type of <paramref name="operation"/>, which C# converts both branches to, when C++ would give the
+    /// The type <paramref name="result"/> of a conditional, which C# converts both branches to, when C++ would give the
     /// conditional another one: a target-typed <c>c ? u : n</c> (C# spec §12.18) is <see langword="long"/> or
     /// <see langword="double"/> in C#, and <c>unsigned int</c> in C++, which converts branches of different types with
     /// the usual arithmetic conversions ([expr.cond]).

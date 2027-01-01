@@ -56,9 +56,9 @@ public sealed class VariableDeclarationTranspilerRule : SyntaxNodeTranspilerRule
         }
 
         // C++ cannot declare a using variable before the lambda of a local function that captures it, so the lambda
-        // would name the variable above its declaration
+        // would name the variable above its declaration. An out variable of the initializer is declared first instead
         if (declaration.Parent is LocalDeclarationStatementSyntax statement &&
-            LocalFunctionPlan.IsDeclaredAhead(statement, context.Query.SemanticModel))
+            JumpedOverDeclarations.HasUndeclarableCapture(statement, variable, context.Query.SemanticModel))
         {
             context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, variable, GpuCodeConstraints.CapturedLocalNotDeclarable);
         }

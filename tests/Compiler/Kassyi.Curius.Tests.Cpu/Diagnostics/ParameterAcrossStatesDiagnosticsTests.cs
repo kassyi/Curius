@@ -13,11 +13,13 @@ public class ParameterAcrossStatesDiagnosticsTests
 
     private static string Curi0039 => CuriusDiagnostics.CrossBarrierRefStructProhibited.Id;
 
-    // The eight functions marked "Reported" in the test case and none of the others
+    // The eight functions marked "Reported" in the test case and none of the others, then the three spans that the
+    // kernel makes in an argument of a suspending call, which the state machine cannot hold either
     // mutant: LoweredStateFlow.AddSplit without the edge to the next state -> ReadBehindABranch is lost
     // mutant: LoweredStateFlow.VisitBinaryExpression without VisitCondition -> BoundAgainInAnArm is lost
     // mutant: ParameterStateFlow.AddReplacement without the write -> BoundAgain and ReplacedWhole are reported
     // mutant: ParameterStateFlow.VisitIdentifierName always adding a change -> OnlyRead is reported
+    // mutant: ParameterPartChanges.Find with IsTrackedParameter -> ElementWrittenBeforeBound is reported
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public async Task Parameter_ChangedBeforeASplitAndReadAfterIt_ReportsCuri0039FromTheGeneratorAtTheParameter()
@@ -33,7 +35,10 @@ public class ParameterAcrossStatesDiagnosticsTests
                 (DiagnosticOrigin.Generator, 58, 48, 58, 49),
                 (DiagnosticOrigin.Generator, 72, 53, 72, 54),
                 (DiagnosticOrigin.Generator, 85, 51, 85, 52),
-                (DiagnosticOrigin.Generator, 94, 51, 94, 52)
+                (DiagnosticOrigin.Generator, 94, 51, 94, 52),
+                (DiagnosticOrigin.Generator, 172, 31, 172, 45),
+                (DiagnosticOrigin.Generator, 180, 25, 180, 39),
+                (DiagnosticOrigin.Generator, 181, 30, 181, 44)
             ],
             diagnostics.Ranges(Curi0039));
     }
@@ -64,11 +69,14 @@ public class ParameterAcrossStatesDiagnosticsTests
             diagnostics.Ranges(Curi0039));
     }
 
-    // The eight functions marked "Reported" in the test case and none of the others
+    // The functions marked "Reported" in the test case and none of the others
+    // mutant: ParameterStateFlow.MayChange with ParameterChanges alone -> the functions of the elements are lost
     // mutant: ParameterParts.Find without the loop over the members -> OtherField and others are reported
     // mutant: StructParts.HasSeparateFields without the layout -> OverlappingField is lost
     // mutant: ParameterStateFlow.VisitIdentifierName reading only the first key -> OuterField is lost
     // mutant: ReceiverParts.Walk.Enqueue without the push -> ChangedByMethod is lost
+    // mutant: ParameterPart.IsLostIn without _isKept -> ValueBesideAReplacedField is reported
+    // mutant: ParameterAcrossStates.Find without IsKeptWithEveryChange -> ValueOfAnOverlappingStruct is reported
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public async Task ParameterField_ChangedBeforeASplitAndReadAfterIt_ReportsCuri0039OnlyForTheSameField()
@@ -78,14 +86,35 @@ public class ParameterAcrossStatesDiagnosticsTests
 
         Assert.Equal(
             [
-                (DiagnosticOrigin.Generator, 81, 40, 81, 41),
-                (DiagnosticOrigin.Generator, 85, 46, 85, 47),
-                (DiagnosticOrigin.Generator, 89, 41, 89, 42),
-                (DiagnosticOrigin.Generator, 93, 43, 93, 44),
-                (DiagnosticOrigin.Generator, 97, 46, 97, 47),
-                (DiagnosticOrigin.Generator, 101, 51, 101, 52),
-                (DiagnosticOrigin.Generator, 105, 47, 105, 48),
-                (DiagnosticOrigin.Generator, 109, 53, 109, 54)
+                (DiagnosticOrigin.Generator, 88, 40, 88, 41),
+                (DiagnosticOrigin.Generator, 92, 46, 92, 47),
+                (DiagnosticOrigin.Generator, 96, 41, 96, 42),
+                (DiagnosticOrigin.Generator, 100, 43, 100, 44),
+                (DiagnosticOrigin.Generator, 104, 46, 104, 47),
+                (DiagnosticOrigin.Generator, 108, 51, 108, 52),
+                (DiagnosticOrigin.Generator, 112, 47, 112, 48),
+                (DiagnosticOrigin.Generator, 116, 53, 116, 54),
+                (DiagnosticOrigin.Generator, 196, 51, 196, 52),
+                (DiagnosticOrigin.Generator, 200, 54, 200, 55),
+                (DiagnosticOrigin.Generator, 204, 54, 204, 55),
+                (DiagnosticOrigin.Generator, 208, 58, 208, 59)
+            ],
+            diagnostics.Ranges(Curi0039));
+    }
+
+    // The three functions marked "Reported" in the test case and not the fourth
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task Parameter_ChangedBeforeASplitInACheckedBlock_ReportsCuri0039FromTheGeneratorAtTheParameter()
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(
+            "Diagnostics/ParameterAcrossCheckedStates.cu.cs", "Cpu");
+
+        Assert.Equal(
+            [
+                (DiagnosticOrigin.Generator, 24, 43, 24, 44),
+                (DiagnosticOrigin.Generator, 35, 48, 35, 49),
+                (DiagnosticOrigin.Generator, 47, 51, 47, 52)
             ],
             diagnostics.Ranges(Curi0039));
     }

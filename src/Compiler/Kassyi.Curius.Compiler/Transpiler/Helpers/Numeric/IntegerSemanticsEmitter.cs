@@ -343,11 +343,10 @@ internal static class IntegerSemanticsEmitter
     private static void CollectCandidates(ExpressionSyntax target, SemanticModel model,
         ImmutableArray<(ExpressionSyntax Expression, bool Reference)>.Builder candidates)
     {
+        // (x) and x! are the location x
+        target = target.UnwrapParenthesesAndNullForgiving();
         switch (target)
         {
-            case ParenthesizedExpressionSyntax parenthesized:
-                CollectCandidates(parenthesized.Expression, model, candidates);
-                return;
             case ElementAccessExpressionSyntax element:
                 CollectCandidates(element.Expression, model, candidates);
                 foreach (var argument in element.ArgumentList.Arguments)

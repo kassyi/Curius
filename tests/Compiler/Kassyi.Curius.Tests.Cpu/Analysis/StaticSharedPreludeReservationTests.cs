@@ -59,19 +59,21 @@ public class StaticSharedPreludeReservationTests
         {
             foreach (var line in File.ReadLines(file))
             {
-                var trimmed = line.TrimStart();
+                var trimmed = line.AsSpan().TrimStart();
                 if (!trimmed.StartsWith("__shared__", StringComparison.Ordinal))
                 {
                     continue;
                 }
 
 #pragma warning disable RS0030 // Category 5: Parses C++ prelude source text which has no syntax tree
-                var match = s_declaration.Match(trimmed["__shared__".Length..].TrimStart());
+                var match = s_declaration.Match(trimmed["__shared__".Length..].TrimStart().ToString());
 #pragma warning restore RS0030
                 if (match.Success)
                 {
+#pragma warning disable RS0030 // Category 5: the type is C++ prelude text, which has no syntax tree
                     variables.Add((match.Groups["name"].Value, match.Groups["type"].Value.Replace("  ", " "),
                         match.Groups["array"].Success));
+#pragma warning restore RS0030
                 }
             }
         }

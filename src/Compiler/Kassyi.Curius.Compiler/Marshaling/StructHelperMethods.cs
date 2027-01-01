@@ -33,8 +33,7 @@ internal static class StructHelperMethods
     /// <summary>The helpers of <paramref name="structType"/>, a user struct or a <c>Nullable</c> with a shadow.</summary>
     public static StructHelpers Of(INamedTypeSymbol structType, ITranspilerDialect dialect)
     {
-        var isNullable = HostShadowStructs.TryGetNullableValue(structType, out var value);
-        var holdsArrays = isNullable
+        var holdsArrays = HostShadowStructs.TryGetNullableValue(structType, out var value)
             ? StructArrayHelperEmitter.HoldsArrays(value)
             : TransferClassifier.TryFindArrayField(structType, out _);
         if (!holdsArrays)
@@ -46,7 +45,7 @@ internal static class StructHelperMethods
         if (!dialect.IsCuda)
         {
             helpers |= StructHelpers.CopyArrays;
-            if (!isNullable || !value.IsArrayLikeType())
+            if (value is null || !value.IsArrayLikeType())
             {
                 helpers |= StructHelpers.HoldsArray;
             }

@@ -48,7 +48,7 @@ public class IrBodyLoweringTests
     [InlineData("MacroForUnroll", "OpaqueNode", "UnsupportedOperation/SimpleLambdaExpression")]
     [InlineData("MacroNotNull", "Macro", "NotNull")]
     [InlineData("SharedMemoryLocalUnused", "SharedMemoryLocal", "")]
-    [InlineData("UnsupportedAssignment", "UnsupportedForm", "NativePlain:IrAssignment/-")]
+    [InlineData("UnsupportedAssignment", "UnsupportedForm", "NativePlain:IrAssignment/Property")]
     [InlineData("BarrierInBody", "SplitCall", "BlockBarrier")]
     [InlineData("BarrierThenForeach", "SplitCall", "BlockBarrier")]
     [InlineData("SplitInsideRemovedCall", "RemovedCall", "")]
@@ -241,6 +241,21 @@ public class IrBodyLoweringTests
         Assert.Equal(reason, result.Reason.ToString());
         Assert.StartsWith(detail, result.Detail, StringComparison.Ordinal);
         Assert.Equal(IrBodyRoute.Cuda, result.Route);
+    }
+
+    // A tuple literal is a node with elements, so a body that holds one passes the scan, the decisions and their
+    // invariants, and stops at the rows of the writer
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [Scenario(TestScenario.SadPath)]
+    public void TryLower_TupleLiterals_PassTheDecisionsAndHaveNoRow(bool isCuda)
+    {
+        var result = Lower(ReasonCases, ReasonType, "Tuples",
+            isCuda ? new CuriusCudaDialect() : new StandardCppDialect());
+
+        Assert.Equal(IrBodyIneligibility.UnsupportedForm, result.Reason);
+        Assert.Contains(result.Unsupported, static unsupported => unsupported.Kind == "IrTuple");
     }
 
     [Fact]

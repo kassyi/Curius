@@ -111,11 +111,13 @@ public class NativeIntegerDifferentialTests
             OracleIsLaunch = true,
         };
 
+#pragma warning disable CS8778 // The upper 32 bits of the argument are under test, so the values need 64 bits
     internal static readonly DifferentialCase s_negativeParameter =
         ParameterCase((nint)(-0x1_0000_0005L), (nuint)0x1_0000_0001UL);
     internal static readonly DifferentialCase s_extremeParameter = ParameterCase(nint.MinValue, nuint.MaxValue);
     internal static readonly DifferentialCase s_largeParameter =
         ParameterCase(nint.MaxValue, (nuint)0x8000_0000_0000_0000UL);
+#pragma warning restore CS8778
 
     [SkippableFact]
     [TestTarget(ExecutionTarget.GpuExecution)]

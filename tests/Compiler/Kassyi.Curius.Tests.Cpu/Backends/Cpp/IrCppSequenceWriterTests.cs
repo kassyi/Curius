@@ -165,27 +165,17 @@ public class IrCppSequenceWriterTests
             scene.Spell(written));
     }
 
+    // What the support check says of a sequenced assignment: the sequence that stores is not spelled, which keeps the
+    // method on the syntax route; the assignment and the temporaries (the reference among them) are
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public void Write_SequencedAssignment_StopsAtTheAssignmentTheWriterHasNoRowFor()
-    {
-        var scene = Forced("AssignConverted");
-
-        Assert.Throws<InvalidOperationException>(() => scene.Spell(scene.First<IrSequence>()));
-    }
-
-    // What the support check says of a sequenced assignment: the sequence is not spelled, and neither is the assignment;
-    // the temporaries (the reference among them) are
-    [Fact]
-    [Scenario(TestScenario.SadPath)]
-    public void Check_SequencedAssignment_ListsTheSequenceAndTheAssignment()
+    public void Check_SequencedAssignment_ListsTheSequenceThatStores()
     {
         var scene = Forced("AssignConverted");
 
         var unsupported = IrCppSupport.Check(scene.Method, s_plain);
 
-        Assert.Equal(["IrSequence", "IrAssignment"], unsupported.Select(static key => key.Kind));
-        Assert.Equal("Store", unsupported[0].Shape);
+        Assert.Equal("NativePlain:IrSequence/Store", Assert.Single(unsupported).ToString());
     }
 
     [Theory]

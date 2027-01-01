@@ -29,7 +29,8 @@ internal static class ManagedContextFields
     /// </summary>
     /// <remarks>
     /// Declarations are keyed by <see cref="DeclarationKey"/> (symbol and region), so the copies of one declaration
-    /// that an expansion stamped with different regions get fields of their own.
+    /// that an expansion stamped with different regions get fields of their own. The
+    /// <paramref name="parameterCopies"/> (<see cref="LoweredStateMachine.ParameterCopies"/>) start as their parameter.
     /// </remarks>
     public static (ImmutableArray<ManagedContextField> LocalInits, ImmutableArray<ManagedContextField> RegularFields,
         Dictionary<DeclarationKey, ManagedContextField> UnhoistedLocals,
@@ -38,7 +39,8 @@ internal static class ManagedContextFields
             IReadOnlyList<VariableDeclaratorSyntax>? contextFields,
             SemanticModel semanticModel,
             string kernelName,
-            SyntaxNode loweredBody)
+            SyntaxNode loweredBody,
+            ImmutableArray<VariableDeclaratorSyntax> parameterCopies = default)
     {
         var regularFields = ImmutableArray.CreateBuilder<ManagedContextField>();
         var localInits = ImmutableArray.CreateBuilder<ManagedContextField>();
@@ -89,11 +91,8 @@ internal static class ManagedContextFields
 
             contextField = RenameIfTheBodyDeclares(contextField, key, bodyNames, renamedLocals);
             var resumeLocal = CreateResumeLocal(contextField, semanticModel);
-            if (key.Symbol != null || IsCallTemp(field))
-            {
-                unhoistedLocals[key] = resumeLocal;
-            }
-
+            // A temporary of the lowering has no symbol, and its key is its name
+            unhoistedLocals[key] = resumeLocal;
             localInits.Add(resumeLocal);
 
             FrameSlotKind slotKind;
@@ -118,6 +117,11 @@ internal static class ManagedContextFields
                         break;
                     case ResumeLocalKind.Bound:
                         slotKind = FrameSlotKind.Redeclared;
+                        // The parameter that the temporary is a copy of (LoweredStateMachine.ParameterCopies)
+                        slotInitializer = !parameterCopies.IsDefaultOrEmpty && parameterCopies.Contains(field) &&
+                                          field.Initializer is { } copied
+                            ? ManagedStateMachineEmitter.ToSource(copied.WithoutTrivia())
+                            : null;
                         break;
                     case ResumeLocalKind.Unsupported:
                         slotKind = FrameSlotKind.Unsupported;
@@ -140,9 +144,13 @@ internal static class ManagedContextFields
     }
 
     // The type as written, for the managed writer; null for var, which it spells from the resolved type. Without
-    // trivia: a comment above the original declaration would otherwise land inside the emitted one
-    private static string? GetWrittenType(TypeSyntax declaredType) =>
-        declaredType.IsVar ? null : ManagedStateMachineEmitter.ToSource(declaredType.WithoutTrivia());
+    // trivia: a comment above the original declaration would otherwise land inside the emitted one. Without scoped,
+    // which the writer adds to every ref struct that it declares again
+    private static string? GetWrittenType(TypeSyntax declaredType)
+    {
+        var type = declaredType is ScopedTypeSyntax scoped ? scoped.Type : declaredType;
+        return type.IsVar ? null : ManagedStateMachineEmitter.ToSource(type.WithoutTrivia());
+    }
 
     // Whether the written type holds a pointer anywhere (int*[] included), which makes the frame unsafe
     private static bool NamesPointer(TypeSyntax declaredType) =>

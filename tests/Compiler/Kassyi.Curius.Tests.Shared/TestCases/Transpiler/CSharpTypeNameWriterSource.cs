@@ -24,6 +24,8 @@ namespace Names
         public Outer<int>.Inner[] ArrayOfNestedInGeneric;
         public Plain.Nested NestedInPlain;
         public int? NullableInt;
+        public dynamic Dynamic;
+        public System.Collections.Generic.List<dynamic[]> DynamicArgument;
         public @class<int> KeywordGeneric;
         public @class<@struct> KeywordArgument;
         public global::@event.Plain KeywordNamespace;

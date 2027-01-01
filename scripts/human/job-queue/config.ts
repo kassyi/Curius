@@ -105,6 +105,11 @@ export interface LargeBuildsConfig {
   atOnce?: number;
   /** How long one compile holds back the next large build at most, in seconds. Default 240. */
   settleSeconds?: number;
+  /**
+   * One more than `atOnce` may compile while this much memory stays free, in MB, once all jobs took what is expected of
+   * them. Absent: never one more.
+   */
+  spareMb?: number;
 }
 
 /** The priorities of the chats (job-queue.js priority). */
@@ -182,7 +187,7 @@ const ProbeKeys = new Set(["argv", "min", "timeoutMs", "settleMs"]);
 const LegacyClientsKeys = new Set(["testPattern", "testMemoryMb"]);
 const CompilerMemoryKeys = new Set(["unknownMb", "reserveMb", "grant", "realizedRatio", "largeBuilds"]);
 const PrioritiesKeys = new Set(["shares"]);
-const LargeBuildsKeys = new Set(["mb", "atOnce", "settleSeconds"]);
+const LargeBuildsKeys = new Set(["mb", "atOnce", "settleSeconds", "spareMb"]);
 const RealizedRatioKeys = new Set(["quantile", "min"]);
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -474,7 +479,7 @@ function validateLargeBuilds(raw: unknown, warn: (message: string) => void): Lar
   }
   warnUnknownKeys(raw, LargeBuildsKeys, "compilerMemory.largeBuilds", warn);
   const largeBuilds: LargeBuildsConfig = {};
-  for (const key of ["mb", "settleSeconds"] as const) {
+  for (const key of ["mb", "settleSeconds", "spareMb"] as const) {
     const value = raw[key];
     if (value !== undefined) {
       if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) {

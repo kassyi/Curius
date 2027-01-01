@@ -34,7 +34,7 @@ public static partial class TypeTestDifferentialKernels
         k++;
         return k;
     }
-
+#pragma warning disable CS0183, CS0184, CS8602 // Type tests decided by the static type, and a read through as
     [GpuKernel]
     public static void TypeTestKernel(int[] inputs, int[] r)
     {
@@ -93,7 +93,7 @@ public static partial class TypeTestDifferentialKernels
 
         r[o + 11] = absent + 3;
     }
-
+#pragma warning restore CS0183, CS0184, CS8602
     // A pattern variable that is assigned in the other branch of an "is not", and one that is declared and used in a
     // switch section
     [GpuKernel]
@@ -120,6 +120,29 @@ public static partial class TypeTestDifferentialKernels
             default:
                 r[o + 1] = -3;
                 break;
+        }
+    }
+
+    public static readonly string[] AssignedColumns = ["is_value", "value", "is_not_value", "other_value"];
+
+    // A local function assigns the pattern variable above the pattern, and a test that fails leaves that value
+    [GpuKernel]
+    public static void AssignedPatternVariableKernel(int[] inputs, int[] r)
+    {
+        int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        int v = inputs[tid] % 1000;
+        int? maybe = v % 2 == 0 ? v : null;
+        SetValues(2000);
+        int o = tid * 4;
+        r[o] = maybe is int value ? 1 : 0;
+        r[o + 1] = value;
+        r[o + 2] = maybe is not int other ? 1 : 0;
+        r[o + 3] = other;
+
+        void SetValues(int assigned)
+        {
+            value = assigned;
+            other = assigned + 1;
         }
     }
 }

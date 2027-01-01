@@ -78,7 +78,9 @@ internal sealed unsafe class HostAliasViewHolder<T> : IDisposable
 
     private void Hold(nint source)
     {
+#pragma warning disable CS8500 // The pointer only pins the view and gives its address; no T is read through it
         fixed (T* start = &MemoryMarshal.GetReference(Unsafe.AsRef<ReadOnlySpan<T>>((void*)source)))
+#pragma warning restore CS8500
         {
             _address = (nint)start;
             _held.Set();

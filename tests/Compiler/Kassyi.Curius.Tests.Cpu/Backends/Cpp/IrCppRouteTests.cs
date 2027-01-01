@@ -25,7 +25,6 @@ public class IrCppRouteTests(ITestOutputHelper output)
 {
     private const string DifferencesFile = "IrCppRouteDifferences.NativePlain.expected.yml";
     private const int SampleSize = 5;
-    private const string NullSpellingKind = "NullSpelling";
     private const string SessionFailure = "// Curius Transpilation failed for ";
 
     // The transpiler throws on a call of a function named like the marker of a lowered suspending call that wraps no
@@ -193,10 +192,9 @@ public class IrCppRouteTests(ITestOutputHelper output)
             .Where(static result => result.Comparison?.Legacy.Source != result.Comparison?.Ir.Source)
             .ToArray();
 
-        // A difference fits a kind only when its method holds a null constant: the IR spells null, default and
-        // default(T) by the type, the syntax route by the shape of the syntax. Any other difference fits no kind
+        // Any difference but the kinds of IrCppRouteDifferences fails here
         var unlisted = differing
-            .Where(static result => !result.HoldsNull)
+            .Where(static result => KindOf(result) is null)
             .Select(static result => result.Method.ToString())
             .ToArray();
         Assert.Empty(unlisted);
@@ -206,8 +204,8 @@ public class IrCppRouteTests(ITestOutputHelper output)
             .Where(static result => result.Comparison?.Ir.ThrewAfterIr == true)
             .Select(static result => result.Method.File + " " + result.Method.Method));
 
-        IrExpectedFiles.AssertMatches(DifferencesFile, RenderDifferences([.. differing.Select(static result =>
-            (NullSpellingKind, result.Method.File + " " + result.Method.Method,
+        IrExpectedFiles.AssertMatches(DifferencesFile, IrCppRouteDifferences.Render("NativePlain",
+            [.. differing.Select(static result => (KindOf(result), result.Method.File + " " + result.Method.Method,
                 LinesDiffering(result.Comparison?.Legacy.Source ?? "", result.Comparison?.Ir.Source ?? "")))
             .OrderBy(static difference => difference.Item2, StringComparer.Ordinal)]), output);
     }
@@ -274,7 +272,8 @@ public class IrCppRouteTests(ITestOutputHelper output)
         // The writer ran (observed at its Write stage) for each of them, but for a method whose return type the
         // session refuses: the generation stops before the body, in the syntax route as well. Ext.Missing (object) and
         // Ext.Stamp (DateTime) are extension block members of a case whose types are not device types on purpose, and
-        // ArrayAsEnumerable and NoYield (IEnumerable<int>) belong to diagnostic cases that return a sequence on purpose
+        // ArrayAsEnumerable and NoYield (IEnumerable<int>) belong to diagnostic cases that return a sequence on
+        // purpose; ReturnFirstAtSecond of an analyzer case returns a struct that holds arrays
         var stoppedBeforeTheBody = s_scan.Value.DeviceFunctions
             .Where(static result => result.UsesIr &&
                                     result.Comparison?.Legacy.Source.StartsWith(SessionFailure,
@@ -282,7 +281,8 @@ public class IrCppRouteTests(ITestOutputHelper output)
             .Select(static result => result.Method.ToString())
             .ToArray();
         Assert.Equal(["CSharp1And2Forms.ArrayAsEnumerable", "Ext.Missing", "Ext.Stamp",
-                "IteratorConsumptionSadPathKernels.NoYield", "SiteOracleKernels.Pick", "SiteOracleKernels.PickH"],
+                "IteratorConsumptionSadPathKernels.NoYield", "MemoryUniformityAliasKernels.ReturnFirstAtSecond",
+                "SiteOracleKernels.Pick", "SiteOracleKernels.PickH"],
             s_scan.Value.DeviceFunctions
                 .Where(result => stoppedBeforeTheBody.Contains(result.Method.ToString()))
                 .Select(static result => result.Method.Method)
@@ -480,20 +480,8 @@ public class IrCppRouteTests(ITestOutputHelper output)
         IrBodyFronts.Create(symbol, compilation, CancellationToken.None).Classified is { } classified &&
         IrNodeChildren.Exists(classified.Body, static node => node is IrConstant { Value: null });
 
-    // The differences, by kind: the kind, the method, the lines they differ in
-    private static string RenderDifferences(IReadOnlyList<(string Kind, string Method, int Lines)> differences) =>
-        "# The differences between the IR route and the syntax route of the device functions of the corpus that\n" +
-        "# take the IR route of NativePlain, by kind of difference: the kind, the method and the number of lines\n" +
-        "# that differ. Generate_CorpusEligibleMethods_AreIdenticalExceptTheListedDifferences fails on a\n" +
-        "# difference that fits no kind.\n" +
-        "#\n" +
-        "#   NullSpelling: the IR holds null, default and default(T) as one constant and spells it by its type (the\n" +
-        "#                 empty view for an array, the zero value for any other type); the syntax route spells\n" +
-        "#                 each by the shape of the syntax. The value is the same.\n" +
-        "differences:" + (differences.Count == 0
-            ? " []\n"
-            : "\n" + string.Concat(differences.Select(static difference =>
-                $"  - {{kind: \"{difference.Kind}\", method: \"{difference.Method}\", lines: {difference.Lines}}}\n")));
+    private static string? KindOf(ScanResult result) =>
+        result.Comparison is { } comparison ? IrCppRouteDifferences.KindOf(comparison, result.HoldsNull) : null;
 
     private static CorpusScan ScanCorpus()
     {

@@ -91,3 +91,4 @@ has read, the forms it has measured. Work of the same context stays in one chat.
 - A break is a point where nothing is half done: a pull request was pushed or merged, or a design was settled. Hand over at a
   break, never in the middle of a fix, and with a handoff file that carries what was measured and what was ruled out.
 - A chat whose conversation was compacted three times hands over at its next break: each compaction loses details.
+  The SessionStart hook tells the chat, and `node scripts/agent/chat-registry.js compactions` lists all active chats.

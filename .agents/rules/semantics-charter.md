@@ -26,6 +26,13 @@ Every design, compiler change and new diagnostic follows it. The full user-facin
 | Does not define it (Curius-specific APIs) | Defines the result | The GPU, even where the CPU leaves it undefined or gives a different result |
 | Does not define it | Undefined | Error (§3) |
 
+**The one exception, for a simple assignment to an array element** (decided 2026-12-30): `a[i] = F()` makes the null and
+bounds check of the element after `F`, as .NET does, although the C# standard makes it before. It was accepted because a
+kernel that ends normally gives the same result under both orders. It covers this check only: compound assignments,
+`a[i].X = F()`, by-reference arguments, deconstruction targets, spans, inline arrays, and errors of the array or index
+expression itself follow the table. The user decides any further exception. .NET behaving differently from the standard, or
+the cost of following the standard, is not a reason for one.
+
 ## 3. Undefined behavior (treated like `1 / 0`)
 
 - A form that is certain at compile time is a compile error; the message shows the explicit form that does what the user meant.
