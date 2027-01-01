@@ -111,7 +111,7 @@ another, in the order of their linear index (x fastest, then y and z; the blocks
 that makes the launch, each with its coordinates set, so `ThreadIndex`, `BlockIndex`, `BlockDimension` and
 `GridDimension` read the values of that thread. The result is the value that .NET gives for each thread when no other
 thread runs at the same time. It is the reference that the GPU, native CPU and managed results are compared with, except
-for the forms listed in
+where the [Semantics Charter](../../01_language/06_semantics.md) gives another result, such as the forms listed in
 [Where .NET Differs from the C# Standard](../../01_language/06_semantics.md#where-net-differs-from-the-c-standard).
 
 - The arguments are the ones passed to the launcher, as a C# call takes them. The copies that the launchers make for

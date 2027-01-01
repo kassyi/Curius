@@ -77,7 +77,7 @@ These are the known forms in kernel code whose value differs from .NET. Other fo
 
 #### Order in a Nested Deconstruction
 
-In the first form, `u` is any expression of a tuple type other than a tuple literal: a variable, a call, a conditional, a `switch` expression, or a cast. A cast of a tuple literal counts only when it converts an element, as `((long, long))(p[0], 2)` does. The two orders give different values when `u` or a conversion of its elements reads what a later element writes, or writes what a later element reads.
+In the first form, `u` is any expression of a tuple type other than a tuple literal: a variable, a call, a conditional, a `switch` expression, or a cast. A cast of a tuple literal counts when the cast converts an element, as `((long, long))(p[0], 2)` does. It also counts when an element then converts to its target with a user-defined operator: .NET evaluates the elements of that literal before `F` runs, but converts them after it. The two orders give different values when `u` or a conversion of its elements reads what a later element writes, or writes what a later element reads.
 
 ```csharp
 // First(p) returns (p[0], 2). Converting a Cell to int reads the memory that it points to.
