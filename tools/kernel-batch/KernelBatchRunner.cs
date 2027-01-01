@@ -22,7 +22,14 @@ public readonly record struct KernelBatchSources(KernelBatchProject Project, str
 /// <param name="repoRoot">The working tree whose compiler is tested.</param>
 /// <param name="workDir">The directory of the batch project.</param>
 /// <param name="logPrefix">The start of each progress line, such as <c>[fuzz-matrix]</c>.</param>
-public abstract class KernelBatchRunner<TKernel, TResult>(string repoRoot, string workDir, string logPrefix)
+/// <param name="buildPrerequisites">
+/// Whether the first run builds the projects that the batch project references; a caller that has just built them turns it off.
+/// </param>
+public abstract class KernelBatchRunner<TKernel, TResult>(
+    string repoRoot,
+    string workDir,
+    string logPrefix,
+    bool buildPrerequisites = true)
     where TKernel : class, IBatchKernel
 {
     /// <summary>The kernels of one build.</summary>
@@ -34,7 +41,7 @@ public abstract class KernelBatchRunner<TKernel, TResult>(string repoRoot, strin
     private readonly Stopwatch _buildTime = new();
     private readonly Stopwatch _runTime = new();
     private List<TResult> _results = [];
-    private bool _hasPrerequisites;
+    private bool _hasPrerequisites = !buildPrerequisites;
     private bool _restored;
     private bool _buildsWithoutKernels;
     private int _builds;

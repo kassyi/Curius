@@ -379,6 +379,9 @@ export function checkOffloadClassification(assert: AssertModule, host: PluginHos
   assert.strictEqual(rules.defaultEnv.DiffEngine_Disabled, "true");
   assert.ok(rules.allowedPrograms.has("dotnet"));
   assert.ok(rules.allowedPrograms.has("just"));
+  assert.deepStrictEqual(rules.buildUseMarks, ["obj/analyzers/*.used"]);
+  const targets = fs.readFileSync(path.join(repoRoot, "Directory.Build.targets"), "utf8");
+  assert.ok(targets.includes("'obj', 'analyzers'") && targets.includes("%(ContentDir).used"), "the marks it touches");
   const syncRules = { excludePrefixes: rules.syncExcludePrefixes, excludeFindNames: rules.syncExcludeFindNames };
   assert.strictEqual(
     isExcludedSyncPath("src/Compiler/Kassyi.Curius.Compiler/StackLinqEmbedded/Linq.cs", syncRules),
@@ -921,7 +924,7 @@ export async function checkCuriusOffloadProbe(assert: AssertModule, repoRoot: st
   assert.deepStrictEqual(listJobArgs, [
     EntryScript,
     "run",
-    "--local",
+    "--local=files",
     "--shell",
     "pwsh",
     "--",

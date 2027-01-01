@@ -1,7 +1,7 @@
 // Offline checks of declared scripts: which header lines and commands may go to a worker, what runs there, and what
 // lies in the results folder after a run.
 
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import * as crypto from "node:crypto";
 import * as fs from "node:fs";
 import * as os from "node:os";
@@ -31,6 +31,7 @@ import { buildExecScript, RemoteRunner } from "./runner.ts";
 import { parseScriptDeclaration } from "./script-declaration.ts";
 import { RemoteManifestSha256File, RemoteMetadataFiles, RemoteRunFolder } from "./spec.ts";
 import { buildRemoteFindPruneExpr, formatSha256Manifest } from "./syncer.ts";
+import { SshTransport } from "./transport.ts";
 
 const Header = "# job-queue: remote-ok";
 
@@ -251,6 +252,10 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
         ["bash probe/go.sh x/../y", /outside the worktree/],
         ["bash probe/go.sh ~/x", /outside the worktree/],
         ["bash probe/go.sh 'a\\b'", /outside the worktree/],
+        // Git Bash rewrites these for a Windows program
+        ...["_/b", "a=_/b", "a=-b/", "_-a/b", "a/:.", "a/b:.x", ".:.a/"].map(
+          (word) => [`bash probe/go.sh ${word}`, /outside the worktree/] as [string, RegExp],
+        ),
         ["bash probe/missing.sh", /not a project/],
         ["bash probe/tracked.sh", /git tracks/],
         ["bash probe/self.sh", /folder of its own/],
@@ -380,6 +385,9 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
         "x/tmp",
         "1..5",
         "a.",
+        "a_b/c",
+        "a-b/c-d",
+        "x/y:auto",
       ]) {
         const plan = run(`bash probe/go.sh ${word}`).plan;
         assert.ok(plan !== null, word);
@@ -431,6 +439,18 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
       for (const word of ["probe/out", "probe/out/", "probe/out/new.txt"]) {
         assert.ok(run(`bash probe/go.sh ${word}`).plan !== null, word);
       }
+      // The script would find the old result here and not on the worker; out= in another case is another folder there
+      fs.rmSync(path.join(worktree, "probe", "mine.txt"));
+      for (const word of ["probe", "--in=probe", "probe/OUT/new.txt", "probe/OUT"]) {
+        assert.match(run(`bash probe/go.sh ${word}`).reason, /does not get as it is here/, word);
+      }
+      fs.rmSync(path.join(worktree, "probe", "out", "base"), { recursive: true });
+      assert.ok(run("bash probe/go.sh probe").plan !== null, "an empty out= is the same on both sides");
+      fs.rmdirSync(path.join(worktree, "probe", "out"));
+      for (const word of ["probe", ".", "--in=probe"]) {
+        assert.match(run(`bash probe/go.sh ${word}`).reason, /does not get as it is here/, "only the worker makes out=");
+      }
+      assert.ok(run("bash probe/go.sh probe/out probe/out/new.txt").plan !== null, "the results themselves");
       const rules = { ...EmptyRemoteRules, syncExcludePrefixes: ["data/"] };
       const outcome = translate(worktree, "bash probe/go.sh data/x.json", {}, worktree, rules);
       assert.match(outcome.reason, /does not get/, "a folder that a plugin excludes");
@@ -453,7 +473,9 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
       }
       for (const shell of ["pwsh", "powershell"] as const) {
         assert.strictEqual(reasonOf(shell, "bash p/go.sh 'a b'"), "");
-        assert.strictEqual(reasonOf(shell, "$env:IN='1.50'; python -I p/a.py x"), "");
+        for (const set of ["$env:IN='1.50';", "$env:IN = '1.50';", '$env:IN  =  "a b" ;']) {
+          assert.strictEqual(reasonOf(shell, `${set} python -I p/a.py x`), "", `${shell}: ${set}`);
+        }
         // Only Windows takes a backslash for a separator; elsewhere no file has this name
         const isWindows = process.platform === "win32";
         assert.strictEqual(reasonOf(shell, "python -I p\\a.py x"), isWindows ? "" : "no plan");
@@ -475,7 +497,7 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
         ]) {
           assert.notStrictEqual(reasonOf(shell, `bash p/go.sh ${word}`), "", `${shell}: ${word}`);
         }
-        for (const value of ["0x10", "1.50", "abc", "''", "1,2", "'a*'"]) {
+        for (const value of ["0x10", "1.50", "abc", "''", "1,2", "'a*'", " 0x10", "  ''"]) {
           assert.notStrictEqual(reasonOf(shell, `$env:IN=${value}; bash p/go.sh`), "", `${shell}: ${value}`);
         }
       }
@@ -549,6 +571,31 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
       ["a.py", "os.getenv(name)"],
       ["a.sh", "env | sort"],
       ["a.sh", "x=$(env)"],
+      ["a.sh", "env -0 | sort -z"],
+      ["a.sh", "env --null > a.txt"],
+      ["a.sh", "env -u HOME"],
+      ["a.sh", "env A=1 B='x y'"],
+      ["a.sh", "env 2>/dev/null"],
+      ["a.sh", "command env"],
+      ["a.sh", "\\env"],
+      ["a.sh", "/bin/env"],
+      ["a.sh", "A=1 env"],
+      ["a.sh", 'A="x y" B=2 env | sort'],
+      ["a.sh", "if env; then :; fi"],
+      ["a.sh", "f() { env; }"],
+      ["a.sh", "case x in x) env;; esac"],
+      ["a.sh", "command set"],
+      ["a.sh", "export | sort"],
+      ["a.sh", "declare > a.txt"],
+      ...[
+        ...["'env'", '"env"', "env --", "env -- | sort", "env -S env", "env env", "env A=1 env", "env -u A env"],
+        ...["env bash -c env", "bash -c env", "sh -c 'env'", "eval env", "eval 'env -0'", "time -p env", "nice env"],
+        ...["coproc env; cat", "timeout 5 env", "xargs env </dev/null", "xargs -0 env </dev/null", "command -p env"],
+        ...["env\\\n", "env \\\n -0", "env #x", "A+=1 env", "2>/dev/null env", "</dev/null env", "cmd=env; $cmd"],
+        ...["$(echo env)", "eval set", 'bash -c "set"', "time -p export", "2>/dev/null declare", "/usr/bin/env"],
+        "awk 'BEGIN { for (k in ENVIRON) print k }'",
+        "perl -e 'print %ENV'",
+      ].map((body) => ["a.sh", body] as const),
       ["a.sh", "printenv"],
       ["a.sh", "export -p"],
       ["a.sh", "declare -x > a.txt"],
@@ -562,6 +609,9 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
       ["a.js", 'if ("A" in process.env) {}'],
       ["a.py", 'os.environ.get("A", "1") + os.environ["B"] + os.getenv("C")'],
       ["a.sh", 'env A=1 true; printenv A; set -euo pipefail; for i in "${!list[@]}"; do :; done; declare -x B=1'],
+      ["a.sh", "env -u A B=1 true; A=1 env -i true\n # reads no env\nexport A=1; set -- a b; environment=1"],
+      ["a.sh", "if true; then set -e; fi; env -- true; env A=1 \\\n true; env \"$tool\" x; env A='x y' ./run"],
+      ["a.sh", "cat .env conf/env env.txt data-set; env=1; echo $env --env=2 ${set}; declare -a list; set +e"],
     ] as const) {
       assert.strictEqual(reasonOf(file, body, {}), "", body);
     }
@@ -611,6 +661,7 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
       { name: "lost connection", payload: Buffer.concat([good, end]), exit: 255, code: 255, text: "new" },
       { name: "nothing written", payload: end, code: 1, text: "old" },
       { name: "no transfer", payload: null, code: 1, text: "old" },
+      { name: "no folder", payload: Buffer.concat([good, end]), code: 1, text: "" },
       {
         name: "a file that may not come back",
         payload: Buffer.concat([good, makeFrame("probe/out/x.cs", "x"), end]),
@@ -623,14 +674,23 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
       try {
         const worktree = path.join(top, "wt");
         const local = path.join(worktree, "probe", "out", "r.json");
-        fs.mkdirSync(path.dirname(local), { recursive: true });
+        const out = path.dirname(local);
+        fs.mkdirSync(out, { recursive: true });
         fs.writeFileSync(local, "old");
         const transport = new FakeRemoteTransport(makeRemote());
+        transport.binaryFailure = "ssh: no route";
         transport.interactiveHandler = (script, callbacks) => {
           callbacks.onStdout(Buffer.from(`${/__JQ_START_[0-9a-f]+__/.exec(script)?.[0]}\n`));
           return { code: exit ?? 0, signaled: false };
         };
-        transport.binaryHandler = () => payload;
+        transport.binaryHandler = () => {
+          if (name === "no folder") {
+            // Something replaced it by a file while the script ran
+            fs.rmSync(out, { recursive: true });
+            fs.writeFileSync(out, "");
+          }
+          return payload;
+        };
         const plan: RemoteCommandPlan = {
           worktree,
           remoteCwdRel: "",
@@ -645,7 +705,8 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
           result = (await runner.execute(plan, () => {}, { "probe/go.sh": "a".repeat(64) }, undefined, 18739)).code;
         });
         assert.strictEqual(result, code, name);
-        assert.strictEqual(fs.readFileSync(local, "utf8"), text, name);
+        assert.strictEqual(name === "no folder" ? "" : fs.readFileSync(local, "utf8"), text, name);
+        assert.strictEqual(said.includes("cannot fetch the results: ssh: no route"), payload === null, said);
         assert.ok(!fs.existsSync(path.join(worktree, "probe", "out", "x.cs")), name);
         assert.strictEqual(
           said.includes("do not use them"),
@@ -658,6 +719,43 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
       } finally {
         removeReadOnlyTree(top);
       }
+    }
+  },
+
+  async remoteFetchWithoutSsh(assert: AssertModule): Promise<void> {
+    const PATH = process.env.PATH;
+    const reasons: string[] = [];
+    try {
+      process.env.PATH = "";
+      const fetched = new SshTransport(makeRemote()).execBinary("true", 1, undefined, (reason) => reasons.push(reason));
+      assert.strictEqual(await fetched, null);
+      // The "close" of a failed start comes a little after its "error": two more failed starts are later than that
+      for (let i = 0; i < 2; i++) {
+        const later = spawn("ssh", [], { stdio: "pipe" }).on("error", () => {});
+        await new Promise((resolve) => later.on("close", resolve));
+      }
+    } finally {
+      process.env.PATH = PATH;
+    }
+    assert.strictEqual(reasons.length, 1, reasons.join(" | "));
+    assert.match(reasons[0] ?? "", /ENOENT/);
+  },
+
+  async remoteSyncSaysWhyItFailed(assert: AssertModule): Promise<void> {
+    const top = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-list-")));
+    try {
+      const transport = new FakeRemoteTransport(makeRemote());
+      transport.execHandler = () => ({ code: 255, stdout: "", stderr: "ssh: Could not resolve hostname\n" });
+      const plan = { worktree: top, remoteCwdRel: "", bashCommand: "bash a.sh", env: {}, collectPaths: [] };
+      const said = await captureStderr(async () => {
+        const runner = new RemoteRunner(transport, path.join(top, "state"));
+        const result = await runner.execute(plan, () => {}, { "a.sh": "a".repeat(64) }, undefined, 18739);
+        assert.deepStrictEqual(result, { code: 255, signaled: false, transportFailed: true });
+      });
+      assert.match(said, /cannot list the files of the workspace: ssh: Could not resolve hostname\n/);
+      assert.strictEqual(transport.interactiveCalls.length, 0);
+    } finally {
+      removeReadOnlyTree(top);
     }
   },
 
@@ -727,6 +825,7 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
           .map((entry) => path.relative(folder, path.join(entry.parentPath, entry.name)).split(path.sep).join("/"))
           .sort();
       const results = [{ path: "probe/out", kind: "dir" as const }];
+      const marks = ["obj/marks/*.used"];
       let sources: Record<string, string> = {};
       const send = (files: Record<string, string>): void => {
         Object.keys(sources).forEach((name) => fs.rmSync(at(name)));
@@ -740,11 +839,12 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
       };
       /** Runs `body` as the script of a declaration with this key; the files it found and the exit code. */
       const run = (key: string, body = ":"): { code: number | null; saw: string[]; stderr: string } => {
-        const build = `mkdir -p App/bin && echo built >> App/bin/a.dll && ${rememberBuildOutput("")}`;
+        const make = "mkdir -p App/bin obj/marks && echo built >> App/bin/a.dll && touch obj/marks/1.used obj/stamp";
+        const build = `${make} && ${rememberBuildOutput("", marks)}`;
         const lines = [
           "set -euo pipefail",
           'cd "$WS"',
-          ...enterCleanRun(key, results),
+          ...enterCleanRun(key, results, marks),
           ...(key === "" ? [] : [build]),
           'find . ! -type d | LC_ALL=C sort > "$WS/../saw"',
           body,
@@ -780,7 +880,7 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
       ].join("\n");
       fs.writeFileSync(path.join(top, "outside"), "of the machine");
       fs.writeFileSync(path.join(top, "same"), first["probe/go.sh"]);
-      const built = [...names, "App/bin/a.dll"].sort();
+      const built = [...names, "App/bin/a.dll", "obj/marks/1.used", "obj/stamp"].sort();
       const tree = at(RemoteRunFolder, "tree");
       const key = cleanRunKey("/wt/a", "App/App.csproj", "Debug");
       assert.strictEqual(key === cleanRunKey("/wt/A", "App/App.csproj", "Debug"), process.platform === "win32");
@@ -801,15 +901,26 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
       assert.ok(!fs.existsSync(path.join(tree, "empty")));
       assert.ok(!fs.existsSync(at("probe", "out")), "no result of the run before");
 
+      // What a build of the script does to the mark of a use is no change of the output
+      assert.strictEqual(run(key, "touch -d 2099-01-01 obj/marks/1.used").code, 0);
+      assert.deepStrictEqual(run(key).saw.sort(), built, "the mark stays");
+      assert.strictEqual(fs.readFileSync(path.join(tree, "App", "bin", "a.dll"), "utf8"), "built\n".repeat(4), "kept");
+
       // A build takes its output for up to date, whatever a script made of it: then the whole folder is built anew
       const dll = path.join(tree, "App", "bin", "a.dll");
       for (const change of [
+        // The same size and time of writing: only the change time tells
+        "touch -r App/bin/a.dll k; printf X | dd of=App/bin/a.dll conv=notrunc status=none; touch -r k App/bin/a.dll",
         "cp -p App/bin/a.dll k; echo hacke > App/bin/a.dll; touch -r k App/bin/a.dll",
         "cp App/bin/a.dll k; mv k App/bin/a.dll",
         "touch -d 2099-01-01 App/bin/a.dll",
         "mv App/bin/a.dll k; ln -s ../../k App/bin/a.dll",
         "rm App/bin/a.dll",
         "rm -r App/bin",
+        "echo x > obj/marks/1.used",
+        "rm obj/marks/1.used",
+        "ln -sf ../../App/a.cs obj/marks/1.used",
+        "touch obj/stamp",
       ]) {
         assert.strictEqual(run(key, change).code, 0, change);
         assert.strictEqual(run(key).code, 0, change);
