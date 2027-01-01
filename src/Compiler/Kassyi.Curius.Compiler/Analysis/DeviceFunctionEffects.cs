@@ -44,7 +44,7 @@ internal static class DeviceFunctionEffects
         var definition = GetDefinition(method);
         return s_effects.For(compilation).TryGetValue(definition, out var cached)
             ? cached
-            : Classify(definition, compilation, new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default));
+            : Classify(definition, compilation, new CallPath());
     }
 
     /// <summary>
@@ -57,34 +57,30 @@ internal static class DeviceFunctionEffects
     // The declaration of a constructed generic method, or the static method of a reduced extension call
     internal static IMethodSymbol GetDefinition(IMethodSymbol method) => (method.ReducedFrom ?? method).OriginalDefinition;
 
-    internal static DeviceFunctionEffect Classify(IMethodSymbol definition, Compilation compilation,
-        HashSet<IMethodSymbol> visiting)
-    {
-        var cache = s_effects.For(compilation);
-        if (cache.TryGetValue(definition, out var cached))
-        {
-            return cached;
-        }
+    internal static DeviceFunctionEffect Classify(IMethodSymbol definition, Compilation compilation, CallPath path) =>
+        path.Classify(new ClassifiedCallee(definition, null), s_effects.For(compilation), compilation);
 
-        if (!visiting.Add(definition))
+    // What a function or a lambda writes, by a walk of it that asks its callees through path
+    internal static DeviceFunctionEffect Walk(ClassifiedCallee callee, Compilation compilation, CallPath path)
+    {
+        var definition = callee.Method;
+        if (callee.LambdaBody is { } lambdaBody)
         {
-            return DeviceFunctionEffect.Memory;
+            return ClassifyBodies(definition, ImmutableArray.Create(lambdaBody), compilation, path);
         }
 
         // What overrides a virtual method, or implements the member of an interface, may do more than its body or declaration
-        var effect = definition.IsVirtual || definition.IsAbstract || IsOpenOverride(definition) ||
-                     RunsStaticConstructor(definition)
+        return definition.IsVirtual || definition.IsAbstract || IsOpenOverride(definition) ||
+               RunsStaticConstructor(definition)
             ? DeviceFunctionEffect.Memory
             : FindMacroTargets(definition) is { IsEmpty: false } targets
-            ? ClassifyMacro(definition, targets, compilation, visiting)
+            ? ClassifyMacro(definition, targets, compilation, path)
             : DeviceFunctionBodies.TryGet(definition, compilation, out var bodies)
-            ? ClassifyBodies(definition, bodies, compilation, visiting)
+            ? ClassifyBodies(definition, bodies, compilation, path)
             // A function whose body stands here but is not compiled for the device: its declaration does not say what it does
             : HasBodyInSource(definition, compilation)
             ? DeviceFunctionEffect.Memory
             : ImportedDeviceFunctionEffects.Classify(definition, compilation);
-        visiting.Remove(definition);
-        return cache.GetOrAdd(definition, effect & ~DeviceFunctionEffect.ReadsMemory);
     }
 
     /// <summary>
@@ -92,11 +88,11 @@ internal static class DeviceFunctionEffects
     /// <see cref="DeviceFunctionEffect.Memory"/>, as for a local function: the caller treats both as able to touch any local.
     /// </summary>
     public static DeviceFunctionEffect ClassifyLambda(AnonymousFunctionExpressionSyntax lambda, SemanticModel model) =>
-        ClassifyLambda(lambda, model, new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default));
+        ClassifyLambda(lambda, model, new CallPath());
 
-    // visiting holds the functions being classified: a lambda and a local function may call each other
+    // path holds the functions being classified: a lambda and a local function may call each other
     internal static DeviceFunctionEffect ClassifyLambda(AnonymousFunctionExpressionSyntax lambda, SemanticModel model,
-        HashSet<IMethodSymbol> visiting)
+        CallPath path)
     {
         var compilation = model.Compilation;
         if (!compilation.ContainsSyntaxTree(lambda.SyntaxTree) ||
@@ -105,21 +101,8 @@ internal static class DeviceFunctionEffects
             return DeviceFunctionEffect.Memory;
         }
 
-        // [WHY] A lambda that calls another one twice would classify it twice, at every level
-        var cache = s_effects.For(compilation);
-        if (cache.TryGetValue(method, out var cached))
-        {
-            return cached;
-        }
-
-        if (!visiting.Add(method))
-        {
-            return DeviceFunctionEffect.Memory;
-        }
-
-        var effect = ClassifyBodies(method, ImmutableArray.Create<SyntaxNode>(lambda.Body), compilation, visiting);
-        visiting.Remove(method);
-        return cache.GetOrAdd(method, effect & ~DeviceFunctionEffect.ReadsMemory);
+        // [WHY] A lambda that calls another one twice would classify it twice, at every level, without the cache
+        return path.Classify(new ClassifiedCallee(method, lambda.Body), s_effects.For(compilation), compilation);
     }
 
     /// <summary>
@@ -142,7 +125,7 @@ internal static class DeviceFunctionEffects
         DeviceFunctionBodies.GetBody(syntax) is not null;
 
     private static DeviceFunctionEffect ClassifyBodies(IMethodSymbol method, ImmutableArray<SyntaxNode> bodies,
-        Compilation compilation, HashSet<IMethodSymbol> visiting)
+        Compilation compilation, CallPath path)
     {
         // The builder of an async function is not looked up
         var effect = method.IsAsync ? DeviceFunctionEffect.Memory : DeviceFunctionEffect.None;
@@ -150,7 +133,7 @@ internal static class DeviceFunctionEffects
         {
             var model = compilation.GetCachedSemanticModel(body.SyntaxTree);
             effect = Max(effect,
-                new DeviceFunctionOperationWrites(method, body, compilation, visiting).Classify(GetOperation(body, model)));
+                new DeviceFunctionOperationWrites(method, body, compilation, path).Classify(GetOperation(body, model)));
         }
 
         return effect;
@@ -167,15 +150,15 @@ internal static class DeviceFunctionEffects
     // it is. What a target writes through its one by-reference parameter is the result of the operator; with a second
     // one it is also given the context variable, which the operator does not name
     private static DeviceFunctionEffect ClassifyMacro(IMethodSymbol definition, ImmutableArray<ISymbol> targets,
-        Compilation compilation, HashSet<IMethodSymbol> visiting)
+        Compilation compilation, CallPath path)
     {
         var effect = DeviceFunctionBodies.TryGet(definition, compilation, out var bodies)
-            ? ClassifyBodies(definition, bodies, compilation, visiting)
+            ? ClassifyBodies(definition, bodies, compilation, path)
             : DeviceFunctionEffect.None;
         foreach (var target in targets)
         {
             if (target is not IMethodSymbol method ||
-                Classify(GetDefinition(method), compilation, visiting) is var called &&
+                Classify(GetDefinition(method), compilation, path) is var called &&
                 (called.WritesMemory() || (called.Writes() && CountReferences(method) > 1)))
             {
                 return DeviceFunctionEffect.Memory;

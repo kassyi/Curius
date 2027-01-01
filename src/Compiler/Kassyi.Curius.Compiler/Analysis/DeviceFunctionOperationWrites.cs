@@ -11,7 +11,7 @@ namespace Kassyi.Curius.Compiler.Analysis;
 /// member initializer from an assignment. Every kind of operation is listed: one that is not may write any memory.
 /// </remarks>
 internal readonly struct DeviceFunctionOperationWrites(IMethodSymbol method, SyntaxNode body, Compilation compilation,
-    HashSet<IMethodSymbol> visiting, SyntaxNode? variableScope = null)
+    CallPath path, SyntaxNode? variableScope = null)
 {
     /// <summary>
     /// What evaluating <paramref name="expression"/> may write, whether it keeps its place, and whether it calls code that
@@ -61,7 +61,7 @@ internal readonly struct DeviceFunctionOperationWrites(IMethodSymbol method, Syn
         }
 
         var walk = new DeviceFunctionOperationWrites(method, operation.Syntax, bound.Compilation,
-            new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default), operation.Syntax.SyntaxTree.GetRoot());
+            new CallPath(), operation.Syntax.SyntaxTree.GetRoot());
         if (moved is not null)
         {
             walk.replaced.UnionWith(moved);
@@ -124,7 +124,7 @@ internal readonly struct DeviceFunctionOperationWrites(IMethodSymbol method, Syn
 
         var effect = DeviceFunctionEffect.None;
         var walk = new DeviceFunctionOperationWrites(method, place, model.Compilation,
-            new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default), place.SyntaxTree.GetRoot());
+            new CallPath(), place.SyntaxTree.GetRoot());
         while (operation.Parent is { Type: not null } applied &&
                (applied.IsImplicit || applied.Syntax == operation.Syntax))
         {
@@ -470,7 +470,7 @@ internal readonly struct DeviceFunctionOperationWrites(IMethodSymbol method, Syn
         {
             return variableScope is null && lambda.SyntaxTree == body.SyntaxTree && body.FullSpan.Contains(lambda.Span)
                 ? DeviceFunctionEffect.None
-                : ApplyToCaller(ClassifyLambda(lambda, compilation.GetCachedSemanticModel(lambda.SyntaxTree), visiting),
+                : ApplyToCaller(ClassifyLambda(lambda, compilation.GetCachedSemanticModel(lambda.SyntaxTree), path),
                     invocation.Arguments, null);
         }
 
@@ -487,7 +487,7 @@ internal readonly struct DeviceFunctionOperationWrites(IMethodSymbol method, Syn
         var effect = callee.MethodKind == MethodKind.LocalFunction &&
                      SymbolEqualityComparer.Default.Equals(GetDefinition(callee), GetDefinition(method))
             ? DeviceFunctionEffect.RefParameters
-            : DeviceFunctionEffects.Classify(GetDefinition(callee), compilation, visiting);
+            : DeviceFunctionEffects.Classify(GetDefinition(callee), compilation, path);
         return ApplyToCaller(effect, arguments, receiver);
     }
 
@@ -708,7 +708,7 @@ internal readonly struct DeviceFunctionOperationWrites(IMethodSymbol method, Syn
         var effect = info.Conversion is { } converted ? ClassifyConversion(converted, null, null) : DeviceFunctionEffect.None;
         if (info.Method is { } deconstruct)
         {
-            var called = DeviceFunctionEffects.Classify(GetDefinition(deconstruct), compilation, visiting);
+            var called = DeviceFunctionEffects.Classify(GetDefinition(deconstruct), compilation, path);
             var mutates = called.WritesOnlyParameters() && !deconstruct.IsReadOnly &&
                           deconstruct is { IsStatic: false, ReducedFrom: null, ContainingType.IsValueType: true };
             effect = Max(effect, DeviceFunctionEffect.ReadsMemory | OnTemporary(called));
@@ -807,7 +807,7 @@ internal readonly struct DeviceFunctionOperationWrites(IMethodSymbol method, Syn
         callee is null
             ? DeviceFunctionEffect.None
             : DeviceFunctionEffect.ReadsMemory |
-              OnTemporary(DeviceFunctionEffects.Classify(GetDefinition(callee), compilation, visiting));
+              OnTemporary(DeviceFunctionEffects.Classify(GetDefinition(callee), compilation, path));
 
     // What a call writes through its receiver and its parameters stays in temporaries that only C# names
     private static DeviceFunctionEffect OnTemporary(DeviceFunctionEffect called) =>
@@ -867,7 +867,7 @@ internal readonly struct DeviceFunctionOperationWrites(IMethodSymbol method, Syn
                 value is PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.AddressOfExpression })
             ? DeviceFunctionEffect.None
             : PinnableReferenceLookup.Find(value, model) is { } pinnable &&
-              DeviceFunctionEffects.Classify(GetDefinition(pinnable), compilation, visiting) is var pinned &&
+              DeviceFunctionEffects.Classify(GetDefinition(pinnable), compilation, path) is var pinned &&
               !pinned.Writes()
                 ? pinned
                 : DeviceFunctionEffect.Memory;
