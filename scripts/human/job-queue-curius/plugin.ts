@@ -437,6 +437,8 @@ const plugin = {
       syncExcludePrefixes: ["src/Compiler/Kassyi.Curius.Compiler/StackLinqEmbedded/"],
       resetProcessNames: ["cc1plus", "clang++", "g++", "ld", "lld", "ninja"],
       resetCleanDirs: ["src/Compiler/Kassyi.Curius.Compiler/StackLinqEmbedded"],
+      // Touched by the target CuriusCopyAnalyzersToContentPath of Directory.Build.targets
+      buildUseMarks: ["obj/analyzers/*.used"],
     };
   },
 } satisfies QueuePlugin;
