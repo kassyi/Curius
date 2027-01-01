@@ -49,6 +49,7 @@ import {
   parseRemoteSha256Output,
   WorkspaceSyncer,
 } from "./syncer.ts";
+import { BashReaderChecks } from "./bash-reader-checks.ts";
 import { RemoteScriptChecks } from "./script-checks.ts";
 import { RemoteTranslatorChecks } from "./translator-checks.ts";
 
@@ -1211,6 +1212,7 @@ export const RemoteChecks: Record<string, (assert: AssertModule) => void | Promi
   ...RemoteExecutorChecks,
   ...RemoteFolderChecks,
   ...RemoteLogWriteBackChecks,
+  ...BashReaderChecks,
   ...RemoteScriptChecks,
   ...RemoteServerChecks,
   ...RemoteRequirementChecks,

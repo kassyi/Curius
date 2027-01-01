@@ -147,7 +147,7 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
       "probe/release.sh": `${Header} build=probe/App/App.csproj config=Release\ndotnet run -c Release --no-build\n`,
       "probe/other.sh": `${Header} build=probe/App/App.csproj\ndotnet run -c Release --no-build\n`,
       "probe/dll.sh": `#!/usr/bin/env bash\n${Header} build=none\ndotnet probe/App/bin/Debug/net10.0/App.dll\n`,
-      "probe/env.sh": `#!/bin/bash\n${Header} build=none\n/usr/bin/env bash -c "echo $HOME"\n`,
+      "probe/env.sh": `#!/bin/bash\n${Header} build=none\n/usr/bin/bash -c "echo $HOME"\n`,
       "probe/getenv.py": `${Header} build=none\nimport os\nprint(os.getenv("CASE"))\n`,
       "probe/app.sh": `${Header} build=probe/App/App.csproj out=probe/App\n`,
       "probe/new.sh": `${Header} build=none out=probe/new\n`,
@@ -348,7 +348,7 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
       for (const body of [...bodies, "find probe -name app.txt | xargs cat", "cat probe/App/b*/Debug/app.txt"]) {
         assert.match(reasonOf("", body), /say build=/, body);
       }
-      for (const body of ["/bin/ls", "/usr/bin/env bash -c true", "/usr/local/bin/x", "cabin=1; echo robin", "true"]) {
+      for (const body of ["/bin/ls", "/usr/bin/bash -c true", "/usr/local/bin/x", "cabin=1; echo robin", "true"]) {
         assert.strictEqual(reasonOf(" build=none", body), "", body);
       }
     });
@@ -573,57 +573,10 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
       ["a.py", "os.environ[name]"],
       ["a.py", "from os import environ as e"],
       ["a.py", "os.getenv(name)"],
+      // The forms of the listing commands are in bash-reader-checks.ts
       ["a.sh", "env | sort"],
-      ["a.sh", "x=$(env)"],
-      ["a.sh", "env -0 | sort -z"],
-      ["a.sh", "env --null > a.txt"],
-      ["a.sh", "env -u HOME"],
-      ["a.sh", "env A=1 B='x y'"],
-      ["a.sh", "env 2>/dev/null"],
-      ["a.sh", "command env"],
-      ["a.sh", "\\env"],
-      ["a.sh", "/bin/env"],
-      ["a.sh", "A=1 env"],
-      ["a.sh", 'A="x y" B=2 env | sort'],
-      ["a.sh", "if env; then :; fi"],
-      ["a.sh", "f() { env; }"],
-      ["a.sh", "case x in x) env;; esac"],
-      ["a.sh", "command set"],
-      ["a.sh", "export | sort"],
-      ["a.sh", "declare > a.txt"],
-      ...[
-        ...["'env'", '"env"', "env --", "env -- | sort", "env -S env", "env env", "env A=1 env", "env -u A env"],
-        ...["env bash -c env", "bash -c env", "sh -c 'env'", "eval env", "eval 'env -0'", "time -p env", "nice env"],
-        ...["coproc env; cat", "timeout 5 env", "xargs env </dev/null", "xargs -0 env </dev/null", "command -p env"],
-        ...["env\\\n", "env \\\n -0", "env #x", "A+=1 env", "2>/dev/null env", "</dev/null env", "cmd=env; $cmd"],
-        ...["$(echo env)", "eval set", 'bash -c "set"', "time -p export", "2>/dev/null declare", "/usr/bin/env"],
-        // An operand that a value takes away, or that is none
-        ...["env A=$(echo 1)", "env A=a\\ b", "env $empty", 'env "$@"', "env ${none}", "env $(true)", 'env "$tool" x'],
-        ...[
-          "set $empty",
-          'set "$@"',
-          "set 12>a",
-          "export $empty",
-          "export -n",
-          "export --",
-          "declare +x",
-          "declare --",
-        ],
-        // Another command gets the word
-        ...["trap env EXIT", "trap set EXIT", "trap ' ' env EXIT", "declare e=env f; $e", 'a=(env x); "${a[0]}"'],
-        // A comment goes on in no other line, and a line that looks like one may end a string
-        ...[
-          "# a \\\nenv",
-          "true # a\\\nenv",
-          "en\\\nv",
-          "echo '# \\'\nenv",
-          "echo '\n#'; env",
-          "echo a\\\n#b; env",
-          "env \\\n# x\ntrue",
-        ],
-        "awk 'BEGIN { for (k in ENVIRON) print k }'",
-        "perl -e 'print %ENV'",
-      ].map((body) => ["a.sh", body] as const),
+      ["a.sh", "x='\nenv true\n'; set -- $x; $1"],
+      ...["awk 'BEGIN { for (k in ENVIRON) print k }'", "perl -e 'print %ENV'"].map((body) => ["a.sh", body] as const),
       ["a.sh", "printenv"],
       ["a.sh", "export -p"],
       ["a.sh", "declare -x > a.txt"],
@@ -636,14 +589,10 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
       ["a.js", "const { A, B: b = '1' } = process.env; process.env.C ?? process.env['D'];"],
       ["a.js", 'if ("A" in process.env) {}'],
       ["a.py", 'os.environ.get("A", "1") + os.environ["B"] + os.getenv("C")'],
-      ["a.sh", 'env A=1 true; printenv A; set -euo pipefail; for i in "${!list[@]}"; do :; done; declare -x B=1'],
-      ["a.sh", "env -u A B=1 true; A=1 env -i true\n # reads no env\nexport A=1; set -- a b; environment=1"],
-      ["a.sh", "if true; then set -e; fi; env -- true; env A=1 \\\n true; env A='x y' ./run"],
-      [
-        "a.sh",
-        "# set a name\n(set -e; true); bash -c 'set -e'; x=$(env A=$y true); set -- $x; export A=\"$x\" B; ! env A=1 x",
-      ],
-      ["a.sh", "cat .env conf/env env.txt data-set; env=1; echo $env --env=2 ${set}; declare -a list; set +e"],
+      ["a.sh", 'printenv A; set -euo pipefail; for i in "${!list[@]}"; do :; done; declare -x B=1'],
+      ["a.sh", " # reads no env\nexport A=1; set -- a b; environment=1"],
+      ["a.sh", '# set a name\n(set -e; true); x=$(A=$y true); set -- $x; export A="$x" B'],
+      ["a.sh", "cat .env conf/env.txt env.txt data-set; env=1; echo $env --env=2 ${set}; declare -a list; set +e"],
     ] as const) {
       assert.strictEqual(reasonOf(file, body, {}), "", body);
     }
