@@ -58,6 +58,50 @@ const ruleCases = {
         const open = [batch, small(1, 10), { ...small(2, 10), head: 'moved' }, small(3, 10)];
         assert.strictEqual(rules.judgeMerge(9, open).allow, false);
     },
+    'a merge that contains a draft is denied, whatever else lets it through': () => {
+        const draft = (number, change = {}) => ({ ...small(number, 10), draft: true, ...change });
+        const drafts = (commits, ...others) => {
+            const verdict = rules.judgeMerge(9, [{ ...small(9, 100, 'docs/a.md'), commits }, ...others]);
+            assert.strictEqual(verdict.allow, verdict.drafts === undefined, verdict.why);
+            return (verdict.drafts || []).map(p => p.number);
+        };
+        assert.deepStrictEqual(drafts(['h1', 'h2', 'h3', 'h9'], small(1, 10), draft(2), small(3, 10)), [2]);
+        assert.deepStrictEqual(drafts(['h2', 'h9'], draft(2)), [2]);
+        assert.deepStrictEqual(drafts(['h1', 'h2', 'h9'], small(1, 10), small(2, 10), draft(3)), []);
+        // It got another commit after the batch took h2
+        assert.deepStrictEqual(drafts(['h1', 'h2', 'h9'], small(1, 10), draft(2, { head: 'n', commits: ['h2', 'n'] })), [2]);
+        // Stacked on a pull request of the batch, or on the batch itself
+        assert.deepStrictEqual(drafts(['h1', 'h3', 'h9'], small(1, 10), small(3, 10), draft(2, { commits: ['h1', 'h2'] })), []);
+        assert.deepStrictEqual(drafts(['h1', 'h9'], small(1, 10), draft(2, { commits: ['h1', 'h9', 'h2'] })), []);
+        // A draft with another base: its list holds no commit of the base
+        assert.deepStrictEqual(drafts(['a', 'h9'], draft(2, { base: 'feature', commits: ['a', 'h2'] })), [2]);
+        assert.deepStrictEqual(drafts(['a', 'h9'], draft(2, { base: 'feature' })), []);
+        // Stacked on an older head of #1: denied, until the draft takes the current head
+        const moved = { ...small(1, 10), commits: ['a', 'h1'] };
+        assert.deepStrictEqual(drafts(['a', 'h1', 'h9'], moved, draft(2, { commits: ['a', 'h2'] })), [2]);
+        assert.deepStrictEqual(drafts(['a', 'h1', 'h9'], moved, draft(2, { commits: ['a', 'h1', 'h2'] })), []);
+        // The draft is the base of a pull request of the batch
+        const top = { ...small(1, 10), commits: ['h2', 'h1'] };
+        assert.deepStrictEqual(drafts(['h2', 'h1', 'h9'], top, draft(2)), [2]);
+        assert.deepStrictEqual(drafts(['h2', 'h1', 'h9'], top, draft(2, { head: 'n', commits: ['h2', 'n'] })), [2]);
+    },
+    'a list of commits that was cut decides nothing about drafts': () => {
+        const cut = { commitsCut: true, unreadable: 'too long' };
+        const batch = { ...small(9, 100), commits: ['h1', 'h3', 'h9'] };
+        const draft = { ...small(2, 10), draft: true };
+        const judge = (...open) => rules.judgeMerge(9, [small(1, 10), small(3, 10), ...open]);
+        assert.match(judge({ ...batch, ...cut }, draft).why, /^its commits were not read in full \(too long\)$/);
+        assert.deepStrictEqual(judge({ ...batch, ...cut }, draft).drafts, []);
+        assert.deepStrictEqual(judge({ ...batch, ...cut, commits: ['h2', 'h9'] }, draft).drafts.map(p => p.number), [2]);
+        assert.strictEqual(judge({ ...batch, ...cut }).drafts, undefined); // no draft is open: an exception counts
+        assert.strictEqual(judge({ ...batch, unreadable: 'files' }, draft).drafts, undefined);
+        assert.match(judge(batch, { ...draft, ...cut }).why, /draft #2 were not read in full/);
+        assert.strictEqual(judge(batch, draft).allow, true);
+        assert.match(judge({ ...batch, commits: ['h1', 'h9'] }, { ...draft, ...cut }).why, /draft #2 were not read/);
+        assert.strictEqual(judge(batch, { ...draft, unreadable: 'files' }).allow, true);
+        // A merge that contains no other pull request is not stopped by such a draft
+        assert.strictEqual(rules.judgeMerge(1, [small(1, 10), { ...draft, ...cut }]).allow, true);
+    },
     'who counts as a partner': () => {
         const denied = other => !rules.judgeMerge(1, [small(1, 100), other]).allow;
         assert.strictEqual(denied(small(2, 100)), true);
@@ -334,6 +378,19 @@ function hookCases({ hookAnswer, fileLog, readOpen, deadlineMs }) {
                 fs.rmSync(dir, { recursive: true, force: true });
             }
         },
+        'a batch with a draft names it, and a recorded exception does not help': async () => {
+            const open = [{ ...small(9, 100), commits: ['h1', 'h2', 'h9'] }, small(1, 10), { ...small(2, 10), draft: true }];
+            const log = { read: () => [{ event: 'allow', number: 9, head: 'h9', kind: 'urgent', reason: 'r' }], add: assert.fail };
+            const reason = reasonOf(await answer(bash(`${merge} 9`), open, { log }));
+            assert.match(reason, /contains commits of #2, still a draft\.[\s\S]*\n- #2 \(change 2\): all its commits\n/);
+            assert.doesNotMatch(reason, /older head/);
+            // Without a record, the answer does not offer one
+            assert.doesNotMatch(reasonOf(await answer(bash(`${merge} 9`), open)), /check-batch-merge\.js allow/);
+            open[2] = { ...open[2], head: 'n', commits: ['h2', 'n'] };
+            assert.match(reasonOf(await answer(bash(`${merge} 9`), open, { log })), /some of its commits\n[\s\S]*older head[\s\S]*Never do so when/);
+            open[0] = { ...open[0], commits: ['h1', 'h9'], commitsCut: true, unreadable: 'too long' };
+            assert.match(reasonOf(await answer(bash(`${merge} 9`), open, { log })), /not read in full \(too long\)[^\n]*\nTry again; if it stays, ask the user\.$/);
+        },
         'a message of the manager gets a note with the lines and is never denied': async () => {
             const a = await answer(send('Merge #1 first, then #2.'), pair);
             assert.match(context(a), /30 lines in all[\s\S]*#1 \(change 1\): 10 lines[\s\S]*#2 \(change 2\): 20 lines/);
@@ -379,7 +436,7 @@ function hookCases({ hookAnswer, fileLog, readOpen, deadlineMs }) {
             const red = { nodes: [{ commit: { statusCheckRollup: { contexts: { nodes: [{ conclusion: 'FAILURE' }] } } } }] };
             const pages = [
                 [node(1, { labels: { nodes: [{ name: 'human-reviewed' }] }, last: red }), node(2, { files: long })],
-                [node(3, { commits: long })],
+                [node(3, { commits: long }), node(4, { files: { totalCount: 4, nodes: [] } })],
             ];
             const run = async args => {
                 if (args[1] === 'graphql') {
@@ -391,9 +448,10 @@ function hookCases({ hookAnswer, fileLog, readOpen, deadlineMs }) {
             };
             const open = await readOpen('o/n', new AbortController().signal, run);
             assert.deepStrictEqual(open.map(p => [p.number, p.reviewed, p.failing]),
-                [[1, true, true], [2, false, false], [3, false, false]]);
-            assert.deepStrictEqual(open.map(p => p.files.length), [1, 3, 1]);
-            assert.deepStrictEqual(open.map(p => p.unreadable !== undefined), [false, false, true]);
+                [[1, true, true], [2, false, false], [3, false, false], [4, false, false]]);
+            assert.deepStrictEqual(open.map(p => p.files.length), [1, 3, 1, 0]);
+            assert.deepStrictEqual(open.map(p => p.unreadable !== undefined), [false, false, true, true]);
+            assert.deepStrictEqual(open.map(p => p.commitsCut), [false, false, true, false]);
             const verdict = rules.judgeMerge(3, open);
             assert.strictEqual(verdict.allow, false);
             assert.match(verdict.why, /not read in full \(GitHub returned 2 of 3/);
