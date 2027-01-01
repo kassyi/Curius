@@ -52,7 +52,6 @@ public abstract class KernelBatchRunner<TKernel, TResult>(
     /// <summary>The time of the runs.</summary>
     public TimeSpan RunTime => _runTime.Elapsed;
 
-    // One file per build, so that the errors of an earlier build can still be read
     private string LogDirectory => Path.Combine(workDir, "build-logs");
 
     /// <summary>
@@ -64,11 +63,7 @@ public abstract class KernelBatchRunner<TKernel, TResult>(
         _results = new List<TResult>(kernels.Count);
         if (_builds == 0)
         {
-            Directory.CreateDirectory(LogDirectory);
-            foreach (string log in Directory.EnumerateFiles(LogDirectory, "build-*.log"))
-            {
-                File.Delete(log);
-            }
+            PrepareLogs();
         }
 
         if (!_hasPrerequisites)
@@ -204,6 +199,29 @@ public abstract class KernelBatchRunner<TKernel, TResult>(
     /// <summary>Builds the projects that every batch references.</summary>
     protected virtual void BuildPrerequisites() => KernelBatchBuild.BuildPrerequisites(repoRoot);
 
+    /// <summary>Prepares the place of the build logs and deletes the logs of an earlier run.</summary>
+    protected virtual void PrepareLogs()
+    {
+        Directory.CreateDirectory(LogDirectory);
+        foreach (string log in Directory.EnumerateFiles(LogDirectory, "build-*.log"))
+        {
+            File.Delete(log);
+        }
+    }
+
+    /// <summary>
+    /// Keeps the log of a build and returns its place for a message. The logs of the builds before it stay, so that
+    /// their errors can still be read.
+    /// </summary>
+    /// <param name="build">The number of the build, from 1 on.</param>
+    /// <param name="text">The kernels of the build and its output.</param>
+    protected virtual string WriteLog(int build, string text)
+    {
+        string path = Path.Combine(LogDirectory, string.Create(CultureInfo.InvariantCulture, $"build-{build:D4}.log"));
+        File.WriteAllText(path, text);
+        return KernelBatchWorkspace.PathIn(repoRoot, path);
+    }
+
     /// <summary>Builds <paramref name="project"/>; without a restore when <paramref name="restored"/>.</summary>
     protected virtual KernelProcessResult BuildProject(KernelBatchProject project, bool restored) =>
         KernelBatchProcess.Run(
@@ -306,8 +324,7 @@ public abstract class KernelBatchRunner<TKernel, TResult>(
         string content = kernels.Count == 0
             ? "0 kernels"
             : $"{kernels.Count} kernels, {kernels[0].Name} to {kernels[^1].Name}";
-        log = Path.Combine(LogDirectory, string.Create(CultureInfo.InvariantCulture, $"build-{++_builds:D4}.log"));
-        File.WriteAllText(log, content + Environment.NewLine + output);
+        log = WriteLog(++_builds, content + Environment.NewLine + output);
         if (build.TimedOut)
         {
             throw new KernelBatchAbortException($"The build of {project.ProjectPath} did not end in time; see {log}");

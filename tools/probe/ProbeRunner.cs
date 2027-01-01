@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json.Nodes;
 
 namespace Kassyi.Curius.Tools.Probe;
@@ -9,17 +10,29 @@ namespace Kassyi.Curius.Tools.Probe;
 /// <param name="project">The projects of the configuration.</param>
 /// <param name="diagnostics">The diagnostics of each kernel.</param>
 /// <param name="oracle">The results of the kernels as plain C#.</param>
-internal sealed class ProbeRunner(
+/// <param name="log">The log that takes the output of each build.</param>
+internal class ProbeRunner(
     string repoRoot,
     string workDir,
     ProbeCase probeCase,
     ProbeProject project,
     ProbeDiagnostics diagnostics,
-    ProbeOracle oracle)
+    ProbeOracle oracle,
+    ProbeLog log)
     : KernelBatchRunner<ProbeKernel, ProbeRow>(repoRoot, workDir, "[probe]", buildPrerequisites: false)
 {
     private const string ManagedMark = "@managed ";
     private const string NoExpected = "? ";
+
+    /// <inheritdoc/>
+    protected override void PrepareLogs()
+    {
+        // The log exists already, and the build with analyzers may have written to it
+    }
+
+    /// <inheritdoc/>
+    protected override string WriteLog(int build, string text) =>
+        log.Add(string.Create(CultureInfo.InvariantCulture, $"build {build}"), text);
 
     /// <inheritdoc/>
     protected override bool TryRefuse(ProbeKernel kernel, out ProbeRow result)
@@ -82,8 +95,8 @@ internal sealed class ProbeRunner(
     protected override ProbeRow BuildFailed(ProbeKernel kernel, KernelBuildError error) =>
         new(kernel.Name, ProbeRow.None, error.Code, ProbeRow.None, ProbeRow.None, WithoutId(kernel, error.Message))
         {
-            Managed = error.Code == "unlocated" ? ProbeRow.NotRun : ProbeRow.None,
-            Native = error.Code == "unlocated" ? ProbeRow.NotRun : ProbeRow.None,
+            Managed = error.Code == KernelBuildError.Unlocated ? ProbeRow.NotRun : ProbeRow.None,
+            Native = error.Code == KernelBuildError.Unlocated ? ProbeRow.NotRun : ProbeRow.None,
             IsComplete = AreOfCurius(error.Code),
         };
 

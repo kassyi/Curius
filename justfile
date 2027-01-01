@@ -107,9 +107,12 @@ fuzz-diff profile="cpu" minutes="5" *args="":
 fuzz-matrix strength="2" *args="":
     {{queue}} --weight 2 -- node scripts/human/fuzz-differential.js matrix --strength {{strength}} {{args}}
 
+# A free remote worker takes the run when it gets every case file: inside the worktree, outside tmp/ and not ignored by
+# git (it need not be committed). Otherwise it runs here, and the queue prints the reason (from
+# PowerShell also for a list with commas, such as --config auto,sm). Results: TestResults/probe/
 # Build and run hand-written probe kernels on the managed and native CPU paths and compare them with C#; see --help
 probe *args:
-    {{queue}} -- dotnet run --project tools/probe -- {{args}}
+    {{queue}} -- node scripts/human/probe.js {{args}}
 
 # Compare generated C++/CUDA of a base ref and the working tree on fuzzer kernels
 fuzz-compare base="origin/main" batches="20" *args="":
