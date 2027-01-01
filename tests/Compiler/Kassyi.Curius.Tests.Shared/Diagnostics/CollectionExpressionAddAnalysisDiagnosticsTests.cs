@@ -34,14 +34,16 @@ public class CollectionExpressionAddAnalysisDiagnosticsTests
     }
 
     // Lines 277 and 288: the condition that only some threads take, around a collection expression whose item
-    // conversion waits at a block barrier, for a spread (line 279) and for an element (line 290)
+    // conversion waits at a block barrier, for a spread (line 279) and for an element (line 290). The state machine
+    // cannot run the conversion (CURI0062), so native stacks are available
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
     public async Task BarrierInItemConversion_UnderThreadCondition_ReportsCuri0084ForSpreadAndElement(string dialect)
     {
-        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect,
+            KernelDiagnostics.NativeStacksAvailable);
 
         Assert.Equal(
             [("CURI0084", 277, 13, 277, 31), ("CURI0084", 288, 13, 288, 31)],

@@ -56,15 +56,15 @@ public class ManagedStackEligibilityTests
     [InlineData("EligibilityKernels", "PassesEligiblePartialGroupKernel", true)]
     [InlineData("EligibilityKernels", "PassesIneligiblePartialGroupKernel", false)]
     [InlineData("UserDefinedNameofKernels", "CallsUserNameofWithIneligibleGroupKernel", false)]
-    [InlineData("EligibilityKernels", "StructCtorBarrierKernel", false)]
-    [InlineData("EligibilityKernels", "StructCtorAndDirectBarrierKernel", false)]
-    [InlineData("EligibilityKernels", "GenericStructBarrierKernel", false)]
+    [InlineData("EligibilityKernels", "StructCtorBarrierKernel", true)]
+    [InlineData("EligibilityKernels", "StructCtorAndDirectBarrierKernel", true)]
+    [InlineData("EligibilityKernels", "GenericStructBarrierKernel", true)]
     [InlineData("EligibilityKernels", "GenericStructPlainKernel", false)]
     [InlineData("EligibilityKernels", "GridSyncStructCtorKernel", false)]
     [InlineData("EligibilityKernels", "CallsGridSyncStructCtorDeviceKernel", false)]
-    [InlineData("EligibilityKernels", "ConstrainedGenMethodKernel", false)]
+    [InlineData("EligibilityKernels", "ConstrainedGenMethodKernel", true)]
     [InlineData("EligibilityKernels", "ConstrainedGenMethodPlainKernel", false)]
-    [InlineData("EligibilityKernels", "PartialGenericKernel", false)]
+    [InlineData("EligibilityKernels", "PartialGenericKernel", true)]
     [InlineData("EligibilityKernels", "PartialGenericPlainKernel", false)]
     [InlineData("EligibilityKernels", "PartialStructGenericDeviceFunctionKernel", true)]
     [InlineData("EligibilityKernels", "PartialGenericStructDeviceFunctionKernel", true)]
@@ -92,7 +92,7 @@ public class ManagedStackEligibilityTests
     [InlineData("EligibilityKernels", "IneligibleGenericStep", false)]
     [InlineData("EligibilityKernels", "EligiblePartialStep", true)]
     [InlineData("EligibilityKernels", "IneligiblePartialStep", false)]
-    [InlineData("EligibilityKernels", "StructCtorDeviceWait", false)]
+    [InlineData("EligibilityKernels", "StructCtorDeviceWait", true)]
     [InlineData("EligibilityKernels", "GridSyncStructCtorDeviceFunc", false)]
     public void IsStackFunction_VariousShapes_MatchesExpectedEligibility(string typeName, string methodName,
         bool expected)
@@ -325,15 +325,10 @@ public class ManagedStackEligibilityTests
 
     [Theory]
     [Scenario(TestScenario.SadPath)]
-    [InlineData("StructCtorBarrierKernel", "StructMemberSplit")]
-    [InlineData("StructCtorAndDirectBarrierKernel", "StructMemberSplit")]
-    [InlineData("GenericStructBarrierKernel", "StructMemberSplit")]
     [InlineData("GenericStructPlainKernel", "NoBlockBarrier")]
     [InlineData("GridSyncStructCtorKernel", "StructMemberSplit")]
     [InlineData("CallsGridSyncStructCtorDeviceKernel", "StructMemberSplit")]
-    [InlineData("ConstrainedGenMethodKernel", "StructMemberSplit")]
     [InlineData("ConstrainedGenMethodPlainKernel", "NoBlockBarrier")]
-    [InlineData("PartialGenericKernel", "StructMemberSplit")]
     [InlineData("PartialGenericPlainKernel", "NoBlockBarrier")]
     public void FindKernelReason_StructMemberSplit_ReturnsStructMemberSplit(string methodName, string expectedReason)
     {
@@ -343,16 +338,14 @@ public class ManagedStackEligibilityTests
         Assert.Equal(expectedReason, reason.Value.Name);
     }
 
-    [Theory]
+    [Fact]
     [Scenario(TestScenario.SadPath)]
-    [InlineData("StructCtorDeviceWait", "StructMemberSplit")]
-    [InlineData("GridSyncStructCtorDeviceFunc", "StructMemberSplit")]
-    public void FindFunctionReason_StructMemberSplit_ReturnsStructMemberSplit(string methodName, string expectedReason)
+    public void FindFunctionReason_GridSyncInStructMember_ReturnsStructMemberSplit()
     {
-        var method = GetMethod("EligibilityKernels", methodName);
+        var method = GetMethod("EligibilityKernels", "GridSyncStructCtorDeviceFunc");
         var reason = ManagedStackEligibility.FindFunctionReason(method, s_compilation);
         Assert.NotNull(reason);
-        Assert.Equal(expectedReason, reason.Value.Name);
+        Assert.Equal("StructMemberSplit", reason.Value.Name);
     }
 
     [Theory]

@@ -101,6 +101,20 @@ internal static class DirectCallees
             return;
         }
 
+        AddOwnCalls(operation, typeArguments, compilation, called, scratch);
+        foreach (var child in operation.ChildOperations)
+        {
+            AddCalls(child, typeArguments, compilation, called, scratch);
+        }
+    }
+
+    /// <summary>
+    /// Adds the methods that <paramref name="operation"/> itself calls or references to <paramref name="called"/>, not
+    /// those of its children. <paramref name="scratch"/> is a buffer that the calls of one walk share.
+    /// </summary>
+    internal static void AddOwnCalls(IOperation operation, TypeArgumentMap typeArguments, Compilation compilation,
+        ImmutableArray<CalleeSite>.Builder called, ImmutableArray<IMethodSymbol>.Builder scratch)
+    {
         if (!AddConstrainedCalls(operation, typeArguments, compilation, called, scratch))
         {
             scratch.Clear();
@@ -112,10 +126,6 @@ internal static class DirectCallees
         }
 
         AddCallsWithoutOperation(operation, typeArguments, compilation, called);
-        foreach (var child in operation.ChildOperations)
-        {
-            AddCalls(child, typeArguments, compilation, called, scratch);
-        }
     }
 
     // A member of an interface reached through a type parameter (default(T).Value on T : IHas, T.Create(), a + b on

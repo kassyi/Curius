@@ -506,7 +506,8 @@ public class SuspensionAnalysisTests
     [Scenario(TestScenario.Boundary)]
     [InlineData("PartialStructGenericDeviceFunctionBody", false)]
     [InlineData("PartialGenericStructDeviceFunctionBody", false)]
-    [InlineData("CtorOnlyBody", true)]
+    [InlineData("CtorOnlyBody", false)]
+    [InlineData("GridCtorOnlyBody", true)]
     public void HasStructMemberSplit_PartialDeviceFunctionInStructVsCtor_MatchesExpected(
         string methodName,
         bool expected)

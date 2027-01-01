@@ -76,6 +76,15 @@ internal static class NativeModuleAssembler
             }
         }
 
+        // A struct of a kernel may name the wait of the stack model in a module without stacks (BarrierWithoutStacks)
+        foreach (var kernel in kernels)
+        {
+            if (!isCuda && ContainsIdentifier(kernel.GetSource(isCuda), CuriusInternalNames.NativeStack.MemberBarrier))
+            {
+                return marks + CuriusInternalNames.NativeStack.MemberBarrier + " ";
+            }
+        }
+
         return marks;
     }
 
@@ -83,8 +92,20 @@ internal static class NativeModuleAssembler
     /// <see cref="GetPreludeSource(in GeneratorConfig, bool)"/> followed by the <see cref="OnDemandHeaders"/> that
     /// <paramref name="deviceSource"/> names.
     /// </summary>
-    public static string GetPreludeSource(in GeneratorConfig config, bool runsOnNativeStacks, string deviceSource) =>
-        AppendOnDemandHeaders(GetPreludeSource(in config, runsOnNativeStacks), deviceSource);
+    public static string GetPreludeSource(in GeneratorConfig config, bool runsOnNativeStacks, string deviceSource)
+    {
+        var prelude = AppendOnDemandHeaders(GetPreludeSource(in config, runsOnNativeStacks), deviceSource);
+        return !runsOnNativeStacks && ContainsIdentifier(deviceSource, CuriusInternalNames.NativeStack.MemberBarrier)
+            ? prelude + "\n" + BarrierWithoutStacks
+            : prelude;
+    }
+
+    // [WHY] A struct member that waits is written with its struct even when no kernel of the module calls it, so the
+    // name must exist. It fails instead of doing nothing: a call that the analysis missed must not run without its wait
+    private const string BarrierWithoutStacks =
+        "inline void " + CuriusInternalNames.NativeStack.MemberBarrier + "() {\n" +
+        "    __curius_trap(CuriusErrorCode::InvalidOperation, \"Curius: internal error: a struct member that waits " +
+        "at Gpu.SyncThreads() ran outside a native stack (please report this Curius bug).\");\n}\n";
 
     /// <summary>
     /// Appends to <paramref name="preludeSource"/> the header of each <see cref="OnDemandHeaders"/> row whose mark

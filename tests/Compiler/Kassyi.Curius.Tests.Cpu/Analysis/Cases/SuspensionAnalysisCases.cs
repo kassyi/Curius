@@ -142,6 +142,13 @@ public static partial class Functions
     }
 
     [GpuDeviceFunction]
+    public static void GridCtorOnlyBody(int x)
+    {
+        var h = new GridBarrierCtor(x);
+        _ = h.Value;
+    }
+
+    [GpuDeviceFunction]
     public static void CtorOnlyBody(int x)
     {
         var h = new BarrierCtor(x);
@@ -908,6 +915,17 @@ public struct PlainPropStruct : IHasProp
 public struct Wrap<T>
 {
     public T Value;
+}
+
+public struct GridBarrierCtor
+{
+    public int Value;
+
+    public GridBarrierCtor(int x)
+    {
+        Gpu.SyncGrid();
+        Value = x;
+    }
 }
 
 public struct BarrierCtor

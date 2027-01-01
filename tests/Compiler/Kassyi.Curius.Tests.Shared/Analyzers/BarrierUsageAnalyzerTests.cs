@@ -1198,7 +1198,9 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
         string dialect)
     {
         const string testCase = "Analyzers/BarrierUsage/StructMemberBarrierKernels.cu.cs";
-        var actual = await RunAsync(testCase, dialect);
+        // The calls of the members that wait are CURI0062 on the state machine (StructMemberBarrierDiagnosticsTests)
+        var actual = (await RunAsync(testCase, dialect))
+            .Where(static d => d.Id != CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id);
         var curi0039 = CuriusDiagnostics.CrossBarrierRefStructProhibited.Id;
         var curi0043 = CuriusDiagnostics.FixedBlockBarrierProhibited.Id;
         var curi0083 = CuriusDiagnostics.LaunchDependentDivergentBarrier.Id;
