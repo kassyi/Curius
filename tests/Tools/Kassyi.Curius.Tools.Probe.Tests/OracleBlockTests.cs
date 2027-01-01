@@ -49,6 +49,95 @@ public sealed class OracleBlockTests : IDisposable
         Assert.All(r[32..], static v => Assert.Equal(35, v));
     }
 
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(16, uint.MaxValue)]
+    [InlineData(48, uint.MaxValue)]
+    [InlineData(33, 9u)]
+    public void Launch_MaskWithLanesThatTheBlockDoesNotHave_WaitsForTheOthers(int threads, uint mask)
+    {
+        int[] r = new int[threads];
+
+        Launch(threads, () =>
+        {
+            int t = ThreadIndex.X;
+            r[t] = (mask >> (t % 32) & 1) != 0 ? Warp.ShuffleSync(mask, t, 0) : -1;
+        });
+
+        Assert.Equal(Enumerable.Range(0, threads).Select(t => (mask >> (t % 32) & 1) != 0 ? t / 32 * 32 : -1), r);
+    }
+
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Launch_LaneOfTheMaskHasEnded_TheOthersShuffleWithoutIt(bool isReverse)
+    {
+        Reset(isReverse);
+        int[] r = new int[32];
+
+        Launch(32, () =>
+        {
+            int t = ThreadIndex.X;
+            if (t != 5)
+            {
+                r[t] = Warp.ShuffleSync(uint.MaxValue, t + 100, 3);
+            }
+        });
+
+        Assert.Equal(Enumerable.Range(0, 32).Select(static t => t == 5 ? 0 : 103), r);
+    }
+
+    [Theory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData(0x55555555u, 0xAAAAAAAAu)]
+    [InlineData(uint.MaxValue, uint.MaxValue)]
+    public void Launch_ShufflesInTheSameCallOfALoop_ExchangeEachTime(uint even, uint odd)
+    {
+        int[] r = new int[32];
+
+        Launch(32, () =>
+        {
+            int t = ThreadIndex.X;
+            for (int i = 0; i < 3; i++)
+            {
+                r[t] += Shuffled(t % 2 == 0 ? even : odd, t + i, t % 2 == 0 ? 2 : 3);
+            }
+        });
+
+        Assert.Equal(Enumerable.Range(0, 32).Select(static t => t % 2 == 0 ? 9 : 12), r);
+    }
+
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("branches")]
+    [InlineData("one line")]
+    [InlineData("callers")]
+    public void Launch_LanesOfOneMaskInDifferentCalls_HasNoResult(string form)
+    {
+        Action kernel = form switch
+        {
+            "branches" => static () =>
+            {
+                if (ThreadIndex.X % 2 == 0)
+                {
+                    Warp.ShuffleSync(uint.MaxValue, 1, 1);
+                }
+                else
+                {
+                    Warp.ShuffleSync(uint.MaxValue, 2, 0);
+                }
+            },
+            "one line" => static () =>
+                _ = ThreadIndex.X % 2 == 0 ? Warp.ShuffleSync(uint.MaxValue, 1, 1) : Warp.ShuffleSync(uint.MaxValue, 2, 0),
+            _ => static () => _ = ThreadIndex.X % 2 == 0 ? Shuffled(uint.MaxValue, 1, 1) : Shuffled(uint.MaxValue, 2, 0),
+        };
+
+        Assert.Throws<CSharpExecutionUnsupportedException>(() => Launch(32, kernel));
+
+        Assert.Equal("the threads do not all reach the same barrier", OracleBlock.Reason);
+    }
+
     [Fact]
     [Scenario(TestScenario.HappyPath)]
     public void Launch_ThreeDimensions_GivesEveryThreadItsOwnIndex()
@@ -158,6 +247,7 @@ public sealed class OracleBlockTests : IDisposable
     [Scenario(TestScenario.SadPath)]
     [InlineData("the threads do not all reach the same barrier")]
     [InlineData("the lane 1 is not in the mask 0x00000005")]
+    [InlineData("the lane 20 has ended or is not in the block")]
     [InlineData("the calling lane is not in the mask 0x00000005")]
     [InlineData("the threads throw different exceptions")]
     [InlineData("Warp.ActiveMask has no value in C#")]
@@ -179,6 +269,8 @@ public sealed class OracleBlockTests : IDisposable
                     Warp.ShuffleSync(5, ThreadIndex.X, 1);
                 }
             },
+            "the lane 20 has ended or is not in the block" => static () =>
+                Warp.ShuffleSync(uint.MaxValue, ThreadIndex.X, 20),
             "the calling lane is not in the mask 0x00000005" => static () => Warp.ShuffleSync(5, ThreadIndex.X, 0),
             "the threads throw different exceptions" => static () =>
                 throw (ThreadIndex.X == 0 ? new DivideByZeroException() : new IndexOutOfRangeException()),
@@ -189,6 +281,8 @@ public sealed class OracleBlockTests : IDisposable
 
         Assert.Equal(reason, OracleBlock.Reason);
     }
+
+    private static int Shuffled(uint mask, int value, int lane) => Warp.ShuffleSync(mask, value, lane);
 
     private static void Launch(int threads, Action kernel) => OracleBlock.Launch(kernel, (1, 1, 1), (threads, 1, 1));
 

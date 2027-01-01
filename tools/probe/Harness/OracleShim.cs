@@ -2,6 +2,8 @@
 #pragma warning disable CA1822, CS9113, SA1402, SA1600, SA1611, SA1615 // One file goes into each case; its public types stand for documented ones of Curius
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
 using System.Runtime.ExceptionServices;
 using System.Threading;
 
@@ -69,7 +71,7 @@ namespace Kassyi.Curius.Core
 
     public static class Gpu
     {
-        public static void SyncThreads() => OracleBlock.Lane.Meet(warp: -1, mask: 0, value: null);
+        public static void SyncThreads() => OracleBlock.Lane.Meet(warp: -1, mask: 0, call: string.Empty, value: null);
     }
 
     public static class Warp
@@ -89,15 +91,30 @@ namespace Kassyi.Curius.Core
             var values = Exchange(mask, value);
             return lane is >= 0 and < 32 && values[lane] is T result
                 ? result
-                : throw OracleBlock.Unsupported($"the lane {lane} is not in the mask 0x{mask:X8}");
+                : throw OracleBlock.Unsupported(lane is >= 0 and < 32 && (mask >> lane & 1) != 0
+                    ? $"the lane {lane} has ended or is not in the block"
+                    : $"the lane {lane} is not in the mask 0x{mask:X8}");
         }
 
         private static object?[] Exchange(uint mask, object value)
         {
             var lane = OracleBlock.Lane;
             return (mask >> (lane.Number % 32) & 1) != 0
-                ? lane.Meet(lane.Number / 32, mask, value)
+                ? lane.Meet(lane.Number / 32, mask, PlaceOfCall(), value)
                 : throw OracleBlock.Unsupported($"the calling lane is not in the mask 0x{mask:X8}");
+        }
+
+        // The lanes of a mask meet only in the same call of the source, reached through the same calls. A line number
+        // does not tell two calls on one line apart
+        private static string PlaceOfCall()
+        {
+            var place = new System.Text.StringBuilder();
+            foreach (var frame in new StackTrace().GetFrames())
+            {
+                place.Append(CultureInfo.InvariantCulture, $"{frame.GetMethod()?.MetadataToken}:{frame.GetILOffset()} ");
+            }
+
+            return place.ToString();
         }
     }
 
@@ -278,8 +295,8 @@ namespace Kassyi.Curius.Core
                     }
                 }
 
-                var (warp, mask) = first.Place;
-                if (group.Count != (warp < 0 ? lanes.Length - failed : System.Numerics.BitOperations.PopCount(mask)))
+                var (warp, mask, _) = first.Place;
+                if (group.Count != (warp < 0 ? lanes.Length - failed : CountLeft(lanes, warp, mask)))
                 {
                     continue;
                 }
@@ -300,6 +317,18 @@ namespace Kassyi.Curius.Core
 
             return isAnyFree;
         }
+
+        // A mask may name lanes that the block does not have or that have ended: nobody waits for them
+        private static int CountLeft(OracleLane[] lanes, int warp, uint mask)
+        {
+            int count = 0;
+            for (int i = warp * 32; i < lanes.Length && i < (warp + 1) * 32; i++)
+            {
+                count += !lanes[i].IsDone && (mask >> (i % 32) & 1) != 0 ? 1 : 0;
+            }
+
+            return count;
+        }
     }
 
     /// <summary>One GPU thread.</summary>
@@ -319,7 +348,7 @@ namespace Kassyi.Curius.Core
 
         public bool IsWaiting { get; private set; }
 
-        public (int Warp, uint Mask) Place { get; private set; }
+        public (int Warp, uint Mask, string Call) Place { get; private set; }
 
         public object? Value { get; private set; }
 
@@ -348,15 +377,18 @@ namespace Kassyi.Curius.Core
             block.EndTurn();
         }
 
-        /// <summary>Waits for the threads of <paramref name="mask"/>, or of the block when <paramref name="warp"/> is -1.</summary>
-        public object?[] Meet(int warp, uint mask, object? value)
+        /// <summary>
+        /// Waits for the threads of <paramref name="mask"/> in the same <paramref name="call"/>, or for those of the block
+        /// when <paramref name="warp"/> is -1.
+        /// </summary>
+        public object?[] Meet(int warp, uint mask, string call, object? value)
         {
             if (block.IsStopped)
             {
                 throw new OperationCanceledException();
             }
 
-            Place = (warp, mask);
+            Place = (warp, mask, call);
             Value = value;
             IsWaiting = true;
             block.EndTurn();
