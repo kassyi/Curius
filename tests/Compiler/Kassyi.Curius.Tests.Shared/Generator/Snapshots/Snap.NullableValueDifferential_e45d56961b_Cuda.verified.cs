@@ -193,7 +193,6 @@ namespace Kassyi.Curius.Tests.Shared.Differential
 {
 public partial class NullableValueDifferentialKernels
 {
-#pragma warning disable CS8629
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 private static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__SumOf(in global::Kassyi.Curius.Tests.Shared.Differential.NullableValuePair pair) => global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in pair.X, __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__SumOf) + global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in pair.Y, __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__SumOf + 1);
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__SumOf = new global::Kassyi.Curius.Core.ManagedRaceSite[]
@@ -202,9 +201,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("NullableValueDifferentialKernels
 new global::Kassyi.Curius.Core.ManagedRaceSite("NullableValueDifferentialKernels.cs", 202, 69, "SumOf", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__SumOf = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__SumOf);
-#pragma warning restore CS8629
 
-#pragma warning disable CS8629
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 private static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__Note(int[] o)
 {
@@ -216,7 +213,6 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("NullableValueDifferentialKernels.cs", 207, 9, "Note", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__Note = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__Note);
-#pragma warning restore CS8629
 
 }
 }

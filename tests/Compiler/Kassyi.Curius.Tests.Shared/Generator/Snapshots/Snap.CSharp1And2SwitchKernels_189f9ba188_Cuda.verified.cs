@@ -931,7 +931,6 @@ namespace Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2
 {
 public partial class SwitchDefaultMiddleKernels
 {
-#pragma warning disable CS1522
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__SwitchDefaultMiddleKernels__SwitchDefaultMiddleAfterBarrier {
 internal int __curius_state;
@@ -999,9 +998,7 @@ return true;
 }
 throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
 }
-#pragma warning restore CS1522
 
-#pragma warning disable CS1522
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_stackmodel_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__SwitchDefaultMiddleKernels__SwitchDefaultMiddleAfterBarrier(int t, int[] a)
 {
@@ -1034,7 +1031,6 @@ break;
 
 return r;
 }
-#pragma warning restore CS1522
 
 }
 }

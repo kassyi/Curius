@@ -21,9 +21,9 @@ public class ManagedStackRoutingTests
         var method = GetMethod("EligibilityKernels", "StackDeviceWait");
 
         Assert.Equal(CuriusInternalNames.StackModel.MethodPrefix,
-            ManagedRouting.GetTargetPrefix(method, s_compilation, ManagedBodyKind.StackBody));
+            ManagedRouting.GetTargetPrefix(method, s_compilation, ManagedBodyKind.StackBody, within: null));
         Assert.Equal(CuriusInternalNames.StackModel.MethodPrefix,
-            ManagedRouting.GetRoutedReferencePrefix(method, s_compilation, ManagedBodyKind.StackBody));
+            ManagedRouting.GetRoutedReferencePrefix(method, s_compilation, ManagedBodyKind.StackBody, within: null));
     }
 
     [Fact]
@@ -32,9 +32,9 @@ public class ManagedStackRoutingTests
     {
         var method = GetMethod("EligibilityKernels", "StackDeviceWait");
 
-        Assert.Null(ManagedRouting.GetTargetPrefix(method, s_compilation, ManagedBodyKind.Kernel));
-        Assert.Null(ManagedRouting.GetTargetPrefix(method, s_compilation, ManagedBodyKind.SuspendingDeviceFunction));
-        Assert.Null(ManagedRouting.GetTargetPrefix(method, s_compilation, ManagedBodyKind.ManagedVersion));
+        Assert.Null(ManagedRouting.GetTargetPrefix(method, s_compilation, ManagedBodyKind.Kernel, within: null));
+        Assert.Null(ManagedRouting.GetTargetPrefix(method, s_compilation, ManagedBodyKind.SuspendingDeviceFunction, within: null));
+        Assert.Null(ManagedRouting.GetTargetPrefix(method, s_compilation, ManagedBodyKind.ManagedVersion, within: null));
     }
 
     [Fact]
@@ -44,7 +44,7 @@ public class ManagedStackRoutingTests
         var method = GetMethod("WarpEligibilityKernels", "RecursiveShuffle");
 
         Assert.Throws<InvalidOperationException>(() =>
-            ManagedRouting.GetTargetPrefix(method, s_compilation, ManagedBodyKind.StackBody));
+            ManagedRouting.GetTargetPrefix(method, s_compilation, ManagedBodyKind.StackBody, within: null));
     }
 
     [Fact]
@@ -54,13 +54,13 @@ public class ManagedStackRoutingTests
         var symbol = GetBoundSymbol<InvocationExpressionSyntax>("CallsStackExtension",
             static node => node.Expression is MemberAccessExpressionSyntax { Name.Identifier.ValueText: "WaitAndAdd" });
 
-        var routed = ManagedRouting.GetRoutedExtensionCall(symbol, s_compilation, ManagedBodyKind.StackBody);
+        var routed = ManagedRouting.GetRoutedExtensionCall(symbol, s_compilation, ManagedBodyKind.StackBody, within: null);
 
         Assert.NotNull(routed);
         Assert.True(SymbolEqualityComparer.Default.Equals(GetMethod("EligibilityKernels", "WaitAndAdd"),
             routed.Value.Extension));
         Assert.Equal(CuriusInternalNames.StackModel.MethodPrefix, routed.Value.Prefix);
-        Assert.Null(ManagedRouting.GetRoutedExtensionCall(symbol, s_compilation, ManagedBodyKind.Kernel));
+        Assert.Null(ManagedRouting.GetRoutedExtensionCall(symbol, s_compilation, ManagedBodyKind.Kernel, within: null));
     }
 
     [Fact]
@@ -70,14 +70,14 @@ public class ManagedStackRoutingTests
         var symbol = GetBoundSymbol<MemberAccessExpressionSyntax>("PassesStackExtensionGroup",
             static node => node.Name.Identifier.ValueText == "WaitAt");
 
-        var bound = ManagedRouting.GetBoundExtension(symbol, s_compilation, ManagedBodyKind.StackBody);
+        var bound = ManagedRouting.GetBoundExtension(symbol, s_compilation, ManagedBodyKind.StackBody, within: null);
 
         Assert.NotNull(symbol.ReducedFrom);
         Assert.NotNull(bound);
         Assert.True(SymbolEqualityComparer.Default.Equals(GetMethod("EligibilityKernels", "WaitAt"),
             bound.Value.Extension));
         Assert.Equal(CuriusInternalNames.StackModel.MethodPrefix, bound.Value.Prefix);
-        Assert.Null(ManagedRouting.GetBoundExtension(symbol, s_compilation, ManagedBodyKind.Kernel));
+        Assert.Null(ManagedRouting.GetBoundExtension(symbol, s_compilation, ManagedBodyKind.Kernel, within: null));
     }
 
     [Fact]

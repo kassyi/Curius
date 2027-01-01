@@ -119,6 +119,15 @@ internal readonly struct MethodEmissionPlan
         Kind is MethodEmissionKind.DeviceFunction or MethodEmissionKind.Iterator && Symbol is { } symbol &&
         Declaration.HasBody() && ManagedVersionAnalysis.HasManagedVersion(symbol, SemanticModel.Compilation);
 
+    /// <summary>
+    /// The method is a device function without a managed version whose declaring type calls a copy of it, so that a GPU
+    /// thread does not start the initialization of the type
+    /// (<see cref="ManagedVersionAnalysis.HasInitializationCopy"/>, #2849). The C++ outputs do not read it.
+    /// </summary>
+    public bool HasInitializationCopy =>
+        Kind is MethodEmissionKind.DeviceFunction or MethodEmissionKind.Iterator && Symbol is { } symbol &&
+        Declaration.HasBody() && ManagedVersionAnalysis.HasInitializationCopy(symbol, SemanticModel.Compilation);
+
     /// <summary>The method returns <see langword="void"/>; <see langword="false"/> when it has no symbol.</summary>
     public bool ReturnsVoid => Symbol is { ReturnType.SpecialType: SpecialType.System_Void };
 

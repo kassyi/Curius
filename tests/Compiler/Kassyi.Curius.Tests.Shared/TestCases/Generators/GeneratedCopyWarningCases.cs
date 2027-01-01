@@ -1,6 +1,8 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.InteropServices;
 using Kassyi.Curius.Core;
+using static GeneratedCopyWarningCases.NewConstants;
 
 namespace GeneratedCopyWarningCases;
 
@@ -9,117 +11,158 @@ public static class Members
     [Obsolete("old")] public const int Old = 3;
     [Obsolete("old", true)] public const int OldError = 4;
     [Experimental("CASE001")] public const int New = 5;
-    [Experimental("CASE005")] public const int Configured = 6;
 }
 
 [Experimental("CASE001")] public struct NewCell { public int V; }
 
-[Obsolete("old", true)] public struct OldCell { public int V; }
-
-// A pragma around the declarations: a copy for the static constructor, one for the race check, state machines
-#pragma warning disable CS0618, CASE001
-public static partial class PragmaFunctions
+public struct ConfiguredCell
 {
-    static PragmaFunctions() { }
-    [GpuDeviceFunction] public static int Plain(int x) => x + Members.Old + Members.New;
-    [GpuDeviceFunction] public static int ReadsArray(int[] a) => a[0] + Members.Old + Members.New;
-    [GpuDeviceFunction] public static int Waits(int x) { Gpu.SyncThreads(); return x + Members.Old + Members.New; }
+    public int V;
+    [Experimental("CASE005")] public ConfiguredCell(int v) => V = v;
 }
 
-public static partial class PragmaKernels
+[Experimental("CASE005")] public static class NewConstants { public const int FromNewClass = 7; }
+
+[Experimental("CASE005")] public class NewBase { protected const int FromNewBase = 8; }
+
+// Each place that silences a use: around the type, around a signature, around a statement
+#pragma warning disable CS0618, CASE001
+public static partial class AroundType
 {
-    [GpuKernel]
-    public static void Run(int[] o, int[] a)
-    {
-        Gpu.SyncThreads();
-        o[0] = PragmaFunctions.Plain(1) + PragmaFunctions.ReadsArray(a) + Members.Old + Members.New;
-        o[1] = PragmaFunctions.Waits(1);
-    }
+    static AroundType() { }
+    [GpuDeviceFunction] public static int Plain(int x) => x + Members.Old + Members.New;
+    [GpuKernel] public static void Run(int[] o) { o[0] = Plain(1); }
 }
 #pragma warning restore 618, CASE001
 
-// The attribute of the method, and locals of such types that a frame holds
-public static partial class AttributeFunctions
+public static partial class AroundParts
 {
-    static AttributeFunctions() { }
-    [Experimental("CASE002")] [GpuDeviceFunction] public static int NewPlain(int x) => x + Members.New;
-    [Experimental("CASE002")] [GpuDeviceFunction]
-    public static int NewWaits(int x) { var c = new NewCell { V = x }; Gpu.SyncThreads(); return c.V + Members.New; }
+    static AroundParts() { }
 
-    [Obsolete] [GpuDeviceFunction] public static int OldPlain(int x) => x + Members.OldError;
-    [Obsolete("use another", DiagnosticId = "CASE003")] [GpuDeviceFunction]
-    public static int OldWaits(int x) { var c = new OldCell { V = x }; Gpu.SyncThreads(); return c.V + Members.OldError; }
-}
-
-public static partial class AttributeKernels
-{
-    // Only the calls are silenced; the frames of the callees are fields of the kernel's context
-    [GpuKernel]
-    public static void Calls(int[] o)
+#pragma warning disable CASE001
+    [GpuDeviceFunction] public static int Signature(NewCell cell)
+#pragma warning restore CASE001
     {
-#pragma warning disable CS0612, CASE002, CASE003
-        o[0] = AttributeFunctions.NewPlain(1) + AttributeFunctions.OldPlain(1);
-        o[1] = AttributeFunctions.NewWaits(1);
-        o[2] = AttributeFunctions.OldWaits(1);
-#pragma warning restore CS0612, CASE002, CASE003
+        return cell.V + 1;
     }
 
-    [Experimental("CASE004")] [GpuKernel]
-    public static void New(int[] o) { var c = new NewCell { V = 1 }; Gpu.SyncThreads(); o[0] = c.V + Members.New; }
-
-    [Obsolete("old", true)] [GpuKernel]
-    public static void Old(int[] o) { var c = new OldCell { V = 1 }; Gpu.SyncThreads(); o[0] = c.V + Members.OldError; }
-}
-
-// Every warning disabled, one of them restored
-#pragma warning disable
-#pragma warning restore CS0168
-public static partial class AllButOne
-{
-    static AllButOne() { }
     [GpuDeviceFunction]
-    public static int Plain(int x) { int unusedInAllButOne; return x + Members.Old + Members.New; }
-}
+    public static int Statement(int x)
+    {
+#line 1000 "elsewhere.cs"
+#pragma warning disable
+#nullable disable
+        string text = null;
+        x += Members.Old + Members.New;
+#nullable restore
 #pragma warning restore
+#line default
+        return x;
+    }
+}
 
-// Two types that each hold copies, one derived from the other
+// The attribute of the method silences the uses in it
+public static partial class Attributes
+{
+    static Attributes() { }
+    [Experimental("CASE002")] [GpuDeviceFunction] public static int New(int x) => x + Members.New;
+    [Obsolete] [GpuDeviceFunction] public static int Old(int x) => x + Members.OldError;
+    [Obsolete("use \"New\"", DiagnosticId = "CASE003")] [GpuDeviceFunction]
+    public static int OldWithId(int x) => x + Members.OldError;
+
+    [GpuDeviceFunction]
+    public static int Calls(int x)
+    {
+#pragma warning disable CS0612, CASE002, CASE003
+        return New(x) + Old(x) + OldWithId(x);
+#pragma warning restore CS0612, CASE002, CASE003
+    }
+}
+
+// The configuration of this file silences CASE005. The user's code names no experimental type here, the copies do
+public static partial class SilencedByConfiguration
+{
+    static SilencedByConfiguration() { }
+    [GpuDeviceFunction] public static int UsingStatic(int x) => x + FromNewClass;
+    [GpuDeviceFunction] public static int Constructor(int x) => new ConfiguredCell(x).V;
+}
+
+public partial class SilencedInDerived : NewBase
+{
+    static SilencedInDerived() { }
+    [GpuDeviceFunction] public static int Inherited(int x) => x + FromNewBase;
+}
+
+// The attributes of the parameters that C# reads at the call and in the body
+public static partial class ParameterAttributes
+{
+    static ParameterAttributes() { }
+    [GpuDeviceFunction] public static int Add(int a, [Optional, DefaultParameterValue(7)] int b) => a + b;
+    [GpuDeviceFunction] public static ref int Pick([UnscopedRef] ref int a) => ref a;
+    [GpuDeviceFunction] public static int Omits(int x) => Add(x) + Pick(ref x);
+
+    // Copies for the race check: [Optional] is kept there as well
+    [GpuDeviceFunction]
+    public static int Read(int[] a, [Optional, DefaultParameterValue(1)] int i) => a[i];
+    [GpuDeviceFunction] public static int ReadOmits(int[] a) => Read(a);
+}
+
+// Types that each hold copies, one derived from the other. The array readers are copied for the race check
 public partial class HolderBase
 {
-    private static readonly int s_base = Environment.ProcessorCount;
     static HolderBase() { }
-    [GpuDeviceFunction] public static int OfBase(int x) => x + 1;
+    [GpuDeviceFunction] public static int OfBase(int[] a) => a[0];
+    [GpuDeviceFunction] public static int PlainOfBase(int x) => x + 1;
 }
 
 public partial class HolderDerived : HolderBase
 {
-    private static readonly int s_derived = Environment.ProcessorCount;
     static HolderDerived() { }
-    [GpuDeviceFunction] public static int OfDerived(int x) => OfBase(x) + 1;
+    [GpuDeviceFunction] public static int OfDerived(int[] a) => a[1];
+    [GpuDeviceFunction] public static int PlainOfDerived(int x) => x + 2;
 }
 
-// Silenced by the configuration of this file alone
-public static partial class SilencedByConfiguration
+public partial interface IHolderBase
 {
-    static SilencedByConfiguration() { }
-    [GpuDeviceFunction] public static int Plain(int x) => x + Members.Configured;
-    [GpuDeviceFunction] public static int Waits(int x) { Gpu.SyncThreads(); return x + Members.Configured; }
+    static IHolderBase() { }
+    [GpuDeviceFunction] static int OfBase(int[] a) => a[0];
 }
 
-// Nothing is silenced here, after all the regions above
+public partial interface IHolderDerived : IHolderBase
+{
+    static IHolderDerived() { }
+    [GpuDeviceFunction] static int OfDerived(int[] a) => a[1];
+}
+
+// An attribute of a function that is copied for the race check, and a call in a condition that is split into states
+public static partial class ConditionFunctions
+{
+    [Experimental("CASE004")] [GpuDeviceFunction] public static int Read(int[] a, int i) => a[i];
+}
+
+public static partial class ConditionKernels
+{
+    [GpuKernel]
+    public static void Run(int[] o, int[] a)
+    {
+        var i = 0;
+#pragma warning disable CASE004
+        while (ConditionFunctions.Read(a, i) > 0)
+#pragma warning restore CASE004
+        {
+            Gpu.SyncThreads();
+            i++;
+        }
+        o[0] = i;
+    }
+}
+
+// The warnings are disabled around the first function only: the copy of the second, for the race check, still warns
 public static partial class NotSilenced
 {
     static NotSilenced() { }
-    [GpuDeviceFunction] public static int Plain(int x) => x + Members.Old;
-}
-
-// The first function is silenced, the second one of the same file is not
-public static partial class FirstSilenced
-{
-    static FirstSilenced() { }
-#pragma warning disable CS0618
     [GpuDeviceFunction] public static int First(int x) => x + Members.Old;
-#pragma warning restore CS0618
-    [GpuDeviceFunction] public static int Second(int x) => x + Members.Old;
+    [GpuDeviceFunction] public static int Second(int[] a) { int unusedInSecond; return a[0] + Members.Old; }
 }
 
 // A generic device function gets no copy (CURI0123), so nothing may call one
@@ -127,9 +170,11 @@ public static partial class GenericFunctions
 {
     static GenericFunctions() { }
     [GpuDeviceFunction] public static T Pick<T>(T a, T b, bool first) => first ? a : b;
+    [GpuKernel] public static void Run(int[] o) { o[0] = Pick(1, 2, true); }
 }
 
-public static partial class GenericKernels
+// Another type calls the user's method, and no forwarding method is written
+public static partial class OtherType
 {
-    [GpuKernel] public static void Run(int[] o) { o[0] = GenericFunctions.Pick(1, 2, true); }
+    [GpuDeviceFunction] public static int Calls(int[] a) => a[0] + AroundParts.Statement(1);
 }

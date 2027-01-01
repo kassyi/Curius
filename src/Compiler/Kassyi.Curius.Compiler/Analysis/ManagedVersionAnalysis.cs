@@ -80,32 +80,50 @@ internal static class ManagedVersionAnalysis
         }
 
         // A function that the managed path must rewrite has a version unless its copy cannot be written. One that only
-        // reports its accesses to the race entries (NeedsRaceReports), or that only keeps a GPU thread from starting
-        // the initialization of a type (NeedsInitializationCopy), runs correctly as the user wrote it, so it has a
-        // version only where a copy can be written without a trace of the file-local types (CURI0119), and where the
-        // generator emits the function at all (not for the generic functions of CURI0123); it never makes a kernel
-        // unavailable
+        // reports its accesses to the race entries (NeedsRaceReports) runs correctly as the user wrote it, so it has a
+        // version only where a copy can be written without a trace of the file-local types (CURI0119); it never makes a
+        // kernel unavailable
         return Needs(definition, compilation)
             ? !FileLocalNames.BlocksCopy(definition, compilation)
-            : (NeedsRaceReports(definition, compilation) || NeedsInitializationCopy(definition, compilation)) &&
-              !GenericDefinitions.IsLeftOut(definition, compilation) &&
+            : NeedsRaceReports(definition, compilation) &&
               FileLocalNames.FindOwnName(definition, compilation) is null &&
               !FileLocalNames.BlocksCopy(definition, compilation);
     }
 
     /// <summary>
-    /// Whether <paramref name="method"/> is a device function that does not suspend and that a GPU thread of its own
-    /// type must not call as the user wrote it: a static method of a type with a static constructor, whose copy goes
-    /// into a holder (<see cref="IsCopyHeld"/>). For a function of another assembly,
-    /// whether its assembly emitted a managed version.
+    /// Whether <paramref name="method"/> gets an initialization copy: a function without a managed version
+    /// (<see cref="HasManagedVersion"/>) that a GPU thread of its own type must not call as the user wrote it
+    /// (<see cref="NeedsInitializationCopy"/>). Only the managed bodies of the declaring type call the copy.
+    /// </summary>
+    /// <remarks>
+    /// [WHY] The user's method computes the same, so code of another type keeps calling it, which starts the
+    /// initialization as the C# call does, and no other assembly is told about the copy. Nothing is made where a copy
+    /// cannot be written: a generic function (CURI0123), an async one (CURI0046), one with a file-local type (CURI0119).
+    /// </remarks>
+    public static bool HasInitializationCopy(IMethodSymbol method, Compilation compilation)
+    {
+        var definition = GetDefinition(method);
+        return definition.HasAttribute(KnownAttributes.GpuDeviceFunction) &&
+               NeedsInitializationCopy(definition, compilation) &&
+               !HasManagedVersion(definition, compilation) &&
+               ManagedStateMachineAvailability.AreContainingTypesPartial(definition) &&
+               !AsyncDefinitions.IsLeftOut(definition, compilation) &&
+               !GenericDefinitions.IsLeftOut(definition, compilation) &&
+               FileLocalNames.FindOwnName(definition, compilation) is null &&
+               !FileLocalNames.BlocksCopy(definition, compilation);
+    }
+
+    /// <summary>
+    /// Whether <paramref name="method"/> is a device function of this compilation that does not suspend and that a GPU
+    /// thread of its own type must not call as the user wrote it: a static method of a type with a static constructor,
+    /// whose copy goes into a holder (<see cref="IsCopyHeld"/>).
     /// </summary>
     /// <remarks>
     /// [WHY] Calling a static method of a type with a static constructor starts the initialization of the type
     /// (ECMA-335 II.10.5.3.1), and a thread that starts it while another thread runs it waits for that thread. A GPU
     /// thread of the managed stack model runs on a worker thread, and a launch from the static constructor waits for
     /// the GPU threads, so the code of the type calls the copy, which a nested class without a static constructor
-    /// holds; code of other types calls the copy through a method of the type, which starts the initialization as the
-    /// user's method would (<c>ManagedHolder</c>, #2849). A type with static field initializers and no static
+    /// holds (<c>ManagedHolder</c>, #2849). A type with static field initializers and no static
     /// constructor is initialized at its first static field access, which device code does not make (CURI0065), so
     /// calling its methods starts nothing. Like <see cref="NeedsRaceReports"/>, this is not a question of what the
     /// function computes.
@@ -113,10 +131,9 @@ internal static class ManagedVersionAnalysis
     public static bool NeedsInitializationCopy(IMethodSymbol method, Compilation compilation)
     {
         var definition = GetDefinition(method);
-        return SuspensionAnalysis.TryGetDeviceFunctionBody(definition, compilation, out _)
-            ? StartsTypeInitialization(definition) && IsCopyHeld(definition) &&
-              !SuspensionAnalysis.IsSuspendingFunction(definition, compilation)
-            : IsImportedWithManagedVersion(definition, compilation);
+        return SuspensionAnalysis.TryGetDeviceFunctionBody(definition, compilation, out _) &&
+               StartsTypeInitialization(definition) && IsCopyHeld(definition) &&
+               !SuspensionAnalysis.IsSuspendingFunction(definition, compilation);
     }
 
     /// <summary>

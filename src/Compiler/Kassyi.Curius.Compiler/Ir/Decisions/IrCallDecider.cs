@@ -159,11 +159,14 @@ internal static class IrCallDecider
     {
         // [WHY] The operation gives the static form of an extension method called on its receiver (x.F(a)), so the
         // builder marks the receiver; that call routes to the declared extension method, as the reduced symbol does
+        var within = context.Method.ContainingType;
         var routed = call.Arguments is [{ Kind: IrArgumentKind.ExtensionReceiver }, ..]
-            ? (ManagedVersionRouting.IsRouted(call.Method.OriginalDefinition, context.Compilation)
+            ? (ManagedVersionRouting.IsRouted(call.Method.OriginalDefinition, context.Compilation, within)
                 ? call.Method.OriginalDefinition
                 : null)
-            : (ManagedVersionRouting.IsRoutedReference(call.Method, context.Compilation) ? call.Method : null);
+            : (ManagedVersionRouting.IsRoutedReference(call.Method, context.Compilation, within)
+                ? call.Method
+                : null);
         var addsCallerInfo = ManagedCallForms.AddsCallerInfo(call.Method);
         return new IrManagedCall(routed, addsCallerInfo);
     }

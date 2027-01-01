@@ -211,7 +211,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CURI5001
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionRecursionKernels__SelfRecursionKernel {
 public int __curius_state;
@@ -249,7 +248,6 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("LocalFunctionRecursionKernels.cs
 new global::Kassyi.Curius.Core.ManagedRaceSite("LocalFunctionRecursionKernels.cs", 21, 25, "SelfRecursionKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionRecursionKernels__SelfRecursionKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionRecursionKernels__SelfRecursionKernel);
-#pragma warning restore CURI5001
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_SelfRecursionKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data, global::System.Int32 bonus);
@@ -563,7 +561,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CURI5001
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionRecursionKernels__MutualRecursionKernel {
 public int __curius_state;
@@ -610,7 +607,6 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("LocalFunctionRecursionKernels.cs
 new global::Kassyi.Curius.Core.ManagedRaceSite("LocalFunctionRecursionKernels.cs", 33, 9, "MutualRecursionKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionRecursionKernels__MutualRecursionKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionRecursionKernels__MutualRecursionKernel);
-#pragma warning restore CURI5001
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_MutualRecursionKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data);
@@ -896,7 +892,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CURI5001
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionRecursionKernels__VoidRecursionKernel {
 public int __curius_state;
@@ -939,7 +934,6 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("LocalFunctionRecursionKernels.cs
 new global::Kassyi.Curius.Core.ManagedRaceSite("LocalFunctionRecursionKernels.cs", 62, 13, "VoidRecursionKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionRecursionKernels__VoidRecursionKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionRecursionKernels__VoidRecursionKernel);
-#pragma warning restore CURI5001
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_VoidRecursionKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data);
@@ -1224,7 +1218,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CURI5001
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionRecursionKernels__RecursionBeforeDeclarationKernel {
 public int __curius_state;
@@ -1262,7 +1255,6 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("LocalFunctionRecursionKernels.cs
 new global::Kassyi.Curius.Core.ManagedRaceSite("LocalFunctionRecursionKernels.cs", 72, 27, "RecursionBeforeDeclarationKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionRecursionKernels__RecursionBeforeDeclarationKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionRecursionKernels__RecursionBeforeDeclarationKernel);
-#pragma warning restore CURI5001
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_RecursionBeforeDeclarationKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data);
@@ -1549,7 +1541,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CURI5001
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionRecursionKernels__DelegateOfRecursiveKernel {
 public int __curius_state;
@@ -1587,7 +1578,6 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("LocalFunctionRecursionKernels.cs
 new global::Kassyi.Curius.Core.ManagedRaceSite("LocalFunctionRecursionKernels.cs", 84, 26, "DelegateOfRecursiveKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionRecursionKernels__DelegateOfRecursiveKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionRecursionKernels__DelegateOfRecursiveKernel);
-#pragma warning restore CURI5001
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_DelegateOfRecursiveKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data);

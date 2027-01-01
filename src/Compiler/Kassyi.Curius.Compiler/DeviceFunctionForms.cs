@@ -40,10 +40,11 @@ internal readonly record struct DeviceFunctionForms(
                 managedSource = MethodTranspiler.GenerateManagedDeviceFunctionSource(in plan);
             }
         }
-        else if (plan.HasManagedVersion)
+        else if (plan.HasManagedVersion || plan.HasInitializationCopy)
         {
             // A function that does not suspend and expands an operator macro (or calls one that does) runs from its
-            // managed version on the managed path (#711)
+            // managed version on the managed path (#711). The initialization copy of any other one is called by the code
+            // of its own type only, so the record does not name it (#2849)
             managedSource = MethodTranspiler.GenerateManagedVersionSource(in plan);
         }
 
@@ -58,7 +59,7 @@ internal readonly record struct DeviceFunctionForms(
         var managed = new ExportedManagedForms(
             StateMachine: hasStateMachine,
             PrivateFrame: privateFrame,
-            Version: !suspends && managedSource.Length > 0
+            Version: plan.HasManagedVersion && managedSource.Length > 0
         );
         return new DeviceFunctionForms(frameName, new EquatableArray<string>(frameDependencies.ToImmutable()),
             managedSource, managed);

@@ -329,7 +329,6 @@ namespace Kassyi.Curius.Tests.Shared.Differential
 {
 public partial class CallCheckOrderDifferentialKernels
 {
-#pragma warning disable CS8602, CS8604
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 private static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__TwoIn(int x, in int y) => x * 10 + global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in y, __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__TwoIn);
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__TwoIn = new global::Kassyi.Curius.Core.ManagedRaceSite[]
@@ -337,9 +336,7 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("CallCheckOrderDifferentialKernels.cs", 345, 59, "TwoIn", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__TwoIn = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__TwoIn);
-#pragma warning restore CS8602, CS8604
 
-#pragma warning disable CS8602, CS8604
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 private static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__AddRef(ref int x, int y)
 {
@@ -352,9 +349,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("CallCheckOrderDifferentialKernel
 new global::Kassyi.Curius.Core.ManagedRaceSite("CallCheckOrderDifferentialKernels.cs", 351, 16, "AddRef", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__AddRef = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__AddRef);
-#pragma warning restore CS8602, CS8604
 
-#pragma warning disable CS8602, CS8604
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 private static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__ValueAndArray(int x, int[] a) => x * 10 + global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in a[0], __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__ValueAndArray);
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__ValueAndArray = new global::Kassyi.Curius.Core.ManagedRaceSite[]
@@ -362,9 +357,7 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("CallCheckOrderDifferentialKernels.cs", 355, 66, "ValueAndArray", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__ValueAndArray = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__ValueAndArray);
-#pragma warning restore CS8602, CS8604
 
-#pragma warning disable CS8602, CS8604
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 private static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__ArrayAndValue(int[] a, int x) => x * 10 + global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in a[0], __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__ArrayAndValue);
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__ArrayAndValue = new global::Kassyi.Curius.Core.ManagedRaceSite[]
@@ -372,9 +365,7 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("CallCheckOrderDifferentialKernels.cs", 358, 66, "ArrayAndValue", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__ArrayAndValue = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__ArrayAndValue);
-#pragma warning restore CS8602, CS8604
 
-#pragma warning disable CS8602, CS8604
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 private static global::Kassyi.Curius.Tests.Shared.Differential.CallCheckOrderNumber __curius_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__NumberOf_o0(int[]? a) => new()
 {
@@ -385,9 +376,7 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("CallCheckOrderDifferentialKernels.cs", 364, 75, "NumberOf", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__NumberOf_o0 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__NumberOf_o0);
-#pragma warning restore CS8602, CS8604
 
-#pragma warning disable CS8602, CS8604
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 private static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__First(int[]? a) => global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in a[0], __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__First);
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__First = new global::Kassyi.Curius.Core.ManagedRaceSite[]
@@ -395,7 +384,6 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("CallCheckOrderDifferentialKernels.cs", 373, 43, "First", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__First = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CallCheckOrderDifferentialKernels__First);
-#pragma warning restore CS8602, CS8604
 
 }
 }

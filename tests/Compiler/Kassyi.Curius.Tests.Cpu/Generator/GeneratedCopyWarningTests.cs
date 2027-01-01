@@ -5,9 +5,9 @@ using Kassyi.Curius.Tests.Shared.Helpers;
 namespace Kassyi.Curius.Tests.Cpu.Generator;
 
 /// <summary>
-/// The managed copies of a method (managed version, stack form, state machine) compile wherever the method does: what the
-/// user silenced at the declaration, by a <c>#pragma warning</c> around it or by <c>[Obsolete]</c> or
-/// <c>[Experimental]</c> on it, is silent in the copy, and a warning that the user did not silence is still reported there.
+/// A copy that exists only to keep a GPU thread from starting the initialization of a type
+/// (<c>ManagedVersionAnalysis.HasInitializationCopy</c>) compiles wherever the user's function does and repeats none of its
+/// warnings, and the nested classes that hold the copies report nothing of their own.
 /// </summary>
 [Category(TestCategory.Compiler)]
 [TestTarget(ExecutionTarget.CpuExecution)]
@@ -27,23 +27,25 @@ public class GeneratedCopyWarningTests
     [InlineData("CpuStack")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.HappyPath)]
-    public void GeneratedFiles_SilencedOrObsoleteDeclarations_CompileWithoutTheirDiagnostics(string configuration)
+    public void GeneratedFiles_InitializationCopies_CompileWithoutDiagnostics(string configuration)
     {
         var run = s_runs[configuration].Value;
 
         // The check would pass on nothing without the copies
-        foreach (var copy in new[]
+        foreach (var function in new[]
                  {
-                     "__curius_managed_GeneratedCopyWarningCases__PragmaFunctions__Plain",
-                     "__curius_managed_GeneratedCopyWarningCases__AttributeFunctions__OldPlain",
-                     "__curius_managed_GeneratedCopyWarningCases__AllButOne__Plain",
-                     "__curius_managed_GeneratedCopyWarningCases__HolderDerived__OfDerived"
+                     "AroundType__Plain", "AroundParts__Signature", "AroundParts__Statement", "Attributes__New",
+                     "Attributes__Old", "Attributes__OldWithId", "Attributes__Calls",
+                     "SilencedByConfiguration__UsingStatic", "SilencedByConfiguration__Constructor",
+                     "SilencedInDerived__Inherited", "ParameterAttributes__Add", "ParameterAttributes__Omits",
+                     "HolderDerived__PlainOfDerived", "NotSilenced__First"
                  })
         {
-            Assert.Contains(copy, run.Text, StringComparison.Ordinal);
+            Assert.Contains($"__curius_managed_GeneratedCopyWarningCases__{function}(", run.Text,
+                StringComparison.Ordinal);
         }
 
-        Assert.Empty(run.Diagnostics.Where(static d => !IsExpected(d)));
+        Assert.Empty(run.Diagnostics.Where(static d => !GetFile(d).Contains("NotSilenced", StringComparison.Ordinal)));
     }
 
     [Theory]
@@ -51,13 +53,30 @@ public class GeneratedCopyWarningTests
     [InlineData("CpuStack")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.Boundary)]
-    public void GeneratedFiles_UsesNotSilenced_StillWarn(string configuration)
+    public void GeneratedFiles_CopyAfterAnInitializationCopy_StillWarns(string configuration)
     {
-        var run = s_runs[configuration].Value;
+        var diagnostics = s_runs[configuration].Value.Diagnostics
+            .Where(static d => GetFile(d).Contains("NotSilenced", StringComparison.Ordinal))
+            .Select(static d => d.Id)
+            .Order(StringComparer.Ordinal);
 
-        Assert.Contains(run.Diagnostics, static d => d.Id == "CS0618" && GetFile(d).Contains("NotSilenced"));
-        Assert.Single(run.Diagnostics, static d => d.Id == "CS0618" && GetFile(d).Contains("FirstSilenced"));
-        Assert.Contains(run.Diagnostics, static d => d.Id == "CS0168" && GetFile(d).Contains("AllButOne"));
+        Assert.Equal(["CS0168", "CS0618"], diagnostics);
+    }
+
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("CpuStack")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.Boundary)]
+    public void GeneratedFiles_FunctionCalledFromAnotherType_IsTheUsersFunction(string configuration)
+    {
+        var text = s_runs[configuration].Value.Text;
+
+        Assert.Contains("global::GeneratedCopyWarningCases.AroundParts.Statement(1)", text, StringComparison.Ordinal);
+        Assert.Contains("public static int __curius_managed_GeneratedCopyWarningCases__AroundParts__Statement(", text,
+            StringComparison.Ordinal);
+        Assert.DoesNotContain("__curius_holder_public.__curius_managed_GeneratedCopyWarningCases__AroundParts__Statement",
+            text, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -68,12 +87,6 @@ public class GeneratedCopyWarningTests
     public void GeneratedFiles_GenericFunctionOfATypeWithAStaticConstructor_CallNoManagedVersion(string configuration) =>
         Assert.DoesNotContain("__curius_managed_GeneratedCopyWarningCases__GenericFunctions",
             s_runs[configuration].Value.Text, StringComparison.Ordinal);
-
-    // The uses that the cases leave as warnings
-    private static bool IsExpected(Diagnostic diagnostic) =>
-        (diagnostic.Id == "CS0618" && (GetFile(diagnostic).Contains("NotSilenced", StringComparison.Ordinal) ||
-                                       GetFile(diagnostic).Contains("FirstSilenced", StringComparison.Ordinal))) ||
-        (diagnostic.Id == "CS0168" && GetFile(diagnostic).Contains("AllButOne", StringComparison.Ordinal));
 
     private static string GetFile(Diagnostic diagnostic) =>
         Path.GetFileName(diagnostic.Location.SourceTree?.FilePath) ?? string.Empty;

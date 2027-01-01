@@ -95,7 +95,6 @@ internal static class ManagedStateMachineEmitter
     }
 
     /// <param name="writer">The writer.</param>
-    /// <param name="methodSymbol">The kernel or device function.</param>
     /// <param name="contextName">The class.</param>
     /// <param name="frame">The state machine frame.</param>
     /// <param name="callFrames">The frames of the calls that may suspend, in call order, which the class holds.</param>
@@ -113,7 +112,6 @@ internal static class ManagedStateMachineEmitter
     /// </remarks>
     public static void EmitContextClass(
         SourceWriter writer,
-        IMethodSymbol methodSymbol,
         string contextName,
         StateMachineFrame frame,
         ImmutableArray<ManagedCallFrame> callFrames,
@@ -121,7 +119,7 @@ internal static class ManagedStateMachineEmitter
         Accessibility memberAccessibility,
         bool isUnsafe = false)
     {
-        ManagedCopyWarnings.AppendAttributes(writer, methodSymbol);
+        writer.AppendLine(EditorBrowsableNever);
         var typeKeyword = isUnsafe ? "unsafe struct" : "class";
         var warpFrame = frame.WarpSiteCount > 0 ? $" : {ManagedWarpFrameInterface}" : "";
         var members = GeneratedMemberAccessibility.ToKeyword(memberAccessibility);
@@ -264,7 +262,7 @@ internal static class ManagedStateMachineEmitter
         // An unsafe frame is taken by pointer (ManagedPointerWarning.PinnedContext)
         using (writer.WarningSuppressed(ManagedPointerWarning.Id, ManagedPointerWarning.PinnedContext, isUnsafe))
         {
-            ManagedCopyWarnings.AppendAttributes(writer, methodSymbol);
+            writer.AppendLine(EditorBrowsableNever);
             var context = CuriusInternalNames.StateMachine.Context;
             AppendDeviceStateMachineSignature(writer, isUnsafe ? $"{frameName}* {context}" : $"{frameName} {context}",
                 stateMachineName, methodSymbol, frame.CopiedParameters,
@@ -341,12 +339,12 @@ internal static class ManagedStateMachineEmitter
             // <frame>.__curius_number_warp_paths(next);
             var number = GlobalCppNames.GetKernelDerivedName(CuriusInternalNames.SuspendingCall.NumberFramePrefix,
                 methodSymbol);
-            ManagedCopyWarnings.AppendAttributes(writer, methodSymbol);
+            writer.AppendLine(EditorBrowsableNever);
             writer.AppendLine(
                 $"{keyword} static uint {number}(ref object? {context}, uint next) => " +
                 $"{frame}.{CuriusInternalNames.StateMachine.NumberWarpPaths}(next);");
 
-            ManagedCopyWarnings.AppendAttributes(writer, methodSymbol);
+            writer.AppendLine(EditorBrowsableNever);
             AppendDeviceStateMachineSignature(writer, $"ref object? {context}",
                 GlobalCppNames.GetKernelDerivedName(CuriusInternalNames.SuspendingCall.EnterPrefix, methodSymbol),
                 methodSymbol, copiedParameters, keyword, isUnsafe);
@@ -527,7 +525,7 @@ internal static class ManagedStateMachineEmitter
         // An unsafe context is taken by pointer (ManagedPointerWarning.PinnedContext)
         using var suppression =
             writer.WarningSuppressed(ManagedPointerWarning.Id, ManagedPointerWarning.PinnedContext, isUnsafe);
-        ManagedCopyWarnings.AppendAttributes(writer, methodSymbol);
+        writer.AppendLine(EditorBrowsableNever);
         EmitStateMachineSignature(writer, contextName, stateMachineName, methodSymbol, hasAutoResult,
             frame.CopiedParameters, GeneratedMemberAccessibility.ToKeyword(accessibility), isUnsafe);
         using (writer.Scope(" {"))

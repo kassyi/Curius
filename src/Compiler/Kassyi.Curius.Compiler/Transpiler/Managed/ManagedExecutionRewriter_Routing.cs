@@ -1,7 +1,7 @@
 namespace Kassyi.Curius.Compiler.Transpiler;
 
 // Routing (#711): a managed body that Curius emits calls the managed version of a device function that has one
-// (ManagedVersionAnalysis.HasManagedVersion) instead of the user's method, in every form that names it: a call F(a),
+// for the calling type (ManagedVersionRouting.IsRouted) instead of the user's method, in every form that names it: a call F(a),
 // T.F(a), F<int>(a), a reduced extension call x.F(a), and a method group passed on (Gpu.ForUnroll(0, n, F)). The other
 // device functions stay the user's methods.
 internal sealed partial class ManagedExecutionRewriter
@@ -33,7 +33,7 @@ internal sealed partial class ManagedExecutionRewriter
     }
 
     private string? GetTargetPrefix(IMethodSymbol method) =>
-        ManagedRouting.GetTargetPrefix(method, semanticModel.Compilation, bodyKind);
+        ManagedRouting.GetTargetPrefix(method, semanticModel.Compilation, bodyKind, accessors.CallerType);
 
     // global::<containing type>.<member>[<type arguments>] for a static callee;
     // <receiver>.<member>[<type arguments>] or <receiver>-><member>[<type arguments>] for an instance callee with an
@@ -124,7 +124,8 @@ internal sealed partial class ManagedExecutionRewriter
             // An extension on a ref or in receiver has no delegate (CS1113): the group is invoked in parentheses,
             // (x.F)(a), which stays the user's call
             symbol.ReducedFrom is { Parameters: [{ RefKind: RefKind.None }, ..] } &&
-            ManagedRouting.GetBoundExtension(symbol, semanticModel.Compilation, bodyKind) is var (extension, extPrefix))
+            ManagedRouting.GetBoundExtension(symbol, semanticModel.Compilation, bodyKind, accessors.CallerType) is
+                var (extension, extPrefix))
         {
             ThrowIfStackWarpGroup(node.Name, symbol);
             var receiver = (visited as MemberAccessExpressionSyntax)?.Expression ?? node.Expression;
@@ -171,7 +172,8 @@ internal sealed partial class ManagedExecutionRewriter
     {
         if (rewritten is not InvocationExpressionSyntax call ||
             semanticModel.GetSymbol(node) is not IMethodSymbol symbol ||
-            ManagedRouting.GetRoutedExtensionCall(symbol, semanticModel.Compilation, bodyKind) is not
+            ManagedRouting.GetRoutedExtensionCall(symbol, semanticModel.Compilation, bodyKind,
+                accessors.CallerType) is not
                 var (extension, prefix))
         {
             return rewritten;
@@ -191,7 +193,8 @@ internal sealed partial class ManagedExecutionRewriter
         method = null;
         prefix = null;
         if (semanticModel.GetSymbol(node) is not IMethodSymbol symbol ||
-            ManagedRouting.GetRoutedReferencePrefix(symbol, semanticModel.Compilation, bodyKind) is not
+            ManagedRouting.GetRoutedReferencePrefix(symbol, semanticModel.Compilation, bodyKind,
+                accessors.CallerType) is not
                 { } targetPrefix)
         {
             return false;

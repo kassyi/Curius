@@ -36,7 +36,8 @@ internal static class IrNullCallAgreementComparer
 
         CompareCallTarget(d, called, syntax, model, label, counts);
         CompareCallArguments(call, d, called, syntax, model, compilation, frameSymbols, where, label, counts);
-        CompareManagedCall(d, called, compilation, label, counts);
+        CompareManagedCall(d, called, compilation, model.GetEnclosingSymbol(syntax.SpanStart)?.ContainingType, label,
+            counts);
     }
 
     private static IrCallClaim ComputeLegacyClaim(IMethodSymbol called, InvocationExpressionSyntax syntax,
@@ -271,12 +272,12 @@ internal static class IrNullCallAgreementComparer
     }
 
     private static void CompareManagedCall(IrCallDecision d, IMethodSymbol called, Compilation compilation,
-        string label, IrNullAgreementCounts counts)
+        INamedTypeSymbol? within, string label, IrNullAgreementCounts counts)
     {
         Interlocked.Increment(ref counts.ManagedCount);
         var expectedRouted = called.ReducedFrom is null
-            ? (ManagedRouting.IsRoutedReference(called, compilation) ? called : null)
-            : ManagedRouting.GetRoutedExtensionCall(called, compilation);
+            ? (ManagedRouting.IsRoutedReference(called, compilation, within) ? called : null)
+            : ManagedRouting.GetRoutedExtensionCall(called, compilation, within);
         var expectedCallerInfo = ManagedCallForms.AddsCallerInfo(called);
 
         if (!SymbolEqualityComparer.Default.Equals(d.Managed.RoutedMethod, expectedRouted) ||

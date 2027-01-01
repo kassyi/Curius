@@ -482,7 +482,6 @@ namespace Kassyi.Curius.Tests.Shared.Differential
 {
 public partial class EvaluationOrderFormsDifferentialKernels
 {
-#pragma warning disable CS8602, CS8604, CS1717, IDE0059
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 private static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__PostIncrementElement(int[]? a, int[] ks)
 {
@@ -498,9 +497,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferential
 new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferentialKernels.cs", 62, 52, "PostIncrementElement", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__PostIncrementElement = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__PostIncrementElement);
-#pragma warning restore CS8602, CS8604, CS1717, IDE0059
 
-#pragma warning disable CS8602, CS8604, CS1717, IDE0059
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 private static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__PreIncrementElement(int[]? a, int[] ks)
 {
@@ -516,9 +513,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferential
 new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferentialKernels.cs", 73, 52, "PreIncrementElement", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__PreIncrementElement = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__PreIncrementElement);
-#pragma warning restore CS8602, CS8604, CS1717, IDE0059
 
-#pragma warning disable CS8602, CS8604, CS1717, IDE0059
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 private static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__PostIncrementElementStatement(int[]? a, int[] ks)
 {
@@ -534,9 +529,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferential
 new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferentialKernels.cs", 84, 41, "PostIncrementElementStatement", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__PostIncrementElementStatement = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__PostIncrementElementStatement);
-#pragma warning restore CS8602, CS8604, CS1717, IDE0059
 
-#pragma warning disable CS8602, CS8604, CS1717, IDE0059
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 private static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__FieldOfElementCompoundDivision(global::Kassyi.Curius.Tests.Shared.Differential.EvalOrderFormHolder[]? a, int i, int x, int y)
 {
@@ -549,9 +542,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferential
 new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferentialKernels.cs", 98, 16, "FieldOfElementCompoundDivision", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__FieldOfElementCompoundDivision = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__FieldOfElementCompoundDivision);
-#pragma warning restore CS8602, CS8604, CS1717, IDE0059
 
-#pragma warning disable CS8602, CS8604, CS1717, IDE0059
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 private static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__FieldOfElementCompoundValueWritesField(global::Kassyi.Curius.Tests.Shared.Differential.EvalOrderFormHolder[] a, int i)
 {
@@ -565,9 +556,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferential
 new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferentialKernels.cs", 110, 16, "FieldOfElementCompoundValueWritesField", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__FieldOfElementCompoundValueWritesField = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__FieldOfElementCompoundValueWritesField);
-#pragma warning restore CS8602, CS8604, CS1717, IDE0059
 
-#pragma warning disable CS8602, CS8604, CS1717, IDE0059
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 private static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__FieldOfElementCompoundIndexMovesOn(global::Kassyi.Curius.Tests.Shared.Differential.EvalOrderFormHolder[] a, int[] ks)
 {
@@ -584,9 +573,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferential
 new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferentialKernels.cs", 122, 45, "FieldOfElementCompoundIndexMovesOn", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__FieldOfElementCompoundIndexMovesOn = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__FieldOfElementCompoundIndexMovesOn);
-#pragma warning restore CS8602, CS8604, CS1717, IDE0059
 
-#pragma warning disable CS8602, CS8604, CS1717, IDE0059
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 private static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__Mark(int[] t, int tag, int value)
 {
@@ -599,9 +586,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferential
 new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferentialKernels.cs", 135, 16, "Mark", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__Mark = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__Mark);
-#pragma warning restore CS8602, CS8604, CS1717, IDE0059
 
-#pragma warning disable CS8602, CS8604, CS1717, IDE0059
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 private static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__ChainedAssignmentOrder(int[] a, int[] t, int x)
 {
@@ -617,9 +602,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferential
 new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferentialKernels.cs", 144, 41, "ChainedAssignmentOrder", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__ChainedAssignmentOrder = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__ChainedAssignmentOrder);
-#pragma warning restore CS8602, CS8604, CS1717, IDE0059
 
-#pragma warning disable CS8602, CS8604, CS1717, IDE0059
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 private static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__ChainedAssignmentNullOuter(int[]? a, int[] b, int x, int y)
 {
@@ -632,9 +615,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferential
 new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferentialKernels.cs", 155, 16, "ChainedAssignmentNullOuter", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__ChainedAssignmentNullOuter = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__ChainedAssignmentNullOuter);
-#pragma warning restore CS8602, CS8604, CS1717, IDE0059
 
-#pragma warning disable CS8602, CS8604, CS1717, IDE0059
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 private static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__ChainedAssignmentValueMovesIndex(int[] a, int k)
 {
@@ -650,9 +631,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferential
 new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferentialKernels.cs", 168, 43, "ChainedAssignmentValueMovesIndex", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__ChainedAssignmentValueMovesIndex = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__ChainedAssignmentValueMovesIndex);
-#pragma warning restore CS8602, CS8604, CS1717, IDE0059
 
-#pragma warning disable CS8602, CS8604, CS1717, IDE0059
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 private static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__TupleSwap(int[] a, int i, int j)
 {
@@ -670,9 +649,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferential
 new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferentialKernels.cs", 181, 44, "TupleSwap", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__TupleSwap = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__TupleSwap);
-#pragma warning restore CS8602, CS8604, CS1717, IDE0059
 
-#pragma warning disable CS8602, CS8604, CS1717, IDE0059
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 private static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__TupleSwapIndexMovesOn(int[] a, int[] ks)
 {
@@ -694,9 +671,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferential
 new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferentialKernels.cs", 192, 44, "TupleSwapIndexMovesOn", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__TupleSwapIndexMovesOn = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__TupleSwapIndexMovesOn);
-#pragma warning restore CS8602, CS8604, CS1717, IDE0059
 
-#pragma warning disable CS8602, CS8604, CS1717, IDE0059
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 private static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__OutOfRangeElementCompoundDivision(int[] a, int i, int x, int y)
 {
@@ -709,9 +684,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferential
 new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferentialKernels.cs", 205, 16, "OutOfRangeElementCompoundDivision", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__OutOfRangeElementCompoundDivision = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__OutOfRangeElementCompoundDivision);
-#pragma warning restore CS8602, CS8604, CS1717, IDE0059
 
-#pragma warning disable CS8602, CS8604, CS1717, IDE0059
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 private static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__OutOfRangeFieldOfElementDivision(global::Kassyi.Curius.Tests.Shared.Differential.EvalOrderFormHolder[] a, int i, int x, int y)
 {
@@ -724,9 +697,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferential
 new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferentialKernels.cs", 217, 16, "OutOfRangeFieldOfElementDivision", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__OutOfRangeFieldOfElementDivision = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__OutOfRangeFieldOfElementDivision);
-#pragma warning restore CS8602, CS8604, CS1717, IDE0059
 
-#pragma warning disable CS8602, CS8604, CS1717, IDE0059
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 private static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__OutOfRangeElementDivision(int[] a, int i, int x, int y)
 {
@@ -739,9 +710,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferential
 new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferentialKernels.cs", 229, 16, "OutOfRangeElementDivision", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__OutOfRangeElementDivision = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__OutOfRangeElementDivision);
-#pragma warning restore CS8602, CS8604, CS1717, IDE0059
 
-#pragma warning disable CS8602, CS8604, CS1717, IDE0059
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 private static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__NestedDivisionOrder(int[]? a, int x, int y) => global::Kassyi.Curius.Core.ManagedGpuContext.__curius_div_i32((global::Kassyi.Curius.Core.ManagedGpuContext.__curius_div_i32(x, y)), (global::Kassyi.Curius.Core.ManagedGpuContext.__curius_div_i32(global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in a[0], __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__NestedDivisionOrder), x)));
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__NestedDivisionOrder = new global::Kassyi.Curius.Core.ManagedRaceSite[]
@@ -749,9 +718,7 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferentialKernels.cs", 239, 82, "NestedDivisionOrder", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__NestedDivisionOrder = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__NestedDivisionOrder);
-#pragma warning restore CS8602, CS8604, CS1717, IDE0059
 
-#pragma warning disable CS8602, CS8604, CS1717, IDE0059
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 private static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__AddFive(ref int value)
 {
@@ -764,9 +731,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferential
 new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferentialKernels.cs", 251, 16, "AddFive", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__AddFive = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__AddFive);
-#pragma warning restore CS8602, CS8604, CS1717, IDE0059
 
-#pragma warning disable CS8602, CS8604, CS1717, IDE0059
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 private static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__LengthFieldCompound(int length, int count)
 {
@@ -776,9 +741,7 @@ s.Count = count;
 s.Length += global::Kassyi.Curius.Tests.Shared.Differential.EvaluationOrderFormsDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__AddFive(ref s.Count);
 return s.Length * 100 + s.Count + (s.Count + global::Kassyi.Curius.Tests.Shared.Differential.EvaluationOrderFormsDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__AddFive(ref s.Count)) * 1000;
 }
-#pragma warning restore CS8602, CS8604, CS1717, IDE0059
 
-#pragma warning disable CS8602, CS8604, CS1717, IDE0059
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 private static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__AddHundredToBoth(ref global::Kassyi.Curius.Tests.Shared.Differential.EvalOrderFormPackedCounts p)
 {
@@ -792,9 +755,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferential
 new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferentialKernels.cs", 290, 9, "AddHundredToBoth", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__AddHundredToBoth = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__AddHundredToBoth);
-#pragma warning restore CS8602, CS8604, CS1717, IDE0059
 
-#pragma warning disable CS8602, CS8604, CS1717, IDE0059
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 private static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__UnalignedTupleCompound(int length, int count)
 {
@@ -804,9 +765,7 @@ p.T.Count = count;
 p.T.Length += global::Kassyi.Curius.Tests.Shared.Differential.EvaluationOrderFormsDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__AddHundredToBoth(ref p);
 return p.T.Length * 1000 + p.T.Count;
 }
-#pragma warning restore CS8602, CS8604, CS1717, IDE0059
 
-#pragma warning disable CS8602, CS8604, CS1717, IDE0059
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 private static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__FirstPlusLength(int[] values) => global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in values[0], __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__FirstPlusLength) + values.Length;
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__FirstPlusLength = new global::Kassyi.Curius.Core.ManagedRaceSite[]
@@ -814,7 +773,6 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferentialKernels.cs", 309, 57, "FirstPlusLength", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__FirstPlusLength = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__FirstPlusLength);
-#pragma warning restore CS8602, CS8604, CS1717, IDE0059
 
 }
 }
@@ -1004,7 +962,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS8602, CS8604, CS1717, IDE0059
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__PostIncrementElementKernel {
 public int __curius_state;
@@ -1033,7 +990,6 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferentialKernels.cs", 66, 83, "PostIncrementElementKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__PostIncrementElementKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__PostIncrementElementKernel);
-#pragma warning restore CS8602, CS8604, CS1717, IDE0059
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_PostIncrementElementKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy a, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy ks);
@@ -1305,7 +1261,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS8602, CS8604, CS1717, IDE0059
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__PreIncrementElementKernel {
 public int __curius_state;
@@ -1334,7 +1289,6 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferentialKernels.cs", 77, 82, "PreIncrementElementKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__PreIncrementElementKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__PreIncrementElementKernel);
-#pragma warning restore CS8602, CS8604, CS1717, IDE0059
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_PreIncrementElementKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy a, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy ks);
@@ -1606,7 +1560,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS8602, CS8604, CS1717, IDE0059
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__PostIncrementElementStatementKernel {
 public int __curius_state;
@@ -1635,7 +1588,6 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferentialKernels.cs", 89, 9, "PostIncrementElementStatementKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__PostIncrementElementStatementKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__PostIncrementElementStatementKernel);
-#pragma warning restore CS8602, CS8604, CS1717, IDE0059
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_PostIncrementElementStatementKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy a, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy ks);
@@ -1918,7 +1870,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS8602, CS8604, CS1717, IDE0059
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__FieldOfElementCompoundDivisionKernel {
 public int __curius_state;
@@ -1947,7 +1898,6 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferentialKernels.cs", 103, 9, "FieldOfElementCompoundDivisionKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__FieldOfElementCompoundDivisionKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__FieldOfElementCompoundDivisionKernel);
-#pragma warning restore CS8602, CS8604, CS1717, IDE0059
 
 private static bool __curius_layout_checked_FieldOfElementCompoundDivisionKernel;
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
@@ -2238,7 +2188,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS8602, CS8604, CS1717, IDE0059
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__FieldOfElementCompoundValueWritesFieldKernel {
 public int __curius_state;
@@ -2267,7 +2216,6 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferentialKernels.cs", 115, 9, "FieldOfElementCompoundValueWritesFieldKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__FieldOfElementCompoundValueWritesFieldKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__FieldOfElementCompoundValueWritesFieldKernel);
-#pragma warning restore CS8602, CS8604, CS1717, IDE0059
 
 private static bool __curius_layout_checked_FieldOfElementCompoundValueWritesFieldKernel;
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
@@ -2556,7 +2504,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS8602, CS8604, CS1717, IDE0059
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__FieldOfElementCompoundIndexMovesOnKernel {
 public int __curius_state;
@@ -2585,7 +2532,6 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferentialKernels.cs", 127, 9, "FieldOfElementCompoundIndexMovesOnKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__FieldOfElementCompoundIndexMovesOnKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__FieldOfElementCompoundIndexMovesOnKernel);
-#pragma warning restore CS8602, CS8604, CS1717, IDE0059
 
 private static bool __curius_layout_checked_FieldOfElementCompoundIndexMovesOnKernel;
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
@@ -2867,7 +2813,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS8602, CS8604, CS1717, IDE0059
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__ChainedAssignmentOrderKernel {
 public int __curius_state;
@@ -2896,7 +2841,6 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferentialKernels.cs", 149, 9, "ChainedAssignmentOrderKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__ChainedAssignmentOrderKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__ChainedAssignmentOrderKernel);
-#pragma warning restore CS8602, CS8604, CS1717, IDE0059
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_ChainedAssignmentOrderKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy a, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy t, global::System.Int32 x);
@@ -3169,7 +3113,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS8602, CS8604, CS1717, IDE0059
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__ChainedAssignmentNullOuterKernel {
 public int __curius_state;
@@ -3198,7 +3141,6 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferentialKernels.cs", 161, 9, "ChainedAssignmentNullOuterKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__ChainedAssignmentNullOuterKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__ChainedAssignmentNullOuterKernel);
-#pragma warning restore CS8602, CS8604, CS1717, IDE0059
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_ChainedAssignmentNullOuterKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy a, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy b, global::System.Int32 x, global::System.Int32 y);
@@ -3472,7 +3414,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS8602, CS8604, CS1717, IDE0059
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__ChainedAssignmentValueMovesIndexKernel {
 public int __curius_state;
@@ -3501,7 +3442,6 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferentialKernels.cs", 173, 9, "ChainedAssignmentValueMovesIndexKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__ChainedAssignmentValueMovesIndexKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__ChainedAssignmentValueMovesIndexKernel);
-#pragma warning restore CS8602, CS8604, CS1717, IDE0059
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_ChainedAssignmentValueMovesIndexKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy a, global::System.Int32 k);
@@ -3769,7 +3709,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS8602, CS8604, CS1717, IDE0059
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__TupleSwapKernel {
 public int __curius_state;
@@ -3798,7 +3737,6 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferentialKernels.cs", 185, 75, "TupleSwapKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__TupleSwapKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__TupleSwapKernel);
-#pragma warning restore CS8602, CS8604, CS1717, IDE0059
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_TupleSwapKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy a, global::System.Int32 i, global::System.Int32 j);
@@ -4067,7 +4005,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS8602, CS8604, CS1717, IDE0059
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__TupleSwapIndexMovesOnKernel {
 public int __curius_state;
@@ -4096,7 +4033,6 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferentialKernels.cs", 196, 83, "TupleSwapIndexMovesOnKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__TupleSwapIndexMovesOnKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__TupleSwapIndexMovesOnKernel);
-#pragma warning restore CS8602, CS8604, CS1717, IDE0059
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_TupleSwapIndexMovesOnKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy a, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy ks);
@@ -4368,7 +4304,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS8602, CS8604, CS1717, IDE0059
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__OutOfRangeElementCompoundDivisionKernel {
 public int __curius_state;
@@ -4397,7 +4332,6 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferentialKernels.cs", 210, 9, "OutOfRangeElementCompoundDivisionKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__OutOfRangeElementCompoundDivisionKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__OutOfRangeElementCompoundDivisionKernel);
-#pragma warning restore CS8602, CS8604, CS1717, IDE0059
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_OutOfRangeElementCompoundDivisionKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy a, global::System.Int32 i, global::System.Int32 x, global::System.Int32 y);
@@ -4678,7 +4612,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS8602, CS8604, CS1717, IDE0059
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__OutOfRangeFieldOfElementDivisionKernel {
 public int __curius_state;
@@ -4707,7 +4640,6 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferentialKernels.cs", 222, 9, "OutOfRangeFieldOfElementDivisionKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__OutOfRangeFieldOfElementDivisionKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__OutOfRangeFieldOfElementDivisionKernel);
-#pragma warning restore CS8602, CS8604, CS1717, IDE0059
 
 private static bool __curius_layout_checked_OutOfRangeFieldOfElementDivisionKernel;
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
@@ -4987,7 +4919,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS8602, CS8604, CS1717, IDE0059
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__OutOfRangeElementDivisionKernel {
 public int __curius_state;
@@ -5016,7 +4947,6 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferentialKernels.cs", 234, 9, "OutOfRangeElementDivisionKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__OutOfRangeElementDivisionKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__OutOfRangeElementDivisionKernel);
-#pragma warning restore CS8602, CS8604, CS1717, IDE0059
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_OutOfRangeElementDivisionKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy a, global::System.Int32 i, global::System.Int32 x, global::System.Int32 y);
@@ -5286,7 +5216,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS8602, CS8604, CS1717, IDE0059
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__NestedDivisionOrderKernel {
 public int __curius_state;
@@ -5315,7 +5244,6 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferentialKernels.cs", 243, 9, "NestedDivisionOrderKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__NestedDivisionOrderKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__NestedDivisionOrderKernel);
-#pragma warning restore CS8602, CS8604, CS1717, IDE0059
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_NestedDivisionOrderKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy a, global::System.Int32 x, global::System.Int32 y);
@@ -5584,7 +5512,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS8602, CS8604, CS1717, IDE0059
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__LengthFieldCompoundKernel {
 public int __curius_state;
@@ -5613,7 +5540,6 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferentialKernels.cs", 266, 76, "LengthFieldCompoundKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__LengthFieldCompoundKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__LengthFieldCompoundKernel);
-#pragma warning restore CS8602, CS8604, CS1717, IDE0059
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_LengthFieldCompoundKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, global::System.Int32 x, global::System.Int32 y);
@@ -5877,7 +5803,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS8602, CS8604, CS1717, IDE0059
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__UnalignedLengthFieldKernel {
 public int __curius_state;
@@ -5906,7 +5831,6 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferentialKernels.cs", 282, 77, "UnalignedLengthFieldKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__UnalignedLengthFieldKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__UnalignedLengthFieldKernel);
-#pragma warning restore CS8602, CS8604, CS1717, IDE0059
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_UnalignedLengthFieldKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, global::System.Int32 x, global::System.Int32 y);
@@ -6170,7 +6094,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS8602, CS8604, CS1717, IDE0059
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__UnalignedTupleCompoundKernel {
 public int __curius_state;
@@ -6199,7 +6122,6 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferentialKernels.cs", 306, 79, "UnalignedTupleCompoundKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__UnalignedTupleCompoundKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__UnalignedTupleCompoundKernel);
-#pragma warning restore CS8602, CS8604, CS1717, IDE0059
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_UnalignedTupleCompoundKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, global::System.Int32 x, global::System.Int32 y);
@@ -6493,7 +6415,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS8602, CS8604, CS1717, IDE0059
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__UnalignedTupleArrayKernel {
 public int __curius_state;
@@ -6531,7 +6452,6 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferential
 new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferentialKernels.cs", 323, 36, "UnalignedTupleArrayKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__UnalignedTupleArrayKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__UnalignedTupleArrayKernel);
-#pragma warning restore CS8602, CS8604, CS1717, IDE0059
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_UnalignedTupleArrayKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy a, global::System.Int32 x);
@@ -6799,7 +6719,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS8602, CS8604, CS1717, IDE0059
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__TupleWithKernel {
 public int __curius_state;
@@ -6828,7 +6747,6 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("EvaluationOrderFormsDifferentialKernels.cs", 335, 66, "TupleWithKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__TupleWithKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderFormsDifferentialKernels__TupleWithKernel);
-#pragma warning restore CS8602, CS8604, CS1717, IDE0059
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_TupleWithKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, global::System.Int32 x, global::System.Int32 y);

@@ -59,11 +59,9 @@ internal static class ManagedCSharpTranspiler
         var accessibility = KernelFrameAccessibility.Create(methodSymbol,
             GetFrameFieldTypes(frame),
             ManagedStateMachineAvailability.GetCallFrames(callFrames, compilation));
-        var warnings = ManagedCopyWarnings.Create(methodDecl, semanticModel, callees);
         using var writer = new SourceWriter();
-        warnings.Open(writer);
         ManagedStateMachineEmitter.EmitContextClass(
-            writer, methodSymbol, contextName, frame, callFrames, accessibility.Context,
+            writer, contextName, frame, callFrames, accessibility.Context,
             Accessibility.Public, isUnsafe: isUnsafe);
         ManagedStateMachineEmitter.EmitStateMachineMethod(
             writer, contextName, stateMachineName, methodSymbol, plan.HasAutoResult, frame,
@@ -71,8 +69,6 @@ internal static class ManagedCSharpTranspiler
         ManagedRaceSiteTable.Write(writer, raceNames, rewriter.RaceSites, kernelName);
         accessors.WriteTo(writer);
         ManagedWarningRestore.Append(writer, ManagedWarningRestore.Create(plan.Declaration));
-        warnings.Close(writer);
-        ManagedCopyWarnings.SilenceLauncher(writer, methodSymbol);
         return writer.ToString();
     }
 
@@ -204,11 +200,9 @@ internal static class ManagedCSharpTranspiler
         // As visible as the function, narrowed to the types its frame holds: the one answer that every caller uses
         // (ManagedStateMachineAvailability), so the frame, its entries and its callers cannot disagree
         var accessibility = ManagedStateMachineAvailability.GetFrameAccessibility(methodSymbol, compilation);
-        var warnings = ManagedCopyWarnings.Create(methodDecl, semanticModel, callees);
         using var writer = new SourceWriter();
-        warnings.Open(writer);
         ManagedStateMachineEmitter.EmitContextClass(
-            writer, methodSymbol, frameName, frame, callFrames, accessibility, Accessibility.Internal,
+            writer, frameName, frame, callFrames, accessibility, Accessibility.Internal,
             isUnsafe: isUnsafe);
         ManagedStateMachineEmitter.EmitDeviceStateMachineMethod(
             writer, frameName, stateMachineName, methodSymbol, frame, bodySource, accessibility, isUnsafe,
@@ -224,7 +218,6 @@ internal static class ManagedCSharpTranspiler
         ManagedRaceSiteTable.Write(writer, raceNames, rewriter.RaceSites, functionName);
         accessors.WriteTo(writer);
         ManagedWarningRestore.Append(writer, ManagedWarningRestore.Create(plan.Declaration));
-        warnings.Close(writer);
         return writer.ToString();
     }
 
@@ -233,16 +226,17 @@ internal static class ManagedCSharpTranspiler
     /// parameters, type parameters and accessibility (in a nested class of a type with static
     /// initialization, <see cref="ManagedHolder"/>), named <c>__curius_managed_&lt;function path&gt;</c>, whose body is
     /// the user's body after the managed rewrites (<see cref="ManagedExecutionRewriter"/>). The body is not lowered: it
-    /// runs as one call, as the user's method does.
+    /// runs as one call, as the user's method does. The initialization copy of a function without a managed version is
+    /// written in the same way (<see cref="MethodEmissionPlan.HasInitializationCopy"/>).
     /// </summary>
     /// <exception cref="ArgumentException">
-    /// Thrown when <paramref name="plan"/> has no managed version (<see cref="MethodEmissionPlan.HasManagedVersion"/>).
+    /// Thrown when <paramref name="plan"/> has neither copy.
     /// </exception>
     public static string GenerateManagedVersion(in MethodEmissionPlan plan)
     {
-        if (!plan.HasManagedVersion || plan.Symbol is not { } methodSymbol)
+        if (!(plan.HasManagedVersion || plan.HasInitializationCopy) || plan.Symbol is not { } methodSymbol)
         {
-            throw new ArgumentException("Only a device function that needs a managed version has one.", nameof(plan));
+            throw new ArgumentException("Only a device function that needs a managed copy has one.", nameof(plan));
         }
 
         return GenerateCopy(in plan, methodSymbol, CuriusInternalNames.ManagedVersion.MethodPrefix,
@@ -297,16 +291,13 @@ internal static class ManagedCSharpTranspiler
                     ? WithAccessorModifiers(Rewrite(list), list, semanticModel)
                     : null)
             .WithoutTrivia();
-        var warnings = ManagedCopyWarnings.Create(declaration, semanticModel);
         using var writer = new SourceWriter();
-        warnings.Open(writer);
-        ManagedCopyWarnings.AppendAttributes(writer, accessor);
+        writer.AppendLine(ManagedStateMachineEmitter.EditorBrowsableNever);
         writer.AppendLine(ManagedStateMachineEmitter.ToSource(copy));
         writer.AppendLine();
         ManagedRaceSiteTable.Write(writer, raceNames, rewriter.RaceSites, property.Name);
         accessors.WriteTo(writer);
         ManagedWarningRestore.Append(writer, ManagedWarningRestore.Create(declaration));
-        warnings.Close(writer);
         return writer.ToString();
 
         T Rewrite<T>(T node) where T : SyntaxNode =>
@@ -400,6 +391,7 @@ internal static class ManagedCSharpTranspiler
         // The copy of a static method of a type with static initialization goes into the nested class that holds the
         // copies of the type with the method's accessibility (ManagedHolder), and is public there
         var inHolder = ManagedHolder.IsHeld(methodSymbol);
+        var isInitializationCopy = bodyKind == ManagedBodyKind.ManagedVersion && plan.HasInitializationCopy;
         var accessors = new ManagedAccessorSet(methodSymbol, semanticModel.Compilation,
             isStackForm: bodyKind == ManagedBodyKind.StackBody, inHolder: inHolder);
         var isKernel = methodSymbol.HasAttribute(KnownAttributes.GpuKernel);
@@ -425,7 +417,7 @@ internal static class ManagedCSharpTranspiler
         // <modifiers> [static|readonly] <return type> <prefix><path><type parameters>(<parameters>) <constraints> <body>
         // The signature is the user's ('static' when static, 'readonly' when present), with every name written in full
         // (the generated file has none of the user's using directives), without attributes (the version is not a device
-        // function) and without 'this'
+        // function; the parameters keep those that C# reads) and without 'this'
         var method = declaration
             .WithAttributeLists(default)
             .WithModifiers(GetManagedVersionModifiers(declaration, methodSymbol, inHolder))
@@ -441,7 +433,8 @@ internal static class ManagedCSharpTranspiler
         {
             method = WriteStackBody(method, stackBody, rewriter, isKernel);
         }
-        else if (bodyKind == ManagedBodyKind.ManagedVersion && IrManagedMethodBodies.TryWrite(in plan) is { } irBody)
+        else if (bodyKind == ManagedBodyKind.ManagedVersion && !isInitializationCopy &&
+                 IrManagedMethodBodies.TryWrite(in plan) is { } irBody)
         {
             method = method.WithExpressionBody(null).WithSemicolonToken(default).WithBody(irBody);
         }
@@ -466,17 +459,22 @@ internal static class ManagedCSharpTranspiler
 
         method = method.WithoutTrivia();
 
-        var warnings = ManagedCopyWarnings.Create(declaration, semanticModel);
         using var writer = new SourceWriter();
-        warnings.Open(writer);
+        if (isInitializationCopy)
+        {
+            ManagedInitializationCopy.Write(writer, method, methodSymbol, accessors);
+            return writer.ToString();
+        }
+
+        // The holder of a derived type hides the one of its base on purpose
+        using var hiding = writer.WarningSuppressed("CS0108",
+            condition: inHolder && ManagedHolder.MayHideInherited(methodSymbol));
         // Each form declares its own part of the holder, with its race site table and its stubs
-        using (writer.WarningSuppressed("CS0108", "a base type may have a holder of its own",
-                   inHolder && methodSymbol.ContainingType.BaseType is { SpecialType: SpecialType.None }))
         using (writer.Scope(
                    inHolder ? ManagedHolder.GetDeclaration(methodSymbol) : string.Empty,
                    inHolder ? "}" : string.Empty))
         {
-            ManagedCopyWarnings.AppendAttributes(writer, methodSymbol);
+            writer.AppendLine(ManagedStateMachineEmitter.EditorBrowsableNever);
             writer.AppendLine(ManagedStateMachineEmitter.ToSource(method));
             writer.AppendLine();
             ManagedRaceSiteTable.Write(writer, raceNames, rewriter.RaceSites, declaration.Identifier.ValueText);
@@ -488,17 +486,11 @@ internal static class ManagedCSharpTranspiler
         // is a member of its own type
         if (!isKernel && ManagedHolder.HasForwarder(methodSymbol))
         {
-            ManagedCopyWarnings.AppendAttributes(writer, methodSymbol);
+            writer.AppendLine(ManagedStateMachineEmitter.EditorBrowsableNever);
             writer.AppendLine(ManagedStateMachineEmitter.ToSource(CreateForwarder(method, declaration, methodSymbol)));
         }
 
         ManagedWarningRestore.Append(writer, ManagedWarningRestore.Create(plan.Declaration));
-        warnings.Close(writer);
-        if (isKernel)
-        {
-            ManagedCopyWarnings.SilenceLauncher(writer, methodSymbol);
-        }
-
         return writer.ToString();
     }
 
@@ -643,20 +635,51 @@ internal static class ManagedCSharpTranspiler
         return modifiers;
     }
 
-    // The user's parameters with their types and default values written in full, without attributes and without the
-    // 'this' of an extension method (the version is called as a static method)
+    // The user's parameters with their types and default values written in full, without the 'this' of an extension
+    // method (the version is called as a static method) and with the attributes that C# reads only (KeepParameterAttributes)
     private static ParameterListSyntax GetManagedVersionParameters(ParameterListSyntax parameters,
         SemanticModel semanticModel)
     {
         var qualified = ManagedNameQualifier.Qualify(parameters, semanticModel);
         var result = ImmutableArray.CreateBuilder<ParameterSyntax>(qualified.Parameters.Count);
-        qualified.Parameters
-            .AsStackEnumerable()
-            .Select(static p => p
-                .WithAttributeLists(default)
-                .WithModifiers(RemoveThis(p.Modifiers))
-            ).AddTo(result);
+        for (var i = 0; i < qualified.Parameters.Count; i++)
+        {
+            var parameter = qualified.Parameters[i];
+            result.Add(parameter
+                .WithAttributeLists(KeepParameterAttributes(parameters.Parameters[i].AttributeLists,
+                    parameter.AttributeLists, semanticModel))
+                .WithModifiers(RemoveThis(parameter.Modifiers)));
+        }
+
         return qualified.WithParameters(SyntaxFactory.SeparatedList(result.MoveToImmutable()));
+    }
+
+    // [WHY] C# reads three attributes of a parameter where the function is called or compiled: [Optional] and
+    // [DefaultParameterValue] let a call omit the argument (CS7036 without them), and [UnscopedRef] lets the body return
+    // a reference to the parameter
+    private static SyntaxList<AttributeListSyntax> KeepParameterAttributes(SyntaxList<AttributeListSyntax> lists,
+        SyntaxList<AttributeListSyntax> qualified, SemanticModel semanticModel)
+    {
+        var kept = SyntaxFactory.SeparatedList<AttributeSyntax>();
+        for (var i = 0; i < lists.Count; i++)
+        {
+            for (var j = 0; j < lists[i].Attributes.Count; j++)
+            {
+                if ((semanticModel.GetSymbol(lists[i].Attributes[j]) as IMethodSymbol)?.ContainingType is { } type &&
+                    (PropertyAccessorCall.IsUnscopedRefAttribute(type) ||
+                     (type.Name is "OptionalAttribute" or "DefaultParameterValueAttribute" &&
+                      type.ContainingNamespace.IsSystemRuntimeInteropServices())))
+                {
+                    kept = kept.Add(SyntaxFactory.Attribute(
+                        SyntaxFactory.ParseName(type.GetFullyQualifiedCsharpName()),
+                        qualified[i].Attributes[j].ArgumentList));
+                }
+            }
+        }
+
+        return kept.Count == 0
+            ? default
+            : SyntaxFactory.SingletonList(SyntaxFactory.AttributeList(kept));
     }
 
     // The stack form of a device function that reaches a warp collective takes the offset of its frame in the visit

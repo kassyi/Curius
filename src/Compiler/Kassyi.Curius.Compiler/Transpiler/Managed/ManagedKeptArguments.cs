@@ -162,7 +162,7 @@ internal sealed class ManagedKeptArguments
     // return value; }
     private void WriteMethod(SourceWriter writer, ManagedKeptArgument argument, ImmutableArray<ManagedKeptPart> parts)
     {
-        ManagedCopyWarnings.AppendAttributes(writer, _caller);
+        writer.AppendLine(ManagedStateMachineEmitter.EditorBrowsableNever);
         writer.Append("private static ");
         writer.AppendIf(parts
             .AsStackEnumerable()

@@ -24,7 +24,7 @@ public class ManagedRoutingTests
     public void IsRoutedReference_DeviceFunctionWithAManagedVersion_IsTrue()
     {
         var method = GetMethod("Functions", "Direct");
-        Assert.True(ManagedRouting.IsRoutedReference(method, s_compilation));
+        Assert.True(ManagedRouting.IsRoutedReference(method, s_compilation, within: null));
     }
 
     [Fact]
@@ -32,7 +32,7 @@ public class ManagedRoutingTests
     public void IsRoutedReference_DeviceFunctionWithoutOne_IsFalse()
     {
         var method = GetMethod("Functions", "Plain");
-        Assert.False(ManagedRouting.IsRoutedReference(method, s_compilation));
+        Assert.False(ManagedRouting.IsRoutedReference(method, s_compilation, within: null));
     }
 
     [Fact]
@@ -47,7 +47,7 @@ public class ManagedRoutingTests
             throw new InvalidOperationException("The call binds to no method.");
 
         Assert.NotNull(symbol.ReducedFrom);
-        Assert.False(ManagedRouting.IsRoutedReference(symbol, s_compilation));
+        Assert.False(ManagedRouting.IsRoutedReference(symbol, s_compilation, within: null));
     }
 
     [Fact]
@@ -63,7 +63,7 @@ public class ManagedRoutingTests
             throw new InvalidOperationException("The member access binds to no method.");
 
         var expected = GetMethod("Extensions", "AddToIndex");
-        var bound = ManagedRouting.GetBoundExtension(symbol, s_compilation);
+        var bound = ManagedRouting.GetBoundExtension(symbol, s_compilation, within: null);
 
         Assert.NotNull(bound);
         Assert.True(SymbolEqualityComparer.Default.Equals(expected, bound));
@@ -74,7 +74,7 @@ public class ManagedRoutingTests
     public void GetBoundExtension_NotReduced_ReturnsNull()
     {
         var method = GetMethod("Functions", "Direct");
-        Assert.Null(ManagedRouting.GetBoundExtension(method, s_compilation));
+        Assert.Null(ManagedRouting.GetBoundExtension(method, s_compilation, within: null));
     }
 
     [Fact]
@@ -107,7 +107,7 @@ public class ManagedRoutingTests
             throw new InvalidOperationException("The member access binds to no method.");
 
         Assert.NotNull(symbol.ReducedFrom);
-        Assert.Null(ManagedRouting.GetBoundExtension(symbol, compilation));
+        Assert.Null(ManagedRouting.GetBoundExtension(symbol, compilation, within: null));
     }
 
     [Fact]
@@ -122,7 +122,7 @@ public class ManagedRoutingTests
             throw new InvalidOperationException("The call binds to no method.");
 
         var expected = GetMethod("Extensions", "Doubled");
-        var routed = ManagedRouting.GetRoutedExtensionCall(symbol, s_compilation);
+        var routed = ManagedRouting.GetRoutedExtensionCall(symbol, s_compilation, within: null);
 
         Assert.NotNull(routed);
         Assert.True(SymbolEqualityComparer.Default.Equals(expected, routed));
@@ -289,6 +289,11 @@ public class ManagedRoutingTests
             constructorFromItself);
         var constructorFromOtherType =
             ManagedExecutionRewriter.SpellCallee(constructorStat, null, prefix, type, receiver: null);
+        // A function that has the copy only for the initialization of its type is routed in the code of that type only
+        Assert.True(ManagedRouting.IsRoutedReference(constructorStat, compilation, withConstructor));
+        Assert.False(ManagedRouting.IsRoutedReference(constructorStat, compilation, type));
+        Assert.False(ManagedVersionAnalysis.HasManagedVersion(constructorStat, compilation));
+        Assert.False(ManagedRouting.IsRoutedReference(initializerStat, compilation, withInitializer));
         SyntaxAssert.Equivalent($"global::SpellCalleeCases.C.{expectedConstructorStatName}", constructorFromOtherType);
     }
 

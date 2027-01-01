@@ -140,7 +140,6 @@ namespace Kassyi.Curius.Tests.Shared.Differential
 {
 public partial class NullableValueDifferentialKernels
 {
-#pragma warning disable CS8629
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 private static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__SumOf(in global::Kassyi.Curius.Tests.Shared.Differential.NullableValuePair pair) => global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in pair.X, __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__SumOf) + global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in pair.Y, __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__SumOf + 1);
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__SumOf = new global::Kassyi.Curius.Core.ManagedRaceSite[]
@@ -149,9 +148,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("NullableValueDifferentialKernels
 new global::Kassyi.Curius.Core.ManagedRaceSite("NullableValueDifferentialKernels.cs", 202, 69, "SumOf", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__SumOf = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__SumOf);
-#pragma warning restore CS8629
 
-#pragma warning disable CS8629
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 private static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__Note(int[] o)
 {
@@ -163,7 +160,6 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("NullableValueDifferentialKernels.cs", 207, 9, "Note", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__Note = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__Note);
-#pragma warning restore CS8629
 
 }
 }
@@ -382,7 +378,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS8629
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__ValueKernel {
 public int __curius_state;
@@ -413,7 +408,6 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("NullableValueDifferentialKernels
 new global::Kassyi.Curius.Core.ManagedRaceSite("NullableValueDifferentialKernels.cs", 59, 9, "ValueKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__ValueKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__ValueKernel);
-#pragma warning restore CS8629
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_ValueKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy isNull, global::System.Int32 k);
@@ -682,7 +676,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS8629
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__CastKernel {
 public int __curius_state;
@@ -713,7 +706,6 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("NullableValueDifferentialKernels
 new global::Kassyi.Curius.Core.ManagedRaceSite("NullableValueDifferentialKernels.cs", 66, 9, "CastKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__CastKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__CastKernel);
-#pragma warning restore CS8629
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_CastKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy isNull, global::System.Int32 k);
@@ -983,7 +975,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS8629
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__WideningCastKernel {
 public int __curius_state;
@@ -1015,7 +1006,6 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("NullableValueDifferentialKernels
 new global::Kassyi.Curius.Core.ManagedRaceSite("NullableValueDifferentialKernels.cs", 74, 9, "WideningCastKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__WideningCastKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__WideningCastKernel);
-#pragma warning restore CS8629
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_WideningCastKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy isNull, global::System.Int32 k);
@@ -1284,7 +1274,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS8629
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__SaturatingCastKernel {
 public int __curius_state;
@@ -1315,7 +1304,6 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("NullableValueDifferentialKernels
 new global::Kassyi.Curius.Core.ManagedRaceSite("NullableValueDifferentialKernels.cs", 81, 9, "SaturatingCastKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__SaturatingCastKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__SaturatingCastKernel);
-#pragma warning restore CS8629
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_SaturatingCastKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy isNull, global::System.Int32 k);
@@ -1584,7 +1572,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS8629
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__CheckedCastKernel {
 public int __curius_state;
@@ -1615,7 +1602,6 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("NullableValueDifferentialKernels
 new global::Kassyi.Curius.Core.ManagedRaceSite("NullableValueDifferentialKernels.cs", 88, 9, "CheckedCastKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__CheckedCastKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__CheckedCastKernel);
-#pragma warning restore CS8629
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_CheckedCastKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy isNull, global::System.Int32 k);
@@ -1900,7 +1886,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS8629
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__UserConversionKernel {
 public int __curius_state;
@@ -1934,7 +1919,6 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("NullableValueDifferentialKernels
 new global::Kassyi.Curius.Core.ManagedRaceSite("NullableValueDifferentialKernels.cs", 95, 9, "UserConversionKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__UserConversionKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__UserConversionKernel);
-#pragma warning restore CS8629
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_UserConversionKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy isNull, global::System.Int32 k);
@@ -2207,7 +2191,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS8629
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__TupleCastKernel {
 public int __curius_state;
@@ -2239,7 +2222,6 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("NullableValueDifferentialKernels
 new global::Kassyi.Curius.Core.ManagedRaceSite("NullableValueDifferentialKernels.cs", 103, 9, "TupleCastKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__TupleCastKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__TupleCastKernel);
-#pragma warning restore CS8629
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_TupleCastKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy isNull, global::System.Int32 k);
@@ -2512,7 +2494,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS8629
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__TupleElementCastKernel {
 public int __curius_state;
@@ -2544,7 +2525,6 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("NullableValueDifferentialKernels
 new global::Kassyi.Curius.Core.ManagedRaceSite("NullableValueDifferentialKernels.cs", 111, 9, "TupleElementCastKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__TupleElementCastKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__TupleElementCastKernel);
-#pragma warning restore CS8629
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_TupleElementCastKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy isNull, global::System.Int32 k);
@@ -2836,7 +2816,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS8629
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__StructFieldKernel {
 public int __curius_state;
@@ -2867,7 +2846,6 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("NullableValueDifferentialKernels
 new global::Kassyi.Curius.Core.ManagedRaceSite("NullableValueDifferentialKernels.cs", 118, 9, "StructFieldKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__StructFieldKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__StructFieldKernel);
-#pragma warning restore CS8629
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_StructFieldKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy isNull, global::System.Int32 k);
@@ -3156,7 +3134,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS8629
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__MutatingCallKernel {
 public int __curius_state;
@@ -3188,7 +3165,6 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("NullableValueDifferentialKernels
 new global::Kassyi.Curius.Core.ManagedRaceSite("NullableValueDifferentialKernels.cs", 126, 9, "MutatingCallKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__MutatingCallKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__MutatingCallKernel);
-#pragma warning restore CS8629
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_MutatingCallKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy isNull, global::System.Int32 k);
@@ -3456,7 +3432,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS8629
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__DeviceFunctionKernel {
 public int __curius_state;
@@ -3486,7 +3461,6 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("NullableValueDifferentialKernels
 new global::Kassyi.Curius.Core.ManagedRaceSite("NullableValueDifferentialKernels.cs", 130, 97, "DeviceFunctionKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__DeviceFunctionKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__DeviceFunctionKernel);
-#pragma warning restore CS8629
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_DeviceFunctionKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy isNull, global::System.Int32 k);
@@ -3754,7 +3728,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS8629
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__ReturnedNullableKernel {
 public int __curius_state;
@@ -3784,7 +3757,6 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("NullableValueDifferentialKernels
 new global::Kassyi.Curius.Core.ManagedRaceSite("NullableValueDifferentialKernels.cs", 133, 94, "ReturnedNullableKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__ReturnedNullableKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__ReturnedNullableKernel);
-#pragma warning restore CS8629
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_ReturnedNullableKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy isNull, global::System.Int32 k);
@@ -4072,7 +4044,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS8629
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__InArgumentKernel {
 public int __curius_state;
@@ -4103,7 +4074,6 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("NullableValueDifferentialKernels
 new global::Kassyi.Curius.Core.ManagedRaceSite("NullableValueDifferentialKernels.cs", 139, 9, "InArgumentKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__InArgumentKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__InArgumentKernel);
-#pragma warning restore CS8629
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_InArgumentKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy isNull, global::System.Int32 k);
@@ -4376,7 +4346,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS8629
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__WriteThenValueKernel {
 public int __curius_state;
@@ -4407,7 +4376,6 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("NullableValueDifferentialKernels
 new global::Kassyi.Curius.Core.ManagedRaceSite("NullableValueDifferentialKernels.cs", 147, 9, "WriteThenValueKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__WriteThenValueKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__WriteThenValueKernel);
-#pragma warning restore CS8629
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_WriteThenValueKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy isNull, global::System.Int32 k);
@@ -4680,7 +4648,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS8629
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__ValueThenWriteKernel {
 public int __curius_state;
@@ -4711,7 +4678,6 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("NullableValueDifferentialKernels
 new global::Kassyi.Curius.Core.ManagedRaceSite("NullableValueDifferentialKernels.cs", 155, 9, "ValueThenWriteKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__ValueThenWriteKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__ValueThenWriteKernel);
-#pragma warning restore CS8629
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_ValueThenWriteKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy isNull, global::System.Int32 k);
@@ -4984,7 +4950,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS8629
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__CastThenWriteKernel {
 public int __curius_state;
@@ -5015,7 +4980,6 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("NullableValueDifferentialKernels
 new global::Kassyi.Curius.Core.ManagedRaceSite("NullableValueDifferentialKernels.cs", 162, 9, "CastThenWriteKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__CastThenWriteKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__CastThenWriteKernel);
-#pragma warning restore CS8629
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_CastThenWriteKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy isNull, global::System.Int32 k);
@@ -5284,7 +5248,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS8629
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__GuardedKernel {
 public int __curius_state;
@@ -5315,7 +5278,6 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("NullableValueDifferentialKernels
 new global::Kassyi.Curius.Core.ManagedRaceSite("NullableValueDifferentialKernels.cs", 170, 9, "GuardedKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__GuardedKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__GuardedKernel);
-#pragma warning restore CS8629
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_GuardedKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy isNull, global::System.Int32 k);
@@ -5628,7 +5590,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS8629
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__PackedKernel {
 public int __curius_state;
@@ -5662,7 +5623,6 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("NullableValueDifferentialKernels
 new global::Kassyi.Curius.Core.ManagedRaceSite("NullableValueDifferentialKernels.cs", 179, 9, "PackedKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__PackedKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__PackedKernel);
-#pragma warning restore CS8629
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_PackedKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy isNull, global::System.Int32 k);
@@ -5976,7 +5936,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS8629
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public unsafe struct __curius_context_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__PackedPointerKernel {
 public int __curius_state;
@@ -6016,7 +5975,6 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("NullableValueDifferentialKernels
 new global::Kassyi.Curius.Core.ManagedRaceSite("NullableValueDifferentialKernels.cs", 189, 57, "PackedPointerKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__PackedPointerKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__NullableValueDifferentialKernels__PackedPointerKernel);
-#pragma warning restore CS8629
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_PackedPointerKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy isNull, global::System.Int32 k);

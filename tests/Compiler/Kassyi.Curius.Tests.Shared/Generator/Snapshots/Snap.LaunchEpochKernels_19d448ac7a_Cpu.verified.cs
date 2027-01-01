@@ -194,7 +194,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS8509
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Cuda__LaunchEpochKernels__DelayedWriteKernel {
 public int __curius_state;
@@ -236,7 +235,6 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("LaunchEpochKernels.cs", 22, 21, 
 new global::Kassyi.Curius.Core.ManagedRaceSite("LaunchEpochKernels.cs", 28, 9, "DelayedWriteKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Cuda__LaunchEpochKernels__DelayedWriteKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Cuda__LaunchEpochKernels__DelayedWriteKernel);
-#pragma warning restore CS8509
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_DelayedWriteKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy keys, global::System.Int64 cycles, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy result);
@@ -573,7 +571,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS8509
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Cuda__LaunchEpochKernels__DelayedGridSyncAfterFailKernel {
 public int __curius_state;
@@ -633,7 +630,6 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("LaunchEpochKernels.cs", 37, 21, 
 new global::Kassyi.Curius.Core.ManagedRaceSite("LaunchEpochKernels.cs", 44, 9, "DelayedGridSyncAfterFailKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Cuda__LaunchEpochKernels__DelayedGridSyncAfterFailKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Cuda__LaunchEpochKernels__DelayedGridSyncAfterFailKernel);
-#pragma warning restore CS8509
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_DelayedGridSyncAfterFailKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy keys, global::System.Int64 cycles, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy result);
@@ -944,7 +940,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS8509
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Cuda__LaunchEpochKernels__FillUnlessFailKernel {
 public int __curius_state;
@@ -979,7 +974,6 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("LaunchEpochKernels.cs", 53, 9, "FillUnlessFailKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Cuda__LaunchEpochKernels__FillUnlessFailKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Cuda__LaunchEpochKernels__FillUnlessFailKernel);
-#pragma warning restore CS8509
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_FillUnlessFailKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::System.Int32 failingThread, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy result);

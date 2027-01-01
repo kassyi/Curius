@@ -49,6 +49,30 @@ internal static class ManagedCopiedTrivia
     }
 
     /// <summary>
+    /// <paramref name="node"/> without any directive and without disabled text. Its comments stay.
+    /// </summary>
+    public static TNode RemoveDirectives<TNode>(TNode node)
+        where TNode : SyntaxNode
+    {
+        if (!node.ContainsDirectives)
+        {
+            return node;
+        }
+
+        // A loop: StackLinq does not take a trivia enumerable
+        var removed = ImmutableArray.CreateBuilder<SyntaxTrivia>();
+        foreach (var trivia in node.DescendantTrivia())
+        {
+            if (trivia.IsDirective || IsLeftOut(trivia))
+            {
+                removed.Add(trivia);
+            }
+        }
+
+        return node.ReplaceTrivia(removed.ToImmutable(), static (_, _) => default);
+    }
+
+    /// <summary>
     /// Whether the body of <paramref name="declaration"/> holds a directive that the managed copy keeps (a
     /// <c>#pragma</c>, a <c>#nullable</c>, ...): in the block or expression body, or before the <c>;</c> of an
     /// expression body.

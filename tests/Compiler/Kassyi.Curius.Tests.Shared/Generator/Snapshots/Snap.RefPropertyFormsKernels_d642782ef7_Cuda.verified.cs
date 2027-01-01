@@ -248,7 +248,6 @@ namespace Kassyi.Curius.Tests.Shared.Syntax
 {
 public partial class RefPropertyFormsKernels
 {
-#pragma warning disable CS0436
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_managed_Kassyi__Curius__Tests__Shared__Syntax__RefPropertyFormsKernels__AddViaIn(in global::Kassyi.Curius.Tests.Shared.Syntax.RefPropertyMixedHolder holder) => global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_update_ref(ref holder.Next, __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Syntax__RefPropertyFormsKernels__AddViaIn) += 1;
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Syntax__RefPropertyFormsKernels__AddViaIn = new global::Kassyi.Curius.Core.ManagedRaceSite[]
@@ -256,9 +255,7 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("RefPropertyFormsKernels.cs", 192, 70, "AddViaIn", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Syntax__RefPropertyFormsKernels__AddViaIn = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Syntax__RefPropertyFormsKernels__AddViaIn);
-#pragma warning restore CS0436
 
-#pragma warning disable CS0436
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_managed_Kassyi__Curius__Tests__Shared__Syntax__RefPropertyFormsKernels__AddOne(in global::Kassyi.Curius.Tests.Shared.Syntax.RefPropertyHolder holder) => global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_update_ref(ref holder.Current, __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Syntax__RefPropertyFormsKernels__AddOne) += 1;
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Syntax__RefPropertyFormsKernels__AddOne = new global::Kassyi.Curius.Core.ManagedRaceSite[]
@@ -266,9 +263,7 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("RefPropertyFormsKernels.cs", 195, 63, "AddOne", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Syntax__RefPropertyFormsKernels__AddOne = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Syntax__RefPropertyFormsKernels__AddOne);
-#pragma warning restore CS0436
 
-#pragma warning disable CS0436
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_managed_Kassyi__Curius__Tests__Shared__Syntax__RefPropertyFormsKernels__ReadIn(in int value) => global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in value, __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Syntax__RefPropertyFormsKernels__ReadIn) * 2;
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Syntax__RefPropertyFormsKernels__ReadIn = new global::Kassyi.Curius.Core.ManagedRaceSite[]
@@ -276,7 +271,6 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("RefPropertyFormsKernels.cs", 198, 47, "ReadIn", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Syntax__RefPropertyFormsKernels__ReadIn = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Syntax__RefPropertyFormsKernels__ReadIn);
-#pragma warning restore CS0436
 
 }
 }

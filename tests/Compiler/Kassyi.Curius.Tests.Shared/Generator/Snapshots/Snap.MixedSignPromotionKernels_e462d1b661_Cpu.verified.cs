@@ -167,7 +167,6 @@ namespace Kassyi.Curius.Tests.Shared.Syntax
 {
 public partial class MixedSignPromotionKernels
 {
-#pragma warning disable CS0675
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_managed_Kassyi__Curius__Tests__Shared__Syntax__MixedSignPromotionKernels__IntOperators(uint u, int n, long[] values, int[] flags, int pair)
 {
@@ -241,9 +240,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("MixedSignPromotionKernels.cs", 6
 new global::Kassyi.Curius.Core.ManagedRaceSite("MixedSignPromotionKernels.cs", 63, 9, "IntOperators", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Syntax__MixedSignPromotionKernels__IntOperators = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Syntax__MixedSignPromotionKernels__IntOperators);
-#pragma warning restore CS0675
 
-#pragma warning disable CS0675
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_managed_Kassyi__Curius__Tests__Shared__Syntax__MixedSignPromotionKernels__ShortOperators(uint u, short s, long[] values, int[] flags, int pair)
 {
@@ -315,9 +312,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("MixedSignPromotionKernels.cs", 1
 new global::Kassyi.Curius.Core.ManagedRaceSite("MixedSignPromotionKernels.cs", 102, 9, "ShortOperators", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Syntax__MixedSignPromotionKernels__ShortOperators = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Syntax__MixedSignPromotionKernels__ShortOperators);
-#pragma warning restore CS0675
 
-#pragma warning disable CS0675
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_managed_Kassyi__Curius__Tests__Shared__Syntax__MixedSignPromotionKernels__SByteOperators(uint u, sbyte b, long[] values, int[] flags, int pair)
 {
@@ -389,9 +384,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("MixedSignPromotionKernels.cs", 1
 new global::Kassyi.Curius.Core.ManagedRaceSite("MixedSignPromotionKernels.cs", 141, 9, "SByteOperators", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Syntax__MixedSignPromotionKernels__SByteOperators = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Syntax__MixedSignPromotionKernels__SByteOperators);
-#pragma warning restore CS0675
 
-#pragma warning disable CS0675
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_managed_Kassyi__Curius__Tests__Shared__Syntax__MixedSignPromotionKernels__ConstantOperators(uint u, long[] values, int[] flags, int index)
 {
@@ -412,9 +405,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("MixedSignPromotionKernels.cs", 1
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Syntax__MixedSignPromotionKernels__ConstantOperators = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Syntax__MixedSignPromotionKernels__ConstantOperators);
 #pragma warning restore CS0652
-#pragma warning restore CS0675
 
-#pragma warning disable CS0675
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static uint __curius_managed_Kassyi__Curius__Tests__Shared__Syntax__MixedSignPromotionKernels__TakeFive(ref int k)
 {
@@ -426,7 +417,6 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("MixedSignPromotionKernels.cs", 189, 9, "TakeFive", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Syntax__MixedSignPromotionKernels__TakeFive = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Syntax__MixedSignPromotionKernels__TakeFive);
-#pragma warning restore CS0675
 
 }
 }
@@ -601,7 +591,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS0675
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Syntax__MixedSignPromotionKernels__IntPairsKernel {
 public int __curius_state;
@@ -632,7 +621,6 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("MixedSignPromotionKernels.cs", 1
 new global::Kassyi.Curius.Core.ManagedRaceSite("MixedSignPromotionKernels.cs", 149, 44, "IntPairsKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__MixedSignPromotionKernels__IntPairsKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Syntax__MixedSignPromotionKernels__IntPairsKernel);
-#pragma warning restore CS0675
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_IntPairsKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy us, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy ns, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy values, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy flags);
@@ -910,7 +898,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS0675
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Syntax__MixedSignPromotionKernels__ShortPairsKernel {
 public int __curius_state;
@@ -941,7 +928,6 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("MixedSignPromotionKernels.cs", 1
 new global::Kassyi.Curius.Core.ManagedRaceSite("MixedSignPromotionKernels.cs", 156, 46, "ShortPairsKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__MixedSignPromotionKernels__ShortPairsKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Syntax__MixedSignPromotionKernels__ShortPairsKernel);
-#pragma warning restore CS0675
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_ShortPairsKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy us, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy ss, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy values, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy flags);
@@ -1219,7 +1205,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS0675
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Syntax__MixedSignPromotionKernels__SBytePairsKernel {
 public int __curius_state;
@@ -1250,7 +1235,6 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("MixedSignPromotionKernels.cs", 1
 new global::Kassyi.Curius.Core.ManagedRaceSite("MixedSignPromotionKernels.cs", 163, 46, "SBytePairsKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__MixedSignPromotionKernels__SBytePairsKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Syntax__MixedSignPromotionKernels__SBytePairsKernel);
-#pragma warning restore CS0675
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_SBytePairsKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy us, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy bs, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy values, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy flags);
@@ -1528,7 +1512,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS0675
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Syntax__MixedSignPromotionKernels__ConstantOperandsKernel {
 public int __curius_state;
@@ -1558,7 +1541,6 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("MixedSignPromotionKernels.cs", 182, 27, "ConstantOperandsKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__MixedSignPromotionKernels__ConstantOperandsKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Syntax__MixedSignPromotionKernels__ConstantOperandsKernel);
-#pragma warning restore CS0675
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_ConstantOperandsKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy us, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy values, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy flags);
@@ -1869,7 +1851,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-#pragma warning disable CS0675
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__Syntax__MixedSignPromotionKernels__AcrossBarrierKernel {
 public int __curius_state;
@@ -1937,7 +1918,6 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("MixedSignPromotionKernels.cs", 2
 new global::Kassyi.Curius.Core.ManagedRaceSite("MixedSignPromotionKernels.cs", 207, 9, "AcrossBarrierKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__MixedSignPromotionKernels__AcrossBarrierKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Syntax__MixedSignPromotionKernels__AcrossBarrierKernel);
-#pragma warning restore CS0675
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_AcrossBarrierKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy us, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy ns, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy values, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy flags);

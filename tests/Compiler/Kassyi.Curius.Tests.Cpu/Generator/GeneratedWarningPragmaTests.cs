@@ -134,7 +134,7 @@ public class GeneratedWarningPragmaTests
             .ToList();
 
         // The second body declares a local that it never uses; the first one disables CS0168 before the same line, and
-        // restores it in the body or after the method, which the generated body does not hold
+        // restores it or leaves that to the end of the generated body
         Assert.Contains(warned, static text => text.Contains("unusedSecond", StringComparison.Ordinal));
         Assert.DoesNotContain(warned, static text => text.Contains("unusedFirst", StringComparison.Ordinal));
     }

@@ -422,7 +422,6 @@
 - {file: "TestCases/Generators/ExtensionBlockUnsupportedMembers.cs", method: "Ext.Sink", outcome: "Listed", differences: "ExpressionBody:1", count: 1}
 - {file: "TestCases/Generators/ExtensionBlockUsingStatic.cs", method: "Ext1.Twice", outcome: "Listed", differences: "ExpressionBody:1", count: 1}
 - {file: "TestCases/Generators/ExtensionBlockUsingStatic.cs", method: "Ext2.Twice", outcome: "Listed", differences: "ExpressionBody:1", count: 1}
-- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "HolderBase.OfBase", outcome: "Listed", differences: "ExpressionBody:1", count: 1}
 - {file: "TestCases/Generators/GpuDevice_FunctionsOnly.cu.cs", method: "DeviceOnlyFunctions.Twice", outcome: "Listed", differences: "ExpressionBody:1", count: 1}
 - {file: "TestCases/Generators/GpuKernel_CachedStep.cu.cs", method: "CachingKernels.Add", outcome: "Equal", differences: "", count: 1}
 - {file: "TestCases/Generators/ManagedQualification.cs", method: "CaseExtensions.Doubled", outcome: "Listed", differences: "ExpressionBody:1", count: 1}

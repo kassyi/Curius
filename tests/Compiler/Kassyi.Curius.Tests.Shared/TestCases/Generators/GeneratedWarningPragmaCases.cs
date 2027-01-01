@@ -871,8 +871,7 @@ public static partial class NonHeaderCodeStaysScoped
     }
 }
 
-// The same with the restore after the method: C# warns in the second body, so the state that the copy of the first
-// body leaves must not reach the next one
+// The same without the restore: the state that the first body leaves must not reach the next one
 public static partial class NonHeaderCodeLeftDisabled
 {
     [GpuKernel]
@@ -882,7 +881,6 @@ public static partial class NonHeaderCodeLeftDisabled
         int unusedFirst;
         o[ThreadIndex.X] = 1;
     }
-#pragma warning restore CS0168
 
     [GpuKernel]
     public static void Second(int[] o)

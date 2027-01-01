@@ -13,7 +13,9 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// the user's type (CURI0065), so running a copy and reading its race site table do not start the initialization of the
 /// user's type. The code of the type calls the copies in the holder. When the type has an explicit static constructor,
 /// the code of other types calls them through forwarding methods of the type, which start its initialization where the
-/// user's methods would (ECMA-335 II.10.5.3.1), so the copies do not move it. What a copy calls still may start an
+/// user's methods would (ECMA-335 II.10.5.3.1), so the copies do not move it. An initialization copy
+/// (<see cref="ManagedVersionAnalysis.HasInitializationCopy"/>) has no forwarding method: the code of other types calls
+/// the user's method. What a copy calls still may start an
 /// initialization: a method of another type with a static constructor, and an instance method of a struct, which waits
 /// for the struct's initialization as well. A static class cannot have a protected member (CS1057), so the
 /// accessibility of the method goes to the class: the copy stays exactly as accessible as the method.
@@ -69,6 +71,16 @@ internal static class ManagedHolder
     /// </summary>
     public static bool HasForwarder(IMethodSymbol method) =>
         IsHeld(method) && ManagedVersionAnalysis.HasStaticConstructor(method.ContainingType);
+
+    /// <summary>
+    /// Whether the declaring type of <paramref name="method"/> may inherit a holder that its own one hides (CS0108): a
+    /// class with a base class, or an interface with a base interface.
+    /// </summary>
+    public static bool MayHideInherited(IMethodSymbol method) =>
+        method.ContainingType is { TypeKind: TypeKind.Interface } type
+            ? !type.Interfaces.IsEmpty
+            : method.ContainingType is
+                { TypeKind: TypeKind.Class, BaseType.SpecialType: not SpecialType.System_Object };
 
     /// <summary>The name of the holder of the copies of <paramref name="method"/>.</summary>
     /// <exception cref="ArgumentOutOfRangeException">Thrown for a method without a declared accessibility.</exception>

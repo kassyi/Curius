@@ -134,7 +134,7 @@ internal sealed class ManagedAccessorSet(IMethodSymbol caller, Compilation compi
             var isUnsafe = target is IMethodSymbol method && NeedsUnsafe(method);
 
             // private static [unsafe] class <holder>[<T...>] [where ...]
-            ManagedCopyWarnings.AppendAttributes(writer, caller);
+            writer.AppendLine(ManagedStateMachineEmitter.EditorBrowsableNever);
             writer.Append("private static ");
             writer.AppendIf(isUnsafe, "unsafe ");
             writer.Append($"class {holder}");
