@@ -68,7 +68,9 @@ the cost of following the standard, is not a reason for one.
   1. research: the CUDA and PTX documents, the C# specification, other compilers and libraries, papers. It tells a solved
      problem (use the known answer), one proven impossible (cite the proof) and an open one (stop and report it; do not try to
      solve it) apart;
-  2. an experiment: a version that works, built and run.
+  2. an experiment: a version that works, built and run. To compare the values of a kernel with C#, use `just probe`
+     first (`--help`); write your own harness only for what it does not cover, such as CUDA, timing or a look at the
+     generated code. Its expected value is the one .NET gives: evidence, not the definition (§2).
 
   If it works, implement it. If not, show why it is impossible in principle, or quote the document that leaves it undefined.
   With neither, the answer is "not known yet": say what to try next.
