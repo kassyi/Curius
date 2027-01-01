@@ -2,7 +2,9 @@
 using System;
 using System.Linq;
 using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.DeviceLibrary;
 using K = Kassyi.Curius.Tests.Shared.Differential.ReadOnlyViewHolderKernels;
+using L = Kassyi.Curius.Tests.Shared.Differential.ReadOnlyViewLibraryKernels;
 
 namespace Kassyi.Curius.Tests.Shared.Differential;
 
@@ -606,4 +608,43 @@ public sealed class ReadOnlyViewHolderTests
             K.LaunchWriteBehindViewKernel(h, seen, blockDimX: 1);
             return $"{first}|{Show(leaves)}";
         });
+
+    // The getter of the library writes 1 + 3 to element 1, where the kernel only reads a value. The namespace of the
+    // library is below Kassyi.Curius, whose own members only read
+    private static void RunLibraryGetter(Action<LibWritingCell[], int[]> launch) =>
+        HeldAliasRunner.Run("0,4,0", [1], seen =>
+        {
+            var values = new int[3];
+            LibWritingCell[] cells =
+                [new() { Values = values }, new() { Values = values, Index = 1 }];
+            launch(cells, seen);
+            return string.Join(",", values);
+        });
+
+    private static LibraryCells NewLibraryCells(LibWritingCell[] cells) => new() { Cells = cells, Direct = cells[1] };
+
+    [SkippableFact]
+    public void WriteHeldArray_ByALibraryGetterThroughSpan_ReachesTheCaller() =>
+        RunLibraryGetter(static (c, o) => L.LaunchGetterBehindSpanKernel(c, o, blockDimX: 1));
+
+    [SkippableFact]
+    public void WriteHeldArray_ByALibraryGetterThroughView_ReachesTheCaller() =>
+        RunLibraryGetter(static (c, o) => L.LaunchGetterBehindViewKernel(NewLibraryCells(c), o, blockDimX: 1));
+
+    [SkippableFact]
+    public void WriteHeldArray_ByALibraryGetterThroughHolderByValue_ReachesTheCaller() =>
+        RunLibraryGetter(static (c, o) => L.LaunchGetterBesideViewKernel(NewLibraryCells(c), o, blockDimX: 1));
+
+    [SkippableFact]
+    public void WriteHeldArray_ByALibraryGetterThroughHolderByReference_ReachesTheCaller() =>
+        RunLibraryGetter(static (c, o) =>
+        {
+            var h = NewLibraryCells(c);
+            L.LaunchGetterBesideViewByRefKernel(ref h, o, blockDimX: 1);
+        });
+
+    [SkippableFact]
+    public void WriteHeldArray_ByALibraryGetterThroughHolderInAnArray_ReachesTheCaller() =>
+        RunLibraryGetter(static (c, o) =>
+            L.LaunchGetterBesideViewOfElementKernel([NewLibraryCells(c)], o, blockDimX: 1));
 }

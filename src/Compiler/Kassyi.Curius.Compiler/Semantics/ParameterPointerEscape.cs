@@ -20,7 +20,9 @@ namespace Kassyi.Curius.Compiler.Semantics;
 /// memory and write through the pointer: it is an escape. So are a device function that receives the parameter, a slice
 /// of it, a <c>MemoryMarshal</c> or <c>Unsafe</c> call on it and a pattern over it, as the callee and the view that it
 /// returns are not followed. Only an auto-property, and a member of <c>System</c>, <c>Microsoft</c> or
-/// <c>Kassyi.Curius</c> (the types that the library owns), are known to do no more than read.
+/// <c>Kassyi.Curius</c> (the types that the library owns), are known to do no more than read. An assembly that exports
+/// device code is not such a library, whatever its namespaces are called: a getter that it exports is code of a user,
+/// which may write an array that its struct holds.
 /// </remarks>
 internal static class ParameterPointerEscape
 {
@@ -233,7 +235,7 @@ internal static class ParameterPointerEscape
         var definition = symbol.OriginalDefinition;
         if (definition.DeclaringSyntaxReferences.IsEmpty)
         {
-            return IsLibraryNamespace(definition.ContainingNamespace);
+            return IsLibrarySymbol(definition);
         }
 
         // A call binds to the defining part of a partial property, which has no body; the implementing part decides
@@ -248,7 +250,12 @@ internal static class ParameterPointerEscape
 
     private static bool IsLibraryType(ITypeSymbol? type) =>
         type is IArrayTypeSymbol || (type is not null && type.DeclaringSyntaxReferences.IsEmpty &&
-            IsLibraryNamespace(type.ContainingNamespace));
+            IsLibrarySymbol(type));
+
+    // Whether a symbol of metadata belongs to .NET or to Curius, whose members only read
+    private static bool IsLibrarySymbol(ISymbol symbol) =>
+        IsLibraryNamespace(symbol.ContainingNamespace) &&
+        symbol.ContainingAssembly?.HasAttribute(KnownAttributes.GpuDeviceExport) != true;
 
     private static bool IsLibraryNamespace(INamespaceSymbol? ns)
     {

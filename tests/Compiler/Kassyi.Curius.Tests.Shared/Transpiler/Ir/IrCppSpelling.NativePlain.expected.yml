@@ -19489,6 +19489,42 @@
     "IrElementReference/NullChecked": {matched: 2, unobservable: 4}
     "IrFieldReference/Field": {unobservable: 6}
     "IrVariableReference/Parameter": {matched: 6}
+"Differential/ReadOnlyViewLibraryKernels.cu.cs":
+  "ReadOnlyViewLibraryKernels.GetterBehindSpanKernel":
+    "IrAssignment/Element": {unobservable: 1}
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "ReadOnlyViewLibraryKernels.GetterBehindViewKernel":
+    "IrAssignment/Element": {unobservable: 1}
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "ReadOnlyViewLibraryKernels.GetterBesideViewByRefKernel":
+    "IrAssignment/Element": {unobservable: 1}
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "ReadOnlyViewLibraryKernels.GetterBesideViewKernel":
+    "IrAssignment/Element": {unobservable: 1}
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "ReadOnlyViewLibraryKernels.GetterBesideViewOfElementKernel":
+    "IrAssignment/Element": {unobservable: 1}
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
 "Differential/ReadonlySetterReceiverKernels.cu.cs":
   "ReadonlySetterCell.SetBare":
     "IrVariableReference/Parameter": {matched: 1}

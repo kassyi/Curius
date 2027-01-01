@@ -3836,6 +3836,11 @@
 - {file: "Differential/ReadOnlyViewHolderKernels.cu.cs", method: "ReadOnlyViewHolderKernels.WriteTwoLevelsBehindSpanKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ReadOnlyViewHolderKernels.cu.cs", method: "ReadOnlyViewHolderKernels.WriteTwoLevelsBehindViewKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ReadOnlyViewHolderKernels.cu.cs", method: "ReadOnlyViewHolderKernels.WriteTwoLevelsBesideInSliceKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ReadOnlyViewLibraryKernels.cu.cs", method: "ReadOnlyViewLibraryKernels.GetterBehindSpanKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ReadOnlyViewLibraryKernels.cu.cs", method: "ReadOnlyViewLibraryKernels.GetterBehindViewKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ReadOnlyViewLibraryKernels.cu.cs", method: "ReadOnlyViewLibraryKernels.GetterBesideViewByRefKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ReadOnlyViewLibraryKernels.cu.cs", method: "ReadOnlyViewLibraryKernels.GetterBesideViewKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ReadOnlyViewLibraryKernels.cu.cs", method: "ReadOnlyViewLibraryKernels.GetterBesideViewOfElementKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ReadonlySetterReceiverKernels.cu.cs", method: "ReadonlySetterCell.SetBare", kind: "DeviceFunction", count: 1}
 - {file: "Differential/ReadonlySetterReceiverKernels.cu.cs", method: "ReadonlySetterCell.SetBare", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/Property", count: 1}
 - {file: "Differential/ReadonlySetterReceiverKernels.cu.cs", method: "ReadonlySetterCell.SetBare", unsupported: "NativePlain:IrAssignment/Property", count: 1}

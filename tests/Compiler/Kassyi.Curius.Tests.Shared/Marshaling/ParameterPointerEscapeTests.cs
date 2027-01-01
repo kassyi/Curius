@@ -3,6 +3,7 @@ using System;
 using System.Linq;
 using Kassyi.Curius.Compiler.Marshaling;
 using Kassyi.Curius.Compiler.Semantics;
+using Kassyi.Curius.Tests.DeviceLibrary;
 using Microsoft.CodeAnalysis;
 using Xunit;
 
@@ -140,6 +141,40 @@ public class ParameterPointerEscapeTests
         var model = compilation.GetSemanticModel(implementation.DeclaringSyntaxReferences.Single().SyntaxTree);
 
         Assert.Equal(escapes, ParameterPointerEscape.Escapes(implementation.Parameters[0], model));
+    }
+
+    // The namespace of the test library is below Kassyi.Curius, but the library exports device code: a getter of it
+    // may write. A member of .NET, and a field of the library's struct, only read
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("ReadOnlySpan<LibWritingCell> cells", "cells[0].Mark", true)]
+    [InlineData("ReadOnlySpan<LibWritingCell> cells", "cells[0][3]", true)]
+    [InlineData("LibWritingCell[] cells", "cells[0].Mark", true)]
+    [InlineData("ReadOnlyMemory<LibWritingCell> cells", "cells.Span[0].Index", false)]
+    [InlineData("ReadOnlySpan<LibWritingCell> cells", "cells[^1].Index", false)]
+    [InlineData("ReadOnlySpan<LibWritingCell> cells", "cells.Length", false)]
+    public void MayWriteThrough_MemberOfALibraryThatExportsDeviceCode_IsTrueWhenItIsACall(string parameter,
+        string read, bool mayWrite)
+    {
+        var compilation = RoslynTestUtility.CreateCompilation($$"""
+                using System;
+                using Kassyi.Curius.Core;
+                using Kassyi.Curius.Tests.DeviceLibrary;
+
+                public static partial class LibraryReads
+                {
+                    [GpuKernel]
+                    public static void ReadKernel({{parameter}}, int[] observed) => observed[0] = {{read}};
+                }
+                """)
+            .AddReferences(MetadataReference.CreateFromFile(typeof(LibWritingCell).Assembly.Location));
+        Assert.Empty(compilation.GetDiagnostics().Where(static d => d.Severity == DiagnosticSeverity.Error));
+        var type = compilation.GetTypeByMetadataName("LibraryReads");
+        Assert.NotNull(type);
+        var kernel = type.GetMembers("ReadKernel").OfType<IMethodSymbol>().Single();
+        var model = compilation.GetSemanticModel(compilation.SyntaxTrees.First());
+
+        Assert.Equal(mayWrite, ParameterPointerEscape.MayWriteThrough(kernel.Parameters[0], model));
     }
 
     [Fact]
