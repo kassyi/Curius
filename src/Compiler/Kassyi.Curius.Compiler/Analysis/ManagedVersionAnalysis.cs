@@ -251,12 +251,14 @@ internal static class ManagedVersionAnalysis
         }
 
         var model = compilation.GetCachedSemanticModel(declaration.SyntaxTree);
-        // A function that can call itself checks the stack in its copy (__curius_ensure_stack): like a report to the race
-        // entries, that changes how the function fails and not what it computes
+        // A function that can call itself checks the stack in its copy (__curius_ensure_stack), and the copy of a function
+        // with a large frame is not inlined, so that the check knows what runs: like a report to the race entries, that
+        // changes how the function fails and not what it computes
         if (HasDirectRaceAccess(method, declaration, compilation) ||
             HasDirectRewrite(method, declaration, compilation) ||
             RecursionCycles.IsRecursive(method, compilation) ||
-            RecursionCycles.HasRecursiveLocalFunction(declaration, model))
+            RecursionCycles.HasRecursiveLocalFunction(declaration, model) ||
+            RecursionCycles.HasLargeManagedFrame(method, compilation))
         {
             return true;
         }

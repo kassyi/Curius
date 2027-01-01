@@ -14,7 +14,10 @@ namespace Kassyi.Curius.Compiler.Analysis;
 /// the walk's path that is a construction of the same definition, which closes the cycle of the definitions on it.
 /// </para>
 /// </remarks>
-internal sealed class RecursionGraph(Compilation compilation, Func<IMethodSymbol, ImmutableArray<IMethodSymbol>> getCallees)
+internal sealed class RecursionGraph(
+    Compilation compilation,
+    Func<IMethodSymbol, ImmutableArray<IMethodSymbol>> getCallees,
+    Func<IMethodSymbol, FunctionStack> getStack)
 {
     private readonly object _gate = new();
     private readonly Dictionary<IMethodSymbol, Node> _nodes = new(SymbolEqualityComparer.Default);
@@ -26,6 +29,43 @@ internal sealed class RecursionGraph(Compilation compilation, Func<IMethodSymbol
         lock (_gate)
         {
             return Settle(method).Recursive;
+        }
+    }
+
+    /// <summary>
+    /// The bytes that <paramref name="method"/>, or <paramref name="localFunction"/> in it, uses from its stack check to
+    /// the next one: the deepest path through the functions that it calls and the next frame of the recursion.
+    /// </summary>
+    /// <remarks>
+    /// The functions of one cycle count together: a C++ compiler can inline them into one frame.
+    /// </remarks>
+    public StackBytes GetBytesAfterCheck(IMethodSymbol method, IMethodSymbol? localFunction)
+    {
+        lock (_gate)
+        {
+            var node = Settle(method);
+            GetEntryBytes(node);
+            var stack = GetStack(node);
+            var part = localFunction is null ? stack.Function : stack.Find(localFunction) ?? stack.Function;
+            return GetBytesBelow(node, part) + part.Frame.AfterCheck;
+        }
+    }
+
+    /// <summary>The bytes that a caller of <paramref name="method"/> has to leave for it until a stack check.</summary>
+    public StackBytes GetEntryBytes(IMethodSymbol method)
+    {
+        lock (_gate)
+        {
+            return GetEntryBytes(Settle(method));
+        }
+    }
+
+    /// <summary>The frames of <paramref name="method"/> and of its local functions.</summary>
+    public FunctionStack GetStack(IMethodSymbol method)
+    {
+        lock (_gate)
+        {
+            return GetStack(Settle(method));
         }
     }
 
@@ -85,6 +125,173 @@ internal sealed class RecursionGraph(Compilation compilation, Func<IMethodSymbol
             throw;
         }
     }
+
+    // The bytes from the call of the node to the next stack check: its frame and the deepest chain under it, or for a
+    // function that checks the stack itself the frames of its cycle. A walk with its own stack, as the one of Walk
+    private StackBytes GetEntryBytes(Node start)
+    {
+        var frames = new Stack<Frame>();
+        frames.Push(new Frame(start, 0));
+        while (frames.Count > 0)
+        {
+            var frame = frames.Pop();
+            var node = frame.Node;
+            if (node.EntryBytes is not null)
+            {
+                continue;
+            }
+
+            if (frame.Next < node.Successors.Length)
+            {
+                frames.Push(new Frame(node, frame.Next + 1));
+                var next = node.Successors[frame.Next];
+                if (next.Component != node.Component && next.EntryBytes is null)
+                {
+                    frames.Push(new Frame(next, 0));
+                }
+
+                continue;
+            }
+
+            var function = GetStack(node).Function;
+            node.EntryBytes = node.Recursive
+                ? GetCycleBytes(node)
+                : function.Frame.Bytes + GetBytesBelow(node, function);
+        }
+
+        return start.EntryBytes ?? default;
+    }
+
+    // What runs below the frame of part, the function of the node or a local function in it, until a stack check.
+    // [WHY] MSVC can inline the local functions that one function calls into one frame, where they add up; on the managed
+    // path only the deepest path of calls is on the stack. Every function called from outside the cycle of the node has
+    // its entry bytes already
+    private StackBytes GetBytesBelow(Node node, FunctionStack.Part part)
+    {
+        var callees = GetCalleeBytes(node, part, out var callsCycle).Native;
+        foreach (var local in part.Reached)
+        {
+            callees = Math.Max(callees, GetCalleeBytes(node, local, out var localCallsCycle).Native);
+            callsCycle |= localCallsCycle;
+        }
+
+        var native = callees + GetLocalFunctionBytes(part);
+        if (callsCycle)
+        {
+            // The cycle counts the local functions of every function on it, so those that the function itself calls are
+            // in it already
+            var cycle = GetCycleBytes(node).Native;
+            native = Math.Max(native, part == GetStack(node).Function ? cycle : cycle + GetLocalFunctionBytes(part));
+        }
+
+        return new StackBytes(native, GetManagedBelow(node, part));
+    }
+
+    private static long GetLocalFunctionBytes(FunctionStack.Part part)
+    {
+        var bytes = 0L;
+        foreach (var local in part.Reached)
+        {
+            bytes += local.Frame.Bytes.Native;
+        }
+
+        return bytes;
+    }
+
+    private long GetManagedBelow(Node node, FunctionStack.Part part)
+    {
+        var below = GetCalleeBytes(node, part, out var callsCycle).Managed;
+        if (callsCycle)
+        {
+            below = Math.Max(below, GetCycleBytes(node).Managed);
+        }
+
+        if (part.IsRecursive)
+        {
+            below = Math.Max(below, GetManagedCycleBytes(part));
+        }
+
+        foreach (var local in part.Calls)
+        {
+            if (!local.IsInCycleWith(part))
+            {
+                below = Math.Max(below, local.ManagedEntry ??= local.IsRecursive
+                    ? GetManagedCycleBytes(local)
+                    : local.Frame.Bytes.Managed + GetManagedBelow(node, local));
+            }
+        }
+
+        return below;
+    }
+
+    private static long GetManagedCycleBytes(FunctionStack.Part part)
+    {
+        var bytes = 0L;
+        foreach (var local in part.Reached)
+        {
+            if (local.IsInCycleWith(part))
+            {
+                bytes += local.Frame.AtCheck.Managed;
+            }
+        }
+
+        return bytes;
+    }
+
+    // The largest amount that a function outside the cycle of the node uses until a stack check when part itself calls
+    // it, and whether part calls a function on the cycle
+    private static StackBytes GetCalleeBytes(Node node, FunctionStack.Part part, out bool callsCycle)
+    {
+        var bytes = default(StackBytes);
+        callsCycle = false;
+        foreach (var callee in part.Callees)
+        {
+            var target = GetSuccessor(node, callee);
+            if (target.Component == node.Component)
+            {
+                callsCycle = true;
+            }
+            else
+            {
+                bytes = StackBytes.Max(bytes, target.EntryBytes ?? default);
+            }
+        }
+
+        return bytes;
+    }
+
+    private static Node GetSuccessor(Node node, IMethodSymbol callee)
+    {
+        if (node.SuccessorOf is not { } successors)
+        {
+            successors = new Dictionary<IMethodSymbol, Node>(SymbolEqualityComparer.Default);
+            for (var i = 0; i < node.Callees.Length; i++)
+            {
+                successors[node.Callees[i]] = node.Successors[i];
+            }
+
+            node.SuccessorOf = successors;
+        }
+
+        return successors[callee];
+    }
+
+    // The frames of the cycle up to the check of each function, with the local functions that a C++ compiler can inline
+    // into them: the stackalloc of the managed path runs after the check, and the check of the function that runs it asks
+    // for it
+    private StackBytes GetCycleBytes(Node node)
+    {
+        var bytes = default(StackBytes);
+        foreach (var member in node.Component)
+        {
+            var function = GetStack(member).Function;
+            bytes += function.Frame.AtCheck + new StackBytes(GetLocalFunctionBytes(function), 0);
+        }
+
+        return bytes;
+    }
+
+    private FunctionStack GetStack(Node node) => node.Stack ??= getStack(node.Method);
 
     private Node GetNode(IMethodSymbol method)
     {
@@ -216,6 +423,7 @@ internal sealed class RecursionGraph(Compilation compilation, Func<IMethodSymbol
     {
         // The component is the nodes above top on the stack and top itself: more than one when top is not the first out
         var recursive = component.Peek() != top || top.CallsItself;
+        var members = new List<Node>();
         Node member;
         do
         {
@@ -223,6 +431,8 @@ internal sealed class RecursionGraph(Compilation compilation, Func<IMethodSymbol
             member.OnStack = false;
             member.Recursive = recursive;
             member.Settled = true;
+            member.Component = members;
+            members.Add(member);
         }
         while (member != top);
     }
@@ -254,5 +464,16 @@ internal sealed class RecursionGraph(Compilation compilation, Func<IMethodSymbol
         public IMethodSymbol? Definition { get; set; }
 
         public Node[] Successors { get; set; } = [];
+
+        // The nodes of the strongly connected component of the node, itself included; one list for all of them
+        public List<Node> Component { get; set; } = [];
+
+        public FunctionStack? Stack { get; set; }
+
+        // The successor of each callee; null until it is asked for
+        public Dictionary<IMethodSymbol, Node>? SuccessorOf { get; set; }
+
+        // Null until GetEntryBytes has found it
+        public StackBytes? EntryBytes { get; set; }
     }
 }

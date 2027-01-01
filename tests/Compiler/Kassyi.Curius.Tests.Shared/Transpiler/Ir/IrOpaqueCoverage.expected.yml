@@ -3465,6 +3465,9 @@
 - {file: "TestCases/Generators/GpuKernel_DynamicSharedMemoryCaller.cu.cs", method: "DynamicSharedMemoryCachingKernels.CallScratchKernel", node: "expression", reason: "Invalid", operation: "Invalid", syntax: "InvocationExpression", count: 1}
 - {file: "TestCases/Generators/GpuKernel_ManagedVersionCaller.cu.cs", method: "ManagedVersionCachingKernels.CallSumKernel", node: "expression", reason: "Invalid", operation: "Invalid", syntax: "InvocationExpression", count: 1}
 - {file: "TestCases/Generators/HandWrittenStructConsumer.cs", method: "AlphaKernels.FieldKernel", node: "expression", reason: "Invalid", operation: "Invalid", syntax: "SimpleMemberAccessExpression", count: 1}
+- {file: "TestCases/Generators/ManagedLargeFrameCases.cs", method: "Functions.Large", node: "expression", reason: "UnsupportedOperation", operation: "InlineArrayAccess", syntax: "ElementAccessExpression", count: 1}
+- {file: "TestCases/Generators/ManagedLargeFrameCases.cs", method: "Functions.Recursive", node: "expression", reason: "UnsupportedShape", operation: "Invocation", syntax: "InvocationExpression", count: 2}
+- {file: "TestCases/Generators/ManagedLargeFrameCases.cs", method: "Functions.Recursive", node: "statement", reason: "UnsupportedOperation", operation: "LocalFunction", syntax: "LocalFunctionStatement", count: 2}
 - {file: "TestCases/Generators/ManagedQualification.cs", method: "CaseKernels.QualifyKernel", node: "expression", reason: "UnsupportedOperation", operation: "InterpolatedString", syntax: "InterpolatedStringExpression", count: 1}
 - {file: "TestCases/Generators/ManagedQualification.cs", method: "CaseKernels.QualifyKernel", node: "expression", reason: "UnsupportedOperation", operation: "TypeOf", syntax: "TypeOfExpression", count: 2}
 - {file: "TestCases/Generators/ManagedQualification.cs", method: "CaseKernels.QualifyKernel", node: "expression", reason: "UnsupportedShape", operation: "IsPattern", syntax: "IsPatternExpression", count: 1}

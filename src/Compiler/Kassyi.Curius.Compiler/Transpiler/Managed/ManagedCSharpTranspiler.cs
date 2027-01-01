@@ -447,13 +447,19 @@ internal static class ManagedCSharpTranspiler
             method = ManagedStackCheck.Add(
                 method,
                 declaration.Identifier.ValueText,
-                SourcePlace.Format(RecursionStackCheck.GetPlace(semanticModel, declaration, declaration.Identifier)));
+                SourcePlace.Format(RecursionStackCheck.GetPlace(semanticModel, declaration, declaration.Identifier)),
+                RecursionCycles.GetReserve(methodSymbol, semanticModel.Compilation).Managed);
         }
 
         method = method.WithoutTrivia();
 
         using var writer = new SourceWriter();
         writer.AppendLine(ManagedStateMachineEmitter.EditorBrowsableNever);
+        if (!isKernel && RecursionCycles.KeepsOwnManagedFrame(methodSymbol, semanticModel.Compilation))
+        {
+            writer.AppendLine($"[{ManagedStackCheck.MethodImplName}({ManagedStackCheck.NoInlining})]");
+        }
+
         writer.AppendLine(ManagedStateMachineEmitter.ToSource(method));
         writer.AppendLine();
         ManagedRaceSiteTable.Write(writer, raceNames, rewriter.RaceSites, declaration.Identifier.ValueText);

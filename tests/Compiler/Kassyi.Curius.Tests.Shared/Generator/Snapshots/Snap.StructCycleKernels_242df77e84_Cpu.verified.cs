@@ -55,15 +55,15 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(880881163u, "StructCycleKe
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1896515910u, "StructCycleKernels.cs", 152, 9, "GetterCycleKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1683616318u, "StructCycleKernels.cs", 159, 9, "ConstructorCycleKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1207418947u, "StructCycleKernels.cs", 159, 35, "ConstructorCycleKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1666396324u, "StructCycleKernels.cs", 30, 12, "ConstructorCycleKernel", "Insufficient stack to continue executing the program."),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1001450499u, "StructCycleKernels.cs", 44, 12, "ConstructorCycleKernel", "Insufficient stack to continue executing the program."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1666396324u, "StructCycleKernels.cs", 30, 12, "CtorFirst", "Insufficient stack to continue executing the program."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1001450499u, "StructCycleKernels.cs", 44, 12, "CtorSecond", "Insufficient stack to continue executing the program."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1851447409u, "StructCycleKernels.cs", 166, 41, "ConversionCycleKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1525593670u, "StructCycleKernels.cs", 168, 9, "ConversionCycleKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1617768578u, "StructCycleKernels.cs", 175, 9, "ThreeWayConstructorCycleKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1262895507u, "StructCycleKernels.cs", 175, 31, "ThreeWayConstructorCycleKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(146043511u, "StructCycleKernels.cs", 74, 12, "ThreeWayConstructorCycleKernel", "Insufficient stack to continue executing the program."),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1753963875u, "StructCycleKernels.cs", 88, 12, "ThreeWayConstructorCycleKernel", "Insufficient stack to continue executing the program."),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1466535253u, "StructCycleKernels.cs", 102, 12, "ThreeWayConstructorCycleKernel", "Insufficient stack to continue executing the program."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(146043511u, "StructCycleKernels.cs", 74, 12, "RingA", "Insufficient stack to continue executing the program."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1753963875u, "StructCycleKernels.cs", 88, 12, "RingB", "Insufficient stack to continue executing the program."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1466535253u, "StructCycleKernels.cs", 102, 12, "RingC", "Insufficient stack to continue executing the program."),
 };
 }
 }

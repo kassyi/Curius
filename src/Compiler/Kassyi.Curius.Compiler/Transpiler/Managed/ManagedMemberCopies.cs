@@ -717,10 +717,16 @@ internal static class ManagedMemberCopies
     /// The <c>Compare</c> or <c>CompareTo</c> that the <c>MemoryExtensions.Sort</c> call <paramref name="node"/> runs, or
     /// <see langword="null"/> when it is no such call or takes a lambda.
     /// </summary>
-    public static IMethodSymbol? FindSortMember(InvocationExpressionSyntax node, SemanticModel model)
+    public static IMethodSymbol? FindSortMember(InvocationExpressionSyntax node, SemanticModel model) =>
+        model.GetSymbol(node) is IMethodSymbol symbol ? FindSortMember(symbol, model.Compilation) : null;
+
+    /// <summary>
+    /// The <c>Compare</c> or <c>CompareTo</c> that a call of <paramref name="symbol"/>, with its type arguments replaced,
+    /// runs, or <see langword="null"/> when it is no <c>MemoryExtensions.Sort</c> or takes a lambda.
+    /// </summary>
+    public static IMethodSymbol? FindSortMember(IMethodSymbol symbol, Compilation compilation)
     {
-        if (model.GetSymbol(node) is not IMethodSymbol symbol ||
-            SpanWriteClassifier.ClassifyMethod(symbol) != SpanMemberKind.Sort)
+        if (SpanWriteClassifier.ClassifyMethod(symbol) != SpanMemberKind.Sort)
         {
             return null;
         }
@@ -731,13 +737,13 @@ internal static class ManagedMemberCopies
         if (IsComparer(last))
         {
             return last.Type is INamedTypeSymbol { TypeKind: TypeKind.Struct } comparer &&
-                   SortComparisonMembers.TryGetCompare(comparer, method.TypeArguments[0], model.Compilation, out member)
+                   SortComparisonMembers.TryGetCompare(comparer, method.TypeArguments[0], compilation, out member)
                 ? member
                 : null;
         }
 
         return last.Name != "comparison" && method.TypeArguments[0] is INamedTypeSymbol key &&
-               SortComparisonMembers.TryGetCompareTo(key, model.Compilation, out member)
+               SortComparisonMembers.TryGetCompareTo(key, compilation, out member)
             ? member
             : null;
     }

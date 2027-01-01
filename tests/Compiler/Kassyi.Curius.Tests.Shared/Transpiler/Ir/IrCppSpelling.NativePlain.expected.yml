@@ -36951,6 +36951,32 @@
     "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Local": {matched: 5}
     "IrVariableReference/Parameter": {matched: 2}
+  "RecursionStackKernels.ByValueTemporary":
+    "IrAssignment/Field": {unobservable: 1}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Value": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "RecursionStackKernels.ChainBottom":
+    "IrBinary/Helper": {matched: 1, unobservable: 1}
+    "IrBinary/Plain": {matched: 2}
+    "IrConstant/Literal": {matched: 1}
+    "IrConstant/Value": {matched: 2}
+    "IrVariableReference/Local": {matched: 8}
+    "IrVariableReference/Parameter": {matched: 2}
+  "RecursionStackKernels.ChainMiddle":
+    "IrBinary/Helper": {matched: 1, unobservable: 2}
+    "IrBinary/Plain": {matched: 2}
+    "IrConstant/Literal": {matched: 1}
+    "IrConstant/Value": {matched: 2}
+    "IrVariableReference/Local": {matched: 9}
+    "IrVariableReference/Parameter": {matched: 3}
+  "RecursionStackKernels.ChainTop":
+    "IrBinary/Helper": {matched: 1, unobservable: 2}
+    "IrBinary/Plain": {matched: 2}
+    "IrConstant/Literal": {matched: 1}
+    "IrConstant/Value": {matched: 2}
+    "IrVariableReference/Local": {matched: 9}
+    "IrVariableReference/Parameter": {matched: 3}
   "RecursionStackKernels.Deep":
     "IrBinary/Helper": {matched: 1, unobservable: 1}
     "IrBinary/Plain": {matched: 1}
@@ -36969,13 +36995,72 @@
     "IrConditional/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 3}
     "IrVariableReference/Parameter": {matched: 2}
+  "RecursionStackKernels.FirstSibling":
+    "IrAssignment/RefVariable": {unobservable: 1}
+    "IrBinary/Helper": {unobservable: 1}
+    "IrFieldReference/Field": {matched: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
   "RecursionStackKernels.GuardedKernel":
     "IrAssignment/Element": {unobservable: 1}
     "IrBinary/Helper": {unobservable: 2}
     "IrElementReference/NullChecked": {matched: 2}
     "IrVariableReference/Local": {matched: 3}
     "IrVariableReference/Parameter": {matched: 3}
+  "RecursionStackKernels.InTemporary":
+    "IrAssignment/Field": {unobservable: 1}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Value": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "RecursionStackKernels.LargeLeaf":
+    "IrBinary/Helper": {matched: 1, unobservable: 1}
+    "IrBinary/Plain": {matched: 2}
+    "IrConstant/Literal": {matched: 1}
+    "IrConstant/Value": {matched: 2}
+    "IrVariableReference/Local": {matched: 8}
+    "IrVariableReference/Parameter": {matched: 2}
+  "RecursionStackKernels.LargeOfPair":
+    "IrBinary/Helper": {matched: 2, unobservable: 4}
+    "IrBinary/Plain": {matched: 3}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrConstant/Value": {matched: 2}
+    "IrVariableReference/Local": {matched: 9}
+    "IrVariableReference/Parameter": {matched: 5}
+  "RecursionStackKernels.LargeOwnFrame":
+    "IrBinary/Helper": {matched: 2, unobservable: 4}
+    "IrBinary/Plain": {matched: 3}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrConstant/Value": {matched: 2}
+    "IrVariableReference/Local": {matched: 9}
+    "IrVariableReference/Parameter": {matched: 5}
+  "RecursionStackKernels.LargeOwnFrameKernel":
+    "IrAssignment/Element": {unobservable: 1}
+    "IrBinary/Helper": {unobservable: 2}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "RecursionStackKernels.LargePairKernel":
+    "IrAssignment/Element": {unobservable: 1}
+    "IrBinary/Helper": {unobservable: 2}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "RecursionStackKernels.LocalFunctionBesideUnusedKernel":
+    "IrAssignment/Element": {unobservable: 1}
+    "IrBinary/Helper": {unobservable: 2}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
   "RecursionStackKernels.LocalFunctionKernel":
+    "IrAssignment/Element": {unobservable: 1}
+    "IrBinary/Helper": {unobservable: 2}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RecursionStackKernels.LocalFunctionOverLargeLeafKernel":
     "IrAssignment/Element": {unobservable: 1}
     "IrBinary/Helper": {unobservable: 2}
     "IrElementReference/NullChecked": {unobservable: 1}
@@ -37023,6 +37108,87 @@
     "IrConditional/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 3}
     "IrVariableReference/Parameter": {matched: 2}
+  "RecursionStackKernels.OperatorTemporary":
+    "IrAssignment/Field": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RecursionStackKernels.OverByValueTemporary":
+    "IrBinary/Helper": {matched: 1, unobservable: 3}
+    "IrBinary/Plain": {matched: 1}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 4}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 4}
+  "RecursionStackKernels.OverByValueTemporaryKernel":
+    "IrAssignment/Element": {unobservable: 1}
+    "IrBinary/Helper": {unobservable: 2}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "RecursionStackKernels.OverChain":
+    "IrBinary/Helper": {matched: 2, unobservable: 3}
+    "IrBinary/Plain": {matched: 1}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 4}
+  "RecursionStackKernels.OverChainKernel":
+    "IrAssignment/Element": {unobservable: 1}
+    "IrBinary/Helper": {unobservable: 2}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "RecursionStackKernels.OverInTemporary":
+    "IrBinary/Helper": {matched: 1, unobservable: 3}
+    "IrBinary/Plain": {matched: 1}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 4}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 4}
+  "RecursionStackKernels.OverInTemporaryKernel":
+    "IrAssignment/Element": {unobservable: 1}
+    "IrBinary/Helper": {unobservable: 2}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "RecursionStackKernels.OverLargeLeaf":
+    "IrBinary/Helper": {matched: 1, unobservable: 3}
+    "IrBinary/Plain": {matched: 1}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 4}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 4}
+  "RecursionStackKernels.OverLargeLeafKernel":
+    "IrAssignment/Element": {unobservable: 1}
+    "IrBinary/Helper": {unobservable: 2}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "RecursionStackKernels.OverOperatorTemporary":
+    "IrBinary/Helper": {matched: 1, unobservable: 3}
+    "IrBinary/Plain": {matched: 1}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 4}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 4}
+  "RecursionStackKernels.OverOperatorTemporaryKernel":
+    "IrAssignment/Element": {unobservable: 1}
+    "IrBinary/Helper": {unobservable: 2}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "RecursionStackKernels.OverSiblings":
+    "IrBinary/Helper": {matched: 1, unobservable: 2}
+    "IrBinary/Plain": {matched: 1}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 4}
+  "RecursionStackKernels.OverSiblingsKernel":
+    "IrAssignment/Element": {unobservable: 1}
+    "IrBinary/Helper": {unobservable: 2}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
   "RecursionStackKernels.Padded":
     "IrAssignment/Element": {unobservable: 1}
     "IrBinary/Helper": {matched: 1, unobservable: 2}
@@ -37045,6 +37211,45 @@
     "IrElementReference/NullChecked": {matched: 2}
     "IrFieldReference/Field": {unobservable: 1}
     "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "RecursionStackKernels.PropertyKernel":
+    "IrAssignment/Element": {unobservable: 1}
+    "IrAssignment/Field": {unobservable: 1}
+    "IrBinary/Helper": {unobservable: 2}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 2}
+  "RecursionStackKernels.PropertyPlusOneKernel":
+    "IrAssignment/Element": {unobservable: 1}
+    "IrAssignment/Field": {unobservable: 1}
+    "IrBinary/Helper": {unobservable: 3}
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 2}
+  "RecursionStackKernels.ReadLargeByValue":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrFieldReference/Field": {matched: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RecursionStackKernels.ReadLargeIn":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrFieldReference/Field": {matched: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "RecursionStackKernels.SecondSibling":
+    "IrAssignment/RefVariable": {unobservable: 1}
+    "IrBinary/Helper": {matched: 1, unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrFieldReference/Field": {matched: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RecursionStackKernels.SmallOfPair":
+    "IrBinary/Helper": {matched: 1, unobservable: 1}
+    "IrBinary/Plain": {matched: 1}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 4}
     "IrVariableReference/Parameter": {matched: 2}
   "RecursionStackKernels.StructMemberKernel":
     "IrAssignment/Element": {unobservable: 1}
@@ -66509,6 +66714,27 @@
     "IrFieldReference/Field": {matched: 2}
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 3}
+"TestCases/Generators/ManagedLargeFrameCases.cs":
+  "Functions.CallsLarge":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "Functions.Recursive":
+    "IrBinary/Helper": {matched: 1, unobservable: 4}
+    "IrBinary/Plain": {matched: 1}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 4}
+  "Functions.RunKernel":
+    "IrAssignment/Element": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "Functions.Small":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Generators/ManagedOperatorMacroForms.cs":
   "FormOps.Add":
     "IrAssignment/Field": {matched: 1}

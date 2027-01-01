@@ -294,4 +294,11 @@ public sealed class GpuDeviceExportAttribute : Attribute
     /// calls it throws.
     /// </summary>
     public bool RunsMemberWithoutManagedCopy { get; set; }
+
+    /// <summary>
+    /// Gets or sets the estimated bytes of CPU stack that a call of the function (of the struct member that uses the
+    /// most, for a struct) uses before a stack check runs. A recursive function of another assembly that calls it asks
+    /// for that much stack before the call.
+    /// </summary>
+    public int StackBytes { get; set; }
 }

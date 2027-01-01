@@ -2398,11 +2398,32 @@
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionDepthWalker.Walk", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionDepthWalker.Walk", unsupported: "Managed:IrFieldReference/-", count: 1}
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionDepthWalker.Walk", unsupported: "Managed:IrVariableReference/This", count: 2}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.ByValueTemporary", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.ByValueTemporary", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.ByValueTemporary", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.ByValueTemporary", unsupported: "Managed:IrConstant/Named", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.ByValueTemporary", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.ByValueTemporary", unsupported: "Managed:IrInitializedObject/-", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.ByValueTemporary", unsupported: "Managed:IrStructCreation/-", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.ChainBottom", reason: "OpaqueNode", detail: "UnsupportedOperation/StackAllocArrayCreationExpression", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.ChainMiddle", reason: "OpaqueNode", detail: "UnsupportedOperation/StackAllocArrayCreationExpression", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.ChainTop", reason: "OpaqueNode", detail: "UnsupportedOperation/StackAllocArrayCreationExpression", count: 1}
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Deep", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Deep", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Even", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Even", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.FirstSibling", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Guarded", reason: "OpaqueNode", detail: "UnsupportedOperation/UsingStatement", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.InTemporary", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.InTemporary", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.InTemporary", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.InTemporary", unsupported: "Managed:IrConstant/Named", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.InTemporary", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.InTemporary", unsupported: "Managed:IrInitializedObject/-", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.InTemporary", unsupported: "Managed:IrStructCreation/-", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.LargeLeaf", reason: "OpaqueNode", detail: "UnsupportedOperation/StackAllocArrayCreationExpression", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.LargeOfPair", reason: "OpaqueNode", detail: "UnsupportedOperation/StackAllocArrayCreationExpression", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.LargeOwnFrame", reason: "OpaqueNode", detail: "UnsupportedOperation/StackAllocArrayCreationExpression", count: 1}
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.NearLimit", reason: "UnsupportedForm", detail: "Managed:IrArrayCreation/-", count: 1}
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.NearLimit", unsupported: "Managed:IrArrayCreation/-", count: 1}
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.NearLimit", unsupported: "Managed:IrAssignment/-", count: 1}
@@ -2413,6 +2434,24 @@
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.NearLimit", unsupported: "Managed:IrIncrement/-", count: 1}
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Odd", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Odd", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.OperatorTemporary", reason: "UnsupportedForm", detail: "Managed:IrConversion/UserDefined", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.OperatorTemporary", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.OperatorTemporary", unsupported: "Managed:IrConversion/UserDefined", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.OperatorTemporary", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.OperatorTemporary", unsupported: "Managed:IrInitializedObject/-", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.OperatorTemporary", unsupported: "Managed:IrStructCreation/-", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.OverByValueTemporary", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.OverByValueTemporary", unsupported: "Managed:IrCall/DeviceFunction", count: 2}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.OverChain", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.OverChain", unsupported: "Managed:IrCall/DeviceFunction", count: 2}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.OverInTemporary", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.OverInTemporary", unsupported: "Managed:IrCall/DeviceFunction", count: 2}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.OverLargeLeaf", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.OverLargeLeaf", unsupported: "Managed:IrCall/DeviceFunction", count: 2}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.OverOperatorTemporary", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.OverOperatorTemporary", unsupported: "Managed:IrCall/DeviceFunction", count: 2}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.OverSiblings", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.OverSiblings", unsupported: "Managed:IrCall/DeviceFunction", count: 3}
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Padded", reason: "UnsupportedForm", detail: "Managed:IrArrayCreation/-", count: 1}
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Padded", unsupported: "Managed:IrArrayCreation/-", count: 1}
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Padded", unsupported: "Managed:IrAssignment/-", count: 1}
@@ -2423,6 +2462,10 @@
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.PaddedNearLimit", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.PaddedNearLimit", unsupported: "Managed:IrCall/DeviceFunction", count: 2}
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.PaddedNearLimit", unsupported: "Managed:IrElementReference/None", count: 2}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.ReadLargeIn", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.SecondSibling", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.SmallOfPair", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.SmallOfPair", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Wide", reason: "UnsupportedForm", detail: "Managed:IrArrayCreation/-", count: 1}
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Wide", unsupported: "Managed:IrArrayCreation/-", count: 1}
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Wide", unsupported: "Managed:IrAssignment/-", count: 1}
@@ -4563,6 +4606,10 @@
 - {file: "TestCases/Generators/GpuKernel_MacroContextName.cu.cs", method: "MacroCtxOps.MacroCtxAdd", unsupported: "Managed:IrElementReference/NullChecked", count: 3}
 - {file: "TestCases/Generators/GpuKernel_MacroContextName.cu.cs", method: "MacroCtxOps.MacroCtxAdd", unsupported: "Managed:IrFieldReference/-", count: 1}
 - {file: "TestCases/Generators/GpuKernel_MacroContextName.cu.cs", method: "MacroCtxOps.MacroCtxAdd", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Generators/ManagedLargeFrameCases.cs", method: "Functions.CallsLarge", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Generators/ManagedLargeFrameCases.cs", method: "Functions.CallsLarge", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Generators/ManagedLargeFrameCases.cs", method: "Functions.Large", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Generators/ManagedLargeFrameCases.cs", method: "Functions.Recursive", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
 - {file: "TestCases/Generators/ManagedOperatorMacroForms.cs", method: "FormOps.Add", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Generators/ManagedOperatorMacroForms.cs", method: "FormOps.Add", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Generators/ManagedOperatorMacroForms.cs", method: "FormOps.Add", unsupported: "Managed:IrFieldReference/-", count: 3}

@@ -347,9 +347,25 @@ internal static class DeviceExportEmitter
                 // No consumer can use a struct without a text in either dialect (CURI0088), often one for the host only
                 MembersWithoutManagedCopy = cuda.Failed && cpp.Failed
                     ? default
-                    : ManagedMemberCopies.ListMembersWithoutCopy(type, compilation)
+                    : ManagedMemberCopies.ListMembersWithoutCopy(type, compilation),
+                StackBytes = GetMemberStackBytes(type, compilation)
             },
             internalError);
+    }
+
+    // The most stack that a call of a member of the struct uses before a stack check runs
+    private static int GetMemberStackBytes(INamedTypeSymbol type, Compilation compilation)
+    {
+        var bytes = 0;
+        foreach (var member in type.GetMembers())
+        {
+            if (member is IMethodSymbol method)
+            {
+                bytes = Math.Max(bytes, RecursionCycles.GetEntryStackBytes(method, compilation));
+            }
+        }
+
+        return bytes;
     }
 
     // The names of a struct and of the functions defined with it: the emitted constructors, conversions and operators
@@ -585,6 +601,7 @@ internal static class DeviceExportEmitter
                 traits.MembersWithoutManagedCopy);
             AppendBoolProperty(writer, AttributeNames.Traits.RunsMemberWithoutManagedCopy,
                 traits.RunsMemberWithoutManagedCopy);
+            AppendIntProperty(writer, AttributeNames.Traits.StackBytes, traits.StackBytes);
         }
 
         writer.AppendLine("]");
