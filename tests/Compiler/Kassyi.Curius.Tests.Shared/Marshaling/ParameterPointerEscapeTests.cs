@@ -1,4 +1,5 @@
 #nullable enable
+using System;
 using System.Linq;
 using Kassyi.Curius.Compiler.Marshaling;
 using Kassyi.Curius.Compiler.Semantics;
@@ -22,14 +23,16 @@ public class ParameterPointerEscapeTests
 
     // The symbol of a partial method is its defining part, as the generator gets it from the attribute on that part,
     // with the semantic model of the defining part's tree
-    private static bool Escapes(string method)
+    private static bool Escapes(string method) => Decide(method, ParameterPointerEscape.Escapes);
+
+    private static bool Decide(string method, Func<IParameterSymbol, SemanticModel?, bool> decide)
     {
         var compilation = RoslynTestUtility.CreateCompilation(s_source, s_partialSource);
         var type = compilation.GetTypeByMetadataName("Kassyi.Curius.Tests.Shared.TestCases.Marshaling.PointerEscapeCases");
         Assert.NotNull(type);
         var symbol = type.GetMembers(method).OfType<IMethodSymbol>().Single();
         var model = compilation.GetSemanticModel(symbol.DeclaringSyntaxReferences.Single().SyntaxTree);
-        return ParameterPointerEscape.Escapes(symbol.Parameters[0], model);
+        return decide(symbol.Parameters[0], model);
     }
 
     [Theory]
@@ -47,6 +50,11 @@ public class ParameterPointerEscapeTests
     [InlineData("NotTheParameter")]
     [InlineData("ReadInTheImplementingPart")]
     [InlineData("ReadInAnotherFile")]
+    [InlineData("ReadAsConditions")]
+    [InlineData("ReadIntoValues")]
+    [InlineData("WrittenByAssignment")]
+    [InlineData("WrittenByCompoundAssignment")]
+    [InlineData("WrittenByIncrement")]
     public void Escapes_OnlyReadsOfThePlainValues_IsFalse(string method) => Assert.False(Escapes(method));
 
     [Theory]
@@ -79,7 +87,41 @@ public class ParameterPointerEscapeTests
     [InlineData("PinnedInTheImplementingPart")]
     [InlineData("PinnedUnderAnotherName")]
     [InlineData("PinnedInAnotherFile")]
+    [InlineData("SuppressedRefArgument")]
+    [InlineData("ParenthesizedSuppressedRefArgument")]
+    [InlineData("OperatorWithInParameter")]
+    [InlineData("UnaryOperatorWithInParameter")]
+    [InlineData("ConversionWithInParameter")]
+    [InlineData("ConvertedArgument")]
+    [InlineData("ConvertedForEach")]
+    [InlineData("ForEachByScopedReference")]
+    [InlineData("ViewOverAnInlineArray")]
+    [InlineData("PatternOverAStruct")]
+    [InlineData("SwitchOverAStruct")]
+    [InlineData("DeconstructedStruct")]
+    [InlineData("PinnedCell")]
+    [InlineData("AddWithInParameter")]
     public void Escapes_PointerReferenceOrPassedOnView_IsTrue(string method) => Assert.True(Escapes(method));
+
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("WrittenByAssignment", true)]
+    [InlineData("WrittenByCompoundAssignment", true)]
+    [InlineData("WrittenByIncrement", true)]
+    [InlineData("SuppressedRefArgument", true)]
+    [InlineData("PinnedCell", true)]
+    [InlineData("OperatorWithInParameter", true)]
+    [InlineData("ConvertedArgument", true)]
+    [InlineData("ConvertedForEach", true)]
+    [InlineData("ForEachByScopedReference", true)]
+    [InlineData("ViewOverAnInlineArray", true)]
+    [InlineData("ElementPassedByValue", false)]
+    [InlineData("ForEachByValue", false)]
+    [InlineData("ElementRead", false)]
+    [InlineData("ReadAsConditions", false)]
+    [InlineData("ReadIntoValues", false)]
+    public void MayWriteThrough_WriteOrEscape_IsTrue(string method, bool mayWrite) =>
+        Assert.Equal(mayWrite, Decide(method, ParameterPointerEscape.MayWriteThrough));
 
     // The attribute may be on the implementing part as well: its symbol has the body itself
     [Theory]

@@ -5593,7 +5593,7 @@ try
 {
 // Find the arguments that overlap: the [In] members of a group share one copy
 __curius_alias_held = new();
-__curius_alias_held.CopiesBack = false;
+__curius_alias_held.CopiesBack = true;
 for (int __curius_alias_index = 0; __curius_alias_index < bags.Length; __curius_alias_index++)
 {
 global::Kassyi.Curius.Tests.Shared.Differential.MarshalingOverlapDifferentialKernels.AotContexts.AliasHeldArrays_DiffDeepBag(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in bags[__curius_alias_index]), __curius_alias_held);
@@ -5648,7 +5648,7 @@ else
 {
 if (array != null)
 {
-if (!global::System.Object.ReferenceEquals(array, observed))
+if (!global::Kassyi.Curius.Tests.Shared.Differential.MarshalingOverlapDifferentialKernels.AotContexts.HoldsArray_DiffDeepBag(bags, array) && !global::System.Object.ReferenceEquals(array, observed))
 {
 _ = __curius_array_copies.Copy(ref array);
 }
@@ -5659,18 +5659,6 @@ if (__curius_aliases?.IsMember(1) == true)
 if (global::Kassyi.Curius.Runtime.Interop.HostAliasCopies.TryGetHostView<global::Kassyi.Curius.Tests.Shared.Differential.DiffDeepBag>(__curius_aliases, 1, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 18)), out global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.DiffDeepBag> __curius_alias_copy_1, __curius_array_copies, global::Kassyi.Curius.Tests.Shared.Differential.MarshalingOverlapDifferentialKernels.AotContexts.CopyArrays_DiffDeepBag))
 {
 bags = __curius_alias_copy_1;
-}
-}
-else
-{
-if (bags.Length > 0)
-{
-global::Kassyi.Curius.Tests.Shared.Differential.DiffDeepBag[] __curius_copy_1 = bags.ToArray();
-for (int __curius_copy_index_1 = 0; __curius_copy_index_1 < __curius_copy_1.Length; __curius_copy_index_1++)
-{
-global::Kassyi.Curius.Tests.Shared.Differential.MarshalingOverlapDifferentialKernels.AotContexts.CopyArrays_DiffDeepBag(ref __curius_copy_1[__curius_copy_index_1], __curius_array_copies);
-}
-bags = __curius_copy_1;
 }
 }
 }
@@ -5856,6 +5844,15 @@ fixed (global::System.Int32* __curius_p_2 = &global::Kassyi.Curius.Runtime.Inter
 __curius_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __curius_launch_block_count, new global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy { Data = __curius_aliases?.IsConvertedMember(0) == true ? global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetBufferPointer(__curius_aliases, 0) : (global::System.IntPtr)__curius_p_0, Length = (array?.Length ?? 0) }, new global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy { Data = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(bags) ? global::System.IntPtr.Zero : __curius_aliases?.IsMember(1) == true ? global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetBufferPointer(__curius_aliases, 1) : (global::System.IntPtr)__curius_p_1, Length = bags.Length }, new global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy { Data = __curius_aliases?.IsConvertedMember(2) == true ? global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetBufferPointer(__curius_aliases, 2) : (global::System.IntPtr)__curius_p_2, Length = (observed?.Length ?? 0) });
 global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
 }
+if (!(__curius_aliases?.IsMember(1) == true))
+{
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.MarshalingOverlapDifferentialKernels.AotContexts.DiffDeepBag> __curius_native_1 = global::System.Runtime.InteropServices.MemoryMarshal.Cast<byte, global::Kassyi.Curius.Tests.Shared.Differential.MarshalingOverlapDifferentialKernels.AotContexts.DiffDeepBag>(__curius_shadow_1.AsSpan(0, __curius_size_1));
+global::System.ReadOnlySpan<global::Kassyi.Curius.Tests.Shared.Differential.DiffDeepBag> __curius_host_1 = bags;
+for (int __curius_index_1 = 0; __curius_index_1 < __curius_native_1.Length; __curius_index_1++)
+{
+global::Kassyi.Curius.Tests.Shared.Differential.MarshalingOverlapDifferentialKernels.AotContexts.UnmarshalArrays_DiffDeepBag(in __curius_host_1[__curius_index_1], ref __curius_native_1[__curius_index_1], hStream);
+}
+}
 if (__curius_aliases != null)
 {
 fixed (byte* __curius_alias_pin_0 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(array), __curius_alias_pin_1 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(bags), __curius_alias_pin_2 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(observed))
@@ -5890,6 +5887,13 @@ global::Kassyi.Curius.Tests.Shared.Differential.MarshalingOverlapDifferentialKer
 }
 }
 global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.CopyBytesBack(__curius_aliases, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 18)));
+if (__curius_aliases.KeepsHostElements(1))
+{
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.DiffDeepBag> __curius_alias_host = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetMemberElements<global::Kassyi.Curius.Tests.Shared.Differential.DiffDeepBag>(__curius_aliases, 1, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 18)));
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.MarshalingOverlapDifferentialKernels.AotContexts.DiffDeepBag> __curius_alias_native = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetMemberBuffer<global::Kassyi.Curius.Tests.Shared.Differential.DiffDeepBag, global::Kassyi.Curius.Tests.Shared.Differential.MarshalingOverlapDifferentialKernels.AotContexts.DiffDeepBag>(__curius_aliases, 1, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 18)));
+for (int __curius_alias_index = 0; __curius_alias_index < __curius_alias_host.Length; __curius_alias_index++)
+global::Kassyi.Curius.Tests.Shared.Differential.MarshalingOverlapDifferentialKernels.AotContexts.UnmarshalArrays_DiffDeepBag(in __curius_alias_host[__curius_alias_index], ref __curius_alias_native[__curius_alias_index], hStream);
+}
 }
 }
 }

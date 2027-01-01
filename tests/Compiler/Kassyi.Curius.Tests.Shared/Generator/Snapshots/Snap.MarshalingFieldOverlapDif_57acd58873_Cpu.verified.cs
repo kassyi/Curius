@@ -697,6 +697,7 @@ native = default;
 global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = allocatedPtrs ?? throw new global::System.ArgumentNullException("allocatedPtrs");
 native.Data.Data = global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Pin<global::System.Int32>(host.Data.AsMemory(), pinnedHandles);
 native.Data.Length = host.Data.AsMemory().Length;
+global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.RecordView(allocatedPtrs as global::Kassyi.Curius.Runtime.Interop.HostArrayRegions, host.Data.AsMemory(), native.Data.Data);
 }
 native.Tag = host.Tag;
 }
@@ -709,6 +710,21 @@ public static unsafe void UnmarshalArrays_DiffImmutableArrayBag(in global::Kassy
 }
 public static unsafe void Unmarshal_DiffImmutableArrayBag(ref global::Kassyi.Curius.Tests.Shared.Differential.DiffImmutableArrayBag host, ref AotContexts.DiffImmutableArrayBag native, global::Kassyi.Curius.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
+{
+global::System.ReadOnlySpan<global::System.Int32> view = host.Data.AsSpan();
+global::System.IntPtr viewBefore = global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.ViewDataBefore(launchArrays, host.Data.AsMemory(), native.Data.Data);
+if (native.Data.Length != view.Length || native.Data.Data != viewBefore || (global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(view) && native.Data.Data != global::System.IntPtr.Zero))
+{
+if (native.Data.Data == global::System.IntPtr.Zero && native.Data.Length == 0)
+{
+host.Data = default;
+}
+else
+{
+global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.MarkViewReassigned(launchArrays, "DiffImmutableArrayBag.Data");
+}
+}
+}
 host.Tag = native.Tag;
 }
 public static unsafe void UnmarshalArrays_DiffImmutableArrayBag(in global::Kassyi.Curius.Tests.Shared.Differential.DiffImmutableArrayBag host, ref AotContexts.DiffImmutableArrayBag native, global::Kassyi.Curius.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
@@ -1068,6 +1084,7 @@ global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Bags.Data = handle.AddrOfPinnedObject();
 }
+global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.RecordView(allocatedPtrs as global::Kassyi.Curius.Runtime.Interop.HostArrayRegions, host.Bags, native.Bags.Data);
 native.Bags.Length = view.Length;
 }
 }
@@ -1075,17 +1092,74 @@ native.Tag = host.Tag;
 }
 public static unsafe void Unmarshal_DiffReadOnlyMemoryOfBagsHolder(ref global::Kassyi.Curius.Tests.Shared.Differential.DiffReadOnlyMemoryOfBagsHolder host, ref AotContexts.DiffReadOnlyMemoryOfBagsHolder native, global::System.IntPtr hStream = default)
 {
+{
+global::System.ReadOnlySpan<global::Kassyi.Curius.Tests.Shared.Differential.DiffMemoryBag> view = host.Bags.Span;
+if (!global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(view) && native.Bags.Data != global::System.IntPtr.Zero)
+{
+AotContexts.DiffMemoryBag* shadow = (AotContexts.DiffMemoryBag*)native.Bags.Data;
+for (int i = 0; i < view.Length; i++)
+{
+UnmarshalArrays_DiffMemoryBag(in view[i], ref shadow[i], hStream);
+}
+}
+}
 host.Tag = native.Tag;
 }
 public static unsafe void UnmarshalArrays_DiffReadOnlyMemoryOfBagsHolder(in global::Kassyi.Curius.Tests.Shared.Differential.DiffReadOnlyMemoryOfBagsHolder host, ref AotContexts.DiffReadOnlyMemoryOfBagsHolder native, global::System.IntPtr hStream = default)
 {
+{
+global::System.ReadOnlySpan<global::Kassyi.Curius.Tests.Shared.Differential.DiffMemoryBag> view = host.Bags.Span;
+if (!global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(view) && native.Bags.Data != global::System.IntPtr.Zero)
+{
+AotContexts.DiffMemoryBag* shadow = (AotContexts.DiffMemoryBag*)native.Bags.Data;
+for (int i = 0; i < view.Length; i++)
+{
+UnmarshalArrays_DiffMemoryBag(in view[i], ref shadow[i], hStream);
+}
+}
+}
 }
 public static unsafe void Unmarshal_DiffReadOnlyMemoryOfBagsHolder(ref global::Kassyi.Curius.Tests.Shared.Differential.DiffReadOnlyMemoryOfBagsHolder host, ref AotContexts.DiffReadOnlyMemoryOfBagsHolder native, global::Kassyi.Curius.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
+{
+global::System.ReadOnlySpan<global::Kassyi.Curius.Tests.Shared.Differential.DiffMemoryBag> view = host.Bags.Span;
+global::System.IntPtr viewBefore = global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.ViewDataBefore(launchArrays, host.Bags, native.Bags.Data);
+if (!global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(view) && viewBefore != global::System.IntPtr.Zero)
+{
+AotContexts.DiffMemoryBag* shadow = (AotContexts.DiffMemoryBag*)viewBefore;
+for (int i = 0; i < view.Length; i++)
+{
+UnmarshalArrays_DiffMemoryBag(in view[i], ref shadow[i], launchArrays, hStream);
+}
+}
+if (native.Bags.Length != view.Length || native.Bags.Data != viewBefore || (global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(view) && native.Bags.Data != global::System.IntPtr.Zero))
+{
+if (native.Bags.Data == global::System.IntPtr.Zero && native.Bags.Length == 0)
+{
+host.Bags = default;
+}
+else
+{
+global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.MarkViewReassigned(launchArrays, "DiffReadOnlyMemoryOfBagsHolder.Bags");
+}
+}
+}
 host.Tag = native.Tag;
 }
 public static unsafe void UnmarshalArrays_DiffReadOnlyMemoryOfBagsHolder(in global::Kassyi.Curius.Tests.Shared.Differential.DiffReadOnlyMemoryOfBagsHolder host, ref AotContexts.DiffReadOnlyMemoryOfBagsHolder native, global::Kassyi.Curius.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
+{
+global::System.ReadOnlySpan<global::Kassyi.Curius.Tests.Shared.Differential.DiffMemoryBag> view = host.Bags.Span;
+global::System.IntPtr viewBefore = global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.ViewDataBefore(launchArrays, host.Bags, native.Bags.Data);
+if (!global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(view) && viewBefore != global::System.IntPtr.Zero)
+{
+AotContexts.DiffMemoryBag* shadow = (AotContexts.DiffMemoryBag*)viewBefore;
+for (int i = 0; i < view.Length; i++)
+{
+UnmarshalArrays_DiffMemoryBag(in view[i], ref shadow[i], launchArrays, hStream);
+}
+}
+}
 }
 public static void AliasHeldArrays_DiffReadOnlyMemoryOfBagsHolder(ref global::Kassyi.Curius.Tests.Shared.Differential.DiffReadOnlyMemoryOfBagsHolder host, global::Kassyi.Curius.Runtime.Interop.HostAliasHeldArrays held)
 {
@@ -1165,6 +1239,7 @@ global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Bags.Data = handle.AddrOfPinnedObject();
 }
+global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.RecordView(allocatedPtrs as global::Kassyi.Curius.Runtime.Interop.HostArrayRegions, host.Bags.AsMemory(), native.Bags.Data);
 native.Bags.Length = view.Length;
 }
 }
@@ -1172,17 +1247,74 @@ native.Tag = host.Tag;
 }
 public static unsafe void Unmarshal_DiffImmutableArrayOfBagsHolder(ref global::Kassyi.Curius.Tests.Shared.Differential.DiffImmutableArrayOfBagsHolder host, ref AotContexts.DiffImmutableArrayOfBagsHolder native, global::System.IntPtr hStream = default)
 {
+{
+global::System.ReadOnlySpan<global::Kassyi.Curius.Tests.Shared.Differential.DiffMemoryBag> view = host.Bags.AsSpan();
+if (!global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(view) && native.Bags.Data != global::System.IntPtr.Zero)
+{
+AotContexts.DiffMemoryBag* shadow = (AotContexts.DiffMemoryBag*)native.Bags.Data;
+for (int i = 0; i < view.Length; i++)
+{
+UnmarshalArrays_DiffMemoryBag(in view[i], ref shadow[i], hStream);
+}
+}
+}
 host.Tag = native.Tag;
 }
 public static unsafe void UnmarshalArrays_DiffImmutableArrayOfBagsHolder(in global::Kassyi.Curius.Tests.Shared.Differential.DiffImmutableArrayOfBagsHolder host, ref AotContexts.DiffImmutableArrayOfBagsHolder native, global::System.IntPtr hStream = default)
 {
+{
+global::System.ReadOnlySpan<global::Kassyi.Curius.Tests.Shared.Differential.DiffMemoryBag> view = host.Bags.AsSpan();
+if (!global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(view) && native.Bags.Data != global::System.IntPtr.Zero)
+{
+AotContexts.DiffMemoryBag* shadow = (AotContexts.DiffMemoryBag*)native.Bags.Data;
+for (int i = 0; i < view.Length; i++)
+{
+UnmarshalArrays_DiffMemoryBag(in view[i], ref shadow[i], hStream);
+}
+}
+}
 }
 public static unsafe void Unmarshal_DiffImmutableArrayOfBagsHolder(ref global::Kassyi.Curius.Tests.Shared.Differential.DiffImmutableArrayOfBagsHolder host, ref AotContexts.DiffImmutableArrayOfBagsHolder native, global::Kassyi.Curius.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
+{
+global::System.ReadOnlySpan<global::Kassyi.Curius.Tests.Shared.Differential.DiffMemoryBag> view = host.Bags.AsSpan();
+global::System.IntPtr viewBefore = global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.ViewDataBefore(launchArrays, host.Bags.AsMemory(), native.Bags.Data);
+if (!global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(view) && viewBefore != global::System.IntPtr.Zero)
+{
+AotContexts.DiffMemoryBag* shadow = (AotContexts.DiffMemoryBag*)viewBefore;
+for (int i = 0; i < view.Length; i++)
+{
+UnmarshalArrays_DiffMemoryBag(in view[i], ref shadow[i], launchArrays, hStream);
+}
+}
+if (native.Bags.Length != view.Length || native.Bags.Data != viewBefore || (global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(view) && native.Bags.Data != global::System.IntPtr.Zero))
+{
+if (native.Bags.Data == global::System.IntPtr.Zero && native.Bags.Length == 0)
+{
+host.Bags = default;
+}
+else
+{
+global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.MarkViewReassigned(launchArrays, "DiffImmutableArrayOfBagsHolder.Bags");
+}
+}
+}
 host.Tag = native.Tag;
 }
 public static unsafe void UnmarshalArrays_DiffImmutableArrayOfBagsHolder(in global::Kassyi.Curius.Tests.Shared.Differential.DiffImmutableArrayOfBagsHolder host, ref AotContexts.DiffImmutableArrayOfBagsHolder native, global::Kassyi.Curius.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
+{
+global::System.ReadOnlySpan<global::Kassyi.Curius.Tests.Shared.Differential.DiffMemoryBag> view = host.Bags.AsSpan();
+global::System.IntPtr viewBefore = global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.ViewDataBefore(launchArrays, host.Bags.AsMemory(), native.Bags.Data);
+if (!global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(view) && viewBefore != global::System.IntPtr.Zero)
+{
+AotContexts.DiffMemoryBag* shadow = (AotContexts.DiffMemoryBag*)viewBefore;
+for (int i = 0; i < view.Length; i++)
+{
+UnmarshalArrays_DiffMemoryBag(in view[i], ref shadow[i], launchArrays, hStream);
+}
+}
+}
 }
 public static void AliasHeldArrays_DiffImmutableArrayOfBagsHolder(ref global::Kassyi.Curius.Tests.Shared.Differential.DiffImmutableArrayOfBagsHolder host, global::Kassyi.Curius.Runtime.Interop.HostAliasHeldArrays held)
 {
@@ -6021,18 +6153,6 @@ if (global::Kassyi.Curius.Runtime.Interop.HostAliasCopies.TryGetHostView<global:
 bags = __curius_alias_copy_0;
 }
 }
-else
-{
-if (bags.Length > 0)
-{
-global::Kassyi.Curius.Tests.Shared.Differential.DiffDeepBag[] __curius_copy_0 = bags.ToArray();
-for (int __curius_copy_index_0 = 0; __curius_copy_index_0 < __curius_copy_0.Length; __curius_copy_index_0++)
-{
-global::Kassyi.Curius.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.AotContexts.CopyArrays_DiffDeepBag(ref __curius_copy_0[__curius_copy_index_0], __curius_array_copies);
-}
-bags = __curius_copy_0;
-}
-}
 }
 }
 finally
@@ -6522,18 +6642,6 @@ if (global::Kassyi.Curius.Runtime.Interop.HostAliasCopies.TryGetHostCopy<global:
 bags = global::System.Runtime.InteropServices.ImmutableCollectionsMarshal.AsImmutableArray(__curius_alias_copy_0);
 }
 }
-else
-{
-if (bags.AsSpan().Length > 0)
-{
-global::Kassyi.Curius.Tests.Shared.Differential.DiffDeepBag[] __curius_copy_0 = bags.AsSpan().ToArray();
-for (int __curius_copy_index_0 = 0; __curius_copy_index_0 < __curius_copy_0.Length; __curius_copy_index_0++)
-{
-global::Kassyi.Curius.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.AotContexts.CopyArrays_DiffDeepBag(ref __curius_copy_0[__curius_copy_index_0], __curius_array_copies);
-}
-bags = global::System.Collections.Immutable.ImmutableArray.Create(__curius_copy_0);
-}
-}
 }
 }
 finally
@@ -7019,18 +7127,6 @@ if (__curius_aliases?.IsMember(0) == true)
 if (global::Kassyi.Curius.Runtime.Interop.HostAliasCopies.TryGetHostMemory<global::Kassyi.Curius.Tests.Shared.Differential.DiffDeepBag>(__curius_aliases, 0, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 18)), out global::System.Memory<global::Kassyi.Curius.Tests.Shared.Differential.DiffDeepBag> __curius_alias_copy_0, __curius_array_copies, global::Kassyi.Curius.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.AotContexts.CopyArrays_DiffDeepBag))
 {
 bags = __curius_alias_copy_0;
-}
-}
-else
-{
-if (bags.Length > 0)
-{
-global::Kassyi.Curius.Tests.Shared.Differential.DiffDeepBag[] __curius_copy_0 = bags.Span.ToArray();
-for (int __curius_copy_index_0 = 0; __curius_copy_index_0 < __curius_copy_0.Length; __curius_copy_index_0++)
-{
-global::Kassyi.Curius.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.AotContexts.CopyArrays_DiffDeepBag(ref __curius_copy_0[__curius_copy_index_0], __curius_array_copies);
-}
-bags = __curius_copy_0;
 }
 }
 }

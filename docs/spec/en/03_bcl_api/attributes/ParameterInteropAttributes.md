@@ -37,7 +37,7 @@ By default, Curius treats array parameters as read/write (`[In, Out]`). Use `[In
 | Default (`[In, Out]`) | Yes (`cuMemcpyHtoD`) | Yes (`cuMemcpyDtoH`) | Copies full data before and after launch. |
 | `[In]` | Yes | **Skipped** | Kernel writes to the array (or nested arrays in its elements) never reach the caller, unless the same array is also passed to a writable parameter: the two share one region, which is copied back (see [aliasing](#shared-arrays-and-overlapping-memory-aliasing)). CPU paths (native and managed) pass a copy of the array and any nested arrays so results match. |
 | `[Out]` | **Skipped** | Yes | Allocates device memory (`cuMemAlloc`) without initializing it. Unwritten elements (for example, if a thread fails and the launch throws) have undefined values on CUDA. |
-| `ReadOnlySpan<T>`, `ReadOnlyMemory<T>`, `ImmutableArray<T>` | Yes | **Skipped** | Never copied back; same isolation applies to arrays held by their elements. |
+| `ReadOnlySpan<T>`, `ReadOnlyMemory<T>`, `ImmutableArray<T>` | Yes | **Skipped** | The elements are never copied back. Arrays that they hold are the caller's, as in C#: kernel writes to those arrays reach the caller unless the parameter is also `[In]`. |
 
 ### `ref` and `out` Array and Span Reassignment
 
@@ -91,14 +91,14 @@ The elements the kernel wrote go back to the array that the field held before th
 
 On CUDA an empty array has an address but no memory. When the launcher resolves such an assignment or the kernel has several array parameters or a `ref` or `out` one, each empty array of the launch gets an address of its own, so the field gets the empty array the kernel assigned. Past 32,768 empty arrays in one launch the rest share one address, and a field assigned one of them gets an empty array, not necessarily that one.
 
-A field of another writable array-like type (`Memory<T>`, `ArraySegment<T>`, also as `Memory<T>?`) of a `ref` struct, or of an element of an array of structs, that the kernel assigns `default` holds `default` afterwards; any other view the kernel assigns makes the launcher throw `InvalidOperationException` naming the kernel and the field, after the launch's own error and after every other argument went back, as the device cannot create memory for the caller. The elements the kernel wrote through the view reach the caller's memory even when the kernel then sets the struct, the element, or a `Nullable` of it, to `default` or `null`.
+A field of another array-like type (`Memory<T>`, `ReadOnlyMemory<T>`, `ArraySegment<T>`, `ImmutableArray<T>`, also as `Memory<T>?`) of a `ref` struct, or of an element of an array of structs, that the kernel assigns `default` holds `default` afterwards; any other view the kernel assigns makes the launcher throw `InvalidOperationException` naming the kernel and the field, after the launch's own error and after every other argument went back, as the device cannot create memory for the caller. The elements the kernel wrote through the view reach the caller's memory even when the kernel then sets the struct, the element, or a `Nullable` of it, to `default` or `null`.
 
-A field of a read-only view type (`ReadOnlyMemory<T>`, `ImmutableArray<T>`) that the kernel assigns is not written back to the caller yet.
+The elements of a read-only view field (`ReadOnlyMemory<T>`, `ImmutableArray<T>`) are never copied back, but the arrays that they hold are.
 
 The launcher records and resolves the launch's arrays only when such an assignment can reach the caller:
 
-- a `ref` / `out` struct (or `Nullable` of one) that holds a `T[]` or a `Memory<T>` / `ArraySegment<T>`;
-- an array, span or memory of such structs, or of structs that hold a `Memory<T>` / `ArraySegment<T>`, whatever its elements hold (not a `ReadOnlySpan<T>`, `ReadOnlyMemory<T>` or `ImmutableArray<T>`, whose elements the kernel cannot write);
+- a `ref` / `out` struct (or `Nullable` of one) that holds a `T[]` or a view (`Memory<T>`, `ReadOnlyMemory<T>`, `ArraySegment<T>`, `ImmutableArray<T>`);
+- an array, span or memory of such structs, or of structs that hold a view, whatever its elements hold (for a `ReadOnlySpan<T>`, `ReadOnlyMemory<T>` or `ImmutableArray<T>`, whose elements the kernel cannot write, only when the arrays that they hold have such elements);
 - a struct that holds such an array;
 - a `ref` / `out` array parameter of the element type a struct argument holds.
 
@@ -121,7 +121,7 @@ int[] x = [1, 2, 3, 4];
 Kernels.LaunchK(x, x, gridDimX: 1, blockDimX: 4);
 ```
 
-Every `T[]` argument, struct field, or converted element that holds the same array reference shares one device region, even with different element types such as `int[]` and `uint[]`. The region copies in once if any holder copies in (no `[Out]`). It copies back once if any holder copies back (no `[In]`, not a read-only container).
+Every `T[]` argument, struct field, or converted element that holds the same array reference shares one device region, even with different element types such as `int[]` and `uint[]`. The region copies in once if any holder copies in (no `[Out]`). It copies back once if any holder copies back: one that is not `[In]`, and is not itself a read-only container of the elements. An array held by an element of a read-only container copies back.
 
 The CPU paths pass the caller's array directly whenever a write-back holder shares it: an array argument, a struct field at any depth, or an element of a write-back array. They copy an `[In]` array only when every holder is `[In]`, and all `[In]` holders share that copy.
 

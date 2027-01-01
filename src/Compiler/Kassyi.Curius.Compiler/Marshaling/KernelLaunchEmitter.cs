@@ -347,7 +347,8 @@ internal static class KernelLaunchEmitter
     // the slot of a ref / out array or a by-ref struct is copied back in every launch, an array or the auto result only
     // when it is not empty.
     // [WHY] An in parameter that the kernel receives by address is read-only: a scalar is never copied back, and a
-    // struct only through the arrays it holds, which is nothing for an empty array. An array reference is never in
+    // struct only through the arrays it holds, which is nothing for an empty array. An array reference is never in. A
+    // struct whose write-back is skipped copies nothing
     private static bool CopyBackAlwaysSynchronizes(in KernelHostModel kernel) =>
         kernel.Parameters
             .AsStackEnumerable()
@@ -355,7 +356,7 @@ internal static class KernelLaunchEmitter
                 (!shape.IsInReference &&
                     (shape.Kind == KernelParameterKind.RefScalar ||
                         (shape.Kind == KernelParameterKind.CustomStruct && shape.IsByRef &&
-                            !shape.IsDirectCudaValueStruct))));
+                            !shape.IsDirectCudaValueStruct && !shape.SkipsWriteBack))));
 
     // void** __curius_kernel_params = stackalloc void*[<parameters>[ + auto result][ + grid scratch] + epoch];
     // Returns the number of slots.
@@ -1097,6 +1098,12 @@ internal static class KernelLaunchEmitter
             return;
         }
 
+        if (shape.SkipsWriteBack)
+        {
+            writer.AppendLine($"// The kernel writes nothing through {shape.Identifier}: nothing to copy back");
+            return;
+        }
+
         if (shape.TakesInReference)
         {
             if (shape is { IsCustomStruct: true, UnmarshalArraysMethodName: { } unmarshalArrays })
@@ -1181,6 +1188,12 @@ internal static class KernelLaunchEmitter
     private static void WriteArrayUnmarshal(SourceWriter writer, in ArraySharingPlan plan, int paramIndex)
     {
         var shape = plan.Parameters[paramIndex];
+        if (shape.ReturnsElementArrays)
+        {
+            WriteElementArraysUnmarshal(writer, plan, paramIndex);
+            return;
+        }
+
         if (!plan.CopiesBack(paramIndex))
         {
             writer.AppendLine($"// Skip DtoH copy for [In] array: {shape.Identifier}");
@@ -1213,6 +1226,22 @@ internal static class KernelLaunchEmitter
             {
                 WriteSynchronizedCopy(writer, CopyDirection.DeviceToHost, $"({IntPtrType}){pinned}", device, size);
             }
+        }
+    }
+
+    // if (__curius_shadow_<ord> != null) { <spans>; for (...) UnmarshalArrays_<E>(in host[i], ref native[i], ...); }
+    // [WHY] The kernel cannot write the elements, so the shadow still holds what the device has: only the arrays that the
+    // elements hold are copied back. A member of a group rented no shadow; its group returns the arrays
+    private static void WriteElementArraysUnmarshal(SourceWriter writer, in ArraySharingPlan plan, int paramIndex)
+    {
+        var shape = plan.Parameters[paramIndex];
+        writer.AppendLine($"// Copy back the arrays that the elements hold: {shape.Identifier}");
+        writer.AppendLine($"if ({KernelHostNames.GetLocal(LauncherLocal.Shadow, shape)} != null)");
+        using (writer.Scope())
+        {
+            ConvertedArrayEmitter.WriteShadowAndHostSpans(writer, shape, shape.Cuda);
+            ConvertedArrayEmitter.WriteElementUnmarshalLoop(writer, shape, shape.Cuda,
+                plan.ResolvesHeldArrays ? DeviceArraysFor(shape) : null);
         }
     }
 
