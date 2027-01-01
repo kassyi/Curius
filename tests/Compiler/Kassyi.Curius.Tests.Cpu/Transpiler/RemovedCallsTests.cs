@@ -66,6 +66,25 @@ public class RemovedCallsTests
         Assert.Equal(expected, RemovedCalls.IsRemoved(call, Model));
     }
 
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("CallsNeverThroughAccess", true)]
+    [InlineData("CallsOptionOnThroughAccess", false)]
+    [InlineData("CallsNeverThroughNestedAccess", true)]
+    [InlineData("CallsOptionOnThroughNestedAccess", false)]
+    [InlineData("CallsNever", true)]
+    [InlineData("CallsPlain", false)]
+    public void IsRemovedCall_BodyOfCase_AgreesOnSyntaxAndOperation(string caller, bool expected)
+    {
+        var body = FindMethod(caller).ExpressionBody?.Expression ?? throw new InvalidOperationException(caller);
+        var operation = Model.GetOperation(body) ?? throw new InvalidOperationException(caller);
+        var innermost = body.DescendantNodesAndSelf().OfType<InvocationExpressionSyntax>().Single();
+
+        Assert.Equal(expected, RemovedCalls.IsRemovedCall(body, Model));
+        Assert.Equal(expected, RemovedCalls.IsRemovedCall(operation));
+        Assert.Equal(expected, RemovedCalls.IsInRemovedCall(innermost, Model));
+    }
+
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void IsSuspendingFunction_BarrierOrShuffleOnlyInRemovedArgument_DoesNotSuspend()
@@ -73,6 +92,8 @@ public class RemovedCallsTests
         Assert.True(Suspends("BumpAfterBarrier"));
         Assert.False(Suspends("CallsOnlyRemovedBarrier"));
         Assert.False(Suspends("ShufflesOnlyInRemovedCall"));
+        Assert.False(Suspends("CallsOnlyRemovedBarrierThroughAccess"));
+        Assert.True(Suspends("CallsKeptBarrierThroughAccess"));
 
         static bool Suspends(string name) =>
             SuspensionAnalysis.IsSuspendingFunction(
@@ -155,6 +176,33 @@ public class RemovedCallsTests
                 ";",
                 "for (int k = 0; k < 2; k++) { data[i] += 1; }",
                 "Local(i);"
+            ],
+            erased.Statements
+        );
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Erase_CallsDeclaringVariables_DeclareTheUsedOnes()
+    {
+        var method = FindMethod("DeclaresVariables");
+
+        var erased = RemovedCallEraser.Erase(method.Body ?? throw new InvalidOperationException(), Model);
+
+        SyntaxAssert.Equivalent(
+            [
+                ";",
+                "int used;",
+                "used = 2;",
+                ";",
+                "int conditional;",
+                "conditional = 3;",
+                ";",
+                ";",
+                ";",
+                "int i;",
+                "{ int loop; for (i = 0; i < 2; i++) { loop = i; data[i] = loop + used + conditional; } }",
+                "switch (i) { case 0: ; int shared; break; default: shared = 4; data[i] = shared; break; }"
             ],
             erased.Statements
         );

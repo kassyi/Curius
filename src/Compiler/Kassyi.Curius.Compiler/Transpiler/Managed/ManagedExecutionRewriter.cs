@@ -724,8 +724,7 @@ internal sealed partial class ManagedExecutionRewriter(
     // A local function that calls itself fails with InsufficientExecutionStackException where C# overflows the stack
     public override SyntaxNode? VisitLocalFunctionStatement(LocalFunctionStatementSyntax node)
     {
-        var visited = ConditionalAccessWriter.VisitCallable(node, callable =>
-            VisitNestedCallable((LocalFunctionStatementSyntax)callable, base.VisitLocalFunctionStatement));
+        var visited = VisitExpressionBodied(node, base.VisitLocalFunctionStatement);
         return visited is LocalFunctionStatementSyntax function &&
                SuspensionAnalysis.GetRecursiveDeclaration(node, semanticModel) is { } original
             ? ManagedStackCheck.Add(
@@ -736,24 +735,31 @@ internal sealed partial class ManagedExecutionRewriter(
     }
 
     public override SyntaxNode? VisitSimpleLambdaExpression(SimpleLambdaExpressionSyntax node) =>
-        ConditionalAccessWriter.VisitCallable(node, callable =>
-            VisitNestedCallable((SimpleLambdaExpressionSyntax)callable, base.VisitSimpleLambdaExpression));
+        VisitExpressionBodied(node, base.VisitSimpleLambdaExpression);
 
     public override SyntaxNode? VisitParenthesizedLambdaExpression(ParenthesizedLambdaExpressionSyntax node) =>
-        ConditionalAccessWriter.VisitCallable(node, callable => VisitNestedCallable(
-            (ParenthesizedLambdaExpressionSyntax)callable, base.VisitParenthesizedLambdaExpression));
+        VisitExpressionBodied(node, base.VisitParenthesizedLambdaExpression);
 
     public override SyntaxNode? VisitAnonymousMethodExpression(AnonymousMethodExpressionSyntax node) =>
         VisitNestedCallable(node, base.VisitAnonymousMethodExpression);
 
-    // A lambda or local function whose expression body is a call that C# removes gets an empty body (#1540)
+    // A lambda or local function whose expression body is a call that C# removes gets an empty body (#1540), also where
+    // the null-conditional access around the call would get a block body
+    private SyntaxNode? VisitExpressionBodied<TNode>(TNode node, Func<TNode, SyntaxNode?> baseVisitor)
+        where TNode : SyntaxNode =>
+        RemovedCallEraser.WithEmptyBodyIfRemoved(
+            node,
+            ConditionalAccessWriter.VisitCallable(node, callable => VisitNestedCallable((TNode)callable, baseVisitor)),
+            semanticModel
+        );
+
     private SyntaxNode? VisitNestedCallable<TNode>(TNode node, Func<TNode, SyntaxNode?> baseVisitor)
         where TNode : SyntaxNode
     {
         _inLambdaOrLocalFuncCount++;
         try
         {
-            return RemovedCallEraser.WithEmptyBodyIfRemoved(node, baseVisitor(node), semanticModel);
+            return baseVisitor(node);
         }
         finally
         {

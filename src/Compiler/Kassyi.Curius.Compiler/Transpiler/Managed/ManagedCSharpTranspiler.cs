@@ -493,6 +493,15 @@ internal static class ManagedCSharpTranspiler
     internal static MethodDeclarationSyntax WriteBody(MethodDeclarationSyntax method,
         MethodDeclarationSyntax declaration, ManagedExecutionRewriter rewriter, SemanticModel semanticModel)
     {
+        // The generated file defines other symbols than the user's (RemovedCalls.GetSymbolsToDefine), so C# would keep
+        // the call there
+        if (RemovedCallEraser.WithEmptyBodyIfRemoved(declaration, method, semanticModel) is
+                MethodDeclarationSyntax emptied &&
+            emptied != method)
+        {
+            return emptied;
+        }
+
         if (declaration.ExpressionBody is { } arrow &&
             rewriter.TryRewriteBody(MutantSwitchRemover.Remove(arrow, semanticModel)) is { } accessBody)
         {

@@ -70,6 +70,16 @@ internal sealed partial class ManagedExecutionRewriter
         return null;
     }
 
+    // The variables that a removed call declares stay declared for the statements after it, as in VisitBlock
+    public override SyntaxNode? VisitSwitchSection(SwitchSectionSyntax node) =>
+        RemovedCallVariables.TryVisit(node.Statements, this, semanticModel) is { } statements
+            ? node.WithLabels(VisitList(node.Labels)).WithStatements(statements)
+            : base.VisitSwitchSection(node);
+
+    // set => Log(x); with a call that C# removes: set { }
+    public override SyntaxNode? VisitAccessorDeclaration(AccessorDeclarationSyntax node) =>
+        RemovedCallEraser.WithEmptyBodyIfRemoved(node, base.VisitAccessorDeclaration(node), semanticModel);
+
     // A for loop without the initializers and incrementors that are calls C# removes (#1540)
     public override SyntaxNode? VisitForStatement(ForStatementSyntax node) =>
         base.VisitForStatement(node) is ForStatementSyntax visited
