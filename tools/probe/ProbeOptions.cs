@@ -21,9 +21,9 @@ internal sealed record ProbeOptions(
         Usage: just probe <case.cs>... [--config auto,sm,stack] [--only <name>,...] [--diag] [--out <folder>]
 
         The results go to TestResults/probe. --out puts them and the projects into a folder below tmp/ or outside the
-        worktree. Each JSON file and each summary line name the system and, when the kernels ran on the native path, the C++
-        compiler that built them; run.json holds the arguments and the exit code. A free remote worker may take the run: set
-        the environment variable CURIUS_JOB_QUEUE_OFFLOAD=0 to run it here.
+        worktree. Each JSON file and each summary line name the system and, when the kernels ran on the native path, the
+        C++ compiler that built them; run.json holds the arguments and the exit code. A free remote worker may take the
+        run: set the environment variable CURIUS_JOB_QUEUE_OFFLOAD=0 to run it here.
 
         A case file registers kernels as top-level statements and then declares them:
 
@@ -42,17 +42,18 @@ internal sealed record ProbeOptions(
         --diag also builds each configuration with the analyzers, fills the diag column and does not run a kernel with an
         error; without it, the column stays "-".
         Exit code: 0 when every kernel has a result on both paths or a diagnostic of Curius, also when a result is WRONG;
-        1 when a kernel has none (a crash, a hang, no launch, a build error); 2 for a wrong command line or case.
+        1 when a kernel has none (a crash, a hang, no launch, a build error); 2 for a wrong command line or case,
+        or when the tool cannot be built or stops early: results in the folder can then be of an earlier run.
         """;
 
     /// <summary>The extension of the rows of a case.</summary>
     public const string JsonExtension = ".json";
 
-    /// <summary>The extension of the output of the build with analyzers.</summary>
-    public const string DiagnosticsLogExtension = ".diag-build.log";
+    /// <summary>The extension of the output of the builds.</summary>
+    public const string LogExtension = ".log";
 
-    /// <summary>The extension of the directory with the output of each build of the kernels.</summary>
-    public const string BuildLogsExtension = ".build-logs";
+    // Stands where the configuration does in the name of a file
+    private const string OracleName = "oracle";
 
     /// <summary>Reads the arguments.</summary>
     /// <exception cref="KernelBatchAbortException">An argument is wrong.</exception>
@@ -120,25 +121,26 @@ internal sealed record ProbeOptions(
     /// <summary>Returns the path of the results of a case and a configuration, without an extension.</summary>
     public string ResultPath(string caseName, string config) => Path.Combine(ResultsDir, $"{caseName}.{config}");
 
+    /// <summary>Returns the path of the output of the builds of a case as plain C#.</summary>
+    public string OracleLogPath(string caseName) => ResultPath(caseName, OracleName) + LogExtension;
+
     /// <summary>
-    /// Deletes the results that an earlier run left for the cases and configurations of this one, so that a run that ends
-    /// early leaves none that look like its own.
+    /// Deletes the results that an earlier run left for the cases and configurations of this one, so that a run that
+    /// ends early leaves none that look like its own.
     /// </summary>
+    /// <exception cref="KernelBatchAbortException">A file cannot be deleted.</exception>
     public void DeleteOldResults()
     {
         Directory.CreateDirectory(ResultsDir);
         foreach (string file in Files)
         {
+            string caseName = Path.GetFileNameWithoutExtension(file);
+            DeleteOldResult(OracleLogPath(caseName));
             foreach (string config in Configs)
             {
-                string path = ResultPath(Path.GetFileNameWithoutExtension(file), config);
-                File.Delete(path + JsonExtension);
-                File.Delete(path + DiagnosticsLogExtension);
-                string logs = path + BuildLogsExtension;
-                if (Directory.Exists(logs))
-                {
-                    Directory.Delete(logs, recursive: true);
-                }
+                string path = ResultPath(caseName, config);
+                DeleteOldResult(path + JsonExtension);
+                DeleteOldResult(path + LogExtension);
             }
         }
     }
@@ -164,6 +166,18 @@ internal sealed record ProbeOptions(
         return kernels.Count > 0
             ? kernels
             : throw new KernelBatchAbortException($"{probeCase.Name}: no kernel to run.");
+    }
+
+    private static void DeleteOldResult(string path)
+    {
+        try
+        {
+            File.Delete(path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            throw new KernelBatchAbortException($"Cannot delete the result of an earlier run: {ex.Message}");
+        }
     }
 
     private static List<string> Names(string list)

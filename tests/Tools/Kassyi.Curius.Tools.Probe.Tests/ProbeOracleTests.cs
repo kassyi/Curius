@@ -16,7 +16,10 @@ public sealed class ProbeOracleTests
         using var directory = new TemporaryDirectory();
         var probeCase = ProbeCase.Read(TestCaseFiles.PathOf("Mixed.cs"));
 
-        var oracle = ProbeOracle.Run(directory.FullPath, probeCase, probeCase.Kernels);
+        string log = Path.Combine(directory.FullPath, "Mixed.oracle.log");
+
+        var oracle = ProbeOracle.Run(
+            directory.FullPath, new ProbeLog(directory.FullPath, log), probeCase, probeCase.Kernels);
 
         Assert.Equal("1,2,3,0", oracle.TextOf("Next"));
         Assert.Equal("ok", oracle.TextOf("ByHand"));
@@ -31,6 +34,7 @@ public sealed class ProbeOracleTests
         Assert.StartsWith("(the C# run ended with ", oracle.TextOf("Dies"), StringComparison.Ordinal);
         Assert.Equal("1,1,1,1", oracle.TextOf("Unsigned"));
 
+        Assert.Contains("CS0117", File.ReadAllText(log), StringComparison.Ordinal);
         var results = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(oracle.ExpectedPath));
         Assert.Equal(oracle.Expected, results);
     }

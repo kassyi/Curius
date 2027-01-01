@@ -30,7 +30,10 @@ try
     {
         clock.Restart();
         var oracle = ProbeOracle.Run(
-            Path.Combine(options.OutDir, $"{probeCase.Name}.oracle"), probeCase, options.KernelsOf(probeCase));
+            Path.Combine(options.OutDir, $"{probeCase.Name}.oracle"),
+            new ProbeLog(repoRoot, options.OracleLogPath(probeCase.Name)),
+            probeCase,
+            options.KernelsOf(probeCase));
         Log(string.Create(
             CultureInfo.InvariantCulture,
             $"{probeCase.Name}: {oracle.Expected.Count} expected values from C# in {clock.Elapsed.TotalSeconds:F1} s"));
@@ -57,13 +60,13 @@ bool RunCase(string repoRoot, ProbeOptions options, ProbeCase probeCase, ProbeOr
     string workDir = Path.Combine(options.OutDir, $"{probeCase.Name}.{config}");
     var project = new ProbeProject(repoRoot, workDir, probeCase.Name, config);
     string resultPath = options.ResultPath(probeCase.Name, config);
+    var log = new ProbeLog(repoRoot, resultPath + ProbeOptions.LogExtension);
     var diagnostics = options.HasDiagnostics
-        ? Diagnose(repoRoot, resultPath + ProbeOptions.DiagnosticsLogExtension, project, probeCase, kernels)
+        ? Diagnose(repoRoot, log, project, probeCase, kernels)
         : new ProbeDiagnostics([], []);
     double diagSeconds = clock.Elapsed.TotalSeconds;
     Environment.SetEnvironmentVariable("CURIUS_PROBE_EXPECTED", oracle.ExpectedPath);
-    string logDirectory = resultPath + ProbeOptions.BuildLogsExtension;
-    var runner = new ProbeRunner(repoRoot, workDir, probeCase, project, diagnostics, oracle, logDirectory);
+    var runner = new ProbeRunner(repoRoot, workDir, probeCase, project, diagnostics, oracle, log);
     var rows = new Dictionary<string, ProbeRow>(StringComparer.Ordinal);
     foreach (var row in runner.Run(kernels))
     {
@@ -99,13 +102,14 @@ bool RunCase(string repoRoot, ProbeOptions options, ProbeCase probeCase, ProbeOr
         $"{probeCase.Name} {config}: {ordered.Count} kernels, {incomplete} without a result on both paths; diagnostics {diagSeconds:F1} s, " +
         $"build {runner.BuildTime.TotalSeconds:F1} s, run {runner.RunTime.TotalSeconds:F1} s, " +
         $"total {clock.Elapsed.TotalSeconds:F1} s; " +
-        $"{KernelBatchHostOs.Name}{(compiler is null ? string.Empty : ", " + compiler)}; {KernelBatchWorkspace.PathIn(repoRoot, jsonPath)}"));
+        $"{KernelBatchHostOs.Name}{(compiler is null ? string.Empty : ", " + compiler)}; " +
+        $"{KernelBatchWorkspace.PathIn(repoRoot, jsonPath)}"));
     return incomplete > 0;
 }
 
 static ProbeDiagnostics Diagnose(
     string repoRoot,
-    string log,
+    ProbeLog log,
     ProbeProject project,
     ProbeCase probeCase,
     List<ProbeKernel> kernels)
@@ -118,11 +122,12 @@ static ProbeDiagnostics Diagnose(
             diagProject.ProjectPath, File.Exists(diagProject.AssetsFile), "--no-dependencies"),
         repoRoot,
         KernelBatchBuild.BuildTimeoutMs);
-    File.WriteAllText(log, build.Stdout + build.Stderr);
+    string place = log.Add("build with analyzers", build.Stdout + build.Stderr);
     var diagnostics = ProbeDiagnostics.Read(errorLog, project.CasePath, probeCase, kernels);
     if (build.Status != 0 && diagnostics.Codes.Count == 0 && diagnostics.Shared.Count == 0)
     {
-        throw new KernelBatchAbortException($"The build failed without an error of the C# compiler; see {KernelBatchWorkspace.PathIn(repoRoot, log)}.");
+        throw new KernelBatchAbortException(
+            $"The build failed without an error of the C# compiler; see {place}");
     }
 
     return diagnostics;

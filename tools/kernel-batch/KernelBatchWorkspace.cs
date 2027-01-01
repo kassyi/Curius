@@ -46,8 +46,8 @@ public static class KernelBatchWorkspace
         });
 
     /// <summary>
-    /// Returns <paramref name="path"/> for a message: relative to <paramref name="repoRoot"/> and with <c>/</c> when it lies
-    /// below it, so that the message is the same on each machine.
+    /// Returns <paramref name="path"/> for a message: relative to <paramref name="repoRoot"/> and with <c>/</c> when it
+    /// lies below it, so that the message is the same on each machine.
     /// </summary>
     public static string PathIn(string repoRoot, string path)
     {

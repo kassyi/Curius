@@ -70,6 +70,8 @@ public sealed class ProbeRunnerTests
         var row = Assert.Single(rows);
         Assert.Equal((managed, native, isComplete), (row.Managed, row.Native, row.IsComplete));
         Assert.Equal("why", row.Oracle);
+        // mutant: a run without a native result names the compiler of an earlier build
+        Assert.Equal(nativeJson != "null", row.HasNativeRun);
     }
 
     [Fact]
@@ -77,27 +79,41 @@ public sealed class ProbeRunnerTests
     public void PathIn_FileOfTheRepositoryAndAnother_ShortensOnlyTheFirst()
     {
         string root = Path.Combine(Path.GetTempPath(), "repo");
+        string log = Path.Combine(root, "TestResults", "probe", "a.log");
         string sibling = Path.Combine(Path.GetTempPath(), "repo2", "a.log");
 
-        Assert.Equal("TestResults/probe/a.log", KernelBatchWorkspace.PathIn(root, Path.Combine(root, "TestResults", "probe", "a.log")));
+        Assert.Equal("TestResults/probe/a.log", KernelBatchWorkspace.PathIn(root, log));
         Assert.Equal(sibling, KernelBatchWorkspace.PathIn(root, sibling));
     }
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]
-    public void Run_LogDirectoryOfTheResults_KeepsTheLogsOutOfTheProjects()
+    public void Run_SeveralBuilds_KeepsTheirLogsInOneFileWithoutThoseOfAnEarlierRun()
     {
         using var directory = new TemporaryDirectory();
-        string logs = Path.Combine(directory.FullPath, "A.sm.build-logs");
+        string log = Path.Combine(directory.FullPath, "results", "A.sm.log");
+        string projects = Directory.CreateDirectory(Path.Combine(directory.FullPath, "projects")).FullName;
+        Directory.CreateDirectory(Path.GetDirectoryName(log) ?? projects);
+        File.WriteAllText(log, "an earlier run");
+        var probeCase = ProbeCase.Read(TestCaseFiles.PathOf("Mixed.cs"));
 
-        // mutant: the logs stay in the directory of the projects, which a worker does not send back
-        CreateRunner(logs).Run([]);
+        // The build of the kernel fails without a place, and then the one without kernels succeeds
+        var rows = new FirstBuildFailsRunner(
+            directory.FullPath, projects, probeCase, new ProbeLog(directory.FullPath, log)).Run([probeCase.Kernels[0]]);
 
-        Assert.True(Directory.Exists(logs));
+        Assert.Equal("see results/A.sm.log (build 1)", Assert.Single(rows).Detail);
+        string text = File.ReadAllText(log);
+        Assert.StartsWith("=== build 1: 1 kernels", text, StringComparison.Ordinal);
+        Assert.Contains("output of 1", text, StringComparison.Ordinal);
+        Assert.Contains("=== build 2: 0 kernels", text, StringComparison.Ordinal);
+        Assert.Contains("output of 2", text, StringComparison.Ordinal);
+        // mutant: a log goes to the directory of the projects, which a worker does not send back
+        Assert.False(Directory.Exists(Path.Combine(projects, "build-logs")));
     }
 
-    private static ProbeRunner CreateRunner(string? logDirectory = null)
+    private static ProbeRunner CreateRunner()
     {
+        using var directory = new TemporaryDirectory(); // AddRun and AddResults neither build nor log
         var probeCase = ProbeCase.Read(TestCaseFiles.PathOf("Mixed.cs"));
         string root = Path.GetTempPath();
         return new ProbeRunner(
@@ -107,6 +123,27 @@ public sealed class ProbeRunnerTests
             new ProbeProject(root, root, probeCase.Name, "auto"),
             new ProbeDiagnostics([], []),
             new ProbeOracle([], [], [], string.Empty),
-            logDirectory ?? Path.Combine(root, "build-logs"));
+            new ProbeLog(root, Path.Combine(directory.FullPath, "A.log")));
+    }
+
+    private sealed class FirstBuildFailsRunner(string root, string projects, ProbeCase probeCase, ProbeLog log)
+        : ProbeRunner(
+            root,
+            projects,
+            probeCase,
+            new ProbeProject(root, projects, probeCase.Name, "sm"),
+            new ProbeDiagnostics([], []),
+            new ProbeOracle([], [], [], string.Empty),
+            log)
+    {
+        private int _builds;
+
+        protected override KernelProcessResult BuildProject(KernelBatchProject project, bool restored)
+        {
+            _builds++;
+            return _builds == 1
+                ? new KernelProcessResult(1, false, "output of 1", string.Empty)
+                : new KernelProcessResult(0, false, "output of 2", string.Empty);
+        }
     }
 }

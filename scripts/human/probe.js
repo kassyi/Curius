@@ -42,7 +42,9 @@ function planRun(argv) {
       if (argv[i - 1] === '--out' && value !== undefined) {
         if (!staysLocal(value)) {
           return {
-            error: `--out ${value} must be a folder below tmp/ or outside the worktree; without --out, the results go to TestResults/probe`,
+            error:
+              `--out ${value} must be a folder below tmp/ or outside the worktree; ` +
+              'without --out, the results go to TestResults/probe',
             results: defaultResults,
           };
         }
@@ -78,10 +80,15 @@ function runProbe({ args, error, results }, argv, start) {
   }
 }
 
-function startTool(args) {
-  return spawnSync('dotnet', ['run', '--project', path.join(repoRoot, 'tools', 'probe'), '--', ...args], {
-    stdio: 'inherit',
-  });
+/** Builds the tool and runs it. `dotnet run` alone ends with 1, like a kernel without a result, when the build fails. */
+function startTool(args, spawn = spawnSync) {
+  const project = path.join(repoRoot, 'tools', 'probe');
+  const build = spawn('dotnet', ['build', project, '-nologo', '-v:q', '-nodeReuse:false'], { stdio: 'inherit' });
+  if (build.error || build.status !== 0) {
+    process.stderr.write('probe: the tool does not build; the results in the folder are of an earlier run\n');
+    return { status: 2, error: build.error };
+  }
+  return spawn('dotnet', ['run', '--no-build', '--project', project, '--', ...args], { stdio: 'inherit' });
 }
 
 function selfTest() {
@@ -111,6 +118,16 @@ function selfTest() {
     assert.ok(plan.error !== undefined && plan.args === undefined && plan.results === defaultResults, argv.join(' '));
   }
 
+  for (const [buildStatus, runStatus, expected] of [[0, 0, 0], [0, 1, 1], [1, 0, 2], [null, 0, 2]]) {
+    const started = [];
+    const { status } = startTool(['A.cs'], (_, args) => {
+      started.push(args[0]);
+      return { status: args[0] === 'build' ? buildStatus : runStatus };
+    });
+    assert.strictEqual(status, expected);
+    assert.deepStrictEqual(started, buildStatus === 0 ? ['build', 'run'] : ['build']);
+  }
+
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'curius-probe-'));
   try {
     const results = path.join(folder, 'new');
@@ -138,5 +155,5 @@ const argv = process.argv.slice(2);
 if (argv.length === 1 && argv[0] === '--self-test') {
   selfTest();
 } else {
-  process.exitCode = runProbe(planRun(argv), argv, startTool);
+  process.exitCode = runProbe(planRun(argv), argv, (args) => startTool(args));
 }

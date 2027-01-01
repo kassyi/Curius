@@ -49,17 +49,11 @@ public sealed class ProbeOptionsTests
     public void DeleteOldResults_FilesOfOtherRuns_DeletesOnlyTheOnesOfThisRun()
     {
         using var directory = new TemporaryDirectory();
-        string[] old = ["A.sm.json", "A.sm.diag-build.log"];
-        string[] kept = ["A.auto.json", "A.sm.txt", "B.sm.json", "run.json"];
+        string[] old = ["A.sm.json", "A.sm.log", "A.oracle.log"];
+        string[] kept = ["A.auto.json", "A.auto.log", "A.sm.txt", "B.oracle.log", "B.sm.json", "B.sm.log", "run.json"];
         foreach (string name in (string[])[.. old, .. kept])
         {
             File.WriteAllText(Path.Combine(directory.FullPath, name), string.Empty);
-        }
-
-        foreach (string name in (string[])["A.sm.build-logs", "B.sm.build-logs"])
-        {
-            string logs = Directory.CreateDirectory(Path.Combine(directory.FullPath, name)).FullName;
-            File.WriteAllText(Path.Combine(logs, "build-0001.log"), string.Empty);
         }
 
         // The case file does not exist: its results are deleted before it is read
@@ -67,7 +61,20 @@ public sealed class ProbeOptionsTests
 
         var left = Directory.GetFiles(directory.FullPath).Select(Path.GetFileName).Order(StringComparer.Ordinal);
         Assert.Equal(kept, left);
-        Assert.Equal("B.sm.build-logs", Path.GetFileName(Assert.Single(Directory.GetDirectories(directory.FullPath))));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void DeleteOldResults_ResultThatCannotBeDeleted_ThrowsTheErrorOfTheTool()
+    {
+        using var directory = new TemporaryDirectory();
+        // A directory in its place fails on each system; an open file does so only on Windows
+        Directory.CreateDirectory(Path.Combine(directory.FullPath, "A.sm.json"));
+        var options = ProbeOptions.Parse(["A.cs", "--config", "sm", "--results", directory.FullPath], "repo");
+
+        var error = Assert.Throws<KernelBatchAbortException>(options.DeleteOldResults);
+
+        Assert.Contains("A.sm.json", error.Message, StringComparison.Ordinal);
     }
 
     [Theory]

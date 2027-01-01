@@ -7,8 +7,8 @@ internal static class ProbeCompiler
 
     /// <summary>
     /// Returns the name of the compiler from the records that the build of Curius writes next to each object file:
-    /// <c>MSVC</c> for <c>cl</c>, else the file name of the compiler, such as <c>g++</c>. Without a record, or when they
-    /// name several compilers, the answer is <see langword="null"/>.
+    /// <c>MSVC</c> for <c>cl</c>, else the file name of the compiler, such as <c>g++</c>. Without a record, or when
+    /// they name several compilers, the answer is <see langword="null"/>.
     /// </summary>
     /// <param name="objectDir">The directory of the intermediate files of the project.</param>
     public static string? Read(string objectDir)

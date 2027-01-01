@@ -22,7 +22,8 @@ public sealed class ProbeCompilerTests
         {
             string folder = Directory.CreateDirectory(Path.Combine(directory.FullPath, "x64", $"{i}")).FullName;
             string compiler = compilers[i] is { } name ? $"compiler={Path.Combine(folder, name)}\n" : string.Empty;
-            File.WriteAllText(Path.Combine(folder, "a.obj.record"), $"version=2\narch=x64\n{compiler}compiler-version=1\n");
+            File.WriteAllText(
+                Path.Combine(folder, "a.obj.record"), $"version=2\narch=x64\n{compiler}compiler-version=1\n");
         }
 
         // mutant: the first record decides alone
