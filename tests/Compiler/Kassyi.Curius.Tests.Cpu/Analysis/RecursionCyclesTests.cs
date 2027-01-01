@@ -423,6 +423,43 @@ public class RecursionCyclesTests
         Assert.Equal((native, managed), (reserve.Native, reserve.Managed));
     }
 
+    // The managed path needs a copy of a function whose own frame is small when a local function in it has a large one:
+    // only the copy can keep the .NET JIT from inlining that one
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("LargeItself", true)]
+    [InlineData("LargeLocalFunction", true)]
+    [InlineData("SmallLocalFunction", false)]
+    public void HasLargeManagedFrame_LargestPartOfTheFunction_Decides(string name, bool expected)
+    {
+        const string Source = """
+            using Kassyi.Curius.Core;
+            namespace P;
+            [System.Runtime.CompilerServices.InlineArray(10_000)] public struct Big { public int E; }
+            public static class C
+            {
+                [GpuDeviceFunction]
+                static int LargeItself(int n) { Big b = default; return b[n]; }
+                [GpuDeviceFunction]
+                static int LargeLocalFunction(int n)
+                {
+                    int Read(int k) { Big b = default; return b[k]; }
+                    return Read(n);
+                }
+                [GpuDeviceFunction]
+                static int SmallLocalFunction(int n)
+                {
+                    int Next(int k) => k + 1;
+                    return Next(n);
+                }
+            }
+            """;
+        var compilation = RoslynTestUtility.CreateCompilation(Source);
+        var method = compilation.GetSymbolsWithName(name, SymbolFilter.Member).OfType<IMethodSymbol>().Single();
+
+        Assert.Equal(expected, RecursionCycles.HasLargeManagedFrame(method, compilation));
+    }
+
     // The bodies of another assembly are not there to measure: the library records what a call of its function uses, and
     // in the record of a struct what a member without a record of its own (a constructor) uses
     [Theory]
