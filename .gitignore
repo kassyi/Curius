@@ -99,6 +99,7 @@ dist-ssr/
 /.claude/rules/agent-scripts.md
 /.claude/rules/coding-style.md
 /.claude/rules/curius-naming-conventions.md
+/.claude/rules/evidence-registry.md
 /.claude/rules/generator-invariants.md
 /.claude/rules/job-queue.md
 /.claude/rules/semantics-charter.md

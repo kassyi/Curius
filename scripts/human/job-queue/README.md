@@ -5,7 +5,8 @@ worktrees and people share. One scheduler process grants slots of a CPU pool and
 its command through `run` and waits until it is granted.
 
 How to use it (commands, options, the `just` recipes, what an agent should do) is in
-[job-queue.md](../../../.agents/rules/job-queue.md) (the short form) and
+[job-queue.md](../../../.agents/rules/job-queue.md) (the short form),
+[job-queue-modes.md](../../../.agents/rules/job-queue-modes.md) (GPU modes, remote workers) and
 [job-queue-reference.md](../../../.agents/rules/job-queue-reference.md). This file is for changing the queue itself.
 
 ```sh
