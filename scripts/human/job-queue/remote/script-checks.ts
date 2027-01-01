@@ -575,6 +575,7 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
       ["a.py", "os.getenv(name)"],
       ...["awk 'BEGIN { for (k in ENVIRON) print k }'", "perl -e 'print %ENV'"].map((body) => ["a.sh", body] as const),
       ["a.sh", "printenv"],
+      ["a.sh", "compgen -e"],
       ["a.sh", 'echo "${!name}"'],
       ["a.sh", "tr '\\0' '\\n' < /proc/self/environ"],
     ] as const) {
@@ -749,14 +750,16 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
       fs.mkdirSync(path.join(quarantineDir, "out"), { recursive: true });
       const names = ["out/a.txt", "out/b.txt"];
       names.forEach((name) => fs.writeFileSync(path.join(quarantineDir, name), name));
-      for (const [gone, older] of [
+      const cases: readonly (readonly [gone: string, older: number, folderInstead?: boolean])[] = [
         ["", 0],
         ["", 1],
         ["out/a.txt", 0],
         ["out/a.txt", 1],
         ["out/a.txt", 2],
+        ["out/a.txt", 0, true],
         ["out", 1],
-      ] as const) {
+      ];
+      for (const [gone, older, folderInstead] of cases) {
         // Files of an earlier run, which must not stand in for a result that is gone
         fs.rmSync(path.join(worktree, "out"), { recursive: true, force: true });
         fs.mkdirSync(path.join(worktree, "out"));
@@ -767,6 +770,9 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
           yield* names;
           if (gone !== "") {
             fs.rmSync(path.join(worktree, gone), { recursive: true });
+          }
+          if (folderInstead === true) {
+            fs.mkdirSync(path.join(worktree, gone));
           }
         })();
         const writtenFiles = { filter: () => files } as unknown as string[];

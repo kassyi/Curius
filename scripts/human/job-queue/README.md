@@ -822,8 +822,8 @@ worktree:
     it, so a script that builds would never find the output again. It only has to be there and be empty.
 -   **What nothing here notices:** a script that reads a file which is not sent (`tmp/`, a `*.log`, a file that git
     ignores), asks git, or reads a variable whose name its text does not show, and that takes "not there" for an answer
-    instead of failing. Nor a bash script whose result depends on the list of all variables (`env`, `set`, `export -p`):
-    a worker has others. Its author answers for that with the line.
+    instead of failing. Nor a script, in bash or through a shell that it starts, whose result depends on the list of all
+    variables (`env`, `set`, `export -p`): a worker has others. Its author answers for that with the line.
 -   **Arguments** reach the script on the worker as they are written. PowerShell and cmd change some of them on the way to
     a program, and Git's `bash.exe` expands `*`, `?`, `[a]` and `{a,b}` itself when no other bash starts it. So a command
     for one of these shells goes to a worker only with words that are known to stay as they are (letters, digits and
