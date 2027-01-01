@@ -114,11 +114,12 @@ has confirmed every point below. When one fails, or cannot be confirmed, it does
   says `blocking: none`.
 - **Local tests**: `just test` on a machine with a GPU and the variant tests of the batch rule passed on the final tree.
   CI has no GPU and runs no CUDA kernel.
-- **Wishes of the user**: the body and the comments of each pull request were read, and none asks to see or to hold it.
-  A chat that hears such a wish from the user writes it on the pull request at once.
+- **Wishes of the user**: the body and the comments of the batch and of each pull request in it were read just before the
+  merge, and none asks to see or to hold it. Every chat writes such a wish there (`AGENTS.md` §2).
 - **Just before the merge**: the head of each pull request is the commit that was merged into the batch,
-  `check-issue-refs.js --closing <batch>` passes and lists only the intended issues, and, checked last, `main` has not
-  moved since the CI run started. The merge names the checked head (`--match-head-commit <sha>`).
+  `check-issue-refs.js --closing <batch>` passes and lists only the intended issues, and, checked last, the head of
+  the batch contains the current `main`, which has not moved since the CI run started. The merge names the checked head
+  (`--match-head-commit <sha>`).
 - **Content**: nothing in the batch is on the list below. When in doubt, it is.
 
 The user is still asked before the merge of a batch that holds:
