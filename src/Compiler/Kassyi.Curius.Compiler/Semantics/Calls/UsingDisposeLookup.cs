@@ -16,31 +16,38 @@ internal static class UsingDisposeLookup
     /// </summary>
     public static IMethodSymbol? Find(INamedTypeSymbol type, Compilation compilation)
     {
+        // [WHY] C# looks for the pattern first on a ref struct, also when it implements the interface explicitly
+        if (type.IsRefLikeType)
+        {
+            var pattern = type.GetMembers(nameof(IDisposable.Dispose))
+                .AsStackEnumerable()
+                .OfType<IMethodSymbol>()
+                .Where(static method => method is
+                {
+                    IsStatic: false,
+                    ReturnsVoid: true,
+                    IsGenericMethod: false,
+                    DeclaredAccessibility: not Accessibility.Private
+                } && method.Parameters.AsStackEnumerable().All(static p => p.IsOptional || p.IsParams));
+            if (pattern.FirstOrDefault(static method => method.Parameters.Length == 0) is { } dispose)
+            {
+                return dispose;
+            }
+
+            // C# calls it with the default values, which is not written: no other method stands for it
+            if (pattern.Any())
+            {
+                return null;
+            }
+        }
+
         var interfaceMethod = compilation.GetSpecialType(SpecialType.System_IDisposable)
             .GetMembers(nameof(IDisposable.Dispose))
             .AsStackEnumerable()
             .OfType<IMethodSymbol>()
             .FirstOrDefault(static method => method.Parameters.Length == 0);
-        if (interfaceMethod != null &&
-            type.FindImplementationForInterfaceMember(interfaceMethod) is IMethodSymbol implementation)
-        {
-            return implementation;
-        }
-
-        if (!type.IsRefLikeType)
-        {
-            return null;
-        }
-
-        return type.GetMembers(nameof(IDisposable.Dispose))
-            .AsStackEnumerable()
-            .OfType<IMethodSymbol>()
-            .FirstOrDefault(static method => method is
-            {
-                IsStatic: false,
-                ReturnsVoid: true,
-                Parameters.Length: 0,
-                DeclaredAccessibility: Accessibility.Public
-            });
+        return interfaceMethod != null
+            ? type.FindImplementationForInterfaceMember(interfaceMethod) as IMethodSymbol
+            : null;
     }
 }

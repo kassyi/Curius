@@ -6,9 +6,9 @@ namespace Kassyi.Curius.Compiler.Semantics;
 /// an extension method of the type of <c>s</c>.
 /// </summary>
 /// <remarks>
-/// [WHY] Roslyn 4.8 does not show the call as an operation, so the method is looked up as C# looks it up: the
-/// parameterless instance methods of that name first, then the extension methods in scope, each returning by
-/// reference. Curius writes arrays, strings and spans as its own views, which convert to a pointer without the call.
+/// [WHY] Roslyn 4.8 does not show the call as an operation, so the call is bound as if it were written: C# picks
+/// the method as it does for a call without arguments, overload resolution among extension methods included. Curius writes
+/// arrays, strings and spans as its own views, which convert to a pointer without the call.
 /// </remarks>
 internal static class PinnableReferenceLookup
 {
@@ -29,19 +29,17 @@ internal static class PinnableReferenceLookup
             return null;
         }
 
-        var candidates = originalModel.LookupSymbols(original.SpanStart, type, MethodName,
-            includeReducedExtensionMethods: true);
-        return candidates
-                   .AsStackEnumerable()
-                   .FirstOrDefault(static symbol => IsPinnable(symbol, extension: false)) as IMethodSymbol ??
-               candidates
-                   .AsStackEnumerable()
-                   .FirstOrDefault(static symbol => IsPinnable(symbol, extension: true)) as IMethodSymbol;
+        // (<initializer>).GetPinnableReference()
+        var call = SyntaxFactory.InvocationExpression(SyntaxFactory.MemberAccessExpression(
+            SyntaxKind.SimpleMemberAccessExpression,
+            SyntaxFactory.ParenthesizedExpression(((ExpressionSyntax)original).WithoutTrivia()),
+            SyntaxFactory.IdentifierName(MethodName)));
+        return originalModel.GetSpeculativeSymbolInfo(original.SpanStart, call,
+                SpeculativeBindingOption.BindAsExpression).Symbol is IMethodSymbol
+            {
+                Parameters.Length: 0, IsStatic: false
+            } method && (method.ReturnsByRef || method.ReturnsByRefReadonly)
+            ? method
+            : null;
     }
-
-    // A parameterless method that returns by reference: an instance method, or the reduced form of an extension method
-    private static bool IsPinnable(ISymbol symbol, bool extension) =>
-        symbol is IMethodSymbol { Parameters.Length: 0, IsStatic: false } method &&
-        (method.ReturnsByRef || method.ReturnsByRefReadonly) &&
-        (method.ReducedFrom is not null) == extension;
 }
