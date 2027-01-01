@@ -73,7 +73,7 @@ internal static class DeviceFunctionEffects
 
         // What overrides a virtual method, or implements the member of an interface, may do more than its body or declaration
         var effect = definition.IsVirtual || definition.IsAbstract || IsOpenOverride(definition) ||
-                     (!UseSyntaxWalk && RunsStaticConstructor(definition))
+                     RunsStaticConstructor(definition)
             ? DeviceFunctionEffect.Memory
             : FindMacroTargets(definition) is { IsEmpty: false } targets
             ? ClassifyMacro(definition, targets, compilation, visiting)
@@ -145,26 +145,12 @@ internal static class DeviceFunctionEffects
         Compilation compilation, HashSet<IMethodSymbol> visiting)
     {
         // The builder of an async function is not looked up
-        var effect = method.IsAsync && !UseSyntaxWalk ? DeviceFunctionEffect.Memory : DeviceFunctionEffect.None;
+        var effect = method.IsAsync ? DeviceFunctionEffect.Memory : DeviceFunctionEffect.None;
         foreach (var body in bodies)
         {
             var model = compilation.GetCachedSemanticModel(body.SyntaxTree);
-            if (!UseSyntaxWalk)
-            {
-                effect = Max(effect,
-                    new DeviceFunctionOperationWrites(method, body, compilation, visiting).Classify(GetOperation(body, model)));
-                continue;
-            }
-
-            foreach (var node in body.DescendantNodesAndSelf())
-            {
-                effect = Max(effect,
-                    DeviceFunctionBodyWrites.ClassifyNode(node, method, body, model, compilation, visiting));
-                if (effect.WritesMemory())
-                {
-                    return effect;
-                }
-            }
+            effect = Max(effect,
+                new DeviceFunctionOperationWrites(method, body, compilation, visiting).Classify(GetOperation(body, model)));
         }
 
         return effect;
@@ -212,8 +198,6 @@ internal static class DeviceFunctionEffects
 
         return count;
     }
-
-    internal static bool UseSyntaxWalk;
 
     // The body of an expression lambda is read from the lambda, whose operation holds the conversion to its return type
     private static IOperation? GetOperation(SyntaxNode body, SemanticModel model) =>

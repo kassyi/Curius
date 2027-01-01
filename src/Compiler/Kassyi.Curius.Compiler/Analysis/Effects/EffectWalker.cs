@@ -47,22 +47,15 @@ internal struct EffectWalker(SemanticModel model)
     // read anything, and what they write
     public void AddOperationWrites(ExpressionSyntax expression, bool isStored = false)
     {
-        if (DeviceFunctionEffects.UseSyntaxWalk || (Writes.Memory && Reads.Memory))
+        if (Writes.Memory && Reads.Memory)
         {
             return;
         }
 
         var effect = DeviceFunctionOperationWrites.ClassifyExpression(expression, Model, isStored);
-        if (effect.WritesMemory() && !Writes.Memory)
-        {
-            OnOperationOnly?.Invoke(expression);
-        }
-
         Reads.Memory |= effect.AddsMemoryRead();
         AddMemoryEffect(effect);
     }
-
-    internal static Action<ExpressionSyntax>? OnOperationOnly;
 
     public void AddValue(ExpressionSyntax expression)
     {

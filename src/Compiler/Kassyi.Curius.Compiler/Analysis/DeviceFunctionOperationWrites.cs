@@ -271,7 +271,7 @@ internal readonly struct DeviceFunctionOperationWrites(IMethodSymbol method, Syn
         if (operation.Type is { TypeKind: TypeKind.Dynamic } || IsUnion(operation.Type) ||
             (operation is IPatternOperation { InputType: var tested } && IsUnion(tested)))
         {
-            return Unlisted(operation);
+            return DeviceFunctionEffect.Memory;
         }
 
         switch (operation)
@@ -285,7 +285,7 @@ internal readonly struct DeviceFunctionOperationWrites(IMethodSymbol method, Syn
                         : compound.OperatorMethod is null &&
                           (!IsBuiltIn(compound.Target.Type?.UnwrapNullable()) || !IsConcatenable(compound, compound.Value))
                             // An event or a delegate, or a user type that goes through its conversions
-                            ? Unlisted(operation)
+                            ? DeviceFunctionEffect.Memory
                             : DeviceFunctionEffect.None));
             case IDeconstructionAssignmentOperation deconstruction:
                 return Max(ClassifyTarget(deconstruction.Target),
@@ -307,7 +307,7 @@ internal readonly struct DeviceFunctionOperationWrites(IMethodSymbol method, Syn
             case IIncrementOrDecrementOperation increment:
                 // Without an operator of its own, a user type goes through its conversions, which the operation does not name
                 return increment.OperatorMethod is null && !IsBuiltIn(increment.Target.Type?.UnwrapNullable())
-                    ? Unlisted(operation)
+                    ? DeviceFunctionEffect.Memory
                     : Max(ClassifyTarget(increment.Target), ClassifyOperator(increment.OperatorMethod, increment.Target));
             // --- calls ---
             case IInvocationOperation invocation:
@@ -322,7 +322,7 @@ internal readonly struct DeviceFunctionOperationWrites(IMethodSymbol method, Syn
                 return binary.OperatorMethod is null
                     ? IsConcatenable(binary, binary.LeftOperand) && IsConcatenable(binary, binary.RightOperand)
                         ? DeviceFunctionEffect.None
-                        : Unlisted(operation)
+                        : DeviceFunctionEffect.Memory
                     : Max(ClassifyOperator(binary.OperatorMethod, null),
                         binary.OperatorKind is BinaryOperatorKind.ConditionalAnd or BinaryOperatorKind.ConditionalOr
                             ? ClassifyTests(binary)
@@ -336,14 +336,14 @@ internal readonly struct DeviceFunctionOperationWrites(IMethodSymbol method, Syn
             // --- calls that C# makes without an operation ---
             case IUsingOperation usingOperation:
                 return usingOperation.IsAsynchronous
-                    ? Unlisted(operation)
+                    ? DeviceFunctionEffect.Memory
                     // [WHY] Locals also holds what an expression resource declares (using (Make(out var x)))
                     : usingOperation.Resources is IVariableDeclarationGroupOperation resources
                         ? ClassifyDisposes(resources.GetDeclaredVariables())
                         : ClassifyDispose(usingOperation.Resources.Type);
             case IUsingDeclarationOperation declaration:
                 return declaration.IsAsynchronous
-                    ? Unlisted(operation)
+                    ? DeviceFunctionEffect.Memory
                     : ClassifyDisposes(declaration.DeclarationGroup.GetDeclaredVariables());
             case ICollectionExpressionOperation collection:
                 return ClassifyCollection(collection);
@@ -354,31 +354,31 @@ internal readonly struct DeviceFunctionOperationWrites(IMethodSymbol method, Syn
                 return IsSystemCollection(spread.Operand)
                     ? DeviceFunctionEffect.ReadsMemory |
                       ClassifyConversion(spread.GetElementConversion(), spread.ElementType, null)
-                    : Unlisted(operation);
+                    : DeviceFunctionEffect.Memory;
             case ICoalesceOperation coalesce:
                 return ClassifyCoalesce(coalesce);
             // s[^1], s[0..1]: the Length and Slice of a user type are not looked up
             case IImplicitIndexerReferenceOperation indexer:
-                return IsSystemCollection(indexer.Instance) ? DeviceFunctionEffect.None : Unlisted(operation);
+                return IsSystemCollection(indexer.Instance) ? DeviceFunctionEffect.None : DeviceFunctionEffect.Memory;
             case IInterpolationOperation interpolation:
-                return IsBuiltIn(interpolation.Expression.Type) ? DeviceFunctionEffect.None : Unlisted(operation);
+                return IsBuiltIn(interpolation.Expression.Type) ? DeviceFunctionEffect.None : DeviceFunctionEffect.Memory;
             case IWithOperation with:
-                return with.CloneMethod is null ? DeviceFunctionEffect.None : Unlisted(operation);
+                return with.CloneMethod is null ? DeviceFunctionEffect.None : DeviceFunctionEffect.Memory;
             case ITupleBinaryOperation comparison:
                 return ComparesBuiltIns(comparison.LeftOperand.Type) && ComparesBuiltIns(comparison.RightOperand.Type)
                     ? DeviceFunctionEffect.None
-                    : Unlisted(operation);
+                    : DeviceFunctionEffect.Memory;
             case IRecursivePatternOperation pattern:
                 return pattern.DeconstructSymbol is null && !MayBeInterface(pattern.MatchedType)
                     ? DeviceFunctionEffect.None
-                    : Unlisted(operation);
+                    : DeviceFunctionEffect.Memory;
             // The object may answer the test itself (IDynamicInterfaceCastable)
             case IIsTypeOperation test:
-                return MayBeInterface(test.TypeOperand) ? Unlisted(operation) : DeviceFunctionEffect.None;
+                return MayBeInterface(test.TypeOperand) ? DeviceFunctionEffect.Memory : DeviceFunctionEffect.None;
             case ITypePatternOperation pattern:
-                return MayBeInterface(pattern.MatchedType) ? Unlisted(operation) : DeviceFunctionEffect.None;
+                return MayBeInterface(pattern.MatchedType) ? DeviceFunctionEffect.Memory : DeviceFunctionEffect.None;
             case IDeclarationPatternOperation { MatchesNull: false } pattern:
-                return MayBeInterface(pattern.MatchedType) ? Unlisted(operation) : DeviceFunctionEffect.None;
+                return MayBeInterface(pattern.MatchedType) ? DeviceFunctionEffect.Memory : DeviceFunctionEffect.None;
             // [WHY] Another thread may write what is read after it: C# reads a volatile field before everything that
             // follows, so the read keeps its place among the reads as well, as Volatile.Read does
             case IFieldReferenceOperation { Field.IsVolatile: true } when !IsOnlyReferredTo(operation):
@@ -391,11 +391,11 @@ internal readonly struct DeviceFunctionOperationWrites(IMethodSymbol method, Syn
             // The static constructor of the type runs first
             case IFieldReferenceOperation { Field: { IsStatic: true, IsConst: false } field }:
                 return DeviceFunctionEffects.HasStaticConstructor(field.ContainingType)
-                    ? Unlisted(operation)
+                    ? DeviceFunctionEffect.Memory
                     : DeviceFunctionEffect.None;
             // The builder of an async function is not looked up
             case IAnonymousFunctionOperation { Symbol.IsAsync: true } or ILocalFunctionOperation { Symbol.IsAsync: true }:
-                return Unlisted(operation);
+                return DeviceFunctionEffect.Memory;
             case IVariableDeclaratorOperation { Syntax: VariableDeclaratorSyntax { Parent.Parent: FixedStatementSyntax } } pointer:
                 return ClassifyFixed(pointer);
             // --- no write of their own ---
@@ -431,9 +431,9 @@ internal readonly struct DeviceFunctionOperationWrites(IMethodSymbol method, Syn
                     // The value that a fixed statement pins: ClassifyFixed classifies its GetPinnableReference
                     ExpressionSyntax { Parent: EqualsValueClauseSyntax { Parent.Parent.Parent: FixedStatementSyntax } }
                     ? DeviceFunctionEffect.None
-                    : Unlisted(operation);
+                    : DeviceFunctionEffect.Memory;
             default:
-                return Unlisted(operation);
+                return DeviceFunctionEffect.Memory;
         }
     }
 
@@ -454,19 +454,11 @@ internal readonly struct DeviceFunctionOperationWrites(IMethodSymbol method, Syn
         (info.Symbol ?? (info.CandidateSymbols is [var candidate, ..] ? candidate : null)) is
             INamespaceOrTypeSymbol or IMethodSymbol { IsStatic: true };
 
-    internal static Action<IOperation>? OnUnlisted;
-
-    private static DeviceFunctionEffect Unlisted(IOperation operation)
-    {
-        OnUnlisted?.Invoke(operation);
-        return DeviceFunctionEffect.Memory;
-    }
-
     private DeviceFunctionEffect ClassifyInvocation(IInvocationOperation invocation)
     {
         var callee = invocation.TargetMethod;
         // A local function declared in the walked body is part of it, whose walk sees its writes. A delegate may do anything
-        if (callee.MethodKind == MethodKind.LocalFunction && DeviceFunctionBodyWrites.IsDeclaredIn(callee.OriginalDefinition, body))
+        if (callee.MethodKind == MethodKind.LocalFunction && IsDeclaredIn(callee.OriginalDefinition, body))
         {
             return DeviceFunctionEffect.None;
         }
@@ -544,13 +536,13 @@ internal readonly struct DeviceFunctionOperationWrites(IMethodSymbol method, Syn
         accessor is null
             ? DeviceFunctionEffect.None
             : accessor.IsStatic && DeviceFunctionEffects.HasStaticConstructor(accessor.ContainingType)
-            ? Unlisted(reference)
+            ? DeviceFunctionEffect.Memory
             : IsPlainAccessor(accessor, reference.Property)
             ? DeviceFunctionEffect.None
             : HasAccessorCode(accessor, reference.Property)
                 ? DeviceFunctionEffect.ReadsMemory |
                   ClassifyCall(accessor, ImmutableArray<IArgumentOperation>.Empty, reference.Instance)
-                : Unlisted(reference);
+                : DeviceFunctionEffect.Memory;
 
     private bool HasAccessorCode(IMethodSymbol accessor, IPropertySymbol property) =>
         StructAbiMembers.HasAccessorFunctions(property) || IndexerAccessorCall.IsEmittedStructIndexer(property) ||
@@ -681,7 +673,7 @@ internal readonly struct DeviceFunctionOperationWrites(IMethodSymbol method, Syn
             ? WellKnownMemberNames.FalseOperatorName
             : WellKnownMemberNames.TrueOperatorName;
         var tests = conditional.OperatorMethod!.ContainingType.GetMembers(name);
-        var effect = tests.IsEmpty ? Unlisted(conditional) : DeviceFunctionEffect.None;
+        var effect = tests.IsEmpty ? DeviceFunctionEffect.Memory : DeviceFunctionEffect.None;
         foreach (var test in tests)
         {
             effect = Max(effect, ClassifyOperator(test as IMethodSymbol, null));
@@ -758,12 +750,12 @@ internal readonly struct DeviceFunctionOperationWrites(IMethodSymbol method, Syn
         if (collection.Syntax is not CollectionExpressionSyntax && !collection.Elements.IsEmpty &&
             !collection.Type.IsSpanOrReadOnlySpan() && collection.Type is not IArrayTypeSymbol)
         {
-            return Unlisted(collection);
+            return DeviceFunctionEffect.Memory;
         }
 
         if (collection.Type is ITypeParameterSymbol)
         {
-            return Unlisted(collection);
+            return DeviceFunctionEffect.Memory;
         }
 
         if (CollectionBuilderMethod.Find(collection.Type) is { } builder)
@@ -786,7 +778,7 @@ internal readonly struct DeviceFunctionOperationWrites(IMethodSymbol method, Syn
         if (calls.Length != collection.Elements.Length ||
             (collection.Syntax is CollectionExpressionSyntax written && written.Elements.Count != calls.Length))
         {
-            return Unlisted(collection);
+            return DeviceFunctionEffect.Memory;
         }
 
         foreach (var call in calls)
@@ -943,7 +935,7 @@ internal readonly struct DeviceFunctionOperationWrites(IMethodSymbol method, Syn
     private DeviceFunctionEffect ClassifyVariable(ISymbol variable) =>
         variable switch
         {
-            ILocalSymbol { IsRef: false } => DeviceFunctionBodyWrites.IsDeclaredIn(variable, variableScope ?? body)
+            ILocalSymbol { IsRef: false } => IsDeclaredIn(variable, variableScope ?? body)
                 ? DeviceFunctionEffect.None
                 : DeviceFunctionEffect.Memory,
             IParameterSymbol { RefKind: RefKind.None } parameter => IsOwnParameter(parameter)
@@ -968,5 +960,12 @@ internal readonly struct DeviceFunctionOperationWrites(IMethodSymbol method, Syn
     // A by-value parameter of the function itself, or of a lambda or local function inside it
     private bool IsOwnParameter(IParameterSymbol parameter) =>
         parameter.ContainingSymbol.OriginalDefinition.IsEqualTo(method) ||
-        DeviceFunctionBodyWrites.IsDeclaredIn(parameter, variableScope ?? body);
+        IsDeclaredIn(parameter, variableScope ?? body);
+
+    // Whether the variable is declared in body, the lambdas and local functions inside it included (a captured local of
+    // an enclosing function is the caller's)
+    private static bool IsDeclaredIn(ISymbol variable, SyntaxNode body) =>
+        variable.DeclaringSyntaxReferences
+            .AsStackEnumerable()
+            .Any(body, static (reference, b) => reference.SyntaxTree == b.SyntaxTree && b.FullSpan.Contains(reference.Span));
 }
