@@ -3312,6 +3312,7 @@ namespace Kassyi.Curius.Tests.Shared.Syntax
 public partial struct MemberUnscopedHolder
 {
 #pragma warning disable
+#pragma warning disable CS0436
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 [global::System.Diagnostics.CodeAnalysis.UnscopedRef]
 internal ref int __curius_managed_property_Value
@@ -3330,8 +3331,10 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("ManagedMemberStopKernels.cs", 17
 new global::Kassyi.Curius.Core.ManagedRaceSite("ManagedMemberStopKernels.cs", 173, 13, "Value", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Syntax__MemberUnscopedHolder__get_uValue = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Syntax__MemberUnscopedHolder__get_uValue);
+#pragma warning restore CS0436
 
 #pragma warning disable
+#pragma warning disable CS0436
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 internal ref int __curius_managed_property_Other
 {
@@ -3350,6 +3353,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("ManagedMemberStopKernels.cs", 18
 new global::Kassyi.Curius.Core.ManagedRaceSite("ManagedMemberStopKernels.cs", 185, 13, "Other", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Syntax__MemberUnscopedHolder__get_uOther = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Syntax__MemberUnscopedHolder__get_uOther);
+#pragma warning restore CS0436
 
 }
 }

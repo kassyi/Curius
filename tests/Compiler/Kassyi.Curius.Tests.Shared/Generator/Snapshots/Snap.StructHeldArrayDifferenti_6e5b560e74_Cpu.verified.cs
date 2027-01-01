@@ -15769,6 +15769,7 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
+#pragma warning disable CS8500
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public unsafe struct __curius_context_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__AssignThroughPointerKernel {
 public int __curius_state;
@@ -15807,6 +15808,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("StructHeldArrayDifferentialKerne
 new global::Kassyi.Curius.Core.ManagedRaceSite("StructHeldArrayDifferentialKernels.cs", 291, 16, "AssignThroughPointerKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__AssignThroughPointerKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__AssignThroughPointerKernel);
+#pragma warning restore CS8500
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_AssignThroughPointerKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.HeldArrayPair* pair, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy* read, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy other, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o);

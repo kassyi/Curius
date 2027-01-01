@@ -114,6 +114,7 @@ namespace Kassyi.Curius.Tests.Shared.Syntax
 {
 public partial class LocalFunctionAheadKernels
 {
+#pragma warning disable CS8321
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_managed_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionAheadKernels__MakeValue(out int value) => global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_out(out value, __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionAheadKernels__MakeValue) = 9;
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionAheadKernels__MakeValue = new global::Kassyi.Curius.Core.ManagedRaceSite[]
@@ -121,7 +122,9 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("LocalFunctionAheadKernels.cs", 18, 52, "MakeValue", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionAheadKernels__MakeValue = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionAheadKernels__MakeValue);
+#pragma warning restore CS8321
 
+#pragma warning disable CS8321
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static bool __curius_managed_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionAheadKernels__TryMake(int x, out int value)
 {
@@ -133,6 +136,7 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("LocalFunctionAheadKernels.cs", 23, 9, "TryMake", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionAheadKernels__TryMake = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionAheadKernels__TryMake);
+#pragma warning restore CS8321
 
 }
 }

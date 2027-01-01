@@ -1183,6 +1183,7 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
+#pragma warning disable CS8602
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__NullableRefTypesKernels__InlineKernel {
 public int __curius_state;
@@ -1216,6 +1217,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("CSharp8TypeAndMemberFeatureKerne
 new global::Kassyi.Curius.Core.ManagedRaceSite("CSharp8TypeAndMemberFeatureKernels.cs", 241, 56, "InlineKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__LanguageFeatures__NullableRefTypesKernels__InlineKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__LanguageFeatures__NullableRefTypesKernels__InlineKernel);
+#pragma warning restore CS8602
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_InlineKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy i, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o);
@@ -1691,6 +1693,7 @@ namespace Kassyi.Curius.Tests.Shared.LanguageFeatures
 {
 public partial class NullCoalesceAssignElementKernels
 {
+#pragma warning disable CS8629
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_managed_Kassyi__Curius__Tests__Shared__LanguageFeatures__NullCoalesceAssignElementKernels__Dev(int v)
 {
@@ -1719,6 +1722,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("CSharp8TypeAndMemberFeatureKerne
 new global::Kassyi.Curius.Core.ManagedRaceSite("CSharp8TypeAndMemberFeatureKernels.cs", 276, 46, "Dev", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__LanguageFeatures__NullCoalesceAssignElementKernels__Dev = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__LanguageFeatures__NullCoalesceAssignElementKernels__Dev);
+#pragma warning restore CS8629
 
 }
 }
@@ -1920,6 +1924,7 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
+#pragma warning disable CS8629
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__NullCoalesceAssignElementKernels__InlineKernel {
 public int __curius_state;
@@ -1970,6 +1975,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("CSharp8TypeAndMemberFeatureKerne
 new global::Kassyi.Curius.Core.ManagedRaceSite("CSharp8TypeAndMemberFeatureKernels.cs", 296, 46, "InlineKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__LanguageFeatures__NullCoalesceAssignElementKernels__InlineKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__LanguageFeatures__NullCoalesceAssignElementKernels__InlineKernel);
+#pragma warning restore CS8629
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_InlineKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy i, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o);

@@ -264,6 +264,7 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
+#pragma warning disable CS8509
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Cuda__GridBarrierTimingKernels__SlowBlockAfterFailKernel {
 public int __curius_state;
@@ -327,6 +328,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("GridBarrierTimingKernels.cs", 21
 new global::Kassyi.Curius.Core.ManagedRaceSite("GridBarrierTimingKernels.cs", 31, 9, "SlowBlockAfterFailKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Cuda__GridBarrierTimingKernels__SlowBlockAfterFailKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Cuda__GridBarrierTimingKernels__SlowBlockAfterFailKernel);
+#pragma warning restore CS8509
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_SlowBlockAfterFailKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy keys, global::System.Int32 slowBlock, global::System.Int64 cycles, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy result);
@@ -704,6 +706,7 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
+#pragma warning disable CS8509
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Cuda__GridBarrierTimingKernels__LateFailingBlockTwoFastBarriersKernel {
 public int __curius_state;
@@ -769,6 +772,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("GridBarrierTimingKernels.cs", 44
 new global::Kassyi.Curius.Core.ManagedRaceSite("GridBarrierTimingKernels.cs", 46, 9, "LateFailingBlockTwoFastBarriersKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Cuda__GridBarrierTimingKernels__LateFailingBlockTwoFastBarriersKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Cuda__GridBarrierTimingKernels__LateFailingBlockTwoFastBarriersKernel);
+#pragma warning restore CS8509
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_LateFailingBlockTwoFastBarriersKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy keys, global::System.Int64 cycles, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy between, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy result);
@@ -1140,6 +1144,7 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
+#pragma warning disable CS8509
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_context_Kassyi__Curius__Tests__Cuda__GridBarrierTimingKernels__LateFailingBlockDeterministicKernel {
 public int __curius_state;
@@ -1194,6 +1199,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("GridBarrierTimingKernels.cs", 56
 new global::Kassyi.Curius.Core.ManagedRaceSite("GridBarrierTimingKernels.cs", 58, 9, "LateFailingBlockDeterministicKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Cuda__GridBarrierTimingKernels__LateFailingBlockDeterministicKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Cuda__GridBarrierTimingKernels__LateFailingBlockDeterministicKernel);
+#pragma warning restore CS8509
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_LateFailingBlockDeterministicKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy keys, global::System.Int64 cycles, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy result);

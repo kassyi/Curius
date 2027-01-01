@@ -1165,6 +1165,7 @@ namespace Kassyi.Curius.Tests.Shared.LanguageFeatures
 {
 public partial class NullCoalesceAssignElementKernels
 {
+#pragma warning disable CS8629
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_managed_Kassyi__Curius__Tests__Shared__LanguageFeatures__NullCoalesceAssignElementKernels__Dev(int v)
 {
@@ -1193,6 +1194,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("CSharp8TypeAndMemberFeatureKerne
 new global::Kassyi.Curius.Core.ManagedRaceSite("CSharp8TypeAndMemberFeatureKernels.cs", 276, 46, "Dev", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__LanguageFeatures__NullCoalesceAssignElementKernels__Dev = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__LanguageFeatures__NullCoalesceAssignElementKernels__Dev);
+#pragma warning restore CS8629
 
 }
 }

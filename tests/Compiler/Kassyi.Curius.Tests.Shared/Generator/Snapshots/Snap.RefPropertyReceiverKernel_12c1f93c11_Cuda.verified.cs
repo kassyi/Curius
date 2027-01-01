@@ -150,6 +150,7 @@ namespace Kassyi.Curius.Tests.Shared.Syntax
 {
 public partial class RefPropertyReceiverKernels
 {
+#pragma warning disable CS0436
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_managed_Kassyi__Curius__Tests__Shared__Syntax__RefPropertyReceiverKernels__ViaIn(in global::Kassyi.Curius.Tests.Shared.Syntax.RefPropertyPair pair)
 {
@@ -169,7 +170,9 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("RefPropertyReceiverKernels.cs", 
 new global::Kassyi.Curius.Core.ManagedRaceSite("RefPropertyReceiverKernels.cs", 80, 42, "ViaIn", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Syntax__RefPropertyReceiverKernels__ViaIn = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Syntax__RefPropertyReceiverKernels__ViaIn);
+#pragma warning restore CS0436
 
+#pragma warning disable CS0436
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_managed_Kassyi__Curius__Tests__Shared__Syntax__RefPropertyReceiverKernels__StepViaIn(in global::Kassyi.Curius.Tests.Shared.Syntax.RefPropertyPair pair)
 {
@@ -184,6 +187,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("RefPropertyReceiverKernels.cs", 
 new global::Kassyi.Curius.Core.ManagedRaceSite("RefPropertyReceiverKernels.cs", 98, 16, "StepViaIn", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Syntax__RefPropertyReceiverKernels__StepViaIn = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Syntax__RefPropertyReceiverKernels__StepViaIn);
+#pragma warning restore CS0436
 
 }
 }

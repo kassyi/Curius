@@ -211,6 +211,7 @@ namespace Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2
 {
 public partial class CommentsAndEscapesKernels
 {
+#pragma warning disable CS1587
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__CommentsAndEscapesKernels__CommentsAndEscapesAfterBarrier {
 internal int __curius_state;
@@ -256,7 +257,9 @@ return true;
 }
 throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
 }
+#pragma warning restore CS1587
 
+#pragma warning disable CS1587
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_stackmodel_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__CommentsAndEscapesKernels__CommentsAndEscapesAfterBarrier(int t, int[] a)
 {
@@ -269,6 +272,7 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_block_barrier("CShar
 r += '?' + '\\' + "//".Length + "/*".Length;
 return r;
 }
+#pragma warning restore CS1587
 
 }
 }
@@ -1884,6 +1888,7 @@ namespace Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2
 {
 public partial class LiteralsIntegerKernels
 {
+#pragma warning disable CS0078
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__LiteralsIntegerKernels__LiteralsIntegerAfterBarrier {
 internal int __curius_state;
@@ -1939,7 +1944,9 @@ return true;
 }
 throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
 }
+#pragma warning restore CS0078
 
+#pragma warning disable CS0078
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static long __curius_stackmodel_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__LiteralsIntegerKernels__LiteralsIntegerAfterBarrier(int t, int[] a)
 {
@@ -1958,6 +1965,7 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_block_barrier("CShar
 r += t;
 return r;
 }
+#pragma warning restore CS0078
 
 }
 }
