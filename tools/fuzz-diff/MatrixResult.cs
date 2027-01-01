@@ -34,13 +34,14 @@ internal enum MatrixOutcome
 /// <c>managed+native log+value</c>, or <c>crash</c> or <c>hang</c>.</param>
 /// <param name="Detail">The values or the message.</param>
 /// <param name="RanOnStack">Whether the kernel ran on a stack; for an <c>Auto</c> kernel this repeats the comparison of
-/// the <c>Stack</c> kernel of the same cell.</param>
+/// the <c>Stack</c> kernel of the same cell. <see langword="null"/> when no comparison came back to tell: the kernel
+/// did not build, or it crashed or hung.</param>
 internal sealed record MatrixResult(
     MatrixKernel Kernel,
     MatrixOutcome Outcome,
     string Code = "",
     string Detail = "",
-    bool RanOnStack = false);
+    bool? RanOnStack = null);
 
 /// <summary>An entry of <c>matrix-expected.yml</c>: cells that are known to fail.</summary>
 /// <param name="Kind">The outcome the cells have.</param>
@@ -187,18 +188,19 @@ internal sealed class MatrixTally
     private bool IsKnown(MatrixResult result) => Find(result) is not null;
 
     // An issue can show in more than one way, each with an entry of its own, and a run need not see all of them. So an
-    // entry is stale only when its cells ran and none of them fails in any way that the entries of its issue list.
+    // entry is stale only when a kernel of its cells got past the failure and none of them fails in any way that the
+    // entries of its issue list.
     private bool IsStale(MatrixExpectation expectation)
     {
-        bool ran = false;
+        bool isPast = false;
         foreach (var result in Results)
         {
-            if (!expectation.IsAbout(result) || result.Outcome == MatrixOutcome.NotCompared)
+            if (!expectation.IsAbout(result))
             {
                 continue;
             }
 
-            ran = true;
+            isPast |= IsPast(result, expectation.Kind);
             foreach (var other in _expectations)
             {
                 if (string.Equals(other.Reference, expectation.Reference, StringComparison.Ordinal) &&
@@ -209,6 +211,16 @@ internal sealed class MatrixTally
             }
         }
 
-        return ran;
+        return isPast;
     }
+
+    // Whether the kernel got far enough to show that a failure of this kind is gone. An error in the generated C# hides
+    // the diagnostics of the analyzers and a diagnostic hides that error, so neither says anything about the other
+    private static bool IsPast(MatrixResult result, MatrixOutcome kind) => kind switch
+    {
+        MatrixOutcome.Mismatch => result.RanOnStack is not null,
+        MatrixOutcome.NativeBuildFailure => result.Outcome is MatrixOutcome.Match or MatrixOutcome.Mismatch,
+        _ => result.Outcome is MatrixOutcome.Match or MatrixOutcome.Mismatch ||
+            (result.Outcome == MatrixOutcome.NativeBuildFailure && result.Code != KernelBuildError.Unlocated),
+    };
 }

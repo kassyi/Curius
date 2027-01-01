@@ -5,9 +5,10 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { parseArgs } from "./cli.ts";
-import { UsageExitCode } from "./constants.ts";
+import { StateDirectoryVariable, UsageExitCode } from "./constants.ts";
 import { LocalReasonRequiredFrom, LocalReasons, noteLocalRun } from "./local-reason.ts";
 import { captureStderr } from "./remote/checks-support.ts";
+import { worktreeKey } from "./system.ts";
 
 type AssertModule = typeof Assert;
 
@@ -52,7 +53,10 @@ export const LocalReasonChecks: Record<string, (assert: AssertModule) => void | 
       assert.strictEqual(parseArgs(["run", "--", "a", "--local"], now).local, undefined);
     }
     assert.strictEqual(parseArgs(["run", "--local", "--", "x"], before).local, true);
-    assert.match(await refusalOf(["--local"], after), /--local needs a reason: --local=windows\|msvc\|timing\|files\|compare\./);
+    assert.match(
+      await refusalOf(["--local"], after),
+      /--local needs a reason: --local=windows\|msvc\|timing\|files\|compare\./,
+    );
     // One reason is enough, wherever it stands, and --exclusive has its own
     for (const args of [
       ["--local", "--local=files"],
@@ -66,33 +70,43 @@ export const LocalReasonChecks: Record<string, (assert: AssertModule) => void | 
   },
 
   async localReasonCount(assert: AssertModule): Promise<void> {
+    const before = process.env[StateDirectoryVariable];
     const top = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-local-"));
     try {
       const state = path.join(top, "state");
-      const log = path.join(state, "local-runs.jsonl");
-      const said = await captureStderr(() => noteLocalRun(state, { local: true }, path.join(top, "wt-a"), 0));
+      process.env[StateDirectoryVariable] = state;
+      const [first, second] = ["a", "b"].map((name) => path.join(top, name, "wt")) as [string, string];
+      const said = await captureStderr(() => noteLocalRun({ local: true }, 0, first));
       assert.match(said, /warning: --local without a reason will be an error from \d{4}-\d\d-\d\d: write --local=/);
       const msvc = { local: true, localReason: "msvc" };
-      assert.strictEqual(await captureStderr(() => noteLocalRun(state, msvc, path.join(top, "wt-b"), 1)), "");
+      assert.strictEqual(await captureStderr(() => noteLocalRun(msvc, 1, second)), "");
       for (const other of [{}, { local: false }, { local: true, alone: true }]) {
-        assert.strictEqual(await captureStderr(() => noteLocalRun(state, other, top, 1)), "", "no --local run");
+        assert.strictEqual(await captureStderr(() => noteLocalRun(other, 1, top)), "", "no --local run");
       }
-      const lines = fs.readFileSync(log, "utf8").trim().split("\n");
-      assert.deepStrictEqual(
-        lines.map((line) => JSON.parse(line) as unknown),
-        [
-          { at: "1970-01-01T00:00:00.000Z", reason: null, worktree: "wt-a" },
-          { at: "1970-01-01T00:00:00.001Z", reason: "msvc", worktree: "wt-b" },
-        ],
-      );
-      fs.writeFileSync(log, "x".repeat(1024 * 1024 + 1));
-      noteLocalRun(state, msvc, top, 2);
-      assert.strictEqual(fs.readFileSync(log, "utf8").trim().split("\n").length, 1, "a full log starts anew");
-      assert.ok(fs.existsSync(`${log}.1`));
+      const linesOf = (month: string): unknown[] =>
+        fs
+          .readFileSync(path.join(state, `local-runs-${month}.jsonl`), "utf8")
+          .trim()
+          .split("\n")
+          .map((line) => JSON.parse(line) as unknown);
+      const counted = [
+        { at: "1970-01-01T00:00:00.000Z", reason: null, worktree: worktreeKey(first) },
+        { at: "1970-01-01T00:00:00.001Z", reason: "msvc", worktree: worktreeKey(second) },
+      ];
+      assert.deepStrictEqual(linesOf("1970-01"), counted, "two worktrees of one name are told apart");
+      noteLocalRun(msvc, Date.UTC(1970, 1, 1), first);
+      assert.strictEqual(linesOf("1970-02").length, 1, "a new month has a log of its own");
+      assert.deepStrictEqual(linesOf("1970-01"), counted);
       const file = path.join(top, "a file");
       fs.writeFileSync(file, "");
-      assert.match(await captureStderr(() => noteLocalRun(file, msvc, top, 3)), /cannot count this run/);
+      process.env[StateDirectoryVariable] = file;
+      assert.match(await captureStderr(() => noteLocalRun(msvc, 3, top)), /cannot count this run/);
     } finally {
+      if (before === undefined) {
+        delete process.env[StateDirectoryVariable];
+      } else {
+        process.env[StateDirectoryVariable] = before;
+      }
       fs.rmSync(top, { recursive: true, force: true });
     }
   },

@@ -546,7 +546,9 @@ async function selfTestChecks(options?: { languageFuzz?: number }): Promise<void
       assert.deepStrictEqual((await exitsOf([bare, given])).codes, [LocalReasonRequiredFrom > Date.now() ? 0 : 2, 0]);
       assert.match(bare?.said?.() ?? "", /--local (?:without|needs) a reason/);
       assert.doesNotMatch(given?.said?.() ?? "a reason", /a reason/);
-      assert.match(fs.readFileSync(path.join(fixture.dir, "local-runs.jsonl"), "utf8"), /"reason":"files"/);
+      const logs = fs.readdirSync(fixture.dir).filter((name) => /^local-runs-\d{4}-\d\d\.jsonl$/.test(name));
+      const counted = logs.map((name) => fs.readFileSync(path.join(fixture.dir, name), "utf8")).join("");
+      assert.match(counted, /"reason":"files"/);
       const node = `"${process.execPath.replace(/\\/g, "/")}"`;
       const hasGitBash = spawnSync(gitBashPath(), ["-c", "exit 0"], { windowsHide: true }).status === 0;
       if (process.platform === "win32") {

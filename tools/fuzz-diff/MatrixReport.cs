@@ -9,12 +9,10 @@ internal static class MatrixReport
     /// <param name="tally">The counts.</param>
     /// <param name="coverage">The combinations that were compared, or <see langword="null"/> for a part of a table.</param>
     /// <param name="causes">The settled causes, or <see langword="null"/> when they were not looked for.</param>
-    /// <param name="batchesAtBuildLimit">The batches whose kernels did not run because the builds ran out.</param>
     internal static string Render(
         MatrixTally tally,
         MatrixCoverage? coverage = null,
-        IReadOnlyList<MatrixCause>? causes = null,
-        int batchesAtBuildLimit = 0)
+        IReadOnlyList<MatrixCause>? causes = null)
     {
         using var writer = new SourceWriter();
         var repeated = Repeated(tally.Results);
@@ -35,9 +33,6 @@ internal static class MatrixReport
         writer.AppendLineIf(tally.ComparedCells == 0, "ERROR: no cell was compared");
         writer.AppendLine(Text(
             $"compared {tally.ComparedCells} cells; {repeated.Count} Auto kernels ran like the Stack kernel of their cell and are grouped once"));
-        writer.AppendLineIf(
-            batchesAtBuildLimit > 0,
-            Text($"ERROR: {batchesAtBuildLimit} batches still failed to build after the last rebuild"));
         if (coverage is not null)
         {
             AppendCoverage(writer, coverage);
@@ -106,7 +101,7 @@ internal static class MatrixReport
         var repeated = new HashSet<MatrixResult>();
         foreach (var result in results)
         {
-            if (!result.Kernel.IsStack && result.RanOnStack &&
+            if (!result.Kernel.IsStack && result.RanOnStack == true &&
                 MatrixAxes.Value(result.Kernel.Values, MatrixAxisId.Mask) == MatrixAxes.Yes &&
                 stack.TryGetValue(result.Kernel.Cell, out var twin) &&
                 result with { Kernel = twin.Kernel } == twin)

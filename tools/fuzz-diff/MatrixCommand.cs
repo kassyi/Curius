@@ -195,6 +195,12 @@ public sealed class MatrixCommand : IFuzzCommand
                 _ => throw new InvalidDataException(
                     $"matrix-expected.yml({item.Line}): unknown lowering '{lowering}'."),
             };
+            if (onStack is not null && (kind != MatrixOutcome.Mismatch || code is "crash" or "hang"))
+            {
+                throw new InvalidDataException(
+                    $"matrix-expected.yml({item.Line}): a kernel that does not build, crashes or hangs does not tell " +
+                    "its lowering; use 'model'.");
+            }
 
             bool? asksForStack = !item.TryGetScalar("model", out var model) ? null : model switch
             {
@@ -330,7 +336,7 @@ public sealed class MatrixCommand : IFuzzCommand
 
         var tally = new MatrixTally(session.Cells, session.Kernels, session.Results, expectations, isWholeTable);
         WriteResults(Path.Combine(workDir, "results.jsonl"), tally);
-        string report = MatrixReport.Render(tally, coverage, causes, runner.BatchesAtBuildLimit);
+        string report = MatrixReport.Render(tally, coverage, causes);
         File.WriteAllText(Path.Combine(workDir, "report.txt"), report, FuzzJson.Utf8NoBom);
         Console.Out.WriteLine(report);
         Console.Out.WriteLine($"[fuzz-matrix] results: {workDir}");

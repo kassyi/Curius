@@ -23,8 +23,15 @@ public sealed class ProbeRunnerTests
         string stderr, bool isHang, string managed, string native)
     {
         var rows = new List<ProbeRow>();
+        var runner = CreateRunner();
 
-        int next = CreateRunner().AddRun(s_kernels, 0, new KernelProcessResult(isHang ? 0 : 3, isHang, FirstLine, stderr), rows);
+        int next = runner.AddRun(s_kernels, 0, new KernelProcessResult(isHang ? 0 : 3, isHang, FirstLine, stderr), rows);
+        if (isHang)
+        {
+            // The time limit is for the whole process, so the second kernel first gets a process of its own
+            Assert.Equal(1, next);
+            next = runner.AddRun(s_kernels, next, new KernelProcessResult(0, true, string.Empty, stderr), rows);
+        }
 
         Assert.Equal(2, next);
         Assert.Equal(("ok", "ok", true), (rows[0].Managed, rows[0].Native, rows[0].IsComplete));
