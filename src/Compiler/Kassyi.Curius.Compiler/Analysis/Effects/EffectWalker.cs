@@ -58,9 +58,7 @@ internal struct EffectWalker(SemanticModel model)
             OnOperationOnly?.Invoke(expression);
         }
 
-        // The place of an expression that writes memory is kept by the write alone
-        Reads.Memory |= !effect.WritesMemory() &&
-                        (effect.KeepsOrder() || (effect & DeviceFunctionEffect.ReadsMemory) != 0);
+        Reads.Memory |= effect.AddsMemoryRead();
         AddMemoryEffect(effect);
     }
 

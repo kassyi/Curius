@@ -19,9 +19,11 @@ internal readonly struct DeviceFunctionOperationWrites(IMethodSymbol method, Syn
     /// that holds only this expression. A node that lowering made has no operation: its parts are asked instead. With
     /// <paramref name="isStored"/> the expression is the target of a simple assignment: the accessor of a property that it
     /// names runs after the value, with the store, and is left out. Everything else that names it runs here.
+    /// <paramref name="moved"/> names the parts that a pass of the IR evaluated into temporaries before: only what C#
+    /// applies to their values still runs here.
     /// </summary>
     internal static DeviceFunctionEffect ClassifyExpression(ExpressionSyntax expression, SemanticModel model,
-        bool isStored = false)
+        bool isStored = false, IReadOnlyCollection<SyntaxNode>? moved = null)
     {
         var effect = DeviceFunctionEffect.None;
         // What C# applies to the value where a temporary or the argument of a macro stands now; a store reads no value
@@ -60,6 +62,11 @@ internal readonly struct DeviceFunctionOperationWrites(IMethodSymbol method, Syn
 
         var walk = new DeviceFunctionOperationWrites(method, operation.Syntax, bound.Compilation,
             new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default), operation.Syntax.SyntaxTree.GetRoot());
+        if (moved is not null)
+        {
+            walk.replaced.UnionWith(moved);
+        }
+
         // [WHY] The value of a constant is known without running anything, but what C# applies to it runs
         if (named.ConstantValue.HasValue)
         {
@@ -632,7 +639,7 @@ internal readonly struct DeviceFunctionOperationWrites(IMethodSymbol method, Syn
         type is null or { TypeKind: TypeKind.Interface } or ITypeParameterSymbol { HasValueTypeConstraint: false };
 
     // Whether a conversion without a method of its own between two types may call one for an element of a tuple
-    private static bool MayCallUserCode(ITypeSymbol? source, ITypeSymbol? destination)
+    internal static bool MayCallUserCode(ITypeSymbol? source, ITypeSymbol? destination)
     {
         var (from, to) = (source?.UnwrapNullable(), destination?.UnwrapNullable());
         return from is null || to is null
@@ -646,7 +653,7 @@ internal readonly struct DeviceFunctionOperationWrites(IMethodSymbol method, Syn
         named.GetAttributes().AsStackEnumerable().Any(static a => a.AttributeClass?.Name == "UnionAttribute");
 
     // A value whose members are the library's: object and the other special reference types may hold a user type
-    private static bool IsBuiltIn(ITypeSymbol? type) =>
+    internal static bool IsBuiltIn(ITypeSymbol? type) =>
         type is { SpecialType: SpecialType.System_String } or { SpecialType: not SpecialType.None, IsValueType: true } or
             { TypeKind: TypeKind.Enum or TypeKind.Pointer or TypeKind.FunctionPointer };
 

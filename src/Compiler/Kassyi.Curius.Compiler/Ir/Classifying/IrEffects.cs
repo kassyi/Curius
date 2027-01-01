@@ -23,6 +23,11 @@ namespace Kassyi.Curius.Compiler.Ir.Classifying;
 /// the receiver of an extension method is an argument like the others, so a by-value receiver is not written.
 /// </para>
 /// <para>
+/// The calls that no node names (an accessor of a class or an interface, the conversion of the elements of a tuple, a
+/// static constructor) come from the operations of the source, by the predicate that the syntax walk asks as well
+/// (<see cref="IrOperationWrites"/>).
+/// </para>
+/// <para>
 /// Two rules state what the IR does not know yet. An operator macro (the only user-defined operator Curius accepts) is
 /// taken as writing memory: what runs is its target, which the node does not name, so a statement that holds one stays
 /// on the syntax-based path for its split. Only calls carry a decision (<see cref="IrCall.Classification"/>); for
@@ -54,6 +59,7 @@ internal static class IrEffects
     {
         var walker = new IrEffectWalker(compilation);
         walker.AddValue(expression);
+        IrOperationWrites.AddTo(walker, expression);
         return walker.ToEffects()
             .WithThrow(IrTraps.MayTrap(expression, reading), IrTraps.EmitsCheck(expression, reading));
     }
@@ -77,6 +83,7 @@ internal static class IrEffects
     {
         var walker = new IrEffectWalker(compilation);
         var root = walker.AddLocation(expression);
+        IrOperationWrites.AddTo(walker, expression);
         if (readsValue)
         {
             walker.ReadRoot(root);
@@ -95,6 +102,7 @@ internal static class IrEffects
     {
         var walker = new IrEffectWalker(compilation);
         walker.WriteRoot(walker.AddLocation(expression));
+        IrOperationWrites.AddTo(walker, expression);
         return walker.ToEffects()
             .WithThrow(IrTraps.MayTrap(expression), IrTraps.EmitsCheck(expression, IrTrapReading.Undecided));
     }
@@ -114,6 +122,7 @@ internal static class IrEffects
     {
         var walker = new IrEffectWalker(compilation);
         walker.AddLocation(target);
+        IrOperationWrites.AddTo(walker, target, isStored: true);
         return walker.ToEffects()
             .WithThrow(IrTraps.MayTrapBeforeStore(target, reading), IrTraps.EmitsCheckBeforeStore(target, reading));
     }

@@ -52,7 +52,7 @@ internal static class CallEffects
             return self;
         }
 
-        if (!TakesReceiverVariable(method, access.Expression, walker.Model) ||
+        if (!TakesReceiverVariable(method, walker.Model.GetTypeSymbol(access.Expression)) ||
             method.ReducedFrom is { Parameters: [{ RefKind: RefKind.In or RefKind.RefReadOnlyParameter }, ..] })
         {
             walker.AddValue(access.Expression);
@@ -72,13 +72,16 @@ internal static class CallEffects
         return receiver;
     }
 
-    // Whether the member is given the variable: the receiver of a struct member, of an extension method, of
-    // extension(ref T), or of a member that a type parameter finds through its constraint
-    private static bool TakesReceiverVariable(IMethodSymbol method, ExpressionSyntax receiver, SemanticModel model) =>
+    /// <summary>
+    /// Whether the member is given the variable: the receiver of a struct member, of an extension method, of
+    /// <c>extension(ref T)</c>, or of a member that a type parameter finds through its constraint. The syntax and the IR
+    /// effects share this rule.
+    /// </summary>
+    internal static bool TakesReceiverVariable(IMethodSymbol method, ITypeSymbol? receiverType) =>
         method.ReducedFrom != null || method.ContainingType.IsValueType ||
         (method.ContainingType is { IsExtension: true } extension
             ? extension.ExtensionParameter?.RefKind == RefKind.Ref
-            : model.GetTypeSymbol(receiver) is { IsReferenceType: false });
+            : receiverType is { IsReferenceType: false });
 
     // A local function, or a delegate held by a local that a lambda initializes and nothing reassigns: it may read
     // any local it captures, and writes what its body writes (a captured local counts as any local). Any other

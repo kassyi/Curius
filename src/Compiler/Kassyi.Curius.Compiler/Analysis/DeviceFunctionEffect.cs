@@ -53,4 +53,11 @@ internal static class DeviceFunctionEffectExtensions
 
     /// <summary>Whether a call of the function keeps its place among the reads and writes of memory.</summary>
     public static bool KeepsOrder(this DeviceFunctionEffect effect) => (effect & DeviceFunctionEffect.Ordered) != 0;
+
+    /// <summary>
+    /// Whether an expression of this effect counts as a read of memory besides the reads that its parts name. The place
+    /// of an expression that writes memory is kept by the write alone.
+    /// </summary>
+    public static bool AddsMemoryRead(this DeviceFunctionEffect effect) =>
+        !effect.WritesMemory() && (effect.KeepsOrder() || (effect & DeviceFunctionEffect.ReadsMemory) != 0);
 }

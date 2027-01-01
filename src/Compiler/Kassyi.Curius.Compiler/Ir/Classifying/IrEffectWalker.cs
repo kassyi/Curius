@@ -25,6 +25,9 @@ internal sealed class IrEffectWalker(Compilation compilation)
     /// <summary>What was collected.</summary>
     public ExpressionEffects ToEffects() => new(_reads, _writes);
 
+    /// <summary>Whether memory counts as read and written already, so that no call of user code adds to it.</summary>
+    public bool ReadsAndWritesMemory => _reads.Memory && _writes.Memory;
+
     /// <summary>Marks memory as read.</summary>
     public void ReadMemory() => _reads.Memory = true;
 
@@ -220,9 +223,27 @@ internal sealed class IrEffectWalker(Compilation compilation)
         {
             AddUserCode(method);
         }
+        else if (conversion.IsImplicit && RunsUserCodeWithoutAMethod(conversion))
+        {
+            ReadMemory();
+            WriteMemory();
+        }
 
         AddValue(conversion.Operand);
     }
+
+    // A boxed struct, whose virtual methods the receiver of the box may call, and the elements of a tuple
+    // (DeviceFunctionOperationWrites.MayCallUserCode, which OperatorEffects.AddConversions asks as well). A cast is found
+    // by IrOperationWrites, as in the syntax walk
+    private static bool RunsUserCodeWithoutAMethod(IrConversion conversion) => conversion.Conversion switch
+    {
+        { Method: null, Kind: IrConversionKind.Boxing } =>
+            !DeviceFunctionOperationWrites.IsBuiltIn(conversion.Operand.Type.UnwrapNullable()),
+        { Method: null, Kind: IrConversionKind.Nullable or IrConversionKind.Other } =>
+            conversion.Operand is not IrTuple &&
+            DeviceFunctionOperationWrites.MayCallUserCode(conversion.Operand.Type, conversion.Type),
+        _ => false
+    };
 
     private void AddAssignment(IrAssignment assignment)
     {

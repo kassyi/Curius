@@ -118,7 +118,8 @@ internal static class IrTraps
         // An implicit numeric conversion never overflows, so it is checked only in name
         IrConversion c =>
             c.Conversion.Method is null && (!c.Conversion.IsChecked || IsImplicitNumeric(c)) &&
-            !ExpressionTraps.UnwrapsNullable(c.Operand.Type, c.Type),
+            !ExpressionTraps.UnwrapsNullable(c.Operand.Type, c.Type) &&
+            !ConvertsElements(c),
         // A call is a check unless its callee cannot throw (DeviceFunctionTraps), which the classify pass decided; a
         // call it has not seen keeps the rule of math alone
         IrCall call => !MayRaiseOnNullReceiver(call.Receiver) &&
@@ -132,6 +133,13 @@ internal static class IrTraps
     private static bool MayRaiseOnNullReceiver(IrExpression? receiver) =>
         receiver is not (null or IrInitializedObject or IrVariableReference { Variable.Kind: IrVariableKind.This }) &&
         ExpressionTraps.MayHoldNullReference(receiver.Type, receiver.ConstantValue);
+
+    // (byte, int) from a tuple of other types. The elements of a literal are converted by nodes of their own
+    private static bool ConvertsElements(IrConversion conversion) =>
+        (conversion.Conversion.Kind == IrConversionKind.Nullable ||
+         (conversion.Conversion.Kind == IrConversionKind.Other && conversion.Operand is not IrTuple)) &&
+        ExpressionTraps.ConvertsElements(
+            conversion.Operand.Type, conversion.Type, isExplicit: !conversion.ExistsImplicitly);
 
     // A numeric conversion of a kind C# makes implicitly, whether the source writes a cast or not
     private static bool IsImplicitNumeric(IrConversion conversion) =>

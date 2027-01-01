@@ -95,9 +95,10 @@ internal static class IrMemberEffects
             // An indexer reads memory, and writes it when its getter may change the receiver and writes memory
             walker.AddUserCode(mutatesReceiver ? property.GetMethod : null);
         }
-        else if (MemberEffects.IsUserAccessorProperty(property))
+        else if (mutatesReceiver || MemberEffects.IsUserAccessorProperty(property))
         {
-            // The getter of a computed property of a struct may read anything, and writes what DeviceFunctionEffects says
+            // The getter of a computed property of a struct, or of a property of an interface, may read anything, and
+            // writes what DeviceFunctionEffects says
             walker.AddUserCode(property.GetMethod);
         }
     }
@@ -112,9 +113,13 @@ internal static class IrMemberEffects
         EffectRoot? receiver = null;
         if (call.Receiver is { } instance)
         {
-            if (method.ContainingType.IsValueType)
+            // C# boxes the receiver of a member that a value type inherits (an enum and HasFlag)
+            var variable = instance is IrConversion { IsImplicit: true, Conversion.Kind: IrConversionKind.Boxing } boxed
+                ? boxed.Operand
+                : instance;
+            if (CallEffects.TakesReceiverVariable(method, variable.Type))
             {
-                receiver = walker.AddLocation(instance);
+                receiver = walker.AddLocation(variable);
                 walker.ReadRoot(receiver);
             }
             else
@@ -238,10 +243,11 @@ internal static class IrMemberEffects
     }
 
     // Whether a property is a location inside its struct receiver: a variable receiver that is not this, and for an
-    // indexer not a span or a pointer
+    // indexer one that returns by value, as its setter may write its struct (AliasWalk.IsPartOfReceiver)
     private static bool OwnsLocation(IrPropertyReference property, IrExpression receiver) =>
         !property.Property.IsStatic && !IsThis(receiver) && receiver.Type.IsValueType &&
-        (!property.Property.IsIndexer || receiver.Type is { IsRefLikeType: false } and not IPointerTypeSymbol);
+        (!property.Property.IsIndexer ||
+         (property.Property.RefKind == RefKind.None && !receiver.Type.IsSharedMemoryType()));
 
     /// <summary>Whether <paramref name="expression"/> names storage rather than computing a temporary
     /// value.</summary>

@@ -389,11 +389,18 @@ internal static class ExpressionTraps
     {
         var elements = conversion.GetConversion();
         return (elements.IsTupleConversion || elements.IsNullable) &&
-               (conversion.Operand.Type?.UnwrapNullable(), conversion.Type?.UnwrapNullable()) is
-                   (INamedTypeSymbol { IsTupleType: true } from, INamedTypeSymbol { IsTupleType: true } to) &&
-               !SymbolEqualityComparer.Default.Equals(from, to) &&
-               (elements.IsExplicit || DeviceFunctionOperationWrites.MayCallUserCode(elements, from, to));
+               ConvertsElements(conversion.Operand.Type, conversion.Type, elements.IsExplicit);
     }
+
+    /// <summary>
+    /// Whether the conversion of a tuple, or of a nullable one, that is no literal converts its elements by conversions
+    /// that may raise: explicit ones, or ones that may run code of the user.
+    /// </summary>
+    internal static bool ConvertsElements(ITypeSymbol? operandType, ITypeSymbol? type, bool isExplicit) =>
+        (operandType?.UnwrapNullable(), type?.UnwrapNullable()) is
+            (INamedTypeSymbol { IsTupleType: true } from, INamedTypeSymbol { IsTupleType: true } to) &&
+        !SymbolEqualityComparer.Default.Equals(from, to) &&
+        (isExplicit || DeviceFunctionOperationWrites.MayCallUserCode(from, to));
 
     // (int)n of an int? n: C# raises InvalidOperationException when n has no value
     private static bool UnwrapsNullable(IConversionOperation conversion) =>
