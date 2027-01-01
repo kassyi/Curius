@@ -51,7 +51,7 @@ public static partial class DeconstructionValues
         r[ThreadIndex.X] += y * 10 + i;
     }
 
-    // The conversions run after every value
+    // The first value is read and converted before the second one changes the variable
     [GpuKernel]
     public static void ConvertedKernel(int[] r)
     {

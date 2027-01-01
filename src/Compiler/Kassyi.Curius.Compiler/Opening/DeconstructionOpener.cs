@@ -4,7 +4,9 @@ namespace Kassyi.Curius.Compiler.Opening;
 
 /// <summary>
 /// Writes one deconstructing assignment that <see cref="DeconstructionScope"/> takes as plain statements, in the order of
-/// the C# standard (12.23.3.1): the locations of the targets from left to right, the values, the conversions, the stores.
+/// the C# standard (12.23.3.1): the locations of the targets from left to right, the values, the stores. An element of a
+/// tuple literal is converted before the next element is computed (10.2.13 makes the literal <c>((T1)e1, (T2)e2)</c>); the
+/// elements of any other tuple are converted once the tuple is there.
 /// </summary>
 /// <remarks>
 /// <c>(a[i], x) = (p, F());</c> becomes
@@ -21,7 +23,6 @@ internal sealed class DeconstructionOpener(SemanticModel model, OpenedNames name
 {
     private readonly ImmutableArray<Step>.Builder _locations = ImmutableArray.CreateBuilder<Step>();
     private readonly ImmutableArray<Step>.Builder _values = ImmutableArray.CreateBuilder<Step>();
-    private readonly ImmutableArray<Step>.Builder _conversions = ImmutableArray.CreateBuilder<Step>();
     private readonly ImmutableArray<Step>.Builder _stores = ImmutableArray.CreateBuilder<Step>();
 
     // A statement, and the part of the source that it runs, whose line it keeps; null when it runs none
@@ -39,7 +40,6 @@ internal sealed class DeconstructionOpener(SemanticModel model, OpenedNames name
         var opened = ImmutableArray.CreateBuilder<Step>();
         opened.AddRange(_locations);
         opened.AddRange(_values);
-        opened.AddRange(_conversions);
         opened.AddRange(_stores);
         if (opened.Count == 0)
         {
@@ -190,7 +190,7 @@ internal sealed class DeconstructionOpener(SemanticModel model, OpenedNames name
         if (target.Type is { } to && !((CSharpCompilation)model.Compilation).ClassifyConversion(from, to).IsIdentity)
         {
             var name = names.Next("Converted");
-            _conversions.Add(new Step(Declare(Name(to), Identifier(name), Mark(written, value))));
+            _values.Add(new Step(Declare(Name(to), Identifier(name), Mark(written, value))));
             value = IdentifierName(name);
         }
 

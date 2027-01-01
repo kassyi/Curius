@@ -31,7 +31,7 @@ public class OpenedSourcesTests
         Assert.Same(opened, OpenedSources.Of(opened));
     }
 
-    // Locations, values, conversions, stores (C# 12.23.3.1)
+    // Locations, values with their conversions, stores (C# 12.23.3.1)
     [Theory]
     [InlineData("Elements", """
         var openedArray0 = a; var openedIndex1 = i; ref readonly int openedCheck2 = ref openedArray0[openedIndex1];
@@ -60,6 +60,46 @@ public class OpenedSourcesTests
         Assert.NotNull(body);
         Assert.True(SyntaxFactory.AreEquivalent(SyntaxFactory.ParseStatement($"{{ {expected} }}"), body),
             $"{name}: {body}");
+    }
+
+    // An element of a literal is converted before the next element is computed (C# 10.2.13); a tuple that a call returns is
+    // there as a whole before its elements are converted
+    [Theory]
+    [InlineData("(x, y) = (F(1), F(2));", """
+        int openedValue0 = F(1); long openedConverted1 = openedValue0;
+        int openedValue2 = F(2); double openedConverted3 = openedValue2;
+        x = openedConverted1; y = openedConverted3;
+        """)]
+    [InlineData("(x, y) = G();", """
+        var openedValue0 = G();
+        long openedConverted1 = openedValue0.Item1; double openedConverted2 = openedValue0.Item2;
+        x = openedConverted1; y = openedConverted2;
+        """)]
+    [Scenario(TestScenario.HappyPath)]
+    public void Open_ConvertedElements_AreConvertedInTheOrderOfTheStandard(string statement, string expected)
+    {
+        var compilation = OpenedCompilations.Create($$"""
+            using Kassyi.Curius.Core;
+            public static partial class Kernels
+            {
+                [GpuDeviceFunction]
+                public static int F(int p) => p;
+
+                [GpuDeviceFunction]
+                public static (int, int) G() => (1, 2);
+
+                [GpuDeviceFunction]
+                public static void Converted(long x, double y)
+                {
+                    {{statement}}
+                }
+            }
+            """);
+
+        var body = OpenedCompilations.Open(compilation, "Converted").Body;
+
+        Assert.NotNull(body);
+        Assert.True(SyntaxFactory.AreEquivalent(SyntaxFactory.ParseStatement($"{{ {expected} }}"), body), $"{body}");
     }
 
     // The calls and the statement behind them stay on their lines, and the method behind them is found
