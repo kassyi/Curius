@@ -303,6 +303,7 @@ public class ConditionalEvaluationRewriter(LoweringTempNames? names = null, Sema
             new SyntaxAnnotation(LoweringAnnotations.ArgumentTempAnnotationKind)));
         return SyntaxFactory.IdentifierName(name)
             .WithSpilledTypeSpanFrom(part, compilation)
+            .WithAdditionalAnnotations(new SyntaxAnnotation(LoweringAnnotations.ArgumentTempAnnotationKind))
             .WithTriviaFrom(part);
     }
 

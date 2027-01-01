@@ -53,14 +53,15 @@ internal readonly record struct DeconstructionConversion(ITypeSymbol Source, ITy
     /// </summary>
     public void AddOperatorEffects(SemanticModel model, ImmutableArray<ExpressionEffects>.Builder effects)
     {
-        if (Target is null)
-        {
-            return;
-        }
-
         // Most conversions run no operator, so the builder is made by the first one
         ImmutableArray<IMethodSymbol>.Builder? operators = null;
-        var from = Cast ?? Source;
+        var from = Source;
+        if (Cast is not null)
+        {
+            TupleConversions.AddUserDefinedOperators(from, Cast, model.Compilation, ref operators);
+            from = Cast;
+        }
+
         if (!Common.IsDefault)
         {
             foreach (var common in Common)
@@ -70,7 +71,11 @@ internal readonly record struct DeconstructionConversion(ITypeSymbol Source, ITy
             }
         }
 
-        TupleConversions.AddUserDefinedOperators(from, Target, model.Compilation, ref operators);
+        if (Target is not null)
+        {
+            TupleConversions.AddUserDefinedOperators(from, Target, model.Compilation, ref operators);
+        }
+
         for (var i = 0; operators is not null && i < operators.Count; i++)
         {
             effects.Add(ExpressionEffects.OfCall(operators[i], null, model));

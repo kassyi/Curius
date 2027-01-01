@@ -142,7 +142,7 @@ internal static class OperatorMacroCallPlanner
 
     // Whether the check of the element that receives the result shows when it runs before <operand>
     private static bool RunsBeforeStoreCheck(in ExpressionEffects operand) =>
-        operand.EmitsCheck || operand.Writes.Memory;
+        operand.EmitsCheck || operand.Writes.KeepsPlace;
 
     // Whether finding the location of the result, which C# does first, interferes with an operand or runs a check as an
     // operand does
@@ -206,8 +206,11 @@ internal static class OperatorMacroCallPlanner
         ExpressionEffects[] effects, SemanticModel model)
     {
         var test = macro.Test ?? throw new InvalidOperationException("The operator macro is not a && or ||.");
-        var spillsTarget = call.Result.Expression != null &&
-                           !effects[(int)MacroOperandRole.Result].IsEmpty && MustFindTargetFirst(effects);
+        var target = effects[(int)MacroOperandRole.Result];
+        // operator true / false runs before the target is used too
+        var spillsTarget = call.Result.Expression != null && !target.IsEmpty &&
+                           (MustFindTargetFirst(effects) ||
+                            target.InterferesWith(ExpressionEffects.OfCall(test, null, model)));
         var spillsRight = LastOperandBeforeStoreCheck(call, effects, model) >= (int)MacroOperandRole.Right;
         return new MacroConditionalPlan(test, IsPassedByReference(test.Parameters[0]), spillsTarget, spillsRight);
     }

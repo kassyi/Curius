@@ -60,13 +60,13 @@ internal static class DeviceFunctionBodies
 
     /// <summary>
     /// The operations of the syntax that runs when <paramref name="method"/> is called; <see langword="false"/> when the
-    /// compilation does not have it.
+    /// compilation does not have it, or when it names other parameters (<see cref="NamesOtherParameters"/>).
     /// </summary>
     internal static bool TryGetOperations(IMethodSymbol method, Compilation compilation,
         out ImmutableArray<IOperation> roots)
     {
         roots = ImmutableArray<IOperation>.Empty;
-        if (!TryGet(method, compilation, out var bodies))
+        if (NamesOtherParameters(method) || !TryGet(method, compilation, out var bodies))
         {
             return false;
         }
@@ -89,13 +89,25 @@ internal static class DeviceFunctionBodies
 
     /// <summary>The definition of <paramref name="method"/> whose parameters its body names.</summary>
     /// <remarks>
-    /// [WHY] The parts of a partial method have parameters of their own, and the body names those of its part.
+    /// [WHY] The parts of a partial method have parameters of their own, and the body names those of its part. So does a
+    /// static member of an extension block and the method that a call through the class around the block names. That of
+    /// an instance member takes the receiver first, so its parameters do not line up: it stays as it is, and
+    /// <see cref="NamesOtherParameters"/> tells it.
     /// </remarks>
     internal static IMethodSymbol GetMethodWithBody(IMethodSymbol method)
     {
         var definition = (method.ReducedFrom ?? method).OriginalDefinition;
+        var declared = ExtensionBlocks.GetDeclaredMember(definition);
+        definition = declared.IsStatic ? declared : definition;
         return definition.PartialImplementationPart ?? definition;
     }
+
+    /// <summary>
+    /// Whether the body of <paramref name="definition"/> (<see cref="GetMethodWithBody"/>) names other parameters than
+    /// those of the symbol, so that no search of the body finds a use of them.
+    /// </summary>
+    internal static bool NamesOtherParameters(IMethodSymbol definition) =>
+        !SymbolEqualityComparer.Default.Equals(ExtensionBlocks.GetDeclaredMember(definition), definition);
 
     // A [GpuDeviceFunction], a member of a struct that Curius defines on the device, or a local function
     private static bool IsFunctionWithBody(IMethodSymbol method, SyntaxNode syntax) =>
@@ -127,6 +139,13 @@ internal static class DeviceFunctionBodies
                 case FieldDeclarationSyntax field when !field.Modifiers.Any(SyntaxKind.StaticKeyword) &&
                                                        !field.Modifiers.Any(SyntaxKind.ConstKeyword):
                     foreach (var variable in field.Declaration.Variables)
+                    {
+                        AddNonNull(bodies, variable.Initializer);
+                    }
+
+                    break;
+                case EventFieldDeclarationSyntax raised when !raised.Modifiers.Any(SyntaxKind.StaticKeyword):
+                    foreach (var variable in raised.Declaration.Variables)
                     {
                         AddNonNull(bodies, variable.Initializer);
                     }

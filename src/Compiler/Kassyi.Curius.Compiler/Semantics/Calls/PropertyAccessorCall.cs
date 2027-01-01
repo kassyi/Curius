@@ -53,7 +53,8 @@ internal static class PropertyAccessorCall
     /// <summary>
     /// Whether the getter of <paramref name="property"/> is a <c>const</c> member function: a <c>readonly</c> getter
     /// (of a <c>readonly</c> struct, or marked <c>readonly</c>), or one that writes nothing the caller can see
-    /// (<see cref="DeviceFunctionEffects"/>). Any other getter may change its receiver (#610). A <c>ref</c> getter
+    /// (<see cref="DeviceFunctionEffects"/>) and makes no writable reference to its struct
+    /// (<see cref="ConstReceivers"/>). Any other getter may change its receiver (#610). A <c>ref</c> getter
     /// marked <c>[UnscopedRef]</c> hands out a reference to a field of the receiver itself, which a <c>const</c>
     /// member function cannot return as a writable reference, so it counts as writing unless it is <c>readonly</c>.
     /// </summary>
@@ -61,7 +62,8 @@ internal static class PropertyAccessorCall
         property.GetMethod is not { } getter ||
         getter.IsReadOnly ||
         (!ReturnsReceiverMemory(property) &&
-         DeviceFunctionEffects.Classify(getter, compilation) == DeviceFunctionEffect.None);
+         !DeviceFunctionEffects.Classify(getter, compilation).Writes() &&
+         ConstReceivers.IsOnlyRead(getter, compilation));
 
     /// <summary>
     /// Whether the getter of <paramref name="property"/> returns a reference to a field of its receiver (a <c>ref</c>

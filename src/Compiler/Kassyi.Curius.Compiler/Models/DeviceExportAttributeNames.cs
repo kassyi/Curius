@@ -65,6 +65,7 @@ internal static class DeviceExportAttributeNames
         public const string ReachesDynamicSharedMemory = "ReachesDynamicSharedMemory";
         public const string DynamicSharedMemorySites = "DynamicSharedMemorySites";
         public const string Effect = "Effect";
+        public const string EscapingReferences = "EscapingReferences";
         public const string ManagedStateMachine = "ManagedStateMachine";
         public const string PrivateManagedFrame = "PrivateManagedFrame";
         public const string ManagedVersion = "ManagedVersion";

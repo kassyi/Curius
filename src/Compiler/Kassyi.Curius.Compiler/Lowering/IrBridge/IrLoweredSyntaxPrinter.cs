@@ -521,6 +521,9 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
         return temporary.Kind switch
         {
             IrTemporaryKind.Reference => LoweringSyntax.ReferenceTo(temporary.Name, temporary.Origin, compilation),
+            // Holds the value with its conversions applied
+            IrTemporaryKind.Argument => name.WithSpilledTypeSpanFrom(temporary.Origin, compilation)
+                .WithAdditionalAnnotations(new SyntaxAnnotation(LoweringAnnotations.ArgumentTempAnnotationKind)),
             _ => name.WithSpilledTypeSpanFrom(temporary.Origin, compilation)
         };
     }

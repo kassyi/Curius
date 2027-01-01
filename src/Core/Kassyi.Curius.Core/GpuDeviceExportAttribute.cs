@@ -209,6 +209,12 @@ public sealed class GpuDeviceExportAttribute : Attribute
     public int DivergentExitOnlyParameters { get; set; }
 
     /// <summary>
+    /// Gets or sets the references that the device function may keep or hand on after it returns: the lowest bit for the
+    /// struct it runs on, then one bit per parameter (past the 30th sharing the last bit). The default is all of them.
+    /// </summary>
+    public int EscapingReferences { get; set; } = -1;
+
+    /// <summary>
     /// Gets or sets whether some threads may leave the device function early before a barrier even with uniform
     /// arguments; a barrier of the caller after the call then diverges.
     /// </summary>

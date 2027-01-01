@@ -147,10 +147,14 @@ internal static class StackLinqHelper
             for (var j = i + 1; j < args.Count; j++)
             {
                 var paramJ = symbol.FindParameter(args, j);
-                if (paramJ is not null &&
-                    paramI.Ordinal > paramJ.Ordinal &&
-                    ExpressionEffects.Of(args[i].Expression, semanticModel)
-                        .InterferesWith(ExpressionEffects.Of(args[j].Expression, semanticModel)))
+                if (paramJ is null || paramI.Ordinal <= paramJ.Ordinal)
+                {
+                    continue;
+                }
+
+                var first = ExpressionEffects.Of(args[i].Expression, semanticModel);
+                var later = ExpressionEffects.Of(args[j].Expression, semanticModel);
+                if (first.InterferesWith(later) || first.CheckInterferesWith(later))
                 {
                     return true;
                 }

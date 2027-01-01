@@ -31,7 +31,9 @@ namespace Kassyi.Curius.Compiler.Analysis;
 /// division, a checked operation, the value of a <c>Nullable&lt;T&gt;</c>, a call) is ordered only against a write to
 /// <see cref="VariableSet.Memory"/> in another operand (<see cref="ThrowInterferesWith"/>), never against a read, which
 /// leaves nothing to see after the exception. A write to a local is left out as well: a kernel has no <c>try</c>
-/// (CURI0038), so a thread that throws ends there, and its locals with it. Two operands that each run a check the
+/// (CURI0038), so a thread that throws ends there, and its locals with it. The one local that is still read is the
+/// variable of a <c>using</c>, whose <c>Dispose</c> runs as the exception leaves its scope: it is
+/// <see cref="VariableSet.Memory"/> (<see cref="AliasWalk"/>). Two operands that each run a check the
 /// emitted C++ writes are ordered by <see cref="CheckInterferesWith"/>, which only the forms that ask
 /// <c>OperandEvaluationOrder.LastSequencedOperand</c> read, and two arguments of a call by
 /// <see cref="ArgumentCheckInterferesWith"/> (<c>OperandEvaluationOrder.MustSequenceArguments</c>).
@@ -74,6 +76,7 @@ internal readonly struct ExpressionEffects(VariableSet reads, VariableSet writes
     {
         var walker = new EffectWalker(model);
         walker.AddValue(expression);
+        walker.AddOperationWrites(expression);
         var mayThrow = ExpressionTraps.MayTrap(expression, model);
         return new ExpressionEffects(walker.Reads, walker.Writes, mayThrow,
             mayThrow && ExpressionTraps.EmitsCheck(expression, model));
@@ -85,10 +88,16 @@ internal readonly struct ExpressionEffects(VariableSet reads, VariableSet writes
     /// With <paramref name="readsValue"/> the location is also read (the target of a compound assignment). An element
     /// of an array is checked as it is named (a <c>ref</c> argument, the target of a compound assignment).
     /// </summary>
-    public static ExpressionEffects OfLocation(ExpressionSyntax expression, SemanticModel model, bool readsValue = false)
+    /// <param name="isStored">
+    /// Whether the expression is the target of a store (a part of a deconstruction): the accessor of a property that it
+    /// names runs with the store, not here.
+    /// </param>
+    public static ExpressionEffects OfLocation(ExpressionSyntax expression, SemanticModel model, bool readsValue = false,
+        bool isStored = false)
     {
         var walker = new EffectWalker(model);
         var root = walker.AddLocation(expression);
+        walker.AddOperationWrites(expression, isStored);
         if (readsValue)
         {
             walker.AddRead(root);
@@ -108,6 +117,7 @@ internal readonly struct ExpressionEffects(VariableSet reads, VariableSet writes
     {
         var walker = new EffectWalker(model);
         walker.AddLocation(target);
+        walker.AddOperationWrites(target, isStored: true);
         var mayThrow = ExpressionTraps.MayTrapBeforeStore(target, model);
         return new ExpressionEffects(walker.Reads, walker.Writes, mayThrow,
             mayThrow && ExpressionTraps.EmitsCheckBeforeStore(target, model));
@@ -143,6 +153,18 @@ internal readonly struct ExpressionEffects(VariableSet reads, VariableSet writes
         var reads = default(VariableSet);
         reads.AddRoot(walker.AddLocation(expression));
         return reads;
+    }
+
+    /// <summary>
+    /// What storing a value in <paramref name="target"/>, a part of a deconstruction, changes: the variable that the
+    /// location belongs to (<see cref="RootOf"/>), and memory when the setter of a property may write it.
+    /// </summary>
+    public static VariableSet OfStore(ExpressionSyntax target, SemanticModel model)
+    {
+        // Without isStored the accessor that the deconstruction calls counts as a part of the target
+        var walker = new EffectWalker(model);
+        walker.AddOperationWrites(target);
+        return RootOf(target, model).Union(walker.Writes);
     }
 
     /// <summary>
@@ -186,13 +208,14 @@ internal readonly struct ExpressionEffects(VariableSet reads, VariableSet writes
     public bool IsReboundBy(in ExpressionEffects later) => Reads.OverlapsBinding(later.Writes);
 
     /// <summary>
-    /// Whether one of the two operands writes <see cref="VariableSet.Memory"/> and the other may throw
+    /// Whether one of the two operands writes <see cref="VariableSet.Memory"/>, or keeps its place as one that does
+    /// (<see cref="VariableSet.Ordered"/>, a loop that may not end), and the other may throw
     /// (<see cref="MayThrow"/>): evaluated in the other order, the write would be lost before the exception or made
     /// although the exception comes first (#1786 (a throwing check in a later operand runs before an earlier call on
     /// MSVC)). Two reads, a read and a check, or a check and a write to a local never interfere this way.
     /// </summary>
     public bool ThrowInterferesWith(in ExpressionEffects later) =>
-        (Writes.Memory && later.MayThrow) || (MayThrow && later.Writes.Memory);
+        (Writes.KeepsPlace && later.MayThrow) || (MayThrow && later.Writes.KeepsPlace);
 
     /// <summary>
     /// Whether this operand and <paramref name="later"/> each run a check that the emitted C++ writes

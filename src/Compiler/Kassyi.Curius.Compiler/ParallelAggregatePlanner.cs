@@ -195,8 +195,9 @@ internal static class ParallelAggregatePlanner
     }
 
     // [WHY] The shared form calls each lambda once per element instead of once per element per thread; the result is the
-    // same only when the lambdas are expressions that write nothing (the number of lambda calls is not part of the
-    // promise of AsParallel(): docs/spec/en/03_bcl_api/linq/ParallelStackEnumerable.md, "In kernels")
+    // same only when the lambdas are expressions that write nothing but variables of their own (the number of lambda
+    // calls is not part of the promise of AsParallel(): docs/spec/en/03_bcl_api/linq/ParallelStackEnumerable.md, "In
+    // kernels")
     private static bool HasSideEffect(in StackLinqChain chain, SemanticModel model)
     {
         foreach (var stage in chain.Stages)
@@ -209,7 +210,7 @@ internal static class ParallelAggregatePlanner
 
             var argument = StackLinqHelper.GetLambdaArgument(stage.Invocation, stage.Symbol).Expression;
             if (argument is not LambdaExpressionSyntax { ExpressionBody: { } body } ||
-                !ExpressionEffects.Of(body, model).Writes.IsEmpty)
+                ExpressionEffects.Of(body, model).Writes.ReachesOutside(body))
             {
                 return true;
             }

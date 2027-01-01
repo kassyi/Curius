@@ -135,7 +135,7 @@ internal sealed record ReceiverParts(
             var isReplaced = use.Parent is ISimpleAssignmentOperation assignment && assignment.Target == use &&
                              (assignment.IsRef || !IsReferenceField(use));
             Add(path, reads: !isReplaced,
-                canChange && VariableUses.Follow(reference, static _ => true, out _) != VariableUse.Read);
+                canChange && !VariableUses.Follow(reference, static _ => true, out _).OnlyReads());
         }
 
         // A member that runs on the use; whether there is one

@@ -189,7 +189,8 @@ internal static class DeviceFunctionRecords
             ReachesGridBarrier: SuspensionAnalysis.ReachesGridBarrierOnStack(method, compilation),
             MayThrow: DeviceFunctionTraps.MayThrow(method, compilation),
             StaticSharedMemorySites: StaticSharedMemoryAnalysis.GetRecordedSites(method, compilation),
-            RunsMemberWithoutManagedCopy: ManagedMemberCopies.FindLaunchBlock(method, compilation) is not null);
+            RunsMemberWithoutManagedCopy: ManagedMemberCopies.FindLaunchBlock(method, compilation) is not null,
+            EscapingReferences: ReferenceHandOffs.GetRecordedReferences(method, compilation));
 
         return new DeviceExportRecord(
             DeviceExportRecord.FunctionKind,

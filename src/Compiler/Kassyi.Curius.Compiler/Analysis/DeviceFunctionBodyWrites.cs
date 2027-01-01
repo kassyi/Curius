@@ -64,13 +64,13 @@ internal static class DeviceFunctionBodyWrites
         foreach (var call in ImplicitAddCalls.Of(node, model))
         {
             var added = Classify(GetDefinition(call.Add), compilation, visiting);
-            effect = Max(effect, added == DeviceFunctionEffect.RefParameters ? DeviceFunctionEffect.None : added);
+            effect = Max(effect, added.WritesOnlyParameters() ? DeviceFunctionEffect.None : added);
             if (call.ItemConversion is { } conversion)
             {
                 // The item is a copy that the conversion takes by value, as a written conversion of it
                 var converted = Classify(GetDefinition(conversion), compilation, visiting);
                 effect = Max(effect,
-                    converted == DeviceFunctionEffect.RefParameters ? DeviceFunctionEffect.None : converted);
+                    converted.WritesOnlyParameters() ? DeviceFunctionEffect.None : converted);
             }
         }
 
@@ -96,7 +96,7 @@ internal static class DeviceFunctionBodyWrites
         }
 
         var effect = Classify(GetDefinition(dispose), compilation, visiting);
-        if (effect != DeviceFunctionEffect.RefParameters)
+        if (!effect.WritesOnlyParameters())
         {
             return effect;
         }
@@ -170,7 +170,7 @@ internal static class DeviceFunctionBodyWrites
         HashSet<IMethodSymbol> visiting)
     {
         var effect = Classify(GetDefinition(callee), compilation, visiting);
-        if (effect != DeviceFunctionEffect.RefParameters)
+        if (!effect.WritesOnlyParameters())
         {
             return effect;
         }
@@ -252,7 +252,7 @@ internal static class DeviceFunctionBodyWrites
                      SymbolEqualityComparer.Default.Equals(GetDefinition(callee), GetDefinition(method))
             ? DeviceFunctionEffect.RefParameters
             : Classify(GetDefinition(callee), compilation, visiting);
-        if (effect != DeviceFunctionEffect.RefParameters)
+        if (!effect.WritesOnlyParameters())
         {
             return effect;
         }
@@ -367,9 +367,11 @@ internal static class DeviceFunctionBodyWrites
     private static bool IsOwnParameter(IParameterSymbol parameter, IMethodSymbol method, SyntaxNode body) =>
         parameter.ContainingSymbol.OriginalDefinition.IsEqualTo(method) || IsDeclaredIn(parameter, body);
 
-    // A local of the function itself, lambdas and local functions inside it included (a captured local of an
-    // enclosing function is the caller's)
-    private static bool IsDeclaredIn(ISymbol variable, SyntaxNode body) =>
+    /// <summary>
+    /// Whether <paramref name="variable"/> is declared in <paramref name="body"/>, the lambdas and local functions inside
+    /// it included (a captured local of an enclosing function is the caller's).
+    /// </summary>
+    public static bool IsDeclaredIn(ISymbol variable, SyntaxNode body) =>
         variable.DeclaringSyntaxReferences
             .AsStackEnumerable()
             .Any(body, static (reference, b) => reference.SyntaxTree == b.SyntaxTree && b.FullSpan.Contains(reference.Span));

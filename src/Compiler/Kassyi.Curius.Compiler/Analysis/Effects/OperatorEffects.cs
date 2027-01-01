@@ -9,16 +9,45 @@ internal static class OperatorEffects
     // A user-defined conversion of the value (implicit, or the operator of a cast) is a call of user code
     public static void AddConversions(ref EffectWalker walker, ExpressionSyntax expression)
     {
-        var model = walker.Model;
-        if (model.GetSafeConversion(expression) is { IsUserDefined: true, MethodSymbol: { } conversion })
+        AddConversions(ref walker, walker.Model, expression);
+        foreach (var (model, place) in walker.Model.GetReplacedPlaces(expression))
         {
-            walker.AddUserCode(conversion);
+            AddConversions(ref walker, model, place);
         }
 
         if (expression is CastExpressionSyntax &&
-            model.GetSymbol(expression) is IMethodSymbol { MethodKind: MethodKind.Conversion } castOperator)
+            walker.Model.GetSymbol(expression) is IMethodSymbol { MethodKind: MethodKind.Conversion } castOperator)
         {
             walker.AddUserCode(castOperator);
+        }
+    }
+
+    private static void AddConversions(ref EffectWalker walker, SemanticModel model, ExpressionSyntax expression)
+    {
+        var converted = model.GetSafeConversion(expression);
+        if (converted is { IsUserDefined: true, MethodSymbol: { } conversion })
+        {
+            walker.AddUserCode(conversion);
+        }
+        else if ((converted.IsTupleConversion || converted.IsNullable || converted.IsBoxing) &&
+                 DeviceFunctionOperationWrites.MayCallUserCode(converted, model.GetTypeSymbol(expression),
+                     model.GetConvertedTypeSymbol(expression)))
+        {
+            walker.Reads.Memory = true;
+            walker.Writes.Memory = true;
+        }
+    }
+
+    // The operator true that s ? a : b calls on a struct without a conversion to bool, which no syntax spells
+    public static void AddTruthTest(ref EffectWalker walker, ConditionalExpressionSyntax conditional)
+    {
+        if (walker.Model.GetSafeOperation(conditional) is
+            Microsoft.CodeAnalysis.Operations.IConditionalOperation
+            {
+                Condition: Microsoft.CodeAnalysis.Operations.IUnaryOperation { OperatorMethod: { } test }
+            })
+        {
+            walker.AddUserCode(test);
         }
     }
 
@@ -84,6 +113,14 @@ internal static class OperatorEffects
         {
             // r = ref p binds r, which every later use of r as a location reads
             walker.Writes.Add(variable);
+        }
+
+        // x.T = ref y: the reference is a part of x, unlike the variable that it refers to
+        if (assignment.Right is RefExpressionSyntax &&
+            assignment.Left.UnwrapParentheses() is MemberAccessExpressionSyntax field &&
+            walker.Model.GetSymbol(field) is IFieldSymbol { IsStatic: false })
+        {
+            walker.AddWrite(walker.AddReceiver(field.Expression));
         }
 
         AddAccessorCalls(ref walker, assignment.Left,

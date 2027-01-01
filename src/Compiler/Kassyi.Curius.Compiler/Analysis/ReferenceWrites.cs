@@ -89,6 +89,20 @@ internal sealed class ReferenceWrites
                 outcome = VariableUses.Follow(call, WritesReceiver, out use,
                     refersToVariable: call.TargetMethod.RefKind == RefKind.None);
             }
+            else if (outcome == VariableUse.Taken && made is ISimpleAssignmentOperation
+                     {
+                         IsRef: true, Target: ILocalReferenceOperation
+                     } rebinding && rebinding.Value == use)
+            {
+                // F(ref (r = ref v)): when F only reads, what is done with r later decides
+                if (Follow(rebinding, refersToVariable: false, out var last) == VariableUse.Read)
+                {
+                    return VariableUse.Stored;
+                }
+
+                use = last;
+                return VariableUse.Changed;
+            }
             else
             {
                 break;
@@ -97,7 +111,7 @@ internal sealed class ReferenceWrites
 
         return outcome switch
         {
-            VariableUse.Read => VariableUse.Read,
+            VariableUse.Read or VariableUse.TakenReadOnly => VariableUse.Read,
             VariableUse.Stored => VariableUse.Stored,
             VariableUse.Taken when !WritesTaken(use) => VariableUse.Read,
             _ => VariableUse.Changed
@@ -238,15 +252,16 @@ internal sealed class ReferenceWrites
 
     private bool ScanBodies(ISymbol variable, IMethodSymbol method)
     {
+        if (DeviceFunctionBodies.NamesOtherParameters(method))
+        {
+            return true;
+        }
+
         if (!DeviceFunctionBodies.TryGet(method, _compilation, out var bodies))
         {
-            return DeviceFunctionEffects.Classify(method, _compilation) switch
-            {
-                DeviceFunctionEffect.None => false,
-                DeviceFunctionEffect.RefParameters => variable is not IParameterSymbol parameter ||
-                                                      WritesParameter(parameter, method),
-                _ => true
-            };
+            var effect = DeviceFunctionEffects.Classify(method, _compilation);
+            return effect.WritesMemory() ||
+                   (effect.Writes() && (variable is not IParameterSymbol parameter || WritesParameter(parameter, method)));
         }
 
         foreach (var body in bodies)

@@ -27,26 +27,60 @@ internal struct EffectWalker(SemanticModel model)
     public void AddUserCode(IMethodSymbol? first, IMethodSymbol? second = null)
     {
         Reads.Memory = true;
-        if (DeviceFunctionEffects.WritesMemory(first, model.Compilation) ||
-            DeviceFunctionEffects.WritesMemory(second, model.Compilation))
+        foreach (var called in (ReadOnlySpan<IMethodSymbol?>)[first, second])
         {
-            Writes.Memory = true;
+            if (called is not null)
+            {
+                AddMemoryEffect(DeviceFunctionEffects.Classify(called, model.Compilation));
+            }
         }
     }
 
+    // What a callee does to memory: it writes any, or only keeps its place
+    public void AddMemoryEffect(DeviceFunctionEffect effect)
+    {
+        Writes.Memory |= effect.WritesMemory();
+        Writes.Ordered |= effect.KeepsOrder() && !effect.WritesMemory();
+    }
+
+    // What the walk of the operations finds and the cases below do not list: the calls that no syntax spells, which may
+    // read anything, and what they write
+    public void AddOperationWrites(ExpressionSyntax expression, bool isStored = false)
+    {
+        if (DeviceFunctionEffects.UseSyntaxWalk || (Writes.Memory && Reads.Memory))
+        {
+            return;
+        }
+
+        var effect = DeviceFunctionOperationWrites.ClassifyExpression(expression, Model, isStored);
+        if (effect.WritesMemory() && !Writes.Memory)
+        {
+            OnOperationOnly?.Invoke(expression);
+        }
+
+        // The place of an expression that writes memory is kept by the write alone
+        Reads.Memory |= !effect.WritesMemory() &&
+                        (effect.KeepsOrder() || (effect & DeviceFunctionEffect.ReadsMemory) != 0);
+        AddMemoryEffect(effect);
+    }
+
+    internal static Action<ExpressionSyntax>? OnOperationOnly;
+
     public void AddValue(ExpressionSyntax expression)
     {
+        // The conversion of a constant to a struct runs the operator
+        OperatorEffects.AddConversions(ref this, expression);
         if (model.GetSafeConstantValue(expression).HasValue)
         {
             return;
         }
 
-        OperatorEffects.AddConversions(ref this, expression);
         switch (expression)
         {
             case LiteralExpressionSyntax or DefaultExpressionSyntax or SizeOfExpressionSyntax or
                 TypeOfExpressionSyntax or LambdaExpressionSyntax or AnonymousMethodExpressionSyntax or
-                DeclarationExpressionSyntax or BaseExpressionSyntax or PredefinedTypeSyntax:
+                DeclarationExpressionSyntax or BaseExpressionSyntax or PredefinedTypeSyntax or
+                OmittedArraySizeExpressionSyntax:
                 return;
             case ParenthesizedExpressionSyntax or CastExpressionSyntax or CheckedExpressionSyntax:
                 AddValue(GetOperand(expression));
@@ -60,6 +94,17 @@ internal struct EffectWalker(SemanticModel model)
             case IdentifierNameSyntax identifier:
                 MemberEffects.AddIdentifier(ref this, identifier);
                 return;
+            // new int[n], stackalloc int[n]: the type holds the lengths
+            case ArrayTypeSyntax array:
+                foreach (var rank in array.RankSpecifiers)
+                {
+                    AddChildren(rank);
+                }
+
+                return;
+            // The name of a type or of a generic method
+            case TypeSyntax:
+                return;
             case MemberAccessExpressionSyntax access:
                 AddMemberAccess(access);
                 return;
@@ -68,6 +113,10 @@ internal struct EffectWalker(SemanticModel model)
                 return;
             case AssignmentExpressionSyntax assignment:
                 OperatorEffects.AddAssignment(ref this, assignment);
+                return;
+            case ConditionalExpressionSyntax conditional:
+                OperatorEffects.AddTruthTest(ref this, conditional);
+                AddChildren(conditional);
                 return;
             case InvocationExpressionSyntax invocation:
                 CallEffects.AddInvocation(ref this, invocation);
@@ -107,8 +156,27 @@ internal struct EffectWalker(SemanticModel model)
             case var keyword when FieldKeywordExpression.TryGetBackingField(keyword, model, out var backingField):
                 AddRead(LocationEffects.RootOfSymbol(ref this, backingField));
                 return;
+            // a?[i] reads the element, a?.X the member; the array before the ? is a child of the conditional access
+            case ElementBindingExpressionSyntax element:
+                AddArgumentValues(element.ArgumentList.Arguments);
+                Reads.Memory = true;
+                return;
+            case MemberBindingExpressionSyntax:
+                Reads.Memory = true;
+                return;
+            // Evaluating these evaluates their operands and reads nothing else. The operators and conversions of the user
+            // in them are calls that AddOperationWrites finds
+            case BinaryExpressionSyntax or TupleExpressionSyntax or ConditionalAccessExpressionSyntax or
+                SwitchExpressionSyntax or IsPatternExpressionSyntax or InitializerExpressionSyntax or
+                ArrayCreationExpressionSyntax or ImplicitArrayCreationExpressionSyntax or
+                StackAllocArrayCreationExpressionSyntax or ImplicitStackAllocArrayCreationExpressionSyntax or
+                RangeExpressionSyntax or InterpolatedStringExpressionSyntax or ThrowExpressionSyntax or
+                ImplicitElementAccessSyntax:
+                AddChildren(expression);
+                return;
             default:
                 AddChildren(expression);
+                Reads.Memory = true;
                 return;
         }
     }
@@ -131,6 +199,11 @@ internal struct EffectWalker(SemanticModel model)
             if (child is ExpressionSyntax expression)
             {
                 AddValue(expression);
+            }
+            // e is var y, (var a, _): the pattern writes y
+            else if (child is SingleVariableDesignationSyntax { Parent: not DeclarationExpressionSyntax } variable)
+            {
+                AddWrite(LocationEffects.AddDeclaration(ref this, variable));
             }
             else if (child is not TypeSyntax)
             {
@@ -190,7 +263,9 @@ internal struct EffectWalker(SemanticModel model)
     /// </summary>
     public EffectRoot AddReceiver(ExpressionSyntax receiver)
     {
-        if (!MemberEffects.IsGetterCall(receiver, model))
+        // A user-defined conversion (of a value that an in parameter takes) makes a value as a getter does
+        if (!MemberEffects.IsGetterCall(receiver, model) &&
+            model.GetSafeConversion(receiver) is not { IsUserDefined: true })
         {
             return AddLocation(receiver);
         }

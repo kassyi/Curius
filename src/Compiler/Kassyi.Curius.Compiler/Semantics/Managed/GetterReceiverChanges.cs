@@ -98,7 +98,7 @@ internal static class GetterReceiverChanges
         foreach (var operation in root.DescendantsAndSelf())
         {
             if (IsInstanceReference(operation, type) &&
-                VariableUses.Follow(operation, GetterChanges, out _) != VariableUse.Read)
+                !VariableUses.Follow(operation, GetterChanges, out _).OnlyReads())
             {
                 return true;
             }

@@ -50,6 +50,38 @@ internal static class ExtensionBlocks
         method.AssociatedExtensionImplementation ?? method;
 
     /// <summary>
+    /// The member of an extension block that C# compiles to <paramref name="method"/>, which is what a call through the
+    /// class around the block names (<c>Ext.M(ref x)</c>); <paramref name="method"/> itself when it is no such
+    /// implementation.
+    /// </summary>
+    public static IMethodSymbol GetDeclaredMember(IMethodSymbol method)
+    {
+        if (method is not { IsImplicitlyDeclared: true, IsStatic: true, ContainingType: { IsStatic: true } host })
+        {
+            return method;
+        }
+
+        foreach (var block in host.GetTypeMembers())
+        {
+            if (!IsExtensionBlock(block))
+            {
+                continue;
+            }
+
+            foreach (var member in block.GetMembers())
+            {
+                if (member is IMethodSymbol declared &&
+                    SymbolEqualityComparer.Default.Equals(declared.AssociatedExtensionImplementation, method))
+                {
+                    return declared;
+                }
+            }
+        }
+
+        return method;
+    }
+
+    /// <summary>
     /// How a call written on a receiver (<c>x.M()</c>, <c>x.P</c>) passes the receiver to <paramref name="member"/>:
     /// the kind of the first parameter of an extension method, or of the parameter of the extension block around an
     /// instance member. <see cref="RefKind.None"/> for a value, and for a member that is no extension.

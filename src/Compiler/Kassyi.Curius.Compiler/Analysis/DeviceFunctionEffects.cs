@@ -52,7 +52,7 @@ internal static class DeviceFunctionEffects
     /// (<see cref="DeviceFunctionEffect.Memory"/>).
     /// </summary>
     public static bool WritesMemory(IMethodSymbol? method, Compilation compilation) =>
-        method != null && Classify(method, compilation) == DeviceFunctionEffect.Memory;
+        method != null && Classify(method, compilation).WritesMemory();
 
     // The declaration of a constructed generic method, or the static method of a reduced extension call
     internal static IMethodSymbol GetDefinition(IMethodSymbol method) => (method.ReducedFrom ?? method).OriginalDefinition;
@@ -71,18 +71,32 @@ internal static class DeviceFunctionEffects
             return DeviceFunctionEffect.Memory;
         }
 
-        var effect = DeviceFunctionBodies.TryGet(definition, compilation, out var bodies)
+        // What overrides a virtual method, or implements the member of an interface, may do more than its body or declaration
+        var effect = definition.IsVirtual || definition.IsAbstract || IsOpenOverride(definition) ||
+                     (!UseSyntaxWalk && RunsStaticConstructor(definition))
+            ? DeviceFunctionEffect.Memory
+            : FindMacroTargets(definition) is { IsEmpty: false } targets
+            ? ClassifyMacro(definition, targets, compilation, visiting)
+            : DeviceFunctionBodies.TryGet(definition, compilation, out var bodies)
             ? ClassifyBodies(definition, bodies, compilation, visiting)
+            // A function whose body stands here but is not compiled for the device: its declaration does not say what it does
+            : HasBodyInSource(definition, compilation)
+            ? DeviceFunctionEffect.Memory
             : ImportedDeviceFunctionEffects.Classify(definition, compilation);
         visiting.Remove(definition);
-        return cache.GetOrAdd(definition, effect);
+        return cache.GetOrAdd(definition, effect & ~DeviceFunctionEffect.ReadsMemory);
     }
 
     /// <summary>
     /// What a call of <paramref name="lambda"/> (a node of the compilation) may write. A write to a local it captures is
     /// <see cref="DeviceFunctionEffect.Memory"/>, as for a local function: the caller treats both as able to touch any local.
     /// </summary>
-    public static DeviceFunctionEffect ClassifyLambda(AnonymousFunctionExpressionSyntax lambda, SemanticModel model)
+    public static DeviceFunctionEffect ClassifyLambda(AnonymousFunctionExpressionSyntax lambda, SemanticModel model) =>
+        ClassifyLambda(lambda, model, new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default));
+
+    // visiting holds the functions being classified: a lambda and a local function may call each other
+    internal static DeviceFunctionEffect ClassifyLambda(AnonymousFunctionExpressionSyntax lambda, SemanticModel model,
+        HashSet<IMethodSymbol> visiting)
     {
         var compilation = model.Compilation;
         if (!compilation.ContainsSyntaxTree(lambda.SyntaxTree) ||
@@ -91,22 +105,62 @@ internal static class DeviceFunctionEffects
             return DeviceFunctionEffect.Memory;
         }
 
-        return ClassifyBodies(method, ImmutableArray.Create<SyntaxNode>(lambda.Body), compilation,
-            new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default));
+        // [WHY] A lambda that calls another one twice would classify it twice, at every level
+        var cache = s_effects.For(compilation);
+        if (cache.TryGetValue(method, out var cached))
+        {
+            return cached;
+        }
+
+        if (!visiting.Add(method))
+        {
+            return DeviceFunctionEffect.Memory;
+        }
+
+        var effect = ClassifyBodies(method, ImmutableArray.Create<SyntaxNode>(lambda.Body), compilation, visiting);
+        visiting.Remove(method);
+        return cache.GetOrAdd(method, effect & ~DeviceFunctionEffect.ReadsMemory);
     }
+
+    /// <summary>
+    /// Whether the first use of a static member or a constructor of <paramref name="type"/> runs code of the user.
+    /// </summary>
+    // [WHY] Without an explicit static constructor C# does not fix when the static fields are initialized
+    internal static bool HasStaticConstructor(INamedTypeSymbol? type) =>
+        type is { StaticConstructors: [{ IsImplicitlyDeclared: false }, ..] } && !DeviceIntrinsicEffects.IsInSystem(type);
+
+    // A part of the effect of the function itself, so that no caller has to ask for it
+    private static bool RunsStaticConstructor(IMethodSymbol method) =>
+        (method.IsStatic || method.MethodKind == MethodKind.Constructor) && HasStaticConstructor(method.ContainingType);
+
+    // An override of a class that a derived class may override again
+    private static bool IsOpenOverride(IMethodSymbol method) =>
+        method is { IsOverride: true, IsSealed: false, ContainingType: { TypeKind: TypeKind.Class, IsSealed: false } };
+
+    private static bool HasBodyInSource(IMethodSymbol method, Compilation compilation) =>
+        method.TryGetDeclaringSyntax<SyntaxNode>(out var syntax) && compilation.ContainsSyntaxTree(syntax.SyntaxTree) &&
+        DeviceFunctionBodies.GetBody(syntax) is not null;
 
     private static DeviceFunctionEffect ClassifyBodies(IMethodSymbol method, ImmutableArray<SyntaxNode> bodies,
         Compilation compilation, HashSet<IMethodSymbol> visiting)
     {
-        var effect = DeviceFunctionEffect.None;
+        // The builder of an async function is not looked up
+        var effect = method.IsAsync && !UseSyntaxWalk ? DeviceFunctionEffect.Memory : DeviceFunctionEffect.None;
         foreach (var body in bodies)
         {
             var model = compilation.GetCachedSemanticModel(body.SyntaxTree);
+            if (!UseSyntaxWalk)
+            {
+                effect = Max(effect,
+                    new DeviceFunctionOperationWrites(method, body, compilation, visiting).Classify(GetOperation(body, model)));
+                continue;
+            }
+
             foreach (var node in body.DescendantNodesAndSelf())
             {
                 effect = Max(effect,
                     DeviceFunctionBodyWrites.ClassifyNode(node, method, body, model, compilation, visiting));
-                if (effect == DeviceFunctionEffect.Memory)
+                if (effect.WritesMemory())
                 {
                     return effect;
                 }
@@ -116,5 +170,64 @@ internal static class DeviceFunctionEffects
         return effect;
     }
 
-    internal static DeviceFunctionEffect Max(DeviceFunctionEffect a, DeviceFunctionEffect b) => a > b ? a : b;
+    // [GpuOperatorMacro(type, name)]: the device functions that may run in place of the operator
+    private static ImmutableArray<ISymbol> FindMacroTargets(IMethodSymbol method) =>
+        OperatorMacroSyntax.GetMacroAttribute(method) is
+            { ConstructorArguments: [{ Value: INamedTypeSymbol type }, { Value: string name }, ..] }
+            ? type.GetMembers(name)
+            : ImmutableArray<ISymbol>.Empty;
+
+    // [WHY] The body runs where the operator is not expanded (operator true of a condition) and in C#, the target where
+    // it is. What a target writes through its one by-reference parameter is the result of the operator; with a second
+    // one it is also given the context variable, which the operator does not name
+    private static DeviceFunctionEffect ClassifyMacro(IMethodSymbol definition, ImmutableArray<ISymbol> targets,
+        Compilation compilation, HashSet<IMethodSymbol> visiting)
+    {
+        var effect = DeviceFunctionBodies.TryGet(definition, compilation, out var bodies)
+            ? ClassifyBodies(definition, bodies, compilation, visiting)
+            : DeviceFunctionEffect.None;
+        foreach (var target in targets)
+        {
+            if (target is not IMethodSymbol method ||
+                Classify(GetDefinition(method), compilation, visiting) is var called &&
+                (called.WritesMemory() || (called.Writes() && CountReferences(method) > 1)))
+            {
+                return DeviceFunctionEffect.Memory;
+            }
+
+            // What the target writes through its one reference is the result; that it keeps its place is not
+            effect = Max(effect, called & DeviceFunctionEffect.Ordered);
+        }
+
+        return effect;
+    }
+
+    private static int CountReferences(IMethodSymbol method)
+    {
+        var count = 0;
+        foreach (var parameter in method.Parameters)
+        {
+            count += parameter.RefKind is RefKind.Ref or RefKind.Out ? 1 : 0;
+        }
+
+        return count;
+    }
+
+    internal static bool UseSyntaxWalk;
+
+    // The body of an expression lambda is read from the lambda, whose operation holds the conversion to its return type
+    private static IOperation? GetOperation(SyntaxNode body, SemanticModel model) =>
+        body.Parent is AnonymousFunctionExpressionSyntax lambda
+            ? model.GetOperation(lambda) switch
+            {
+                Microsoft.CodeAnalysis.Operations.IAnonymousFunctionOperation function => function.Body,
+                Microsoft.CodeAnalysis.Operations.IDelegateCreationOperation
+                {
+                    Target: Microsoft.CodeAnalysis.Operations.IAnonymousFunctionOperation target
+                } => target.Body,
+                _ => null
+            }
+            : model.GetOperation(body);
+
+    internal static DeviceFunctionEffect Max(DeviceFunctionEffect a, DeviceFunctionEffect b) => a | b;
 }

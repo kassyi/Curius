@@ -444,7 +444,7 @@ internal static class FrameUnholdableSplitContexts
             }
         }
 
-        return ExpressionEffects.Of(value, model).Writes.Memory;
+        return ExpressionEffects.Of(value, model).Writes.KeepsPlace;
     }
 
     // [WHY] The place 'a[i]' is named by the variable a and the value of i; the element itself is not read when the place
