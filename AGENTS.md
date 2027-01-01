@@ -51,11 +51,11 @@ Only the rules marked *always loaded* are in your context from the start. Read e
 
 ## 4. Specialized Skills Index (`.agents/skills/`)
 
-You **MUST** load and read `.agents/skills/<name>/SKILL.md` (`view_file`, or the Skill tool) before the work it covers. Your list of skills shows the full description of each:
+You **MUST** load and read `.agents/skills/<name>/SKILL.md` (with view_file or the Skill tool) before the work it covers. Your list of skills shows the full description of each:
 
 - Compiler: `curius-transpiler-guidelines` (rewriters, visitors, pipelines), `form-coverage-matrix` (a per-form rule, the second fix of one issue), `cross-path-parity` (behavior implemented in more than one place), `csharp-cpp-divergence` (emitting C++ or CUDA for a C# construct, folding constants, mapping a BCL member, operand order from Roslyn)
 - Tests: `qa-testing-guidelines` (any test), `property-test-design` (numeric and algorithm tests)
-- Design and review: `design-and-review-gates` (a design, a brief, a PR that implements a design, an issue that claims "no diagnostic" or "works on X"), `pr-review-pairing` (reviewing PRs with a person), `review-probing` (reviewing a change, investigating an issue, finishing an implementation), `patrol` (the whole code base)
+- Design and review: `design-and-review-gates` (a design, a brief, a PR that implements a design, an issue that claims "no diagnostic" or "works on X"), `pr-review-pairing` (reviewing PRs with a person), `review-probing` (reviewing a change, investigating an issue, finishing an implementation), `/patrol` (the whole code base)
 - Scripts: `tooling-state-and-command-parsing` (the job queue, a hook, a script that parses commands, tracks processes, holds locks or retries)
 
 Mangled C++ names in a log: `just curius-demangle <log> [symbols_path]` turns them back into C# symbols (see `curius-transpiler-guidelines`).
