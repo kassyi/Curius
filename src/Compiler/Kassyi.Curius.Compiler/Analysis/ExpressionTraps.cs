@@ -276,7 +276,8 @@ internal static class ExpressionTraps
             conversion.OperatorMethod is null &&
             (!IntegerOperationFacts.IsChecked(conversion) ||
              conversion.Conversion is { IsImplicit: true, IsNumeric: true }) &&
-            !UnwrapsNullable(conversion),
+            !UnwrapsNullable(conversion) &&
+            !ConvertsElements(conversion),
         // A call is a check unless its callee, which may be a function with a body, cannot throw
         IInvocationOperation invocation => !MayRaiseOnNullReceiver(invocation.Instance) &&
                                            (IsFloatingPointMath(invocation.TargetMethod) ||
@@ -381,6 +382,19 @@ internal static class ExpressionTraps
     internal static bool UnwrapsNullable(ITypeSymbol? operandType, ITypeSymbol? type) =>
         IsNullable(operandType) && !IsNullable(type);
 
+    // (byte, int) from a tuple of other types: the elements are converted by conversions that no operation names, and one
+    // of them may be checked, unwrap a Nullable<T> or run code of the user. An implicit conversion between built-in
+    // element types raises nothing
+    private static bool ConvertsElements(IConversionOperation conversion)
+    {
+        var elements = conversion.GetConversion();
+        return (elements.IsTupleConversion || elements.IsNullable) &&
+               (conversion.Operand.Type?.UnwrapNullable(), conversion.Type?.UnwrapNullable()) is
+                   (INamedTypeSymbol { IsTupleType: true } from, INamedTypeSymbol { IsTupleType: true } to) &&
+               !SymbolEqualityComparer.Default.Equals(from, to) &&
+               (elements.IsExplicit || DeviceFunctionOperationWrites.MayCallUserCode(elements, from, to));
+    }
+
     // (int)n of an int? n: C# raises InvalidOperationException when n has no value
     private static bool UnwrapsNullable(IConversionOperation conversion) =>
         UnwrapsNullable(conversion.Operand.Type, conversion.Type);
@@ -388,7 +402,10 @@ internal static class ExpressionTraps
     private static bool IsNullable(ITypeSymbol? type) =>
         type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T };
 
-    /// <summary>Whether a binary operator is an integer division or remainder, before ranges are read.</summary>
+    /// <summary>
+    /// Whether a binary operator is an integer division or remainder, before ranges are read; one of <c>int?</c>, which
+    /// divides when both operands have a value, is one as well.
+    /// </summary>
     internal static bool IsIntegerDivision(BinaryOperatorKind kind, ITypeSymbol? operatorType) =>
         kind is BinaryOperatorKind.Divide or BinaryOperatorKind.Remainder && IsInteger(operatorType);
 
@@ -414,11 +431,18 @@ internal static class ExpressionTraps
         var type = operatorType?.SpecialType ?? SpecialType.None;
         if (IntegerRange.OfType(type) is null)
         {
-            return MayFailDivision(type, null, null, divisor.ConstantValue);
+            return MayFailDivision(type, null, null, GetLiftedValue(divisor).ConstantValue);
         }
 
         return MayFailDivision(type, OperationRanges.Of(dividend), OperationRanges.Of(divisor), divisor.ConstantValue);
     }
+
+    // n / 2 of an int? n converts 2 to int?, which is no constant: the value under the conversion is
+    private static IOperation GetLiftedValue(IOperation operand) =>
+        operand is IConversionOperation { OperatorMethod: null, IsImplicit: true, Conversion.IsNullable: true } lifted &&
+        !IsNullable(lifted.Operand.Type)
+            ? GetLiftedValue(lifted.Operand)
+            : operand;
 
     /// <summary>Whether a compound assignment division or remainder may fail by zero divisor or overflow.</summary>
     internal static bool MayFailCompoundDivision(SpecialType operatorType, bool targetOrValueIsInteger,
@@ -449,7 +473,8 @@ internal static class ExpressionTraps
         }
 
         var targetOrValueIsInteger = IsInteger(compound.Target.Type) || IsInteger(compound.Value.Type);
-        return MayFailCompoundDivision(type, targetOrValueIsInteger, null, null, compound.Value.ConstantValue);
+        return MayFailCompoundDivision(type, targetOrValueIsInteger, null, null,
+            GetLiftedValue(compound.Value).ConstantValue);
     }
 
     private static bool IsConstantOtherThanZeroOrMinusOne(Optional<object?> divisorConstant) =>
@@ -458,8 +483,9 @@ internal static class ExpressionTraps
         !constant.IsZero &&
         constant != BigInteger.MinusOne;
 
+    // An integer type, or the nullable of one
     internal static bool IsInteger(ITypeSymbol? type) =>
-        type?.SpecialType is SpecialType.System_SByte or SpecialType.System_Byte or SpecialType.System_Int16 or
+        type?.UnwrapNullable().SpecialType is SpecialType.System_SByte or SpecialType.System_Byte or SpecialType.System_Int16 or
             SpecialType.System_UInt16 or SpecialType.System_Char or SpecialType.System_Int32 or
             SpecialType.System_UInt32 or SpecialType.System_Int64 or SpecialType.System_UInt64 or
             SpecialType.System_IntPtr or SpecialType.System_UIntPtr;
