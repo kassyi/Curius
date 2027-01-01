@@ -13,6 +13,9 @@ internal sealed class ProbeProject(string repoRoot, string workDir, string caseN
     /// <summary>The C# file that holds the kernels of the last <see cref="Write"/>.</summary>
     public string CasePath { get; } = Path.Combine(workDir, caseName + ".cu.cs");
 
+    /// <summary>The directory of the intermediate files of <see cref="WriteRun"/>.</summary>
+    public string RunObjectDir { get; } = Path.Combine(workDir, "obj", KernelBatchHostOs.Name, "Run");
+
     /// <summary>Writes the project that only reports the diagnostics: analyzers on, no C++ build.</summary>
     public KernelBatchProject WriteDiagnostics(string source) =>
         Write("Diag", source, "<CuriusSkipCpuCompilation>true</CuriusSkipCpuCompilation><EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>" + ProbeDiagnostics.ErrorLogProperty);

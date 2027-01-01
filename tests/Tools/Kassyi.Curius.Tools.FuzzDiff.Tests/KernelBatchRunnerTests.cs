@@ -72,9 +72,11 @@ public sealed class KernelBatchRunnerTests : IDisposable
         }
 
         // mutant: every kernel is built alone and blamed for a missing compiler or a full disk
-        Assert.Throws<KernelBatchAbortException>(() => runner.Run(Kernels(256, static _ => 0)));
+        var error = Assert.Throws<KernelBatchAbortException>(() => runner.Run(Kernels(256, static _ => 0)));
         // 256 kernels, 8 halves down to one of them, and the batch without kernels
         Assert.Equal(10, runner.Builds);
+        // mutant: the message holds the full path, which is a different one on a worker
+        Assert.EndsWith("see build-logs/build-0010.log", error.Message, StringComparison.Ordinal);
     }
 
     [Theory]

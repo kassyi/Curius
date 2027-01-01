@@ -21,7 +21,15 @@ internal sealed record ProbeOracle(
     private const int MaxBuilds = 3;
 
     /// <summary>Builds and runs the kernels as plain C#.</summary>
-    public static ProbeOracle Run(string workDir, ProbeCase probeCase, List<ProbeKernel> kernels)
+    /// <param name="workDir">The directory of the project.</param>
+    /// <param name="log">The log that takes the output of each build.</param>
+    /// <param name="probeCase">The case.</param>
+    /// <param name="kernels">The kernels to run.</param>
+    public static ProbeOracle Run(
+        string workDir,
+        ProbeLog log,
+        ProbeCase probeCase,
+        List<ProbeKernel> kernels)
     {
         Directory.CreateDirectory(workDir);
         string casePath = Path.Combine(workDir, probeCase.Name + ".cs");
@@ -37,7 +45,7 @@ internal sealed record ProbeOracle(
 
         KernelBatchWorkspace.WriteIfChanged(Path.Combine(workDir, "Oracle.csproj"), BuildXml(probeCase.Name));
         var project = KernelBatchProject.Create(workDir, "Oracle");
-        var built = Build(project, workDir, casePath, probeCase, kernels, reasons);
+        var built = Build(project, workDir, log, casePath, probeCase, kernels, reasons);
         int next = 0;
         while (next < built.Count)
         {
@@ -94,6 +102,7 @@ internal sealed record ProbeOracle(
     private static List<ProbeKernel> Build(
         KernelBatchProject project,
         string workDir,
+        ProbeLog log,
         string casePath,
         ProbeCase probeCase,
         List<ProbeKernel> kernels,
@@ -110,7 +119,8 @@ internal sealed record ProbeOracle(
                 KernelBatchBuild.BuildArguments(project.ProjectPath, File.Exists(project.AssetsFile)),
                 workDir,
                 KernelBatchBuild.BuildTimeoutMs);
-            File.WriteAllText(Path.Combine(workDir, "build.log"), build.Stdout + build.Stderr);
+            string place = log.Add(
+                string.Create(CultureInfo.InvariantCulture, $"build {i + 1}"), build.Stdout + build.Stderr);
             if (build.Status == 0)
             {
                 return left;
@@ -119,7 +129,7 @@ internal sealed record ProbeOracle(
             var errors = ProbeDiagnostics.Read(errorLog, casePath, probeCase, left);
             if (errors.Shared.Count > 0 || errors.Codes.Count == 0)
             {
-                failure = errors.Shared.Count > 0 ? $"shared code: {errors.Shared[0]}" : failure;
+                failure = errors.Shared.Count > 0 ? $"shared code: {errors.Shared[0]}" : $"{failure}; see {place}";
                 break;
             }
 
