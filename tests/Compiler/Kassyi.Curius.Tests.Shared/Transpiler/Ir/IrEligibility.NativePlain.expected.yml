@@ -16223,7 +16223,7 @@
 - {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "AroundParts.Signature", reason: "None", count: 1}
 - {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "AroundParts.Statement", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "AroundParts.Statement", reason: "UnsupportedForm", detail: "NativePlain:IrLocalDeclaration/Type:String", count: 1}
-- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "AroundParts.Statement", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "AroundParts.Statement", unsupported: "NativePlain:IrCompoundAssignment/-", count: 2}
 - {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "AroundParts.Statement", unsupported: "NativePlain:IrConstant/NonDeviceValue", count: 1}
 - {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "AroundParts.Statement", unsupported: "NativePlain:IrLocalDeclaration/Type:String", count: 1}
 - {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "AroundType.Plain", kind: "DeviceFunction", count: 1}
@@ -16238,6 +16238,9 @@
 - {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "Attributes.Old", reason: "None", count: 1}
 - {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "Attributes.OldWithId", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "Attributes.OldWithId", reason: "None", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "Attributes.ReadCalls", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "Attributes.ReadCalls", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "Attributes.ReadCalls", unsupported: "NativePlain:IrCall/DeviceFunction", count: 2}
 - {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "ConditionFunctions.Read", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "ConditionFunctions.Read", reason: "None", count: 1}
 - {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "ConditionKernels.Run", kind: "Kernel", count: 1}

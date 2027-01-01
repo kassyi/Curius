@@ -65540,8 +65540,8 @@
     "IrVariableReference/Parameter": {matched: 1}
   "AroundParts.Statement":
     "IrBinary/Folded": {matched: 1}
-    "IrConstant/Value": {matched: 2}
-    "IrVariableReference/Parameter": {matched: 2}
+    "IrConstant/Value": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 3}
   "AroundType.Plain":
     "IrBinary/Helper": {matched: 2}
     "IrConstant/Value": {matched: 2}
@@ -65565,6 +65565,11 @@
   "Attributes.OldWithId":
     "IrBinary/Helper": {matched: 1}
     "IrConstant/Value": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "Attributes.ReadCalls":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
   "ConditionFunctions.Read":
     "IrElementReference/NullChecked": {matched: 1}
@@ -65626,9 +65631,12 @@
     "IrVariableReference/Parameter": {matched: 2}
   "ParameterAttributes.Omits":
     "IrBinary/Helper": {unobservable: 1}
+    "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Parameter": {matched: 2}
   "ParameterAttributes.Pick":
-    "IrVariableReference/RefParameter": {matched: 1}
+    "IrAssignment/RefVariable": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 2}
   "ParameterAttributes.Read":
     "IrElementReference/NullChecked": {matched: 1}
     "IrVariableReference/Parameter": {matched: 2}

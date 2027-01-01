@@ -7872,7 +7872,7 @@
 - {file: "TestCases/Generators/FailedStructLibraryB.cs", method: "LibB.Hold", reason: "OpaqueNode", detail: "Invalid/ObjectCreationExpression", count: 1}
 - {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "AroundParts.Signature", reason: "None", count: 1}
 - {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "AroundParts.Statement", reason: "UnsupportedForm", detail: "Cuda:IrLocalDeclaration/Type:String", count: 1}
-- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "AroundParts.Statement", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "AroundParts.Statement", unsupported: "Cuda:IrCompoundAssignment/-", count: 2}
 - {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "AroundParts.Statement", unsupported: "Cuda:IrConstant/NonDeviceValue", count: 1}
 - {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "AroundParts.Statement", unsupported: "Cuda:IrLocalDeclaration/Type:String", count: 1}
 - {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "AroundType.Plain", reason: "None", count: 1}
@@ -7881,6 +7881,8 @@
 - {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "Attributes.New", reason: "None", count: 1}
 - {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "Attributes.Old", reason: "None", count: 1}
 - {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "Attributes.OldWithId", reason: "None", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "Attributes.ReadCalls", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "Attributes.ReadCalls", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
 - {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "ConditionFunctions.Read", reason: "None", count: 1}
 - {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "HolderBase.OfBase", reason: "None", count: 1}
 - {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "HolderBase.PlainOfBase", reason: "None", count: 1}

@@ -4573,6 +4573,10 @@
 - {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "ParameterAttributes.Omits", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "ParameterAttributes.Omits", unsupported: "Managed:IrCall/DeviceFunction", count: 2}
 - {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "ParameterAttributes.Omits", unsupported: "Managed:IrConstant/Unwritten", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "ParameterAttributes.Pick", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "ParameterAttributes.Pick", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "ParameterAttributes.Pick", unsupported: "Managed:IrReturn/RefReturn", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "ParameterAttributes.Pick", unsupported: "Managed:IrVariableReference/ByReference", count: 2}
 - {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "ParameterAttributes.Read", reason: "UnsupportedForm", detail: "Managed:IrElementReference/NullChecked", count: 1}
 - {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "ParameterAttributes.Read", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
 - {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "ParameterAttributes.ReadOmits", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
